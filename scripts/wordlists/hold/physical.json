@@ -1,0 +1,1184 @@
+{
+ "star-names": [
+  {
+   "id": "Q13423",
+   "label": "Pleiades",
+   "why": "not a single named star"
+  },
+  {
+   "id": "Q65042498",
+   "label": "helium-weak star",
+   "why": "not a single named star"
+  }
+ ],
+ "lab-equipment": [
+  {
+   "id": "Q15004",
+   "label": "hair dryer",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q383441",
+   "label": "spaghetti tongs",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q386300",
+   "label": "septic tank",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q785162",
+   "label": "cheese cloche",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q950375",
+   "label": "muddler",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q1047095",
+   "label": "Onsite sewage facility",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q1364965",
+   "label": "obstetrical forceps",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q1376406",
+   "label": "constructed wetland",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q2141629",
+   "label": "compost bin",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q2320437",
+   "label": "frosting spatula",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q2527200",
+   "label": "compost heap",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q5134453",
+   "label": "clitoral pump",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q6659496",
+   "label": "Living machines",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q7236012",
+   "label": "powder horn",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q7783077",
+   "label": "thermal weapon sight",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q17996656",
+   "label": "dough scraper",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q18131125",
+   "label": "kitchen spatula",
+   "why": "not laboratory equipment, or a single installation or instrument"
+  },
+  {
+   "id": "Q3502640",
+   "label": "penis pump",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q1821340",
+   "label": "Leutel",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q3438469",
+   "label": "Fleaker",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q5008881",
+   "label": "CASTOR calorimeter",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q6871131",
+   "label": "Minusheet Perfusion Culture System",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q7973337",
+   "label": "Water Pyramid",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q15850659",
+   "label": "Thermal Imaging Stand-Alone System",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "alloys": [
+  {
+   "id": "Q1475698",
+   "label": "segregation",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q5170558",
+   "label": "coring",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q7753433",
+   "label": "The Net",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q8560011",
+   "label": "Coins of Aragon",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q13509984",
+   "label": "DARVA-Glass",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q28402045",
+   "label": "Ajaokuta Steel Mill",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q56313189",
+   "label": "Slavyanov's glass",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q105676682",
+   "label": "Green steel in Ukraine",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q111975743",
+   "label": "substitutional defect",
+   "why": "not an alloy"
+  },
+  {
+   "id": "Q144355",
+   "label": "Zain",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q307036",
+   "label": "Mu-metal",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q384195",
+   "label": "Cunife",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q447440",
+   "label": "Al-Li",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q645624",
+   "label": "Dzekshim",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q654970",
+   "label": "Glucydur",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q675176",
+   "label": "Galinstan",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q734159",
+   "label": "Glidcop",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q898730",
+   "label": "Sendust",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q900175",
+   "label": "Monel",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q902540",
+   "label": "Supermalloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q905200",
+   "label": "Kuromido",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q976158",
+   "label": "Mokume-gane",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1088875",
+   "label": "Chrysorin",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1260759",
+   "label": "Magnox",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1264354",
+   "label": "Dukatengold",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1457905",
+   "label": "Nivarox",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1587055",
+   "label": "Hartblei",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1587436",
+   "label": "Isaohm",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1635105",
+   "label": "Wironit",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1673660",
+   "label": "Isabellin",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1708647",
+   "label": "NiHard",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1739903",
+   "label": "Magnimat",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1977624",
+   "label": "Neopor",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q1985639",
+   "label": "Nickelin",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2100081",
+   "label": "Pobedit",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2303521",
+   "label": "Nikasil",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2367830",
+   "label": "Superloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2407802",
+   "label": "Staballoy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2463172",
+   "label": "Incoloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2478119",
+   "label": "CuSil",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2585674",
+   "label": "Wironium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2623013",
+   "label": "Fernico",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2625654",
+   "label": "Permendur",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q2839395",
+   "label": "Alpax",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3055104",
+   "label": "Widia",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3142155",
+   "label": "Terfenol-D",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3319452",
+   "label": "Moldamax",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3341449",
+   "label": "Nigusil",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3375079",
+   "label": "Peraluman",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3742035",
+   "label": "Melchior",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3759140",
+   "label": "GeSbTe",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3804340",
+   "label": "Italma",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3817820",
+   "label": "Megallium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q3870050",
+   "label": "Nambé",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4062800",
+   "label": "Alni",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4063731",
+   "label": "Alusil",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4232296",
+   "label": "Kopel",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4457839",
+   "label": "Tinidur",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4690906",
+   "label": "AgInSbTe",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4703413",
+   "label": "AlBeMet",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4703425",
+   "label": "AlSiC",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4713190",
+   "label": "Alclad",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4734848",
+   "label": "Alperm",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4822375",
+   "label": "Aurigan",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4916559",
+   "label": "Birmabright",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4918279",
+   "label": "Bismanol",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q4966871",
+   "label": "Bridgewire",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5019098",
+   "label": "Caldie",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5057952",
+   "label": "Celestrium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5318829",
+   "label": "Dymalloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5359996",
+   "label": "Elgiloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5459028",
+   "label": "Flexon",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5518512",
+   "label": "Galfenol",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5580907",
+   "label": "Goloid",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5613860",
+   "label": "Guanín",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q5794802",
+   "label": "Cunico",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q6729542",
+   "label": "Mag-Thor",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q6823536",
+   "label": "Metglas",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q7040827",
+   "label": "Nisil",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q7115666",
+   "label": "Oxinium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q7514032",
+   "label": "Siladium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q7924950",
+   "label": "Vicalloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q7972727",
+   "label": "Waspaloy",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q8050687",
+   "label": "YbGaGe",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q9050081",
+   "label": "Nicrosil",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q9097718",
+   "label": "Zinag",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q9149109",
+   "label": "Alsifer",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q9295413",
+   "label": "Hydronalium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q9337914",
+   "label": "Skleron",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q10435565",
+   "label": "Brightray",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q10501837",
+   "label": "GaInSn",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q10532955",
+   "label": "Europa-Profil I",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q10549586",
+   "label": "Kruppin",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q10853040",
+   "label": "Titanium Beta C",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q11296307",
+   "label": "Galvalume",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q11607961",
+   "label": "Linear Crystal Oxygen-Free Copper",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q11936632",
+   "label": "Linotype",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q12562759",
+   "label": "Sormait",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q12761719",
+   "label": "Abaryt",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q12786740",
+   "label": "Cekas",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q12821617",
+   "label": "Dovot",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q16241470",
+   "label": "Bintie",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q16763013",
+   "label": "Cromargan",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q16968874",
+   "label": "Lo-Ex",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q27963807",
+   "label": "AlGa",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q28455452",
+   "label": "Victorium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q30752210",
+   "label": "Ni-resist",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q37760265",
+   "label": "Virenium",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q43133343",
+   "label": "AuCu",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q43705371",
+   "label": "Cerrosafe",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q85757811",
+   "label": "Ducol",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q106577936",
+   "label": "Nivaflex",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q106898525",
+   "label": "Spangold",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q108797525",
+   "label": "Dumet",
+   "why": "a trade name"
+  },
+  {
+   "id": "Q126285862",
+   "label": "Slavutych",
+   "why": "a trade name"
+  }
+ ],
+ "dyes-pigments": [
+  {
+   "id": "Q4930150",
+   "label": "Blue rinse",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q6417962",
+   "label": "Kitchen Bouquet",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q7336453",
+   "label": "Rit",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q11330958",
+   "label": "Beautylabo",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q11428978",
+   "label": "filler",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q12356334",
+   "label": "Vajdo",
+   "why": "a product or not a dye"
+  },
+  {
+   "id": "Q4023625",
+   "label": "Zafferano dell'Aquila PDO",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q5714984",
+   "label": "Azafrán de la Mancha",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q7927271",
+   "label": "Pkh",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q106651227",
+   "label": "SYBR Gold",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q125936351",
+   "label": "Oregon Green",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "units": [
+  {
+   "id": "Q319604",
+   "label": "passenger",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1349828",
+   "label": "construction point",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1777293",
+   "label": "meh",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1790144",
+   "label": "unit of time",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q1978718",
+   "label": "unit of length",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q16054678",
+   "label": "blank",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q28051230",
+   "label": "coffee bag",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q115626554",
+   "label": "Ibrahim Maiga",
+   "why": "a class of units or not a unit"
+  },
+  {
+   "id": "Q11524325",
+   "label": "Tokyo Dome",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q11777874",
+   "label": "Metr katolicki",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q11836170",
+   "label": "Standard Build Unit",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "physics-quantities": [
+  {
+   "id": "Q11188",
+   "label": "world population",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q38994",
+   "label": "Human Development Index",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q80994",
+   "label": "adult organism",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q131774",
+   "label": "adolescence",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q176224",
+   "label": "unison",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q185836",
+   "label": "age of a person",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q188403",
+   "label": "quantum chemistry",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q214519",
+   "label": "track gauge",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q276258",
+   "label": "childhood",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q375508",
+   "label": "where-to-be-born index",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q444844",
+   "label": "lowest published toxic dose",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q711849",
+   "label": "median lethal dose",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q738785",
+   "label": "semitone",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q1790144",
+   "label": "unit of time",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q1978718",
+   "label": "unit of length",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q2245471",
+   "label": "Wrench size",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q2916980",
+   "label": "unit of energy",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q3364767",
+   "label": "diminished seventh",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q3550873",
+   "label": "unit of information",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q3647172",
+   "label": "unit of mass",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q11495366",
+   "label": "eighteen years or older",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q11498817",
+   "label": "approval rating",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q13221615",
+   "label": "whole tone",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q17452439",
+   "label": "major seventh",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q85793197",
+   "label": "Phrygian Pentapolis",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q126734856",
+   "label": "unit of electric current",
+   "why": "not a physical quantity"
+  },
+  {
+   "id": "Q64809",
+   "label": "High Frame Rate",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q1202284",
+   "label": "High Color",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q1340338",
+   "label": "Endemic Bird Area",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q1347489",
+   "label": "Epogdoon",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q1801010",
+   "label": "minor sixth",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q1971526",
+   "label": "harmonic seventh",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q4960303",
+   "label": "Breedsma",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q5570654",
+   "label": "Global Standard Stratigraphic Age",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q5681371",
+   "label": "Hatfield Chase",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q7443845",
+   "label": "Secondary fermentation",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q10478549",
+   "label": "Däcker",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q11529495",
+   "label": "Matsuzaka Generation",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q12374823",
+   "label": "major sixth",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q16868940",
+   "label": "Antelomita Hydroelectric Power Station",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q114895364",
+   "label": "SPINA-GBeta",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q124045778",
+   "label": "Tiwinza area",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q124421791",
+   "label": "Hill Women",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "shapes": [
+  {
+   "id": "Q11199",
+   "label": "underscore",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q28354",
+   "label": "stop codon",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q166764",
+   "label": "exclamation mark",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q184914",
+   "label": "newline",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q427676",
+   "label": "interrobang",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q427968",
+   "label": "decimal separator",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q659994",
+   "label": "radome",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1854186",
+   "label": "start codon",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1931528",
+   "label": "Nominal Pipe Size",
+   "why": "not a shape, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q116059498",
+   "label": "Red Cross",
+   "why": "not a shape, or unfit for a classroom screen"
+  }
+ ],
+ "spacecraft": [
+  {
+   "id": "Q20068",
+   "label": "Battlestar Galactica",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q649489",
+   "label": "Argos System",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q1225100",
+   "label": "Digitized Sky Survey",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q4938353",
+   "label": "boilerplate",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q6160892",
+   "label": "space expedition",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q27051608",
+   "label": "ISRO Pad Abort Test",
+   "why": "fiction, a person's name, or not a craft"
+  },
+  {
+   "id": "Q46845259",
+   "label": "Elon Musk's Tesla Roadster",
+   "why": "fiction, a person's name, or not a craft"
+  }
+ ],
+ "theorems": [
+  {
+   "id": "Q3745736",
+   "label": "Rivals Theorem",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q7607564",
+   "label": "Positivstellensatz",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q95993626",
+   "label": "Satz von Mather-Thurston",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q121067969",
+   "label": "Futurama theorem",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q131551013",
+   "label": "Nioproban",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q137273352",
+   "label": "Esse est percipi",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "math-terms": [
+  {
+   "id": "Q7293315",
+   "label": "Ranklet",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q7394685",
+   "label": "STAR model",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ],
+ "moon-craters": [
+  {
+   "id": "Q2032512",
+   "label": "Osama",
+   "why": "not a member of the theme, or not its English name"
+  }
+ ]
+}

@@ -7456,6 +7456,4138 @@
     }
    }
   },
+  "minerals": {
+   "retrieved": "2026-12-22",
+   "items": 6336,
+   "lists": {
+    "en-minerals": {
+     "count": 5732,
+     "floor": 100,
+     "dropped": {
+      "a mark": 558,
+      "a digit": 43,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "ar-minerals": {
+     "count": 415,
+     "floor": 100,
+     "dropped": {
+      "no label": 5914,
+      "another script": 5,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "nl-minerals": {
+     "count": 739,
+     "floor": 100,
+     "dropped": {
+      "no label": 5581,
+      "the English name": 1,
+      "a mark": 13,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "fr-minerals": {
+     "count": 1353,
+     "floor": 100,
+     "dropped": {
+      "a mark": 28,
+      "no label": 4954,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "de-minerals": {
+     "count": 5660,
+     "floor": 100,
+     "dropped": {
+      "a mark": 575,
+      "a digit": 42,
+      "no label": 59
+     },
+     "shipped": true
+    },
+    "id-minerals": {
+     "count": 132,
+     "floor": 100,
+     "dropped": {
+      "no label": 6199,
+      "another script": 2,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "it-minerals": {
+     "count": 4824,
+     "floor": 100,
+     "dropped": {
+      "a mark": 433,
+      "a digit": 33,
+      "no label": 1041,
+      "another script": 4,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pl-minerals": {
+     "count": 1266,
+     "floor": 100,
+     "dropped": {
+      "no label": 5047,
+      "a mark": 23
+     },
+     "shipped": true
+    },
+    "pt-minerals": {
+     "count": 354,
+     "floor": 100,
+     "dropped": {
+      "no label": 5967,
+      "a mark": 13,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "ru-minerals": {
+     "count": 796,
+     "floor": 100,
+     "dropped": {
+      "no label": 5528,
+      "another script": 5,
+      "a mark": 6,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-minerals": {
+     "count": 1328,
+     "floor": 100,
+     "dropped": {
+      "another script": 1,
+      "no label": 4978,
+      "a mark": 27,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "tr-minerals": {
+     "count": 1639,
+     "floor": 100,
+     "dropped": {
+      "no label": 4638,
+      "a mark": 57,
+      "a digit": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 5732,
+     "of": 5732,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1323,
+     "of": 5732,
+     "sharedName": 3,
+     "sameAsEnglish": 16
+    },
+    "pt": {
+     "labels": 353,
+     "of": 5732,
+     "sharedName": 3,
+     "sameAsEnglish": 71
+    },
+    "fr": {
+     "labels": 1345,
+     "of": 5732,
+     "sharedName": 1,
+     "sameAsEnglish": 371
+    },
+    "de": {
+     "labels": 5660,
+     "of": 5732,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 4807,
+     "of": 5732,
+     "sharedName": 0,
+     "sameAsEnglish": 1780
+    },
+    "nl": {
+     "labels": 732,
+     "of": 5732,
+     "sharedName": 2,
+     "sameAsEnglish": 124
+    },
+    "pl": {
+     "labels": 1252,
+     "of": 5732,
+     "sharedName": 1,
+     "sameAsEnglish": 8
+    },
+    "tr": {
+     "labels": 1630,
+     "of": 5732,
+     "sharedName": 1,
+     "sameAsEnglish": 2
+    },
+    "id": {
+     "labels": 131,
+     "of": 5732,
+     "sharedName": 3,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 780,
+     "of": 5732,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 407,
+     "of": 5732,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "rocks": {
+   "retrieved": "2026-12-22",
+   "items": 1426,
+   "lists": {
+    "en-rocks": {
+     "count": 1333,
+     "floor": 100,
+     "dropped": {
+      "held": 79,
+      "a duplicate": 8,
+      "a mark": 2,
+      "too long": 2,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "ar-rocks": {
+     "count": 211,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "no label": 1170,
+      "another script": 20,
+      "a mark": 8
+     },
+     "shipped": true
+    },
+    "nl-rocks": {
+     "count": 370,
+     "floor": 100,
+     "dropped": {
+      "held": 39,
+      "the English name": 11,
+      "no label": 1000,
+      "a duplicate": 1,
+      "a mark": 4,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-rocks": {
+     "count": 483,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "the English name": 9,
+      "no label": 879,
+      "a duplicate": 2,
+      "a mark": 4,
+      "too long": 4,
+      "an acronym alone": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "de-rocks": {
+     "count": 624,
+     "floor": 100,
+     "dropped": {
+      "held": 41,
+      "a mark": 6,
+      "a duplicate": 5,
+      "no label": 729,
+      "the English name": 19,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "id-rocks": {
+     "count": 154,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 1257,
+      "the English name": 4,
+      "a mark": 1,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-rocks": {
+     "count": 320,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "a duplicate": 7,
+      "no label": 1063,
+      "the English name": 11,
+      "a mark": 1,
+      "too long": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pl-rocks": {
+     "count": 378,
+     "floor": 100,
+     "dropped": {
+      "held": 28,
+      "the English name": 5,
+      "no label": 1008,
+      "a duplicate": 3,
+      "a mark": 2,
+      "a digit": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pt-rocks": {
+     "count": 253,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "no label": 1152,
+      "too long": 1,
+      "the English name": 6,
+      "a duplicate": 2,
+      "a mark": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ru-rocks": {
+     "count": 330,
+     "floor": 100,
+     "dropped": {
+      "held": 23,
+      "no label": 1045,
+      "a mark": 7,
+      "another script": 17,
+      "a duplicate": 3,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "es-rocks": {
+     "count": 345,
+     "floor": 100,
+     "dropped": {
+      "held": 29,
+      "an acronym alone": 1,
+      "no label": 1040,
+      "a duplicate": 1,
+      "the English name": 6,
+      "a mark": 1,
+      "too long": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "tr-rocks": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "the English name": 5,
+      "no label": 1266,
+      "a mark": 1,
+      "a duplicate": 3,
+      "another script": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1333,
+     "of": 1333,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 345,
+     "of": 1333,
+     "sharedName": 8,
+     "sameAsEnglish": 15
+    },
+    "pt": {
+     "labels": 255,
+     "of": 1333,
+     "sharedName": 10,
+     "sameAsEnglish": 11
+    },
+    "fr": {
+     "labels": 482,
+     "of": 1333,
+     "sharedName": 7,
+     "sameAsEnglish": 95
+    },
+    "de": {
+     "labels": 626,
+     "of": 1333,
+     "sharedName": 10,
+     "sameAsEnglish": 23
+    },
+    "it": {
+     "labels": 323,
+     "of": 1333,
+     "sharedName": 8,
+     "sameAsEnglish": 43
+    },
+    "nl": {
+     "labels": 369,
+     "of": 1333,
+     "sharedName": 9,
+     "sameAsEnglish": 33
+    },
+    "pl": {
+     "labels": 381,
+     "of": 1333,
+     "sharedName": 9,
+     "sameAsEnglish": 1
+    },
+    "tr": {
+     "labels": 146,
+     "of": 1333,
+     "sharedName": 8,
+     "sameAsEnglish": 6
+    },
+    "id": {
+     "labels": 154,
+     "of": 1333,
+     "sharedName": 11,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 330,
+     "of": 1333,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 211,
+     "of": 1333,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "landforms": {
+   "retrieved": "2026-12-22",
+   "items": 989,
+   "lists": {
+    "en-landforms": {
+     "count": 830,
+     "floor": 100,
+     "dropped": {
+      "held": 140,
+      "a duplicate": 10,
+      "too long": 5,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "ar-landforms": {
+     "count": 349,
+     "floor": 100,
+     "dropped": {
+      "held": 50,
+      "a mark": 8,
+      "no label": 546,
+      "another script": 23,
+      "a duplicate": 9,
+      "too long": 4
+     },
+     "shipped": true
+    },
+    "nl-landforms": {
+     "count": 504,
+     "floor": 100,
+     "dropped": {
+      "held": 73,
+      "a duplicate": 9,
+      "no label": 377,
+      "the English name": 23,
+      "too long": 1,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "fr-landforms": {
+     "count": 616,
+     "floor": 100,
+     "dropped": {
+      "held": 81,
+      "too long": 13,
+      "a mark": 4,
+      "the English name": 11,
+      "no label": 256,
+      "a duplicate": 8
+     },
+     "shipped": true
+    },
+    "de-landforms": {
+     "count": 592,
+     "floor": 100,
+     "dropped": {
+      "held": 93,
+      "no label": 264,
+      "a mark": 12,
+      "a duplicate": 8,
+      "the English name": 15,
+      "too long": 5
+     },
+     "shipped": true
+    },
+    "id-landforms": {
+     "count": 278,
+     "floor": 100,
+     "dropped": {
+      "held": 39,
+      "no label": 656,
+      "a mark": 8,
+      "the English name": 7,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-landforms": {
+     "count": 413,
+     "floor": 100,
+     "dropped": {
+      "held": 57,
+      "no label": 495,
+      "a duplicate": 9,
+      "too long": 4,
+      "the English name": 9,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "pl-landforms": {
+     "count": 395,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "no label": 520,
+      "a mark": 11,
+      "a duplicate": 6,
+      "the English name": 4
+     },
+     "shipped": true
+    },
+    "pt-landforms": {
+     "count": 330,
+     "floor": 100,
+     "dropped": {
+      "held": 40,
+      "too long": 6,
+      "no label": 598,
+      "a mark": 8,
+      "a duplicate": 3,
+      "the English name": 4
+     },
+     "shipped": true
+    },
+    "ru-landforms": {
+     "count": 448,
+     "floor": 100,
+     "dropped": {
+      "held": 71,
+      "too long": 6,
+      "a duplicate": 25,
+      "no label": 419,
+      "another script": 7,
+      "a mark": 13
+     },
+     "shipped": true
+    },
+    "es-landforms": {
+     "count": 515,
+     "floor": 100,
+     "dropped": {
+      "held": 67,
+      "too long": 9,
+      "a duplicate": 4,
+      "no label": 383,
+      "a mark": 8,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "tr-landforms": {
+     "count": 384,
+     "floor": 100,
+     "dropped": {
+      "held": 58,
+      "a duplicate": 14,
+      "no label": 515,
+      "a mark": 15,
+      "the English name": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 830,
+     "of": 830,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 516,
+     "of": 830,
+     "sharedName": 8,
+     "sameAsEnglish": 64
+    },
+    "pt": {
+     "labels": 331,
+     "of": 830,
+     "sharedName": 14,
+     "sameAsEnglish": 36
+    },
+    "fr": {
+     "labels": 612,
+     "of": 830,
+     "sharedName": 1,
+     "sameAsEnglish": 129
+    },
+    "de": {
+     "labels": 589,
+     "of": 830,
+     "sharedName": 11,
+     "sameAsEnglish": 24
+    },
+    "it": {
+     "labels": 420,
+     "of": 830,
+     "sharedName": 7,
+     "sameAsEnglish": 72
+    },
+    "nl": {
+     "labels": 509,
+     "of": 830,
+     "sharedName": 9,
+     "sameAsEnglish": 120
+    },
+    "pl": {
+     "labels": 400,
+     "of": 830,
+     "sharedName": 14,
+     "sameAsEnglish": 13
+    },
+    "tr": {
+     "labels": 393,
+     "of": 830,
+     "sharedName": 12,
+     "sameAsEnglish": 54
+    },
+    "id": {
+     "labels": 277,
+     "of": 830,
+     "sharedName": 18,
+     "sameAsEnglish": 10
+    },
+    "ru": {
+     "labels": 465,
+     "of": 830,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 356,
+     "of": 830,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "weather": {
+   "retrieved": "2026-12-22",
+   "items": 630,
+   "lists": {
+    "en-weather": {
+     "count": 576,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "a mark": 1,
+      "too long": 4,
+      "a duplicate": 5,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "ar-weather": {
+     "count": 196,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "a duplicate": 4,
+      "no label": 408,
+      "a mark": 4,
+      "another script": 6,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "nl-weather": {
+     "count": 231,
+     "floor": 100,
+     "dropped": {
+      "the English name": 42,
+      "held": 12,
+      "a duplicate": 4,
+      "no label": 339,
+      "too long": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-weather": {
+     "count": 335,
+     "floor": 100,
+     "dropped": {
+      "the English name": 37,
+      "held": 14,
+      "a mark": 2,
+      "no label": 232,
+      "too long": 10
+     },
+     "shipped": true
+    },
+    "de-weather": {
+     "count": 314,
+     "floor": 100,
+     "dropped": {
+      "the English name": 40,
+      "held": 20,
+      "an acronym alone": 1,
+      "no label": 245,
+      "a duplicate": 4,
+      "too long": 3,
+      "a digit": 1,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "id-weather": {
+     "count": 123,
+     "floor": 100,
+     "dropped": {
+      "a mark": 5,
+      "held": 4,
+      "no label": 484,
+      "the English name": 9,
+      "a duplicate": 1,
+      "too long": 4
+     },
+     "shipped": true
+    },
+    "it-weather": {
+     "count": 240,
+     "floor": 100,
+     "dropped": {
+      "the English name": 39,
+      "held": 12,
+      "no label": 336,
+      "too long": 2,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pl-weather": {
+     "count": 225,
+     "floor": 100,
+     "dropped": {
+      "the English name": 22,
+      "held": 9,
+      "a mark": 2,
+      "no label": 370,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "pt-weather": {
+     "count": 194,
+     "floor": 100,
+     "dropped": {
+      "the English name": 22,
+      "held": 4,
+      "no label": 398,
+      "a duplicate": 2,
+      "too long": 9,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ru-weather": {
+     "count": 232,
+     "floor": 100,
+     "dropped": {
+      "held": 19,
+      "no label": 367,
+      "another script": 5,
+      "a mark": 1,
+      "a duplicate": 4,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "es-weather": {
+     "count": 254,
+     "floor": 100,
+     "dropped": {
+      "the English name": 16,
+      "held": 8,
+      "no label": 334,
+      "too long": 11,
+      "a mark": 4,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "tr-weather": {
+     "count": 183,
+     "floor": 100,
+     "dropped": {
+      "the English name": 5,
+      "held": 6,
+      "no label": 432,
+      "a mark": 1,
+      "a duplicate": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 576,
+     "of": 576,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 255,
+     "of": 576,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "pt": {
+     "labels": 194,
+     "of": 576,
+     "sharedName": 1,
+     "sameAsEnglish": 30
+    },
+    "fr": {
+     "labels": 330,
+     "of": 576,
+     "sharedName": 0,
+     "sameAsEnglish": 78
+    },
+    "de": {
+     "labels": 313,
+     "of": 576,
+     "sharedName": 0,
+     "sameAsEnglish": 41
+    },
+    "it": {
+     "labels": 238,
+     "of": 576,
+     "sharedName": 1,
+     "sameAsEnglish": 42
+    },
+    "nl": {
+     "labels": 232,
+     "of": 576,
+     "sharedName": 1,
+     "sameAsEnglish": 64
+    },
+    "pl": {
+     "labels": 223,
+     "of": 576,
+     "sharedName": 3,
+     "sameAsEnglish": 26
+    },
+    "tr": {
+     "labels": 185,
+     "of": 576,
+     "sharedName": 2,
+     "sameAsEnglish": 11
+    },
+    "id": {
+     "labels": 124,
+     "of": 576,
+     "sharedName": 2,
+     "sameAsEnglish": 8
+    },
+    "ru": {
+     "labels": 233,
+     "of": 576,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 199,
+     "of": 576,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "geologic-time": {
+   "retrieved": "2026-12-22",
+   "items": 216,
+   "lists": {
+    "en-geologic-time": {
+     "count": 211,
+     "floor": 100,
+     "dropped": {
+      "a digit": 5
+     },
+     "shipped": true
+    },
+    "ar-geologic-time": {
+     "count": 181,
+     "floor": 100,
+     "dropped": {
+      "a digit": 6,
+      "no label": 28,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "nl-geologic-time": {
+     "count": 182,
+     "floor": 100,
+     "dropped": {
+      "a digit": 4,
+      "no label": 30
+     },
+     "shipped": true
+    },
+    "fr-geologic-time": {
+     "count": 189,
+     "floor": 100,
+     "dropped": {
+      "a mark": 1,
+      "a digit": 5,
+      "no label": 21
+     },
+     "shipped": true
+    },
+    "de-geologic-time": {
+     "count": 194,
+     "floor": 100,
+     "dropped": {
+      "no label": 17,
+      "a digit": 5
+     },
+     "shipped": true
+    },
+    "id-geologic-time": {
+     "count": 162,
+     "floor": 100,
+     "dropped": {
+      "a mark": 6,
+      "no label": 43,
+      "a digit": 5
+     },
+     "shipped": true
+    },
+    "it-geologic-time": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "no label": 45,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pl-geologic-time": {
+     "count": 178,
+     "floor": 100,
+     "dropped": {
+      "no label": 32,
+      "a digit": 5,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pt-geologic-time": {
+     "count": 167,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "no label": 44,
+      "a digit": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ru-geologic-time": {
+     "count": 189,
+     "floor": 100,
+     "dropped": {
+      "no label": 22,
+      "a digit": 5
+     },
+     "shipped": true
+    },
+    "es-geologic-time": {
+     "count": 181,
+     "floor": 100,
+     "dropped": {
+      "a digit": 5,
+      "no label": 29,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "tr-geologic-time": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "no label": 132,
+      "a digit": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 211,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 181,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "pt": {
+     "labels": 168,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "fr": {
+     "labels": 189,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "de": {
+     "labels": 194,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "it": {
+     "labels": 169,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "nl": {
+     "labels": 182,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "pl": {
+     "labels": 177,
+     "of": 211,
+     "sharedName": 2,
+     "sameAsEnglish": 1
+    },
+    "tr": {
+     "labels": 83,
+     "of": 211,
+     "sharedName": 1,
+     "sameAsEnglish": 4
+    },
+    "id": {
+     "labels": 162,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "ru": {
+     "labels": 189,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 181,
+     "of": 211,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "branches-of-science": {
+   "retrieved": "2026-12-22",
+   "items": 460,
+   "lists": {
+    "en-branches-of-science": {
+     "count": 414,
+     "floor": 100,
+     "dropped": {
+      "too long": 6,
+      "held": 35,
+      "a digit": 1,
+      "an acronym alone": 1,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "ar-branches-of-science": {
+     "count": 214,
+     "floor": 100,
+     "dropped": {
+      "too long": 1,
+      "held": 12,
+      "a duplicate": 1,
+      "no label": 227,
+      "another script": 4,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "nl-branches-of-science": {
+     "count": 204,
+     "floor": 100,
+     "dropped": {
+      "too long": 1,
+      "the English name": 2,
+      "an acronym alone": 1,
+      "held": 13,
+      "no label": 238,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-branches-of-science": {
+     "count": 253,
+     "floor": 100,
+     "dropped": {
+      "too long": 6,
+      "held": 16,
+      "no label": 178,
+      "the English name": 5,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "de-branches-of-science": {
+     "count": 246,
+     "floor": 100,
+     "dropped": {
+      "the English name": 6,
+      "held": 16,
+      "no label": 190,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "id-branches-of-science": {
+     "count": 131,
+     "floor": 100,
+     "dropped": {
+      "an acronym alone": 1,
+      "held": 6,
+      "no label": 317,
+      "a digit": 1,
+      "the English name": 4
+     },
+     "shipped": true
+    },
+    "it-branches-of-science": {
+     "count": 185,
+     "floor": 100,
+     "dropped": {
+      "an acronym alone": 1,
+      "held": 7,
+      "no label": 258,
+      "the English name": 6,
+      "a digit": 1,
+      "a mark": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pl-branches-of-science": {
+     "count": 173,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "an acronym alone": 1,
+      "held": 8,
+      "a duplicate": 1,
+      "no label": 271,
+      "a mark": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "pt-branches-of-science": {
+     "count": 171,
+     "floor": 100,
+     "dropped": {
+      "an acronym alone": 1,
+      "held": 10,
+      "no label": 271,
+      "too long": 1,
+      "a mark": 1,
+      "the English name": 5
+     },
+     "shipped": true
+    },
+    "ru-branches-of-science": {
+     "count": 317,
+     "floor": 100,
+     "dropped": {
+      "an acronym alone": 1,
+      "held": 17,
+      "a duplicate": 1,
+      "another script": 3,
+      "no label": 118,
+      "a mark": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "es-branches-of-science": {
+     "count": 236,
+     "floor": 100,
+     "dropped": {
+      "too long": 7,
+      "an acronym alone": 1,
+      "held": 14,
+      "the English name": 3,
+      "no label": 198,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "tr-branches-of-science": {
+     "count": 163,
+     "floor": 100,
+     "dropped": {
+      "too long": 1,
+      "held": 7,
+      "no label": 283,
+      "a digit": 1,
+      "the English name": 4,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 414,
+     "of": 414,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 234,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 170,
+     "of": 414,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 252,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 1
+    },
+    "de": {
+     "labels": 245,
+     "of": 414,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 183,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 203,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 1
+    },
+    "pl": {
+     "labels": 172,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 163,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 131,
+     "of": 414,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 315,
+     "of": 414,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 214,
+     "of": 414,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "star-names": {
+   "retrieved": "2026-12-22",
+   "items": 154,
+   "lists": {
+    "en-star-names": {
+     "count": 152,
+     "floor": 100,
+     "dropped": {
+      "held": 2
+     },
+     "shipped": true
+    },
+    "ar-star-names": {
+     "count": 63,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "another script": 18,
+      "a digit": 63,
+      "no label": 8,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "nl-star-names": {
+     "count": 103,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "another script": 3,
+      "a digit": 46
+     },
+     "shipped": true
+    },
+    "fr-star-names": {
+     "count": 100,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "another script": 3,
+      "a digit": 49
+     },
+     "shipped": true
+    },
+    "de-star-names": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "a digit": 48
+     },
+     "shipped": true
+    },
+    "id-star-names": {
+     "count": 69,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "another script": 7,
+      "a digit": 65,
+      "no label": 11
+     },
+     "shipped": false
+    },
+    "it-star-names": {
+     "count": 84,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "a digit": 67,
+      "no label": 1
+     },
+     "shipped": false
+    },
+    "pl-star-names": {
+     "count": 86,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "a digit": 65,
+      "no label": 1
+     },
+     "shipped": false
+    },
+    "pt-star-names": {
+     "count": 81,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "a digit": 70,
+      "no label": 1
+     },
+     "shipped": false
+    },
+    "ru-star-names": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "another script": 6,
+      "a digit": 68
+     },
+     "shipped": false
+    },
+    "es-star-names": {
+     "count": 85,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "a digit": 66,
+      "no label": 1
+     },
+     "shipped": false
+    },
+    "tr-star-names": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "held": 2,
+      "another script": 10,
+      "no label": 11,
+      "a digit": 63
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 152,
+     "of": 152,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 85,
+     "of": 152,
+     "sharedName": 6,
+     "sameAsEnglish": 51
+    },
+    "pt": {
+     "labels": 81,
+     "of": 152,
+     "sharedName": 8,
+     "sameAsEnglish": 30
+    },
+    "fr": {
+     "labels": 100,
+     "of": 152,
+     "sharedName": 4,
+     "sameAsEnglish": 64
+    },
+    "de": {
+     "labels": 104,
+     "of": 152,
+     "sharedName": 4,
+     "sameAsEnglish": 77
+    },
+    "it": {
+     "labels": 84,
+     "of": 152,
+     "sharedName": 9,
+     "sameAsEnglish": 47
+    },
+    "nl": {
+     "labels": 103,
+     "of": 152,
+     "sharedName": 5,
+     "sameAsEnglish": 84
+    },
+    "pl": {
+     "labels": 86,
+     "of": 152,
+     "sharedName": 9,
+     "sameAsEnglish": 42
+    },
+    "tr": {
+     "labels": 68,
+     "of": 152,
+     "sharedName": 14,
+     "sameAsEnglish": 34
+    },
+    "id": {
+     "labels": 69,
+     "of": 152,
+     "sharedName": 9,
+     "sameAsEnglish": 27
+    },
+    "ru": {
+     "labels": 78,
+     "of": 152,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 63,
+     "of": 152,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "asteroids": {
+   "retrieved": "2026-12-22",
+   "items": 5215,
+   "lists": {
+    "en-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 7,
+      "another script": 18,
+      "a mark": 2,
+      "past the maximum": 188
+     },
+     "shipped": true
+    },
+    "ar-asteroids": {
+     "count": 219,
+     "floor": 100,
+     "dropped": {
+      "a digit": 122,
+      "another script": 4873,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "nl-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 9,
+      "a mark": 1,
+      "past the maximum": 205
+     },
+     "shipped": true
+    },
+    "fr-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "too long": 1,
+      "a digit": 8,
+      "a duplicate": 2,
+      "a mark": 1,
+      "past the maximum": 203
+     },
+     "shipped": true
+    },
+    "de-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 9,
+      "a mark": 1,
+      "another script": 1,
+      "past the maximum": 204
+     },
+     "shipped": true
+    },
+    "id-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 11,
+      "a mark": 1,
+      "past the maximum": 203
+     },
+     "shipped": true
+    },
+    "it-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 7,
+      "another script": 8,
+      "a mark": 1,
+      "past the maximum": 199
+     },
+     "shipped": true
+    },
+    "pl-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 9,
+      "a mark": 1,
+      "another script": 8,
+      "past the maximum": 197
+     },
+     "shipped": true
+    },
+    "pt-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 8,
+      "another script": 9,
+      "a mark": 1,
+      "past the maximum": 197
+     },
+     "shipped": true
+    },
+    "ru-asteroids": {
+     "count": 3626,
+     "floor": 100,
+     "dropped": {
+      "a digit": 9,
+      "another script": 1565,
+      "a duplicate": 11,
+      "a mark": 3,
+      "too short": 1
+     },
+     "shipped": true
+    },
+    "es-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 8,
+      "a mark": 1,
+      "another script": 1,
+      "past the maximum": 205
+     },
+     "shipped": true
+    },
+    "tr-asteroids": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a mark": 2,
+      "a digit": 8,
+      "past the maximum": 205
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 5000,
+     "of": 5000,
+     "sharedName": 2880,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 4999,
+     "of": 5000,
+     "sharedName": 4,
+     "sameAsEnglish": 3
+    },
+    "pt": {
+     "labels": 4999,
+     "of": 5000,
+     "sharedName": 4313,
+     "sameAsEnglish": 1
+    },
+    "fr": {
+     "labels": 4998,
+     "of": 5000,
+     "sharedName": 3,
+     "sameAsEnglish": 2
+    },
+    "de": {
+     "labels": 4998,
+     "of": 5000,
+     "sharedName": 9,
+     "sameAsEnglish": 3
+    },
+    "it": {
+     "labels": 5000,
+     "of": 5000,
+     "sharedName": 4282,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 4998,
+     "of": 5000,
+     "sharedName": 4252,
+     "sameAsEnglish": 2
+    },
+    "pl": {
+     "labels": 4998,
+     "of": 5000,
+     "sharedName": 301,
+     "sameAsEnglish": 2
+    },
+    "tr": {
+     "labels": 4998,
+     "of": 5000,
+     "sharedName": 4955,
+     "sameAsEnglish": 2
+    },
+    "id": {
+     "labels": 4996,
+     "of": 5000,
+     "sharedName": 4581,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 3552,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 219,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "moon-craters": {
+   "retrieved": "2026-12-22",
+   "items": 1146,
+   "lists": {
+    "en-moon-craters": {
+     "count": 1118,
+     "floor": 100,
+     "dropped": {
+      "a mark": 11,
+      "another script": 14,
+      "held": 1,
+      "a duplicate": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "ar-moon-craters": {
+     "count": 58,
+     "floor": 100,
+     "dropped": {
+      "no label": 1073,
+      "another script": 12,
+      "a mark": 3
+     },
+     "shipped": false
+    },
+    "nl-moon-craters": {
+     "count": 773,
+     "floor": 100,
+     "dropped": {
+      "no label": 366,
+      "a mark": 5,
+      "held": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "fr-moon-craters": {
+     "count": 765,
+     "floor": 100,
+     "dropped": {
+      "a mark": 10,
+      "no label": 368,
+      "held": 1,
+      "a duplicate": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "de-moon-craters": {
+     "count": 901,
+     "floor": 100,
+     "dropped": {
+      "a mark": 23,
+      "no label": 220,
+      "another script": 1,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "id-moon-craters": {
+     "count": 21,
+     "floor": 100,
+     "dropped": {
+      "no label": 1118,
+      "a mark": 7
+     },
+     "shipped": false
+    },
+    "it-moon-craters": {
+     "count": 1088,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "no label": 48,
+      "held": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pl-moon-craters": {
+     "count": 69,
+     "floor": 100,
+     "dropped": {
+      "no label": 1075,
+      "a mark": 2
+     },
+     "shipped": false
+    },
+    "pt-moon-craters": {
+     "count": 69,
+     "floor": 100,
+     "dropped": {
+      "a mark": 33,
+      "no label": 1044
+     },
+     "shipped": false
+    },
+    "ru-moon-craters": {
+     "count": 978,
+     "floor": 100,
+     "dropped": {
+      "no label": 160,
+      "a mark": 7,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "es-moon-craters": {
+     "count": 1112,
+     "floor": 100,
+     "dropped": {
+      "a mark": 13,
+      "held": 1,
+      "no label": 19,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "tr-moon-craters": {
+     "count": 15,
+     "floor": 100,
+     "dropped": {
+      "no label": 1129,
+      "a mark": 1,
+      "another script": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1118,
+     "of": 1118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1097,
+     "of": 1118,
+     "sharedName": 0,
+     "sameAsEnglish": 1083
+    },
+    "pt": {
+     "labels": 67,
+     "of": 1118,
+     "sharedName": 11,
+     "sameAsEnglish": 51
+    },
+    "fr": {
+     "labels": 756,
+     "of": 1118,
+     "sharedName": 3,
+     "sameAsEnglish": 742
+    },
+    "de": {
+     "labels": 894,
+     "of": 1118,
+     "sharedName": 4,
+     "sameAsEnglish": 877
+    },
+    "it": {
+     "labels": 1073,
+     "of": 1118,
+     "sharedName": 0,
+     "sameAsEnglish": 1035
+    },
+    "nl": {
+     "labels": 766,
+     "of": 1118,
+     "sharedName": 4,
+     "sameAsEnglish": 756
+    },
+    "pl": {
+     "labels": 69,
+     "of": 1118,
+     "sharedName": 9,
+     "sameAsEnglish": 57
+    },
+    "tr": {
+     "labels": 15,
+     "of": 1118,
+     "sharedName": 13,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 21,
+     "of": 1118,
+     "sharedName": 13,
+     "sameAsEnglish": 8
+    },
+    "ru": {
+     "labels": 962,
+     "of": 1118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 57,
+     "of": 1118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "lab-equipment": {
+   "retrieved": "2026-12-22",
+   "items": 388,
+   "lists": {
+    "en-lab-equipment": {
+     "count": 350,
+     "floor": 100,
+     "dropped": {
+      "held": 23,
+      "a duplicate": 4,
+      "the word filter": 1,
+      "a digit": 6,
+      "a mark": 2,
+      "an acronym alone": 2
+     },
+     "shipped": true
+    },
+    "ar-lab-equipment": {
+     "count": 146,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "a mark": 1,
+      "no label": 227,
+      "too long": 2,
+      "another script": 3
+     },
+     "shipped": true
+    },
+    "nl-lab-equipment": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "no label": 253,
+      "the English name": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "fr-lab-equipment": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no label": 194,
+      "too long": 4,
+      "a duplicate": 3,
+      "a digit": 2,
+      "the English name": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "de-lab-equipment": {
+     "count": 226,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "a duplicate": 2,
+      "no label": 141,
+      "a mark": 2,
+      "the English name": 2,
+      "a digit": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "id-lab-equipment": {
+     "count": 84,
+     "floor": 100,
+     "dropped": {
+      "held": 3,
+      "no label": 295,
+      "the English name": 3,
+      "a mark": 2,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "it-lab-equipment": {
+     "count": 125,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no label": 246,
+      "too long": 2,
+      "the English name": 1,
+      "the word filter": 1,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "pl-lab-equipment": {
+     "count": 124,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 257,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pt-lab-equipment": {
+     "count": 92,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 283,
+      "an acronym alone": 1,
+      "a mark": 3,
+      "a duplicate": 1
+     },
+     "shipped": false
+    },
+    "ru-lab-equipment": {
+     "count": 123,
+     "floor": 100,
+     "dropped": {
+      "another script": 6,
+      "held": 12,
+      "no label": 243,
+      "a mark": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-lab-equipment": {
+     "count": 170,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "a duplicate": 1,
+      "too long": 6,
+      "no label": 198,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "tr-lab-equipment": {
+     "count": 40,
+     "floor": 100,
+     "dropped": {
+      "no label": 342,
+      "held": 4,
+      "too long": 1,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 350,
+     "of": 350,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 169,
+     "of": 350,
+     "sharedName": 3,
+     "sameAsEnglish": 3
+    },
+    "pt": {
+     "labels": 93,
+     "of": 350,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 168,
+     "of": 350,
+     "sharedName": 2,
+     "sameAsEnglish": 7
+    },
+    "de": {
+     "labels": 225,
+     "of": 350,
+     "sharedName": 1,
+     "sameAsEnglish": 2
+    },
+    "it": {
+     "labels": 124,
+     "of": 350,
+     "sharedName": 3,
+     "sameAsEnglish": 1
+    },
+    "nl": {
+     "labels": 114,
+     "of": 350,
+     "sharedName": 1,
+     "sameAsEnglish": 13
+    },
+    "pl": {
+     "labels": 122,
+     "of": 350,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 39,
+     "of": 350,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 83,
+     "of": 350,
+     "sharedName": 3,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 123,
+     "of": 350,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 145,
+     "of": 350,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "alloys": {
+   "retrieved": "2026-12-22",
+   "items": 689,
+   "lists": {
+    "en-alloys": {
+     "count": 416,
+     "floor": 100,
+     "dropped": {
+      "held": 115,
+      "a digit": 144,
+      "an acronym alone": 2,
+      "a mark": 7,
+      "a duplicate": 3,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "ar-alloys": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 558,
+      "a mark": 2,
+      "too long": 1,
+      "a digit": 3,
+      "another script": 5
+     },
+     "shipped": true
+    },
+    "nl-alloys": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "the English name": 7,
+      "held": 34,
+      "no label": 507,
+      "a duplicate": 1,
+      "too long": 1,
+      "a digit": 5
+     },
+     "shipped": true
+    },
+    "fr-alloys": {
+     "count": 195,
+     "floor": 100,
+     "dropped": {
+      "held": 47,
+      "no label": 412,
+      "too long": 4,
+      "a mark": 2,
+      "a digit": 24,
+      "the English name": 4,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "de-alloys": {
+     "count": 246,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "no label": 372,
+      "the English name": 2,
+      "an acronym alone": 1,
+      "a digit": 10,
+      "a mark": 3,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "id-alloys": {
+     "count": 54,
+     "floor": 100,
+     "dropped": {
+      "no label": 617,
+      "held": 10,
+      "a duplicate": 1,
+      "a mark": 1,
+      "a digit": 5,
+      "the English name": 1
+     },
+     "shipped": false
+    },
+    "it-alloys": {
+     "count": 137,
+     "floor": 100,
+     "dropped": {
+      "a mark": 1,
+      "held": 22,
+      "no label": 503,
+      "too long": 4,
+      "a digit": 21,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pl-alloys": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "the English name": 1,
+      "held": 19,
+      "too long": 2,
+      "no label": 496,
+      "a duplicate": 1,
+      "a digit": 12
+     },
+     "shipped": true
+    },
+    "pt-alloys": {
+     "count": 103,
+     "floor": 100,
+     "dropped": {
+      "no label": 567,
+      "held": 14,
+      "too long": 2,
+      "a digit": 2,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "ru-alloys": {
+     "count": 183,
+     "floor": 100,
+     "dropped": {
+      "held": 28,
+      "a duplicate": 3,
+      "no label": 456,
+      "a mark": 2,
+      "another script": 9,
+      "a digit": 7,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "es-alloys": {
+     "count": 166,
+     "floor": 100,
+     "dropped": {
+      "held": 30,
+      "a duplicate": 3,
+      "too long": 4,
+      "no label": 475,
+      "a mark": 2,
+      "a digit": 8,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "tr-alloys": {
+     "count": 58,
+     "floor": 100,
+     "dropped": {
+      "no label": 621,
+      "held": 7,
+      "a digit": 2,
+      "the English name": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 416,
+     "of": 416,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 166,
+     "of": 416,
+     "sharedName": 1,
+     "sameAsEnglish": 12
+    },
+    "pt": {
+     "labels": 100,
+     "of": 416,
+     "sharedName": 2,
+     "sameAsEnglish": 13
+    },
+    "fr": {
+     "labels": 191,
+     "of": 416,
+     "sharedName": 1,
+     "sameAsEnglish": 40
+    },
+    "de": {
+     "labels": 241,
+     "of": 416,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "it": {
+     "labels": 137,
+     "of": 416,
+     "sharedName": 2,
+     "sameAsEnglish": 21
+    },
+    "nl": {
+     "labels": 131,
+     "of": 416,
+     "sharedName": 2,
+     "sameAsEnglish": 25
+    },
+    "pl": {
+     "labels": 158,
+     "of": 416,
+     "sharedName": 2,
+     "sameAsEnglish": 12
+    },
+    "tr": {
+     "labels": 58,
+     "of": 416,
+     "sharedName": 2,
+     "sameAsEnglish": 3
+    },
+    "id": {
+     "labels": 55,
+     "of": 416,
+     "sharedName": 2,
+     "sameAsEnglish": 4
+    },
+    "ru": {
+     "labels": 183,
+     "of": 416,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 114,
+     "of": 416,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "dyes-pigments": {
+   "retrieved": "2026-12-22",
+   "items": 352,
+   "lists": {
+    "en-dyes-pigments": {
+     "count": 316,
+     "floor": 100,
+     "dropped": {
+      "another script": 2,
+      "a mark": 3,
+      "a digit": 14,
+      "the word filter": 1,
+      "held": 11,
+      "an acronym alone": 1,
+      "a duplicate": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-dyes-pigments": {
+     "count": 81,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "no label": 263,
+      "another script": 4,
+      "too long": 1,
+      "a duplicate": 1
+     },
+     "shipped": false
+    },
+    "nl-dyes-pigments": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "the English name": 4,
+      "no label": 216,
+      "a mark": 1,
+      "a digit": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "fr-dyes-pigments": {
+     "count": 187,
+     "floor": 100,
+     "dropped": {
+      "a digit": 5,
+      "no label": 151,
+      "the English name": 2,
+      "a duplicate": 1,
+      "held": 3,
+      "a mark": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "de-dyes-pigments": {
+     "count": 218,
+     "floor": 100,
+     "dropped": {
+      "another script": 4,
+      "the English name": 4,
+      "no label": 112,
+      "a mark": 4,
+      "a digit": 7,
+      "held": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-dyes-pigments": {
+     "count": 53,
+     "floor": 100,
+     "dropped": {
+      "no label": 297,
+      "the English name": 1,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "it-dyes-pigments": {
+     "count": 121,
+     "floor": 100,
+     "dropped": {
+      "no label": 225,
+      "the English name": 1,
+      "a duplicate": 1,
+      "too long": 1,
+      "a digit": 2,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "pl-dyes-pigments": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "another script": 1,
+      "no label": 243,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "pt-dyes-pigments": {
+     "count": 92,
+     "floor": 100,
+     "dropped": {
+      "no label": 252,
+      "too long": 3,
+      "the English name": 1,
+      "a digit": 1,
+      "held": 1,
+      "a duplicate": 2
+     },
+     "shipped": false
+    },
+    "ru-dyes-pigments": {
+     "count": 111,
+     "floor": 100,
+     "dropped": {
+      "another script": 11,
+      "no label": 222,
+      "a mark": 1,
+      "a digit": 6,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-dyes-pigments": {
+     "count": 148,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "no label": 194,
+      "the English name": 2,
+      "a mark": 1,
+      "too long": 3,
+      "held": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "tr-dyes-pigments": {
+     "count": 46,
+     "floor": 100,
+     "dropped": {
+      "no label": 302,
+      "an acronym alone": 1,
+      "the English name": 2,
+      "a digit": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 316,
+     "of": 316,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 144,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 4
+    },
+    "pt": {
+     "labels": 88,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 2
+    },
+    "fr": {
+     "labels": 178,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 12
+    },
+    "de": {
+     "labels": 215,
+     "of": 316,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 115,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 5
+    },
+    "nl": {
+     "labels": 124,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 16
+    },
+    "pl": {
+     "labels": 103,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 46,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 52,
+     "of": 316,
+     "sharedName": 1,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 109,
+     "of": 316,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 78,
+     "of": 316,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "units": {
+   "retrieved": "2026-12-22",
+   "items": 1151,
+   "lists": {
+    "en-units": {
+     "count": 958,
+     "floor": 100,
+     "dropped": {
+      "a digit": 134,
+      "too long": 5,
+      "held": 11,
+      "an acronym alone": 5,
+      "a duplicate": 18,
+      "a mark": 11,
+      "the word filter": 1,
+      "another script": 8
+     },
+     "shipped": true
+    },
+    "ar-units": {
+     "count": 353,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "held": 4,
+      "a mark": 24,
+      "another script": 18,
+      "no label": 739,
+      "a duplicate": 9,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "nl-units": {
+     "count": 447,
+     "floor": 100,
+     "dropped": {
+      "a digit": 15,
+      "held": 5,
+      "the English name": 20,
+      "an acronym alone": 5,
+      "a duplicate": 7,
+      "no label": 647,
+      "too short": 1,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "fr-units": {
+     "count": 619,
+     "floor": 100,
+     "dropped": {
+      "a digit": 22,
+      "too long": 4,
+      "held": 7,
+      "another script": 9,
+      "an acronym alone": 5,
+      "the English name": 8,
+      "too short": 1,
+      "a duplicate": 11,
+      "no label": 460,
+      "a mark": 5
+     },
+     "shipped": true
+    },
+    "de-units": {
+     "count": 796,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "too long": 1,
+      "the English name": 19,
+      "a duplicate": 12,
+      "no label": 275,
+      "a mark": 26,
+      "a digit": 3,
+      "the word filter": 1,
+      "an acronym alone": 4,
+      "another script": 8
+     },
+     "shipped": true
+    },
+    "id-units": {
+     "count": 253,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "a duplicate": 3,
+      "a mark": 12,
+      "no label": 873,
+      "held": 3,
+      "an acronym alone": 3,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "it-units": {
+     "count": 442,
+     "floor": 100,
+     "dropped": {
+      "a digit": 13,
+      "the English name": 6,
+      "held": 4,
+      "an acronym alone": 1,
+      "too long": 3,
+      "no label": 662,
+      "a duplicate": 8,
+      "a mark": 11,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pl-units": {
+     "count": 415,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2,
+      "held": 4,
+      "an acronym alone": 6,
+      "the English name": 4,
+      "too long": 2,
+      "no label": 708,
+      "a mark": 3,
+      "too short": 2,
+      "a duplicate": 5
+     },
+     "shipped": true
+    },
+    "pt-units": {
+     "count": 359,
+     "floor": 100,
+     "dropped": {
+      "held": 4,
+      "no label": 751,
+      "an acronym alone": 5,
+      "a digit": 10,
+      "too short": 1,
+      "a mark": 8,
+      "too long": 3,
+      "a duplicate": 6,
+      "the English name": 4
+     },
+     "shipped": true
+    },
+    "ru-units": {
+     "count": 557,
+     "floor": 100,
+     "dropped": {
+      "a digit": 29,
+      "a duplicate": 15,
+      "held": 3,
+      "an acronym alone": 3,
+      "too long": 2,
+      "no label": 518,
+      "another script": 17,
+      "a mark": 7
+     },
+     "shipped": true
+    },
+    "es-units": {
+     "count": 524,
+     "floor": 100,
+     "dropped": {
+      "too long": 10,
+      "held": 3,
+      "an acronym alone": 4,
+      "no label": 570,
+      "a duplicate": 14,
+      "a mark": 5,
+      "a digit": 18,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "tr-units": {
+     "count": 298,
+     "floor": 100,
+     "dropped": {
+      "a digit": 3,
+      "a mark": 12,
+      "a duplicate": 7,
+      "held": 3,
+      "no label": 824,
+      "an acronym alone": 2,
+      "the English name": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 958,
+     "of": 958,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 530,
+     "of": 958,
+     "sharedName": 11,
+     "sameAsEnglish": 142
+    },
+    "pt": {
+     "labels": 359,
+     "of": 958,
+     "sharedName": 18,
+     "sameAsEnglish": 91
+    },
+    "fr": {
+     "labels": 617,
+     "of": 958,
+     "sharedName": 9,
+     "sameAsEnglish": 233
+    },
+    "de": {
+     "labels": 788,
+     "of": 958,
+     "sharedName": 1,
+     "sameAsEnglish": 77
+    },
+    "it": {
+     "labels": 442,
+     "of": 958,
+     "sharedName": 14,
+     "sameAsEnglish": 102
+    },
+    "nl": {
+     "labels": 444,
+     "of": 958,
+     "sharedName": 12,
+     "sameAsEnglish": 185
+    },
+    "pl": {
+     "labels": 411,
+     "of": 958,
+     "sharedName": 16,
+     "sameAsEnglish": 50
+    },
+    "tr": {
+     "labels": 299,
+     "of": 958,
+     "sharedName": 13,
+     "sameAsEnglish": 48
+    },
+    "id": {
+     "labels": 250,
+     "of": 958,
+     "sharedName": 19,
+     "sameAsEnglish": 44
+    },
+    "ru": {
+     "labels": 552,
+     "of": 958,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 354,
+     "of": 958,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "physics-quantities": {
+   "retrieved": "2026-12-22",
+   "items": 1697,
+   "lists": {
+    "en-physics-quantities": {
+     "count": 1559,
+     "floor": 100,
+     "dropped": {
+      "too long": 43,
+      "held": 43,
+      "an acronym alone": 4,
+      "a duplicate": 22,
+      "a mark": 14,
+      "a digit": 11,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "ar-physics-quantities": {
+     "count": 844,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "a duplicate": 9,
+      "no label": 798,
+      "a mark": 8,
+      "another script": 5,
+      "too long": 9,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "nl-physics-quantities": {
+     "count": 714,
+     "floor": 100,
+     "dropped": {
+      "too long": 6,
+      "held": 20,
+      "no label": 903,
+      "a duplicate": 15,
+      "the English name": 32,
+      "a digit": 4,
+      "another script": 2,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-physics-quantities": {
+     "count": 1231,
+     "floor": 100,
+     "dropped": {
+      "too long": 70,
+      "held": 27,
+      "an acronym alone": 5,
+      "a duplicate": 29,
+      "no label": 310,
+      "a mark": 5,
+      "a digit": 9,
+      "the English name": 11
+     },
+     "shipped": true
+    },
+    "de-physics-quantities": {
+     "count": 1380,
+     "floor": 100,
+     "dropped": {
+      "held": 31,
+      "a duplicate": 25,
+      "too long": 15,
+      "the English name": 18,
+      "no label": 211,
+      "a mark": 9,
+      "an acronym alone": 3,
+      "a digit": 5
+     },
+     "shipped": true
+    },
+    "id-physics-quantities": {
+     "count": 464,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no label": 1185,
+      "too long": 5,
+      "a duplicate": 1,
+      "a mark": 13,
+      "an acronym alone": 2,
+      "the English name": 9,
+      "a digit": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-physics-quantities": {
+     "count": 793,
+     "floor": 100,
+     "dropped": {
+      "held": 26,
+      "a duplicate": 14,
+      "too long": 28,
+      "no label": 804,
+      "an acronym alone": 3,
+      "the English name": 20,
+      "a digit": 2,
+      "a mark": 7
+     },
+     "shipped": true
+    },
+    "pl-physics-quantities": {
+     "count": 735,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "too long": 8,
+      "a duplicate": 11,
+      "an acronym alone": 7,
+      "no label": 899,
+      "a digit": 1,
+      "a mark": 6,
+      "the English name": 8,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pt-physics-quantities": {
+     "count": 704,
+     "floor": 100,
+     "dropped": {
+      "held": 23,
+      "too long": 25,
+      "no label": 912,
+      "an acronym alone": 4,
+      "a duplicate": 14,
+      "a mark": 10,
+      "the English name": 4,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ru-physics-quantities": {
+     "count": 1019,
+     "floor": 100,
+     "dropped": {
+      "held": 25,
+      "a duplicate": 24,
+      "a mark": 18,
+      "an acronym alone": 6,
+      "another script": 10,
+      "too long": 13,
+      "no label": 575,
+      "a digit": 7
+     },
+     "shipped": true
+    },
+    "es-physics-quantities": {
+     "count": 1160,
+     "floor": 100,
+     "dropped": {
+      "too long": 73,
+      "held": 24,
+      "a duplicate": 27,
+      "a mark": 7,
+      "no label": 391,
+      "a digit": 6,
+      "the English name": 7,
+      "an acronym alone": 2
+     },
+     "shipped": true
+    },
+    "tr-physics-quantities": {
+     "count": 555,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "a duplicate": 7,
+      "no label": 1095,
+      "a mark": 11,
+      "an acronym alone": 1,
+      "a digit": 4,
+      "another script": 2,
+      "too long": 5,
+      "the English name": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1559,
+     "of": 1559,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1157,
+     "of": 1559,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "pt": {
+     "labels": 701,
+     "of": 1559,
+     "sharedName": 2,
+     "sameAsEnglish": 15
+    },
+    "fr": {
+     "labels": 1223,
+     "of": 1559,
+     "sharedName": 1,
+     "sameAsEnglish": 38
+    },
+    "de": {
+     "labels": 1346,
+     "of": 1559,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 780,
+     "of": 1559,
+     "sharedName": 1,
+     "sameAsEnglish": 9
+    },
+    "nl": {
+     "labels": 711,
+     "of": 1559,
+     "sharedName": 1,
+     "sameAsEnglish": 22
+    },
+    "pl": {
+     "labels": 725,
+     "of": 1559,
+     "sharedName": 1,
+     "sameAsEnglish": 5
+    },
+    "tr": {
+     "labels": 548,
+     "of": 1559,
+     "sharedName": 3,
+     "sameAsEnglish": 3
+    },
+    "id": {
+     "labels": 456,
+     "of": 1559,
+     "sharedName": 3,
+     "sameAsEnglish": 5
+    },
+    "ru": {
+     "labels": 1007,
+     "of": 1559,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 831,
+     "of": 1559,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "shapes": {
+   "retrieved": "2026-12-22",
+   "items": 1050,
+   "lists": {
+    "en-shapes": {
+     "count": 931,
+     "floor": 100,
+     "dropped": {
+      "a mark": 5,
+      "a digit": 77,
+      "too long": 36,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "ar-shapes": {
+     "count": 442,
+     "floor": 100,
+     "dropped": {
+      "too long": 86,
+      "no label": 511,
+      "a digit": 8,
+      "a duplicate": 1,
+      "a mark": 1,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "nl-shapes": {
+     "count": 284,
+     "floor": 100,
+     "dropped": {
+      "no label": 726,
+      "too long": 29,
+      "a digit": 5,
+      "the English name": 5,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "fr-shapes": {
+     "count": 564,
+     "floor": 100,
+     "dropped": {
+      "no label": 469,
+      "too long": 6,
+      "the English name": 2,
+      "a digit": 5,
+      "a duplicate": 3,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "de-shapes": {
+     "count": 284,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 5,
+      "no label": 748,
+      "a digit": 9,
+      "a mark": 1,
+      "held": 1,
+      "the English name": 1,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "id-shapes": {
+     "count": 82,
+     "floor": 100,
+     "dropped": {
+      "no label": 956,
+      "another script": 1,
+      "a mark": 4,
+      "a digit": 5,
+      "too long": 1,
+      "the English name": 1
+     },
+     "shipped": false
+    },
+    "it-shapes": {
+     "count": 387,
+     "floor": 100,
+     "dropped": {
+      "too long": 1,
+      "no label": 653,
+      "a digit": 5,
+      "the English name": 2,
+      "a duplicate": 1,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "pl-shapes": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "no label": 872,
+      "a duplicate": 2,
+      "a digit": 6,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "pt-shapes": {
+     "count": 321,
+     "floor": 100,
+     "dropped": {
+      "no label": 719,
+      "a mark": 3,
+      "a digit": 4,
+      "too long": 2,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "ru-shapes": {
+     "count": 574,
+     "floor": 100,
+     "dropped": {
+      "another script": 1,
+      "a digit": 9,
+      "too long": 39,
+      "no label": 418,
+      "a mark": 7,
+      "held": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-shapes": {
+     "count": 640,
+     "floor": 100,
+     "dropped": {
+      "too long": 15,
+      "a digit": 6,
+      "no label": 384,
+      "the English name": 2,
+      "a mark": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "tr-shapes": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "no label": 961,
+      "a duplicate": 1,
+      "a digit": 4,
+      "held": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 931,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 625,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "pt": {
+     "labels": 316,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "fr": {
+     "labels": 557,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 16
+    },
+    "de": {
+     "labels": 286,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "it": {
+     "labels": 381,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "nl": {
+     "labels": 283,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 18
+    },
+    "pl": {
+     "labels": 168,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "tr": {
+     "labels": 84,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 12
+    },
+    "id": {
+     "labels": 82,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "ru": {
+     "labels": 569,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 435,
+     "of": 931,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "theorems": {
+   "retrieved": "2026-12-22",
+   "items": 2572,
+   "lists": {
+    "en-theorems": {
+     "count": 1773,
+     "floor": 100,
+     "dropped": {
+      "a mark": 611,
+      "too long": 109,
+      "another script": 3,
+      "a duplicate": 55,
+      "a digit": 13,
+      "the word filter": 1,
+      "held": 6,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "ar-theorems": {
+     "count": 358,
+     "floor": 100,
+     "dropped": {
+      "another script": 5,
+      "no label": 2187,
+      "a duplicate": 3,
+      "too long": 12,
+      "a digit": 3,
+      "a mark": 4
+     },
+     "shipped": true
+    },
+    "nl-theorems": {
+     "count": 333,
+     "floor": 100,
+     "dropped": {
+      "too long": 20,
+      "no label": 2030,
+      "the English name": 127,
+      "a mark": 54,
+      "another script": 1,
+      "a duplicate": 4,
+      "a digit": 2,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "fr-theorems": {
+     "count": 1024,
+     "floor": 100,
+     "dropped": {
+      "too long": 162,
+      "no label": 1298,
+      "the English name": 9,
+      "a duplicate": 33,
+      "a digit": 8,
+      "a mark": 36,
+      "another script": 1,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "de-theorems": {
+     "count": 1075,
+     "floor": 100,
+     "dropped": {
+      "too long": 61,
+      "no label": 1374,
+      "the English name": 11,
+      "a duplicate": 18,
+      "a digit": 7,
+      "another script": 1,
+      "a mark": 25
+     },
+     "shipped": true
+    },
+    "id-theorems": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "no label": 2426,
+      "a mark": 19,
+      "the English name": 5,
+      "too long": 5,
+      "another script": 1,
+      "a duplicate": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "it-theorems": {
+     "count": 503,
+     "floor": 100,
+     "dropped": {
+      "too long": 78,
+      "a duplicate": 15,
+      "no label": 1960,
+      "the English name": 7,
+      "a digit": 3,
+      "a mark": 4,
+      "another script": 1,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "pl-theorems": {
+     "count": 420,
+     "floor": 100,
+     "dropped": {
+      "too long": 30,
+      "no label": 2097,
+      "a duplicate": 7,
+      "the English name": 6,
+      "a mark": 10,
+      "another script": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pt-theorems": {
+     "count": 573,
+     "floor": 100,
+     "dropped": {
+      "too long": 113,
+      "a duplicate": 20,
+      "a mark": 137,
+      "the English name": 5,
+      "no label": 1718,
+      "another script": 3,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "ru-theorems": {
+     "count": 720,
+     "floor": 100,
+     "dropped": {
+      "a mark": 213,
+      "too long": 88,
+      "another script": 13,
+      "a duplicate": 19,
+      "no label": 1517,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "es-theorems": {
+     "count": 571,
+     "floor": 100,
+     "dropped": {
+      "too long": 164,
+      "a duplicate": 14,
+      "no label": 1783,
+      "a mark": 28,
+      "a digit": 3,
+      "the English name": 6,
+      "another script": 2,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "tr-theorems": {
+     "count": 1292,
+     "floor": 100,
+     "dropped": {
+      "no label": 1252,
+      "the English name": 5,
+      "a mark": 8,
+      "too long": 8,
+      "a duplicate": 4,
+      "another script": 1,
+      "a digit": 1,
+      "held": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1773,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 432,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "pt": {
+     "labels": 510,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "fr": {
+     "labels": 734,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "de": {
+     "labels": 806,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 389,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "nl": {
+     "labels": 259,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 321,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 793,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 104,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 657,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 295,
+     "of": 1773,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "math-terms": {
+   "retrieved": "2026-12-22",
+   "items": 1446,
+   "lists": {
+    "en-math-terms": {
+     "count": 1319,
+     "floor": 100,
+     "dropped": {
+      "a mark": 107,
+      "too long": 8,
+      "a digit": 2,
+      "the word filter": 2,
+      "a duplicate": 1,
+      "another script": 2,
+      "an acronym alone": 3,
+      "held": 2
+     },
+     "shipped": true
+    },
+    "ar-math-terms": {
+     "count": 499,
+     "floor": 100,
+     "dropped": {
+      "no label": 928,
+      "too long": 7,
+      "a mark": 7,
+      "another script": 4,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "nl-math-terms": {
+     "count": 523,
+     "floor": 100,
+     "dropped": {
+      "no label": 892,
+      "the English name": 21,
+      "a mark": 6,
+      "another script": 2,
+      "a duplicate": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "fr-math-terms": {
+     "count": 1075,
+     "floor": 100,
+     "dropped": {
+      "too long": 31,
+      "a mark": 12,
+      "no label": 315,
+      "a digit": 5,
+      "the English name": 4,
+      "another script": 2,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "de-math-terms": {
+     "count": 953,
+     "floor": 100,
+     "dropped": {
+      "too long": 5,
+      "the English name": 5,
+      "no label": 456,
+      "a mark": 18,
+      "a digit": 4,
+      "another script": 3,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "id-math-terms": {
+     "count": 241,
+     "floor": 100,
+     "dropped": {
+      "no label": 1196,
+      "a mark": 6,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "it-math-terms": {
+     "count": 691,
+     "floor": 100,
+     "dropped": {
+      "a mark": 6,
+      "too long": 10,
+      "no label": 736,
+      "a digit": 1,
+      "a duplicate": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pl-math-terms": {
+     "count": 538,
+     "floor": 100,
+     "dropped": {
+      "no label": 889,
+      "a mark": 8,
+      "too long": 6,
+      "a digit": 2,
+      "another script": 1,
+      "a duplicate": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pt-math-terms": {
+     "count": 954,
+     "floor": 100,
+     "dropped": {
+      "a mark": 83,
+      "no label": 377,
+      "too long": 28,
+      "a digit": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ru-math-terms": {
+     "count": 946,
+     "floor": 100,
+     "dropped": {
+      "a mark": 71,
+      "another script": 10,
+      "no label": 410,
+      "too long": 5,
+      "a digit": 2,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "es-math-terms": {
+     "count": 917,
+     "floor": 100,
+     "dropped": {
+      "too long": 38,
+      "a mark": 16,
+      "no label": 468,
+      "a digit": 3,
+      "another script": 2,
+      "an acronym alone": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "tr-math-terms": {
+     "count": 319,
+     "floor": 100,
+     "dropped": {
+      "a digit": 1,
+      "the English name": 1,
+      "no label": 1117,
+      "a mark": 5,
+      "another script": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1319,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 859,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "pt": {
+     "labels": 931,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "fr": {
+     "labels": 998,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 19
+    },
+    "de": {
+     "labels": 882,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 646,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "nl": {
+     "labels": 496,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "pl": {
+     "labels": 508,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "tr": {
+     "labels": 309,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "id": {
+     "labels": 238,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 928,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 478,
+     "of": 1319,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "spacecraft": {
+   "retrieved": "2026-12-22",
+   "items": 5698,
+   "lists": {
+    "en-spacecraft": {
+     "count": 1143,
+     "floor": 100,
+     "dropped": {
+      "a digit": 4441,
+      "too long": 61,
+      "the word filter": 2,
+      "a duplicate": 16,
+      "held": 7,
+      "a mark": 26,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "ar-spacecraft": {
+     "count": 299,
+     "floor": 100,
+     "dropped": {
+      "a digit": 573,
+      "too long": 50,
+      "a mark": 47,
+      "no label": 4701,
+      "another script": 27,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "nl-spacecraft": {
+     "count": 478,
+     "floor": 100,
+     "dropped": {
+      "a digit": 734,
+      "too long": 16,
+      "no label": 4456,
+      "a mark": 6,
+      "a duplicate": 6,
+      "held": 2
+     },
+     "shipped": true
+    },
+    "fr-spacecraft": {
+     "count": 812,
+     "floor": 100,
+     "dropped": {
+      "a digit": 3357,
+      "too long": 43,
+      "no label": 1422,
+      "a duplicate": 8,
+      "held": 4,
+      "a mark": 50,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "de-spacecraft": {
+     "count": 736,
+     "floor": 100,
+     "dropped": {
+      "a digit": 1203,
+      "too long": 30,
+      "no label": 3690,
+      "a mark": 29,
+      "held": 3,
+      "a duplicate": 6,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "id-spacecraft": {
+     "count": 411,
+     "floor": 100,
+     "dropped": {
+      "too long": 25,
+      "a digit": 604,
+      "no label": 4623,
+      "a mark": 29,
+      "held": 2,
+      "a duplicate": 3,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-spacecraft": {
+     "count": 514,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2732,
+      "too long": 25,
+      "a duplicate": 4,
+      "a mark": 11,
+      "no label": 2409,
+      "held": 3
+     },
+     "shipped": true
+    },
+    "pl-spacecraft": {
+     "count": 414,
+     "floor": 100,
+     "dropped": {
+      "a digit": 1047,
+      "too long": 12,
+      "no label": 4209,
+      "a mark": 12,
+      "held": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "pt-spacecraft": {
+     "count": 596,
+     "floor": 100,
+     "dropped": {
+      "a digit": 1346,
+      "a mark": 36,
+      "too long": 33,
+      "no label": 3680,
+      "a duplicate": 6,
+      "held": 1
+     },
+     "shipped": true
+    },
+    "ru-spacecraft": {
+     "count": 330,
+     "floor": 100,
+     "dropped": {
+      "a mark": 53,
+      "a digit": 3895,
+      "another script": 339,
+      "too long": 9,
+      "a duplicate": 3,
+      "no label": 1069
+     },
+     "shipped": true
+    },
+    "es-spacecraft": {
+     "count": 590,
+     "floor": 100,
+     "dropped": {
+      "a digit": 2715,
+      "a mark": 34,
+      "too long": 48,
+      "no label": 2305,
+      "held": 4,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "tr-spacecraft": {
+     "count": 211,
+     "floor": 100,
+     "dropped": {
+      "a digit": 214,
+      "no label": 5251,
+      "too long": 7,
+      "a mark": 12,
+      "held": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1143,
+     "of": 1143,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 543,
+     "of": 1143,
+     "sharedName": 12,
+     "sameAsEnglish": 329
+    },
+    "pt": {
+     "labels": 529,
+     "of": 1143,
+     "sharedName": 21,
+     "sameAsEnglish": 360
+    },
+    "fr": {
+     "labels": 756,
+     "of": 1143,
+     "sharedName": 6,
+     "sameAsEnglish": 528
+    },
+    "de": {
+     "labels": 675,
+     "of": 1143,
+     "sharedName": 9,
+     "sameAsEnglish": 430
+    },
+    "it": {
+     "labels": 474,
+     "of": 1143,
+     "sharedName": 15,
+     "sameAsEnglish": 298
+    },
+    "nl": {
+     "labels": 461,
+     "of": 1143,
+     "sharedName": 17,
+     "sameAsEnglish": 359
+    },
+    "pl": {
+     "labels": 389,
+     "of": 1143,
+     "sharedName": 22,
+     "sameAsEnglish": 234
+    },
+    "tr": {
+     "labels": 199,
+     "of": 1143,
+     "sharedName": 31,
+     "sameAsEnglish": 76
+    },
+    "id": {
+     "labels": 385,
+     "of": 1143,
+     "sharedName": 22,
+     "sameAsEnglish": 265
+    },
+    "ru": {
+     "labels": 311,
+     "of": 1143,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 282,
+     "of": 1143,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
   "mammals": {
    "retrieved": "2026-12-22",
    "items": 13142,

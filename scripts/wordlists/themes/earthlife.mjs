@@ -104,19 +104,19 @@ export default [
   {
     slug: "rocks", family: "science", name: "Rocks", short: "Rocks", about: "kinds of rock",
     select: known("?i wdt:P279+ wd:Q8063 ."),
-    max: 3000, terms: true,
+    max: 3000, oneSmall: true, terms: true,
     facts: { has: { en: "granite" }, not: "quartz" },
   },
   {
     slug: "landforms", family: "science", name: "Landforms", short: "Landforms", about: "kinds of landforms",
     select: known("?i wdt:P279+ wd:Q271669 .", 3),
-    max: 3000, terms: true,
+    max: 3000, oneSmall: true, terms: true,
     facts: { has: { en: "volcano" }, not: "granite" },
   },
   {
     slug: "weather", family: "science", name: "Weather words", short: "Weather", about: "weather words: clouds, winds, rain, and storms",
     select: [known("?i wdt:P279+ wd:Q16332653 ."), known("?i wdt:P279* wd:Q8074 ."), known("?i wdt:P31|wdt:P279 wd:Q8094 ."), known("?i wdt:P279+ wd:Q25257 .")],
-    max: 2000, terms: true,
+    max: 2000, oneSmall: true, terms: true,
     facts: { has: { en: "fog" }, not: "granite" },
   },
   {

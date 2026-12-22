@@ -7186,6 +7186,16 @@
    "id": "Q124373672",
    "label": "pouring concrete",
    "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q11927208",
+   "label": "Jasper from Tortosa",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q108542115",
+   "label": "Sandstone Molieres aus Estavayer",
+   "why": "not a member of the theme, or not its English name"
   }
  ],
  "landforms": [
@@ -7853,6 +7863,41 @@
    "id": "Q132255187",
    "label": "cat islands in Japan",
    "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q846393",
+   "label": "Kitora Tomb",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q2184221",
+   "label": "Oxycocco-Sphagnetea",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q2204129",
+   "label": "Vibro stone column",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q10879219",
+   "label": "Fujimi-zaka",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q13728234",
+   "label": "Sphagnetalia magellanici",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q21282285",
+   "label": "Steppe Geoglyph",
+   "why": "not a member of the theme, or not its English name"
+  },
+  {
+   "id": "Q41597660",
+   "label": "Choo-Ha",
+   "why": "not a member of the theme, or not its English name"
   }
  ],
  "weather": [
@@ -8242,6 +8287,11 @@
    "id": "Q131844097",
    "label": "Permacomputing",
    "why": "not a branch of science"
+  },
+  {
+   "id": "Q529618",
+   "label": "Polizeiwissenschaft",
+   "why": "not a member of the theme, or not its English name"
   }
  ]
 }

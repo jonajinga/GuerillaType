@@ -175,7 +175,7 @@ const ROOTS = [[/oedem/, "edem"], [/oesoph/, "esoph"], [/oestr/, "estr"], [/haem
 const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of ROOTS) w = w.replace(a, b); return w; };
 /* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
 const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
-const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
+const EPONYM = /^(?:theorem|theorems|inequality|lemma|identity|identities|conjecture|formula|equation|equations|algebra|space|spaces|group|groups|number|numbers|function|functions|constant|paradox|transform|integral|series|polynomial|polynomials|matrix|curve|problem|axiom|axioms|effect|distribution|process|graph|surface|tensor|tiling|polyhedron|pentagon|triangle|circle|sphere|solid|scale|unit|units|steel|gold|bronze|alloy|metal|silver|temperature|length|radius|energy|time|law|flask|burner|dish|funnel|tube|apparatus|viscometer|thermometer|calorimeter|crucible|bottle|blue|green|red|violet|yellow|sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
 /* Terms of medicine that are no one's name, found with a false capital
    when the lists were read (release 615), and whole entries written in
    title case. English only; they win over the rules below. */
@@ -201,7 +201,24 @@ const SMALL_TERMS = new Set(`
   spondyloenchondrodysplasia sternopericardiac strabismus subserosa syngnathia taenia taktil taurodontism
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
+/* The same for the sciences: words that are no one's name. */
+for (const w of `lithophysa hypersolvus pozzolan coralline orthoceras veiki sphagnetalia oxycocco-sphagnetea martian-not intra-arc lee roaring lake-effect cyclonic roof edition feminist earth-not shell loop collage tameness scallop omega-categorical corona crank disc pivot seesaw spherical generalized inverse virtually measurable multivariate restricted cocycle equidistribution matrix analytic mixture-space angle-angle optional continuous endemic nominal global endless vapour recoil encircled best-not median discrete semi-thue quadratic round symmetric contracted hidden scatterplot equidissection rectified floret kisrhombille pseudo-deltoidal centroidal tetrahemihexacron hexahemioctacron planigon red-not perfect inline electro-biochemical wetted-wall pill thermal boston-not autosampler homogenizer alumina carbene spinel anthochlor perylene fluorone acetocarmine diarylide azin chlorobactene nigrosene arylide indicaxanthin kumkum turnsole patent-not sap phosphor bismuth gum linear deoxidized nephelometric livestock standard international-not metr`.split(/\s+/).filter((w) => !w.endsWith("-not"))) SMALL_TERMS.add(w);
+/* A kind of thing, small wherever it stands but first ("Horsham stone"). */
+const KIND_TERMS = new Set("marble stone sandstone slate granite travertine conglomerate breccia quartzite limestone schist phyllite roach measures member grit tuff chert wind winds jet wave gloom glory cloud tomb sinkhole face theorem theorems law conjecture inequality equation equations complexity functions transform summation similarity decomposition invertibility limit central mapping master trace unit units scale pressure deficit size rate stratigraphic age crystal rectangle triangle yellow blue green black brown red white earth steel metal bronze babbitt stellations dodecahedron coefficient number numbers constant".split(" "));
 const AS_WRITTEN = {
+  "chandrasekhar limit": "Chandrasekhar limit",
+  "hermite constant": "Hermite constant",
+  "hill tetrahedron": "Hill tetrahedron",
+  "Ferrouranium": "ferrouranium",
+  "Silumin": "silumin",
+  "Morning glory cloud": "morning glory cloud",
+  "chlorophyll A": "chlorophyll a",
+  "chlorophyll B": "chlorophyll b",
+  "chlorophyll C": "chlorophyll c",
+  "chlorophyll D": "chlorophyll d",
+  "chlorophyll F": "chlorophyll f",
+  "Meso-zeaxanthin": "meso-zeaxanthin",
+  "Actinoform cloud": "actinoform cloud",
   "Emergency Bandage": "emergency bandage",
   "Surgical Stapler": "surgical stapler",
   "Middle Ear Implant": "middle ear implant",
@@ -277,7 +294,7 @@ export function evenCase(out, theme, lang) {
   if (lang === "en" && theme.terms) {
     const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
     const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
-    const settled = (w) => AS_WRITTEN[w] || w.split(" ").map((x) => (SMALL_TERMS.has(x.toLowerCase()) ? x.toLowerCase() : x)).join(" ");
+    const settled = (w) => AS_WRITTEN[w] || (theme.oneSmall && /^\p{Lu}\p{Ll}+$/u.test(w) && w.toLowerCase()) || w.split(" ").map((x, i) => (SMALL_TERMS.has(x.toLowerCase()) || (i && theme.family !== "medicine" && KIND_TERMS.has(x.toLowerCase())) ? x.toLowerCase() : x)).join(" ");
     return out.map((e) => {
       const src = e.word.split(/([ -])/);
       /* A capital before another name is a name's ("Grey Turner's sign"),
