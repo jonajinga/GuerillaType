@@ -12,7 +12,8 @@
      short      the name on a link preview's chip (with " (es)" for
                 another language), at most 22 characters.
      about      what the words are, for the summary ("chemical elements").
-     select     the SPARQL body. It binds ?i (the item) and ?s (its
+     select     the SPARQL body, or a list of them joined, for a field
+                too large for one. It binds ?i (the item) and ?s (its
                 sitelinks: how many Wikipedias have an article on it),
                 and may bind ?n (a fixed order), ?sym (a symbol) and
                 ?taxon (a taxon's Latin name).
@@ -20,8 +21,10 @@
                 puts the best-known entries at the head.
      closed     the size of a closed set. The English list must hold all
                 of it; another language at least CLOSED_SHARE of it.
-     max        the most entries a list keeps (plan, section 7: 5,000 at
-                most for a theme).
+     max        the most entries a list keeps: the whole field, best
+                known first (owner, December 22, 2026), 5,000 for most
+                themes and 10,000 where a field truly has them. The site
+                offers the first 300 as the best known.
      marks      characters besides letters, spaces, hyphens and
                 apostrophes a label may hold ("C++", "C#").
      minLetters the fewest letters an entry may have (2 unless set).
@@ -57,7 +60,7 @@ export const FAMILIES = [["science", "Science"], ["nature", "Living things"], ["
 
 /* A theme's scientific names are one more list on its page, by this id
    and in no language but Latin's letters. */
-export const SCIENTIFIC = { code: "sci", name: "Scientific names", max: 1000 };
+export const SCIENTIFIC = { code: "sci", name: "Scientific names", max: 10000 };
 export const MIN = 100;          // a list's floor (plan, section 7)
 export const CLOSED_MIN = 40;    // the floor for a closed set (question 10)
 export const CLOSED_SHARE = 0.7; // another language keeps a closed set at 70 percent (section 5.4)
