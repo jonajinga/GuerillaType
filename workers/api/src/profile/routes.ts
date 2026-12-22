@@ -315,7 +315,7 @@ export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: bo
   if (out.keyboard && !may.has(out.keyboard)) delete out.keyboard;
   if (out.build && !out.build.parts.every((id) => may.has(id))) {
     /* Cleaned again, so a light that came with a part goes with it. */
-    const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, partOf as (id: string) => { kind: string } | null);
+    const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, pieceOf as (id: string) => { kind: string } | null);
     if (build) out.build = build; else delete out.build;
   }
   if (out.quarters && inRoom.some((id) => !may.has(id))) {
