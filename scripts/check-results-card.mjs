@@ -666,7 +666,7 @@ for (const size of [
   const dr = await firstAction("/practice/?mode=words&words=10&drill=home-row");
   chk(dr && dr.label === "Next drill" && dr.repeats === 1, "I. a finished drill's is Next drill, with Drill again beside it", JSON.stringify(dr));
   const le = await firstAction("/practice/?lesson=1");
-  chk(le && (le.label === "New words" || (le.label === "Repeat" && le.repeats === 1)), "I. a lesson's is New words (or Repeat, alone, for a lesson that sets its text)", JSON.stringify(le));
+  chk(le && le.label === "Next lesson" && le.tag === "A" && /[?&]lesson=\d+/.test(le.href || "") && le.repeats === 1, "I. a passed lesson's is Next lesson, with Repeat beside it", JSON.stringify(le));
   const w = await firstAction("/practice/?mode=words&words=10");
   chk(w && w.label === "Next test", "I. a words test's is still Next test", JSON.stringify(w));
   await ctx.close();

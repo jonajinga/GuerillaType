@@ -6777,6 +6777,21 @@ function renderResults(r) {
     return at ? { label: at[0], href: `${at[1]}${encodeURIComponent(pick.id)}/`, tip: at[2] } : null;
   }
 
+  /* What follows a lesson that was passed, or a review: the course's next
+     step, as the card's first action. Null for a lesson not passed, a
+     failed run, the last lesson and anything else. */
+  function lessonStep() {
+    if (r.failed || !state._course) return null;
+    const review = state._reviewAfter != null;
+    const from = review ? state._reviewAfter : state.lessonId;
+    if (from == null || (!review && !r.lessonPassed)) return null;
+    const next = nextInCourse(from, state._course);
+    if (next == null) return null;
+    return !review && reviewAfter(from, state._course)
+      ? { icon: ICONS.next, label: "Review", tip: "A short review of the keys so far, before the next lesson.", href: `/practice/?review=${from}`, id: "tt-review", cleared: true }
+      : { icon: ICONS.next, label: "Next lesson", tip: "Move on to the next lesson in the course.", href: `/practice/?lesson=${next}`, id: "tt-next-lesson", cleared: true };
+  }
+
   function nextAction() {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
@@ -6788,6 +6803,11 @@ function renderResults(r) {
        request of December 13, 2026). */
     if (activeChallenge && r._challenge && r._challenge.passed) return { icon: ICONS.next, label: "Next challenge", tip: "Move on to the next challenge in the list.", attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"`, cleared: true };
     if (activeChallenge) return fresh("Try again", "Take the same challenge again.");
+    /* Passed, a lesson does the same: the next lesson, or the review that
+       comes before it (engine/course.js, reviewAfter), takes the first
+       place and Enter, and so does the lesson after a review. */
+    const upNext = lessonStep();
+    if (upNext) return upNext;
     if (state.lessonId) {
       return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
     }
@@ -6952,18 +6972,20 @@ function renderResults(r) {
     }
   } else {
     const nx = nextAction();
-    row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));
+    row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `${nx.id ? `id="${nx.id}" ` : ""}href="${nx.href}"` : nx.attrs }, nx.tip, true));
     if (!ranked && !nx.repeat) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
     const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
     if (state.lessonId) {
       /* Every REVIEW_EVERY lessons, a review comes first (release 247;
          engine/course.js). */
-      if (nextLesson != null && reviewAfter(state.lessonId, state._course)) row.push(wrap(ICONS.skip, "Review", { tag: "a", attrs: `id="tt-review" href="/practice/?review=${state.lessonId}"` }, "A short review of the keys so far, before the next lesson."));
+      if (nx.cleared) { if (!lessonSetsText(state._lesson)) row.push(wrap(ICONS.repeat, "New words", { attrs: restartAttrs }, "The same lesson again, with new words.")); }
+      else if (nextLesson != null && reviewAfter(state.lessonId, state._course)) row.push(wrap(ICONS.skip, "Review", { tag: "a", attrs: `id="tt-review" href="/practice/?review=${state.lessonId}"` }, "A short review of the keys so far, before the next lesson."));
       else if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state._reviewAfter != null) {
       const after = state._course ? nextInCourse(state._reviewAfter, state._course) : null;
-      if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
+      if (nx.cleared) row.push(wrap(ICONS.repeat, "New words", { attrs: restartAttrs }, "Another review of the same keys, with new words."));
+      else if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state.drillId) {
       if (nx.cleared) row.push(wrap(ICONS.repeat, "Drill again", { attrs: restartAttrs }, "The same drill again, in a new order."));

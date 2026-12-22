@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA: the next lesson comes first (2026-12-22)
+
+- After a passed lesson the card's first button, and Enter, is Next lesson, as the next challenge and the next drill have been since December 13 (practice-boot.js, lessonStep). A fifth lesson leads with Review, and a finished review leads with Next lesson. Repeat stands where Next stood, and New words follows it for a lesson that draws its text. A lesson not passed is offered again first, as before.
+- The lessons page has one line for a Latin layout with a letter somewhere other than QWERTY has it (src/_data/course.js, offQwerty, worked out from the layouts themselves): "The course follows QWERTY. Training suits your layout." It is shown by the line after the list, before the page is drawn, so nothing moves.
+- check-course holds the order of the buttons after a pass, a miss, a fifth lesson and a review, Enter on a pass, and the line on four layouts. check-results-card's first action of a passed lesson is now Next lesson. The guide's Lessons and Passing a lesson follow.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
