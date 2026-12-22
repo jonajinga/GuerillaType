@@ -10,3 +10,4 @@ labels: [typing-test, library]
 - New: Favorite a word list behind its information button. Your favorites and the five lists you typed last lead the word lists page and Find a list.
 - Better: Find a list shows every list in the language you choose, by family, before you type a word. It is in Settings too.
 - Fixed: The themed lists in Arabic now run right to left in the test, as they should have from the start.
+- Fixed: Every list whose name states a size now holds that many words. English 50k was 104 short and English 20k was 17 short, and six lists in other languages were short by one to nine.
