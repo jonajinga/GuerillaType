@@ -1,6 +1,6 @@
 <h2 id="word-lists">Word lists</h2>
 
-A word list is the set of words a time or words test draws from. You choose one in Options.
+A word list is the set of words a time or words test draws from: words in English, in another language such as French, or in a programming language such as Python. You choose one in Options.
 
 ### How to choose one
 
@@ -26,10 +26,6 @@ Each list gives the same share of the words, however long it is, so five thousan
 **Save as a mix** keeps the lists under a name, at the top of **Find a list**. **Change** beside a saved mix lets you rename it, check other lists, delete it, or copy a link to it. The link holds the lists and not the name. A mix with a word list of your own cannot be shared.
 
 A mix is a setup of its own. The same lists keep the same [personal bests](/guide/personal-bests/), in whatever order you choose them, apart from those of each list. Ranked runs keep their own fixed words. When the lists are typed in two alphabets, such as Latin and Arabic letters, the bar says so, since you will change keyboards as you type.
-
-### Words in another language, or in code
-
-You can type words in French, German, Spanish, and many other languages, and words from a programming language, such as Python or JavaScript. Both are word lists, in the groups Other languages and Code and drills.
 
 ### The lists
 

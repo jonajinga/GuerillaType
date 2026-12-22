@@ -135,7 +135,7 @@ export default [
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
-      { id: "sprint", key: "stars-sprint", label: "Sprint", line: "60 seconds and no lives. Shoot down as many as you can; one that reaches your ship breaks your combo." },
+      { id: "sprint", key: "stars-sprint", label: "Sprint", line: "60 seconds and no lives. As soon as one is gone the next comes; one that reaches your ship breaks your combo." },
     ],
     aliases: {},
     howto: [
@@ -143,7 +143,7 @@ export default [
       "Each right key fires a shot, and the last letter destroys the asteroid. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of an asteroid and pick another.",
       "A word of seven letters or more is a big asteroid. Destroyed, it usually splits into two smaller ones that each carry part of the word.",
       "Each asteroid scores 10 points a letter, times your combo: 1.5 from 5 in a row, 2 from 10, 3 from 20.",
-      "Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last. Your missed words from tests come up too.",
+      "Words get longer every 20 seconds, and asteroids move faster the longer you last. In Classic they also come more often. Your missed words from tests come up too.",
     ],
   },
   {

@@ -112,6 +112,15 @@
 .gx-strip__mark{position:absolute;left:calc(var(--x) * 100%);bottom:-5px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
 .gx-strip__cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-4);margin-top:var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
 .gx-strip__key{display:inline-block;width:9px;height:9px;margin-right:.4em;border-radius:50%;background:var(--bad)}
+/* Typing Race: both places against the time. */
+.gx-chase{max-width:32rem;margin:0 auto var(--space-4)}
+.gx-chase__svg{display:block;width:100%;height:112px;overflow:visible;border-bottom:1px solid var(--rule)}
+.gx-chase__svg path{fill:none;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.gx-chase__you{stroke:var(--fg-0)}
+.gx-chase__ghost{stroke:var(--fg-2);stroke-dasharray:5 5}
+.gx-chase__who{display:inline-flex;align-items:center;gap:.45em}
+.gx-chase__who::before{content:"";width:22px;border-top:3px solid var(--fg-0)}
+.gx-chase__who--ghost::before{border-top:3px dashed var(--fg-2)}
 @media (forced-colors:active){.gx-strip__bar,.gx-strip__mark,.gx-strip__key{forced-color-adjust:none;background:CanvasText}}
 
 /* ── The arena: fixed to the visible screen while a round is up ── */
@@ -251,6 +260,12 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-typed--tape{padding:0;position:relative}
 .gx-tape__win{flex:0 0 auto;width:calc(var(--gx-cell, 14px) * var(--gx-cols, 20));margin:0 auto;overflow:hidden}
 .gx-tape{display:flex;white-space:pre;font-size:var(--gx-tape,22px);will-change:transform}
+/* A phone: three lines, the current one in the middle. */
+.gx-typed--lines{height:calc(var(--gx-lh, 34px) * 3 + 4px)}
+.gx-typed--lines .gx-tape__win{height:calc(var(--gx-lh, 34px) * 3)}
+.gx-typed--lines .gx-tape{display:block;transition:transform .12s ease-out}
+.gx-tape__line{display:flex;align-items:center;height:var(--gx-lh, 34px)}
+.gx[data-reduced] .gx-typed--lines .gx-tape,:root[data-motion="off"] .gx-typed--lines .gx-tape{transition:none}
 .gx-tape__c{flex:0 0 var(--gx-cell, 14px);width:var(--gx-cell, 14px);text-align:center;color:var(--fg-2)}
 .gx-tape__c.is-done{color:var(--fg-0)}
 .gx-tape__c.is-cur{color:var(--fg-0);box-shadow:inset 0 -3px 0 var(--fg-0)}

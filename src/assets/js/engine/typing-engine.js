@@ -637,6 +637,9 @@ export class TypingEngine {
     this.targetArr = Array.from(this.target);
     this._credStale = true;
     this.wl = this.lineUp ? this._newLine() : null;
+    this._aim = [];
+    this._aimBack = false;
+    this._aimMarks = [];
     this.typed = [];
     this.cursor = 0;
     this.keylog = [];
@@ -996,6 +999,7 @@ export class TypingEngine {
          key, an "é" typed as "e" of the e key (engine/plain-keys.js). */
       const k = (c) => keyFor(c, this.plainLetters);
       this.adaptive.onChar(k(prev), k(expected), correct, keyMs, k(prev2));
+      if (this.adaptive.onKey) this.adaptive.onKey(k(expected), correct, keyMs);
     }
 
     this.typed[this.cursor] = { ch, correct, extras, ts, keyMs };
@@ -1131,10 +1135,12 @@ export class TypingEngine {
     if (this.typed.length > this.cursor) this.typed.length = this.cursor;
     const good = r.ok && !r.missed;
     if (r.ok) this.onCorrect(ch, r.at);
-    else {
-      this._erroredCursorSet.add(r.at);
-      this.onError(ch, this.targetArr[r.at], r.at);
-    }
+    else this.onError(ch, this.targetArr[r.at], r.at);
+    this._markWrong(r);
+    const keyMs = ts - lastTs;
+    this._aim.push({ at: r.at, ch, ok: good, ms: keyMs, kind: r.kind, missed: !!r.missed });
+    if (this.adaptive && this.adaptive.onKey) this.adaptive.onKey(keyFor(this.targetArr[r.at], this.plainLetters), good, keyMs);
+    if (r.kind === "space" || r.kind === "early" || r.kind === "joined" || r.kind === "parted") this._feedWord(r);
     let wordWpm = -1;
     if (r.kind === "space") {
       let letters = 0;
@@ -1157,8 +1163,110 @@ export class TypingEngine {
        left with a mistake in it. */
     if (this.difficulty !== "normal" && (r.kind === "early" || r.kind === "joined" || r.kind === "parted")) { this.fail(this.difficulty); return; }
     if (this._judge(good, wordWpm, ts)) return;
-    this._keyMs = ts - lastTs;
     this._afterKey();
+  }
+
+  /* The words that need practice are read from the places where a wrong
+     key fell, whether or not it was fixed. A letter too many belongs to
+     the word it follows, so it is marked on that word's last letter; and
+     a mark set by a key the look-back then found another place for comes
+     off again: the word it stood on was not typed wrong. A space missed,
+     or pressed twice, is no word's mistake. */
+  _markWrong(r) {
+    const set = this._erroredCursorSet;
+    const put = (i) => { if (i >= 0 && !set.has(i)) { set.add(i); this._aimMarks.push(i); } };
+    if (r.kind === "joined" || r.kind === "parted") {
+      for (const i of this._aimMarks) set.delete(i);
+      const [a, b] = r.kind === "joined" ? [r.at + 1, Math.min(r.end, this.targetArr.length)] : r.turn.places;
+      this._aimMarks = [];
+      for (let i = a; i < b; i++) { const x = this.typed[i]; if (x && !x.correct) set.add(i); }
+      if (r.turn.spoils !== undefined) set.add(r.turn.spoils);
+      return;
+    }
+    if (r.missed) put(r.at - 1);
+    if (!r.ok) {
+      if (r.kind === "extra") put(r.at - 1);
+      else if (r.kind !== "lead") put(r.at);
+    }
+    if (r.kind === "extra") return;
+    /* Only the marks of the word in hand can come off. */
+    if (r.kind === "space" || r.kind === "early") this._aimMarks = [];
+  }
+
+  /* The adaptive model learns a word at a time here, when its space
+     falls: only then is it known which letter each key was meant for. One
+     letter too many or too few puts the rest of the word a place off, and
+     counted a key at a time every one of those letters would be blamed.
+     A word that was gone back into is counted by its places, as ever. */
+  _feedWord(r) {
+    const aim = this._aim, back = this._aimBack, wl = this.wl, arr = this.targetArr;
+    this._aim = [];
+    this._aimBack = false;
+    if (!this.adaptive || !this.adaptive.onChar) return;
+    const k = (c) => keyFor(c, this.plainLetters);
+    const say = (i, ok, ms) => {
+      if (i < 0 || i >= arr.length) return;
+      this.adaptive.onChar(i > 0 ? k(arr[i - 1]) : null, k(arr[i]), ok, ms, i > 1 ? k(arr[i - 2]) : null);
+    };
+    const closing = r ? aim[aim.length - 1] : null;
+    const keys = r ? aim.slice(0, -1) : aim;
+    for (const x of keys) if (x.kind === "lead") say(x.at - 1, false, x.ms);
+    const letters = keys.filter((x) => x.kind === "key");
+    const extras = keys.filter((x) => x.kind === "extra");
+    if (r && !back && r.kind === "parted") {
+      const t = r.turn, own = letters.concat(extras);
+      let n = 0;
+      for (let i = t.places[0]; i < t.places[1] && n < own.length; i++) {
+        const x = this.typed[i];
+        if (x && x.ch !== " " && x.ch !== "") say(i, x.correct, own[n++].ms);
+      }
+      say(t.end, true, closing.ms);
+      return;
+    }
+    const end = r ? (r.kind === "joined" ? r.at : r.end) : wl.cursor;
+    const s = wl.start(end);
+    /* The word's own keys, read against its letters with one slip in them. */
+    const own = r && r.kind === "joined" ? letters : letters.concat(extras);
+    const places = [];
+    for (let i = s; i < end; i++) if (!(wl.free && wl.free(arr[i]))) places.push(i);
+    const drift = r && !back && own.some((x) => !x.ok) && own.length !== places.length && !own.some((x) => x.missed);
+    const fit = drift ? wl.fits(own.map((x) => x.ch), places) : null;
+    let whole = false;
+    if (fit) {
+      whole = true;
+      let n = 0;
+      if (own.length > places.length) {
+        const a = fit.at;
+        say(a < places.length ? places[a] : end, false, own[a].ms);
+        places.forEach((i, q) => say(i, true, own[q < a ? q : q + 1].ms));
+      } else {
+        places.forEach((i, q) => {
+          if (q === fit.at) say(i, false, (own[n] || closing).ms);
+          else say(i, true, own[n++].ms);
+        });
+      }
+    } else {
+      for (const x of letters) { if (x.missed) say(x.at - 1, false, x.ms); say(x.at, x.missed ? true : x.ok, x.ms); }
+      if (extras.length && !(r && r.kind === "joined")) say(end, false, extras[0].ms);
+    }
+    if (!r) return;
+    if (r.kind === "early") { say(whole ? r.end : r.at, whole, closing.ms); return; }
+    if (r.kind === "space") { say(r.end, !r.missed, closing.ms); return; }
+    /* Joined: the space between was missed, or another key struck for it;
+       the letters after it were the next word's. */
+    const more = r.end >= arr.length && closing.at === r.at ? extras.concat(closing) : extras;
+    if (more.length) say(r.at, false, more[0].ms);
+    if (!back) {
+      const sub = !!(this.typed[r.at] && this.typed[r.at].ch);
+      let n = sub ? 1 : 0;
+      for (let i = r.at + 1; i < Math.min(r.end, arr.length) && n < more.length; i++) {
+        const x = this.typed[i];
+        if (!x || x.ch === "" || (wl.free && wl.free(arr[i]))) continue;
+        if (n > 0 || sub) say(i, x.correct, more[n].ms);
+        n++;
+      }
+    }
+    if (r.end < arr.length) say(r.end, true, closing.ms);
   }
 
   /* Opposite-hand Shift: was this capital typed without the Shift on
@@ -1413,6 +1521,7 @@ export class TypingEngine {
     this.lastKeyTs = ts;
     this._klog(wholeWord ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
     if (this.wl) {
+      this._aimBack = true;
       this.wl.back(wholeWord);
       this.cursor = this.wl.cursor;
       this.correctKeys = this.wl.right;
@@ -1862,6 +1971,8 @@ export class TypingEngine {
        out of text" from "they stopped here", which are different
        endings and look different on screen. */
     if (this._stopped) this._klog(MARK_END, endTs);
+    /* The keys of the word the run ended in. */
+    if (this.wl && this._aim.length) this._feedWord(null);
     const w = netWpm(this.creditedChars(), ms);
     /* Raw counts every key, and the marks Skip punctuation cleared for
        one, so raw is never below speed (release 241). */

@@ -217,6 +217,16 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
        ranked board's text allows; the column is NOT NULL, so 0. */
     consistency: round2(v.consistency ?? 0), ms: Math.round(v.ms),
   };
+  /* A long fact typed in other words than this Worker's (December 22,
+     2026, when five facts of space-1 were corrected on their live board).
+     The page checks a run against its own text before it sends it, so a
+     run it found whole and this replay does not was typed on a page from
+     before the change. It is an error with its own sentence, which a page
+     of any age prints; a reason code would be news to an old one. */
+  const otherText = () => {
+    if (spec.list === "fact") throw new HttpError(409, "old_text", "It was typed on a page from another version of the site. Reload the page and type it again.");
+  };
+  if (v.flags.some((f) => f === "short" || f === "overrun" || f === "accuracy")) otherText();
   if (v.flags.length) return refuse(reasonFor(v.flags), v.flags, computed);
 
   const c = body.claimed as Record<string, unknown>;
@@ -229,6 +239,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     if (cms! < d - judge.timeShortMs) return refuse("short", [], computed);
     if (cms! > d + judge.verify.overtimeMs) return refuse("mismatch", [], computed);
   } else if (Math.abs(cms! - v.ms) > judge.wordsMsTolerance) {
+    otherText();
     return refuse("mismatch", [], computed);
   }
   /* Speed counts whole words from release 561; a page loaded before that
@@ -236,6 +247,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
      and the board always shows this replay's whole-word speed. */
   const wpmOff = Math.min(Math.abs(cw! - v.wpm), Math.abs(cw! - (("charsWpm" in v ? v.charsWpm : undefined) ?? v.wpm)));
   if (wpmOff > judge.claimTolerance || Math.abs(cr! - v.raw) > judge.claimTolerance || Math.abs(ca! - v.acc) > judge.claimTolerance) {
+    otherText();
     return refuse("mismatch", [], computed);
   }
   // A run cannot have taken longer than the ticket has existed.
