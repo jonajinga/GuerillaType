@@ -2324,7 +2324,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-21T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-584' AND title = 'The You page, plainer' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'problems', 'Your picture keeps your latest choice', 'When you change what your picture wears and then change it again quickly, it now always shows the last thing you chose.', 'live', '["profiles"]', NULL, NULL, 'release-586', 0, NULL, NULL, '2026-12-21T12:00:00.000Z', '2026-12-21T12:00:00.000Z'
+  SELECT 'problems', 'Your picture keeps your latest choice', 'When you change what your picture wears and then change it again quickly, it now always shows the last thing you chose. On a phone, the typing page no longer scrolls up and down for a moment while it loads.', 'live', '["profiles","typing-test"]', NULL, NULL, 'release-586', 0, NULL, NULL, '2026-12-21T12:00:00.000Z', '2026-12-21T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-586' AND title = 'Your picture keeps your latest choice');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-21T12:00:00.000Z' FROM board_posts

@@ -18,7 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release 586: fewer picture files (2026-12-21)
+## Release 587: fewer picture files (2026-12-21)
 
 - Toward Cloudflare Pages' 20,000 files: the accounts build goes from 17,887 to 17,193 (694 fewer).
 - The background pictures keep their wide and tall AVIF alone: the 231 wide JPEGs, for browsers without AVIF, are gone. Such a browser shows the theme's own background: a picture that fails is hidden, on the first paint and after, and a look saved before names the JPEG, so the first paint asks for the AVIF instead.
