@@ -138,9 +138,10 @@ console.log("## A. The account service");
   chk(/"open_duel_more", "live_duel", "welcome"/.test(read("workers/api/src/social/inbox.ts")), "live_duel is one of the inbox's kinds");
   chk(/recordResult\(this\.env, \{/.test(room0) && /kind: "duel"/.test(room0), "a finished live duel between two signed-in people goes into the duel record, where the room writes its results");
   chk(/replay/i.test(rt) && /checkedRun\(/.test(rt) && !/checkedRun/.test(read("workers/api/src/live/room.ts").replace(/\/\*[\s\S]*?\*\//g, "")), "the replay runs in the Worker (checkedRun) and never in the room");
-  const room = room0;
+  /* The room and what it stands on, which it shares with the games' rooms. */
+  const room = room0 + read("workers/api/src/rooms/base.ts");
   chk(!/setInterval|setTimeout/.test(room.replace(/\/\*[\s\S]*?\*\//g, "")) && (room.match(/setAlarm\(/g) || []).length >= 1, "the room starts no timer: only the one alarm B11 and B14 name");
-  chk(/acceptWebSocket\(/.test(room) && /webSocketMessage\(/.test(room) && /webSocketClose\(/.test(room), "the room uses the Hibernation API");
+  chk(/acceptWebSocket\(/.test(room) && /webSocketMessage\(/.test(room) && /webSocketClose\(/.test(room) && /class RaceRoom extends RoomBase/.test(room0), "the room uses the Hibernation API, by the base it stands on");
   const sweep = read("workers/api/src/sweep.ts");
   chk(/sweepLive\(env\)/.test(sweep), "the hourly sweep clears 30-day-old results");
   const migs = readdirSync(join(ROOT, "workers/api/migrations")).filter((f) => f.endsWith(".sql")).sort();
