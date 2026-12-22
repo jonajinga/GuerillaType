@@ -334,7 +334,7 @@ console.log("\n## A1. The build a profile carries (release K7)");
   const pb = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/public-build.js")).href);
   const pt = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/parts.js")).href);
   const prefs = { keyboard: { active: "b2", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }, { id: "b2", name: "Sprint", parts: ["keyboard-caps-navy", "keyboard-case-silver", "keyboard-voice-deep"], settings: { feel: "clicky", form: "split" } }] } };
-  const got = pb.publicBuildOf(prefs, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.partOf);
+  const got = pb.publicBuildOf(prefs.keyboard, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.pieceOf);
   chk(JSON.stringify(got) === JSON.stringify({ name: "Sprint", settings: { form: "split", feel: "clicky" }, parts: ["keyboard-caps-navy", "keyboard-voice-deep"] }), "only the active build, with only the parts the person owns", JSON.stringify(got));
   chk(pb.publicBuildOf({}, new Set(), pt.partOf) === null, "a person who has made no build shows none");
   chk(pb.cleanPublicBuild({ name: "Typed by hand", settings: {}, parts: [] }, pt.partOf) === null, "a name that is not on the site's list is no build: nothing typed can show");
