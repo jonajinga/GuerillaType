@@ -292,6 +292,9 @@ const BOTH_BUILDS = ["race-first-frame", "pd-year", "texts-remove", "texts-organ
   /* The reading data's one base (lib/data-origin.js): each build names it
      on every page and holds its version to its own data files. */
   "r2-data",
+  /* The information buttons of the pages only the build with accounts has
+     (/race/, the leaderboards), and the guide's sections for them. */
+  "info-sheets",
   /* The tour has steps only with accounts (release 120). */
   "tour",
   /* Ask the guide (plans/live-help.md, L1): the button, the panel and
