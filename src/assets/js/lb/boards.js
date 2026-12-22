@@ -19,6 +19,7 @@
 
 import { BOARDS, boardSpec, boardPlainLetters, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
+import { FACT_BATCHES, FACT_BOARDS } from "../engine/ranked-facts/batches.js";
 import { verifyRun } from "../engine/verify.js";
 import {
   buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
@@ -32,7 +33,7 @@ import { shownAccuracy } from "../util/number-look.js";
 export const TEST_GROUPS = [
   ["Time", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600"]],
   ["Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
-  ["Texts", ["quote-short", "quote-medium", "quote-long", "dialogue-short", "dialogue-medium", "dialogue-long", "fact-space-1", "song", "daily", "weekly", "year"]],
+  ["Texts", ["quote-short", "quote-medium", "quote-long", "dialogue-short", "dialogue-medium", "dialogue-long", ...FACT_BOARDS, "song", "daily", "weekly", "year"]],
   ["Other", ["time-60-pn", ...CODE_LISTS.map((c) => `code-${c}`)]],
 ];
 /* Every run, in that order. */
@@ -51,7 +52,7 @@ export const HUB_GROUPS = [
   ["words", "Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
   ["quotes", "Quotes", ["quote-short", "quote-medium", "quote-long"]],
   ["dialogue", "Dialogue", ["dialogue-short", "dialogue-medium", "dialogue-long"]],
-  ["longfacts", "Long facts", ["fact-space-1"]],
+  ["longfacts", "Long facts", FACT_BOARDS],
   ["songs", "Songs", ["song"]],
   ["code", "Code", CODE_LISTS.map((c) => `code-${c}`)],
   /* Release 88: two boards that are not of one test. Time typed counts
@@ -108,7 +109,7 @@ const NAMES = {
   "dialogue-long": { short: "Long dialogue", long: "Long dialogue" },
   /* A long facts board is named for its batch's topic: "Space" under the
      kind's own heading, "Long facts, space" wherever it stands alone. */
-  "fact-space-1": { short: "Long facts, space", long: "Long facts, space", option: "Space" },
+  ...Object.fromEntries(FACT_BATCHES.map(([batch, name]) => [`fact-${batch}`, { short: `Long facts, ${name.toLowerCase()}`, long: `Long facts, ${name.toLowerCase()}`, option: name }])),
   "song": { short: "Songs", long: "Songs" },
   "daily": { short: "Daily", long: "Daily 50 words" },
   "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
