@@ -1728,7 +1728,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
-  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [];
+  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [], wrongBack = [];
   let items = 0, guidePages = 0;
   for (const u of pages) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
@@ -1739,8 +1739,13 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const named = panelItems.some((i) => i.href === u);
     /* A group's page of Settings (release 128) has its own way back,
        Settings at its top, and no breadcrumb (navigation.js, parentOf).
-       So do the pages under Your texts (release 487). */
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" ? { href: m[1], label: index.get(m[1]) } : null;
+       So do the pages under Your texts (release 487), and the vote's page
+       (release 633), whose one link back, over its title, is held here. */
+    if (u === "/board/vote/") {
+      const backs = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((l) => /\bpage-title__back\b/.test(attr(l[1], "class") || ""));
+      if (!(backs.length === 1 && attr(backs[0][1], "href") === "/board/" && text(backs[0][2]) === index.get("/board/"))) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
+    }
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && u !== "/board/vote/" ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];
@@ -1779,6 +1784,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   chk(items > 1500 && pages.length > items, "I. the item pages and the rest were read (sanity)", `${items} item pages of ${pages.length}`);
   chk(wrongItem.length === 0, "I. every item page has one link back, to its collection, named as the menu names it", wrongItem.slice(0, 4).join(" | "));
+  chk(wrongBack.length === 0, "I. the vote's page has one link back over its title, to Feedback, named as the menu names it", wrongBack.join(" | "));
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));
