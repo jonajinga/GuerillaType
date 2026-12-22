@@ -674,6 +674,16 @@
 /quotes/q-epictetus-two-ears/ /quotes/?gone=1 301
 # End of the removed quotes.
 
+# Four poems were listed twice (December 22, 2026): the shorter address goes to the one kept.
+/poetry/po-shakespeare-18 /poetry/p-shakespeare-sonnet-18/ 301
+/poetry/po-shakespeare-18/ /poetry/p-shakespeare-sonnet-18/ 301
+/poetry/po-poe-raven /poetry/p-poe-raven-excerpt/ 301
+/poetry/po-poe-raven/ /poetry/p-poe-raven-excerpt/ 301
+/poetry/po-shakespeare-29 /poetry/p-shakespeare-sonnet-29/ 301
+/poetry/po-shakespeare-29/ /poetry/p-shakespeare-sonnet-29/ 301
+/poetry/po-tennyson-ulysses /poetry/p-tennyson-ulysses-excerpt/ 301
+/poetry/po-tennyson-ulysses/ /poetry/p-tennyson-ulysses-excerpt/ 301
+
 # Games retired on November 8, 2026 (notes/games-review.md): six game
 # pages that did not teach typing, could not be played on a phone, or
 # repeated another page. Their personal bests stay in each profile.
@@ -725,8 +735,8 @@
 /quotes/q-unexamined-life-1/ /read/?quote=q-unexamined-life-1 301
 /quotes/q-trail-1 /read/?quote=q-trail-1 301
 /quotes/q-trail-1/ /read/?quote=q-trail-1 301
-/quotes/q-rising-1 /read/?quote=q-rising-1 301
-/quotes/q-rising-1/ /read/?quote=q-rising-1 301
+/quotes/q-rising-1 /quotes/?gone=1 301
+/quotes/q-rising-1/ /quotes/?gone=1 301
 /quotes/q-shoulders-giants-1 /read/?quote=q-shoulders-giants-1 301
 /quotes/q-shoulders-giants-1/ /read/?quote=q-shoulders-giants-1 301
 /quotes/q-hamlet /read/?quote=q-hamlet 301
@@ -749,8 +759,8 @@
 /quotes/q-wilde-stars/ /read/?quote=q-wilde-stars 301
 /quotes/q-wilde-experience /read/?quote=q-wilde-experience 301
 /quotes/q-wilde-experience/ /read/?quote=q-wilde-experience 301
-/quotes/q-wilde-nothing-prepare /read/?quote=q-wilde-nothing-prepare 301
-/quotes/q-wilde-nothing-prepare/ /read/?quote=q-wilde-nothing-prepare 301
+/quotes/q-wilde-nothing-prepare /quotes/?gone=1 301
+/quotes/q-wilde-nothing-prepare/ /quotes/?gone=1 301
 /quotes/q-emerson-friend /read/?quote=q-emerson-friend 301
 /quotes/q-emerson-friend/ /read/?quote=q-emerson-friend 301
 /quotes/q-emerson-trust /read/?quote=q-emerson-trust 301
@@ -1001,8 +1011,8 @@
 /quotes/q-plato-be-kind-for-everyone-you-meet-is-fightin/ /read/?quote=q-plato-be-kind-for-everyone-you-meet-is-fightin 301
 /quotes/q-aristotle-the-educated-differ-from-the-uneducated- /read/?quote=q-aristotle-the-educated-differ-from-the-uneducated- 301
 /quotes/q-aristotle-the-educated-differ-from-the-uneducated-/ /read/?quote=q-aristotle-the-educated-differ-from-the-uneducated- 301
-/quotes/q-aristotle-quality-is-not-an-act-it-is-a-habit /read/?quote=q-aristotle-quality-is-not-an-act-it-is-a-habit 301
-/quotes/q-aristotle-quality-is-not-an-act-it-is-a-habit/ /read/?quote=q-aristotle-quality-is-not-an-act-it-is-a-habit 301
+/quotes/q-aristotle-quality-is-not-an-act-it-is-a-habit /quotes/?gone=1 301
+/quotes/q-aristotle-quality-is-not-an-act-it-is-a-habit/ /quotes/?gone=1 301
 /quotes/q-william-shakespeare-some-are-born-great-some-achieve-greatne /read/?quote=q-william-shakespeare-some-are-born-great-some-achieve-greatne 301
 /quotes/q-william-shakespeare-some-are-born-great-some-achieve-greatne/ /read/?quote=q-william-shakespeare-some-are-born-great-some-achieve-greatne 301
 /quotes/q-william-shakespeare-the-fool-doth-think-he-is-wise-but-the-w /read/?quote=q-william-shakespeare-the-fool-doth-think-he-is-wise-but-the-w 301
@@ -1033,8 +1043,8 @@
 /quotes/q-leonardo-da-vinci-he-who-thinks-little-errs-much/ /read/?quote=q-leonardo-da-vinci-he-who-thinks-little-errs-much 301
 /quotes/q-helen-keller-optimism-is-the-faith-that-leads-to-achi /read/?quote=q-helen-keller-optimism-is-the-faith-that-leads-to-achi 301
 /quotes/q-helen-keller-optimism-is-the-faith-that-leads-to-achi/ /read/?quote=q-helen-keller-optimism-is-the-faith-that-leads-to-achi 301
-/quotes/q-helen-keller-the-best-and-most-beautiful-things-in-th /read/?quote=q-helen-keller-the-best-and-most-beautiful-things-in-th 301
-/quotes/q-helen-keller-the-best-and-most-beautiful-things-in-th/ /read/?quote=q-helen-keller-the-best-and-most-beautiful-things-in-th 301
+/quotes/q-helen-keller-the-best-and-most-beautiful-things-in-th /quotes/?gone=1 301
+/quotes/q-helen-keller-the-best-and-most-beautiful-things-in-th/ /quotes/?gone=1 301
 /quotes/q-helen-keller-although-the-world-is-full-of-suffering- /read/?quote=q-helen-keller-although-the-world-is-full-of-suffering- 301
 /quotes/q-helen-keller-although-the-world-is-full-of-suffering-/ /read/?quote=q-helen-keller-although-the-world-is-full-of-suffering- 301
 /quotes/q-theodore-roosevelt-far-and-away-the-best-prize-that-life-ha /read/?quote=q-theodore-roosevelt-far-and-away-the-best-prize-that-life-ha 301
@@ -1103,14 +1113,14 @@
 /quotes/q-kahlil-gibran-the-deeper-that-sorrow-carves-into-your-/ /read/?quote=q-kahlil-gibran-the-deeper-that-sorrow-carves-into-your- 301
 /quotes/q-arthur-schopenhauer-compassion-is-the-basis-of-morality /read/?quote=q-arthur-schopenhauer-compassion-is-the-basis-of-morality 301
 /quotes/q-arthur-schopenhauer-compassion-is-the-basis-of-morality/ /read/?quote=q-arthur-schopenhauer-compassion-is-the-basis-of-morality 301
-/quotes/q-james-joyce-mistakes-are-the-portals-of-discovery /read/?quote=q-james-joyce-mistakes-are-the-portals-of-discovery 301
-/quotes/q-james-joyce-mistakes-are-the-portals-of-discovery/ /read/?quote=q-james-joyce-mistakes-are-the-portals-of-discovery 301
+/quotes/q-james-joyce-mistakes-are-the-portals-of-discovery /quotes/?gone=1 301
+/quotes/q-james-joyce-mistakes-are-the-portals-of-discovery/ /quotes/?gone=1 301
 /quotes/q-japanese-proverb-fall-seven-times-stand-up-eight /read/?quote=q-japanese-proverb-fall-seven-times-stand-up-eight 301
 /quotes/q-japanese-proverb-fall-seven-times-stand-up-eight/ /read/?quote=q-japanese-proverb-fall-seven-times-stand-up-eight 301
 /quotes/q-ovid-dripping-water-hollows-out-stone-not-thr /read/?quote=q-ovid-dripping-water-hollows-out-stone-not-thr 301
 /quotes/q-ovid-dripping-water-hollows-out-stone-not-thr/ /read/?quote=q-ovid-dripping-water-hollows-out-stone-not-thr 301
-/quotes/q-carl-sagan-the-absence-of-evidence-is-not-evidence- /read/?quote=q-carl-sagan-the-absence-of-evidence-is-not-evidence- 301
-/quotes/q-carl-sagan-the-absence-of-evidence-is-not-evidence-/ /read/?quote=q-carl-sagan-the-absence-of-evidence-is-not-evidence- 301
+/quotes/q-carl-sagan-the-absence-of-evidence-is-not-evidence- /quotes/?gone=1 301
+/quotes/q-carl-sagan-the-absence-of-evidence-is-not-evidence-/ /quotes/?gone=1 301
 # End of the retired quote pages.
 
 # The themed word lists (release 614): one page for each theme, with its
