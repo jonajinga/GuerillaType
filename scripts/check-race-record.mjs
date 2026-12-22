@@ -21,9 +21,7 @@
      G. The text just raced is named to the service, so the next is another.
    SHOTS=dir keeps the pictures. */
 import { chase } from "../src/assets/js/games/race-look.js";
-import { encodeLog, toBase64Url } from "../src/assets/js/share/codec.js";
-import { timelineOf, positionAt } from "../src/assets/js/live/replay-plan.js";
-import { MARK_BACKSPACE } from "../src/assets/js/share/codec.js";
+import { MARK_BACKSPACE, encodeLog, toBase64Url } from "../src/assets/js/share/codec.js";
 import { chromium } from "./lib/gate-browser.mjs";
 
 let passed = 0, failed = 0;
@@ -32,13 +30,20 @@ const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${
 /* A run a person could have typed: `gap` ms a key, and a slip put right
    after every twentieth letter. */
 const TEXT = "It is not that I'm so smart; it's just that I stay with problems longer. Try again.";
-function typed(text, gap) {
+function keysOf(text, gap) {
   const out = [];
   [...text].forEach((c, i) => {
     if (i && i % 20 === 0) out.push(["x", gap], [MARK_BACKSPACE, gap * 2]);
     out.push([c, i ? gap + (i % 3) * 10 : 0]);
   });
-  return toBase64Url(encodeLog(out, { quantum: 1 }));
+  return out;
+}
+const typed = (text, gap) => toBase64Url(encodeLog(keysOf(text, gap), { quantum: 1 }));
+/* Where that run's cursor stood at `ms`, worked out here from its keys. */
+function stood(text, gap, ms) {
+  let t = 0, at = 0;
+  for (const [key, wait] of keysOf(text, gap)) { t += wait; if (t > ms) break; at += key === MARK_BACKSPACE ? -1 : 1; }
+  return at;
 }
 
 {
@@ -54,10 +59,11 @@ function typed(text, gap) {
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 if (!B) { console.log(`\n${passed} passed, ${failed} failed (no BASE_URL: the browser half was not run)`); process.exit(failed ? 1 : 0); }
 const html = await (await fetch(`${B}/practice/race/`)).text();
-const API = ((/<meta[^>]*name="?gt-api"?[^>]*content="?([^"\s>]+)/.exec(html) || [])[1] || "").replace(/\/$/, "");
+const tagOf = (/<meta[^>]*gt-api[^>]*>/.exec(html) || [""])[0];
+const API = ((/content="?([^"\s>]+)/.exec(tagOf) || [])[1] || "").replace(/\/$/, "");
 const browser = await chromium.launch({ executablePath: process.env.GT_CHROMIUM_PATH });
 const VIEWS = [{ name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, { name: "computer", viewport: { width: 1440, height: 900 } }];
-const guide = await (await fetch(`${B}/guide/typing-race/`)).text(), privacy = await (await fetch(`${B}/privacy/`)).text(), found = await (await fetch(`${B}/search-pages.json`).catch(() => ({ text: () => "" }))).text();
+const guide = await (await fetch(`${B}/guide/typing-race/`)).text(), privacy = await (await fetch(`${B}/privacy/`)).text(), found = await (await fetch(`${B}/data/search-pages.json`).catch(() => ({ text: () => "" }))).text();
 
 async function open(view, { extra = {}, answer = null, path = "/practice/race/?mode=record", scheme = "light" } = {}) {
   const ctx = await browser.newContext({ ...view, deviceScaleFactor: process.env.SHOTS ? 2 : 1, serviceWorkers: "block", colorScheme: scheme });
@@ -97,7 +103,7 @@ if (!API) {
   await ctx.close();
 } else {
   chk(/The record/.test(guide) && /<strong>The record\.<\/strong>/.test(privacy), "B. with accounts the guide and the privacy page speak of it");
-  const slow = record(260), tl = await timelineOf({ log: slow.body.rec.log, text: TEXT, board: "quote-short" });
+  const slow = record(260);
   for (const view of VIEWS) for (const scheme of ["light", "dark"]) {
     const tag = `${view.name}, ${scheme}`;
     const wins = { gameStats: { byMode: { "race-easy": { highScore: 45, rounds: 1, wins: 1 } } } };
@@ -108,7 +114,7 @@ if (!API) {
     /* The ghost against the log, over the start of the race. */
     const seen = [];
     for (let i = 0; i < 14; i++) { const s = await snap(p); seen.push([s.gameMs, s.ghostAt]); if (i < 9) await p.keyboard.type(TEXT[i]); await p.waitForTimeout(450); }
-    const off = seen.filter(([t, at]) => at !== positionAt(tl, t).chars);
+    const off = seen.filter(([t, at]) => at !== stood(TEXT, 260, t));
     chk(off.length === 0 && seen.at(-1)[1] > 12, `C. ${tag}: the ghost stands where the recording's cursor stood`, JSON.stringify(off.slice(0, 4)));
     const note = await p.evaluate(() => ({ text: document.querySelector(".gx-race__note").textContent, icon: !!document.querySelector(".gx-race__note svg"), lanes: [...document.querySelectorAll(".gx-race__who")].map((e) => e.textContent).join() }));
     chk(note.text === "Recording: BrassKestrel482, 96.41 wpm" && note.icon && note.lanes === "You,Record", `D. ${tag}: the recording is named, with its speed`, JSON.stringify(note));
@@ -120,20 +126,30 @@ if (!API) {
     const e = await p.evaluate(async () => {
       const { getActive } = await import("/assets/js/profiles.js"), { bestWin } = await import("/assets/js/games/race.js");
       const by = getActive().gameStats.byMode;
-      return { title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, who: document.querySelector(".gx-chase__who--ghost").textContent, say: document.querySelector(".gx-chase__svg").getAttribute("aria-label"), kept: by["race-record"], best: bestWin(), board: (document.getElementById("gx-end-board") || {}).textContent || "" };
+      return { title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, who: document.querySelector(".gx-chase__who--ghost").textContent, whose: document.querySelector(".gx-race__whose").textContent, say: document.querySelector(".gx-chase__svg").getAttribute("aria-label"), kept: by["race-record"], best: bestWin(), board: (document.getElementById("gx-end-board") || {}).textContent || "" };
     });
     chk(/New personal best|You beat the record/.test(e.title) && e.kept && e.kept.wins === 1 && e.kept.highScore > 0, `E. ${tag}: the win is kept under a key of its own`, JSON.stringify(e.kept));
     chk(e.best === 45, `E. ${tag}: and leaves the speed of Your best alone`, String(e.best));
-    chk(/Record96\.41 wpm, BrassKestrel482/.test(e.stats) && e.who === "Record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, e.stats);
-    chk((await cut(p, ".gx-end__stat dd, .gx-end__title, .gx-strip__cap span")).length === 0, `D. ${tag}: nothing is cut off on the end card`);
+    chk(/Record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "Record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, e.stats);
+    chk((await cut(p, ".gx-end__stat dd, .gx-end__title, .gx-strip__cap span, .gx-race__whose")).length === 0, `D. ${tag}: nothing is cut off on the end card`);
     chk(e.board === "" && !p.sent.some((x) => /\/lb\//.test(x)), `E. ${tag}: nothing is posted`, p.sent.join(" "));
     await p.waitForTimeout(1200);
     await shot(p, `end-${view.name}-${scheme}`);
+    const go = await p.evaluate(() => { const r = document.getElementById("gx-again").getBoundingClientRect(); const bar = document.querySelector(".tab-bar"); const b = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect() : null; return r.bottom <= (b && b.height ? b.top : innerHeight); });
+    chk(go, `E. ${tag}: Play again is on the first screen`);
     /* G: once more, and the text just raced is named. */
     await press(p, view, "#gx-again");
     await state(p, "count");
     chk(p.asked.length === 2 && !p.asked[0].not && JSON.stringify(p.asked[1].not) === '["t0000000a"]', `G. ${tag}: the next asks for another text`, JSON.stringify(p.asked));
     chk(p.errors.length === 0, `C. ${tag}: no page error`, p.errors.join(" | "));
+    await ctx.close();
+  }
+  /* Six ghosts on the narrowest phone. */
+  {
+    const { ctx, p } = await open({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }, { answer: slow });
+    const bad = await cut(p, ".gx-mode, .gx-mode__label");
+    chk(bad.length === 0 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 320, "D. at 320 px every ghost's tab holds its words", bad.join(" | "));
+    await shot(p, "start-320");
     await ctx.close();
   }
   /* A loss, and the names that are not a codename. */
@@ -144,8 +160,8 @@ if (!API) {
     const note = await p.evaluate(() => document.querySelector(".gx-race__note").textContent);
     await p.keyboard.type(TEXT.slice(0, 12), { delay: 20 });
     await state(p, "end");
-    const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent }));
-    chk(note.includes(`Recording: ${name},`) && e.title === "The record stands" && e.stats.includes(`96.41 wpm, ${name}`), `D. a loss to a run that is ${name}`, `${note} / ${e.title} / ${e.stats}`);
+    const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, whose: document.querySelector(".gx-race__whose").textContent }));
+    chk(note.includes(`Recording: ${name},`) && e.title === "The record stands" && e.stats.includes("96.41 wpm") && e.whose === `Recording: ${name}`, `D. a loss to a run that is ${name}`, `${note} / ${e.title} / ${e.stats}`);
     await ctx.close();
   }
   /* No race to give. */

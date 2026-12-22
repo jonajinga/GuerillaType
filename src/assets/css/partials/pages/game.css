@@ -14,6 +14,8 @@
 .gx-start__panel{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-4)}
 .gx-modes{display:flex;width:100%}
 .gx-modes .gx-mode{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:var(--space-2) 2px;min-height:52px;white-space:normal;text-align:center}
+/* Six tabs on the narrowest phone: the last is as wide as its longest word. */
+.gx-modes .gx-mode:nth-child(n+6){min-width:min-content}
 .gx-mode__label{display:block;max-width:100%;text-wrap:balance}
 .gx-mode__best{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;opacity:.8}
 .gx-mode__best:empty{display:none}
@@ -265,6 +267,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-race__car .icon{width:34px;height:34px}
 .gx-race__car[data-who="ghost"]{color:var(--fg-2)}
 .gx-race__note{margin:0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
+/* The record: whose run the ghost is, over the race and on the end card. */
+.gx-race__note:has(.icon),.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.gx-race__whose{margin:var(--space-3) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.gx-race__note .icon,.gx-race__whose .icon{flex:none;width:16px;height:16px;margin-inline-end:var(--space-2)}
 .gx-arena[data-compact] .gx-race__road{height:34px}
 .gx-arena[data-compact] .gx-race__car .icon{width:26px;height:26px}
 .gx-arena[data-compact] .gx-race__note{display:none}

@@ -758,7 +758,7 @@ export function runGame(game) {
     if (instead) choose(tabOf(instead.id)); else paintModes();
     if (instead) { el.modeLine.textContent = instead.line; el.modeLine.hidden = false; }
     el.startBtn.focus({ preventScroll: true });
-    el.start.scrollIntoView({ block: "start" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   function resume() {
     if (state !== "pause") return;

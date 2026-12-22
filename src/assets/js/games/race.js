@@ -34,6 +34,9 @@ const WORDS = 30;
 const DATA = JSON.parse((document.getElementById("gx-data") || {}).textContent || "{\"modes\":[]}");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/* Whose run the record is, marked as a recording is in a live race. */
+const recording = (name) => `${icon("history")}<span>Recording: ${esc(name)}</span>`;
+
 /* The last race, kept from its summary for the end card's drawing. */
 let raced = null;
 
@@ -72,7 +75,13 @@ export default {
 
   /* The race drawn, in the place of the shell's strip of speeds. */
   afterEnd({ root }) {
-    root.querySelectorAll(".gx-chase").forEach((e) => e.remove());
+    root.querySelectorAll(".gx-chase, .gx-race__whose").forEach((e) => e.remove());
+    if (raced && raced.whose) {
+      const p = document.createElement("p");
+      p.className = "gx-race__whose";
+      p.innerHTML = recording(raced.whose);
+      root.querySelector("#gx-end-stats").after(p);
+    }
     const d = raced && chase(raced), rival = raced && raced.rival;
     raced = null;
     if (!d) return;
@@ -123,7 +132,7 @@ export default {
         <div class="gx-race__lane"><span class="gx-race__who">You</span><div class="gx-race__road"><span class="gx-race__car" data-who="you">${icon("car")}</span></div></div>
         <div class="gx-race__lane"><span class="gx-race__who">${ghostName}</span><div class="gx-race__road"><span class="gx-race__car" data-who="ghost">${icon("ghost")}</span></div></div>
       </div>
-      <p class="gx-race__note">${rec ? `${icon("history")}<span>Recording: ${esc(rec.name)}, ${esc(speedText(rec.wpm, api.unit))}</span>` : `The ghost types at ${esc(ruleText(ghostWpm, api.unit))}.`}</p>`;
+      <p class="gx-race__note">${rec ? `${recording(rec.name)}<span>, ${esc(speedText(rec.wpm, api.unit))}</span>` : `The ghost types at ${esc(ruleText(ghostWpm, api.unit))}.`}</p>`;
     const you = stage.querySelector('[data-who="you"]');
     const ghost = stage.querySelector('[data-who="ghost"]');
     const road = stage.querySelector(".gx-race__road");
@@ -240,14 +249,14 @@ export default {
            (games/game-check.js checks it); the card shows it exact, the
            shell's one speed for the round. */
         const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
-        raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: rec ? "record" : "ghost", won, quit: !!out.quit };
+        raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: rec ? "record" : "ghost", whose: rec ? rec.name : "", won, quit: !!out.quit };
         return {
           score: Math.round(speed), won, counts: won, count: words,
           title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : "The ghost won",
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],
             ["Time", (ms / 1000).toFixed(1) + "s"],
-            rec ? ["Record", `${speedText(rec.wpm, api.unit)}, ${rec.name}`] : ["Ghost", ruleText(ghostWpm, api.unit)],
+            rec ? ["Record", speedText(rec.wpm, api.unit)] : ["Ghost", ruleText(ghostWpm, api.unit)],
           ],
         };
       },
