@@ -66,6 +66,6 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 
 ### Which language the game words are in
 
-Catch the Word, Typing Race, Boss Battle, Star Shooter, and Skyline Guard use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
+Catch the Word, Typing Race, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
 
-Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, and Ciphers decodes proverbs and short lines of its own. All three are in English.
+Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, and Fireworks has its own sentences. All four are in English, and so are the Elder's phrases in Keep the Fire.

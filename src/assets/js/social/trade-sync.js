@@ -21,21 +21,22 @@
      browser (tt:trade-purse), so the Depot can show it and buy through
      the service once the ledger has started. */
 
-import { getActive, getProfiles, updateActive } from "../profiles.js";
+import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
 import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
 import { OUTFIT_EVENT, takeOffEverywhere } from "./my-outfit.js";
-import { HANDS_OVER_EARLY } from "./hand-over.js";
 
+export { purseStale, PURSE_EVENT } from "./purse-kept.js";
 export { keptPurse, keepPurse, forgetPurse, comingLine };
 
 /* What this browser counts, for the import and for each later credit:
    `earned` holds the missions, campaigns and achievements (ach:<id>)
    the ledger counts, counted now and banked. */
-export function countHere(now = new Date()) {
-  const p = getActive();
+export const countHere = (now = new Date()) => countOf(getActive(), now);
+/* The same of any profile (late-addition.js). */
+export function countOf(p, now = new Date()) {
   if (!p) return { bought: {}, earned: [], drops: {} };
   const dep = depotOf(p);
   const l = ledgerOf(p, now);
@@ -127,15 +128,17 @@ const loadApi = () => (api ||= import("../net/trade-api.js"));
    another device shows here at once. Signed in, once the ledger has
    started; otherwise nothing is asked and nothing changes. Returns the
    view, or null. */
-export async function refreshFromService() {
+export async function refreshFromService({ still = () => true } = {}) {
   if (!uid()) return null;
   try {
     const m = await loadApi();
     let view = await m.getTrade();
+    if (!still()) return null;
     if (!view || !view.started) { forgetPurse(); return null; }
     /* This browser's new missions and drops, credited once each by the
        service, as opening the Trading Post does. */
-    view = await reportHere(m, view);
+    view = await reportHere(m, view, still);
+    if (!still()) return null;
     fold(view);
     return view;
   } catch { return null; }
@@ -173,12 +176,14 @@ export const PURSE_WAIT = "Asking your account how many coins you have. One mome
    the view again when any was credited. The service credits at most 400
    new ids a call, so a first report of every achievement (the back pay)
    is sent again while it still credits, three times at most. */
-async function reportHere(m, view) {
+async function reportHere(m, view, still) {
   const here = countHere();
   const earned = earnable(here, view);
   if (!earned.length && !Object.keys(here.drops).length) return view;
   let credited = false;
   for (let i = 0; i < 3; i++) {
+    /* Each part goes only while the same account is signed in. */
+    if (!still()) return view;
     const r = await m.earnTrade({ earned, drops: here.drops }).catch(() => null);
     if (!r || !r.credited) break;
     credited = true;
@@ -206,35 +211,19 @@ export async function buyQuartersHere(key) {
   }
 }
 
-/* Hand this browser's items over to the service, once for the account,
-   before something bought is shown to others (release 612a; off until
-   social/hand-over.js says so): the page
-   (sync/publish.js) and the flag beside the codename
-   (social/picture-account.js). From then on the service knows what the
-   account holds (workers/api/src/social/holds.ts).
-
-   The hand-over is taken once and counts the open profile, so it is left
-   for the person to do, by opening Trades, wherever this browser could
-   hand over too little: before this page has finished a sync, or while
-   another profile here has bought anything. Resolves to true once the
-   service has the items; never throws. */
-let handing = null;
-export function handOver({ afterSync = false } = {}) {
-  if (!HANDS_OVER_EARLY || !uid()) return Promise.resolve(false);
-  if (keptPurse()) return Promise.resolve(true);
-  const open = getActive();
-  if (!afterSync || !open || getProfiles().some((p) => p && p.id !== open.id && Object.keys(depotOf(p).bought).length > 0)) return Promise.resolve(false);
-  handing ||= openTradingPost().then((v) => !!(v && v.started), () => false).finally(() => { handing = null; });
-  return handing;
-}
-
 /* Open the Trading Post: the import the first time, then this browser's
-   new credits, then the view. Returns the view. */
-export async function openTradingPost() {
+   new credits, then the view. Returns the view. `still` says whether the
+   account it is for is still the one signed in, in any tab: it is asked
+   after each answer, before anything more is sent or kept, and null is
+   returned once it is not (social/hand-over.js). */
+export async function openTradingPost({ still = () => true } = {}) {
   const m = await loadApi();
   let view = await m.getTrade();
+  if (!still()) return null;
   if (!view.started) view = await m.startTrade(countHere());
-  view = await reportHere(m, view);
+  if (!still()) return null;
+  view = await reportHere(m, view, still);
+  if (!still()) return null;
   fold(view);
   return view;
 }

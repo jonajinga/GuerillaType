@@ -242,5 +242,31 @@ console.log("\n## C. The built files");
   chk(fs.existsSync(NOTES_DIR) || !names.length, "the owner's notes folder exists when a batch does");
 }
 
+console.log("\n## D. The topics");
+{
+  /* A long fact may bring a topic no short fact has, and five files name
+     the topics. One left out shows a bare "Fact", or drops the fact from
+     the page's list. */
+  const topics = [...new Set(signedBatches().flatMap((b) => readBatch(b).map((f) => f.topic)))];
+  const named = {
+    "src/_data/facts.js": (t) => `"${t}"`, "src/facts.njk": (t) => `["${t}", "`, "src/assets/js/shorts/data.js": (t) => `["${t}", "`,
+    "src/assets/js/search-core.js": (t) => `${t}: "`, "src/_includes/partials/guide/facts.md": (t) => `"${t}": "`,
+  };
+  const left = Object.entries(named).flatMap(([file, form]) => { const s = fs.readFileSync(file, "utf8"); return topics.filter((t) => !s.includes(form(t))).map((t) => `${t} in ${file}`); });
+  chk(left.length === 0, "every topic of a long fact is named in each file that names topics", some(left));
+  const page = "_site/facts/index.html";
+  if (!fs.existsSync(page)) console.log("  (skipped: no _site/facts/; run npm run build first)");
+  else {
+    /* The build drops quotes and moves attributes about, so each is read on its own. */
+    const folds = [...fs.readFileSync(page, "utf8").matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)]
+      .map((m) => ({ topic: (/data-long-topic="?([a-z]+)/.exec(m[1]) || [])[1], open: /\sopen(?=[\s=]|$)/.test(m[1]), ids: new Set([...m[2].matchAll(/\sid="?(lf-[a-z-]+-\d+)/g)].map((x) => x[1])) }))
+      .filter((d) => d.topic);
+    const all = signedBatches().flatMap(readBatch);
+    const bad = all.filter((f) => folds.filter((d) => d.ids.has(`lf-${f.id}`)).map((d) => d.topic).join() !== f.topic).map((f) => f.id);
+    chk(bad.length === 0, "/facts/ lists every long fact once, under its own topic", some(bad));
+    chk(folds.length === topics.length && folds.every((d, i) => d.open === (i === 0)), "each topic is a fold, and only the first is open", `${folds.length} folds`);
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -26,7 +26,7 @@
 .gx-start__go .icon{width:20px;height:20px}
 
 .gx-end{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4));padding:var(--space-6) var(--space-5);border:1px solid var(--rule);border-radius:var(--radius);text-align:center}
-.gx-end__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-medium);margin:0 0 var(--space-3)}
+.gx-end__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-medium);margin:0 0 var(--space-3);text-wrap:balance}
 .gx-end__score{margin:0 0 var(--space-5);font-variant-numeric:tabular-nums}
 .gx-end__big{font-size:var(--fs-display);font-weight:var(--fw-semibold);line-height:1}
 /* The number centers under the title on its own: the unit hangs to its
@@ -85,7 +85,14 @@
 .gx-pace__step .icon{width:20px;height:20px}
 .gx-pace__step[data-end]{color:var(--fg-2);cursor:default}
 .gx-pace__mid{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
-.gx-pace__in{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+/* The slider fills the box between the two steps, 48 px high, and draws
+   nothing: clear rather than at no opacity, so that what measures the page
+   sees the whole of what a finger can press. */
+.gx-pace__in{position:absolute;inset:0;width:100%;height:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;outline:0;cursor:ew-resize}
+.gx-pace__in::-webkit-slider-runnable-track{height:100%;background:transparent}
+.gx-pace__in::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:100%;border:0;background:transparent}
+.gx-pace__in::-moz-range-track{height:100%;background:transparent}
+.gx-pace__in::-moz-range-thumb{width:24px;height:100%;border:0;background:transparent}
 .gx-pace__out{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;pointer-events:none}
 .gx-pace__top{grid-column:1 / -1;margin:0;text-align:right;font-size:var(--fs-200);color:var(--fg-2)}
 .gx-pace__top[hidden]{display:none}
@@ -279,10 +286,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* ── Star Shooter (games/stars.js): one canvas, drawn in the theme's
    ink and paper; the banner says which power-up is on. ── */
 .gx-stars__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
-.gx-stars__banner{position:absolute;top:var(--space-2);left:50%;transform:translateX(-50%);display:flex;gap:var(--space-2)}
-.gx-stars__banner[hidden]{display:none}
-.gx-stars__chip{display:flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-3);border:1px solid var(--fg-0);border-radius:var(--radius-pill);background:var(--bg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
-.gx-stars__chip .icon{width:18px;height:18px}
 .gx-stars.is-hit{animation:gx-stars-hit .4s ease-out}
 @keyframes gx-stars-hit{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
 /* A new personal best: fireworks over the end screen, never in the way. */
@@ -307,6 +310,27 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-golf__slot{min-height:2rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:var(--radius-sm);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-0)}
 .gx-golf__slot.is-now{border:2px solid var(--fg-0)}
 .gx-golf__strokes{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+/* The scorecard reads across: a column a hole, and the totals. */
+#gx[data-game="golf"] .gx-end__card{max-width:40rem}
+#gx[data-game="golf"] .gx-end__table{table-layout:auto}
+#gx[data-game="golf"] .gx-end__table caption{font-weight:var(--fw-regular);color:var(--fg-1)}
+#gx[data-game="golf"] .gx-end__table th,#gx[data-game="golf"] .gx-end__table td{padding:var(--space-2) 2px;text-align:center}
+#gx[data-game="golf"] .gx-end__table tr > :first-child{text-align:left;font-weight:var(--fw-regular);color:var(--fg-1)}
+#gx[data-game="golf"] .gx-end__table tr > :last-child{font-weight:var(--fw-semibold);background:var(--bg-1);padding-inline:6px}
+#gx[data-game="golf"] .gx-end__table thead th{font-weight:var(--fw-regular);color:var(--fg-1);border-bottom:2px solid var(--fg-0)}
+#gx[data-game="golf"] .gx-end__table tbody tr:last-child > *{font-weight:var(--fw-semibold)}
+@media (max-width:480px){#gx[data-game="golf"] .gx-end__table{font-size:.8125rem}}
+/* Today's course in the player's camps (social/camp-golf.js). */
+.gx-camp{max-width:28rem;margin:var(--space-5) auto 0;text-align:left}
+.gx-camp__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:0;padding-bottom:var(--space-2);border-bottom:2px solid var(--fg-0)}
+.gx-camp__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.gx-camp__pick{min-height:44px;max-width:100%}
+.gx-camp__list{list-style:none;margin:0;padding:0}
+.gx-camp__row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--rule-soft)}
+.gx-camp__row.is-me{background:var(--bg-1)}
+.gx-camp__who{min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium)}
+.gx-camp__over{flex:0 0 auto;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.gx-camp__over.is-none{font-weight:var(--fw-regular);color:var(--fg-1)}
 .gx-arena[data-compact] .gx-golf__by,.gx-arena[data-compact] .gx-golf__card{display:none}
 /* ── Skyline Guard (games/skyline.js): one canvas, drawn in the theme's
    ink and paper, the cities along the ground and the words falling. ── */
@@ -399,3 +423,99 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-end__best .results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .gx-end__stat--won dd{color:var(--good)}
 @media (forced-colors:active){.gx-end__best .results__chip{outline:1px solid CanvasText}}
+
+/* ── Fireworks (games/fireworks.js): a night sky of its own in both
+   themes, the typed line under it in ink and paper ──
+   The five stage colors, --fw-1 to --fw-5, are each 3 to 1 or better on
+   --fw-sky and --fw-ground (check-fireworks holds them to it). */
+.gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
+.gx-arena > .gx-fw{max-width:none;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));width:auto;background:var(--fw-sky)}
+.gx-fw__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gx-fw__title{position:absolute;left:0;right:0;top:var(--space-4);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fw-5);opacity:0;transition:opacity .25s ease-out}
+.gx-fw__title.is-on{opacity:1}
+.gx-fw-line .gx-typed{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:normal;overflow:visible}
+.gx-fw__held{display:flex;align-items:center;gap:var(--space-3);min-height:44px;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.gx-fw__held > :first-child{flex:1 1 auto;white-space:nowrap}
+.gx-fw__held > :last-child{min-width:5rem;white-space:nowrap;text-align:right;font-weight:var(--fw-semibold)}
+.gx-fw__fuses{display:inline-flex;flex:0 0 auto;gap:3px}
+.gx-fw__fuses i{width:6px;height:14px;border:1.5px solid var(--fg-2);border-radius:2px}
+.gx-fw__fuses i.is-lit{background:var(--fg-0);border-color:var(--fg-0)}
+.gx-fw__fuse{height:5px;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.gx-fw__fuse i{display:block;height:100%;background:var(--fg-0);transform:scaleX(0);transform-origin:left}
+.gx-fw-line[data-low] .gx-fw__fuse i{background:var(--bad)}
+.gx-fw__now{margin-top:var(--space-3);min-height:1.5em;font-size:clamp(1.25rem,2.6vw,1.75rem);line-height:1.5;text-align:center;color:var(--fg-0)}
+.gx-fw__w{display:inline-block;border-bottom:3px solid transparent}
+.gx-fw__w.is-now{border-bottom-color:var(--fg-0)}
+.gx-fw__w.is-done,.gx-fw__w .is-done{color:var(--fg-2)}
+.gx-fw__w.is-dud{text-decoration:line-through;text-decoration-thickness:2px}
+.gx-fw__w .is-cur{background:var(--fg-0);color:var(--bg-0)}
+.gx-fw-line[data-bad] .gx-fw__w .is-cur{background:var(--bad)}
+.gx-fw__next{min-height:1.5em;margin-top:var(--space-1);font-size:1rem;line-height:1.5;text-align:center;color:var(--fg-2)}
+.gx-fw-line .gx-fw__off{position:absolute;z-index:1;right:0;top:var(--space-2);min-height:44px}
+.gx-fw-line .gx-fw__off[hidden]{display:none}
+.gx-fw-line .gx-fw__off kbd{margin-left:var(--space-2)}
+.gx-fw-line .gx-fw__held{padding-right:11rem}
+@media (max-width:640px){
+  .gx-fw-line .gx-fw__off kbd{display:none}
+  .gx-fw-line .gx-fw__held{padding-right:6.25rem;gap:var(--space-2);font-size:var(--fs-200)}
+  .gx-fw__held > :last-child{min-width:4.25rem}
+  .gx-fw-line .gx-fw__off{padding-inline:var(--space-3)}
+  .gx-fw__fuses{gap:2px}
+  .gx-fw__fuses i{width:5px}
+  .gx-fw__now,.gx-fw__next{min-height:3em;text-align:left}
+}
+.gx-arena[data-compact] .gx-fw__next,.gx-arena[data-compact] .gx-fw__title{display:none}
+.gx-arena[data-compact] .gx-fw__now{margin-top:var(--space-1)}
+/* The shells, under the end card's buttons. */
+.gx-shells{max-width:32rem;margin-inline:auto;text-align:left}
+.gx-shells__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.gx-shells__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.gx-shells__sky{position:relative;height:min(46vh,20rem);margin-top:var(--space-3);border-radius:var(--radius);overflow:hidden;background:var(--fw-sky)}
+.gx-shells__sky[hidden]{display:none}
+.gx-shells__row{margin:var(--space-4) 0 var(--space-2);font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-1)}
+.gx-shells__list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);list-style:none;margin:0;padding:0}
+.gx-shell{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;color:var(--fg-2)}
+.gx-shell svg{width:48px;height:48px;border:1.5px solid var(--rule);border-radius:50%}
+.gx-shell.is-mine{color:var(--fg-0)}
+.gx-shell.is-mine svg{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
+.gx-shell.is-new svg{box-shadow:0 0 0 2px var(--bg-0),0 0 0 4px var(--fg-0)}
+.gx-shell.is-new .gx-shell__name{font-weight:var(--fw-semibold)}
+.gx-shell__name{font-size:var(--fs-200);line-height:1.3}
+:root[data-motion="off"] .gx-fw__title,.gx[data-reduced] .gx-fw__title{transition:none}
+
+/* ── Keep the Fire (games/fire.js): a dark wood of its own in both
+   themes; the words on it are plates in the theme's ink and paper ──
+   The five stage colors, --fire-1 to --fire-5, are each 3 to 1 or better
+   on the wood, the light and the dawn (check-keep-the-fire holds them). */
+.gx-fire{--fire-wood:#0d1412;--fire-tree:#050908;--fire-glow:#33261a;--fire-dawn:#3f3a48;--fire-1:#f08d42;--fire-2:#f3c65a;--fire-3:#f1ead8;--fire-4:#86cdbd;--fire-5:#f58a76}
+.gx-arena > .gx-fire{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:var(--fire-wood)}
+.gx-fire__wood{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gx-fire__plates{position:absolute;inset:0;pointer-events:none}
+.gx-fire__plate{position:absolute;left:0;top:0;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4;white-space:pre;will-change:transform;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-3) 45%, transparent)}
+.gx-fire__plate.is-far{opacity:.86}
+.gx-fire__plate.is-target{box-shadow:0 0 0 2px var(--fire-2)}
+.gx-fire__plate--elder{font-weight:var(--fw-semibold)}
+.gx-fire__plate--gnats{padding:0;background:none;box-shadow:none}
+.gx-fire__gnat{position:absolute;left:0;top:0;min-width:1.35em;padding:0 .2em;border-radius:50%;background:var(--bg-0);color:var(--fg-0);text-align:center;font-size:1.125rem;line-height:1.35;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-4) 60%, transparent)}
+.gx-fire__done{color:var(--fg-2);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.gx-fire__left{color:var(--fg-2)}
+.gx-fire__title{position:absolute;left:0;right:0;top:var(--space-3);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fire-3);text-shadow:0 1px 3px var(--fire-tree);opacity:0;transition:opacity .25s ease-out;pointer-events:none}
+.gx-fire__title.is-on{opacity:1}
+.gx-fire__flare{position:absolute;left:var(--space-3);bottom:var(--space-3);margin:0;padding:1px 10px;border:2px dashed var(--fire-2);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4}
+.gx-fire__flare[hidden],.gx-fire__rest[hidden]{display:none}
+.gx-fire__times{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.gx-fire__rest{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);padding:var(--space-3);overflow-y:auto}
+.gx-fire__ask{max-width:none;margin:0;color:var(--fire-3);font-weight:var(--fw-semibold);text-shadow:0 1px 3px var(--fire-tree)}
+.gx-fire__cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:var(--space-3);width:100%;max-width:54rem;list-style:none;margin:0;padding:0}
+.gx-fire__card{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3) var(--space-4);border:2px solid var(--bg-0);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0)}
+.gx-fire__card.is-on{border-color:var(--fire-2)}
+.gx-fire__cardname{font-family:var(--font-typing);font-size:1.5rem;line-height:1.3}
+.gx-fire__does{color:var(--fg-1);line-height:1.4}
+.gx-arena[data-compact] .gx-fire__title{font-size:var(--fs-400);top:var(--space-1)}
+.gx-arena[data-compact] .gx-fire__card{padding:var(--space-1) var(--space-3)}
+.gx-arena[data-compact] .gx-fire__cardname{font-size:1.25rem}
+@media (max-width:640px){
+  .gx-fire__cards{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+  .gx-fire__does{font-size:var(--fs-300)}
+}
+:root[data-motion="off"] .gx-fire__title,.gx[data-reduced] .gx-fire__title{transition:none}

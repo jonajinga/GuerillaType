@@ -21,8 +21,10 @@ export async function seedHeavy({ runs = 1000, typed = 4300, speed = 1 } = {}) {
   const S = await import("/assets/js/engine/service.js");
   const D = await import("/assets/js/engine/depot.js");
   const F = await import("/assets/js/util/format.js");
-  let r = 20261210;
-  const rnd = () => ((r = (r * 1103515245 + 12345) % 2147483648) / 2147483648);
+  /* util/rng.js mulberry32, written out: this function runs in the page by
+     its source. */
+  let rnd;
+  { let s = 20261210 >>> 0; rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let q = Math.imul(s ^ (s >>> 15), 1 | s); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; }; }
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const DAY = 86400000, now = Date.now();
   const iso = (ms) => new Date(ms).toISOString();

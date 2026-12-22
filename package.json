@@ -114,6 +114,7 @@
     "book-page": "node scripts/check-book-page.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
+    "word-line": "node scripts/check-word-line.mjs",
     "verify": "node scripts/check-verify.mjs",
     "engine-math": "node scripts/check-engine-math.mjs",
     "leaderboards": "node scripts/check-leaderboards.mjs",
@@ -227,6 +228,8 @@
     "skyline-guard": "node scripts/check-skyline-guard.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",
+    "fireworks": "node scripts/check-fireworks.mjs",
+    "keep-the-fire": "node scripts/check-keep-the-fire.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",
@@ -401,7 +404,8 @@
     "coach": "node scripts/check-coach.mjs",
     "custom-lengths": "node scripts/check-custom-lengths.mjs",
     "zen-bests": "node scripts/check-zen-bests.mjs",
-    "wordlist-themes": "node scripts/check-wordlist-themes.mjs"
+    "wordlist-themes": "node scripts/check-wordlist-themes.mjs",
+    "list-mix": "node scripts/check-list-mix.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

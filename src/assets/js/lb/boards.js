@@ -21,9 +21,10 @@ import { BOARDS, boardSpec, boardPlainLetters, boardFor, RANKED_PREFS, utcDay, R
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { FACT_BATCHES, FACT_BOARDS } from "../engine/ranked-facts/batches.js";
 import { verifyRun } from "../engine/verify.js";
+import { lineFor } from "../engine/metrics.js";
 import {
   buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
-  MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
+  MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, linesUp, withoutRule,
 } from "../share/codec.js";
 import { FLAG_WPM } from "../engine/limits.js";
 import { shownAccuracy } from "../util/number-look.js";
@@ -231,6 +232,7 @@ export { resetText } from "./reset-text.js";
 const REASONS = {
   settings: "it was typed with a setting that changes what a key means. Ranked runs use the default settings.",
   bad_log: "its keystroke record could not be read.",
+  rule: "it was typed on a page from another version of the site. Reload the page and type it again.",
   bot: "the timing between keys did not look like a person typing.",
   bot_median: "the timing between keys did not look like a person typing.",
   bot_burst: "the timing between keys did not look like a person typing.",
@@ -359,6 +361,18 @@ export function preflight({ board, text, result, stopped, expiresAt, now = Date.
 export function furthestCursor(entries, text) {
   const arr = Array.from(String(text || ""));
   let cursor = 0, max = 0;
+  /* A run that lines up at each space moves by its own rule. */
+  if (linesUp(entries)) {
+    const line = lineFor(arr, { plainLetters: true });
+    for (const [op] of withoutRule(entries)) {
+      if (op === MARK_PAUSE) continue;
+      if (op === MARK_END) break;
+      if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) line.back(op === MARK_WORD_BACKSPACE);
+      else line.key(op);
+      if (line.cursor > max) max = line.cursor;
+    }
+    return max;
+  }
   for (const e of entries || []) {
     const op = e && e[0];
     if (op === MARK_PAUSE) continue;

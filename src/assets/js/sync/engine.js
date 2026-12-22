@@ -867,6 +867,9 @@ export function joinOffer(id, into) {
   let saved = false;
   try { saved = saveProfiles(list.filter((p) => p.id !== id).map((p) => (p.id === into ? merged : p))); } finally { selfSaving = false; }
   if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
+  /* For what counts a profile as it was before it was folded
+     (social/late-addition.js). */
+  try { window.dispatchEvent(new CustomEvent("gt:profile-joined", { detail: { id, into, profile: from } })); } catch {}
   clearDirty(id, ANY);
   deleteProfile(id);
   setActiveId(into);
