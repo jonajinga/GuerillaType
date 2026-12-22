@@ -1,7 +1,7 @@
 ---
-release: tba-workbench-in-view
+release: 700
 date: 2026-12-22
-order: 904
+order: 732
 title: "Try it before you buy it"
 labels: [look-and-sound, profiles]
 ---
