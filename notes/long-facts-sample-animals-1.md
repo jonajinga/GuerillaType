@@ -1,6 +1,6 @@
 # Sample of 20 from the batch animals-1
 
-For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is on animals: how they live, how they breed, and what has happened to some of them where they met people. It leans to the longer facts, as asked: 4 short, 25 medium, and 21 long. It is the first to draw on the six sites added on December 22, 2026. It holds 50 facts, in scripts/lib/long-facts/animals-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=animals-1`). Nothing from the batch is built or shown on the site until the sign-off.
+For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is on animals: how they live, how they breed, and what has happened to some of them where they met people. It leans to the longer facts, as asked: 4 short, 26 medium, and 20 long. It is the first to draw on the six sites added on December 22, 2026. It holds 50 facts, in scripts/lib/long-facts/animals-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=animals-1`). Nothing from the batch is built or shown on the site until the sign-off.
 
 Every fact is written fresh. Each names its Wikipedia article, at the revision it was checked against, and one page that the article cites. Every number in a fact is in that page, and the gate checks it. No source is a page written before the event it tells of. The titles below are for this read only.
 
@@ -38,12 +38,12 @@ When the eggs of a poison frog hatch, the parent sits down in what is left of th
 
 ## 4. A ray with a saw (lf-animals-0047)
 
-The smalltooth sawfish looks like a shark, but it is a ray, with its mouth and gills on the underside of its body. Its long, flat snout has 22 to 29 teeth along each side. It swings the saw from side to side through a school of fish to stun or spear them. The saw is also a sense organ, and it can feel the faint electricity that other animals give off.
+The smalltooth sawfish looks like a shark, but it is a ray, with its mouth and gills on the underside of its body. Its long, flat snout has a row of sharp teeth along each side, like a saw with two edges. It swings this from side to side through a school of fish to stun or spear them. The saw is also a sense organ, and it can feel the faint electricity that other animals give off.
 
-- Length: medium, 353 characters, 72 words.
+- Length: medium, 383 characters, 78 words.
 - Article: "Smalltooth sawfish", revision 1391466950.
 - Source: Smalltooth Sawfish, NOAA Fisheries, https://www.fisheries.noaa.gov/species/smalltooth-sawfish
-- Numbers: all 2 found in that source.
+- Numbers: all 1 found in that source.
 - Checked: 2026-12-22.
 
 ## 5. Built for the water (lf-animals-0027)
@@ -58,12 +58,12 @@ When a North American river otter dives, its ears and nostrils close, and a thir
 
 ## 6. Too warm for summer (lf-animals-0005)
 
-The pika, a small relative of the rabbit, lives among broken rocks in the mountains of western North America. Its thick fur and fast metabolism carry it through freezing winters, but they make summer a danger. Just two hours in heat above 82 degrees Fahrenheit can kill it. So it depends on the spaces under the rocks, where the temperature changes little all year.
+The pika, a small relative of the rabbit, lives among broken rocks in the mountains of western North America. Its thick fur and fast metabolism carry it through freezing winters, but they make summer a danger. A few hours of summer heat, with no cool place to go, can kill it. So it depends on the spaces under the rocks, where the temperature changes little all year.
 
-- Length: medium, 365 characters, 64 words.
+- Length: medium, 368 characters, 67 words.
 - Article: "American pika", revision 1389932614.
 - Source: American Pika at Mount Rainier National Park: Keeping an eye on one of Mount Rainier's most climate sensitive species, National Park Service, https://www.nps.gov/articles/american-pika-at-mount-rainier.htm
-- Numbers: all 2 found in that source.
+- Numbers: none.
 - Checked: 2026-12-22.
 
 ## 7. The smallest otter (lf-animals-0006)
@@ -78,12 +78,12 @@ There are 13 kinds of otter, and none is as small as the Asian small-clawed otte
 
 ## 8. Where the poison comes from (lf-animals-0029)
 
-A poison frog most likely owes its poison to its dinner. Scientists believe that the poison comes from ants and other insects that the frog eats, and that the insects most likely get it from plants. In a zoo, where the frogs live on crickets and fruit flies, they are not poisonous at all. People speak of poison dart frogs, but only three species are known to have been used on arrows, among them the golden poison frog, the most poisonous frog of all.
+A poison frog most likely owes its poison to its dinner. Scientists believe that the poison comes from ants and other insects that the frog eats, and that the insects most likely get it from plants. In a zoo, where the frogs live on crickets and fruit flies, they are not poisonous at all. People speak of poison dart frogs, but only a few species are known to have been used on arrows, among them the golden poison frog, the most poisonous frog of all.
 
-- Length: long, 453 characters, 84 words.
+- Length: long, 453 characters, 85 words.
 - Article: "Poison dart frog", revision 1388533762.
 - Source: Poison frogs, Smithsonian's National Zoo, https://nationalzoo.si.edu/Animals/Amazonia/Facts/fact-poisondartfrog.cfm
-- Numbers: all 1 found in that source.
+- Numbers: none.
 - Checked: 2026-12-22.
 
 ## 9. Fireflies that keep time (lf-animals-0014)
@@ -158,12 +158,12 @@ Caribou and reindeer are the same species, but in Alaska the caribou is a wild a
 
 ## 16. Millions of snails (lf-animals-0049)
 
-The white abalone is a sea snail that clings to the rocks off southern California and Mexico, deeper than any other abalone. People on that coast ate abalone for thousands of years, and some of the heaps of shell they left are 7,400 years old. Their shells were traded as far as the country east of the Mississippi River. There were once millions of white abalone, but by the time fishing for them was stopped in 1997, very few were left.
+The white abalone is a sea snail that clings to the rocks off southern California and Mexico, deeper than any other abalone on that coast. People there ate abalone for thousands of years, and some of the heaps of shell they left are 7,400 years old. Their shells were traded as far as the country east of the Mississippi River. There were once millions of white abalone, but by the time fishing for them was stopped in the 1990s, very few were left.
 
-- Length: long, 438 characters, 82 words.
+- Length: long, 449 characters, 84 words.
 - Article: "Haliotis sorenseni", revision 1390416067.
 - Source: White Abalone, NOAA Fisheries, https://www.fisheries.noaa.gov/species/white-abalone
-- Numbers: all 2 found in that source.
+- Numbers: all 1 found in that source.
 - Checked: 2026-12-22.
 
 ## 17. The roadrunner's song (lf-animals-0017)

@@ -3,7 +3,7 @@
     "id": "lf-animals-0001",
     "topic": "animals",
     "band": "medium",
-    "text": "An alligator has between 74 and 80 teeth in its mouth at a time. As they wear down, new ones take their place, so that it may go through 3,000 in its life. To tell it from a crocodile, look at its mouth when it is shut. The large fourth tooth of an alligator's lower jaw fits into a socket in the upper jaw and cannot be seen, while a crocodile's shows.",
+    "text": "An alligator has between 74 and 80 teeth in its mouth at a time. As they wear down, new ones take their place, so that it may go through thousands in its life. To tell it from a crocodile, look at its mouth when it is shut. The large fourth tooth of an alligator's lower jaw fits into a socket in the upper jaw and cannot be seen, while a crocodile's shows.",
     "article": {
       "title": "American alligator",
       "revision": "1392357318"
@@ -67,7 +67,7 @@
     "id": "lf-animals-0005",
     "topic": "animals",
     "band": "medium",
-    "text": "The pika, a small relative of the rabbit, lives among broken rocks in the mountains of western North America. Its thick fur and fast metabolism carry it through freezing winters, but they make summer a danger. Just two hours in heat above 82 degrees Fahrenheit can kill it. So it depends on the spaces under the rocks, where the temperature changes little all year.",
+    "text": "The pika, a small relative of the rabbit, lives among broken rocks in the mountains of western North America. Its thick fur and fast metabolism carry it through freezing winters, but they make summer a danger. A few hours of summer heat, with no cool place to go, can kill it. So it depends on the spaces under the rocks, where the temperature changes little all year.",
     "article": {
       "title": "American pika",
       "revision": "1389932614"
@@ -325,7 +325,7 @@
     "id": "lf-animals-0021",
     "topic": "animals",
     "band": "long",
-    "text": "The Guam rail was once a common bird on its island, until a snake brought there by ship all but ended it. In the early 1980s, biologists caught the last 17 and began to breed them. Beginning in 1989, they set birds free on Rota, a nearby island without the snake, and in time the birds there raised chicks of their own. At the end of 2019, the Guam rail became the second bird ever to come back after it was extinct in the wild, and the first was the California condor.",
+    "text": "The Guam rail was once a common bird on its island, until a snake brought there by ship all but ended it. In the early 1980s, biologists caught the last few and began to breed them. Beginning in 1989, they set birds free on Rota, a nearby island without the snake, and in time the birds there raised chicks of their own. At the end of 2019, the Guam rail became the second bird ever to come back after it was extinct in the wild, and the first was the California condor.",
     "article": {
       "title": "Guam rail",
       "revision": "1390294832"
@@ -453,7 +453,7 @@
     "id": "lf-animals-0029",
     "topic": "animals",
     "band": "long",
-    "text": "A poison frog most likely owes its poison to its dinner. Scientists believe that the poison comes from ants and other insects that the frog eats, and that the insects most likely get it from plants. In a zoo, where the frogs live on crickets and fruit flies, they are not poisonous at all. People speak of poison dart frogs, but only three species are known to have been used on arrows, among them the golden poison frog, the most poisonous frog of all.",
+    "text": "A poison frog most likely owes its poison to its dinner. Scientists believe that the poison comes from ants and other insects that the frog eats, and that the insects most likely get it from plants. In a zoo, where the frogs live on crickets and fruit flies, they are not poisonous at all. People speak of poison dart frogs, but only a few species are known to have been used on arrows, among them the golden poison frog, the most poisonous frog of all.",
     "article": {
       "title": "Poison dart frog",
       "revision": "1388533762"
@@ -645,8 +645,8 @@
   {
     "id": "lf-animals-0041",
     "topic": "animals",
-    "band": "long",
-    "text": "The Atlantic sturgeon is a giant with five rows of bony plates along its body, and it can grow to 14 feet and live for 60 years. It is said to have been the chief food that saved the settlers of Jamestown in 1607. In the late 1800s, people hurried to the East Coast to grow rich on its eggs, which were sold as caviar. They called it the Black Gold Rush, and by the early 1900s the fish that had once been so many had grown scarce.",
+    "band": "medium",
+    "text": "The Atlantic sturgeon is a giant with five rows of bony plates along its body, and it can live for 60 years. It is said to have been the chief food that saved the settlers of Jamestown in 1607. In the late 1800s, people hurried to the East Coast to grow rich on its eggs, which were sold as caviar. They called it the Black Gold Rush, and by the early 1900s the fish that had once been so many had grown scarce.",
     "article": {
       "title": "Atlantic sturgeon",
       "revision": "1390409064"
@@ -678,7 +678,7 @@
     "id": "lf-animals-0043",
     "topic": "animals",
     "band": "medium",
-    "text": "The giant manta ray is bigger than any other ray, up to 26 feet from tip to tip, and it lives mostly on tiny animals that drift in the sea. It curls the fins in front of its mouth into the shape of an O and funnels the water in. Where food is thick, it may turn somersault after somersault to eat as much as it can. Each ray has its own pattern of spots on its belly.",
+    "text": "The giant manta ray is bigger than any other ray, wider from tip to tip than most rooms, yet it lives mostly on tiny animals that drift in the sea. It curls the fins in front of its mouth into the shape of an O and funnels the water in. Where food is thick, it may turn somersault after somersault to eat as much as it can. Each ray has its own pattern of spots on its belly.",
     "article": {
       "title": "Giant oceanic manta ray",
       "revision": "1384755103"
@@ -742,7 +742,7 @@
     "id": "lf-animals-0047",
     "topic": "animals",
     "band": "medium",
-    "text": "The smalltooth sawfish looks like a shark, but it is a ray, with its mouth and gills on the underside of its body. Its long, flat snout has 22 to 29 teeth along each side. It swings the saw from side to side through a school of fish to stun or spear them. The saw is also a sense organ, and it can feel the faint electricity that other animals give off.",
+    "text": "The smalltooth sawfish looks like a shark, but it is a ray, with its mouth and gills on the underside of its body. Its long, flat snout has a row of sharp teeth along each side, like a saw with two edges. It swings this from side to side through a school of fish to stun or spear them. The saw is also a sense organ, and it can feel the faint electricity that other animals give off.",
     "article": {
       "title": "Smalltooth sawfish",
       "revision": "1391466950"
@@ -758,7 +758,7 @@
     "id": "lf-animals-0048",
     "topic": "animals",
     "band": "medium",
-    "text": "A horseshoe crab has 10 eyes. Two large ones on its shell help it find a mate, and the other eight, some of them on its tail, sense light and help it keep its bearings. It has no teeth, so small spines on its legs crush its food before it reaches the mouth. If it lands on its back, it uses its long tail to turn itself over.",
+    "text": "A horseshoe crab has eyes in odd places. Two large ones on its shell help it find a mate, and a number of small ones, some of them on its tail, sense light and help it keep its bearings. It has no teeth, so small spines on its legs crush its food before it reaches the mouth. If it lands on its back, it uses its long tail to turn itself over.",
     "article": {
       "title": "Atlantic horseshoe crab",
       "revision": "1391402379"
@@ -774,7 +774,7 @@
     "id": "lf-animals-0049",
     "topic": "animals",
     "band": "long",
-    "text": "The white abalone is a sea snail that clings to the rocks off southern California and Mexico, deeper than any other abalone. People on that coast ate abalone for thousands of years, and some of the heaps of shell they left are 7,400 years old. Their shells were traded as far as the country east of the Mississippi River. There were once millions of white abalone, but by the time fishing for them was stopped in 1997, very few were left.",
+    "text": "The white abalone is a sea snail that clings to the rocks off southern California and Mexico, deeper than any other abalone on that coast. People there ate abalone for thousands of years, and some of the heaps of shell they left are 7,400 years old. Their shells were traded as far as the country east of the Mississippi River. There were once millions of white abalone, but by the time fishing for them was stopped in the 1990s, very few were left.",
     "article": {
       "title": "Haliotis sorenseni",
       "revision": "1390416067"
@@ -790,7 +790,7 @@
     "id": "lf-animals-0050",
     "topic": "animals",
     "band": "long",
-    "text": "The vaquita is a shy porpoise about 5 feet long, with dark patches around its eyes and lips. It lives only in the northern part of the Gulf of California, and no other marine mammal has so small a range. Many drowned in nets, most of them set for shrimp, and the count fell from about 600 in 1997 to about 200 in 2008. Around 2011, more people began to set nets against the law for the totoaba, a fish of about the same size, and the vaquita began to lose close to half its number every year.",
+    "text": "The vaquita is a shy porpoise about 5 feet long, with dark patches around its eyes and lips. It lives only in the northern part of the Gulf of California, and no other marine mammal has so small a range. Many drowned in nets, most of them set for shrimp, and between 1997 and 2008 the count fell by more than half. Around 2011, more people began to set nets against the law for the totoaba, a fish of about the same size, and the vaquita began to lose close to half its number every year.",
     "article": {
       "title": "Vaquita",
       "revision": "1390761197"

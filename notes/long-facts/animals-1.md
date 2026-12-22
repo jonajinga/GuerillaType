@@ -2,6 +2,8 @@
 
 The owner was sent the sample of 20 (notes/long-facts-sample-animals-1.md) and approved the batch on December 22, 2026: "Yes", to the question whether they approved the 50 facts about animals. They named no fault.
 
+After the approval, and before the batch was frozen, each fact was compared with its Wikipedia article as well as with its source. In ten facts the two gave different figures (0001, 0005, 0021, 0029, 0041, 0043, 0047, 0048, 0049 and 0050). The disputed figure was left out of each, and a few words around it changed. Four of the ten were in the sample: 0005, 0029, 0047 and 0049. The sample in the notes shows the corrected words.
+
 Verdict on each of the 20: sound.
 
 - lf-animals-0010, The crocodile that leaps: sound.

@@ -20,7 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release TBA (long-facts-animals): fifty long facts on animals (2026-12-22)
 
 - The batch animals-1, signed off by the owner on December 22, 2026 (notes/long-facts/animals-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/animals-1.js behind a board of its own, fact-animals-1. No migration.
-- It leans to the longer bands: 4 short, 25 medium, 21 long. Its sources are pages of the fisheries service, the ocean service, the national zoo, and the park service.
+- It leans to the longer bands: 4 short, 26 medium, 20 long. Where a source and the Wikipedia article gave different figures, the figure was left out. Its sources are pages of the fisheries service, the ocean service, the national zoo, and the park service.
 
 ## Release 658: links between modes change in place (2026-12-22)
 
