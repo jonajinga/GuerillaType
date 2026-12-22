@@ -781,6 +781,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       parts: [...card.querySelectorAll(".results__parts > *")].filter((el) => vis(el) || (el.dataset.part === "details" && !el.hasAttribute("data-off") && card.querySelector(".results__actions:not([data-off]) #tt-card-details"))).map((el) => el.dataset.part || el.dataset.partMade || "").filter(Boolean),
       pbInHead: !!card.querySelector(".results__head .results__pr"),
       primary: !!card.querySelector(".results__actions .btn--primary"),
+      earned: vis(card.querySelector(".results__earned-line")),
+      buttons: [...card.querySelectorAll(".results__actions .results__btn")].filter(vis).length,
       edit: card.querySelector("#tt-card-edit")?.getAttribute("href") || null,
       editName: card.querySelector("#tt-card-edit")?.textContent.trim() || null,
       missedFig: (card.querySelector("#results-missed-row .results__figure") || {}).textContent || "",
@@ -805,8 +807,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   await setPrefs({ resultsCard: "minimal" });
   await typeRun(p);
   const mi = await shape();
-  chk(mi.layout === "minimal" && mi.title === "speed" && JSON.stringify(mi.side) === '["accuracy"]' && mi.numbers.length === 0 && JSON.stringify(mi.parts) === '["actions"]',
-    `L. ${size.name}: Minimal is the speed, accuracy and the actions`, JSON.stringify(mi));
+  chk(mi.layout === "minimal" && mi.title === "speed" && JSON.stringify(mi.side) === '["accuracy"]' && mi.numbers.length === 0 && JSON.stringify(mi.parts) === '["actions","details"]' && !mi.earned,
+    `L. ${size.name}: Minimal is the speed, accuracy, the actions and Details, with nothing of what was earned`, JSON.stringify(mi));
   chk(mi.cardH < st.cardH, `L. ${size.name}: and is shorter than Standard`, `${Math.round(mi.cardH)} < ${Math.round(st.cardH)}`);
 
   await setPrefs({ resultsCard: "everything" });
@@ -828,8 +830,9 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   const cu = await shape();
   chk(cu.layout === "custom" && cu.title === "errors" && JSON.stringify(cu.side) === '["cpm"]' && JSON.stringify(cu.numbers) === '["speed","accuracy","time"]',
     `L. ${size.name}: a custom top row: errors large, cpm beside it, and the speed, accuracy and time in a row of their own`, JSON.stringify(cu));
-  const order = cu.parts.filter((x) => x !== "pb");
-  chk(JSON.stringify(order) === '["numbers","details"]' && cu.primary, `L. ${size.name}: in the order given, the actions hidden but still on the card`, JSON.stringify(cu.parts));
+  const order = cu.parts.filter((x) => x !== "pb" && x !== "earned");
+  /* On a touch screen the first button stays: there is no Enter there. */
+  chk(JSON.stringify(order) === (size.phone ? '["actions","numbers","details"]' : '["numbers","details"]') && cu.primary && cu.buttons === (size.phone ? 1 : 0), `L. ${size.name}: in the order given, the actions hidden but still on the card${size.phone ? ", the first of them in reach of a finger" : ""}`, JSON.stringify([cu.parts, cu.buttons]));
   chk(cu.raw === 0 && cu.wpm === 1 && !cu.legend.includes("raw") && !/dashed|raw pace/.test(cu.tip), `L. ${size.name}: the chart draws only the lines chosen, and its words say so`, JSON.stringify({ raw: cu.raw, wpm: cu.wpm, legend: cu.legend, tip: cu.tip }));
   const tall = await chartInSection(p);
   chk(!!tall && tall.h >= (size.phone ? 200 : 300), `L. ${size.name}: and is tall (Chart height, in Settings, now sets the chart in the Chart section)`, JSON.stringify(tall && tall.h));

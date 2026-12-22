@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-settings): the settings that arrange the card (2026-12-22)
+
+- Release F of the results card's evaluation, second part. "earned" is a part (util/results-layout.js, PARTS), on in Standard and Everything and off in Minimal, drawn in the head or below it as the personal best is. A custom layout stored without it gets it over the buttons, where it stood.
+- Minimal keeps Details, closed. With the actions hidden, a touch screen keeps the first button (data-main-only): Enter was the only other way on.
+- The editor's preview is sticky on a phone of 640 px or more in height, at half size.
+- autoAdvance's toast counts the achievements. It listed every name, with a star, over a third of a phone.
+- check-results-layout is new. Changed with it: check-results-card, L; and check-results-settings, D, E, and F.
+
 ## Release TBA (results-modes): every mode names itself and leads on (2026-12-22)
 
 - Release F of the results card's evaluation, first part. cardLineFor names the thing on the card alone; what is shared keeps setupLineFor, so the name of a text of your own goes nowhere.

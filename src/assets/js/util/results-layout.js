@@ -41,11 +41,13 @@ import { Analytics } from "../analytics.js";
    card and missed words belongs in the word section"): XP is now a row
    of Earned and Missed words a row of Words, in Details.
    A stored layout that names them reads without them (readParts). */
-export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "pb", "details", "actions"];
+/* Earned is one since December 22, 2026: until then no layout could hide
+   what a run earned. */
+export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "pb", "earned", "details", "actions"];
 export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
 export const PART_NAMES = {
   speed: "Speed", accuracy: "Accuracy", raw: "Raw speed", consistency: "Consistency", time: "Time",
-  pb: "Personal best", details: "Details", actions: "Actions",
+  pb: "Personal best", earned: "Earned", details: "Details", actions: "Actions",
 };
 /* Every measure the top row can show. */
 export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "errors", "time", "xp"];
@@ -69,7 +71,7 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    time takes mistakes' place under the speed, and Mistakes is the first
    row of Details. The time typed today is a row of Compared with you;
    consistency stays in Details, and XP is in its Earned section. */
-const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "actions", "consistency", "details"];
+const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "earned", "actions", "consistency", "details"];
 const LAYOUTS = {
   standard: {
     parts: parts(STANDARD_ORDER, ["consistency"]),
@@ -77,12 +79,14 @@ const LAYOUTS = {
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
-    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "details"]),
+    /* Minimal has nothing of what the run earned, and Details closed: with
+       it gone the replay, the tags, and Coaching had no way in. */
+    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "earned"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
   },
   everything: {
-    parts: parts(["speed", "pb", "accuracy", "time", "raw", "consistency", "actions", "details"], []),
+    parts: parts(["speed", "pb", "accuracy", "time", "raw", "consistency", "earned", "actions", "details"], []),
     head: ["speed", "accuracy", "time", "errors"],
     chart: { ...DEFAULT_CHART },
   },
@@ -103,7 +107,12 @@ function readParts(v) {
     out.push({ id, on: flag !== "off" });
   }
   if (!out.length) return presetLayout("standard").parts;
-  for (const p of LAYOUTS.standard.parts) if (!seen.has(p.id)) out.push({ ...p });
+  for (const p of LAYOUTS.standard.parts) {
+    if (seen.has(p.id)) continue;
+    /* Earned goes where it stood before it was a part: over the buttons. */
+    const at = p.id === "earned" ? out.findIndex((x) => x.id === "actions" || x.id === "details") : -1;
+    out.splice(at < 0 ? out.length : at, 0, { ...p });
+  }
   return out;
 }
 function readHead(v, fallback) {
@@ -261,6 +270,8 @@ export function cardWriter(id) {
 
 /* ---------------- laying out a card ---------------- */
 
+const touchOnly = () => { try { return matchMedia("(hover: none) and (pointer: coarse)").matches; } catch { return false; } };
+
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
 /* One number: `m` is { value, label }, already in the person's unit and
@@ -281,7 +292,7 @@ export function metricHtml(id, m) {
    it when no part shown lower comes before it (data.pbHtml); the other
    measures in a row under it; and the quiet lines under them
    (data.metaHtml: the rank, the crowd and the like). */
-function headHtml(layout, data, pbInHead) {
+function headHtml(layout, data, pbInHead, earnedInHead) {
   const list = headMeasures(layout).filter((id) => data.measures[id]);
   const [first, ...after] = list;
   /* A mode's own measure (data.beside: Number pad's keystrokes per
@@ -304,7 +315,7 @@ function headHtml(layout, data, pbInHead) {
     + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
     + (data.whyHtml || "")
-    + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
+    + (data.coins && earnedInHead ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "")
     /* Room for the one line that may come after the card is drawn (the
        rank, the crowd, the site's book): kept from the first paint so
@@ -332,7 +343,10 @@ export function arrangeCard(card, layout, data) {
      top row comes before it among the parts. */
   const pbAt = layout.parts.findIndex((p) => p.id === "pb");
   const pbInHead = partOn(layout, "pb") && layout.parts.slice(0, pbAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
-  head.innerHTML = headHtml(layout, data, pbInHead);
+  /* What the run earned stands in the head the same way. */
+  const earnedAt = layout.parts.findIndex((p) => p.id === "earned");
+  const earnedInHead = partOn(layout, "earned") && layout.parts.slice(0, earnedAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
+  head.innerHTML = headHtml(layout, data, pbInHead, earnedInHead);
   head.toggleAttribute("data-uncounted", !!data.uncounted);
   /* The person who typed it, and the coins the run earned, are live
      nodes (practice-boot.js: their picture draws late and their number
@@ -383,9 +397,23 @@ export function arrangeCard(card, layout, data) {
       }
       continue;
     }
+    if (p.id === "earned") {
+      if (p.on && !earnedInHead && data.coins) {
+        const slot = document.createElement("div");
+        slot.className = "results__earned-slot";
+        slot.dataset.partMade = "earned";
+        slot.append(data.coins.isConnected && !card.contains(data.coins) ? data.coins.cloneNode(true) : data.coins);
+        want.push(slot);
+      }
+      continue;
+    }
     const el = box.querySelector(`:scope > [data-part="${p.id}"]`);
     if (!el) continue;
-    if (p.on) el.removeAttribute("data-off"); else el.setAttribute("data-off", "");
+    /* On a touch screen the first button stays when the actions are hidden:
+       there is no Enter to press in its place. */
+    const mainStays = p.id === "actions" && !p.on && touchOnly();
+    el.toggleAttribute("data-main-only", mainStays);
+    if (p.on || mainStays) el.removeAttribute("data-off"); else el.setAttribute("data-off", "");
     /* New achievements are one line just above Details. */
     if (p.id === "details") { const ach = box.querySelector(":scope > .results__achievements"); if (ach) want.push(ach); }
     want.push(el);
@@ -419,6 +447,7 @@ export const chartInput = (layout) => ({
 function blockShown(card, id, data) {
   if (NUMBER_PARTS.has(id)) return !!data.measures[id];
   if (id === "pb") return false;
+  if (id === "earned") return !!data.coins;
   const el = card.querySelector(`.results__parts > [data-part="${id}"]`);
   return !!el && !el.hidden && el.childNodes.length > 0;
 }

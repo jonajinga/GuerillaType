@@ -182,14 +182,14 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","time"]' && JSON.stringify(st.parts) === '["actions","details"]',
     `D. ${w} px: a new profile's preview is the Standard card: the speed, accuracy, raw speed and time, the actions and Details`, JSON.stringify(st));
   chk(st.earned && st.marks >= 3, `D. ${w} px: with the earned row under the numbers, each figure beside its mark`, JSON.stringify([st.earned, st.marks]));
-  chk(JSON.stringify(st.sections) === '["Coaching","Earned","Missions","Words","Chart","Keys","This run"]' && st.open === 0, `D. ${w} px: Details holds the card's sections, all closed`, JSON.stringify([st.sections, st.open]));
+  chk(JSON.stringify(st.sections) === '["Coaching","Chart","Words","Earned","This run"]' && st.open === 0, `D. ${w} px: Details holds the card's sections, all closed`, JSON.stringify([st.sections, st.open]));
   chk(st.ids === 0, `D. ${w} px: the preview holds no id`, st.ids);
   chk(!/XP 1,240|Practice my mistakes\s*$/.test(st.text) && JSON.stringify(st.actions) === '["Next test","Share","Repeat","Practice my mistakes"]', `D. ${w} px: the actions are the card's, and nothing of the old preview is left`, JSON.stringify(st.actions));
 
   await p.selectOption("#pref-resultsCard", "minimal");
   await p.waitForTimeout(200);
   const mi = await shape();
-  chk(mi.layout === "minimal" && JSON.stringify(mi.side) === '["accuracy"]' && JSON.stringify(mi.parts) === '["actions"]', `E. ${w} px: Minimal is the speed, accuracy and the actions, as on the card`, JSON.stringify(mi));
+  chk(mi.layout === "minimal" && JSON.stringify(mi.side) === '["accuracy"]' && JSON.stringify(mi.parts) === '["actions","details"]' && !mi.earned, `E. ${w} px: Minimal is the speed, accuracy, the actions and Details, with nothing of what was earned, as on the card`, JSON.stringify(mi));
   await p.selectOption("#pref-resultsCard", "everything");
   await p.waitForTimeout(200);
   const ev = await shape();
@@ -210,7 +210,7 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
       fig: fig ? fig.textContent : "", tip: fig ? fig.getAttribute("data-tip") : "",
     };
   });
-  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 8 && !xp.face, `F. ${w} px: the measured speed change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
+  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 9 && xp.rows.includes("earned") && !xp.face, `F. ${w} px: the measured speed change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
   chk(xp.xpInEarned === 1 && xp.xpElsewhere === 0, `F. ${w} px: the preview's Earned section says the measured speed once, and nothing else does`, JSON.stringify(xp));
   chk(xp.fig === "4/15" && /^4 of 15 words had a wrong key: which, their, every, might\.$/.test(xp.tip), `F. ${w} px: its Words section has Missed words, 4/15, the words in its tooltip`, JSON.stringify(xp));
 

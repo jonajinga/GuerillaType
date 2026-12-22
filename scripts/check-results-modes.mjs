@@ -114,9 +114,10 @@ const parts = [
     const p = await open();
     await p.goto(B + "/practice/?mode=words&words=25");
     await p.waitForFunction(() => window.__tt);
-    await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((x) => { x.preferences = { ...(x.preferences || {}), dailyGoal: { kind: "runs", n: 1 } }; return x; }); });
+    await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((x) => { x.preferences = { ...(x.preferences || {}), dailyGoal: "runs", dailyGoalRuns: 1 }; return x; }); });
     await type(p, { delay: 75 });
     const one = await card(p);
+    chk([...one.quiet, ...one.notes].includes("tt-goal-note"), "C. a goal that is met is said", JSON.stringify([one.quiet, one.notes]));
     chk(one.quiet.length <= 2, "C. two quiet lines at most on the first screen", JSON.stringify([one.quiet, one.notes]));
     chk(one.inline && one.inside, "D. the unit stands on the number's line, inside the card", JSON.stringify(one));
     await p.evaluate(() => window.ttRepeat());

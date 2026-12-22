@@ -383,6 +383,7 @@
 .results__named-word{display:inline-block;max-width:100%}
 @media (min-width:640px){.results__row:has(> .results__row-body > .results__named){align-items:center}}
 /* The chart's figures, one quiet line. */
+:is(#tt-results, .results--run) .results__actions[data-main-only] > .results__btn:not(.btn--primary):is([data-main], :not([data-main])){display:none}
 .results__facts{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.6;color:var(--fg-1)}
 .results__facts > span{max-width:100%}
 .results__facts > [hidden]{display:none}

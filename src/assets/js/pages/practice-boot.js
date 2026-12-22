@@ -5584,7 +5584,9 @@ async function autoAdvance(result) {
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
   if (why) notes.push(why.slice(0, why.indexOf(".") + 1));
-  if (earned.length) notes.push(`★ ${earned.map((a) => inUnit(a.name, unitNow)).join(", ")}`);
+  /* A count, not the names: a first run earns thirty, and their names
+     covered a third of a phone. */
+  if (earned.length) notes.push(`${earned.length.toLocaleString("en-US")} ${earned.length === 1 ? "achievement" : "achievements"}`);
   if (notes.length) toast(notes.join(" · "));
   resultsEl.hidden = true;
   await boot();

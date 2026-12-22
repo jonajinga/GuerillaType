@@ -12,8 +12,8 @@ Press **Results card** in Settings, After a run. You can also press **Edit this 
 
 | Layout | Top row | Parts shown |
 | --- | --- | --- |
-| Minimal | Speed, accuracy | Speed, personal best, accuracy, actions, and what the run earned |
-| Standard | Speed, accuracy, raw speed, time | Speed, personal best, accuracy, raw speed, time, actions, details |
+| Minimal | Speed, accuracy | Speed, personal best, accuracy, actions, details |
+| Standard | Speed, accuracy, raw speed, time | Speed, personal best, accuracy, raw speed, time, earned, actions, details |
 | Everything | Speed, accuracy, time, mistakes | Every part |
 | Custom | Your own | Your own |
 
@@ -35,8 +35,9 @@ Each part has a switch that shows or hides it, and arrows, or a handle you drag,
 | [Consistency](/settings/after-a-run/#pref-cardShow-consistency) | How steady your speed was from word to word. | Hidden |
 | [Time](/settings/after-a-run/#pref-cardShow-time) | How long you typed. | Shown |
 | [Personal best](/settings/after-a-run/#pref-cardShow-pb) | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | Shown |
-| [Details](/settings/after-a-run/#pref-cardShow-details) | The characters, each word, the keys that slowed you down, tags, the replay and every other action. | Shown |
-| [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat and the rest. Hidden, <kbd>Enter</kbd> still starts the next test. | Shown |
+| [Earned](/settings/after-a-run/#pref-cardShow-earned) | What the run earned, on one button: coins, service points, and achievements. | Shown |
+| [Details](/settings/after-a-run/#pref-cardShow-details) | Coaching, how you compare with your own runs, the chart, your words, the replay, tags, and every other action. | Shown |
+| [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat and the rest. Hidden, <kbd>Enter</kbd> still starts the next test, and on a touch screen the first button stays. | Shown |
 
 A number you hide is gone from the top row too.
 
@@ -48,7 +49,7 @@ The chart shows your run second by second. [Speed line on the chart](/settings/a
 
 ### Show or hide the sections of Details
 
-**Details** has seven sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. Minimal leaves Details out. [The results card](/guide/the-results-card/) tells what each holds.
+**Details** has seven sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. [The results card](/guide/the-results-card/) tells what each holds.
 
 | Section | Switch |
 | --- | --- |

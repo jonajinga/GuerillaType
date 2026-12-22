@@ -25,8 +25,9 @@ These settings change what happens when a run ends: what the results card shows,
 | **[Consistency](/settings/after-a-run/#pref-cardShow-consistency)** | How steady your speed was from word to word. | On or off. Starts off. |
 | **[Time](/settings/after-a-run/#pref-cardShow-time)** | How long you typed. | On or off. Starts on. |
 | **[Personal best](/settings/after-a-run/#pref-cardShow-pb)** | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | On or off. Starts on. |
-| **[Details](/settings/after-a-run/#pref-cardShow-details)** | The characters, each word, the keys that slowed you down, tags, the replay and every other action. | On or off. Starts on. |
-| **[Actions](/settings/after-a-run/#pref-cardShow-actions)** | Next test, Repeat and the rest. Hidden, Enter still starts the next test. | On or off. Starts on. |
+| **[Earned](/settings/after-a-run/#pref-cardShow-earned)** | What the run earned, on one button: coins, service points, and achievements. | On or off. Starts on. |
+| **[Details](/settings/after-a-run/#pref-cardShow-details)** | Coaching, how you compare with your own runs, the chart, your words, the replay, tags, and every other action. | On or off. Starts on. |
+| **[Actions](/settings/after-a-run/#pref-cardShow-actions)** | Next test, Repeat and the rest. Hidden, Enter still starts the next test, and on a touch screen the first button stays. | On or off. Starts on. |
 | **[Speed line on the chart](/settings/after-a-run/#pref-cardChartSpeed)** | Your net speed so far, second by second. | On or off. Starts on. |
 | **[Raw line on the chart](/settings/after-a-run/#pref-cardChartRaw)** | The raw pace, with every key counted. | On or off. Starts on. |
 | **[Mistakes on the chart](/settings/after-a-run/#pref-cardChartErrors)** | A cross on each second with a wrong key. | On or off. Starts on. |
