@@ -359,10 +359,10 @@ console.log("F. Pace cursor");
   await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
   const rep = await page.evaluate(() => (window.__ttPaceCaret ? window.__ttPaceCaret.wpm : 0));
   chk(Math.abs(rep - tried) <= 1, `F. repeat: the pace cursor races the try just finished (${rep} vs ${tried})`);
-  await page.keyboard.press("Escape");
-  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
-  await page.evaluate(() => window.ttRestart());
-  await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
+  /* Escape does nothing on a test no key has reached (release 639), so the
+     next test is asked for from here. */
+  await page.evaluate(() => { window.__tt.wasRepeat = true; window.ttRestart(); });
+  await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.wasRepeat && !window.__tt.finished);
   chk(await page.evaluate(() => !window.__ttPaceCaret), "F. repeat: once only; the next test has the usual target (none)");
   await setPrefs({ paceCaret: "custom", paceCaretWpm: 33, paceRepeat: false });
   await openPractice("/practice/?mode=words&words=5");
