@@ -27,6 +27,9 @@ export default defineConfig({
           // tests do not depend on it. The one test of the off switch
           // passes its own env.
           LIVE_ON: "1",
+          // The room's things are tested with the room shown; the tests of
+          // the room put away pass their own env.
+          GT_QUARTERS: "1",
           // The hourly run must never reach the real IndexNow from a test;
           // test/indexnow.test.ts passes its own env and fetch.
           INDEXNOW_ON: "0",

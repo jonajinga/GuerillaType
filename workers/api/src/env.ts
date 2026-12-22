@@ -142,6 +142,10 @@ export interface Env {
      src/coach/limits.ts (20, 8 and 1,000). It shares MODEL_KEY,
      GUIDE_MODEL and GUIDE_LIMIT with the guide. */
   COACH_ON?: string;
+  /* Your room, for the tests alone: "1" shown, "0" put away. Unset (as
+     deployed), it is the site's own switch, ROOM_SHOWN in
+     src/assets/js/util/quarters-switch.js. */
+  GT_QUARTERS?: string;
   COACH_DAILY_SIGNED_IN?: string;
   COACH_DAILY_SIGNED_OUT?: string;
   COACH_DAILY_TOTAL?: string;
