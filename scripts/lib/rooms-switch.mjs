@@ -1,8 +1,10 @@
 /* Whether friends can play together yet: PLAY_ON in workers/api/
    wrangler.jsonc, the service's own switch and the only one. The build
-   reads it (src/_data/site.js, site.playRooms), so the page, the guide and
-   the privacy page never promise a room the service would refuse.
-   GT_PLAY_ROOMS=1 builds them as if it were on, for the rooms gate. */
+   reads it (src/_data/site.js, site.playRooms): while it is off there is no
+   Play together page, no guide article about it and no word of it on Games,
+   Camps, Stats or the privacy page, so nothing leads to a room the service
+   would refuse.
+   GT_PLAY_ROOMS=1 builds them as if it were on, for the gates. */
 import { readFileSync } from "node:fs";
 
 const src = readFileSync(new URL("../../workers/api/wrangler.jsonc", import.meta.url), "utf8");

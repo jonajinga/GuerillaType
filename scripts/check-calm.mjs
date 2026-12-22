@@ -129,6 +129,7 @@
           npm run calm -- --all            every offender, not the worst few
    The last run's numbers and offenders are kept in
    .cache/calm/<build>.json. */
+import { ROOMS_ON } from "./lib/rooms-switch.mjs";
 import { settled } from "./lib/settled.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { resolve, dirname, join, relative } from "node:path";
@@ -641,10 +642,11 @@ console.log("\nF. the menus");
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   const viaGames = all.filter((i) => i.searchOnly);
-  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : [];
+  /* And Play together, a game of the same page, once rooms are open. */
+  const sixGames = BUILD === "on" ? [...games.slice(2).map((g) => g.url), ...(ROOMS_ON ? ["/games/together/"] : [])] : [];
   const gamesHeld = !viaGames.length || presses.get("/games/") === 2;
   chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
-    `the links search alone names in a menu are ${sixGames.length ? "the six games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
+    `the links search alone names in a menu are ${sixGames.length ? "the games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
   for (const i of viaGames) presses.set(i.href, 3);
   const far = all.filter((i) => !(presses.get(i.href) <= MAX_REST_PRESSES));
   const at = (n) => all.filter((i) => presses.get(i.href) === n).length;

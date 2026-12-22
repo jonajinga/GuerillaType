@@ -20,12 +20,10 @@ Nobody says how fast they type. The first three beats of a match pull nothing an
 
 When everyone on a side lands a word on the same beat, the side is in step, and pulls a little more. Pull the rope over your line and the pull is yours. After seven beats the lines move in, so every pull ends. The first side to two pulls wins the match.
 
-{% if site.playRooms -%}
 ### Play Tug of War with friends
 
 Rooms work as they do in [Boss raid](/guide/boss-raid/#play-a-raid-with-friends): choose **Invite friends**, share the link or ask a friend, and press **Start** when you like. Before a match, **Sit here** moves you to a free seat, on either side. Your own side is always drawn on the left.
 
-{% endif -%}
 ### Empty seats in Tug of War
 
 The game plays every empty seat, on both sides, and each is marked "Played by the game".
