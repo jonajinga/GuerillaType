@@ -55,7 +55,7 @@ Where each is seen, and how large:
 | A Shop card | 112 px square (a scene 112 by 70) |
 | Your items (Your cache), a row and its sheet | 96 px, and 48 px in the short list |
 | The Trading Post, a listing | 48 to 120 px |
-| The picture and a public page | Worn, on a picture of 96 px and up |
+| The picture and a public page | Worn, on a picture of any size |
 | A line in the Pay book, a trade, a notice | 24 px, where a mark is wanted (none is drawn today) |
 
 ## 3. What falls short, and why

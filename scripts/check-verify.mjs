@@ -17,6 +17,7 @@
 
    Node-only: `node scripts/check-verify.mjs` (npm run verify). */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
@@ -27,7 +28,7 @@ import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
 import RANKED_QUOTES from "../src/assets/js/engine/ranked-quotes.js";
 import RANKED_DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
 import RANKED_SONGS from "../src/assets/js/engine/ranked-songs.js";
-import RANKED_FACTS_SPACE_1 from "../src/assets/js/engine/ranked-facts/space-1.js";
+import RANKED_FACTS from "../src/assets/js/engine/ranked-facts/all.js";
 /* Every language's boards (release 22 and 31), the code board and the
    quote boards, as the account service has them. */
 for (const [lang, list] of Object.entries(ALL_RANKED)) useRankedWords(lang, list);
@@ -36,7 +37,7 @@ useRankedPassages(RANKED_PASSAGES);
 useRankedQuotes(RANKED_QUOTES);
 useRankedDialogue(RANKED_DIALOGUE);
 useRankedSongs(RANKED_SONGS);
-useRankedFacts("space-1", RANKED_FACTS_SPACE_1);
+for (const [batch, list] of Object.entries(RANKED_FACTS)) useRankedFacts(batch, list);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
 
@@ -81,7 +82,7 @@ console.log("\n## ranked.js is deterministic per seed");
     } else if (spec.list === "dialogue") {
       chk(RANKED_DIALOGUE[spec.bucket].some((q) => q.text === a), `${board}: a frozen dialogue passage of its length`);
     } else if (spec.list === "fact") {
-      chk(RANKED_FACTS_SPACE_1.some((q) => q.text === a), `${board}: a frozen long fact of its batch`);
+      chk(RANKED_FACTS[spec.batch].some((q) => q.text === a), `${board}: a frozen long fact of its batch`);
     } else if (spec.list === "song") {
       chk(RANKED_SONGS.some((q) => q.text === a), `${board}: a frozen stanza of a song`);
     } else if (spec.list === "passage") {
@@ -123,8 +124,7 @@ globalThis.requestAnimationFrame = globalThis.requestAnimationFrame || (() => 1)
 globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
 
-let seed = 20261008;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = mulberry32(20261008);
 const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
@@ -148,7 +148,9 @@ function drive(board, textSeed, errRate) {
   eng.start(target);
   const timed = spec.mode === "time";
   for (let step = 0; step < 20000 && !eng.finished; step++) {
-    clock += rnd() < 0.02 ? 400 + Math.floor(rnd() * 900) : 40 + Math.floor(rnd() * 360);
+    /* With fractions of a millisecond, as a browser's clock has them
+       (release 612c): whole ones hid a log that did not add up. */
+    clock += (rnd() < 0.02 ? 400 + Math.floor(rnd() * 900) : 40 + Math.floor(rnd() * 360)) + ((step * 37) % 100) / 100;
     if (timed && eng.running && clock - eng.startTs >= eng.duration) { clock = eng.startTs + eng.duration; eng.finish(); break; }
     const arr = eng.targetArr, cur = eng.cursor, exp = arr[cur];
     if (exp === undefined) break;
@@ -180,7 +182,7 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
       const wire = toBase64Url(encodeLog(r.keylog, { quantum: 1 }));
       const log = decodeLog(fromBase64Url(wire)).entries;
       const v = verifyRun({ target: rankedText(board, textSeed), log, board });
-      const close = (x, y) => Math.abs(x - y) <= 0.05;
+      const close = (x, y) => Math.abs(x - y) <= 1e-9;
       const diffs = [];
       if (!close(v.wpm, r.wpm)) diffs.push("wpm");
       if (!close(v.raw, r.raw)) diffs.push("raw");
@@ -198,7 +200,7 @@ console.log("\n## The real engine and verifyRun agree on honest ranked runs");
   chk(runs === PER_BOARD * DRIVEN.length, `${runs} honest runs driven through the real engine`);
   chk(bad === 0, "verifyRun reads back the engine's wpm, raw, accuracy, keystrokes and time on every one", first ? JSON.stringify(first).slice(0, 400) : "");
   chk(flagged === 0, "and flags none of them, but for accuracy under 95% exactly when the engine's accuracy is", firstFlag ? JSON.stringify(firstFlag) : "");
-  chk(consMax <= 0.05, "consistency matches the engine's too", `largest difference ${consMax.toFixed(3)}`);
+  chk(consMax <= 1e-9, "consistency matches the engine's too", `largest difference ${consMax.toFixed(3)}`);
 }
 
 /* Release 37 (plans/boards.md, Q1 to Q3): every quote of the frozen

@@ -38,6 +38,8 @@ A book's page opens on the book: its cover, its title, the author and the year, 
 
 Under the text, **Type this page** types the page in front of you. Pressing a paragraph, or `Enter` on it, types just that one. You can skip ahead, and any paragraph you finish is marked, in any order. The chapter list and the arrows beside the page number move through the book. Once a paragraph is marked, an eraser beside **Type this page** clears that page, and a paragraph's own eraser clears that paragraph.
 
+A sign your keyboard layout does not have, such as a Greek word or a pound sign, stays as the author wrote it. The cursor passes over it as you type, counted neither right nor wrong. Stories and speeches work the same way. In a text of your own nothing is passed over.
+
 ### What a book's details hold
 
 The cover opens the book's details. They show the cover with the author and the year beside it. **About this book** opens the description from its Standard Ebooks edition where it has one. Beside the cover, too, are how much you have typed and the book's size in chapters and paragraphs. The cover's credit runs on one line under them, and then comes a small table of how long the book, its chapter, and its page take to read and to type.

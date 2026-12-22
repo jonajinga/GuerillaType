@@ -2,7 +2,7 @@
    items 5 and 6; plans/boards.md, "GuerillaCoin and the Supply Depot").
 
    GuerillaCoin is earned, never bought. No coin is ever sold for money,
-   and the site takes no payments of any kind (CLAUDE.md). Coins buy only
+   and nothing on the site costs money (docs/rules.md). Coins buy only
    flair: things your picture wears, and things for your quarters
    (engine/quarters.js).
 
@@ -80,7 +80,7 @@ import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
 import { indexProfile, missionOf, progressOf, campaignOf, dailyDone, doneOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
 import { readSessionCache } from "../util/session-cache.js";
-import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
+import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, paidOf, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 import { isServiceId, serviceIdsEarned, MILESTONE_COINS } from "./service.js";
@@ -105,7 +105,13 @@ export { SEASON_NAMES };
    earned by feats and never sold, so it has no price. Standard, Rare and
    Unique are all on sale at once, with no rotation (the owner's answer
    C5 and D1, notes/decisions-2026-11-24.md); holiday gear only in its
-   season. */
+   season.
+
+   BEFORE RAISING A PRICE, change the import first. The first count of an
+   account's purse (engine/trading-post.js, importPlan) charges every past
+   purchase at the prices here, not at what was paid, so a price raised
+   today would leave out gear a person paid for in full. Lowering one is
+   safe. The same holds for engine/quarters.js PRICES. */
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
@@ -242,8 +248,8 @@ export function depotOf(profile) {
    is depot.buys[<id>@<time>] = { item, at, price }. A sale back is
    depot.sold[<key>] = { item, at }: it names the purchase it ends (or
    t:<trade id>:<item> for an item a trade brought in), so each copy is
-   sold back once, for half of the Depot's price of its grade, rounded
-   down, which is what that copy cost or was worth. Every refund is less
+   sold back once, for half of what that copy cost (or, from a trade, of
+   the Depot's price of its grade), rounded down. Every refund is less
    than what that copy cost, so buying and selling back again and again
    only ever loses coins; and the latest event of an item (bought, traded
    in or out, sold back) decides whether it is held, so an older record
@@ -253,15 +259,18 @@ export const refundOf = (it) => (priceOf(it) == null ? 0 : Math.floor(priceOf(it
 const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
 /* What a purchase cost when it was made, as its record keeps it (the Pay
    book lists it at that), or the catalog's price where none was kept.
-   The balance still counts the catalog's price, as it always has. */
-export const paidOf = (r, fallback) => { const n = Math.round(Number(obj(r).price)); return n > 0 && n <= 1e6 ? n : fallback; };
+   Since release 612b the balance counts it too, and a sale back gives
+   half of it, so a price that changes later changes nobody's coins. The
+   rule is engine/quarters.js's, for the room's things as well. */
+export { paidOf };
+const boughtAt = (key, id, r) => { const paid = paidOf(r, priceOf(itemById(id))); return { key, id, at: atOf(r), price: paid, paid }; };
 export function purchasesOf(dep) {
   const out = [];
-  for (const [id, r] of Object.entries(dep.bought)) if (itemById(id) && priceOf(itemById(id)) != null) out.push({ key: id, id, at: atOf(r), price: priceOf(itemById(id)), paid: paidOf(r, priceOf(itemById(id))) });
+  for (const [id, r] of Object.entries(dep.bought)) if (itemById(id) && priceOf(itemById(id)) != null) out.push(boughtAt(id, id, r));
   for (const [key, r] of Object.entries(dep.buys)) {
     const id = obj(r).item;
     if (typeof id !== "string" || key !== `${id}@${atOf(r)}` || !itemById(id) || priceOf(itemById(id)) == null) continue;
-    out.push({ key, id, at: atOf(r), price: priceOf(itemById(id)), paid: paidOf(r, priceOf(itemById(id))) });
+    out.push(boughtAt(key, id, r));
   }
   return out;
 }

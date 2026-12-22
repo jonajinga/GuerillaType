@@ -23,7 +23,7 @@
         module blocked) as by the loaded page. A strength chosen (as
         Settings, Quick settings and the command line choose it) always
         applies, 100% included; a profile that never chose one shows them
-        at half strength while typing (the quiet screen), and in full
+        at three quarters strength while typing (the quiet screen), and in full
         when paused or after the run. A high contrast mode shows them at
         full strength.
      B. Decimals: off, the card's four numbers are whole and match the
@@ -283,7 +283,7 @@ console.log("A. Timer and live numbers: color and strength");
     };
   });
   /* Never chosen: the quiet screen (pages/practice.css, family H) shows
-     the timer and the numbers at half strength while typing, and in full
+     the timer and the numbers at three quarters strength while typing, and in full
      when paused or after the run. */
   {
     await setPrefs(page, { timerStyle: "both" });
@@ -305,8 +305,30 @@ console.log("A. Timer and live numbers: color and strength");
     await page.waitForTimeout(400);
     const after = { ...(await liveState()), running: await page.evaluate(() => document.body.hasAttribute("data-running")) };
     chk(pr0.liveFadeChosen === false && pr0.liveFade === 100, "A. a new profile has chosen no strength", JSON.stringify({ c: pr0.liveFadeChosen, f: pr0.liveFade }));
-    chk(typing.lo === null && Math.abs(Number(typing.opacity) - 0.5) < 0.01 && Math.abs(Number(typing.barOpacity) - 0.5) < 0.01,
-      "A. never chosen: the numbers and the timer bar are at half strength while typing", JSON.stringify(typing));
+    chk(typing.lo === null && Math.abs(Number(typing.opacity) - 0.75) < 0.01 && Math.abs(Number(typing.barOpacity) - 0.75) < 0.01,
+      "A. never chosen: the numbers and the timer bar are at three quarters strength while typing", JSON.stringify(typing));
+    /* The quiet strength still reads: at least 4.5 to 1 against the page,
+       for the number and for its label, in Light and in Dark. */
+    const ratios = await page.evaluate((QUIET) => {
+      const root = document.documentElement, was = root.getAttribute("data-theme");
+      const cv = document.createElement("canvas"); cv.width = cv.height = 1;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = (c) => { const f = c.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+      const out = {};
+      for (const theme of ["light", "dark"]) {
+        root.setAttribute("data-theme", theme);
+        const paper = rgb(getComputedStyle(root).getPropertyValue("--bg-0"));
+        for (const sel of [".live-stats__metric--time .live-stats__value", ".live-stats__label"]) {
+          const ink = rgb(getComputedStyle(document.querySelector(`#tt-live ${sel}`)).color).map((v, i) => v * QUIET + paper[i] * (1 - QUIET));
+          const [hi, lo] = [lum(ink), lum(paper)].sort((x, y) => y - x);
+          out[`${theme} ${sel.slice(13)}`] = Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+        }
+      }
+      if (was) root.setAttribute("data-theme", was); else root.removeAttribute("data-theme");
+      return out;
+    }, Number(typing.opacity));
+    chk(Object.values(ratios).length === 4 && Object.values(ratios).every((r) => r >= 4.5), "A. never chosen: the quiet numbers and their labels are at least 4.5 to 1 in Light and in Dark", JSON.stringify(ratios));
     chk(paused.isPaused && Number(paused.opacity) === 1 && Number(paused.barOpacity) === 1, "A. never chosen: in full when paused", JSON.stringify(paused));
     chk(!after.running && Number(after.opacity) === 1 && Number(after.barOpacity) === 1, "A. never chosen: in full after the run", JSON.stringify(after));
   }
@@ -381,6 +403,22 @@ console.log("A. Timer and live numbers: color and strength");
   await hc.page.keyboard.type("a", { delay: 50 });
   const op = await hc.page.evaluate(() => [getComputedStyle(document.getElementById("tt-live")).opacity, getComputedStyle(document.querySelector(".tt-progress")).opacity]);
   chk(op.every((o) => o === "1"), "A. in a high contrast mode, the numbers and the timer bar show at full strength", op.join(" "));
+  /* A person who never chose a strength gets the quiet one in every other
+     mode; here it gives way too. And the chosen length is told apart from
+     the rest by its own fill, since forced colors take the fill away. */
+  await fresh(hc.page);
+  await openPractice(hc.page, "/practice/?mode=time&duration=30");
+  const opts = await hc.page.evaluate(() => {
+    const look = (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.color].join(" / "); };
+    const all = [...document.querySelectorAll('.test-bar__modes [data-group="duration"] [data-duration]')];
+    return { on: all.filter((e) => e.getAttribute("aria-checked") === "true").map(look), off: all.filter((e) => e.getAttribute("aria-checked") !== "true").map(look) };
+  });
+  chk(opts.on.length === 1 && opts.off.length > 1 && opts.off.every((l) => l.split(" / ")[0] !== opts.on[0].split(" / ")[0]), "A. in a high contrast mode, the chosen length has a fill the others do not", JSON.stringify(opts));
+  await hc.page.click(".tt-stage").catch(() => {});
+  await hc.page.keyboard.type("a", { delay: 50 });
+  await hc.page.waitForTimeout(400);
+  const quiet = await hc.page.evaluate(() => ({ run: document.body.hasAttribute("data-running"), op: [getComputedStyle(document.getElementById("tt-live")).opacity, getComputedStyle(document.querySelector(".tt-progress")).opacity] }));
+  chk(quiet.run && quiet.op.every((o) => o === "1"), "A. in a high contrast mode, with no strength chosen, they show at full strength too", JSON.stringify(quiet));
   await hc.ctx.close();
 }
 
@@ -694,7 +732,7 @@ console.log("G. Rows, defaults, search, Reset and sync");
   await page.evaluate(async () => (await import("/assets/js/profiles.js")).resetSettings());
   const reset = (await profile(page)).preferences;
   chk(reset.liveColor === "accent" && reset.liveFade === 100 && reset.showDecimals === true && reset.graphsFromZero === true && reset.backgroundBrightness === 100 && reset.backgroundSaturation === 100 && reset.backgroundOpacity === 100, "G. Reset settings puts every default back");
-  chk(chosenBefore === true && reset.liveFadeChosen === false, "G. Reset settings forgets the strength was chosen, so the quiet half strength applies again", JSON.stringify({ before: chosenBefore, after: reset.liveFadeChosen }));
+  chk(chosenBefore === true && reset.liveFadeChosen === false, "G. Reset settings forgets the strength was chosen, so the quieter strength applies again", JSON.stringify({ before: chosenBefore, after: reset.liveFadeChosen }));
   /* The sync merge settles each field by its own stamp. */
   const merged = await page.evaluate(async () => {
     const m = await import("/assets/js/sync/merge.js");

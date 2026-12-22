@@ -32,6 +32,7 @@ import * as service from "./lb/service.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as codenameFlag from "./social/codename-flag.js";
+import * as worn from "./social/worn.js";
 import * as inbox from "./social/inbox.js";
 import * as friendAsks from "./social/friend-asks.js";
 import * as duels from "./social/duels.js";
@@ -73,7 +74,7 @@ import * as guide from "./help/guide.js";
 import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
 import * as live from "./live/routes.js";
-import { withRanks, putMyRank } from "./social/ranks.js";
+import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -159,6 +160,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/me/picture") return pictures.putPicture(request, env, ctx);
   // A country flag beside the codename (release flags). See src/social/codename-flag.ts.
   if (m === "PUT" && pathname === "/me/flag") return codenameFlag.putFlag(request, env, ctx);
+  if (m === "PUT" && pathname === "/me/worn") return worn.putWorn(request, env, ctx);
   // The rank this browser has kept, folded into the account's (phase 2 of plans/ranks-and-honors.md). See src/social/ranks.ts.
   if (m === "PUT" && pathname === "/me/rank") return putMyRank(request, env, ctx);
   const u = match(pathname, "/u/:handle");
@@ -496,6 +498,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/trade") return tradingPost.get(request, env, ctx);
   if (m === "POST" && pathname === "/trade/start") return tradingPost.start(request, env, ctx);
   if (m === "POST" && pathname === "/trade/earn") return tradingPost.earn(request, env, ctx);
+  if (m === "POST" && pathname === "/trade/add") return tradingPost.add(request, env, ctx);
   if (m === "POST" && pathname === "/trade/buy") return tradingPost.buy(request, env, ctx);
   if (m === "POST" && pathname === "/trade/quarters") return tradingPost.buyQuarters(request, env, ctx);
   if (m === "POST" && pathname === "/trade/sell") return tradingPost.sell(request, env, ctx);
@@ -704,7 +707,8 @@ export default {
       /* Every person this service names carries their rank beside the
          codename (src/social/ranks.ts). The totals name nobody, and the
          first day of a span is not a codename. */
-      return NAMES_NOBODY.test(new URL(request.url).pathname) || (request.method !== "GET" && request.method !== "POST") ? response : await withRanks(response, env);
+      const { pathname } = new URL(request.url);
+      return NAMES_NOBODY.test(pathname) || (request.method !== "GET" && request.method !== "POST") ? response : await withRanks(response, env, provenPlace(pathname));
     } catch (error) {
       // Single funnel: no handler ever builds an error response or has to
       // remember to attach CORS headers.

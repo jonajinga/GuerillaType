@@ -24,13 +24,16 @@
  *   op 0x03  pause              op 0x04  session ended (Esc / Stop)
  *   op 0x05  skip (version 2 only): a count varint, the characters
  *            the cursor moved on without typing, comes before the delta
+ *   op 0x06  the rule (version 3 only, and only as the first entry): the
+ *            run lined up at each space (engine/word-line.js)
  *   op 0x1F  the next varint is a Unicode code point (anything that is
  *            not printable ASCII: accents, CJK, tab, newline)
  *   op 0x20-0x7E  that ASCII character, as itself
  *
- * `delta` is stored as round(ms / quantum), so a coarser quantum is
- * how the budget ladder buys space: it costs timing precision and
- * nothing else. Deltas are small, repeated and highly skewed, which is
+ * `delta` is the difference of two times since the start, each stored
+ * as round(ms / quantum), so a coarser quantum is how the budget ladder
+ * buys space: it costs timing precision and nothing else, and the whole
+ * is never more than half a quantum out. Deltas are small, repeated and highly skewed, which is
  * exactly what deflate is good at -- a 100-word run compresses to
  * roughly a third.
  *
@@ -55,6 +58,15 @@ export const OP_END = 0x04;
    it was, and an older page that meets a version 2 link says it has no
    replay rather than playing it wrong. */
 export const OP_SKIP = 0x05;
+/* The run was typed by the rule that lines up at each space
+   (engine/word-line.js; plans/slips.md, section 4). It stands first in
+   the log, [MARK_RULE, 0], and is no key: it takes no time and counts for
+   nothing. A log without it was typed one place at a time and is read so
+   for good. Only a log that holds it is written as version 3, so every
+   other link and proof is byte for byte what it was, and a page or a
+   service from before the mark says there is no replay rather than
+   reading the run by the wrong rule. */
+export const OP_RULE = 0x06;
 export const OP_UNICODE = 0x1f;
 
 export const MARK_BACKSPACE = String.fromCharCode(OP_BACKSPACE);
@@ -62,10 +74,20 @@ export const MARK_WORD_BACKSPACE = String.fromCharCode(OP_WORD_BACKSPACE);
 export const MARK_PAUSE = String.fromCharCode(OP_PAUSE);
 export const MARK_END = String.fromCharCode(OP_END);
 export const MARK_SKIP = String.fromCharCode(OP_SKIP);
+export const MARK_RULE = String.fromCharCode(OP_RULE);
+
+/* Was this log typed by the rule that lines up at each space? */
+export const linesUp = (log) => Array.isArray(log) && Array.isArray(log[0]) && log[0][0] === MARK_RULE;
+/* The log's entries without the mark: what anything that counts keys,
+   gaps or entries reads. */
+export const withoutRule = (log) => (linesUp(log) ? log.slice(1) : Array.isArray(log) ? log : []);
 
 export const VERSION = 1;
 /* The version a log with a skip in it is written as (see OP_SKIP). */
 export const VERSION_SKIPS = 2;
+/* The version a log that lines up is written as (see OP_RULE); it may
+   hold skips too. */
+export const VERSION_RULE = 3;
 /* Finest first: the ladder walks this array upward and stops at the
    first quantum whose fragment fits the budget. */
 export const QUANTA = [1, 2, 4, 8];
@@ -132,6 +154,13 @@ export function prefsFromMask(mask) {
   return out;
 }
 
+/* The mask a stored run holds. Until December 22, 2026, a run's settings
+   were cut at 127 as they were stored, so Quick end off (128) went in as 127, the
+   seven others all on. No run is typed that way (Stop on error, Letter,
+   turns two of the others off; pages/practice-boot.js runConfig), so a
+   stored 127 is that cut, and is read as what it most likely was. */
+export const storedMask = (mask) => (Number(mask) === 127 ? 128 : Number(mask) || 0);
+
 /* -- varint (unsigned LEB128) ------------------------------------ */
 function pushVarint(out, n) {
   let v = Math.max(0, Math.floor(Number(n) || 0));
@@ -165,8 +194,12 @@ export function encodeLog(keylog, options = {}) {
   const quantum = QUANTA.includes(options.quantum) ? options.quantum : 1;
   const entries = Array.isArray(keylog) ? keylog : [];
   const skips = entries.some((e) => e && e[0] === MARK_SKIP);
-  const out = [skips ? VERSION_SKIPS : VERSION, quantum];
+  const out = [linesUp(entries) ? VERSION_RULE : skips ? VERSION_SKIPS : VERSION, quantum];
   pushVarint(out, entries.length);
+  /* What is rounded is the time since the start, not each gap on its
+     own (release 612c): at a coarser quantum the gaps' errors added up,
+     and the run played back faster or slower than it was typed. */
+  let at = 0, sent = 0;
   for (const entry of entries) {
     const ch = entry && entry[0];
     const delta = entry ? entry[1] : 0;
@@ -176,13 +209,16 @@ export function encodeLog(keylog, options = {}) {
       pushVarint(out, entry[2]);
     } else if ((cp >= 0x20 && cp <= 0x7e)
       || cp === OP_BACKSPACE || cp === OP_WORD_BACKSPACE
-      || cp === OP_PAUSE || cp === OP_END) {
+      || cp === OP_PAUSE || cp === OP_END || cp === OP_RULE) {
       out.push(cp);
     } else {
       out.push(OP_UNICODE);
       pushVarint(out, cp);
     }
-    pushVarint(out, Math.round(Math.max(0, Number(delta) || 0) / quantum));
+    at += Math.max(0, Number(delta) || 0);
+    const upTo = Math.round(at / quantum);
+    pushVarint(out, upTo - sent);
+    sent = upTo;
   }
   return Uint8Array.from(out);
 }
@@ -194,7 +230,7 @@ export function decodeLog(bytes) {
   const b = bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes || []);
   if (b.length < 3) throw new Error("log too short");
   const version = b[0];
-  if (version !== VERSION && version !== VERSION_SKIPS) throw new Error("unknown log version " + version);
+  if (version !== VERSION && version !== VERSION_SKIPS && version !== VERSION_RULE) throw new Error("unknown log version " + version);
   const quantum = b[1];
   if (!QUANTA.includes(quantum)) throw new Error("bad quantum " + quantum);
   let count, pos;
@@ -204,7 +240,9 @@ export function decodeLog(bytes) {
     if (pos >= b.length) throw new Error("truncated log");
     const op = b[pos++];
     let ch, skipN = -1;
-    if (op === OP_SKIP && version === VERSION_SKIPS) {
+    /* The mark stands first in a version 3 log and nowhere else. */
+    if ((op === OP_RULE) !== (version === VERSION_RULE && i === 0)) throw new Error("misplaced rule mark");
+    if (op === OP_SKIP && version >= VERSION_SKIPS) {
       [skipN, pos] = readVarint(b, pos);
       ch = MARK_SKIP;
     } else if (op === OP_UNICODE) {

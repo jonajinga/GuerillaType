@@ -4,6 +4,7 @@
    word strip against what the engine would have done with the same
    keys. Node-only: `node scripts/check-metrics.mjs`. */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { analyseRun, mistakeCosts, perSecondSeries, charStats, wordHistory, smoothSeries, consistency, wordCredit, makeWordCredit } from "../src/assets/js/engine/metrics.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../src/assets/js/share/codec.js";
 import { plainKey } from "../src/assets/js/engine/plain-keys.js";
@@ -189,8 +190,7 @@ console.log("\n## The real engine and analyseRun agree on random runs (every set
   globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
   const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
 
-  let seed = 20261008;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const rnd = mulberry32(20261008);
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const POOL = ["the", "cat", "Dog", "café", "naïve", "über", "I", "it's", "well-known", "end.", "yes,", "why?", "go!", "İstanbul", "kız", "niño", "a", "to", "and", "Hello,", "x;", "say:", "\"quote\"", "12", "ok", "Ama", "Été", "no", "be", "Is",
     /* Literature's own characters, each typed with its plain key
@@ -470,10 +470,9 @@ console.log("\n## Whole-word credit (release 561)");
   const text = Array.from("one two  three four");
   for (let seed = 1; seed < 400 && agree; seed++) {
     const c = makeWordCredit(text), on = new Array(text.length).fill(false);
-    let x = seed;
+    const rnd = mulberry32(seed);
     for (let k = 0; k < 60; k++) {
-      x = (x * 1103515245 + 12345) % 2147483648;
-      const i = x % text.length, v = (x >> 8) % 3 !== 0;
+      const i = Math.floor(rnd() * text.length), v = rnd() < 2 / 3;
       c.set(i, v); on[i] = v;
       if (c.total !== wordCredit(text, (j) => on[j])) { agree = false; break; }
     }
@@ -513,6 +512,69 @@ console.log("\n## What each mistake cost (S2)");
   chk(after.list.length === 1 && after.list[0].word === "cat", "mistakeCosts: a mistake left in does not hide a later one that was fixed", JSON.stringify(after.list));
   const clean = mistakeCosts(log("the cat"), "the cat", { ms: 60000 });
   chk(clean.list.length === 0 && clean.total === 0, "mistakeCosts: a clean run gives an empty list and a total of 0");
+}
+
+/* One run, one speed (release 612c). A browser's clock has fractions of a
+   millisecond, and the log holds whole ones. Rounded gap by gap, the log
+   added up to another length than the card's time, so the card and the
+   replay, the board or a duel's other side showed two speeds for one run.
+   Here the clock has fractions, as the page's does, and the card and the
+   run read back from its log must give the very same numbers. */
+console.log("\n## One run, one speed: a clock with fractions");
+{
+  const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
+  const { encodeLog, decodeLog, QUANTA } = await import("../src/assets/js/share/codec.js");
+  const { netWpm } = await import("../src/assets/js/engine/metrics.js");
+  const fakeHost = () => ({ dataset: {}, style: {}, innerHTML: "", appendChild() {}, setAttribute() {}, removeAttribute() {}, querySelector() { return null; }, classList: { add() {}, remove() {}, toggle() {} } });
+  let s = 612;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const TEXT = "the quick brown fox jumps over the lazy dog and runs on past the river to the old mill by the road ".repeat(3).trim();
+  const drive = (end, opts = {}) => {
+    let clock = 1000 + rnd() * 50, result = null, gaps = 0, before = null;
+    const eng = new TypingEngine({ host: fakeHost(), inputEl: null, textEl: fakeHost(), capture: false, mode: "quote", now: () => clock, freedom: true, onFinish: (r) => { result = r; }, ...opts });
+    eng.renderer = { setText() {}, appendText() {}, moveCaretTo() {}, setCorrect() {}, setIncorrect() {}, setUntyped() {}, setSkipped() {} };
+    eng.start(TEXT);
+    const stopAt = end === "typed" ? Infinity : 40 + Math.floor(rnd() * 200);
+    for (let i = 0; !eng.finished && i < 2000; i++) {
+      clock += 45 + rnd() * 140;
+      if (i === 25 && end === "paused") { clock += 500; eng.pauseTimer("user-pause"); clock += 3000 + rnd() * 9000; eng.resumeTimer(); clock += 80 + rnd() * 40; }
+      if (i >= stopAt && end === "stopped") { eng._stopped = true; eng.finish(); break; }
+      if (i >= stopAt && end === "skipped") { eng.skip(TEXT.length); break; }
+      if (rnd() < 0.03 && eng.cursor > 0) eng.onBackspace(rnd() < 0.3);
+      else eng.onChar(rnd() < 0.03 ? "z" : eng.targetArr[eng.cursor]);
+      if (before !== null) gaps += Math.round(clock - before);
+      before = clock;
+    }
+    return { r: result, gaps, sum: result.keylog.reduce((n, e) => n + e[1], 0) };
+  };
+  for (const end of ["typed", "stopped", "paused", "skipped"]) {
+    let bad = "", oldWay = 0;
+    for (let i = 0; i < 300; i++) {
+      const { r, sum, gaps } = drive(end);
+      const a = analyseRun(r.keylog, r.target, { mode: "quote", ms: sum });
+      if (gaps !== r.ms) oldWay++;
+      if (!Number.isInteger(r.ms) || sum !== r.ms || a.wpm !== r.wpm || a.raw !== r.raw || a.accuracy !== r.accuracy) bad = bad || JSON.stringify({ ms: r.ms, sum, card: r.wpm, replay: a.wpm });
+      if (!r.keylog.every((e) => Number.isInteger(e[1]) && e[1] >= 0)) bad = bad || "a gap that is no whole number";
+    }
+    chk(!bad, `300 runs, ${end}: the log adds up to the card's time, and speed, raw and accuracy are the same numbers`, bad);
+    if (end === "typed") chk(oldWay > 200, "the clock is one that gaps rounded one by one got wrong", `${oldWay} of 300`);
+  }
+  {
+    /* The ladder's coarser clocks: the whole within half a quantum, so a
+       long run in a link keeps its speed. */
+    let bad = "";
+    for (let i = 0; i < 60; i++) {
+      const { r } = drive("typed");
+      for (const quantum of QUANTA) {
+        const back = decodeLog(encodeLog(r.keylog, { quantum })).entries;
+        const sum = back.reduce((n, e) => n + e[1], 0);
+        if (back.length !== r.keylog.length || Math.abs(sum - r.ms) > quantum / 2) bad = bad || `quantum ${quantum}: ${sum} for ${r.ms}`;
+        if (quantum === 1 && JSON.stringify(back) !== JSON.stringify(r.keylog)) bad = bad || "quantum 1 changed the log";
+      }
+    }
+    chk(!bad, "through the link's wire format at 1, 2, 4 and 8 ms, the whole is within half a step", bad);
+  }
+  chk(netWpm(250, 24000) === 125, "250 characters in 24 seconds is 125 wpm");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

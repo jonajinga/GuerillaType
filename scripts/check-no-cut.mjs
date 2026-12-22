@@ -21,12 +21,20 @@
         cards and a ticker's words peek in at the edge by design, so a card
         that is not a control is left out.
 
+     G. No table is wider than the page, unless a box around it scrolls.
+     H. With the browser's text doubled, no word of a button on the
+        results card is broken between its letters, no button runs past
+        the screen, and no two of the card's numbers overlap.
+
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-no-cut.mjs
           (npm run no-cut; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { engineReady } from "./lib/settled.mjs";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const WIDTHS = [[320, 700], [390, 844], [1440, 900]];
+/* What does not fit a narrow phone only: measured at 360 px too. */
+const AT_360 = ["/about/"];
 
 /* One page of each list template, then the pages the sweep named. A page
    a build does not have (accounts only) is skipped. */
@@ -37,6 +45,7 @@ const PAGES = [
   "/tongue-twisters/", "/speeches/", "/plays/", "/stories/", "/authors/", "/challenges/",
   "/drills/", "/wikipedia/", "/wordlists/", "/wordlists/mk-5k/", "/wordlists/el-5k/",
   "/settings/", "/u/", "/", "/practice/", "/practice/?mode=phonetic", "/practice/?mode=sqrt2",
+  "/about/",
 ];
 const SHELVES = "/shelves/";
 
@@ -104,6 +113,14 @@ const measure = () => {
       const b = a.getBoundingClientRect();
       if (straddles(b.left, b.right)) { out.push(`"${el.textContent.trim().slice(0, 40)}" runs past the edge of ${name(a)}, which ${ox === "hidden" || ox === "clip" ? "clips" : "scrolls"} (${name(el)})`); break; }
     }
+  }
+
+  /* G. A table runs past the page, with nothing around it that scrolls. */
+  for (const t of document.querySelectorAll("table")) {
+    if (!seen(t) || inBook(t) || t.getBoundingClientRect().right <= innerWidth + 1) continue;
+    let scrolls = false;
+    for (let a = t.parentElement; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) scrolls = true;
+    if (!scrolls) out.push(`a table runs ${Math.round(t.getBoundingClientRect().right - innerWidth)} px past the screen's edge (${name(t)})`);
   }
 
   /* E. A figure card (the profile's Best speed and Streak): none of its text runs past the card's edge, so a unit wraps
@@ -211,6 +228,49 @@ for (const [w, h] of WIDTHS) {
         await page.waitForTimeout(200);
       } : null);
   }
+}
+for (const p of AT_360) await run(p, null, 360, 740, null);
+
+/* H. The results card with the browser's text at twice its size. */
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const label = `the results card with doubled text at ${w}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 600, isMobile: w < 600 });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(`${BASE}/practice/?mode=words&words=10`, { waitUntil: "load" });
+    await engineReady(page);
+    await page.addStyleTag({ content: "html{font-size:200%!important}" });
+    await page.focus("#tt-input");
+    await page.keyboard.type(await page.evaluate(() => window.__tt.target), { delay: 30 });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+    const r = await page.evaluate(() => {
+      const out = [];
+      let n = 0;
+      for (const b of document.querySelectorAll("#tt-results .results__actions button, #tt-results .results__actions a")) {
+        const box = b.getBoundingClientRect();
+        if (box.width < 3) continue;
+        n++;
+        if (box.left < -1 || box.right > innerWidth + 1) out.push(`"${b.textContent.trim()}" runs past the screen`);
+        const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+        for (let t; (t = walker.nextNode());) for (const m of t.data.matchAll(/\S+/g)) {
+          const rg = document.createRange();
+          rg.setStart(t, m.index); rg.setEnd(t, m.index + m[0].length);
+          const lines = new Set([...rg.getClientRects()].filter((x) => x.width > 0.5).map((x) => Math.round(x.top)));
+          if (lines.size > 1) out.push(`the word "${m[0]}" is broken over ${lines.size} lines`);
+        }
+      }
+      const nums = [...document.querySelectorAll("#tt-results .results__side .results__value")].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, x]) => x.width > 0);
+      for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) {
+        const [a, x] = nums[i], [b, y] = nums[j];
+        if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(`"${a}" and "${b}" are drawn over each other`);
+      }
+      return { out, n };
+    });
+    checked++;
+    if (!r.n) fail(label, "the card has no buttons to measure");
+    for (const m of r.out) fail(label, m);
+  } catch (e) { fail(label, `could not be measured: ${e.message.split("\n")[0]}`); }
+  await ctx.close();
 }
 await browser.close();
 

@@ -222,7 +222,12 @@ const CSS_ORDER = [
   /* Pinned and recent on the typing page, and You, then Pinned: out of
      global.css for its budget (batch 6a). */
   "pages/pins.css",
+  /* A racer's mark (plans/race-results.md, section 3): live races only. */
+  "pages/racer-mark.css",
+  "pages/race-chart.css",
   "pages/practice.css",
+  "pages/race-results.css",
+  "pages/race-track.css",
   "pages/own-head.css",
   /* The reader: the reader page, and Read on the practice page. */
   "pages/reader.css",
@@ -356,6 +361,11 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  /* A public page itself (/u/): the same, with the live keyboard's own
+     rules (live-aids.css) for the build it draws, without which every key
+     is solid black, and the room's two sheets only while the room is
+     shown (site.quarters.shown). */
+  public: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/live-aids.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", ...(siteData.quarters.on ? ["pages/quarters-art.css", "pages/quarters.css"] : [])],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -366,7 +376,7 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
@@ -474,7 +484,7 @@ const PAGE_CSS_RULES = [
   [/^\/weekly-hour\/$/, "leaderboards"],
   // Weekly leagues (release 55): the boards' head and grouped lists.
   [/^\/leagues\/$/, "leaderboards"],
-  [/^\/u\/$/, "profile"],
+  [/^\/u\/$/, "public"],
   // A private progress link (release 73), as a teacher sees it.
   [/^\/p\/$/, "profile"],
   // A friend invite (release 96), with the You pages' rows.
@@ -684,7 +694,9 @@ export default function (eleventyConfig) {
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(dest, { recursive: true });
       /* A draft book's file is not copied, and the index of books,
-         /data/library.json (search reads it), is written without it.
+         /data/library.json (search reads it), is written without it,
+         and without the basis of the later books, a record for people
+         who work on the texts (docs/data.md).
          Eleventy never deletes old output, so what an earlier build
          wrote for a book that is now a draft is removed here: its file,
          its parts, its page and its link-preview card. With that, a
@@ -726,7 +738,7 @@ export default function (eleventyConfig) {
         fs.cpSync(ebSmall, outDir("data/eb1911"), { recursive: true });
       }
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
-      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
+      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)).map(({ basis, ...b }) => b)));
       /* Whole book files an earlier build copied. */
       for (const f of fs.existsSync(outDir("data/books")) ? fs.readdirSync(outDir("data/books")) : []) {
         if (f.endsWith(".json")) fs.rmSync(path.join(outDir("data/books"), f), { force: true });
@@ -1658,6 +1670,13 @@ export default function (eleventyConfig) {
      null when it has none; partials/cover.njk draws it. */
   const COVERS = loadCovers();
   eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
+  /* A shelf's cover, small (scripts/shelf-covers.mjs): the copy in
+     assets/img/shelf/ when there is one, else the cover as it was given. */
+  const SHELF_COVERS = new Set(fs.existsSync("src/assets/img/shelf") ? fs.readdirSync("src/assets/img/shelf") : []);
+  eleventyConfig.addFilter("shelfCover", (url) => {
+    const name = String(url || "").split("/").pop();
+    return SHELF_COVERS.has(name) ? `/assets/img/shelf/${name}` : url;
+  });
   /* Every picture a list's thumbnail can open larger
      (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
      "story:<slug>" or "parable:<id>", [address, width, height, alt,

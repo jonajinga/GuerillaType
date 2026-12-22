@@ -64,12 +64,14 @@ export function practiceVolumeBucket(sessions) {
 
 /* One of a person's own word lists (engine/own-lists.js) has an id of
    its own, "own-" and eight letters; it goes out as "own", so no list
-   can be told from another, or followed from run to run. */
+   can be told from another, or followed from run to run. A mix of lists
+   goes out as "mix": which ones a person chose together is theirs. */
 function scrub(props) {
   if (!props || typeof props !== "object") return props;
   let out = props;
   for (const k of ["lang", "list", "wordlist"]) {
-    if (typeof props[k] === "string" && /^own-/.test(props[k])) { if (out === props) out = { ...props }; out[k] = "own"; }
+    const said = typeof props[k] !== "string" ? "" : /^own-/.test(props[k]) ? "own" : /^mix\./.test(props[k]) ? "mix" : "";
+    if (said) { if (out === props) out = { ...props }; out[k] = said; }
   }
   return out;
 }
@@ -96,6 +98,15 @@ function track(name, props) {
    wants to fire. Keeping them as named functions makes the call
    sites self-documenting and centralises the schema. */
 export const Analytics = {
+  /* A test opened by a link with no page load (practice-boot.js,
+     goInPlace), counted as the page view it was. The tracker sends an
+     address only when it has changed without its query, and this one has
+     not; umami.track() alone sends the page it is on. */
+  testInPlace: () => {
+    if (countingOff()) return;
+    try { if (window.umami && typeof window.umami.track === "function") window.umami.track(); } catch {}
+  },
+
   // Engine lifecycle
   sessionStart: (props) => track("session_start", props),
   sessionFinish: (props) => track("session_finish", props),

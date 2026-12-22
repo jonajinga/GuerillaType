@@ -45,7 +45,7 @@
 
 import { build, buildQuery, shareText, WORD_STREAM, isOwnText, srcFor, mayShorten } from "./result-link.js";
 import { resultImagePath } from "./share.js";
-import { prefsFromMask, prefsMask } from "./codec.js";
+import { prefsFromMask, prefsMask, storedMask } from "./codec.js";
 import { get as getReplay, save as saveReplay, textHash as textHashOf } from "../engine/replay-store.js";
 import { getSaved as getSavedCustom } from "../engine/custom-text.js";
 import { customBookId, isCustomBookSlug } from "../engine/book-structure.js";
@@ -237,7 +237,7 @@ export async function linkForSession(session, opts = {}) {
      today's preferences: an empty object is what leaves `o` out, and
      that is the honest answer for a record that predates the field.
      `profile` is deliberately not passed for the same reason. */
-  const prefs = l.prefs == null ? {} : prefsFromMask(l.prefs);
+  const prefs = l.prefs == null ? {} : prefsFromMask(storedMask(l.prefs));
 
   const link = await build({
     result, state, profile: null, prefs,

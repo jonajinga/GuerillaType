@@ -27,7 +27,7 @@ import RANKED_QUOTES from "../../../../src/assets/js/engine/ranked-quotes.js";
 import RANKED_PASSAGES from "../../../../src/assets/js/engine/ranked-passages.js";
 import RANKED_DIALOGUE from "../../../../src/assets/js/engine/ranked-dialogue.js";
 import RANKED_SONGS from "../../../../src/assets/js/engine/ranked-songs.js";
-import RANKED_FACTS_SPACE_1 from "../../../../src/assets/js/engine/ranked-facts/space-1.js";
+import RANKED_FACTS from "../../../../src/assets/js/engine/ranked-facts/all.js";
 
 /* Every language's frozen words, for its boards (release 22 and 31),
    each code board's words, the quote boards' quotes, the dialogue
@@ -38,7 +38,7 @@ useRankedQuotes(RANKED_QUOTES);
 useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
 useRankedDialogue(RANKED_DIALOGUE);
 useRankedSongs(RANKED_SONGS as unknown as unknown[]);
-useRankedFacts("space-1", RANKED_FACTS_SPACE_1 as unknown as unknown[]);
+for (const [batch, list] of Object.entries(RANKED_FACTS)) useRankedFacts(batch, list as unknown as unknown[]);
 import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
 import { judgeOf } from "../judge.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";

@@ -1,6 +1,9 @@
 {
   "removed": "2026-11-08",
   "why": "Likely still under copyright in the United States: notes/quote-copyright-audit.md, sections Remove and Check.",
+  "alsoRemoved": {
+    "2026-12-22": "The last six on the list: a saying credited to a person who did not say it, and five that said over again, in other words, a quote the site has in its author's own."
+  },
   "ids": [
     "q-rich-honor",
     "q-drucker-future",
@@ -243,6 +246,12 @@
     "q-seneca-sometimes-even-to-live-is-an-act-of-cour",
     "q-vangogh-sea",
     "q-john-ruskin-quality-is-never-an-accident-it-is-alway",
-    "q-epictetus-two-ears"
+    "q-epictetus-two-ears",
+    "q-carl-sagan-the-absence-of-evidence-is-not-evidence-",
+    "q-rising-1",
+    "q-wilde-nothing-prepare",
+    "q-aristotle-quality-is-not-an-act-it-is-a-habit",
+    "q-james-joyce-mistakes-are-the-portals-of-discovery",
+    "q-helen-keller-the-best-and-most-beautiful-things-in-th"
   ]
 }

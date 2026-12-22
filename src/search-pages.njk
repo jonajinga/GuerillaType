@@ -9,8 +9,9 @@ eleventyExcludeFromCollections: true
     keyboard layout, every lesson, drill and challenge ladder. search.js
     fetches this file once, the first time search looks wanted, and makes
     its page index from it. Shape: { pages: [...], synonyms: [[from, to],
-    ...] }; the other words for the same thing are
-    src/_data/searchSynonyms.js.
+    ...], asks: { address: [phrase, ...] } }; the other words for the same
+    thing are src/_data/searchSynonyms.js, and the phrases a newcomer
+    types src/_data/searchAsks.js.
 
     SECTIONS. search scores a page as title + half its section, so a
     section is not just a label: whatever it says, a query for that word
@@ -106,4 +107,4 @@ eleventyExcludeFromCollections: true
 {%- for a in guideWiki.articles -%}
   {%- set entries = (entries.push({ title: a.title, url: a.url, section: a.topic.title, sub: "Guide", w: (0.6 if (a.title | lower) == (a.topic.title | lower) else 0.9) }), entries) -%}
 {%- endfor -%}
-{{ { pages: entries, synonyms: searchSynonyms } | dump | safe }}
+{{ { pages: entries, synonyms: searchSynonyms, asks: searchAsks } | dump | safe }}

@@ -24,35 +24,19 @@
 import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
-import { periodEnd, sinceImport } from "../engine/trading-post.js";
-import { readSessionCache } from "../util/session-cache.js";
-import { OUTFIT_EVENT } from "./my-outfit.js";
+import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
+import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
+import { OUTFIT_EVENT, takeOffEverywhere } from "./my-outfit.js";
 
-const KEY = "tt:trade-purse";
-const uid = () => { const s = readSessionCache(); return (s && s.user && s.user.id) || null; };
-
-/* The service's coins for the signed-in account, as last seen, or null
-   while it has not started (or nobody is signed in). */
-export function keptPurse() {
-  const id = uid();
-  if (!id) return null;
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) || "null");
-    return v && v.uid === id && Number.isInteger(v.coins) ? v : null;
-  } catch { return null; }
-}
-export function keepPurse(coins) {
-  const id = uid();
-  if (!id || !Number.isInteger(coins)) return;
-  try { localStorage.setItem(KEY, JSON.stringify({ uid: id, coins, at: new Date().toISOString() })); } catch { /* storage full or off */ }
-}
-export function forgetPurse() { try { localStorage.removeItem(KEY); } catch { /* storage off */ } }
+export { purseStale, PURSE_EVENT } from "./purse-kept.js";
+export { keptPurse, keepPurse, forgetPurse, comingLine };
 
 /* What this browser counts, for the import and for each later credit:
    `earned` holds the missions, campaigns and achievements (ach:<id>)
    the ledger counts, counted now and banked. */
-export function countHere(now = new Date()) {
-  const p = getActive();
+export const countHere = (now = new Date()) => countOf(getActive(), now);
+/* The same of any profile (late-addition.js). */
+export function countOf(p, now = new Date()) {
   if (!p) return { bought: {}, earned: [], drops: {} };
   const dep = depotOf(p);
   const l = ledgerOf(p, now);
@@ -84,6 +68,20 @@ export function earnable(here, view) {
   return [...missions, ...ach];
 }
 
+/* What a trade took away and is still in the stored outfit or a kit:
+   ids that went out in a trade and are not held now. The header, the You
+   tab and the test read the outfit as stored, so a thing traded away
+   leaves it, as a thing sold back does. An id this browser only does not
+   know of yet is left alone: it may arrive with the next sync. */
+function goneInTrades(p, dep) {
+  const prefs = (p && p.preferences) || {};
+  const stored = new Set([...(Array.isArray(prefs.outfit) ? prefs.outfit : []), ...(Array.isArray(prefs.kits) ? prefs.kits : []).flatMap((k) => (k && Array.isArray(k.worn) ? k.worn : []))]);
+  if (!stored.size) return [];
+  const out = new Set(Object.entries(dep.trades).map(([id, t]) => cleanTrade(id, t)).filter(Boolean).flatMap((c) => c.out));
+  const held = new Set(ownedIds({ ...p, depot: dep }));
+  return [...stored].filter((id) => out.has(id) && !held.has(id));
+}
+
 /* Each finished trade, and each item the service sold this account,
    into the profile. A purchase made on another device is in the
    service's list at once, before that device's profile has synced, so
@@ -94,7 +92,7 @@ export function fold(view) {
   /* Your quarters' purchases the service kept (plans/quarters.md, Q2b),
      each into depot.bought as the browser keeps them. */
   const quarters = (view && Array.isArray(view.quarters)) ? view.quarters : [];
-  if (view && Number.isInteger(view.coins)) keepPurse(view.coins);
+  if (view && Number.isInteger(view.coins)) keepPurse(view.coins, comingOf(view));
   const p = getActive();
   if (!p || (!list.length && !items.length && !quarters.length && !(view && Array.isArray(view.things) && view.things.length))) return false;
   const dep0 = depotOf(p);
@@ -107,7 +105,7 @@ export function fold(view) {
   const things = (view && Array.isArray(view.things)) ? view.things : [];
   const heldQ = heldKeys(p);
   const boughtQ = things.filter((t) => t && t.how === "buy" && typeof t.key === "string" && isSellableKey(t.key) && !heldQ.has(t.key));
-  if (!fresh.length && !bought.length && !builtHere.length && !boughtQ.length) return false;
+  if (!fresh.length && !bought.length && !builtHere.length && !boughtQ.length && !goneInTrades(p, dep0).length) return false;
   const saved = updateActive((q) => {
     const dep = depotOf(q);
     for (const [id, c] of fresh) dep.trades[id] = c;
@@ -115,6 +113,7 @@ export function fold(view) {
     for (const t of boughtQ) if (!heldKeys({ ...q, depot: dep }).has(t.key)) withKey(dep, t.key, typeof t.gotAt === "string" ? t.gotAt : new Date().toISOString(), sellPriceOfKey(t.key));
     for (const k of builtHere) if (!dep.bought[k.key]) dep.bought[k.key] = { at: typeof k.at === "string" ? k.at : new Date().toISOString(), price: priceOfKey(k.key) };
     q.depot = dep;
+    for (const id of goneInTrades(q, dep)) takeOffEverywhere(q, id);
     return q;
   });
   if (saved) { try { window.dispatchEvent(new CustomEvent(OUTFIT_EVENT)); } catch { /* no window */ } }
@@ -129,30 +128,62 @@ const loadApi = () => (api ||= import("../net/trade-api.js"));
    another device shows here at once. Signed in, once the ledger has
    started; otherwise nothing is asked and nothing changes. Returns the
    view, or null. */
-export async function refreshFromService() {
+export async function refreshFromService({ still = () => true } = {}) {
   if (!uid()) return null;
   try {
     const m = await loadApi();
     let view = await m.getTrade();
+    if (!still()) return null;
     if (!view || !view.started) { forgetPurse(); return null; }
     /* This browser's new missions and drops, credited once each by the
        service, as opening the Trading Post does. */
-    view = await reportHere(m, view);
+    view = await reportHere(m, view, still);
+    if (!still()) return null;
     fold(view);
     return view;
   } catch { return null; }
 }
 
+/* Who keeps this account's coins, settled before anything is bought or
+   sold back (release 612b). Signed out, or before the first count, this
+   browser does: { where: "here" }. Once the count is made the service
+   does: { where: "service", purse }. Signed in with no answer yet kept
+   here, the service is asked, and `waiting` (optional) is called first,
+   so the page can say so; when it cannot answer, { where: "unknown",
+   text }, and nothing should be bought, since this browser alone would
+   record what the service never sold. */
+export async function whereCoinsAre(waiting) {
+  if (!uid()) return { where: "here" };
+  const kept = keptPurse();
+  if (kept) return { where: "service", purse: kept };
+  if (waiting) waiting(PURSE_WAIT);
+  let m = null;
+  try {
+    m = await loadApi();
+    const view = await m.getTrade();
+    if (!view || !view.started) return { where: "here" };
+    fold(view);
+    return { where: "service", purse: keptPurse() || { coins: view.coins, coming: comingOf(view) } };
+  } catch (e) {
+    /* A service from before Trades keeps no coins. */
+    if (e && e.status === 404) return { where: "here" };
+    return { where: "unknown", text: m ? m.tradeErrorText(e) : "The account service could not be reached. Check the connection and try again." };
+  }
+}
+export const PURSE_WAIT = "Asking your account how many coins you have. One moment.";
+
 /* This browser's new credits, reported once the ledger has started, and
    the view again when any was credited. The service credits at most 400
    new ids a call, so a first report of every achievement (the back pay)
    is sent again while it still credits, three times at most. */
-async function reportHere(m, view) {
+async function reportHere(m, view, still) {
   const here = countHere();
   const earned = earnable(here, view);
   if (!earned.length && !Object.keys(here.drops).length) return view;
   let credited = false;
   for (let i = 0; i < 3; i++) {
+    /* Each part goes only while the same account is signed in. */
+    if (!still()) return view;
     const r = await m.earnTrade({ earned, drops: here.drops }).catch(() => null);
     if (!r || !r.credited) break;
     credited = true;
@@ -181,12 +212,18 @@ export async function buyQuartersHere(key) {
 }
 
 /* Open the Trading Post: the import the first time, then this browser's
-   new credits, then the view. Returns the view. */
-export async function openTradingPost() {
+   new credits, then the view. Returns the view. `still` says whether the
+   account it is for is still the one signed in, in any tab: it is asked
+   after each answer, before anything more is sent or kept, and null is
+   returned once it is not (social/hand-over.js). */
+export async function openTradingPost({ still = () => true } = {}) {
   const m = await loadApi();
   let view = await m.getTrade();
+  if (!still()) return null;
   if (!view.started) view = await m.startTrade(countHere());
-  view = await reportHere(m, view);
+  if (!still()) return null;
+  view = await reportHere(m, view, still);
+  if (!still()) return null;
   fold(view);
   return view;
 }

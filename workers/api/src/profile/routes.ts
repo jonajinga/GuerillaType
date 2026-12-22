@@ -6,6 +6,7 @@ import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
 import { cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
+import { ranksByHandle } from "../social/ranks.js";
 export { PICTURE_RE, cleanPicture } from "../social/common.js";
 import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
@@ -17,8 +18,9 @@ import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import { ensureService } from "../lb/service.js";
 import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
+import { shownOf } from "../social/holds.js";
 import { cleanPublicBuild } from "../../../../src/assets/js/keyboards/public-build.js";
-import { partOf } from "../../../../src/assets/js/keyboards/parts.js";
+import { pieceOf } from "../../../../src/assets/js/keyboards/parts.js";
 import { cleanPublicRibbons } from "../../../../src/assets/js/engine/ribbons.js";
 import type { Env } from "../env.js";
 
@@ -243,10 +245,10 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   /* A keyboard of the Depot, by id, while Show my keyboard is on. */
   if (out.show?.keyboard && typeof s.keyboard === "string" && (itemById(s.keyboard) as { slot?: string } | null)?.slot === "keyboard") out.keyboard = s.keyboard;
   /* The active build, while Show my keyboard is on, cleaned against the
-     build's own schema and the parts the site sells. The server never reads
-     what a person owns, so it is the browser that sends only owned parts. */
+     build's own schema and the parts the site sells. Whether they are the
+     person's to show is asked at each read (onlyHeld, below). */
   if (out.show?.keyboard) {
-    const build = cleanPublicBuild(s.build, partOf as (id: string) => { kind: string } | null);
+    const build = cleanPublicBuild(s.build, pieceOf as (id: string) => { kind: string } | null);
     if (build) out.build = build;
   }
   const pic = cleanPicture(s.pic);
@@ -296,6 +298,33 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   return out;
 }
 
+/* The summary with only what the account may show of the Supply Depot
+   (social/holds.ts): the keyboard, the parts of the build, and the
+   keyboard and the country flag in the quarters. A thing not held is left
+   out and the rest stays; it is never an error. Asked each time the page
+   is read, so a thing sold or traded away is gone at the next read, and a
+   page kept from before needs no change. What was sent is kept as it was,
+   so a thing bought again shows again without being sent again. */
+export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: boolean): Promise<Summary> {
+  const places = s.quarters?.places;
+  const inRoom = [KEYBOARD_PLACE, FLAG_PLACE].map((k) => places?.[k]).filter((v): v is string => typeof v === "string");
+  const ids = [...(s.keyboard ? [s.keyboard] : []), ...(s.build?.parts ?? []), ...inRoom];
+  if (!ids.length) return s;
+  const may = await shownOf(env, userId, ids, needed);
+  const out = { ...s };
+  if (out.keyboard && !may.has(out.keyboard)) delete out.keyboard;
+  if (out.build && !out.build.parts.every((id) => may.has(id))) {
+    /* Cleaned again, so a light that came with a part goes with it. */
+    const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, pieceOf as (id: string) => { kind: string } | null);
+    if (build) out.build = build; else delete out.build;
+  }
+  if (out.quarters && inRoom.some((id) => !may.has(id))) {
+    out.quarters = { ...out.quarters, places: Object.fromEntries(Object.entries(out.quarters.places)
+      .filter(([k, v]) => !((k === KEYBOARD_PLACE || k === FLAG_PLACE) && typeof v === "string" && !may.has(v)))) };
+  }
+  return out;
+}
+
 /* PUT /me/public { profileId, summary, auto? } -- publish, or republish.
    `auto` is a browser's own publish, not a press of the switch: the
    first publish of a page that starts on, and every republish after a
@@ -329,7 +358,7 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
   ]);
   /* The record of places is kept only while they are shown. */
   if (!summary.show?.ranks) await deletePlaceDays(env, user.id);
-  return json({ public: true, handle: user.handle, profileId, summary, updatedAt: ts }, request, env);
+  return json({ public: true, handle: user.handle, profileId, summary: await onlyHeld(env, user.id, summary), updatedAt: ts }, request, env);
 }
 
 /* DELETE /me/public -- withdraw it. The row is deleted, not hidden, and
@@ -434,7 +463,7 @@ export async function publicService(env: Env, userId: string, nowMs: number): Pr
   } catch { return undefined; }
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal?, service? }
+/* GET /u/:handle -> { handle, provenNo?, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal?, service? }
 
    summary.skill may carry the measured speed, `wpm`, and rating (release
    P2) carries the season's kinds, acc, best run and the place by flag.
@@ -453,7 +482,11 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   await loadPartnerKeyboards(env);
   let summary: Summary;
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
-  const verified = await verifiedFor(env, row.id, row.handle);
+  summary = await onlyHeld(env, row.id, summary);
+  /* The runs the service replayed are best runs too, so they show only
+     while Show my best runs is on. A page from before the parts had
+     switches shows them, as it shows its bests. */
+  const verified = !summary.show || summary.show.records ? await verifiedFor(env, row.id, row.handle) : {};
   const badges = [...badgesFor(env, row.created_at), ...await givenBadgesOf(env, row.id)];
   /* Places on the boards (release 36), only when the owner chose them:
      the server's own count, like the verified runs, never the
@@ -471,8 +504,12 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   const honors = await publicHonors(env, row.id);
   /* Service points (release 323), only while Show my service points is on. */
   const service = summary.show?.service ? await publicService(env, row.id, nowMs) : undefined;
+  /* The rank ranked runs earned; the one by practice goes beside the
+     codename as everywhere (social/ranks.ts). */
+  const provenNo = (await ranksByHandle(env, [row.handle], true).catch(() => null))?.get(row.handle);
   return json({
     handle: row.handle,
+    ...(provenNo ? { provenNo } : {}),
     since: row.created_at.slice(0, 10),
     updatedAt: row.updated_at,
     summary,

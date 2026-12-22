@@ -398,6 +398,8 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 .tt-text .tt-char.tt-char--skipped{color:var(--fg-2) !important;text-decoration:line-through;text-decoration-color:var(--fg-2);text-decoration-thickness:1px}
 .tt-char--space{position:relative}
 .tt-char--space.tt-char--incorrect{background:color-mix(in oklab, var(--bad) 15%, transparent)}
+/* A letter too many that is not drawn: its space carries the mark. */
+.tt-char--gap{background:color-mix(in oklab, var(--bad) 15%, transparent)}
 /* Indicate typos: "below" (Settings -> Test behaviour). The target glyph
    stays put and what was typed hangs under it. Absolutely positioned,
    so it takes no room in the line and cannot move a character: the
@@ -855,9 +857,14 @@ html[data-backdrop-dim="0"] .tt-caret:not(.tt-caret--none){box-shadow:0 0 0 1px 
 
 /* On a computer the line above the text says how to start
    (.tt-focus-prompt, test-bar.css), and on a phone one tap on the text
-   opens the keyboard. The prompt shows only before a run, and only
+   opens the keyboard, which the same line says until a first run has
+   begun there (html[data-tap-hint]). The prompt shows only before a run, and only
    where a key can start one. */
 .tt-focus-prompt{display:none}
+.tt-focus-prompt__tap,
+html[data-touch="true"] .tt-focus-prompt__click{display:none}
+html[data-touch="true"] .tt-focus-prompt__tap{display:inline}
+@media (max-width:767.98px){html[data-tap-hint] .tt-stage[data-focused="false"][data-state="ready"] .tt-focus-prompt{display:block}}
 html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
 /* The words blur until the text has the keyboard (release 221; the
    owner, November 29, 2026: "when the user cursor isn't focused on the
@@ -930,6 +937,12 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
 
 /* When zen mode (no end), the mask still applies but caret stays put. */
 .tt-stage[data-mode="zen"] .tt-text{mask-image:none;-webkit-mask-image:none;height:auto;max-height:30vh}
+
+/* Another test was chosen and its text is still on its way (practice-
+   boot.js, setTextAside): the old text and what is said of it go from the
+   screen, and keep their room, so nothing moves until the new text is
+   here. */
+.tt-stage[data-swap] :is(.tt-text, .tt-caption, .tt-focus-prompt){visibility:hidden}
 
 /* When session is done, fade text but keep visible. */
 .tt-stage[data-state="done"] .tt-text{opacity:.55;pointer-events:none}

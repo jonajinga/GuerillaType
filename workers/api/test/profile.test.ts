@@ -38,16 +38,22 @@ describe("public profile: opt-in", () => {
     expect(r.status).toBe(200);
     expect(r.headers.get("Cache-Control")).toBe("public, max-age=60");
     const p = await r.json<any>();
-    /* rankNo: the rank of the level the page publishes (src/social/ranks.ts). */
-    expect(Object.keys(p).sort()).toEqual(["badges", "handle", "pic", "rankNo", "since", "summary", "updatedAt", "verified"]);
+    /* No rank from the level the page publishes (src/social/ranks.ts). */
+    expect(Object.keys(p).sort()).toEqual(["badges", "handle", "pic", "since", "summary", "updatedAt", "verified"]);
     expect(p.pic).toBeNull();
-    expect(p.rankNo).toBe(6); // level 13: Marksman
     expect(p.handle).toBe(u.handle);
     expect(p.since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(p.summary.skill).toEqual({ level: 13, xp: 7400, layout: "qwerty", input: "keyboard" });
     expect(p.summary.activity).toEqual({ [day(0)]: 4 });
     expect(p.verified).toEqual({});
     expect(JSON.stringify(p)).not.toContain(PROFILE);
+
+    /* The rank by practice beside the codename, and the one ranked runs
+       earned, once the account has them. */
+    await env.DB.prepare("INSERT INTO kept_ranks (user_id, rank_no, updated_at, proven_no) VALUES (?, 11, '', 3)").bind(u.id).run();
+    const both = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect([both.rankNo, both.provenNo]).toEqual([11, 3]);
+    await env.DB.prepare("DELETE FROM kept_ranks WHERE user_id = ?").bind(u.id).run();
 
     const mine = await (await call("GET", "/me/public", h)).json<any>();
     expect(mine.public).toBe(true);
@@ -417,9 +423,9 @@ describe("public profile: the active build (release K7)", () => {
     const b = build(true, { name: "Everyday", settings: { form: "triangle", feel: "clicky", extra: "x", legend: { size: "huge", position: "front", shifted: "yes" }, light: { mode: "disco", color: "pink", brightness: "bright" }, underglow: 5 }, parts: [] })!;
     expect(b.settings).toEqual({ feel: "clicky", legend: { position: "front" }, light: { brightness: "bright" } });
   });
-  it("keeps only parts the site sells, one of each kind, and no ids that are not parts", () => {
-    const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
-    expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-case-silver"]);
+  it("keeps one board and only parts the site sells, one of each kind, and nothing else", () => {
+    const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "keyboard-form-75", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
+    expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-form-60", "keyboard-case-silver"]);
   });
   it("reads a sold light the build does not wear as Steady", () => {
     const b = build(true, { name: "Everyday", settings: { light: { mode: "ripple", color: "blue" } }, parts: [] })!;
