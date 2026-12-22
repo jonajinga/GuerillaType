@@ -100,13 +100,22 @@ export function dropNode(n) {
 
 const reduced = () => reducedMotion();
 
-/* Play the drop once, over the coin figure of the button under it.
-   `still` leaves the card as it is, as with reduced motion. */
-export function openDrop(box, still = false) {
+/* Play the drop once, over the coin figure of the button under it, `delay`
+   ms from now: the aircraft crosses the card's numbers, so it waits until
+   they have counted (plans/motion-2.md, M4). `still` leaves the card as it
+   is, as with reduced motion. */
+export function openDrop(box, still = false, { delay = 0 } = {}) {
   const stage = box && box.querySelector(".drop__stage");
   if (!stage) return;
   const done = () => { box.dataset.open = "true"; stage.remove(); };
   if (still || reduced() || (navigator.webdriver && !window.__ttDrop) || typeof stage.animate !== "function") { done(); return; }
+  if (delay) {
+    box.dataset.open = "waiting";
+    stage.style.visibility = "hidden";
+    /* Gone by then, the person has moved on, and there is nothing to land on. */
+    setTimeout(() => { stage.style.visibility = ""; if (stage.isConnected) openDrop(box); else done(); }, delay);
+    return;
+  }
   const q = (s) => stage.querySelector(s);
   const plane = q(".drop__plane"), fall = q(".drop__fall"), chute = q(".drop__chute"), body = q(".drop__box"), lid = q(".drop__lid"), got = q(".drop__got");
   box.dataset.open = "moving";
