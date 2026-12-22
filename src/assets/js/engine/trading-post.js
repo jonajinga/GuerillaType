@@ -38,6 +38,11 @@ export const SELLBACK_MS = SELLBACK_HOURS * 3600 * 1000;
    for the dearest grade. */
 export const PRICE_TIMES = 2;
 export const MAX_COINS = PRICE_TIMES * Math.max(...Object.values(PRICES).filter(Boolean));
+/* In NEW_DAYS days an account may be sent at most NEW_COINS by accounts
+   less than NEW_DAYS days old, all trades together. */
+export const NEW_DAYS = 30;
+export const NEW_MS = NEW_DAYS * 86400 * 1000;
+export const NEW_COINS = 1600;
 /* The one import, by the account's age (release 246): a new account is
    given at most IMPORT_START_COINS of the coins its browser counted, and
    IMPORT_DAY_COINS more each day it is old, until all have arrived.

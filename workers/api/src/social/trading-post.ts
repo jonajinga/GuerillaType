@@ -6,7 +6,7 @@ import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
   ADDITION_CAP, AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, SELLBACK_MS, DEFAULT_AUDIENCE, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, MAX_COINS, OFFER_CAP, PROFILE_RE,
-  capLine, cleanTerms, coinCap, creditOf, earnedPace, importAllowance, importHolds, importPlan, importWaitText, readyAt, sameTerms, sinceImport, tradable,
+  capLine, cleanTerms, coinCap, NEW_COINS, NEW_DAYS, NEW_MS, creditOf, earnedPace, importAllowance, importHolds, importPlan, importWaitText, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
 import { ROOM_SHOWN, isQuartersId } from "../../../../src/assets/js/util/quarters-switch.js";
 import { MILESTONE_POINTS, parseServiceId, serviceIdOf, shiftWeek, weekOf } from "../../../../src/assets/js/engine/service.js";
@@ -75,7 +75,10 @@ import type { Env } from "../env.js";
    allowance (earnedPace): nothing is lost, it arrives on later days, in
    `settle`, which every route runs first. And a trade moves at most twice
    the Shop's price of the thing it is for (coinCap), checked when it is
-   listed, offered, countered and made.
+   listed, offered, countered and made; and accounts less than NEW_DAYS
+   days old send one account at most NEW_COINS in NEW_DAYS days
+   (underSum). A listing or an offer from before the limit that asks for
+   more than coinCap is shown only to the person whose it is.
 
    Coins a trade brings reach the purse in the trade's own batch (the
    owner, December 22, 2026: nobody "should need to wait to get coins from
@@ -190,6 +193,7 @@ async function settle(env: Env, userId: string, nowMs = Date.now()): Promise<voi
         WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM trade_arrivals WHERE user_id = ?1)`).bind(userId, now),
       env.DB.prepare(`DELETE FROM trade_arrivals WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM trade_purses WHERE user_id = ?1)`).bind(userId),
       env.DB.prepare(`DELETE FROM trade_import_holds WHERE user_id = ?1 AND due <= ?2`).bind(userId, now),
+      env.DB.prepare(`DELETE FROM trade_new_coins WHERE user_id = ?1 AND at <= ?2`).bind(userId, iso(nowMs - NEW_MS)),
     ]);
     if (!(await env.DB.prepare(`SELECT 1 FROM trade_import_owed WHERE user_id = ?`).bind(userId).first())) return;
     const allow = importAllowance(await ageOf(env, userId, nowMs));
@@ -213,6 +217,9 @@ export async function sweepArrivals(env: Env, nowMs = Date.now(), limit = 200): 
   const { results } = await env.DB.prepare(`SELECT DISTINCT user_id FROM trade_arrivals LIMIT ?`)
     .bind(limit).all<{ user_id: string }>();
   for (const r of results ?? []) await settle(env, r.user_id, nowMs);
+  /* The count of coins from newer accounts is kept for 30 days, also for
+     a person who does not come back. */
+  await env.DB.prepare(`DELETE FROM trade_new_coins WHERE at <= ?`).bind(iso(nowMs - NEW_MS)).run();
 }
 
 /* The day an imported item may first be sold back or traded, or null
@@ -302,6 +309,30 @@ type Terms = { item: string } | { coins: number };
 function underCap(item: string, t: Terms): void {
   if ("coins" in t && t.coins > coinCap(item)) throw new HttpError(400, "over_cap", capLine(item));
 }
+/* An account may be sent at most NEW_COINS in NEW_DAYS days by accounts
+   less than NEW_DAYS days old, all trades together. The swap checks it
+   again inside its batch, from trade_new_coins (migration 0120: how
+   many coins and when, never from whom); this says it in words. `asker` is the person
+   answered: they are told only of their own side. */
+const isNew = async (env: Env, id: string, nowMs: number) => (await ageOf(env, id, nowMs)) < NEW_MS;
+async function underSum(env: Env, to: string, from: string, coins: number, asker: string, nowMs: number): Promise<void> {
+  if (!(await isNew(env, from, nowMs))) return;
+  await ensureArrivals(env);
+  const { results } = await env.DB.prepare(`SELECT coins, at FROM trade_new_coins WHERE user_id = ? AND at > ? ORDER BY at`)
+    .bind(to, iso(nowMs - NEW_MS)).all<{ coins: number; at: string }>();
+  const rows = results ?? [];
+  let over = rows.reduce((t, r) => t + r.coins, 0) + coins - NEW_COINS;
+  if (over <= 0) return;
+  const grown = nowMs + NEW_MS - (await ageOf(env, from, nowMs));
+  if (asker === from) {
+    throw new HttpError(409, "new_sum", `Accounts less than ${NEW_DAYS} days old can send one person only so many coins. Offer an item instead, or try again on ${dayText(grown)}, when yours is ${NEW_DAYS} days old.`);
+  }
+  let when = nowMs;
+  for (const r of rows) { if (over <= 0) break; over -= r.coins; when = Date.parse(r.at) + NEW_MS; }
+  throw new HttpError(409, "new_sum", `In ${NEW_DAYS} days you can take ${NEW_COINS.toLocaleString("en-US")} coins from accounts less than ${NEW_DAYS} days old, and this would pass it. Ask for an item instead, or try again on ${dayText(when)}.`);
+}
+/* The first whole day after a moment, in UTC, so the day named is never early. */
+const dayText = (ms: number) => new Date(ms + 86_400_000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const termsOf = (item: string | null, coins: number | null): Terms | null => (item ? { item } : coins ? { coins } : null);
 
 type Purse = { coins: number; imported_at: string; imported_coins: number; imported_items: number };
@@ -395,10 +426,12 @@ async function tradeNotice(env: Env, to: string, from: string, kind: "trade", da
    counted on either item are void, the listing closes, and any listing
    of the item that left `b` closes too. Returns the trade's id. */
 export type Swap = { listingId: string; offerId: string | null; expect: "open" | "countered" | null; a: string; x: string; b: string; y: string | null; n: number | null };
-export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<string> {
+export async function runSwap(env: Env, s: Swap, nowMs = Date.now(), asker = s.b): Promise<string> {
   /* Terms agreed before the limit are held to it too. */
   if (s.n) underCap(s.x, { coins: s.n });
   await ensureArrivals(env);
+  const fresh = !!s.n && (await isNew(env, s.b, nowMs));
+  if (s.n) await underSum(env, s.a, s.b, s.n, asker, nowMs);
   /* A thing either side bought before it was held counts as held. */
   if (isSellableKey(s.x) || (s.y && isSellableKey(s.y))) { await promoteQuarters(env, s.a); await promoteQuarters(env, s.b); }
   const id = randomToken(12), now = iso(nowMs), cutoff = iso(nowMs - COOLDOWN_MS);
@@ -419,14 +452,16 @@ export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<st
               (SELECT COUNT(*) FROM trade_offers WHERE id = ?3 AND listing_id = ?2 AND from_id = ?6 AND state = ?11) END)
          * (CASE WHEN ?4 = ?6 THEN 0 ELSE 1 END)
          * (CASE WHEN (?7 IS NULL) = (?8 IS NULL) THEN 0 ELSE 1 END)
+         * (CASE WHEN ?12 = 0 OR ?8 + (SELECT COALESCE(SUM(coins), 0) FROM trade_new_coins WHERE user_id = ?4 AND at > ?13) <= ${NEW_COINS} THEN 1 ELSE 0 END)
        ))`,
-    ).bind(id, s.listingId, s.offerId, s.a, s.x, s.b, s.y, s.n, now, cutoff, s.expect ?? "open"),
+    ).bind(id, s.listingId, s.offerId, s.a, s.x, s.b, s.y, s.n, now, cutoff, s.expect ?? "open", fresh ? 1 : 0, iso(nowMs - NEW_MS)),
     db.prepare(`UPDATE trade_holdings SET user_id = ?, got_at = ?, how = 'trade' WHERE user_id = ? AND item = ?`).bind(s.b, now, s.a, s.x),
   ];
   if (s.y) stmts.push(db.prepare(`UPDATE trade_holdings SET user_id = ?, got_at = ?, how = 'trade' WHERE user_id = ? AND item = ?`).bind(s.a, now, s.b, s.y));
   if (s.n) {
     stmts.push(db.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(s.n, now, s.b));
     stmts.push(db.prepare(`UPDATE trade_purses SET coins = coins + ?, updated_at = ? WHERE user_id = ?`).bind(s.n, now, s.a));
+    if (fresh) stmts.push(db.prepare(`INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES (?, ?, ?, ?)`).bind(id, s.a, s.n, now));
   }
   if (s.offerId) stmts.push(db.prepare(`UPDATE trade_offers SET state = 'done', updated_at = ? WHERE id = ?`).bind(now, s.offerId));
   stmts.push(db.prepare(
@@ -444,6 +479,7 @@ export async function runSwap(env: Env, s: Swap, nowMs = Date.now()): Promise<st
   } catch (e) {
     if (isMissingTable(e)) throw NOT_READY();
     if (/CHECK constraint|UNIQUE constraint|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) {
+      if (s.n) await underSum(env, s.a, s.b, s.n, asker, nowMs);
       throw new HttpError(409, "changed", "Something changed since you looked, so nothing was traded. Look again and try once more.");
     }
     throw e;
@@ -519,11 +555,11 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     things: (items!.results ?? []).filter((r: any) => isSellableKey(r.item)).map((r: any) => ({
       key: r.item, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null, waits: r.waits ?? null,
     })),
-    listings: (listings!.results ?? []).filter((r: any) => itemById(r.item) || isSellableKey(r.item)).map((r: any) => ({
+    listings: (listings!.results ?? []).filter((r: any) => (itemById(r.item) || isSellableKey(r.item)) && !(r.want_coins > coinCap(r.item))).map((r: any) => ({
       id: r.id, item: r.item, serial: r.serial ?? null, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, handle: r.handle, offered: r.offered ?? null,
     })),
     mine: (mine!.results ?? []).map((r: any) => ({ id: r.id, item: r.item, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, offers: r.offers })),
-    offersToMe: (toMe!.results ?? []).map(offerRow),
+    offersToMe: (toMe!.results ?? []).filter((r: any) => !(r.state === "open" && r.give_coins > coinCap(r.item))).map(offerRow),
     myOffers: (mineOut!.results ?? []).map(offerRow),
     /* Each finished trade from your side: what came in, what went out,
        and the coins (received above zero, paid below). The site keeps
@@ -1045,7 +1081,7 @@ export async function accept(request: Request, env: Env, ctx: ExecutionContext, 
     const traded = await runSwap(env, {
       listingId: l.id, offerId: o.id, expect, a: l.user_id, x: l.item, b: o.from_id,
       y: "item" in terms ? terms.item : null, n: "coins" in terms ? terms.coins : null,
-    }, nowMs);
+    }, nowMs, user.id);
     const other = user.id === l.user_id ? o.from_id : l.user_id;
     await tradeNotice(env, other, user.id, "trade", { what: "done", item: l.item }, o.id);
     return json({ ...(await view(env, user.id, nowMs)), traded }, request, env);

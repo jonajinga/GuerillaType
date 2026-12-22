@@ -212,6 +212,15 @@ describe("a fair trade", () => {
     expect(await coins(a)).toBe(137);
   });
 
+  it("the sweep drops each count of coins from newer accounts after 30 days, for people who do not come back too", async () => {
+    const { a, b } = await traders();
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('old', ?1, 60, ?3), ('kept', ?1, 40, ?4), ('other', ?2, 20, ?3)")
+      .bind(a.u.id, b.u.id, ago(40), ago(29)).run();
+    await sweepArrivals(env);
+    expect((await env.DB.prepare("SELECT id FROM trade_new_coins").all<any>()).results).toEqual([{ id: "kept" }]);
+  });
+
   it("a trade moves at most twice the Shop's price in coins, however it is made", async () => {
     const { a, b } = await traders();
     const over = async (r: Response) => { const j = await r.json<any>(); return [r.status, j.error, j.message]; };
@@ -226,6 +235,83 @@ describe("a fair trade", () => {
     expect(await over(await answer(a, oid, "accept"))).toEqual(said);
     expect(await holdings(a)).toEqual(["frame-rope", "head-cap"]);
     expect(await coins(b)).toBe(150);
+  });
+
+  it("newer accounts send one person at most 1,600 coins in 30 days, however many the trades", async () => {
+    const { a, b } = await traders();
+    const c = await signIn();
+    await start(c, { bought: {}, earned: dailies(20) });
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('gone', ?1, 1600, ?2), ('old', ?1, 60, ?3), ('new', ?1, 1450, ?4)")
+      .bind(a.u.id, longAgo(31), longAgo(20), longAgo(3)).run();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 80 })).json<any>()).mine[0].id;
+    expect((await offer(b, lid, { coins: 80 })).status).toBe(200);
+    expect((await env.DB.prepare("SELECT SUM(coins) AS n FROM trade_new_coins WHERE user_id = ?").bind(a.u.id).first<any>()).n).toBe(1590);
+    const cap = (await (await listIt(a, "head-cap", { coins: 20 })).json<any>()).mine[0].id;
+    const had = [await coins(a), await coins(b), await coins(c)];
+    const r = await offer(c, cap, { coins: 20 }), j = await r.json<any>();
+    expect([r.status, j.error]).toEqual([409, "new_sum"]);
+    expect(j.message).toMatch(/^Accounts less than 30 days old can send one person only so many coins\. Offer an item instead, or try again on \w+ \d+, \d{4}, when yours is 30 days old\.$/);
+    /* The trader's own answer, when they take an offer that would pass it. */
+    const oid = (await (await offer(c, cap, { coins: 15 })).json<any>()).offered;
+    const t = await answer(a, oid, "accept"), tj = await t.json<any>();
+    expect([t.status, tj.error]).toEqual([409, "new_sum"]);
+    const lifts = new Date(Date.parse(longAgo(20)) + 31 * DAY).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    expect(tj.message).toBe(`In 30 days you can take 1,600 coins from accounts less than 30 days old, and this would pass it. Ask for an item instead, or try again on ${lifts}.`);
+    expect([await coins(a), await coins(b), await coins(c)]).toEqual(had);
+    expect(await holdings(a)).toEqual(["head-cap"]);
+    /* What still fits goes through; two at once cannot both. */
+    expect((await answer(c, oid, "decline")).status).toBe(200);
+    expect((await (await offer(c, cap, { coins: 10 })).json<any>()).offered).toBeTruthy();
+  });
+
+  it("two trades at once cannot together pass what newer accounts may send", async () => {
+    const { a, b } = await traders();
+    const c = await signIn();
+    await start(c, { bought: {}, earned: dailies(20) });
+    await view(a);
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('new', ?1, 1500, ?2)").bind(a.u.id, longAgo(3)).run();
+    const one = (await (await listIt(a, "frame-rope", { coins: 70 })).json<any>()).mine[0].id;
+    const two = (await (await listIt(a, "head-cap", { coins: 35 })).json<any>()).mine.find((l: any) => l.item === "head-cap").id;
+    const got = await Promise.all([offer(b, one, { coins: 70 }), offer(c, two, { coins: 35 })]);
+    expect(got.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await env.DB.prepare("SELECT SUM(coins) AS n FROM trade_new_coins WHERE user_id = ?").bind(a.u.id).first<any>()).n).toBeLessThanOrEqual(1600);
+  });
+
+  it("the count of coins from newer accounts names nobody, and goes with the account it is of", async () => {
+    const { a, b } = await traders();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 80 })).json<any>()).mine[0].id;
+    expect((await offer(b, lid, { coins: 80 })).status).toBe(200);
+    const rows = async () => (await env.DB.prepare("SELECT * FROM trade_new_coins").all<any>()).results;
+    expect((await call("DELETE", "/auth/account", b.h)).status).toBe(200);
+    expect(JSON.stringify(await rows())).not.toContain(b.u.id);
+    expect((await rows()).map((r) => [Object.keys(r).sort().join(), r.user_id, r.coins])).toEqual([["at,coins,id,user_id", a.u.id, 80]]);
+    expect((await call("DELETE", "/auth/account", a.h)).status).toBe(200);
+    expect(await rows()).toEqual([]);
+  });
+
+  it("two older accounts trade as often as they like: the sum is never counted", async () => {
+    const { a, b } = await traders();
+    await env.DB.prepare("UPDATE users SET created_at = ? WHERE id IN (?, ?)").bind(longAgo(31), a.u.id, b.u.id).run();
+    await env.DB.prepare("INSERT INTO trade_new_coins (id, user_id, coins, at) VALUES ('new', ?1, 1600, ?2)").bind(a.u.id, longAgo(3)).run();
+    for (let i = 0; i < 3; i++) {
+      const lid = (await (await listIt(a, "frame-rope", { coins: 30 })).json<any>()).mine.find((l: any) => l.item === "frame-rope").id;
+      expect((await offer(b, lid, { coins: 30 })).status).toBe(200);
+      const back = (await (await listIt(b, "frame-rope", { coins: 1 })).json<any>()).mine.find((l: any) => l.item === "frame-rope").id;
+      expect((await offer(a, back, { coins: 1 })).status).toBe(200);
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM trade_new_coins").first<any>()).n).toBe(1);
+  });
+
+  it("a listing or an offer from before the limit, asking more than a trade can bring, shows only to its owner", async () => {
+    const { a, b } = await traders();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 100 })).json<any>()).mine[0].id;
+    const oid = (await (await offer(b, lid, { coins: 90 })).json<any>()).offered;
+    await env.DB.prepare("UPDATE trade_listings SET want_coins = 300 WHERE id = ?").bind(lid).run();
+    await env.DB.prepare("UPDATE trade_offers SET give_coins = 140 WHERE id = ?").bind(oid).run();
+    expect((await view(b)).listings).toEqual([]);
+    expect((await view(a)).mine[0].want).toEqual({ coins: 300 });
+    expect((await view(a)).offersToMe).toEqual([]);
+    expect((await view(b)).myOffers[0].id).toBe(oid);
   });
 
   it("the Trading Post switch off: the trade still happens, and no dispatch is made", async () => {

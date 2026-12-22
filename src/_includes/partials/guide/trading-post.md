@@ -12,7 +12,7 @@ Press List an item, or List in Trades in the sheet of an item you own. Choose on
 
 ### How offers work
 
-Open offers lists what others have listed, filtered by slot and grade. Press one to open its sheet, then Take it to trade on its terms at once, or Offer: an item of yours, or coins, up to twice the Shop price of the item. An offer made to you opens the same sheet, with Take it and Decline. The trader takes your offer, counters it once with an item or an amount of coins, or declines, and you take a counter or decline it. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
+Open offers lists what others have listed, filtered by slot and grade. Press one to open its sheet, then Take it to trade on its terms at once, or Offer: an item of yours, or coins, up to twice the Shop price of the item. In 30 days a person can take 1,600 coins from accounts less than 30 days old; past that, trade an item instead. An offer made to you opens the same sheet, with Take it and Decline. The trader takes your offer, counters it once with an item or an amount of coins, or declines, and you take a counter or decline it. There is no chat. A notice in your inbox tells you of an offer on your listing, a counter to your offer, and a finished trade.
 
 ### How a trade is made
 
