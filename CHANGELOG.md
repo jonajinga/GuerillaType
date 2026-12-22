@@ -18,6 +18,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA (coin-row): the coins on the results card match the Shop's (2026-12-22)
+
+- The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
+- A note beside both price lists: before a price is raised, the import must charge what was paid.
+
 ## Release 612b: the purse's first import and its earnings are checked (2026-12-22)
 
 - engine/trading-post.js importPlan keeps a purchase only while the credits pay for it, in the order bought, gear and room things alike; coins for testing count as credits. No credit is older than the site's first release (IMPORT_FROM).
