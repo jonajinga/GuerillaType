@@ -20,11 +20,12 @@
 // under an accent). All three have word lists.
 const SPECIAL = new Set(["tr", "az", "lt"]);
 
-/* The locale to fold with for a word-list id ("tr-1k" -> "tr"), or
+/* The locale to fold with for a word-list id ("tr-1k" -> "tr", and
+   "tr-elements"), or
    undefined when default folding is right. Anything that is not a
    language list ("code-js", "numbers") is undefined. */
 export function localeForList(id) {
-  const m = /^([a-z]{2,3})-\d/.exec(String(id || ""));
+  const m = /^([a-z]{2})-/.exec(String(id || ""));
   return m && SPECIAL.has(m[1]) ? m[1] : undefined;
 }
 

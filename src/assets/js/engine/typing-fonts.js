@@ -302,10 +302,10 @@ export function fontCssUrl(row) {
   return `https://fonts.bunny.net/css?family=${row.slug}:400&display=swap`;
 }
 
-/* The language of a word list, from its id ("sr-1k" -> "sr"), or null
+/* The language of a word list, from its id ("sr-1k", "ar-gods"), or null
    for anything that is not a language list ("code-js", "numbers"). */
 export function langForWordlist(id) {
-  const m = /^([a-z]{2,3})-\d+k$/.exec(String(id || ""));
+  const m = /^([a-z]{2})-/.exec(String(id || ""));
   return m ? m[1] : null;
 }
 

@@ -13,6 +13,7 @@
    and the row or line that would show it shows nothing. */
 
 import { KINDS, runKinds } from "../engine/error-kinds.js";
+import { themedTag } from "../engine/themed-lists.js";
 import { modeName } from "./mode-names.js";
 import { rangeStart, rangeCut, counted } from "./kept-range.js";
 
@@ -203,7 +204,7 @@ function keyOf(view, s, names) {
   if (view === "text") { const k = textKindOf(s); return k ? TEXT_NAMES[k] : null; }
   if (view === "language") {
     if (!(fromList(s) || s.mode === "adaptive" || s.mode === "letters" || s.dict)) return null;
-    const code = names.langs && names.langs[s.lang];
+    const code = (names.langs && names.langs[s.lang]) || themedTag(s.lang);
     return code ? (names.language ? names.language(code) : code) : null;
   }
   if (view === "layout") return s.layout ? (names.layouts && names.layouts[s.layout]) || s.layout : null;
