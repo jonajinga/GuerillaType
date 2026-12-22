@@ -52,12 +52,14 @@ export const seeMs = (pace) => 800 * Math.pow(20 / pace, 0.48);
 /* `health` is in letters typed at pace 50, `rest` the ms from one
    strike to the next wind-up at pace 50, and `len` the lengths of its words. `rule` is said as it arrives;
    `calm`, where it is there, is the rule with no clock. */
+/* The icon is the camp's boss's (social/shared-boss.js), which goes by the
+   same names; here each boss is drawn. */
 export const BOSSES = [
-  { id: "typo", name: "The Typo", health: 110, rest: 7000, len: [3, 5], rule: "Every wrong key heals it." },
-  { id: "slow", name: "The Slow Key", health: 125, rest: 7000, len: [5, 7], rule: "Do not pause. It strikes when the ring runs out.", calm: "It waits for you. Its words are longer." },
-  { id: "shift", name: "The Stuck Shift", health: 120, rest: 6000, len: [4, 7], rule: "Its words have capitals. Type them as shown." },
-  { id: "back", name: "The Backspace", health: 125, rest: 6000, len: [5, 8], rule: "Be quick, or its jaw eats two letters.", calm: "A wrong key loses your last two letters." },
-  { id: "dead", name: "The Deadline", health: 0, rest: 5300, len: [2, 10], rule: "Finish the sentences before the bar fills.", calm: "Type the sentences to the end." },
+  { id: "typo", name: "The Typo", icon: "bug", health: 110, rest: 7000, len: [3, 5], rule: "Every wrong key heals it." },
+  { id: "slow", name: "The Slow Key", icon: "turtle", health: 125, rest: 7000, len: [5, 7], rule: "Do not pause. It strikes when the ring runs out.", calm: "It waits for you. Its words are longer." },
+  { id: "shift", name: "The Stuck Shift", icon: "arrow-big-up", health: 120, rest: 6000, len: [4, 7], rule: "Its words have capitals. Type them as shown." },
+  { id: "back", name: "The Backspace", icon: "delete", health: 125, rest: 6000, len: [5, 8], rule: "Be quick, or its jaw eats two letters.", calm: "A wrong key loses your last two letters." },
+  { id: "dead", name: "The Deadline", icon: "alarm-clock", health: 0, rest: 5300, len: [2, 10], rule: "Finish the sentences before the bar fills.", calm: "Type the sentences to the end." },
 ];
 export const DEADLINE_KEYS_MS = 30000; // the sentences, typed at the pace
 

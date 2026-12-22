@@ -47,7 +47,7 @@ import {
   BOSS_LIST, HEALTH_PER_MEMBER, RUN_CAP, MIN_MEMBERS, bossById, isBossId, healthOf, damageOf, weekOf, firstWeek, weekEnd,
   mondayText, perMemberText, healthText, healthShort, leftShare, daysText, stateText, winsText, rowText,
 } from "../src/assets/js/social/shared-boss.js";
-import { BOSSES } from "../src/assets/js/games/boss.js";
+import { BOSSES } from "../src/assets/js/games/boss-rules.js";
 import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
 import { competePart } from "./lib/guide-compete.mjs";
 
