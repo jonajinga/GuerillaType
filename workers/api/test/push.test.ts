@@ -476,3 +476,127 @@ describe("a device that is gone", () => {
     expect(await devices(d.u.id)).toEqual([]);
   });
 });
+
+/* ------------------------------------------- a rematch, and an ask to race now */
+
+describe("an ask that waits for an answer", () => {
+  const DUELS = { groups: { duels: true } };
+  async function two() {
+    const a = await signIn(), b = await signIn();
+    await friends(a.u.id, b.u.id);
+    return { a, b, dev: await subscribe(b.h, DUELS) };
+  }
+  /* A duel between the two whose time ran out, so either may ask again. */
+  async function over(a: any, b: any, board = "words-25") {
+    const id = `over-${++n}`, past = new Date(Date.now() - 1000).toISOString();
+    await env.DB.prepare("INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, 1, ?, ?)").bind(id, a.u.id, b.u.id, board, past, past).run();
+    return id;
+  }
+  const inbox = async (p: any, kind: string) => (await call("GET", "/inbox", p.h)).body.notices.filter((x: any) => x.kind === kind);
+  const openDuels = async () => (await env.DB.prepare("SELECT id, a_id, board FROM duels WHERE ends_at > ?").bind(new Date().toISOString()).all<any>()).results;
+  async function room(a: any) {
+    const { code } = (await call("POST", "/duels/open", a.h, {})).body;
+    expect((await call("POST", "/live/race", a.h, { code, kind: "duel", seats: 2 })).status).toBe(200);
+    return code as string;
+  }
+  const raceNow = (a: any, b: any, code: string) => call("POST", `/live/race/${code}/ask`, a.h, { to: b.u.handle });
+
+  it("ten presses of Rematch are one duel, one notice and one notification", async () => {
+    const { a, b } = await two();
+    const d = await over(a, b);
+    const ids = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      const r = await call("POST", `/duels/${d}/rematch`, a.h, {});
+      expect(r.status).toBe(200);
+      ids.add(r.body.id);
+      if (i === 4) await call("POST", "/inbox/seen", b.h, {});
+    }
+    expect(ids.size).toBe(1);
+    expect(sent.length).toBe(1);
+    const got = await inbox(b, "duel");
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ duel: [...ids][0], open: true, seen: false });
+    /* Nothing is left to be gathered into a later notification. */
+    expect((await devices(b.u.id))[0].held).toBe(0);
+    /* The other way is an ask of its own. */
+    expect((await call("POST", `/duels/${d}/rematch`, b.h, {})).status).toBe(200);
+    expect(await openDuels()).toHaveLength(2);
+  });
+  it("at the same moment, too", async () => {
+    const { a, b } = await two();
+    const d = await over(a, b);
+    const all = await Promise.all(Array.from({ length: 10 }, () => call("POST", `/duels/${d}/rematch`, a.h, {})));
+    expect(all.every((r) => r.status === 200)).toBe(true);
+    expect(sent.length).toBe(1);
+    const got = await inbox(b, "duel");
+    expect(got).toHaveLength(1);
+    expect((await openDuels()).map((x: any) => x.id)).toEqual([got[0].duel]);
+  });
+  it("on another board, the new rematch takes the first one's place, and its notice", async () => {
+    const { a, b } = await two();
+    const first = (await call("POST", `/duels/${await over(a, b)}/rematch`, a.h, {})).body;
+    const was = (await inbox(b, "duel"))[0].id;
+    const next = (await call("POST", `/duels/${await over(a, b, "words-50")}/rematch`, a.h, {})).body;
+    expect(next.id).not.toBe(first.id);
+    const got = await inbox(b, "duel");
+    expect(got.map((x: any) => [x.id, x.duel])).toEqual([[was, next.id]]);
+    expect((await openDuels()).map((x: any) => x.id)).toEqual([next.id]);
+    expect(sent.length).toBe(1);
+  });
+  it("once one of them has typed it, it stands, and the next rematch is another", async () => {
+    const { a, b } = await two();
+    const d = await over(a, b);
+    const first = (await call("POST", `/duels/${d}/rematch`, a.h, {})).body;
+    await env.DB.prepare("UPDATE duels SET a_at = ?, a_wpm = 60, a_acc = 99 WHERE id = ?").bind(new Date().toISOString(), first.id).run();
+    const next = (await call("POST", `/duels/${d}/rematch`, a.h, {})).body;
+    expect(next.id).not.toBe(first.id);
+    expect(await inbox(b, "duel")).toHaveLength(2);
+    expect(await openDuels()).toHaveLength(2);
+    /* A new duel is never folded into a rematch. */
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle })).status).toBe(200);
+    expect(await inbox(b, "duel")).toHaveLength(3);
+  });
+  it("ten asks to race now are one notice and one notification, which comes again after two minutes", async () => {
+    const { a, b, dev } = await two();
+    let code = "";
+    for (let i = 0; i < 10; i++) { if (i % 3 === 0) code = await room(a); expect((await raceNow(a, b, code)).status).toBe(200); }
+    expect(sent.length).toBe(1);
+    let got = await inbox(b, "live_duel");
+    expect(got).toHaveLength(1);
+    expect(got[0].liveDuel).toBe(code);
+    const first = await dev.open(sent[0]!.body);
+    await env.DB.prepare("UPDATE notices SET at = ? WHERE kind = 'live_duel'").bind(new Date(Date.now() - 121_000).toISOString()).run();
+    expect((await raceNow(a, b, code)).status).toBe(200);
+    expect(sent.length).toBe(2);
+    /* The same tag, so a phone shows it in the first one's place. */
+    expect(await dev.open(sent[1]!.body)).toEqual(first);
+    got = await inbox(b, "live_duel");
+    expect(got.map((x: any) => `gt-${x.id}`)).toEqual([first.tag]);
+    /* Raced: the next ask is a notice of its own, sent at once. */
+    const at = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO live_races (id, code, round, kind, board, seed, maker_id, started_at) VALUES ('r1', ?, 1, 'duel', 'words-25', 1, ?, ?)").bind(code, a.u.id, at),
+      env.DB.prepare("INSERT INTO live_race_runs (race_id, user_id, handle, wpm, acc, ms, log) VALUES ('r1', ?, ?, 60, 99, 1000, 'x')").bind(b.u.id, b.u.handle),
+    ]);
+    expect((await raceNow(a, b, await room(a))).status).toBe(200);
+    expect(sent.length).toBe(3);
+    expect(await inbox(b, "live_duel")).toHaveLength(2);
+  });
+  it("is refused by the service, with nothing kept or sent, while Duels is off", async () => {
+    const { a, b } = await two();
+    const d = await over(a, b), code = await room(a);
+    await call("PUT", "/inbox/prefs", b.h, { duels: false });
+    for (const r of [await call("POST", `/duels/${d}/rematch`, a.h, {}), await raceNow(a, b, code)]) expect([r.status, r.body.error]).toEqual([409, "off"]);
+    expect(sent.length).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM notices WHERE user_id = ?").bind(b.u.id).first<any>()).n).toBe(0);
+  });
+  it("reaches the inbox and not the device while the device's Duels is off", async () => {
+    const a = await signIn(), b = await signIn();
+    await friends(a.u.id, b.u.id);
+    await subscribe(b.h, { groups: { duels: false } });
+    expect((await call("POST", `/duels/${await over(a, b)}/rematch`, a.h, {})).status).toBe(200);
+    expect((await raceNow(a, b, await room(a))).status).toBe(200);
+    expect(sent.length).toBe(0);
+    expect((await inbox(b, "duel")).length + (await inbox(b, "live_duel")).length).toBe(2);
+  });
+});

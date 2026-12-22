@@ -92,7 +92,10 @@ export function buildLadders() {
   const all = [...chain].filter(ok).sort();
   const known = new Set(all);
   const common = [...new Set(listOf("en-5k").filter((w) => ok(w) && known.has(w)))].sort();
-  const familiar = [...new Set(listOf("en-20k").filter((w) => ok(w) && known.has(w)))].sort();
+  /* The day's ladders are frozen: English 20k was filled from 19,983 words
+     to 20,000 on December 22, 2026, and they are drawn from it as it was. */
+  const FROZEN_20K = 19983;
+  const familiar = [...new Set(listOf("en-20k").slice(0, FROZEN_20K).filter((w) => ok(w) && known.has(w)))].sort();
   const gAll = graphOf(all);
   const gFam = graphOf(familiar);
   const commonSet = new Set(common);

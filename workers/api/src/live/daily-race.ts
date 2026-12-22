@@ -1,6 +1,6 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
-import { NO_STORE, limitUser, readJsonObject } from "../social/common.js";
+import { NO_STORE, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "../social/defaults.js";
 import { putNotice } from "../social/inbox.js";
 import { dailySeed } from "../../../../src/assets/js/engine/ranked.js";
@@ -61,7 +61,7 @@ const roomOf = (env: Env, code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idF
 /* GET /live/daily */
 export async function dailyRace(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const s = await authenticate(request, env, ctx);
-  if (s) await limitUser(env, s.user.id);
+  if (s) await limitUser(env, s.user.id); else await limitClient(env, request);
   await Promise.all([ensureDaily(env), ensureRaceNow(env)]);
   const now = Date.now();
   const { day, at } = slotOf(now);

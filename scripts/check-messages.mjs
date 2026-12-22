@@ -201,6 +201,8 @@ if (!API) {
         const b = JSON.parse(body);
         chk(b.topic === "idea" && b.fields.idea === "A word list for Welsh." && b.fields.why_it_helps === "I write Welsh at work." && !("email" in b.fields) && typeof b.browser === "string",
           "the form sends the topic, every field typed and a browser's number, and no email", body);
+        const shown = await p.$eval(".site-footer__release", (a) => Number((/\d+/.exec(a.textContent) || [])[0])).catch(() => null);
+        chk(Number.isInteger(b.release) && b.release === shown, "with the release number the page's footer shows", `${b.release} and ${shown}`);
         return reply({ id: ID, ref: "M-4821", key: KEY });
       }
       if (u.pathname === "/messages/read") return reply({ messages: [{ id: ID, ref: "M-4821", topic: "idea", title: "A word list for Welsh.", status: "open", at: new Date().toISOString(), updated: new Date().toISOString(), account: false }], gone: [] });
@@ -399,6 +401,8 @@ try {
   const chip = await pO.textContent('#desk-status-chips [aria-pressed="true"]');
   chk(deskRows.some((r) => r.href === "#" + id && r.text.includes(ref)) && /^Open/.test(chip.trim()), "the desk lists it, Open", JSON.stringify(deskRows) + " " + chip);
   await openDesk(pO, "#" + id);
+  await pO.waitForFunction(() => /Sent /.test(document.getElementById("desk-meta").textContent), null, { timeout: 10000 }).catch(() => {});
+  chk(/\bRelease \d+\./.test(await pO.textContent("#desk-meta")), "the desk shows the release it was sent from", await pO.textContent("#desk-meta"));
   await pO.fill("#desk-reply-text", "Thank you. Welsh fits the site well.");
   await pO.click("#desk-reply button[type=submit]");
   await pO.waitForFunction(() => /Answered/.test(document.getElementById("desk-meta").textContent), null, { timeout: 10000 }).catch(() => {});

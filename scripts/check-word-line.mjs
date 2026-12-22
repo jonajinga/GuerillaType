@@ -28,7 +28,7 @@ const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js"
 
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok || extra === "" ? "" : "  -- " + String(extra).slice(0, 500)}`); ok ? pass++ : fail++; };
-const near = (a, b, e = 0.01) => a === b || Math.abs(a - b) <= e;
+const near = (a, b, e = 1e-9) => a === b || Math.abs(a - b) <= e;
 const run = (text, s, engine = {}, opts = {}) => play(TypingEngine, text, typeof s === "string" ? keysOf(s) : s, { ...opts, engine: { lineUp: true, ...engine } });
 /* Where the walk and the engine part, or "". */
 const parts = (r, opts = {}) => {

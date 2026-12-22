@@ -152,7 +152,7 @@ export class TypingEngine {
        by the end of a session it holds what survived rather than what
        happened. Reset in start(); see _klog(). */
     this.keylog = [];
-    this._keylogTs = 0;
+    this._keylogAt = 0;
 
     this.renderer = new Renderer(this.textEl, opts.caret || "line", {
       autoScroll: opts.autoScroll !== false,
@@ -500,12 +500,19 @@ export class TypingEngine {
      the character typed, or one of the MARK_* values. The delta is
      milliseconds since the previous entry -- for the first entry,
      since the session started. One push and one subtraction per key:
-     no layout is read, which is what keeps check-typing-perf honest. */
+     no layout is read, which is what keeps check-typing-perf honest.
+
+     The time since the start is what is rounded, and the delta is the
+     difference of two of those (release 612c). Each gap rounded on its
+     own left an error of up to half a millisecond that added up over a
+     run, so the log's length, which the replay and the account service
+     time the run by, was not the card's. The start moves on over a
+     pause (resumeTimer), so a pause is in neither. */
   _klog(op, ts) {
     this._markLog();
-    const prev = this._keylogTs || this.startTs || ts;
-    this._keylogTs = ts;
-    this.keylog.push([op, Math.max(0, Math.round(ts - prev))]);
+    const at = this.running ? Math.max(this._keylogAt, Math.round(ts - this.startTs)) : this._keylogAt;
+    this.keylog.push([op, at - this._keylogAt]);
+    this._keylogAt = at;
   }
 
   /* A run that lines up at each space says so first in its log. */
@@ -633,7 +640,7 @@ export class TypingEngine {
     this.typed = [];
     this.cursor = 0;
     this.keylog = [];
-    this._keylogTs = 0;
+    this._keylogAt = 0;
     this.startTs = 0;
     this.lastKeyTs = 0;
     this.errors = 0;
@@ -1000,7 +1007,9 @@ export class TypingEngine {
       const spaceAt = forgave ? this.cursor - 1 : this.cursor;
       let letters = 0;
       for (let i = spaceAt - 1; i >= 0 && this.targetArr[i] !== " "; i--) letters++;
-      const wordMs = ts - this.lastWordStartTs;
+      /* Between the log's own whole milliseconds (_klog), so the replay
+         and the account service work out the same consistency. */
+      const wordMs = Math.round(ts - this.startTs) - Math.round(this.lastWordStartTs - this.startTs);
       this._lastWordChars = letters;
       const wpm = wordMs > 0 ? ((letters + 1) / 5) / (wordMs / 60000) : 0;
       /* A word timed at 0 ms (keys on one tick of a coarse clock) has no
@@ -1124,7 +1133,8 @@ export class TypingEngine {
     if (r.kind === "space") {
       let letters = 0;
       for (let i = r.end - 1; i >= 0 && this.targetArr[i] !== " "; i--) letters++;
-      const wordMs = ts - this.lastWordStartTs;
+      /* Between the log's whole milliseconds, as in onChar. */
+      const wordMs = Math.round(ts - this.startTs) - Math.round(this.lastWordStartTs - this.startTs);
       this._lastWordChars = letters;
       const wpm = wordMs > 0 ? ((letters + 1) / 5) / (wordMs / 60000) : 0;
       const scored = letters > 0 && wordMs > 0 && wpm < 400;
@@ -1499,6 +1509,8 @@ export class TypingEngine {
     if (this.running) {
       this._resumeOnKey();
       this._klog(MARK_SKIP, ts);
+      /* A run a skip ends, ends here, where its log does. */
+      this._lastKeyAt = ts;
     } else {
       /* Before the first key: no clock yet, so the entry takes no
          time and the first key is timed from the start, as ever. */
@@ -1661,14 +1673,13 @@ export class TypingEngine {
     if (this._pauseAt) {
       const now = this.now();
       const delta = now - this._pauseAt;
-      /* The pause marker is stamped at the moment the pause BEGAN and
-         the log clock then restarts at the moment it ended, so the
+      /* The pause marker is stamped at the moment the pause BEGAN, and
+         the start then moves on by the length of the pause, so the
          time somebody spent away from the keyboard is not charged to
          the next keystroke. A replay reads the marker and knows to
          skip rather than sit there for four minutes. */
       if (this.running) {
         this._klog(MARK_PAUSE, this._pauseAt);
-        this._keylogTs = now;
         this._pauses++;
         this._pausedMs += delta;
         /* The word clocks skip the pause as the log does, so a word
@@ -1818,7 +1829,12 @@ export class TypingEngine {
     const endTs = typedOut ? this._lastKeyAt : this.now();
     /* A timed test ends on time: whenever the end is noticed (a frame
        late, or after a hidden tab), its time is its duration. */
-    const ms = this.running && this._timedMode() && this.duration > 0 ? Math.min(endTs - this.startTs, this.duration) : endTs - this.startTs;
+    /* In whole milliseconds, as the log keeps time (_klog): the log of a
+       run that ended on its last key, or was stopped, adds up to exactly
+       this, so the card, the replay and the account service work out one
+       speed from it (release 612c). */
+    const took = Math.round(endTs - this.startTs);
+    const ms = this.running && this._timedMode() && this.duration > 0 ? Math.min(took, this.duration) : took;
     /* How long the end of the run went without a key: the bell of a
        timed test that rang over a quiet keyboard. engine/test-rules.js
        decides what that means. */
@@ -1827,7 +1843,7 @@ export class TypingEngine {
        before finish(). Recording it means a replay can tell "they ran
        out of text" from "they stopped here", which are different
        endings and look different on screen. */
-    if (this._stopped) this._klog(MARK_END, this.now());
+    if (this._stopped) this._klog(MARK_END, endTs);
     const w = netWpm(this.creditedChars(), ms);
     /* Raw counts every key, and the marks Skip punctuation cleared for
        one, so raw is never below speed (release 241). */

@@ -2,11 +2,11 @@
   "page": "/settings/sound/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 81, "first": 20, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 139, "first": 31, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 83, "first": 20, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 141, "first": 31, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 83, "first": 20, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 151, "first": 32, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 85, "first": 20, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 153, "first": 32, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

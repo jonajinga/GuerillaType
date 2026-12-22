@@ -183,7 +183,9 @@ export function settingsIndex(html) {
       /* A choice the page shows in short words keeps its full words as its
          title (settingsCopy.options); the command line names it by those. */
       for (const o of walk(n)) {
-        if (o.tag !== "option") continue;
+        /* Find a list opens a search; it is no choice of its own. (Its
+           data-find is empty; a typing font's holds words to find it by.) */
+        if (o.tag !== "option" || (o.attrs["data-find"] !== undefined && !o.attrs.value)) continue;
         const g = o.parent && o.parent.tag === "optgroup" ? o.parent.attrs.label || "" : "";
         const opt = { value: o.attrs.value ?? clean(text(o)), label: clean(o.attrs.title || text(o)) };
         if (g) opt.group = g;

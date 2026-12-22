@@ -148,9 +148,12 @@ export const getPublicProfile = (handle) =>
 
 /* Ask for a sign-in link by email. The API answers the same way whether
    or not the address has an account, so there is nothing to learn from
-   the reply beyond "the request was accepted". */
-export const requestEmailLink = (email, redirect) =>
-  apiFetch("/auth/email", { method: "POST", quiet: true, body: JSON.stringify({ email, redirect: redirect || location.pathname }) });
+   the reply beyond "the request was accepted". `token` is the check that a
+   person is asking (util/person-check.js), and is always sent, empty
+   when there is none: it tells the service that this page can say every
+   answer it gives. */
+export const requestEmailLink = (email, redirect, token) =>
+  apiFetch("/auth/email", { method: "POST", quiet: true, body: JSON.stringify({ email, redirect: redirect || location.pathname, token: token || "" }) });
 
 /* Provider sign-in is a full-page navigation, not a fetch -- the OAuth
    dance needs real redirects. */
