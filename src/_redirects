@@ -182,6 +182,10 @@
 /library/turn-of-screw /library/turn-of-the-screw/ 301
 /library/turn-of-screw/ /library/turn-of-the-screw/ 301
 
+# A book withdrawn until its basis is recorded (src/assets/js/engine/gone-books.js). 302, since it may come back.
+/library/uller-uprising /library/?gone=1 302
+/library/uller-uprising/ /library/?gone=1 302
+
 # Quotes taken off the site on 8 November 2026, likely still under copyright in the
 # United States (notes/quote-copyright-audit.md). Written by scripts/apply-quote-removals.mjs.
 /quotes/q-rich-honor /quotes/?gone=1 301

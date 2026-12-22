@@ -44,6 +44,7 @@ import { mountRunDetail } from "../stats/run-detail.js";
 import { localeForList } from "../engine/case-fold.js";
 import { moralCredit } from "../engine/moral-credit.js";
 import { goneQuoteIds, GONE_MESSAGE } from "../engine/gone-quotes.js";
+import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
 /* targetFromPiece and runMsFor moved to share/run-link.js, which the
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
@@ -259,6 +260,14 @@ async function paintText(model, fragText) {
     box.textContent = GONE_MESSAGE;
     box.hidden = false;
     if (label) { label.textContent = `What they typed: ${(KIND_EYEBROW.quote || "Quote").toLowerCase()}`; label.hidden = false; }
+    return "";
+  }
+  /* The same for a page of a book withdrawn from the library
+     (engine/gone-books.js). */
+  if (!piece && model.src.prefix === "bk" && goneBook(model.src.parts[0])) {
+    box.textContent = GONE_BOOK;
+    box.hidden = false;
+    if (label) { label.textContent = "What they typed: a page of a book"; label.hidden = false; }
     return "";
   }
   if (!piece) return "";

@@ -4506,9 +4506,6 @@ export default {
   "ukridge-stories": {
     "se": "p-g-wodehouse/ukridge-stories"
   },
-  "uller-uprising": {
-    "se": "h-beam-piper/uller-uprising"
-  },
   "ulysses": {
     "se": "james-joyce/ulysses"
   },

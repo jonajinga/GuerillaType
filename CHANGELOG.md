@@ -18,6 +18,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 906: one book leaves the library (2026-12-22)
+
+- Uller Uprising is withdrawn until its basis is recorded: its text, cover, passages and rows are out of the data. src/assets/js/engine/gone-books.js names it, so an old link, a shared run, the practice page and the reader say it is gone, and the Library report still counts what was typed in it. To put it back, revert this release's commit. check-book-drafts, section E.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
