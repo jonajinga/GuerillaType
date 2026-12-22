@@ -47,7 +47,7 @@ describe("a page shows only what the account holds", () => {
     await give(a.u.id, KB);
     expect((await page(a)).summary.keyboard).toBe(KB);
   });
-  it("things earned by a feat, which the service has no record of, are believed", async () => {
+  it("things earned by a feat show as the page has them", async () => {
     const a = await signIn();
     await purse(a.u.id);
     await publish(a, summary({ keyboard: "keyboard-streak-100", build: { name: "Evening", settings: { light: { mode: "afterglow" } }, parts: ["keyboard-caps-gold", "keyboard-lights-afterglow"] } }));
@@ -55,7 +55,7 @@ describe("a page shows only what the account holds", () => {
     expect([s.keyboard, s.build.parts, s.build.settings.light.mode]).toEqual(["keyboard-streak-100", ["keyboard-caps-gold", "keyboard-lights-afterglow"], "afterglow"]);
     expect([...await shownOf(env as any, a.u.id, FEATS, true)].sort()).toEqual([...FEATS].sort());
   });
-  it("an account with no record is believed for now, and after the second step shows only what is free", async () => {
+  it("an account with no purse, before and after the second step", async () => {
     expect(RECORD_NEEDED).toBe(false);
     const a = await signIn();
     await publish(a, summary());

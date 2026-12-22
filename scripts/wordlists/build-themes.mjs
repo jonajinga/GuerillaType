@@ -12,9 +12,10 @@
      3. drop a label with a digit or a mark other than a space, hyphen or
         apostrophe, a letter outside the language's script, more than 4
         words or 40 characters, or fewer than 2 letters;
-     4. drop a common name equal to the taxon's Latin name (section 5.4);
+     4. drop a Latin name standing in for a common one, and an English
+        one of several words standing in for a translation (section 5.4);
      5. drop what the word filter blocks (engine/wordfilter.js, and the
-        language's own set in wordfilter-langs.js) and what hold.json holds;
+        language's own set in wordfilter-langs.js) and what hold/ holds;
      6. keep the first of any two that differ only by case;
      7. order by the theme's fixed order, or by sitelinks, most first;
      8. keep at most `max`; write the list only if it is long enough
@@ -23,17 +24,19 @@
 
    It writes src/data/words/<lang>-<slug>.json (and element-symbols.json),
    lib/wordlist-themes.json (the catalog the registry reads),
-   lib/og/theme-labels.js (the names on link previews) and
+   lib/og/theme-labels.js (the names on link previews),
+   src/assets/js/engine/theme-names.js (the names in the browser) and
    notes/data/wordlist-report.json (what each step dropped, and how far
    each theme's labels reach in every language of src/_data/languages.js).
 
    Usage: node scripts/wordlists/build-themes.mjs [--check]
           --check writes nothing and exits 1 if any file would change. */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { THEMES, SYMBOLS, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
+import { gunzipSync } from "node:zlib";
+import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
@@ -46,9 +49,15 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 export const itemsHash = (items) => sha(JSON.stringify(items));
 
 export function loadSnapshot(slug) {
-  return JSON.parse(readFileSync(join(HERE, "snapshots", `${slug}.json`), "utf8"));
+  const plain = join(HERE, "snapshots", `${slug}.json`);
+  return JSON.parse(existsSync(plain) ? readFileSync(plain, "utf8") : gunzipSync(readFileSync(plain + ".gz")).toString("utf8"));
 }
-const HOLD = JSON.parse(readFileSync(join(HERE, "hold.json"), "utf8"));
+/* The held entries: hold/<file>.json, one beside each file of themes/. */
+export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
+  .map((f) => JSON.parse(readFileSync(join(HERE, "hold", f), "utf8"))));
+
+/* Its file, from the repository's root. */
+export const snapshotPath = (slug) => `scripts/wordlists/snapshots/${slug}.json${existsSync(join(HERE, "snapshots", `${slug}.json`)) ? "" : ".gz"}`;
 
 /* An item's label in a language, or its "mul" label: the name Wikidata
    gives an item that is written the same in every language ("Python",
@@ -72,7 +81,14 @@ export function clean(label, lang, item, theme) {
   if (theme.noNumerals && /(?:^| )[IVXLCDM]+(?: |$)/.test(s)) return { why: "a number" };
   if (s.split(" ").length > 4 || s.length > 40) return { why: "too long" };
   if ([...bare.replace(/[ '-]/g, "")].length < (theme.minLetters || 2)) return { why: "too short" };
-  if (theme.common && item.taxon && s.toLowerCase() === item.taxon.toLowerCase()) return { why: "the Latin name" };
+  if (theme.common && item.taxon) {
+    /* The Latin name, or an older one that shares its genus or its
+       species word, standing in for a common one. */
+    const low = s.toLowerCase(), latin = item.taxon.toLowerCase().split(" ");
+    const shaped = /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(s), two = low.split(" ");
+    if (low === item.taxon.toLowerCase() || (latin.length > 1 && shaped && (two[0] === latin[0] || two[1] === latin[1]))) return { why: "the Latin name" };
+  }
+  if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
   if ((HOLD[theme.slug] || []).some((h) => h.id === item.id && (!h.lang || h.lang === lang))) return { why: "held" };
@@ -100,6 +116,37 @@ export function entries(theme, snap, lang) {
   return { kept, dropped };
 }
 
+/* A theme's scientific names: the binomials of its taxa, best known
+   first. A held item is held here too, unless the hold names a language. */
+export function scientificNames(theme, snap) {
+  const held = new Set((HOLD[theme.slug] || []).filter((h) => !h.lang || h.lang === SCIENTIFIC.code).map((h) => h.id));
+  const items = [...snap.items].sort((a, b) => b.sitelinks - a.sitelinks || Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  const out = [], seen = new Set();
+  for (const it of items) {
+    const n = (it.taxon || "").normalize("NFC").trim();
+    if (!/^\p{Lu}\p{Ll}+ \p{Ll}[\p{Ll}-]+$/u.test(n) || n.length > 40 || held.has(it.id) || seen.has(n) || isBlocked(n)) continue;
+    seen.add(n);
+    out.push(n);
+  }
+  return out.slice(0, SCIENTIFIC.max);
+}
+
+/* The languages a theme is built in. */
+export const langsOf = (theme) => LANGS.filter((l) => l === "en" || !theme.langs || theme.langs.includes(l));
+
+/* The member a list must hold: named for each language, or once in
+   English, and then the same item's entry in this language. */
+export function factFor(theme, snap, lang, kept) {
+  const has = theme.facts && theme.facts.has;
+  if (!has) return undefined;
+  const inEnglish = typeof has === "object" ? has.en : has;
+  if (typeof has === "object" && has[lang]) return has[lang];
+  if (lang === "en") return inEnglish;
+  const en = entries(theme, snap, "en").kept.find((k) => k.word === inEnglish);
+  const here = en && kept.find((k) => k.id === en.id);
+  return here ? here.word : undefined;
+}
+
 export function floorOf(theme, lang) {
   if (!theme.closed) return MIN;
   return lang === "en" ? theme.closed : Math.max(CLOSED_MIN, Math.ceil(theme.closed * CLOSED_SHARE));
@@ -113,7 +160,8 @@ export function build() {
     if (snap.sha256 !== itemsHash(snap.items)) throw new Error(`${t.slug}: the snapshot's items do not match its sha256`);
     const r = { retrieved: snap.retrieved, items: snap.items.length, lists: {}, coverage: {} };
     const base = entries(t, snap, "en").kept;
-    for (const lang of LANGS) {
+    const byItem = new Map(snap.items.map((x) => [x.id, x]));
+    for (const lang of langsOf(t)) {
       const { kept, dropped } = entries(t, snap, lang);
       const floor = floorOf(t, lang);
       const id = `${lang}-${t.slug}`;
@@ -122,21 +170,34 @@ export function build() {
       const words = kept.map((k) => k.word);
       files[`src/data/words/${id}.json`] = JSON.stringify(words) + "\n";
       catalog.push({
-        id, theme: t.slug, lang, name: lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`,
+        id, theme: t.slug, family: t.family, lang, name: lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`,
         short: lang === "en" ? t.short : `${t.short} (${lang})`, about: t.about, count: words.length,
         closed: t.closed || null, order: t.order === "fixed" ? "fixed" : "sitelinks",
-        retrieved: snap.retrieved, snapshot: `scripts/wordlists/snapshots/${t.slug}.json`, snapshotSha256: snap.sha256,
-        facts: t.facts ? { has: t.facts.has[lang], not: t.facts.not } : null,
+        retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256,
+        facts: t.facts ? { has: factFor(t, snap, lang, kept), not: t.facts.not } : null,
       });
+    }
+    if (t.scientific) {
+      const words = scientificNames(t, snap);
+      const id = `${SCIENTIFIC.code}-${t.slug}`;
+      r.lists[id] = { count: words.length, floor: MIN, shipped: words.length >= MIN };
+      if (words.length >= MIN) {
+        files[`src/data/words/${id}.json`] = JSON.stringify(words) + "\n";
+        catalog.push({
+          id, theme: t.slug, family: t.family, lang: SCIENTIFIC.code, name: `${t.name}, ${SCIENTIFIC.name.toLowerCase()}`,
+          short: `${t.short} (Latin)`, about: t.about, count: words.length, closed: null, order: "sitelinks",
+          retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256, facts: null,
+        });
+      }
     }
     /* How far the labels reach: of the items in the English list, how
        many carry a label in each language that passes steps 2 to 5, and
        how many of those are the English label unchanged. */
-    for (const l of [{ code: "en" }, ...LANGUAGES]) {
+    for (const l of [{ code: "en" }, ...LANGUAGES].filter((x) => !snap.langs || snap.langs.includes(WIKIDATA_CODE[x.code] || x.code))) {
       const wd = WIKIDATA_CODE[l.code] || l.code;
       let ok = 0, same = 0, mul = 0;
       for (const b of base) {
-        const it = snap.items.find((x) => x.id === b.id);
+        const it = byItem.get(b.id);
         const own = it.labels[wd];
         const c = clean(labelOf(it, wd), l.code, it, t);
         if (c.word) { ok++; if (!own) mul++; else if (l.code !== "en" && c.word === it.labels.en) same++; }
@@ -152,13 +213,35 @@ export function build() {
     if (new Set(syms).size !== SYMBOLS.closed || syms.length !== SYMBOLS.closed) throw new Error(`element symbols: ${syms.length}, not ${SYMBOLS.closed}`);
     files[`src/data/words/${SYMBOLS.id}.json`] = JSON.stringify(syms) + "\n";
     catalog.push({
-      id: SYMBOLS.id, theme: SYMBOLS.id, lang: null, name: SYMBOLS.name, short: SYMBOLS.short, about: "chemical element symbols", count: syms.length,
-      closed: SYMBOLS.closed, order: "fixed", retrieved: snap.retrieved, snapshot: `scripts/wordlists/snapshots/${SYMBOLS.from}.json`, snapshotSha256: snap.sha256,
+      id: SYMBOLS.id, theme: SYMBOLS.id, family: "science", lang: null, name: SYMBOLS.name, short: SYMBOLS.short, about: "chemical element symbols", count: syms.length,
+      closed: SYMBOLS.closed, order: "fixed", retrieved: snap.retrieved, snapshot: snapshotPath(SYMBOLS.from), snapshotSha256: snap.sha256,
       facts: { has: "O", not: "Kr2" },
     });
   }
-  files["lib/wordlist-themes.json"] = JSON.stringify(catalog, null, 1) + "\n";
-  files["lib/og/theme-labels.js"] = "/* Written by scripts/wordlists/build-themes.mjs: the name of each themed\n   word list on a link preview's chip. Do not edit by hand. */\nexport const THEME_LABELS = " + JSON.stringify(Object.fromEntries(catalog.map((c) => [c.id, c.short])), null, 2) + ";\n";
+  files["lib/wordlist-themes.json"] = "[\n" + catalog.map((c) => JSON.stringify(c)).join(",\n") + "\n]\n";
+  /* The browser's table: each theme's name, its family and the languages
+     it comes in (engine/themed-lists.js reads it), so a page names any
+     themed list without carrying them all. */
+  const bySlug = new Map();
+  for (const c of catalog) {
+    if (c.id === SYMBOLS.id) { bySlug.set(c.id, { name: c.name, short: c.short, family: c.family, langs: [] }); continue; }
+    const t = THEMES.find((x) => x.slug === c.theme);
+    const e = bySlug.get(c.theme) || { name: t.name, short: t.short, family: t.family, langs: [] };
+    e.langs.push(c.lang);
+    bySlug.set(c.theme, e);
+  }
+  const table = (f) => [...bySlug].map(([slug, e]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(f(e))},`).join("\n");
+  files["src/assets/js/engine/theme-names.js"] = "/* Written by scripts/wordlists/build-themes.mjs. Do not edit by hand.\n   Each themed word list: its name, its family and the languages it comes\n   in (engine/themed-lists.js). */\n"
+    + `export const FAMILIES = ${JSON.stringify(FAMILIES)};\n`
+    + `export const LIST_LANGS = ${JSON.stringify({ ...LANG_NAMES, [SCIENTIFIC.code]: SCIENTIFIC.name })};\n`
+    + `export const THEMES = {\n${table((e) => [e.name, e.family, e.langs.join(" ")])}\n};\n`;
+  files["lib/og/theme-labels.js"] = "/* Written by scripts/wordlists/build-themes.mjs: the name of each themed\n   word list on a link preview's chip, and the languages it comes in. Do\n   not edit by hand. */\n"
+    + `const SHORT = {\n${table((e) => [e.short, e.langs.join(" ")])}\n};\n`
+    + "export const THEME_LABELS = {};\nfor (const [slug, [short, langs]] of Object.entries(SHORT)) {\n  if (!langs) THEME_LABELS[slug] = short;\n  for (const l of langs ? langs.split(\" \") : []) THEME_LABELS[`${l}-${slug}`] = l === \"en\" ? short : `${short} (${l === \"sci\" ? \"Latin\" : l})`;\n}\n";
+  /* The notices name every theme, between two marks. */
+  const notices = readFileSync(join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
+  if (!/<!-- themes -->/.test(notices)) throw new Error("THIRD-PARTY-NOTICES.md has lost its <!-- themes --> marks");
+  files["THIRD-PARTY-NOTICES.md"] = notices.replace(/<!-- themes -->[\s\S]*?<!-- \/themes -->/, `<!-- themes -->${[...bySlug.keys()].map((x) => "`" + x + "`").join(", ")}<!-- /themes -->`);
   files["notes/data/wordlist-report.json"] = JSON.stringify(report, null, 1) + "\n";
   return files;
 }
@@ -166,6 +249,10 @@ export function build() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const check = process.argv.includes("--check");
   const files = build();
+  /* A list no theme makes any more goes with it. */
+  const gone = existsSync(join(ROOT, "lib/wordlist-themes.json"))
+    ? JSON.parse(readFileSync(join(ROOT, "lib/wordlist-themes.json"), "utf8")).map((c) => `src/data/words/${c.id}.json`).filter((p) => !files[p] && existsSync(join(ROOT, p))) : [];
+  for (const p of gone) { console.log(`${check ? "would remove" : "removed"}: ${p}`); if (!check) rmSync(join(ROOT, p)); }
   let changed = 0;
   for (const [p, text] of Object.entries(files)) {
     const full = join(ROOT, p);

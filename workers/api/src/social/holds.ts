@@ -9,7 +9,8 @@ import type { Env } from "../env.js";
    and from then on an item shows only while it is held, so one sold or
    traded away leaves with it.
 
-   Two kinds of item the service has no record of, and believes:
+   Two kinds of item the service keeps no record of, so they show as the
+   page has them:
    - items earned by a feat and never sold (engine/depot.js, FEATS): gold
      keycaps, the 100-day keyboard and the afterglow light. They are
      counted from the profile, which the service does not read, and the

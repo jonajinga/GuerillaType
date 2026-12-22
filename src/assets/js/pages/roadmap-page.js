@@ -12,7 +12,7 @@
 import { boardPosts } from "../messages/api.js";
 import { cleanPublicPosts, estimateLine } from "../board/fields.js";
 import { labelNames, changelogTitles } from "../board/view.js";
-import { GROUPS, roadmapGroups, roadmapSub, countsText, dayText } from "../board/roadmap.js";
+import { GROUPS, roadmapGroups, roadmapMore, roadmapSub, countsText, dayText } from "../board/roadmap.js";
 import { icon } from "../util/icons.js";
 
 const root = document.querySelector("[data-roadmap]");
@@ -80,6 +80,7 @@ async function start() {
       list.closest(".glist").hidden = !groups[g.id].length;
       document.getElementById(`roadmap-empty-${g.id}`).hidden = groups[g.id].length > 0;
     }
+    document.getElementById("roadmap-all").hidden = !roadmapMore(posts);
     state.textContent = "";
   } else if (copyDay) {
     state.textContent = `This is the list as of ${dayText(Date.parse(copyDay + "T12:00:00Z"))}. The latest could not be loaded.`;

@@ -144,7 +144,7 @@ console.log("\n## A. The rules");
   const early = /export const HANDS_OVER_EARLY = true;/.test(read("src/assets/js/social/hand-over.js"));
   chk(/if \(!HANDS_OVER_EARLY \|\| !uid\(\)\) return Promise\.resolve\(false\);/.test(ts) && /if \(!HANDS_OVER_EARLY \|\| !showsBought\(summary\)\) return;/.test(pub) && /if \(HANDS_OVER_EARLY && flag && synced\)/.test(pic), "and only while its switch is on (social/hand-over.js); off, opening Trades alone hands over");
   chk(/show something you bought on your public page/.test(read("src/privacy.md")) === early, `the privacy page says when a browser hands its items over: ${early ? "a page or a flag that shows one, too" : "the first time you open Trades"}`);
-  chk(early || /export const RECORD_NEEDED: boolean = false;/.test(holds), "an account with no record is believed until browsers hand over by themselves");
+  chk(early || /export const RECORD_NEEDED: boolean = false;/.test(holds), "RECORD_NEEDED waits for HANDS_OVER_EARLY");
 }
 
 console.log("\n## B. The account service");

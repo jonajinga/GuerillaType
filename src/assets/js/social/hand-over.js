@@ -12,7 +12,7 @@
      account's and is not still joining it (p.sync), it is the only
      profile of that account here, and it has something to count. The
      service takes the hand-over once, and what it missed is not read
-     again. handOver does not check all of this yet;
+     again;
    - decide what becomes of a second device whose own practice joins the
      account after the hand-over: its earlier missions and purchases are
      left out;

@@ -84,6 +84,7 @@ type Row = {
   security?: number;   // release 47 (migration 0027): the owner marked it as about security or privacy
   archived_at?: string | null;    // release 77 (migration 0048): the owner archived it on the desk
   owner_read_at?: string | null;  // release 77: when the owner last opened it on the desk
+  site_release?: number | null;   // release 617 (migration 0110): the release of the page it was sent from
 };
 type Post = { by_owner: number; body: string; at: string };
 
@@ -291,7 +292,13 @@ async function addPost(env: Env, row: Row, byOwner: boolean, body: string): Prom
 
 /* ---------------------------------------------------------- the sender */
 
-/* POST /messages { topic, fields, browser, challenge, hp } -> { id, ref, key? }
+/* The release number the form's page was built as (release 617): a whole
+   number of one to five digits. Anything else is left out, and never stops
+   a message: a page loaded before release 617 sends none. */
+const releaseOf = (v: unknown): number | null =>
+  (typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 99_999 ? v : null);
+
+/* POST /messages { topic, fields, browser, challenge, release, hp } -> { id, ref, key? }
 
    Anyone may send, signed in or not. `hp` is the form's hidden field,
    which people never fill. `key` comes back only to a signed-out sender,
@@ -315,9 +322,9 @@ export async function send(request: Request, env: Env, ctx: ExecutionContext): P
   const key = userId ? null : randomToken(24);
   const at = nowIso();
   await env.DB.prepare(
-    `INSERT INTO messages (id, ref, topic, fields, user_id, key_hash, status, created_at, updated_at, visited_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?)`,
-  ).bind(id, ref, topic, JSON.stringify(fields), userId, key ? await sha256Hex(key) : null, at, at, at).run();
+    `INSERT INTO messages (id, ref, topic, fields, user_id, key_hash, status, created_at, updated_at, visited_at, site_release)
+     VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`,
+  ).bind(id, ref, topic, JSON.stringify(fields), userId, key ? await sha256Hex(key) : null, at, at, at, releaseOf(body.release)).run();
   alertLater(env, request, ctx, { id, ref, topic, answer: false });
   return json(key ? { id, ref, key } : { id, ref }, request, env);
 }
@@ -553,6 +560,8 @@ async function deskThread(env: Env, row: Row & { handle: string | null }) {
     security,
     boardWords: !security && boardAllowed(fields),
     archived: !!row.archived_at,
+    // The release of the page it was sent from; null for an older page.
+    release: row.site_release ?? null,
   };
 }
 
