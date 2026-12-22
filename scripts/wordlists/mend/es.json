@@ -689,7 +689,8 @@
   "síndrome de Sinding-Larsen Johanson": "síndrome de Sinding-Larsen-Johansson",
   "neoplasia de laringe benigna": "neoplasia benigna de laringe",
   "angiomiolipoma de tipo epiteloide": "angiomiolipoma epitelioide",
-  "geniospasmo": "genioespasmo"
+  "geniospasmo": "genioespasmo",
+  "síndrome de hiper IgE": "síndrome de hiper-IgE"
  },
  "medicines": {
   "pent": "",
@@ -778,7 +779,9 @@
   "meclizino": "meclizina",
   "oxihidróxido de sucroférrico": "oxihidróxido sucroférrico",
   "defibrotide": "defibrotida",
-  "budesonida formoterol": "budesonida-formoterol"
+  "budesonida formoterol": "budesonida-formoterol",
+  "citrato bismuto de ranitidina": "ranitidina citrato de bismuto",
+  "ciflutrina": ""
  },
  "medical-procedures": {
   "masaje thai": "masaje tailandés",
@@ -832,7 +835,8 @@
   "hypoalgesia": "hipoalgesia",
   "necrosis Acra": "necrosis acra",
   "excitatión catatónica": "excitación catatónica",
-  "desorden auditivo": "trastorno auditivo"
+  "desorden auditivo": "trastorno auditivo",
+  "neumotórax": ""
  },
  "medical-specialties": {
   "röntgenología": "roentgenología",
@@ -917,7 +921,8 @@
   "venas cerebelares": "venas cerebelosas",
   "membrana posterior atlantoocipital": "membrana atlantooccipital posterior",
   "núcleos del rafé": "núcleos del rafe",
-  "uña del pies": "uña del pie"
+  "uña del pies": "uña del pie",
+  "venas anteriores del cráneo": ""
  },
  "muscles": {
   "múszdfculo extensor del índice": "músculo extensor del índice",
