@@ -22,7 +22,8 @@ export const SAY_GAP_MS = 3_000;
 /* How long a phrase stays beside a seat's row. */
 export const SAID_MS = 6_000;
 
-export function sayButton({ id, onSay }) {
+/* `phrases` is another list, for a room that has its own (together/). */
+export function sayButton({ id, onSay, phrases = PHRASES }) {
   const wrap = document.createElement("div");
   wrap.className = "pop-anchor live-say";
   const btn = document.createElement("button");
@@ -40,7 +41,7 @@ export function sayButton({ id, onSay }) {
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-label", "Phrases");
   menu.hidden = true;
-  PHRASES.forEach((text, k) => {
+  phrases.forEach((text, k) => {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "more-menu__item";

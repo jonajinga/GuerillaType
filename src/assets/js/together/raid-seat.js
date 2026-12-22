@@ -18,7 +18,7 @@ const GATHER_MS = 900;
    room would refuse. */
 const OFFER_MS = 1200;
 
-export function raidSeat({ n, seed, order, now, send, names, tell = () => {} }) {
+export function raidSeat({ n, seed, order, now, send, who, tell = () => {} }) {
   let st = null, points = 0, heals = 0, sentAt = 0, typed = 0, dirty = false, downAt = {};
   let shownDown = false, sentFor = -1;
   const mine = () => st && st.seats[n];
@@ -43,6 +43,8 @@ export function raidSeat({ n, seed, order, now, send, names, tell = () => {} }) 
       next.seats.forEach((x, i) => { if (x[0] <= 0 && !(was && was.seats[i][0] <= 0)) downAt[i] = now(); });
       if (!battle) return;
       const s = battle.s;
+      /* Late to the raid, or back after a long silence. */
+      if (!next.over && (next.at > s.at + 1 || (!was && (next.at || next.strike)))) battle.come(next.at, next.strike, next.seats[n][0]);
       if (s.phase === "fight" && next.at === s.at) {
         if (next.phase === "fall" || next.over === "won") { points = 0; heals = 0; battle.fall(); }
         else battle.health(Math.max(0, next.hp - points), next.max);
@@ -89,7 +91,7 @@ export function raidSeat({ n, seed, order, now, send, names, tell = () => {} }) 
       if (t - sentAt >= GATHER_MS) flush();
       if (typed && fallen() < 0) { typed = 0; dirty = true; }
       const f = fallen();
-      if (f !== seat.lastFallen) { seat.lastFallen = f; dirty = true; if (f >= 0) tell("fallen", names[f]); }
+      if (f !== seat.lastFallen) { seat.lastFallen = f; dirty = true; if (f >= 0) tell("fallen", who(f)); }
     },
     lastFallen: -1,
     changed() { const d = dirty; dirty = false; return d; },
@@ -108,7 +110,7 @@ export function raidSeat({ n, seed, order, now, send, names, tell = () => {} }) 
       if (typed < RALLY.length) return "ok";
       typed = 0;
       send({ t: "rally", b: s.at, w: f });
-      tell("rallied", names[f]);
+      tell("rallied", who(f));
       return "done";
     },
     flush,

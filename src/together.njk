@@ -31,7 +31,7 @@
     {% infoSheet "tg-about", "How to play Boss raid", "boss-raid" %}<p class="info-sheet__lede">Beat the five bosses together, before all of you are down at once.</p>{% endinfoSheet %}
     <p class="gx-start__rule" id="tg-rule">Hit the boss together. Type rally to bring back a friend.</p>
     <div class="gx-start__panel">
-      <div class="tabs gx-modes" role="group" aria-label="Game">
+      <div class="tabs gx-modes tg-games" role="group" aria-label="Game">
         <button type="button" class="tabs__btn gx-mode" data-tg-game="raid" aria-pressed="true"><span class="gx-mode__label">Boss raid</span></button>
         <button type="button" class="tabs__btn gx-mode" data-tg-game="tug" aria-pressed="false"><span class="gx-mode__label">Tug of War</span></button>
       </div>
@@ -44,8 +44,23 @@
           <span class="gx-pace__step" data-tg-pace-step="1" aria-hidden="true">{% inlineSvg "plus" %}</span>
         </div>
       </div>
-      <ul class="tg-seats" id="tg-seats" aria-label="Seats in this raid"></ul>
-      <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go">{% inlineSvg "play" %}Start</button>
+      <ul class="tg-seats" id="tg-seats" aria-label="Seats"></ul>
+      <div class="tg-invite" id="tg-invite" hidden>
+        <span class="tg-invite__link" id="tg-link"></span>
+        <button type="button" class="btn" id="tg-share"></button>
+        <div class="pop-anchor">
+          <button type="button" class="btn pop-btn" id="tg-ask-friend" aria-haspopup="true" aria-expanded="false" aria-controls="tg-friends"><span class="pop-btn__text">Ask a friend</span><span class="pop-btn__chev">{% inlineSvg "chevron-down" %}</span></button>
+          <div class="more-menu pop-menu" id="tg-friends" role="group" aria-label="Friends" hidden></div>
+        </div>
+      </div>
+      <p class="tg-note" id="tg-note" role="status"></p>
+      <div class="tg-actions">
+        <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go">{% inlineSvg "play" %}<span id="tg-go-text">Start</span></button>
+        <button type="button" class="btn btn--big" id="tg-make">{% inlineSvg "users" %}Invite friends</button>
+        <a class="btn btn--big" id="tg-signin" href="/you/account/" hidden>Sign in</a>
+        <span id="tg-say" hidden></span>
+        <button type="button" class="btn btn--big" id="tg-out" hidden>Leave room</button>
+      </div>
     </div>
   </section>
 
@@ -60,6 +75,7 @@
       <div class="gx-typed" id="gx-typed" aria-hidden="true" translate="no"></div>
       <input id="tg-input" class="gx-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="Type here">
     </div>
+    <p class="tg-net" id="tg-net" role="status" hidden>Reconnecting. The game plays your seat until you are back.</p>
     <div class="gx-count" id="tg-count" aria-hidden="true" hidden></div>
     <div class="gx-pause" id="tg-ask" role="dialog" aria-modal="true" aria-labelledby="tg-ask-title" hidden>
       <div class="gx-pause__card">
@@ -78,10 +94,12 @@
     <h2 class="gx-end__title" id="tg-end-title">Round over</h2>
     <p class="gx-end__score"><span class="gx-end__big" id="tg-end-big"></span></p>
     <div class="gx-end__actions">
-      <button type="button" class="btn btn--primary btn--big" id="tg-again">{% inlineSvg "rotate-ccw" %}Play again</button>
+      <button type="button" class="btn btn--primary btn--big" id="tg-again">{% inlineSvg "rotate-ccw" %}<span id="tg-again-text">Play again</span></button>
       <button type="button" class="btn btn--big" id="tg-change">Change</button>
+      <span id="tg-end-say" hidden></span>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>
     </div>
+    <p class="tg-note" id="tg-end-note" role="status"></p>
     <div class="gx-end__card" id="tg-end-card"></div>
   </section>
 </div>

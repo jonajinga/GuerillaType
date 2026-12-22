@@ -45,7 +45,7 @@ const CLIENT = {
   paused: { b: int(0, 9) },
   rally: { b: int(0, 9), w: int(0, MAX_SEATS - 1) },
   /* Tug of War: one heave. */
-  heave: { p: int(0, 9), h: int(0, 60), g: int(0, 2), k: int(0, 60), w: int(0, 1e6), ms: int(0, 1e6) },
+  heave: { p: int(0, 9), h: int(0, 60), g: int(0, 2), k: int(0, 255), w: int(0, 1e6), ms: int(0, 1e6) },
 };
 /* The ones that play, and the game each belongs to. */
 export const PLAYS = Object.freeze({ hit: "raid", safe: "raid", paused: "raid", rally: "raid", heave: "tug" });

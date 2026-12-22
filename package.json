@@ -218,6 +218,7 @@
     "balance": "node scripts/check-balance.mjs",
     "boss": "node scripts/check-boss.mjs",
     "together": "node scripts/check-together.mjs",
+    "rooms": "node scripts/check-rooms.mjs",
     "css-split": "node scripts/check-css-split.mjs",
     "minify": "node scripts/check-minify.mjs",
     "alignment": "node scripts/check-alignment.mjs",

@@ -12,21 +12,32 @@
    room: the rope moves when the room has heard a heave from everyone. */
 import { loadWords, makePicker, typesLetter } from "../games/words.js";
 import { baseLetter } from "../engine/plain-keys.js";
-import { makeTug, tugState, lengthsFor, newMeasure, measure, wordsOf, lineAt, offeredAt, beatAt, BEAT_MS, WARM, LINE, PULLS } from "../games/tug-rules.js";
-import { localRoom } from "./local-room.js";
+import { lengthsFor, newMeasure, measure, wordsOf, lineAt, offeredAt, beatAt, BEAT_MS, WARM, LINE, PULLS } from "../games/tug-rules.js";
+import { GAMES } from "./messages.js";
 import { tugSvg, poseTug } from "./tug-art.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-export const act = (tug, n, m, t) => (m.t === "heave" ? tug.heave(n, { p: m.p, h: m.h, got: m.g, letters: m.k, wait: m.w, ms: m.ms }, t) : false);
-/* Seats sit side by side: yours first, then across from you. */
-const seatsOf = (size) => Array.from({ length: size * 2 }, (_, n) => ({ n, side: n < size ? 0 : 1, name: n === 0 ? "You" : `Seat\u00a0${n + 1}` }));
+/* The match as the person at seat `n` sees it: they come first, then the
+   rest of their side, then the other, and their side is always the left. */
+function viewFrom(n, size) {
+  const sideOf = (i) => GAMES.tug.side(i, size), mine = sideOf(n), all = Array.from({ length: size * 2 }, (_, i) => i);
+  const order = [n, ...all.filter((i) => i !== n && sideOf(i) === mine), ...all.filter((i) => sideOf(i) !== mine)];
+  const side = (v) => (v < 0 ? v : v === mine ? 0 : 1), pair = (x) => (mine ? [x[1], x[0]] : x);
+  return {
+    order, seats: order.map((i, k) => ({ n: k, side: k < size ? 0 : 1 })),
+    of: (st) => ({
+      ...st, rope: mine ? -st.rope : st.rope, won: pair(st.won), took: side(st.took), over: !st.over ? "" : (st.over === "left") === (mine === 0) ? "left" : "right",
+      last: st.last && { ...st.last, got: order.map((i) => st.last.got[i]), step: pair(st.last.step) },
+      seats: order.map((i) => [side(st.seats[i][0]), ...st.seats[i].slice(1)]),
+    }),
+  };
+}
 const SIDES = ["Your side", "Their side"];
 
 export default {
   id: "tug", key: "tug", title: "Tug of War", pace: false, needed: "abcdefghijklmnopqrstuvwxyz ",
   rule: "Two camps, one rope. Land a word before each beat.",
   sizes: [1, 2, 3, 4].map((v) => ({ v, label: `${v} a side` })),
-  seats: seatsOf,
   hud: [["won", "Pulls"], ["heave", "Heave"], ["step", "In step"]],
   sayStart: "Tug of War. Type the short word or the long one before the beat.",
   sounds: {
@@ -34,13 +45,13 @@ export default {
     step: { ms: 330, make: (v) => { v.tone({ from: 523, ms: 150, peak: 0.2, wave: "triangle" }); v.tone({ from: 784, ms: 200, peak: 0.2, wave: "triangle", at: 110 }); } },
   },
 
-  async start({ api, size, say }) {
-    const room = localRoom({ act, state: tugState, make: (seed, start) => makeTug({ seed, start, seats: seatsOf(size).map((x) => ({ side: x.side, game: x.n > 0 })) }) });
+  async start({ api, size, room, say }) {
+    const view = viewFrom(room.n, size);
     const { words, lang } = await loadWords("race");
     const pick = makePicker(words, { lang, useMissed: false });
     const { stage } = api, line = document.getElementById("gx-typed");
     stage.classList.add("tw");
-    stage.innerHTML = tugSvg(seatsOf(size));
+    stage.innerHTML = tugSvg(view.seats);
     line.classList.add("gx-typed--tug");
     line.innerHTML = `
       <div class="gx-bl__strike"><span class="gx-bl__label">Beat</span><span class="gx-bl__bar tw-bar"><span class="gx-bl__fill"></span><i></i></span></div>
@@ -122,10 +133,11 @@ export default {
     };
     let was = null;
     return {
-      room, round,
-      hear(next) {
+      round,
+      hear(raw) {
+        const next = view.of(raw);
         st = next;
-        const mySteps = next.seats[room.n][6];
+        const mySteps = next.seats[0][6];
         api.hud("won", `${next.won[0]} to ${next.won[1]}`);
         api.hud("step", String(mySteps));
         const line0 = lineAt(Math.max(0, next.heave - (next.pull === 0 ? WARM : 0)));
@@ -143,12 +155,12 @@ export default {
     };
   },
   party: () => null,
-  result(st, { won, quit }) {
-    const names = st ? seatsOf(st.seats.length / 2) : [];
+  result(raw, { won, quit, who, n }) {
+    const size = raw ? raw.seats.length / 2 : 1, view = viewFrom(n, size), st = raw && view.of(raw);
     return {
       title: quit ? "You let go" : won ? "Your side wins" : "Their side wins", big: st ? `${st.won[0]} to ${st.won[1]}` : "", count: st ? st.won[0] : 0,
       caption: `Best of ${PULLS} pulls`, head: ["Seat", "Pulled", "Long", "Short", "Missed"],
-      rows: st ? st.seats.map((x, n) => ({ name: names[n].name, side: x[0], group: SIDES[x[0]], game: n > 0, cells: [x[2], x[3], x[4], x[5]] })) : [],
+      rows: st ? st.seats.map((x, k) => ({ name: who(view.order[k]), side: x[0], group: SIDES[x[0]], game: !!x[1], cells: [x[2], x[3], x[4], x[5]] })) : [],
     };
   },
 };

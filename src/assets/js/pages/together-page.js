@@ -7,11 +7,16 @@
    raid.js, tug.js): its choices, its row of numbers, start(), which gives
    a room and a round, and what its end card says.
 
-   A room is anything with seed, start, now(), begin(fn), send(m) and
-   leave(). Beside seats the game plays it is in this browser
-   (together/local-room.js), and nothing is sent. */
+   A room is anything with seed, order, start, n, now(), begin(fn), send(m)
+   and leave(). Beside seats the game plays it is in this browser
+   (together/local-room.js), and nothing is sent. With other people it is
+   the account service's (together/net-room.js), reached by ?room=CODE;
+   the start screen is then the room's lobby. */
 import raid from "../together/raid.js";
 import tug from "../together/tug.js";
+import { localRoom } from "../together/local-room.js";
+import { netRoom } from "../together/net-room.js";
+import { GAMES as ROOMS, SAYS } from "../together/messages.js";
 import { gamePlayer } from "../games/sounds.js";
 import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
 import { attachInput } from "../engine/input-capture.js";
@@ -24,6 +29,8 @@ import { reportService, reportTime } from "../service-report.js";
 import { getActive, updateActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
 import { setRunning } from "../util/run-state.js";
+import { sayButton } from "../live/say.js";
+import { menuButton } from "../util/menu-button.js";
 import { icon } from "../util/icons.js";
 import { ruleText, speedUnit } from "../util/speed-unit.js";
 
@@ -34,7 +41,17 @@ const MARKS = ['<circle cx="12" cy="12" r="8"/>', '<rect x="4.5" y="4.500" width
 const mark = (n) => `<svg class="tg-mark tg-mark--${n}" viewBox="0 0 24 24" aria-hidden="true">${MARKS[n % 4]}</svg>`;
 const GAMES = [raid, tug];
 let game = GAMES.find((g) => g.id === new URLSearchParams(location.search).get("game")) || raid;
-const rate = () => Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
+/* ---- the room of other people, when there is one ---- */
+let net = null, joining = "";
+const info = () => (net ? net.info : null);
+const seatOf = (n) => (info() ? info().seats.find((s) => s.n === n) : null);
+const me = () => (info() ? seatOf(info().you.n) : null);
+const myN = () => (info() ? info().you.n : 0);
+const making = () => !!info() && info().maker === myN();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* A seat's name: You, a codename, or its number. */
+const who = (n) => (n === myN() ? "You" : (seatOf(n) || {}).handle || `Seat\u00a0${n + 1}`);
+const rate = () => net ? 1 : Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
 const reduced = reducedMotion();
 root.toggleAttribute("data-reduced", reduced);
 
@@ -61,9 +78,57 @@ function paintStart() {
   $("tg-pace-in").setAttribute("aria-valuetext", text);
   $("tg-pace").textContent = text;
   document.querySelectorAll("[data-tg-pace-step]").forEach((b) => b.toggleAttribute("data-end", Number(b.dataset.tgPaceStep) < 0 ? pace <= PACE.min : pace >= PACE.max));
-  const list = game.seats(size), sided = list.some((x) => x.side);
+  const { seats, side } = ROOMS[game.id], sided = side(seats(size) - 1, size) > 0, i = info();
+  const free = i && i.state !== "play" && sided;
   $("tg-seats").classList.toggle("is-sided", sided);
-  $("tg-seats").innerHTML = list.map(({ n, name, side }) => `<li class="tg-seat" style="grid-column:${side + 1}">${mark(n)}<span class="tg-seat__name">${name}</span><span class="tg-seat__note">${n ? "Played by the game" : "Ready"}</span></li>`).join("");
+  $("tg-seats").innerHTML = Array.from({ length: seats(size) }, (_, n) => {
+    const s = seatOf(n), taken = i ? !!s : n === 0;
+    const about = !taken ? "Played by the game" : !i ? "Ready" : !s.here ? "Reconnecting" : s.away ? "Away" : i.maker === n ? "Starts the round" : s.ready ? "Ready" : "Not ready";
+    return `<li class="tg-seat" data-seat="${n}" style="grid-column:${side(n, size) + 1}">${mark(n)}<span class="tg-seat__name">${esc(who(n))}${s && s.guest ? ' <span class="tg-guest">Guest</span>' : ""}</span><span class="tg-seat__note">${about}</span>${free && !taken ? `<button type="button" class="btn btn--sm" data-tg-sit="${n}" aria-label="Sit in seat ${n + 1}">Sit here</button>` : ""}<span class="tg-seat__said"></span></li>`;
+  }).join("");
+  said.forEach((k, n) => showSaid(n, k));
+  paintRoom();
+}
+/* What each person last said, for as long as it shows. */
+const said = new Map();
+function showSaid(n, k) {
+  const e = $("tg-seats").querySelector(`[data-seat="${n}"] .tg-seat__said`);
+  if (e) e.textContent = k == null ? "" : SAYS[k];
+}
+/* The buttons, by where the page stands: alone, asked in, or in a room. */
+function paintRoom() {
+  const i = info(), mine = me(), room = !!i, play = room && i.state === "play", asked = !!joining && !net;
+  const busy = !!net && !i;
+  document.querySelector(".tg-games").hidden = room || asked;
+  $("tg-sizes").hidden = room || asked;
+  $("tg-seats").hidden = asked || busy;
+  $("tg-pace-box").hidden = !game.pace || asked || busy;
+  $("tg-pace-in").disabled = play;
+  $("tg-invite").hidden = !room || i.seats.length >= ROOMS[game.id].seats(size);
+  $("tg-ask-friend").parentElement.hidden = !signed;
+  $("tg-make").hidden = room || asked || busy || !signed;
+  $("tg-signin").hidden = signed || room || busy;
+  $("tg-out").hidden = !room;
+  $("tg-say").hidden = $("tg-end-say").hidden = !room || i.seats.length < 2;
+  const label = asked ? "Join as a guest" : !room ? "Start" : play ? "Join the round" : making() ? "Start" : mine.ready ? "Ready" : "I am ready";
+  $("tg-go-text").textContent = label;
+  $("tg-go").hidden = busy;
+  $("tg-go").toggleAttribute("aria-pressed", false);
+  if (room && !play && !making()) $("tg-go").setAttribute("aria-pressed", String(!!mine.ready));
+  $("tg-again-text").textContent = !room ? "Play again" : play ? "Join the round" : making() ? "Play again" : mine.ready ? "Ready" : "Play again";
+  if (room && !play && !making()) $("tg-again").setAttribute("aria-pressed", String(!!mine.ready)); else $("tg-again").removeAttribute("aria-pressed");
+  $("tg-change").textContent = room ? "Back to the room" : "Change";
+  if (room) {
+    const waits = i.seats.filter((s) => s.n !== i.maker && s.here && !s.ready).map((s) => who(s.n)), maker = seatOf(i.maker);
+    const line = play ? "A round is under way. The game plays your seat until you join." : making() ? (waits.length ? `Not ready yet: ${waits.join(", ")}. The game plays a seat that is not ready.` : "") : `${maker ? maker.handle : "The maker"} starts the round.`;
+    note(line);
+  }
+}
+let noteWas = "";
+function note(text) {
+  if (text === noteWas) return;
+  noteWas = text;
+  $("tg-note").textContent = text; $("tg-end-note").textContent = net ? text : "";
 }
 const ABOUT = JSON.parse($("tg-abouts").textContent);
 document.querySelectorAll("[data-tg-game]").forEach((b) => b.addEventListener("click", () => {
@@ -79,10 +144,117 @@ $("tg-sizes").addEventListener("click", (e) => { const b = e.target.closest("[da
 function setPace(n) {
   pace = clampPace(n);
   updateActive((p) => { p.preferences = { ...(p.preferences || {}), gamePace: { ...((p.preferences || {}).gamePace || {}), [game.key]: pace } }; return p; });
+  if (info()) { paceSent = true; net.send({ t: "pace", p: pace }); }
   paintStart();
 }
 $("tg-pace-in").addEventListener("input", () => setPace($("tg-pace-in").value));
 document.querySelectorAll("[data-tg-pace-step]").forEach((b) => b.addEventListener("click", () => setPace(pace + Number(b.dataset.tgPaceStep) * PACE.step)));
+
+/* ---- a room with other people ---- */
+let signed = false, account = null, playApi = null;
+const GUEST = "gt-play-guest:";
+const keep = { getItem: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, setItem: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* kept in memory */ } }, removeItem: (k) => { try { sessionStorage.removeItem(k); } catch { /* nothing kept */ } } };
+const WHY = {
+  not_open: "This room is not open.", full: "Every seat in this room is taken.", lobby_timeout: "The room closed, since nobody else came.", closed: "The room has closed.",
+  taken_over: "You opened this room in another window.", too_many_bad: "The room closed this connection. Open the link again.",
+};
+const errorText = (e) => (e && e.offline ? "The account service could not be reached. Check your connection, then try again." : (e && e.message) || "That did not work. Try again.");
+const setAddress = (code) => {
+  const u = new URL(location.href);
+  if (code) { u.searchParams.set("room", code); u.searchParams.delete("game"); } else { u.searchParams.delete("room"); if (game !== raid) u.searchParams.set("game", game.id); }
+  history.replaceState(history.state, "", u);
+};
+async function api_() { return playApi || (playApi = await import("../net/play-api.js")); }
+function connect(code, guest) {
+  joining = "";
+  net = netRoom({ code, url: playApi.roomSocketUrl(code, guest), pace, storage: keep });
+  $("tg-link").textContent = roomLink().replace(/^https?:\/\//, "");
+  $("tg-share").textContent = typeof navigator.share === "function" ? "Share" : "Copy link";
+  setAddress(code);
+  note("Opening the room.");
+  net.on("room", (i) => {
+    game = GAMES.find((g) => g.id === i.game); size = i.size;
+    const mine = me();
+    if (mine.pace !== pace && !paceSent) { pace = mine.pace; }
+    if (state !== "play" && state !== "loading") paintStart();
+    else paintParty(final);
+    if (i.state === "play" && mine.ready && begun !== i.round && (state === "start" || state === "end")) begin();
+  });
+  net.on("say", ({ n, k }) => { said.set(n, k); showSaid(n, k); say(`${who(n)}: ${SAYS[k]}`); setTimeout(() => { if (said.get(n) === k) { said.delete(n); showSaid(n, null); } }, 6000); });
+  net.on("err", ({ code: c }) => { if (c === "no_seat") note("That seat is taken."); });
+  net.on("status", (s) => {
+    $("tg-net").hidden = s !== "reconnecting";
+    if (s !== "lost" && s !== "closed") return;
+    const why = s === "lost" ? "The connection was lost. Open the link again to come back." : WHY[net.why] || "";
+    if (state === "play") finish({ quit: true });
+    net = null; paceSent = false;
+    setAddress("");
+    paintStart();
+    noteWas = ""; note(why); $("tg-end-note").textContent = why;
+  });
+  paintStart();
+}
+let paceSent = false, begun = -1;
+const roomLink = () => `${location.origin}/games/together/?room=${net.code}`;
+async function makeRoom() {
+  if (net) return;
+  $("tg-make").disabled = true;
+  try { const { code } = await (await api_()).makeRoom(game.id, size); connect(code); } catch (e) { note(errorText(e)); }
+  $("tg-make").disabled = false;
+}
+/* From a link: someone signed in is seated at once; someone signed out
+   is asked first, since joining makes them a codename. */
+async function comeIn(code) {
+  joining = code;
+  const a = await api_();
+  let facts = null;
+  try { facts = await a.getRoom(code); } catch (e) { joining = ""; setAddress(""); paintStart(); note(e && e.status === 404 ? WHY.not_open : errorText(e)); return; }
+  game = GAMES.find((g) => g.id === facts.game); size = facts.size; pace = paceOf(getActive(), game.key);
+  const kept = keep.getItem(GUEST + code);
+  if (signed) connect(code); else if (kept) connect(code, kept); else { paintStart(); note("You are asked to play. Join under a codename made for this visit, or sign in."); }
+}
+async function joinGuest() {
+  const code = joining;
+  try { const g = await (await api_()).joinAsGuest(code); keep.setItem(GUEST + code, g.token); connect(code, g.token); } catch (e) { note(errorText(e)); }
+}
+/* Start, Ready, Join: one button, by who presses it and when. */
+function go() {
+  if (joining && !net) return void joinGuest();
+  if (!net) return void begin();
+  const i = info();
+  if (!i) return;
+  if (i.state !== "play" && making()) net.send({ t: "start" }); else net.send({ t: "ready", on: i.state === "play" || !me().ready });
+}
+$("tg-make").addEventListener("click", makeRoom);
+$("tg-out").addEventListener("click", () => { if (net) net.leave(); });
+$("tg-seats").addEventListener("click", (e) => { const b = e.target.closest("[data-tg-sit]"); if (b && net) net.send({ t: "move", n: Number(b.dataset.tgSit) }); });
+$("tg-share").addEventListener("click", async () => {
+  const url = roomLink();
+  if (typeof navigator.share === "function") { try { await navigator.share({ title: "GuerillaType", text: `Play ${game.title} with me on GuerillaType.`, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); note("Link copied."); } catch { note("The link could not be copied."); }
+});
+document.addEventListener("visibilitychange", () => { if (info()) net.send({ t: "away", on: document.hidden }); });
+for (const id of ["tg-say", "tg-end-say"]) $(id).append(sayButton({ id: `${id}-btn`, phrases: SAYS, onSay: (k) => { if (net) { net.send({ t: "say", k }); said.set(myN(), k); showSaid(myN(), k); setTimeout(() => { said.delete(myN()); showSaid(myN(), null); }, 6000); } } }).el);
+menuButton($("tg-ask-friend"), $("tg-friends"), { async onOpen() {
+  const box = $("tg-friends");
+  box.innerHTML = '<p class="tg-friends__line">Looking.</p>';
+  try {
+    const { following } = await (await import("../net/social-api.js")).getFriends(), here = new Set(info().seats.map((s) => s.handle));
+    const list = following.filter((f) => f.mutual && !here.has(f.handle));
+    box.innerHTML = list.length ? list.map((f) => `<button type="button" class="more-menu__item" data-ask="${esc(f.handle)}"><span class="more-menu__label">${esc(f.handle)}</span></button>`).join("") : '<p class="tg-friends__line">No friends to ask yet. Send the link instead.</p>';
+  } catch (e) { box.innerHTML = `<p class="tg-friends__line">${esc(errorText(e))}</p>`; }
+} });
+$("tg-friends").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ask]");
+  if (!b || !net) return;
+  try { await (await api_()).askFriendToPlay(net.code, b.dataset.ask); note(`${b.dataset.ask} has been asked.`); } catch (x) { note(errorText(x)); }
+});
+(async () => {
+  const code = new URLSearchParams(location.search).get("room");
+  if (code) { joining = code; paintStart(); }
+  try { account = await import("../account.js"); const s = await account.bootAccount(); signed = !!(account.getAccount() || (s && s.state === "signed-in")); } catch { signed = false; }
+  if (code) await comeIn(code); else paintRoom();
+})();
 paintStart();
 
 /* ---- sound ---- */
@@ -136,12 +308,12 @@ const api = {
    hearts or a word. */
 let partyWas = "";
 function paintParty(st) {
-  const list = game.party(st, size);
+  const list = game.party(st, size, who);
   $("tg-party").hidden = !list;
   const key = JSON.stringify(list);
   if (!list || key === partyWas) return;
   partyWas = key;
-  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${x.name}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => icon("heart")).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
+  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${esc(x.name)}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => icon("heart")).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
 }
 function hear(st) {
   final = st;
@@ -180,8 +352,10 @@ async function begin() {
   paintParty(null);
   layout();
   right = wrong = ms = 0; clock = activeClock(); final = null; costs.length = 0;
-  live = await game.start({ api, size, pace, wins: Number(kept().wins) || 0, say });
-  room = live.room; round = live.round;
+  if (net) begun = info().round;
+  room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
+  live = await game.start({ api, size, room, who, say });
+  round = live.round;
   round.resize();
   setRunning(true);
   state = "play";
@@ -242,7 +416,9 @@ function finish({ won = false, quit = false }) {
   state = "ending";
   cancelAnimationFrame(raf);
   room.leave();
-  const st = final, card = game.result(st, { won, quit }, round);
+  const st = final, card = game.result(st, { won, quit, who, n: room.n }, round);
+  /* The room goes on without someone who leaves the round. */
+  if (quit && info() && info().state === "play") net.send({ t: "ready", on: false });
   round.destroy();
   if (vkbd) { unmountVirtualKeyboard(); vkbd = false; }
   setRunning(false);
@@ -273,7 +449,7 @@ function finish({ won = false, quit = false }) {
   $("tg-end-card").innerHTML = card.rows.length ? `<table class="gx-end__table"><caption>${card.caption}</caption><thead><tr>${card.head.map((h, i) => `<th scope="col"${i ? ' class="gx-end__num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${card.rows.map((x) => {
     const top = x.group && x.group !== group ? `<tr><th scope="rowgroup" colspan="${span}" class="tg-side">${x.group}</th></tr>` : "";
     group = x.group;
-    return `${top}<tr><th scope="row">${x.name}${x.game ? '<span class="tg-played">Played by the game</span>' : ""}</th>${x.cells.map((c) => `<td class="gx-end__num">${c}</td>`).join("")}</tr>`;
+    return `${top}<tr><th scope="row">${esc(x.name)}${x.game ? '<span class="tg-played">Played by the game</span>' : ""}</th>${x.cells.map((c) => `<td class="gx-end__num">${c}</td>`).join("")}</tr>`;
   }).join("")}</tbody></table>` : "";
   root.dataset.state = "end";
   state = "end"; endedAt = performance.now();
@@ -287,8 +463,8 @@ function finish({ won = false, quit = false }) {
 for (const type of ["keydown", "keyup"]) window.addEventListener(type, (e) => {
   if (state === "end" && performance.now() - endedAt < CARD_QUIET_MS && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); if (type === "keydown") endedAt = Math.max(endedAt, performance.now() - 200); }
 }, true);
-$("tg-go").addEventListener("click", begin);
-$("tg-again").addEventListener("click", begin);
+$("tg-go").addEventListener("click", go);
+$("tg-again").addEventListener("click", go);
 $("tg-change").addEventListener("click", () => { $("tg-end").hidden = true; $("tg-start").hidden = false; root.dataset.state = state = "start"; paintStart(); $("tg-go").focus({ preventScroll: true }); });
 
 /* A read-only look at the round, for the gates. */

@@ -5,7 +5,7 @@
    middle, blocks, guests, the limits, a room that sleeps, and what a full
    room costs. The room reads Date.now() and runs no timer, so the clock
    is moved by hand and its alarm is rung when it falls due. */
-import { createExecutionContext, env, runInDurableObject, waitOnExecutionContext } from "cloudflare:test";
+import { createExecutionContext, env, runInDurableObject as inObject, waitOnExecutionContext } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.js";
 import { API, ORIGIN, clearAll, signIn } from "./social-helpers.js";
@@ -16,6 +16,8 @@ import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
 
+/* Untyped: the room's own type is too deep for the checker to follow. */
+const runInDurableObject = inObject as unknown as (stub: any, fn: (room: any, st: any) => any) => Promise<any>;
 const real = Date.now.bind(Date);
 let t = 0, seq = 0;
 const now = () => real() + t;
