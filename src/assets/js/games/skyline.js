@@ -265,6 +265,7 @@ export default {
         standing[w.city] = false;
         downAt[w.city] = api.gameMs;
         lost++;
+        api.lost(w.text);
         api.sound("life");
         flash(w.city);
         stage.classList.remove("is-hit");
@@ -544,6 +545,7 @@ export default {
         w.typed = buf.length + 1;
         return "ok";
       },
+      want: (buf) => (target ? [...target.text][buf.length] : null),
       afterKey(buf) { api.nextKey(target ? [...target.text][buf.length] : null); draw(); },
       onBuffer(buf) {
         if (!target) return;

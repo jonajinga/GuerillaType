@@ -569,6 +569,20 @@ test("the old bests never come back: not from an old device's blob, nor from wha
   assert.ok(!("modeBests" in restored) && !("bestWpm" in restored.lifetime), "nor does a backup file that has them");
 });
 
+test("the highest pace won in a game is the higher of two devices', whichever is folded first", () => {
+  const won = (id, topPace) => { const d = device(id); d.p.gameStats.byMode = { "boss-normal": { highScore: topPace * 10, bestStreak: 1, rounds: 1, totalCaught: 5, wins: 1, topPace } }; return d; };
+  for (const [x, y] of [[50, 65], [65, 50]]) {
+    const a = won("devA", x), b = won("devB", y);
+    catchUp(a, [upload(b)]);
+    assert.equal(a.p.gameStats.byMode["boss-normal"].topPace, 65);
+  }
+  const none = device("devA");
+  none.p.gameStats.byMode = { "catch-classic": { highScore: 10, bestStreak: 1, rounds: 1, totalCaught: 5 } };
+  catchUp(none, [upload(won("devB", 50))]);
+  assert.equal(none.p.gameStats.byMode["boss-normal"].topPace, 50, "and one device's alone is kept");
+  assert.ok(!("topPace" in none.p.gameStats.byMode["catch-classic"]), "a mode with no pace gains none");
+});
+
 test("a personal best is one whole run, never the best wpm glued to the best accuracy", () => {
   const x = { "time:60": { wpm: 80, acc: 97, at: "2026-03-02T10:00:00.000Z" } };
   const y = { "time:60": { wpm: 70, acc: 99, at: "2026-03-03T10:00:00.000Z" }, "time:30": { wpm: 55, acc: 90, at: "2026-03-01T00:00:00.000Z" } };

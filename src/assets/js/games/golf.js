@@ -170,6 +170,7 @@ export default {
         if (!saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
         return "bad";
       },
+      want: () => (err === null && !between ? text[pos] : null),
       afterKey() { if (!between) api.nextKey(err !== null ? null : text[pos]); },
       /* Every Backspace that deletes something is a stroke. */
       backspace(word) {

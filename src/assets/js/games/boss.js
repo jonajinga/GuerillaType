@@ -129,6 +129,7 @@ export default {
 
     function strike() {
       hearts--;
+      api.lost(word);
       api.sound("life");
       combo = 0;
       api.setBuffer("");
@@ -173,6 +174,7 @@ export default {
         paintWord(buf.length + 1);
         return "ok";
       },
+      want: (buf) => (word ? word[buf.length] : null),
       afterKey(buf) { if (word) api.nextKey(word[buf.length]); },
       onBuffer(buf) { if (word) paintWord(buf.length); },
       summary(out) {

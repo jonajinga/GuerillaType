@@ -8,7 +8,8 @@
    game's `howto` (HTML) are How to play, in the guide (partials/guide/games.md), which
    the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
-   (games/words.js); `wins` one whose rounds can be won; `newest` the
+   (games/words.js); a mode's `pace: true` gives it the stepper
+   (games/pace.js); `wins` one whose rounds can be won; `newest` the
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the
    rest now, and the mark is kept for whatever names the newest game. */

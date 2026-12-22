@@ -100,6 +100,7 @@ export default {
       f.el.remove();
       leaks++;
       shields--;
+      api.lost(f.text);
       api.sound("life");
       combo = 0;
       if (api.buffer && f.text.startsWith(api.buffer) && !live.some((o) => o.text.startsWith(api.buffer))) api.setBuffer("");
