@@ -19,8 +19,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
-- The owner's decision (December 22, 2026). A link for every mode made 48 controls of ten games at 1440 px, over the page's ceiling of 40; one link for each game makes 19. A mode's best shows on the game's own start screen, and the search still finds each mode by its name.
-- Everything in Compete names Games once instead of every game, so it no longer grows with each new one; its Find field still answers to each game's name.
+The owner's choice of December 22, 2026, of two drawings.
+
+- /games/: each tile is one link with the game's picture, name and best. The modes are the tabs of the game's own first screen, where they always stood. With a link for every mode, ten games made 48 controls on a computer's first screen; now there are 19, and 60 words at 390 px where there were 101.
+- The search has an entry for each mode after a game's first ("Ciphers, Sprint"), since only this page linked to them. The site map lists the games, as before.
+- Everything in Compete names Games once and no game, so it does not grow with every game. Its Find field still answers to each game's name.
+- Signed in, your place on a game's boards is words on the tile, not a link of its own.
+- The ceilings of both pages are lowered to what they now measure.
 
 ## Release 659: Punctuation Storm, a fair first minute (2026-12-22)
 
@@ -105,27 +110,6 @@ The owner, today: the medical words were 203, "surely we could come up with THOU
 - The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
 
 ## Release 651: Keep the Fire (2026-12-22)
-
-## Release tba: the games page, one link for each game (2026-12-22)
-
-The owner's choice of December 22, 2026, of two drawings.
-
-- /games/: each tile is one link with the game's picture, name and best. The modes are the tabs of the game's own first screen, where they always stood. With a link for every mode, ten games made 48 controls on a computer's first screen; now there are 19, and 60 words at 390 px where there were 101.
-- The search has an entry for each mode after a game's first ("Ciphers, Sprint"), since only this page linked to them. The site map lists the games, as before.
-- Everything in Compete names Games once and no game, so it does not grow with every game. Its Find field still answers to each game's name.
-- Signed in, your place on a game's boards is words on the tile, not a link of its own.
-- The ceilings of both pages are lowered to what they now measure.
-
-## Release tba: Keep the Fire (2026-12-22)
-
-G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
-
-- A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
-- Balance, 200 nights a cell without the lean the sketch had: at the pace dawn comes in 48 to 64 percent of nights from 15 to 130 wpm, wide and phone, short and long. The slope is steeper than the plan's: 1 to 10 percent at 0.85 of the pace and 88 to 100 percent at 1.15, where the plan had 14 to 30 and 75 to 89. Seven changes to the rules were tried and none softened it without the lean.
-- Star Shooter's Survival is retired. Its address leads to Keep the Fire (pages/star-shooter-boot.js), its best stays in gameStats and is listed under Retired in Stats, its board is closed (`closed` in games/game-boards.js: no ticket, not in the hub, its scores of all time still on the game boards page), and its power-ups are gone from the code.
-- Achievements: Survivor is marked retired and kept by whoever holds it. "Every flight" now asks for the two modes left. Survival's rounds still count toward Star Shooter's totals and the games' rounds (RETIRED_MODE_KEYS).
-- Three achievements of its own: a dawn, ten dawns, and a night in each mode. In the build without accounts, it too is reached through All games. A monthly mission from February 2027 names it.
-- New gate, keep-the-fire: the rules, the cards, the balance at eight paces, that a night does not lean, and One at a time in Node; whole nights, by ear, the frame, reduced motion and a phone in a browser. star-shooter now checks the way from Survival.
 
 ## Release 650: Fireworks (2026-12-22)
 
