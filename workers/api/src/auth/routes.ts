@@ -1,3 +1,4 @@
+import { forgetRacer } from "../live/forget.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authorizeUrl, exchangeCode, fetchProfile, isProviderName } from "./providers.js";
 import { clearCookie, mintSession, readSessionToken, requireUser, revokeAllForUser, revokeSession, sessionCookie } from "./session.js";
@@ -246,6 +247,8 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
   /* Every device's notifications go in the same batch (release 78); the
      table is made first, so a missing one cannot fail the deletion. */
   await ensurePushTable(env);
+  /* Its id and codename leave the races that kept them (live/forget.ts). */
+  const races = await forgetRacer(env, user.id);
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO deleted_users (id, deleted_at) VALUES (?, ?)
@@ -253,6 +256,7 @@ export async function deleteAccount(request: Request, env: Env, ctx: ExecutionCo
     ).bind(user.id, nowIso()),
     env.DB.prepare(`DELETE FROM magic_links WHERE email = ?`).bind(user.email),
     dropUserDevicesStep(env, user.id),
+    ...races,
     env.DB.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id),
   ]);
 

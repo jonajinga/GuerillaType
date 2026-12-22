@@ -5,6 +5,8 @@ import { recordRows, summarize, summarizeSpan, askedSpan, textSpeed, typicalOf, 
 import { missedWordOf, everyoneOf, drillDays, shiftDay, isLang } from "../../../../src/assets/js/engine/missed-words.js";
 import { siteLists, blocked } from "./lists.js";
 import { SITE_BOOK, seasonKey, countsOf, bookCount, progressOf } from "../../../../src/assets/js/engine/site-book.js";
+import { kept, keptAnswer, limitRead } from "../kept.js";
+import { isKnownBook, isKnownText, knownNames } from "./names.js";
 import { eventRow, tickerAnswer, minuteOf, LATE_MIN, SHOWN_MIN, KEEP_MIN } from "../../../../src/assets/js/engine/ticker.js";
 
 /* Site totals (release 19; src/assets/js/engine/site-totals.js says what
@@ -150,10 +152,12 @@ export async function record(request: Request, env: Env): Promise<Response> {
     if (!success) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
   }
   const body = await readBodyCapped(request, 1024, "The record is too large.");
-  let rec: unknown = null;
-  try { rec = JSON.parse(new TextDecoder().decode(body)); } catch { rec = null; }
-  const rows = recordRows(rec) as Array<[string, number]> | null;
-  if (!rows) throw new HttpError(400, "bad_record", "That is not a record this site sends.");
+  let sent: unknown = null;
+  try { sent = JSON.parse(new TextDecoder().decode(body)); } catch { sent = null; }
+  if (!recordRows(sent)) throw new HttpError(400, "bad_record", "That is not a record this site sends.");
+  /* Counted under the names the site has (./names.ts). */
+  const rec = knownNames(sent as Record<string, unknown>);
+  const rows = recordRows(rec) as Array<[string, number]>;
   await ensureTable(env);
   const day = utcDay(Date.now());
   const values = rows.map(() => "(?, ?, ?)").join(", ");
@@ -174,8 +178,7 @@ export async function record(request: Request, env: Env): Promise<Response> {
   await env.DB.batch(writes);
   /* The site's book (release 64): after the counters, so a record the
      book does not take still counts on the site totals. */
-  const r = rec as Record<string, unknown>;
-  if (typeof r.b === "string") return json({ ok: true, book: await addToBook(env, r) }, request, env);
+  if (typeof rec.b === "string") return json({ ok: true, book: await addToBook(env, rec) }, request, env);
   return json({ ok: true }, request, env);
 }
 
@@ -185,14 +188,16 @@ export async function record(request: Request, env: Env): Promise<Response> {
 export async function book(request: Request, env: Env): Promise<Response> {
   const key = seasonKey() as string | null;
   if (!key) throw new HttpError(404, "no_book", "There is no book this season.");
-  let rows: BookRow[] = [];
-  try {
-    rows = await bookRows(env, key);
-  } catch (e) {
-    /* No table yet: nothing has been counted. */
-    if (!noTable(e)) throw e;
-  }
-  return json(progressOf(rows), request, env, { headers: { "Cache-Control": "public, max-age=60" } });
+  return keptAnswer(request, env, "book:" + key, 60, async () => {
+    let rows: BookRow[] = [];
+    try {
+      rows = await bookRows(env, key);
+    } catch (e) {
+      /* No table yet: nothing has been counted. */
+      if (!noTable(e)) throw e;
+    }
+    return progressOf(rows);
+  });
 }
 
 /* The ticker's row for an event at this minute, and the deletion of rows
@@ -218,6 +223,8 @@ export async function tickerEvent(request: Request, env: Env): Promise<Response>
   try { rec = JSON.parse(new TextDecoder().decode(body)); } catch { rec = null; }
   const ev = eventRow(rec) as { kind: string; book: string } | null;
   if (!ev) throw new HttpError(400, "bad_event", "That is not an event this site sends.");
+  /* A book the service does not know yet is not told of. */
+  if (ev.kind === "book" && !isKnownBook(ev.book)) return json({ ok: true }, request, env);
   await ensureTable(env);
   await env.DB.batch(tickerWrites(env, ev.kind, ev.book));
   return json({ ok: true }, request, env);
@@ -226,18 +233,20 @@ export async function tickerEvent(request: Request, env: Env): Promise<Response>
 /* The ticker's events, the same for everyone; nothing of the request is
    kept. */
 export async function ticker(request: Request, env: Env): Promise<Response> {
-  const now = minuteOf(Date.now());
-  type Row = { m: number; kind: string; book: string };
-  let rows: Row[] = [];
-  try {
-    const t = await env.DB.prepare(`SELECT m, kind, book FROM ticker WHERE m <= ? AND m >= ? ORDER BY m DESC LIMIT 20`).bind(now - LATE_MIN, now - SHOWN_MIN).all<Row>();
-    rows = t.results || [];
-  } catch (e) {
-    /* No table yet: nothing to say. */
-    if (!noTable(e)) throw e;
-  }
-  const answer = tickerAnswer as unknown as (rows: Row[], nowMin: number) => { events: Array<{ kind: string; book?: string }> };
-  return json(answer(rows, now), request, env, { headers: { "Cache-Control": "public, max-age=60" } });
+  return keptAnswer(request, env, "ticker", 60, async () => {
+    const now = minuteOf(Date.now());
+    type Row = { m: number; kind: string; book: string };
+    let rows: Row[] = [];
+    try {
+      const t = await env.DB.prepare(`SELECT m, kind, book FROM ticker WHERE m <= ? AND m >= ? ORDER BY m DESC LIMIT 20`).bind(now - LATE_MIN, now - SHOWN_MIN).all<Row>();
+      rows = t.results || [];
+    } catch (e) {
+      /* No table yet: nothing to say. */
+      if (!noTable(e)) throw e;
+    }
+    const answer = tickerAnswer as unknown as (rows: Row[], nowMin: number) => { events: Array<{ kind: string; book?: string }> };
+    return answer(rows, now);
+  });
 }
 
 /* The ticker's rows too old to show (sweep.ts). */
@@ -250,42 +259,64 @@ export async function sweepTicker(env: Env): Promise<void> {
 }
 
 type Row = { day: string; k: string; n: number };
+
+/* The first day counted, or null. */
+const firstDay = (request: Request, env: Env) => kept<string | null>(request, env, "totals:since", 300, async () => {
+  try {
+    const r = await env.DB.prepare(`SELECT MIN(day) AS day FROM site_totals`).first<{ day: string | null }>();
+    return r?.day ?? null;
+  } catch (e) {
+    /* No table yet: nothing has been counted. */
+    if (!noTable(e)) throw e;
+    return null;
+  }
+});
+
+/* The counters of the days from `from` to `to`, read a calendar month at
+   a time and kept by the month, so every span is made from the same few
+   answers and none loads more from D1 than a month of the site's own
+   names. Only today's counters change, so a month that is over is kept
+   for a day, and this one for five minutes. */
+async function daysOf(request: Request, env: Env, from: string, to: string, today: string): Promise<Row[]> {
+  const out: Row[] = [];
+  const now = today.slice(0, 7), last = to.slice(0, 7);
+  for (let month = from.slice(0, 7); month <= last; month = nextMonth(month)) {
+    const rows = await kept<Row[]>(request, env, "totals:month:" + month, month < now ? 86_400 : 300, async () => {
+      const r = await env.DB.prepare(`SELECT day, k, n FROM site_totals WHERE day >= ? AND day <= ?`).bind(month + "-01", month + "-31").all<Row>();
+      return r.results || [];
+    });
+    for (const r of rows) if (r.day >= from && r.day <= to) out.push(r);
+  }
+  return out;
+}
+const nextMonth = (month: string) => {
+  const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+};
+
 /* GET /totals?period=day|week|month|year|all, or ?from=YYYY-MM-DD&to=
    YYYY-MM-DD (Site totals by period): every chart of the page for that
    span of UTC days, by engine/site-totals.js (summarizeSpan), with the
    same rules as the rest: every figure the true count, the shares a day
-   behind. Reads only the span's rows. With no question at all,
-   the answer of before, for a page from before periods. */
+   behind. With no question at all, the answer of before, for a page from
+   before periods. */
 export async function read(request: Request, env: Env): Promise<Response> {
   const q = new URL(request.url).searchParams;
   if (q.has("period") || q.has("from") || q.has("to")) return readSpan(request, env, q);
-  let rows: Row[] = [];
-  try {
-    const r = await env.DB.prepare(`SELECT day, k, n FROM site_totals`).all<{ day: string; k: string; n: number }>();
-    rows = r.results || [];
-  } catch (e) {
-    /* No table yet: nothing has been counted. */
-    if (!noTable(e)) throw e;
-  }
-  return json(summarize(rows, utcDay(Date.now())), request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  const today = utcDay(Date.now());
+  const since = await firstDay(request, env);
+  const rows = since ? await daysOf(request, env, since, today, today) : [];
+  return json(summarize(rows, today), request, env, { headers: { "Cache-Control": "public, max-age=300" } });
 }
 
 async function readSpan(request: Request, env: Env, q: URLSearchParams): Promise<Response> {
   const today = utcDay(Date.now());
-  let since: string | null = null;
-  try {
-    const r = await env.DB.prepare(`SELECT MIN(day) AS day FROM site_totals`).first<{ day: string | null }>();
-    since = r?.day ?? null;
-  } catch (e) {
-    if (!noTable(e)) throw e;
-  }
+  const since = await firstDay(request, env);
   const span = askedSpan(q, today, since) as { period: string | null; from: string; to: string } | null;
   if (!span) throw new HttpError(400, "bad_span", "Ask for a period, or for two dates written YYYY-MM-DD, the first no later than the second.");
-  let rows: Row[] = [];
-  if (since) {
-    const r = await env.DB.prepare(`SELECT day, k, n FROM site_totals WHERE day >= ? AND day <= ?`).bind(span.from, span.to).all<Row>();
-    rows = r.results || [];
-  }
+  /* Nothing is counted before the first day, so no month before it is read. */
+  const from = since && span.from < since ? since : span.from;
+  const rows = since && from <= span.to ? await daysOf(request, env, from, span.to, today) : [];
   return json(summarizeSpan(rows, span, today, since), request, env, { headers: { "Cache-Control": "public, max-age=300" } });
 }
 
@@ -293,20 +324,25 @@ async function readSpan(request: Request, env: Env, q: URLSearchParams): Promise
    for everyone: no session is read, and nothing of the request is kept. */
 export async function typical(request: Request, env: Env, key: string): Promise<Response> {
   if (!isTextKey(key)) throw new HttpError(404, "no_text", "No such text.");
-  let bands: Array<[number, number]> = [];
-  try {
-    const r = await env.DB.prepare(`SELECT band, n FROM text_speeds WHERE text = ?`).bind(key).all<{ band: number; n: number }>();
-    bands = (r.results || []).map((x) => [x.band, x.n]);
-  } catch (e) {
-    if (!noTable(e)) throw e;
-  }
-  const t = typicalOf(bands) as { runs: number | null; wpm: number | null };
-  return json({ text: key, runs: t.runs, wpm: t.wpm }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  /* A text the service does not know has no runs to give. */
+  if (!isKnownText(key)) return json({ text: key, runs: null, wpm: null }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  return keptAnswer(request, env, "text:" + key, 300, async () => {
+    let bands: Array<[number, number]> = [];
+    try {
+      const r = await env.DB.prepare(`SELECT band, n FROM text_speeds WHERE text = ?`).bind(key).all<{ band: number; n: number }>();
+      bands = (r.results || []).map((x) => [x.band, x.n]);
+    } catch (e) {
+      if (!noTable(e)) throw e;
+    }
+    const t = typicalOf(bands) as { runs: number | null; wpm: number | null };
+    return { text: key, runs: t.runs, wpm: t.wpm };
+  });
 }
 
 /* The day's personal bests (release 52), by the service's UTC date.
    Public and the same for everyone; nothing of the request is kept. */
 export async function pbToday(request: Request, env: Env): Promise<Response> {
+  await limitRead(env, request);
   const day = utcDay(Date.now());
   let n = 0;
   try {
@@ -326,6 +362,11 @@ export async function pbToday(request: Request, env: Env): Promise<Response> {
 export async function everyone(request: Request, env: Env, lang: string): Promise<Response> {
   const lists = siteLists();
   if (!isLang(lang) || !lists.has(lang)) throw new HttpError(404, "no_language", "No such language.");
+  return keptAnswer(request, env, "words:" + lang, 300, () => missesOf(env, lang));
+}
+
+async function missesOf(env: Env, lang: string) {
+  const lists = siteLists();
   const today = utcDay(Date.now());
   const { week, from, to } = drillDays(today) as { week: string; from: string; to: string };
   const yesterday = shiftDay(today, -1) as string;
@@ -348,7 +389,7 @@ export async function everyone(request: Request, env: Env, lang: string): Promis
   const allowed = (word: string) => list.has(word.normalize("NFC").toLowerCase()) && !blocked(word, lang);
   const build = everyoneOf as unknown as (counts: { week: Row[]; today: Row[]; yesterday: Row[] }, allowed: (word: string) => boolean) => { words: string[] | null; hardest: string | null; when: string | null };
   const t = build({ week: weekRows, today: todayRows, yesterday: yesterdayRows }, allowed);
-  return json({ lang, week, words: t.words, hardest: t.hardest, when: t.when }, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  return { lang, week, words: t.words, hardest: t.hardest, when: t.when };
 }
 
 /* The misses of days older than MISSES_KEEP_DAYS (sweep.ts). */

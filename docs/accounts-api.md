@@ -29,7 +29,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | DELETE | `/auth/account` | Erases the account and everything stored for it. |
 | GET | `/auth/callback/:provider` | Where the provider sends the person back. Checks the state, exchanges the code, sets the session cookie, and redirects to the site. |
 | GET | `/auth/callback/email` | The page the emailed link opens. It shows a button and changes nothing. |
-| POST | `/auth/email` | Mails a one-use sign-in link. Answers the same for every address. |
+| POST | `/auth/email` | Mails a one-use sign-in link, once the check that a person is asking passes. Answers the same for every address. |
 | POST | `/auth/email/verify` | That page's button. Claims the link, sets the session cookie, and redirects to the site. |
 | POST | `/auth/handle/reroll` | Gives the account a new generated handle. Handles are never typed. |
 | GET | `/auth/login` | Starts a Google or GitHub sign-in. Signs the state, sets its nonce cookie, and redirects to the provider. |
