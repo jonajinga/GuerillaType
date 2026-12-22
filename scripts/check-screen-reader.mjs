@@ -626,7 +626,9 @@ if (!B) {
   ]) {
     await open(path, "words-errors");
     const target = await page.evaluate(() => window.__tt.target);
-    const all = words(target);
+    /* A date's month is printed in its question, so it is no secret. */
+    const MONTH = /^(january|february|march|april|may|june|july|august|september|october|november|december)$/i;
+    const all = words(target).filter((w) => label !== "numbers and dates" || !MONTH.test(w));
     /* A blank's sentence and a dictation's words are not all secret, or
        too common to look for: there, that no word is named is the test. */
     const names = (t) => !plain && all.some((w) => w.length > 1 && new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu").test(t));
