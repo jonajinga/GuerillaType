@@ -499,7 +499,7 @@ chk(endState.shownChars === endState.fullChars && endState.fullChars === Array.f
     chk(v.s.wpm === base,
       "B. ...and the replay computes the same wpm as it did on the first page",
       `${v.s.wpm} here, ${base} there`);
-    chk(v.s.verdict === "differ" && /Replay differs from the shared numbers/.test(v.text),
+    chk(v.s.verdict === "differ" && /Replay differs from the numbers it was shared with/.test(v.text),
       `B. a link ${why} says the replay differs`, v.text || "(nothing shown)");
     await ctxX.close();
   }

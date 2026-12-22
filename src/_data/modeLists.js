@@ -5,7 +5,7 @@ import challenges from "./challenges.js";
 import drills from "./drills.js";
 import drillsByLanguage from "./drillsByLanguage.js";
 import lessonStages from "./lessonStages.js";
-import wordlists from "./wordlists.js";
+import wordlistPages from "./wordlistPages.js";
 import wordlistGroups from "./wordlistGroups.js";
 import languages from "./languages.js";
 import { keyMap } from "../assets/js/engine/layouts.js";
@@ -17,7 +17,7 @@ import { DEFAULTS } from "../assets/js/util/settings-meta.js";
    set-language): on /wordlists/ every group starts closed, and the
    group of the profile's own list opens when it is not this one
    (release 225). */
-const wordlistsList = wordlistList(wordlists, wordlistGroups, languages);
+const wordlistsList = wordlistList(wordlistPages, wordlistGroups, languages);
 
 export default {
   challenges: challengeList(challenges),

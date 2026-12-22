@@ -120,7 +120,7 @@
       "src/data/**",
       "src/_data/bookDescriptions.json",
       "src/content/**",
-      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "src/assets/js/engine/ranked-quotes.js", "src/assets/js/engine/ranked-dialogue.js", "src/assets/js/engine/ranked-songs.js", "src/assets/js/engine/ranked-passages.js", "src/assets/vendor/**",
+      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "workers/api/src/totals/site-names.ts", "src/assets/js/engine/ranked-quotes.js", "src/assets/js/engine/ranked-dialogue.js", "src/assets/js/engine/ranked-songs.js", "src/assets/js/engine/ranked-passages.js", "src/assets/vendor/**",
       "src/assets/fonts/licenses/**",
       "**/package-lock.json",
       "scripts/fixtures/*lejournal*",

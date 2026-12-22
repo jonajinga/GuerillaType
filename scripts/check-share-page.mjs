@@ -32,6 +32,9 @@
      E. lib/og/r-meta.js in Node: a fixture query names the right
         pre-rendered card and a title with the wpm in it; a malformed
         query falls back to the default card.
+     K. The numbers shown are the keystrokes' own, and a codename is
+        stated as the typist's only for a run the account service keeps
+        under it (release 612c).
      F. The real results card, after a real run typed at 70 ms/key:
         data-share-short-url is the query-only link, data-share-url
         adds the fragment, and Copy link puts the fragment-bearing one
@@ -41,6 +44,7 @@
      npm run build && npm run share-page
 */
 import { mulberry32 } from "../src/assets/js/util/rng.js";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -125,8 +129,10 @@ for (const [name, log] of [["ASCII", ASCII_LOG], ["non-ASCII", UNICODE_LOG], ["b
    `entries.push([ch, q])` in decodeLog and the whole gate still passed
    137/0, because every round trip above runs at quantum 1 where the
    multiply is invisible. Deltas here are chosen so the quantisation
-   bites: the expected value is the original ROUNDED to the quantum,
-   computed here rather than read back from the decoder. */
+   bites: the expected value is the difference of the times since the
+   start, each ROUNDED to the quantum (release 612c: gap by gap, the
+   roundings added up), computed here rather than read back from the
+   decoder. */
 {
   const TIMED = [
     ["a", 0], ["b", 61], ["c", 74], ["d", 130], ["e", 7], ["f", 3],
@@ -134,7 +140,8 @@ for (const [name, log] of [["ASCII", ASCII_LOG], ["non-ASCII", UNICODE_LOG], ["b
     ["h", 999], ["é", 66], [M.MARK_END, 45],
   ];
   for (const q of M.QUANTA) {
-    const want = TIMED.map(([ch, d]) => [ch, Math.round(d / q) * q]);
+    let since = 0;
+    const want = TIMED.map(([ch, d]) => { const from = Math.round(since / q) * q; since += d; return [ch, Math.round(since / q) * q - from]; });
     const back = M.decodeLog(M.encodeLog(TIMED, { quantum: q }));
     chk(back.quantum === q, `A. quantum ${q}: the header says so`, String(back.quantum));
     chk(JSON.stringify(back.entries) === JSON.stringify(want),
@@ -251,9 +258,11 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
   /* Release 98: a run that names its sharer says who, in the words a
      preview shows; one that does not names nobody. */
   const named = rMeta(good + "&by=BrassKestrel482", { origin: "https://guerillatype.com" });
-  chk(named.title === "62.00 wpm at 96% accuracy, a 30-second test, by BrassKestrel482 on GuerillaType" && /typed by BrassKestrel482/.test(named.description) && named.alt === meta.alt,
-    "E. a run that names its sharer says who in the title and the description (release 98); the alt describes the card, which names only the mode (release 218)", named.title);
-  chk(!/\bby\b/.test(meta.title) && !/typed by/.test(meta.description), "E. and one that does not names nobody", meta.title);
+  chk(named.title === "62.00 wpm at 96% accuracy, a 30-second test, shared under the name BrassKestrel482 on GuerillaType" && /shared under the name BrassKestrel482, which has not been checked/.test(named.description) && !/typed by/.test(named.title + named.description) && named.alt === meta.alt,
+    "E. a run that names its sharer says whose name it was shared under, and that nobody checked it (releases 98 and 612c); the alt describes the card, which names only the mode (release 218)", named.title);
+  const ranked = rMeta(good + "&by=BrassKestrel482&rk=17", { origin: "https://guerillatype.com" });
+  chk(ranked.title === named.title && ranked.description === named.description, "E. a rank in the address is left out of the words", ranked.title);
+  chk(!/shared under/.test(meta.title) && !/shared under/.test(meta.description), "E. and one that does not names nobody", meta.title);
   chk(meta.description.includes("96%"), "E. the description carries the accuracy", meta.description.slice(0, 70));
   chk(meta.url === `https://guerillatype.com/r/?${canonicalQuery(good)}`, "E. og:url is the canonical /r/ link", meta.url);
 
@@ -784,9 +793,18 @@ const offsiteTags = scriptSrcs.filter((s) => /^(https?:)?\/\//.test(s));
 chk(offsiteTags.length === 0, "C. and the built HTML names no off-site script at all",
   offsiteTags.join(" | ") || `${scriptSrcs.length} script tags, all same-origin`);
 
-chk((await pageC.textContent('[data-r="wpm"]')) === "62.00", "C. the wpm renders from the query, to two places");
-chk((await pageC.textContent('[data-r="acc"]')) === "96%", "C. so does the accuracy");
-chk((await pageC.textContent('[data-r="raw"]')) === "70.00", "C. and the raw speed");
+/* The link holds a replay, so the numbers are the replay's (release
+   612c); section K holds them to it. */
+await pageC.waitForSelector(".results__head:not([aria-busy])", { timeout: 9000 }).catch(() => {});
+chk(/^\d+\.\d\d$/.test(await pageC.textContent('[data-r="wpm"]')), "C. the wpm renders, to two places");
+{
+  const bare = await context.newPage();
+  await bare.goto(`${B}/r/?${SHARE_Q}`, { waitUntil: "load" });
+  await bare.waitForFunction(() => !document.getElementById("tt-shared").hidden, null, { timeout: 10000 }).catch(() => {});
+  const n = await bare.evaluate(() => ["wpm", "acc", "raw"].map((k) => document.querySelector(`[data-r="${k}"]`).textContent).join(" "));
+  chk(n === "62.00 96% 70.00", "C. with no replay in the link, the wpm, accuracy and raw render from the query", n);
+  await bare.close();
+}
 /* This link carries a replay, so the words show in the replay and the
    block of words at rest is hidden (the owner's decision of
    14 November 2026), kept in the page by its id. */
@@ -1095,9 +1113,9 @@ await pageH.close();
     const seen = await p.evaluate(() => {
       const box = document.getElementById("tt-shared-by");
       const a = box && box.querySelector("[data-person-handle] a");
-      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent, pic: !!box && !!box.querySelector('[data-person-disc][data-pic="mark"] svg'), lone: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent, heading: document.getElementById("tt-shared-heading").textContent };
+      return { shown: !!box && !box.hidden, href: a && a.getAttribute("href"), text: a && a.textContent, pic: !!box && !!box.querySelector('[data-person-disc][data-pic="mark"] svg'), lone: !document.getElementById("tt-shared-pic").hidden, sub: document.getElementById("tt-shared-sub").textContent, heading: document.getElementById("tt-shared-heading").textContent, unchecked: document.getElementById("tt-shared-unchecked").textContent };
     });
-    chk(seen.heading === `${HANDLE} typed this`, "H. the heading names who typed it", seen.heading);
+    chk(seen.heading === `Shared under the name ${HANDLE}` && seen.unchecked === "This name and these numbers have not been checked.", "H. the heading says whose name it was shared under, and a line that nothing was checked (release 612c)", `${seen.heading} / ${seen.unchecked}`);
     chk(seen.shown && seen.href === `/u/${HANDLE}` && seen.text === HANDLE, "H. /r/ shows the handle, linked to the public page once it is public", JSON.stringify(seen));
     chk(seen.pic && !seen.lone, "H. with the picture beside it, not alone", JSON.stringify(seen));
     chk(asked.length >= 1 && asked.every((a) => !a.cookie), "H. the public page is asked about without a cookie", JSON.stringify(asked));
@@ -1157,6 +1175,104 @@ console.log("\nI. a run that stopped part-way offers only the text it typed");
     chk(t && t.target === "The", "I. Type this test offers only that text", JSON.stringify(t));
   } else chk(false, "I. Type this test is offered for it");
   await pi.close();
+}
+
+// =============================================================== K
+/* The numbers shown are the keystrokes' own, and a name is stated as the
+   typist's only for a run the account service keeps under it (release
+   612c; share/run-facts.js). */
+console.log("\nK. the numbers come from the keystrokes, and a name is checked before it is stated");
+{
+  const TEXT = "the quick brown fox jumps over the lazy dog";
+  /* 43 right keys, one wrong and taken back, 120 ms apart: 5,280 ms. */
+  const keys = [];
+  for (const [i, ch] of [...TEXT].entries()) {
+    keys.push([ch, i ? 120 : 0]);
+    if (i === 10) { keys[keys.length - 1][0] = "z"; keys.push([codec.MARK_BACKSPACE, 120], [ch, 120]); }
+  }
+  const ms = keys.reduce((n, e) => n + e[1], 0);
+  const want = { wpm: ((43 / 5) / (ms / 60000)).toFixed(2), raw: ((44 / 5) / (ms / 60000)).toFixed(2), acc: "97%" };
+  const frag = (await codec.buildFragment({ keylog: keys, text: TEXT, prefs: 0 })).fragment;
+  const says = (wpm, acc, extra = "") => `v=1&wpm=${wpm}&raw=${wpm}&acc=${acc}&con=88&dur=5&n=44&err=1&mode=words&lang=en-1k&lay=qwerty&d=2026-12-22${extra}`;
+  const open = async (q, f, proof) => {
+    const p = await context.newPage();
+    const asked = [];
+    await p.route("**/lb/*/proof/**", (route) => {
+      asked.push(route.request().url());
+      return route.fulfill({ status: proof ? 200 : 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": route.request().headers().origin || new URL(B).origin, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(proof || { error: { code: "not_found", message: "No such proof." } }) });
+    });
+    await p.route("**/u/" + HANDLE, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ handle: HANDLE, summary: {}, badges: [], verified: {}, pic: null, rankNo: 3, since: "2026-01-01", updatedAt: "2026-01-01" }) }));
+    await p.goto(`${B}/r/?${q}${f ? `#${f}` : ""}`, { waitUntil: "load" });
+    await p.waitForFunction(() => window.__ttReplay, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(700);
+    const seen = await p.evaluate(() => {
+      const t = (k) => document.querySelector(`[data-r="${k}"]`).textContent;
+      const line = document.getElementById("tt-shared-unchecked");
+      const by = document.getElementById("tt-shared-by");
+      return { wpm: t("wpm"), wpm2: t("wpm2"), raw: t("raw"), acc: t("acc"), sub: document.getElementById("tt-shared-sub").textContent, heading: document.getElementById("tt-shared-heading").textContent,
+        unchecked: line && !line.hidden ? line.textContent : "", row: by && !by.hidden ? by.querySelector("[data-person-handle]").textContent.trim() : "", ranked: !!(by && by.querySelector("[data-person-handle] svg, [data-person-handle] [class*=rank]")), wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    });
+    return { p, asked, seen };
+  };
+  const shows = (x) => x.wpm === want.wpm && x.wpm2 === want.wpm && x.raw === want.raw && x.acc === want.acc && x.sub === "44 keystrokes, 1 of them wrong.";
+
+  const other = await open(says("150.00", "100"), frag);
+  chk(shows(other.seen), `K. an address with other numbers than its keystrokes shows the keystrokes' (${want.wpm} wpm, ${want.acc})`, JSON.stringify(other.seen));
+  chk(other.seen.heading === "Someone typed this" && !other.seen.unchecked, "K. and a run that names nobody says nothing of a name", other.seen.heading);
+  /* Share this hands on the keystrokes' numbers too. */
+  await other.p.click("#tt-shared-more");
+  await other.p.click("#tt-reshare");
+  await other.p.waitForSelector("dialog[open], .share-sheet:not([hidden])", { timeout: 8000 }).catch(() => {});
+  const sheet = await other.p.evaluate(() => [...document.querySelectorAll("dialog[open], .share-sheet")].map((d) => d.innerText + [...d.querySelectorAll("a, input, textarea")].map((e) => ` ${e.getAttribute("href") || ""} ${e.value || ""}`).join("")).join(" "));
+  chk(!/150(?:\.00)?\b/.test(sheet) && sheet.length > 20, "K. Share this passes on the keystrokes' numbers, not the address's", (sheet.match(/.{0,40}150.{0,20}/) || [""])[0]);
+  await other.p.close();
+
+  const same = await open(says(want.wpm, "97"), frag);
+  chk(shows(same.seen), "K. a link whose numbers are its keystrokes' shows the very same ones", JSON.stringify(same.seen));
+  await same.p.close();
+  const old = await open(says("98", "98", "&pb=1"), frag);
+  chk(shows(old.seen), "K. an older link, with whole numbers, opens as before, with its keystrokes' numbers", JSON.stringify(old.seen));
+  await old.p.close();
+
+  if (ACCOUNTS_ON) {
+    const kept = "&b=time-60&bp=all";
+    const log = codec.toBase64Url(codec.encodeLog(keys, { quantum: 1 }));
+    const proof = { board: "time-60", period: "all", handle: HANDLE, seed: 1, text: `${TEXT} and more words`, prefs: 0, log, wpm: Number(want.wpm), raw: Number(want.raw), acc: 97.73, consistency: 90, ms, at: "2026-12-22T00:00:00.000Z", layout: null };
+    const named = says(want.wpm, "97", `&by=${HANDLE}&rk=17`);
+    const NAME = `Shared under the name ${HANDLE}`, LINE = "This name has not been checked.";
+    const un = (x) => x.heading === NAME && x.unchecked === LINE && !/Legend/.test(x.heading + x.row);
+
+    const plain = await open(named, frag, proof);
+    chk(un(plain.seen) && plain.asked.length === 0, "K. a run that names somebody says it was shared under that name, not checked, with no rank, and asks for no run", JSON.stringify(plain.seen));
+    await plain.p.close();
+    const good = await open(named, frag + kept, proof);
+    chk(good.seen.heading === `${HANDLE} typed this` && !good.seen.unchecked && shows(good.seen) && good.asked.length === 1, "K. a run the account service keeps under that name: the page says who typed it", JSON.stringify([good.seen, good.asked]));
+    chk(good.asked.every((u) => !u.includes("quick") && /\/lb\/time-60\/proof\/[A-Za-z0-9-]+\?period=all$/.test(u)), "K. and asks for it by codename, board and period alone", good.asked.join(" "));
+    await good.p.close();
+    const bent = keys.map((e, i) => (i === 20 ? [e[0], e[1] - 40] : e));
+    const cases = [
+      ["the service keeps no such run", frag + kept, null],
+      ["its keys fell at other times", (await codec.buildFragment({ keylog: bent, text: TEXT, prefs: 0 })).fragment + kept, proof],
+      ["it is on another text", frag + kept, { ...proof, text: "some other words" }],
+      ["the answer names somebody else", frag + kept, { ...proof, handle: "SomeoneElse123" }],
+      ["the link carries settings a board's run cannot have", (await codec.buildFragment({ keylog: keys, text: TEXT, prefs: 4 })).fragment + kept, proof],
+    ];
+    for (const [why, f, answer] of cases) {
+      const c = await open(named, f, answer);
+      chk(un(c.seen), `K. not stated as theirs when ${why}`, JSON.stringify(c.seen));
+      await c.p.close();
+    }
+    const narrow = await open(named, frag, proof);
+    await narrow.p.setViewportSize({ width: 390, height: 844 });
+    chk(await narrow.p.evaluate(() => { const h = document.getElementById("tt-shared-heading"); return document.documentElement.scrollWidth <= 390 && h.scrollWidth <= h.clientWidth + 1; }), "K. at 390 px the heading wraps and nothing runs off the side");
+    await narrow.p.close();
+    const watch = readFileSync(new URL("../src/assets/js/pages/u-boot.js", import.meta.url), "utf8");
+    chk(watch.includes("`b=${encodeURIComponent(proof.board)}&bp=${encodeURIComponent(proof.period)}`"), "K. Watch on a public page says which board keeps the run");
+  } else {
+    const off = await open(says(want.wpm, "97", `&by=${HANDLE}&rk=17`), `${frag}&b=time-60&bp=all`);
+    chk(off.seen.heading === "Someone typed this" && !off.seen.unchecked && off.asked.length === 0, "K. accounts off: a name in the address is not shown, and nothing is asked", JSON.stringify(off.seen));
+    await off.p.close();
+  }
 }
 
 // =============================================================== J

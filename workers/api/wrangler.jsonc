@@ -26,6 +26,11 @@
     // gets 503s, instead of spending the provider's and leaving every real
     // person unable to sign in until midnight. Raise it with the plan.
     "MAIL_DAILY_LIMIT": "90",
+    // Sign-in links one client network may ask for in a UTC day.
+    "MAIL_NETWORK_DAILY": "15",
+    // "1" asks for the check that a person is asking before a sign-in link
+    // is mailed. Turn it on only once the site has the form that sends it.
+    "EMAIL_CHECK_ON": "0",
     // Accounts created before this instant carry the Early adopter badge
     // (src/profile/routes.ts). The owner sets it; empty means nobody.
     "EARLY_ADOPTER_BEFORE": "2027-04-01T00:00:00Z",
@@ -166,7 +171,10 @@
     { "name": "SUBMIT_LIMIT", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } },
     // Ask the guide (src/help/limits.ts): questions per client address.
     // The daily caps above are the real limit; this stops a burst.
-    { "name": "GUIDE_LIMIT", "namespace_id": "1007", "simple": { "limit": 6, "period": 60 } }
+    { "name": "GUIDE_LIMIT", "namespace_id": "1007", "simple": { "limit": 6, "period": 60 } },
+    // Public reads the same for everyone (src/kept.ts), per client
+    // address: only a read whose answer is not already kept.
+    { "name": "READ_LIMIT", "namespace_id": "1008", "simple": { "limit": 60, "period": 60 } }
   ]
 
   // Custom domain, enable once DNS is ready:
