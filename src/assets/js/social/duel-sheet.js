@@ -146,7 +146,8 @@ export async function quoteDuelRun({ id, result, wpm, stopped = false, mask = 0 
     const [q, b] = await Promise.all([import("../lb/quote-board.js"), import("../lb/boards.js")]);
     if (!(await q.quoteBoard(id))) return null;
     const check = b.preflight({ board: id, text: rankedText(id, 0), result, stopped });
-    return check.ok ? { board: id, log: check.log, wpm: Number(wpm) || check.claimed.wpm } : null;
+    /* A slip left in it reads another speed in a duel: not the duel. */
+    return check.ok && !check.ruled ? { board: id, log: check.log, wpm: Number(wpm) || check.claimed.wpm } : null;
   } catch { return null; }
 }
 

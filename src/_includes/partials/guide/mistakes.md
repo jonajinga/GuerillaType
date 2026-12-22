@@ -24,7 +24,7 @@ Backspace takes back one key at a time, whatever that key did. A speed counts wh
 
 [Live races](/guide/typing-race/) and [duels](/guide/duels/) stop at a mistake until you fix it. The number pad and the modes that hide their text compare each key with the text one place at a time. Until January 1, 2027, ranked runs do too.
 
-**[Strict matching](/settings/typing-test/#pref-strictMatching)** does that in every test. One letter too many or too few makes the keys after it wrong until you go back and fix it. Every test worked this way before December 2026. It starts off, and it never changes a test's [level](/guide/rule-levels/).
+**[Strict matching](/settings/typing-test/#pref-strictMatching)** does that in every test. One letter too many or too few makes the keys after it wrong until you go back and fix it. Every test worked this way before December 2026. It starts off, and it never changes a test's [level](/guide/rule-levels/).{% if site.accounts.enabled %} From January 1, 2027, a test typed with it on does not post itself to a board.{% endif %}
 
 ### Stop on error
 
