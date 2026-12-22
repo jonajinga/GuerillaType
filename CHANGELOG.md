@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 617: the release number, shown quietly (2026-12-22)
+
+- The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.
+- Templates write a mark, and the number takes its place after the page is minified. A new number therefore empties nothing from the minifier's cache.
+- The contact form sends the number of the page the person has loaded, as `release`. The service keeps a whole number of one to five digits in messages.site_release (migration 0110, which must be applied before the service is deployed) and leaves anything else out; a page loaded before this release sends none and goes through as before. The desk shows it beside when the message was sent. The sender's own thread does not carry it.
+- The form and the privacy page say so, and the guide's page on What's new says where the number is.
+- check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
+
 ## Release 614: one page for each theme (2026-12-22)
 
 The rest of phase 2 of plans/word-lists.md.
