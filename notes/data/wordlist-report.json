@@ -208,7 +208,7 @@
      "shipped": true
     },
     "tr-diseases": {
-     "count": 1492,
+     "count": 1474,
      "floor": 100,
      "dropped": {
       "a digit": 22,
@@ -221,7 +221,8 @@
       "the English name": 28,
       "an acronym alone": 7,
       "a duplicate": 13,
-      "another script": 1
+      "another script": 1,
+      "left out by a reader": 18
      },
      "shipped": true
     }
@@ -745,7 +746,7 @@
      "shipped": true
     },
     "tr-medical-procedures": {
-     "count": 200,
+     "count": 196,
      "floor": 100,
      "dropped": {
       "not of the theme": 92,
@@ -754,7 +755,8 @@
       "a mark": 3,
       "too long": 5,
       "an acronym alone": 1,
-      "the English name": 3
+      "the English name": 3,
+      "left out by a reader": 4
      },
      "shipped": true
     }
@@ -1262,7 +1264,7 @@
      "shipped": true
     },
     "tr-symptoms": {
-     "count": 164,
+     "count": 160,
      "floor": 100,
      "dropped": {
       "held": 33,
@@ -1271,7 +1273,8 @@
       "a mark": 1,
       "not of the theme": 2,
       "another script": 1,
-      "too long": 1
+      "too long": 1,
+      "left out by a reader": 4
      },
      "shipped": true
     }
@@ -1491,13 +1494,14 @@
      "shipped": true
     },
     "tr-medical-specialties": {
-     "count": 110,
+     "count": 106,
      "floor": 100,
      "dropped": {
       "held": 12,
       "no label": 189,
       "too long": 3,
-      "the English name": 2
+      "the English name": 2,
+      "left out by a reader": 4
      },
      "shipped": true
     }
@@ -1776,7 +1780,7 @@
      "shipped": true
     },
     "tr-anatomy": {
-     "count": 756,
+     "count": 741,
      "floor": 100,
      "dropped": {
       "held": 100,
@@ -1788,7 +1792,8 @@
       "the English name": 36,
       "a number": 1,
       "another script": 1,
-      "too long": 7
+      "too long": 7,
+      "left out by a reader": 15
      },
      "shipped": true
     }
@@ -2453,7 +2458,7 @@
      "shipped": true
     },
     "tr-cell-types": {
-     "count": 261,
+     "count": 258,
      "floor": 100,
      "dropped": {
       "held": 12,
@@ -2462,7 +2467,8 @@
       "the English name": 2,
       "an acronym alone": 1,
       "too long": 1,
-      "a duplicate": 1
+      "a duplicate": 1,
+      "left out by a reader": 3
      },
      "shipped": true
     }
