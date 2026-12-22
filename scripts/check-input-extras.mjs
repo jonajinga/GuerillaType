@@ -361,6 +361,19 @@ console.log("\nB. Delete on error");
   s = await state();
   chk(s.done && s.errors === 1, "B. with Stop on error, Word: no mistake stays, so the space is never held back", JSON.stringify(s));
 
+  /* A phone's keyboard sends text and no keys, and writes two presses of
+     Space as ". " (input-capture.js). */
+  await setPrefs({ deleteOnError: "off", stopOnError: "off", forgiveErrors: false });
+  await openPractice();
+  await useText("ab cd ef");
+  for (const t of ["a", "b", " ", ". ", "c"]) { await page.keyboard.insertText(t); await page.waitForTimeout(70); }
+  s = await state();
+  chk(s.cursor === 4 && s.errors === 1, "B. a phone's period for two spaces is one space too many, and passes over no word", JSON.stringify(s));
+  await useText("ab. cd");
+  for (const t of ["a", "b", ".", " ", "c"]) { await page.keyboard.insertText(t); await page.waitForTimeout(70); }
+  s = await state();
+  chk(s.cursor === 5 && s.errors === 0, "B. and a period of the text is a period", JSON.stringify(s));
+
   await setPrefs({ deleteOnError: "letter", stopOnError: "off", forgiveErrors: true });
   await openPractice();
   chk(await ruleWordShown() === "assisted", "B. assists switched on still make the test assisted", await ruleWordShown());

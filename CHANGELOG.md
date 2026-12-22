@@ -18,6 +18,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA (slips S4): a phone's two spaces (2026-12-22)
+
+- A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
+
 ## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
 
 - The owner's decision of December 22, 2026 (plans/slips.md). In tests and practice, lessons and letter practice included, typing lines up again at each space. `LINES_UP` in engine/word-line.js is on; false is the way back, and needs nothing else.
