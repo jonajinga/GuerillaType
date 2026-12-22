@@ -44,8 +44,7 @@ const parts = (r, opts = {}) => {
   if (!near(a.series.wpm.at(-1), r.wpm)) out.push(`last point ${a.series.wpm.at(-1)} ${r.wpm}`);
   if (linesUp(r.keylog)) {
     const x = r.perWordWpm, y = a.wordSpeeds;
-    /* The last word of a text has a burst of its own on the strip, and is
-       no part of the consistency. */
+    /* The last word of a text typed to its end is one of them. */
     if (x.length !== y.length || x.some((v, i) => !near(v, y[i], 0.001))) out.push(`word speeds ${x.length} ${y.length}`);
     const wrongEvents = a.slips.length;
     if (wrongEvents > a.wrongKeys) out.push(`slips ${wrongEvents} ${a.wrongKeys}`);
