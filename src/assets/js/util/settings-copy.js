@@ -1566,7 +1566,7 @@ const KEYBOARD = {
         "pref-keyboardShape": {
           label: "Keyboard shape",
           shortLabel: "Shape",
-          hint: "How the keys are laid out in the drawing. Alice turns each half inward. Steno draws the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs. It changes the picture only, not what a key types.",
+          hint: "How the keys are laid out in the drawing. Alice turns each half inward. Steno draws the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs. It changes the picture only, not what a key types. A whole keyboard on your build keeps its own form.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
@@ -1606,7 +1606,7 @@ const KEYBOARD = {
         "pref-keyboardKeys": {
           label: "Keys to draw",
           shortLabel: "Keys",
-          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace.",
+          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace. A whole keyboard on your build keeps its own keys.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [

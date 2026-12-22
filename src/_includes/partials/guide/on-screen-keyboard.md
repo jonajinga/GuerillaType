@@ -18,6 +18,8 @@ The on-screen keyboard is a drawing of a keyboard under the text that marks the 
 
 **Keyboard shape** changes the drawing only, not what a key types. Alice splits the keyboard and turns each half inward. The steno shapes draw the keys a stenography program uses: two rows, the number row, and C V N M for the thumbs.
 
+These shapes, and **Keys to draw**, are for the plain keyboard. A whole keyboard on your build, such as a 75 percent or a typewriter, is drawn in its own form with its own keys. On a phone, where a whole one would be too small to read, only its typing keys are drawn.
+
 ### Draw another layout
 
 **Layout to draw** is [your keyboard layout](/guide/keyboard-layouts/) unless you choose another. Choose Dvorak while you type on QWERTY, for example, to see where each key you press sits on Dvorak. The keyboard lights each key where the drawn layout has it. What you type still follows your layout.
@@ -44,7 +46,7 @@ Nothing on the keyboard flashes more than three times a second, and a light that
 
 ### Your own keyboard's colors
 
-[**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, if you have one, gives them its keycap and case colors, in the layout you type on. The key map takes the caps and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
+[**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, if you have one, gives them its form and its keycap and case colors, in the layout you type on. The key map takes the form, the caps and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
 
 **Build your keyboard** opens [the workbench](/guide/the-workbench/), one page for how the keyboard looks and feels: its form, its legends, how a key goes down, and its light. Your builds there also decide the keyboard's look under your text.
 

@@ -39,6 +39,14 @@
    table made when the keyboard was drawn and asks for one frame, and the
    frame does the rest.
 
+   A WHOLE KEYBOARD (December 2026; board-forms.js). A build's board is drawn
+   in its own form, with its function row, its arrows or its two halves,
+   inside its case. The case is part of the drawing then, so the box round it
+   has no frame (data-cased). `look.stage` adds what a build wears round the
+   keyboard, a mat, a wrist rest and a cable, on the workbench and on a
+   public page; the typing page never asks for it. The words on the keys that
+   are not letters are left out where they would be under 12 px (fitLegends).
+
    LIGHTS, ALL OF THEM (release K6; keyboards/lights.js). Ripple, Wave,
    Breathing, Color cycle, Finger zones and Heat are a soft glow under and
    around the caps, and the underglow an edge light behind the board. The
@@ -51,7 +59,7 @@
 
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
-import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
+import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
 import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
 
@@ -61,6 +69,9 @@ let svg = null;
 let fingerEl = null;
 let currentLayout = "qwerty";
 let currentLook = { ...KB_LOOK_DEFAULTS };
+/* The look as it was asked for: a screen turned or a window made narrow
+   draws it again (drawnLook). */
+let askedLook = null;
 /* Where a legend sits on its cap, and whether a second, smaller mark
    shows the Shift character (a build's choices; keyboards/build.js). */
 let legendAt = "center";
@@ -330,6 +341,7 @@ export function setKeyboardSkin(skin) {
    from viz/key-fade.js, or null when the labels are not "fading". Only
    the data-fade mark on each cap changes. */
 export function setKeyboardFade(blank) {
+  lastFade = blank;
   fadeOn = Array.isArray(blank);
   if (!svg) return;
   const gone = new Set(fadeOn ? blank : []);
@@ -476,7 +488,9 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   fingerEl = document.getElementById("tt-live-keyboard-finger");
   if (!svg) return;
   currentLayout = layoutName;
-  currentLook = keyboardLook({ keyboardShape: look && look.shape, keyboardLabels: look && look.labels, keyboardKeys: look && look.keys });
+  askedLook = look || null;
+  const drawn = drawnLook(look) || {};
+  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: drawn.board || "", stage: drawn.stage || null, round: !!drawn.round };
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
   showShifted = !!(look && look.shifted);
   profile = look && (look.profile === "sculpted" || look.profile === "round") ? look.profile : "low";
@@ -486,8 +500,14 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
     host.dataset.shape = currentLook.shape;
     host.dataset.labels = currentLook.labels;
     host.dataset.keys = currentLook.keys;
+    if (currentLook.board) host.dataset.board = currentLook.board; else host.removeAttribute("data-board");
+    /* On the workbench and on a public page the keyboard is a picture of the
+       build, in its own colors: the finger colors are for typing. */
+    host.toggleAttribute("data-stage", !!currentLook.stage);
+    host.toggleAttribute("data-cased", layoutName !== "numpad" && !!(currentLook.board || currentLook.stage));
   }
   buildSvg(layoutName);
+  watchWidth();
   if (currentLook.labels === "shift" && !shiftBound) {
     document.addEventListener("keydown", watchShift, true);
     document.addEventListener("keyup", watchShift, true);
@@ -499,7 +519,48 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
 export function showLiveKeyboard(visible) {
   const host = document.getElementById("tt-live-keyboard");
   if (host) host.hidden = !visible;
-  if (visible) setTimeout(warmBoldLegends, 0);
+  if (visible) { fitLegends(); setTimeout(warmBoldLegends, 0); }
+}
+
+/* The keyboard follows the width it has: its words are fitted again, and a
+   whole keyboard gives way to its typing keys, or comes back, as the screen
+   passes the width it can be read at. What was marked is marked again. */
+let widthWatch = null, wasNarrow = false, lastNext = null, lastFade = null;
+function watchWidth() {
+  wasNarrow = narrowScreen();
+  if (widthWatch || typeof ResizeObserver !== "function") return;
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  widthWatch = new ResizeObserver(() => {
+    if (host.hidden) return;
+    if (askedLook && askedLook.board && !askedLook.stage && narrowScreen() !== wasNarrow) {
+      mountLiveKeyboard(currentLayout, askedLook);
+      setKeyboardFade(lastFade);
+      if (lastNext) highlightChar(lastNext);
+    }
+    fitLegends();
+  });
+  widthWatch.observe(host);
+}
+/* No word on a key is under 12 px. A letter is set larger where the board is
+   small, up to what its cap holds; a word that would not fit its cap at 12 px
+   is left off, and the key is known by its place, as on a small real board. */
+const MIN_PX = 12;
+function fitLegends() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { host.style.removeProperty("--kb-min"); host.removeAttribute("data-tight"); } return; }
+  const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  if (!w.width || !w.height || !vb || !vb.width) return;
+  /* the drawing keeps its shape, so the tighter of the two sides sets its size */
+  const min = Math.ceil((MIN_PX * 10) / Math.min(w.width / vb.width, w.height / vb.height)) / 10;
+  host.style.setProperty("--kb-min", `${min}px`);
+  /* with letters this large for their caps there is no room for a second mark */
+  host.toggleAttribute("data-tight", min > 24);
+  const size = Math.max(14, min);
+  for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
+    const room = Number(t.dataset.room) || 0, need = t.textContent.length * size * 0.58;
+    t.toggleAttribute("data-off", need > room);
+  }
 }
 
 /* A marked key's legend is bold (live-aids.css: is-next, is-pressed,
@@ -538,6 +599,7 @@ function capsFor(ch) {
 
 /* highlightChar(ch) — show the next expected key. Pass null to clear. */
 export function highlightChar(ch) {
+  lastNext = ch;
   /* A right key, two seconds after the last mistake: the board goes
      back out of sight. */
   if (veil === "shown" && performance.now() - veilMissAt >= CLEAN_MS) hideBoard();
@@ -637,9 +699,11 @@ function buildSvg(layoutName) {
     return buildNumpad();
   }
   const id = getLayout(layoutName) ? layoutName : "qwerty";
-  const { caps: drawn } = keyboardCaps(id, currentLook);
-  svg.setAttribute("viewBox", viewBoxFor(id, currentLook));
-  placedW = Number(String(viewBoxFor(id, currentLook)).split(/\s+/)[2]) || 1000;
+  const { caps: drawn } = capsOf(id, currentLook);
+  const box = viewBoxFor(id, currentLook), whole = !!currentLook.board;
+  svg.setAttribute("viewBox", box);
+  placedW = Number(String(box).split(/\s+/)[2]) || 1000;
+  if (whole || currentLook.stage) drawStage(stageOf(id, currentLook));
   /* The keys where the index fingers rest carry a small ridge, as on a
      hardware keyboard (keyboard-geometry.js, homeBumps). */
   const bumps = new Set(homeBumps(id));
@@ -647,16 +711,19 @@ function buildSvg(layoutName) {
   for (const cap of drawn) {
     const x = cap.x * PITCH_X;
     const space = cap.kind === "space";
-    /* The space bar sits a little lower and shorter, as it always has. */
-    const y = cap.y * PITCH_Y + (space ? 6 : 0);
+    /* The space bar sits a little lower and shorter, as it always has; on a
+       whole keyboard it is in line with the keys beside it. */
+    const y = cap.y * PITCH_Y + (space && !whole ? 6 : 0);
     const w = cap.w * PITCH_X - GAP;
-    const h = space ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
-    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}`, "data-key": cap.id, "data-finger": cap.finger || "", "data-hand": cap.right ? "right" : "left" };
+    const h = space && !whole ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
+    const round = cap.round || currentLook.round;
+    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}`, "data-key": cap.id, "data-finger": currentLook.stage ? "" : cap.finger || "", "data-hand": cap.right ? "right" : "left" };
     if (cap.code && cap.kind === "char") {
       attrs["data-code"] = cap.code;
       attrs["data-base"] = cap.base;
       attrs["data-shift"] = cap.shift;
-    }
+    } else if (cap.kind === "mod" && cap.code) attrs["data-code"] = cap.code;
+    if (cap.accent) attrs["data-accent"] = "";
     /* Alice turns each half inward (keyboard-geometry.js). */
     if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
     const g = el("g", attrs);
@@ -673,7 +740,7 @@ function buildSvg(layoutName) {
     } else {
       g.appendChild(wall
         ? el("rect", { x: x + side, y, width: w - 2 * side, height: h - wall, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__cap" })
-        : el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
+        : el("rect", { x, y, width: w, height: h, rx: round ? h / 2 : 3, ry: round ? h / 2 : 3, class: "live-kb__cap" }));
     }
     if (cap.code && bumps.has(cap.code)) {
       g.setAttribute("data-home", "true");
@@ -692,8 +759,10 @@ function buildSvg(layoutName) {
           ? { x: x + w / 2, y: y + h - 14 - wall, "text-anchor": "middle", class: "live-kb__lbl" }
           : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
+      if (cap.kind !== "char") t.dataset.room = String(Math.round(w - 8 - (round ? 12 : 0)));
       g.appendChild(t);
     }
+    if (cap.sym) g.appendChild(el("path", { d: SYM[cap.sym](x + w / 2, y + h / 2, 10), class: "live-kb__sym" }));
     /* The Shift mark, small, in the other corner: only where it is a
        different character that is not a capital. */
     if (showShifted && cap.kind === "char" && cap.shift && cap.shift !== cap.base && !isLetter(cap.base) && currentLook.labels !== "blank") {
@@ -702,7 +771,7 @@ function buildSvg(layoutName) {
       g.appendChild(m);
     }
     placedKeys.push({ g, x, y, w, h, transform: attrs.transform || "", finger: cap.finger || "", ch: cap.kind === "char" && cap.base ? String(cap.base).toLowerCase() : "", id: capId(g) });
-    const codes = cap.code && cap.kind === "char" ? [cap.code] : cap.kind === "space" ? ["Space"] : cap.id === "_enter" ? ["Enter", "NumpadEnter"] : cap.id === "_backspace" ? ["Backspace"] : cap.id === "_shift-l" ? ["ShiftLeft"] : cap.id === "_shift-r" ? ["ShiftRight"] : [];
+    const codes = cap.code && cap.kind === "char" ? [cap.code] : cap.kind === "space" ? ["Space"] : cap.id === "_enter" ? (currentLook.board === "full" ? ["Enter"] : ["Enter", "NumpadEnter"]) : cap.id === "_backspace" ? ["Backspace"] : cap.id === "_shift-l" ? ["ShiftLeft"] : cap.id === "_shift-r" ? ["ShiftRight"] : cap.code ? [cap.code] : [];
     for (const c of codes) {
       if (!caps.has(c)) caps.set(c, []);
       caps.get(c).push(g);
@@ -714,9 +783,37 @@ function buildSvg(layoutName) {
   if (alive) alive.rebuild();
 }
 
+/* The marks on the keys that say no word: the arrows and the system key. */
+const SYM = {
+  up: (x, y, s) => `M${x} ${y - s}L${x + s} ${y + s * 0.7}H${x - s}Z`,
+  down: (x, y, s) => `M${x} ${y + s}L${x + s} ${y - s * 0.7}H${x - s}Z`,
+  left: (x, y, s) => `M${x - s} ${y}L${x + s * 0.7} ${y - s}V${y + s}Z`,
+  right: (x, y, s) => `M${x + s} ${y}L${x - s * 0.7} ${y - s}V${y + s}Z`,
+  diamond: (x, y, s) => `M${x} ${y - s}L${x + s} ${y}L${x} ${y + s}L${x - s} ${y}Z`,
+};
+/* The case, and what a build wears round it, under the keys. The colors come
+   from the skin (--kbs-*) and from the box (--kb-mat, --kb-rest, --kb-cable:
+   keyboards/extras.js). */
+function drawStage(st) {
+  const g = el("g", { class: "live-kb__stage", "aria-hidden": "true" });
+  if (st.mat) g.appendChild(el("rect", { x: st.mat.x, y: st.mat.y, width: st.mat.w, height: st.mat.h, rx: 22, class: "live-kb__mat" }));
+  if (st.cable) {
+    const { x, y, to } = st.cable, d = `M${x} ${y + 6}C${x} ${y - 40} ${x + 60} ${y - 34} ${x + 130} ${y - 34}S${to - 60} ${y - 26} ${to} ${y - 32}`;
+    g.appendChild(el("path", { d, class: "live-kb__cable-edge" }));
+    g.appendChild(el("path", { d, class: "live-kb__cable" }));
+  }
+  if (st.rest) {
+    const { x, y, w, h } = st.rest;
+    g.appendChild(el("rect", { x, y, width: w, height: h, rx: h / 2, class: "live-kb__rest" }));
+    g.appendChild(el("rect", { x: x + 8, y: y + 5, width: w - 16, height: 6, rx: 3, class: "live-kb__rest-shine" }));
+  }
+  for (const c of st.cases) g.appendChild(el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, class: "live-kb__case" }));
+  svg.appendChild(g);
+}
+
 /* THE ARTISAN KEY (release K5; keyboards/parts.js). One key drawn from the
-   site's set takes the place of the legend on the Backquote key, the key in
-   Escape's place on this board. The art loads once, when a build wears one;
+   site's set takes the place of the legend on Escape, or, on a board without
+   one, on the Backquote key, which is in Escape's place. The art loads once, when a build wears one;
    a board drawn again (another layout) gets it again. */
 let artisanShape = "", artisanMod = null;
 export function setKeyboardArtisan(shape) {
@@ -729,7 +826,7 @@ function paintArtisan() {
   svg.querySelectorAll(".live-kb__artisan").forEach((n) => n.remove());
   svg.querySelectorAll(".live-kb__key[data-artisan]").forEach((n) => n.removeAttribute("data-artisan"));
   if (!artisanShape || !artisanMod) return;
-  const key = svg.querySelector('[data-code="Backquote"]');
+  const key = svg.querySelector('[data-key="_esc"]') || svg.querySelector('[data-code="Backquote"]');
   const cap = key && key.querySelector(".live-kb__cap");
   if (!cap || cap.tagName.toLowerCase() !== "rect") return;
   const x = +cap.getAttribute("x"), y = +cap.getAttribute("y"), w = +cap.getAttribute("width"), h = +cap.getAttribute("height");
