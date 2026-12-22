@@ -121,8 +121,8 @@ if (!NO_BUILD) {
     chk(home != null, "the home page names the base", "no <meta name=\"gt-data\">");
     /* The base is the one the build named; a build that named none in
        this environment is the live site's, whose base is DATA_HOST. */
-    const named = process.env.GT_DATA_ORIGIN || DATA_HOST;
-    chk(!prod || origin === named, `the production base is ${named}`, origin);
+    const wantedBase = process.env.GT_DATA_ORIGIN || DATA_HOST;
+    chk(!prod || origin === wantedBase, `the production base is ${wantedBase}`, origin);
     chk(/^[0-9a-f]{12}$/.test(v || ""), "the data's version is a hash", v);
 
     const all = walk(SITE);
