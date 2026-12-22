@@ -36,7 +36,7 @@ Each row opens to its choices, shown as pictures:
 - **Board**: the plain keyboard or a whole keyboard. **Shape**, under it, sets out the keys of the plain one.
 - **Case** and **Keycaps**: their colors, and how the keycaps are shaped.
 - **Legends**: where the letters sit on each key, how big they are, and whether Shift marks show.
-- **Single keys**: an artisan key on Escape.
+- **Single keys**: an artisan key on Escape. One of them shows [your picture](/guide/your-picture/), and changes when you change it.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
 - **Voice**: how the keys sound. **Hear it** plays a few keys in that voice, with Sound on or off.
 - **Extras**: a cable, a wrist rest and a mat. They show here{% if site.accounts.enabled %}, on your public page{% endif %} and in a saved picture, never under your typing text.

@@ -496,7 +496,7 @@
    drawn in ink. */
 .live-kb__wall{fill:color-mix(in oklab, var(--fg-0) 24%, var(--bg-2));stroke:var(--rule);stroke-width:1}
 .live-kb[data-skin] .live-kb__wall{fill:var(--kbs-edge);stroke:var(--kbs-edge)}
-.live-kb__artisan{color:var(--fg-0);pointer-events:none}
+.live-kb__artisan{color:var(--fg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2);pointer-events:none}
 .live-kb__key[data-artisan] .live-kb__lbl{opacity:0}
 
 /* A picture of the keyboard is made from its colors at rest (release K7,

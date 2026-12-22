@@ -616,14 +616,23 @@ const wornNow = await p.evaluate(() => {
     skin: h.getAttribute("data-skin"), caseVar: h.style.getPropertyValue("--kbs-case"), profile: h.dataset.profile,
     walls: svg.querySelectorAll(".live-kb__wall").length, caps: svg.querySelectorAll(".live-kb__cap").length,
     artisan: !!(bq && bq.querySelector(".live-kb__artisan svg, .live-kb__artisan path, .live-kb__artisan circle")), artisanKey: bq && bq.getAttribute("data-artisan"),
+    face: bq && bq.querySelector(".live-kb__artisan svg") ? [...bq.querySelectorAll(".live-kb__artisan [data-part]")].map((e) => `${e.getAttribute("data-part")} ${e.getAttribute("d")} ${e.getAttribute("fill")}`).join("|") : "",
     cable: !!svg.querySelector(".live-kb__cable"), rest: !!svg.querySelector(".live-kb__rest"), mat: !!svg.querySelector(".live-kb__mat"), matColor: h.style.getPropertyValue("--kb-mat"),
     desc: document.getElementById("wb-describe").textContent,
   };
 });
-chk(wornNow.values.join("|") === "Plain|Walnut with dovetails|Olive and sand, sculpted|Medium, center|The gorilla on Escape|Next key|Deep|Red cable, walnut rest, navy mat|Linear, normal", "M. each row shows the part worn at its right", JSON.stringify(wornNow.values));
+chk(wornNow.values.join("|") === "Plain|Walnut with dovetails|Olive and sand, sculpted|Medium, center|Your picture on Escape|Next key|Deep|Red cable, walnut rest, navy mat|Linear, normal", "M. each row shows the part worn at its right", JSON.stringify(wornNow.values));
 chk(!!wornNow.skin && /light-dark/.test(wornNow.caseVar), "M. the keycaps and case show on the keyboard as colors", JSON.stringify([wornNow.skin, wornNow.caseVar]));
 chk(wornNow.profile === "sculpted" && wornNow.walls > 40 && wornNow.walls <= wornNow.caps, "M. the profile shapes the caps: each stands on a wall", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps]));
 chk(wornNow.artisan && wornNow.artisanKey === "gorilla", "M. the artisan key is drawn on the key in Escape's place", JSON.stringify([wornNow.artisan, wornNow.artisanKey]));
+/* The key is the header's picture, part for part: the same face and the same bandana. */
+const myFace = await p.evaluate(async () => {
+  const [{ myPicture }, { parsePicture, markSvg }] = await Promise.all([import("/assets/js/social/my-picture.js"), import("/assets/js/og/picture.js")]);
+  const box = document.createElement("div");
+  box.innerHTML = markSvg({ ...parsePicture(myPicture()), cut: "head", size: 48 });
+  return [...box.querySelectorAll("[data-part]")].map((e) => `${e.getAttribute("data-part")} ${e.getAttribute("d")} ${e.getAttribute("fill")}`).join("|");
+});
+chk(myFace.length > 1000 && wornNow.face === myFace, "M. the picture on the key is the person's own, the same drawing as the header's", JSON.stringify([wornNow.face.length, myFace.length]));
 chk(wornNow.cable && wornNow.rest && wornNow.mat && /#2F4A78/i.test(wornNow.matColor), "M. the cable, the wrist rest and the mat are drawn round the keyboard", JSON.stringify([wornNow.cable, wornNow.rest, wornNow.mat, wornNow.matColor]));
 chk(/parts: /.test(wornNow.desc) && /mat navy/.test(wornNow.desc), "M. the text equivalent names the parts", wornNow.desc);
 const bumps = await p.evaluate(async () => {

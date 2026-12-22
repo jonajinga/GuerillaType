@@ -815,23 +815,30 @@ function drawStage(st) {
    site's set takes the place of the legend on Escape, or, on a board without
    one, on the Backquote key, which is in Escape's place. The art loads once, when a build wears one;
    a board drawn again (another layout) gets it again. */
-let artisanShape = "", artisanMod = null;
+let artisanShape = "", artisanMod = null, faceMod = null, facePic, faceRun = 0;
+/* "gorilla" is the key that wears a person's picture (keyboards/face-key.js):
+   the reader's own, or that of the person whose keyboard this is. */
+const FACE = "gorilla";
+export function setKeyboardPerson(pic) { facePic = typeof pic === "string" ? pic : undefined; }
 export function setKeyboardArtisan(shape) {
   artisanShape = typeof shape === "string" ? shape : "";
-  if (!artisanShape || artisanMod) { paintArtisan(); return; }
-  import("../keyboards/art/qwerty.js").then((m) => { artisanMod = m; paintArtisan(); }).catch(() => {});
+  const face = artisanShape === FACE;
+  if (!artisanShape || (face ? faceMod : artisanMod)) { paintArtisan(); return; }
+  (face ? import("../keyboards/face-key.js") : import("../keyboards/art/qwerty.js")).then((m) => { if (face) faceMod = m; else artisanMod = m; paintArtisan(); }).catch(() => {});
 }
 function paintArtisan() {
   if (!svg) return;
   svg.querySelectorAll(".live-kb__artisan").forEach((n) => n.remove());
   svg.querySelectorAll(".live-kb__key[data-artisan]").forEach((n) => n.removeAttribute("data-artisan"));
-  if (!artisanShape || !artisanMod) return;
+  const mine = ++faceRun, face = artisanShape === FACE;
+  if (!artisanShape || !(face ? faceMod : artisanMod)) return;
   const key = svg.querySelector('[data-key="_esc"]') || svg.querySelector('[data-code="Backquote"]');
   const cap = key && key.querySelector(".live-kb__cap");
   if (!cap || cap.tagName.toLowerCase() !== "rect") return;
   const x = +cap.getAttribute("x"), y = +cap.getAttribute("y"), w = +cap.getAttribute("width"), h = +cap.getAttribute("height");
   const g = el("g", { class: "live-kb__artisan", "aria-hidden": "true" });
-  g.innerHTML = artisanMod.artisan(artisanShape, { x: x + w * 0.16, y: y + h * 0.1, w: w * 0.68, h: h * 0.7 }, { ink: "currentColor", paper: "var(--bg-2)" });
+  if (face) faceMod.faceMark({ pic: facePic }).then((s) => { if (mine === faceRun && s) g.innerHTML = faceMod.placed(s, x + w / 2, y + h / 2, Math.min(w, h) * 0.88); });
+  else g.innerHTML = artisanMod.artisan(artisanShape, { x: x + w * 0.16, y: y + h * 0.1, w: w * 0.68, h: h * 0.7 }, { ink: "currentColor", paper: "var(--bg-2)" });
   key.setAttribute("data-artisan", artisanShape);
   key.appendChild(g);
 }

@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (picture key): your picture on Escape (2026-12-22)
+
+- The artisan key of the gorilla was a head drawn small by dropping half its points, and read as a black shape. It is now the person's own picture (keyboards/face-key.js, lib/og/picture.js): the reader's own in the Shop, Your items, the workbench and under the text, and the other person's on their public page, from the picture id that page already has. With no picture, or a background for one, it is the site's own head.
+- Its id is unchanged, so whoever owns it keeps it. Its name is "Artisan key, your picture"; a public page says "their picture".
+- art/shop/keyboards.mjs draws the site's own head from lib/og/picture.js, for a page that gives no picture.
+
 ## Release TBA (workbench): the keyboard stays in view (2026-12-22)
 
 - src/keyboard.njk is laid out again: the keyboard and the line to type on are held in view, beside the rows on a computer and above them on a phone. Twelve rows are nine, and a row's choices are tiles drawn in the colors they would give (keyboards/swatches.js).

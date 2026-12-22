@@ -123,15 +123,23 @@ export function deskMarkup(id, again, extras, worn) {
    loads only when a page asks for one. */
 let shop = null, shopLoading = null;
 export const loadShopArt = () => (shopLoading ||= import("../shop-art/keyboards.js").then((m) => (shop = m)));
+/* The key that wears a picture is sold wearing the reader's own
+   (keyboards/face-key.js), in ink and paper, the same in both themes. */
+let face = "";
+const FACE_KEY = "keyboard-artisan-gorilla";
+async function readyFace(ids) {
+  if (!ids.includes(FACE_KEY)) return;
+  try { face = await (await import("./face-key.js")).faceMark({ ink: "#111111", paper: "#FFFFFF" }); } catch { face = ""; }
+}
 export function portraitMarkup(id, size = 96) {
   if (!shop) return "";
   const k = BY.get(id), def = k ? k.def : partnerDef(id);
   if (!def) return "";
-  try { return shop.svgOf(shop.keyboardPortrait({ id, group: k ? k.group : "partners", def }), Number(size) || 96, `p${++copies}-`, 'class="shop-art" aria-hidden="true" focusable="false"'); } catch { return ""; }
+  try { return shop.svgOf(shop.keyboardPortrait({ id, group: k ? k.group : "partners", def, face: id === FACE_KEY && face ? unique(face) : "" }), Number(size) || 96, `p${++copies}-`, 'class="shop-art" aria-hidden="true" focusable="false"'); } catch { return ""; }
 }
 export async function portraitSvg(id, size = 96) {
   try { await loadShopArt(); } catch { return ""; }
-  await knowPartners([id]);
+  await Promise.all([knowPartners([id]), readyFace([id])]);
   return portraitMarkup(id, size);
 }
 /* A whole keyboard, which a sheet shows from above as it is typed on; a
@@ -144,7 +152,7 @@ export async function fillKeyboards(root = document) {
   if (!marks.length) return;
   const isPortrait = (el) => el.dataset.kbView === "portrait";
   try { await Promise.all([marks.some(isPortrait) && loadShopArt(), marks.some((el) => !isPortrait(el)) && loadKeyboardArt()]); } catch { return; }
-  await knowPartners(marks.map((el) => el.dataset.kb));
+  await Promise.all([knowPartners(marks.map((el) => el.dataset.kb)), readyFace(marks.filter(isPortrait).map((el) => el.dataset.kb))]);
   watchMode();
   const mode = modeNow();
   for (const el of marks) {

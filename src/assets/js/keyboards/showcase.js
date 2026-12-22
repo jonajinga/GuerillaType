@@ -24,7 +24,7 @@
    site's one sound engine (engine/sounds.js previewKeyboardKey). Turning it
    on here changes nothing the visitor has kept in Settings. */
 
-import { mountLiveKeyboard, showLiveKeyboard, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, showKey } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardPerson, showKey } from "../viz/live-keyboard.js";
 import { KB_LOOK_DEFAULTS } from "../viz/keyboard-geometry.js";
 import { getLayout } from "../engine/layouts.js";
 import { resolveBuild, buildLook, describeBuild } from "./build.js";
@@ -53,12 +53,15 @@ export function wearOf(pub) {
 /* What it is made of, for the line under its name: "75 percent board, olive
    and sand keycaps, walnut case with dovetails.", or "" for the plain one. */
 const AFTER = { keycaps: "keycaps", case: "case", profile: "profile", artisan: "on Escape", cable: "cable", rest: "wrist rest", mat: "mat", voice: "voice" };
+/* A part's name without its kind. The key that wears a picture is yours to
+   whoever owns it, and theirs to whoever reads their page. */
+const shortName = (id) => partOf(id).name.replace(/^[^,]+,\s*/, "").replace(/^your /, "their ");
 /* "walnut with dovetails" and "case" are "walnut case with dovetails". */
 const withNoun = (t, noun) => { const i = t.indexOf(" with "); return i > 0 ? `${t.slice(0, i)} ${noun}${t.slice(i)}` : `${t} ${noun}`; };
 export function madeOf(pub) {
   const { worn } = wearOf(pub), info = worn.ids.board && keyboardInfo(worn.ids.board), out = [];
   if (info) { const t = boardName(info); out.push(/\bboard$|keyboard$/i.test(t) ? t : `${t} board`); }
-  for (const k of PART_KINDS) if (worn.ids[k]) out.push(withNoun(partOf(worn.ids[k]).name.replace(/^[^,]+,\s*/, ""), AFTER[k]));
+  for (const k of PART_KINDS) if (worn.ids[k]) out.push(withNoun(shortName(worn.ids[k]), AFTER[k]));
   const t = out.join(", ");
   return t ? `${t.charAt(0).toUpperCase()}${t.slice(1)}.` : "";
 }
@@ -67,7 +70,7 @@ export function madeOf(pub) {
    `layout` is the layout the person types on, when the site draws it. Still
    unless `moving`. Resolves to the sentence a screen reader gets. */
 let run = 0;
-export async function drawBuild(pub, { layout = "qwerty", moving = false, keepStill = false } = {}) {
+export async function drawBuild(pub, { layout = "qwerty", moving = false, keepStill = false, pic } = {}) {
   const mine = ++run;
   const { build, worn, r } = wearOf(pub);
   const look = { ...buildLook({}, { ...KB_LOOK_DEFAULTS, labels: "lower", keys: "numbers" }, build, worn), stage: stageFor(worn.values) };
@@ -76,9 +79,9 @@ export async function drawBuild(pub, { layout = "qwerty", moving = false, keepSt
   setKeyboardSize(1);
   setKeyboardStill(keepStill || !moving);
   const skin = await skinOfValues({ ...worn.values, board: r.keycaps === "ink" ? "" : worn.values.board });
-  if (mine === run) { setKeyboardSkin(skin); colorExtras(document.getElementById("tt-live-keyboard"), worn.values); }
+  if (mine === run) { setKeyboardPerson(pic); setKeyboardSkin(skin); colorExtras(document.getElementById("tt-live-keyboard"), worn.values); }
   showLiveKeyboard(true);
-  const names = PART_KINDS.filter((k) => worn.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${partOf(worn.ids[k]).name.replace(/^[^,]+,\s*/, "").toLowerCase()}`);
+  const names = PART_KINDS.filter((k) => worn.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${shortName(worn.ids[k]).toLowerCase()}`);
   const info = worn.ids.board && keyboardInfo(worn.ids.board);
   if (info) names.unshift(`board ${boardName(info).toLowerCase()}`);
   return describeBuild(r, { parts: names });
