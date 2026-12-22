@@ -345,7 +345,7 @@ console.log("\n## 11. Endless");
   const face = () => p.evaluate(() => ({ best: document.querySelector('[data-gx-mode="mixed"] [data-gx-best]').textContent, on: document.querySelector('[data-gx-mode][aria-pressed="true"]').dataset.gxMode, length: document.getElementById("gx-length-in").selectedOptions[0].textContent, shown: !document.getElementById("gx-length").hidden, pace: !document.getElementById("gx-pace").hidden, h: document.getElementById("gx-length-in").getBoundingClientRect().height, url: location.search }));
   const back = await face();
   chk(back.length === "Endless" && /5,120/.test(back.best) && !back.pace, "a person whose only bests are endless finds Endless chosen, with their best in view", JSON.stringify(back));
-  await p.selectOption("#gx-length-in", "90");
+  await p.selectOption("#gx-length-in", "timed");
   const a = await face();
   await p.reload({ waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame);

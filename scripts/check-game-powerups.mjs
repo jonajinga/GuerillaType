@@ -69,7 +69,7 @@ const consts = { EVERY: 8, FREEZE_MS: 5000, CLEAR_PAYOUT: 0.5 };
   console.log("\nA and B. freeze, then clear (Classic)");
   const { ctx, p, errors } = await open("classic-endless");
   const pc = await p.evaluate(() => window.__ttGame.consts.POWER);
-  chk(pc && pc.EVERY === consts.EVERY && pc.FREEZE_MS === consts.FREEZE_MS && pc.CYCLE.join() === "freeze,clear" && pc.MODES.join() === "classic,sprint", "the rule as the page states it: every 8 catches, freeze then clear, in Classic and Sprint", JSON.stringify(pc));
+  chk(pc && pc.EVERY === consts.EVERY && pc.FREEZE_MS === consts.FREEZE_MS && pc.CYCLE.join() === "freeze,clear" && pc.MODES.join() === "classic,sprint,classic-endless", "the rule as the page states it: every 8 catches, freeze then clear, in Classic and Sprint", JSON.stringify(pc));
   const s0 = await untilPower(p, "freeze");
   chk(!!s0 && s0.caught >= consts.EVERY, "A. a freeze word comes after 8 catches", s0 && s0.caught);
   if (s0) {

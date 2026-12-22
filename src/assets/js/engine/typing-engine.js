@@ -21,7 +21,8 @@ import { wholeAccuracy } from "../util/number-look.js";
    into bytes, and a second table would be a second opinion. codec.js
    is pure -- no DOM, no imports of its own -- so this costs the
    practice page nothing but the fetch. */
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, MARK_RULE } from "../share/codec.js";
+import { WordLine, LINES_UP } from "./word-line.js";
 import { sentenceEnd } from "./sentences.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { FLAG_WPM } from "./limits.js";
@@ -328,6 +329,15 @@ export class TypingEngine {
        right; until then the cursor waits at the end, and Space does not
        end it (the owner, December 16, 2026). */
     this.fixToFinish = opts.fixToFinish === true;
+    /* Does typing line up again at each space (engine/word-line.js;
+       plans/slips.md)? What the page asks, or LINES_UP when it says
+       nothing; and never where no wrong key is passed (Stop on error,
+       Letter; Delete on error; a race or a duel), or where the place is
+       the answer (enterBreaks, the number pad): there one place at a time
+       is the same or is right, and the log needs no mark. */
+    this.lineUp = (opts.lineUp !== undefined ? !!opts.lineUp : LINES_UP)
+      && this.freedom && this.deleteOnError === "off" && !this.fixToFinish && !opts.enterBreaks;
+    this.wl = null;
     this.underscoreSpace = !!opts.underscoreSpace;
     this.enterBreaks = !!opts.enterBreaks;
     this.fpsLimit = [15, 30, 60].includes(Number(opts.fpsLimit)) ? Number(opts.fpsLimit) : 0;
@@ -499,9 +509,15 @@ export class TypingEngine {
      time the run by, was not the card's. The start moves on over a
      pause (resumeTimer), so a pause is in neither. */
   _klog(op, ts) {
+    this._markLog();
     const at = this.running ? Math.max(this._keylogAt, Math.round(ts - this.startTs)) : this._keylogAt;
     this.keylog.push([op, at - this._keylogAt]);
     this._keylogAt = at;
+  }
+
+  /* A run that lines up at each space says so first in its log. */
+  _markLog() {
+    if (this.wl && !this.keylog.length) this.keylog.push([MARK_RULE, 0]);
   }
 
   /* The counts behind speed and accuracy (release 241).
@@ -547,7 +563,8 @@ export class TypingEngine {
   creditedChars() {
     if (this._credStale) {
       const c = this._cred || [];
-      this._credWords = wordCredit(this.targetArr, (i) => !!c[i]);
+      const bad = this.wl ? this.wl.spoiled : null;
+      this._credWords = wordCredit(this.targetArr, (i) => !!c[i] && !(bad && bad.has(i)));
       this._credStale = false;
     }
     return this._credWords;
@@ -619,6 +636,7 @@ export class TypingEngine {
     }
     this.targetArr = Array.from(this.target);
     this._credStale = true;
+    this.wl = this.lineUp ? this._newLine() : null;
     this.typed = [];
     this.cursor = 0;
     this.keylog = [];
@@ -706,6 +724,7 @@ export class TypingEngine {
   appendStream(text) {
     this.target += (this.target.endsWith(" ") || !this.target.length ? "" : " ") + text;
     this.targetArr = Array.from(this.target);
+    if (this.wl) this.wl.arr = this.targetArr;
     this._credStale = true;
     this.renderer.appendText(text);
   }
@@ -813,6 +832,9 @@ export class TypingEngine {
     if (this._passKeyless() && this.finished) return;
     this._klog(ch, ts);
     this.totalKeystrokes++;
+
+    /* A run that lines up at each space takes another way from here. */
+    if (this.wl) { this._lineKey(ch, ts, key); return; }
 
     /* `let`, because skip punctuation below moves the caret and the
        key is then judged against where it landed. */
@@ -1023,6 +1045,12 @@ export class TypingEngine {
        before anything asks whether the text is done. */
     if (!correct && this.deleteOnError !== "off") this._eraseError(at, ts);
 
+    this._afterKey();
+  }
+
+  /* What follows every key, whichever rule judged it: the keyless
+     characters, the end of the text, more words. */
+  _afterKey() {
     /* The cursor passes over a keyless character as soon as it reaches
        one; at the end of the text that ends the run. */
     this._passKeyless();
@@ -1051,6 +1079,86 @@ export class TypingEngine {
     }
 
     this.tickLive();
+  }
+
+  /* The state of a run that lines up at each space, told to the surface
+     and to the counts as it changes (engine/word-line.js). */
+  _newLine() {
+    return new WordLine(this.targetArr, (a, b) => this._same(a, b), {
+      forgive: this.forgiveErrors, strictSpace: this.strictSpace,
+      free: this.skipPunctuation ? (c) => SKIP_PUNCT.test(c) : null,
+    }, {
+      set: (i, rec) => {
+        if (this._cred[i]) { this._charCredits--; if (this._cred[i] === 2) this.netAuto--; this._cred[i] = 0; }
+        this._credStale = true;
+        if (!rec) { delete this.typed[i]; this.renderer.setUntyped(i); return; }
+        this.typed[i] = { ch: rec.ch, correct: rec.ok, extras: [], ts: this.lastKeyTs, keyMs: 0, ...(rec.skipped ? { skipped: true } : {}) };
+        if (rec.skipped) { this.renderer.setSkipped(i); return; }
+        if (rec.credit) this._credit(i, !!rec.auto);
+        if (rec.ok) this.renderer.setCorrect(i);
+        else this.renderer.setIncorrect(i, rec.hole ? "\u00B7" : rec.ch);
+      },
+      spoil: () => { this._credStale = true; },
+      extra: (i, list) => { if (this.renderer.setExtras) this.renderer.setExtras(i, list); },
+    });
+  }
+
+  /* One key of a run that lines up at each space. The state judges it;
+     this keeps the counts, the word speeds and the rules that can end a
+     run, as onChar does for the other rule. */
+  _lineKey(ch, ts, key) {
+    const wl = this.wl;
+    const lastTs = this.lastKeyTs || this.startTs;
+    this.lastKeyTs = ts;
+    if (this.cursor >= this.targetArr.length) return;
+    /* Opposite-hand Shift, as in onChar: the right capital typed with the
+       wrong Shift is a wrong key, painted and logged as its small letter. */
+    if (this.oppositeShift && key && key.shift && ch !== ch.toLowerCase() && this._same(ch, wl.expects(ch))) {
+      const wrong = this._shiftWrong(ch, key.shift);
+      if (wrong !== null) this.shiftJudged++;
+      if (wrong) {
+        this.wrongShift++;
+        ch = ch.toLowerCase();
+        const last = this.keylog[this.keylog.length - 1];
+        if (last) last[0] = ch;
+      }
+    }
+    const r = wl.key(ch);
+    this.correctKeys = wl.right;
+    this.errors = wl.wrong;
+    this.autoCorrect = wl.auto;
+    this.cursor = wl.cursor;
+    if (this.typed.length > this.cursor) this.typed.length = this.cursor;
+    const good = r.ok && !r.missed;
+    if (r.ok) this.onCorrect(ch, r.at);
+    else {
+      this._erroredCursorSet.add(r.at);
+      this.onError(ch, this.targetArr[r.at], r.at);
+    }
+    let wordWpm = -1;
+    if (r.kind === "space") {
+      let letters = 0;
+      for (let i = r.end - 1; i >= 0 && this.targetArr[i] !== " "; i--) letters++;
+      /* Between the log's whole milliseconds, as in onChar. */
+      const wordMs = Math.round(ts - this.startTs) - Math.round(this.lastWordStartTs - this.startTs);
+      this._lastWordChars = letters;
+      const wpm = wordMs > 0 ? ((letters + 1) / 5) / (wordMs / 60000) : 0;
+      const scored = letters > 0 && wordMs > 0 && wpm < 400;
+      if (scored) { this.perWordWpm.push(wpm); this._perWordAt.push(r.end); }
+      this._wordMarks.push({ end: r.end, t0: this.lastWordStartTs, scored, done: true });
+      this._wordsDone++;
+      if (letters > 0) wordWpm = wordMs > 0 ? wpm : Infinity;
+    } else if (r.kind === "early" || r.kind === "joined") {
+      this._wordMarks.push({ end: r.end, t0: this.lastWordStartTs, scored: false, done: false });
+    }
+    if (r.kind === "space" || r.kind === "early" || r.kind === "joined" || r.kind === "parted") this.lastWordStartTs = ts;
+    this.renderer.moveCaretTo(this.cursor);
+    /* A word left with a letter missed, or run into the next, is a word
+       left with a mistake in it. */
+    if (this.difficulty !== "normal" && (r.kind === "early" || r.kind === "joined" || r.kind === "parted")) { this.fail(this.difficulty); return; }
+    if (this._judge(good, wordWpm, ts)) return;
+    this._keyMs = ts - lastTs;
+    this._afterKey();
   }
 
   /* Opposite-hand Shift: was this capital typed without the Shift on
@@ -1127,6 +1235,7 @@ export class TypingEngine {
   /* Was the word that ends just before `pos` (pos sits on a word's first
      letter, after its space) typed right, the space included? */
   _cleanBefore(pos) {
+    if (this.wl && !this.wl.clean(pos - 1)) return false;
     let i = pos - 1;
     if (i < 0) return false;
     if (this.targetArr[i] === " ") {
@@ -1204,6 +1313,7 @@ export class TypingEngine {
      the end of) holds a correct keystroke. A hole counts as wrong: the
      forgiveErrors skip leaves one. */
   _wordClean() {
+    if (this.wl) return this.wl.clean(this.cursor);
     for (let i = this.cursor - 1; i >= 0; i--) {
       if (this.targetArr[i] === " ") break;
       const t = this.typed[i];
@@ -1222,7 +1332,7 @@ export class TypingEngine {
     if (expected === undefined) return false;
     if (expected === " ") return !this._wordClean();
     if (this.strictSpace) return false;
-    if (this.spaceSkipsWords) return true;
+    if (this.spaceSkipsWords || this.wl) return true;
     return this.forgiveErrors && this.targetArr[this.cursor + 1] === " ";
   }
 
@@ -1281,7 +1391,10 @@ export class TypingEngine {
     if (this._pastDeadline(this.now())) { this.finish(); return; }
     /* A key pressed, whatever comes of it below. */
     if (this.running) this._lastKeyAt = this.now();
-    if (this.cursor === 0) return;
+    /* An extra held before or after a word is the word's own to take back,
+       wherever Backspace may not cross a space. */
+    const held = !!this.wl && this.wl.held().length > 0;
+    if (this.cursor === 0 && !held) return;
     /* Confidence mode. Checked before the log on purpose: a refused
        backspace never happened as far as the keystroke log is
        concerned, so a replay of the run needs no setting to agree with
@@ -1290,15 +1403,29 @@ export class TypingEngine {
        back, and Ctrl+Backspace stops at the same wall because it
        starts on a letter and walks to the word's first one). */
     if (this.confidenceMode === "max") return;
-    if (this.confidenceMode === "on" && this.targetArr[this.cursor - 1] === " ") return;
+    if (this.confidenceMode === "on" && !held && this.targetArr[this.cursor - 1] === " ") return;
     /* Lock words typed right: no going back over a space into a word
        with no mistake in it. */
-    if (this.lockCorrect && this.targetArr[this.cursor - 1] === " " && this._cleanBefore(this.cursor)) return;
+    if (this.lockCorrect && !held && this.targetArr[this.cursor - 1] === " " && this._cleanBefore(this.cursor)) return;
     if (this._fixLast) { this._fixLast = false; delete this.host.dataset.fixLast; }
     this._resumeOnKey();
     const ts = this.now();
     this.lastKeyTs = ts;
     this._klog(wholeWord ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
+    if (this.wl) {
+      this.wl.back(wholeWord);
+      this.cursor = this.wl.cursor;
+      this.correctKeys = this.wl.right;
+      this.errors = this.wl.wrong;
+      this.autoCorrect = this.wl.auto;
+      if (this.typed.length > this.cursor) this.typed.length = this.cursor;
+      if (this._cred.length > this.cursor) this._uncreditFrom(this.cursor);
+      this._reopenWords();
+      this._pruneSkips();
+      this.renderer.moveCaretTo(this.cursor);
+      this.tickLive();
+      return;
+    }
     let steps = 1;
     if (wholeWord) {
       // Walk back until we hit a space.
@@ -1366,8 +1493,9 @@ export class TypingEngine {
     let guard = this.targetArr.length + 1;
     while (this.cursor > start && guard-- > 0) {
       const before = this.cursor;
+      const held = this.wl ? this.wl.held().length : 0;
       this.onBackspace(true);
-      if (this.cursor >= before) break;
+      if (this.cursor >= before && !held) break;
     }
     return "restarted";
   }
@@ -1392,11 +1520,13 @@ export class TypingEngine {
     } else {
       /* Before the first key: no clock yet, so the entry takes no
          time and the first key is timed from the start, as ever. */
+      this._markLog();
       this.keylog.push([MARK_SKIP, 0]);
     }
     this.keylog[this.keylog.length - 1].push(count);
     const from = this.cursor;
-    for (let i = 0; i < count; i++) {
+    if (this.wl) { this.wl.skip(count); this.cursor = this.wl.cursor; }
+    else for (let i = 0; i < count; i++) {
       this.typed[this.cursor] = { ch: "", correct: true, skipped: true, extras: [], ts, keyMs: 0 };
       this.renderer.setSkipped(this.cursor);
       this.cursor++;

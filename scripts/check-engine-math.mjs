@@ -31,6 +31,7 @@
    Usage: node scripts/check-engine-math.mjs            (npm run engine-math)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-engine-math.mjs */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -305,8 +306,7 @@ console.log("\n## 9. Raw is never below speed, for every assist");
   chk(sp.result.raw >= sp.result.wpm, "Skip punctuation: raw counts the cleared marks", `${sp.result.wpm.toFixed(1)} vs raw ${sp.result.raw.toFixed(1)}`);
   const asp = analyseRun(sp.result.keylog, "a, b, c, d, e.", { ms: sp.result.ms, prefs: { skipPunctuation: true } });
   chk(asp.raw >= asp.wpm && near(asp.raw, sp.result.raw, 1e-9), "analyseRun: the same", `${asp.wpm} ${asp.raw}`);
-  let seed = 241;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const rnd = mulberry32(241);
   const POOL = ["the", "cat,", "dog.", "it's", "well-known", "why?", "go!", "a", "Is", "to"];
   const NAMES = ["stopOnError", "spaceSkipsWords", "forgiveErrors", "ignoreCapitalization", "skipPunctuation", "lazyMode", "strictSpace"];
   let worst = null;
@@ -379,6 +379,17 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   /* Release 257: its best keeps the characters too, so Stats' best tile and Personal bests show the exact speed the card showed, not the tenth (144.5 kept, 12.04 cps, beside a card's 12.05). */
   const bestRec = Object.values(P.getActive().testBests || {}).find((b) => b && b.id === e.id) || {};
   chk(bestRec.nc === nc && U.speedValue(U.runWpm(bestRec), "cps") === U.speedValue(res.wpm, "cps") && U.speedValue(U.runWpm(bestRec), "wpm") === "58.82", "a personal best keeps its characters, so it shows the card's exact speed", JSON.stringify(bestRec));
+  /* The settings a run was typed with, every one alone and the eighth with
+     others, come back from its record as they went in. Cut at 127, End on
+     the last letter off (128) came back as the seven others, all on. */
+  const C = await import(pathToFileURL(join(ROOT, "src/assets/js/share/codec.js")).href);
+  const wrongMask = [...C.PREF_BITS.map(([, b]) => b), 129, 130, C.PREF_MASK_MAX].filter((m) => {
+    const id = recordSession({ ...res }, null, { prefs: m }).id;
+    const kept = ((P.getActive().sessions || []).find((x) => x.id === id) || {}).link || {};
+    return C.storedMask(kept.prefs) !== m;
+  });
+  chk(wrongMask.length === 0, "a stored run keeps every setting it was typed with, End on the last letter off included", wrongMask.join(", "));
+  chk(C.storedMask(127) === 128 && C.storedMask(5) === 5 && C.storedMask(undefined) === 0, "and a mask cut at 127 before this is read as End on the last letter off");
   const n0 = (P.getActive().sessions || []).length;
   const back = recordSession({ ...res, wpm: 70, raw: 70 }, null);
   const odd = (P.getActive().sessions || []).find((x) => x.id === back.id) || {};

@@ -19,7 +19,7 @@ Words fall. Type the first letter of one and it is picked, and you finish it let
 
 Choose a mode and press **Start**. A countdown of 3, 2, 1 runs, and then the words fall. In Classic and Defuse you have three lives, and a landed word costs one. Keep a life for 90 seconds and you have won. Sprint ends when 60 seconds are up, and Guard when 2 minutes are up. Pause, then **End round**, ends it early, and the round is scored as it stands.
 
-### Pace and Length in Catch the Word
+### Choosing a pace and a length
 
 **Pace**, in Classic and Defuse, is the typing speed a round is made for. It starts near your own speed, and a win offers you the next pace. It never changes during a round, however the round is going. Classic brings one word at a time for the first 20 seconds, and then builds with time alone.
 

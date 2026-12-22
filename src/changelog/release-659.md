@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 659
 date: 2026-12-22
-order: 680
+order: 691
 title: "A fairer Punctuation Storm"
 labels: [games]
 ---

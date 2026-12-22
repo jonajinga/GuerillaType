@@ -42,11 +42,9 @@ async function paint() {
   for (const el of slots) {
     const p = best[el.dataset.gamePlace];
     if (!p) { el.hidden = true; continue; }
-    const a = document.createElement("a");
-    a.href = `/leaderboards/games/?board=${encodeURIComponent(p.board)}`;
     const mode = labels[p.board] || "";
-    a.textContent = `${ordinal(p.rank)} ${p.daily ? "today" : "this week"}${mode ? `, ${mode}` : ""}`;
-    el.replaceChildren(document.createTextNode("Your place: "), a);
+    /* The tile is one link, to the game, so the place in it is words. */
+    el.textContent = `Your place: ${ordinal(p.rank)} ${p.daily ? "today" : "this week"}${mode ? `, ${mode}` : ""}`;
     el.hidden = false;
   }
 }

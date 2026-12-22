@@ -104,6 +104,8 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 /* ── Groups (the lessons' stages, the word lists' kinds) ──────────── */
 .lc-group + .lc-group{margin-top:var(--space-7)}
 .lc-group[hidden]{display:none}
+/* The long facts sit straight under Short and Long, with no search bar between. */
+#facts-long{margin-top:var(--space-4)}
 .lc-group__title{margin:0 0 var(--space-1);font-size:var(--fs-600)}
 .lc-group__desc{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
 .lc-group__desc a{color:var(--fg-1)}

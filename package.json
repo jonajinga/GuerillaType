@@ -114,6 +114,7 @@
     "book-page": "node scripts/check-book-page.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
+    "word-line": "node scripts/check-word-line.mjs",
     "verify": "node scripts/check-verify.mjs",
     "engine-math": "node scripts/check-engine-math.mjs",
     "leaderboards": "node scripts/check-leaderboards.mjs",
