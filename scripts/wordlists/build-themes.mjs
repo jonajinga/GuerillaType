@@ -216,6 +216,30 @@ const AS_WRITTEN = {
   "Japanese Meridian Therapy": "Japanese meridian therapy"
 };
 const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50k.json"), "utf8")).words);
+/* The names in medicine's terms, small letters: a word the English lists
+   write with a capital once they are even ("Gilbert's syndrome"), or one
+   that follows "of" in a language that puts the name last ("síndrome de
+   Harboyan"). In every other language but German a term begins small
+   unless it begins with one of them. Wikidata begins most labels with a
+   capital in Spanish, Turkish or Russian, which none of them does. */
+let termNames = null;
+function namesInTerms() {
+  if (termNames) return termNames;
+  termNames = new Set();
+  for (const t of THEMES.filter((x) => x.terms)) {
+    const snap = loadSnapshot(t.slug);
+    for (const { word } of entries({ ...t, max: Infinity }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
+    for (const i of snap.items) for (const l of ["es", "fr", "it", "pt"]) for (const m of (i.labels[l] || "").matchAll(/ (?:de|di|du|da|do|von|van) (\p{Lu}\p{Ll}+)/gu)) termNames.add(m[1].toLowerCase());
+  }
+  /* Common words that some label writes large after "of". */
+  for (const w of "anemia edema test sulcus nevo doença syndrome post pre corpo costa disease arhinia celosomia blok kapur tissue la human hantavirus couvade resistência mesocardia camera pompe malate fruttosio ferro glucosio".split(" ")) termNames.delete(w);
+  return termNames;
+}
+const beginsSmall = (word, lang) => {
+  const [first] = word.split(" "), parts = first.split("-");
+  if (!/^\p{Lu}\p{Ll}/u.test(first) || /\p{Lu}.*\p{Lu}/u.test(parts[0]) || parts.some((w) => /^\p{Lu}\p{Ll}+/u.test(w) && !/\p{Lu}$/u.test(w) && namesInTerms().has(w.toLowerCase().replace(/'\p{L}*$/u, "")))) return word;
+  return first[0].toLocaleLowerCase(lang) + word.slice(1);
+};
 export function evenCase(out, theme, lang) {
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
@@ -239,6 +263,7 @@ export function evenCase(out, theme, lang) {
       return { ...e, word: settled(parts.join("")) };
     });
   }
+  if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang) }));
   if (lang === "en" && theme.common) {
     const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || ALSO_SMALL.has(low) || small.has(low)) ? low : w; };
     return out.map((e) => {
