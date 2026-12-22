@@ -46,7 +46,8 @@ function loadLangs() {
 }
 
 /* Lists that match every word of the query, best first: a name that
-   starts with it, then a name that holds it, then a family, then words. */
+   starts with it, then a name that holds it, then a family, then words,
+   where the list with more of them leads. */
 export function search(rows, query, limit = 40) {
   const terms = foldText(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
@@ -58,9 +59,15 @@ export function search(rows, query, limit = 40) {
       if (r._name.startsWith(t)) s = 40;
       else if (r._name.includes(t)) s = 30;
       else if (r._meta.includes(t)) s = 20;
-      else if (r._words.some((w) => w === t)) s = 15;
-      else if (r._words.some((w) => w.split(/[ -]/).includes(t))) s = 13;
-      else if (r._words.some((w) => w.includes(t))) s = 10;
+      else {
+        /* Among lists that hold it, the one with more of it first: "eagle"
+           finds Birds of prey before Birds. */
+        const holds = (test) => r._words.filter(test).length / r._words.length;
+        const [tier, share] = r._words.some((w) => w === t) ? [15, holds((w) => w.includes(t))]
+          : r._words.some((w) => w.split(/[ -]/).includes(t)) ? [13, holds((w) => w.includes(t))]
+            : [10, holds((w) => w.includes(t))];
+        if (share) s = tier + share;
+      }
       if (!s) { ok = false; break; }
       score += s;
     }

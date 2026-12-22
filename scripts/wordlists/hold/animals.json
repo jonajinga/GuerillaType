@@ -18895,6 +18895,12 @@
    "label": "Onychostoma leptura",
    "why": "a Latin name standing in for a common one",
    "lang": "ru"
+  },
+  {
+   "id": "Q1956228",
+   "label": "Oreochromis lidole",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
   }
  ],
  "sharks-rays": [
@@ -23128,6 +23134,18 @@
    "label": "Galápagos tortoise",
    "why": "a Latin name standing in for a common one",
    "lang": "tr"
+  },
+  {
+   "id": "ITIS1172277",
+   "label": "Ameiva Festiva",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
+  },
+  {
+   "id": "ITIS1081670",
+   "label": "Culebra",
+   "why": "Spanish for snake, not an English name",
+   "lang": "en"
   }
  ],
  "snakes": [
@@ -26898,6 +26916,12 @@
    "label": "Lycodon gracilis",
    "why": "a Latin name standing in for a common one",
    "lang": "fr"
+  },
+  {
+   "id": "Q2410830",
+   "label": "Culebra",
+   "why": "Spanish for snake, not an English name",
+   "lang": "en"
   }
  ],
  "amphibians": [
@@ -40093,6 +40117,24 @@
    "label": "Cycloramphus heyeri",
    "why": "a Latin name standing in for a common one",
    "lang": "pt"
+  },
+  {
+   "id": "Q2237566",
+   "label": "Hydrolaetare De Schmidt",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
+  },
+  {
+   "id": "Q2838469",
+   "label": "Colostethus picacho",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
+  },
+  {
+   "id": "Q3007572",
+   "label": "Colostethus idiomelas",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
   }
  ],
  "butterflies": [
@@ -41756,6 +41798,18 @@
    "label": "Chrysozephyrus changchini",
    "why": "a Latin name standing in for a common one",
    "lang": "ru"
+  },
+  {
+   "id": "Q4790042",
+   "label": "Arhopala allata suffusa",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
+  },
+  {
+   "id": "Q4903872",
+   "label": "Bicyclus milyas",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
   }
  ],
  "dragonflies": [

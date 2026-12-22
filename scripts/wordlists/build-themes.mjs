@@ -40,6 +40,7 @@ import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, DEEP, TOP, LANGS, LANG_NAMES, MI
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
+import { livingCase } from "./living-case.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
@@ -92,6 +93,31 @@ export const snapshotPath = (slug) => `scripts/wordlists/snapshots/${slug}.json$
    "C++"), which often stands in for a label of the language's own. */
 export const labelOf = (it, wd) => it.labels[wd] || it.labels.mul;
 
+/* A kind of animal: a word that ends five or more English names. */
+let kinds = null;
+function kindOfAnimal(word) {
+  if (!kinds) {
+    const n = new Map();
+    for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) {
+      const last = (i.labels.en || "").toLowerCase().split(/[ -]/).at(-1);
+      n.set(last, (n.get(last) || 0) + 1);
+    }
+    kinds = new Set([...n].filter(([, c]) => c >= 5).map(([w]) => w));
+  }
+  return kinds.has(word);
+}
+/* Entries of the English lists that are no English name: a Spanish one
+   ("rana picuda"), or a Latin one led by its own genus, with no English
+   word and no kind of animal in it ("Plagiotremus laudandus"). */
+function notEnglish(s, item) {
+  const [first, ...rest] = s.toLowerCase().split(" ");
+  if (!rest.length) return null;
+  if (/^(?:rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
+  const genus = (item.taxon || "").split(" ")[0].toLowerCase();
+  if (first === genus && !ENGLISH.has(first) && rest.every((w) => !ENGLISH.has(w) && !kindOfAnimal(w))) return "the Latin name";
+  return null;
+}
+
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
@@ -121,6 +147,10 @@ export function clean(label, lang, item, theme) {
     const shaped = /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(s), two = low.split(" ");
     if (low === item.taxon.toLowerCase() || (latin.length > 1 && shaped && (two[0] === latin[0] || two[1] === latin[1]))) return { why: "the Latin name" };
   }
+  if (theme.common && lang === "en") {
+    const why = notEnglish(s, item);
+    if (why) return { why };
+  }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
@@ -132,10 +162,8 @@ export function clean(label, lang, item, theme) {
    reason of the language's ("Tulang" beside "tulang belakang"). Where a
    theme's names are words (terms, common names), a first word loses its
    capital when the same list also writes that word small, so a name keeps
-   its own ("Alzheimer"). German nouns keep theirs. English common names
-   come both ways too ("osprey", "Golden Eagle"), so there each word goes
-   small when English 50k, which holds no names, has it ("golden eagle",
-   "Egyptian vulture"), but for the few words that are also a place. */
+   its own ("Alzheimer"). German nouns keep theirs. English medical terms
+   keep a few words that are also a place capital. */
 const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "mandarin", "guinea", "reunion", "ascension", "christmas", "easter", "canary", "solomon", "society"]);
 /* British spellings to American ones: VarCon's words, as the site's own
    British spelling setting has them, and the medical roots. */
@@ -145,9 +173,6 @@ const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of
 /* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
 const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
 const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
-/* The first half of a two-word place: "New Zealand", "Central American". */
-const HALVES = new Set(["new", "central", "north", "south", "east", "west", "papua", "san", "santa", "saint", "costa", "puerto", "la", "el", "los", "sierra", "rio", "great", "lord", "sri"]);
-const ALSO_SMALL = new Set(["grey", "western", "owlet", "caracara", "imperial", "cinereous", "lappet", "turkey", "merlin", "gyrfalcon", "secretarybird", "bateleur"]);
 /* Terms of medicine that are no one's name, found with a false capital
    when the lists were read (release 615), and whole entries written in
    title case. English only; they win over the rules below. */
@@ -216,29 +241,10 @@ const AS_WRITTEN = {
   "Japanese Meridian Therapy": "Japanese meridian therapy"
 };
 const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50k.json"), "utf8")).words);
-/* Places and peoples that stand last in some name. */
-const LIVING_NAMES = new Set([]);
-let livingSmall = null;
-function smallAmongLiving() {
-  if (livingSmall) return livingSmall;
-  livingSmall = new Set();
-  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels.en || "").split(/[ -]/)) if (/^\p{Ll}{3,}$/u.test(w)) livingSmall.add(w);
-  /* The last word of a species' name is its kind ("Slaty-backed
-     Forktail"), and one word alone is a kind too ("Whinchat"). */
-  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) {
-    const en = i.labels.en || "", last = en.split(/[ -]/).at(-1);
-    if (/^\p{Lu}\p{Ll}{2,}$/u.test(last) && en !== i.taxon && !/ (?:of|de|du|del|la|San|Santa|Saint) /.test(en)) livingSmall.add(last.toLowerCase());
-  }
-  for (const w of "plumbeous fulvous ferruginous olivaceous glaucous citrine ochraceous isabelline vinous flavescent violaceous boreal tricolored bicolored bicoloured unicolored buffy greyish hispid diademed crestless lidless limbless undulated lineated bronzy ursine stygian sulphur crag bunchgrass bushveld sandveld largescale lightbulb neotropical equatorial roundnose finesnout capricorn southeast haplo montane".split(" ")) livingSmall.add(w);
-  for (const w of LIVING_NAMES) livingSmall.delete(w);
-  return livingSmall;
-}
 export function evenCase(out, theme, lang) {
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
-  /* A species' words, written small in any list of living things. */
-  if (lang === "en" && theme.common) for (const w of smallAmongLiving()) small.add(w);
   /* English terms: American spelling, a word small unless it is a name,
      and a letter after a name ("penicillin G") in capitals. */
   if (lang === "en" && theme.terms) {
@@ -258,14 +264,8 @@ export function evenCase(out, theme, lang) {
       return { ...e, word: settled(parts.join("")) };
     });
   }
-  if (lang === "en" && theme.common) {
-    const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || ALSO_SMALL.has(low) || small.has(low)) ? low : w; };
-    return out.map((e) => {
-      const parts = e.word.split(/([ -])/), done = parts.map(easy);
-      for (let i = 0; i < parts.length; i++) if (done[i] !== parts[i] && HALVES.has(done[i]) && parts[i + 1] === " " && done[i + 2] === parts[i + 2]) done[i] = parts[i];
-      return { ...e, word: done.join("") };
-    });
-  }
+  /* English common names of living things: living-case.mjs. */
+  if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american) }));
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
