@@ -35,6 +35,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - An extra letter shows in the line, after its word. Hide extra letters, and Show a wrong key at Color only, tint the space instead. On a chapter only the letters near the cursor are measured on the key that moved them, and the rest when the keys rest.
 - Strict matching (Settings, Typing test, Mistakes, Advanced; `strictMatching`) is the rule before this. It has no level of its own. Space skips words left the assists; its address leads to Strict matching, and an old profile that has it on is no longer Assisted for it.
 - One place at a time still: ranked runs, until January 1, 2027; races and duels, which stop at a mistake; the number pad, mental math, Morse code, riddles, and numbers in words. A quote typed on the practice page is read for its own board as the board reads every run, and a run sent as a duel goes without its mark.
+- A test or a quote that posts itself is still judged one place at a time until January 1, 2027. Where that changes its speed or accuracy, or keeps it off the board, the card says so in one line (lb/boards.js, ruleNote). From the day tickets name the rule, the line is never wanted again. Which board a test qualifies for does not ask whether it lines up (lb/qualifying.js). A quote run with a slip left in it is not offered as a duel.
 - Back on track and From the pit ask for a run at 80% to come back from (60% before): one slip no longer brings a run that low.
 
 ## Release TBA (slips S2): what a run says of its slips, under both rules (2026-12-22)

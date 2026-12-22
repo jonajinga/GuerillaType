@@ -23,7 +23,8 @@ import { errorKinds, KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { verifyRun } from "../src/assets/js/engine/verify.js";
 import { activeMsOfLog } from "../src/assets/js/engine/active-time.js";
 import { rankedText } from "../src/assets/js/engine/ranked.js";
-import { furthestCursor, preflight } from "../src/assets/js/lb/boards.js";
+import { furthestCursor, preflight, ruleNote, RANKED_ENGINE } from "../src/assets/js/lb/boards.js";
+import { qualifyingBoard } from "../src/assets/js/lb/qualifying.js";
 import { encodeLog, decodeLog, fromBase64Url, linesUp, withoutRule, MARK_RULE, MARK_BACKSPACE, VERSION_RULE, VERSION } from "../src/assets/js/share/codec.js";
 noPage();
 const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
@@ -295,6 +296,32 @@ console.log("\n## F2. What the page sends (lb/boards.js preflight)");
   chk(v2.flags.includes("held"), "one with a slip typed past cannot", String(v2.flags));
   const sheet = readFileSync(new URL("../src/assets/js/social/duel-sheet.js", import.meta.url), "utf8");
   chk(/const keylog = withoutRule\(typed\);/.test(sheet) && /"held"\]/.test(sheet), "and Duel sends such a run without its mark");
+}
+
+console.log("\n## F3. A practice run on a board that reads one place at a time (lb/boards.js)");
+{
+  const board = "words-50", T = rankedText(board, 11), sp = T.indexOf(" ", 60);
+  const { keys } = typist(T, { rate: 0, rnd: mulberry32(8) });
+  const go = (r) => preflight({ board, text: T, result: r });
+  const note = (c) => ruleNote(c, (n) => `${n.toFixed(2)} wpm`, (n) => String(Math.floor(n)));
+  const clean = go(run(T, keys));
+  chk(clean.ok && !clean.ruled && note(clean) === "", "no slip: it is posted, and the card says nothing of a rule");
+  const early = keys.slice(); early.splice(sp, 0, ["e", 140]);
+  const er = run(T, early), e = go(er);
+  chk(er.accuracy >= 95 && !e.ok && e.ruled && note(e).startsWith("Not posted: until January 1, 2027"), "a slip the board would refuse the run for: the card says it was not posted, and why", JSON.stringify([er.accuracy, e.ok, e.reason, e.ruled]));
+  /* A time test, stopped by its clock: the slip is in its last words. */
+  const TT = rankedText("time-60", 11), tk = typist(TT, { rate: 0, rnd: mulberry32(8) }).keys;
+  let ms = 0, end = 0; while (end < tk.length && ms + tk[end][1] < 60000) ms += tk[end++][1];
+  const slip = TT.lastIndexOf(" ", end - 3), late = tk.slice(0, end - 1); late.splice(slip, 0, ["e", 1]);
+  const lr = run(TT, late, {}, { seconds: 60 }), l = preflight({ board: "time-60", text: TT, result: lr });
+  const lb = verifyRun({ target: TT, log: withoutRule(lr.keylog), board: "time-60" });
+  chk(l.ok && l.ruled && near(l.claimed.wpm, lb.wpm) && note(l).includes(`${lb.wpm.toFixed(2)} wpm at `), "a slip the board takes the run with: the card says the board's own speed", JSON.stringify([lr.wpm, lb.wpm, lb.flags, l.ok, l.reason, l.claimed]));
+  const low = keys.map(([k, ms], i) => (i % 9 === 4 ? ["#", ms] : [k, ms])), w = go(run(T, low));
+  chk(!w.ok && !w.ruled, "a run neither rule would take is practice, and nothing is said of it", w.reason);
+  const old = go(run(T, early, { lineUp: false }));
+  chk(!old.ruled, "nor of one typed with Strict matching");
+  const plain = { plain: true, mode: "words", words: 50, language: "en-1k", layout: "qwerty", engine: { ...RANKED_ENGINE, lineUp: true } };
+  chk(qualifyingBoard(plain) === "words-50" && qualifyingBoard({ ...plain, engine: { ...RANKED_ENGINE } }) === "words-50", "a test that lines up still has its board, and posts itself as before");
 }
 
 console.log("\n## G. What a run says of its words and its mistakes");
