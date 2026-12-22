@@ -405,7 +405,7 @@ describe("what a rival sees", () => {
 });
 
 describe("nothing can be sent between rivals", () => {
-  it("not a phrase, a run, a duel, a suggestion, a partner's ask, a book or a group's invitation", async () => {
+  it("not a phrase, a duel, a suggestion, a partner's ask, a book or a group's invitation", async () => {
     const { a, b } = await rivals();
     // Even with every switch of b's on.
     await call("PUT", "/inbox/prefs", b.h, { race: true, duels: true, runs: true, reactions: true, suggestions: true });
@@ -414,7 +414,6 @@ describe("nothing can be sent between rivals", () => {
       expect((await r.json<any>()).error).toBe("not_friend");
     };
     await refused(await call("POST", "/inbox/phrase", a.h, { to: b.u.handle, phrase: 0 }));
-    await refused(await call("POST", "/inbox/run", a.h, { to: b.u.handle, q: "x", f: "y" }));
     await refused(await call("POST", "/duels", a.h, { to: b.u.handle }));
     await refused(await call("POST", "/suggest", a.h, { to: b.u.handle, item: { kind: "book", id: "walden" } }));
     await refused(await call("POST", "/partner", a.h, { to: b.u.handle }));
