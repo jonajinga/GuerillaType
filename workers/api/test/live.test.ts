@@ -2275,6 +2275,9 @@ describe("584: race now by rating", () => {
     const made = await call("POST", "/live/now", { h: me.h, body: { wpm: 60 } });
     const row = await env.DB.prepare("SELECT board FROM race_now WHERE code = ?").bind(made.body.code).first<any>();
     expect(isRatedBoard(row.board)).toBe(true);
+  });
+});
+
 /* Release S5 (plans/race-and-replay-polish.md, items 6, 8): between races, and an idle racer. */
 describe("S5: an idle racer moves to watching", () => {
   it("moves a racer with no key for 20 seconds, keeps one who typed, and counts nothing for the idle run", async () => {
