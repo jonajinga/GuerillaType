@@ -39,14 +39,6 @@ const DAY_MS = 86_400_000;
 const REMIND_DAYS = 14;
 const REMIND_MAX = 1000;
 
-const CREATE = `CREATE TABLE IF NOT EXISTS race_daily (day TEXT PRIMARY KEY, code TEXT NOT NULL) WITHOUT ROWID`;
-let made = false;
-async function ensureDaily(env: Env): Promise<void> {
-  if (made) return;
-  await env.DB.prepare(CREATE).run();
-  made = true;
-}
-
 /* Today's race, or tomorrow's once today's is 30 minutes past its start. */
 export function slotOf(now: number): { day: string; at: number } {
   const d = new Date(now);
@@ -62,7 +54,7 @@ const roomOf = (env: Env, code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idF
 export async function dailyRace(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const s = await authenticate(request, env, ctx);
   if (s) await limitUser(env, s.user.id); else await limitClient(env, request);
-  await Promise.all([ensureDaily(env), ensureRaceNow(env)]);
+  await ensureRaceNow(env); /* race_daily with it (now.ts) */
   const now = Date.now();
   const { day, at } = slotOf(now);
   const state = stateOf(now, at);
@@ -79,7 +71,7 @@ export async function dailyRace(request: Request, env: Env, ctx: ExecutionContex
     const pick = chooseText((cands.results ?? []).filter((c) => c.seed === seed), [], null, DAILY_RECS) ?? { board: "daily", seed, recs: [] };
     try {
       await makeNowRoom(env, s.user.id, { board: "daily", seed, recs: pick.recs }, null, at, DAILY_SEATS, [],
-        (code) => [env.DB.prepare(`INSERT INTO race_daily (day, code) VALUES (?, ?)`).bind(day, code)]);
+        (code) => [env.DB.prepare(`INSERT INTO race_daily (day, code) VALUES (?, ?)`).bind(day, code)], true);
     } catch { /* another person made it at the same moment */ }
     row = await env.DB.prepare(`SELECT code FROM race_daily WHERE day = ?`).bind(day).first<{ code: string }>();
   }

@@ -14,7 +14,7 @@
 
    Every number is the service's own. */
 
-import { GAME_BOARDS, gameBoard } from "../games/game-boards.js";
+import { GAME_BOARDS, gameBoard, currentBoard } from "../games/game-boards.js";
 import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { ordinal, scoreText } from "../lb/game-post.js";
 import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
@@ -48,7 +48,7 @@ const modeName = (b) => (b.ghost ? ruleText(b.ghost, UNIT) : b.label);
 /* "Ciphers, Sprint"; a game's one board (Word chain, Word ladder) by the game alone. */
 const boardName = (f) => (f.b.only ? f.g.title : `${f.g.title}, ${modeName(f.b)}`);
 
-let board = (() => { const b = new URLSearchParams(location.search).get("board"); return gameBoard(b) && find(b) ? b : (games[0] && games[0].boards[0].board) || "ciphers-classic"; })();
+let board = (() => { const b = currentBoard(new URLSearchParams(location.search).get("board")); return gameBoard(b) && find(b) ? b : (games[0] && games[0].boards[0].board) || "ciphers-classic"; })();
 let win = (() => { const w = new URLSearchParams(location.search).get("window"); return (gameBoard(board).windows || []).includes(w) ? w : gameBoard(board).windows[0]; })();
 let account = null;
 let seq = 0;

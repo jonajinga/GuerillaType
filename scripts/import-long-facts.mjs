@@ -5,7 +5,7 @@
 
    A batch is scripts/lib/long-facts/<batch>.json (see its README). This
    builds src/data/long-facts/<n>.json from every batch that has the
-   owner's sign-off, notes/long-facts/<batch>.md, and from no other. With
+   sign-off, notes/long-facts/<batch>.md, and from no other. With
    no signed batch it builds nothing, and the site says nothing of long
    facts.
 
@@ -19,7 +19,7 @@
      npm run long-facts -- --compare=<batch>             for each fact, the numbers its article does
                                                          not have, and what the article says
                                                          nearest to it (needs the fetched pages)
-     npm run long-facts -- --sample=<batch>              print 20 facts for the owner's read
+     npm run long-facts -- --sample=<batch>              print 20 facts for the read
 
    The fetched pages are the gate's evidence (scripts/check-long-facts.mjs
    reads them offline). They are never written into the repository; a
@@ -47,7 +47,7 @@ export const BANDS = { short: [200, 299], medium: [300, 424], long: [425, 550] }
 export const batchNames = () => (fs.existsSync(BATCH_DIR) ? fs.readdirSync(BATCH_DIR) : []).filter((f) => /^[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(f)).map((f) => f.slice(0, -5)).sort();
 export const readBatch = (name) => JSON.parse(fs.readFileSync(path.join(BATCH_DIR, `${name}.json`), "utf8"));
 
-/* The owner's sign-off, read from notes/long-facts/<batch>.md: a line
+/* A batch's sign-off, read from notes/long-facts/<batch>.md: a line
    "Signed off: 2027-01-05" and a line "Faults in the sample of 20: 0".
    A batch with more than one fault in its 20 is read again in full, so
    it is held back until the note says so by a new date and fewer faults. */
@@ -144,7 +144,7 @@ export async function fetchFact(batch, f) {
   return done;
 }
 
-/* Twenty facts for the owner's read, drawn by a seed taken from the batch
+/* Twenty facts for the read, drawn by a seed taken from the batch
    id, so the same twenty come up every time. */
 export function sample(name, n = 20) {
   const all = readBatch(name);
@@ -157,8 +157,8 @@ export function sample(name, n = 20) {
   return pool.slice(0, n);
 }
 
-/* What the article says of a fact, for the reading that comes before the
-   owner's (the plan, "The comparison"): the fact's numbers the article
+/* What the article says of a fact, for the reading that comes before a
+   sample is drawn (the plan, "The comparison"): the fact's numbers the article
    does not have, and the four sentences of the article that share most
    with it, a word counting for more the rarer it is there. A number the
    article lacks may be right; one it gives differently is a dispute. It

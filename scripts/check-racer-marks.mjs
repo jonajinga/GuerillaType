@@ -81,7 +81,7 @@ chk(sat.get(6) === 0 && sat.get(4) !== 0, "someone who was watching and takes a 
 
 console.log("\n## D. Where it lives");
 const cfg = read("eleventy.config.js");
-chk(!/--mark-\d/.test(read("src/assets/css/partials/tokens.css")) && cfg.split("\n").filter((l) => /^ {2}["\w-]+: \[.*"pages\/racer-mark\.css"/.test(l)).every((l) => /^ {2}practice:/.test(l)) && /practice: \[[^\]]*"pages\/racer-mark\.css"/.test(cfg), "the colors are not among the site's tokens, and only the practice page's stylesheet holds them");
+chk(!/--mark-\d/.test(read("src/assets/css/partials/tokens.css")) && cfg.split("\n").filter((l) => /^ {2}["\w-]+: \[.*"pages\/racer-mark\.css"/.test(l)).every((l) => /^ {2}(practice|together):/.test(l)) && /practice: \[[^\]]*"pages\/racer-mark\.css"/.test(cfg), "the colors are not among the site's tokens, and only the pages that draw marks, the races' and the games' rooms, hold them");
 chk(!/^import /m.test(read("src/assets/js/util/racer-mark.js")), "the module imports nothing, so a game can use it as it is");
 
 console.log(`\n${fail ? "FAILED" : "ok"}: ${pass} passed, ${fail} failed`);
