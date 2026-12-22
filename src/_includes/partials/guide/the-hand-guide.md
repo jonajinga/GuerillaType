@@ -21,7 +21,13 @@ By default it shows in the lessons that teach where the keys are:
 
 {% for s in lessonStages %}{% if s.chip in ["home", "rows", "key", "alphabet", "digit", "reach"] %}- Stage {{ s.num }}, {{ s.name }}
 {% endif %}{% endfor %}
-Later lessons are about words and speed, and the guide stays out of the way. It shows with or without the on-screen keyboard.
+Later lessons are about words and speed, and the guide stays out of the way. In these lessons the [on-screen keyboard](/guide/on-screen-keyboard/) shows above the hands, so you can see where each key is. It labels the keys the lessons have taught so far, and the rest are blank; turn on **On-screen keyboard** in Settings to see every label. In any other test the hands show with or without it.
+
+### The card before a new key
+
+The first lesson opens on a card called **Where your hands go**. It says which keys your fingers rest on, how to find F and J by their bumps, to keep your thumbs over Space, and which finger types the lesson's key. A picture of the keyboard outlines the home keys and fills in the new one.
+
+Every lesson that brings in a new key opens on a card like it, with the new key and its finger. Press **Start** to begin. You can also type: the card closes, and your letter counts. The card shows until you have passed the lesson, once each time you open it, and a restart goes straight to the text.
 
 ### Choosing when it shows
 
@@ -29,9 +35,9 @@ Later lessons are about words and speed, and the guide stays out of the way. It 
 
 | Choice | What it does |
 | --- | --- |
-| In the lessons that teach the keys | Shows the guide in the stages above. This is how it starts. |
-| In every test | Shows it in every test. |
-| Off | Never shows it. |
+| In the lessons that teach the keys | Shows the hands, the keyboard and the cards in the stages above. This is how it starts. |
+| In every test | Shows the hands in every test, and the keyboard and the cards in those lessons. |
+| Off | Shows no hands and no cards, and leaves the keyboard to its own setting. |
 
 ### If you ask for less motion
 

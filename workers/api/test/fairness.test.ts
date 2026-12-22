@@ -335,13 +335,15 @@ describe("leagues wait for last week's longest ticket (F12)", () => {
 });
 
 describe("fair trades (F13)", () => {
-  const dailies = (n: number) => Array.from({ length: n }, (_, k) => `daily:${new Date(Date.UTC(2026, 0, 1 + k)).toISOString().slice(0, 10)}`);
+  const dailies = (n: number) => Array.from({ length: n }, (_, k) => `daily:${new Date(Date.UTC(2026, 4, 7 + k)).toISOString().slice(0, 10)}`);
+  /* 2,500 coins: 150 days' missions and five months'. */
+  const long = [...dailies(150), ...["06", "07", "08", "09", "10"].map((m) => `monthly:2026-${m}`)];
   const start = (w: Who, body: unknown) => call("POST", "/trade/start", w.h, body);
   const purse = async (w: Who) => (await env.DB.prepare("SELECT coins FROM trade_purses WHERE user_id = ?").bind(w.u.id).first<any>())?.coins;
 
   it("gives a new account as much of its imported coins as its age allows, and the rest day by day", async () => {
     const fresh = await signIn(60_000);
-    const v = await (await start(fresh, { earned: dailies(250) })).json<any>();
+    const v = await (await start(fresh, { earned: long })).json<any>();
     expect(v.coins).toBe(IMPORT_START_COINS);
     expect(v.carried).toMatchObject({ coins: 2500 - IMPORT_START_COINS, perDay: IMPORT_DAY_COINS });
     const days = Math.ceil((2500 - IMPORT_START_COINS) / IMPORT_DAY_COINS);
@@ -357,14 +359,14 @@ describe("fair trades (F13)", () => {
     expect((await (await call("GET", "/trade", fresh.h)).json<any>()).coins).toBe(2500);
     /* An old account gets it all at once. */
     const old = await signIn(30 * DAY);
-    expect((await (await start(old, { earned: dailies(250) })).json<any>()).coins).toBe(2500);
+    expect((await (await start(old, { earned: long })).json<any>()).coins).toBe(2500);
   });
 
   it("holds a trade's coins three days, so they cannot be spent or traded again before", async () => {
     const a = await signIn(60 * DAY), b = await signIn(60 * DAY), c = await signIn(60 * DAY);
     await start(a, { bought: { "frame-rope": { at: new Date(Date.now() - 5 * DAY).toISOString() } }, earned: dailies(5) });
     await start(b, { earned: dailies(40) });
-    await start(c, { bought: { "head-cap": { at: new Date(Date.now() - 5 * DAY).toISOString() } }, earned: dailies(0) });
+    await start(c, { bought: { "head-cap": { at: new Date(Date.now() - 5 * DAY).toISOString() } }, earned: dailies(5) });
     expect(HOLD_DAYS).toBe(3);
     const lid = (await (await call("POST", "/trade/listings", a.h, { item: "frame-rope", want: { coins: 300 } })).json<any>()).mine[0].id;
     expect((await call("POST", `/trade/listings/${lid}/offer`, b.h, { give: { coins: 300 } })).status).toBe(200);

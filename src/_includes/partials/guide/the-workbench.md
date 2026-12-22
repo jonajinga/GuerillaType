@@ -1,6 +1,6 @@
 ## The workbench
 
-The workbench is one page for how your on-screen keyboard looks and feels: its form, its legends, its switches, its lights and its parts. You keep your choices as builds, and you can type on the keyboard to try it.
+The workbench is one page for how your on-screen keyboard looks and feels: its board, its legends, its switches, its lights and its parts. You keep your choices as builds, and you can type on the keyboard to try it.
 
 ### Opening it
 
@@ -17,15 +17,15 @@ Open [the workbench](/keyboard/) from **Build your keyboard** in [Settings](/set
 
 ### Builds
 
-A build is a named set of choices. You keep up to {{ keyboardsGuide.buildsMax }}, and you type on one of them. The build's name is a button: press it to see your builds, to start a **New build**, or to delete one. A build's name comes from a list of {{ keyboardsGuide.buildNames }}, never typed. **Undo** takes back your last change. Deleting a build is for good, and your other builds stay as they are.
+A build is a named set of choices. You keep up to {{ keyboardsGuide.buildsMax }}, and you type on one of them. The build's name is a button: press it to see your builds, to start a **New build**, or to delete one. A whole keyboard you buy arrives as a build of its own. A build's name comes from a list of {{ keyboardsGuide.buildNames }}, never typed. **Undo** takes back your last change. Deleting a build is for good, and your other builds stay as they are.
 
 The keyboard under your typing text is drawn from your active build. **Show it under my typing text** turns that on or off. **Play my best run** types your fastest finished run out on the keyboard, with its lights and, when Sound is on, its sound. It shows once this browser holds the keystrokes of a run.
 
 ### What a build chooses
 
-Four rows hold the free choices, which every build can use:
+The first four rows hold the board and the free choices, which every build can use:
 
-- **Form**: the shape of the keyboard.
+- **Board**: what the build is made on, the plain keyboard or a whole keyboard you own. **Shape**, under it, is how the keys are set out.
 - **Legends**: where the letters sit on each key, how big they are, and whether Shift marks show.
 - **Switches**: how a key goes down, {{ keyboardsGuide.feels }}, and how deep, {{ keyboardsGuide.depths }}.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
@@ -34,11 +34,11 @@ Under **Parts**, a build can also wear {{ keyboardsGuide.partNames }}. Each is a
 
 ### Which choice wins
 
-What a build chooses wins over the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, and the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} wins over the plain one. Where a build chooses nothing, the keyboard follows your [Keyboard settings](/settings/keyboard/). See [Keyboards you own](/guide/keyboards-you-own/).
+A part a build wears wins over its board, so walnut on a 75 percent keyboard is a walnut case. The board wins over the plain keyboard. Where a build chooses nothing, the keyboard follows your [Keyboard settings](/settings/keyboard/). See [Keyboards you own](/guide/keyboards-you-own/).
 
 ### The Fn key
 
-The workbench draws a key called Fn. Hold it, or turn on **Show the settings keys** under Lights, and the number keys 1 to 8 turn the light dimmer or brighter, step to the light before or after, turn the volume down or up, and turn the sound off or on. They work in the workbench only, never while you type a test. A 75 percent keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} adds a knob that turns the volume.
+The workbench draws a key called Fn. Hold it, or turn on **Show the settings keys** under Lights, and the number keys 1 to 8 turn the light dimmer or brighter, step to the light before or after, turn the volume down or up, and turn the sound off or on. They work in the workbench only, never while you type a test. A build on a 75 percent board adds a knob that turns the volume.
 
 ### Keeping it still
 

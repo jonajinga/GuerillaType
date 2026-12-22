@@ -417,6 +417,8 @@ export const PAGES = [
  *             { press, opens }  press the control, then wait for what
  *                               it opens; each of these is one level
  *             { run: true }     type the test to its end
+ *             { comes }         wait for what the page opens by itself
+ *                               (the card before a new key); one level
  *   at      the sizes it is measured at, where the way in differs
  *
  * Borrowed from the gates that already reach these: check-bottom-bar
@@ -448,6 +450,10 @@ export const STATES = [
     at: { 390: { depth: 2, steps: [youTab, settingsWindow] }, 1440: { depth: 2, steps: [pictureMenu, settingsWindow] } } },
   { slug: "open-sound-window", name: "the Sound window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-sound",
     at: { 390: { depth: 2, steps: [youTab, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] }, 1440: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] } } },
+  /* The card before a lesson with new keys (viz/key-card.js), the first
+     lesson's, which says the most. The page opens it. */
+  { slug: "open-key-card", name: "the card before Lesson 1", url: "/practice/?lesson=81", builds: BOTH, scope: "#tt-key-card", test: true,
+    at: { 390: { depth: 1, steps: [{ comes: "#tt-key-card[open]" }] }, 1440: { depth: 1, steps: [{ comes: "#tt-key-card[open]" }] } } },
   /* Search: "/" and Ctrl K open it at once (release 371; from release
      200 "/" went by way of your picture's menu). */
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",

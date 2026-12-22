@@ -1,7 +1,7 @@
-/* The keyboard on your desk, under your hands (release 306, WQ7;
+/* Your board, under your hands (release 306, WQ7;
    plans/keyboards.md, "Where the keyboard shows").
 
-   The keyboard a person has put on the desk of their quarters skins the
+   The board of the build a person types on (keyboards/parts.js) skins the
    on-screen keyboard under the typing text. It is a skin of colors and
    not a second drawing: the live keyboard (viz/live-keyboard.js) keeps
    its own caps, in the layout the person types on (every layout, shape
@@ -33,8 +33,6 @@
    code itself loads only when the skin has to be worked out. */
 
 import { getActive } from "../profiles.js";
-import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
-import { placesOf } from "../engine/quarters.js";
 import { keyboardInfo, isKeyboardId } from "./draw.js";
 import { keepsPlain, resolveBuild, ALIVE_KINDS } from "./build.js";
 import { wornFor } from "./parts.js";
@@ -49,8 +47,8 @@ export const FINGER_TINTS = ["#c1413c", "#e58060", "#e3b873", "#b58900", "#85990
 /* WHAT THE KEYBOARD UNDER THE TYPING TEXT WEARS (release K5). Three
    things lay colors on it, and the nearer one wins: the parts the active
    build wears (keycaps, a case, an artisan key; keyboards/parts.js, only
-   while they are owned), then the keyboard on the desk of the quarters,
-   then the plain keyboard. "Use the plain keyboard" in Settings turns
+   while they are owned), then the build's board, then the
+   plain keyboard. "Use the plain keyboard" in Settings turns
    all of it off. A build that chose ink and paper keeps the desk's colors
    off, but still wears its parts. The profile is a part too, but it is
    drawn with the keys (viz/live-keyboard.js), not worn as colors. */
@@ -67,37 +65,35 @@ export function wantsPlain(p) {
 }
 const wearsLook = (p, build) => { const v = wornFor(p, build).values; return !!(v.keycaps || v.case || v.artisan || (v.profile && v.profile !== "low")); };
 
-/* What is worn now, or null for the plain keyboard: the desk's keyboard
-   (or "" for none), the parts that show as colors or a drawing, and an id
+/* What is worn now, or null for the plain keyboard: the board (or "" for
+   the plain one), the parts that show as colors or a drawing, and an id
    for the pair that is short enough for the first paint's check. */
 export function wearPlan(p = getActive(), build) {
   const prefs = (p && p.preferences) || {};
   if (prefs.plainKeyboard === true) return null;
   const v = wornFor(p, build).values;
   const ink = resolveBuild(prefs, build).keycaps === "ink" && !v.keycaps;
-  const deskId = ink ? "" : deskKeyboardId(p);
+  const deskId = ink || !isKeyboardId(v.board) ? "" : v.board;
   const look = { keycaps: v.keycaps || "", case: v.case || "", artisan: v.artisan || "" };
   if (!deskId && !look.keycaps && !look.case && !look.artisan) return null;
   const id = [deskId || "plain", look.keycaps, look.case, look.artisan].filter(Boolean).join("-");
   return { id, deskId, look };
 }
 
-/* The keyboard on the desk of this profile: the id, or "". The raw place
-   is looked at first, so a person with none pays for nothing more. */
-export function deskKeyboardId(p = getActive()) {
-  const raw = p && p.preferences && p.preferences.quarters && p.preferences.quarters.places && p.preferences.quarters.places.keyboard;
-  if (typeof raw !== "string" || !isKeyboardId(raw)) return "";
-  const mine = ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard");
-  return placesOf(p, mine, countryWorn(p)).keyboard || "";
+/* The board of a build (the active one by default): the id of a keyboard
+   the person owns, or "". */
+export function boardIdOf(p = getActive(), build) {
+  const id = wornFor(p, build).ids.board;
+  return id && isKeyboardId(id) ? id : "";
 }
 
-/* What is alive in the keyboard on the desk (release K8): "daylight",
-   "carriage" or "rhythm", or "" for none. It follows the desk's keyboard as
-   its colors do, and "Use the plain keyboard" turns it off with them. */
-export function aliveOf(p = getActive()) {
+/* What is alive in the board (release K8): "daylight", "carriage" or
+   "rhythm", or "" for none. It follows the board as its colors do, and "Use
+   the plain keyboard" turns it off with them. */
+export function aliveOf(p = getActive(), build) {
   const prefs = p && p.preferences;
   if (!prefs || prefs.plainKeyboard === true) return "";
-  const id = deskKeyboardId(p), info = id && keyboardInfo(id), a = info && info.def && info.def.alive;
+  const id = boardIdOf(p, build), info = id && keyboardInfo(id), a = info && info.def && info.def.alive;
   return ALIVE_KINDS.includes(a) ? a : "";
 }
 
@@ -223,12 +219,14 @@ export async function skinOf(p = getActive(), build) {
   return plan ? skinOfPlan(plan) : null;
 }
 /* The same from the parts alone, for a page that draws somebody else's build
-   (release K7, the public page): `v` is parts.js wornOf().values. No desk
-   keyboard lends its colors; the parts alone are worn. */
+   (release K7, the public page): `v` is parts.js wornOf().values, its board
+   among them ("" where the build chose ink and paper). A partner's board
+   must be known to the page first (keyboards/draw.js knowPartnerKeyboards). */
 export function skinOfValues(v) {
   const look = { keycaps: (v && v.keycaps) || "", case: (v && v.case) || "", artisan: (v && v.artisan) || "" };
-  if (!look.keycaps && !look.case && !look.artisan) return Promise.resolve(null);
-  return skinOfPlan({ id: ["plain", look.keycaps, look.case, look.artisan].filter(Boolean).join("-"), deskId: "", look });
+  const deskId = v && v.board && isKeyboardId(v.board) ? v.board : "";
+  if (!deskId && !look.keycaps && !look.case && !look.artisan) return Promise.resolve(null);
+  return skinOfPlan({ id: [deskId || "plain", look.keycaps, look.case, look.artisan].filter(Boolean).join("-"), deskId, look });
 }
 async function skinOfPlan(plan) {
   const info = plan.deskId && keyboardInfo(plan.deskId);

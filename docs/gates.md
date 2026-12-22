@@ -30,14 +30,16 @@ BASE_URL=http://127.0.0.1:8765 npm run voice
 - `--only=a,b` runs the named gates.
 - `--changed` runs the gates for the files that differ from `origin/main`, plus a core set (`CORE` in the file). It is the right run for a pull request, and the Changed check runs it on every pull request (`.github/workflows/checks.yml`). The Nightly run (`.github/workflows/nightly.yml`) runs the whole release run on main once a night. `--changed=HEAD~3` compares against another ref.
 - With neither, it is the release run: every gate. That is for changes that reach every page, such as a layout or the engine.
-- A gate that fails is run once more, alone. If it then passes, it is reported as flaky. A gate that fails twice fails the run. `typing-perf` and `quarters-perf` run alone because they time keystrokes and frames.
+- A gate that fails is run once more, alone. If it then passes, it is reported as flaky. A gate that fails twice fails the run. `typing-perf`, `quarters-perf` and `games-frames` run alone because they time keystrokes and frames.
 
-`gatesFor(files)` picks gates for `--changed` by rule: a changed `scripts/check-x.mjs` picks `x`; a whole-site input (`eleventy.config.js`, the layouts, `site.js`) picks every gate; any other file picks each gate whose source names that file's name or its page's path. So a gate says what it covers by naming the modules and pages it reads.
+`gatesFor(files)` picks gates for `--changed`: a changed `scripts/check-x.mjs` picks `x`; a whole-site input (`eleventy.config.js`, the layouts, `site.js`) picks every gate; `package.json` picks the gates whose commands changed. Any other file goes to `scripts/lib/pick-gates.mjs`, which picks each gate that names the file by its folder and name (`engine/metrics.js`), opens the page it builds, or imports it. So a gate says what it covers by naming the modules it reads by their path, and the pages it opens. If yours is about a file or a page that many gates use, such as `profiles.js` or the typing test, name it in the comment at the top: past a number, only that counts. `npm run gate-picker` holds the rules.
+`--shard=2/3` runs the second of three shares of the gates chosen. The Changed check runs each share on its own machine.
 
 ## Writing a gate
 
 1. Make `scripts/check-<name>.mjs` and add `"<name>": "node scripts/check-<name>.mjs"` to `package.json`.
 2. Start with a comment that says what the gate holds and why.
+   Wait for the thing itself, never for a time: `readUntil`, `settled` and `engineReady` in `scripts/lib/settled.mjs`.
 3. Print one line for each check, `PASS  <what is true>` or `FAIL  <what is wrong>`, with a short detail under a failure. See the `chk` helper at the top of `scripts/check-changelog.mjs` and `scripts/check-licenses.mjs`.
 4. End with `N passed, M failed`, and exit 1 if any failed, else 0.
 5. Make the failure say what to do next. Skip the browser half when `BASE_URL` is unset, and say so.

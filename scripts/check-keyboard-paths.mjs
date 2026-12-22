@@ -99,7 +99,7 @@ const active = (p) => p.evaluate(() => {
 
 for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mode=time&duration=30"]]) {
   console.log(`\n${label}: the typing input can always be left`);
-  for (const how of ["Escape", "Tab twice"]) {
+  for (const how of ["Escape", "Tab twice", "Shift+Tab twice, Shift let go between"]) {
     const ctx = await fresh();
     const p = await ctx.newPage();
     await p.goto(B + path, { waitUntil: "load" });
@@ -109,6 +109,9 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
     const start = await active(p);
     chk(start && start.id === "tt-input", `${label}: the typing input has focus on load (desktop)`, JSON.stringify(start));
     if (how === "Escape") { await p.keyboard.press("Escape"); await p.keyboard.press("Tab"); }
+    /* Each press takes Shift down and up again, as a hand does: Shift by
+       itself must not undo the first Tab. */
+    else if (how.startsWith("Shift")) { await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab"); }
     else { await p.keyboard.press("Tab"); await p.keyboard.press("Tab"); }
     const after = await active(p);
     /* During a test nothing may follow the input: the footer shows only
@@ -120,7 +123,7 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
       const all = [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")].filter((e) => e.tabIndex >= 0 && !e.disabled && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden");
       return !all.some((e) => e !== input && (input.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
     });
-    chk(after && after.id !== "tt-input" && (after.tag !== "BODY" || nothingAfter), `${label}: ${how} takes focus out to the next control, or out of the page when nothing follows`, JSON.stringify(after));
+    chk(after && after.id !== "tt-input" && (after.tag !== "BODY" || nothingAfter), `${label}: ${how} takes focus out to another control, or out of the page when nothing follows`, JSON.stringify(after));
     const ran = await p.evaluate(() => document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.state);
     chk(ran !== "running", `${label}: and leaving did not start a run`, String(ran));
     await ctx.close();

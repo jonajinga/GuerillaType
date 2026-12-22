@@ -7,6 +7,9 @@
    name), or one opened by Watch on a public profile or a leaderboard.
    Any other run names nobody, and this does nothing.
 
+   A rank is shown when the account service vouches for the run (release
+   612c; share/run-facts.js), and it is the service's own.
+
    The handle is checked against the shape every handle has before it is
    shown, and written as text. It links to the public page, /u/<handle>,
    only when that page is there: the page asks the account service for
@@ -30,11 +33,10 @@ import { setCodename } from "./rank-tag.js";
 import { friendStates, mountAddFriend, signedInHandle } from "./add-friend.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
-const rankOf = (label) => Number(label.dataset.rk) || null;
 
 /* Link the handle to the public page once the account service says the
    page is public. Any other answer, or none, leaves it as text. */
-async function linkWhenPublic(label, by) {
+async function linkWhenPublic(label, by, checked) {
   try {
     const { getPublicProfile } = await import("../net/api.js");
     const p = await getPublicProfile(by);
@@ -44,32 +46,29 @@ async function linkWhenPublic(label, by) {
     if (p.pic === "owner") fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, "owner", undefined, undefined, { patch: false });
     const a = document.createElement("a");
     a.href = "/u/" + encodeURIComponent(by);
-    /* The rank the account service knows, over the one the link carries. */
-    const rk = Number.isInteger(p.rankNo) ? p.rankNo : rankOf(label);
+    /* The rank the account service knows, for a run it vouches for. */
+    const rk = (await checked) && Number.isInteger(p.rankNo) ? p.rankNo : null;
     setCodename(a, by, rk);
     label.replaceChildren(a);
-    if (rk) fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk, undefined, { patch: false });
+    /* Drawn again with what they wear, which only the service can say. */
+    fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk, undefined, { patch: false });
   } catch { /* no page, or no answer: the handle stays as text */ }
 }
 
-export async function mountRunBy(by, pic, model) {
+export async function mountRunBy(by, pic, model, checked = false) {
   const box = document.getElementById("tt-shared-by");
   if (!box || !HANDLE_RE.test(String(by || ""))) return;
   const label = box.querySelector("[data-person-handle]");
-  /* Their rank, as the link carries it beside the codename (rk), until
-     the account service says otherwise (linkWhenPublic). */
-  const rk = model && Number.isInteger(model.rk) ? model.rk : null;
-  const name = setCodename(document.createElement("span"), by, rk);
+  const name = setCodename(document.createElement("span"), by, null);
   label.replaceChildren(name);
-  label.dataset.rk = rk ? String(rk) : "";
   label.dataset.pic = pic || "";
   /* Their picture, when the link carries one: it goes only where the
      handle goes. One the site cannot draw keeps the letter. */
   /* The rank and its insignia are written before the codename, so the
      picture has no patch (release 252: one insignia per person). */
-  fillDisc(box.querySelector("[data-person-disc]"), by, pic, rk, undefined, { patch: false });
+  fillDisc(box.querySelector("[data-person-disc]"), by, pic, null, undefined, { patch: false });
   box.hidden = false;
-  linkWhenPublic(label, by);
+  linkWhenPublic(label, by, checked);
   const follow = box.querySelector("[data-follow]");
   const note = box.querySelector("[data-follow-note]");
   const me = signedInHandle();

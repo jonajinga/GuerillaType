@@ -42,6 +42,7 @@
    Usage: node scripts/check-qualifying-runs.mjs
           BASE_URL=http://localhost:8765 node scripts/check-qualifying-runs.mjs */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -312,8 +313,7 @@ if (B && built && API) {
   }
   /* Type the text on screen at a human pace until the card shows. */
   async function typeRun(p, text) {
-    let seed = 11;
-    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const rnd = mulberry32(11);
     for (const ch of Array.from(text)) {
       if (await p.evaluate(() => document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.state === "done").catch(() => true)) break;
       await p.keyboard.type(ch);

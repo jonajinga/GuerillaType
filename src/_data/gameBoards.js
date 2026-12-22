@@ -22,7 +22,7 @@ export default games
     boards: g.modes
       .map((m) => ({ m, board: boardOfMode(g.id, m.id) }))
       .filter((x) => x.board)
-      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) }))
+      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.length ? { length: m.length } : {}), ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) }))
       /* A closed board last: the mode is no longer played, its scores can be read. */
       .concat(Object.keys(GAME_BOARDS).filter((id) => GAME_BOARDS[id].closed && GAME_BOARDS[id].game === g.id)
         .map((id) => ({ board: id, mode: GAME_BOARDS[id].mode, label: GAME_BOARDS[id].mode[0].toUpperCase() + GAME_BOARDS[id].mode.slice(1), closed: true }))),

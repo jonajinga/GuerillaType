@@ -21,7 +21,7 @@
 import { totalsOf, nextMilestone, breakdownText, pointsText, typedText, SERVICE_WINDOWS, SERVICE_WINDOW_NAMES } from "../engine/service.js";
 import { nextText } from "../stats/service-view.js";
 import { getActive } from "../profiles.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { ordinal } from "../lb/game-post.js";
 import { leftShort } from "../lb/reset-text.js";
 import { mountFindField, matchIndex } from "../lb/find-field.js";
@@ -105,7 +105,7 @@ function captionText(data) {
 function boardRow(e, mine) {
   const tr = document.createElement("tr");
   tr.dataset.handle = e.handle;
-  const who = cell("lb__who", codenameBits(e.handle, e.rankNo));
+  const who = cell("lb__who", codenameBits(e.handle, e.rankNo, PROVEN));
   if (mine) {
     tr.className = "is-me";
     tr.setAttribute("aria-current", "true");

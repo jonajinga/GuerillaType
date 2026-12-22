@@ -165,19 +165,29 @@ export async function renderCardSvg(src) {
 /* The run card (release 94): every run, at the size and in the theme
    chosen, with the handle and picture only when they are passed.
      src: { stats, text?, series?, unit?, handle?, pic?, url?,
-            size: "wide" | "square" | "story", theme: "light" | "dark" } */
-function runTree(src) {
+            size: "wide" | "square" | "story", theme: "light" | "dark",
+            worn?: what the picture wears, as ids } */
+async function runTree(src) {
   const model = validate(String((src && src.stats) || ""));
   if (!model) throw new Error("local-card: these numbers do not validate");
   const size = SIZES[src.size] ? src.size : "wide";
-  return { tree: runCard(model, { ...src, size }), ...SIZES[size] };
+  /* What is worn loads only its own drawings, and only when worn. */
+  let dress = null;
+  if (Array.isArray(src.worn) && src.worn.length) {
+    try {
+      const lazy = await import("../og/outfit-lazy.js");
+      await lazy.loadDepotItems(src.worn);
+      dress = (look) => lazy.outfitSvgLoaded({ ...look, worn: src.worn, seed: "rc" });
+    } catch { dress = null; }
+  }
+  return { tree: runCard(model, { ...src, size, dress }), ...SIZES[size] };
 }
 export async function renderRunSvg(src) {
-  const { tree, width, height } = runTree(src);
+  const { tree, width, height } = await runTree(src);
   return ensure().renderTreeSvg(tree, width, height);
 }
 export async function renderRunPng(src) {
-  const { tree, width, height } = runTree(src);
+  const { tree, width, height } = await runTree(src);
   const bytes = await ensure().renderTreePng(tree, width, height);
   if (!bytes || bytes.length < 8) throw new Error("local-card: empty render");
   return new Blob([bytes], { type: "image/png" });

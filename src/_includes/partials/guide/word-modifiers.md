@@ -17,18 +17,17 @@ A quote, a dialogue passage, and a dictionary entry keep their own words, so a w
 
 The word filter still reads every word a modifier makes from a word list, in that list's language. Backward, Made-up words, Letters shifted by 13, and Random letters make words the list never had, so each new word is checked, and a word the filter would remove is drawn again.
 
-### Choose the letter, and the lists
+### Choose the letter
 
-Two modifiers take a choice, shown under the switch once it is on and in [Typing test](/settings/typing-test/), under Modifiers.
+**A letter held back** leaves out every word that uses the letter you pick in **[Letter held back](/settings/typing-test/#pref-modLetter)**, with or without an accent: holding back `e` takes `é` and `ë` with it. The choice shows under the switch once it is on, and in [Typing test](/settings/typing-test/), under Modifiers. It starts at `e`.
 
-- **A letter held back** leaves out every word that uses the letter you pick in **[Letter held back](/settings/typing-test/#pref-modLetter)**, with or without an accent: holding back `e` takes `é` and `ë` with it. It starts at `e`.
-- **Mixed languages** takes two to four word lists, in **[Mixed languages, list 1](/settings/typing-test/#pref-modList1)**, **[list 2](/settings/typing-test/#pref-modList2)**, **[list 3](/settings/typing-test/#pref-modList3)**, and **[list 4](/settings/typing-test/#pref-modList4)**. It starts with English 1k, Spanish 1k, French 1k, and German 1k. Each round gives one word from each list in a shuffled order, so every list is in the test, and no word comes up twice in a row. With fewer than two lists it does nothing.
+To mix languages in one test, choose several [word lists](/guide/word-lists/) at once. It was a modifier named Mixed languages, and the lists you had in it are now your word list.
 
 ### Words made from chance
 
 Random letters, Random symbols, Random characters, Binary, Hexadecimal, IPv4 addresses, IPv6 addresses, and Arrow keys each make every word of the test, so no word can be typed from memory. Arrow keys are typed with the four arrow keys. The case and letter modifiers still apply to these words: Random capitals, All capitals, Alternating case, Backward, Letters shifted by 13, and Every letter twice. The Punctuation and Numbers switches add nothing to them.
 
-Only one modifier that makes the words can be on. These cannot be on together: Random letters, Random symbols, Random characters, Binary, Hexadecimal, IPv4 addresses, IPv6 addresses, Arrow keys, Weak keys, Common words more often, Poems, and Wikipedia. None of them goes with Made-up words, Mixed languages, or A letter held back.
+Only one modifier that makes the words can be on. These cannot be on together: Random letters, Random symbols, Random characters, Binary, Hexadecimal, IPv4 addresses, IPv6 addresses, Arrow keys, Weak keys, Common words more often, Poems, and Wikipedia. None of them goes with Made-up words or A letter held back.
 
 ### Poems and Wikipedia
 

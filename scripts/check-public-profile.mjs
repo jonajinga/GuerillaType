@@ -334,7 +334,7 @@ console.log("\n## A1. The build a profile carries (release K7)");
   const pb = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/public-build.js")).href);
   const pt = await import(pathToFileURL(join(ROOT, "src/assets/js/keyboards/parts.js")).href);
   const prefs = { keyboard: { active: "b2", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }, { id: "b2", name: "Sprint", parts: ["keyboard-caps-navy", "keyboard-case-silver", "keyboard-voice-deep"], settings: { feel: "clicky", form: "split" } }] } };
-  const got = pb.publicBuildOf(prefs, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.partOf);
+  const got = pb.publicBuildOf(prefs.keyboard, new Set(["keyboard-caps-navy", "keyboard-voice-deep"]), pt.pieceOf);
   chk(JSON.stringify(got) === JSON.stringify({ name: "Sprint", settings: { form: "split", feel: "clicky" }, parts: ["keyboard-caps-navy", "keyboard-voice-deep"] }), "only the active build, with only the parts the person owns", JSON.stringify(got));
   chk(pb.publicBuildOf({}, new Set(), pt.partOf) === null, "a person who has made no build shows none");
   chk(pb.cleanPublicBuild({ name: "Typed by hand", settings: {}, parts: [] }, pt.partOf) === null, "a name that is not on the site's list is no build: nothing typed can show");
@@ -549,17 +549,35 @@ try {
      opens on, for the places in G3 (release 36). */
   const { periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
   const insWeek = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
-    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345)`]);
-  chk(insWeek.status === 0, "and on this week's board", (insWeek.stderr || "").slice(-200));
+    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345);
+     INSERT INTO kept_ranks (user_id, rank_no, updated_at, proven_no) VALUES ('${userId}', 6, '${new Date().toISOString()}', 6) ON CONFLICT (user_id) DO UPDATE SET rank_no = 6, proven_no = 6`]);
+  chk(insWeek.status === 0, "and on this week's board, with the rank the account keeps", (insWeek.stderr || "").slice(-200));
   await sleep(300);
   const withV = await (await fetch(`${API}/u/${handle}`)).json();
   chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
+  /* Show my best runs, off (release 612a): neither kind of best run is in
+     the answer, nor the address of one, and the board keeps its entry. */
+  {
+    const setRecords = (on) => page.evaluate(async ([a, on]) => {
+      const p = await import("/assets/js/sync/publish.js"), s = await import("/assets/js/auth/session.js");
+      const me = s.readSession().user, st = p.readPublic(me.id), sum = p.summaryFor(st.profileId);
+      sum.show = { ...sum.show, records: on };
+      const r = await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId: st.profileId, summary: sum }) });
+      return r.status;
+    }, [API, on]);
+    chk((await setRecords(false)) === 200, "the page is saved with Show my best runs off");
+    const off = await (await fetch(`${API}/u/${handle}`)).json();
+    chk(JSON.stringify(off.verified) === "{}" && JSON.stringify(off.summary.bests) === "{}" && !/88\.5|\/proof\//.test(JSON.stringify({ ...off, ranks: null, placesOver: null })), "off, the page's answer has no best run of either kind, nor the address of one", JSON.stringify([off.verified, off.summary.bests]));
+    const lb = await (await fetch(`${API}/lb/time-60`)).json();
+    chk(JSON.stringify(lb).includes("88.5"), "and the leaderboard keeps the entry", JSON.stringify(lb).slice(0, 200));
+    chk((await setRecords(true)) === 200, "and it is turned on again");
+  }
 
   /* ---- E ---- */
   console.log("\n## E. The page, as production serves it, to a visitor with no session");
   const fnOut = await runFunction(`/u/${handle}`);
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
-  /* Level 13 published: Marksman, before the codename (ranks). */
+  /* Marksman, the rank the account keeps, before the codename (ranks). */
   chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
   chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
@@ -1198,15 +1216,20 @@ try {
   console.log("\n## G5. The build on the page, and Play (release K7)");
   /* The owner has made a build, owns one of its two parts, and a made-up id
      rides in the list. Show my keyboard is on from the start. */
-  const BUILD = { id: "b1", name: "Evening", parts: ["keyboard-caps-olive", "keyboard-case-walnut", "keyboard-nothing"], settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } } };
+  const BUILD = { id: "b1", name: "Evening", parts: ["keyboard-caps-olive", "keyboard-form-75", "keyboard-case-walnut", "keyboard-nothing"], settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } } };
   await page.goto(B + "/stats/", { waitUntil: "load" });
   await page.waitForTimeout(1200);
   await page.evaluate(([b]) => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles"));
     ps[0].preferences = { ...(ps[0].preferences || {}), keyboard: { active: b.id, builds: [b] } };
-    ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" } } };
+    ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" }, "keyboard-form-75": { at: "2026-11-01T00:00:00.000Z" } } };
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   }, [BUILD]);
+  /* The account holds the two, as it does once they are bought: its first
+     count went with an earlier sync (social/hand-over.js). */
+  const insParts = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+    ["keyboard-caps-olive", "keyboard-form-75"].map((id) => `INSERT OR IGNORE INTO trade_holdings (user_id, item, serial, got_at, how) VALUES ('${userId}', '${id}', NULL, '2026-11-01T00:00:00.000Z', 'buy')`).join("; ")]);
+  chk(insParts.status === 0, "the account holds the build's two parts", (insParts.stderr || "").slice(-200));
   const [buildPut] = await Promise.all([
     page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
     page.evaluate(() => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: [] } }))),
@@ -1214,9 +1237,9 @@ try {
   chk(buildPut.status() === 200, "a build made after the page was published republishes it", buildPut.status());
   await sleep(800);
   const withB = await (await fetch(`${API}/u/${handle}`)).json();
-  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive"] };
+  const wantBuild = { name: "Evening", settings: { feel: "tactile", light: { mode: "press" }, legend: { size: "large" } }, parts: ["keyboard-caps-olive", "keyboard-form-75"] };
   const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-  chk(canon(withB.summary.build) === canon(wantBuild), "the public summary carries the active build: its name, its choices and the parts it wears that the owner owns", JSON.stringify(withB.summary.build));
+  chk(canon(withB.summary.build) === canon(wantBuild), "the public summary carries the active build: its name, its choices, and its board and the parts it wears that the owner owns", JSON.stringify(withB.summary.build));
   chk(JSON.stringify(withB.summary.build).length < 1024, "well under 1 KB", JSON.stringify(withB.summary.build).length);
 
   /* A visitor, with the verified run given a proof, and the proof answered
@@ -1250,7 +1273,7 @@ try {
     const host = document.getElementById("tt-live-keyboard");
     const sec = document.getElementById("u-build");
     return {
-      shown: !sec.hidden, heading: document.getElementById("u-build-h").textContent, name: document.getElementById("u-build-name").textContent,
+      shown: !sec.hidden, heading: document.getElementById("u-build-h").textContent, name: document.getElementById("u-build-name").textContent, what: document.getElementById("u-build-what").textContent, sections: [...document.querySelectorAll('[data-u-part="keyboard"]')].filter((x) => !x.hidden).length,
       keys: document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length, feel: host.dataset.feel, legend: host.dataset.legendSize, skin: host.getAttribute("data-skin") || "",
       still: host.hasAttribute("data-still"), light: host.dataset.light,
       label: document.getElementById("u-build-fig").getAttribute("aria-label"),
@@ -1259,9 +1282,50 @@ try {
       typedHidden: document.getElementById("u-build-typed").hidden,
     };
   });
-  chk(built.shown && built.heading === "Workbench" && built.name === "Evening", "the build shows under a heading, with its name", JSON.stringify(seen));
+  chk(built.shown && built.heading === "Keyboard" && built.sections === 1 && built.name === "Evening" && built.what === "75 percent board, olive and sand keycaps.", "the keyboard is one section, with the build's name and what it is made of", JSON.stringify(built));
   chk(built.keys > 40 && built.feel === "tactile" && built.legend === "large" && /olive/.test(built.skin) && built.light === "press", "drawn as the owner built it: the keys, the feel, big legends, the olive caps they own and the light they chose", JSON.stringify(seen));
   chk(built.still, "in a still frame, until Play");
+  /* The colors, the flag and the figures as drawn (the profile's repairs, December 22, 2026). The page once lacked
+     the live keyboard's stylesheet, and every key was solid black with nothing here to see it. */
+  {
+    const flagged = patched.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, json, c) => a + JSON.stringify({ ...JSON.parse(json), flagCc: "fr", pic: "m:head:grin:teal" }).replace(/</g, "\\u003c") + c);
+    const look = async (theme, width, olive) => {
+      const cx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+      await cx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+      const pg = await cx.newPage();
+      const body = olive ? flagged : flagged.replace('"parts":["keyboard-caps-olive"]', '"parts":[]');
+      await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body }));
+      await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await pg.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
+      await pg.waitForSelector("#u-disc .disc__pole svg", { timeout: 5000 }).catch(() => {});
+      await pg.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await pg.waitForTimeout(400);
+      const r = await pg.evaluate(() => {
+        const lum = (c) => { const v = (c.match(/[\d.]+/g) || []).slice(0, 3).map((x) => { const y = Number(x) / 255; return y <= 0.04045 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+        const keys = [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key")].map((k) => [k.querySelector(".live-kb__cap"), k.querySelector(".live-kb__lbl")]).filter(([c, l]) => c && l && l.textContent.trim());
+        const worst = Math.min(...keys.map(([c, l]) => ratio(getComputedStyle(c).fill, getComputedStyle(l).fill)));
+        const pole = document.querySelector("#u-disc .disc__pole"), best = document.querySelector('[data-u="best"]');
+        const range = document.createRange(); range.selectNodeContents(best);
+        const tile = best.closest(".ap-tile").getBoundingClientRect(), num = range.getBoundingClientRect();
+        const dlg = document.getElementById("u-all-bests"); dlg.showModal();
+        const over = [dlg, ...dlg.querySelectorAll(".dialog__body")].map((e) => e.scrollWidth - e.clientWidth);
+        const cut = [...dlg.querySelectorAll("th, td")].filter((c) => c.getClientRects().length && c.getBoundingClientRect().right > dlg.getBoundingClientRect().right + 0.5).length;
+        return { keys: keys.length, worst: Math.round(worst * 10) / 10, cap: getComputedStyle(keys[0][0]).fill, clip: getComputedStyle(document.getElementById("u-disc")).overflowX, pole: !!pole && pole.getBoundingClientRect().width > 10, lines: range.getClientRects().length, best: best.textContent, inTile: num.right <= tile.right - 8, tints: document.documentElement.hasAttribute("data-finger-colors"), over: Math.max(...over), cut };
+      });
+      await cx.close();
+      return r;
+    };
+    const looks = await Promise.all([["light", 390, true], ["dark", 390, false], ["light", 1440, false], ["dark", 1440, true]].map(async (a) => [a, await look(...a)]));
+    for (const [[theme, width, olive], r] of looks) {
+      const where = `${theme}, ${width} px`;
+      chk(r.keys > 40 && r.worst >= 3 && (!olive || r.cap !== "rgb(0, 0, 0)"), `${where}: every key's legend stands out from its cap (3 to 1 or more), ${olive ? "in the olive caps" : "in the plain caps"}`, JSON.stringify(r));
+      chk(r.pole && r.clip === "visible", `${where}: the flag flies on its pole beside the picture, not clipped to the circle`, JSON.stringify(r));
+      chk(r.lines === 1 && r.inTile, `${where}: Best speed is on one line, inside its tile`, JSON.stringify(r));
+      chk(!r.tints, `${where}: the reader's own finger colors stay off somebody else's keyboard`);
+      chk(r.over <= 0 && r.cut === 0, `${where}: All best runs fits its sheet, with no column cut off`, JSON.stringify(r));
+    }
+  }
   chk(/Evening/.test(built.label) && /tactile/.test(built.label), "a screen reader is told which keyboard it is", built.label);
   chk(built.hear && built.play && !built.soundOn && built.typedHidden, "Hear it, Play and Sound with Play (off) are there, and nothing plays by itself", JSON.stringify(seen));
   chk(kJs.length === 1, "the drawing's code was fetched once, when the part came on screen", kJs.length);
@@ -1301,6 +1365,21 @@ try {
   const offB = await (await fetch(`${API}/u/${handle}`)).json();
   chk(offPut.status() === 200 && offB.summary.build === undefined && offB.summary.keyboard === undefined, "with Show my keyboard off, the build is not sent and not served", JSON.stringify(offB.summary.build));
   await page.evaluate(() => { const ps = JSON.parse(localStorage.getItem("tt:profiles")); delete ps[0].preferences.publicShow.keyboard; delete ps[0].preferences.keyboard; localStorage.setItem("tt:profiles", JSON.stringify(ps)); });
+
+  /* ---- G6 ---- */
+  console.log("\n## G6. The picture as it is dressed (December 22, 2026)");
+  {
+    const d = JSON.parse((/<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fnB.html) || [])[1] || "{}");
+    const page6 = fnB.html.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, json, c) => a + JSON.stringify({ ...d, pic: "m:head:grin:teal", worn: ["head-cap", "face-round", "cursor-pencil", "<b>"] }).replace(/</g, "\\u003c") + c);
+    const c6 = await browser.newContext({ serviceWorkers: "block" });
+    const p6 = await c6.newPage();
+    await p6.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: page6 }));
+    await p6.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+    await p6.waitForSelector("#u-disc [data-gear]", { timeout: 15000 }).catch(() => {});
+    const gear = await p6.evaluate(() => [...document.querySelectorAll("#u-disc [data-gear]")].map((g) => g.dataset.gear).sort().join());
+    chk(gear === "face-round,head-cap", "a visitor sees the person's picture in what the service says it wears, and nothing else", gear);
+    await c6.close();
+  }
 
   /* ---- H ---- */
   console.log("\n## H. Turning it off");

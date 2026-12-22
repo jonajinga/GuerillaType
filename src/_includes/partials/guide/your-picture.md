@@ -23,8 +23,8 @@ Under **More**, **A picture or a book cover** opens every background picture and
 
 ### Gear on your picture
 
-Under **More**, **Gear** opens [your items](/guide/your-cache/), where you put on what you own and take it off again. What you wear shows on your picture wherever it is drawn large. [GuerillaCoin](/guide/guerillacoin/) and the [Shop](/guide/supply-depot/) explain where gear comes from.
+Under **More**, **Gear** opens [your items](/guide/your-cache/), where you put on what you own and take it off again. What you wear shows on your picture at every size. [GuerillaCoin](/guide/guerillacoin/) and the [Shop](/guide/supply-depot/) explain where gear comes from.
 
 ### Who sees your picture
 
-{% if site.accounts.enabled %}Everyone who sees your codename sees it beside it: friends, people you race and duel, the leaderboards and your [public page](/you/page/). The runs you share carry it. Nobody you blocked, or who blocked you, sees it, and No picture shows the letter of your codename instead.{% else %}The runs you share carry it. It is kept with your profile in this browser.{% endif %}
+{% if site.accounts.enabled %}Everyone who sees your codename sees it beside it: friends, people you race and duel, the leaderboards and your [public page](/you/page/). The runs you share carry it. They see it with what it wears, while **Show what I wear** is on in [your items](/guide/your-cache/). Nobody you blocked, or who blocked you, sees it, and No picture shows the letter of your codename instead.{% else %}The runs you share carry it. It is kept with your profile in this browser.{% endif %}

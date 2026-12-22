@@ -19,6 +19,7 @@
 
 import { CODE_LISTS, RANKED_LANGS, boardFor, boardTest, isQuoteBoard, testHasLanguages } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
+import { FACT_BOARDS } from "../engine/ranked-facts/batches.js";
 import { boardName, hubName, hubBoardFor, boardLanguage, optionLabel } from "./boards.js";
 
 /* In the owner's order (December 1, 2026, "Boards, Redesigned"):
@@ -36,7 +37,7 @@ export const KINDS = Object.freeze([
   { id: "year", name: "Year", tests: ["year"], first: "year" },
   { id: "quotes", name: "Quotes", tests: ["quote-short", "quote-medium", "quote-long"], first: "quote-short" },
   { id: "dialogue", name: "Dialogue", tests: ["dialogue-short", "dialogue-medium", "dialogue-long"], first: "dialogue-short" },
-  { id: "longfacts", name: "Long facts", tests: ["fact-space-1"], first: "fact-space-1" },
+  { id: "longfacts", name: "Long facts", tests: FACT_BOARDS, first: FACT_BOARDS[0] },
   { id: "songs", name: "Songs", tests: ["song"], first: "song" },
   { id: "code", name: "Code", tests: CODE_LISTS.map((c) => `code-${c}`), first: `code-${CODE_LISTS[0]}` },
   { id: "games", name: "Games", link: true },

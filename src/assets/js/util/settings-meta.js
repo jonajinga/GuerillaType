@@ -67,6 +67,7 @@ export const DEFAULTS = {
   "pref-paceCaretTag": MARKUP,
   "pref-paceRepeat": false,
   "pref-crowdGhosts": true,
+  "pref-raceTrack": "lanes",
   "pref-helpButton": true,     // Ask the guide's button, in the build with accounts (plans/live-help.md, L1)
   "pref-askCoach": true,       // The coach's field on /coach/, in the build with accounts (plans/coach.md, section 5)
   "pref-breakReminder": "25",    // release 247: on, every 25 minutes of typing (the owner, November 30, 2026)
@@ -207,7 +208,6 @@ export const DEFAULTS = {
   "pref-mod-growing": false,
   "pref-mod-shrinking": false,
   "pref-mod-noLetter": false,
-  "pref-mod-mixed": false,
   "pref-mod-fade": false,
   "pref-mod-hideAhead": false,
   "pref-mod-oneWord": false,
@@ -256,10 +256,6 @@ export const DEFAULTS = {
   "pref-modAhead": "1",
   "pref-modReadAhead": "1",
   "pref-modLetter": "e",
-  "pref-modList1": "en-1k",
-  "pref-modList2": "es-1k",
-  "pref-modList3": "fr-1k",
-  "pref-modList4": "de-1k",
   "pref-modLayout1": "qwerty",
   "pref-modLayout2": "dvorak",
   "pref-modLayout3": "colemak",
@@ -419,6 +415,7 @@ export const KEYWORDS = {
   "pref-helpButton": "help guide ask question chat button bottom corner gorilla answer",
   "pref-askCoach": "coach ask question answer stats summary privacy field model advice",
   "pref-crowdGhosts": "ghosts crowd daily text faint cursors earlier runs race",
+  "pref-raceTrack": "race track lanes strip live duel racers progress bar",
   "pref-breakReminder": "break breaks rest stretch stretches pause eyes reminder wrists",
   "pref-smoothLines": "scroll smooth lines slide",
   "pref-highlightWord": "highlight current word next words band ahead",
@@ -480,7 +477,6 @@ export const KEYWORDS = {
   "pref-mod-growing": "ascending length longer",
   "pref-mod-shrinking": "descending length shorter",
   "pref-mod-noLetter": "without letter lipogram key held back skip",
-  "pref-mod-mixed": "polyglot languages mix multilingual",
   "pref-mod-fade": "fade disappear typed",
   "pref-mod-hideAhead": "plus one plus two hide next words",
   "pref-mod-oneWord": "single word plus zero",
