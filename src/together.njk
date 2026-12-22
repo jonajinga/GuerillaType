@@ -3,7 +3,7 @@
   layout: "layouts/base.njk",
   title: "Play together",
   description: "Two typing games to play together: Boss raid, two to four against five bosses, and Tug of War, two sides on one rope.",
-  pageSlug: "together",
+  pageSlug: "play-together",
   hideBreadcrumbs: true,
   hidePageHeader: true,
   noGift: true,
@@ -19,7 +19,7 @@
     Built only with accounts, and only once rooms are
     open (site.playRooms), since a room is the account service's. The
     round is drawn by games/boss.js, the seat is together/raid-seat.js,
-    and pages/together-page.js holds the lobby, the arena and the end.
+    and pages/play-together-page.js holds the lobby, the arena and the end.
     The arena's ids are the game shell's (partials/game-shell.njk), so
     the games' own styles and boss.js serve here unchanged. -#}
 <div class="gx tg" id="tg" data-state="start">
@@ -110,5 +110,5 @@
   </section>
 </div>
 <script type="application/json" id="tg-abouts">{ "raid": { "line": "Beat the five bosses together, before all of you are down at once.", "href": "{{ 'boss-raid' | guideHref }}" }, "tug": { "line": "Pull the rope over your line twice before they pull it over theirs.", "href": "{{ 'tug-of-war' | guideHref }}" } }</script>
-<script type="module" src="/assets/js/pages/together-page.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/pages/play-together-page.js?v={{ cssVersion }}"></script>
 {%- endif %}
