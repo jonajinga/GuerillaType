@@ -106,6 +106,18 @@ The owner, today: the medical words were 203, "surely we could come up with THOU
 
 ## Release 651: Keep the Fire (2026-12-22)
 
+## Release tba: the games page, one link for each game (2026-12-22)
+
+The owner's choice of December 22, 2026, of two drawings.
+
+- /games/: each tile is one link with the game's picture, name and best. The modes are the tabs of the game's own first screen, where they always stood. With a link for every mode, ten games made 48 controls on a computer's first screen; now there are 19, and 60 words at 390 px where there were 101.
+- The search has an entry for each mode after a game's first ("Ciphers, Sprint"), since only this page linked to them. The site map lists the games, as before.
+- Everything in Compete names Games once and no game, so it does not grow with every game. Its Find field still answers to each game's name.
+- Signed in, your place on a game's boards is words on the tile, not a link of its own.
+- The ceilings of both pages are lowered to what they now measure.
+
+## Release tba: Keep the Fire (2026-12-22)
+
 G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
 
 - A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
