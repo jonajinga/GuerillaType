@@ -10,6 +10,9 @@
   box-sizing:border-box;
 }
 .live-kb[hidden]{display:none}
+/* Shown by a lesson that teaches the keys, not by the setting: small
+   enough on a computer that the hands under it are in view too. */
+@media (min-width:768px){.live-kb[data-lesson]{max-width:560px;padding:var(--space-3)}}
 /* --kb-scale: Settings > Visual aids > Keyboard size, a fraction of the
    full width (live-keyboard.js setKeyboardSize; the inline script in
    typing-shell.njk sets it before the first paint, so the keyboard's
@@ -462,3 +465,29 @@
 /* A picture of the keyboard is made from its colors at rest (release K7,
    keyboards/picture.js), so no transition is part-way when they are read. */
 .live-kb[data-snap] *{transition:none !important}
+
+/* The card before a lesson with new keys (viz/key-card.js): the dialog's
+   frame, with a keyboard over a few lines and one button. The home keys
+   are outlined and the new ones filled, so neither is told by color
+   alone. */
+.key-card{width:min(34rem, 92vw)}
+.key-card__kb{display:block;width:100%;height:auto;margin:0 0 var(--space-3)}
+.key-card__cap{fill:var(--bg-2);stroke:var(--rule-soft);stroke-width:1.5}
+.key-card__lbl{font-family:var(--font-sans);font-size:26px;font-weight:var(--fw-medium);fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.key-card__lbl--word{font-size:20px}
+.key-card__bump{fill:var(--fg-0)}
+[data-key-card="home"] .key-card__cap{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:3}
+[data-key-card="home"] .key-card__lbl{fill:var(--fg-0)}
+[data-key-card="new"] .key-card__cap{fill:var(--fg-0);stroke:var(--fg-0);stroke-width:3}
+[data-key-card="new"] .key-card__lbl{fill:var(--bg-0);font-weight:var(--fw-bold)}
+[data-key-card="new"] .key-card__bump{fill:var(--bg-0)}
+.key-card__lines{display:grid;gap:var(--space-2);margin:0 0 var(--space-4);padding:0;list-style:none;line-height:1.5}
+.key-card__start{width:100%}
+@media (max-width:639.98px){.key-card{width:100%}}
+@media (forced-colors:active){
+  .key-card__cap{fill:Canvas;stroke:GrayText}
+  .key-card__lbl{fill:CanvasText}
+  [data-key-card="home"] .key-card__cap{stroke:CanvasText}
+  [data-key-card="new"] .key-card__cap{fill:Highlight;stroke:Highlight}
+  [data-key-card="new"] .key-card__lbl{fill:HighlightText}
+}

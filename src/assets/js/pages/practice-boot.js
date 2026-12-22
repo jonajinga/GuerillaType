@@ -84,7 +84,7 @@ import { blankLetters, heatLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
-import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
+import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
@@ -4302,12 +4302,13 @@ function startEngine(target) {
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
-  if (prefs.showVirtualKeyboard && !typingKb) {
+  if ((prefs.showVirtualKeyboard || lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId })) && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard), with the
        active build's form and legends over them (keyboards/build.js). */
     const worn = wornFor(freshProfile);
     const look = buildLook(prefs, keyboardLook(prefs), undefined, worn);
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
+    document.getElementById("tt-live-keyboard")?.toggleAttribute("data-lesson", !prefs.showVirtualKeyboard);
     /* What it lights and how a key feels (the build, where it chose, and
        Settings > Keyboard where it did not), and how wide it is. Calm or
        Effects says which lights play during the run, and Heat reads the
@@ -4355,6 +4356,7 @@ function startEngine(target) {
   } else {
     showHandGuide(false);
   }
+  offerKeyCard(typingKb);
   if (prefs.showTicker) {
     mountLiveTicker();
     showLiveTicker(true);
@@ -8497,7 +8499,7 @@ function cycleStep() {
     mountVirtualKeyboard({ ...typingKbOpts, layout: next });
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
-  } else if (pr.showVirtualKeyboard) {
+  } else if (pr.showVirtualKeyboard || lessonKeyboardWanted(pr.handGuide, { mode: state.mode, lessonId: state.lessonId })) {
     const wornNow = wornFor(getActive() || profile);
     mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornNow));
     if (resolveBuild(pr, undefined, wornNow).light.mode === "heat") setKeyboardHeat(heatLetters(getActive() || profile, drawnLayout(pr, next)));
@@ -8679,6 +8681,24 @@ function writeFirstTest() {
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
+}
+
+/* The card before a lesson that brings in new keys (viz/key-card.js):
+   where the hands rest, the finger for each new key, and a keyboard. For
+   a lesson not passed yet, once a visit, where the hand guide shows, and
+   never over a run that has begun. Its code is asked for only then. */
+const cardsShown = new Set();
+function offerKeyCard(typingKb) {
+  const lesson = state.mode === "lesson" ? state._lesson : null;
+  const id = state.lessonId;
+  if (!lesson || !lesson.nk || typingKb || cardsShown.has(id) || getLessonBest(id)) return;
+  if (!lessonKeyboardWanted(((getActive() || profile).preferences || {}).handGuide, { mode: "lesson", lessonId: id }) || !Letters.courseTypes(state.layout)) return;
+  const mine = engine;
+  const untyped = () => engine === mine && stage.dataset.state === "ready" && !mine.totalKeystrokes;
+  import("../viz/key-card.js").then((m) => {
+    if (!untyped()) return;
+    if (m.openKeyCard({ keys: lesson.nk, first: lesson.n === 1, layoutId: runLayout(), start: () => { if (engine && engine.capture) engine.capture.focus(); } })) cardsShown.add(id);
+  }).catch((err) => console.warn("[lesson]", err));
 }
 
 /* The keyboard's drawing box depends on the layout (an ISO board, the

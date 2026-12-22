@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA: a card before a new key (2026-12-22)
+
+- viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.
+- The on-screen keyboard shows in those same lessons with the hands, whatever its own setting says, and is drawn 560 px wide there on a computer, so the hands under it stay in view (lessonKeyboardWanted; the early script keeps its room from the first paint).
+- Gates: check-hand-guide holds the card at 390 and 1440 px in both themes. gate-browser.mjs presses Start for every gate that only means to type a lesson, unless it calls keyCardAsBuilt(). check-calm measures the card as a page of its own.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

@@ -134,7 +134,8 @@ if (!BASE) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("./lib/gate-browser.mjs");
+const { chromium, keyCardAsBuilt } = await import("./lib/gate-browser.mjs");
+keyCardAsBuilt();
 const { findsSetting } = await import("./lib/settings-pages.mjs");
 const browser = await chromium.launch();
 /* Held for release 17 (src/_data/held.js): until then, a first lesson
@@ -260,6 +261,66 @@ console.log("B. The hands on the practice page");
   }
   chk(found && found.motion === "still" && found.lit === found.finger && (found.transform === "none" || /matrix\(1, 0, 0, 1, 0, 0\)/.test(found.transform)), "with reduced motion the finger is lit and does not move", JSON.stringify(found));
   await ctx2.close();
+
+  /* The card before a new key, and the keyboard beside the hands. */
+  console.log("\nThe card before a lesson with new keys");
+  for (const [w, h, dark] of [[390, 844, false], [1440, 900, true]]) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 640, hasTouch: w < 640, serviceWorkers: "block" });
+    await c.addInitScript((d) => { if (d) localStorage.setItem("tt:theme", "dark"); }, dark);
+    const q = await newPage(c);
+    const at = `${w}px${dark ? " dark" : ""}`;
+    const openLesson = async (id) => { await q.goto(`${BASE}/practice/?lesson=${id}`, { waitUntil: "load" }); await ready(q); await q.waitForSelector("#tt-key-card[open]", { timeout: 6000 }).catch(() => {}); await q.waitForTimeout(300); };
+    const seen = () => q.evaluate(() => {
+      const d = document.getElementById("tt-key-card"), r = (e) => e.getBoundingClientRect();
+      const kb = document.getElementById("tt-live-keyboard");
+      if (!d) return { open: false, kb: !!kb && !kb.hidden };
+      const lum = (v) => { const [a, b, g] = v.match(/[\d.]+/g).map(Number).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * a + 0.7152 * b + 0.0722 * g; };
+      const worst = Math.min(...[...d.querySelectorAll("svg g")].filter((g) => g.querySelector("text")).map((g) => { const a = lum(getComputedStyle(g.querySelector("text")).fill), b = lum(getComputedStyle(g.querySelector("rect")).fill); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }));
+      return {
+        open: d.open, title: d.querySelector("h2").textContent, text: d.querySelector("ul").textContent, focus: document.activeElement.textContent.trim(),
+        filled: [...d.querySelectorAll('[data-key-card="new"] text')].map((t) => t.textContent).join(""), home: [...d.querySelectorAll('[data-key-card="home"] text')].map((t) => t.textContent).join(" "), bumps: d.querySelectorAll(".key-card__bump").length,
+        small: [...d.querySelectorAll("button")].filter((b) => r(b).width < 43.5 || r(b).height < 43.5).length, whole: d.scrollHeight <= d.clientHeight + 1 && r(d).top >= 0 && r(d).bottom <= innerHeight + 1 && d.scrollWidth <= d.clientWidth,
+        worst: Math.round(worst * 10) / 10, kb: !!kb && !kb.hidden, sideways: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    await openLesson(81);
+    let k = await seen();
+    chk(k.open && k.title === "Where your hands go" && /home keys/.test(k.text) && /bumps/.test(k.text) && /thumbs over Space/.test(k.text) && /Press it with your left index finger/.test(k.text), `${at}: Lesson 1 opens on the home position, the bumps, the thumbs and the finger for F`, JSON.stringify([k.title, k.text]));
+    chk(k.filled === "F" && k.home === "A S D J K L ; Space" && k.bumps === 2, `${at}: its keyboard fills F, outlines the home keys and Space, and draws both bumps`, JSON.stringify([k.filled, k.home, k.bumps]));
+    chk(k.focus === "Start" && !k.small && k.whole && k.worst >= 4.5 && k.sideways <= 0, `${at}: Start has focus, each button is 44 px, nothing is cut, and every key reads at 4.5 to 1`, JSON.stringify(k));
+    chk(k.kb, `${at}: and the on-screen keyboard is under the text`);
+    /* A letter closes it and counts. */
+    await q.keyboard.type("f f", { delay: 90 });
+    const typed = await q.evaluate(() => ({ card: !!document.getElementById("tt-key-card"), cursor: window.__tt.cursor, state: document.getElementById("tt-stage").dataset.state }));
+    chk(!typed.card && typed.cursor === 3 && typed.state === "running", `${at}: a letter closes the card and counts in the test`, JSON.stringify(typed));
+    /* Start gives the text the keyboard, and a restart shows no card. */
+    await openLesson(4);
+    k = await seen();
+    chk(k.title === "New keys: E and I" && k.filled === "EI" && /left middle finger/.test(k.text) && /right middle finger/.test(k.text) && !/bumps/.test(k.text), `${at}: a later lesson names its new keys and their fingers alone`, JSON.stringify([k.title, k.text, k.filled]));
+    await q.keyboard.press("Enter");
+    await q.waitForTimeout(400);
+    chk(await q.evaluate(() => !document.getElementById("tt-key-card") && document.activeElement.id === "tt-input"), `${at}: Enter presses Start, and the text has the keyboard`);
+    await q.evaluate(() => window.ttRestart());
+    await ready(q);
+    await q.waitForTimeout(500);
+    chk(!(await seen()).open, `${at}: a restart does not show it again`);
+    /* No new key, a passed lesson, the hand guide off: no card. */
+    await q.goto(`${BASE}/practice/?lesson=83`, { waitUntil: "load" }); await ready(q); await q.waitForTimeout(900);
+    chk(!(await seen()).open, `${at}: a lesson with no new key has none`);
+    await q.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.lessonBests = { 81: { wpm: 30, acc: 99, at: "2026-12-01T00:00:00Z" } }; return x; }); });
+    await q.goto(`${BASE}/practice/?lesson=81`, { waitUntil: "load" }); await ready(q); await q.waitForTimeout(900);
+    chk(!(await seen()).open, `${at}: nor has a lesson already passed`);
+    await setPrefs(q, { handGuide: "off" });
+    await q.goto(`${BASE}/practice/?lesson=82`, { waitUntil: "load" }); await ready(q); await q.waitForTimeout(900);
+    k = await seen();
+    chk(!k.open && !k.kb, `${at}: with Hand guide off there is no card and no keyboard`, JSON.stringify(k));
+    /* On Dvorak the card follows the hands, not the letters. */
+    await setPrefs(q, { handGuide: "lessons" }, { layout: "dvorak" });
+    await openLesson(82);
+    k = await seen();
+    chk(k.title === "New key: J" && /left index finger|right index finger|left middle finger|left ring finger/.test(k.text) && k.home.startsWith("A O E U"), `${at}: on Dvorak it is drawn with that layout's keys and fingers`, JSON.stringify([k.home, k.text]));
+    await c.close();
+  }
 
   const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p3 = await newPage(ctx3);

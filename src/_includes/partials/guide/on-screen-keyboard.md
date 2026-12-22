@@ -1,6 +1,6 @@
 ## The on-screen keyboard
 
-The on-screen keyboard is a drawing of a keyboard under the text that marks the next key to press. It starts off, and you turn it on under [On-screen keyboard](/settings/keyboard/#pref-showVirtualKeyboard) in Settings, Keyboard, not in the test bar. Use it for the first weeks, then turn it off again so your eyes stay on the text.
+The on-screen keyboard is a drawing of a keyboard under the text that marks the next key to press. It shows by itself in the lessons that teach the keys, with [the hand guide](/guide/the-hand-guide/). Anywhere else it starts off, and you turn it on under [On-screen keyboard](/settings/keyboard/#pref-showVirtualKeyboard) in Settings, Keyboard, not in the test bar. Use it for the first weeks, then turn it off again so your eyes stay on the text.
 
 ### What it shows
 
