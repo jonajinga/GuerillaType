@@ -23,6 +23,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA: your public page keeps to its switches (2026-12-22)
+
+- A new part, "level" (engine/public-summary.js, SHOW_PARTS; profile/routes.ts): Show my level and streak covers the level, its measured speed and the streak. Off, the browser does not send them and the service drops them if they come. A page kept from before says nothing of the part, and shows them.
+- With Show my achievements off, the count goes with the list: it was sent and drawn whatever the switch said.
+- /u/ draws no tile and no row for a figure it was not sent. The link preview (lib/og/u-meta.js) speaks of practice numbers only when it holds one.
+- The privacy page said that nobody you blocked sees your picture. A page that opens without an account cannot tell who is looking, so it now names the places a block covers and the ones it does not. The guide says the same of the public page.
+- Gates: public-profile turns every part off and reads the answer and the preview; xp and the service's tests hold the new part; share-copy pins the new sentence.
+
 ## Release (to be numbered): Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.

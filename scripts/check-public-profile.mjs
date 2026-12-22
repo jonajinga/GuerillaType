@@ -222,6 +222,9 @@ const um = await mod("lib/og/u-meta.js");
   chk(/^Level 4 on QWERTY \(US\) in Cyrillic · /.test(cyr.description) && /^Level 4 on Russian \(ЙЦУКЕН\) · /.test(cyrOwn.description) && !/Level/.test(odd.description), "a level in Cyrillic letters says so, unless the layout is a Cyrillic one; an unknown alphabet is no level", `${cyr.description} | ${cyrOwn.description}`);
   const strange = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "<b>evil</b>", input: "keyboard" } } }, {});
   chk(!/Level|evil/.test(strange.description), "a layout not on the site's list is no level at all", strange.description);
+  /* Every switch off (December 22, 2026): the preview says no number, and nothing about numbers. */
+  const quiet = um.uMeta({ ...sample, summary: { bests: {}, activity: {}, show: {} } }, {}), bare = um.uMeta({ ...sample, badges: [], summary: { bests: {}, activity: {}, show: {} } }, {});
+  chk(quiet.description === "Early adopter. A public typing profile on GuerillaType." && bare.description === "A public typing profile on GuerillaType.", "with every part turned off, the preview holds no number and speaks of none", `${quiet.description} | ${bare.description}`);
   chk(m.url === "https://example.test/u/AmberFox123" && m.image === "https://example.test/assets/img/og-default.png", "absolute url and image");
   const v = um.uMeta({ ...sample, verified: { "time-60": { wpm: 90.4 } } }, {});
   chk(/best 90\.40 wpm \(60 s, verified\)/.test(v.description), "a verified 60-second run is the headline, and says so", v.description);
@@ -342,8 +345,8 @@ console.log("\n## A1. The build a profile carries (release K7)");
 }
 
 console.log("\n## A0. Every part starts on (23 November 2026)");
-chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 10, "a profile that never chose shows every part", JSON.stringify(showOf({})));
-chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
+chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 11, "a profile that never chose shows every part", JSON.stringify(showOf({})));
+chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ level: true, records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -477,15 +480,15 @@ try {
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
   /* A profile that never chose a picture carries the default one, like a
      chosen picture (release 151, util/default-picture.js). */
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]' : '["achievements","activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["activity","bests","pic","quarters","show","skill","streakDays"]' : '["activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), none of the old XP, and no count of achievements while they are off", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its layout, its kind of input, its measured speed and the skill number the server still holds", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
-  chk(/your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && st.text.includes("Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
+  chk(/Your codename with your rank, the date your account was made, any badges, and your picture unless you chose No picture\./.test(st.text) && /Your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, and your current streak\./.test(st.text)
+    && st.text.includes("Your best speed and accuracy for timed and word-count tests, with any leaderboard runs the server replayed itself, how many runs you typed on each of the last 365 days, the books you typed in, your achievements with how many you have, and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
 
@@ -526,7 +529,7 @@ try {
   const pub = await pubRes.json();
   chk(pubRes.status === 200 && pub.handle === handle, "GET /u/<handle> answers", pubRes.status);
   chk(/max-age=60/.test(pubRes.headers.get("cache-control") || ""), "cached for a minute", pubRes.headers.get("cache-control"));
-  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, measured speed, streak and achievements are the profile's", JSON.stringify(pub.summary));
+  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}' && pub.summary.streakDays === 3 && !("achievements" in pub.summary), "the level with its layout, XP, measured speed and streak are the profile's, with no count of achievements while they are off", JSON.stringify(pub.summary));
   chk(!("xp" in pub.summary) && !("level" in pub.summary), "and the old XP and level are not there");
   /* A browser still on the old site publishes the old XP and level: the
      server keeps neither, so an old count never reaches the page. */
@@ -570,6 +573,17 @@ try {
     chk(JSON.stringify(off.verified) === "{}" && JSON.stringify(off.summary.bests) === "{}" && !/88\.5|\/proof\//.test(JSON.stringify({ ...off, ranks: null, placesOver: null })), "off, the page's answer has no best run of either kind, nor the address of one", JSON.stringify([off.verified, off.summary.bests]));
     const lb = await (await fetch(`${API}/lb/time-60`)).json();
     chk(JSON.stringify(lb).includes("88.5"), "and the leaderboard keeps the entry", JSON.stringify(lb).slice(0, 200));
+    /* Every part off (December 22, 2026): the answer holds no figure, and neither does the link's preview. */
+    const all = await page.evaluate(async (a) => {
+      const p = await import("/assets/js/sync/publish.js"), s = await import("/assets/js/auth/session.js");
+      const st = p.readPublic(s.readSession().user.id), sum = p.summaryFor(st.profileId);
+      sum.show = Object.fromEntries(Object.keys(sum.show).map((k) => [k, false]));
+      const r = await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId: st.profileId, summary: { ...sum, achievements: 3 } }) });
+      return r.status;
+    }, API);
+    const none = await (await fetch(`${API}/u/${handle}`)).json(), said = metaContent((await runFunction(`/u/${handle}`)).html, "property", "og:description") || "";
+    chk(all === 200 && JSON.stringify(Object.keys(none.summary).sort()) === '["activity","bests","pic","show"]' && !("ranks" in none) && !("service" in none), "with every part off, the answer holds no level, speed, streak, count, place or point", JSON.stringify(none.summary));
+    chk(/A public typing profile on GuerillaType\.$/.test(said) && !/\d/.test(said), "and the link's preview says no number", said);
     chk((await setRecords(true)) === 200, "and it is turned on again");
   }
 
@@ -614,7 +628,7 @@ try {
     return {
       handle: q("#u-handle").textContent,
       level: q('[data-u="level"]').textContent, xpRow: !!document.querySelector('[data-u="xp"]'),
-      streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').textContent,
+      streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').offsetParent !== null,
       into: q('[data-u="into"]').textContent,
       selfLabel: q('[data-u="self-label"]').textContent,
       badges: [...document.querySelectorAll("#u-badges [data-badge]")].map((li) => li.textContent),
@@ -634,7 +648,7 @@ try {
   });
   let v = await view();
   chk(v.handle === `Marksman ${handle}`, "the rank and the codename", v.handle);
-  chk(v.level === "13" && !v.xpRow && v.streak === "3" && v.achievements === "3", "level, streak and achievements, and no XP row", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
+  chk(v.level === "13" && !v.xpRow && v.streak === "3" && !v.achievements, "level and streak, no XP row, and no count of achievements while they are off", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
   /* Release 151: a profile that never chose shows the default picture,
      sent like a chosen one, where the handle's first letter used to be. */
   chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
@@ -849,7 +863,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === (QON ? '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}' : '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"keyboard":true,"service":true}'), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === (QON ? '{"level":true,"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}' : '{"level":true,"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"keyboard":true,"service":true}'), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my level and streak, Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);

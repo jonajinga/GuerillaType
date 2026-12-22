@@ -8,11 +8,12 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 
 | Switch | What a visitor sees |
 |---|---|
+| Show my level and streak | Your level with the keyboard layout it is on, your measured speed and your current streak |
 | Show my best runs | Your best speed for timed and word-count tests, each with the accuracy of that run. Your entries on the leaderboards stay there when this is off |
 | Show my endurance | Your best speed for each length from 1 minute to 1 hour |
 | Show my leaderboard places | Your places on the leaderboards |
 | Show my activity | How many runs you typed on each of the last 365 days |
-| Show my achievements | Your achievements and the ribbons you wear |
+| Show my achievements | Your achievements, how many you have, and the ribbons you wear |
 | Pinned achievements | Up to three, shown first |
 | Show my favorites | The favorites you choose: a book, a layout, a language and up to three test modifiers |
 | Show my library | The books you typed in |

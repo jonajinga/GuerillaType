@@ -8,7 +8,9 @@ Your public page is the one address where anyone can see what you chose to show:
 
 ### What it always shows
 
-It shows your level with the keyboard layout it is on and your measured speed, your current streak and how many achievements you have, with your codename, when you joined, any badges, and leaderboard runs the server replayed.
+It shows your codename with your rank, your picture unless you chose No picture, when you joined, and any badges. Everything else has a switch, and a part you turn off is not sent. Turn them all off and the page, and the preview of a link to it, say nothing more.
+
+The page is open to everyone, without an account, so a person you blocked can open it too. Turn **Public page** off if you want nobody to.
 
 ### Which profile it shows
 

@@ -174,10 +174,14 @@ function paint(data) {
     set("into", "");
   }
   card.querySelector('[data-u="level-line"]').hidden = !(level != null && label);
-  const streak = num(s.streakDays, 0, 36500) ?? 0;
-  set("streak", fmt(streak));
+  /* Show my level and streak, or Show my achievements, off: the service
+     sends no figure, and the page draws no tile and no row for it. */
+  const streak = num(s.streakDays, 0, 36500), count = num(s.achievements, 0, 10000);
+  card.querySelector('[data-u="streak"]').closest(".ap-tile").hidden = streak == null;
+  card.querySelector('[data-u="achievements"]').closest(".u-figs").hidden = count == null;
+  set("streak", fmt(streak ?? 0));
   set("streak-unit", streak === 1 ? "day" : "days");
-  set("achievements", fmt(num(s.achievements, 0, 10000) ?? 0));
+  set("achievements", fmt(count ?? 0));
 
   /* Which parts the owner chose (release 23). A summary from before has
      no `show`: it showed best runs and activity, and still does. */
@@ -185,6 +189,7 @@ function paint(data) {
   for (const sec of document.querySelectorAll("[data-u-part]")) sec.hidden = sh[sec.dataset.uPart] !== true;
   /* Best speed is one of the best runs, so it shows only with them. */
   card.querySelector('[data-u="best"]').closest(".u-fig").hidden = sh.records !== true;
+  card.querySelector(".u-tiles").hidden = sh.records !== true && streak == null;
   if (sh.records) paintBests(s.bests || {}, data.verified || {}, data.handle);
   if (sh.activity) paintActivity(s.activity || {});
   if (sh.favorites) paintFavorites(s.fav || {}).catch(() => {});

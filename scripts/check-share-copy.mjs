@@ -306,7 +306,9 @@ const MUST = [
      says the same list in its own words, behind its information button. */
   ["/privacy/", "A public profile starts on: once you sign in, your browser publishes a short summary of the profile you have open", "on"],
   ["/privacy/", "the service keeps that you turned it off, so no device of yours publishes it again until you turn it back on.", "on"],
-  ["/privacy/", "Your level with the keyboard layout it is on, your measured speed, the speed your level is worked out from, a skill number that comes with them and that the page does not show, your current streak, and how many achievements you have.", "on"],
+  ["/privacy/", "Show my level and streak covers your level with the keyboard layout it is on, your measured speed, the speed your level is worked out from, a skill number that comes with them and that the page does not show, and your current streak.", "on"],
+  /* The public page is open to people you blocked too, and says so. */
+  ["/privacy/", "A page anyone can open without an account shows it to everyone, a person you blocked included: a leaderboard, an open duel's page, a race open to watch, and your public page while it is on.", "on"],
   /* Rank over time (release 36, the later part): what is kept, and for
      how long. */
   ["/privacy/", "The server keeps each day's places for a year, or until you turn them off.", "on"],
