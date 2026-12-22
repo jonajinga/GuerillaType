@@ -1,5 +1,5 @@
 ---
-release: 664a
+release: 677
 date: 2026-12-22
 order: 709
 title: "What a live race's run earns"
