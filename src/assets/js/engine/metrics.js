@@ -301,11 +301,19 @@ export function analyseRun(keylog, target, opts = {}) {
       if (last) ev.ok = false;
       absolve(r.turn.judged);
       if (!ev.ok) slips.push({ pos: r.at, ch, exp, t, how: "extra", ev });
+      /* What the one slip left was, now that it is known (error-kinds.js):
+         the space between two words left out, or another key struck for
+         it; a stray space, or a space struck for a letter. */
+      const one = r.kind === "joined"
+        ? slips.find((x) => x.pos === r.at && x.how === "extra")
+        : slips.findLast((x) => x.pos === r.turn.places[0] && x.how === "early");
+      if (one) { one.how = r.kind === "joined" ? (r.turn.sub ? "gap-key" : "gap") : (r.turn.sub ? "space-key" : "stray"); one.next = undefined; }
       /* A letter typed on the wrong word is no mistake of that word's. */
       if (r.kind === "parted") for (let i = r.turn.after; i <= r.turn.at; i++) erroredAt.delete(i);
     } else if (!ev.ok) {
       const pos = r.missed ? r.at - 1 : r.at;
-      erroredAt.add(Math.min(pos, arr.length - 1));
+      /* A space too many before a word is no mistake of the word's. */
+      if (r.kind !== "lead") erroredAt.add(Math.min(pos, arr.length - 1));
       const slip = { pos, ch, exp: arr[pos], t, how: r.missed ? "missed" : r.kind, ev };
       if (r.missed) slip.hole = true;
       slips.push(slip);
@@ -783,28 +791,44 @@ export function smoothSeries(series, w) {
 
 const arrEndsWord = (arr, i) => arr[i] === " ";
 function describeWord(arr, typed, erroredAt, w, line) {
-  let got = "";
+  const bits = [];
   let errors = 0;
   let clean = true;
+  let how = null;
   for (let i = w.a; i < w.b; i++) {
     const t = typed[i];
     if (erroredAt.has(i)) errors++;
     if (t && t.skipped) continue;
-    if (!t || t.hole) { got += "·"; clean = false; continue; }
-    got += t.ch;
+    if (!t || t.hole) { bits.push("·"); clean = false; continue; }
+    bits.push(t.ch);
     if (!t.ok) clean = false;
   }
   if (line) {
     /* The extras held after the word are part of what was typed. */
     const extra = line.held(w.b);
-    if (arrEndsWord(arr, w.b) && extra.length) { got += extra.join(""); errors += extra.length; clean = false; }
+    if (arrEndsWord(arr, w.b) && extra.length) { bits.push(...extra); errors += extra.length; clean = false; }
     if (line.spoiled.has(w.b - 1)) clean = false;
+    /* How the word was left, where that is not by its own space: "early",
+       a space before its end; "joined", with no space after it; "after",
+       typed straight on from the word before. A stray space inside it is
+       shown where it was struck. */
+    for (const t of line.turns) {
+      if (t.kind === "early" && t.end === w.b) how = "early";
+      if (t.kind === "parted" && t.end === w.b) {
+        how = "stray";
+        if (!t.sub) bits.splice(t.places[0] - w.a, 0, " ");
+      }
+      if (t.kind === "joined" && t.at === w.b) how = "joined";
+      if (t.kind === "joined" && t.at + 1 === w.a) how = "after";
+    }
+    /* The letters never reached say nothing about what was typed. */
+    if (how === "early") while (bits.length && bits[bits.length - 1] === "·") bits.pop();
   }
   /* `lead`: the pause before the word, in ms, from the key that closed
      the word before it to this word's first key; null for the text's
      first word, which follows no word (release 256). */
   const lead = w.a > 0 && Number.isFinite(w.f) && Number.isFinite(w.t0) && w.f >= w.t0 ? w.f - w.t0 : null;
-  return { word: arr.slice(w.a, w.b).join(""), typed: got, a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial, lead };
+  return { word: arr.slice(w.a, w.b).join(""), typed: bits.join(""), a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial, lead, ...(how ? { how } : {}) };
 }
 
 /* The three questions the brief asks, each answered from one walk. */
