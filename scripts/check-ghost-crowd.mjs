@@ -308,7 +308,7 @@ if (B) {
       await p.keyboard.press("Escape");
       await p.waitForFunction(() => { const r = document.getElementById("tt-results"); return r && !r.hidden; }, null, { timeout: 8000 }).catch(() => {});
       await p.waitForTimeout(300);
-      chk(!(await p.evaluate(() => /New personal best/i.test((document.getElementById("tt-results") || {}).textContent || ""))), "the daily text sets no personal best");
+      chk(!(await p.evaluate(() => /New personal best|Your first result/i.test((document.getElementById("tt-results") || {}).textContent || ""))), "the daily text sets no personal best");
       await p.evaluate(() => window.ttRepeat && window.ttRepeat());
       await p.waitForFunction(() => window.__ttCrowd && window.__ttCrowd.state().length, null, { timeout: 8000 }).catch(() => {});
       await typeSome(p, 6);

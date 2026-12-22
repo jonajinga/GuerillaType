@@ -77,8 +77,10 @@ export function xpStillHtml({ speed, gain, label, tip, bar }) {
      coins:   { before, after, reasons: ["5 from a supply drop", ...] }
      xp:      { speed, gain, tip, bar: { from, to } }   (the measured speed
               and its rise, each with its unit: "62.20 wpm", "+0.40 wpm")
-     service: { allBefore, all, week, gain }
-     honor:   { before, after, lines: [{ text, desc }], more }
+     service: { allBefore, all, week, gain, since }
+     honor:   { before, after, lines: [{ text, desc }], more, since }
+              (since: "your first run" on a second run's card, which
+              carries the first's too; "this run" otherwise)
    each null when the run added nothing to it. */
 export function talliesHtml({ coins, xp, service, honor }) {
   const rows = [];
@@ -93,14 +95,14 @@ export function talliesHtml({ coins, xp, service, honor }) {
     rows.push(rowHtml({ id: "results-xp-row", kind: "compass", mark: compassMark(), label: xp.speed, unit: "measured speed", gainText: xp.gain, tip: xp.tip, said: xp.tip, bar: xp.bar }));
   }
   if (service && service.gain > 0) {
-    const tip = `Service points: ${fmt(service.allBefore)} before this run, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;
+    const tip = `Service points: ${fmt(service.allBefore)} before ${service.since || "this run"}, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;
     /* All time leads the row only when it differs from this week: in a
        first week the two are one number, said once (the owner's card
        rules, December 9, 2026). */
     rows.push(rowHtml({ id: "results-service-row", kind: "logbook", href: "/you/service/", mark: logbookMark(), lead: service.all !== service.week ? { from: service.allBefore, to: service.all } : null, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
   }
   if (honor && honor.after > honor.before) {
-    const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
+    const tip = `Achievements: ${fmt(honor.before)} before ${honor.since || "this run"}, ${fmt(honor.after)} now.`;
     /* A ribbon or a device the run added comes first, on one row of
        its own: each ribbon drawn with its devices and the family's short
        name beside it; a screen

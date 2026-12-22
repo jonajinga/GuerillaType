@@ -3564,12 +3564,14 @@ window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() 
 function earnedParts(r) {
   const xp = r._meta && r._meta.xp;
   const ch = xp && !xp.skipped && !xp.pending && !xp.provisional && speedChange ? speedChange(xp, unitNow) : null;
-  const gain = ch && ch.up ? { value: speedValue(ch.d, unitNow), unit: unitNow } : null;
+  const gain = ch && ch.up && !r._firstRun ? { value: speedValue(ch.d, unitNow), unit: unitNow } : null;
   const coins = (r._coins ? r._coins.n : r._drop ? r._drop.n : 0) + (r._milestoneCoins || 0);
   return { coins, speed: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
 }
 function earnedNode(r) {
-  return earnedStackNode(earnedParts(r), r._drop ? r._drop.n : null);
+  /* A first run's crate stays out of its one line; its coins are in the
+     figure (holdFirstRewards). */
+  return earnedStackNode(earnedParts(r), r._drop && !r._firstRun ? r._drop.n : null);
 }
 /* An amount of coins: the coin drawing and the number (the owner, 28
    November 2026: every amount of GuerillaCoin shows the drawing, never
@@ -4062,15 +4064,14 @@ function startEngine(target) {
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
-      // Esc commits a session and pops the results modal, even if
-      // the user never typed a single keystroke. The previous logic
-      // only fired when `engine.running` (set on first keystroke),
-      // leaving the user stranded on a fresh practice surface with
-      // no way to back out. Mirrors window.ttFinish so the Stop
-      // button and Esc share the same permissive semantics.
+      // Esc ends the run and shows its card. Before the first key
+      // there is no run to end: Esc only lets go of the text
+      // (engine/input-capture.js blurs it), so Tab moves on through
+      // the page, and the next key starts the test as ever.
       if (!engine) return;
       const st = stage.dataset.state;
       if (st !== "running" && st !== "ready") return;
+      if (untouched(st)) return;
       if (engine.startTs === 0) engine.startTs = performance.now();
       if (engine._pauseAt) engine.resumeTimer();
       engine._stopped = true;
@@ -5182,7 +5183,45 @@ function handleFinish(result) {
     .filter(Boolean);
   /* The ones the history had already earned: a count, for one line. */
   result._quietAchievements = ((meta && meta.achievementsQuiet) || []).filter((id) => !earnedIds.includes(id)).length;
+  try { holdFirstRewards(result, rec.profile); } catch (err) { console.warn("[first run]", err); }
   presentResults(result, replayWrite);
+}
+
+/* The very first run's rewards. It earns coins, service points and a
+   handful of achievements at once, which nothing has explained yet, so
+   its card shows one line, the coins, and the rest waits for the second
+   run's card. Everything is in the profile the moment it is earned, and
+   Stats shows it there: only the card waits. What waits is kept beside
+   the profile, by its id, until a second run is saved, today or later. */
+const FIRST_KEY = "tt:first-rewards";
+function holdFirstRewards(result, p) {
+  const id = runProfileId || getActiveId();
+  if (!id || !p || result.failed || result._notSaved || result.suspect) return;
+  let held = {};
+  try { held = JSON.parse(localStorage.getItem(FIRST_KEY) || "null") || {}; } catch {}
+  const mine = held[id];
+  if (Number(p.lifetime && p.lifetime.sessions) === 1) {
+    held[id] = { a: result._earnedAchievements.map((a) => a.id), s: result._servicePoints || 0, m: result._missionLine || "", c: result._missionCoins || 0 };
+    /* With no room to keep it, nothing is held back. */
+    try { localStorage.setItem(FIRST_KEY, JSON.stringify(held)); } catch { return; }
+    result._firstRun = true;
+    result._earnedAchievements = [];
+    result._servicePoints = 0;
+    result._quietAchievements = 0;
+    result._missionLine = ""; result._missionCoins = 0; result._campaignDay = ""; result._missionMoves = null;
+    return;
+  }
+  if (!mine) return;
+  delete held[id];
+  try { if (Object.keys(held).length) localStorage.setItem(FIRST_KEY, JSON.stringify(held)); else localStorage.removeItem(FIRST_KEY); } catch {}
+  const have = new Set(result._earnedAchievements.map((a) => a.id));
+  const first = (Array.isArray(mine.a) ? mine.a : []).filter((x) => !have.has(x)).map((x) => achievementById(x)).filter(Boolean);
+  const points = Math.max(0, Math.round(Number(mine.s) || 0));
+  result._earnedAchievements = [...first, ...result._earnedAchievements];
+  result._servicePoints = (result._servicePoints || 0) + points;
+  if (!result._missionLine && mine.m) { result._missionLine = String(mine.m); result._missionCoins = Number(mine.c) || 0; }
+  const parts = [points ? "service points" : "", first.length ? "achievements" : ""].filter(Boolean);
+  result._withFirst = parts.length ? `The ${parts.join(" and ")} here include those of your first run.` : "";
 }
 
 /* How long the card will wait for the replay store, at the very most.
@@ -5559,7 +5598,7 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newBest) notes.push(`New personal best: ${sp(exactWpm(result))}`);
+  if (meta.newBest) notes.push(`${firstResult(meta) ? "Your first result" : "New personal best"}: ${sp(exactWpm(result))}`);
   if (Array.isArray(meta.zenBests) && meta.zenBests.length) notes.push(zenBestLine(meta.zenBests[0].key, meta.zenBests[0].v, (w) => sp(w)));
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
@@ -6662,7 +6701,7 @@ function renderResults(r) {
      best. "Longest zen run: 42 minutes", each one it set. */
   const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    ? `<span class="results__pr results__pr--lifetime">${firstResult(meta) ? "Your first result" : "New personal best"}</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
     : zenSet.length
     ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
@@ -6671,6 +6710,7 @@ function renderResults(r) {
      is saved and has nothing else to say says nothing: the guide says
      where a run is kept. */
   const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
+  const leftInNote = leftInLine(r);
   /* A quote's own best, one quiet line: a new one, or the one to beat. */
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
     : meta.newQuoteBest ? `A new best on this quote: ${sp(exactWpm(r))}.`
@@ -7020,22 +7060,32 @@ function renderResults(r) {
      dictation, endurance, the daily or hourly text, or a short run made
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
-  const duelBase = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
+  const plainRun = !r.failed && !r._notSaved
     && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest()
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
+  const duelBase = plainRun && !!document.querySelector('meta[name="gt-api"]');
+  /* The lessons, for a slow run or one with many mistakes, in either
+     build: "Start the lessons" until one has been passed. */
+  const lessonsOk = plainRun && (barMode() === "words" || barMode() === "time") && needsLessons(r);
   const duelOk = duelBase && (barMode() === "words" || barMode() === "time");
   /* A quote with a board of its own (release 476, D9) has Duel too, but
      only once the quote board's own check accepts the run (paintQuoteDuel). */
   const quoteDuelOk = duelBase && barMode() === "quote" && !!resultQuoteId();
-  if (duelOk) {
+  const afterRepeat = (btn) => {
+    const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
+    row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, btn);
+  };
+  if (lessonsOk) {
+    const begun = Object.keys((getActive() || profile || {}).lessonBests || {}).length > 0;
+    afterRepeat(wrap(ICONS.lessons, begun ? "Go on with the lessons" : "Start the lessons", { tag: "a", attrs: `id="tt-lessons" href="/lessons/"` }, "The course, from the home row up."));
+  } else if (duelOk) {
     /* Race me (release 548; plans/races-more.md, change 12): signed in,
        after a words test that beat your best or your recent average by 5
        percent, the same button makes a link to this run at once. */
     const raceMe = raceMeOk(r, meta);
-    const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
-    row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, raceMe
+    afterRepeat(raceMe
       ? wrap(ICONS.swords, "Race me", { attrs: `id="tt-duel" type="button" data-race-me=""` }, "Make a link anyone can race, with this run to beat.")
       : wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
   }
@@ -7111,7 +7161,7 @@ function renderResults(r) {
   const xpMeta = meta.xp;
   /* The measured speed rose by a figure that shows (stats/xp-view.js). */
   const xpMove = earnedOk && xpMeta && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && speedChange ? speedChange(xpMeta, unitNow) : null;
-  const xpUp = xpMove && xpMove.up && xpTallyTip;
+  const xpUp = !r._firstRun && xpMove && xpMove.up && xpTallyTip;
   /* The achievements held, as Stats counts them, once for the run. */
   if (r._achTotal === undefined) { try { r._achTotal = earnedOk && earned.length && achievementsCount ? achievementsCount(getActive()) : null; } catch { r._achTotal = null; } }
   const tallies = earnedOk ? talliesHtml({
@@ -7120,8 +7170,8 @@ function renderResults(r) {
       speed: sp(xpMeta.wpm), gain: xpMove.text, tip: xpTallyTip(xpMeta, unitNow),
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
     } : null,
-    service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
-    honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow), ribbons: (() => { try { return runRibbons(earned.map((a) => a.id), getActive()); } catch { return []; } })() } : null,
+    service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints, since: r._withFirst ? "your first run" : "" } : null,
+    honor: Number.isFinite(r._achTotal) && earned.length ? { since: r._withFirst ? "your first run" : "", before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow), ribbons: (() => { try { return runRibbons(earned.map((a) => a.id), getActive()); } catch { return []; } })() } : null,
   }) : "";
   const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
           const name = htmlEscape(keyLabel(k.ch));
@@ -7156,7 +7206,7 @@ function renderResults(r) {
   }) : "";
   const sectionRows = {
     coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
-    earned: [tallies, xpRow],
+    earned: [tallies, r._firstRun ? "" : xpRow, r._withFirst ? `<p class="results__note" id="tt-with-first">${htmlEscape(r._withFirst)}</p>` : ""],
     /* Release 350: a row for each mission task this run moved, and
        nothing at all (no section) when it moved none. */
     missions: earnedOk && r._missionMoves && r._missionMoves.rows.length ? [missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })] : [],
@@ -7221,6 +7271,7 @@ function renderResults(r) {
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
+    ${leftInNote ? `<p class="results__note" id="tt-left-in">${leftInNote}</p>` : ""}
     ${quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
@@ -8079,6 +8130,25 @@ function gainHtml(text) {
   if (!m) return htmlEscape(text);
   return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(m[1])}</strong> ${m[2]} <span class="results__gain-old">${htmlEscape(m[3])}</span>`;
 }
+/* The first run of a setup beat nothing, so its badge does not call it a
+   best: "Your first result". It is still the best to beat from then on. */
+const firstResult = (meta) => !!meta && !!meta.newBest && !(Number(meta.prevBest) > 0);
+/* Why the speed is far under the raw speed, when it is because words were
+   left with a mistake in them (engine/metrics.js, whole-word credit): said
+   only when a wrong character still stood at the end, and the speed is
+   both 3 wpm and a fifth under the raw. A mistake that was fixed costs
+   time too, but the word counts, so it is not the reason. */
+const LEFT_IN_LINE = "Words with a mistake left in do not count toward your speed.";
+function leftInLine(r) {
+  if (r.failed || r._puzzle || !r.charStats) return "";
+  const left = (Number(r.charStats.incorrect) || 0) + (Number(r.charStats.extra) || 0);
+  const wpm = exactWpm(r), raw = exactRaw(r);
+  return left > 0 && raw - wpm >= 3 && wpm <= raw * 0.8 ? LEFT_IN_LINE : "";
+}
+/* A slow or an unsteady run of a plain test is offered the lessons, in the
+   place Duel has: under 25 wpm or under 90% accuracy. */
+const LESSONS_WPM = 25, LESSONS_ACC = 90;
+const needsLessons = (r) => exactWpm(r) < LESSONS_WPM || Number(r.accuracy) < LESSONS_ACC;
 function bestGainText(r, meta) {
   const prev = Number(meta.prevBest);
   if (!(prev > 0)) return "";
@@ -10832,6 +10902,10 @@ document.addEventListener("keydown", (e) => {
   closeRead({ focus: true });
 }, true);
 
+/* A test no key has reached: Escape has nothing to end. */
+function untouched(st) {
+  return st === "ready" && !!engine && !engine.totalKeystrokes;
+}
 /* Document-level Escape fallback. The engine's input-capture
    listens for Escape on the inputEl only, so once focus moves away
    (e.g. user clicked Stop, then clicked outside, then tried Esc),
@@ -10862,6 +10936,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (st !== "running" && st !== "ready") return;
+  if (untouched(st)) return;
   e.preventDefault();
   if (engine.startTs === 0) engine.startTs = performance.now();
   /* As the other stop paths do: a paused run is resumed first, so the
