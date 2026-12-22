@@ -73,7 +73,7 @@ const WHERE = {
 
 /* Where a kind of gear goes, for the pages that show gear outside the
    gear's own sheet (the Trading Post). */
-export const whereOfGear = (it) => WHERE[it.slot] || "";
+export const whereOfGear = (it) => (it.slot === "keyboard" && it.group !== "boards" && !it.partner ? "A part for your keyboard. You fit it on the workbench." : WHERE[it.slot] || "");
 
 const cores = new WeakMap();
 /* The sheet itself, or null on a page without it. One for the page. */

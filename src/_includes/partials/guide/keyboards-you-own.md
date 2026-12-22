@@ -4,7 +4,7 @@
 
 ### How you get one
 
-The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}**Use this keyboard** makes it the one in use and **Stop using it** puts the plain keyboard back.{% endif %} The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
+The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}a whole keyboard has **Use this keyboard**, which makes it the one in use, and **Stop using it**, which puts the plain keyboard back.{% endif %} A part has **Fit it on the workbench** instead, which opens [the workbench](/guide/the-workbench/) at that part. The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
 
 {% for e in keyboardsGuide.earned %}- {{ e.name }}, for {{ e.how }}
 {% endfor %}
@@ -14,7 +14,7 @@ The chart counts the {{ keyboardsGuide.earnedCount }} earned things with the res
 
 ### {% if site.quarters.on %}The desk{% else %}The keyboard in use{% endif %}
 
-{% if site.quarters.on %}The desk's **Keyboard** place opens in the Bungalow, the third step of your [room](/guide/your-quarters/). It holds one keyboard you own. Its **Build your keyboard** opens [the workbench](/guide/the-workbench/).{% else %}One keyboard you own is in use at a time. **Build your keyboard**, in [Settings](/settings/keyboard/) and in the Keyboards part of the Shop, opens [the workbench](/guide/the-workbench/).{% endif %}
+{% if site.quarters.on %}The desk's **Keyboard** place opens in the Bungalow, the third step of your [room](/guide/your-quarters/). It holds one keyboard you own. Its **Build your keyboard** opens [the workbench](/guide/the-workbench/).{% else %}One whole keyboard is in use at a time. **Build your keyboard**, in [Settings](/settings/keyboard/) and in the Keyboards part of the Shop, opens [the workbench](/guide/the-workbench/).{% endif %}
 
 ### Where it shows
 

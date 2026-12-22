@@ -635,3 +635,18 @@ wire();
 drawLine();
 refresh();
 loadDesk();
+
+/* A part's sheet in Your items leads here with the part's row in the address
+   (#wb-part-mat): the row opens and comes into view. */
+function openFromHash() {
+  const id = location.hash.slice(1);
+  const d = /^wb-part-[a-z]+$/.test(id) ? $(id) : null;
+  if (!d || !root.contains(d)) return;
+  d.open = true;
+  /* The browser goes to the address's own target once the page has loaded and
+     takes the focus off anything else, so the focus is put on the row after. */
+  const go = () => { d.scrollIntoView({ block: "center" }); d.querySelector("summary").focus({ preventScroll: true }); };
+  if (document.readyState === "complete") go(); else window.addEventListener("load", () => setTimeout(go, 0), { once: true });
+}
+openFromHash();
+window.addEventListener("hashchange", openFromHash);

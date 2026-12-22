@@ -10,6 +10,12 @@
    place, engine/quarters.js), seen in the room from the Bungalow up and
    on your public page while Show my keyboard is on.
 
+   A PART (a set of keycaps, a case, a voice, a mat and the rest) is not a
+   keyboard and is never put in use as one: its sheet leads to the
+   workbench, where a build wears it (keyboards/parts.js). Until December
+   2026 a part offered "Use this keyboard" too, so a person may still have
+   one where a keyboard goes; its sheet then offers to take it back out.
+
    The groups follow the keyboards' own kinds: Boards, Keycaps, Cases,
    Artisan keys, Cables and Wrist rests (engine/keyboard-catalog.js).
    pages/depot-page.js draws the shelves and opens them as it does the
@@ -31,6 +37,7 @@ import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
+import { partOf, wornFor } from "../keyboards/parts.js";
 import { htmlEscape } from "../util/dom.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
@@ -74,9 +81,12 @@ export const allEntries = (p) => { const own = new Set(ownedIds(p)); return SECT
 export const findEntry = (key, p = getActive()) => allEntries(p).find((e) => e.key === key) || null;
 export const priceOf = (e) => depotPrice(itemById(e.key));
 
-/* Where a keyboard is: on the desk, or in the cache. */
+/* Where a keyboard is: on the desk, or in the cache. A part is in use while
+   the build you type on wears it. */
 export function stateOf(e, p = getActive()) {
   const on = placesOf(p, myKeyboards(p), countryWorn(p)).keyboard === e.id;
+  const part = partOf(e.id);
+  if (part && !on) { const fitted = wornFor(p).ids[part.kind] === e.id; return { placed: fitted, fitted, text: fitted ? "On your keyboard" : "Not on your keyboard" }; }
   if (!quartersShown()) return { placed: on, text: on ? "In use" : "Not in use" };
   return { placed: on, text: on ? "On your desk" : "Not on your desk" };
 }
@@ -108,7 +118,9 @@ export function openKeyboard(e, ctx, said = "") {
     const st = stateOf(e, p);
     spec.state = st.text;
     const R = quartersShown();
-    spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use this keyboard", act: "place" });
+    const part = partOf(e.id);
+    if (part) spec.buttons.push({ label: st.fitted ? "Open the workbench" : "Fit it on the workbench", href: `/keyboard/#wb-part-${part.kind}` });
+    if (!part || (st.placed && !st.fitted)) spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use this keyboard", act: "place" });
     spec.line = said || deskLine(p);
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
