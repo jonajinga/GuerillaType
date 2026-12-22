@@ -157,7 +157,7 @@ const TIPS = {
   "/d/": "Race one person over the same text.",
   "/weekly-hour/": "One hour a week when everyone types the same text.",
   "/you/rival/": "A typist near your speed, paired with you for the week.",
-  "/games/": "Every game, with its modes and your bests.",
+  "/games/": "Every game, with your best in each.",
   "/you/inbox/": "Notices about your runs, duels, and friends.",
   "/you/messages/": "Messages you sent me, and my replies.",
   "/board/": "Ideas and problems, with votes.",
@@ -253,7 +253,6 @@ if (ACCOUNTS) {
   const s = section("compete");
   const rankedCount = rankedTests.reduce((n, g) => n + g.tests.length, 0);
   const boards = s.groups.flatMap((g) => g.items).filter((i) => i.panelOnly);
-  const gameRows = s.groups.find((g) => g.id === "games").items;
   pages.push({
     id: "compete", section: s.label, title: s.everything, href: s.page.all, back: { label: s.label, href: s.page.href },
     find: "Find in Compete",
@@ -286,8 +285,9 @@ if (ACCOUNTS) {
         nav("compete", "/you/rival/"),
       ]),
       group("games", "Games", [
-        ...gameRows.filter((i) => i.href !== "/games/").map((i) => { const g = games.find((x) => x.url === i.href); return row(i.label, i.href, i.icon, g ? g.goal : ""); }),
-        nav("compete", "/games/", { count: fig(games.length) }),
+        /* Games once: the games page lists them, so this one does not grow
+           with every game. Find still answers to each game's name. */
+        nav("compete", "/games/", { count: fig(games.length), keywords: `games ${games.map((g) => g.title).join(" ")}` }),
       ]),
     ],
   });

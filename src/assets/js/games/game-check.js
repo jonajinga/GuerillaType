@@ -49,10 +49,11 @@
    laddersOf). */
 
 import { gameBoard, GAME_MIN_KEYS } from "./game-boards.js";
+import { paceWeight } from "./pace.js";
 import { replayChain } from "../puzzles/chain.js";
 import { replayLadder, ladderOfDay, ladderScore, LADDER_TOP } from "../puzzles/ladder.js";
 import { replayCiphers, seeded } from "./ciphers-rules.js";
-import { replayGolf, course, HOLES } from "./golf-rules.js";
+import { replayGolf, course, HOLES, dailyCourse, dailyScore } from "./golf-rules.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
 import { timingFlags } from "../engine/verify.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -98,7 +99,7 @@ export function reasonFor(flags) {
 const num = (x) => typeof x === "number" && Number.isFinite(x);
 
 /* checkRound({ board, seed, day, log, claimed, pools, texts, wallMs })
-     claimed  { score, ms, won?, count?, quit? }: the card's
+     claimed  { score, ms, won?, count?, quit?, pace? }: the card's
      pools    { ciphers, golfShort }: games/pools.js, and { chainWords }
               for Word chain, with { ladders } for Word ladder
      texts    Typing Golf's long course: the round's nine holes
@@ -107,7 +108,11 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
             timing } replacing those values (timing is a partial
             engine/verify.js VERIFY_LIMITS); the account service passes
             the ones it keeps private (workers/api/src/judge.ts)
-   -> { ok, score, ms, acc, rights, wrongs, flags, reason } */
+   -> { ok, score, ms, acc, rights, wrongs, flags, reason, offBoard }
+   offBoard: an honest round in a form the board no longer takes, a
+   Ciphers Sprint from a page opened before its clock changed. It is no
+   fault of the person's, and not on the board either: it ran longer than
+   the rounds beside it. REMOVE AFTER JANUARY 5, 2027 (oldClock). */
 /** @param {{ board: string, seed?: number, day?: string, log: any, claimed: any, pools?: any, texts?: string[] | null, wallMs?: number, limits?: { flagWpm?: number, keysPerSec?: number, wallSlackMs?: number, overtimeMs?: number, timing?: object } }} args */
 export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}, texts = null, wallMs = Infinity, limits } = {}) {
   const flagWpm = limits?.flagWpm ?? FLAG_WPM;
@@ -119,12 +124,14 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     timing: limits?.timing,
   };
   const spec = gameBoard(board);
-  const flags = [];
+  let flags = [], offBoard = false;
   const out = (score = 0, rights = 0, wrongs = 0, ms = 0) => {
     const keys = rights + wrongs;
+    /* The old rule spares only a round with nothing else against it. */
+    if (offBoard && flags.length) flags.unshift("overtime");
     return {
       ok: !flags.length, score: Math.max(0, Math.round(score)), ms: Math.max(0, Math.round(ms)),
-      acc: keys ? Math.round((rights / keys) * 1000) / 10 : 0, rights, wrongs, flags: [...new Set(flags)], reason: flags.length ? reasonFor(flags) : null,
+      acc: keys ? Math.round((rights / keys) * 1000) / 10 : 0, rights, wrongs, flags: [...new Set(flags)], reason: flags.length ? reasonFor(flags) : null, offBoard: offBoard && !flags.length,
     };
   };
   if (!spec) { flags.push("no_board"); return out(); }
@@ -145,7 +152,14 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
 
   let score = c.score, rights = 0, wrongs = 0;
   if (spec.check === "replay" && spec.game === "ciphers") {
-    const rep = replayCiphers({ mode: spec.mode, seed, day, pool: pools.ciphers || [], events: events.map(([t, k]) => [t, k]) });
+    const played = { mode: spec.mode, seed, day, pool: pools.ciphers || [], events: events.map(([t, k]) => [t, k]) };
+    let rep = replayCiphers(played);
+    /* The old Sprint, whose clock stopped between dispatches: judged by
+       the rule it was played under. REMOVE AFTER JANUARY 5, 2027. */
+    if (spec.mode === "sprint" && (flags.includes("overtime") || rep.flags.includes("overtime"))) {
+      const old = replayCiphers({ ...played, oldClock: true });
+      if (!old.flags.length) { rep = old; offBoard = true; flags = flags.filter((f) => f !== "overtime"); }
+    }
     flags.push(...rep.flags);
     rights = rep.rights; wrongs = rep.wrongs;
     /* The card's speed points use the round's own clock, finer than the
@@ -155,6 +169,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
   } else if (spec.check === "replay" && spec.game === "golf") {
     let holes;
     if (spec.mode === "short") holes = course(pools.golfShort || [], seeded(seed >>> 0));
+    else if (spec.mode === "daily") holes = dailyCourse(pools.golfShort || [], day);
     else {
       const ok = Array.isArray(texts) && texts.length === HOLES && new Set(texts).size === HOLES && texts.every((t) => golfOk(t, ...GOLF_LONG));
       if (!ok) { flags.push("bad_holes"); return out(0, 0, 0, ms); }
@@ -164,7 +179,9 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     flags.push(...rep.flags);
     rights = rep.rights; wrongs = rep.wrongs;
     if (c.score !== rep.points) flags.push("mismatch");
-    score = rep.points;
+    /* The daily course counts whole, by its strokes over par. */
+    if (spec.par && rep.holes !== HOLES) flags.push("not_finished");
+    score = spec.par ? dailyScore(rep.over) : rep.points;
   } else if (spec.check === "chain") {
     const rep = replayChain({ seed, events: events.map(([t, k]) => [t, k]), words: pools.chainWords || new Set() });
     flags.push(...rep.flags);
@@ -197,7 +214,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
       if (spec.storm) {
         const n = Number.isInteger(c.count) ? c.count : -1;
         if (n < 0 || n > rights) flags.push("mismatch");
-        most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)));
+        most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)) * (spec.paced && num(c.pace) ? paceWeight(c.pace) : 1) + n);
       } else most = spec.perKey * rights + (spec.bonus || 0);
       if (spec.max != null) most = Math.min(most, spec.max);
       if (c.score > most) flags.push("score_bound");

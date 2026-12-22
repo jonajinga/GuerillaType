@@ -180,7 +180,21 @@ function everyGroup() {
   }
   document.addEventListener("readystatechange", () => { if (document.readyState === "interactive") merge(); });
 }
+/* A lesson with a new key opens on a card (viz/key-card.js), a dialog
+   over the page. Some thirty gates open a lesson only to type it or read
+   the page; for them the card is closed the moment it opens, as a person
+   who presses Start does. A gate that tests the card (check-hand-guide,
+   check-calm) calls keyCardAsBuilt() before it opens a browser. */
+let CARD_AS_BUILT = false;
+export function keyCardAsBuilt() { CARD_AS_BUILT = true; }
+function pressStart() {
+  new MutationObserver(() => { const d = document.getElementById("tt-key-card"); if (d && d.open) d.close(); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+}
 async function settingsLaidOut(context) {
+  if (!CARD_AS_BUILT && !context.__gtCard) {
+    context.__gtCard = true;
+    await context.addInitScript(pressStart).catch(() => {});
+  }
   if (!AS_BUILT && !context.__gtSettings) {
     context.__gtSettings = true;
     await context.addInitScript(everyGroup).catch(() => {});

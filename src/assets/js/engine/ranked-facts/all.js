@@ -1,0 +1,7 @@
+/* Every rated batch of long facts together, for the account service's
+   replay and the checks. A page loads only the batch it needs
+   (engine/board-texts.js, pages/ranked-run.js). */
+import SPACE_1 from "./space-1.js";
+import EARTH_1 from "./earth-1.js";
+import FLIGHT_1 from "./flight-1.js";
+export default Object.freeze({ "space-1": SPACE_1, "earth-1": EARTH_1, "flight-1": FLIGHT_1 });

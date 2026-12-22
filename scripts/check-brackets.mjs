@@ -60,6 +60,7 @@ import {
 import { MIN_MEMBERS, RELAY_BOARD, TURN_HOURS, nextAfter, partRow, partsOf, timeText, totalMs } from "../src/assets/js/social/relay.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 import { competePart } from "./lib/guide-compete.mjs";
+import { readUntil, settled } from "./lib/settled.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -323,7 +324,10 @@ if (B && built && API) {
       await p.evaluate((s) => localStorage.setItem("tt:session.v1", s), session());
     }
     await p.goto(`${B}${url}`, { waitUntil: "load" });
-    await p.waitForTimeout(700);
+    /* Drawn: signed out, the way to sign in; signed in, the service's
+       answers are all in. Then the page at rest. */
+    await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+    await settled(p);
     return { ctx, p, asked };
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
@@ -357,7 +361,7 @@ if (B && built && API) {
     chk(await vis(p, "#bracket-start") && !(await p.isChecked("#bracket-handicap")), "the maker, with none under way: Start a bracket, the handicap off (68.4 A)");
     await p.click('label:has(#bracket-handicap)');
     await p.click("#bracket-start");
-    await p.waitForTimeout(400);
+    await readUntil(() => txt(p, "#bracket-status"), (t) => /^The bracket is on\./.test(t));
     chk(asked.includes(`POST /groups/${G}/bracket {"handicap":true}`), "Start a bracket sends the switch", asked.join(" | "));
     chk(/^The bracket is on\. Round 1 of 2\./.test(await txt(p, "#bracket-status")) && !(await vis(p, "#bracket-start-group")), "and says it is on", await txt(p, "#bracket-status"));
     await ctx.close();

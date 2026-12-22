@@ -1,5 +1,7 @@
 import { dataOrigin, dataVersion } from "../../lib/data-origin.js";
+import { GAME_SOUNDS } from "../assets/js/games/sounds-on.js";
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
+import { ROOM_SHOWN } from "../assets/js/util/quarters-switch.js";
 const API = (process.env.GT_API_ORIGIN || "").trim().replace(/\/$/, "");
 if (process.env.GT_ACCOUNTS === "1" && !API) {
   console.warn("[site] GT_ACCOUNTS=1 needs GT_API_ORIGIN: with no account service, sign-in cannot work.");
@@ -25,6 +27,8 @@ const site = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt: "GuerillaType. Power to the typists.",
+  /* The games' sounds, held until the owner has heard them. */
+  gameSounds: GAME_SOUNDS,
   // Analytics, off unless the build is given GT_UMAMI_ID (the website id
   // from your own Umami account). A plain build of this repository
   // reports to no one: no script, no id, and the pages that describe the
@@ -126,13 +130,14 @@ const site = {
      its trophies as a plain row in place of the room, and no guide
      article, line or mission sends anyone there. Nothing is deleted:
      what people own stays owned, sync and the account service keep it,
-     and setting `shown` back to true brings it all back. `on` is what
+     and setting ROOM_SHOWN true (assets/js/util/quarters-switch.js, which
+     the account service reads too) brings it all back. `on` is what
      the pages read. Gates read <meta name="gt-quarters"> (layouts/
      base.njk), or scripts/lib/help-switch.mjs; the browser reads the
      same meta through assets/js/util/quarters-switch.js.
      GT_QUARTERS=1 builds with it shown, to prove the switch. */
   quarters: {
-    shown: process.env.GT_QUARTERS === "1",
+    shown: ROOM_SHOWN || process.env.GT_QUARTERS === "1",
   },
   accounts: {
     enabled: process.env.GT_ACCOUNTS === "1",

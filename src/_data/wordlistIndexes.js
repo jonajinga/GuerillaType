@@ -4,12 +4,14 @@
    language's when it opens. English's holds the lists of no one language
    too: code, drills, collections and the themes' scientific names. An
    entry holds a list's id, its name, its family or group, its direction,
-   its size and the words the search reads: every word of a themed list,
-   so "eagle" finds Birds of prey, and the first 40 of any other. A
+   its size and the words the search reads: the first 300 of a themed
+   list, so "eagle" finds Birds of prey, and the first 40 of any other.
+   A deep list says so (`top`), and Find a list offers its best known
+   beside the whole. A
    default export only (see src/_data/wordlistGroups.js). */
 import { SHOWN_LISTS } from "../../lib/wordlist-registry.js";
 import LANGUAGES from "./languages.js";
-import { themedList } from "../assets/js/engine/themed-lists.js";
+import { themedList, isDeep, TOP } from "../assets/js/engine/themed-lists.js";
 
 /* A language's own code ("no"), as its lists' ids have it. */
 const codeOf = (l) => (/^[a-z]{2}-/.test(l.id) ? l.id.slice(0, 2) : "en");
@@ -28,7 +30,8 @@ for (const l of SHOWN_LISTS) {
     ...(l.theme ? { theme: true } : {}),
     ...(l.dir ? { dir: l.dir } : {}),
     count: l.count,
-    words: l.theme ? l.words : l.words.slice(0, 40),
+    ...(isDeep(l.id) ? { top: TOP } : {}),
+    words: l.words.slice(0, l.theme ? 300 : 40),
   });
 }
 export default [...by].map(([code, lists]) => ({ code, name: nameOf[code], lists }))

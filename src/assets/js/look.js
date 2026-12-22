@@ -17,6 +17,7 @@
  * THIS machine, so it is also listed in DEVICE_PREFERENCES in
  * sync/merge.js and never leaves the device. */
 
+import { oneOfMix } from "./engine/list-mix.js";
 import { FALLBACK_FOR, SCRIPT_NAMES, SCRIPT_FONTS, LANG_NAMES, OWN_FONT_FAMILY, fontById, fontStack, fontCssUrl, fallbackCss, selfParts, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
 
 const root = document.documentElement;
@@ -271,7 +272,10 @@ window.applyTextLayout = applyTextLayout;
    switched to the covering fallback for this visit and the practice
    page shows a notice. Returns the notice text, or null when the
    chosen font is fine. */
-export function reconcileFontForWordlist(wordlistId, prefs) {
+export function reconcileFontForWordlist(asked, prefs) {
+  /* In a mix, the first list the chosen font cannot draw. */
+  const chosen = fontById((prefs && prefs.typingFont) || "jetbrains-mono");
+  const wordlistId = oneOfMix(asked, (x) => SCRIPT_FONTS[scriptForWordlist(x)] || !fontCovers(chosen, scriptForWordlist(x), langForWordlist(x)));
   const script = scriptForWordlist(wordlistId);
   const lang = langForWordlist(wordlistId);
   const localName = prefs && prefs.typingFontLocal;

@@ -8,7 +8,7 @@
         holds, and that the word filter passes; the pace builds with
         time alone; English 1k serves the game.
      2. The page: /practice/star-shooter/ is the game, in the games'
-        shell, with Classic, Sprint and Survival, and no console errors;
+        shell, with Classic and Sprint, and no console errors;
         the games page, the site map and the guide list it.
      3. The libraries: anime.js is served from the site's own origin and
         loads; no script comes from anywhere else.
@@ -22,8 +22,8 @@
      7. Sprint ends at 60 seconds of game time (Playwright's clock), and
         a better score than the last is saved, shown as a new personal
         best, and marked with fireworks served from the site.
-     8. Survival: the power-ups come as special asteroids; shield takes a
-        hit, slow halves the speed.
+     8. Survival gave way to Keep the Fire: its address leads there, and
+        a best in it stays in the profile and in Stats;
      9. Reduced motion: no turn, shot, burst or fireworks, and anime.js
         is not even asked for; the round still plays.
     10. The word filter: over a whole round, every word and every piece
@@ -122,7 +122,7 @@ async function game(mode = "classic", { view = { width: 1280, height: 800 }, mob
 /* The asteroid nearest the ship, and the rest of what to type for it. */
 const nextOf = (s) => {
   if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
-  const r = s.rocks.filter((x) => !x.power).sort((a, b) => b.p - a.p)[0];
+  const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
   return r ? r.text : "";
 };
 
@@ -135,13 +135,13 @@ console.log("\n## 2. The page");
     howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href"),
   }));
   chk(resp.status() === 200 && /Star Shooter/.test(d.title) && d.slug === "practice-star-shooter" && d.game === "stars", `${URL_} is Star Shooter, in the games' shell`, JSON.stringify(d));
-  chk(d.modes.join() === "classic,sprint,survival" && d.howto === await guideHrefAt("star-shooter", B), "three modes, Classic, Sprint and Survival, and How to play in the guide", JSON.stringify(d));
+  chk(d.modes.join() === "classic,sprint" && d.howto === await guideHrefAt("star-shooter", B), "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-item[data-game-id="stars"] a[href="/practice/star-shooter/"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="stars"] .game-mode')].map((a) => a.getAttribute("href")) }));
-  chk(g.card && g.rows.join() === "/practice/star-shooter/,/practice/star-shooter/?mode=sprint,/practice/star-shooter/?mode=survival", "the games page lists it, a row for each mode", JSON.stringify(g));
+  const g = await p.evaluate(() => (document.querySelector('.game-item[data-game-id="stars"]') || document.body).getAttribute("href"));
+  chk(g === "/practice/star-shooter/", "the games page lists it, and its tile opens it", g);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const article = (id) => { const h = document.getElementById(id); let t = "", n = h && h.nextElementSibling; while (n && n.tagName !== h.tagName) { t += " " + n.textContent; n = n.nextElementSibling; } return { h: !!h, text: t }; }; return article("star-shooter"); });
-  chk(gd.h && gd.text.length > 200 && /shield/.test(gd.text) && /splits/.test(gd.text), "the guide explains it", JSON.stringify({ h: gd.h, n: gd.text.length }));
+  chk(gd.h && gd.text.length > 200 && /Keep the Fire/.test(gd.text) && /splits/.test(gd.text), "the guide explains it", JSON.stringify({ h: gd.h, n: gd.text.length }));
   /* The menus hold at most 49 links (check-menu-coverage.mjs), so Star
      Shooter, like Punctuation Storm, is reached through All games; the
      site map lists every game. */
@@ -291,52 +291,16 @@ console.log("\n## 7. Sprint: 60 seconds, and a new best");
   await ctx.close();
 }
 
-console.log("\n## 8. Survival: the power-ups");
+console.log("\n## 8. Survival gives way to Keep the Fire");
 {
-  const { ctx, p, errors } = await game("survival", { rate: 2 });
-  const seen = { shield: false, shieldHit: null, slow: false, slowRatio: null, powers: [] };
-  const t0 = Date.now();
-  while (Date.now() - t0 < 60000 && (await stateOf(p)) === "play" && !(seen.shieldHit !== null && seen.slowRatio !== null)) {
-    const s = await snap(p);
-    const pw = s.rocks.find((r) => r.power);
-    if (pw && !s.target) {
-      seen.powers.push(pw.text);
-      await p.keyboard.type(pw.text, { delay: 5 });
-      const a = await snap(p);
-      if (pw.power === "slow" && a.slowMs > 0) {
-        seen.slow = true;
-        /* The same asteroid, over game time: half its own speed. The one
-           furthest from the ground, so it is still in the air half a
-           second later (the first could land, or be the next target). */
-        /* Typing the power-up can leave the sky empty: wait, while the
-           slow lasts, for the next asteroid, and time that one (the
-           check gave up on an empty sky; November 28, 2026). */
-        let a2 = a, r = null;
-        for (let k = 0; k < 40 && !r && a2.slowMs > 1500; k++) {
-          r = a2.rocks.filter((x) => !x.power).sort((x, y) => x.p - y.p)[0] || null;
-          if (!r) { await p.waitForTimeout(100); a2 = await snap(p); }
-        }
-        if (r) {
-          const a = a2;
-          await p.waitForTimeout(500);
-          const b = await snap(p);
-          const r2 = b.rocks.find((x) => x.text === r.text);
-          if (r2 && b.slowMs > 0) seen.slowRatio = +((r2.p - r.p) / (b.gameMs - a.gameMs) / r.rate).toFixed(2);
-        }
-      }
-      if (pw.power === "shield" && a.shield) {
-        seen.shield = true;
-        /* Let the next asteroid in: the shield takes it, and no life goes. */
-        const hit = await until(p, (x) => !x.shield || x.state !== "play", 30000);
-        seen.shieldHit = !!hit && hit.lives === a.lives && hit.missed === a.missed;
-      }
-      continue;
-    }
-    const t = nextOf(s);
-    if (t) await p.keyboard.type(t, { delay: 5 }); else await p.waitForTimeout(50);
-  }
-  chk(seen.powers[0] === "shield" && seen.shield && seen.shieldHit === true, "shield comes first, as an asteroid, and takes the next hit with no life lost", JSON.stringify(seen));
-  chk(seen.slow && seen.slowRatio >= 0.4 && seen.slowRatio <= 0.6, "slow comes next, and moves the asteroids at half speed", JSON.stringify(seen));
+  const { ctx, p, errors } = await game("classic", { start: false, extra: { gameStats: { rounds: 4, totalCaught: 90, byMode: { "stars-survival": { highScore: 4321, rounds: 4, bestCount: 61, bestStreak: 12, totalCaught: 90, lastPlayedAt: "2026-12-01T10:00:00.000Z" } } } } });
+  await p.goto(B + URL_ + "?mode=survival", { waitUntil: "load" });
+  await p.waitForURL((u) => u.pathname === "/practice/keep-the-fire/", { timeout: 8000 }).catch(() => {});
+  chk(new URL(p.url()).pathname === "/practice/keep-the-fire/" && new URL(p.url()).search === "", "an old link to Survival leads to Keep the Fire", p.url());
+  chk((((await profile(p)).gameStats || {}).byMode || {})["stars-survival"].highScore === 4321, "the best in it stays in the profile");
+  await p.goto(B + "/stats/", { waitUntil: "load" });
+  const kept = await p.waitForFunction(() => /Star Shooter[\s\S]{0,40}Survival/i.test(document.body.textContent) && document.body.textContent.includes("4,321"), null, { timeout: 10000 }).then(() => true, () => false);
+  chk(kept, "and Stats lists it among the retired modes");
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }

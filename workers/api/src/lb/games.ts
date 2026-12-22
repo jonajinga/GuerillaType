@@ -4,8 +4,11 @@ import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } 
 import { secretOf } from "../auth/state.js";
 import { boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import { postingOff } from "./posting.js";
+import { ensureCamps } from "../social/groups.js";
+import { campColor } from "../../../../src/assets/js/social/camps.js";
+import { dailyOver } from "../../../../src/assets/js/games/golf-rules.js";
 import { periodEnd, periodOf, utcDay } from "../../../../src/assets/js/engine/ranked.js";
-import { GAME_BOARDS, GAME_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } from "../../../../src/assets/js/games/game-boards.js";
+import { GAME_BOARDS, OPEN_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } from "../../../../src/assets/js/games/game-boards.js";
 import { judgeOf } from "../judge.js";
 import { checkRound } from "../../../../src/assets/js/games/game-check.js";
 import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools.js";
@@ -18,7 +21,7 @@ import type { Env } from "../env.js";
 
 /* The game boards (plans/boards.md, "Game boards"): one leaderboard for
    each game and mode (games/game-boards.js), with this week and all
-   time (Ciphers' Daily: today and all time).
+   time (the daily ones: today and all time).
 
    A round starts with a ticket, as a ranked run does: POST
    /lb/games/ticket gives a seed and fixes when the round could first
@@ -134,9 +137,11 @@ export async function ticket(request: Request, env: Env, ctx: ExecutionContext):
 export async function issueGameTicket(env: Env, userId: string, board: string, nowMs: number) {
   const spec = gameBoard(board);
   if (!spec) throw new HttpError(400, "bad_board", "No such game board.");
+  /* A round begun before its board closed may still post, on its ticket. */
+  if ("closed" in spec && spec.closed) throw new HttpError(410, "board_closed", "This mode is no longer played. The scores on its board stay.");
   await ensureGameTables(env);
   const day = utcDay(nowMs);
-  /* Ciphers' Daily and Word ladder's: one round a day for each account,
+  /* Ciphers' Daily, Typing Golf's daily course and Word ladder's: one round a day for each account,
      since the puzzle is everyone's and its answer is the same all day.
      Ciphers' day is kept as the day; another board's as the day and the
      board ("2026-12-01/ladder"), so one daily never spends another's, and
@@ -147,7 +152,8 @@ export async function issueGameTicket(env: Env, userId: string, board: string, n
       `INSERT INTO game_daily (user_id, day, at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
        ON CONFLICT (user_id, day) DO NOTHING`,
     ).bind(userId, key, new Date(nowMs).toISOString()).run();
-    if (!r.meta.changes) throw new HttpError(409, "played_today", board === "ciphers-daily" ? "You have had today's dispatch on this account. It counts once a day." : "You have had today's ladder on this account. It counts once a day.");
+    const what = board === "ciphers-daily" ? "dispatch" : board === "golf-daily" ? "course" : "ladder";
+    if (!r.meta.changes) throw new HttpError(409, "played_today", `You have had today's ${what} on this account. It counts once a day.`);
   }
   const payload: GameTicket = { v: 1, n: randomToken(16), u: userId, b: board, s: crypto.getRandomValues(new Uint32Array(1))[0]!, i: nowMs, d: day };
   const enc = b64urlText(JSON.stringify(payload));
@@ -176,7 +182,8 @@ async function rankOf(env: Env, board: string, period: string, score: number, ms
    `log` is the shell's record of the round (games/game-check.js).
    `texts` is Typing Golf's long course, its nine holes. Problems with
    the ticket or the account are HTTP errors; a round that was read and
-   refused is a 200 with accepted: false, since its ticket was spent. */
+   refused is a 200 with accepted: false, since its ticket was spent.
+   kept: true beside it is an honest round the board does not take. */
 export async function submit(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -207,6 +214,12 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     texts: (Array.isArray(body.texts) ? body.texts : null), wallMs: now - t.i, limits: judgeOf(env).game,
   });
   const computed = { score: v.score, ms: v.ms, acc: v.acc };
+  /* An honest Ciphers Sprint from a page opened before its clock changed
+     (games/game-check.js, offBoard): the person keeps it, as their best
+     is kept in their profile, and it stays off the board of 60-second
+     rounds. The reason is one the old page has words for.
+     REMOVE AFTER JANUARY 5, 2027. */
+  if (v.ok && v.offBoard) return json({ accepted: false, kept: true, reason: "overtime", flags: [], computed, board, period: periods[0] }, request, env);
   if (!v.ok) return json({ accepted: false, reason: v.reason, flags: v.flags, computed, board, period: periods[0] }, request, env);
 
   const at = new Date(now).toISOString();
@@ -305,11 +318,50 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
   return json(out, request, env, { headers: boardHeaders(!!session) });
 }
 
+/* GET /lb/games/golf-daily/camps -> { day, version, camps: [{ name, color,
+     members: [{ handle, me, over }] }] }
+
+   The camp's card (plans/games.md, section 4): today's daily course of
+   Typing Golf in each camp the viewer is in. A member's total is their
+   entry on the day's board, which anyone may read, so nothing more of
+   anyone is kept or shown: with Post my runs to the boards off, or with
+   their entries removed, a member has no card (`over` null), and the
+   answer does not say why. Anyone blocked, either way, is left out, as
+   on Camps, and so is a camp with nobody else to show. The fewest
+   strokes come first, and equal cards by codename, never by time. */
+export async function golfCamps(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await ensureGameTables(env);
+  await ensureCamps(env);
+  const day = utcDay(Date.now());
+  /* The day's period on a board is the day itself (engine/ranked.js). */
+  const { results } = await env.DB.prepare(
+    `SELECT g.id, g.name, cc.color, u.id AS user_id, u.handle, e.score
+       FROM group_members mine
+       JOIN friend_groups g ON g.id = mine.group_id
+       JOIN group_members m ON m.group_id = g.id AND m.joined = 1
+       JOIN users u ON u.id = m.user_id
+       LEFT JOIN camp_colors cc ON cc.group_id = g.id
+       LEFT JOIN game_entries e ON e.board = 'golf-daily' AND e.period = ?2 AND e.user_id = m.user_id
+      WHERE mine.user_id = ?1 AND mine.joined = 1
+        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = m.user_id)
+                                                  OR (b.user_id = m.user_id AND b.blocked_id = ?1))
+      ORDER BY g.created_at, g.id, e.score IS NULL, e.score DESC, u.handle`,
+  ).bind(user.id, day).all<{ id: string; name: string; color: string | null; user_id: string; handle: string; score: number | null }>();
+  const camps = new Map<string, { name: string; color: string; members: { handle: string; me: boolean; over: number | null }[] }>();
+  for (const r of results ?? []) {
+    if (!camps.has(r.id)) camps.set(r.id, { name: r.name, color: campColor(r.id, r.color), members: [] });
+    camps.get(r.id)!.members.push({ handle: r.handle, me: r.user_id === user.id, over: r.score == null ? null : dailyOver(r.score) });
+  }
+  return json({ day, version: 1, camps: [...camps.values()].filter((c) => c.members.length > 1) }, request, env);
+}
+
 interface HubRow { board: string; period: string; handle: string; score: number; place: number; n: number; mine: number }
 
 /* GET /lb/games/hub -> { now, version, boards: [{ board, period, total, leader: { rank, handle, score } | null, me? }] }
 
-   Every game board in the period it opens on (this week; Daily today),
+   Every game board still played, in the period it opens on (this week; Daily today),
    in one request, for the leaderboards hub and the games page: how many
    are on it, its leader and, signed in, your place. As the test boards'
    hub (lb/hub.ts): the people you blocked are passed over for the
@@ -337,14 +389,14 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
      UNION ALL
      SELECT board, period, handle, score, place, n, 1 AS mine FROM placed WHERE user_id = ?1`,
   ).bind(me, week, day).all<HubRow>();
-  const open = new Map(GAME_BOARD_IDS.map((b) => [b, openWindow(b) === "day" ? day : week]));
+  const open = new Map(OPEN_BOARD_IDS.map((b) => [b, openWindow(b) === "day" ? day : week]));
   const leaders = new Map<string, HubRow>(), mine = new Map<string, HubRow>(), totals = new Map<string, number>();
   for (const r of results ?? []) {
     if (open.get(r.board) !== r.period) continue;
     totals.set(r.board, r.n);
     (r.mine ? mine : leaders).set(r.board, r);
   }
-  const boards = GAME_BOARD_IDS.map((b) => {
+  const boards = OPEN_BOARD_IDS.map((b) => {
     const l = leaders.get(b), m = mine.get(b);
     return {
       board: b, period: open.get(b)!, total: totals.get(b) ?? 0,

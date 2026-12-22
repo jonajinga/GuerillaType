@@ -17,8 +17,9 @@
 
 import { getActive } from "../profiles.js";
 import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
-import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
-import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
+import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn, myLedger } from "../social/my-outfit.js";
+import { showWornOn } from "../social/worn.js";
+import { mountItemSheet, sellBackWhereKept, isUsed } from "../social/item-sheet.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { room } from "./quarters-part.js";
 import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, stateOf as keyboardState, openKeyboard } from "./depot-keyboards.js";
@@ -79,7 +80,10 @@ function paint() {
   fillDisc(q("[data-cache-preview]"), handle, pic, 0, worn);
   const g = gearCount(worn);
   q("[data-cache-count]").textContent = `Gear ${g} of ${MAX_GEAR}`;
-  q("[data-cache-worn]").textContent = worn.length ? `Wearing ${list(worn.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "Nothing worn.";
+  /* Gear is worn; a cursor, an effect, a nameplate and a background are used. */
+  const said = (verb, ids) => (ids.length ? `${verb} ${list(ids.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "");
+  const on = worn.filter((id) => !isUsed(itemById(id))), using = worn.filter((id) => isUsed(itemById(id)));
+  q("[data-cache-worn]").textContent = [said("Wearing", on) || "Nothing worn.", said("Using", using)].filter(Boolean).join(" ");
   q("[data-cache-nopic]").hidden = !!wearer() || !gearOwned.length;
   /* Show my flag beside my codename (accounts only): once a country
      flag is yours. */
@@ -87,6 +91,12 @@ function paint() {
   if (flagRow) {
     flagRow.hidden = !owned.some((id) => itemById(id).country);
     q("[data-cache-flag-toggle]").checked = codenameFlagOn(p);
+  }
+  /* Show what I wear (accounts only): once you own something to wear. */
+  const showRow = q("[data-cache-show]");
+  if (showRow) {
+    showRow.hidden = !gearOwned.length;
+    q("[data-cache-show-toggle]").checked = showWornOn(p);
   }
 
   /* The switch. */
@@ -107,7 +117,7 @@ function paint() {
       return `<li id="${htmlEscape(id)}"><button type="button" class="glist__row cache-row" data-more="${htmlEscape(id)}" aria-haspopup="dialog">`
         + `<span class="cache-row__art" aria-hidden="true">${art}</span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(it.name)}</span>`
-        + `<span class="glist__value cache-row__state">${on ? "Worn" : `<span class="visually-hidden">Not worn</span>`}</span></button></li>`;
+        + `<span class="glist__value cache-row__state">${on ? (isUsed(it) ? "In use" : "Worn") : `<span class="visually-hidden">${isUsed(it) ? "Not in use" : "Not worn"}</span>`}</span></button></li>`;
     }).join("");
     const gid = `cache-${grp.title.toLowerCase().replace(/[^a-z]+/g, "-")}-h`;
     return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(grp.title)}</h2><ul class="glist__rows">${rows}</ul></div></section>`;
@@ -193,6 +203,12 @@ function start(el, opts, scope) {
   try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch {}
   part = PARTS.includes(opts.part) ? opts.part : part;
   scope.on(root, "change", (e) => {
+    const w = e.target.closest("[data-cache-show-toggle]");
+    if (w) {
+      if (!setShowWorn(w.checked)) { say("This browser could not save that. Try again."); w.checked = !w.checked; return; }
+      say(w.checked ? "Others see your picture as you dressed it." : "Others see your picture without what you wear.");
+      return;
+    }
     const f = e.target.closest("[data-cache-flag-toggle]");
     if (f) {
       if (!setCodenameFlag(f.checked)) { say("This browser could not save that. Try again."); f.checked = !f.checked; return; }

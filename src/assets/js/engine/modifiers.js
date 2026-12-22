@@ -25,7 +25,7 @@
    of modifier does. No code from any other project. */
 
 import { decorate, testText } from "./wordpicker.js";
-import { shuffle } from "../util/rng.js";
+import { mixer, mixId } from "./list-mix.js";
 
 /* The modes a modifier can change. Words come from a list in a timed
    test, a word test, zen and adaptive practice; a quote keeps its own
@@ -58,8 +58,6 @@ export const ALL_MODIFIERS = [
     hint: "Each run of 25 words goes from long words to short ones." },
   { id: "noLetter", kind: "words", name: "A letter held back", label: "a letter held back",
     hint: "No word uses the letter you choose, to rest a finger or to practice around a key." },
-  { id: "mixed", kind: "words", name: "Mixed languages", label: "mixed languages",
-    hint: "Each word comes from one of the word lists you choose." },
   { id: "fade", kind: "view", name: "Words fade", label: "words fade",
     hint: "A word fades away once you have typed it." },
   { id: "hideAhead", kind: "view", name: "Next words hidden", label: "next words hidden",
@@ -194,8 +192,7 @@ export const MODIFIERS_NOTE = "A run with a modifier on is labeled with it and s
    together they would hide every word. Turning one on turns the other
    off, and the page says so (clashText). */
 /* Modifiers that each make the whole of a test's words: only one at a
-   time. Made-up words and mixed languages still combine with each other,
-   as they always have. */
+   time. None goes with made-up words or a letter held back. */
 export const SOURCES = ["randomLetters", "symbols", "randomChars", "binary", "hex", "ipv4", "ipv6", "arrows", "poems", "wiki", "weakKeys", "commonFirst"];
 /* Modifiers that each decide every letter's case: only one at a time,
    and none with random capitals or capitals (which still go together,
@@ -214,7 +211,7 @@ export const CLASHES = [
   ["hideAhead", "readAhead"], ["hideAhead", "memory"],
   ["readAhead", "memory"],
   ...pairsOf(SOURCES),
-  ...pairsOf(SOURCES, ["madeUp", "mixed", "noLetter"]),
+  ...pairsOf(SOURCES, ["madeUp", "noLetter"]),
   /* A poem or an article is read in order: no reordering by length. */
   ...pairsOf(["poems", "wiki"], ["growing", "shrinking"]),
   ...pairsOf(CASES),
@@ -256,7 +253,6 @@ export function clashesWith(id) {
 export const OPTION_DEFAULTS = Object.freeze({
   modLayouts: Object.freeze(["qwerty", "dvorak", "colemak"]),
   modLayoutEvery: 10,
-  modLists: Object.freeze(["en-1k", "es-1k", "fr-1k", "de-1k"]),
   modAhead: 1,
   modReadAhead: 1,
   modLetter: "e",
@@ -265,7 +261,7 @@ export const OPTION_DEFAULTS = Object.freeze({
 export const LAYOUT_EVERY = [0, 5, 10, 25];
 export const AHEAD = [0, 1, 2, 3];
 export const READ_AHEAD = [1, 2, 3];
-/* How many layouts, and how many word lists, can be chosen. */
+/* How many layouts can be chosen. */
 export const SLOTS = 4;
 export const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 
@@ -306,19 +302,17 @@ export function cleanOn(ids) {
 
 /* A modifier set: which are on, and their choices.
      { on: ["backward", "mirror"], layouts: [...], every: 10,
-       lists: [...], ahead: 1, hidden: 1, letter: "e" }
-   `known` may name the layouts and lists that exist ({ layouts: Set,
-   lists: Set }), so that nothing unknown reaches the engine. */
+       ahead: 1, hidden: 1, letter: "e" }
+   `known` may name the layouts that exist ({ layouts: Set }), so that
+   nothing unknown reaches the engine. */
 export function makeSet(on, opts = {}, known = {}) {
   const o = opts || {};
   const layouts = idList(o.layouts, known.layouts);
-  const lists = idList(o.lists, known.lists);
   const letter = typeof o.letter === "string" && LETTERS.includes(o.letter) ? o.letter : OPTION_DEFAULTS.modLetter;
   return {
     on: cleanOn(on),
     layouts: layouts.length ? layouts : idList(OPTION_DEFAULTS.modLayouts, known.layouts),
     every: oneOf(o.every, LAYOUT_EVERY, OPTION_DEFAULTS.modLayoutEvery),
-    lists: lists.length ? lists : idList(OPTION_DEFAULTS.modLists, known.lists),
     ahead: oneOf(o.ahead, AHEAD, OPTION_DEFAULTS.modAhead),
     hidden: oneOf(o.hidden, READ_AHEAD, OPTION_DEFAULTS.modReadAhead),
     letter,
@@ -333,7 +327,7 @@ export function setFromPrefs(prefs, known = {}) {
   const p = prefs || {};
   const map = p.modifiers && typeof p.modifiers === "object" && !Array.isArray(p.modifiers) ? p.modifiers : {};
   return makeSet(Object.keys(map).filter((k) => map[k] === true), {
-    layouts: p.modLayouts, every: p.modLayoutEvery, lists: p.modLists,
+    layouts: p.modLayouts, every: p.modLayoutEvery,
     ahead: p.modAhead, hidden: p.modReadAhead, letter: p.modLetter,
   }, known);
 }
@@ -355,8 +349,8 @@ export function clashText(id, off) {
   return `${m.name} and ${list} cannot be on together, so ${list} ${names.length === 1 ? "is" : "are"} now off.`;
 }
 
-/* Does this modifier change a test of this mode? A layout list or a
-   mix of lists needs two or more to change anything. */
+/* Does this modifier change a test of this mode? A layout list
+   needs two or more to change anything. */
 export function appliesTo(id, mode, set = null) {
   const m = BY_ID.get(id);
   if (!m) return false;
@@ -364,7 +358,6 @@ export function appliesTo(id, mode, set = null) {
   if (m.kind === "words" && !LIST_MODES.has(mode)) return false;
   if (m.kind !== "words" && !VIEW_MODES.has(mode)) return false;
   if (set && id === "layouts" && set.layouts.length < 2) return false;
-  if (set && id === "mixed" && set.lists.length < 2) return false;
   return true;
 }
 /* The modifiers a run of this mode is typed under: the set's, less any
@@ -382,7 +375,6 @@ export function idleReason(id, mode, set = null) {
   if (m.kind === "words" && mode === "dialogue") return "A dialogue passage keeps its own words.";
   if (m.kind === "words" && mode === "dictionary") return "A dictionary entry keeps its own words.";
   if (set && id === "layouts" && set.layouts.length < 2) return "Choose two layouts or more.";
-  if (set && id === "mixed" && set.lists.length < 2) return "Choose two word lists or more.";
   return "Not for this test.";
 }
 
@@ -392,7 +384,7 @@ export function idleReason(id, mode, set = null) {
 
      backward.mirror
      hideAhead_2.noLetter_e
-     mixed_en-1k_es-1k.layouts_qwerty_dvorak_10
+     fade.layouts_qwerty_dvorak_10
 
    Only letters, digits, "-", "_" and ".", which an address carries
    as they are. Ids never hold "_" or ".". */
@@ -403,7 +395,6 @@ export function encodeMods(set, ids = null) {
     if (id === "hideAhead") return `hideAhead_${s.ahead}`;
     if (id === "readAhead") return `readAhead_${s.hidden}`;
     if (id === "noLetter") return `noLetter_${s.letter}`;
-    if (id === "mixed") return ["mixed", ...s.lists].join("_");
     if (id === "layouts") return ["layouts", ...s.layouts, s.every].join("_");
     return id;
   }).join(".");
@@ -416,7 +407,7 @@ export function decodeMods(code, known = {}, fallback = null) {
   if (!str) return null;
   const fb = fallback || EMPTY_SET;
   const on = [];
-  const opts = { layouts: fb.layouts, every: fb.every, lists: fb.lists, ahead: fb.ahead, hidden: fb.hidden, letter: fb.letter };
+  const opts = { layouts: fb.layouts, every: fb.every, ahead: fb.ahead, hidden: fb.hidden, letter: fb.letter };
   for (const item of str.split(".")) {
     const [id, ...args] = item.split("_");
     if (!BY_ID.has(id)) continue;
@@ -424,7 +415,6 @@ export function decodeMods(code, known = {}, fallback = null) {
     if (id === "hideAhead" && args.length) opts.ahead = args[0];
     else if (id === "readAhead" && args.length) opts.hidden = args[0];
     else if (id === "noLetter" && args.length) opts.letter = args[0];
-    else if (id === "mixed" && args.length) opts.lists = args;
     else if (id === "layouts" && args.length) {
       const last = args[args.length - 1];
       if (/^\d+$/.test(last)) { opts.every = last; opts.layouts = args.slice(0, -1); } else opts.layouts = args;
@@ -448,7 +438,19 @@ export function modsNote(set, ids = null) {
 /* The note for a stored run, from the code it keeps. */
 export function noteForCode(code) {
   const s = decodeMods(code);
-  return s ? modsNote(s) : "";
+  const words = [...(s ? modsWords(s) : []), ...(mixedLists(code) ? ["mixed languages"] : [])];
+  return words.length ? `with ${words.join(", ")}` : "";
+}
+/* Mixed languages was a modifier until release 616, which drew on two to
+   four word lists. Choosing several lists took its place
+   (engine/list-mix.js), so an address or a run from before still says
+   which lists it drew on: "mixed_en-1k_es-1k". The mix they make, or ""
+   where the code names no such modifier. */
+export function mixedLists(code) {
+  const item = (typeof code === "string" ? code.slice(0, 400) : "").split(".").find((x) => x === "mixed" || x.startsWith("mixed_"));
+  if (!item) return "";
+  const ids = item.split("_").slice(1);
+  return mixId(ids.length ? ids : ["en-1k", "es-1k", "fr-1k", "de-1k"]);
 }
 
 /* ── The words ───────────────────────────────────────────────────────
@@ -595,32 +597,6 @@ export function madeUpMaker(list, rng = Math.random) {
   };
 }
 
-/* Words from several lists: round by round, each list gives one word in
-   a shuffled order, so every list is in any test of as many words as
-   there are lists, and none takes more than its share. Never the same
-   word twice in a row. `pools` is [{ id, words }]. */
-export function drawMixed(n, pools, rng = Math.random) {
-  const ps = (pools || []).filter((p) => p && Array.isArray(p.words) && p.words.length);
-  const words = [], from = [];
-  if (!ps.length) return { words, from };
-  const bags = ps.map(() => []);
-  let order = [];
-  while (words.length < n) {
-    if (!order.length) order = shuffle(ps.map((_, i) => i), rng);
-    const k = order.pop();
-    if (!bags[k].length) bags[k] = shuffle(ps[k].words, rng);
-    let w = bags[k].pop();
-    if (w === words[words.length - 1] && bags[k].length) {
-      const other = bags[k].pop();
-      bags[k].unshift(w);
-      w = other;
-    }
-    words.push(w);
-    from.push(ps[k].id);
-  }
-  return { words, from };
-}
-
 /* The words before any mark is added: the base words in their order
    for growing or shrinking, spelled backward if asked, and then the
    word filter, which the letters are final for from here on. A word the
@@ -696,11 +672,14 @@ export const textSourceOf = (ids) => (ids || []).find((id) => TEXT_SOURCES.has(i
               back already taken out;
      base     optional (n) -> words, for a picker of its own (adaptive
               practice); otherwise the words are drawn as a test draws
-              them (wordpicker.js testText), or mixed;
+              them (wordpicker.js testText), or a mix of
+              lists in equal shares (engine/list-mix.js);
+     mix      the run's own mixer of those lists, which carries on
+              from draw to draw;
      extras   { punctuation, numbers }, the mode bar's extras;
      blocked  (word, listId) -> true for a word the filter removes.
    Returns { words, from }, `from` naming each word's list. */
-export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = Math.random, blocked = () => false, locale, textSource = null } = {}) {
+export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = Math.random, blocked = () => false, locale, textSource = null, mix = null } = {}) {
   const on = new Set(ids || []);
   const ps = (pools || []).filter((p) => p && Array.isArray(p.words) && p.words.length);
   if (!ps.length) return { words: [], from: [] };
@@ -713,7 +692,7 @@ export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = M
   let words, from;
   const gen = [...on].find((id) => GENERATED.has(id));
   if (gen) {
-    const letterSet = gen === "randomLetters" ? alphabetOf(ps[0].words) : null;
+    const letterSet = gen === "randomLetters" ? alphabetOf(ps.flatMap((p) => p.words)) : null;
     words = [];
     for (let i = 0; words.length < n && i < n * 20; i++) {
       const w = generate(gen, rng, letterSet);
@@ -730,12 +709,15 @@ export function modWords(n, ids, { pools = [], base = null, extras = {}, rng = M
   if (textSource) {
     words = textSource(n);
     from = words.map(() => ps[0].id);
-  } else if (on.has("commonFirst") && ps.length === 1) {
-    words = commonFirstDraw(ps[0].words, n, rng);
-    from = words.map(() => ps[0].id);
-  } else if (ps.length > 1) ({ words, from } = drawMixed(n, ps, rng));
-  else {
-    words = typeof base === "function" ? base(n) : testText(ps[0].words, n).split(" ").filter(Boolean);
+  } else if (ps.length > 1) {
+    /* Common words first in a mix: each list's share leans to its own
+       first words. Weak keys: `base` takes from each list in turn. */
+    if (on.has("commonFirst")) ({ words, from } = mixer(ps.map((p) => ({ id: p.id, words: commonFirstDraw(p.words, n, rng) })), rng).next(n));
+    else if (typeof base === "function") ({ words, from } = base(n));
+    else ({ words, from } = mix ? mix.next(n) : mixer(ps, rng).next(n));
+  } else {
+    words = on.has("commonFirst") ? commonFirstDraw(ps[0].words, n, rng)
+      : typeof base === "function" ? base(n) : testText(ps[0].words, n).split(" ").filter(Boolean);
     from = words.map(() => ps[0].id);
   }
   if (makers) words = words.map((w, i) => { const make = makers.get(from[i]); return make ? make() : w; });

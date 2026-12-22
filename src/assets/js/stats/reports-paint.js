@@ -14,6 +14,7 @@ import { statsIcon } from "./icons.js";
 
 import { wholeAccuracy } from "../util/number-look.js";
 import { dataUrl } from "../engine/data-url.js";
+import { GONE_BOOKS, goneBook } from "../engine/gone-books.js";
 const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const keyName = (c) => (c === " " ? "space" : c === "" ? "nothing" : c);
@@ -158,9 +159,12 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
       poems: new Map((Array.isArray(poems) ? poems : []).map((x) => [x.id, { title: x.title, author: x.author }])),
       outlines: new Map(),
     };
+    /* Books withdrawn from the library keep what was typed in them
+       (engine/gone-books.js). */
+    for (const [slug, b] of Object.entries(GONE_BOOKS)) if (!lists.books.has(slug)) lists.books.set(slug, { ...b, cover: null, gone: true });
     /* Each typed text's outline (/data/books/<slug>/index.json), for
        where its pages start: only the texts with a typed mark. */
-    const slugs = Object.entries(profile.bookProgress || {}).filter(([slug, bp]) => bp && bp.typed && Object.keys(bp.typed).length && (lists.books.has(slug) || lists.stories.has(slug) || lists.speeches.has(slug))).map(([slug]) => slug);
+    const slugs = Object.entries(profile.bookProgress || {}).filter(([slug, bp]) => bp && bp.typed && Object.keys(bp.typed).length && !goneBook(slug) && (lists.books.has(slug) || lists.stories.has(slug) || lists.speeches.has(slug))).map(([slug]) => slug);
     await Promise.all(slugs.map(async (slug) => {
       const o = await get(dataUrl(`/data/books/${encodeURIComponent(slug)}/index.json`));
       if (o && Array.isArray(o.chapters)) lists.outlines.set(slug, o.chapters.map((c) => ({ n: c.n, pages: c.pages })));
@@ -184,12 +188,18 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const longest = $("lib-longest");
     longest.hidden = !r.longest;
     longest.innerHTML = r.longest ? `Longest finished: <i>${esc(r.longest.title)}</i>, ${r.longest.words.toLocaleString("en-US")} words.` : "";
+    const left = $("lib-gone");
+    left.hidden = !r.gone.length;
+    left.innerHTML = r.gone.map((b) => `<i>${esc(b.title)}</i> is no longer in the library. The ${b.paras === 1 ? "paragraph" : `${b.paras.toLocaleString("en-US")} paragraphs`} you typed in it still ${b.paras === 1 ? "counts" : "count"} here.`).join(" ");
     empty("library-stats", "");
     $("lib-finished").hidden = !r.finished.length;
     $("lib-finished").innerHTML = r.finished.map((x) => {
       const c = x.cover;
       const cover = c ? `<span class="stats-lib__cover" aria-hidden="true" style="background-image:url(${esc(c.url)});background-size:${c.w}px ${c.h}px;background-position:${c.x}px ${c.y}px"></span>` : `<span class="stats-lib__cover stats-lib__cover--none" aria-hidden="true"></span>`;
-      return `<li><a class="glist__row stats-lib__row" href="${HREF[x.kind](x.id)}">${cover}<span class="glist__label">${esc(x.title)}<span class="glist__sub">${KIND[x.kind]}${x.author ? ` · ${esc(x.author)}` : ""}</span></span><span class="glist__value">${esc(dateText(x.at))}</span><span class="glist__chevron">${statsIcon("chevron-right")}</span></a></li>`;
+      const words = `${cover}<span class="glist__label">${esc(x.title)}<span class="glist__sub">${KIND[x.kind]}${x.author ? ` · ${esc(x.author)}` : ""}</span></span><span class="glist__value">${esc(dateText(x.at))}</span>`;
+      /* A book withdrawn from the library has no page to open. */
+      if (x.gone) return `<li><span class="glist__row stats-lib__row">${words}</span></li>`;
+      return `<li><a class="glist__row stats-lib__row" href="${HREF[x.kind](x.id)}">${words}<span class="glist__chevron">${statsIcon("chevron-right")}</span></a></li>`;
     }).join("");
     return r;
   }

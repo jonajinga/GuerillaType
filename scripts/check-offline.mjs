@@ -201,6 +201,9 @@ console.log("\na new worker takes over an open page");
     Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
     document.dispatchEvent(new Event("visibilitychange"));
   });
+  /* It waits a second first, to be sure it is hidden and not being left
+     (check-mode-switch, D); then once, and no second time. */
+  await p.waitForFunction(() => window.__gtMark === undefined && document.readyState === "complete", null, { timeout: 15000, polling: 200 }).catch(() => {});
   await p.waitForTimeout(2500);
   const fresh = await p.evaluate(() => window.__gtMark === undefined).catch(() => false);
   chk(fresh && loads === 1, "G. once hidden, it reloads once", JSON.stringify({ fresh, loads }));

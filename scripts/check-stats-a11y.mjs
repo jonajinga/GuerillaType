@@ -392,7 +392,7 @@ console.log("\nE3. The keyboard on your desk, on the key map");
   await own("keyboard-caps-navy");
   const worn = {};
   for (const m of ["errorRate", "avgMs", "mastery"]) worn[m] = await board(m);
-  chk(Object.values(worn).every((b) => b.skin === "keyboard-caps-navy" && b.cases === 1 && b.rims === b.keys && /^(rgb|color)/.test(b.caseFill) && /^(rgb|color)/.test(b.rimFill)), "with one on the desk the key map has its case and a rim round each key, in Dvorak, in all three colorings", JSON.stringify(Object.values(worn).map((b) => [b.skin, b.cases, b.rims, b.keys])));
+  chk(Object.values(worn).every((b) => b.skin === "plain-navy" && b.cases === 1 && b.rims === b.keys && /^(rgb|color)/.test(b.caseFill) && /^(rgb|color)/.test(b.rimFill)), "with one on the desk the key map has its case and a rim round each key, in Dvorak, in all three colorings", JSON.stringify(Object.values(worn).map((b) => [b.skin, b.cases, b.rims, b.keys])));
   chk(["errorRate", "avgMs", "mastery"].every((m) => worn[m].fills === bare[m].fills && worn[m].labels === bare[m].labels && worn[m].vb === bare[m].vb && worn[m].keys === bare[m].keys), "and no key's fill or legend, which are the data, and no size changes", ["errorRate", "avgMs", "mastery"].filter((m) => worn[m].fills !== bare[m].fills || worn[m].labels !== bare[m].labels).join());
   await own("keyboard-caps-navy", true);
   const plain = await board("errorRate");

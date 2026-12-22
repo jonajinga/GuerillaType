@@ -7,8 +7,8 @@
 
    and one of them is the keyboard under the typing text. `parts` is the
    list of Supply Depot item ids a build wears (release K5, keyboards/
-   parts.js: keycaps, a case, a profile, an artisan key, a cable, a wrist
-   rest, a desk mat, a voice); an id is worn only while the person owns it,
+   parts.js: the board first of all, then keycaps, a case, a profile, an
+   artisan key, a cable, a wrist rest, a mat, a voice); an id is worn only while the person owns it,
    checked each time the build is read and never by deleting the id;
    `settings` holds the free choices, and every one is optional:
 
@@ -20,13 +20,12 @@
      underglow  a light color: an edge light under the case; unset is off
 
    WHAT A BUILD AND THE REST COMBINE TO (the one rule): a part a build
-   wears wins over the keyboard on the desk, and the desk's keyboard over
-   the plain one; a thing a build sets, the build wins; a thing it leaves unset follows what it always
-   followed. So the form follows Settings, Keyboard shape, the lights
-   follow Settings, What the keyboard lights, and the keycaps follow the
-   keyboard on the desk of the person's quarters (keyboards/skin.js)
-   unless the build chose ink and paper or Settings says Use the plain
-   keyboard. Key labels (Fading, Lowercase, Capitals, Blank, Shift),
+   wears wins over its board, and its board over the plain one; a thing a
+   build sets, the build wins; a thing it leaves unset follows what it
+   always followed. So the form follows Settings, Keyboard shape, the
+   lights follow Settings, What the keyboard lights, and the keycaps follow
+   the build's board (keyboards/skin.js) unless the build chose ink and
+   paper or Settings says Use the plain keyboard. Key labels (Fading, Lowercase, Capitals, Blank, Shift),
    the keys drawn, the layout, size, the finger colors, Keep the keyboard
    still and Hide the keyboard while I type stay in Settings, Keyboard.
 
@@ -79,11 +78,16 @@ export const BRIGHTNESS = ["dim", "medium", "bright"];
 
 /* The names a build can have: chosen from this list and never typed, as
    a pet's name and a handle are, so nothing typed can show on a public
-   page. */
+   page. A name is never taken off without joining KEPT_NAMES, which are
+   not offered to a new build but are still good on one that has them;
+   and none is added while an older page may still be open, since that page
+   would give a build with a name it does not know another one. */
 export const BUILD_NAMES = [
   "Everyday", "Morning", "Evening", "Weekend", "Warm-up", "Sprint", "Marathon", "Home row",
-  "Quiet hours", "Night shift", "Long haul", "Workhorse", "Practice", "Trail mix", "Corner desk", "Back porch",
+  "Quiet hours", "Night shift", "Long haul", "Workhorse", "Practice", "Trail mix",
 ];
+const KEPT_NAMES = ["Corner desk", "Back porch"];
+export const isBuildName = (n) => BUILD_NAMES.includes(n) || KEPT_NAMES.includes(n);
 
 /* What each light color is, as a CSS color. "accent" and "ink" follow the
    site's theme; the others are mid tones that read on both. */
@@ -155,7 +159,7 @@ const newId = (taken) => {
 function cleanBuild(raw, taken, names) {
   const b = obj(raw);
   if (typeof b.id !== "string" || !ID.test(b.id) || taken.has(b.id)) return null;
-  const name = BUILD_NAMES.includes(b.name) && !names.has(b.name) ? b.name : nextNameFrom(names);
+  const name = isBuildName(b.name) && !names.has(b.name) ? b.name : nextNameFrom(names);
   taken.add(b.id); names.add(name);
   return { id: b.id, name, parts: Array.isArray(b.parts) ? b.parts.filter((x) => typeof x === "string" && x.length <= 60).slice(0, 40) : [], settings: cleanSettings(b.settings) };
 }
@@ -197,7 +201,7 @@ export function activeBuild(prefs) {
    person's Settings: one object for the drawing, the page and the gates. */
 export function resolveBuild(prefs, build, worn) {
   const p = obj(prefs), b = build || activeBuild(p), s = b.settings;
-  /* A partner keyboard on the desk (release K9; keyboards/desk-build.js,
+  /* A partner keyboard as the board (release K9; keyboards/desk-build.js,
      carried on `worn.desk`) lends its lights, underglow and legends to what
      the build leaves unset: the build wins, then the desk, then the plain. */
   const d = obj(worn && worn.desk), dl = obj(d.lights), dg = obj(d.legend);

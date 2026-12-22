@@ -101,6 +101,7 @@ export default {
       if (combo > bestCombo) bestCombo = combo;
       api.streak(combo);
       hp -= dmg;
+      api.sound(hp <= 0 ? "destroyBig" : "hit", { combo });
       dealt += Math.min(dmg, dmg + Math.min(0, hp));
       shake(body);
       paintHp();
@@ -128,6 +129,8 @@ export default {
 
     function strike() {
       hearts--;
+      api.lost(word);
+      api.sound("life");
       combo = 0;
       api.setBuffer("");
       shake(stage);
@@ -152,6 +155,7 @@ export default {
           if (breakMs <= 0) {
             news.hidden = true;
             bi++; hp = BOSSES[bi].hp;
+            api.sound("wave");
             paintBoss(); paintHud(); nextWord();
           }
           return;
@@ -170,6 +174,7 @@ export default {
         paintWord(buf.length + 1);
         return "ok";
       },
+      want: (buf) => (word ? word[buf.length] : null),
       afterKey(buf) { if (word) api.nextKey(word[buf.length]); },
       onBuffer(buf) { if (word) paintWord(buf.length); },
       summary(out) {
