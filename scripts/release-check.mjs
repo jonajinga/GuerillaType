@@ -338,6 +338,8 @@ const BOTH_BUILDS = ["small-details", "share-page", "race-first-frame", "pd-year
   "trading-post",
   /* The Wishlist: in both builds, with a service to answer in one. */
   "wishlist",
+  /* Gifts: with accounts against a stand-in service, and none without. */
+  "gifts",
   /* Country flags (release flags): the flag beside a codename and its
      switch are built only with accounts, the flags on sale in both. */
   "flags",

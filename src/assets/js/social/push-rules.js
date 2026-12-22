@@ -97,6 +97,9 @@ export const KIND_GROUP = Object.freeze({
   owner_friend: "replies",
   /* The Trading Post: an offer on your listing, a counter, a trade done. */
   trade: "asks",
+  /* A present from a friend, and word of one you gave. */
+  gift: "asks",
+  gift_news: "asks",
   /* A thing on your wishlist is listed in Trades. */
   wish: "asks",
   /* The yearly campaign's letter (plans/support.md), put in your own Field
@@ -279,6 +282,9 @@ export function lineFor(n, who) {
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new in Trades.";
     case "play_ask": return `${by} asks you to play ${d.game === "tug" ? "Tug of War" : "Boss raid"} now.`;
+    /* A gift's own notice never says from whom: it may be a secret. */
+    case "gift": return "A friend gave you a present.";
+    case "gift_news": return d.what === "guessed" ? `${by} guessed who sent the present.` : `${by} says thank you for your present.`;
     case "wish": return "A thing on your wishlist is listed in Trades.";
     case "live_duel": return `${by} asks you to race now.`;
     case "daily_race": return "The daily race starts within the hour.";

@@ -653,7 +653,7 @@ if (B && built) {
     await p.click('[data-see-k="keyboard-form-60"]');
     await p.waitForSelector("#item-sheet[open]"); await settle();
     const k0 = await sheet();
-    chk(k0.box && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(k0.ledger.join("|")) && k0.buttons.join() === "Buy,Add to wishlist", "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
+    chk(k0.box && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(k0.ledger.join("|")) && k0.buttons.join() === `Buy,Add to wishlist`, "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
     await p.click("#item-sheet [data-act='buy']"); await p.waitForTimeout(400);
     const k1 = await sheet();
     chk(k1.state === "Bought" && /^You have [\d,]+$/.test(k1.price) && JSON.stringify(k1.buttons) === '["Use it","Done"]' && !k1.under, "a whole keyboard bought offers Use it", JSON.stringify(k1));
@@ -1059,11 +1059,11 @@ if (B && built) {
         });
         const num = (s) => (s.match(/\d[\d,]*/g) || []).map((x) => Number(x.replace(/,/g, "")));
         const t0 = await sheetOf();
-        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && !t0.price && t0.coin && t0.said && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(t0.ledger.join("|")) && t0.info && t0.about[0] === "Frames your picture." && t0.state === "" && !t0.ring && t0.pic && t0.line === "" && num(t0.ledger[1])[0] === want.balance && want.balance - num(t0.ledger[0])[0] === num(t0.ledger[2])[0] && JSON.stringify(t0.buttons) === '["Buy","Try on","Add to wishlist"]' && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, a ledger of its price, the coins you have and what is left after, Buy and Try on, and where it goes behind the i", JSON.stringify(t0));
+        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && !t0.price && t0.coin && t0.said && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(t0.ledger.join("|")) && t0.info && t0.about[0] === "Frames your picture." && t0.state === "" && !t0.ring && t0.pic && t0.line === "" && num(t0.ledger[1])[0] === want.balance && want.balance - num(t0.ledger[0])[0] === num(t0.ledger[2])[0] && t0.buttons.join() === `Buy,Try on,Add to wishlist` && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, a ledger of its price, the coins you have and what is left after, Buy and Try on, and where it goes behind the i", JSON.stringify(t0));
         await p.click("#item-sheet [data-act='try']");
         await p.waitForTimeout(300);
         const t1 = await sheetOf();
-        chk(t1.state === "Trying on" && t1.ring && t1.about.includes("In place of your rope frame.") && t1.ledger.join() === t0.ledger.join() && /Only a preview/.test(t1.about.join(" ")) && JSON.stringify(t1.buttons) === '["Buy","Keep it on","Add to wishlist"]', "Try on puts it on you inside the dashed ring, keeps the ledger, says behind the i what it replaces, and offers Buy and Keep it on", JSON.stringify(t1));
+        chk(t1.state === "Trying on" && t1.ring && t1.about.includes("In place of your rope frame.") && t1.ledger.join() === t0.ledger.join() && /Only a preview/.test(t1.about.join(" ")) && t1.buttons.join() === `Buy,Keep it on,Add to wishlist`, "Try on puts it on you inside the dashed ring, keeps the ledger, says behind the i what it replaces, and offers Buy and Keep it on", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));
@@ -1118,7 +1118,7 @@ if (B && built) {
         await p.click('[data-more="frame-rope"]');
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
         const own = await sheetOf();
-        chk(own.state === "Worn" && own.about.some((x) => /^Bought on .+ for 50 GuerillaCoin\.$/.test(x)) && own.buttons[0] === "Take it off" && own.buttons[1] === "Sell for 25", "a thing you own opens the same sheet in Your items: its state, Take it off, and Sell for half, with when and for what behind the i", JSON.stringify(own));
+        chk(own.state === "Worn" && own.about.some((x) => /^Bought on .+ for 50 GuerillaCoin\.$/.test(x)) && own.buttons[0] === "Take it off" && own.buttons[API ? 2 : 1] === "Sell for 25" && own.buttons.includes("Give to a friend") === !!API, "a thing you own opens the same sheet in Your items: its state, Take it off, and Sell for half, with when and for what behind the i", JSON.stringify(own));
         chk(API ? own.buttons.includes("List in Trades") : !own.buttons.some((l) => /Trades/.test(l)), "List in Trades is a button with accounts, and nowhere without them", JSON.stringify(own.buttons));
         const bal0 = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
         await p.click("#item-sheet [data-act='sell']");
@@ -1337,7 +1337,7 @@ if (B && built) {
       await p.click('[data-more="neck-tags"]');
       await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
       const more = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { name: d.querySelector("#item-sheet-title").textContent, state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), about: [...d.querySelectorAll("[data-item-about] p")].map((x) => x.textContent), info: !d.querySelector("[data-item-info]").hidden }; });
-      chk(more.name === "Dog tags" && more.state === "" && more.line === "Takes the place of your flannel scarf." && more.buttons[0] === "Wear it" && more.buttons[1] === "Sell for 25", "a tile's information button opens the one sheet: what it would take the place of, Wear it, and Sell for half", JSON.stringify(more));
+      chk(more.name === "Dog tags" && more.state === "" && more.line === "Takes the place of your flannel scarf." && more.buttons[0] === "Wear it" && more.buttons[API ? 2 : 1] === "Sell for 25", "a tile's information button opens the one sheet: what it would take the place of, Wear it, and Sell for half", JSON.stringify(more));
       await shot(p, "cache-sheet-390-light");
       await p.keyboard.press("Escape");
       await p.waitForTimeout(100);

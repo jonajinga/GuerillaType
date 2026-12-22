@@ -12,6 +12,7 @@ import { ROOM_SHOWN, isQuartersId } from "../../../../src/assets/js/util/quarter
 import { MILESTONE_POINTS, parseServiceId, serviceIdOf, shiftWeek, weekOf } from "../../../../src/assets/js/engine/service.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
 import { milestoneCounted, weekPointsOf } from "../lb/service.js";
+import { deliver, giftMoves } from "./gifts.js";
 import { tellWishers } from "./wishlist.js";
 import { loadPartnerKeyboards, retiredHeldBy } from "./partner-keyboards.js";
 import { applyGrant, testCoinsOf } from "./test-coins.js";
@@ -196,6 +197,8 @@ async function settle(env: Env, userId: string, nowMs = Date.now()): Promise<voi
       env.DB.prepare(`DELETE FROM trade_import_holds WHERE user_id = ?1 AND due <= ?2`).bind(userId, now),
       env.DB.prepare(`DELETE FROM trade_new_coins WHERE user_id = ?1 AND at <= ?2`).bind(userId, iso(nowMs - NEW_MS)),
     ]);
+    /* What friends have given (social/gifts.ts). */
+    await deliver(env, userId, nowMs);
     if (!(await env.DB.prepare(`SELECT 1 FROM trade_import_owed WHERE user_id = ?`).bind(userId).first())) return;
     const allow = importAllowance(await ageOf(env, userId, nowMs));
     /* Each SET reads the row as it was, so both use the same imported_coins. */
@@ -397,6 +400,10 @@ async function canGive(env: Env, who: string, t: Terms, nowMs: number): Promise<
     if (p.coins < t.coins) throw new HttpError(409, "short", `You have ${p.coins.toLocaleString("en-US")} GuerillaCoin, not enough for that.`);
   }
 }
+/* For a gift (social/gifts.ts): the same checks as for a trade, and the
+   same view after it. */
+export const giverReady = canGive;
+export const tradeView = (env: Env, userId: string) => view(env, userId);
 async function mustNotHold(env: Env, who: string, t: Terms): Promise<void> {
   if ("item" in t && isSellableKey(t.item)) await promoteQuarters(env, who);
   if ("item" in t && (await holdingOf(env, who, t.item))) throw new HttpError(409, "have_it", "You already have that item.");
@@ -540,6 +547,7 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
   /* Coins on their way (release 246): each trade's, with when they
      arrive, and what of the import is still to come. */
   const way = await onTheWay(env, userId, purse, nowMs);
+  const gifts = await giftMoves(env, userId);
   return {
     started: true,
     ...base,
@@ -566,7 +574,7 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     /* Each finished trade from your side: what came in, what went out,
        and the coins (received above zero, paid below). The site keeps
        these in the profile (engine/depot.js, trades). */
-    trades: (trades!.results ?? []).map((r: any) => {
+    trades: [...gifts, ...(trades!.results ?? []).map((r: any) => {
       const a = r.a_id === userId;
       const theirs = r.b_item ? [r.b_item] : [];
       return {
@@ -574,7 +582,7 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
         in: a ? theirs : [r.a_item], out: a ? [r.a_item] : theirs,
         coins: r.b_coins ? (a ? r.b_coins : -r.b_coins) : 0,
       };
-    }),
+    })],
   };
 }
 
@@ -687,6 +695,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
       if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
     }
     await promoteQuarters(env, user.id);
+    await deliver(env, user.id, nowMs);
     return json(await view(env, user.id, nowMs), request, env);
   });
 }
@@ -945,6 +954,7 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
     const waits = await holdOf(env, user.id, h, nowMs);
     if (waits) throw importWait(waits, nowMs);
     if (h.how === "trade" && h.got_at > cutoff) { const hrs = Math.max(1, Math.ceil((Date.parse(h.got_at) + SELLBACK_MS - nowMs) / 3600000)); throw new HttpError(409, "cooldown", `Just received. It can be sold back in ${hrs} ${hrs === 1 ? "hour" : "hours"}.`); }
+    if (await env.DB.prepare(`SELECT 1 FROM gifts WHERE to_id = ? AND item = ? AND held_at = ?`).bind(user.id, id, h.got_at).first()) throw new HttpError(409, "gift", "A gift is never sold back. You can give it to a friend or list it in Trades.");
     const busy = await env.DB.prepare(`SELECT
         (SELECT COUNT(*) FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
         (SELECT COUNT(*) FROM trade_offers WHERE from_id = ?1 AND give_item = ?2 AND state IN ('open', 'countered')) AS offered`).bind(user.id, id).first<{ listed: number; offered: number }>();
@@ -956,6 +966,7 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
       env.DB.prepare(`INSERT INTO trade_sales (id, user_id, item, got_at, how, coins, at)
         SELECT ?1, h.user_id, h.item, h.got_at, h.how, ?2, ?3 FROM trade_holdings h
         WHERE h.user_id = ?4 AND h.item = ?5 AND h.got_at = ?6 AND (h.how <> 'trade' OR h.got_at <= ?7)
+          AND NOT EXISTS (SELECT 1 FROM gifts g WHERE g.to_id = ?4 AND g.item = ?5 AND g.held_at = ?6)
           AND NOT EXISTS (SELECT 1 FROM trade_listings l WHERE l.user_id = ?4 AND l.item = ?5 AND l.closed_at IS NULL)
           AND NOT EXISTS (SELECT 1 FROM trade_offers o WHERE o.from_id = ?4 AND o.give_item = ?5 AND o.state IN ('open', 'countered'))`)
         .bind(saleId, coins, now, user.id, id, h.got_at, cutoff),

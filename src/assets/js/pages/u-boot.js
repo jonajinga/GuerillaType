@@ -1077,7 +1077,11 @@ function paintPeople(data) {
   wireDuel(duel, handle, note);
   const follow = $("u-follow");
   /* Duel shows while the button beside it says Friends. */
-  const showDuel = () => { duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden; };
+  const showDuel = () => {
+    duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden;
+    /* A friend sees Give beside each thing on the wishlist. */
+    document.dispatchEvent(new CustomEvent("gt:friend-here", { detail: { friends: !duel.hidden, handle } }));
+  };
   new MutationObserver(showDuel).observe(follow, { attributes: true, attributeFilter: ["data-friend-state", "hidden"] });
   /* "hidden" is somebody either of you has blocked. One you blocked says
      so, on every visit; one who blocked you is told apart from nobody. */

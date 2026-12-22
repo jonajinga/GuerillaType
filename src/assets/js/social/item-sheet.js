@@ -39,7 +39,8 @@
    ledger (its rows over the buttons, social/ledger.js buyRows), rows
    [{ label, href }] (places to go, on a sheet that is only read),
    extra (an element the page keeps its form in), focus (a
-   selector inside the sheet), onAct(act), onClose() }. */
+   selector inside the sheet), onPic(host) (once it is drawn), onAct(act),
+   onClose() }. */
 
 import { previewLabel, playPreview, stopPreview, SOUND_OFF } from "./try-preview.js";
 import { getActive } from "../profiles.js";
@@ -48,6 +49,7 @@ import { tradable } from "../engine/trading-post.js";
 import { myWorn, myKits, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { listedHere } from "./purse-kept.js";
 import { toggleWish, wishButton } from "./wishlist-kept.js";
+import { GIFT_EVENT, giftButton } from "./gift-button.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { buyRows, ledgerHtml } from "./ledger.js";
@@ -146,6 +148,7 @@ export function sheetCore() {
     if (t !== ticket) return;
     pic.innerHTML = svg;
     pic.classList.toggle("item-sheet__pic--got", /^Bought/.test(s.state || ""));
+    if (s.onPic) s.onPic(pic);
   }
 
   /* Behind the i, with accounts: how many people wish for a thing, once
@@ -157,11 +160,18 @@ export function sheetCore() {
     if (!c || spec !== s) return;
     const p = document.createElement("p");
     p.textContent = `${n(c)} people wish for this.`;
-    about.append(p);
+    const grid = about.querySelector(".act-grid");
+    if (grid) grid.before(p); else about.append(p);
     info.hidden = false;
   }
 
-  /* Fill the sheet from a spec and open it, or change what it shows. */
+  function buttonHtml(b, main = false) {
+    const cls = `btn${main ? " btn--primary" : ""}`, inner = `${icon(iconOf(b))}<span>${htmlEscape(b.label)}</span>`;
+    return b.href ? `<a class="${cls}" href="${htmlEscape(b.href)}"${b.act ? ` data-act="${htmlEscape(b.act)}"` : ""}>${inner}</a>`
+      : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"${b.on == null ? "" : ` aria-pressed="${!!b.on}"`}>${inner}</button>`;
+  }
+  /* Fill the sheet from a spec and open it, or change what it shows.
+     `aside` is the buttons that stand behind the i, under its words. */
   function show(next) {
     spec = next;
     parkExtra();
@@ -175,8 +185,9 @@ export function sheetCore() {
     by.innerHTML = spec.by ? `<a href="${htmlEscape(spec.by.href)}"><span>${htmlEscape(spec.by.name)}</span>${icon("chevron-right")}</a>` : "";
     by.hidden = !spec.by;
     const told = (spec.about || []).filter(Boolean);
-    about.innerHTML = told.map((t) => `<p>${htmlEscape(t)}</p>`).join("");
-    info.hidden = !told.length;
+    const aside = spec.aside || [];
+    about.innerHTML = told.map((t) => `<p>${htmlEscape(t)}</p>`).join("") + (aside.length ? `<div class="act-grid">${aside.map((b) => buttonHtml(b)).join("")}</div>` : "");
+    info.hidden = !told.length && !aside.length;
     tell(false);
     text(lineEl, spec.line);
     ledger.innerHTML = ledgerHtml(spec.ledger || [], coin);
@@ -184,11 +195,7 @@ export function sheetCore() {
     if (spec.extra) { if (!spec.extra._home) spec.extra._home = spec.extra.parentNode; extraBox.append(spec.extra); spec.extra.hidden = false; }
     extraBox.hidden = !spec.extra;
     const bs = spec.buttons || [];
-    btns.innerHTML = bs.map((b, i) => {
-      const cls = `btn${i === 0 ? " btn--primary" : ""}`, inner = `${icon(iconOf(b))}<span>${htmlEscape(b.label)}</span>`;
-      return b.href ? `<a class="${cls}" href="${htmlEscape(b.href)}"${b.act ? ` data-act="${htmlEscape(b.act)}"` : ""}>${inner}</a>`
-        : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"${b.on == null ? "" : ` aria-pressed="${!!b.on}"`}>${inner}</button>`;
-    }).join("");
+    btns.innerHTML = bs.map((b, i) => buttonHtml(b, i === 0)).join("");
     btns.hidden = !bs.length;
     btns.classList.toggle("act-grid--odd", bs.length % 2 === 1);
     const to = spec.rows || [];
@@ -252,10 +259,18 @@ export function sheetCore() {
       b.querySelector("span").textContent = spec.buttons[at].label;
       return;
     }
+    /* Given to a friend, in this sheet; Go back shows it as it was. */
+    if (act === "gift") {
+      const was = spec, { id, from } = [...spec.buttons, ...(spec.aside || [])].find((x) => x.act === "gift").gift;
+      const m = await import("./gift-sheet.js");
+      if (spec === was) m.startGift(core, id, from, { back: () => core.show(was), given: () => window.dispatchEvent(new CustomEvent(GIFT_EVENT)) });
+      return;
+    }
     if (act === "close" || act === "done") { close(); return; }
     if (spec.onAct) await spec.onAct(act, b);
   });
-  const core = { show, close, play, icon, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
+  const redraw = (patch) => { if (spec) { spec = { ...spec, ...patch }; drawPic(spec); } };
+  const core = { show, close, play, icon, redraw, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
   cores.set(dlg, core);
   return core;
 }
@@ -311,8 +326,9 @@ export function mountItemSheet(o) {
       if (bal < price && o.comingNow && o.comingNow()) over.line = o.comingNow();
       buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: "Buy", act: "buy" });
     }
-    const w = wishButton(id);
+    const w = wishButton(id), g = !over.line && bal >= price ? giftButton(id, "shop") : null;
     if (w) buttons.push(w);
+    if (g) over.aside = [g];
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
     if (trying) about.push(stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.");
     core.show(base(it, {
@@ -336,12 +352,14 @@ export function mountItemSheet(o) {
        earned is never listed. */
     const listed = ACCOUNTS && listedHere(id);
     const buttons = [on ? { label: isUsed(it) ? "Stop using it" : "Take it off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }];
+    const g = listed || !tradable(id) ? null : giftButton(id, "mine");
+    if (g) buttons.push(g);
     if (s.ok && !listed) buttons.push({ label: `Sell for ${n(s.coins)}`, act: "sell" });
     if (listed) buttons.push({ label: "See your listing", href: "/you/trades/" });
-    else if (ACCOUNTS && tradable(id) && (s.ok || s.reason === "cooldown")) buttons.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    else if (ACCOUNTS && tradable(id) && (s.ok || s.reason === "cooldown" || s.reason === "gift")) buttons.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
     let note = "";
     if (listed) note = "Take the listing down to sell it back.";
-    else if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
+    else if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "gift" ? "A gift is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     /* What it would take the place of, said before the press. */
     const instead = on ? [] : tryOn(worn, id, ownedIds(p)).replaced.map((x) => yourItem(itemById(x)));
     core.show(base(it, {
@@ -356,9 +374,10 @@ export function mountItemSheet(o) {
     const dep = depotOf(p);
     let best = null;
     for (const b of purchasesOf(dep)) if (b.id === it.id && (!best || b.at >= best.at)) best = { at: b.at, price: b.price };
-    for (const [tid, t] of Object.entries(dep.trades)) { const c = cleanTrade(tid, t); if (c && c.in.includes(it.id) && (!best || c.at > best.at)) best = { at: c.at, trade: true }; }
+    for (const [tid, t] of Object.entries(dep.trades)) { const c = cleanTrade(tid, t); if (c && c.in.includes(it.id) && (!best || c.at > best.at)) best = { at: c.at, trade: true, gift: c.gift === "got" ? c.handle || true : null }; }
     if (!best) return "Yours.";
     const day = longDay(best.at);
+    if (best.gift) return `A gift${best.gift === true ? "" : ` from ${best.gift}`}${day ? `, on ${day}` : ""}.`;
     return best.trade ? `Came in a trade${day ? ` on ${day}` : ""}.` : `Bought${day ? ` on ${day}` : ""} for ${n(best.price)} GuerillaCoin.`;
   }
 

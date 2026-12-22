@@ -36,7 +36,7 @@ describe("race notices", () => {
     const box = await inbox(sharer);
     expect(box.unseen).toBe(2);
     // Every switch starts on (the owner, 23 November 2026).
-    expect(box.prefs).toEqual({ race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true, trades: true, wishes: true });
+    expect(box.prefs).toEqual({ race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true, trades: true, wishes: true, gifts: true });
     const [fromFriend, fromStranger] = box.notices;
     expect(fromFriend).toMatchObject({ kind: "race", from: friend.u.handle, data: { wpm: 72.5, acc: 98, theirs: 68 }, canReply: true });
     expect(fromStranger).toMatchObject({ kind: "race", from: null, canReply: false });
@@ -166,7 +166,7 @@ describe("the inbox", () => {
     const a = await signIn();
     expect((await prefs(a, { duels: false })).status).toBe(200);
     expect((await prefs(a, { runs: "yes" } as any)).status).toBe(400);
-    expect((await inbox(a)).prefs).toEqual({ race: true, reactions: true, runs: true, duels: false, suggestions: true, posts: true, boards: true, trades: true, wishes: true });
+    expect((await inbox(a)).prefs).toEqual({ race: true, reactions: true, runs: true, duels: false, suggestions: true, posts: true, boards: true, trades: true, wishes: true, gifts: true });
   });
 
   it("reads a switch saved before everything started on as on, unless the person set it", async () => {
@@ -175,10 +175,10 @@ describe("the inbox", () => {
     await env.DB.prepare(
       `INSERT INTO inbox_prefs (user_id, race, reactions, runs, duels, suggestions, posts, boards, at) VALUES (?, 0, 0, 1, 0, 0, 0, 0, ?)`,
     ).bind(a.u.id, "2026-11-20T00:00:00.000Z").run();
-    expect((await inbox(a)).prefs).toEqual({ race: false, reactions: true, runs: true, duels: true, suggestions: true, posts: false, boards: true, trades: true, wishes: true });
+    expect((await inbox(a)).prefs).toEqual({ race: false, reactions: true, runs: true, duels: true, suggestions: true, posts: false, boards: true, trades: true, wishes: true, gifts: true });
     // A switch turned off now stays off, and the row is the person's from then on.
     await prefs(a, { reactions: false });
-    expect((await inbox(a)).prefs).toEqual({ race: false, reactions: false, runs: true, duels: true, suggestions: true, posts: false, boards: true, trades: true, wishes: true });
+    expect((await inbox(a)).prefs).toEqual({ race: false, reactions: false, runs: true, duels: true, suggestions: true, posts: false, boards: true, trades: true, wishes: true, gifts: true });
   });
 
   it("blocking deletes every notice and duel between the two", async () => {

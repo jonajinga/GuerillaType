@@ -37,6 +37,7 @@ import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { listedHere } from "../social/purse-kept.js";
 import { wishButton } from "../social/wishlist-kept.js";
+import { giftButton } from "../social/gift-button.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { buyRows } from "../social/ledger.js";
 import { writePreference } from "../util/pref-write.js";
@@ -154,6 +155,9 @@ export function openKeyboard(e, ctx, said = "") {
     } else if (sale.ok && ctx.sell) {
       spec.buttons.push({ label: `Sell for ${n(sale.coins)}`, act: "sell" });
       if (withAccounts() && tradable(e.id)) spec.buttons.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
+    } else if (!sale.ok && sale.reason === "gift") {
+      spec.about.push("A gift is never sold back.");
+      if (withAccounts() && tradable(e.id)) spec.buttons.push({ label: "List in Trades", href: `/you/trades/#list-${e.id}` });
     } else if (!sale.ok && sale.reason === "earned") {
       spec.about.push("Earned things are never sold back.");
     } else if (!sale.ok && sale.reason === "cooldown") {
@@ -171,7 +175,8 @@ export function openKeyboard(e, ctx, said = "") {
       if (previewLabel(e.id)) spec.buttons.push({ label: previewLabel(e.id), act: "preview" });
     }
   }
-  if (!e.mine) { const w = wishButton(e.id); if (w) spec.buttons.push(w); }
+  if (!e.mine) { const w = wishButton(e.id), g = ctx.buy && forSale(it, new Date()) && balance >= price ? giftButton(e.id, "shop") : null; if (w) spec.buttons.push(w); if (g) spec.aside = [g]; }
+  else if (tradable(e.id) && !(withAccounts() && listedHere(e.id))) { const g = giftButton(e.id, "mine"); if (g) spec.buttons.splice(1, 0, g); }
   if (it && it.partner) spec.about.push(buildNoteOf(e.id));
   let busy = false;
   spec.onAct = async (act) => {

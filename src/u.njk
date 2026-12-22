@@ -220,6 +220,7 @@
         <h2 class="glist__title" id="u-wishlist-h">Wishlist</h2>
         <ul class="wish-tiles" id="u-wishlist-tiles" aria-labelledby="u-wishlist-h"></ul>
         <button type="button" class="btn wish-all" id="u-wishlist-all" aria-expanded="false" aria-controls="u-wishlist-tiles" hidden></button>
+        <template id="u-wishlist-gift">{% inlineSvg "gift" %}</template>
         <template id="u-wishlist-coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</template>
       </section>
       {#- Their keyboard (release K7, "The showcase"; plans/keyboards.md):

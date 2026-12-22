@@ -44,9 +44,9 @@ export async function signedPages({ base, api, shots = "", me = "QuietOtter214" 
     await p.goto(`${base}/privacy/`, { waitUntil: "load" });
     if (signedIn) await p.evaluate((h) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: h }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), me);
     await p.evaluate(async (prof) => {
-      const m = await import("/assets/js/profiles.js"), f = await import("/assets/js/util/format.js"), now = new Date(), banked = {};
+      const m = await import("/assets/js/profiles.js"), d = await import("/assets/js/engine/depot.js"), f = await import("/assets/js/util/format.js"), now = new Date(), banked = {};
       for (let k = 1; k <= (prof?.days ?? 30); k++) banked[`daily:${f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - k))}`] = 1;
-      const bought = Object.fromEntries((prof?.own || []).map((id) => [id, { at: new Date(now - 3 * 864e5).toISOString(), price: 50 }]));
+      const bought = Object.fromEntries((prof?.own || []).map((id) => [id, { at: new Date(now - 3 * 864e5).toISOString(), price: d.priceOf(d.itemById(id)) }]));
       m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", ...(prof?.preferences || {}) }; x.depot = { bought, banked, drops: {} }; return x; });
     }, profile);
     await p.goto(`${base}${url}`, { waitUntil: "load" });

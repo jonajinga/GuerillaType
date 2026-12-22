@@ -510,6 +510,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__i[hidden],.item-sheet__about[hidden]{display:none}
 .item-sheet__about{align-self:stretch;margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);text-align:left}
 .item-sheet__about p{margin:0}
+.item-sheet__about .act-grid{margin-top:var(--space-3)}
 .item-sheet__about p + p{margin-top:var(--space-2)}
 /* A trade's two sides, in the picture's place. */
 .item-sheet__swap{display:flex;align-items:center;justify-content:center;gap:var(--space-4)}
@@ -983,3 +984,27 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .wish-all[hidden]{display:none}
 @media (min-width:640px){.wish-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1024px){.you-page.wish-page{--page-col:none;max-width:none}.wish-cols{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:var(--space-6);align-items:start}.wish-side{margin-top:0}}
+/* Gifts: a wrapped present, the friends to give to, and the question. */
+.present{--present-paper:#e9dcc0;--present-ribbon:#B0521F;position:relative;display:inline-block;width:100%;height:100%;color:var(--fg-0);line-height:0}
+.present__box{position:relative;width:100%;height:100%;overflow:visible}
+.present__lid{transform-box:fill-box;transform-origin:100% 100%}
+.present__thing{position:absolute;left:50%;top:34%;width:62%;opacity:0;transform:translate(-50%,0) scale(.55)}
+.present__thing svg{width:100%;height:auto}
+.present[data-open] .present__lid{display:none}
+.present[data-open] .present__thing{opacity:1;transform:translate(-50%,-62%)}
+.item-sheet__pic:has(.present__thing){margin-top:48px}
+.gift-to .disc--gift{width:96px;height:96px;font-size:2.5rem}
+.gift-to--big .disc--gift{width:150px;height:150px;font-size:3.5rem}
+.item-sheet__swap > .gift-to{width:auto;height:auto;display:inline-flex}
+.gift-friends .glist__rows,.gift-ask .glist__rows{list-style:none;margin:0;padding:0}
+.gift-friend{width:100%;gap:var(--space-3);text-align:left}
+.gift-friend .disc--row{flex:none;width:44px;height:44px}
+.gift-friend .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.gift-friend[data-off]{color:var(--fg-1)}
+.gift-friend[data-off] .disc{opacity:.6}
+.gift-wished{display:inline-flex;flex:none;align-items:center;gap:6px;color:var(--fg-1);font-size:var(--fs-200)}
+.gift-wished .icon{width:16px;height:16px}
+.wish-tile__give{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:var(--space-2) 0 0;background:var(--bg-0);border-color:transparent}
+.wish-tile__give .icon{width:20px;height:20px}
+.inbox__present{display:block;width:72px;height:72px;margin:var(--space-2) 0;line-height:0}
+.inbox__present svg,.inbox__present .kb-art{max-width:100%}

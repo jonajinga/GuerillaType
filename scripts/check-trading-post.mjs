@@ -253,7 +253,7 @@ console.log("\n## C. The site's source");
   chk(/value="everyone" checked/.test(page) && /value="friends"/.test(page), "a new listing is for Everyone unless Friends only is chosen");
   chk(/data-you-page="trading-post"/.test(page) && /trading-post-page\.js/.test(read("src/assets/js/pages/you-boot.js")) && /"you-trading-post": \(\) => import\("\.\/pages\/you-boot\.js"/.test(read("src/assets/js/main.js")), "mounted as the You pages are");
   const sec = read("src/_includes/partials/guide/trading-post.md");
-  chk(/^<h2 id="trading-post">Trades<\/h2>/.test(sec) && /\{% if site\.accounts\.enabled %\}\{% include "partials\/guide\/trading-post\.md" %\}\n\{% endif %\}/.test(read("src/guide.md")), "the guide's section, only with accounts");
+  chk(/^<h2 id="trading-post">Trades<\/h2>/.test(sec) && /\{% if site\.accounts\.enabled %\}\{% include "partials\/guide\/trading-post\.md" %\}\n(\{% include "partials\/guide\/[a-z-]+\.md" %\}\n)*\{% endif %\}/.test(read("src/guide.md")), "the guide's section, only with accounts");
   chk(/Coins you receive are yours at once, to spend or to trade\./.test(sec) && !/days later/.test(sec) && /up to twice the Shop price/.test(sec) && /1,000 of those coins at first and 250 more/.test(sec), "the guide says a trade's coins are yours at once, the limit, and how a new account's import arrives");
   chk(/ever sold for money/.test(sec) && /friends only/.test(sec) && !/beret/i.test(sec) && !/24 hours/.test(sec) && /10 listings/.test(sec) && !DASH.test(sec), "and it says how it works, with the rules' own numbers, without a dash");
   const priv = read("src/privacy.md");

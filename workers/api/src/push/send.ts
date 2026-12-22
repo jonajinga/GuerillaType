@@ -60,8 +60,9 @@ const GROUP_KINDS = new Set(["group_race", "bracket", "relay", "friend_ask", "tr
 
 /* The sender's handle where the inbox would name them, else null. */
 async function whoFor(env: Env, n: PushNotice): Promise<string | null> {
-  /* A thing on a wishlist was listed: never by whom. */
-  if (n.from_id === n.user_id || n.kind === "wish") return null;
+  /* A thing on a wishlist was listed, never by whom; and a gift may be a
+     secret one, so no gift's notification names its giver. */
+  if (n.from_id === n.user_id || n.kind === "wish" || n.kind === "gift") return null;
   const r = await env.DB.prepare(
     `SELECT u.handle,
             (SELECT COUNT(*) FROM follows f WHERE (f.user_id = ? AND f.follows_id = ?) OR (f.user_id = ? AND f.follows_id = ?)) AS ties

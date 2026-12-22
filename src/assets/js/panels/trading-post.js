@@ -285,9 +285,17 @@ function start(root, opts, scope) {
     const side = (ids, coins) => ({ ids: ids.filter((id) => QUARTERS || !isQuartersId(id)), coins, some: ids.length });
     const sideArt = (x, k) => (x.coins ? mark("coin") : x.ids[0] ? art(x.ids[0], 96, k) : "");
     const sideText = (x) => (x.coins ? coinWord(x.coins) : x.ids.length ? x.ids.map((id) => `the ${low(nameOf(id))}`).join(" and ") : x.some ? "an item" : "nothing");
+    /* A gift, given or received, in one quiet line. One you sent secretly
+       opens its card, where you can show your name. */
+    const giftRow = (t, day) => {
+      const name = known(t.item) ? low(nameOf(t.item)) : "thing", who = t.handle || "A secret friend", got = t.gift === "got";
+      const inner = `<span class="trading-row__art" aria-hidden="true">${art(t.item, 96, `gi${t.id}`)}</span><span class="glist__label"><span class="trading-row__name">${got ? "Was given" : "Gave"} the ${htmlEscape(name)}</span><span class="glist__sub">${htmlEscape(who)}, ${htmlEscape(day)}</span></span>`;
+      return t.secret && !got ? `<li><button type="button" class="glist__row trading-row" id="done-${htmlEscape(t.id)}" data-gift="${htmlEscape(t.id)}" aria-haspopup="dialog">${inner}</button></li>` : `<li class="glist__row trading-row">${inner}</li>`;
+    };
     doneRows.innerHTML = (box.trades || []).slice(0, 50).map((t) => {
       const gave = side(t.out || [], t.coins < 0 ? -t.coins : 0), got = side(t.in || [], t.coins > 0 ? t.coins : 0);
       const day = new Date(t.at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      if (t.gift) return giftRow(t, day);
       return `<li class="glist__row trading-done"><span class="trading-done__art" aria-hidden="true"><span>${sideArt(gave, `ga${t.id}`)}</span>${icon("chevron-right")}<span>${sideArt(got, `go${t.id}`)}</span></span>`
         + `<span class="glist__label"><span class="trading-row__name">${htmlEscape(day)}</span><span class="glist__sub">Gave ${htmlEscape(sideText(gave))}. Got ${htmlEscape(sideText(got))}.</span>${t.handle ? `<span class="glist__sub">With ${htmlEscape(t.handle)}</span>` : ""}</span></li>`;
     }).join("");
@@ -352,6 +360,7 @@ function start(root, opts, scope) {
   };
   const remember = () => { opener = document.activeElement; };
   scope.on(newSheet, "close", back);
+  scope.on(window, "gt:gift", () => read());
   const kindSwitch = (form, name) => {
     const pick = () => {
       const k = form.querySelector(`input[name="${name}"]:checked`).value;
@@ -614,6 +623,10 @@ function start(root, opts, scope) {
     const b = e.target.closest(".trading-row, .trading-card");
     if (!b || !box) return;
     if (b.dataset.listing) { const l = box.listings.find((x) => x.id === b.dataset.listing); if (l) showListing(l, false); }
+    else if (b.dataset.gift) {
+      const t = box.trades.find((x) => x.id === b.dataset.gift);
+      if (t) import("../social/gift-sheet.js").then((m) => m.showGiven(core, { ...t, id: t.gid }, { changed: () => { t.named = true; } }));
+    }
     else if (b.dataset.mine) { const l = box.mine.find((x) => x.id === b.dataset.mine); if (l) showListing(l, true); }
     else if (b.dataset.offer) { const o = box.offersToMe.find((x) => x.id === b.dataset.offer); if (o) showOffer(o, false); }
     else if (b.dataset.out) { const o = box.myOffers.find((x) => x.id === b.dataset.out); if (o) showOffer(o, true); }

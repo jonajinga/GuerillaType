@@ -127,7 +127,7 @@ if (B && existsSync(join(SITE, "index.html"))) {
     await one.p.waitForSelector(".wish-row", { timeout: 5000 }).catch(() => {});
     chk((await rows(one.p)).length === 1 && !one.asked.some((x) => x.startsWith("PUT /wishlist")), "on a new browser, the list the service keeps comes in, and is not sent back empty", one.asked.join(" | "));
     await one.ctx.close();
-    const page = { handle: "SwiftHarbor219", since: "2026-11-01", updatedAt: new Date().toISOString(), summary: { show: {} }, verified: {}, badges: [], pic: "m:head:grin:rust", wishlist: [...list, "neck-scarf"] };
+    const page = { handle: "SwiftHarbor219", since: "2026-11-01", updatedAt: new Date().toISOString(), summary: { show: {} }, verified: {}, badges: [], pic: "m:head:grin:teal", wishlist: [...list, "neck-scarf"] };
     for (const [width, theme] of [[390, "light"], [1440, "dark"]]) {
       const u = await S.open({ url: "/u/SwiftHarbor219", answers: { ...service().answers, "GET /u/SwiftHarbor219": () => page }, width, theme });
       await u.p.waitForSelector("#u-wishlist:not([hidden]) .wish-tile", { timeout: 8000 }).catch(() => {});

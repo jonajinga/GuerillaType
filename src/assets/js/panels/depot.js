@@ -788,6 +788,8 @@ function start(el, opts, sc) {
   let raf = 0;
   const again = () => { if (!raf && !(sheet && sheet.open)) raf = scope.frame(() => { raf = 0; paint(); }); };
   for (const ev of ["gt:synced", "storage", "gt:picture"]) scope.on(window, ev, again);
+  /* Bought for a friend: the coins went from the service's count. */
+  scope.on(window, "gt:gift", () => loadSync().then((m) => { purse = m.keptPurse(); if (scope.alive) paint(); }).catch(() => {}));
   scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   return { openHash: openFromHash };
 }

@@ -32,14 +32,14 @@
     <p class="item-sheet__by" data-item-by hidden></p>
     <p class="item-sheet__price" id="item-sheet-price" data-item-price></p>
     <p class="item-sheet__state" id="item-sheet-state" data-item-state></p>
-    <p class="item-sheet__line" id="item-sheet-line" role="status" data-item-line hidden></p>
     <div class="item-sheet__extra" data-item-extra></div>
     <dl class="ledger item-sheet__ledger" id="item-sheet-ledger" data-item-ledger hidden></dl>
+    <p class="item-sheet__line" id="item-sheet-line" role="status" data-item-line hidden></p>
     <div class="act-grid" data-item-buttons></div>
     <ul class="glist__rows item-sheet__rows" data-item-rows hidden></ul>
   </div>
   <template data-item-icons>
-    {%- for i in ["arrow-left-right", "check", "chevron-right", "eye", "eye-off", "hand-coins", "heart", "heart-off", "gift", "bell", "house", "keyboard", "package", "pencil", "play", "shirt", "shopping-bag", "store", "target", "trophy", "undo-2", "volume-2", "x"] %}
+    {%- for i in ["arrow-left-right", "check", "chevron-right", "eye", "eye-off", "hand-coins", "heart", "heart-off", "gift", "user-round", "bell", "house", "keyboard", "package", "pencil", "play", "shirt", "shopping-bag", "store", "target", "trophy", "undo-2", "volume-2", "x"] %}
     <span data-icon="{{ i }}">{% inlineSvg i %}</span>
     {%- endfor %}
   </template>

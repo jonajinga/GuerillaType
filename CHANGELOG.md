@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (gifts): gifts, and secret presents (2026-12-22)
+
+- The owner: "build a gifting feature where people can gift items", then "give gifts as a secret Santa kinda thing", approved as redrawn. Give to a friend on a thing you own, Buy for a friend in the Shop, and Give on a friend's wishlist; one plain question; a note from the site's list, never free text. The friend finds it in the inbox and in Your items at once.
+- Send it secretly wraps it. The friend opens it, has one guess, and can say thank you; the giver can show their name from Finished in Trades. The opening is an animation of under a second, and is simply open for people who ask for less motion.
+- Three given a day and five received; an account a week old and a friendship a day old to give; never sold back to the Shop. Let friends give me things is a switch, on to begin with, and a block stops gifts both ways. Migration 0117 must run before the Worker. No count of gifts is shown to anyone, and giving earns nothing.
+
 ## Release TBA (wishlist): the wishlist (2026-12-22)
 
 - The owner: "build a wishlist feature where people can add things to a their wishlist, could be made public as well", approved as redrawn. Add to wishlist on any thing's card in the Shop and Trades; a page at /you/wishlist/ in the person's own order, with the price and the coins still to go; a section on the public page, on to begin with, with a switch; one notice for each thing when one is listed in Trades; and, behind the i, how many people wish for a thing, from three up. Nothing earned and nothing of the room can be on it, and a thing leaves it when it is owned.

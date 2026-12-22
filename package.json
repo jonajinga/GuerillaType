@@ -171,6 +171,7 @@
     "teams": "node scripts/check-teams.mjs",
     "trading-post": "node scripts/check-trading-post.mjs",
     "wishlist": "node scripts/check-wishlist.mjs",
+    "gifts": "node scripts/check-gifts.mjs",
     "camps": "node scripts/check-camps.mjs",
     "quizzes": "node scripts/check-quizzes.mjs",
     "ladders": "node scripts/check-ladders.mjs",

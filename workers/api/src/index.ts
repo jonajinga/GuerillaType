@@ -51,6 +51,7 @@ import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
+import * as gifts from "./social/gifts.js";
 import * as wishlist from "./social/wishlist.js";
 import * as partnerKeyboards from "./social/partner-keyboards.js";
 import * as support from "./support/routes.js";
@@ -502,6 +503,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   // The Trading Post (migration 0065). See src/social/trading-post.ts.
   // The fixed paths sit above /trade/listings/:id on purpose.
+  if (pathname === "/gifts" && m === "GET") return gifts.list(request, env, ctx);
+  if (pathname === "/gifts" && m === "POST") return gifts.give(request, env, ctx);
+  if (pathname === "/gifts/friends" && m === "GET") return gifts.friends(request, env, ctx);
+  for (const what of ["open", "guess", "thanks", "name"] as const) {
+    const g = match(pathname, `/gifts/:id/${what}`);
+    if (g && m === "POST") return gifts[what](request, env, ctx, g.id!);
+  }
   if (pathname === "/wishlist" && m === "GET") return wishlist.get(request, env, ctx);
   if (pathname === "/wishlist" && m === "PUT") return wishlist.put(request, env, ctx);
   if (pathname === "/wishlist/tell" && m === "POST") return wishlist.tell(request, env, ctx);
