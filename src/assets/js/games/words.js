@@ -6,7 +6,7 @@
    capitals) means English. When the language's list has too few words
    of the lengths a game asks for (WORD_NEEDS, below), the game falls
    back to English 1k and says so on its start screen: Vietnamese words
-   are short, so Catch the Word and Boss Battle are in English for it.
+   are short, so Catch the Word is in English for it.
    A language written right to left plays in English too, and the start
    screen says so. The word filter applies to the games as it does to every word list
    (CLAUDE.md), in the words' own language.

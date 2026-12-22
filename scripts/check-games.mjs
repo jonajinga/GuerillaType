@@ -41,8 +41,9 @@
         the Word, Typing Race and Boss Battle draw from Spanish 1k, say
         so on the start screen, and take a plain letter for an accented
         one (e for é) with no wrong key; with English, the start screen
-        says nothing about it; with Vietnamese, Boss Battle is in
-        English and says why, and Typing Race is in Vietnamese.
+        says nothing about it; with Vietnamese, Catch the Word is in
+        English and says why, and Typing Race and Boss Battle are in
+        Vietnamese.
      K. The targets can be seen: mid-round, with nothing typed, each
         game's targets (two or more falling words or fragments, the
         boss's word, the race's next letters) lie inside the arena's
@@ -685,7 +686,7 @@ if (!ONLY.length) {
   const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
   const view = VIEWS[1];
   let accented = 0;
-  for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "battle", "es-1k", "es"], ["boss", "battle", "en-1k", "en"], ["boss", "battle", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
+  for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "battle", "es-1k", "es"], ["boss", "battle", "en-1k", "en"], ["boss", "battle", "vi-1k", "vi"], ["catch", "classic", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
     const g = GAMES.find((x) => x.id === id);
     if (!g) continue;
     const { ctx, p } = await newPage(view);
@@ -749,6 +750,8 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g o
   await p.evaluate(() => { window.__ttGameRate = 2; });
   if (view.hasTouch) await p.tap("#game-start"); else await p.click("#game-start");
   await waitState(p, "play");
+  /* Boss Battle's first boss walks in before it has a word. */
+  if (g.id === "boss") await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight");
   await p.waitForFunction(([sel, need]) => document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel).length >= need, [sel, need], { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(150);
   /* Hold the round still (its loop runs on requestAnimationFrame), so a
