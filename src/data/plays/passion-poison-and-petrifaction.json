@@ -1,0 +1,913 @@
+{
+  "slug": "passion-poison-and-petrifaction",
+  "kind": "play",
+  "title": "Passion, Poison, and Petrifaction",
+  "play": "Passion, Poison, and Petrifaction",
+  "scene": null,
+  "author": "George Bernard Shaw",
+  "year": "1905",
+  "yearNum": 1905,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "short-plays-shaw",
+  "sourceTitle": "Short Plays",
+  "sourceRef": "Standard Ebooks, george-bernard-shaw_short-plays, text/passion-poison-and-petrifaction.xhtml#passion-poison-and-petrifaction-play, commit 55d54bfc9378",
+  "sourceUrl": "https://standardebooks.org/ebooks/george-bernard-shaw/short-plays",
+  "sourceName": "Standard Ebooks",
+  "released": "2023-12-21",
+  "home": "/plays/passion-poison-and-petrifaction/",
+  "wordCount": 4126,
+  "chapterCount": 1,
+  "paragraphCount": 215,
+  "charCount": 23828,
+  "speakers": [
+    "ADOLPHUS",
+    "ATTENDANTS",
+    "FITZ",
+    "LADY MAGNESIA",
+    "MAGNESIA",
+    "MAGNESIA, FITZ",
+    "MAGNESIA, FITZ, PHYLLIS",
+    "PHYLLIS",
+    "THE DOCTOR",
+    "THE LADY",
+    "THE LANDLORD",
+    "THE MURDERER",
+    "THE POLICEMAN"
+  ],
+  "check": {
+    "sourceWords": 3973,
+    "bookWords": 3973,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "9a9db4dcc672c8dc"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "In a bed-sitting room in a fashionable quarter of London a Lady sits at her dressing table, with her maid combing her hair. It is late; and the electric lamps are glowing. Apparently the room is bedless; but there stands against the opposite wall to that at which the dressing table is placed a piece of furniture that suggests a bookcase without carrying conviction."
+        },
+        {
+          "id": "p1",
+          "text": "On the same side is a chest of drawers of that disastrous kind which, recalcitrant to the opener until she is provoked to violence, then suddenly come wholly out and defy all her efforts to fit them in again. Opposite this chest of drawers, on the Lady’s side of the room, is a cupboard. The presence of a row of gentleman’s boots beside the chest of drawers proclaims that the Lady is married. Her own boots are beside the cupboard."
+        },
+        {
+          "id": "p2",
+          "text": "The third wall is pierced midway by the door, above which is a cuckoo clock. Near the door a pedestal bears a portrait bust of the Lady in plaster. There is a fan on the dressing table, a hatbox and rug strap on the chest of drawers, an umbrella and a bootjack against the wall near the bed. The general impression is one of brightness, beauty, and social ambition, damped by somewhat inadequate means."
+        },
+        {
+          "id": "p3",
+          "text": "A certain air of theatricality is produced by the fact that though the room is rectangular it has only three walls. Not a sound is heard except the overture and the crackling of the Lady’s hair as the maid’s brush draws electric sparks from it in the dry air of the London midsummer."
+        },
+        {
+          "id": "p4",
+          "text": "[The cuckoo clock strikes sixteen.]"
+        },
+        {
+          "id": "p5",
+          "text": "THE LADY. How much did the clock strike, Phyllis?"
+        },
+        {
+          "id": "p6",
+          "text": "PHYLLIS. Sixteen, my lady."
+        },
+        {
+          "id": "p7",
+          "text": "THE LADY. That means eleven o’clock, does it not?"
+        },
+        {
+          "id": "p8",
+          "text": "PHYLLIS. Eleven at night, my lady. In the morning it means half-past two; so if you hear it strike sixteen during your slumbers, do not rise."
+        },
+        {
+          "id": "p9",
+          "text": "THE LADY. I will not, Phyllis. Phyllis: I am weary. I will go to bed. Prepare my couch."
+        },
+        {
+          "id": "p10",
+          "text": "[Phyllis crosses the room to the bookcase and touches a button. The front of the bookcase falls out with a crash and becomes a bed. A roll of distant thunder echoes the crash.]"
+        },
+        {
+          "id": "p11",
+          "text": "PHYLLIS. [Shuddering.] It is a terrible night. Heaven help all poor mariners at sea! My master is late. I trust nothing has happened to him. Your bed is ready, my lady."
+        },
+        {
+          "id": "p12",
+          "text": "THE LADY. Thank you, Phyllis. [She rises and approaches the bed.] Goodnight."
+        },
+        {
+          "id": "p13",
+          "text": "PHYLLIS. Will your ladyship not undress?"
+        },
+        {
+          "id": "p14",
+          "text": "THE LADY. Not tonight, Phyllis. [Glancing through where the fourth wall is missing.] Not under the circumstances."
+        },
+        {
+          "id": "p15",
+          "text": "PHYLLIS. [Impulsively throwing herself on her knees by her mistress’s side, and clasping her round the waist.] Oh, my beloved mistress, I know not why or how; but I feel that I shall never see you alive again. There is murder in the air. [Thunder.] Hark!"
+        },
+        {
+          "id": "p16",
+          "text": "THE LADY. Strange! As I sat there methought I heard angels singing, “Oh, won’t you come home, Bill Bailey?” Why should angels call me Bill Bailey? My name is Magnesia Fitztollemache."
+        },
+        {
+          "id": "p17",
+          "text": "PHYLLIS. [Emphasizing the title.] Lady Magnesia Fitztollemache."
+        },
+        {
+          "id": "p18",
+          "text": "LADY MAGNESIA. In case we should never again meet in this world, let us take a last farewell."
+        },
+        {
+          "id": "p19",
+          "text": "PHYLLIS. [Embracing her with tears.] My poor murdered angel mistress!"
+        },
+        {
+          "id": "p20",
+          "text": "LADY MAGNESIA. In case we should meet again, call me at half-past eleven."
+        },
+        {
+          "id": "p21",
+          "text": "PHYLLIS. I will, I will."
+        },
+        {
+          "id": "p22",
+          "text": "[Phyllis withdraws, overcome by emotion. Lady Magnesia switches off the electric light, and immediately hears the angels quite distinctly. They sing “Bill Bailey” so sweetly that she can attend to nothing else, and forgets to remove even her boots as she draws the coverlet over herself and sinks to sleep, lulled by celestial harmony. A white radiance plays on her pillow, and lights up her beautiful face."
+        },
+        {
+          "id": "p23",
+          "text": "But the thunder growls again; and a lurid red glow concentrates itself on the door, which is presently flung open, revealing a saturnine figure in evening dress, partially concealed by a crimson cloak. As he steals towards the bed the unnatural glare in his eyes and the broad-bladed dagger nervously gripped in his right hand bode ill for the sleeping lady."
+        },
+        {
+          "id": "p24",
+          "text": "Providentially she sneezes on the very brink of eternity; and the tension of the Murderer’s nerves is such that he bolts precipitately under the bed at the sudden and startling Atscha! A dull, heavy, rhythmic thumping—the beating of his heart—betrays his whereabouts. Soon he emerges cautiously and raises his head above the bed coverlet level.]"
+        },
+        {
+          "id": "p25",
+          "text": "THE MURDERER. I can no longer cower here listening to the agonized thumpings of my own heart. She but snoze in her sleep. I’ll do’t. [He again raises the dagger. The angels sing again. He cowers.] What is this? Has that tune reached Heaven?"
+        },
+        {
+          "id": "p26",
+          "text": "LADY MAGNESIA. [Waking and sitting up.] My husband! [All the colors of the rainbow chase one another up his face with ghastly brilliancy.] Why do you change color? And what on earth are you doing with that dagger?"
+        },
+        {
+          "id": "p27",
+          "text": "FITZ. [Affecting unconcern, hut unhinged.] It is a present for you: a present from mother. Pretty, isn’t it? [He displays it fatuously.]"
+        },
+        {
+          "id": "p28",
+          "text": "LADY MAGNESIA. But she promised me a fish slice."
+        },
+        {
+          "id": "p29",
+          "text": "FITZ. This is a combination fish slice and dagger. One day you have salmon for dinner. The next you have a murder to commit. See?"
+        },
+        {
+          "id": "p30",
+          "text": "LADY MAGNESIA. My sweet mother-in-law! [Someone knocks at the door.] That is Adolphus’s knock. [Fitz’s face turns a dazzling green.] What has happened to your complexion? You have turned green. Now I think of it, you always do when Adolphus is mentioned. Aren’t you going to let him in?"
+        },
+        {
+          "id": "p31",
+          "text": "FITZ. Certainly not. [He goes to the door.] Adolphus: you cannot enter. My wife is undressed and in bed."
+        },
+        {
+          "id": "p32",
+          "text": "LADY MAGNESIA. [Rising.] I am not. Come in, Adolphus. [She switches on the electric light.]"
+        },
+        {
+          "id": "p33",
+          "text": "ADOLPHUS. [Without.] Something most important has happened. I must come in for a moment."
+        },
+        {
+          "id": "p34",
+          "text": "FITZ. [Calling to Adolphus.] Something important happened? What is it?"
+        },
+        {
+          "id": "p35",
+          "text": "ADOLPHUS. [Without.] My new clothes have come home."
+        },
+        {
+          "id": "p36",
+          "text": "FITZ. He says his new clothes have come home."
+        },
+        {
+          "id": "p37",
+          "text": "LADY MAGNESIA. [Running to the door and opening it.] Oh, come in, come in. Let me see."
+        },
+        {
+          "id": "p38",
+          "text": "[Adolphus Bastable enters. He is in evening dress, made in the latest fashion, with the right half of the coat and the left half of the trousers yellow and the other halves black. His silver-spangled waistcoat has a crimson handkerchief stuck between it and his shirt front.]"
+        },
+        {
+          "id": "p39",
+          "text": "ADOLPHUS. What do you think of it?"
+        },
+        {
+          "id": "p40",
+          "text": "LADY MAGNESIA. It is a dream! a creation! [She turns him about to admire him.]"
+        },
+        {
+          "id": "p41",
+          "text": "ADOLPHUS. [Proudly.] I shall never be mistaken for a waiter again."
+        },
+        {
+          "id": "p42",
+          "text": "FITZ. A drink, Adolphus?"
+        },
+        {
+          "id": "p43",
+          "text": "ADOLPHUS. Thanks."
+        },
+        {
+          "id": "p44",
+          "text": "[Fitztollemache goes to the cupboard and takes out a tray with tumblers and a bottle of whisky. He puts them on the dressing table.]"
+        },
+        {
+          "id": "p45",
+          "text": "FITZ. Is the gazogene full?"
+        },
+        {
+          "id": "p46",
+          "text": "LADY MAGNESIA. Yes: you put in the powders yourself today."
+        },
+        {
+          "id": "p47",
+          "text": "FITZ. [Sardonically.] So I did. The special powders! Ha! ha! ha! ha! ha! [His face Is again strangely variegated.]"
+        },
+        {
+          "id": "p48",
+          "text": "LADY MAGNESIA. Your complexion is really going to pieces. Why do you laugh in that silly way at nothing?"
+        },
+        {
+          "id": "p49",
+          "text": "FITZ. Nothing! Ha, ha! Nothing! Ha, ha, ha!"
+        },
+        {
+          "id": "p50",
+          "text": "ADOLPHUS. I hope, Mr. Fitztollemache, you are not laughing at my clothes. I warn you that I am an Englishman. You may laugh at my manners, at my brains, at my national institutions; but if you laugh at my clothes, one of us must die."
+        },
+        {
+          "id": "p51",
+          "text": "[Thunder.]"
+        },
+        {
+          "id": "p52",
+          "text": "FITZ. I laughed but at the irony of Fate. [He takes a gazogene from the cupboard.]"
+        },
+        {
+          "id": "p53",
+          "text": "ADOLPHUS. [Satisfied.] Oh, that! Oh, yes, of course!"
+        },
+        {
+          "id": "p54",
+          "text": "FITZ. Let us drown all unkindness in a loving cup. [He puts the gazogene on the floor in the middle of the room.] Pardon the absence of a table: we found it in the way and pawned it. [He takes the whisky bottle from the dressing table.]"
+        },
+        {
+          "id": "p55",
+          "text": "LADY MAGNESIA. We picnic at home now. It is delightful."
+        },
+        {
+          "id": "p56",
+          "text": "[She takes three tumblers from the dressing table and sits on the floor, presiding over the gazogene, with Fitz and Adolphus squatting on her left and right respectively. Fitz pours whisky into the tumblers.]"
+        },
+        {
+          "id": "p57",
+          "text": "FITZ. [As Magnesia is about to squirt soda into his tumbler.] Stay! No soda for me. Let Adolphus have it all—all. I will take mine neat."
+        },
+        {
+          "id": "p58",
+          "text": "LADY MAGNESIA. [Proffering tumbler to Adolphus.] Pledge me, Adolphus."
+        },
+        {
+          "id": "p59",
+          "text": "FITZ. Kiss the cup, Magnesia. Pledge her, man. Drink deep."
+        },
+        {
+          "id": "p60",
+          "text": "ADOLPHUS. To Magnesia!"
+        },
+        {
+          "id": "p61",
+          "text": "FITZ. To Magnesia! [The two men drink.] It is done. [Scrambling to his feet.] Adolphus: you have but ten minutes to live—if so long."
+        },
+        {
+          "id": "p62",
+          "text": "ADOLPHUS. What mean you?"
+        },
+        {
+          "id": "p63",
+          "text": "MAGNESIA. [Rising.] My mind misgives me. I have a strange feeling here. [Touching her heart.]"
+        },
+        {
+          "id": "p64",
+          "text": "ADOLPHUS. So have I, but lower down. [Touching his stomach.] That gazogene is disagreeing with me."
+        },
+        {
+          "id": "p65",
+          "text": "FITZ. It was poisoned!"
+        },
+        {
+          "id": "p66",
+          "text": "[Sensation.]"
+        },
+        {
+          "id": "p67",
+          "text": "ADOLPHUS. [Rising.] Help! Police!"
+        },
+        {
+          "id": "p68",
+          "text": "FITZ. Dastard! you would appeal to the law! Can you not die like a gentleman?"
+        },
+        {
+          "id": "p69",
+          "text": "ADOLPHUS. But so young! when I have only worn my new clothes once."
+        },
+        {
+          "id": "p70",
+          "text": "MAGNESIA. It is too horrible. [To Fitz.] Fiend! what drove you to this wicked deed?"
+        },
+        {
+          "id": "p71",
+          "text": "FITZ. Jealousy. You admired his clothes: you did not admire mine."
+        },
+        {
+          "id": "p72",
+          "text": "ADOLPHUS. My clothes! [His face lights up with heavenly radiance.] Have I indeed been found worthy to be the first clothes-martyr? Welcome, death! Hark! angels call me. [The celestial choir again raises its favorite chant. He listens with a rapt expression. Suddenly the angels sing out of tune; and the radiance on the poisoned man’s face turns a sickly green.] Yah—ah! Oh—ahoo! The gazogene is disagreeing extremely. Oh! [He throws himself on the bed, writhing.]"
+        },
+        {
+          "id": "p73",
+          "text": "MAGNESIA. [To Fitz.] Monster: what have you done? [She points to the distorted figure on the bed.] That was once a Man, beautiful and glorious. What have you made of it? A writhing, agonized, miserable, moribund worm."
+        },
+        {
+          "id": "p74",
+          "text": "ADOLPHUS. [In a tone of the strongest remonstrance.] Oh, I say! Oh, come! No: look here, Magnesia! Really!"
+        },
+        {
+          "id": "p75",
+          "text": "MAGNESIA. Oh, is this a time for petty vanity? Think of your misspent life—"
+        },
+        {
+          "id": "p76",
+          "text": "ADOLPHUS. [Much injured.] Whose misspent life?"
+        },
+        {
+          "id": "p77",
+          "text": "MAGNESIA. [Continuing relentlessly.] Look into your conscience: look into your stomach. [Adolphus collapses in hideous spasms. She turns to Fitz.] And this is your handiwork!"
+        },
+        {
+          "id": "p78",
+          "text": "FITZ. Mine is a passionate nature, Magnesia. I must have your undivided love. I must have your love: do you hear? Love! Love!! Love!!! Love!!!! Love!!!!!"
+        },
+        {
+          "id": "p79",
+          "text": "[He raves, accompanied by a fresh paroxysm from the victim on the bed.]"
+        },
+        {
+          "id": "p80",
+          "text": "MAGNESIA. [With sudden resolution.] You shall have it."
+        },
+        {
+          "id": "p81",
+          "text": "FITZ. [Enraptured.] Magnesia! I have recovered your love! Oh, how slight appears the sacrifice of this man compared to so glorious a reward! I would poison ten men without a thought of self to gain one smile from you."
+        },
+        {
+          "id": "p82",
+          "text": "ADOLPHUS. [In a broken voice.] Farewell, Magnesia: my last hour is at hand. Farewell, farewell, farewell!"
+        },
+        {
+          "id": "p83",
+          "text": "MAGNESIA. At this supreme moment, George Fitztollemache, I solemnly dedicate to you all that I formerly dedicated to poor Adolphus."
+        },
+        {
+          "id": "p84",
+          "text": "ADOLPHUS. Oh, please not poor Adolphus yet. I still live, you know."
+        },
+        {
+          "id": "p85",
+          "text": "MAGNESIA. The vital spark but flashes before it vanishes. [Adolphus groans.] And now, Adolphus, take this last comfort from the unhappy Magnesia Fitztollemache. As I have dedicated to George all that I gave to you, so I will bury in your grave—or in your urn if you are cremated—all that I gave to him."
+        },
+        {
+          "id": "p86",
+          "text": "FITZ. I hardly follow this."
+        },
+        {
+          "id": "p87",
+          "text": "MAGNESIA. I will explain. George: hitherto I have given Adolphus all the romance of my nature—all my love—all my dreams—all my caresses. Henceforth they are yours!"
+        },
+        {
+          "id": "p88",
+          "text": "FITZ. Angel!"
+        },
+        {
+          "id": "p89",
+          "text": "MAGNESIA. Adolphus: forgive me if this pains you."
+        },
+        {
+          "id": "p90",
+          "text": "ADOLPHUS. Don’t mention it. I hardly feel it. The gazogene is so much worse. [Taken bad again.] Oh!"
+        },
+        {
+          "id": "p91",
+          "text": "MAGNESIA. Peace, poor sufferer: there is still some balm. You are about to hear what I am going to dedicate to you."
+        },
+        {
+          "id": "p92",
+          "text": "ADOLPHUS. All I ask is a peppermint lozenge, for mercy’s sake."
+        },
+        {
+          "id": "p93",
+          "text": "MAGNESIA. I have something far better than any lozenge: the devotion of a lifetime. Formerly it was George’s. I kept his house, or rather, his lodgings. I mended his clothes. I darned his socks. I bought his food. I interviewed his creditors. I stood between him and the servants. I administered his domestic finances. When his hair needed cutting or his countenance was imperfectly washed, I pointed it out to him. The trouble that all this gave me made him prosaic in my eyes."
+        },
+        {
+          "id": "p94",
+          "text": "Familiarity bred contempt. Now all that shall end. My husband shall be my hero, my lover, my perfect knight. He shall shield me from all care and trouble. He shall ask nothing in return but love—boundless, priceless, rapturous, soul-enthralling love, Love! Love!! Love!!! [She raves and flings her arms about Fitz.] And the duties I formerly discharged shall be replaced by the one supreme duty of duties: the duty of weeping at Adolphus’s tomb."
+        },
+        {
+          "id": "p95",
+          "text": "FITZ. [Reflectively.] My ownest, this sacrifice makes me feel that I have perhaps been a little selfish. I cannot help feeling that there is much to be said for the old arrangement. Why should Adolphus die for my sake?"
+        },
+        {
+          "id": "p96",
+          "text": "ADOLPHUS. I am not dying for your sake, Fitz. I am dying because you poisoned me."
+        },
+        {
+          "id": "p97",
+          "text": "MAGNESIA. You do not fear to die, Adolphus, do you?"
+        },
+        {
+          "id": "p98",
+          "text": "ADOLPHUS. N-n-no, I don’t exactly fear to die. Still—"
+        },
+        {
+          "id": "p99",
+          "text": "FITZ. Still, if an antidote—"
+        },
+        {
+          "id": "p100",
+          "text": "ADOLPHUS. [Bounding from the bed.] Antidote!"
+        },
+        {
+          "id": "p101",
+          "text": "MAGNESIA. [With wild hope.] Antidote!"
+        },
+        {
+          "id": "p102",
+          "text": "FITZ. If an antidote would not be too much of an anticlimax."
+        },
+        {
+          "id": "p103",
+          "text": "ADOLPHUS. Anticlimax be blowed! Do you think I am going to die to please the critics? Out with your antidote. Quick!"
+        },
+        {
+          "id": "p104",
+          "text": "FITZ. The best antidote to the poison I have given you is lime, plenty of lime."
+        },
+        {
+          "id": "p105",
+          "text": "ADOLPHUS. Lime! You mock me! Do you think I carry lime about in my pockets?"
+        },
+        {
+          "id": "p106",
+          "text": "FITZ. There is the plaster ceiling."
+        },
+        {
+          "id": "p107",
+          "text": "MAGNESIA. Yes, the ceiling. Saved, saved, saved!"
+        },
+        {
+          "id": "p108",
+          "text": "[All three frantically shy boots at the ceiling. Flakes of plaster rain down which Adolphus devours, at first ravenously, then with a marked falling off in relish.]"
+        },
+        {
+          "id": "p109",
+          "text": "MAGNESIA. [Picking up a huge slice.] Take this, Adolphus: it is the largest. [She crams it into his mouth.]"
+        },
+        {
+          "id": "p110",
+          "text": "FITZ. Ha! a lump off the cornice! Try this."
+        },
+        {
+          "id": "p111",
+          "text": "ADOLPHUS. [Desperately.] Stop! stop!"
+        },
+        {
+          "id": "p112",
+          "text": "MAGNESIA. Do not stop. You will die. [She tries to stuff him again.]"
+        },
+        {
+          "id": "p113",
+          "text": "ADOLPHUS. [Resolutely.] I prefer death."
+        },
+        {
+          "id": "p114",
+          "text": "MAGNESIA, FITZ. [Throwing themselves on their knees on either side of him.] For our sakes, Adolphus, persevere."
+        },
+        {
+          "id": "p115",
+          "text": "ADOLPHUS. No: unless you can supply lime in liquid form, I must perish. Finish that ceiling I cannot and will not."
+        },
+        {
+          "id": "p116",
+          "text": "MAGNESIA. I have a thought—an inspiration. My bust. [She snatches it from its pedestal and brings it to him.]"
+        },
+        {
+          "id": "p117",
+          "text": "ADOLPHUS. [Gazing fondly at it.] Can I resist it?"
+        },
+        {
+          "id": "p118",
+          "text": "FITZ. Try the bun."
+        },
+        {
+          "id": "p119",
+          "text": "ADOLPHUS. [Gnawing the knot of hair at the back of the bust’s head: it makes him ill.] Yah, I cannot. I cannot. Not even your bust, Magnesia. Do not ask me. Let me die."
+        },
+        {
+          "id": "p120",
+          "text": "FITZ. [Pressing the bust on him.] Force yourself to take a mouthful. Down with it, Adolphus!"
+        },
+        {
+          "id": "p121",
+          "text": "ADOLPHUS. Useless. It would not stay down. Water! Some fluid! Ring for something to drink. [He chokes.]"
+        },
+        {
+          "id": "p122",
+          "text": "MAGNESIA. I will save you. [She rushes to the bell and rings.]"
+        },
+        {
+          "id": "p123",
+          "text": "[Phyllis, in her nightgown, with her hair prettily made up into a chevaux defrise of crocuses with pink and yellow curlpapers, rushes in straight to Magnesia.]"
+        },
+        {
+          "id": "p124",
+          "text": "PHYLLIS. [Hysterically.] My beloved mistress, once more we meet. [She sees Fitztollemache and screams.] Ah! ah! ah! A Man! [She sees Adolphus.] Men!! [She flies; but Fitztollemache seizes her by the nightgown just as she is escaping.] Unhand me, villain!"
+        },
+        {
+          "id": "p125",
+          "text": "FITZ. This is no time for prudery, girl. Mr. Bastable is dying."
+        },
+        {
+          "id": "p126",
+          "text": "PHYLLIS. [With concern.] Indeed, sir? I hope he will not think it unfeeling of me to appear at his deathbed in curlpapers."
+        },
+        {
+          "id": "p127",
+          "text": "MAGNESIA. We know you have a good heart, Phyllis. Take this [giving her the bust]; dissolve it in a jug of hot water; and bring it back instantly. Mr. Bastable’s life depends on your haste."
+        },
+        {
+          "id": "p128",
+          "text": "PHYLLIS. [Hesitating.] It do seem a pity, don’t it, my lady, to spoil your lovely bust?"
+        },
+        {
+          "id": "p129",
+          "text": "ADOLPHUS. Tush! This craze for fine art is beyond all bounds. Off with you. [He pushes her out.] Drink, drink, drink! My entrails are parched. Drink! [He rushes deliriously to the gazogene.]"
+        },
+        {
+          "id": "p130",
+          "text": "FITZ. [Rushing after him.] Madman, you forget! It is poisoned!"
+        },
+        {
+          "id": "p131",
+          "text": "ADOLPHUS. I don’t care. Drink, drink! [They wrestle madly for the gazogene. In the struggle they squirt all its contents away, mostly into one another’s face. Adolphus at last flings Fitztollemache to the floor, and puts the spout into his mouth.] Empty! empty! [With a shriek of despair he collapses on the bed, clasping the gazogene like a baby, and weeping over it.]"
+        },
+        {
+          "id": "p132",
+          "text": "FITZ. [Aside to Magnesia.] Magnesia: I have always pretended not to notice it; but you keep a siphon for your private use in my hatbox."
+        },
+        {
+          "id": "p133",
+          "text": "MAGNESIA. I use it for washing old lace; but no matter: he shall have it. [She produces a siphon from the hatbox, and offers a tumbler of soda-water to Adolphus.]"
+        },
+        {
+          "id": "p134",
+          "text": "ADOLPHUS. Thanks, thanks, oh, thanks! [He drinks. A terrific fizzing is heard. He starts up screaming.] Help! help! The ceiling is effervescing! I am bursting! [He wallows convulsively on the bed.]"
+        },
+        {
+          "id": "p135",
+          "text": "FITZ. Quick! the rug strap! [They pack him with blankets and strap him.] Is that tight enough?"
+        },
+        {
+          "id": "p136",
+          "text": "MAGNESIA. [Anxiously.] Will you hold, do you think?"
+        },
+        {
+          "id": "p137",
+          "text": "ADOLPHUS. The peril is past. The soda-water has gone flat."
+        },
+        {
+          "id": "p138",
+          "text": "MAGNESIA, FITZ. Thank heaven!"
+        },
+        {
+          "id": "p139",
+          "text": "[Phyllis returns with a washstand ewer, in which she has dissolved the bust.]"
+        },
+        {
+          "id": "p140",
+          "text": "MAGNESIA. [Snatching it.] At last!"
+        },
+        {
+          "id": "p141",
+          "text": "FITZ. You are saved. Drain it to the dregs."
+        },
+        {
+          "id": "p142",
+          "text": "[Fitztollemache holds the lip of the ewer to Adolphus’s mouth and gradually raises it until it stands upside down. Adolphus’s efforts to swallow it are fearful, Phyllis thumping his back when he chokes, and Magnesia loosening the straps when he moans. At last, with a sigh of relief, he sinks back in the women’s arms. Fitz shakes the empty ewer upside down like a potman shaking the froth out of a flagon.]"
+        },
+        {
+          "id": "p143",
+          "text": "ADOLPHUS. How inexpressibly soothing to the chest! A delicious numbness steals through all my members. I would sleep."
+        },
+        {
+          "id": "p144",
+          "text": "MAGNESIA, FITZ, PHYLLIS. [Whispering together.] Let him sleep."
+        },
+        {
+          "id": "p145",
+          "text": "[He sleeps. Celestial harps are heard, but their chords cease on the abrupt entrance of the Landlord, a vulgar person in pyjamas.]"
+        },
+        {
+          "id": "p146",
+          "text": "THE LANDLORD. Eah! Eah! Wots this? Wots all this noise? Ah kin ennybody sleep through it? [Looking at the floor and ceiling.] Ellow! wot you bin doin te maw ceilin?"
+        },
+        {
+          "id": "p147",
+          "text": "FITZ. Silence, or leave the room. If you wake that man he dies."
+        },
+        {
+          "id": "p148",
+          "text": "THE LANDLORD. If ’e kin sleep through the noise you three mikes ’e kin sleep through ennythink."
+        },
+        {
+          "id": "p149",
+          "text": "MAGNESIA. Detestable vulgarian: your pronunciation jars on the finest chords of my nature. Begone!"
+        },
+        {
+          "id": "p150",
+          "text": "THE LANDLORD. [Looking at Adolphus.] Aw downt blieve eze esleep. Aw blieve eze dead. [Calling.] Pleece! Pleece! Merder! [A blue halo plays mysteriously on the door, which opens and reveals a Policeman. Thunder.] Eah, pleecmin: these three’s bin an merdered this gent between em, an naw tore moy ahse dahn."
+        },
+        {
+          "id": "p151",
+          "text": "THE POLICEMAN. [Offended.] Policeman, indeed! Where’s your manners?"
+        },
+        {
+          "id": "p152",
+          "text": "FITZ. Officer—"
+        },
+        {
+          "id": "p153",
+          "text": "THE POLICEMAN. [With distinguished consideration.] Sir?"
+        },
+        {
+          "id": "p154",
+          "text": "FITZ. As between gentlemen—"
+        },
+        {
+          "id": "p155",
+          "text": "THE POLICEMAN. [Bowing.] Sir: to you."
+        },
+        {
+          "id": "p156",
+          "text": "FITZ. [Bowing.] I may inform you that my friend had an acute attack of indigestion. No carbonate of soda being available, he swallowed a portion of this man’s ceiling. [Pointing to Adolphus.] Behold the result!"
+        },
+        {
+          "id": "p157",
+          "text": "THE POLICEMAN. The ceiling was poisoned! Well, of all the artful—[He collars the Landlord.] I arrest you for wilful murder."
+        },
+        {
+          "id": "p158",
+          "text": "THE LANDLORD. [Appealing to the heavens.] Ow, is this jestice! Ah could aw tell ’e wiz gowin te eat moy ceilin’?"
+        },
+        {
+          "id": "p159",
+          "text": "THE POLICEMAN. [Releasing him.] True. The case is more complicated than I thought. [He tries to lift Adolphus’s arm but cannot.] Stiff already."
+        },
+        {
+          "id": "p160",
+          "text": "THE LANDLORD. [Trying to lift Adolphus’s leg.] An’ precious evvy. [Feeling the calf.] Woy, eze gorn ez awd ez niles."
+        },
+        {
+          "id": "p161",
+          "text": "FITZ. [Rushing to the bed.] What is this?"
+        },
+        {
+          "id": "p162",
+          "text": "MAGNESIA. Oh, say not he is dead. Phyllis: fetch a doctor. [Phyllis runs out. They all try to lift Adolphus, but he is perfectly stiff, and as heavy as lead.] Rouse him. Shake him."
+        },
+        {
+          "id": "p163",
+          "text": "THE POLICEMAN. [Exhausted.] Whew! Is he a man or a statue? [Magnesia utters a piercing scream.] What’s wrong, Miss?"
+        },
+        {
+          "id": "p164",
+          "text": "MAGNESIA. [To Fitz.] Do you not see what has happened?"
+        },
+        {
+          "id": "p165",
+          "text": "FITZ. [Striking his forehead.] Horror on horror’s head!"
+        },
+        {
+          "id": "p166",
+          "text": "THE LANDLORD. Wotjemean?"
+        },
+        {
+          "id": "p167",
+          "text": "MAGNESIA. The plaster has set inside him. The officer was right: he is indeed a living statue."
+        },
+        {
+          "id": "p168",
+          "text": "[Magnesia flings herself on the stony breast of Adolphus. Fitztollemache buries his head in his hands; and his chest heaves convulsively. The Policeman takes a small volume from his pocket and consults it.]"
+        },
+        {
+          "id": "p169",
+          "text": "THE POLICEMAN. This case is not provided for in my book of instructions. It don’t seem no use trying artificial respiration, do it? [To the Landlord.] Here! lend a hand, you. We’d best take him and set him up in Trafalgar Square."
+        },
+        {
+          "id": "p170",
+          "text": "THE LANDLORD. Aushd pat im in the cestern an worsh it aht of im."
+        },
+        {
+          "id": "p171",
+          "text": "[Phyllis comes back with a Doctor.]"
+        },
+        {
+          "id": "p172",
+          "text": "PHYLLIS. The medical man, my lady."
+        },
+        {
+          "id": "p173",
+          "text": "THE POLICEMAN. A poison case, sir."
+        },
+        {
+          "id": "p174",
+          "text": "THE DOCTOR. Do you mean to say that an unqualified person! a layman! has dared to administer poison in my district?"
+        },
+        {
+          "id": "p175",
+          "text": "THE POLICEMAN. [Raising Magnesia tenderly.] It looks like it. Hold up, my lady."
+        },
+        {
+          "id": "p176",
+          "text": "THE DOCTOR. Not a moment must be lost The patient must be kept awake at all costs. Constant and violent motion is necessary."
+        },
+        {
+          "id": "p177",
+          "text": "[He snatches Magnesia from the Policeman, and rushes her about the room.]"
+        },
+        {
+          "id": "p178",
+          "text": "FITZ. Stop! That is not the poisoned person!"
+        },
+        {
+          "id": "p179",
+          "text": "THE DOCTOR. It is you, then. Why did you not say so before?"
+        },
+        {
+          "id": "p180",
+          "text": "[He seizes Fitztollemache and rushes him about.]"
+        },
+        {
+          "id": "p181",
+          "text": "THE LANDLORD. Naow, naow, thet ynt im."
+        },
+        {
+          "id": "p182",
+          "text": "THE DOCTOR. What, you!"
+        },
+        {
+          "id": "p183",
+          "text": "[He pounces on the Landlord and rushes him round.]"
+        },
+        {
+          "id": "p184",
+          "text": "THE LANDLORD. Eah! chack it [He trips the Doctor up. Both fall.] Jest owld this leoonatic, will you. Mister Horficer?"
+        },
+        {
+          "id": "p185",
+          "text": "THE POLICEMAN. [Dragging both of them to their feet.] Come out of it, will you. You must all come with me to the station."
+        },
+        {
+          "id": "p186",
+          "text": "[Thunder.]"
+        },
+        {
+          "id": "p187",
+          "text": "MAGNESIA. What! In this frightful storm!"
+        },
+        {
+          "id": "p188",
+          "text": "[The hail patters noisily on the window.]"
+        },
+        {
+          "id": "p189",
+          "text": "PHYLLIS. I think it’s raining."
+        },
+        {
+          "id": "p190",
+          "text": "[The wind howls.]"
+        },
+        {
+          "id": "p191",
+          "text": "THE LANDLORD. It’s thanderin and lawtnin."
+        },
+        {
+          "id": "p192",
+          "text": "FITZ. It’s dangerous."
+        },
+        {
+          "id": "p193",
+          "text": "THE POLICEMAN. [Drawing his baton and whistle.] If you won’t come quietly, then—"
+        },
+        {
+          "id": "p194",
+          "text": "[He whistles. A fearful flash is followed by an appalling explosion of heaven’s artillery. A thunderbolt enters the room, and strikes the helmet of the devoted constable, whence it is attracted to the waistcoat of the Doctor by the lancet in his pocket. Finally it leaps with fearful force on the Landlord, who, being of a gross and spongy nature, absorbs the electric fluid at the cost of his life."
+        },
+        {
+          "id": "p195",
+          "text": "The others look on horror-stricken as the three victims, after reeling, jostling, cannoning through a ghastly quadrille, at last sink inanimate on the carpet.]"
+        },
+        {
+          "id": "p196",
+          "text": "MAGNESIA. [Listening at the Doctor’s chest.] Dead!"
+        },
+        {
+          "id": "p197",
+          "text": "FITZ. [Kneeling by the Landlord, and raising his hand, which drops with a thud.] Dead!"
+        },
+        {
+          "id": "p198",
+          "text": "PHYLLIS. [Seizing the looking glass and holding it to the Policeman’s lips.] Dead!"
+        },
+        {
+          "id": "p199",
+          "text": "FITZ. [Solemnly rising.] The copper attracted the lightning."
+        },
+        {
+          "id": "p200",
+          "text": "MAGNESIA. [Rising.] After life’s fitful fever they sleep well. Phyllis: sweep them up."
+        },
+        {
+          "id": "p201",
+          "text": "[Phyllis replaces the looking glass on the dressing table; takes up the fan; and fans the Policeman, who rolls away like a leaf before the wind to the wall. She disposes similarly of the Landlord and Doctor.]"
+        },
+        {
+          "id": "p202",
+          "text": "PHYLLIS. Will they be in your way if I leave them there until morning, my lady? Or shall I bring up the ashpan and take them away?"
+        },
+        {
+          "id": "p203",
+          "text": "MAGNESIA. They will not disturb us. Goodnight, Phyllis."
+        },
+        {
+          "id": "p204",
+          "text": "PHYLLIS. Goodnight, my lady. Goodnight, sir."
+        },
+        {
+          "id": "p205",
+          "text": "[She retires.]"
+        },
+        {
+          "id": "p206",
+          "text": "MAGNESIA. And now, husband, let us perform our last sad duty to our friend. He has become his own monument. Let us erect him. He is heavy; but love can do much."
+        },
+        {
+          "id": "p207",
+          "text": "FITZ. A litte leverage will get him on his feet. Give me my umbrella."
+        },
+        {
+          "id": "p208",
+          "text": "MAGNESIA. True."
+        },
+        {
+          "id": "p209",
+          "text": "[She hands him the umbrella, and takes up the bootjack. They get them under Adolphus’s back, and prize him up on his feet.]"
+        },
+        {
+          "id": "p210",
+          "text": "FITZ. That’s done it! Whew!"
+        },
+        {
+          "id": "p211",
+          "text": "MAGNESIA. [Kneeling at the left hand of the statue.] Forever and forever, Adolphus."
+        },
+        {
+          "id": "p212",
+          "text": "FITZ. [Kneeling at the right hand of the statue.] The rest is silence."
+        },
+        {
+          "id": "p213",
+          "text": "[The Angels sing “Bill Bailey.” The statue raises its hands in an attitude of blessing, and turns its limelit face to heaven as the curtain falls. National Anthem.]"
+        },
+        {
+          "id": "p214",
+          "text": "ATTENDANTS. [In front.] All out for the next performance. Pass along, please, ladies and gentlemen: pass along."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+From 3dfcb8d26a863a8cecc223ee9d869e88610f6335 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 28 Nov 2026 18:37:57 +0000
+Subject: [PATCH] Phase 0b: the G's bar cut into the case as a smooth crossbar
+
+The owner found the bar too square: a box laid over the case left a
+squared joint and a sliver where the G's curve meets it. The case is now
+one shape with the bar cut in, rounded where the curve meets it, at its
+inner end and at its underside; keys stay inside at every size.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yR13fTyVBuVa4yLcvGP
+---
+ art/parts/keyboard.mjs | 37 ++++++++++++++++++++++++++++++++++---
+ art/parts/trace.mjs    |  3 ++-
+ art/phase0b/board.mjs  | 13 ++++++++++++-
+ art/phase0b/checks.mjs | 10 ++++++++--
+ art/phase0b/notes.md   | 14 ++++++++++++++
+ 5 files changed, 70 insertions(+), 7 deletions(-)
+
+diff --git a/art/parts/keyboard.mjs b/art/parts/keyboard.mjs
+index d864d5fb..1357a181 100644
+--- a/art/parts/keyboard.mjs
++++ b/art/parts/keyboard.mjs
+@@ -488,12 +488,14 @@ export function fixedSmall(size, snapped) {
+   return snapped.map(([x, y, w, h]) => [x - px * unit, y, w, h]);
+ }
+ export function todayG(opts = {}) {
+-  const o = { colorway: "ink", fixed: true, ...opts };
++  // bar: "smooth" (the G with its crossbar cut in, rounded) or "today"
++  const o = { colorway: "ink", fixed: true, bar: "smooth", ...opts };
+   return (ctx, t, ppu) => {
+     const F = fills(o.colorway, t);
++    const caseD = o.bar === "smooth" ? G_CASE_D : path(CASE);
+     let s = "";
+-    if (!F.two) s += ctx.inside("M0,0 H69.3 V47.4 H96 V96 H0 Z", `<path d="${path(CASE)}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(0.9, 1.4 / ppu))}" stroke-linejoin="round"/>`);
+-    s += `<path d="${path(CASE)}" fill="${F.case[1]}"/><path d="${path(NOTCH)}" fill="${t.ink}"/>`;
++    if (!F.two) s += ctx.inside("M0,0 H69.3 V47.4 H96 V96 H0 Z", `<path d="${caseD}" fill="none" stroke="${t.paper}" stroke-width="${f(Math.max(0.9, 1.4 / ppu))}" stroke-linejoin="round"/>`);
++    s += `<path d="${caseD}" fill="${F.case[1]}"/>` + (o.bar === "smooth" ? "" : `<path d="${path(NOTCH)}" fill="${t.ink}"/>`);
+     const size = Math.round(ppu * 96);
+     const small = o.smallKeys ? o.smallKeys(size) : null;
+     const keys = small || (o.fixed ? FIXED_KEYS : KEYS);
+@@ -502,3 +504,32 @@ export function todayG(opts = {}) {
+     return s;
+   };
+ }
++
++/* ===================================================================
++   The G's bar, smoothed (the owner, November 28, 2026: the bar is "too
++   square and doesn't look right, let's smooth that out"). Today the case
++   is one shape and the bar a black box laid over it, which leaves a
++   squared joint where the G's curve comes down onto the bar and a square
++   corner where the case's right edge meets the bar's underside. Now the
++   case is one shape with the bar cut into it, as a letter G's crossbar:
++   the curve rounds into the bar's top (a 7 px fillet), the bar's inner
++   end has round corners like a key's (5 px), and its underside runs into
++   the case's right edge round a 10 px corner. Same position and size; the
++   fur shows through it as before. Drawn on today's 512 grid, mapped to
++   ours.
++   =================================================================== */
++const G512 = [
++  ["M", 149, 202], ["C", 149, 192.6, 156.6, 185, 166, 185], ["H", 250], ["C", 289, 186, 323.5, 215, 323.5, 242],
++  ["Q", 323.5, 249, 316.5, 249], ["H", 269], ["A", 5, 0, 0, 264, 254], ["V", 284], ["A", 5, 0, 0, 269, 289],
++  ["H", 349], ["A", 10, 0, 1, 359, 299], ["V", 354], ["C", 359, 363.4, 351.4, 371, 342, 371], ["H", 166],
++  ["C", 156.6, 371, 149, 363.4, 149, 354], ["Z"],
++];
++const mx = (x) => +((x - 40.5) * 2 / 9).toFixed(3), my = (y) => +((y - 40) * 2 / 9).toFixed(3), mr = (r) => +(r * 2 / 9).toFixed(3);
++export const G_CASE_512 = G512.map(([c, ...v]) => (c === "A" ? `A${v[0]},${v[0]} 0 ${v[1]} ${v[2]} ${v[3]},${v[4]}` : c + v.join(","))).join(" ");
++export const G_CASE_D = G512.map(([c, ...v]) => {
++  if (c === "H") return `H${mx(v[0])}`;
++  if (c === "V") return `V${my(v[0])}`;
++  if (c === "A") return `A${mr(v[0])},${mr(v[0])} 0 ${v[1]} ${v[2]} ${mx(v[3])},${my(v[4])}`;
++  if (c === "Z") return "Z";
++  return c + v.map((n, i) => (i % 2 ? my(n) : mx(n))).join(",");
++}).join(" ");
+diff --git a/art/parts/trace.mjs b/art/parts/trace.mjs
+index b29b1881..4505e158 100644
+--- a/art/parts/trace.mjs
++++ b/art/parts/trace.mjs
+@@ -21,7 +21,7 @@ import { path } from "./geom.mjs";
+ /* ---- reading a path: absolute M, L, H, V, C, Z (all today's mark uses),
+    plus A for our own rounded rectangles ---- */
+ export function segments(d) {
+-  const tok = d.match(/[MLHVCZAmlhvcza]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
++  const tok = d.match(/[MLHVCQZAmlhvcqza]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);
+   const subs = []; let cur = null, x = 0, y = 0, sx = 0, sy = 0, cmd = "", i = 0;
+   const n = () => parseFloat(tok[i++]);
+   while (i < tok.length) {
+@@ -32,6 +32,7 @@ export function segments(d) {
+     else if (C === "H") { const a = n(); cur.push({ t: "L", p0: [x, y], p1: [a, y] }); x = a; }
+     else if (C === "V") { const b = n(); cur.push({ t: "L", p0: [x, y], p1: [x, b] }); y = b; }
+     else if (C === "C") { const c1 = [n(), n()], c2 = [n(), n()], p1 = [n(), n()]; cur.push({ t: "C", p0: [x, y], c1, c2, p1 }); [x, y] = p1; }
++    else if (C === "Q") { const q = [n(), n()], p1 = [n(), n()]; cur.push({ t: "C", p0: [x, y], c1: [x + (2 / 3) * (q[0] - x), y + (2 / 3) * (q[1] - y)], c2: [p1[0] + (2 / 3) * (q[0] - p1[0]), p1[1] + (2 / 3) * (q[1] - p1[1])], p1 }); [x, y] = p1; }
+     else if (C === "A") {
+       // an arc, as a few cubic pieces (only circular arcs with small turns are written by us)
+       const rx = n(); n(); n(); const large = n(), sweep = n(), p1 = [n(), n()];
+diff --git a/art/phase0b/board.mjs b/art/phase0b/board.mjs
+index 16cd4c8a..e9c4c596 100644
+--- a/art/phase0b/board.mjs
++++ b/art/phase0b/board.mjs
+@@ -52,6 +52,9 @@ async function build() {
+   // the keyboard's ladder in true pixels
+   const ki = [];
+   for (const th of ["light", "dark"]) for (const cw of ["ink", "olive"]) for (const s of [16, 24, 32, 48]) ki.push({ th, cw, s, svg: mark(th, { cut: "whole", size: s, far: "L2", kb: KB({ colorway: cw }) }) });
++  const bi = [];
++  for (const th of ["light", "dark"]) for (const s2 of [16, 24, 32, 48]) for (const [label, bar] of [["Before", "today"], ["After", "smooth"]]) bi.push({ th, s: s2, label, svg: mark(th, { cut: "whole", size: s2, far: "L2", kb: KB({ bar }) }) });
++  const bp = await rasterize(bi.map((z) => ({ svg: z.svg, bg: theme(z.th).ground })));
+   const zp = await rasterize(zi.map((z) => ({ svg: z.svg, bg: theme(z.th).ground })));
+   const kp = await rasterize(ki.map((z) => ({ svg: z.svg, bg: theme(z.th).ground })));
+   const zoom = (items, pngs, pick, label) => items.map((z, i) => (pick(z) ? `<figure class="cell"><img alt="" src="data:image/png;base64,${pngs[i]}" style="width:${z.s * 5}px;height:${z.s * 5}px"><figcaption>${esc(label(z))}</figcaption></figure>` : "")).join("");
+@@ -201,6 +204,13 @@ ${["light", "dark"].map((th) => panel(th === "dark", ["head", "whole"].map((cut)
+ 
+ <h2>2. The keyboard: today's G, its keys inside the case</h2>
+ <p>The logo keeps today's G board exactly as drawn today, with one change: the keys move left so every key sits fully inside the keyboard. Measured on today's 512 px drawing, the top right key cleared the G's curve by only 2.5 px, and the third row's right key ran 5 px into the G's bar. All ten keys move left 17 px together. That makes every margin even: 11 px from the case's left edge, from the top right key to the curve and to the bar, the same as the gap between keys. The third row's right key moves 2 px more, so its gap to its neighbor is 11 px too and it clears the bar. Nothing else changes. At 24 and 32 px the small sizes' keys move one pixel left. At 16 px a pixel would push the left keys over the case's edge, so they stay and the one top key that crossed the curve is left out.</p>
++<h3>The G's bar, smoothed</h3>
++<p>Today the case is one shape and the bar a black box laid over it. That leaves a squared joint where the G's curve comes down onto the bar, with a sliver of case beside it, and a square corner where the case's right edge meets the bar's underside. Now the case is one shape with the bar cut into it, as a letter G's crossbar. The curve rounds into the bar's top, the bar's inner end has round corners like a key's, and its underside runs into the case's right edge round a soft corner. The bar keeps its place and size, and the fur shows through it as before.</p>
++<div class="grid2">${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 1400, far: "L2", kb: KB({ bar: "today" }) }), "44 30 30 30", 300, 300), "Before"), cell(crop(mark("light", { cut: "whole", size: 1400, far: "L2", kb: KB({}) }), "44 30 30 30", 300, 300), "After")]))}${panel(false, row([cell(crop(mark("light", { cut: "whole", size: 1400, far: "L2", kb: KB({ colorway: "retro", bar: "today" }) }), "44 30 30 30", 300, 300), "Retro beige, before"), cell(crop(mark("light", { cut: "whole", size: 1400, far: "L2", kb: KB({ colorway: "retro" }) }), "44 30 30 30", 300, 300), "Retro beige, after")]))}</div>
++<h3>Before and after at 256 px, in every colorway</h3>
++${["light", "dark"].map((th) => panel(th === "dark", `<div class="row">${CW_IDS.map((cw) => `<div class="row" style="gap:6px">${cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({ colorway: cw, bar: "today" }) }), `${COLORWAYS[cw].name}, before`)}${cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({ colorway: cw }) }), `${COLORWAYS[cw].name}, after`)}</div>`).join("")}</div>`)).join("")}
++<h3>The bar at small sizes, true pixels</h3>
++${["light", "dark"].map((th) => panel(th === "dark", row([zoom(bi, bp, (z) => z.th === th, (z) => `${z.label}, ${z.s} px`)]))).join("")}
+ <h3>Today's G beside the corrected one</h3>
+ ${["light", "dark"].map((th) => panel(th === "dark", row([cell(mark(th, { cut: "whole", size: 256, far: "L2" }), "Today's G"), cell(mark(th, { cut: "whole", size: 256, far: "L2", kb: KB({}) }), "Corrected"), cell(gOverlay(th), "Corrected, today's keys in red")]))).join("")}
+ <h3>Where each key moved, at 256 px</h3>
+@@ -254,7 +264,8 @@ ${panel(true, `<div class="row">${addonRow("dark")}</div>`)}
+ <div class="tablewrap"><table><thead><tr><th>Version</th><th>Today's eye's line</th><th>Second eye's line</th><th>Space between</th><th>A pair, the nose between</th></tr></thead><tbody>${checks.line.map((l) => `<tr><td>${l.far}</td><td>${fmt(l.near)}</td><td>${fmt(l.farY)}</td><td>${fmt(l.gap)} units</td><td class="${okc(l.ok)}">${l.ok ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
+ <h3>Two eyes: edge contrast, points, file size and change from refinement 2</h3>
+ <div class="tablewrap"><table><thead><tr><th>Version</th><th>Theme</th><th>Form</th><th>Size</th><th>Far eye</th><th>Edge contrast</th><th>Points</th><th>File</th><th>Change from refinement 2</th></tr></thead><tbody>${checks.eyes.map((e) => `<tr><td>${e.far}</td><td>${e.theme === "light" ? "Light" : "Dark"}</td><td>${e.cut === "head" ? "Head" : "Whole mark"}</td><td>${e.size} px</td><td>${e.drawn ? `${fmt(e.farPx)} px wide` : "Left out"}</td><td class="${okc(e.edge >= 3)}">${fmt(e.edge)} to 1</td><td class="${okc(e.pts.pass)}">${e.pts.pass ? "Clean" : "See notes"}</td><td class="${okc(e.bytes <= 8192)}">${fmt(e.bytes / 1024)} KB</td><td>${(e.changed * 100).toFixed(1)} percent</td></tr>`).join("")}</tbody></table></div>
+-<h3>Every key of the corrected G inside the case, at every size</h3>
++<h3>Every key of the corrected G inside the case, the bar smoothed, at every size</h3>
++<p class="legend">Clearance is measured from each key to the smoothed G's outline, its bar included. The bar is ${checks.barPx.map((b) => `${fmt(b.px)} px tall at ${b.size} px`).join(", ")}: at least a pixel at every size.</p>
+ <div class="tablewrap"><table><thead><tr><th>Size</th><th>Keys</th><th>Least clearance, today</th><th>Least clearance, corrected</th><th>Inside</th></tr></thead><tbody>${checks.gFit.map((g) => `<tr><td>${g.size}</td><td>${g.n}</td><td class="${okc(g.today >= 0)}">${fmt(g.today)} px</td><td class="${okc(g.fixed >= 0)}">${fmt(g.fixed)} px</td><td class="${okc(g.fixed >= 0)}">${g.fixed >= 0 ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>
+ <h3>Legends against their keys</h3>
+ <div class="tablewrap"><table><thead><tr><th>Keycap set</th><th>Theme</th><th>Letter keys</th><th>Modifiers</th><th>Accents</th></tr></thead><tbody>${CW_ALL.flatMap((cw) => ["light", "dark"].map((th) => { const l = (k) => checks.legends.find((x) => x.cw === cw && x.theme === th && x.kind === k).ratio; return `<tr><td>${esc(COLORWAYS[cw].name)}</td><td>${th === "light" ? "Light" : "Dark"}</td>${["a", "m", "x"].map((k) => `<td class="${okc(l(k) >= 3)}">${fmt(l(k))} to 1</td>`).join("")}</tr>`; })).join("")}</tbody></table></div>
+diff --git a/art/phase0b/checks.mjs b/art/phase0b/checks.mjs
+index b4e9ba40..88ba31b5 100644
+--- a/art/phase0b/checks.mjs
++++ b/art/phase0b/checks.mjs
+@@ -17,7 +17,7 @@ import { createRequire } from "node:module";
+ import { theme, contrast, COLORWAYS, fixedTones } from "../tokens.mjs";
+ import { mark, SIZES, FRAME } from "../phase0/mark.mjs";
+ import { reduction } from "../phase0/small.mjs";
+-import { todayG, fixedSmall, FIXED_KEYS, KEYS as TODAY_KEYS, fills } from "../parts/keyboard.mjs";
++import { todayG, fixedSmall, FIXED_KEYS, KEYS as TODAY_KEYS, fills, G_CASE_512 } from "../parts/keyboard.mjs";
+ import { snappedKeys } from "../phase0/small.mjs";
+ import { densify } from "../parts/trace.mjs";
+ import { qwerty, layoutFull, rowBars as qRows, snapKeys as qSnap } from "../parts/qwerty.mjs";
+@@ -68,12 +68,18 @@ export async function runChecks0b() {
+   const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+   const dPoly = (poly, x, y) => { let m = Infinity; for (let i = 0; i < poly.length; i++) { const a2 = poly[i], b2 = poly[(i + 1) % poly.length]; const dx = b2[0] - a2[0], dy = b2[1] - a2[1], l = dx * dx + dy * dy; let u = l ? ((x - a2[0]) * dx + (y - a2[1]) * dy) / l : 0; u = Math.max(0, Math.min(1, u)); m = Math.min(m, Math.hypot(x - a2[0] - u * dx, y - a2[1] - u * dy)); } return m; };
+   // a key's clearance on today's 512 drawing: negative where it crosses
++  // the smoothed G: one outline with its bar cut in, no separate notch
++  const gP = densify(G_CASE_512, 0.5)[0];
++  const clearG = ([x, y, w, h]) => { let m = Infinity; for (let i = 0; i <= 40; i++) for (const [px, py] of [[x + w * i / 40, y], [x + w * i / 40, y + h], [x, y + h * i / 40], [x + w, y + h * i / 40]]) { const d = dPoly(gP, px, py); m = Math.min(m, inPoly(gP, px, py) ? d : -d); } return m; };
+   const clear = ([x, y, w, h]) => { let m = Infinity; for (let i = 0; i <= 40; i++) for (const [px, py] of [[x + w * i / 40, y], [x + w * i / 40, y + h], [x, y + h * i / 40], [x + w, y + h * i / 40]]) { const d = Math.min(dPoly(caseP, px, py), dPoly(notchP, px, py)); m = Math.min(m, inPoly(caseP, px, py) && !inPoly(notchP, px, py) ? d : -d); } return m; };
+   const to512 = ([x, y, w, h]) => [x * 4.5 + 40.5, y * 4.5 + 40, w * 4.5, h * 4.5];
+   for (const size of [16, 24, 32, 48, 96, 256]) {
+     const todayK = size <= 32 ? snappedKeys(size) : TODAY_KEYS, fixedK = size <= 32 ? fixedSmall(size, snappedKeys(size)) : FIXED_KEYS;
+     const k512 = 512 / 96 * 96 / size;   // one pixel at this size, on the 512 drawing
+-    out.gFit.push({ size: `${size} px`, n: fixedK.length, today: Math.min(...todayK.map((k) => clear(to512(k)))) / (512 / size), fixed: Math.min(...fixedK.map((k) => clear(to512(k)))) / (512 / size) });
++    out.gFit.push({ size: `${size} px`, n: fixedK.length, today: Math.min(...todayK.map((k) => clear(to512(k)))) / (512 / size), fixed: Math.min(...fixedK.map((k) => clearG(to512(k)))) / (512 / size) });
++    // the bar at this size: its height in pixels (it must stay a pixel and more)
++    out.barPx = out.barPx || [];
++    out.barPx.push({ size, px: (40 / 512) * size });
+   }
+   for (const th of ["light", "dark"]) {
+     const t = theme(th);
+diff --git a/art/phase0b/notes.md b/art/phase0b/notes.md
+index 058c624c..752c4af6 100644
+--- a/art/phase0b/notes.md
++++ b/art/phase0b/notes.md
+@@ -209,3 +209,17 @@ fully with add ons dovetail etc."
+   corrected keys are inside at all of them (closest: 0.05 px at 32 px,
+   2 px at 256 px). The colorways apply to the corrected G. The new keycap
+   G board (gboard) stays in the code, unused.
++
++## The G's bar, smoothed
++
++The owner, on the corrected G in retro beige at 256 px: the bar is "too
++square and doesn't look right, let's smooth that out". Today the case is a
++shape and the bar a black box laid on it: a squared joint and a sliver of
++case where the G's curve meets the bar's top, a square corner where the
++case's right edge meets the bar's underside. The case is now one shape with
++the bar cut into it (keyboard.mjs, G_CASE_D, drawn on today's 512 grid):
++the curve rounds into the bar's top (7 px), the bar's inner end has round
++corners like a key's (5 px), the underside runs into the right edge round a
++10 px corner. Same place and size; flat ink and paper. The check now
++measures each key against this outline: inside at 16 to 256 px; the bar is
++1.25 px tall at 16 px and more above.
+-- 
+2.43.0
+

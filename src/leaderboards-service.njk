@@ -1,0 +1,93 @@
+---
+layout: layouts/base.njk
+title: "Service"
+description: "The effort board: a service point for every second of careful typing, today, this week, last week and all time. Milestones earn GuerillaCoin."
+pageSlug: service-board
+---
+{#
+  Service, the effort board (release 311, rebuilt with Today; engine/service.js; the owner,
+  December 1, 2026). Built only with accounts
+  (leaderboards-service.11tydata.js), and painted by
+  assets/js/pages/service-board.js from the account service
+  (GET /service?window=) and from the profile.
+
+  - The window: Today, This week, Last week or All time, a segmented
+    control.
+  - Your card (the dark one): your last run's points and breakdown, your
+    week and your place, and the next milestone with a bar. These come
+    from the profile, so they show signed out too.
+  - The board, a true table in a card: a caption that says the window and
+    when it resets, then place, typist, service points, time typed. A
+    generated handle and two numbers; no free text from anyone.
+  - The rules, in plain words. Every number in them is engine/service.js's
+    own (src/_data/service.js).
+#}
+<div class="lb svc" id="svc">
+  <div class="svc__grid">
+    <div class="svc__main">
+      <div class="svc__head">
+        <header class="page-title ap-title lb__title">
+          <h1 class="page-title__heading">Service</h1>
+          <div class="page-title__actions">
+            <a class="info-btn" href="/guide/service/" aria-label="How Service works">{% inlineSvg "info" %}</a>
+          </div>
+        </header>
+        <p class="svc__intro">Points for time spent typing with care, from any kind of typing. It measures effort, not skill, so it is apart from your rank and level.</p>
+        <div class="seg seg--full svc__seg" id="svc-win" role="group" aria-label="Period">
+          <button type="button" class="seg__opt" data-win="day" aria-pressed="false">Today</button>
+          <button type="button" class="seg__opt" data-win="week" aria-pressed="true">This week</button>
+          <button type="button" class="seg__opt" data-win="last" aria-pressed="false">Last week</button>
+          <button type="button" class="seg__opt" data-win="all" aria-pressed="false">All time</button>
+        </div>
+      </div>
+
+      <div class="svc__boardcol">
+        <p class="lb__status" id="svc-status" role="status">Loading the board…</p>
+
+        <section class="lb__board svc__card svc__table" id="svc-board" aria-labelledby="svc-heading" hidden>
+          <h2 class="visually-hidden" id="svc-heading">This week</h2>
+          <div class="lb-findname" id="svc-find"></div>
+          <table class="lb__table" id="svc-table">
+            <caption id="svc-caption" class="svc__caption"></caption>
+            <thead>
+              <tr>
+                <th scope="col" class="lb__rank">Place</th>
+                <th scope="col" class="lb__who">Typist</th>
+                <th scope="col" class="lb__num"><span class="lb__mark" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span>Service points</th>
+                <th scope="col" class="lb__num">Time typed</th>
+              </tr>
+            </thead>
+            <tbody id="svc-rows"></tbody>
+          </table>
+          <p class="glist__footnote svc__empty" id="svc-empty" hidden></p>
+        </section>
+      </div>
+    </div>
+
+    <div class="svc__side">
+      {#- Your card, from the profile: signed out too. -#}
+      <section class="svc__mine" id="svc-mine" aria-labelledby="svc-mine-h">
+        <h2 class="svc__label" id="svc-mine-h">Your last run</h2>
+        <p class="svc__big" id="svc-big">0</p>
+        <div class="svc__last" id="svc-last"></div>
+        <p class="svc__place" id="svc-place"></p>
+        <p class="tt-goal stats-goal" id="svc-next"><span class="tt-goal__text" data-svc-next></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
+      </section>
+
+      <section class="svc__card svc__rulescard" aria-labelledby="svc-rules-h">
+        <h2 class="svc__title" id="svc-rules-h">How points are counted</h2>
+        <ul class="svc__rules">
+          <li>One point for each second you type. A gap between keys counts {{ service.gapSeconds }} second at most, and a pause you choose counts nothing.</li>
+          <li>One point off for each percent of accuracy under 100.</li>
+          <li>No points for a run under {{ service.accFloor }}% accuracy.</li>
+          <li>No points for timing no person could type, such as keys evenly spaced for minutes, or a speed faster than a person types.</li>
+          <li>Every kind of typing counts: tests, lessons, books, games, and the rest. There is no daily limit.</li>
+          <li>Every {{ service.milestonePoints | num }} service points in a week earn {{ service.milestoneCoins }} GuerillaCoin, up to {{ service.weekCoinCap }} a week. The board itself pays nothing.</li>
+          <li>Weeks start on Monday at 00:00 UTC, and days at 00:00 UTC.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/service-board.js?v={{ cssVersion }}"></script>

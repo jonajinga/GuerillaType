@@ -1,0 +1,48 @@
+---
+layout: layouts/base.njk
+title: "Wikipedia"
+description: "Read and type any article from English Wikipedia: search for one, open today's featured article, or pick one of Wikipedia's vital articles at random. Your place in each is kept."
+---
+{# Wikipedia (the owner's answers of 7 November 2026;
+   notes/reading-features-plan.md, Part A). Search, today's featured
+   article, a random vital article, and the articles opened before, in
+   the HTML so nothing moves as pages/wikipedia-boot.js fills them in.
+   Every request goes to this site's relay (/wikipedia-api/,
+   functions/wikipedia-api/), never from the browser to Wikipedia. #}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Wikipedia", { cls: "wiki-head", back: "Library", backHref: "/menu/library/", lede: "Any article from English Wikipedia, to read and type.", info: { label: "About Wikipedia", guide: "wikipedia", tip: true } }) }}
+
+<div class="lib-tools wiki-tools">
+  <form class="lib-tools__row" id="wiki-search" role="search" action="/wikipedia/" method="get">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Search English Wikipedia</span>
+      <input type="search" id="wiki-q" name="q" placeholder="Search Wikipedia" maxlength="100" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <button type="submit" class="btn btn--primary">{% inlineSvg "search" %}<span>Search</span></button>
+    <button type="button" class="btn" id="wiki-random" data-tip="Open one of Wikipedia's {% if wikipediaVital.count %}{{ wikipediaVital.count | num }} {% endif %}vital articles, the topics its editors count most important, picked at random">{% inlineSvg "shuffle" %}<span>Random article</span></button>
+  </form>
+</div>
+
+<div class="lib-summary wiki-status" id="wiki-status" role="status" aria-live="polite"></div>
+
+<section class="wiki-block" id="wiki-results-block" aria-labelledby="wiki-results-title" hidden>
+  <h2 class="wiki-block__title" id="wiki-results-title">Results</h2>
+  <ul class="lib-list" id="wiki-results"></ul>
+</section>
+
+<section class="wiki-block" aria-labelledby="wiki-featured-title">
+  <h2 class="wiki-block__title" id="wiki-featured-title">Today's featured article</h2>
+  <div class="wiki-featured" id="wiki-featured">
+    <p class="wiki-featured__wait">Loading today's featured article.</p>
+  </div>
+</section>
+
+<section class="wiki-block" id="wiki-recent-block" aria-labelledby="wiki-recent-title" hidden>
+  <h2 class="wiki-block__title" id="wiki-recent-title">Recent articles</h2>
+  <ul class="lib-list" id="wiki-recent"></ul>
+</section>
+
+<p class="lib-suggest wiki-about">The articles are Wikipedia's, written by its contributors and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a>.</p>
+
+<noscript><p class="lib-empty">Searching and reading Wikipedia here needs JavaScript. You can read any article on <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> itself.</p></noscript>

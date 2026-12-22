@@ -1,0 +1,35 @@
+name: Text
+description: A wrong word, a missing line or a broken accent in something to type.
+labels: ["text"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking. Every book, poem, quote and word list here is typed by many people, so one fixed word helps all of them.
+  - type: input
+    id: where
+    attributes:
+      label: Where it is
+      description: The page's address, or the name of the book, poem, quote or word list.
+      placeholder: https://guerillatype.com/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What it says
+      description: The words as the site shows them, with a few words around them so the place can be found.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should say
+      description: The words as they should be.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How you know
+      description: Optional. The printed edition or the page you checked against. For a public-domain text, a scan of a dated printing is best.

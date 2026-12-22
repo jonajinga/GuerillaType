@@ -1,0 +1,232 @@
+{# ═══════════════════════════ Look ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="look" aria-labelledby="look-title">
+<header class="settings-section__head">
+  <h2 id="look-title" tabindex="-1">{{ settingsCopy.title("look") | safe }}</h2>
+</header>
+
+  {#- The themes are chosen in a picker one level down (plans/quiet.md,
+      phase 4): the Theme row names the theme in use and opens it. The
+      row carries the theme's changed mark and Reset (settings-page.js);
+      Reset puts on the site's own Light or Dark. -#}
+  {{ row.group("theme") }}
+    {{ row.action("settings-theme-toggle", { label: "Switch between light and dark", attrs: 'onclick="window.toggleTheme && window.toggleTheme()"' }) }}
+    {{ row.toggle("pref-themeFollowSystem") }}
+    {{ row.opens("settings-theme-open", { label: settingsCopy.title("theme"), labelId: "settings-theme-label", sub: "theme-picker", value: "settings-theme-name", row: 'id="settings-theme-row"' }) }}
+    {%- if site.accounts.enabled %}
+    {#- Suggest to a friend (release 57): the theme in use, to a friend's
+        inbox. Signed in only (social/suggest.js; main.js opens it). -#}
+    {{ row.action("settings-theme-suggest", { label: "Suggest this theme to a friend", attrs: 'data-suggest data-suggest-live="theme"', row: "data-signed-in-only" }) }}
+    {%- endif %}
+    {{ row.select("pref-randomTheme") }}
+    {{ row.opens("theme-builder-open", { label: settingsCopy.title("own-theme"), sub: "theme-builder-more", row: 'id="own-theme"' }) }}
+  {{ row.endgroup("theme") }}
+
+  {# Background picture (plans/options.md, section 10; dozens of pictures
+     at the owner's request of 1 November 2026). The list, the kinds, the
+     credits and the dimming and blur choices come from
+     engine/backgrounds.js (src/_data/backgrounds.js). The setting itself
+     is the select #pref-background, hidden from sight and from screen
+     readers: the picker one level down is how it is chosen
+     (background-picker.js, wired by settings-boot.js), and the select is
+     what the page's search, its changed marker, its Reset and links to
+     the setting know. Saved per profile like every preference here;
+     look.js shows the picture, live on this page too. Off by default.
+     The dimming and blur rows show only once a picture is chosen. #}
+  {{ row.group("background-settings") }}
+    {% call row.opens("pref-background-open", { label: settingsCopy.label("pref-background"), labelId: "pref-background-label", sub: "background-picker", value: "pref-background-value", row: 'id="pref-background-row"' }) %}
+        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="{{ settingsCopy.label("pref-background", "plain") | safe }}">
+          {#- None first: a new profile's select shows it before any script. -#}
+          <option value="">{{ settingsCopy.choice("pref-background", "") | safe }}</option>
+          <option value="own">{{ settingsCopy.choice("pref-background", "own") | safe }}</option>
+          <option value="url">{{ settingsCopy.choice("pref-background", "url") | safe }}</option>
+          {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
+          {% endfor %}
+          <optgroup label="{{ spaceBackgrounds.group.name }}">{% for b in spaceBackgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.by }}</option>{% endfor %}</optgroup>
+        </select>
+    {% endcall %}
+    {# A random picture after each run (the owner's request of 2 November
+       2026): look.js puts it on when a run is saved. Shown with or
+       without a picture, since it can put one on. #}
+    {% call row.select("pref-randomBackground", { row: 'id="pref-randomBackground-row"' }) %}
+          {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
+    {% endcall %}
+    {% call row.select("pref-backgroundDim", { row: 'id="pref-backgroundDim-row" hidden' }) %}
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundBlur", { row: 'id="pref-backgroundBlur-row" hidden' }) %}
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {# The picture's brightness, saturation and opacity (backdrop.js), for
+       any picture, shown with the dimming and blur once one is chosen. #}
+    {% call row.select("pref-backgroundBrightness", { row: 'id="pref-backgroundBrightness-row" hidden' }) %}
+          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundSaturation", { row: 'id="pref-backgroundSaturation-row" hidden' }) %}
+          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundOpacity", { row: 'id="pref-backgroundOpacity-row" hidden' }) %}
+          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
+  {{ row.endgroup("background-settings") }}
+
+  {#- Ask the guide's button (plans/live-help.md, L1): in a build with the
+      account service only, which answers its questions. On. Only while
+      the guide is shown (site.help.on; put away on December 15, 2026). -#}
+  {%- if site.help.on %}
+  {{ row.group("help-button") }}
+    {{ row.toggle("pref-helpButton", { checked: true }) }}
+  {{ row.endgroup("help-button") }}
+  {%- endif %}
+
+  {#- One level down: the theme picker. Generated from src/_data/themes.js,
+      as the contrast gate reads it. Each swatch carries its theme's five
+      colors inline, the expanded tokens the theme's own file holds, so
+      the grid needs none of the 188 theme files (only Light and Dark are
+      in global.css). settings-themes.js wires the keys, the filter and
+      the stars. -#}
+  {{ row.subpage("theme-picker", settingsCopy.title("theme")) }}
+    {% svgSymbol "star", "theme-star" %}
+    <div class="theme-grid" id="theme-grid" data-toc-skip>
+      <div class="theme-grid__tools">
+        <div class="theme-grid__filters seg" role="group" aria-label="Show">
+          <button type="button" class="seg__opt" data-theme-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="seg__opt" data-theme-filter="light" aria-pressed="false">Light</button>
+          <button type="button" class="seg__opt" data-theme-filter="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="seg__opt" data-theme-filter="favorites" aria-pressed="false">Favorites</button>
+        </div>
+        <input type="search" id="theme-grid-search" class="theme-grid__search" placeholder="Find a theme" aria-label="Find a theme by name" autocomplete="off">
+      </div>
+      <p class="visually-hidden" id="theme-grid-hint">{{ themes.length }} themes. Arrow keys move between them, and Enter or Space chooses one. The star beside a theme adds it to your favorites.</p>
+      <p class="theme-grid__status" id="theme-grid-status" role="status"></p>
+      <div class="theme-grid__scroll">
+      {% for mode in ["light", "dark"] %}
+      <h4 class="theme-grid__heading" id="theme-grid-{{ mode }}" data-theme-section="{{ mode }}">{{ "Light" if mode == "light" else "Dark" }}</h4>
+      <ul class="theme-grid__list" data-calm-content data-theme-section="{{ mode }}" aria-labelledby="theme-grid-{{ mode }}" aria-describedby="theme-grid-hint"></ul>
+      {% endfor %}
+      </div>
+      {#- The cards' data, one row a theme: [id, mode, name, bg-0, fg-0,
+          fg-2, accent, secondary]. settings-themes.js draws the cards
+          from it (owner, 16 November 2026: Settings loaded slowly; the
+          188 cards drawn here were a quarter of the page). -#}
+      <script type="application/json" id="theme-grid-data">[{% for t in themes %}{% if not loop.first %},{% endif %}{{ [t.id, t.mode, t.name, t.tokens['bg-0'], t.tokens['fg-0'], t.tokens['fg-2'], t.tokens.accent, t.tokens.secondary] | dump | safe }}{% endfor %}]</script>
+    </div>
+  {{ row.endsubpage() }}
+
+  {#- One level down: the background picker, with your own picture and a
+      picture from an address under it. -#}
+  {{ row.subpage("background-picker", settingsCopy.label("pref-background")) }}
+        <div class="bg-grid" id="bg-grid" data-toc-skip>
+          <div class="bg-grid__tools">
+            <div class="bg-grid__filters seg" role="group" aria-label="Show">
+              <button type="button" class="seg__opt" data-bg-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="seg__opt" data-bg-filter="light" aria-pressed="false">Light pictures</button>
+              <button type="button" class="seg__opt" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
+            </div>
+            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture, book or artist" aria-label="Find a picture or cover by its title, author or artist" autocomplete="off">
+          </div>
+          <p class="visually-hidden" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it; a cover's book and author show beside it.</p>
+          <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
+          {#- Filled by background-picker.js. The box has a fixed height, so
+              filling it moves nothing else on the page. -#}
+          <div class="bg-grid__scroll" id="bg-grid-scroll" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint"></div>
+        </div>
+        {#- Your picture (own-picture.js; plans/options.md, section 12,
+            item 10). Wired by settings-boot.js. -#}
+        <div class="own-picture" id="own-picture">
+          <div class="own-picture__actions">
+            <button type="button" class="btn btn--small" id="own-picture-choose">Choose a picture</button>
+            <button type="button" class="btn btn--small" id="own-picture-delete" hidden>Delete your picture</button>
+            <input type="file" id="own-picture-file" accept="{{ backgrounds.ownAccept }}" hidden>
+          </div>
+          <p class="settings-note own-picture__status" id="own-picture-status" role="status"></p>
+        </div>
+        {#- The chosen picture's credit is drawn by settings-boot.js
+            (pictureCredit), here, after Your picture. -#}
+    {# A picture from an address (the owner's decision of 9 November
+       2026): off unless chosen. backdrop.js shows it with no referrer. #}
+    {{ row.group("background-address") }}
+    <div class="settings__row glist__row settings__row--block" id="pref-backgroundUrl-row" data-kind="custom">
+      <label class="glist__label" for="pref-backgroundUrl">{{ settingsCopy.label("pref-backgroundUrl") | safe }}</label>
+      <div class="settings-url">
+        <input type="url" id="pref-backgroundUrl" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" aria-describedby="pref-backgroundUrl-status">
+        <button type="button" class="btn btn--small" id="pref-backgroundUrl-use">Use this picture</button>
+      </div>
+    </div>
+    <p class="settings-note" id="pref-backgroundUrl-status" role="status"></p>
+    {{ row.endgroup("background-address") }}
+  {{ row.endsubpage() }}
+
+  {#- One level down: a theme of your own. -#}
+  {{ row.subpage("theme-builder-more", settingsCopy.title("own-theme")) }}
+    <div class="theme-builder" id="theme-builder">
+      <div class="theme-builder__grid">
+        <label class="theme-builder__swatch">
+          <span>Background</span>
+          <input type="color" data-token="--bg-0" value="#14161e">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Surface</span>
+          <input type="color" data-token="--bg-1" value="#1c1f29">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Raised</span>
+          <input type="color" data-token="--bg-2" value="#252834">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Text</span>
+          <input type="color" data-token="--fg-0" value="#ecedef">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Muted text</span>
+          <input type="color" data-token="--fg-2" value="#9ba0a8">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Accent</span>
+          <input type="color" data-token="--accent" value="#e58060">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Success</span>
+          <input type="color" data-token="--good" value="#5fb878">
+        </label>
+        <label class="theme-builder__swatch">
+          <span>Error</span>
+          <input type="color" data-token="--bad" value="#c0392b">
+        </label>
+      </div>
+
+      <p class="theme-builder__warn" id="theme-builder-warn" hidden></p>
+
+      <div class="theme-builder__preview" aria-label="Live preview">
+        <p>"<em>The quick brown fox</em>" is sample text in the chosen palette.</p>
+        <div class="theme-builder__preview-row">
+          <button type="button" class="btn btn--small btn--primary">Primary</button>
+          <button type="button" class="btn btn--small">Default</button>
+          <span class="theme-builder__pill theme-builder__pill--good">good</span>
+          <span class="theme-builder__pill theme-builder__pill--bad">error</span>
+        </div>
+      </div>
+
+      <div class="theme-builder__actions">
+        <input type="text" id="theme-builder-name" maxlength="40" placeholder="Theme name" aria-label="Theme name" class="theme-builder__name">
+        <button type="button" class="btn btn--small btn--primary" id="theme-builder-save">Save theme</button>
+        <button type="button" class="btn btn--small" id="theme-builder-reset">Reset preview</button>
+        <button type="button" class="btn btn--small btn--ghost" id="theme-builder-export">Copy JSON</button>
+      </div>
+
+      <div class="theme-builder__import">
+        <label for="theme-builder-paste">Paste a theme JSON to import</label>
+        <textarea id="theme-builder-paste" rows="2" placeholder='{"name":"My theme","tokens":{"--bg-0":"#14161e",...}}'></textarea>
+        <button type="button" class="btn btn--small" id="theme-builder-import">Import</button>
+      </div>
+
+      <div class="theme-builder__saved" id="theme-builder-saved" hidden>
+        <h4>Your themes</h4>
+        <ul id="theme-builder-saved-list"></ul>
+      </div>
+    </div>
+  {{ row.endsubpage() }}
+
+</section>

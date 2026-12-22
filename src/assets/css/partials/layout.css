@@ -1,0 +1,87 @@
+/* At least a screen tall, so the footer starts below the fold on a short
+   page: when a page fills itself in after loading (search, a list drawn
+   by its script) or its text reflows as the fonts arrive, the footer
+   moves off screen, where a move does not count as a layout shift (it
+   was 0.24 on the search page, on a phone). */
+.site-main{flex:1;width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-5) var(--gutter) var(--space-10);min-height:100vh}
+/* A typing page fits the window (the owner, 15 November 2026): the
+   header and the test fill it, so a wheel or a swipe has nothing to
+   scroll and cannot take the words up under the header. The footer
+   shows only once a run is over (the results card), as the owner
+   suggested: on screen during a test it would move as the page loads
+   (fonts, a book's page), and below the fold it made the page taller.
+   A text shown whole (.tt-text--full, the reader's .tt-text--reader) is
+   taller than the window and scrolls the page by design, following the
+   cursor with room below it (check-scroll-jolt), so it keeps the usual
+   main area and footer. */
+body:has(#tt-stage){min-height:100dvh}
+.site-main:has(#tt-stage):not(:has(.tt-text--full, .tt-text--reader)){min-height:0}
+body:has(#tt-stage):not(:has(#tt-results:not([hidden]), .tt-text--full, .tt-text--reader)) > .site-footer{display:none}
+.page--narrow{max-width:var(--content-width);margin-inline:auto}
+
+/* Page head — centred, like every page header on The Great Agnostic:
+   eyebrow, title, lead, then a hairline. */
+.page__head{margin-bottom:var(--space-7);padding-bottom:var(--space-6);border-bottom:1px solid var(--rule);text-align:center}
+/* One column per page (plans/design-system.md, "Alignment"). A page
+   that is one list, one form or one feed narrows its column to
+   --col-list, and its head and the head's hairline narrow with it, so
+   the hairline ends where the column ends. The page's own partial
+   gives its content the same width. */
+body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-page="quotes"],[data-page="idioms"],[data-page="stories"],[data-page="contact"],[data-page="search"],[data-page="challenges"],[data-page="drills"],[data-page="lessons"],[data-page="wordlists"]){--page-col:var(--col-list)}
+.page__head{max-width:var(--page-col, none);margin-inline:auto}
+/* Widths above the fold are in em, not ch. A ch is the width of the
+   digit zero in whatever font is drawing, and the size-matched stand-in
+   that shows until Inter arrives has a narrower zero: a subtitle set to
+   52ch was 37 px narrower for a moment, wrapped to one more line, and
+   moved the page when Inter came (31 October 2026). Each em value is
+   the same width in Inter as the ch it replaced: Inter's zero is
+   0.631em at 400, 0.660em at 600 and 0.674em at 700. */
+.page__head h1{margin-bottom:var(--space-3);max-width:14.51em;margin-inline:auto}
+.page__title{margin-bottom:var(--space-3)}
+.page__head--left{text-align:left}
+.page__head--left h1{margin-inline:0}
+.practice-shell{width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-3) var(--gutter)}
+.section{padding-block:var(--space-6)}
+.section--tight{padding-block:var(--space-4)}
+.section__head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-4);padding-bottom:var(--space-2);border-bottom:1px solid var(--rule-soft)}
+.section__title{margin:0}
+
+.page__eyebrow{
+  font-family:var(--font-sans);font-size:.75rem;
+  color:var(--fg-2);margin:0 0 var(--space-2);font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
+
+/* Long-form prose pages (roadmap, why-contribute, essays). The
+   reading column is capped near 68 characters; headings get
+   scroll-margin so anchors clear the sticky header. */
+.prose{max-width:var(--content-width);color:var(--fg-0);line-height:1.75;font-size:var(--fs-400);font-family:var(--font-body);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.prose > * + *{margin-top:1em}
+.prose h2{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);
+  font-size:var(--fs-700);line-height:1.15;
+  margin:2em 0 .4em;color:var(--fg-0);
+  scroll-margin-top:calc(var(--header-h, 68px) + 24px);
+}
+.prose h2:first-child{margin-top:0;padding-top:0}
+.prose h3{
+  font-family:var(--font-display);font-weight:var(--fw-semibold);
+  font-size:var(--fs-600);line-height:1.25;
+  margin:1.75em 0 .35em;color:var(--fg-0);
+  scroll-margin-top:calc(var(--header-h, 68px) + 24px);
+}
+.prose h4{font-size:var(--fs-500);margin:1.5em 0 .3em}
+.prose p{margin:0 0 1.1em}
+.prose ul, .prose ol{margin:0 0 1.1em;padding-left:1.35em;list-style-position:outside}
+.prose ul{list-style:disc}
+.prose ol{list-style:decimal}
+.prose li{margin:0 0 .3em}
+.prose a:not(.btn){color:var(--fg-0);text-decoration:underline;text-decoration-color:var(--fg-2);text-decoration-thickness:1px;text-underline-offset:3px}
+.prose a:not(.btn):hover{color:var(--accent-deep);text-decoration-color:currentColor}
+.prose strong{color:var(--fg-0);font-weight:var(--fw-bold)}
+.prose img{margin-block:1.5em}
+.prose hr{border:0;border-top:1px solid var(--rule);margin:2.5em 0}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.page__head{margin-bottom:var(--space-6);padding-bottom:var(--space-5)}
+.page__head h1:last-child{margin-bottom:0}
+.page__head{border-bottom-color:var(--rule-soft)}

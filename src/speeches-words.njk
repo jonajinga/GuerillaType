@@ -1,0 +1,9 @@
+---
+permalink: /data/speeches-words.json
+eleventyExcludeFromCollections: true
+---
+{#- What the search on /speeches/ reads of each speech's text: its words,
+    each once, in lower case (eleventy.config.js speechWords). Fetched only
+    when the search box is first used. -#}
+{%- set rows = {} -%}
+{{ speeches | speechWords | dump | safe }}

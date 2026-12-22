@@ -1,0 +1,52 @@
+/* /games/ the Apple way (src/games.njk; plans/apple-sitewide.md, phase 7):
+   every game a soft tile with your best, three to a row on a computer,
+   two from 600 px, one on a small phone; no game stands large (the
+   owner, December 10, 2026). Each game's modes are plain links under
+   it, a 44 px target each, with their best. */
+.games-page__random{min-height:var(--tap-target)}
+.games-page__random .icon{width:18px;height:18px}
+/* On a phone the title has the row to itself and the information button:
+   Play a random game takes the line under them. */
+@media (max-width:599.98px){
+  .games-page .page-title__actions{display:contents}
+  .games-page .page-title > .info-btn,.games-page .page-title__actions > .info-btn{grid-column:2;grid-row:1;align-self:center}
+  .games-page .page-title__heading{grid-row:1}
+  /* No hang to the left: the button has its own outline now, and a hang
+     put its edge off a phone's screen (the owner, November 30, 2026). */
+  .games-page__random{grid-column:1 / -1;grid-row:2;justify-self:start;margin-left:0}
+  /* With accounts the page has a way back to Compete, which keeps the
+     first line, as on every page; the rest moves down one. */
+  .games-page .page-title:has(> .page-title__back) > .page-title__back{grid-row:1}
+  .games-page .page-title:has(> .page-title__back) .page-title__heading,
+  .games-page .page-title:has(> .page-title__back) .info-btn{grid-row:2}
+  .games-page .page-title:has(> .page-title__back) .games-page__random{grid-row:3}
+}
+
+
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.game-tile{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-5) var(--space-5) var(--space-3);border-radius:18px;background:var(--bg-1)}
+.game-tile__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.01em}
+.game-tile__title a,.game-tile__title a:visited{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0);text-decoration:none}
+.game-tile__title a:hover{text-decoration:underline;text-underline-offset:3px}
+.game-tile__best{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-1)}
+/* Your place on the game's boards this week (pages/games-places.js), signed in only. */
+.game-item__place{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.game-item__place a,.game-item__place a:visited{color:inherit;text-underline-offset:3px}
+
+/* The modes: plain links on one line, wrapping, each its name and its best. */
+.game-modes{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin:var(--space-1) 0 0;padding:0;list-style:none}
+.game-mode,a.game-mode:visited{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:var(--tap-target);min-width:var(--tap-target);
+  color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-decoration:none;border-radius:var(--radius-sm);
+}
+.game-mode:hover .game-mode__name{text-decoration:underline;text-underline-offset:3px}
+.game-mode__best{color:var(--fg-2);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums}
+.game-mode__best:empty{display:none}
+
+@media (min-width:600px){
+  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5)}
+}
+.games-page__more{margin-bottom:var(--space-4)}

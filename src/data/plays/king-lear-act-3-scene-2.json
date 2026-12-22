@@ -1,0 +1,131 @@
+{
+  "slug": "king-lear-act-3-scene-2",
+  "kind": "play",
+  "title": "King Lear, Act III, Scene II",
+  "play": "King Lear",
+  "scene": "Act III, Scene II",
+  "author": "William Shakespeare",
+  "year": "1606",
+  "yearNum": 1606,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "king-lear",
+  "sourceTitle": "King Lear",
+  "sourceRef": "Standard Ebooks, william-shakespeare_king-lear, text/act-3.xhtml#scene-3-2, commit 7b6bfecc7535",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/king-lear",
+  "sourceName": "Standard Ebooks",
+  "released": "2020-11-09",
+  "home": "/plays/king-lear-act-3-scene-2/",
+  "wordCount": 739,
+  "chapterCount": 1,
+  "paragraphCount": 22,
+  "charCount": 4129,
+  "speakers": [
+    "FOOL",
+    "KENT",
+    "KING LEAR"
+  ],
+  "check": {
+    "sourceWords": 751,
+    "bookWords": 751,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "e510478ca06eea04"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Another part of the heath. Storm still."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter King Lear and Fool.]"
+        },
+        {
+          "id": "p2",
+          "text": "KING LEAR. Blow, winds, and crack your cheeks! rage! blow!\nYou cataracts and hurricanoes, spout\nTill you have drench’d our steeples, drown’d the cocks!\nYou sulphurous and thought-executing fires,\nVaunt-couriers to oak-cleaving thunderbolts,\nSinge my white head! And thou, all-shaking thunder,\nSmite flat the thick rotundity o’ the world!\nCrack nature’s moulds, an germens spill at once,\nThat make ingrateful man!"
+        },
+        {
+          "id": "p3",
+          "text": "FOOL. O nuncle, court holy-water in a dry house is better than this rain-water out o’ door. Good nuncle, in, and ask thy daughters’ blessing: here’s a night pities neither wise man nor fool."
+        },
+        {
+          "id": "p4",
+          "text": "KING LEAR. Rumble thy bellyful! Spit, fire! spout, rain!\nNor rain, wind, thunder, fire, are my daughters:\nI tax not you, you elements, with unkindness;\nI never gave you kingdom, call’d you children,\nYou owe me no subscription: then let fall"
+        },
+        {
+          "id": "p5",
+          "text": "Your horrible pleasure: here I stand, your slave,\nA poor, infirm, weak, and despised old man:\nBut yet I call you servile ministers,\nThat have with two pernicious daughters join’d\nYour high engender’d battles ’gainst a head\nSo old and white as this. O! O! ’tis foul!"
+        },
+        {
+          "id": "p6",
+          "text": "FOOL. He that has a house to put’s head in has a good head-piece."
+        },
+        {
+          "id": "p7",
+          "text": "The cod-piece that will house\nBefore the head has any,\nThe head and he shall louse;\nSo beggars marry many.\nThe man that makes his toe\nWhat he his heart should make\nShall of a corn cry woe,\nAnd turn his sleep to wake.\nFor there was never yet fair woman but she made\nmouths in a glass."
+        },
+        {
+          "id": "p8",
+          "text": "KING LEAR. No, I will be the pattern of all patience;\nI will say nothing."
+        },
+        {
+          "id": "p9",
+          "text": "[Enter Kent.]"
+        },
+        {
+          "id": "p10",
+          "text": "KENT. Who’s there?"
+        },
+        {
+          "id": "p11",
+          "text": "FOOL. Marry, here’s grace and a cod-piece; that’s a wise man and a fool."
+        },
+        {
+          "id": "p12",
+          "text": "KENT. Alas, sir, are you here? things that love night\nLove not such nights as these; the wrathful skies\nGallow the very wanderers of the dark,\nAnd make them keep their caves: since I was man,\nSuch sheets of fire, such bursts of horrid thunder,\nSuch groans of roaring wind and rain, I never\nRemember to have heard: man’s nature cannot carry\nThe affliction nor the fear."
+        },
+        {
+          "id": "p13",
+          "text": "KING LEAR. Let the great gods,\nThat keep this dreadful pother o’er our heads,\nFind out their enemies now. Tremble, thou wretch,\nThat hast within thee undivulged crimes,\nUnwhipp’d of justice: hide thee, thou bloody hand;\nThou perjured, and thou simular man of virtue"
+        },
+        {
+          "id": "p14",
+          "text": "That art incestuous: caitiff, to pieces shake,\nThat under covert and convenient seeming\nHast practised on man’s life: close pent-up guilts,\nRive your concealing continents, and cry\nThese dreadful summoners grace. I am a man\nMore sinn’d against than sinning."
+        },
+        {
+          "id": "p15",
+          "text": "KENT. Alack, bare-headed!\nGracious my lord, hard by here is a hovel;\nSome friendship will it lend you ’gainst the tempest:\nRepose you there; while I to this hard house—\nMore harder than the stones whereof ’tis raised;\nWhich even but now, demanding after you,\nDenied me to come in—return, and force\nTheir scanted courtesy."
+        },
+        {
+          "id": "p16",
+          "text": "KING LEAR. My wits begin to turn.\nCome on, my boy: how dost, my boy? art cold?\nI am cold myself. Where is this straw, my fellow?\nThe art of our necessities is strange,\nThat can make vile things precious. Come, your hovel.\nPoor fool and knave, I have one part in my heart\nThat’s sorry yet for thee."
+        },
+        {
+          "id": "p17",
+          "text": "FOOL. [Singing.] He that has and a little tiny wit—\nWith hey, ho, the wind and the rain—\nMust make content with his fortunes fit,\nFor the rain it raineth every day."
+        },
+        {
+          "id": "p18",
+          "text": "KING LEAR. True, my good boy. Come, bring us to this hovel."
+        },
+        {
+          "id": "p19",
+          "text": "[Exeunt King Lear and Kent.]"
+        },
+        {
+          "id": "p20",
+          "text": "FOOL. This is a brave night to cool a courtezan.\nI’ll speak a prophecy ere I go:\nWhen priests are more in word than matter;\nWhen brewers mar their malt with water;\nWhen nobles are their tailors’ tutors;\nNo heretics burn’d, but wenches’ suitors;\nWhen every case in law is right;\nNo squire in debt, nor no poor knight;\nWhen slanders do not live in tongues;"
+        },
+        {
+          "id": "p21",
+          "text": "Nor cutpurses come not to throngs;\nWhen usurers tell their gold i’ the field;\nAnd bawds and whores do churches build;\nThen shall the realm of Albion\nCome to great confusion:\nThen comes the time, who lives to see’t,\nThat going shall be used with feet.\nThis prophecy Merlin shall make; for I live before his time. [Exit.]"
+        }
+      ]
+    }
+  ]
+}

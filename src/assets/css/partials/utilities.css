@@ -1,0 +1,8 @@
+.stack > * + *{margin-top:var(--space-4)}
+.cluster{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.row{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap}
+.text-center{text-align:center}
+.hidden{display:none!important}
+.tabular{font-variant-numeric:tabular-nums}
+.no-wrap{white-space:nowrap}
+.contrast-low{color:var(--fg-2)}

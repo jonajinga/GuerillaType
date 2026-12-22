@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+title: "Correspondence"
+description: "Famous letters in the public domain, each whole, from Lincoln, Abigail and John Adams, Keats, Jane Austen, Darwin, Franklin, Jefferson and more. Pick one and type it."
+ogImage: "/og/correspondence.png"
+ogImageAlt: "Correspondence on GuerillaType: famous letters to type"
+---
+{#- Correspondence (release 262; plans/modes.md, item 3; the owner's
+    choice of November 29, 2026): famous letters in the public domain,
+    each whole as its edition prints it, on the idioms' list
+    (partials/corpus/list.njk). Each row is a letter, who wrote it to
+    whom, and when; it types that letter (?mode=correspondence&pz=<id>),
+    where its writer, its date and its edition show with it. The mode
+    stays on the mode bar for one at random. No letter has a page of its
+    own: the site keeps its files for the texts. Named Correspondence so
+    it is not taken for Letter practice. The credits are in the i box. -#}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Correspondence", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the letters", guide: "correspondence-mode", opens: "correspondence-about", tip: true } }) }}
+
+{% set lib = { kind: "correspondence", search: "Search letters, writers and years", label: "Search letters", random: "Random letter" } %}
+{% include "partials/corpus/list.njk" %}
+
+{% infoSheet "correspondence-about", "About the letters", "correspondence-mode" %}
+  <div class="corpus-about">
+    <p>{{ correspondence.items.length | num }} letters by {{ correspondence.writers.length | num }} writers, each whole, as its edition prints it. Search by writer, by the person it was written to, or by year.</p>
+    <p>Press a letter to type it, or Read to read it first. A check marks one you typed to the end at 80% accuracy or better.</p>
+    <p>{{ time.basisText(timeDefaultWpm) }}</p>
+    {%- for s in correspondence.sources %}
+    <p>From <cite class="work">{{ s.title }}</cite>{% if s.credit %}, {{ s.credit }}{% endif %}, {{ s.printed }}. {{ s.rights }} Typed from <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a>.</p>
+    {%- endfor %}
+  </div>
+{% endinfoSheet %}

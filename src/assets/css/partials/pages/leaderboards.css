@@ -1,0 +1,559 @@
+/* ── Leaderboards (M5) ──────────────────────────────────────────
+   The /leaderboards/ page and the Ranked runs page (/ranked/). What
+   ranked mode adds to /practice/ (its panel and the Submit block on the
+   results card) is in pages/practice.css, the practice page's own
+   sheet. */
+
+/* The page (plans/quiet.md, P4 to P6; src/leaderboards.njk). The title,
+   the Filters sheet, the buttons, the information button,
+   the dialog and the grouped lists are the shared components; what is
+   here is the page's own layout, the table and a row's sheet.
+
+   One table serves both sizes. On a computer it is a table with every
+   column and rows 44 px tall. Under 640 px each row is a grid: rank and
+   disc, the handle with accuracy under it, and the speed; the other
+   columns are in the row's sheet. Figures are in Inter with tabular
+   figures (P6). */
+.lb{--page-col:66rem;max-width:var(--page-col);margin:0 auto var(--space-8);font-family:var(--font-sans)}
+.lb__title{margin-bottom:var(--space-3)}
+.lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+/* The games' and the endless boards: while the board loads, the line
+   that says how it ranks waits with it (release 435). */
+.glist > .lb__status:not([hidden]) ~ .glist__footnote{display:none}
+
+/* The board's name or day, how many are on it, and the reset. */
+.lb__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);min-height:52px;margin-top:var(--space-3)}
+.lb__head-main{position:relative;flex:1 1 12rem;min-width:0;min-height:var(--tap-target);display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:var(--radius)}
+.lb__heading{display:flex;align-items:center;gap:4px;margin:0;max-width:none;font-family:var(--font-sans);font-size:1.125rem;font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
+.lb__sub{margin:0;max-width:none;font-size:var(--fs-150);line-height:1.35;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lb__reset::before{content:"\00B7";margin:0 .4em}
+#lb-summary:empty + .lb__reset::before{content:none}
+/* Filters, beside the board's name; the window's name between its
+   arrows (L7); near me's way back to the top. */
+/* Play: the board on screen's run, beside its name (the owner, 14
+   November 2026), with Filters and the guide's button. When the three
+   leave the name too little room, they move under it together. */
+.lb__head-actions{display:flex;flex:none;align-items:center;gap:var(--space-1)}
+.lb__filters-open{flex:none;gap:6px}
+.lb__filters-open .icon{width:18px;height:18px}
+.lb__window{display:flex;align-items:center;gap:var(--space-1);margin:var(--space-1) 0 var(--space-2)}
+.lb__period{flex:0 1 auto;min-width:0;margin:0;max-width:none;font-size:var(--fs-300);font-weight:var(--fw-medium);text-align:center;color:var(--fg-0)}
+.lb__near{margin:0 0 var(--space-2);max-width:none}
+.lb__table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.lb__table th{padding:.4rem .75rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal;white-space:nowrap}
+.lb__table td{height:var(--tap-target);padding:0 .75rem;border-bottom:1px solid var(--rule-soft);vertical-align:middle;white-space:nowrap}
+/* A row takes its own press (release 250; leaderboards-boot.js row()):
+   no layer stretched over the button, since Safari places such a layer
+   by the page, not by a table row. */
+.lb__table tbody tr.lb__row{cursor:pointer}
+.lb__table tr.is-me{background:var(--bg-2)}
+@media (hover:hover){.lb__table tbody tr:hover{background:var(--bg-1)}}
+.lb__table .lb__num,.lb__me-row .lb__num{text-align:right;white-space:nowrap}
+.lb__table .lb__rank{width:5.5rem;padding-left:0;white-space:nowrap}
+.lb__n{display:inline-block;min-width:1.75rem;text-align:right;vertical-align:middle;color:var(--fg-2);font-weight:var(--fw-medium)}
+/* The first three: the number on a medal's color (P5), each made from
+   the theme's own inks so that every theme has its three. */
+.lb__medal{display:inline-grid;place-items:center;width:1.5rem;min-width:0;height:1.5rem;margin-left:.25rem;border-radius:50%;color:var(--bg-0);font-size:var(--fs-150);font-weight:var(--fw-bold, 700)}
+.lb__medal--1{background:var(--warn)}
+.lb__medal--2{background:var(--fg-2)}
+.lb__medal--3{background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
+/* A person, until pictures exist: the handle's first letter (P4). */
+.lb__disc{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-left:.75rem;border-radius:50%;background:var(--bg-3);color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1;vertical-align:middle}
+.lb__table td.lb__who{width:32%;overflow-wrap:anywhere}
+/* The handle is the row's control; the row takes its press too. */
+.lb__open{appearance:none;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.lb__open:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.lb__you{color:var(--fg-2)}
+.lb__table td.lb__wpm{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.lb__acc-word{display:none}
+.lb__verified .icon{width:16px;height:16px;color:var(--fg-2);vertical-align:middle}
+.lb__empty{margin:0;padding:var(--space-4) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2);text-align:center}
+.lb__empty-text{margin:var(--space-3) 0 0;max-width:none}
+
+/* Your own row, pinned to the bottom of the window. */
+.lb__me:has(> .lb__me-row){position:sticky;bottom:0;z-index:var(--z-sticky);padding:var(--space-2) 0}
+.lb__me-row{display:grid;grid-template-columns:4.75rem minmax(0,1fr) auto;column-gap:.75rem;align-items:center;width:100%;min-height:60px;margin:0;padding:0 .75rem 0 0;border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+.lb__me-row .lb__rank{white-space:nowrap}
+.lb__me-row .lb__n{color:var(--fg-0)}
+.lb__me-row .lb__disc{background:var(--fg-0);color:var(--bg-0)}
+/* A picture in the disc (release 38; social/person.js): the theme's ink
+   and paper, and only the bandana in color. */
+.lb__disc{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2);overflow:hidden}
+.lb__disc[data-pic]{background-color:var(--bg-2);background-repeat:no-repeat}
+.lb__disc[data-pic] > svg{display:block;width:100%;height:100%}
+/* Dressed, as .disc is (components/social.css): gear may break the circle. */
+.lb__disc.lb__disc[data-pic="outfit"]{background:none;overflow:visible}
+.lb__disc[data-pic="outfit"] > svg[data-outfit="wide"]{position:absolute;left:-26.14%;top:-26.14%;width:152.27%;height:152.27%;max-width:none}
+.lb__disc[data-pic="outfit"] > svg[data-outfit="ring"]{position:absolute;left:-9.09%;top:-9.09%;width:118.18%;height:118.18%;max-width:none}
+.lb__me-who{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lb__me-name{font-weight:var(--fw-medium)}
+.lb__me-sub{font-size:var(--fs-150);color:var(--fg-2)}
+.lb__me-row .lb__wpm{font-size:1.125rem;font-weight:var(--fw-semibold)}
+/* Time typed and Skill (release 88): a row has nothing to press, and
+   the note under the board says how its figure is measured. */
+.lb-ts__name{color:var(--fg-0);font-weight:var(--fw-medium)}
+.lb__me-row--still{cursor:default}
+.lb-ts__note{margin:var(--space-3) 0 0;max-width:none;font-size:var(--fs-200);color:var(--fg-2)}
+.lb__me-none{margin:0;padding:var(--space-3) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
+@media (max-width:767.98px){.lb__me:has(> .lb__me-row){bottom:calc(64px + env(safe-area-inset-bottom, 0px))}}
+
+@media (max-width:639.98px){
+  .lb__table td{padding:0 .4rem}
+  .lb__table td.lb__rank{padding-left:0}
+}
+
+/* A row's sheet. */
+.lb-entry__who{display:flex;align-items:center;gap:var(--space-3);min-width:0;padding-top:var(--space-2)}
+.lb__disc--big{flex:none;width:3rem;height:3rem;margin:0;font-size:var(--fs-400)}
+.lb-entry__name{min-width:0}
+.lb-entry__name .dialog__title{overflow-wrap:anywhere}
+.lb-entry__place{margin:2px 0 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-150);color:var(--fg-2)}
+.lb-entry__speed{margin:var(--space-2) 0 var(--space-3);max-width:none;font-size:1rem;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lb-entry__speed b{font-size:2.25rem;font-weight:var(--fw-bold, 700);line-height:1;letter-spacing:-.03em;color:var(--fg-0)}
+.lb-entry__facts{margin:0}
+.lb-entry__facts dt{margin:0;font-weight:inherit}
+.lb-entry__facts dd{margin:0 0 0 auto}
+.lb-entry__verified{display:inline-flex;align-items:center;gap:6px}
+.lb-entry__verified .icon{flex:none;width:16px;height:16px}
+.lb-entry__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-3) 0}
+/* Signed out, "Sign in to add friends" takes a line of its own (release 83). */
+.lb-entry__actions .lb__follow[data-friend-state="out"]{flex-basis:100%}
+.lb-entry__actions .btn{flex:1 1 0;gap:6px}
+.lb-entry__actions .btn .icon{width:18px;height:18px}
+.lb-entry__note{margin:0 0 var(--space-3);max-width:none;font-size:var(--fs-200);color:var(--fg-0)}
+.lb-entry [hidden],.lb [hidden]{display:none}
+
+.lb-report__reasons{border:0;padding:0;margin:var(--space-3) 0;display:grid;gap:var(--space-2)}
+.lb-report__reasons label{display:flex;gap:var(--space-2);align-items:center;min-height:44px;cursor:pointer}
+.lb-report__note{color:var(--fg-2);font-size:var(--fs-200);max-width:52ch}
+
+/* The Ranked runs page (/ranked/, src/ranked.njk): the section pages'
+   column, and a grouped list whose row is the run, a link. */
+.ranked{--page-col:66rem;width:100%;max-width:var(--page-col);margin-inline:auto;font-family:var(--font-sans)}
+.ranked__run,.ranked__run:hover,.ranked__run:visited{color:inherit;text-decoration:none}
+
+/* The weekly hour (/weekly-hour/, src/weekly-hour.njk; release 63): the
+   section pages' column, a card that counts down to the hour or holds
+   its one button, and the last hour's board as a grouped list. */
+.hour{--page-col:34rem}
+.hour-hero{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-4) 0 var(--space-5)}
+.hour-hero[hidden]{display:none}
+.hour-hero:hover{transform:none}
+.hour-hero p{margin:0;max-width:none}
+.hour-hero__label{font-size:var(--fs-200);color:var(--fg-2)}
+.hour-hero__big{font-size:2rem;font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums}
+.hour-hero__line{font-size:var(--fs-300);color:var(--fg-1)}
+.hour-hero__note{font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.hour-hero__action{margin-top:var(--space-2)}
+
+/* Weekly leagues, a list page (owner, 16 November 2026: better
+   formatting): the list pages' column; the league's name with room
+   under it; a note as a card in the rows' fill, its text at the rows'
+   inset; a one-line note (last week's move, an empty board) at that
+   inset too; the action under it at the page's edge; Leave set apart. */
+.lb--list{--page-col:34rem}
+.lb--list .lb__head{margin-bottom:var(--space-4)}
+.wl-note{padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.wl-note p{margin:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-0)}
+.wl-line{margin:0;padding:0 var(--space-4);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+.wl-actions{margin:var(--space-2) 0 0}
+.wl-leave{margin-top:var(--space-6)}
+/* A rank before the codename (plans/guerrilla-theme.md): a long one,
+   such as Field Commander, wraps the codename to the next line rather
+   than cutting it off. */
+.lb__table td.lb__who:has(.rank-tag){white-space:normal;text-overflow:clip}
+.lb__who .codename{overflow-wrap:anywhere}
+
+/* ── The Apple way, family E (plans/boards.md, "The Apple way, family
+   E"; the board's artboards E1 to E3) ───────────────────────────
+   The title, bold. */
+.lb .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+
+/* Your place, first above the list: a card with your picture, the
+   place large, the way to the next place, and your speed. */
+.lb__me:has(> .lb__me-row){position:relative;bottom:auto;z-index:auto;padding:0;margin:var(--space-2) 0 var(--space-4)}
+.lb__me .lb__me-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-4);min-height:0;padding:var(--space-4) var(--space-5);border-radius:calc(var(--radius) * 2.25);background:var(--bg-1)}
+@media (hover:hover){.lb__me button.lb__me-row:hover{background:var(--bg-2)}}
+.lb__me button.lb__me-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lb__disc--me{width:3.25rem;height:3.25rem;margin:0;font-size:var(--fs-500)}
+.lb__me-row .lb__disc--me{background:var(--fg-0);color:var(--bg-0)}
+.lb__me-row .lb__disc--me[data-pic]{background-color:var(--bg-2)}
+.lb__me-name{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.lb__me-place{font-size:2.25rem;font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.03em;color:var(--fg-0)}
+.lb__me-row .lb__me-place .lb__n{min-width:0;color:inherit;font-weight:inherit;text-align:left;vertical-align:baseline}
+.lb__me-sub{font-size:var(--fs-200)}
+.lb__me-speed{display:flex;align-items:baseline;justify-content:flex-end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb__me-row .lb__me-speed .lb__wpm{font-size:1.75rem;font-weight:var(--fw-bold);letter-spacing:-.02em}
+.lb__me-unit{margin-left:.25em;font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+@media (max-width:767.98px){.lb__me:has(> .lb__me-row){bottom:auto}}
+.lb__me-none{padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+
+/* The other Compete pages: the bold title, and the large card first. */
+.ranked .page-title__heading,.rating .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+.cp-stack{display:flex;flex-direction:column;gap:var(--space-5)}
+.hour-hero.cp-hero{margin:var(--space-2) 0 var(--space-5)}
+.hour-hero.cp-hero .hour-hero__big{font-size:clamp(2.5rem, 1.9rem + 2.6vw, 4rem);font-weight:var(--fw-bold);letter-spacing:-.03em;line-height:1.05}
+.hour-hero.cp-hero .hour-hero__action{margin-top:var(--space-3)}
+.wl-hero{margin-bottom:var(--space-4)}
+.wl-hero .lb__reset::before{content:"\00B7";margin:0 .4em}
+.mi-hero{margin-bottom:var(--space-2)}
+.mi-hero .glist__rows{background:var(--bg-2)}
+
+/* ── Release 202 (the owner's approval of November 28, 2026) ──────
+   One board on the page. The line under the title: the reset at the
+   left, This week | All time at the right. The next line: three pop-up
+   buttons. Then the board, the top five, a gap, and your own row. Every
+   label wraps where it cannot fit, and is never cut off (CLAUDE.md). */
+.lb__controls{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-3)}
+.lb__controls[hidden]{display:none}
+.lb__bar{display:flex;align-items:center;gap:var(--space-2);flex-wrap:nowrap;min-width:0}
+.lb__reset{flex:1 1 auto;min-width:0;margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#lb-reset::before{content:none}
+.lb__seg{flex:none;margin-left:auto}
+.lb__seg[hidden]{display:none}
+.lb__bar--when{min-height:var(--tap-target)}
+.lb__bar--pops{gap:var(--space-2)}
+.lb__bar--pops .pop{flex:0 1 auto;min-width:0}
+.lb__link{margin:var(--space-2) 0 var(--space-4)}
+.lb__link[hidden]{display:none}
+.lb__link .glist__label{overflow-wrap:anywhere}
+/* The board's rows: picture, name, the rank's name in quieter type, the
+   speed and the accuracy, on one line; the table needs no head. */
+.lb__table td.lb__who{width:100%;white-space:normal}
+/* The name, its flag and "(you)" (release 250): a line of their own that
+   wraps, so each keeps its room and none is drawn over another. Until
+   then the button had a fixed share of the cell while the name and flag
+   would not wrap, and the flag ran out of the button over "(you)". */
+.lb__who-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.3em;min-width:0}
+.lb__open{display:inline;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lb__who-line .codename:has(.name-flag){white-space:normal}
+.lb__you{flex:none}
+.lb__rk{margin-left:.25em;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.lb__table td.lb__acc{color:var(--fg-2)}
+.lb__table td.lb__rank{width:6rem}
+.lb__gap td{height:var(--tap-target);padding:0;border-bottom:0;text-align:center}
+.lb__gap-btn{appearance:none;width:100%;min-height:var(--tap-target);padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-2);font:inherit;letter-spacing:.2em;cursor:pointer}
+@media (hover:hover){.lb__gap-btn:hover{background:var(--bg-1);color:var(--fg-0)}}
+.lb__gap-btn:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb__more-rows{margin:var(--space-2) 0 0;max-width:none}
+.lb__me:not(:has(> .lb__me-row)){margin:var(--space-2) 0 0}
+.lb__sub{margin:var(--space-3) 0 0;font-size:var(--fs-200)}
+.lb__sub:has(#lb-summary:empty){display:none}
+.lb__foot{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-4) 0 0}
+.lb__foot .lb__play{width:100%;max-width:26rem;min-height:52px;align-self:center;font-weight:var(--fw-semibold);white-space:nowrap}
+.lb__foot-more{display:flex;align-items:center;justify-content:center;gap:var(--space-2)}
+.lb__window.lc-field{gap:var(--space-1)}
+.lb__window-row{display:flex;align-items:center;gap:var(--space-1)}
+.lb__window-row .lb__period{flex:1 1 auto;text-align:center;overflow-wrap:anywhere}
+/* Below 400 px accuracy and the rank's name leave the row, so that it
+   stays on one line. The rank's name leaves only the eye, as the
+   visually-hidden class does (release 252): a screen reader still says
+   it, since the patch on the picture says nothing to one. */
+@media (max-width:400px){
+  .lb__table td.lb__acc{display:none}
+  .lb__rk{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .lb__table td.lb__rank{width:5rem}
+  .lb__reset{font-size:var(--fs-200)}
+  .lb__bar--pops{gap:6px}
+}
+
+/* ── Ranked runs, release 202 (src/ranked.njk) ────────────────────
+   Your standing, three cards, one grouped list of choices, one large
+   button. */
+/* Signed in, its room is kept, unseen, from the first frame until the
+   account service has answered (ranked-boot.js sets data-painted), so the
+   rows under it do not move down when it arrives (release 435; audit of
+   December 11, 2026, F8). */
+/* A card per run (release 275, the owner's design of December 1, 2026):
+   one column on a phone, two from 640 px, three from 1024. Every line
+   wraps; none is kept to one line or cut. The run that needs you today
+   is marked in words and by its edge. */
+.rk-note{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+.rk-note[hidden]{display:none}
+.rk-choice .glist__row > .pop{margin-left:auto;padding-right:0;background:none}
+.rk-choice .glist__row > .pop > .icon{margin-left:2px}
+.rk-start__note{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2)}
+.rk-start__note[hidden]{display:none}
+
+/* ── Release 275 (the owner's design of December 1, 2026, "Boards,
+   Redesigned") ──────────────────────────────────────────────────────
+   Where you stand first, then your boards, then every board in three
+   choices, then the board as a real table in larger type. What,
+   Which and Language are pop-up buttons; a label wraps, never cut
+   (CLAUDE.md). Your row is marked
+   "(you)" as well as by its color, and stays in view. */
+.lb-section__title{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
+
+/* Where you stand. */
+.lb-stand[hidden],.lb-stand__main[hidden]{display:none}
+/* Signed in, Your place keeps its room, unseen, from the first frame
+   until the board has been asked for (leaderboards-boot.js sets
+   data-painted), so Your boards and the board's name under it do not
+   move down when it arrives (release 435; audit of December 11, 2026,
+   F8). */
+html[data-signed-in] .lb-stand[hidden]:not([data-painted]){display:flex;visibility:hidden}
+html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{display:flex}
+.lb-stand__place{min-height:1.25em}
+.lb-stand__gap{min-height:1lh}
+.lb-stand__gap[hidden]{display:none}
+.lb-stand__last[hidden]{display:none}
+
+/* Your boards: up to four cards, one column on a phone, two from 640 px,
+   four from 1024. */
+
+/* Every board, in three choices. */
+.lb-search{position:relative;margin:0 0 var(--space-3)}
+.lb-search__icon{position:absolute;left:12px;top:0;height:var(--tap-target);display:flex;align-items:center;color:var(--fg-2);pointer-events:none}
+.lb-search__icon .icon{width:18px;height:18px}
+.lb-search .lb-search__box{width:100%;min-height:var(--tap-target);padding:0 12px 0 40px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
+.lb-search__box:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.lb-search__results{display:flex;flex-direction:column;margin:var(--space-1) 0 0;padding:var(--space-1);border:1px solid var(--rule-soft);border-radius:var(--radius);background:var(--bg-0);list-style:none}
+.lb-search__results[hidden]{display:none}
+.lb-search__hit{display:flex;align-items:center;width:100%;min-height:var(--tap-target);padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-300);text-align:left;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+@media (hover:hover){.lb-search__hit:hover{background:var(--bg-1)}}
+.lb-search__hit:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb__controls{gap:var(--space-3)}
+.lb__field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb__field[hidden]{display:none}
+.lb__field-label{font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2)}
+/* The list of the What chosen: typists first, then the open boards. */
+.lb-list{display:flex;flex-direction:column;margin:var(--space-3) 0 0;padding:0;border-top:1px solid var(--rule-soft);list-style:none}
+.lb-list[hidden]{display:none}
+.lb-list__item{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}
+.lb-list__item.is-shown .lb-list__name{font-weight:var(--fw-semibold)}
+.lb-list__main{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.lb-list__name{align-self:flex-start;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-300);font-weight:var(--fw-medium);text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
+.lb-list__name:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.lb-list__facts{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-list__go{flex:none;min-height:var(--tap-target)}
+
+/* The board: its name, the period's tabs with More filters, then the
+   table in larger type. */
+.lb__heading.lb__heading{margin:0 0 var(--space-2);font-size:var(--fs-500);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.lb__tabs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0 0 var(--space-3)}
+.lb-tabs{display:flex;flex-wrap:nowrap;gap:2px;min-width:0;max-width:100%;padding:2px;overflow-x:auto;border-radius:var(--radius);background:var(--bg-1)}
+.lb-tabs[hidden]{display:none}
+.lb-tab{flex:none;min-height:var(--tap-target);margin:0;padding:0 14px;border:0;border-radius:calc(var(--radius) - 2px);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-300);white-space:nowrap;cursor:pointer}
+.lb-tab[aria-selected="true"]{background:var(--bg-0);color:var(--fg-0);font-weight:var(--fw-semibold);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.lb-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb__tabs-bar .lb__filters-open{margin-left:auto}
+.lb-grid{font-size:var(--fs-400)}
+.lb-grid thead th{padding:.5rem .75rem;border-bottom:1px solid var(--rule);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2);white-space:normal}
+.lb-grid thead th.lb__num{text-align:right}
+.lb-grid tbody td,.lb-grid tbody th{height:56px;padding:var(--space-1) .75rem;border-bottom:1px solid var(--rule-soft);vertical-align:middle}
+.lb-grid tbody th.lb__who{width:100%;font-weight:inherit;text-align:left;white-space:normal}
+.lb-grid tbody th.lb__who{display:table-cell}
+.lb-grid .lb__who .lb__disc{margin:0 .6rem 0 0;flex:none}
+/* A picture that wears a flag keeps room for its pole at the left
+   (social/person.js placeRoom), here too: the rule above set the margin
+   to 0 and outranked apple.css's, so the pole stood on the rank's number
+   (the owner, December 17, 2026). */
+.lb-grid .lb__who .lb__disc[data-gear-room]{margin-left:calc(var(--room-l,0px) + .25rem)}
+.lb-grid .lb__who-line{display:inline-flex;vertical-align:middle;max-width:calc(100% - 2.75rem)}
+.lb-grid td.lb__wpm{font-weight:var(--fw-semibold)}
+.lb-grid td.lb__when{color:var(--fg-2);white-space:nowrap;font-size:var(--fs-300)}
+.lb-grid td.lb__act{width:1%;padding-right:0;text-align:right;white-space:nowrap}
+.lb__act-btn{gap:6px;min-height:var(--tap-target);min-width:var(--tap-target)}
+.lb__act-btn .icon{width:18px;height:18px}
+/* Your row: its color, the words "(you)", and it stays in view while
+   the board scrolls past it. */
+.lb-grid tr.is-me > *{position:sticky;top:calc(var(--header-h, 56px) + 4px);bottom:0;z-index:1;background:var(--bg-2)}
+.lb-grid tr.is-me .lb__you{font-weight:var(--fw-semibold);color:var(--fg-0)}
+@media (max-width:767.98px){.lb-grid tr.is-me > *{bottom:calc(64px + env(safe-area-inset-bottom, 0px))}}
+/* The places far from yours, folded into one row. */
+.lb__fold td{height:var(--tap-target);padding:0;border-bottom:1px solid var(--rule-soft);text-align:center}
+.lb__fold-btn{appearance:none;width:100%;min-height:var(--tap-target);padding:0 var(--space-3);border:0;background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-300);cursor:pointer}
+@media (hover:hover){.lb__fold-btn:hover{background:var(--bg-1);color:var(--fg-0)}}
+.lb__fold-btn:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb__fold-text{display:block;padding:var(--space-2) var(--space-3);font-size:var(--fs-300);color:var(--fg-2)}
+/* Under 640 px: When leaves the row, and an action is its icon, its
+   words still its name; under 480 px the action leaves too (below).
+   Under 400 px accuracy leaves too. */
+@media (max-width:639.98px){
+  .lb-grid{font-size:var(--fs-300)}
+  .lb-grid .lb__when{display:none}
+  .lb-grid .lb__act-word{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .lb-grid tbody td,.lb-grid tbody th{padding:var(--space-1) .4rem}
+}
+@media (max-width:400px){.lb-grid .lb__acc{display:none}}
+.lb-grid tbody th.lb__who{font-size:inherit;font-weight:inherit;color:var(--fg-0);letter-spacing:normal}
+.lb-grid .lb__rank,.lb-grid td.lb__rank{width:3.5rem;padding-left:0;white-space:nowrap}
+.lb-grid .lb__n{min-width:1.5rem}
+/* A row's action keeps its own 44 px box, with no layer stretched past
+   it (release 250). Under 480 px the action leaves the row, so the
+   typist's name keeps its line: a press on the row opens its sheet,
+   which holds Watch and Race, and your own run is the button in Your
+   place. The speed's heading may wrap, and the headings take the rows'
+   narrower padding. */
+.lb__act-btn.btn--small::after{content:none}
+.lb-grid thead th.lb__num{white-space:normal}
+@media (max-width:639.98px){.lb-grid thead th{padding:.5rem .4rem}}
+@media (max-width:479.98px){.lb-grid .lb__act{display:none}}
+/* The flag after a name: a space before it is where a long name may
+   break, so the name itself is never split to keep the flag beside it. */
+.lb__who .codename>.name-flag{margin-left:0}
+
+/* Your boards (release 275): one line of up to four buttons, which
+   scrolls sideways inside itself when it does not fit; a button is as
+   wide as its words. The board on screen is marked. */
+/* Your boards wrap onto another line rather than run off the screen: a
+   chip half out of view was cut (release 568; CLAUDE.md, text is never
+   cut off). */
+.lb-yours{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;margin:0 0 var(--space-4)}
+.lb-yours[hidden]{display:none}
+.lb-yours__title{flex:none;margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+.lb-yours__list{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%;margin:0;padding:2px 0;list-style:none}
+.lb-yours__list > li{flex:0 1 auto;min-width:0;max-width:100%}
+.lb-yours__btn{min-height:var(--tap-target);max-width:100%;white-space:normal;text-align:center}
+.lb-yours__btn.btn--small::after{content:none}
+.lb-yours__btn[aria-current="true"]{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
+/* The board's name in large type, and Change board beside it. */
+.lb__boardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-2)}
+.lb__boardhead[hidden]{display:none}
+.lb__boardhead .lb__heading.lb__heading{flex:1 1 12rem;min-width:0;margin:0}
+.lb__change{flex:none;gap:6px;min-height:var(--tap-target)}
+.lb__change .icon{width:18px;height:18px}
+/* Change board's sheet: the search, What and Which, Language and the
+   list, one under another. */
+.lb-find .lb__controls{margin:0}
+.lb-find .lb__pop{align-self:flex-start;max-width:100%}
+
+/* ── Release 509: the owner's design of December 1, 2026, as drawn ──
+   Your place is a dark card with the place in large figures and one
+   button; the reset is a card beside it. The filters are on the page,
+   each with its name over it. The board is a card: its caption on the
+   page, a tinted header, your row marked on its edge. On a phone each
+   row is a card of its own, with accuracy and the day under the name.
+   The site's own inks: the dark card is the text color, so it turns
+   with the theme. */
+.lb__how.info-btn{width:auto;padding:0 var(--space-4);border:1px solid var(--fg-0);border-radius:999px;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);white-space:nowrap}
+@media (max-width:479.98px){.lb__title:has(.lb__how){grid-template-columns:minmax(0,1fr)}.lb__title:has(.lb__how) .page-title__actions{grid-column:1;justify-self:start}}
+.lb-stand{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--space-4);margin:0 0 var(--space-5)}
+.lb-stand__main{--card-dim:color-mix(in srgb, var(--bg-0) 76%, var(--fg-0));display:flex;flex-flow:row wrap;align-items:center;gap:var(--space-4) var(--space-5);flex:2 1 26rem;min-width:0;padding:var(--space-5);border-radius:calc(var(--radius) * 1.5);background:var(--fg-0);color:var(--bg-0)}
+.lb-stand__text{display:flex;flex-direction:column;gap:var(--space-1);flex:1 1 16rem;min-width:0}
+.lb-stand__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.35;color:var(--card-dim);overflow-wrap:anywhere}
+.lb-stand__place{margin:0;max-width:none;font-size:clamp(2.75rem, 2rem + 2.6vw, 4rem);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand__of{font-size:.44em;font-weight:var(--fw-semibold);letter-spacing:-.01em;color:var(--card-dim)}
+.lb-stand__gap{margin:0;max-width:none;font-size:var(--fs-400);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand__act{display:flex;flex-direction:column;gap:var(--space-2);flex:0 1 auto;min-width:0;margin-left:auto}
+.lb-stand__go.btn{min-height:48px;padding-inline:var(--space-5);border-color:var(--bg-0);background:var(--bg-0);color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-bold)}
+@media (hover:hover){.lb-stand__go.btn:hover{border-color:var(--bg-2);background:var(--bg-2);color:var(--fg-0)}}
+.lb-stand__go.btn:focus-visible{outline:2px solid var(--bg-0);outline-offset:2px}
+.lb-stand__note{margin:0;max-width:none;font-size:var(--fs-200);text-align:center;color:var(--card-dim)}
+.lb-stand__side{display:flex;flex-direction:column;justify-content:center;gap:var(--space-1);flex:1 1 14rem;min-width:0;padding:var(--space-4) var(--space-5);border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
+.lb-stand__when{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
+.lb-stand__when[hidden]{display:none}
+.lb-stand .lb__reset{flex:none;margin:0;max-width:none;font-family:var(--font-mono);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-stand .lb__reset::before{content:none}
+.lb-stand__last{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (max-width:639.98px){
+  .lb-stand__main{padding:var(--space-4)}
+  .lb-stand__act{flex:1 1 100%;margin-left:0}
+}
+/* The filters, on the page. */
+.lb__tabs-bar{align-items:flex-end;gap:var(--space-3)}
+.lb-filter{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb-filter[hidden],.lb-filter--period:has(> .lb-tabs[hidden]){display:none}
+.lb-filter__label{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.lb-filter .pop{border:1px solid var(--bg-3);background:var(--bg-0)}
+@media (hover:hover){.lb-filter .pop:hover{background:var(--bg-1)}}
+@media (max-width:767.98px){
+  .lb-filter--wide{display:none}
+  .lb-filter__label{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .lb__tabs-bar{gap:var(--space-2)}
+  .lb-filter .pop{border-color:var(--fg-0);border-radius:999px}
+  .lb__tabs-bar .lb__filters-open{margin-left:0;padding-inline:.7rem;border-radius:999px}
+  .lb-filter .pop{padding:0 .7rem}
+}
+/* The board, a card. */
+.lb__card{border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
+.lb__caption{caption-side:top;padding:var(--space-3) var(--space-4);text-align:left;font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lb-grid thead th{background:var(--bg-2);border-bottom:0;color:var(--fg-1);font-weight:var(--fw-semibold)}
+.lb__card .lb__table .lb__rank{padding-left:var(--space-4)}
+.lb__card .lb__table tr > :last-child{padding-right:var(--space-4)}
+.lb__card .lb__table tbody tr:last-child > *{border-bottom:0}
+.lb-grid tr.is-me > :first-child{box-shadow:inset 5px 0 0 var(--fg-0)}
+.lb__target{font-size:var(--fs-200);color:var(--fg-2)}
+.lb__target::before{content:"\00B7";margin:0 .4em}
+.lb__detail,.lb__press{display:none}
+@media (max-width:639.98px){
+  .lb__card{border:0;border-radius:0;background:none}
+  .lb__caption{padding:0 0 var(--space-1)}
+  .lb-grid{border-collapse:separate;border-spacing:0 8px}
+  .lb-grid thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .lb-grid .lb__acc{display:none}
+  .lb-grid tbody td,.lb-grid tbody th,.lb__card .lb__table tbody tr:last-child > *{border-block:1px solid var(--bg-3);background:var(--bg-0)}
+  .lb-grid tbody tr > :first-child{border-left:1px solid var(--bg-3);border-radius:var(--radius) 0 0 var(--radius)}
+  .lb-grid tbody tr > td.lb__act,.lb__fold td{border-right:1px solid var(--bg-3);border-radius:0 var(--radius) var(--radius) 0}
+  .lb__fold td{border-radius:var(--radius)}
+  .lb-grid tbody tr.is-me > *{border-color:var(--fg-0);background:var(--bg-2)}
+  .lb__card .lb__table .lb__rank{padding-left:var(--space-3)}
+  .lb__card .lb__table tr > :last-child{padding-right:var(--space-3)}
+  .lb-grid td.lb__wpm{font-family:var(--font-mono)}
+  .lb__detail{display:block;margin-left:calc(2rem + .6rem);font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+}
+@media (max-width:479.98px){
+  .lb-grid tbody tr > td.lb__wpm{border-right:1px solid var(--bg-3);border-radius:0 var(--radius) var(--radius) 0}
+  .lb-grid tbody tr.is-me > td.lb__wpm{border-color:var(--fg-0)}
+  .lb__press:not([hidden]){display:block;margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+}
+
+/* Ranked runs (release 508, the owner's design of December 1, 2026):
+   a card for each run, three across on a computer and one under another
+   on a phone. A card has its name and its reset, what the run is, your
+   best and your place, what the next place takes, and two buttons. The
+   run that needs you today has a heavier border. Nothing is kept to one
+   line by force or cut. */
+.rk-intro{margin:0;max-width:46rem;font-size:var(--fs-400);line-height:1.5;color:var(--fg-0)}
+.rk-runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18.5rem),1fr));gap:var(--space-4);margin:0;padding:0;list-style:none}
+.rk-run{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;margin:0;padding:var(--space-5);border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
+.rk-run.is-needed{border:2px solid var(--fg-0);padding:calc(var(--space-5) - 1px)}
+.rk-run__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-3)}
+.rk-run__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rk-run__reset{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-run__reset[hidden]{display:none}
+/* What the next place takes arrives with the service's answer, so its
+   two lines are kept from the first paint and nothing below it moves. */
+.rk-run__next{min-height:2lh}
+.rk-run__next[hidden]{display:block;visibility:hidden}
+.rk-run__what{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
+.rk-run__figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;padding:var(--space-3) 0;border-block:1px solid var(--sep)}
+.rk-run__figs > div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rk-run__figs dt{font-size:var(--fs-200);color:var(--fg-2)}
+.rk-run__figs dd{margin:0;font-family:var(--font-mono);font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rk-run__next{margin:0;max-width:none;font-size:var(--fs-300);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rk-run__acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto}
+.rk-run__acts .btn{min-height:48px;font-weight:var(--fw-semibold)}
+.rk-run .rk-choice{margin:0}
+.rk-foot{margin:0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+
+/* Service, the effort board (release 311; src/leaderboards-service.njk):
+   room between your week, the board and the rules. */
+.svc .lb__board{margin-top:var(--space-6)}
+.svc .lb__heading{margin-bottom:var(--space-2)}
+.svc>section.glist{margin-top:var(--space-6)}
+/* Verified, once beside a rated board's name (rating plan, P3). */
+.lb__boardhead .ranked-result__verified{flex:none}
+
+/* Find a codename (lb/find-field.js; plans/race-and-replay-polish.md, S3):
+   a label over a field, Find and Your place beside it, one line of words
+   under, and the rows found in a block of their own. Nothing is cut off:
+   the label and the words wrap. */
+.lb-findname{margin:0 0 var(--space-4)}
+.lb-findname[hidden]{display:none}
+.lb-find__form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-2)}
+.lb-find__field{display:flex;flex-direction:column;gap:.25rem;flex:1 1 14rem;min-width:0}
+.lb-find__label{font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+.lb-find__input{width:100%;min-height:44px}
+.lb-find__form .btn{min-height:44px;flex:0 0 auto}
+.lb-find__status{margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1);overflow-wrap:anywhere}
+.lb-find__status:empty{display:none}
+.lb-find__block{margin:var(--space-3) 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.lb-find__block[hidden]{display:none}
+.lb-find__body{align-self:stretch;min-width:0}
+/* The place found: the same mark as yours, without the sticky row. */
+.lb-find__block .lb-grid tr.is-me > *{position:static}
+.lb__table tr.is-found,.lb-find__block tr.is-found,.glist__rows li.is-found .glist__row,.glist__rows li.is-found:not(:has(.glist__row)){background:var(--bg-2)}
+.lb__table tr.is-found > :first-child,.glist__rows li.is-found .glist__row{box-shadow:inset 3px 0 0 var(--fg-0)}
+.lb__table tr.is-found > *{background:var(--bg-2)}
+.lb-find__block [tabindex="-1"]:focus-visible,.lb-findname ~ * [tabindex="-1"]:focus-visible,[tabindex="-1"].is-found:focus-visible,[tabindex="-1"].is-me:focus-visible{outline:2px solid var(--fg-0);outline-offset:-2px}

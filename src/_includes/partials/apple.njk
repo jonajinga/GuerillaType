@@ -1,0 +1,183 @@
+{#- The Apple way's shared parts (plans/apple-sitewide.md, "Every page";
+    notes/apple-parts.md). One file of macros, so a page imports it once:
+
+      {% import "partials/apple.njk" as apple %}
+
+    Each part writes classes that already exist (components/page-title.css,
+    grouped-list.css, segmented.css, buttons.css, dialog.css, sheet.css)
+    and, where phases 1 to 5 had a part of one page only, the shared
+    classes of pages/apple.css (ap-tiles, ap-shelf, ap-pair,
+    ap-empty). Every part carries an ap- class, which is what
+    check-apple reads in the built page. A shelf of covers is its own
+    file, partials/shelf.njk, since the Library's scripts and gates read
+    its markup; it carries ap-shelf. -#}
+
+{#- The large title. o = {
+      back, backHref    the way back, a 44 px link with Lucide chevron-left
+      info              { label, guide, opens, tip }: the information button, a
+                        link to the Field Manual's part, which opens the
+                        sheet `opens` when there is one (util/opens.js)
+      lede              one short line that says what the page is. It is
+                        never printed under the title (the owner,
+                        November 29, 2026: "Subtext like this belongs in
+                        the i modal, that way these types of pages are
+                        kept cleaner"): the information button opens a
+                        small window, its title the button's label, its
+                        first words the lede, and under it the link to
+                        the Field Manual's part. A page with a lede
+                        gives `info` (scripts/check-voice.mjs, L); one
+                        whose button opens a sheet of its own (`opens`)
+                        writes the lede in that sheet itself.
+      more              a list of lines (markup allowed) that follow the lede
+                        in the same window: a note on how the page works that
+                        would otherwise stand on the page
+      terms             after `more`, a list of [term, words] pairs, drawn as
+                        the sheet's list of terms (info-button.css,
+                        .you-help): each term a small heading over its words,
+                        a hairline between them
+      id, tag, cls      the heading's id, "h1" (default) or "h2", and more
+                        classes for the header
+      tabindex          true: the heading takes focus (-1) }
+    A caller's body goes into the actions, before the information button. -#}
+{% macro title(heading, o = {}) %}
+<header class="page-title ap-title{% if o.cls %} {{ o.cls }}{% endif %}">
+  {%- if o.back %}
+  <a class="page-title__back" href="{{ o.backHref }}">{% inlineSvg "chevron-left" %}<span>{{ o.back }}</span></a>
+  {%- endif %}
+  <{{ o.tag or "h1" }} class="page-title__heading"{% if o.id %} id="{{ o.id }}"{% endif %}{% if o.tabindex %} tabindex="-1"{% endif %}>{{ heading }}</{{ o.tag or "h1" }}>
+  {%- if o.info or caller %}
+  <div class="page-title__actions">
+    {{- caller() if caller }}
+    {%- set opens = o.info.opens or ("page-about" if o.lede else "") if o.info else "" %}
+    {%- if o.info %}<a class="info-btn" href="{{ o.info.guide | guideHref }}" aria-label="{{ o.info.label }}"{% if o.info.tip %} data-tip="{{ o.info.label }}"{% endif %}{% if opens %} aria-haspopup="dialog" data-opens="{{ opens }}"{% endif %}>{% inlineSvg "info" %}</a>{% endif %}
+  </div>
+  {%- endif %}
+</header>
+{%- if o.lede and o.info and not o.info.opens %}
+{% infoSheet "page-about", o.info.label, o.info.guide %}<p class="info-sheet__lede">{{ o.lede }}</p>{% for m in o.more %}<p>{{ m | safe }}</p>{% endfor %}{% if o.terms %}<dl class="you-help">{% for t in o.terms %}<div><dt>{{ t[0] }}</dt><dd>{{ t[1] | safe }}</dd></div>{% endfor %}</dl>{% endif %}{% endinfoSheet %}
+{%- endif %}
+{% endmacro %}
+
+{#- Quiet rows: a group of the grouped list. o = { title, id, footnote,
+    cls, inset, plain }. The caller writes the rows, each from row(). -#}
+{% macro rows(o = {}) %}
+<div class="glist ap-rows{% if o.inset %} glist--inset{% endif %}{% if o.plain %} glist--plain{% endif %}{% if o.cls %} {{ o.cls }}{% endif %}">
+  <section class="glist__group"{% if o.id %} id="{{ o.id }}"{% endif %}{% if o.title %} aria-labelledby="{{ o.id or 'rows' }}-title"{% endif %}>
+    {%- if o.title %}
+    <h2 class="glist__title" id="{{ o.id or 'rows' }}-title">{{ o.title }}</h2>
+    {%- endif %}
+    <ul class="glist__rows">
+      {{- caller() if caller }}
+    </ul>
+    {%- if o.footnote %}
+    <p class="glist__footnote">{{ o.footnote }}</p>
+    {%- endif %}
+  </section>
+</div>
+{% endmacro %}
+
+{#- One row. r = { label, href (a link, with a chevron) or button: true
+    (does something in place), value, sub, icon (a Lucide name), id,
+    current, danger, attrs (raw attributes for the row) }. -#}
+{% macro row(r) %}
+{%- set tag = "a" if r.href else ("button" if r.button else "div") %}
+<li><{{ tag }} class="glist__row{% if r.danger %} glist__row--danger{% endif %}"{% if r.href %} href="{{ r.href }}"{% endif %}{% if r.button %} type="button"{% endif %}{% if r.id %} id="{{ r.id }}"{% endif %}{% if r.current %} aria-current="page"{% endif %}{% if r.attrs %} {{ r.attrs | safe }}{% endif %}>
+  {%- if r.icon %}<span class="glist__icon">{% inlineSvg r.icon %}</span>{% endif -%}
+  <span class="glist__label">{{ r.label }}{% if r.sub %}<span class="glist__sub">{{ r.sub }}</span>{% endif %}</span>
+  {%- if r.value %}<span class="glist__value">{{ r.value }}</span>{% endif -%}
+  {%- if r.href %}<span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>{% endif -%}
+</{{ tag }}></li>
+{%- endmacro %}
+
+{#- Large-number tiles (Stats' four): a <dl>, two to a row on a phone and
+    one row from 900 px. o = { cls, id }. The caller writes tile()s. -#}
+{% macro tiles(o = {}) %}
+<dl class="ap-tiles{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.id %} id="{{ o.id }}"{% endif %}>
+  {{- caller() if caller }}
+</dl>
+{% endmacro %}
+
+{#- One tile: its name, the number (with `unit` after it, small), and one
+    quiet line under it. `value` and `sub` may hold markup the page's
+    script fills. o = { cls }. -#}
+{% macro tile(label, value, unit, sub, o = {}) %}
+<div class="ap-tile{% if o.cls %} {{ o.cls }}{% endif %}"><dt>{{ label }}</dt><dd class="ap-tile__value">{{ value | safe }}{% if unit %} <span class="ap-tile__unit">{{ unit }}</span>{% endif %}</dd><dd class="ap-tile__sub">{{ (sub or "&nbsp;") | safe }}</dd></div>
+{%- endmacro %}
+
+{#- The segmented switch: buttons that change what is shown at once.
+    `opts` is a list of [value, name]; `on` the value chosen; `key` the
+    data attribute each button carries (data-<key>="value"). o = { id,
+    cls, full (default true) }. -#}
+{% macro seg(label, opts, on, key, o = {}) %}
+<div class="seg{% if o.full != false %} seg--full{% endif %} ap-seg{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.id %} id="{{ o.id }}"{% endif %} role="group" aria-label="{{ label }}">
+  {%- for r in opts %}
+  <button type="button" class="seg__opt" data-{{ key }}="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == on else "false" }}">{{ r[1] }}</button>
+  {%- endfor %}
+</div>
+{% endmacro %}
+
+{#- Two equal buttons: the first the main one. Each b = { label, href or
+    id (a button), icon, attrs }. -#}
+{% macro pair(a, b, o = {}) %}
+<div class="ap-pair{% if o.cls %} {{ o.cls }}{% endif %}">
+  {{ _btn(a, true) }}
+  {{ _btn(b, false) }}
+</div>
+{% endmacro %}
+{% macro _btn(b, primary) -%}
+{%- if b.href -%}
+<a class="btn{% if primary %} btn--primary{% endif %}" href="{{ b.href }}"{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></a>
+{%- else -%}
+<button type="button" class="btn{% if primary %} btn--primary{% endif %}"{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></button>
+{%- endif -%}
+{%- endmacro %}
+
+{#- The sheet: a native <dialog>, a box in the middle on a computer and a
+    sheet from the bottom under 640 px (dialog.css, sheet.css). Any
+    button or link with data-opens="<id>" opens it, and data-closes
+    inside closes it (util/opens.js). For help, use {% infoSheet %} (the
+    same frame, with the Field Manual's words). -#}
+{% macro sheet(id, heading, o = {}) %}
+<dialog class="dialog ap-sheet{% if o.cls %} {{ o.cls }}{% endif %}" id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="{{ id }}-title">{{ heading }}</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body">
+    {{- caller() if caller }}
+  </div>
+</dialog>
+{% endmacro %}
+
+{#- A confirmation (the board's B2): a box in the middle at every width,
+    its title and one line, then Cancel and the action as two equal
+    buttons, Cancel first and the action dark (the owner's answer of 23
+    November 2026). Only where an action cannot be undone (delete,
+    leave); anything that can be undone goes ahead and offers Undo in its
+    toast. `yes` = { label, id }. Escape and Cancel close it. -#}
+{% macro confirm(id, heading, line, yes) %}
+<dialog class="dialog ap-confirm" id="{{ id }}" role="alertdialog" aria-labelledby="{{ id }}-title" aria-describedby="{{ id }}-line">
+  <div class="dialog__body">
+    <h2 class="dialog__title ap-confirm__title" id="{{ id }}-title">{{ heading }}</h2>
+    <p class="ap-confirm__line" id="{{ id }}-line">{{ line }}</p>
+    <div class="ap-pair">
+      <button type="button" class="btn" data-closes>Cancel</button>
+      <button type="button" class="btn btn--primary" id="{{ yes.id }}">{{ yes.label }}</button>
+    </div>
+  </div>
+</dialog>
+{% endmacro %}
+
+{#- The empty state (the board's B5): one line and one action. o = { cls
+    (ap-empty--in for one inside a page, under its title), id, hidden,
+    attrs, href or button id, primary (default true) }. -#}
+{% macro empty(line, action, o = {}) %}
+<div class="ap-empty{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.id %} id="{{ o.id }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}{% if o.hidden %} hidden{% endif %}>
+  <p class="ap-empty__line">{{ line }}</p>
+  {%- if action and o.href %}
+  <a class="btn{% if o.primary != false %} btn--primary{% endif %} btn--big{% if o.btnCls %} {{ o.btnCls }}{% endif %}" href="{{ o.href }}">{{ action }}</a>
+  {%- elif action %}
+  <button type="button" class="btn{% if o.primary != false %} btn--primary{% endif %} btn--big{% if o.btnCls %} {{ o.btnCls }}{% endif %}"{% if o.button %} id="{{ o.button }}"{% endif %}>{{ action }}</button>
+  {%- endif %}
+</div>
+{% endmacro %}

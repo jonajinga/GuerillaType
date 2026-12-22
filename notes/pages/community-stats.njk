@@ -1,0 +1,246 @@
+---
+layout: layouts/base.njk
+title: "Community stats"
+description: "Aggregate, anonymous typing data from GuerillaType visitors. WPM distributions, accuracy curves, mode popularity, books read. Privacy-first analytics, no cookies."
+permalink: /community-stats/
+pageSlug: community-stats
+---
+{% set d = communityStats %}
+{% set site = d.site %}
+
+<header class="page__head">
+  <p class="page__eyebrow">Open metrics</p>
+  <h1>Community typing data</h1>
+  <p class="page__subtitle">What people actually do on GuerillaType. Aggregate, anonymous, no PII. Counts are bucketed at session-finish and stored as <a href="https://umami.is" target="_blank" rel="noopener">Umami</a> events &mdash; the full operator dashboard is public at <a href="/analytics/">/analytics/</a>.</p>
+  <p class="page__sub muted">
+    Window: trailing 365 days.
+    Updated {{ d.updatedAtDate or "&mdash;" }}.
+    {% if site %}{{ site.visitors }} visitors &middot; {{ site.visits }} sessions &middot; {{ site.pageviews }} pageviews.{% endif %}
+  </p>
+  {% if communityStatsMeta.stale %}
+  <p class="page__sub muted" data-stale-note>
+    {% if communityStatsMeta.ageDays != null %}This snapshot is {{ communityStatsMeta.ageDays }} days old. The weekly refresh has not run since {{ d.updatedAtDate }}; everything on this page is as of that date.{% else %}This snapshot has no readable date, so treat everything on this page as old.{% endif %}
+  </p>
+  {% endif %}
+</header>
+
+{# ───────────────── Hero numerics ───────────────── #}
+<section class="ac-summary">
+  <div class="ac-summary__cards">
+    <div class="ac-summary__card">
+      <span class="ac-summary__label">Average WPM</span>
+      <span class="ac-summary__value">{{ d.wpmSummary.mean if d.wpmSummary else "—" }}</span>
+      <span class="ac-summary__sub">mean WPM across finished sessions. Median {{ d.wpmSummary.median if d.wpmSummary else "—" }} (bucket {{ d.wpmSummary.medianLabel if d.wpmSummary else "—" }}).</span>
+    </div>
+    <div class="ac-summary__card">
+      <span class="ac-summary__label">Average accuracy</span>
+      <span class="ac-summary__value">{{ d.accSummary.mean if d.accSummary else "—" }}%</span>
+      <span class="ac-summary__sub">mean accuracy across finished sessions. Median {{ d.accSummary.median if d.accSummary else "—" }}% (bucket {{ d.accSummary.medianLabel if d.accSummary else "—" }}).</span>
+    </div>
+    <div class="ac-summary__card">
+      <span class="ac-summary__label">Sessions captured</span>
+      <span class="ac-summary__value">{{ d.wpmSummary.total if d.wpmSummary else 0 }}</span>
+      <span class="ac-summary__sub">total finished practice sessions whose WPM was bucketed and recorded in the last 365 days.</span>
+    </div>
+    <div class="ac-summary__card">
+      <span class="ac-summary__label">60+ WPM rate</span>
+      <span class="ac-summary__value">{{ d.fastTypists["60+"] if d.fastTypists else 0 }}%</span>
+      <span class="ac-summary__sub">share of finished sessions that crossed 60 WPM. Loosely the &quot;trained typist&quot; threshold.</span>
+    </div>
+  </div>
+</section>
+
+{# ───────────────── §01 WPM distribution ───────────────── #}
+<section class="ac-panel">
+  <header class="ac-panel__head">
+    <h2>01 &middot; WPM distribution</h2>
+    <p class="muted">Count of finished sessions in each WPM bucket. <strong>X</strong> = WPM bucket, <strong>Y</strong> = session count. As more sessions accumulate, this settles into a log-normal curve &mdash; most typists land in the 40&ndash;60 WPM bracket, with a long tail above 80.</p>
+  </header>
+  <div class="ac-chart" data-chart="verticalBars" data-series="wpm" data-order="0-10,10-20,20-30,30-40,40-50,50-60,60-70,70-80,80-90,90-100,100-120,120-140,140-150,150+"></div>
+</section>
+
+{# ───────────────── §02 Accuracy distribution ───────────────── #}
+<section class="ac-panel">
+  <header class="ac-panel__head">
+    <h2>02 &middot; Accuracy distribution</h2>
+    <p class="muted">Count of finished sessions in each accuracy bucket. <strong>X</strong> = accuracy bucket (% characters correct), <strong>Y</strong> = session count. The vast majority cluster between 92&ndash;96% &mdash; people type fast enough to make some mistakes but not so carelessly the text breaks.</p>
+  </header>
+  <div class="ac-chart" data-chart="verticalBars" data-series="acc" data-order="<80,80-85,85-90,90-92,92-94,94-95,95-96,96-97,97-98,98-99,99-100"></div>
+</section>
+
+{# ───────────────── §03 Fast-typist tiers ───────────────── #}
+{%- if d.fastTypists -%}
+<section class="ac-panel">
+  <header class="ac-panel__head">
+    <h2>03 &middot; How rare are fast typists?</h2>
+    <p class="muted">% of finished sessions at or above each WPM threshold. Each step up cuts the population. 80 WPM puts you well above average; 100 WPM is exceptional. <em>Bars are percentages, not raw counts.</em></p>
+  </header>
+  <div class="ac-chart" data-chart="horizontalBars" data-series="fastTypists"></div>
+</section>
+{%- endif -%}
+
+<div class="ac-grid">
+
+  {# ───────────────── §04 Mode popularity ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>04 &middot; Mode popularity</h2>
+      <p class="muted">Sessions finished per mode. Each completed session emits one <code>mode_completed</code> event. Tells you which practice surfaces actually retain typists.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="modes"></div>
+  </section>
+
+  {# ───────────────── §05 Speed milestones ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>05 &middot; Speed milestones</h2>
+      <p class="muted">Counts of sessions that crossed each milestone WPM threshold. The 50 / 75 / 100 / 125 / 150 tiers each fire once per qualifying session &mdash; so the bars are <em>session-events</em>, not unique typists.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="speedMilestones"></div>
+  </section>
+
+  {# ───────────────── §06 WPM by mode ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>06 &middot; WPM events by mode</h2>
+      <p class="muted">Total WPM-bucket events split by mode. A mode skewing higher means it attracts more practiced typists. Counts are totals, not per-typist averages.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="wpmByMode"></div>
+  </section>
+
+  {# ───────────────── §07 Accuracy by mode ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>07 &middot; Accuracy events by mode</h2>
+      <p class="muted">Total accuracy-bucket events split by mode. Modes biased toward typed-precision (lesson, drill, quote) usually surface higher accuracy than free-form modes.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="accByMode"></div>
+  </section>
+
+  {# ───────────────── §08 Top books typed ───────────────── #}
+  <section class="ac-panel ac-panel--span-2">
+    <header class="ac-panel__head">
+      <h2>08 &middot; Top books typed</h2>
+      <p class="muted">Public-domain titles people are actively practicing through. Counts are per-paragraph completion events &mdash; short works dominate because completion rate falls sharply with length.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="topBooks"></div>
+  </section>
+
+  {# ───────────────── §09 Book lifecycle ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>09 &middot; Book engagement</h2>
+      <p class="muted">Two lifecycle events per book interaction: <code>started</code> (first paragraph typed) and <code>finished</code> (page completed at &ge;80% accuracy). The ratio sketches a coarse drop-off rate.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="bookEvents"></div>
+  </section>
+
+  {# ───────────────── §10 Practice volume ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>10 &middot; Practice volume bracket</h2>
+      <p class="muted">Lifetime session count per typist (bucketed and emitted each time a session finishes). Casual visitors vs. habitual practice. Left buckets are inflated &mdash; everyone passes through them on the way up.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="practiceVolume"></div>
+  </section>
+
+  {# ───────────────── §11 Source word list ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>11 &middot; Source word list</h2>
+      <p class="muted">Which language / corpus people pull from. Defaults to <code>en-1k</code> unless picked otherwise from the toolbar.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="langs"></div>
+  </section>
+
+  {# ───────────────── §12 Most-missed characters ───────────────── #}
+  <section class="ac-panel ac-panel--span-2">
+    <header class="ac-panel__head">
+      <h2>12 &middot; Most-missed characters</h2>
+      <p class="muted">Top characters typists get wrong across the community. One <code>worst_char</code> event fires per finished session with the single most-missed character on that session's target text. The bar count is the sum of session-events, not raw keystroke errors.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="worstChars"></div>
+  </section>
+
+  {# ───────────────── §13 Most-missed words ───────────────── #}
+  <section class="ac-panel ac-panel--span-2">
+    <header class="ac-panel__head">
+      <h2>13 &middot; Most-missed words</h2>
+      <p class="muted">Words typists trip on. Each finished session emits one <code>worst_word</code> event with the word that accumulated the most errors during that session. Short common words dominate because they appear in nearly every session.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="worstWords"></div>
+  </section>
+
+  {# ───────────────── §14 Worst finger ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>14 &middot; Worst finger (per session)</h2>
+      <p class="muted">For each finished session, the engine emits one <code>worst_finger</code> event identifying which finger had the lowest accuracy that session. The cumulative count surfaces which fingers most commonly underperform.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="worstFingers"></div>
+  </section>
+
+  {# ───────────────── §15 Finger accuracy distribution ───────────────── #}
+  <section class="ac-panel">
+    <header class="ac-panel__head">
+      <h2>15 &middot; Per-finger accuracy</h2>
+      <p class="muted">Each finished session emits one <code>finger_acc</code> event per finger that touched a key, bucketed by accuracy. Aggregated here as total events per finger &mdash; bigger bar = more session-events recorded for that finger.</p>
+    </header>
+    <div class="ac-chart" data-chart="horizontalBars" data-series="fingerAccByFinger"></div>
+  </section>
+
+</div>
+
+{# ───────────────── Methodology ───────────────── #}
+<section class="prose community-stats__methodology">
+  <h2>Methodology + disclaimers</h2>
+  <ul>
+    <li><strong>Source</strong> &mdash; anonymized event data fired by the GuerillaType practice surface at session finish. No sign-in involved, no cookies, no IP retained beyond country lookup. Data lives in <a href="https://umami.is" target="_blank" rel="noopener">Umami Cloud</a>.</li>
+    <li><strong>Window</strong> &mdash; trailing 365 days. Umami Cloud's free tier retains roughly that range.</li>
+    <li><strong>Sample</strong> &mdash; every visitor who completes at least one session contributes. No outlier filtering on this view.</li>
+    <li><strong>Bucketing</strong> &mdash; WPM and accuracy are bucketed client-side at session finish (see <code>src/assets/js/pages/practice-boot.js</code> for the exact thresholds). Umami stores the bucket label as a categorical property.</li>
+    <li><strong>Derived numerics</strong> &mdash; averages and medians are computed from bucket midpoints (e.g. "40&ndash;50 WPM" contributes 45 to the average). Values are approximations, accurate within roughly &plusmn;5 WPM and &plusmn;1% accuracy.</li>
+    <li><strong>What this can't show</strong> &mdash; per-user histories (no cookies), continuous distributions (everything's bucketed), or cross-event correlations beyond the four properties on <code>session_dist</code>. The privacy posture limits what's possible without identifying users.</li>
+    <li><strong>Refresh cadence</strong>: the snapshot is refreshed every week by a scheduled job that fetches from Umami and commits the result, and the site rebuilds from that commit. A deploy with <code>UMAMI_API_KEY</code> in its build environment refreshes it too. When neither has happened for more than {{ communityStatsMeta.staleAfterDays }} days, a note at the top of this page says how old the numbers are.</li>
+    <li><strong>Full transparency</strong> &mdash; every tracked event is listed on <a href="/privacy/">/privacy/</a>. The raw operator dashboard is public at <a href="/analytics/">/analytics/</a>. No event includes anything the user actually typed.</li>
+  </ul>
+</section>
+
+<script>window.__communityData = {{ d | dump | safe }};</script>
+<script type="module">
+  import { paintAll } from "/assets/js/viz/analytics-charts.js?v={{ cssVersion }}";
+  // Adapt bucket-map data to the [{label, count}] shape paintAll
+  // expects on horizontalBars by surfacing pre-sorted arrays alongside
+  // the raw bucket maps in window.__communityData.dimensions.
+  const d = window.__communityData;
+  function bucketsToArray(map, order) {
+    if (!map) return [];
+    if (order) {
+      return order.filter(k => map[k] != null).map(k => ({ label: k, count: map[k] }));
+    }
+    return Object.entries(map)
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count);
+  }
+  function fastTypistsArray(ft) {
+    if (!ft) return [];
+    return ["60+","80+","100+","120+"].map(k => ({ label: `${k} WPM`, count: ft[k] || 0 }));
+  }
+  d.dimensions = d.dimensions || {};
+  d.dimensions.modes = bucketsToArray(d.modes, ["time","words","quote","tape","zen","adaptive","custom","book","lesson","drill","challenge","idiom","poem"]);
+  d.dimensions.speedMilestones = bucketsToArray(d.speedMilestones, ["50","75","100","125","150"]);
+  d.dimensions.wpmByMode = bucketsToArray(d.wpmByMode);
+  d.dimensions.accByMode = bucketsToArray(d.accByMode);
+  d.dimensions.topBooks = bucketsToArray(d.topBooks || d.books).slice(0, 10);
+  d.dimensions.bookEvents = bucketsToArray(d.bookEvents, ["started","finished"]);
+  d.dimensions.practiceVolume = bucketsToArray(d.practiceVolume, ["1-5","5-10","10-25","25-50","50-100","100-200","200-500","500-1000","1000+"]);
+  d.dimensions.langs = bucketsToArray(d.langs);
+  d.dimensions.fastTypists = fastTypistsArray(d.fastTypists);
+  // Worst-X surfaces. Sorted descending by count, top 15 each so
+  // the long tail doesn't dominate the chart.
+  d.dimensions.worstChars = bucketsToArray(d.worstChars).slice(0, 15);
+  d.dimensions.worstWords = bucketsToArray(d.worstWords).slice(0, 15);
+  d.dimensions.worstFingers = bucketsToArray(d.worstFingers, ["L_pinky","L_ring","L_middle","L_index","R_index","R_middle","R_ring","R_pinky","L_thumb","R_thumb"]);
+  d.dimensions.fingerAccByFinger = bucketsToArray(d.fingerAccByFinger, ["L_pinky","L_ring","L_middle","L_index","R_index","R_middle","R_ring","R_pinky","L_thumb","R_thumb"]);
+  paintAll(d);
+</script>

@@ -1,0 +1,36 @@
+---
+pagination:
+  data: everything.built
+  size: 1
+  alias: ev
+  addAllPagesToCollections: true
+permalink: "{{ ev.href }}"
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{{ ev.title }}"
+  description: "{{ ev.description | safe }}"
+  pageSlug: "everything-{{ ev.id }}"
+---
+{#- Everything in a section, a page of its own (release 436; the owner,
+    December 11, 2026: "These pages should be exhaustive yet useable,
+    offering easy and well organized choices", and "For mobile be sure to
+    have the Everything in links lead to a page"). The phone's row and the
+    header panel's last row lead here; the small link over the title
+    leads back to the section. What it holds is src/_data/everything.js,
+    so no link is written here. You's is its section page (src/menu.njk);
+    The site's has no section and no way back. -#}
+{%- import "partials/menu/everything.njk" as evm with context -%}
+{%- import "partials/apple.njk" as apple -%}
+<div class="section-page ev" data-everything="{{ ev.id }}">
+  {%- if ev.back %}
+  {{ apple.title(ev.title, { id: "section-page-title", back: ev.back.label, backHref: ev.back.href }) }}
+  {%- else %}
+  {{ apple.title(ev.title, { id: "section-page-title" }) }}
+  {%- endif %}
+{{ evm.find(ev) }}
+{{ evm.groups(ev) }}
+</div>
+<script type="module" src="/assets/js/pages/everything.js?v={{ cssVersion }}"></script>
+{%- if ev.id == "compete" %}
+<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+{%- endif %}

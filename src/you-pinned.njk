@@ -1,0 +1,69 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Pinned",
+  description: "What you pinned, in your order, and Recent: the last five things you started.",
+  pageSlug: "you-pinned",
+  permalink: "/you/pinned/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Pinned (release 43; plans/boards.md, release 43, "You, then
+    Pinned"): every pin, in its order, each with Move up, Move down and
+    Unpin, and dragging too; how many of the twelve; then Recent's
+    switch and Clear recent. In both builds: pins are kept in the
+    profile (engine/pins.js) and Recent in this browser (pins.js).
+    Wired by pages/pinned-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page pinned-page">
+  {{ you.title("Pinned", "You", "/menu/you/", "pinned-help", "How pins work", "tags-pins-and-favorites") }}
+
+  <div class="glist">
+    <div class="glist__group">
+      {#- The list's room is kept from the first frame (release 435;
+          audit of December 11, 2026, F8): the empty state is written
+          here, and the line under the list counts the pins kept in the
+          stored profile, so the list holds that many rows and Recent
+          does not move when pages/pinned-page.js draws them. -#}
+      <ol class="glist__rows pinned-list" id="pinned-list" aria-labelledby="you-title" aria-busy="true"><li class="ap-empty ap-empty--in pinned-empty"><p class="ap-empty__line">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</p><a class="btn btn--primary btn--big" href="/practice/">Start typing</a></li></ol>
+      <p class="glist__footnote" id="pinned-count" hidden></p>
+      <script>{% minscript %}
+(function () { try {
+  var ls = localStorage, all = JSON.parse(ls.getItem("tt:profiles") || "null"), a = JSON.parse(ls.getItem("tt:active-profile") || "null"), p = null, n = 0, k, r, i;
+  if (Array.isArray(all)) for (i = 0; i < all.length; i++) if (all[i] && all[i].id === a) p = all[i];
+  if (!p && Array.isArray(all)) p = all[0];
+  if (p && p.pins && typeof p.pins === "object") for (k in p.pins) { r = p.pins[k]; if (r && typeof r === "object" && !r.deleted && typeof r.url === "string") n++; }
+  if (p && p.presets && typeof p.presets === "object") for (k in p.presets) { r = p.presets[k]; if (r && typeof r === "object" && !r.deleted && !(p.pins && p.pins["preset-" + k])) n++; }
+  n = Math.min(n, 12);
+  if (n > 0) {
+    var l = document.getElementById("pinned-list"), c = document.getElementById("pinned-count");
+    l.textContent = ""; l.style.minHeight = "calc(" + n + " * (var(--tap-target) + 12px))";
+    c.textContent = n + " of 12"; c.hidden = false;
+  }
+} catch (e) {} })();
+{% endminscript %}</script>
+    </div>
+
+    <div class="glist__group">
+      <h2 class="glist__title" id="recent-title">Recent</h2>
+      <div class="glist__rows" role="group" aria-labelledby="recent-title">
+        <button type="button" class="glist__row" id="recent-show" role="switch" aria-checked="true"><span class="glist__label">Show recent</span><span class="switch__track" aria-hidden="true"></span></button>
+        <button type="button" class="glist__row" id="recent-clear"><span class="glist__label">Clear recent</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="visually-hidden" id="pinned-live" aria-live="polite"></p>
+  <noscript><p class="lib-empty">Your pins need JavaScript.</p></noscript>
+
+  {%- set pinHelp = [
+    ["Pin", "Pin this setup, in the test bar's Pinned and recent menu, saves what you're typing so you can start it again with one press. Games and lists have Pin too" + (", and so do leaderboards." if site.accounts.enabled else ".")],
+    ["Where", "The pin button beside a test's Options opens Pinned and recent: your pins, then Recent."],
+    ["Share", "Share this setup makes a link to the test as you set it up, for anyone to try."],
+    ["Limit", "Up to 12."],
+    ["Recent", "The last five things you started. Recent stays on this device."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set pinHelp = pinHelp.concat([["Your devices", "Signed in, your pins go to your other devices. A pin of one of your own texts stays on this one."]]) %}{% endif %}
+  {{ you.help("pinned-help", "How pins work", pinHelp, "pinned-about", "tags-pins-and-favorites") }}
+</div>
+<script type="module" src="/assets/js/pages/pinned-page.js?v={{ cssVersion }}"></script>

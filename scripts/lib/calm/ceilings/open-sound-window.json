@@ -1,0 +1,13 @@
+{
+  "opens": "the Sound window of your picture's menu",
+  "page": "/privacy/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 13, "first": 7, "screens": 0.5, "wrapped": 0, "counts": 0, "twice": 0, "depth": 2, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 13, "first": 7, "screens": 0.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 2, "layers": 2 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 13, "first": 7, "screens": 0.5, "wrapped": 0, "counts": 0, "twice": 0, "depth": 2, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 13, "first": 7, "screens": 0.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 2, "layers": 2 }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "slug": "hamlet-act-3-scene-1",
+  "kind": "play",
+  "title": "Hamlet, Act III, Scene I",
+  "play": "Hamlet",
+  "scene": "Act III, Scene I",
+  "author": "William Shakespeare",
+  "year": "1600",
+  "yearNum": 1600,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "hamlet",
+  "sourceTitle": "Hamlet",
+  "sourceRef": "Standard Ebooks, william-shakespeare_hamlet, text/act-3.xhtml#scene-3-1, commit e13e4139f9aa",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/hamlet",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-02-16",
+  "home": "/plays/hamlet-act-3-scene-1/",
+  "wordCount": 1585,
+  "chapterCount": 1,
+  "paragraphCount": 55,
+  "charCount": 8628,
+  "speakers": [
+    "GUILDENSTERN",
+    "HAMLET",
+    "KING",
+    "OPHELIA",
+    "POLONIUS",
+    "QUEEN",
+    "ROSENCRANTZ"
+  ],
+  "check": {
+    "sourceWords": 1583,
+    "bookWords": 1583,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "3a29b21e45efcedf"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "A room in the castle."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter King, Queen, Polonius, Ophelia, Rosencrantz, and Guildenstern.]"
+        },
+        {
+          "id": "p2",
+          "text": "KING. And can you, by no drift of circumstance,\nGet from him why he puts on this confusion,\nGrating so harshly all his days of quiet\nWith turbulent and dangerous lunacy?"
+        },
+        {
+          "id": "p3",
+          "text": "ROSENCRANTZ. He does confess he feels himself distracted;\nBut from what cause he will by no means speak."
+        },
+        {
+          "id": "p4",
+          "text": "GUILDENSTERN. Nor do we find him forward to be sounded,\nBut, with a crafty madness, keeps aloof,\nWhen we would bring him on to some confession\nOf his true state."
+        },
+        {
+          "id": "p5",
+          "text": "QUEEN. Did he receive you well?"
+        },
+        {
+          "id": "p6",
+          "text": "ROSENCRANTZ. Most like a gentleman."
+        },
+        {
+          "id": "p7",
+          "text": "GUILDENSTERN. But with much forcing of his disposition."
+        },
+        {
+          "id": "p8",
+          "text": "ROSENCRANTZ. Niggard of question; but, of our demands,\nMost free in his reply."
+        },
+        {
+          "id": "p9",
+          "text": "QUEEN. Did you assay him\nTo any pastime?"
+        },
+        {
+          "id": "p10",
+          "text": "ROSENCRANTZ. Madam, it so fell out, that certain players\nWe o’er-raught on the way: of these we told him;\nAnd there did seem in him a kind of joy\nTo hear of it: they are about the court,\nAnd, as I think, they have already order\nThis night to play before him."
+        },
+        {
+          "id": "p11",
+          "text": "POLONIUS. ’Tis most true:\nAnd he beseech’d me to entreat your majesties\nTo hear and see the matter."
+        },
+        {
+          "id": "p12",
+          "text": "KING. With all my heart; and it doth much content me\nTo hear him so inclined.\nGood gentlemen, give him a further edge,\nAnd drive his purpose on to these delights."
+        },
+        {
+          "id": "p13",
+          "text": "ROSENCRANTZ. We shall, my lord. [Exeunt Rosencrantz and Guildenstern.]"
+        },
+        {
+          "id": "p14",
+          "text": "KING. Sweet Gertrude, leave us too;\nFor we have closely sent for Hamlet hither,\nThat he, as ’twere by accident, may here\nAffront Ophelia:\nHer father and myself, lawful espials,\nWill so bestow ourselves that, seeing, unseen,\nWe may of their encounter frankly judge,\nAnd gather by him, as he is behaved,\nIf’t be the affliction of his love or no\nThat thus he suffers for."
+        },
+        {
+          "id": "p15",
+          "text": "QUEEN. I shall obey you.\nAnd for your part, Ophelia, I do wish\nThat your good beauties be the happy cause\nOf Hamlet’s wildness: so shall I hope your virtues\nWill bring him to his wonted way again,\nTo both your honours."
+        },
+        {
+          "id": "p16",
+          "text": "OPHELIA. Madam, I wish it may. [Exit Queen.]"
+        },
+        {
+          "id": "p17",
+          "text": "POLONIUS. Ophelia, walk you here. Gracious, so please you,\nWe will bestow ourselves. [To Ophelia.] Read on this book;\nThat show of such an exercise may colour\nYour loneliness. We are oft to blame in this—\n’Tis too much proved—that with devotion’s visage\nAnd pious action we do sugar o’er\nThe devil himself."
+        },
+        {
+          "id": "p18",
+          "text": "KING. [Aside.] O, ’tis too true!\nHow smart a lash that speech doth give my conscience!\nThe harlot’s cheek, beautied with plastering art,\nIs not more ugly to the thing that helps it\nThan is my deed to my most painted word:\nO heavy burthen!"
+        },
+        {
+          "id": "p19",
+          "text": "POLONIUS. I hear him coming: let’s withdraw, my lord. [Exeunt King and Polonius.]"
+        },
+        {
+          "id": "p20",
+          "text": "[Enter Hamlet.]"
+        },
+        {
+          "id": "p21",
+          "text": "HAMLET. To be, or not to be: that is the question:\nWhether ’tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles,\nAnd by opposing end them? To die: to sleep;\nNo more; and by a sleep to say we end\nThe heart-ache and the thousand natural shocks\nThat flesh is heir to, ’tis a consummation\nDevoutly to be wish’d. To die, to sleep;\nTo sleep: perchance to dream: ay, there’s the rub;\nFor in that sleep of death what dreams may come"
+        },
+        {
+          "id": "p22",
+          "text": "When we have shuffled off this mortal coil,\nMust give us pause: there’s the respect\nThat makes calamity of so long life;\nFor who would bear the whips and scorns of time,\nThe oppressor’s wrong, the proud man’s contumely,\nThe pangs of despised love, the law’s delay,\nThe insolence of office and the spurns\nThat patient merit of the unworthy takes,\nWhen he himself might his quietus make\nWith a bare bodkin? who would fardels bear,\nTo grunt and sweat under a weary life,\nBut that the dread of something after death,"
+        },
+        {
+          "id": "p23",
+          "text": "The undiscover’d country from whose bourn\nNo traveller returns, puzzles the will\nAnd makes us rather bear those ills we have\nThan fly to others that we know not of?\nThus conscience does make cowards of us all;\nAnd thus the native hue of resolution\nIs sicklied o’er with the pale cast of thought,\nAnd enterprises of great pitch and moment\nWith this regard their currents turn awry,\nAnd lose the name of action.—Soft you now!\nThe fair Ophelia! Nymph, in thy orisons\nBe all my sins remember’d."
+        },
+        {
+          "id": "p24",
+          "text": "OPHELIA. Good my lord,\nHow does your honour for this many a day?"
+        },
+        {
+          "id": "p25",
+          "text": "HAMLET. I humbly thank you; well, well, well."
+        },
+        {
+          "id": "p26",
+          "text": "OPHELIA. My lord, I have remembrances of yours,\nThat I have longed long to re-deliver;\nI pray you, now receive them."
+        },
+        {
+          "id": "p27",
+          "text": "HAMLET. No, not I;\nI never gave you aught."
+        },
+        {
+          "id": "p28",
+          "text": "OPHELIA. My honour’d lord, you know right well you did;\nAnd, with them, words of so sweet breath composed\nAs made the things more rich: their perfume lost,\nTake these again; for to the noble mind\nRich gifts wax poor when givers prove unkind.\nThere, my lord."
+        },
+        {
+          "id": "p29",
+          "text": "HAMLET. Ha, ha! are you honest?"
+        },
+        {
+          "id": "p30",
+          "text": "OPHELIA. My lord?"
+        },
+        {
+          "id": "p31",
+          "text": "HAMLET. Are you fair?"
+        },
+        {
+          "id": "p32",
+          "text": "OPHELIA. What means your lordship?"
+        },
+        {
+          "id": "p33",
+          "text": "HAMLET. That if you be honest and fair, your honesty should admit no discourse to your beauty."
+        },
+        {
+          "id": "p34",
+          "text": "OPHELIA. Could beauty, my lord, have better commerce than with honesty?"
+        },
+        {
+          "id": "p35",
+          "text": "HAMLET. Ay, truly; for the power of beauty will sooner transform honesty from what it is to a bawd than the force of honesty can translate beauty into his likeness: this was sometime a paradox, but now the time gives it proof. I did love you once."
+        },
+        {
+          "id": "p36",
+          "text": "OPHELIA. Indeed, my lord, you made me believe so."
+        },
+        {
+          "id": "p37",
+          "text": "HAMLET. You should not have believed me; for virtue cannot so inoculate our old stock but we shall relish of it: I loved you not."
+        },
+        {
+          "id": "p38",
+          "text": "OPHELIA. I was the more deceived."
+        },
+        {
+          "id": "p39",
+          "text": "HAMLET. Get thee to a nunnery: why wouldst thou be a breeder of sinners? I am myself indifferent honest; but yet I could accuse me of such things that it were better my mother had not borne me: I am very proud, revengeful, ambitious, with more offences at my beck than I have thoughts to put them in, imagination to give them shape, or time to act them in. What should such fellows as I do crawling between earth and heaven? We are arrant knaves, all; believe none of us. Go thy ways to a nunnery."
+        },
+        {
+          "id": "p40",
+          "text": "Where’s your father?"
+        },
+        {
+          "id": "p41",
+          "text": "OPHELIA. At home, my lord."
+        },
+        {
+          "id": "p42",
+          "text": "HAMLET. Let the doors be shut upon him, that he may play the fool nowhere but in’s own house. Farewell."
+        },
+        {
+          "id": "p43",
+          "text": "OPHELIA. O, help him, you sweet heavens!"
+        },
+        {
+          "id": "p44",
+          "text": "HAMLET. If thou dost marry, I’ll give thee this plague for thy dowry: be thou as chaste as ice, as pure as snow, thou shalt not escape calumny. Get thee to a nunnery, go: farewell. Or, if thou wilt needs marry, marry a fool; for wise men know well enough what monsters you make of them. To a nunnery, go, and quickly too. Farewell."
+        },
+        {
+          "id": "p45",
+          "text": "OPHELIA. O heavenly powers, restore him!"
+        },
+        {
+          "id": "p46",
+          "text": "HAMLET. I have heard of your paintings too, well enough; God has given you one face, and you make yourselves another: you jig, you amble, and you lisp, and nick-name God’s creatures, and make your wantonness your ignorance. Go to, I’ll no more on’t; it hath made me mad. I say, we will have no more marriages: those that are married already, all but one, shall live; the rest shall keep as they are. To a nunnery, go. [Exit.]"
+        },
+        {
+          "id": "p47",
+          "text": "OPHELIA. O, what a noble mind is here o’erthrown!\nThe courtier’s, soldier’s, scholar’s, eye, tongue, sword;\nThe expectancy and rose of the fair state,\nThe glass of fashion and the mould of form,\nThe observed of all observers, quite, quite down!\nAnd I, of ladies most deject and wretched,"
+        },
+        {
+          "id": "p48",
+          "text": "That suck’d the honey of his music vows,\nNow see that noble and most sovereign reason,\nLike sweet bells jangled, out of tune and harsh;\nThat unmatch’d form and feature of blown youth\nBlasted with ecstasy: O, woe is me,\nTo have seen what I have seen, see what I see!"
+        },
+        {
+          "id": "p49",
+          "text": "[Reenter King and Polonius.]"
+        },
+        {
+          "id": "p50",
+          "text": "KING. Love! his affections do not that way tend;\nNor what he spake, though it lack’d form a little,\nWas not like madness. There’s something in his soul,\nO’er which his melancholy sits on brood;\nAnd I do doubt the hatch and the disclose\nWill be some danger: which for to prevent,\nI have in quick determination"
+        },
+        {
+          "id": "p51",
+          "text": "Thus set it down: he shall with speed to England,\nFor the demand of our neglected tribute:\nHaply the seas and countries different\nWith variable objects shall expel\nThis something-settled matter in his heart,\nWhereon his brains still beating puts him thus\nFrom fashion of himself. What think you on’t?"
+        },
+        {
+          "id": "p52",
+          "text": "POLONIUS. It shall do well: but yet do I believe\nThe origin and commencement of his grief\nSprung from neglected love. How now, Ophelia!\nYou need not tell us what Lord Hamlet said;\nWe heard it all. My lord, do as you please;\nBut, if you hold it fit, after the play"
+        },
+        {
+          "id": "p53",
+          "text": "Let his queen mother all alone entreat him\nTo show his grief: let her be round with him;\nAnd I’ll be placed, so please you, in the ear\nOf all their conference. If she find him not,\nTo England send him, or confine him where\nYour wisdom best shall think."
+        },
+        {
+          "id": "p54",
+          "text": "KING. It shall be so:\nMadness in great ones must not unwatch’d go. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

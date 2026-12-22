@@ -1,0 +1,211 @@
+.custom-form{display:flex;flex-direction:column;gap:var(--space-3);max-width:720px;margin-bottom:var(--space-5)}
+.custom-form__row{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.custom-form__row > *{flex:1}
+/* A text someone sent as a file (release 12): three buttons, the first
+   on a line of its own, so no label is cut off or wraps. */
+.custom-form__row[data-sent] > #paste-save{flex:1 1 100%}
+.custom-form__notice{margin:0;padding:var(--space-2) var(--space-3);background:transparent;border:1px solid var(--rule);border-left:2px solid var(--fg-0);color:var(--fg-1);font-size:var(--fs-200)}
+.uploader[data-busy="true"]{opacity:.7;pointer-events:none}
+
+/* Import preview: what the OCR cleanup changed, and the off-switch.
+   Same visual language as .custom-form__notice -- it is the same kind
+   of thing, a note about the file that was just read. */
+.ocr-panel{margin:0;padding:var(--space-2) var(--space-3);background:transparent;border:1px solid var(--rule);border-left:2px solid var(--fg-0);color:var(--fg-1);font-size:var(--fs-200)}
+.ocr-panel__lead{margin:0 0 var(--space-1)}
+.ocr-panel__list{margin:0 0 var(--space-2);padding-left:1.2em;list-style:disc}
+.ocr-panel__list li{margin:0}
+.ocr-panel__n{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.ocr-panel__toggle{display:flex;align-items:center;gap:var(--space-2);cursor:pointer}
+.ocr-panel__hint{margin:var(--space-1) 0 0;color:var(--fg-2)}
+
+/* Adding a text (November 2026): the status line, the preview of what
+   will be typed, the chapter adjustments and the saved panel. */
+.custom-form__heading{margin:0;font-size:var(--fs-500)}
+.uploader[data-busy="true"] .uploader__box{opacity:.6}
+/* One line, always there: filling it moves nothing below it. */
+.import-status{display:flex;align-items:center;gap:var(--space-2);min-height:1.6em;margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.import-status[data-kind="bad"]{color:var(--bad)}
+.import-status[data-kind="bad"] .import-status__text::before,.import-status[data-kind="warn"] .import-status__text::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;border-radius:50%;background:currentColor;vertical-align:.1em}
+.import-status__bar{flex:0 0 7rem;height:.5rem;accent-color:var(--fg-0)}
+.import-status__bar[hidden]{display:none}
+.import-status__text{min-width:0}
+
+.preview{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:var(--bg-1);border-radius:var(--radius)}
+.preview[hidden]{display:none}
+.preview__heading{margin:0;font-size:var(--fs-400)}
+.preview__stats{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.preview__chapters-line{margin:0;font-size:var(--fs-200)}
+.preview__view{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.preview__pick-label{flex:1 1 12rem;min-width:0}
+.preview__pick{width:100%}
+/* A fixed height, not a maximum: the text changes as the box is
+   edited, and the controls under it must not move when it does. */
+.preview__text{height:15rem;overflow-y:auto;padding:var(--space-2) var(--space-3);background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius-sm);font-family:var(--font-reading, var(--font-serif));line-height:1.55;overflow-wrap:anywhere}
+.preview__text p{margin:0 0 .7em;max-width:none}
+.preview__text p:last-child{margin-bottom:0}
+/* A text of verse or code keeps its lines and its indentation (release 10); code is set in the site's code face. */
+.preview__text:is([data-kind="verse"],[data-kind="code"]) p{white-space:pre-wrap}
+.preview__text[data-kind="code"]{font-family:var(--font-mono);font-size:var(--fs-200)}
+.preview__kind{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.preview__kind-note{margin:0;color:var(--fg-2);font-size:var(--fs-200);flex:1 1 16rem;min-width:0}
+.preview__more{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.preview__adjust,.preview__changes{font-size:var(--fs-200)}
+/* list-item, not flex: a flex summary loses its disclosure triangle. */
+.preview__adjust summary,.preview__changes summary{cursor:pointer;display:list-item;min-height:44px;padding:.75rem 0;line-height:1.3;box-sizing:border-box}
+.preview__adjust[hidden]{display:none}
+.preview__changes[hidden]{display:none}
+.preview__adjust-body{display:flex;flex-direction:column;gap:var(--space-2);padding-top:var(--space-1)}
+.preview__option{display:flex;align-items:flex-start;gap:.5rem;min-height:44px;align-items:center}
+.preview__option[hidden]{display:none}
+.preview__hint{margin:0;color:var(--fg-2)}
+.preview__chapter-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:20rem;overflow-y:auto}
+.preview__chapter-list[hidden]{display:none}
+.preview__chapter{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:0 .4rem}
+.preview__chapter input[type="checkbox"]{justify-self:center;width:20px;height:20px}
+.preview__chapter-title{min-height:40px;padding:.3rem .5rem;font-size:var(--fs-200)}
+.preview__chapter-title:disabled{opacity:.55;text-decoration:line-through}
+.preview__chapter-meta{grid-column:2;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.preview__change-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:.25rem}
+.preview__change-list .is-warn{color:var(--bad)}
+.preview__n{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.preview__eg{color:var(--fg-2)}
+
+.import-done{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-left:2px solid var(--fg-0);background:var(--bg-1);border-radius:var(--radius)}
+.import-done[hidden]{display:none}
+/* Edit one chapter at a time (release 11c): the chooser is as wide as the form, and a title too long for it is told in full beneath. */
+.edit-which[hidden]{display:none}
+.edit-which select{field-sizing:fixed;width:100%;max-width:100%}
+.edit-which__title{margin:0;font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+.edit-which__title[hidden]{display:none}
+/* Edit (release 8): Add a text opened on a saved text has no Clear; Cancel is its way out. */
+html[data-text-edit] #import-clear{display:none}
+.import-done:focus{outline:none}
+.import-done:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.import-done__lead{margin:0}
+.import-done__ways{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+
+/* Your word lists (pages/word-lists-ui.js): the form, as the one for a
+   text, and each list as a saved text's card. */
+.word-lists{max-width:720px;margin:var(--space-6) 0 var(--space-5)}
+.word-lists__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
+.word-lists__head h2{margin:0;font-size:var(--fs-500)}
+.word-lists__form{display:flex;flex-direction:column;gap:var(--space-3)}
+.word-lists__heading{margin:0;font-size:var(--fs-400)}
+.word-lists__box{width:100%;min-height:8rem;resize:vertical;font-family:var(--font-sans);line-height:1.5}
+.word-lists__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.word-lists__choices{display:grid;gap:var(--space-3);grid-template-columns:1fr}
+@media (min-width:640px){.word-lists__choices{grid-template-columns:1fr 1fr}}
+.word-lists__choices select{width:100%}
+.word-lists__error{margin:0;color:var(--bad);font-size:var(--fs-200)}
+.word-list .saved-item__actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.word-list__sample{margin:0;color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
+
+/* Your texts opens on your texts (release 482): the two views, the one
+   line of controls, and where you left off. All of them are one column
+   as wide as the form and the word lists. */
+.texts-views{margin:var(--space-3) 0 var(--space-4)}
+.texts-view[hidden],.texts-views[hidden]{display:none}
+.word-lists[hidden]{display:none}
+.texts-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);max-width:720px}
+.texts-bar .btn{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;min-height:44px}
+.texts-bar .btn .icon{width:18px;height:18px}
+.texts-bar__export[hidden]{display:none}
+.left-off{display:flex;flex-direction:column;gap:var(--space-2);max-width:720px;margin-top:var(--space-4);padding:var(--space-3);background:var(--bg-1);border-radius:var(--radius)}
+.left-off[hidden]{display:none}
+.left-off__label{margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.left-off__title{margin:0;font-weight:600;font-size:var(--fs-400);line-height:1.3;overflow-wrap:anywhere}
+.left-off__bar{height:.35rem;border-radius:var(--radius-pill);background:var(--bg-3);overflow:hidden}
+.left-off__bar span{display:block;height:100%;width:0;background:var(--fg-0);border-radius:inherit}
+.left-off__row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
+.left-off__line{flex:1 1 11rem;min-width:0;margin:0;color:var(--fg-1);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.left-off__go{flex:0 0 auto;margin-left:auto}
+/* A PDF of pictures: the question before the text reader is fetched, and
+   how far it has got (pages/texts-add-boot.js, engine/scan-read.js). The
+   same quiet rule as the notice above, and it wraps rather than cuts. */
+.scan-ask{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:var(--space-2) var(--space-3);border:1px solid var(--rule);border-left:2px solid var(--fg-0);color:var(--fg-1);font-size:var(--fs-200)}
+.scan-ask[hidden]{display:none}
+.scan-ask__text{margin:0;overflow-wrap:anywhere}
+.scan-ask__bar{width:100%;max-width:24rem;height:.5rem;accent-color:var(--fg-0)}
+.scan-ask__bar[hidden]{display:none}
+.scan-ask__row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.scan-ask__row .btn[hidden]{display:none}
+.preview__scan-note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.preview__scan-note[hidden]{display:none}
+.import-status__link{flex:0 0 auto;font-size:var(--fs-200)}
+.import-status__link[hidden]{display:none}
+.left-off__titlelink{display:inline-flex;align-items:center;min-height:var(--tap-target);color:inherit;text-decoration:none}
+.left-off__titlelink:hover{text-decoration:underline}
+.left-off__titlelink:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+
+/* Remove and put back (release 488): the message with Undo that stays
+   until the next action, the link under the list, and the view of
+   removed texts. Every title and message wraps; nothing is cut. */
+.removed-note-host{max-width:720px}
+.removed-note-host:empty{display:block;height:0}
+.removed-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);margin-bottom:var(--space-3);padding:var(--space-3);background:var(--bg-1);border-left:2px solid var(--fg-0);border-radius:var(--radius)}
+.removed-note__text{flex:1 1 11rem;min-width:0;margin:0;overflow-wrap:anywhere;color:var(--fg-0)}
+.removed-note .btn{flex:0 0 auto;min-height:44px}
+.removed-link{max-width:720px;margin:var(--space-3) 0 0}
+.removed-link[hidden]{display:none}
+.removed-link a,.removed-back a{display:inline-flex;align-items:center;gap:.25rem;min-height:var(--tap-target);color:var(--fg-1)}
+.removed-back a .icon{width:18px;height:18px}
+.removed-view{max-width:720px}
+.removed-view[hidden]{display:none}
+.removed-back{margin:var(--space-3) 0 0}
+.removed-title{margin:var(--space-2) 0 var(--space-1);font-size:var(--fs-500)}
+.removed-title:focus{outline:none}
+.removed-title:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.removed-lead{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300)}
+.removed-row__when{margin:0;color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
+.removed-row__ways{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:.2rem}
+.removed-empty{margin:0;color:var(--fg-1)}
+
+/* Find and file (release 7): search, the order and the folder join the
+   one line of controls, from four texts on and once a folder exists.
+   Nothing here is drawn for a person with fewer texts and no folder.
+   Every name and sentence wraps; none is cut. */
+.texts-find{position:relative;display:flex;align-items:center;flex:1 1 9rem;min-width:0}
+.texts-find[hidden]{display:none}
+.texts-find > .icon{position:absolute;left:.8rem;width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.texts-find .texts-find__field{width:100%;min-width:0;min-height:44px;padding-left:2.6rem;box-sizing:border-box}
+.texts-find .texts-find__field::-webkit-search-cancel-button,.texts-find .texts-find__field::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.texts-pop{position:relative;display:inline-flex;min-width:0;flex:0 1 auto}
+.texts-pop[hidden]{display:none}
+.texts-pop__btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:44px;max-width:100%;padding-inline:var(--space-3);white-space:nowrap}
+.texts-pop__text{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.texts-pop__chev{display:inline-flex;flex:none;color:var(--fg-2)}
+.texts-pop__chev .icon{width:16px;height:16px}
+/* From 640 px the menu drops beside its button; below it, it rises from the bottom as every More menu does (components/test-bar.css). */
+@media (min-width:640px){
+  .texts-pop__menu{right:auto;left:0;max-height:min(70vh,28rem)}
+  .texts-pop--order .texts-pop__menu{right:0;left:auto}
+}
+.texts-pop__menu .more-menu__item{white-space:normal;overflow-wrap:anywhere}
+.texts-pop__menu .more-menu__item[role="menuitem"]{color:var(--fg-1)}
+.texts-pop__count{flex:none;color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.texts-pop__label{padding:.5rem .75rem .25rem;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.texts-pop__group + .texts-pop__group{margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
+.texts-found-row{display:flex;align-items:center;gap:var(--space-2);max-width:720px}
+.texts-found{flex:1 1 auto;min-width:0;margin:0;color:var(--fg-1);font-size:var(--fs-300);overflow-wrap:anywhere}
+.texts-found:not(:empty){margin-top:var(--space-2)}
+.texts-found__clear{flex:0 0 auto;min-height:44px;margin-top:var(--space-2)}
+.texts-found__clear[hidden]{display:none}
+.texts-folder-rename{max-width:720px;margin:var(--space-3) 0 0}
+.texts-folder-rename[hidden]{display:none}
+.saved-item__folder{color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
+.saved-item__found{display:block;margin-top:.15rem;color:var(--fg-1);font-size:var(--fs-200);line-height:1.45;overflow-wrap:anywhere}
+.saved-item__where{color:var(--fg-2);font-weight:var(--fw-medium)}
+.saved-item__mark{padding:0 .1em;border-radius:2px;background:var(--bg-3);color:inherit}
+/* A computer: the folder is its own pop-up, and the order's menu is the order alone. */
+@media (min-width:600px){
+  .texts-pop--order [data-group="folder"],.texts-pop--order .texts-pop__label{display:none}
+  .texts-found--folder{display:none}
+}
+/* A phone: the folder moves into the order's menu as a second group, so
+   the line stays Search, the order and Add. Export all takes the next
+   line when it does not fit beside them. */
+@media (max-width:599.98px){
+  .texts-bar[data-find="true"],.texts-bar[data-folders="true"]{flex-wrap:wrap}
+  .texts-bar[data-find="true"] .texts-pop--folder{display:none}
+  .texts-find{flex:1 1 5rem}
+}

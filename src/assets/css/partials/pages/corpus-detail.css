@@ -1,0 +1,162 @@
+/* Per-item pages: /quotes/<id>/, /idioms/<id>/, /parables/<id>/,
+   /poetry/<id>/ (the owner's request of 1 November 2026: cleaner and
+   more minimal). One piece of public-domain text in a centered column:
+   its title, a quiet line under it, the text in the reading face, one
+   Type button and one More, and the pieces either side. No rules, no boxes. The book page (library.css) is set the
+   same way.
+
+   A quote and an idiom are their own title (.corpus-page__title--text),
+   set in the reading face, so they are printed once. */
+
+.corpus-page{max-width:42rem;margin:0 auto var(--space-8);text-align:center}
+/* Every paragraph here takes its width from its own rule, in em or rem.
+   The site's default for a paragraph is 68ch, and a ch is the width of
+   the zero in whatever font is drawing: narrower in the stand-in that
+   shows first, so a paragraph capped in ch widened when the fonts
+   arrived, and the text in it moved or rewrapped (layout.css explains
+   the same for headings). */
+.corpus-page__text p,.poem-line,.corpus-page__done{max-width:none}
+
+.corpus-page__head{margin:0 0 var(--space-6)}
+/* The cover of a book or story, or the picture of a parable, above its
+   title (partials/cover.njk): small, its box fixed by its width and
+   height so the title under it never moves, and one quiet line under
+   it naming the artist. A cover is 120 by 180; a parable's picture
+   keeps its own shape, at most 200 on its longer side. The book page
+   (library.css) is in the same bundle. */
+.item-cover{margin:0 auto var(--space-4);max-width:100%}
+.item-cover img{display:block;margin:0 auto;max-width:100%;height:auto}
+.item-cover--book img{width:120px;height:180px;border-radius:var(--radius-sm);background:var(--bg-1);box-shadow:var(--shadow-1)}
+.item-cover__credit{max-width:24rem;margin:var(--space-2) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+/* Widths in em, not ch: see layout.css. */
+.corpus-page__title{
+  max-width:15.83em;margin:0 auto var(--space-3);
+  font-size:var(--fs-700);line-height:1.15;
+}
+.corpus-page__title--text{
+  max-width:none;
+  font-family:var(--font-reading);font-weight:var(--fw-regular);
+  font-size:var(--fs-700);line-height:1.35;letter-spacing:0;
+  text-wrap:balance;
+}
+.corpus-page--quote .corpus-page__title--text::before{content:"\201C"}
+.corpus-page--quote .corpus-page__title--text::after{content:"\201D"}
+.corpus-page__byline{
+  max-width:32.8em;margin:0 auto;
+  font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);
+}
+.corpus-page__meaning{
+  max-width:32.8em;margin:0 auto var(--space-3);
+  font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.55;color:var(--fg-1);
+}
+
+/* The text. A poem is a block of lines centered on the page and read
+   from its left edge; a parable is a column of prose. */
+.corpus-page__text{
+  margin:0 auto var(--space-6);text-align:left;
+  font-family:var(--font-reading);font-size:var(--fs-500);line-height:1.65;color:var(--fg-0);
+}
+.corpus-page__text p{margin:0}
+.corpus-page__text--parable{max-width:34rem}
+/* One <p> per source line, so the line breaks are structural rather
+   than a lucky consequence of the column width. A blank source line
+   becomes an empty line with the same height: the stanza break. */
+.corpus-page__text--poem{width:fit-content;max-width:100%}
+.poem-line{margin:0;white-space:pre-wrap;font-family:var(--font-reading);font-size:var(--fs-500);line-height:1.6}
+.poem-line--break{height:.9em;line-height:.9em}
+/* The moral closes the parable: centered and italic, as the practice
+   page sets it (typing-surface.css, .tt-text[data-kind="parable"]). */
+.corpus-page__moral{
+  max-width:32em;margin:0 auto var(--space-6);
+  font-family:var(--font-reading);font-style:italic;font-size:var(--fs-500);line-height:1.5;color:var(--fg-1);
+}
+/* Where a moral is not the text's own edition's, the line under it
+   says whose it is, set as quietly as the source line under the title. */
+.corpus-page__moral:has(+ .corpus-page__moral-credit){margin-bottom:var(--space-2)}
+.corpus-page__moral-credit{
+  max-width:32.8em;margin:0 auto var(--space-6);
+  font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);
+}
+
+/* Type this and Read, and one More (plans/quiet.md, section 7, answer 7).
+   The menu is .more-menu (components/test-bar.css): it drops from the
+   button on a computer and rises from the bottom on a phone. */
+.corpus-page__actions{
+  display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:var(--space-2);
+}
+.corpus-page__actions .menu-anchor{position:relative;display:inline-flex}
+/* Type this and Read: two buttons of one width (as a book's page has
+   Continue and Read, pages/library.css). */
+.corpus-page__go{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);flex:1 1 auto;max-width:24rem;white-space:nowrap}
+.corpus-page__go .btn{justify-content:center}
+.corpus-page__go .btn .icon{width:18px;height:18px}
+.corpus-page__actions .more-menu{text-align:left}
+/* Favorite and the rating (marks-ui.js wires them), as the reader's More
+   draws them (pages/reader.css): Favorite is a row, and the five stars
+   sit under it, in from the icon's edge. */
+.corpus-page__actions .quote-marks{display:flex;flex-wrap:wrap;margin:0}
+.corpus-page__actions .quote-marks__fav{flex:1 1 100%}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"]{background:transparent;color:var(--fg-0)}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"] .more-menu__icon{color:var(--accent)}
+.corpus-page__actions .quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
+.corpus-page__actions .quote-marks__stars{padding-left:calc(.75rem + 18px + .7rem - 12px)}
+.corpus-page__actions .quote-marks__note{flex-basis:100%;padding:0 .75rem .5rem;text-align:left}
+
+/* Previous and next, as plain links, with the marks between them as a
+   quiet line in a cell of its own, so showing it moves nothing. */
+.corpus-page__nav{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-3);
+  margin-top:var(--space-8);
+  font-family:var(--font-sans);font-size:var(--fs-200);
+}
+.corpus-page__prev{grid-column:1;justify-self:start}
+.corpus-page__done{grid-column:2}
+/* The typed mark and the read mark, side by side, or one above the
+   other where the row is narrow. */
+.corpus-page__states{grid-column:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:var(--space-3)}
+.corpus-page__next{grid-column:3;justify-self:end}
+.corpus-page__nav a{
+  display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding:0 .5rem;
+  border-radius:var(--radius);color:var(--fg-2);text-decoration:none;font-weight:var(--fw-medium);
+}
+.corpus-page__prev a{padding-left:.25rem}
+.corpus-page__next a{padding-right:.25rem}
+.corpus-page__nav a .icon{width:16px;height:16px}
+.corpus-page__nav a:hover{background:var(--bg-1);color:var(--fg-0)}
+/* `hidden` is said out loud: the display rule below is an author rule
+   of the same specificity as the UA's [hidden], and would win. */
+.corpus-page__done[hidden]{display:none}
+.corpus-page__done{
+  display:inline-flex;align-items:center;gap:.35rem;margin:0;
+  color:var(--fg-2);white-space:nowrap;
+}
+.corpus-page__done > .icon{width:16px;height:16px}
+
+@media (max-width:600px){
+  .corpus-page__title,.corpus-page__title--text{font-size:var(--fs-600)}
+  .corpus-page__text,.poem-line,.corpus-page__moral{font-size:var(--fs-400)}
+  .corpus-page__nav{margin-top:var(--space-7)}
+  /* The marks take a row of their own under Previous and Next, which
+     keep the row above to themselves, so a mark never pushes Next off
+     the screen. */
+  .corpus-page__nav{grid-template-columns:1fr 1fr;row-gap:0}
+  .corpus-page__next{grid-column:2}
+  .corpus-page__states{grid-column:1 / -1;grid-row:2;flex-direction:column;row-gap:0}
+}
+
+/* A piece's page, the Apple way (plans/apple-sitewide.md, "Every page",
+   family C; the board's artboard C2), as a book's page is (library.css):
+   the kind in small type, the title large and bold, who and when, the
+   piece itself, Start typing and Read as two buttons of one width, Your
+   typing, then the pieces either side, quietly. */
+.ap-head .corpus-page__title:not(.corpus-page__title--text){
+  font-family:var(--font-display);font-size:clamp(2.25rem,1.2rem + 2.6vw,3.5rem);font-weight:var(--fw-bold);
+  line-height:1.05;letter-spacing:-.02em;text-wrap:balance;
+}
+.corpus-page__go.ap-pair{max-width:28rem}
+@media (max-width:600px){
+  .ap-head .corpus-page__title:not(.corpus-page__title--text){font-size:var(--fs-700);line-height:1.1}
+  .corpus-page__actions{flex-wrap:nowrap}
+}
+/* The poet's name and the source are controls of their own: a full 44 px. */
+.ap-head .corpus-page__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target)}

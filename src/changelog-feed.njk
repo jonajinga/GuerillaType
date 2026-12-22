@@ -1,0 +1,33 @@
+---
+permalink: /changelog/feed.xml
+eleventyExcludeFromCollections: true
+eleventyImport:
+  collections: ["whatsNew"]
+---
+{#- The feed of What's new (release 42, plans/board.md), RSS 2.0: one
+    item per entry of /changelog/, newest first, each linking to its
+    place on the page. The page's head links it (feed: in its front
+    matter). The same entries as the page, in each build. -#}
+{%- set entries = collections.whatsNew -%}
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>{{ "What's new at GuerillaType" | escape }}</title>
+<link>{{ site.url }}/changelog/</link>
+<atom:link href="{{ site.url }}/changelog/feed.xml" rel="self" type="application/rss+xml"/>
+<description>{{ "Every change to GuerillaType that you would notice, newest first." | escape }}</description>
+<language>en-us</language>
+{%- if entries.length %}
+<lastBuildDate>{{ entries[0].date | rfc822 }}</lastBuildDate>
+{%- endif %}
+{%- for e in entries %}
+<item>
+<title>{{ e.data.title | escape }}</title>
+<link>{{ site.url }}/changelog/#{{ e.fileSlug }}</link>
+<guid isPermaLink="true">{{ site.url }}/changelog/#{{ e.fileSlug }}</guid>
+<pubDate>{{ e.date | rfc822 }}</pubDate>
+<description>{{ e.content | whatsNewLines | escape }}</description>
+</item>
+{%- endfor %}
+</channel>
+</rss>

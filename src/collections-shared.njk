@@ -1,0 +1,44 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "A shared collection",
+  description: "A collection of quotes, poems, idioms and parables someone shared with you, to type in order or save.",
+  pageSlug: "collection-shared",
+  permalink: "/collections/shared/",
+  noThirdPartyScripts: true,
+  hidePageHeader: true,
+}
+---
+{#- A shared collection (release 44; plans/boards.md, releases 42 to 45,
+    question 5): the page a collection's Share link opens. The link
+    carries the entries and a name of two words the site chose
+    (engine/collection-items.js, readShare); what each text is called
+    comes from the site's own lists (util/collection-titles.js). Save
+    keeps a copy in your collections that is yours to change; Type in
+    order types the texts one after another, as a saved one does. No
+    account is needed, and the page asks nothing of any server but the
+    site's lists. As /r/ does, it loads no analytics.
+
+    Everything is drawn by pages/collection-shared-boot.js from the
+    address. Until then, and with scripts off, the page says only what
+    it is. -#}
+<div class="section-page shared-collection">
+  <p class="shared-collection__kicker" id="shared-kicker" hidden>A shared collection</p>
+  <header class="page-title ap-title">
+    <h1 class="page-title__heading" id="shared-title" tabindex="-1">A shared collection</h1>
+  </header>
+  <p class="shared-collection__none" id="shared-none" hidden>This link holds no collection I can show. It may have been cut short on its way here: ask for it again.</p>
+  <noscript><p class="shared-collection__none">A shared collection needs JavaScript.</p></noscript>
+  <div class="shared-collection__actions" id="shared-actions" hidden>
+    <button type="button" class="btn btn--primary" id="shared-save">Save</button>
+    <a class="btn" id="shared-type" href="/you/collections/">Type in order</a>
+  </div>
+  <div class="glist" id="shared-body" hidden>
+    <div class="glist__group">
+      <ul class="glist__rows" id="shared-list" aria-labelledby="shared-title"></ul>
+      <p class="glist__footnote" id="shared-note">Save keeps a copy in your collections, yours to change.</p>
+    </div>
+  </div>
+  <p class="glist__footnote" id="shared-status" role="status"></p>
+</div>
+<script type="module" src="/assets/js/pages/collection-shared-boot.js?v={{ cssVersion }}"></script>

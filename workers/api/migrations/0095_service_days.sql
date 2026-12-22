@@ -1,0 +1,12 @@
+-- Service's day board (src/lb/service.ts; src/assets/js/engine/service.js).
+--
+-- No table changes. A day is one more kind of period in service_points:
+-- a row keyed by its UTC date, "2026-12-13" (00:00 to the next 00:00
+-- UTC), beside the week ("2026-W50"), the season ("2026-Q4") and "all".
+-- Each counted run adds to its day's row in the same batch as the others.
+-- The hourly sweep keeps today and yesterday and drops older days.
+--
+-- The one statement below is an index for reading a period's board by
+-- points. It is safe to run twice, and the Worker makes it on first use
+-- as well, so a Worker deployed before this runs answers as it should.
+CREATE INDEX IF NOT EXISTS idx_service_points_period ON service_points(period, pts);

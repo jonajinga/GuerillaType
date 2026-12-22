@@ -1,0 +1,49 @@
+---
+layout: layouts/base.njk
+title: "Highlights and notes"
+description: "Every passage you highlighted and every note you wrote, grouped by text, with search and export."
+permalink: /highlights/
+---
+{#- Every highlight and note in the open profile, across every text (the
+    owner's answer 9 of 7 November 2026: /highlights/, under You). They
+    live in this browser's IndexedDB (highlights/store.js), so the page
+    draws nothing until pages/highlights-boot.js has read them. The
+    count, the groups and the filters' choices all come from the records
+    themselves. -#}
+<div class="hl-page">
+  {%- import "partials/apple.njk" as apple %}
+  {{ apple.title("Highlights and notes", { back: "You", backHref: "/menu/you/" }) }}
+
+  <div class="hl-page__tools" role="search" id="hl-tools" hidden>
+    <div class="hl-page__search">
+      <label for="hl-search" class="visually-hidden">Search your highlights and notes</label>
+      <input type="search" id="hl-search" placeholder="Search your highlights and notes" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="hl-status">
+    </div>
+    <label class="visually-hidden" for="hl-kind">Kind of text</label>
+    <select id="hl-kind"><option value="">Every kind of text</option></select>
+    <label class="visually-hidden" for="hl-style">Style</label>
+    <select id="hl-style">
+      <option value="">Every style</option>
+      <option value="1">Solid line</option>
+      <option value="2">Double line</option>
+      <option value="3">Dotted line</option>
+      <option value="4">Wavy line</option>
+      <option value="note">With a note</option>
+    </select>
+    <label class="visually-hidden" for="hl-order">Order</label>
+    <select id="hl-order">
+      <option value="new">Newest first</option>
+      <option value="read">Reading order</option>
+    </select>
+  </div>
+
+  <p class="hl-page__status" id="hl-status" role="status">Loading your highlights.</p>
+  <div id="hl-list"></div>
+
+  <div class="hl-page__export" id="hl-export" hidden>
+    <button type="button" class="btn btn--small" data-export="md">{% inlineSvg "download" %}<span>Export everything as Markdown</span></button>
+    <button type="button" class="btn btn--small" data-export="txt">{% inlineSvg "download" %}<span>Export everything as plain text</span></button>
+  </div>
+  <noscript><p class="hl-page__empty">This page needs JavaScript to show your highlights.</p></noscript>
+</div>
+<script type="module" src="/assets/js/pages/highlights-boot.js?v={{ cssVersion }}"></script>

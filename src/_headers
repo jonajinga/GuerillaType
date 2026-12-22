@@ -1,0 +1,148 @@
+/*
+  Vary: Accept
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: interest-cohort=(), geolocation=(), microphone=(), camera=()
+  X-Frame-Options: DENY
+
+# Scripts and stylesheets: a year, immutable. Every address the site
+# uses for one carries the build's ?v= (the page's links and the
+# imports inside the scripts, written by scripts/version-js-imports.mjs),
+# so a file at one address never changes, and a new build asks for new
+# addresses. check-site-hygiene (section G) fails the build's check if
+# a page, a script or a stylesheet names one without its ?v=. Before
+# release 433 these were kept five minutes, and a visit after that asked
+# again for every one of a page's hundred or more files.
+/assets/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts + images: rarely change, keep the long cache.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/img/*
+  Cache-Control: public, max-age=31536000, immutable
+# Recorded key sounds. Each name carries a number (mechanical-1.mp3), and
+# a changed file gets the next one, so a file at an address never changes.
+/assets/sounds/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The background sound's recordings (src/assets/audio/, written by
+# scripts/make-bg-audio.mjs). Each name carries a version (rain-1.m4a),
+# and a changed file gets the next one, so a file at an address never
+# changes. The service worker passes them through; this keeps them.
+/assets/audio/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The guide's pictures (src/assets/guide/shots/, written by
+# scripts/guide-shots.mjs). The guide names each with a ?v= of its hash,
+# so an address never holds two files.
+/assets/guide/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Share cards. Built fresh on every deploy into _site/og/**, so they
+# cannot be immutable -- a card's URL never changes but its contents do
+# when the corpus or the card design does. A day is long enough for the
+# scrapers (X, Facebook, Slack) that fetch an image once per link.
+/og/*
+  Cache-Control: public, max-age=86400
+
+# Vendored third-party code for the browser-drawn share card: satori's
+# bundle and HarfBuzz's wasm. Fetched only on a Download PNG click,
+# never on a page visit, and the bundle carries the build's ?v= -- so a
+# day is a cache, not a trap. Not `immutable`: hb.wasm has no version in
+# its name and inherits the bundle's.
+/assets/vendor/satori/*
+  Cache-Control: public, max-age=86400
+/assets/vendor/licenses/*
+  Cache-Control: public, max-age=86400
+
+# D3, Tippy, fflate, PDF.js, anime.js and fireworks-js (scripts/vendor-libs.mjs). Each folder is
+# named for its version and a new version gets a new folder, so a file
+# at one of these addresses never changes: a year, immutable. One rule
+# per folder rather than /assets/vendor/*, because Cloudflare joins the
+# values of every rule that matches and the satori rule above must not
+# meet this one.
+/assets/vendor/d3-7.9.0/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/tippy-6.3.7/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/fflate-0.8.2/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/pdfjs-4.5.136/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/animejs-4.5.0/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/fireworks-2.10.8/*
+  Cache-Control: public, max-age=31536000, immutable
+# The text reader for a scanned PDF (release 513): fetched only when a
+# person asks for it, and kept by the page in a cache of its own.
+/assets/vendor/tesseract-7.0.0/*
+  Cache-Control: public, max-age=31536000, immutable
+# The country flags (scripts/vendor-flags.mjs), one small file a flag,
+# named for flag-icons' version in the same way.
+/assets/vendor/flags-7.6.0/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Data the scripts fetch (lessons, challenges, drills, word lists,
+# corpora). Same rule as the scripts: the fetches carry no ?v=, so a day
+# here let a returning browser run a new build's code on the old build's
+# data. A revalidation is a cheap 304 when nothing changed.
+/data/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Shared results. A /r/ link is one person's run, not a page of this
+# site: it must never turn up in a search result. Note that _headers
+# rules do NOT apply to Pages Function responses, and /r/ is served by
+# functions/r/index.js, which sets the same two headers itself. This
+# block covers the static asset behind it (which the Function fetches
+# through env.ASSETS) and anything that reaches /r/ without the
+# Function -- a preview built before the Function deployed, say.
+/r/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=300
+
+# Short links (functions/s/). The Functions set their own headers
+# (no-store, noindex); this covers the static expired-link page behind
+# them, which the Function serves for a code it does not know.
+/s/*
+  X-Robots-Tag: noindex
+
+# Private progress links (release 73, functions/p/[[code]].js). The
+# Function sets its own headers; this covers the static shell behind it.
+/p/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/*.html
+  Cache-Control: public, max-age=300, must-revalidate
+
+# The list the account Worker reads to tell IndexNow which addresses
+# changed (scripts/indexnow-pages.mjs). Read fresh each time, and never
+# listed by a search engine.
+/indexnow/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+
+# Agent discovery (RFC 8288 Link headers; RFC 9727, section 3): the home
+# page names the API catalog, the guide as the site's documentation, and
+# /llms.txt as its description. Registered relation types only.
+/
+  Link: </.well-known/api-catalog>; rel="api-catalog"
+  Link: </guide/>; rel="service-doc"
+  Link: </llms.txt>; rel="describedby"; type="text/plain"
+
+# The API catalog itself (src/api-catalog.njk), a linkset.
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+
+# The Markdown copy beside every page (scripts/markdown-copies.mjs), for
+# agents that ask for text/markdown. Kept out of search results: the page
+# itself is the one to find. "Vary: Accept" above tells caches that the
+# same address may answer in either form once the edge sends a request
+# with Accept: text/markdown to the copy.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex

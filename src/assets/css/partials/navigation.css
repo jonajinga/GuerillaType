@@ -1,0 +1,883 @@
+/* Navigation: the header, its section panels, the phone menu, the bottom
+   bar and the footer (plans/navigation.md, sections 5 to 8; the owner's
+   decisions of 31 October in plans/app.md). Written in the flat and
+   quiet look: tinted fills instead of borders, the small radius, a faint
+   shadow only under what floats (a panel, the menu), 150 ms fades and
+   slides, and nothing moving when reduced motion is asked for.
+
+   Widths: from 768 px the header holds the sections (Practice, Learn,
+   Library and Play in a row, with Compete where accounts are on, and
+   You at the right, beside Search); below it the bottom bar does, on
+   screens
+   at least 500 px tall (phones in portrait), and the header holds
+   Search and the Menu button (plans/quiet.md, decisions 5 and N6). On
+   shorter screens (landscape phones, 400% zoom), where the bar does not
+   show, the menu lists the sections too. */
+
+/* ---- The header ---- */
+/* Glass (the owner's choice of December 10, 2026: direction B in A's
+   look): the page shows softly through the header and the phone's bar.
+   --glass is set solid for someone who asks for less transparency. */
+:root{--bar-clear:84px;--glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+@media (prefers-reduced-transparency:reduce){:root{--glass:var(--bg-0);--glass-blur:none}}
+.site-header{
+  position:sticky;top:0;z-index:var(--z-header);
+  background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-bottom:1px solid var(--sep);
+}
+.site-header__inner{
+  display:flex;align-items:center;gap:var(--space-4);
+  min-height:56px;min-width:0;
+  /* On the page column's edges (--frame-pad, tokens.css): the mark
+     starts where the page's content starts, at every width. */
+  padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left));
+}
+.site-brand{
+  display:inline-flex;align-items:center;gap:.6rem;flex-shrink:0;
+  /* 44 px each way at every width: where the mark stands alone (32 px,
+     beside the test's controls on a phone), the target's spare width
+     is at its right, and the mark stays on the column's edge. */
+  box-sizing:border-box;min-width:44px;min-height:44px;padding-right:var(--space-1);
+  color:var(--fg-0);text-decoration:none;white-space:nowrap;
+  border-radius:var(--radius);
+}
+.site-brand:hover{color:var(--fg-0)}
+.site-brand__mark{display:block;width:32px;height:32px;object-fit:contain;flex-shrink:0}
+.site-brand__name{font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:1.0625rem;letter-spacing:-.015em;line-height:1}
+/* The name, and from 768 px the owner's line under it ("Power to the
+   typists", the owner's look-round of 15 November 2026): 17 px, 3 px
+   and 12 px, 32 px in all, the mark's height, so the header neither
+   grows nor moves. The line is the muted ink at --fs-100, the smallest
+   size there is. On a phone it is not drawn at all. */
+.site-brand__words{display:flex;flex-direction:column;gap:3px;min-width:0}
+.site-brand__line{display:none}
+@media (min-width:768px){
+  .site-brand__line{display:block;font-family:var(--font-sans);font-weight:var(--fw-regular);font-size:var(--fs-100);letter-spacing:0;line-height:1;color:var(--fg-2)}
+}
+
+/* ---- The section buttons (768 px and wider) ---- */
+.section-nav{display:none}
+.section-nav{margin-inline:auto}
+.section-nav__list{display:flex;align-items:center;gap:0;margin:0;padding:0;list-style:none;border-radius:var(--radius-pill);background:var(--tint)}
+.section-nav__item{position:relative}
+.section-nav__button{
+  position:relative;display:inline-flex;align-items:center;gap:.3rem;
+  height:44px;padding:0 4px;border:0;border-radius:var(--radius-pill);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+/* Plain words, as on the board (the owner, 22 November 2026: "drop
+   the underlines and arrows for those nav header links"): no fill, no
+   arrow, no underline. The pointer on a name, or its panel open, brings
+   it to the full ink; the section that holds this page is in the full
+   ink and semibold, a change of weight as well as of color. A bold
+   word is wider, so each name keeps the room its semibold needs from
+   the first paint (the ::before below), and nothing moves. */
+.section-nav__button:hover,
+.section-nav__button[aria-expanded="true"]{color:var(--fg-0)}
+.section-nav__button[aria-current="true"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
+/* One capsule holds the row; the section this page is in sits on a
+   raised chip, and a name under the pointer or with its panel open on a
+   tint. The button is 44 px; the chip is drawn on the name inside it. */
+.section-nav__label{display:inline-grid;padding:8px 14px;border-radius:var(--radius-pill);transition:background var(--t-fast) var(--ease)}
+.section-nav__button:hover .section-nav__label,
+.section-nav__button[aria-expanded="true"] .section-nav__label{background:var(--tint)}
+.section-nav__button[aria-current="true"] .section-nav__label{background:var(--bg-0);box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 1px var(--sep)}
+.section-nav__label::after{content:attr(data-text);height:0;visibility:hidden;overflow:hidden;font-weight:var(--fw-semibold)}
+
+/* ---- A section's panel ---- */
+.section-panel{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:var(--z-popover);
+  min-width:220px;max-width:calc(100vw - 16px);
+  /* As tall as its links and no taller; past the window it scrolls. */
+  max-height:calc(100vh - var(--header-h, 56px) - 16px);
+  max-height:calc(100dvh - var(--header-h, 56px) - 16px);
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--space-2);
+  background:var(--bg-1);color:var(--fg-0);
+  border-radius:var(--radius);box-shadow:var(--shadow-2);
+}
+.section-panel[hidden]{display:none}
+/* A section's groups side by side as columns, every row in view
+   (release 76, M.6): at most five groups of at most five rows (M.2), so
+   a panel is at most five columns and five rows tall. A column is at
+   least 11rem wide and at most 16rem; a note too long to sit beside its
+   link goes under it. Below 1024 px, a tablet, four or five groups sit
+   three to a row, so the panel fits the window. nav.js keeps an open
+   panel inside the window (place). */
+.section-panel__groups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(11rem, 16rem);gap:var(--space-1) var(--space-3);align-items:start}
+.section-panel__group{min-width:0}
+.section-panel__label{
+  margin:0;padding:.5rem .75rem .25rem;
+  font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);
+}
+.section-panel__list{margin:0;padding:0;list-style:none}
+.section-panel__row{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);border-radius:var(--radius-sm)}
+.section-panel__row[hidden]{display:none}
+.section-panel__link{
+  flex:1 1 auto;display:flex;align-items:center;min-height:44px;padding:0 .75rem;
+  border-radius:var(--radius-sm);
+  color:var(--fg-0);text-decoration:none;white-space:nowrap;
+  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);
+}
+/* The fill marks the whole row, so a note beside a link sits inside it. */
+.section-panel__row:hover{background:var(--bg-2)}
+.section-panel__link:hover{color:var(--fg-0)}
+.section-panel__row:has(> .section-panel__link[aria-current="page"]){background:var(--bg-2)}
+.section-panel__link[aria-current="page"]{font-weight:var(--fw-semibold)}
+.section-panel__note{flex:0 1 auto;max-width:100%;padding:0 .75rem;font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-2)}.section-panel__note[hidden]{display:none}
+/* Scroll cues, set by nav.js only when a panel really overflows. */
+.section-panel::before,
+.section-panel::after{
+  content:"";position:sticky;left:0;right:0;display:block;height:var(--space-5);
+  pointer-events:none;opacity:0;z-index:1;transition:opacity var(--t-fast) var(--ease);
+}
+.section-panel::before{top:calc(var(--space-2) * -1);margin-bottom:calc(var(--space-5) * -1);background:linear-gradient(to bottom, var(--bg-1), transparent)}
+.section-panel::after{bottom:calc(var(--space-2) * -1);margin-top:calc(var(--space-5) * -1);background:linear-gradient(to top, var(--bg-1), transparent)}
+.section-panel[data-overflowing="true"]:not([data-at-top="true"])::before{opacity:1}
+.section-panel[data-overflowing="true"]:not([data-at-end="true"])::after{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .section-panel:not([hidden]){animation:section-panel-in var(--t-enter) var(--ease-spring)}
+}
+/* The narrow panels fade out in 130 ms (release 450). The transition runs
+   only when [hidden] is added, so it does not meet the entry animation. */
+@media (prefers-reduced-motion:no-preference){
+  @supports (transition-behavior:allow-discrete){
+    .section-panel:not(.section-panel--cols){transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete}
+    .section-panel:not(.section-panel--cols)[hidden]{opacity:0;pointer-events:none}
+  }
+}
+@keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---- A section's panel, the Apple way ----
+   The owner's decision of 22 November 2026 ("navigation the Apple
+   way", the design board in plans/boards.md): Practice's, Learn's,
+   Library's, Play's and Compete's panels are as wide as the window,
+   under the header, on the panels' soft fill. First the section's main
+   places in large type (24 px, semibold) under a small muted title,
+   with one small link under them; then its other groups, side by side
+   as columns, each a small muted title over links in small type
+   (13 px, semibold). Plain text links: no fill, no box, no icon, no
+   chevron; a hover changes the ink alone, and the page you are on is
+   underlined. Every link is a 44 px target (plans/quiet.md: a final
+   page has no small control), so the lists breathe a little more than
+   the board's. The panel starts where
+   the page's column starts (--frame-pad), so its first title sits under
+   the mark. You's panel, at the right, keeps its own look above. */
+.section-nav .section-nav__item{position:static}
+.section-panel--wide{
+  top:calc(100% + 1px);left:0;right:0;min-width:0;max-width:none;
+  max-height:calc(100vh - var(--header-h, 56px) - 1px);
+  max-height:calc(100dvh - var(--header-h, 56px) - 1px);
+  padding:var(--space-7) max(var(--frame-pad), env(safe-area-inset-right)) var(--space-7) max(var(--frame-pad), env(safe-area-inset-left));
+  border-radius:0;border-bottom:1px solid var(--rule-soft);
+}
+.section-panel--wide::before{top:calc(var(--space-7) * -1)}
+.section-panel--wide::after{bottom:calc(var(--space-7) * -1)}
+.section-panel--wide .section-panel__inner{display:flex;align-items:flex-start;gap:var(--space-5) 3rem}
+.section-panel--wide .section-panel__lead{flex:0 0 auto;min-width:15rem}
+.section-panel--wide .section-panel__groups{display:block;flex:1 1 auto;min-width:0;columns:11rem 4;column-gap:3rem}
+.section-panel--wide .section-panel__group{break-inside:avoid;padding-bottom:var(--space-5)}
+.section-panel--wide .section-panel__label{
+  margin:0 0 var(--space-2);padding:0;
+  font-size:var(--fs-100);font-weight:var(--fw-regular);line-height:1.4;color:var(--fg-2);
+}
+.section-panel--wide .section-panel__row:not([hidden]){display:block;border-radius:0}
+.section-panel--wide .section-panel__row:hover,
+.section-panel--wide .section-panel__row:has(> .section-panel__link[aria-current="page"]){background:none}
+.section-panel--wide .section-panel__link{
+  display:flex;align-items:center;min-height:2.75rem;padding:0;border-radius:var(--radius-sm);
+  color:var(--fg-0);font-size:var(--fs-150);font-weight:var(--fw-semibold);line-height:1.2;
+  transition:color var(--t-fast) var(--ease);
+}
+.section-panel--wide .section-panel__row--big > .section-panel__link{font-size:var(--fs-600);letter-spacing:-.015em}
+.section-panel--wide .section-panel__row--under,
+.section-panel--wide .section-panel__row--last{margin-top:var(--space-1)}
+.section-panel--wide .section-panel__link:hover{color:var(--fg-2)}
+/* The page you are on: its weight and the darkest ink, no underline
+   (the owner, 22 November 2026: "don't underline links where the
+   current user is"). Forced colors, which drop weight cues less
+   reliably, keep an underline. */
+.section-panel--wide .section-panel__link[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold);text-decoration:none}
+@media (forced-colors:active){.section-panel--wide .section-panel__link[aria-current="page"]{text-decoration:underline}}
+.section-panel--wide .section-panel__link:focus-visible{outline-offset:2px}
+@media (min-width:768px) and (max-width:1023.98px){
+  .section-panel--wide .section-panel__inner{gap:var(--space-5) var(--space-6)}
+  .section-panel--wide .section-panel__lead{min-width:12rem}
+  .section-panel--wide .section-panel__groups{column-gap:var(--space-6)}
+}
+
+/* ---- Your picture, the header's one tool (release 200) ----
+   At the right at every width. Its picture is a 28 px disc, and the
+   disc's box ends on the column's right edge while its 44 px target
+   hangs outside it (plans/design-system.md, "Alignment"). */
+.site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
+.header-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+  font-family:var(--font-sans);font-size:.875rem;
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.header-button:hover{background:var(--bg-1);color:var(--fg-0)}
+.header-button .icon{width:20px;height:20px}
+/* Search has its own button from 768 px, and the menu's is not shown
+   there; below, the other way round (release 371). */
+.header-search__label,.header-search__key{display:none}
+.picture-menu .pm-search{display:none}
+/* From 1024 px: a field to look at, a button to press. From 768 px
+   to there the row has no room for a field beside the sections, and
+   Search is its icon, as on a phone. */
+@media (min-width:1024px){
+  .header-search{position:relative;width:210px;height:36px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:var(--space-2);border-radius:var(--radius-pill);background:var(--tint);color:var(--fg-2)}
+  .header-search::before{content:"";position:absolute;inset:-4px 0}
+  .header-search:hover{background:color-mix(in srgb, var(--fg-0) 11%, transparent)}
+  .header-search .icon{width:16px;height:16px;flex:none}
+  .header-search__label{display:block;flex:1;text-align:left;font-size:.9375rem}
+  .header-search__key{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--bg-0);box-shadow:0 0 0 1px var(--sep);font-family:var(--font-sans);font-size:.8125rem;font-style:normal;color:var(--fg-1)}
+}
+/* A phone on its side has no bar, so the header keeps your picture
+   there and Search is the first thing in its menu, as before. */
+@media (max-width:767.98px) and (max-height:499.98px){.header-search{display:none}.picture-menu .pm-search{display:flex}}
+/* Where the bar shows, your picture is its last tab. The bar steps
+   aside for the whole of a run, for as long as the tap-to-type
+   keyboard is on, and while a text field has focus (nav.js, which
+   marks the page data-bar-away): your picture is back in the header
+   then, in Search's place, so your menu, and sound in it, is never out
+   of reach, and Search is the first thing in that menu. A run and the
+   keyboard are named here too, so the first paint has it right. */
+@media (max-width:767.98px) and (min-height:500px){
+  .header-pic{display:none}
+  /* It stands exactly where Search stood: first of the tools, with
+     Search's margins and none of its own hang, so nothing in the
+     header moves when the bar goes or comes back. */
+  html[data-bar-away] .site-header .site-header__tools .header-pic.header-pic,
+  body[data-running] .site-header .site-header__tools .header-pic.header-pic,
+  body.has-vkbd .site-header .site-header__tools .header-pic.header-pic{display:inline-flex;order:-1;margin-right:0}
+  html[data-bar-away] .header-search,body[data-running] .header-search,body.has-vkbd .header-search{display:none}
+  html[data-bar-away] .picture-menu .pm-search,body[data-running] .picture-menu .pm-search,body.has-vkbd .picture-menu .pm-search{display:flex}
+}
+.header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
+html[data-you] .header-pic{margin-right:calc((28px - 44px) / 2)}
+.header-pic[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
+/* On You's own pages it is marked as a section is, with a 2 px line. */
+.header-pic[aria-current]::after{
+  content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;
+  border-radius:2px;background:var(--fg-0);
+}
+/* In builds with accounts the generic picture gains a check mark when
+   signed in without a picture or handle letter to show, swapped on the
+   html attribute the head sets, so nothing moves. */
+.header-pic .header-signin__in{display:contents}
+.header-signin__on{display:none !important}
+html[data-signed-in] .header-signin__in{display:none !important}
+html[data-signed-in] .header-signin__on{display:contents !important}
+/* Your picture (release 41b, plans/boards.md, 41b.1): the picture, or the
+   handle's first letter when signed in without one, in a disc of one
+   size in place of the icon. html[data-you] is set before the first
+   paint (partials/nav/you-early.njk), so the icon never shows first.
+   Ink and paper follow the theme; only the bandana keeps its color. */
+.you-icon{display:contents}
+.you-disc{display:none}
+html[data-you] .you-icon{display:none !important}
+html[data-you] .you-disc{
+  display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;
+  background:var(--bg-3);color:var(--fg-0);font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-semibold);line-height:1;
+  --pic-ink:var(--fg-0);--pic-paper:var(--bg-2);
+}
+.you-disc[data-tone="1"]{background:var(--fg-1);color:var(--bg-0)}
+.you-disc[data-tone="2"]{background:var(--fg-0);color:var(--bg-0)}
+.you-disc[data-pic]{background-color:var(--bg-2);background-repeat:no-repeat}
+.you-disc svg{display:block;width:100%;height:100%}
+/* Gear breaks the circle here as it does on a large picture (social.css). */
+.you-disc:has(>svg[data-outfit]){position:relative;overflow:visible;background:none}
+.you-disc>svg[data-outfit="wide"]{position:absolute;inset:-26.14%;width:152.27%;height:152.27%}
+.you-disc>svg[data-outfit="ring"]{position:absolute;inset:-9.09%;width:118.18%;height:118.18%}
+@media (forced-colors:active){html[data-you] .you-disc{border:1px solid CanvasText}}
+/* A notice waiting in the inbox (release 35, plans/boards.md, R2): a dot
+   on your picture, in the text's own color, ringed with the page's so
+   it reads over the picture. Builds with accounts only; written by
+   social/notice-dot.js, which also says so in the button's name. */
+.notice-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0);pointer-events:none}
+.notice-dot[hidden]{display:none}
+@media (forced-colors:active){.notice-dot{background:CanvasText;box-shadow:0 0 0 2px Canvas}}
+@media (min-width:768px){
+  .site-header__inner{gap:var(--space-3)}
+  .section-nav{display:block}
+}
+/* A tablet (768 to 1023 px) holds five sections and your picture: the
+   section buttons drop some padding there, and the row its gaps. */
+@media (min-width:768px) and (max-width:1023.98px){
+  .site-header__inner{gap:var(--space-2)}
+  .section-nav__button{padding:0 .5rem}
+}
+@media (min-width:1024px){
+  .site-header__inner{gap:var(--space-5)}
+}
+/* ---- While a test runs ----
+   The header stays in place, at every width (the owner's request of 1
+   November 2026): it used to scroll away on a phone when the text took
+   focus, and the page moved with it as a run began. From 768 px it
+   fades while a run goes, by opacity alone, and comes back on a mouse
+   move (release 80; components/test-bar.css). */
+
+/* ---- A phone's header: the mark and the name, and your picture ----
+   On a page with a typing test the slot holds the test's bar below
+   768 px (typing-shell.njk moves it in): the name gives it the room,
+   and your picture stays at the right. The two pages with a test mark
+   the slot (data-test-slot) and the header's row (data-test-page), so
+   this holds from the first paint, before the bar moves in. */
+.site-header__slot{display:none}
+@media (max-width:767.98px){
+  .site-header__inner{gap:var(--space-2)}
+  .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+  .site-header__slot:empty{display:none}
+  .site-header__inner:is([data-test-page], :has(> .site-header__slot:not(:empty):not([data-sound-only]))) .site-brand__name{display:none}
+}
+/* The reader's background sound (pages/read-boot.js, soundButton): in
+   the header, at the right of the slot, at every width (the owner's
+   request of 22 November 2026: sound only ever in the header). */
+.site-header__slot[data-sound-only]:not(:empty){display:flex;align-items:center;justify-content:flex-end;flex:1 1 auto;min-width:0}
+/* The narrowest phones give the test's bar the header's own padding
+   (test-bar.css), 8 px a side: your picture hangs by that much and no
+   more, so its target ends on the window's edge. */
+@media (max-width:360px){
+  html[data-bar-in-header] .header-pic,
+  .site-header__slot[data-test-slot] ~ .site-header__tools .header-pic{margin-right:calc(var(--space-2) * -1)}
+}
+
+/* ---- The bottom bar (phones in portrait) ---- */
+.tab-bar{display:none}
+@media (max-width:767.98px) and (min-height:500px){
+  .tab-bar{
+    /* A capsule that floats over the page's foot, the page blurred
+       behind it. Five tabs in both builds, You the last: equal columns. */
+    position:fixed;z-index:var(--z-bar);
+    left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
+    padding:4px;border:1px solid var(--sep);border-radius:32px;
+    background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
+  }
+  /* Any reason to step aside (nav.js) hides it at once, with no slide. */
+  /* As many columns as tab-bar.njk says it has, from the first paint. */
+  .tab-bar[data-tabs="4"]{grid-template-columns:repeat(4, minmax(0, 1fr))}
+  .tab-bar[data-tabs="5"]{grid-template-columns:repeat(5, minmax(0, 1fr))}
+  .tab-bar[data-hide]:not([data-hide=""]){display:none}
+  .tab-bar[data-returning]{animation:tab-bar-in var(--t-fast) var(--ease)}
+  /* Room for the bar, so nothing is ever behind it, and focus is never
+     hidden under it (WCAG 2.4.11). Kept while it steps aside, so the
+     page does not jump when it comes back. */
+  body{padding-bottom:calc(var(--bar-clear) + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(var(--bar-clear) + env(safe-area-inset-bottom))}
+  /* The toast lifts clear of it; the back-to-top button gives way to it
+     (pressing the current tab again scrolls to the top). */
+  html body .toast{bottom:calc(var(--bar-clear) + env(safe-area-inset-bottom) + var(--space-3))}
+  #back-to-top{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .tab-bar[data-returning]{animation:none}
+}
+@keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
+.tab-bar__tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:0;min-height:56px;padding:4px 2px;border:0;border-radius:28px;
+  background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
+  font-family:var(--font-sans);
+}
+.tab-bar__tab:hover{color:var(--fg-0)}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:26px}
+.tab-bar__icon .icon{width:24px;height:24px}
+.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.tab-bar__tab[aria-current]{color:var(--fg-0)}
+.tab-bar__tab[aria-current] .tab-bar__label{font-weight:var(--fw-semibold)}
+/* The tab you are on, and You while its menu is open: a tint around the whole tab. */
+.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent)}
+.tab-bar__you .you-disc{width:26px;height:26px}
+.tab-bar__you .notice-dot{top:-1px;right:calc(50% - 18px)}
+@media (forced-colors:active){
+  .tab-bar{border-color:CanvasText}
+  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{outline:2px solid CanvasText;outline-offset:-2px}
+  .section-nav__button[aria-current="true"]{text-decoration:underline}
+  .header-pic[aria-current]::after{background:CanvasText}
+}
+
+/* ---- A sheet in the bar's style ----
+   The frame of the Sections sheet (contents.njk): it rises from the
+   bottom edge, drawn as every sheet is (the board's one frame, family
+   B): the paper, rounded at the top, its grip, the title large and
+   Close round. The <dialog> is only the box the sheet sits
+   in, so a tap on the dimmed page lands on it and closes it. No tab of
+   the bar opens one (plans/quiet.md, decision 6). */
+.tab-sheet{
+  position:fixed;inset:auto 0 0 0;
+  width:100%;max-width:none;max-height:calc(100dvh - 48px);
+  margin:0;padding:0;border:0;background:transparent;color:var(--fg-0);
+  overflow:visible;
+}
+.tab-sheet::backdrop{background:rgba(0,0,0,.35)}
+html:has(.tab-sheet[open]){overflow:hidden}
+.tab-sheet__inner{
+  max-width:40rem;margin:0 auto;
+  max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--space-1) max(var(--space-3), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+  background:var(--bg-0);
+  border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;box-shadow:var(--shadow-2);
+  touch-action:pan-y;
+}
+@media (prefers-reduced-motion:no-preference){
+  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-enter) var(--ease-spring)}
+}
+@keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.tab-sheet{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.tab-sheet:not([open]){opacity:0}
+    dialog.tab-sheet::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.tab-sheet:not([open])::backdrop{opacity:0}
+  }
+}
+.tab-sheet__handle{display:block;width:36px;height:5px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule-soft)}
+.tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
+.tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
+.tab-sheet__title:focus{outline:none}
+.tab-sheet__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.tab-sheet__close{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;border-radius:999px;
+  background:var(--bg-2);color:var(--fg-0);cursor:pointer;
+}
+.tab-sheet__close .icon{width:20px;height:20px}
+.tab-sheet__close:hover{background:var(--rule-soft)}
+@media (forced-colors:active){
+  .tab-sheet__inner{border:1px solid CanvasText}
+  .tab-sheet__handle{background:CanvasText}
+}
+
+/* ---- Your picture's menu (release 200; partials/nav/picture-menu.njk) ----
+   From 768 px it hangs from your picture, 22rem wide (picture-menu.js
+   sets its top and right); below, it is a sheet from the bottom. It
+   opens in 350 ms, a fade and a short drop, at once with reduced motion.
+   Every row is at least 44 px (48 px on a touch screen); a label that
+   does not fit wraps and is never cut off (CLAUDE.md). */
+.picture-menu{
+  position:fixed;inset:var(--pm-top, 64px) var(--pm-right, 16px) auto auto;
+  width:22rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--pm-top, 64px) - 12px);
+  margin:0;padding:0;border:0;border-radius:calc(var(--radius) * 1.5);
+  background:var(--bg-1);color:var(--fg-0);box-shadow:var(--shadow-2);
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.picture-menu::backdrop{background:transparent;backdrop-filter:none}
+.pm__inner{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2)}
+@keyframes pm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .picture-menu[open]{animation:pm-in var(--t-enter) var(--ease-spring)}
+  /* A dismissal is a plain fade, in 130 ms (release 450; plans/motion.md). */
+  .picture-menu[open][data-closing]{animation:pm-out var(--t-exit) var(--ease-exit) forwards}
+}
+@keyframes pm-out{to{opacity:0}}
+.pm__top{display:none}
+.pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
+.pm-card__pic{display:block;width:44px;height:44px;border-radius:50%}
+.pm-card__pic .disc{width:100%;height:100%}
+.pm-card__pic:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:50%}
+.pm-card__text{min-width:0}
+/* Painted when the menu opens (picture-menu-card.js): until then the
+   words wait, so a codename never follows a flash of Signed out. */
+.pm-card:not([data-painted]) :is(.pm-card__name, .pm-card__sub, [data-pm-coins]){visibility:hidden}
+/* Signed out, with accounts, Sign in stands in the name's place
+   (release 367): a 44 px link, there from the first paint. */
+.pm-card__signin{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:inherit;text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.pm-card__signin .icon{width:16px;height:16px}
+html:not([data-signed-in]) .pm-card__signin ~ .pm-card__name{display:none}
+.pm-card__name,.pm-card__sub{margin:0;font-family:var(--font-sans);overflow-wrap:anywhere}
+/* The codename is never cut (the owner, November 29, 2026): it wraps,
+   and breaks inside a long handle only where it must. */
+.pm-card__name{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.pm-card__name > *{vertical-align:middle}
+.pm-card__sub{font-size:var(--fs-200);color:var(--fg-2);line-height:1.3}
+.pm-card__sub[hidden]{display:none}
+/* The right column (release 344): the coin and its count, the logbook and
+   this week's points under it, right-aligned on one edge. */
+.pm-card__side{text-align:right;min-width:0}
+.pm-card__coins{display:inline-flex;align-items:center;gap:.375rem;min-height:24px;color:inherit;text-decoration:none;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The coin and the logbook open their books (release 349): each a 44 px target. */
+a.pm-card__coins{min-height:44px;min-width:44px;justify-content:flex-end}
+.pm-coin,.pm-logbook{display:inline-flex}
+.pm-coin .coin,.pm-logbook .logbook{display:block}
+.pm-search{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-2)}
+.pm-search .icon{flex:none;width:18px;height:18px}
+/* A button drawn as a field (release 371): a press opens the site search. */
+button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans);font-size:1rem;text-align:left}
+.pm-search__label{flex:1 1 auto;min-width:0}
+.pm-search__key{flex:none;padding:0 .4rem;border:1px solid var(--rule-soft);border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.5;color:var(--fg-2)}
+@media (hover:none){.pm-search__key{display:none}}
+.pm-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.pm-btn{
+  display:flex;align-items:center;gap:var(--space-2);min-width:0;min-height:44px;padding:0 var(--space-3);
+  border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;
+}
+.pm-btn .icon{flex:none;width:18px;height:18px}
+.pm-btn:hover,.pm-btn[aria-expanded="true"]{background:var(--bg-3)}
+.pm-btn__label{overflow-wrap:anywhere}
+.pm-btn__value{margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
+.pm-rows{margin:0;padding:0;list-style:none}
+.pm-row{
+  display:flex;align-items:center;gap:var(--space-3);width:100%;min-width:0;min-height:44px;padding:0 var(--space-2);
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);text-align:left;text-decoration:none;white-space:nowrap;
+}
+.pm-row[hidden]{display:none}
+.pm-row .icon{flex:none;width:18px;height:18px;color:var(--fg-1)}
+.pm-row__label{min-width:0;overflow-wrap:anywhere}
+.pm-row:hover{background:var(--bg-2)}
+.pm-row[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
+.pm-row__value{flex:none;margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
+.pm-row__value[hidden]{display:none}
+.pm-row__value:not([hidden]) + .icon{margin-left:0}
+.pm-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1) var(--space-2);padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
+/* The Field Post (release 227, accounts only): one row over the groups,
+   the count at its right; the groups' line stays under it. */
+.pm-post{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
+/* What has arrived is two columns, as the groups are (release 367).
+   The foot's rows are each as wide as the menu, so the chevron of
+   Everything in You is at the menu's right edge in every state. */
+.pm-post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
+.pm-group{min-width:0}
+/* Gear, the third group with accounts, spans both columns, its rows two by two. */
+.pm-groups--3 > .pm-group:nth-child(3){grid-column:1 / -1}
+.pm-groups--3 > .pm-group:nth-child(3) .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
+/* The owner's Desk (desk-row.js), drawn after Gear, laid out as Gear. */
+.pm-group--desk{grid-column:1 / -1}
+.pm-group--desk .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
+.pm-group__title{margin:0;padding:.5rem var(--space-2) .125rem;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.pm-foot{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
+/* Signed out, with the install offer hidden, the foot holds nothing shown:
+   no rule over an empty list (release 381). */
+html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-signed-in-only] *))){display:none}
+/* The sections, only where the bar does not show them: a phone held
+   sideways, a screen under 500 px tall. */
+.pm-sections{display:none}
+@media (max-width:767.98px) and (max-height:499px){.pm-sections{display:block}}
+.pm-sections .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
+
+/* The two small windows, Settings and Sound: beside the menu from
+   768 px (picture-menu.js places them), a sheet below. */
+/* The windows' controls are styled by picture-menu-windows.js, which
+   brings them: they are not on the page until a window first opens. */
+
+@media (max-width:767.98px){
+  /* A sheet as tall as what it holds (release 370; plans/menu-overhaul.md;
+     the whole screen from November 29, 2026 until then), rising from
+     the bottom, the page dimmed above it; what runs longer than the
+     screen scrolls inside it, under the grabber and Close. */
+  .picture-menu{
+    inset:auto 0 0 0;width:100%;max-width:none;height:auto;
+    max-height:calc(100vh - 8px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);
+    border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;background:var(--bg-0);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .picture-menu::backdrop{background:rgba(0,0,0,.35)}
+  html:has(.picture-menu[open]){overflow:hidden}
+  .pm__inner{padding:0 max(var(--space-3), env(safe-area-inset-right)) var(--space-4) max(var(--space-3), env(safe-area-inset-left))}
+  /* The grabber's strip: the sheet is dragged down by it (picture-menu.js). */
+  .pm__top{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-end;min-height:44px;background:var(--bg-0);touch-action:none}
+  .pm__top::before{content:"";position:absolute;left:calc(50% - 18px);top:8px;width:36px;height:5px;border-radius:3px;background:var(--bg-3)}
+  .pm-card{padding-top:0}
+  .pm-btn,.pm-search{background:var(--bg-1)}
+  .pm-row{min-height:var(--tap-row)}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
+  .picture-menu[open]{animation:pm-sheet-in var(--t-enter) var(--ease-spring)}
+  .picture-menu[open][data-closing]{animation:pm-sheet-out var(--t-exit) var(--ease-exit) forwards}
+}
+/* The sheet fades where a drag left it; it does not travel on the way out. */
+@keyframes pm-sheet-out{from{transform:translateY(var(--pm-from, 0px));opacity:1}to{transform:translateY(var(--pm-from, 0px));opacity:0}}
+@media (forced-colors:active){
+  .picture-menu{border:1px solid CanvasText}
+  .pm__top::before{background:CanvasText}
+  .pm-btn,.pm-search{border:1px solid ButtonText}
+}
+
+/* ---- The footer: the site's directory (plans/apple-sitewide.md, phase 8) ----
+   From 768 px, five columns of plain links in the page's column, each
+   under its group's name, and one closing line under them. On a phone
+   each group is a row that opens in place, the page's own section's
+   group open (partials/footer/site-footer.njk, whose script sets
+   data-rows; without it every group stays open). Every link keeps a
+   44 px tall target. */
+.site-footer{position:relative;
+  margin-top:var(--space-12);
+  padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
+  border-top:1px solid var(--rule-soft);background:var(--bg-1);color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);text-align:left;
+}
+.site-footer__nav,.site-footer__end{max-width:calc(var(--max-width) - 2 * var(--gutter));margin-inline:auto}
+.site-footer__groups{display:flex;flex-direction:column}
+.site-footer__group{margin:0;border-bottom:1px solid var(--rule-soft)}
+.site-footer__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3;letter-spacing:0;color:var(--fg-0)}
+.site-footer__toggle{
+  display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:var(--tap-row);margin:0;padding:0;
+  border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.site-footer__toggle > span:first-child{flex:1 1 auto}
+.site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.site-footer__chevron .icon{width:18px;height:18px}
+.site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
+.site-footer__toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius-sm)}
+.site-footer__name{display:none}
+/* Without the script, every group open and its name plain text. */
+.site-footer:not([data-rows]) .site-footer__toggle{display:none}
+.site-footer:not([data-rows]) .site-footer__name{display:flex;align-items:center;min-height:var(--tap-row)}
+.site-footer[data-rows] .site-footer__title:has(> [aria-expanded="false"]) + .site-footer__links{display:none}
+.site-footer__links{display:flex;flex-direction:column;margin:0;padding:0 0 var(--space-2);list-style:none}
+.site-footer__links a{
+  display:flex;align-items:center;min-height:var(--tap-target);
+  color:var(--fg-1);font-size:var(--fs-300);text-decoration:none;border-radius:var(--radius-sm);
+}
+.site-footer__links a:hover,
+.site-footer__links a:focus-visible{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
+.site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.site-footer__end{display:flex;flex-direction:column;gap:var(--space-1);padding-top:var(--space-4)}
+.site-footer__line{margin:0;max-width:none;line-height:1.5;color:var(--fg-2)}
+/* People online (assets/js/online.js), on the home page: under the
+   closing line on a phone, and from 768 px at the right of its line.
+   Its room is kept while it is empty, and it is only made visible when
+   a count arrives, so it never moves anything. */
+.site-footer__online{margin:0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
+.site-footer__online[data-count]{visibility:visible}
+@media (min-width:768px){
+  .site-footer{padding-top:var(--space-8);padding-bottom:var(--space-6)}
+  .site-footer__groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-5)}
+  .site-footer__group{border-bottom:0}
+  .site-footer__title{font-size:var(--fs-200);margin-bottom:var(--space-1)}
+  .site-footer .site-footer__toggle{display:none}
+  .site-footer .site-footer__name{display:block;min-height:0}
+  .site-footer[data-rows] .site-footer__title:has(> [aria-expanded="false"]) + .site-footer__links{display:flex}
+  .site-footer__links{padding:0}
+  .site-footer__links a{font-size:var(--fs-200);line-height:1.3}
+  .site-footer__end{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--rule-soft)}
+  .site-footer__online{white-space:nowrap}
+}
+
+/* ---- Touch screens: a tap leaves no hover fill behind ---- */
+@media (hover:none){
+  .header-pic:not([aria-expanded="true"]):hover,
+  .picture-menu .sheet__close:hover,.pm-window .sheet__close:hover,
+  .tab-sheet__close:hover,
+  .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
+  .tab-bar__tab:not([aria-current]):hover{color:var(--fg-2)}
+}
+
+/* ---- Printing: no navigation on paper ---- */
+@media print{
+  .tab-bar,.tab-sheet,.picture-menu,.pm-window,.section-panel,.site-header__tools{display:none!important}
+}
+
+
+/* The announcement (release 108): one quiet line above the header. */
+.announce{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-2) 0 var(--space-4);background:var(--bg-2);color:var(--fg-0);border-bottom:1px solid var(--border)}
+.announce[hidden]{display:none}
+.announce__text{flex:1 1 auto;margin:0;padding:var(--space-2) 0;font-size:.9375rem;line-height:1.4}
+.announce__link{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.announce__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
+.announce__close:hover{background:var(--bg-1)}
+.announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.announce__close svg{width:18px;height:18px}
+/* From 768 px (the owner, November 30, 2026: "On desktop the
+   announcement should be centered"): the bar keeps to the page's column
+   (--frame-pad, as the header does), its words centered in it, and the
+   close mark ending on the column's right edge (release 237), its 44 px
+   target hanging outside. The words keep Close's width free on their
+   left too, so they center on the column, not beside the button. The
+   bar's fill and hairline still span the window. */
+@media (min-width:768px){
+  .announce{padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left))}
+  /* as wide on the left as the close mark takes on the right (its 44 px
+     less the 13 px it hangs past the edge, and the gap), so the words
+     sit on the column's middle */
+  .announce__text{max-width:none;padding-left:calc(44px + var(--space-2) + (18px - 44px) / 2);text-align:center}
+  .announce__close{margin-right:calc((18px - 44px) / 2)}
+}
+@media print{.announce{display:none}}
+
+/* Release 188 (the owner, November 28, 2026): a section of the header's row
+   is full width, as before, and the same height whichever section it is,
+   so switching menus never changes the size: 284 px, 20 px of padding
+   round a 24 px group title, four 44 px links and the foot line (44 px
+   rows since release 191, by the quiet standard's rule that a finished
+   page has no control under 44 px). Each
+   column is a group's small title over up to four links, one line each,
+   never cut; Play's Games runs on into more columns of four. The link
+   that opens the section's page is small text on a thin line at the foot,
+   at the right, so the columns have the whole width. You's panel is made
+   again in a later release and keeps its look. */
+.section-panel--cols{padding:20px max(var(--frame-pad), env(safe-area-inset-right)) 20px max(var(--frame-pad), env(safe-area-inset-left))}
+.section-panel--cols::before{top:-20px}
+.section-panel--cols::after{bottom:-20px}
+.section-panel--cols .section-panel__inner{display:block;height:244px}
+.section-panel--cols .section-panel__groups{display:block;height:244px;columns:auto}
+.section-panel--cols .section-panel__cols{display:flex;align-items:flex-start;gap:0 var(--space-7);height:200px}
+.section-panel--cols .section-panel__group{flex:0 1 auto;min-width:0;padding:0}
+.section-panel--cols .section-panel__label{height:24px;margin:0;padding:0;font-size:.75rem;font-weight:var(--fw-semibold);line-height:24px;color:var(--fg-2);white-space:nowrap}
+.section-panel--cols .section-panel__group .section-panel__list{display:grid;grid-template-rows:repeat(4,44px);grid-auto-flow:column;grid-auto-columns:max-content;gap:0 var(--space-6)}
+.section-panel--cols .section-panel__row:not([hidden]){display:block}
+.section-panel--cols .section-panel__link{height:44px;line-height:44px;min-height:0;font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;overflow:visible}
+@media (max-width:1099.98px){.section-panel--cols .section-panel__link{font-size:.875rem}}
+.section-panel--cols .section-panel__more{height:44px;margin:0;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--rule-soft)}
+.section-panel--cols .section-panel__more .section-panel__link{height:44px;line-height:15px;box-sizing:border-box;align-items:flex-start;padding-top:14px;gap:2px;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.section-panel--cols .section-panel__more .section-panel__link:hover{color:var(--fg-0)}
+.section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
+
+/* Opening a menu unrolls it from under the header on the spring (350 ms),
+   and closing rolls it back up in a 130 ms fade (release 450); the panel lies over the page, so nothing
+   under the header moves. Switching to another menu, which is the same
+   height, only crossfades its contents in about 160 ms (nav.js sets
+   data-menu-switch for the moment). The hidden panel stays drawn while it
+   rolls up (display is an allowed discrete transition). With reduced
+   motion it opens and closes at once, with no transition. */
+.section-panel--cols{
+  clip-path:inset(0 -40px -60px -40px);
+  transition:clip-path var(--t-enter) var(--ease-spring), opacity var(--t-enter) var(--ease-spring), display var(--t-enter) allow-discrete;
+}
+.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px);transition:clip-path var(--t-exit) var(--ease-exit), opacity var(--t-exit) var(--ease-exit), display var(--t-exit) allow-discrete}
+@starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
+.section-panel--cols:not([hidden]){animation:none}
+html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity var(--t-fast) var(--ease-exit), display var(--t-fast) allow-discrete}
+html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:none}
+@starting-style{html[data-menu-switch] .section-panel--cols:not([hidden]){clip-path:inset(0 -40px -60px -40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .section-panel--cols,.section-panel--cols[hidden],html[data-menu-switch] .section-panel--cols{transition:none}
+}
+
+/* The menus' contents (the owner, December 10, 2026; plans/menu-overhaul.md,
+   sections 13 and 14; partials/nav/menu-contents.njk). One component in
+   two places: the header's panel on a wide screen (.mc--panel) and the
+   top of a section's page (.mc--page). In order: a first step as a card,
+   quick choices as rows of small round links, three small groups with an
+   icon to a row, and a last row to the rest. Every link is 44 px tall at
+   least, the choices wrap and are never cut, and a label wraps onto a
+   second line before it would be clipped. */
+.mc{display:grid;min-width:0}
+.mc-first{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.mc a{text-decoration:none}
+/* The next lesson's card goes when every lesson is passed (nav.js sets
+   hidden), and the display rules below must not bring it back. */
+.mc [hidden]{display:none !important}
+.mc .mc-lead{display:flex;align-items:center;gap:.85rem;height:auto;min-height:64px;padding:.75rem .9rem;border-radius:16px;background:color-mix(in srgb, var(--fg-0) 6%, transparent);color:var(--fg-0);line-height:1.25;white-space:normal}
+.mc .mc-lead:hover{background:color-mix(in srgb, var(--fg-0) 10%, transparent);color:var(--fg-0)}
+.mc-lead__icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fg-0);color:var(--bg-0)}
+.mc-lead__icon .icon{width:20px;height:20px}
+.mc-lead__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mc-lead__label{font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em;line-height:1.2}
+.mc-lead__line{font-size:.8125rem;font-weight:var(--fw-regular);color:var(--fg-2);line-height:1.25;font-variant-numeric:tabular-nums}
+.mc-lead__go{flex:none;display:flex;color:var(--fg-2)}
+.mc-lead__go .icon{width:18px;height:18px}
+.mc-start{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mc-start__title{margin:0;font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.mc .mc-start__link{display:inline-flex;align-items:center;gap:.25rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-0);font-size:1.0625rem;font-weight:var(--fw-semibold);line-height:1.2;white-space:normal}
+.mc .mc-start__link:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+.mc-start__link .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.mc-choice{display:flex;align-items:center;gap:.5rem;min-height:48px;padding-left:.6rem}
+.mc-choice__label{flex:none;width:5.5rem;font-size:.875rem;font-weight:var(--fw-medium);color:var(--fg-2)}
+/* Quick choices as the owner wrote them, "Time | 15 - 30 - 60 - Custom": plain
+   words with a thin rule between them, no pills; each is a 44 px target. */
+.mc-choice__picks{display:flex;flex-wrap:wrap;align-items:center;min-width:0}
+.mc .mc-pick{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:auto;min-width:44px;min-height:44px;padding:0 .8rem;border-radius:6px;background:none;color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:none}
+.mc .mc-pick + .mc-pick::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--rule-soft)}
+.mc .mc-pick:hover{text-decoration:underline;text-underline-offset:.2em}
+.mc .mc-join{align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;height:auto;min-height:44px;margin:.25rem 0 0 .6rem;padding:0 .9rem;border-radius:999px;border:1px solid var(--rule);color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
+.mc .mc-join:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+/* Custom, opened (menu-custom.js): the row's choices give way to a number
+   field, Start and a close button, each 44 px, on one line; under them
+   one line says what the field takes (release 516), and gives way to
+   the error line for a value the test would not take. */
+.mc-custom{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+.mc-custom__field{flex:1 1 5rem;min-width:5rem;max-width:9rem;height:44px;padding:0 .8rem;border-radius:999px;border:1px solid var(--rule);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums}
+.mc-custom__field[aria-invalid="true"]{border-color:var(--fg-0)}
+.mc-custom__start{flex:none;height:44px;padding:0 1rem;border:0;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font:inherit;font-size:.9375rem;font-weight:var(--fw-semibold);cursor:pointer}
+.mc-custom__close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--fg-2);cursor:pointer}
+.mc-custom__close:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+.mc-custom__close .icon{width:18px;height:18px}
+.mc-custom__hint,.mc-custom__limit{flex:1 0 100%;margin:0;font-size:.8125rem;line-height:1.3;color:var(--fg-1)}
+.mc-custom__hint{color:var(--fg-2)}
+.mc-custom__hint[hidden],.mc-custom__limit:empty{display:none}
+@media (forced-colors:active){.mc-custom__start{border:1px solid ButtonText}}
+.mc-join .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-group{min-width:0}
+.mc-group__title{margin:0;padding:.35rem .6rem .25rem;font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.mc-rows{margin:0;padding:0;list-style:none}
+.mc .mc-row{display:flex;align-items:center;gap:.7rem;height:auto;min-height:44px;padding:.3rem .6rem;border-radius:10px;color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.25;white-space:normal}
+.mc-row .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-row__label{min-width:0;overflow-wrap:anywhere}
+.mc .mc-row:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+.mc .mc-pick[aria-current="page"]{font-weight:var(--fw-semibold);text-decoration:underline;text-underline-offset:.2em}
+.mc .mc-row[aria-current="page"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent);font-weight:var(--fw-semibold)}
+.mc .mc-all{justify-self:start;display:inline-flex;align-items:center;gap:.35rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-1);font-size:.875rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
+.mc .mc-all:hover{color:var(--fg-0);background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.mc-all .icon{flex:none;width:16px;height:16px}
+@media (forced-colors:active){
+  .mc .mc-lead,.mc .mc-join{border:1px solid ButtonText}
+  .mc .mc-pick + .mc-pick::before{background:CanvasText}
+  .mc .mc-row[aria-current="page"],.mc .mc-pick[aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
+}
+/* In the header's panel: the first step and the choices at the left, the
+   groups beside them, and the last row under the first column. The
+   panel takes the height its menu needs. */
+.section-panel--cols .section-panel__inner:has(> .mc){height:auto}
+.mc--panel{grid-template-columns:26rem minmax(0,1fr);grid-template-rows:auto 1fr;gap:.25rem 2.5rem;align-items:start}
+.mc--panel .mc-choice__label{width:4.25rem}
+/* Every section's panel is one height (the owner, November 28, 2026), so
+   the header does not jump from one section to the next: the height of
+   the tallest, Practice's, whose choices stay on one line from 900 px. */
+@media (min-width:900px){.mc--panel{min-height:314px}.mc--panel .mc-choice__picks{flex-wrap:nowrap}}
+.mc--panel .mc-first{grid-column:1;grid-row:1}
+.mc--panel .mc-all{grid-column:1;grid-row:2}
+/* Two last rows side by side (Practice: Every mode, then Everything in
+   Practice; release 436); they wrap before either is cut. */
+.mc-foot{display:flex;flex-wrap:wrap;gap:0 .75rem;min-width:0}
+.mc--panel .mc-foot{grid-column:1;grid-row:2}
+.mc--panel .mc-groups{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(3,minmax(0,13rem));gap:.75rem 1.5rem;align-items:start}
+.mc--panel .mc-groups[data-groups="2"]{grid-template-columns:repeat(2,minmax(0,13rem))}
+.mc--panel:not(:has(.mc-first)){grid-template-columns:minmax(0,1fr)}
+.mc--panel:not(:has(.mc-first)) .mc-groups{grid-column:1;grid-row:1}
+.mc--panel:not(:has(.mc-first)) .mc-all{grid-row:2}
+@media (max-width:1099.98px){
+  .mc--panel{grid-template-columns:24rem minmax(0,1fr);gap:.25rem 1.5rem}
+  .mc--panel .mc-pick{padding:0 .65rem}
+  .mc--panel .mc-groups{gap:.75rem 1rem}
+}
+@media (max-width:899.98px){
+  .mc--panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .mc--panel .mc-groups,.mc--panel .mc-all,.mc--panel .mc-foot{grid-column:1;grid-row:auto}
+}
+/* On the section's page: one column on a phone, each group a rounded
+   list with a hairline between its rows and a chevron at the right. */
+.mc--page{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.mc--page .mc-first{gap:var(--space-3)}
+.mc--page .mc-start{background:var(--bg-1);border-radius:16px;padding:.5rem .4rem .6rem}
+.mc--page .mc-choice{flex-direction:column;align-items:flex-start;gap:.15rem;padding:.35rem .5rem}
+.mc--page .mc-choice__label{width:auto}
+.mc--page .mc-groups{display:grid;gap:var(--space-4)}
+.mc--page .mc-group__title{padding:0 .9rem .4rem}
+.mc--page .mc-rows{border-radius:16px;background:var(--bg-1);overflow:hidden}
+.mc--page .mc-row{position:relative;min-height:52px;padding:.4rem .9rem;border-radius:0;font-size:1rem}
+.mc--page li + li .mc-row::before{content:"";position:absolute;top:0;left:2.75rem;right:0;height:1px;background:var(--rule-soft)}
+.mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--fg-2);border-top:1.5px solid var(--fg-2);transform:rotate(45deg);opacity:.7}
+.mc--page .mc-foot{display:grid;gap:var(--space-4)}
+.mc--page .mc-all{justify-self:stretch;justify-content:space-between;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem}
+@media (min-width:768px){
+  .mc--page .mc-groups{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+  .mc--page .mc-lead,.mc--page .mc-all{max-width:24rem}
+}
+
+/* The header and the bar paint whole (release 435; audit of December 11,
+   2026, F6): while the page's markup is still arriving, their contents
+   are held unseen with their room kept, until the line after the bar
+   removes data-shell-wait (layouts/base.njk). The header's own band
+   shows from the first frame. */
+html[data-shell-wait] .site-header__inner,
+html[data-shell-wait] .tab-bar{visibility:hidden}

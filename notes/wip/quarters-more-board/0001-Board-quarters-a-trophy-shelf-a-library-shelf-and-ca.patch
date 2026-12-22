@@ -1,0 +1,1173 @@
+From 79b76513ca7e4654ecdf7a3ee88f6bc1a34e6219 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 10:08:36 +0000
+Subject: [PATCH 1/2] Board: quarters, a trophy shelf, a library shelf and camp
+ grounds
+
+The owner asked (24 November 2026) what a place of one's own could look
+like: quarters that grow from a tent to a field headquarters, a trophy
+shelf for achievements, a library shelf for books finished and the book
+being read, and camps that members improve together. This draws each
+idea on a phone and a computer, light and dark, from mocks that use the
+site's own stylesheets and picture code, with 48 numbered decisions in
+art/quarters/quarters-board.md so the owner can approve or change them
+one at a time. Each step and upgrade needs practice as well as coins, so
+coins alone cannot rush it; everything starts on and has its switch.
+No live page changes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ art/quarters/board.mjs            | 163 +++++++++++++
+ art/quarters/draw.mjs             | 364 ++++++++++++++++++++++++++++++
+ art/quarters/qt.css               | 108 +++++++++
+ art/quarters/quarters-board-a.png | Bin 0 -> 1115369 bytes
+ art/quarters/quarters-board-b.png | Bin 0 -> 941872 bytes
+ art/quarters/quarters-board-c.png | Bin 0 -> 1282933 bytes
+ art/quarters/quarters-board-d.png | Bin 0 -> 702924 bytes
+ art/quarters/quarters-board-e.png | Bin 0 -> 2056514 bytes
+ art/quarters/quarters-board-f.png | Bin 0 -> 1329230 bytes
+ art/quarters/quarters-board.md    |  94 ++++++++
+ art/quarters/sheets-more.mjs      | 238 +++++++++++++++++++
+ art/quarters/sheets.mjs           |  97 ++++++++
+ 12 files changed, 1064 insertions(+)
+ create mode 100644 art/quarters/board.mjs
+ create mode 100644 art/quarters/draw.mjs
+ create mode 100644 art/quarters/qt.css
+ create mode 100644 art/quarters/quarters-board-a.png
+ create mode 100644 art/quarters/quarters-board-b.png
+ create mode 100644 art/quarters/quarters-board-c.png
+ create mode 100644 art/quarters/quarters-board-d.png
+ create mode 100644 art/quarters/quarters-board-e.png
+ create mode 100644 art/quarters/quarters-board-f.png
+ create mode 100644 art/quarters/quarters-board.md
+ create mode 100644 art/quarters/sheets-more.mjs
+ create mode 100644 art/quarters/sheets.mjs
+
+diff --git a/art/quarters/board.mjs b/art/quarters/board.mjs
+new file mode 100644
+index 00000000..e2548766
+--- /dev/null
++++ b/art/quarters/board.mjs
+@@ -0,0 +1,163 @@
++// Builds the Quarters board as sheets and shoots each at deviceScaleFactor 2.
++// node art/quarters/board.mjs [sheet-letter]
++// Needs a built site somewhere for its two stylesheets (the build's
++// global.css and page-all.css; GT_SITE, default ../../_site of the main
++// checkout): the mocks use the site's own CSS, and qt.css adds only the
++// board's new parts on the same tokens. Writes art/quarters/quarters-board-*.png.
++import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
++import { dirname, join, extname, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++import { createRequire } from "node:module";
++import http from "node:http";
++import { outfitSvg } from "../../lib/og/outfit.js";
++import { markSvg } from "../../lib/og/picture.js";
++import { COIN_SVG } from "../../lib/og/depot-art.js";
++import * as Q from "./draw.mjs";
++import { SHEETS } from "./sheets.mjs";
++
++const HERE = dirname(fileURLToPath(import.meta.url));
++const ROOT = resolve(HERE, "../..");
++const require = createRequire(import.meta.url);
++const SITE = process.env.GT_SITE || (existsSync(join(ROOT, "_site/assets/css/global.css")) ? join(ROOT, "_site") : resolve(ROOT, "../../../_site"));
++const only = process.argv[2] || "";
++
++/* The stylesheets, read once, the fonts pointed at src/assets/fonts. */
++const css = (f) => readFileSync(join(SITE, "assets/css", f), "utf8").replaceAll("url(/assets/fonts/", "url(/src/assets/fonts/");
++const STYLES = { "global.css": css("global.css"), "page-all.css": css("page-all.css"), "fonts.css": css("fonts.css") };
++
++const server = http.createServer((req, res) => {
++  const u = decodeURIComponent(req.url.split("?")[0]);
++  if (u.startsWith("/css/")) { res.writeHead(200, { "content-type": "text/css" }); return res.end(STYLES[u.slice(5)] || ""); }
++  if (u.startsWith("/page/")) { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(PAGES.get(u.slice(6)) || ""); }
++  const f = join(ROOT, u);
++  if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
++  const type = { ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png" }[extname(f)] || "application/octet-stream";
++  res.writeHead(200, { "content-type": type }); res.end(readFileSync(f));
++});
++const PAGES = new Map();
++
++/* ---- the mock's parts, as the site writes them ------------------ */
++export const icon = (name) => readFileSync(join(ROOT, "src/assets/img/icons", `${name}.svg`), "utf8").replace(/<\?xml[^>]*>/, "").trim();
++export const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
++let seedN = 0;
++export const coin = (n, size = 16) => `<span class="qt-coin"><svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${COIN_SVG.split("§").join("c" + ++seedN)}</svg>${n}</span>`;
++export const pic = (o = {}) => outfitSvg({ size: o.size || 96, seed: "p" + ++seedN, ...o });
++export const mascot = (face = "original", h = 80) => markSvg({ cut: "whole", face, band: "own", size: h, disc: false });
++export function title(heading, o = {}) {
++  return `<header class="page-title ap-title">`
++    + (o.back ? `<a class="page-title__back" href="#">${icon("chevron-left")}<span>${o.back}</span></a>` : "")
++    + `<h1 class="page-title__heading">${heading}</h1>`
++    + (o.info ? `<div class="page-title__actions"><a class="info-btn" href="#" aria-label="${o.info}">${icon("info")}</a></div>` : "")
++    + (o.lede ? `<p class="page-title__lede">${o.lede}</p>` : "") + `</header>`;
++}
++export const sw = (on = true) => `<span class="switch"><input type="checkbox"${on ? " checked" : ""}><span class="switch__track"></span></span>`;
++export function row(r) {
++  const tag = r.href ? "a" : r.button ? "button" : r.sw !== undefined ? "label" : "div";
++  return `<li><${tag} class="glist__row"${r.href ? ' href="#"' : ""}${r.button ? ' type="button"' : ""}>`
++    + (r.icon ? `<span class="glist__icon">${r.icon.startsWith("<") ? r.icon : icon(r.icon)}</span>` : "")
++    + (r.lead || "")
++    + `<span class="glist__label">${r.label}${r.sub ? `<span class="glist__sub">${r.sub}</span>` : ""}</span>`
++    + (r.value ? `<span class="glist__value">${r.value}</span>` : "")
++    + (r.sw !== undefined ? sw(r.sw) : "")
++    + (r.href ? `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span>` : "")
++    + `</${tag}></li>`;
++}
++export const rows = (t, list, foot = "") => `<div class="glist ap-rows"><section class="glist__group">`
++  + (t ? `<h2 class="glist__title">${t}</h2>` : "") + `<ul class="glist__rows">${list.map(row).join("")}</ul>`
++  + (foot ? `<p class="glist__footnote">${foot}</p>` : "") + `</section></div>`;
++export const pair = (a, b) => `<div class="ap-pair"><a class="btn btn--primary" href="#"><span>${a}</span></a><a class="btn" href="#"><span>${b}</span></a></div>`;
++export const seg = (opts, on) => `<div class="seg seg--full ap-seg" role="group">${opts.map((o) => `<button type="button" class="seg__opt" aria-pressed="${o === on}">${o}</button>`).join("")}</div>`;
++export const meter = (n, of) => `<span class="qt-meter" aria-hidden="true"><i style="width:${Math.min(100, Math.round(n / of * 100))}%"></i></span>`;
++
++/* A page in its own frame, so its media queries see its own width. */
++function doc(body, theme, w) {
++  const phone = w < 768;
++  return `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=${w}">`
++    + `<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/page-all.css"><link rel="stylesheet" href="/art/quarters/qt.css">`
++    + `</head><body class="mock">`
++    + (phone ? `<div class="mock-phonehead"><span>GuerillaType</span><span style="display:flex;gap:14px">${icon("search")}${icon("menu")}</span></div>`
++      : `<div class="mock-header"><span>GuerillaType</span><nav><span>Practice</span><span>Learn</span><span>Library</span><span>Compete</span><span>You</span></nav><span class="ic">${icon("search")}${icon("settings")}${icon("circle-user")}</span></div>`)
++    + `<main class="site-main">${body}</main>`
++    + (phone ? `<div class="mock-tabs">${["Practice", "Learn", "Library", "Compete", "You"].map((t) => `<span${t === "You" ? " aria-current" : ""}>${t}</span>`).join("")}</div>` : "")
++    + `</body></html>`;
++}
++let frameN = 0;
++/* kind: "phone" (390) or "computer" (1440, shown at half size). */
++export function frame(body, { theme = "light", kind = "phone", caption = "", raw = false } = {}) {
++  const w = kind === "phone" ? 390 : 1440;
++  const id = `f${++frameN}.html`;
++  PAGES.set(id, raw ? rawDoc(body, theme, w) : doc(body, theme, w));
++  const scale = kind === "phone" ? 1 : 0.5;
++  return `<figure class="fr fr--${kind} fr--${theme}"><div class="fr__box" style="width:${w * scale}px"><iframe src="/page/${id}" data-scale="${scale}" style="width:${w}px;transform:scale(${scale});transform-origin:0 0" scrolling="no"></iframe></div>`
++    + `<figcaption>${caption}</figcaption></figure>`;
++}
++function rawDoc(body, theme, w) {
++  return `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=${w}">`
++    + `<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/page-all.css"><link rel="stylesheet" href="/art/quarters/qt.css">`
++    + `</head><body class="mock">${body}</body></html>`;
++}
++
++const BOARD_CSS = `
++  @font-face{font-family:"Inter B";src:url(/src/assets/fonts/site/inter-latin-400-normal.woff2)}
++  @font-face{font-family:"Inter B";font-weight:600;src:url(/src/assets/fonts/site/inter-latin-600-normal.woff2)}
++  @font-face{font-family:"Inter B";font-weight:700;src:url(/src/assets/fonts/site/inter-latin-700-normal.woff2)}
++  *{box-sizing:border-box} body{margin:0;background:#E9E9E6;color:#111;font-family:"Inter B",sans-serif}
++  .board{width:1600px;padding:48px}
++  h1{font-size:34px;margin:0 0 8px;letter-spacing:-.02em} .lede{max-width:1100px;font-size:15px;line-height:1.55;color:#3a3a3a;margin:0 0 8px}
++  h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#444;margin:36px 0 14px}
++  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
++  .fr{margin:0} .fr__box{border-radius:22px;overflow:hidden;box-shadow:0 1px 3px #0002,0 8px 24px #0001;background:#fff}
++  .fr--dark .fr__box{background:#111}
++  .fr iframe{border:0;display:block;height:600px}
++  .fr figcaption{max-width:390px;margin-top:8px;font-size:12px;line-height:1.45;color:#555}
++  .fr--computer figcaption{max-width:720px}
++  .panel{border-radius:18px;padding:22px;background:#fff;--ink-c:#111;--paper-c:#fff}
++  .panel.dark{background:#111;color:#EDEDED;--ink-c:#EDEDED;--paper-c:#111}
++  .panel .muted{color:#5C5C5C} .panel.dark .muted{color:#9B9B9B}
++  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
++  .step svg{width:100%;height:auto;display:block}
++  .step b{display:block;font-size:16px;margin-top:6px} .step p{margin:4px 0 0;font-size:13px;line-height:1.45}
++  .step .n{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
++  .dec{columns:2;column-gap:40px;font-size:13.5px;line-height:1.5;color:#222;max-width:1500px;margin:0;padding-left:20px}
++  .dec li{break-inside:avoid;margin:0 0 8px}
++  .note{font-size:12px;color:#555;margin:8px 0 0;max-width:720px;line-height:1.45}
++  .art-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
++  .art-row figure{margin:0;text-align:center;font-size:12px}
++  .art-row svg{display:block}
++`;
++export function sheet(t, lede, body) {
++  return `<!doctype html><html><head><meta charset="utf-8"><style>${BOARD_CSS}</style></head><body><div class="board"><h1>${t}</h1><p class="lede">${lede}</p>${body}</div></body></html>`;
++}
++
++async function main() {
++  await new Promise((r) => server.listen(0, "127.0.0.1", r));
++  const base = `http://127.0.0.1:${server.address().port}`;
++  const { chromium } = require("playwright");
++  const browser = await chromium.launch();
++  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2 });
++  const page = await ctx.newPage();
++  for (const [letter, build] of Object.entries(SHEETS)) {
++    if (only && letter !== only) continue;
++    PAGES.clear();
++    PAGES.set("sheet.html", build({ Q, frame, sheet, title, rows, row, sw, pair, seg, meter, coin, pic, mascot, icon, esc }));
++    await page.goto(`${base}/page/sheet.html`, { waitUntil: "load" });
++    for (const fr of page.frames()) if (fr !== page.mainFrame()) await fr.waitForLoadState("load");
++    await page.evaluate(async () => {
++      await document.fonts.ready;
++      for (const f of document.querySelectorAll("iframe")) {
++        await f.contentDocument.fonts.ready;
++        const b = f.contentDocument.body; const h = Math.ceil(b.getBoundingClientRect().height + parseFloat(getComputedStyle(b).marginTop || 0));
++        const k = Number(f.dataset.scale);
++        f.style.height = h + "px";
++        f.parentElement.style.height = Math.ceil(h * k) + "px";
++      }
++    });
++    await page.waitForTimeout(250);
++    const out = join(HERE, `quarters-board-${letter}.png`);
++    await page.screenshot({ path: out, fullPage: true });
++    console.log("wrote", out);
++  }
++  await browser.close();
++  server.close();
++}
++main().catch((e) => { console.error(e); process.exit(1); });
+diff --git a/art/quarters/draw.mjs b/art/quarters/draw.mjs
+new file mode 100644
+index 00000000..e3e6a2f9
+--- /dev/null
++++ b/art/quarters/draw.mjs
+@@ -0,0 +1,364 @@
++// Quarters, shelves and camp grounds, drawn fresh for the board
++// (art/quarters/quarters-board.md). Plain functions that return SVG strings.
++// Ink and paper follow the theme through --ink-c and --paper-c (as the
++// Supply Depot's drawings do, art/depot/draw.mjs); every other color is the
++// object's own and fixed: canvas, wood, straw, brass, fire, a book's cloth,
++// and the bandana colors of lib/og/picture.js for a camp or a member.
++import { BANDANAS } from "../../lib/og/picture.js";
++
++export const BRASS = "#A27A0C";
++export const C = {
++  olive: "#6E7D2C", oliveDark: "#55602F", straw: "#C2A44E", strawDark: "#9C8236",
++  wood: "#8A6A3E", woodLight: "#B08A55", woodDark: "#6B5434", cork: "#C49A5C",
++  fire: "#E88A2E", flame: "#E4C35A", glass: "#E4C35A", leaf: "#4F8A2A", red: "#C8372D",
++  steel: "#AEB6BB", stone: "#9A968C", teal: "#1F8585",
++};
++export const bandColor = (id) => (BANDANAS.find((b) => b.id === id) || {}).color || "var(--ink-c)";
++
++const INK = "var(--ink-c)";
++const PAPER = "var(--paper-c)";
++const s = (w = 2.4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
++export const svg = (vb, body, { w, h, label, cls = "" } = {}) => {
++  const a11y = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
++  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"${w ? ` width="${w}"` : ""}${h ? ` height="${h}"` : ""} class="${cls}" ${a11y}>${body}</svg>`;
++};
++
++/* ---------------------------------------------------------------- *
++ * The five buildings, outside, in a 200 by 140 box, ground at 118.  *
++ * ---------------------------------------------------------------- */
++const ground = (x0 = 8, x1 = 192) => `<path d="M${x0},118 H${x1}" ${s(2.4)}/>`
++  + `<path d="M${x0 + 10},124 H${x0 + 46} M${x1 - 60},124 H${x1 - 18}" ${s(1.4)} stroke-opacity=".35"/>`;
++const grass = (x, y = 118) => `<path d="M${x},${y} l-3,-7 M${x},${y} l0,-9 M${x},${y} l3,-7" stroke="${C.leaf}" stroke-width="1.8" stroke-linecap="round" fill="none"/>`;
++const pennant = (x, y, color, h = 16) => `<path d="M${x},${y + h} V${y}" ${s(1.8)}/><path d="M${x},${y} L${x + 14},${y + 4} L${x},${y + 8} Z" fill="${color}" ${s(1.4)}/>`;
++const windowLit = (x, y, w, h, lit = true) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${lit ? C.glass : PAPER}" ${s(2)}/>`
++  + `<path d="M${x + w / 2},${y} V${y + h} M${x},${y + h / 2} H${x + w}" ${s(1.4)}/>`;
++
++export function tent(band = "own") {
++  return ground() + grass(30) + grass(172)
++    + `<path d="M62,118 L36,124 M138,118 L164,124" ${s(1.2)} stroke-opacity=".6"/>`
++    + `<path d="M44,118 L100,42 L156,118 Z" fill="${C.olive}" ${s()}/>`
++    + `<path d="M100,42 L120,118" stroke="${C.oliveDark}" stroke-width="2"/>`
++    + `<path d="M100,66 L84,118 H116 Z" fill="${PAPER}" ${s(2)}/>`
++    + `<path d="M100,66 L92,118" ${s(1.4)}/>`
++    + pennant(100, 24, bandColor(band) , 18);
++}
++export function hut(band = "own") {
++  let hatch = "";
++  for (let i = 0; i < 9; i++) hatch += `<path d="M${52 + i * 12},${80 - (i < 5 ? i * 8 : (8 - i) * 8)} l-4,10" stroke="${C.strawDark}" stroke-width="1.4"/>`;
++  return ground() + grass(24) + grass(178)
++    + `<rect x="56" y="76" width="88" height="42" fill="${PAPER}" ${s()}/>`
++    + `<path d="M56,90 H144 M56,104 H144" ${s(1.2)} stroke-opacity=".35"/>`
++    + `<rect x="90" y="88" width="22" height="30" fill="${C.wood}" ${s(2)}/>`
++    + windowLit(64, 86, 16, 14, false) + windowLit(122, 86, 16, 14, false)
++    + `<path d="M40,84 L100,36 L160,84 Z" fill="${C.straw}" ${s()}/>` + hatch
++    + pennant(100, 18, bandColor(band), 18);
++}
++export function bungalow(band = "own") {
++  return ground() + grass(20) + grass(184)
++    + `<path d="M48,100 V118 M72,100 V118 M128,100 V118 M152,100 V118" ${s(3)}/>`
++    + `<path d="M112,100 L120,118 M118,100 L126,118" ${s(1.6)}/>`
++    + `<rect x="40" y="96" width="120" height="6" fill="${C.wood}" ${s(2)}/>`
++    + `<rect x="46" y="60" width="108" height="36" fill="${PAPER}" ${s()}/>`
++    + `<path d="M46,69 H154 M46,78 H154 M46,87 H154" ${s(1.1)} stroke-opacity=".3"/>`
++    + `<rect x="92" y="68" width="18" height="28" fill="${C.wood}" ${s(2)}/>`
++    + windowLit(56, 68, 22, 16) + windowLit(124, 68, 22, 16)
++    + `<path d="M28,66 Q100,10 172,66 Q100,52 28,66 Z" fill="${C.straw}" ${s()}/>`
++    + `<path d="M48,58 l-6,8 M70,46 l-5,10 M92,40 l-3,11 M112,40 l2,11 M132,46 l5,10 M152,56 l6,8" stroke="${C.strawDark}" stroke-width="1.5"/>`
++    + `<path d="M174,118 C176,96 172,80 166,64" stroke="${C.woodDark}" stroke-width="3" fill="none"/>`
++    + `<path d="M166,64 c-12,-6 -22,0 -26,8 M166,64 c10,-8 22,-6 28,2 M166,64 c-4,-10 2,-18 10,-20" stroke="${C.leaf}" stroke-width="4" fill="none" stroke-linecap="round"/>`
++    + pennant(100, 22, bandColor(band), 14);
++}
++export function lodge(band = "own") {
++  let logs = "";
++  for (let i = 0; i < 6; i++) {
++    const y = 72 + i * 8;
++    logs += `<rect x="30" y="${y}" width="140" height="8" rx="4" fill="${i % 2 ? C.wood : C.woodLight}" ${s(1.6)}/>`;
++  }
++  return ground() + grass(14) + grass(186)
++    + `<rect x="134" y="32" width="14" height="30" fill="${C.stone}" ${s(2)}/>`
++    + `<path d="M141,28 c-6,-6 4,-10 -2,-16 M146,26 c-4,-5 4,-8 0,-13" stroke="${INK}" stroke-opacity=".3" stroke-width="2" fill="none" stroke-linecap="round"/>`
++    + logs
++    + `<path d="M20,74 L100,30 L180,74 Z" fill="${C.oliveDark}" ${s()}/>`
++    + `<path d="M100,44 L72,62 H128 Z" fill="${PAPER}" ${s(1.6)}/><circle cx="100" cy="56" r="3.5" fill="${BRASS}"/>`
++    + `<rect x="88" y="86" width="24" height="32" fill="${C.woodDark}" ${s(2)}/><circle cx="107" cy="103" r="1.6" fill="${BRASS}"/>`
++    + windowLit(44, 82, 26, 18) + windowLit(130, 82, 26, 18)
++    + `<path d="M84,118 h32 v4 h-32 z" fill="${C.stone}" ${s(1.4)}/>`
++    + pennant(100, 12, bandColor(band), 18);
++}
++export function hq(band = "own") {
++  let bags = "";
++  for (let i = 0; i < 7; i++) bags += `<rect x="${22 + i * 11}" y="108" width="12" height="10" rx="4" fill="${C.straw}" ${s(1.4)}/>`;
++  for (let i = 0; i < 6; i++) bags += `<rect x="${27 + i * 11}" y="99" width="12" height="10" rx="4" fill="${C.straw}" ${s(1.4)}/>`;
++  return ground(4, 196)
++    // radio mast
++    + `<path d="M170,118 L178,22 L186,118 M172,96 L184,96 M174,70 L182,70 M176,46 L180,46 M172,96 L182,70 M174,70 L180,46" ${s(1.6)} fill="none"/>`
++    + `<circle cx="178" cy="20" r="3" fill="${C.red}" ${s(1.2)}/>`
++    + `<path d="M170,14 a10,10 0 0 0 0,12 M186,14 a10,10 0 0 1 0,12" ${s(1.2)} fill="none" stroke-opacity=".5"/>`
++    // the main house, two floors
++    + `<rect x="52" y="50" width="102" height="68" fill="${PAPER}" ${s()}/>`
++    + `<path d="M52,84 H154" ${s(2)}/>`
++    + `<path d="M52,60 H154 M52,70 H154 M52,94 H154 M52,104 H154" ${s(1)} stroke-opacity=".28"/>`
++    + `<path d="M44,52 L60,36 H146 L162,52 Z" fill="${C.oliveDark}" ${s()}/>`
++    + windowLit(62, 60, 20, 16) + windowLit(92, 60, 20, 16) + windowLit(122, 60, 20, 16)
++    + windowLit(62, 92, 20, 16) + windowLit(122, 92, 20, 16)
++    + `<rect x="94" y="90" width="18" height="28" fill="${C.woodDark}" ${s(2)}/>`
++    + bags
++    // flag pole with the camp flag in the bandana's color
++    + `<path d="M16,118 V20" ${s(2.4)}/><circle cx="16" cy="18" r="2.6" fill="${BRASS}"/>`
++    + `<path d="M17,22 C26,20 32,26 42,24 V40 C32,42 26,36 17,38 Z" fill="${bandColor(band)}" ${s(1.6)}/>`;
++}
++export const BUILDINGS = { tent, hut, bungalow, lodge, hq };
++export const building = (id, band, o = {}) => svg("0 0 200 140", BUILDINGS[id](band), o);
++
++/* ---------------------------------------------------------------- *
++ * Trophies: a cup, a plaque, a medal, and the rare medal.           *
++ * In a 60 by 80 box, standing on y 78.                              *
++ * ---------------------------------------------------------------- */
++export function cup(rare = false) {
++  return `<rect x="16" y="68" width="28" height="10" fill="${C.woodDark}" ${s(1.8)}/>`
++    + `<path d="M26,68 V58 H34 V68" fill="${BRASS}" ${s(1.6)}/>`
++    + `<path d="M14,16 H46 C46,40 40,54 30,58 C20,54 14,40 14,16 Z" fill="${BRASS}" ${s(2)}/>`
++    + `<path d="M14,22 C4,22 4,38 17,40 M46,22 C56,22 56,38 43,40" ${s(2)} fill="none"/>`
++    + `<path d="M21,22 C21,34 24,44 28,48" stroke="#F3DC8C" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
++    + (rare ? `<path d="M30,26 l2.6,5.3 5.8,.8 -4.2,4.1 1,5.8 -5.2,-2.7 -5.2,2.7 1,-5.8 -4.2,-4.1 5.8,-.8 z" fill="${C.red}"/>` : "");
++}
++export function plaque(rare = false) {
++  return (rare ? `<path d="M10,10 H50 V62 C50,70 40,76 30,78 C20,76 10,70 10,62 Z" fill="none" stroke="${BRASS}" stroke-width="7"/>` : "") + `<path d="M10,10 H50 V62 C50,70 40,76 30,78 C20,76 10,70 10,62 Z" fill="${C.wood}" ${s(2)}/>`
++    + `<path d="M15,15 H45 V60 C45,66 38,71 30,73 C22,71 15,66 15,60 Z" fill="none" stroke="${C.woodDark}" stroke-width="1.4"/>`
++    + `<rect x="18" y="28" width="24" height="16" fill="${BRASS}" ${s(1.4)}/>`
++    + `<path d="M22,33 H38 M22,38 H34" stroke="#6A5007" stroke-width="1.4"/>`
++    + (rare ? `<path d="M30,52 l2.6,5.3 5.8,.8 -4.2,4.1 1,5.8 -5.2,-2.7 -5.2,2.7 1,-5.8 -4.2,-4.1 5.8,-.8 z" fill="${C.red}"/>` : "")
++    + `<circle cx="30" cy="20" r="2" fill="${BRASS}"/>`;
++}
++/* ribbon: two colors, the medal's group's. */
++export function medal(ribbon = [INK, PAPER], rare = false) {
++  const [a, b] = ribbon;
++  const laurel = rare ? [0, 1].map((side) => {
++    const k = side ? -1 : 1; let p = "";
++    for (let i = 0; i < 5; i++) {
++      const ang = (200 + i * 30) * Math.PI / 180;
++      const x = 30 + k * 19 * Math.cos(ang) * -1, y = 56 + 19 * Math.sin(ang) * -1;
++      p += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4" ry="2" transform="rotate(${(k * (i * 30 + 70)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${C.leaf}"/>`;
++    }
++    return p;
++  }).join("") : "";
++  return `<path d="M18,4 H42 L36,40 H24 Z" fill="${a}" ${s(1.8)}/>`
++    + `<path d="M26,4 H34 L32,40 H28 Z" fill="${b}"/>`
++    + `<path d="M18,4 H42 L36,40 H24 Z" fill="none" ${s(1.8)}/>`
++    + laurel
++    + `<circle cx="30" cy="56" r="15" fill="${BRASS}" ${s(2)}/>`
++    + `<circle cx="30" cy="56" r="10.5" fill="none" stroke="#F3DC8C" stroke-width="1.4"/>`
++    + `<path d="M30,48.5 l2.2,4.6 5,.7 -3.6,3.5 .9,5 -4.5,-2.4 -4.5,2.4 .9,-5 -3.6,-3.5 5,-.7 z" fill="#6A5007"/>`;
++}
++export const trophy = (kind, o = {}) => {
++  const body = kind === "cup" ? cup(o.rare) : kind === "plaque" ? plaque(o.rare) : medal(o.ribbon, o.rare);
++  return svg("0 0 60 80", body, { w: o.w || 60, h: o.h || 80, label: o.label });
++};
++
++/* ---------------------------------------------------------------- *
++ * Inside your quarters: the room, in a 360 by 220 box.              *
++ * step: tent, hut, bungalow, lodge, hq. picture: an <svg> string.   *
++ * ---------------------------------------------------------------- */
++const SPINES = ["#6E2F2A", "#2F4F6F", "#55602F", "#7A5C08", "#4B3A5E", "#1F5F5F", "#8A3B2E", "#3D3D3D"];
++const bookRow = (x, y, n, h = 30) => {
++  let out = "", cx = x;
++  for (let i = 0; i < n; i++) {
++    const w = 6 + (i * 7) % 5, hh = h - (i * 5) % 9;
++    out += `<rect x="${cx}" y="${y - hh}" width="${w}" height="${hh}" fill="${SPINES[i % SPINES.length]}" ${s(1.1)}/>`
++      + `<path d="M${cx + 1.5},${y - hh + 4} h${w - 3}" stroke="#E4C35A" stroke-width="1"/>`;
++    cx += w + 0.6;
++  }
++  return out;
++};
++const trophyMini = (x, y, kind, k = 0.36, o = {}) => `<g transform="translate(${x} ${y - 80 * k}) scale(${k})">${kind === "cup" ? cup(o.rare) : kind === "plaque" ? plaque() : medal(o.ribbon || [C.red, PAPER], o.rare)}</g>`;
++export function openBook(x, y, w = 70, ribbon = C.red) {
++  const h = w * 0.42;
++  let lines = "";
++  for (let i = 0; i < 4; i++) lines += `<path d="M${x + 6},${y + 6 + i * 4.4} h${w / 2 - 12} M${x + w / 2 + 6},${y + 6 + i * 4.4} h${w / 2 - 12}" stroke="#111" stroke-width="0.8" stroke-opacity=".45"/>`;
++  return `<path d="M${x},${y + 2} Q${x + w / 4},${y - 3} ${x + w / 2},${y + 2} Q${x + w * 0.75},${y - 3} ${x + w},${y + 2} V${y + h} Q${x + w * 0.75},${y + h - 5} ${x + w / 2},${y + h} Q${x + w / 4},${y + h - 5} ${x},${y + h} Z" fill="#F6F1E4" ${s(1.6)}/>`
++    + `<path d="M${x + w / 2},${y + 2} V${y + h}" stroke="#111" stroke-opacity=".5" stroke-width="1.2"/>` + lines
++    + `<path d="M${x + w * 0.66},${y + 1} V${y + h + 9} l-2.5,-3 -2.5,3 V${y + 1}" fill="${ribbon}" stroke="none"/>`;
++}
++export function room(step = "lodge", o = {}) {
++  const band = bandColor(o.band || "teal");
++  const W = 360, H = 220, floor = 168;
++  let walls = "";
++  if (step === "tent") {
++    walls = `<path d="M0,${floor} L120,0 H240 L360,${floor} Z" fill="${C.olive}" fill-opacity=".22"/>`
++      + `<path d="M0,${floor} L120,0 M360,${floor} L240,0" ${s(2)}/><path d="M180,0 V${floor}" ${s(1.2)} stroke-opacity=".25"/>`;
++  } else if (step === "hut") {
++    walls = `<rect width="${W}" height="${floor}" fill="${C.straw}" fill-opacity=".14"/>`
++      + Array.from({ length: 12 }, (_, i) => `<path d="M${i * 32 + 8},0 V${floor}" ${s(1)} stroke-opacity=".12"/>`).join("");
++  } else if (step === "lodge") {
++    walls = Array.from({ length: 11 }, (_, i) => `<rect x="-6" y="${i * 16 - 8}" width="${W + 12}" height="16" rx="8" fill="${C.wood}" fill-opacity="${i % 2 ? 0.16 : 0.24}" ${s(1)} stroke-opacity=".25"/>`).join("");
++  } else {
++    walls = `<rect width="${W}" height="${floor}" fill="${INK}" fill-opacity=".05"/>`
++      + Array.from({ length: 10 }, (_, i) => `<path d="M0,${i * 17 + 8} H${W}" ${s(1)} stroke-opacity=".12"/>`).join("");
++  }
++  const fl = `<rect y="${floor}" width="${W}" height="${H - floor}" fill="${C.wood}" fill-opacity=".3"/>`
++    + `<path d="M0,${floor} H${W}" ${s(2.4)}/>`
++    + Array.from({ length: 6 }, (_, i) => `<path d="M${i * 70 + 20},${floor} L${i * 70 - 10},${H}" ${s(1)} stroke-opacity=".2"/>`).join("");
++  // the window and what is behind it
++  const win = step === "tent" ? "" : `<rect x="22" y="28" width="66" height="54" fill="#CFE3C0" ${s(2.2)}/>`
++    + `<path d="M22,62 C36,50 48,58 60,48 C70,42 80,50 88,44 V82 H22 Z" fill="${C.leaf}" fill-opacity=".7"/>`
++    + `<path d="M55,28 V82 M22,55 H88" ${s(1.6)}/><rect x="18" y="82" width="74" height="5" fill="${C.wood}" ${s(1.6)}/>`;
++  // the trophy shelf
++  const nT = { tent: 1, hut: 3, bungalow: 4, lodge: 6, hq: 8 }[step];
++  const kinds = ["medal", "cup", "plaque", "medal", "cup", "medal", "plaque", "cup"];
++  const rares = [true, false, false, false, true, false, false, false];
++  const ribbons = [[C.red, BRASS], [], [], [INK, PAPER], [], [C.teal, PAPER], [], []];
++  let shelfT = "";
++  if (step === "tent") {
++    shelfT = "";
++  } else {
++    const sx = 110, sw = 120;
++    shelfT = `<rect x="${sx}" y="54" width="${sw}" height="5" fill="${C.woodDark}" ${s(1.6)}/><path d="M${sx + 8},59 l6,8 M${sx + sw - 8},59 l-6,8" ${s(1.6)}/>`;
++    const n = Math.min(nT, 6), gap = sw / n;
++    for (let i = 0; i < n; i++) shelfT += trophyMini(sx + i * gap + gap / 2 - 10.8 * (0.36 / 0.36), 54, kinds[i], 0.36, { rare: rares[i], ribbon: ribbons[i] });
++  }
++  // the library shelf
++  const nB = { tent: 0, hut: 8, bungalow: 14, lodge: 22, hq: 30 }[step];
++  let shelfB = "";
++  if (nB) {
++    const bx = 248, bw = 96;
++    shelfB = `<rect x="${bx - 4}" y="22" width="${bw + 8}" height="${step === "hq" || step === "lodge" ? 128 : 64}" fill="${C.woodDark}" fill-opacity=".25" ${s(1.6)}/>`;
++    const rows = step === "hq" || step === "lodge" ? 3 : 1;
++    let left = nB;
++    for (let r = 0; r < rows; r++) {
++      const y = 60 + r * 42; const n = Math.min(left, Math.ceil(nB / rows)); left -= n;
++      shelfB += bookRow(bx, y, n, 32) + `<rect x="${bx - 4}" y="${y}" width="${bw + 8}" height="4" fill="${C.woodDark}" ${s(1.4)}/>`;
++    }
++  }
++  // the desk
++  const desk = step === "tent"
++    ? `<rect x="140" y="138" width="80" height="30" fill="${C.woodLight}" ${s(2)}/><path d="M140,148 H220 M160,138 V168 M200,138 V168" ${s(1.2)} stroke-opacity=".4"/>`
++      + openBook(148, 124, 52) + bookRow(116, 168, 3, 18) + trophyMini(198, 138, "medal", 0.3, { ribbon: [C.red, BRASS] })
++    : `<rect x="120" y="128" width="130" height="7" fill="${C.wood}" ${s(2)}/><path d="M128,135 V168 M242,135 V168" ${s(3)}/>`
++      + openBook(150, 108, 68)
++      + (o.radio !== false ? `<rect x="214" y="110" width="28" height="18" rx="2" fill="${C.oliveDark}" ${s(1.6)}/><circle cx="222" cy="119" r="4.5" fill="${PAPER}" ${s(1.2)}/><path d="M232,115 h6 M232,119 h6 M232,123 h6" stroke="${PAPER}" stroke-width="1.2"/><path d="M238,110 L246,94" ${s(1.4)}/>` : "")
++      + (o.lamp !== false ? `<path d="M132,128 V104 L140,98" ${s(1.8)} fill="none"/><path d="M134,94 L148,94 L144,104 L138,104 Z" fill="${BRASS}" ${s(1.6)}/>${o.lit !== false ? `<path d="M136,104 L124,128 H158 L146,104 Z" fill="${C.flame}" fill-opacity=".22"/>` : ""}` : "");
++  // the wall spots: the picture, the notice board, the map
++  const pic = o.picture && step !== "tent"
++    ? `<rect x="70" y="94" width="40" height="40" fill="${C.woodDark}" ${s(1.6)}/><svg x="73" y="97" width="34" height="34" viewBox="${o.pictureVb || "250 70 176 176"}">${o.picture}</svg>`
++    : "";
++  const board = (step === "lodge" || step === "hq" || step === "bungalow") && o.board !== false
++    ? `<rect x="10" y="98" width="54" height="40" fill="${C.cork}" ${s(1.8)}/><rect x="16" y="104" width="16" height="13" fill="#F6F1E4" transform="rotate(-4 24 110)"/><rect x="36" y="103" width="20" height="15" fill="#F3DC8C" transform="rotate(3 46 110)"/><rect x="20" y="120" width="22" height="13" fill="#F6F1E4" transform="rotate(2 31 126)"/><circle cx="24" cy="105" r="1.6" fill="${C.red}"/><circle cx="46" cy="104" r="1.6" fill="${C.teal}"/><circle cx="31" cy="121" r="1.6" fill="${C.red}"/>`
++    : "";
++  const rug = step !== "tent" ? `<ellipse cx="185" cy="196" rx="70" ry="14" fill="${band}" fill-opacity=".85" ${s(1.6)}/><ellipse cx="185" cy="196" rx="54" ry="9" fill="none" stroke="${PAPER}" stroke-width="1.6" stroke-dasharray="4 3"/>` : `<ellipse cx="180" cy="196" rx="60" ry="11" fill="${C.olive}" fill-opacity=".5" ${s(1.4)}/>`;
++  const fire = step === "lodge" ? `<rect x="10" y="140" width="0" height="0"/>` : "";
++  const flag = (step === "hq") ? `<path d="M330,168 V150" ${s(1.6)}/>` : "";
++  const deco = o.season === "winter" ? `<path d="M18,10 Q60,26 100,10 Q150,26 200,10 Q250,26 300,10 Q330,22 352,10" ${s(1.2)} fill="none"/>`
++    + [30, 60, 90, 130, 170, 210, 250, 290, 330].map((x, i) => `<circle cx="${x}" cy="${16 + (i % 2) * 3}" r="3" fill="${["#C8372D", "#E4C35A", "#3E8E4F", "#2F6FD0"][i % 4]}"/>`).join("") : "";
++  return walls + fl + win + shelfT + shelfB + board + pic + rug + desk + fire + flag + deco;
++}
++export const roomSvg = (step, o = {}) => svg("0 0 360 220", room(step, o), { label: o.label, cls: o.cls || "" });
++
++/* ---------------------------------------------------------------- *
++ * Emblems for a camp: twelve, in a 48 box, in paper on the camp's   *
++ * color (or ink on paper in a picker).                              *
++ * ---------------------------------------------------------------- */
++export const EMBLEMS = {
++  compass: { name: "Compass", d: `<circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24,12 L28,24 L24,36 L20,24 Z" fill="currentColor"/>` },
++  mountain: { name: "Mountain", d: `<path d="M6,36 L19,14 L26,26 L31,19 L42,36 Z" fill="currentColor"/>` },
++  key: { name: "Key cap", d: `<rect x="9" y="11" width="30" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><rect x="14" y="15" width="20" height="14" rx="2" fill="currentColor"/>` },
++  leaf: { name: "Palm leaf", d: `<path d="M24,40 C24,28 24,18 24,8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24,14 C16,10 10,14 8,20 C14,18 20,18 24,20 C28,18 34,18 40,20 C38,14 32,10 24,14 Z M24,24 C16,22 10,26 9,32 C14,29 20,29 24,30 C28,29 34,29 39,32 C38,26 32,22 24,24 Z" fill="currentColor"/>` },
++  lantern: { name: "Lantern", d: `<path d="M18,10 H30 M24,6 V10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16,14 H32 L34,34 H14 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24,19 C20,24 22,28 24,30 C26,28 28,24 24,19 Z" fill="currentColor"/><path d="M12,38 H36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>` },
++  star: { name: "Star", d: `<path d="M24,7 L29,18.5 L41.5,19.5 L32,27.6 L35,40 L24,33.2 L13,40 L16,27.6 L6.5,19.5 L19,18.5 Z" fill="currentColor"/>` },
++  wave: { name: "Wave", d: `<path d="M6,20 C12,14 18,14 24,20 C30,26 36,26 42,20 M6,30 C12,24 18,24 24,30 C30,36 36,36 42,30" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round"/>` },
++  flame: { name: "Flame", d: `<path d="M24,6 C30,14 36,20 36,28 C36,36 30,42 24,42 C18,42 12,36 12,28 C12,22 16,18 18,14 C19,20 22,22 24,22 C22,16 22,10 24,6 Z" fill="currentColor"/>` },
++  feather: { name: "Quill", d: `<path d="M38,8 C24,10 14,20 12,36 L18,34 C24,30 32,22 38,8 Z" fill="currentColor"/><path d="M10,42 L22,26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>` },
++  moon: { name: "Moon", d: `<path d="M30,8 A16,16 0 1 0 40,32 A12,12 0 1 1 30,8 Z" fill="currentColor"/>` },
++  oak: { name: "Oak leaf", d: `<path d="M24,6 C28,10 32,8 32,14 C36,14 38,18 34,22 C38,24 38,28 33,30 C35,34 30,38 26,36 L24,42 L22,36 C18,38 13,34 15,30 C10,28 10,24 14,22 C10,18 12,14 16,14 C16,8 20,10 24,6 Z" fill="currentColor"/>` },
++  anchor: { name: "Anchor", d: `<circle cx="24" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24,14 V40 M16,20 H32 M10,30 C12,38 18,40 24,40 C30,40 36,38 38,30" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>` },
++};
++export const emblem = (id, o = {}) => svg("0 0 48 48", EMBLEMS[id].d, { w: o.w || 48, h: o.h || 48, label: o.label });
++
++/* The camp's banner: the bandana's cloth on a pole, the emblem in paper. */
++export function banner(color, emb = "compass", o = {}) {
++  return svg("0 0 120 150", `<path d="M14,146 V8" ${s(3)}/><circle cx="14" cy="6" r="4" fill="${BRASS}"/>`
++    + `<path d="M15,12 C40,6 60,18 88,10 C96,8 104,10 110,14 L98,40 L110,66 C104,62 96,60 88,62 C60,70 40,58 15,64 Z" fill="${color}" ${s(2.2)}/>`
++    + `<g transform="translate(40 18) scale(.83)" style="color:${PAPER}">${EMBLEMS[emb].d}</g>`, { w: o.w, h: o.h, label: o.label });
++}
++
++/* ---------------------------------------------------------------- *
++ * A camp ground, in a 400 by 230 box. level 0 to 5 adds upgrades.  *
++ * members: a list of bandana ids, one tent each (up to eight).      *
++ * ---------------------------------------------------------------- */
++export function campGround(o = {}) {
++  const color = bandColor(o.band || "teal");
++  const lv = o.level ?? 5;
++  const members = o.members || ["teal", "red", "own", "gold", "blue", "pink"];
++  const g = 196;
++  let out = `<rect width="400" height="230" fill="${C.leaf}" fill-opacity=".1"/>`
++    + `<path d="M0,${g} C80,${g - 8} 160,${g + 4} 240,${g - 4} C300,${g - 8} 360,${g} 400,${g - 6} V230 H0 Z" fill="${C.wood}" fill-opacity=".18"/>`;
++  // trees at the edges
++  const tree = (x, y, k = 1) => `<path d="M${x},${y} V${y - 24 * k}" stroke="${C.woodDark}" stroke-width="${3 * k}"/><path d="M${x},${y - 70 * k} L${x - 18 * k},${y - 30 * k} H${x + 18 * k} Z M${x},${y - 56 * k} L${x - 22 * k},${y - 16 * k} H${x + 22 * k} Z" fill="${C.leaf}" fill-opacity=".55" ${s(1.4)}/>`;
++  out += tree(16, 150, 1.1) + tree(386, 150, 1.1);
++  // the gate (level 5)
++  if (lv >= 5) out += `<path d="M38,${g + 6} V128 M78,${g + 6} V128" stroke="${C.woodDark}" stroke-width="6"/><path d="M30,132 H86" stroke="${C.woodDark}" stroke-width="7"/><circle cx="58" cy="132" r="13" fill="${color}" ${s(1.8)}/><g transform="translate(48 122) scale(.42)" style="color:${PAPER}">${EMBLEMS[o.emblem || "compass"].d}</g>`;
++  // lookout tower (level 3)
++  if (lv >= 3) out += `<path d="M300,${g} L310,96 M340,${g} L330,96 M304,160 L336,160 M307,128 L333,128 M304,160 L333,128 M336,160 L307,128" stroke="${C.woodDark}" stroke-width="2.6" fill="none"/><rect x="302" y="86" width="36" height="12" fill="${C.wood}" ${s(1.8)}/><path d="M300,86 L320,70 L340,86 Z" fill="${C.straw}" ${s(1.8)}/>`;
++  // radio mast (level 4)
++  if (lv >= 4) out += `<path d="M354,${g - 4} L360,60 L366,${g - 4} M356,150 H364 M358,110 H362" ${s(1.6)} fill="none"/><circle cx="360" cy="58" r="3" fill="${C.red}"/><path d="M350,52 a12,12 0 0 0 0,14 M370,52 a12,12 0 0 1 0,14" ${s(1.2)} fill="none" stroke-opacity=".5"/>`;
++  // lantern string (level 1)
++  if (lv >= 1) {
++    out += `<path d="M110,92 V${g} M290,92 V${g}" ${s(2)}/><path d="M110,94 Q200,124 290,94" ${s(1.2)} fill="none"/>`;
++    for (let i = 1; i < 8; i++) { const t = i / 8, x = 110 + 180 * t, y = 94 + 30 * 4 * t * (1 - t) * 1; out += `<circle cx="${x}" cy="${y + 3}" r="3.4" fill="${C.flame}" ${s(1)}/>`; }
++  }
++  // the flag pole with the camp's banner
++  out += `<path d="M200,${g - 10} V40" ${s(3)}/><circle cx="200" cy="38" r="3.4" fill="${BRASS}"/>`
++    + `<path d="M201,44 C220,40 236,50 256,44 L246,62 L256,80 C236,86 220,76 201,80 Z" fill="${color}" ${s(2)}/>`
++    + `<g transform="translate(212 48) scale(.58)" style="color:${PAPER}">${EMBLEMS[o.emblem || "compass"].d}</g>`;
++  // tents in a ring, each with its member's pennant
++  const spots = [[128, 214], [272, 214], [92, 200], [308, 200], [150, 178], [250, 178], [60, 214], [340, 214]];
++  members.slice(0, 8).forEach((m, i) => {
++    const [x, y] = spots[i]; const k = y > 205 ? 1 : y > 190 ? 0.86 : 0.74;
++    out += `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-22,0 L0,-30 L22,0 Z" fill="${C.olive}" ${s(2)}/><path d="M0,-18 L-7,0 H7 Z" fill="${PAPER}" ${s(1.4)}/><path d="M0,-30 V-42" ${s(1.4)}/><path d="M0,-42 L10,-39 L0,-36 Z" fill="${bandColor(m)}" ${s(1)}/></g>`;
++  });
++  // mess table (level 2)
++  if (lv >= 2) out += `<rect x="236" y="198" width="44" height="5" fill="${C.wood}" ${s(1.6)}/><path d="M240,203 V214 M276,203 V214" ${s(2)}/><rect x="244" y="192" width="8" height="6" fill="${PAPER}" ${s(1)}/>`;
++  // the fire
++  out += `<ellipse cx="200" cy="212" rx="34" ry="12" fill="${C.fire}" fill-opacity=".22"/>`
++    + `<path d="M184,214 L216,206 M184,206 L216,214" stroke="${C.woodDark}" stroke-width="4.5" stroke-linecap="round"/>`
++    + `<path d="M200,208 C190,200 196,190 198,182 C206,190 210,198 200,208 Z" fill="${C.fire}" ${s(1.4)}/><path d="M200,206 C196,202 198,196 200,192 C203,197 204,202 200,206 Z" fill="${C.flame}"/>`;
++  return out;
++}
++export const campSvg = (o = {}) => svg("0 0 400 230", campGround(o), { label: o.label, cls: o.cls || "" });
++
++/* ---------------------------------------------------------------- *
++ * More ideas: six small drawings in a 160 by 110 box.               *
++ * ---------------------------------------------------------------- */
++export const IDEAS = {
++  map: () => `<rect x="8" y="8" width="144" height="94" fill="${C.straw}" fill-opacity=".3" ${s(2)}/>`
++    + `<path d="M8,40 C40,30 60,60 100,44 C120,36 140,46 152,40 M8,76 C40,70 70,92 110,78 C130,72 140,80 152,74" ${s(1)} stroke-opacity=".25" fill="none"/>`
++    + `<path d="M20,90 C40,80 36,62 58,60 C80,58 76,36 98,34 C116,32 120,52 136,22" ${s(2)} fill="none" stroke-dasharray="5 4"/>`
++    + `<circle cx="20" cy="90" r="5" fill="${PAPER}" ${s(1.8)}/><circle cx="58" cy="60" r="5" fill="${PAPER}" ${s(1.8)}/><circle cx="98" cy="34" r="5" fill="${PAPER}" ${s(1.8)}/>`
++    + `<path d="M136,22 V8" ${s(1.8)}/><path d="M136,8 L148,12 L136,16 Z" fill="${C.red}"/>`
++    + `<path d="M54,54 l4,-8 4,8 z" fill="${INK}"/><path d="M96,28 l2,-5 2,5 z" fill="${INK}"/>`,
++  seasons: () => `<path d="M30,104 L80,56 L130,104 Z" fill="${C.olive}" ${s(2)}/><path d="M80,72 L70,104 H90 Z" fill="${PAPER}" ${s(1.6)}/>`
++    + `<path d="M36,98 Q80,40 124,98" fill="none" ${s(1)}/>`
++    + [44, 56, 68, 80, 92, 104, 116].map((x, i) => `<circle cx="${x}" cy="${98 - Math.sin((x - 36) / 88 * Math.PI) * 44}" r="3.4" fill="${["#C8372D", "#E4C35A", "#3E8E4F", "#2F6FD0"][i % 4]}"/>`).join("")
++    + `<path d="M138,104 c-6,0 -10,-6 -8,-12 c2,-6 8,-8 12,-6 c4,-2 10,0 12,6 c2,6 -2,12 -8,12 z" fill="${C.fire}" ${s(1.6)}/><path d="M140,86 l2,-6" ${s(1.6)}/>`
++    + `<path d="M8,30 l4,4 M12,30 l-4,4 M30,14 l4,4 M34,14 l-4,4 M140,20 l4,4 M144,20 l-4,4" ${s(1.4)}/>`,
++  guestbook: () => `<path d="M14,22 Q47,12 80,22 Q113,12 146,22 V96 Q113,86 80,96 Q47,86 14,96 Z" fill="${PAPER}" ${s(2)}/><path d="M80,22 V96" ${s(1.4)}/>`
++    + [0, 1, 2].map((i) => `<circle cx="26" cy="${38 + i * 18}" r="5" fill="${INK}" fill-opacity=".8"/><path d="M36,${36 + i * 18} h30 M36,${41 + i * 18} h20" ${s(1.2)} stroke-opacity=".55"/>`).join("")
++    + [0, 1].map((i) => `<circle cx="92" cy="${38 + i * 18}" r="5" fill="${INK}" fill-opacity=".8"/><path d="M102,${36 + i * 18} h32 M102,${41 + i * 18} h18" ${s(1.2)} stroke-opacity=".55"/>`).join("")
++    + `<path d="M122,72 L140,58" stroke="${C.woodDark}" stroke-width="3" stroke-linecap="round"/><path d="M120,76 l2,-4 2,2 z" fill="${INK}"/>`,
++  radio: () => `<rect x="28" y="40" width="104" height="58" rx="6" fill="${C.oliveDark}" ${s(2)}/><circle cx="58" cy="69" r="17" fill="${PAPER}" ${s(1.8)}/>`
++    + Array.from({ length: 5 }, (_, i) => `<path d="M48,${60 + i * 4.5} h20" stroke="${INK}" stroke-opacity=".4" stroke-width="1.4"/>`).join("")
++    + `<rect x="84" y="52" width="38" height="14" fill="#F3DC8C" ${s(1.4)}/><path d="M88,59 h30 M100,52 v14" stroke="${C.red}" stroke-width="1.4"/>`
++    + `<circle cx="94" cy="82" r="6" fill="${BRASS}" ${s(1.4)}/><circle cx="114" cy="82" r="6" fill="${BRASS}" ${s(1.4)}/><path d="M120,40 L140,8" ${s(2)}/><circle cx="140" cy="8" r="2.6" fill="${INK}"/>`,
++  notices: () => `<rect x="14" y="10" width="132" height="90" fill="${C.cork}" ${s(2)}/>`
++    + `<rect x="24" y="20" width="44" height="34" fill="#F6F1E4" transform="rotate(-3 46 37)" ${s(1)}/><path d="M30,30 h30 M30,36 h24 M30,42 h28" stroke="#111" stroke-width="1" stroke-opacity=".5"/>`
++    + `<rect x="80" y="18" width="54" height="30" fill="#F3DC8C" transform="rotate(2 107 33)" ${s(1)}/><path d="M86,28 h40 M86,35 h30" stroke="#111" stroke-width="1" stroke-opacity=".5"/>`
++    + `<rect x="34" y="62" width="88" height="28" fill="#F6F1E4" transform="rotate(1 78 76)" ${s(1)}/>`
++    + [0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${42 + i * 11}" y="70" width="8" height="8" fill="${i < 4 ? "#111" : "none"}" stroke="#111" stroke-width="1.2"/>`).join("")
++    + `<circle cx="46" cy="22" r="2.4" fill="${C.red}"/><circle cx="107" cy="20" r="2.4" fill="${C.teal}"/><circle cx="78" cy="64" r="2.4" fill="${C.red}"/>`,
++  lamp: () => `<rect x="20" y="16" width="120" height="78" fill="#1E2C55" fill-opacity=".14" ${s(2)}/>`
++    + `<path d="M80,16 V94 M20,55 H140" ${s(1.6)}/>`
++    + `<path d="M30,46 C40,40 50,44 56,36 M100,30 C110,26 120,32 130,26" stroke="${INK}" stroke-opacity=".3" stroke-width="1.4" fill="none"/>`
++    + `<path d="M112,40 A8,8 0 1 0 122,50 A6,6 0 1 1 112,40 Z" fill="#D8C98E"/>`
++    + `<path d="M56,100 V82 L64,76" ${s(2)} fill="none"/><path d="M58,72 L76,72 L72,82 L62,82 Z" fill="${BRASS}" ${s(1.6)}/><path d="M63,82 L50,104 H86 L71,82 Z" fill="${C.flame}" fill-opacity=".35"/>`
++    + `<rect x="10" y="100" width="140" height="6" fill="${C.wood}" ${s(1.6)}/>`,
++};
++export const idea = (id, o = {}) => svg("0 0 160 110", IDEAS[id](), { w: o.w, h: o.h, label: o.label });
+diff --git a/art/quarters/qt.css b/art/quarters/qt.css
+new file mode 100644
+index 00000000..37a5094d
+--- /dev/null
++++ b/art/quarters/qt.css
+@@ -0,0 +1,108 @@
++/* The board's new parts, drawn on the site's tokens (src/assets/css/partials/
++   tokens.css): what a page would add for Quarters, the shelves and the camp
++   ground. Ink and paper of every drawing follow the theme. */
++body{min-height:0;background:var(--bg-0);color:var(--fg-0);font-family:var(--font-sans)}
++.mock{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
++.mock .site-main{min-height:0;padding-bottom:var(--space-7)}
++.qt-page{width:100%;max-width:34rem;margin-inline:auto}
++.qt-page .page-title{margin-bottom:var(--space-4)}
++.qt-page .glist{margin-top:var(--space-6)}
++@media (min-width:1024px){
++  .qt-page{max-width:var(--col-book)}
++  .qt-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--space-7);align-items:start}
++  .qt-cols>.glist:first-child,.qt-cols .glist{margin-top:0}
++  .qt-cols>div>.glist+.glist{margin-top:var(--space-6)}
++}
++/* The scene: a drawing on the panel's tint, its name under it. */
++.qt-scene{margin:0;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
++.qt-scene svg{display:block;width:100%;height:auto}
++.qt-scene figcaption{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3) var(--space-4);font-size:var(--fs-200);color:var(--fg-2)}
++.qt-scene figcaption b{color:var(--fg-0);font-weight:var(--fw-semibold);font-size:var(--fs-300)}
++/* The five steps, as a path. */
++.qt-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-2);margin:var(--space-4) 0 0;list-style:none;padding:0}
++.qt-path li{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:var(--fs-100);line-height:1.25;color:var(--fg-2)}
++.qt-path svg{width:100%;height:auto;max-width:72px}
++.qt-path li[aria-current]{color:var(--fg-0);font-weight:var(--fw-semibold)}
++.qt-path li[data-locked] svg{opacity:.38}
++/* A requirement: what it takes and where you are, with a thin line. */
++.qt-meter{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--bg-3);overflow:hidden}
++.qt-meter i{display:block;height:100%;background:var(--fg-0)}
++.glist__label .qt-meter{width:100%}
++.qt-coin{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
++.qt-coin svg{width:16px;height:16px;flex:none}
++/* The trophy shelf. */
++.tr-shelf{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4) var(--space-2);margin:0;padding:var(--space-4) var(--space-3) 0;list-style:none;border-radius:var(--radius) var(--radius) 0 0;background:var(--bg-1)}
++.tr-shelf::after{content:"";grid-column:1/-1;height:10px;margin:0 calc(-1 * var(--space-3));background:#8A6A3E;border-top:2px solid var(--fg-0);border-bottom:2px solid var(--fg-0)}
++.tr-shelf.tr-shelf--rows::before{content:"";position:absolute;left:0;right:0;top:calc(50% - 4px);height:10px;background:#8A6A3E;border-top:2px solid var(--fg-0);border-bottom:2px solid var(--fg-0)}
++.tr-item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-height:44px;padding:var(--space-1);border-radius:var(--radius);text-align:center;color:var(--fg-0);text-decoration:none}
++.tr-item svg{width:64px;height:auto}
++.tr-item__name{font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.25}
++.tr-item__line{font-size:var(--fs-100);color:var(--fg-2);line-height:1.3}
++.tr-item[data-rare] .tr-item__name::after{content:"Rare";display:block;font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2)}
++@media (min-width:1024px){.tr-shelf{grid-template-columns:repeat(6,minmax(0,1fr))}.tr-shelf.tr-8{grid-template-columns:repeat(8,minmax(0,1fr))}}
++.tr-cab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3) var(--space-2);margin:0;padding:var(--space-3);list-style:none;border-radius:var(--radius);background:var(--bg-1)}
++.tr-cab .tr-item svg{width:40px}
++.tr-cab .tr-item__name{font-size:var(--fs-100);font-weight:var(--fw-medium)}
++.tr-cab .tr-item[data-locked] svg{opacity:.22}
++@media (min-width:1024px){.tr-cab{grid-template-columns:repeat(8,minmax(0,1fr))}}
++.tr-key{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin:var(--space-3) 0 0;padding:0;list-style:none;font-size:var(--fs-200);color:var(--fg-2)}
++.tr-key li{display:flex;align-items:center;gap:var(--space-2)}
++.tr-key svg{width:22px;height:auto}
++/* The library shelf: spines with their titles, never cut; a row that
++   scrolls sideways as the Library's shelves do. */
++.lib-shelf{display:flex;align-items:flex-end;gap:3px;margin:0;padding:var(--space-3) var(--space-3) 0;list-style:none;overflow-x:auto;border-radius:var(--radius) var(--radius) 0 0;background:var(--bg-1);scrollbar-width:none}
++.lib-wood{height:10px;background:#8A6A3E;border-top:2px solid var(--fg-0);border-bottom:2px solid var(--fg-0)}
++.spine{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-width:44px;padding:var(--space-3) 8px;border:2px solid var(--fg-0);border-bottom:0;border-radius:3px 3px 0 0;writing-mode:vertical-rl;color:#F6F1E4;font-family:var(--font-reading);font-size:.9375rem;line-height:1.15;text-decoration:none;text-align:start}
++.spine__mark{width:14px;height:14px;flex:none;writing-mode:horizontal-tb}
++.spine__mark svg{width:14px;height:14px}
++.spine--short{font-family:var(--font-sans);font-size:var(--fs-150)}
++.spine--slim{min-width:44px}
++.spine:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
++.lib-note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
++/* The desk: the book you are reading, open at your place. */
++.desk{display:grid;grid-template-columns:88px minmax(0,1fr);gap:var(--space-4);align-items:center;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
++.desk svg{width:100%;height:auto}
++.desk__kicker{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
++.desk__title{margin:2px 0 0;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.01em}
++.desk__by{margin:2px 0 0;font-size:var(--fs-300);color:var(--fg-1)}
++.desk__where{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
++.desk .ap-pair{grid-column:1/-1;margin:0}
++@media (min-width:1024px){.desk{grid-template-columns:200px minmax(0,1fr)}}
++/* The camp. */
++.camp-head{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}
++.camp-head svg{width:44px;height:44px;flex:none}
++.camp-motto{margin:0;font-family:var(--font-reading);font-style:italic;font-size:var(--fs-400);color:var(--fg-1)}
++.emb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2);margin:0;padding:0;list-style:none}
++.emb{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:var(--space-2) var(--space-1);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-size:var(--fs-150);text-align:center}
++.emb svg{width:36px;height:36px}
++.emb[aria-pressed="true"]{outline:2px solid var(--fg-0);outline-offset:-2px;background:var(--bg-2)}
++.camp-case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3) var(--space-2);margin:0;padding:var(--space-3);list-style:none;border-radius:var(--radius);background:var(--bg-1)}
++@media (min-width:1024px){.camp-case{grid-template-columns:repeat(5,minmax(0,1fr))}}
++.tent-dot{display:inline-block;width:12px;height:12px;border:2px solid var(--fg-0);border-radius:999px;margin-right:var(--space-2);vertical-align:-1px}
++.glist__row .disc{flex:none}
++.mock-sheet{border-radius:14px 14px 0 0;background:var(--bg-0);padding:var(--space-3) var(--space-4) var(--space-5)}
++.mock-sheet .dialog__head{display:flex;align-items:center;justify-content:space-between;min-height:44px}
++.mock-sheet .grab{width:36px;height:5px;margin:0 auto var(--space-2);border-radius:3px;background:var(--bg-3)}
++.mock-dim{background:color-mix(in srgb,var(--fg-0) 18%,var(--bg-0));padding-top:120px}
++.phrase-list{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none}
++.gb-entry{display:flex;gap:var(--space-3);align-items:center}
++.gb-entry .glist__label{display:flex;flex-direction:column}
++.u-head .disc svg{width:100%;height:100%}
++.idea-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;padding:0;list-style:none}
++@media (min-width:1024px){.idea-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
++.idea-card{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
++.idea-card svg{width:100%;height:auto}
++.idea-card b{font-size:var(--fs-300)}
++.idea-card span{font-size:var(--fs-200);color:var(--fg-2);line-height:1.4}
++.mock-header{display:flex;align-items:center;justify-content:space-between;padding:0 var(--frame-pad);min-height:60px;border-bottom:1px solid var(--rule-soft);font-weight:var(--fw-bold);font-size:var(--fs-400)}
++.mock-header nav{display:flex;gap:var(--space-6);font-weight:var(--fw-medium);font-size:var(--fs-300);color:var(--fg-1)}
++.mock-header .ic{display:flex;gap:var(--space-3)}
++.mock-header .ic svg{width:22px;height:22px}
++.mock-phonehead{display:flex;align-items:center;justify-content:space-between;padding:0 var(--gutter);min-height:52px;border-bottom:1px solid var(--rule-soft);font-weight:var(--fw-bold)}
++.mock-phonehead svg{width:22px;height:22px}
++.mock-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule-soft);padding:6px 0 10px;font-size:var(--fs-100);color:var(--fg-2);text-align:center}
++.mock-tabs span[aria-current]{color:var(--fg-0);font-weight:var(--fw-semibold)}
++.journey{list-style:none;margin:0;padding:0}
++
++html,body{height:auto!important;min-height:0!important}
++.tr-shelf+.lib-wood+.glist,.glist+.glist{margin-top:var(--space-5)}
+diff --git a/art/quarters/quarters-board-a.png b/art/quarters/quarters-board-a.png
+new file mode 100644
+index 00000000..a86c6227
+Binary files /dev/null and b/art/quarters/quarters-board-a.png differ
+diff --git a/art/quarters/quarters-board-b.png b/art/quarters/quarters-board-b.png
+new file mode 100644
+index 00000000..78472765
+Binary files /dev/null and b/art/quarters/quarters-board-b.png differ
+diff --git a/art/quarters/quarters-board-c.png b/art/quarters/quarters-board-c.png
+new file mode 100644
+index 00000000..8b815fbe
+Binary files /dev/null and b/art/quarters/quarters-board-c.png differ
+diff --git a/art/quarters/quarters-board-d.png b/art/quarters/quarters-board-d.png
+new file mode 100644
+index 00000000..37120fc4
+Binary files /dev/null and b/art/quarters/quarters-board-d.png differ
+diff --git a/art/quarters/quarters-board-e.png b/art/quarters/quarters-board-e.png
+new file mode 100644
+index 00000000..4e6f1828
+Binary files /dev/null and b/art/quarters/quarters-board-e.png differ
+diff --git a/art/quarters/quarters-board-f.png b/art/quarters/quarters-board-f.png
+new file mode 100644
+index 00000000..74101884
+Binary files /dev/null and b/art/quarters/quarters-board-f.png differ
+diff --git a/art/quarters/quarters-board.md b/art/quarters/quarters-board.md
+new file mode 100644
+index 00000000..6775f1bf
+--- /dev/null
++++ b/art/quarters/quarters-board.md
+@@ -0,0 +1,94 @@
++# Quarters, shelves and camp grounds: the board
++
++The owner, 24 November 2026: "What if camps had customization too? Or what if each user got a tent/bungalow/lodge etc. to upgrade? Maybe a trophy shelf (achievements) and library shelf (completions/currently reading etc.)? What could we do here? Design board these ideas too."
++
++Six sheets, each shot at twice the size from standalone mocks that use the site's own stylesheets (the build's global.css and page-all.css) and its drawing code (lib/og/outfit.js and lib/og/picture.js for the pictures, lib/og/depot-art.js for the coin). Every name and count in a mock is an example.
++
++- `quarters-board-a.png`: Your quarters (1 of 2): the five steps, light and dark, and the Quarters page on a phone, light and dark.
++- `quarters-board-b.png`: Your quarters (2 of 2): the page on a computer, light and dark; a visitor's view on a public page, light and dark; the new switch.
++- `quarters-board-c.png`: The trophy shelf: phone and computer, light and dark, and the sheet that chooses what stands there.
++- `quarters-board-d.png`: The library shelf: phone and computer, light and dark.
++- `quarters-board-e.png`: Camp customization: the five upgrades, the twelve emblems and the banners, a camp on a phone and a computer, light and dark, and the maker's sheets.
++- `quarters-board-f.png`: Six more ideas, light and dark; the guest book and the seasons on a phone; Your journey on a computer.
++
++Drawn by `art/quarters/draw.mjs` (the drawings) and `art/quarters/board.mjs` (the sheets; `node art/quarters/board.mjs [letter]`, with a built site for its two stylesheets). Ink and paper follow the theme in every drawing; the only fixed colors are the things' own: canvas, wood, straw, brass, glass, fire, a book's cloth, the trophies' ribbons, and bandana colors (lib/og/picture.js) for a camp and for each member. No color emoji; the few icons are Lucide's (feather, scroll-text, book-open-text, hand-coins, message-square and the site's usual ones).
++
++Each decision below can be approved or changed on its own.
++
++## 1. Your quarters
++
++1. **What it is.** A place of your own that grows in five steps: Tent, Hut, Bungalow, Lodge, Field headquarters. It is a picture, not a game: nothing in it changes how the site works.
++2. **What each step takes.** Every step needs coins and practice together, so coins alone cannot rush it:
++   - Tent: yours from your first run.
++   - Hut: 250 GuerillaCoin, and the achievement Ten days of practice.
++   - Bungalow: 1,000 GuerillaCoin, Thirty days of practice, and Five hours.
++   - Lodge: 3,000 GuerillaCoin, A hundred days of practice, and Twenty-five hours in all.
++   - Field headquarters: 8,000 GuerillaCoin, 250 days of practice, and One hundred hours.
++   Days and hours are the site's own achievements, so they count different days, not a streak, and a missed day never takes a step away. Coins are spent when you build; days and hours are only counted. For scale, someone who practices most days earns about 1,000 coins a month, so the days and the coins arrive at about the same time.
++3. **No step is ever lost.** Spending coins elsewhere or losing a streak never takes a building back.
++4. **What each step holds.** Tent: a crate for a desk, one trophy, three books in a stack. Hut: a shelf of 3 trophies, 8 books, a window. Bungalow: a desk, 4 trophies, 14 books, a notice board. Lodge: 6 trophies, a bookcase, two places on the wall. Field headquarters: 8 trophies, the whole bookcase, a radio mast and a flag pole outside.
++5. **Where it lives.** Its own page, Quarters, at /you/quarters/, under You, with a row on the You page and on the phone menu's You section. The page follows the Apple way: the room large, its step under it, the path of five, then what the next step needs as three rows with a thin line each, then the places, the Supply Depot, and who sees it. On a computer the room and the path stand on the left and the lists on the right.
++6. **Places, not free placement.** The room has fixed places (Trophy shelf, Library shelf, Desk, Wall, Window, Floor), each a row that opens a sheet to choose what goes there. That works the same with a keyboard, a screen reader and a finger, and nothing can be dropped off the edge.
++7. **Furnishings.** A new group in the Supply Depot, Quarters: rugs (in the eight bandana colors), a lamp, a radio, a notice board, a map, a chest, a plant, and window views that reuse the Depot's backgrounds. Standard grade, 50 GuerillaCoin each, earned and never bought any other way. The building and the two shelves are not sold; they come with the steps.
++8. **Your picture on the wall.** Your own picture, with the gear you wear, hangs framed on the wall from the Hut up, drawn by the same code as everywhere else.
++9. **Without accounts.** Quarters work in the browser alone, as coins do: the step, the places and the furnishings are kept in the profile and backed up with it. There is no public view, so the Who sees it group is not on the page in that build.
++10. **What visitors see (with accounts).** On your public page, under the figures: the room at its step and since when, the first three trophies of your shelf, and two rows for the library shelf (Reading now and Finished). The notice board's notes are never shown to visitors.
++11. **How it is turned off.** One switch on Your public page, Show my quarters, on from the start as every part is. It hides the room and both shelves together. The privacy page says so in one line.
++12. **Storage.** Browser: `profile.quarters = { step, built: { <step>: at }, places: { <place>: <item id> } }`, an optional field, folded by sync like the depot's. Account service, additive only: the public summary gains a `quarters` part (step, places, and the ids of the first three trophies and the book on the desk), sent only while the switch is on, and `show.quarters` in the parts the page already keeps. No new table.
++
++## 2. The trophy shelf
++
++13. **Three shapes, by group.** Cups for speed, bests, races and wins; medals for accuracy, streaks, steadiness and comebacks; plaques for days, hours, lessons, books and the rest. Every achievement already has a group, so no achievement needs a new field.
++14. **Rare ones.** The last step of each ladder (Year of practice, 100 wpm, 250 days of practice) and the campaign medals of plans/guerrilla-theme.md item 10 (a 30-day streak, a perfect run, a book finished) are rare: a medal gets a laurel, a cup and a plaque a red star, and the word Rare is written under the name. Rarity comes from the catalog, never from how many people hold one (plans/achievements.md, item 5, stays no).
++15. **A book finished.** No achievement today marks typing a library book to its end. Add one, Cover to cover, as a rare medal, with the What's new line that goes with it.
++16. **Choosing the front row.** The shelf holds as many as your step allows (1, 3, 4, 6, 8). Choose what stands here opens a sheet of everything you have earned, with checks; order by drag, or by Move up and Move down. Until you choose, the shelf shows your newest rare ones, then your newest.
++17. **The front row and your pins.** Your pinned achievements become the first three of the shelf, so there is one choice, not two. The public page keeps showing three.
++18. **The cabinet.** Everything else you have earned, under the shelf, by group or newest first, with the group's count. An achievement not yet earned shows faintly with its name, as the achievements page already lists them. Each trophy opens its achievement.
++19. **Public.** Only the first three, and only with Show my quarters on (and Show my achievements, which already exists). Turning either off hides them.
++20. **Storage.** Browser: the order in `profile.quarters.shelf`, a list of achievement ids. Account service: pins grow from 3 to 8 ids (`MAX_PINNED` in engine/public-summary.js, and the service's check), an additive change; the page shows only the first three to visitors.
++
++## 3. The library shelf
++
++21. **The desk.** The book you are reading now lies open with a red ribbon at your place: its title, author, chapter and paragraph, when you last typed it, a thin line of how far you are, and Continue typing and Read as two equal buttons. It is the book Continue reading in the Library already puts first.
++22. **Finished books.** They stand spine out, newest first, in their own cloth color, with the whole title in the reading face. A long title takes a second line on its spine; nothing is cut and nothing ends in an ellipsis. The row scrolls sideways as the Library's shelves do, with See all for every book as covers. Every spine is at least 44 px wide.
++23. **What counts as finished.** A book typed to its end (bookProgress) or read to its end (the read mark of engine/reading.js). One row, Show on the shelf, chooses Typed, Read, or both; both by default.
++24. **Short works.** Poems, plays and stories stand on their own shelf as slimmer, shorter spines with a Lucide mark for the kind (feather, scroll-text, book-open-text) and a key under them. Songs, speeches and parables join them in the same way.
++25. **Pressing one** opens it in the Library: a book on its own page, a short work on its page.
++26. **Public.** Reading now and Finished, as two rows on your public page, with Show my quarters and Show my library on. Your texts never appear here, even if finished.
++27. **Storage.** None new in the browser: the shelf is read from bookProgress and profile.reading. The public summary's library part, which exists, gains the ids of the book on the desk and of finished books, sent only while both switches are on.
++
++## 4. Camp customization: the camp ground
++
++28. **What it is.** Each camp (groups as they become camps, plans/guerrilla-theme.md item 7) gets a camp ground: a fire and a flag pole flying the camp's banner from the start, and a tent for each member, its pennant in that member's own bandana color. With accounts only, as camps are.
++29. **Who sees it.** Only the camp's members, as groups today. The camp ground never appears on a public page.
++30. **Good weeks.** A week counts as good when the camp's time typed together reaches an hour for each member. The camp page says how much is left and how many days ("1 h 30 min to go, with three days left"), and never names who has not typed.
++31. **Five upgrades,** each needing good weeks and coins given, so neither one person's coins nor time alone builds them:
++   - Lantern string: 2 good weeks and 200 coins.
++   - Mess table: 4 good weeks and 500.
++   - Lookout tower: 8 good weeks and 1,000.
++   - Radio mast: 16 good weeks and 2,000.
++   - The gate, with your emblem: 26 good weeks and 4,000.
++   Good weeks are counted, not spent, and an upgrade is never lost.
++32. **Giving coins.** Any member may give GuerillaCoin to the camp's next upgrade: 10, 25, 50 or up to what is left of 100 a week. The camp sees the total given, never who gave what. A gift cannot be taken back, and it stays with the camp if the giver leaves. The coins come from the Trading Post's purse, the ledger the account service already checks.
++33. **This week.** Each member's row shows their pennant's color, codename, rank and time this week, as groups already show time this week.
++34. **The emblem.** One of twelve drawn emblems (Compass, Mountain, Key cap, Palm leaf, Lantern, Star, Wave, Flame, Quill, Moon, Oak leaf, Anchor), in paper on the camp's color on its banner and on the gate.
++35. **The motto.** One of twelve fixed lines, never typed, so nobody writes words others must read: Every key counts. Slow is smooth. One more line. Eyes on the text. Steady hands. Word by word. We type at dawn. Accuracy first. Small steps, every day. The home row holds. Practice, then rest. Together, every week. It shows under the banner, in the reading face, to members only.
++36. **Who chooses.** The camp's maker chooses the emblem, the motto and the color, at any time; members see a row with each.
++37. **Camp trophies,** in their own case, earned together: Every hand (a week when every member typed), Four good weeks (four in a row), League week (first place in the group league for a week), A book together (Reading together read to its end), Race day (a group race every member ran), and later ones up to twelve. One not yet earned shows faintly with its name.
++38. **How it is turned off.** The maker can turn off the camp ground for the camp (one switch in the camp's settings); the page then shows the totals as groups do today. Each member can hide their own time from the camp with a new switch, Show my time to my camp, on by default; their tent stays.
++39. **Storage, additive only.** New tables: `camp_grounds` (camp id, emblem, motto, color, upgrades built with when), `camp_weeks` (camp id, week, good or not, written when the week closes), `camp_gifts` (camp id, account, week, coins; read back only as totals, except to the giver), and `camp_trophies` (camp id, trophy id, when). Gifts draw on `trade_purses` in the same batch, so no coin is counted twice.
++
++## 5. What else we could do here
++
++40. **Your journey.** A trail map of milestones read from your profile (first run, first lesson, first book finished, each rank, each step of your quarters), on its own page under Quarters, the map large and the milestones as rows. Nothing new is stored. Public with your quarters.
++41. **Seasons.** Your quarters dress for the site's seasons on the same dates as holiday gear (lights from December 1 to 26, a pumpkin from October 15 to 31, and so on). Free and automatic. A switch, Decorate for the seasons, on by default, turns it off.
++42. **Guest book.** On your public page, visitors who are signed in leave one line a day from the site's fixed phrases (src/assets/js/social/phrases.js), with their codename. You can remove any line. A switch, Open my guest book, on by default, closes it and hides every line. Storage: a `guest_lines` table (page owner, visitor, phrase index, when), additive.
++43. **The radio.** A radio on your desk that plays the site's stations once they exist (plans/guerrilla-theme.md, item 8); pressing it opens the radio. Until then its row says "Off the air for now." Visitors see the radio, never what you play. Sold in the Depot's Quarters group.
++44. **Notice board.** Today's mission, the week's campaign marks and your next goal pinned to cork; each note opens Missions. Only you see the notes; visitors see a board.
++45. **The lamp.** The desk lamp is lit on a day you typed and dark on a day you did not. No count and no streak, only the light. Public with your quarters.
++
++## Every build, and the voice
++
++46. Every sentence in the mocks is true with accounts on and off: without accounts, Quarters, the shelves, the seasons, the journey, the notice board and the lamp work in the browser, and the public view, the guest book and camps are not there.
++47. The words follow plans/copy.md: test or run, your texts, stats, codename; "GuerillaCoin" in full on first use on a page and "coins" after; dates as "November 23, 2026"; no exclamation marks.
++48. Order of releases, if approved: Quarters with the two shelves (one release, with Cover to cover), then the camp ground, then the six ideas one at a time, each after its own small board if the owner wants one.
+diff --git a/art/quarters/sheets-more.mjs b/art/quarters/sheets-more.mjs
+new file mode 100644
+index 00000000..16d3e125
+--- /dev/null
++++ b/art/quarters/sheets-more.mjs
+@@ -0,0 +1,238 @@
++// Sheets C to F: the trophy shelf, the library shelf, the camp ground, and
++// more ideas. Every count and name in a mock is an example.
++
++const ME = { worn: ["frame-rope", "head-cap", "neck-tags"], band: "teal", rank: 7, face: "original" };
++const RED_BRASS = ["#C8372D", "#A27A0C"];
++
++/* The front row: six of yours, the rare ones with a laurel or a star. */
++const FRONT = [
++  ["medal", "Month streak", "Thirty days in a row", { rare: true, ribbon: RED_BRASS }],
++  ["medal", "Perfect run", "100% accuracy", { rare: true, ribbon: ["#1F8585", "#F6F1E4"] }],
++  ["cup", "90 wpm", "October 30, 2026", {}],
++  ["plaque", "A hundred days of practice", "November 12, 2026", {}],
++  ["plaque", "Curriculum complete", "80 lessons", { rare: true }],
++  ["cup", "Minute best", "84 wpm", {}],
++  ["medal", "Metronome", "90% consistency", { ribbon: ["#2F6FD0", "#F6F1E4"] }],
++  ["plaque", "Bound volume", "50,000 characters", {}],
++];
++const CABINET = [
++  ["Speed", "cup", ["Above water", "Crossing 30", "Faster than handwriting", "50 wpm", "Above average", "70 wpm", "80 wpm", "100 wpm"], 7],
++  ["Accuracy", "medal", ["Reliable", "Steady hand", "Surgical", "Three-nines: 99%"], 4],
++  ["Rituals", "plaque", ["Monday momentum", "Ten days of practice", "Thirty days of practice", "250 days of practice"], 3],
++];
++
++function shelfHtml(Q, n = 6, { names = true, cls = "" } = {}) {
++  return `<ul class="tr-shelf ${cls}">` + FRONT.slice(0, n).map(([k, name, line, o]) => `<li><a class="tr-item" href="#"${o.rare ? " data-rare" : ""}>${Q.trophy(k, o)}`
++    + (names ? `<span class="tr-item__name">${name}</span><span class="tr-item__line">${line}</span>` : "") + `</a></li>`).join("") + `</ul>`;
++}
++function cabinetHtml(h) {
++  const { Q } = h;
++  return CABINET.map(([group, kind, list, got]) => `<div class="glist" style="margin-top:var(--space-5)"><section class="glist__group"><h2 class="glist__title">${group} · ${got} of ${list.length}</h2><ul class="tr-cab">`
++    + list.map((n, i) => `<li><a class="tr-item" href="#"${i >= got ? " data-locked" : ""}${i === list.length - 1 ? " data-rare" : ""}>${Q.trophy(kind, { ribbon: ["#5C5C5C", "#F6F1E4"], rare: i === list.length - 1 })}<span class="tr-item__name">${n}</span></a></li>`).join("")
++    + `</ul></section></div>`).join("");
++}
++function keyHtml(Q) {
++  return `<ul class="tr-key"><li>${Q.trophy("cup", { w: 22, h: 30 })}Cups: speed, bests, races and wins</li><li>${Q.trophy("medal", { w: 22, h: 30, ribbon: ["#5C5C5C", "#F6F1E4"] })}Medals: accuracy, streaks, steadiness and comebacks</li><li>${Q.trophy("plaque", { w: 22, h: 30 })}Plaques: days, hours, lessons, books and the rest</li><li>${Q.trophy("medal", { w: 22, h: 30, rare: true, ribbon: RED_BRASS })}Rare: the last step of each ladder, with a laurel or a red star</li></ul>`;
++}
++function trophyPage(h, wide = false) {
++  const { Q, title, rows, seg } = h;
++  return `<div class="qt-page">${title("Trophy shelf", { back: "Quarters", info: "How the shelf works" })}`
++    + shelfHtml(Q, wide ? 8 : 6, { cls: wide ? "tr-8" : "" })
++    + `<div class="lib-wood" style="display:none"></div>`
++    + keyHtml(Q)
++    + rows("", [{ label: "Choose what stands here", value: wide ? "8 of 8" : "6 of 6", button: true }],
++      "Your lodge holds six; a field headquarters, eight. The first three are the ones your public page shows.")
++    + `<h2 class="shelf__title" style="margin-top:var(--space-7)">The cabinet</h2><p class="lib-note">Everything else you have earned, 214 of 512. One not yet earned shows faintly, with its name.</p>`
++    + `<div style="margin-top:var(--space-3)">${seg(["By group", "Newest first"], "By group")}</div>`
++    + cabinetHtml(h) + `</div>`;
++}
++function chooseSheet(h) {
++  const { Q, icon } = h;
++  const list = FRONT.slice(0, 6).map(([k, n, , o]) => `<li><label class="glist__row"><span class="glist__icon" style="width:28px">${Q.trophy(k, { ...o, w: 24, h: 32 })}</span><span class="glist__label">${n}</span><span class="glist__value">${icon("check")}</span></label></li>`).join("")
++    + ["Steady hand", "Centurion", "80 wpm"].map((n, i) => `<li><label class="glist__row"><span class="glist__icon" style="width:28px">${Q.trophy(["medal", "plaque", "cup"][i], { w: 24, h: 32, ribbon: ["#5C5C5C", "#F6F1E4"] })}</span><span class="glist__label">${n}</span></label></li>`).join("");
++  return `<div class="mock-dim"><div class="mock-sheet"><div class="grab"></div><div class="dialog__head"><h2 class="dialog__title">Choose what stands here</h2><button class="dialog__close" aria-label="Close">${icon("x")}</button></div>`
++    + `<p class="lib-note" style="margin-bottom:var(--space-3)">Six of 214. Press one to take it off; then press another to put it up. Drag, or use Move up and Move down, to set the order.</p>`
++    + `<div class="glist"><ul class="glist__rows">${list}</ul></div></div></div>`;
++}
++
++/* ---- the library shelf ------------------------------------------- */
++const BOOKS = [
++  ["Treasure Island", "#6E2F2A"], ["Frankenstein", "#2F4F6F"], ["The Time Machine", "#55602F"], ["Pride and Prejudice", "#7A5C08"],
++  ["Kidnapped", "#4B3A5E"], ["The Secret Adversary", "#1F5F5F"], ["Winnie-the-Pooh", "#8A3B2E"], ["The Call of the Wild", "#3D3D3D"],
++  ["Little Women", "#6E2F2A"], ["Heart of Darkness", "#2F4F6F"], ["The Jungle Book", "#55602F"], ["Jane Eyre", "#7A5C08"],
++];
++const SHORT = [
++  ["Hope is the thing with feathers", "feather", "#4B3A5E"], ["The Tyger", "feather", "#1F5F5F"], ["Up-Hill", "feather", "#55602F"],
++  ["Hamlet, Act III, Scene I", "scroll-text", "#6E2F2A"], ["About Love", "book-open-text", "#2F4F6F"], ["The Absence of Mr. Glass", "book-open-text", "#3D3D3D"],
++];
++function deskHtml(h) {
++  const { Q, pair, meter } = h;
++  const book = Q.svg("0 0 90 52", Q.openBook(10, 10, 70, "#C8372D"), { label: "Treasure Island, open at your place, with a bookmark" });
++  return `<div class="desk">${book}<div><p class="desk__kicker">Reading now, on your desk</p><p class="desk__title"><i>Treasure Island</i></p><p class="desk__by">Robert Louis Stevenson</p>`
++    + `<p class="desk__where">Chapter 7 of 34, paragraph 12. Typed on November 23.</p>${meter(7, 34)}</div>${pair("Continue typing", "Read")}</div>`;
++}
++const spines = (list, short = false, icon) => `<ul class="lib-shelf">` + list.map(([t, a, c]) => short
++  ? `<li><a class="spine spine--short" href="#" style="background:${c};height:120px"><span>${t}</span><span class="spine__mark" style="color:#F6F1E4">${icon(a)}</span></a></li>`
++  : `<li><a class="spine" href="#" style="background:${a};height:${172 - (t.length % 4) * 8}px"><span>${t}</span></a></li>`).join("") + `</ul><div class="lib-wood"></div>`;
++function libraryPage(h, wide = false) {
++  const { title, rows, seg, icon } = h;
++  return `<div class="qt-page">${title("Library shelf", { back: "Quarters", info: "How the shelf works" })}${deskHtml(h)}`
++    + `<div class="shelf__head" style="margin-top:var(--space-6)"><h2 class="shelf__title">Finished</h2><a class="shelf__all" href="#">See all 22</a></div>`
++    + spines(BOOKS.slice(0, wide ? 12 : 8)) + `<p class="lib-note">Books you typed or read to their end, newest first. Press one to open it.</p>`
++    + `<div class="shelf__head" style="margin-top:var(--space-6)"><h2 class="shelf__title">Short works</h2><a class="shelf__all" href="#">See all 9</a></div>`
++    + spines(SHORT.slice(0, wide ? 6 : 5), true, icon)
++    + `<ul class="tr-key"><li>${icon("feather")}Poems</li><li>${icon("scroll-text")}Plays</li><li>${icon("book-open-text")}Stories</li></ul>`
++    + rows("", [{ label: "Show on the shelf", value: "Typed and read", href: true }], "Choose Typed, Read, or both. A book you started and left stays in Continue reading in the Library, not here.")
++    + `</div>`;
++}
++
++/* ---- the camp ground --------------------------------------------- */
++const MEMBERS = [
++  ["teal", "BrassKestrel482", "1 h 20 min", "Squad Leader"], ["red", "QuietOtter117", "1 h 5 min", "Fighter"], ["own", "AmberHeron903", "50 min", "Courier"],
++  ["gold", "SlateMarten260", "45 min", "Scout"], ["blue", "CopperFinch741", "30 min", "Lookout"], ["pink", "MossyWren55", "0 min", "Recruit"],
++];
++const UPGRADES = [
++  ["Lantern string", 2, 200], ["Mess table", 4, 500], ["Lookout tower", 8, 1000], ["Radio mast", 16, 2000], ["The gate, with your emblem", 26, 4000],
++];
++const CAMP_TROPHIES = [
++  ["medal", "Every hand", "A week when every member typed", { ribbon: ["#1F8585", "#F6F1E4"] }],
++  ["plaque", "Four good weeks", "Four in a row", {}],
++  ["cup", "League week", "First in the group league", { locked: true }],
++  ["plaque", "A book together", "Read together to its end", {}],
++  ["cup", "Race day", "A group race every member ran", { locked: true }],
++];
++function campPage(h, wide = false) {
++  const { Q, title, rows, meter, coin, icon } = h;
++  const head = title("Amber Lanterns", { back: "Camps", info: "How camps work" })
++    + `<div class="camp-head" style="margin-top:0;margin-bottom:var(--space-4)">${Q.banner("#1F8585", "lantern", { w: 44, h: 55 })}<p class="camp-motto">Every key counts.</p></div>`;
++  const scene = `<figure class="qt-scene">${Q.campSvg({ band: "teal", emblem: "lantern", level: 2, members: MEMBERS.map((m) => m[0]), label: "The Amber Lanterns' camp ground: the flag pole with the teal banner and its lantern, the fire, six tents with each member's pennant, a lantern string and a mess table." })}`
++    + `<figcaption><b>Camp ground</b><span>2 of 5 upgrades</span></figcaption></figure>`;
++  const week = rows("This week", MEMBERS.map(([b, n, t, r], i) => ({ lead: `<span class="tent-dot" style="background:${Q.bandColor(b)}"></span>`, label: n, sub: r + (i === 0 ? ", you" : ""), value: t })),
++    "4 h 30 min together. A good week is an hour for each member: 1 h 30 min to go, with three days left.");
++  const next = rows("Next: Lookout tower", [
++    { label: `Good weeks${meter(6, 8)}`, value: "6 of 8" },
++    { label: `Coins given${meter(640, 1000)}`, value: `${coin("640")}&nbsp;of 1,000` },
++    { label: "Give coins", button: true, icon: "hand-coins" },
++  ], "An upgrade needs both. The camp sees the total given, never who gave what. Give at most 100 a week.");
++  const caseH = `<div class="glist" style="margin-top:var(--space-6)"><section class="glist__group"><h2 class="glist__title">Camp trophies · 3 of 12</h2><ul class="camp-case">`
++    + CAMP_TROPHIES.map(([k, n, l, o]) => `<li><a class="tr-item" href="#"${o.locked ? " data-locked" : ""}>${Q.trophy(k, { ...o, w: 52, h: 70 })}<span class="tr-item__name">${n}</span><span class="tr-item__line">${l}</span></a></li>`).join("")
++    + `</ul></section></div>`;
++  const look = rows("The camp's look", [
++    { label: "Emblem", value: "Lantern", href: true }, { label: "Motto", value: "Every key counts.", href: true }, { label: "Color", value: "Teal", href: true },
++  ], "The camp's maker chooses these from fixed lists, so nobody writes words others must read. Only members see the camp ground.");
++  if (wide) return `<div class="qt-page">${head}<div class="qt-cols"><div>${scene}${caseH}</div><div>${week}${next}${look}</div></div></div>`;
++  return `<div class="qt-page">${head}${scene}${week}${next}${caseH}${look}</div>`;
++}
++const MOTTOS = ["Every key counts.", "Slow is smooth.", "One more line.", "Eyes on the text.", "Steady hands.", "Word by word.", "We type at dawn.", "Accuracy first.", "Small steps, every day.", "The home row holds.", "Practice, then rest.", "Together, every week."];
++function campSheets(h) {
++  const { Q, icon, seg, coin } = h;
++  const head = (t) => `<div class="grab"></div><div class="dialog__head"><h2 class="dialog__title">${t}</h2><button class="dialog__close" aria-label="Close">${icon("x")}</button></div>`;
++  const emb = `<div class="mock-sheet" style="border-top:1px solid var(--rule-soft)">${head("Emblem")}<ul class="emb-grid">`
++    + Object.entries(Q.EMBLEMS).map(([id, e]) => `<li><button class="emb" type="button" aria-pressed="${id === "lantern"}">${Q.emblem(id)}<span>${e.name}</span></button></li>`).join("") + `</ul></div>`;
++  const motto = `<div class="mock-sheet" style="border-top:1px solid var(--rule-soft);margin-top:var(--space-4)">${head("Motto")}<div class="glist"><ul class="glist__rows">`
++    + MOTTOS.slice(0, 7).map((m, i) => `<li><label class="glist__row"><span class="glist__label">${m}</span>${i === 0 ? `<span class="glist__value">${icon("check")}</span>` : ""}</label></li>`).join("") + `</ul><p class="glist__footnote">Twelve in all. A motto shows under the banner, to members only.</p></div></div>`;
++  const give = `<div class="mock-sheet" style="border-top:1px solid var(--rule-soft);margin-top:var(--space-4)">${head("Give coins")}<p class="lib-note" style="margin-bottom:var(--space-3)">To the Lookout tower. You have ${coin("1,180")}; you can give 60 more this week.</p>`
++    + seg(["10", "25", "50", "60"], "25") + `<div class="ap-pair" style="margin-top:var(--space-4)"><a class="btn" href="#">Cancel</a><a class="btn btn--primary" href="#">Give 25</a></div><p class="lib-note">A gift cannot be taken back, and it stays with the camp if you leave.</p></div>`;
++  return `<div style="background:var(--bg-1);padding-top:var(--space-4)">${emb}${motto}${give}</div>`;
++}
++
++/* ---- more ideas ---------------------------------------------------- */
++const IDEAS = [
++  ["map", "Your journey", "A trail map of what you have done: your first run, first lesson, first book, each rank. A new flag on each milestone.", "Public with your quarters."],
++  ["seasons", "Seasons", "Your quarters dress for the site's seasons: lights at Christmas, a pumpkin at Halloween, from the same dates as holiday gear. Free.", "A switch: Decorate for the seasons."],
++  ["guestbook", "Guest book", "Visitors leave one line from the site's fixed phrases, never typed words. You can remove any line.", "Starts on; a switch closes it."],
++  ["radio", "The radio", "A radio on your desk plays the site's stations once they exist. Pressing it opens the radio.", "Visitors see the radio, never what you play."],
++  ["notices", "Notice board", "Today's mission, the week's campaign marks and your next goal, pinned to cork. Each note opens Missions.", "Only you see the notes; visitors see a board."],
++  ["lamp", "The lamp", "The lamp on your desk is lit on a day you typed, and dark on a day you did not. No count, no streak, just the light.", "Public with your quarters."],
++];
++function guestBook(h) {
++  const { pic, rows, icon } = h;
++  const entries = [["QuietOtter117", "Nice run.", "red", "chimpanzee"], ["AmberHeron903", "Good luck today.", "own", "gorilla"], ["SlateMarten260", "See you tomorrow.", "gold", "orangutan"]];
++  return `<div class="qt-page" style="padding-top:var(--space-3)"><h2 class="shelf__title">Guest book</h2><div class="glist" style="margin-top:var(--space-2)"><ul class="glist__rows">`
++    + entries.map(([n, p, b, who]) => `<li><div class="glist__row"><span class="disc" style="width:36px;height:36px">${pic({ worn: [], band: b, who, size: 36 })}</span><span class="glist__label">${p}<span class="glist__sub">${n}, November ${21 + entries.indexOf(entries.find((e) => e[0] === n))}</span></span></div></li>`).join("")
++    + `<li><button class="glist__row" type="button"><span class="glist__label">Leave a line</span><span class="glist__icon">${icon("message-square")}</span></button></li></ul></div>`
++    + `<div class="mock-sheet" style="margin-top:var(--space-5);border:1px solid var(--rule-soft);border-radius:14px"><div class="dialog__head"><h2 class="dialog__title">Leave a line</h2><button class="dialog__close" aria-label="Close">${icon("x")}</button></div><div class="glist"><ul class="glist__rows">`
++    + ["Nice run.", "Good luck today.", "Keep going.", "See you tomorrow.", "Welcome back."].map((p) => `<li><button class="glist__row" type="button"><span class="glist__label">${p}</span></button></li>`).join("")
++    + `</ul><p class="glist__footnote">One line a day on each page. Signed in only; your codename shows beside it.</p></div></div>`
++    + rows("On your own page", [{ label: "Open my guest book", sw: true }], "Visitors who are signed in can leave a line. Turn this off to close it and hide the lines.") + `</div>`;
++}
++function journeyPage(h) {
++  const { Q, title, rows } = h;
++  return `<div class="qt-page">${title("Your journey", { back: "Quarters" })}<div class="qt-cols"><figure class="qt-scene">${Q.idea("map", { label: "A trail map with three milestones passed and a red flag at the newest" })}<figcaption><b>14 milestones</b><span>Since August 3, 2026</span></figcaption></figure>`
++    + `<div>${rows("Milestones", [
++      { label: "Squad Leader", sub: "Your rank, November 20, 2026", href: true }, { label: "A first book finished", sub: "<i>Treasure Island</i>, October 30, 2026", href: true },
++      { label: "Curriculum complete", sub: "80 lessons, October 11, 2026", href: true }, { label: "Lodge", sub: "Your quarters, October 2, 2026", href: true },
++      { label: "Your first run", sub: "August 3, 2026, 31 wpm", href: true },
++    ], "Each milestone is read from your profile; nothing new is stored.")}</div></div></div>`;
++}
++
++export const MORE = {
++  /* ---- C: the trophy shelf ---- */
++  c(h) {
++    const { frame, sheet } = h;
++    return sheet("The trophy shelf", "Your achievements as objects you can hold: a cup, a medal or a plaque, chosen by the achievement's group. The rare ones are the last step of each ladder and the campaign medals of plans/guerrilla-theme.md item 10, drawn with a laurel or a red star and named rare in words, never by color alone. You choose which few stand on the shelf; everything else you have earned is in the cabinet below it. No share of other people is ever shown: rarity is the catalog's, not a count of anyone.",
++      `<h2>On a phone, 390 px</h2><div class="row">`
++      + frame(trophyPage(h), { theme: "light", caption: "Light: the shelf of six with each name and one line in full, the key, Choose what stands here, then the cabinet by group." })
++      + frame(trophyPage(h), { theme: "dark", caption: "Dark: brass, wood and ribbons keep their colors; a faint trophy is one not yet earned." })
++      + frame(chooseSheet(h), { theme: "light", caption: "Choose what stands here: a sheet of what you have earned, checked ones on the shelf. Every row is 44 px; order by drag or by Move up and Move down." })
++      + frame(chooseSheet(h), { theme: "dark", caption: "The same sheet, dark." })
++      + `</div><h2>On a computer, 1440 px (shown at half size)</h2><div class="row">`
++      + frame(trophyPage(h, true), { theme: "light", kind: "computer", caption: "Light: a field headquarters' shelf of eight in one row; the cabinet eight across." })
++      + frame(trophyPage(h, true), { theme: "dark", kind: "computer", caption: "Dark." })
++      + `</div>`);
++  },
++  /* ---- D: the library shelf ---- */
++  d(h) {
++    const { frame, sheet } = h;
++    return sheet("The library shelf", "The book you are reading now lies open on your desk with a ribbon at your place; the books you finished stand spine out with their whole titles, set in the reading face and never cut (a long title takes a second line on its spine). Poems, plays and stories stand as slimmer pieces with a Lucide mark for their kind. Press any of them to open it in the Library.",
++      `<h2>On a phone, 390 px</h2><div class="row">`
++      + frame(libraryPage(h), { theme: "light", caption: "Light: the desk with Continue typing and Read as two equal buttons, then Finished and Short works as shelves that scroll sideways, as the Library's do. Each spine is at least 44 px wide." })
++      + frame(libraryPage(h), { theme: "dark", caption: "Dark: the cloth of each spine is the book's own fixed color; the shelf's wood and edges follow the theme's ink." })
++      + `</div><h2>On a computer, 1440 px (shown at half size)</h2><div class="row">`
++      + frame(libraryPage(h, true), { theme: "light", kind: "computer", caption: "Light: the whole shelf in one row; See all opens every finished book as covers." })
++      + frame(libraryPage(h, true), { theme: "dark", kind: "computer", caption: "Dark." })
++      + `</div>`);
++  },
++  /* ---- E: the camp ground ---- */
++  e(h) {
++    const { frame, sheet, Q } = h;
++    const levels = (dark) => `<div class="panel${dark ? " dark" : ""}"><div class="steps">${UPGRADES.map(([n, w, c], i) => `<div class="step">${Q.campSvg({ band: "teal", emblem: "lantern", level: i + 1, members: ["teal", "red", "own", "gold", "blue", "pink"] })}<span class="n muted">Upgrade ${i + 1}</span><b>${n}</b><p>${w} good weeks and ${c.toLocaleString("en-US")} coins given.</p></div>`).join("")}</div></div>`;
++    const emblems = (dark) => `<div class="panel${dark ? " dark" : ""}"><div class="art-row">${Object.entries(Q.EMBLEMS).map(([id, e]) => `<figure style="color:${dark ? "#EDEDED" : "#111"}">${Q.emblem(id, { w: 56, h: 56 })}${e.name}</figure>`).join("")}</div><div class="art-row" style="margin-top:14px">${["red", "orange", "gold", "green", "teal", "blue", "purple", "pink"].map((b, i) => Q.banner(Q.bandColor(b), Object.keys(Q.EMBLEMS)[i], { w: 80, h: 100 })).join("")}</div></div>`;
++    return sheet("Camp customization: the camp ground", "A camp's own place that its members improve together. Every camp starts with a fire and a flag pole flying its banner (the bandana in the camp's color, with its emblem), and a tent for each member with that member's own bandana color on its pennant. Five upgrades follow, each needing good weeks (an hour typed for each member, together) and coins members give, so neither one person's coins nor time alone can build it. The emblem comes from a set of twelve and the motto from a list of twelve, never typed. Camp trophies sit in their own case. With accounts only, as camps are; only members see the ground.",
++      `<h2>The five upgrades, light and dark</h2>${levels(false)}<div style="height:18px"></div>${levels(true)}`
++      + `<h2>Twelve emblems, and banners in the eight camp colors</h2>${emblems(false)}<div style="height:18px"></div>${emblems(true)}`
++      + `<h2>A camp on a phone, 390 px</h2><div class="row">`
++      + frame(campPage(h), { theme: "light", caption: "Light: the banner and motto, the ground, this week's time with each member's color, the next upgrade with Give coins, the camp trophies, and the camp's look." })
++      + frame(campPage(h), { theme: "dark", caption: "Dark." })
++      + frame(campSheets(h), { theme: "light", caption: "The maker's sheets: Emblem (twelve, one chosen), Motto (twelve, one chosen), and anyone's Give coins: up to 100 a week, from your own GuerillaCoin." })
++      + frame(campSheets(h), { theme: "dark", caption: "The same sheets, dark." })
++      + `</div><h2>On a computer, 1440 px (shown at half size)</h2><div class="row">`
++      + frame(campPage(h, true), { theme: "light", kind: "computer", caption: "Light: the ground and the trophy case on the left; the week, the next upgrade and the look on the right." })
++      + frame(campPage(h, true), { theme: "dark", kind: "computer", caption: "Dark." })
++      + `</div>`);
++  },
++  /* ---- F: what else ---- */
++  f(h) {
++    const { frame, sheet, Q } = h;
++    const cards = (dark) => `<div class="panel${dark ? " dark" : ""}"><div class="steps" style="grid-template-columns:repeat(6,1fr)">${IDEAS.map(([id, n, l, p], i) => `<div class="step">${Q.idea(id)}<span class="n muted">Idea ${i + 1}</span><b>${n}</b><p>${l}</p><p class="muted">${p}</p></div>`).join("")}</div></div>`;
++    const quarters = (wide) => {
++      const { title, rows } = h;
++      return `<div class="qt-page">${title("Quarters", { back: "You" })}<figure class="qt-scene">${Q.roomSvg("lodge", { band: "teal", season: "winter", label: "Your lodge dressed for Christmas, with lights along the ceiling" })}<figcaption><b>Lodge</b><span>Dressed for Christmas</span></figcaption></figure>`
++        + rows("On the desk and the wall", [
++          { label: "Notice board", value: "Today: 15 minutes", href: true }, { label: "Radio", value: "Off the air for now", href: true },
++          { label: "Your journey", value: "14 milestones", href: true }, { label: "Lamp", value: "Lit: you typed today" },
++        ]) + rows("Seasons", [{ label: "Decorate for the seasons", sw: true }], "Lights from December 1 to 26, a pumpkin from October 15 to 31, and the rest of the site's seasons. Free, and gone when the season ends.") + `</div>`;
++    };
++    return sheet("What else we could do here", "Six more ideas in the same vein, each small, each free, each on from the start with its own way to turn it off. None of them is a feature on its own page except Your journey; the rest live in your quarters.",
++      `<h2>Six ideas, light and dark</h2>${cards(false)}<div style="height:18px"></div>${cards(true)}`
++      + `<h2>On a phone, 390 px</h2><div class="row">`
++      + frame(guestBook(h), { theme: "light", caption: "The guest book on a public page, light: three lines left by visitors, Leave a line, its sheet of fixed phrases, and the owner's switch." })
++      + frame(guestBook(h), { theme: "dark", caption: "Dark." })
++      + frame(quarters(false), { theme: "light", caption: "Quarters in December: the room dressed for the season, the desk's and wall's things as rows, and the season's switch." })
++      + frame(quarters(false), { theme: "dark", caption: "The same, dark." })
++      + `</div><h2>On a computer, 1440 px (shown at half size)</h2><div class="row">`
++      + frame(journeyPage(h), { theme: "light", kind: "computer", caption: "Your journey, light: the map large, its milestones as rows that open each one." })
++      + frame(journeyPage(h), { theme: "dark", kind: "computer", caption: "Dark." })
++      + `</div>`);
++  },
++};
+diff --git a/art/quarters/sheets.mjs b/art/quarters/sheets.mjs
+new file mode 100644
+index 00000000..d0a9ea49
+--- /dev/null
++++ b/art/quarters/sheets.mjs
+@@ -0,0 +1,97 @@
++// The board's sheets, one function each. Each gets the helpers of board.mjs
++// and returns the sheet's HTML. Every count and name in a mock is an example.
++
++export const STEPS = [
++  { id: "tent", name: "Tent", n: 1, needs: "Yours from your first run.", coins: 0, days: null, hours: null, holds: "A crate for a desk, one trophy, three books in a stack." },
++  { id: "hut", name: "Hut", n: 2, needs: "250 GuerillaCoin and Ten days of practice.", coins: 250, holds: "A shelf of 3 trophies and 8 books, a window." },
++  { id: "bungalow", name: "Bungalow", n: 3, needs: "1,000 GuerillaCoin, Thirty days of practice, and Five hours.", coins: 1000, holds: "A desk, 4 trophies, 14 books, a notice board." },
++  { id: "lodge", name: "Lodge", n: 4, needs: "3,000 GuerillaCoin, A hundred days of practice, and Twenty-five hours in all.", coins: 3000, holds: "6 trophies, a bookcase, two places on the wall." },
++  { id: "hq", name: "Field headquarters", n: 5, needs: "8,000 GuerillaCoin, 250 days of practice, and One hundred hours.", coins: 8000, holds: "8 trophies, the whole bookcase, a radio mast and a flag pole outside." },
++];
++
++export const ME = { worn: ["frame-rope", "head-cap", "neck-tags"], band: "teal", rank: 7, face: "original" };
++
++/* ---- Quarters, the page ------------------------------------------ */
++function quartersPage(h, { wide = false } = {}) {
++  const { Q, title, rows, meter, coin, pic } = h;
++  const picture = pic({ ...ME, size: 120 }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
++  const scene = `<figure class="qt-scene">${Q.roomSvg("lodge", { band: "teal", picture, pictureVb: "204 20 268 268", label: "Your lodge: a window on the jungle, a shelf of six trophies, a bookcase, a notice board, your picture on the wall, a desk with an open book, a lamp and a radio, and a teal rug." })}`
++    + `<figcaption><b>Lodge</b><span>Step 4 of 5</span></figcaption></figure>`;
++  const path = `<ol class="qt-path" aria-label="The five steps">${STEPS.map((s) => `<li${s.id === "lodge" ? ' aria-current="step"' : ""}${s.id === "hq" ? " data-locked" : ""}>${Q.building(s.id, "teal")}<span>${s.name}</span></li>`).join("")}</ol>`;
++  const next = rows("Next: Field headquarters", [
++    { label: `GuerillaCoin${meter(3240, 8000)}`, value: `${coin("3,240")}&nbsp;of 8,000` },
++    { label: `Days of practice${meter(141, 250)}`, value: "141 of 250" },
++    { label: `Hours typed${meter(62, 100)}`, value: "62 of 100" },
++  ], "A step needs all three. Coins are spent when you build; days and hours are only counted, never spent.");
++  const spots = rows("In your quarters", [
++    { label: "Trophy shelf", value: "6 of 6", href: true },
++    { label: "Library shelf", value: "22 books", href: true },
++    { label: "Desk", value: "<i>Treasure Island</i>", href: true },
++    { label: "Wall", value: "Notice board, your picture", href: true },
++    { label: "Window", value: "Jungle canopy", href: true },
++    { label: "Floor", value: "Teal rug", href: true },
++  ], "Each place holds one thing you choose. Furnishings are in the Supply Depot.");
++  const shop = rows("", [{ label: "Furnish in the Supply Depot", href: true }]);
++  const show = rows("Who sees it", [{ label: "Show my quarters on my page", sw: true }],
++    "Anyone who opens your public page sees your quarters, your trophy shelf and your library shelf. Turn this off to hide all three.");
++  const head = title("Quarters", { back: "You", info: "How quarters work" });
++  if (wide) return `<div class="qt-page">${head}<div class="qt-cols"><div>${scene}${path}</div><div>${next}${spots}${shop}${show}</div></div></div>`;
++  return `<div class="qt-page">${head}${scene}${path}${next}${spots}${shop}${show}</div>`;
++}
++
++/* ---- the public page, a visitor's view ---------------------------- */
++function publicPage(h) {
++  const { Q, pic, rows, coin } = h;
++  const head = `<header class="u-head ap-head"><span class="disc disc--huge">${pic({ ...ME, size: 120 })}</span>`
++    + `<h1 class="u-head__handle">Squad Leader BrassKestrel482</h1><p class="u-head__sub">Level 23</p>`
++    + `<div class="u-head__acts"><a class="btn btn--primary u-head__follow" href="#">Add friend</a></div>`
++    + `<dl class="ap-tiles u-tiles"><div class="ap-tile"><dt>Best speed</dt><dd class="ap-tile__value">92 <span class="ap-tile__unit">wpm</span></dd></div><div class="ap-tile"><dt>Streak</dt><dd class="ap-tile__value">41 <span class="ap-tile__unit">days</span></dd></div></dl></header>`;
++  const picture = pic({ ...ME, size: 120 }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
++  const q = `<div class="glist" style="margin-top:var(--space-6)"><section class="glist__group"><h2 class="glist__title">Quarters</h2>`
++    + `<figure class="qt-scene">${Q.roomSvg("lodge", { band: "teal", picture, pictureVb: "204 20 268 268", label: "BrassKestrel482's lodge" })}<figcaption><b>Lodge</b><span>Since October 2, 2026</span></figcaption></figure></section></div>`;
++  const shelf = `<div class="glist" style="margin-top:var(--space-5)"><section class="glist__group"><h2 class="glist__title">Trophy shelf</h2><ul class="tr-shelf">`
++    + [["medal", "Month streak", { rare: true, ribbon: ["#C8372D", "#A27A0C"] }], ["cup", "90 wpm", {}], ["plaque", "A hundred days of practice", {}]].map(([k, n, o]) => `<li><a class="tr-item" href="#"${o.rare ? " data-rare" : ""}>${Q.trophy(k, o)}<span class="tr-item__name">${n}</span></a></li>`).join("")
++    + `</ul><div class="lib-wood" style="display:none"></div></section></div>`;
++  const lib = rows("Library shelf", [
++    { label: "Reading now", value: "<i>Treasure Island</i>", href: true },
++    { label: "Finished", value: "22 books, 9 short works", href: true },
++  ]);
++  return `<div class="u-profile"><article class="u-whole">${head}${q}${shelf}${lib}</article></div>`;
++}
++
++import { MORE } from "./sheets-more.mjs";
++/* ================================================================== */
++export const SHEETS = {
++  /* ---- A: the five steps and the page on a phone ----------------- */
++  a(h) {
++    const { Q, frame, sheet, coin } = h;
++    const steps = (dark) => `<div class="panel${dark ? " dark" : ""}"><div class="steps">${STEPS.map((s) => `<div class="step">${Q.building(s.id, "teal")}<span class="n muted">Step ${s.n}</span><b>${s.name}</b><p>${s.needs}</p><p class="muted">${s.holds}</p></div>`).join("")}</div></div>`;
++    return sheet("Your quarters (1 of 2)", "A place of your own that grows as you practice: a tent, then a hut, a bungalow, a lodge and a field headquarters. Each step needs GuerillaCoin and practice together, so coins alone never rush it: days of practice and hours typed are the site's own achievements, counted and never spent. It lives on its own page, Quarters, under You, with a row on the You page. Drawn in the Supply Depot's style: ink and paper follow the theme; only canvas, wood, straw, brass, glass and your bandana's color are fixed.",
++      `<h2>The five steps, light and dark</h2>${steps(false)}<div style="height:18px"></div>${steps(true)}`
++      + `<p class="note">Your bandana's color flies on the pennant of every step. A step's drawing is the same in both builds. Earning, for scale: a daily mission 10, a weekly 50, a monthly 200, a campaign 100, so someone who practices most days earns about 1,000 a month, and the days of practice keep pace with the coins.</p>`
++      + `<h2>Quarters on a phone, 390 px</h2><div class="row">`
++      + frame(quartersPage(h), { theme: "light", caption: "Light. The room large, its step under it, the path of five, then what the next step needs, the six places, the Depot, and the switch (with accounts)." })
++      + frame(quartersPage(h), { theme: "dark", caption: "Dark: the room's ink and paper swap with the theme; the window, wood, brass and the rug keep their colors. Without accounts the last group is not there: quarters live in this browser, as coins do." })
++      + `</div>`);
++  },
++
++  /* ---- B: on a computer, and what visitors see ------------------- */
++  b(h) {
++    const { frame, sheet, rows } = h;
++    const youPage = h.title("Your public page", { back: "You" }) + rows("Show on my page", [
++      { label: "Show my best runs", sw: true }, { label: "Show my achievements", sw: true }, { label: "Show my library", sw: true },
++      { label: "Show my quarters", sw: true, sub: "With the trophy shelf and the library shelf" },
++      { label: "Show my guest book", sw: true },
++    ], "Every part starts on. Turn one off and it leaves your page at once.");
++    return sheet("Your quarters (2 of 2)", "On a computer the room stands beside the lists. On your public page (with accounts) visitors see your quarters, your three front trophies and what you are reading, under the figures; a switch on Your public page hides it, on from the start as every part is.",
++      `<h2>Quarters on a computer, 1440 px (shown at half size)</h2><div class="row">`
++      + frame(quartersPage(h, { wide: true }), { theme: "light", kind: "computer", caption: "Light: the room and the path on the left, the next step, the places, the Depot and the switch on the right." })
++      + frame(quartersPage(h, { wide: true }), { theme: "dark", kind: "computer", caption: "Dark." })
++      + `</div><h2>A visitor's view, and the switch</h2><div class="row">`
++      + frame(publicPage(h), { theme: "light", caption: "A public page, light, 390 px: the quarters under the figures, the trophy shelf's first three, and two rows for the library shelf. Pressing the room opens nothing more; each trophy opens its achievement." })
++      + frame(publicPage(h), { theme: "dark", caption: "The same, dark." })
++      + frame(youPage, { theme: "light", caption: "You, Your public page: one new switch, Show my quarters, on by default. It hides the room and both shelves together." })
++      + `</div>`);
++  },
++  ...MORE,
++};
+-- 
+2.43.0
+

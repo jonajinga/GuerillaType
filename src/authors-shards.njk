@@ -1,0 +1,13 @@
+---
+pagination:
+  data: authorIndex.shards
+  size: 1
+  alias: shard
+permalink: "/data/authors/{{ shard.n }}.json"
+eleventyExcludeFromCollections: true
+---
+{#- One of the files an author's entry on /authors/ is read from
+    (src/_data/authorIndex.js, pages/authors-boot.js): by slug, the
+    name, the counts, the books, stories, poems and speeches with their
+    pages, and the lists of the rest chosen by this author. -#}
+{{ shard.items | dump | safe }}

@@ -1,0 +1,30 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: quizForwards
+  size: 1
+  alias: qz
+  addAllPagesToCollections: true
+permalink: "/modes/{{ qz.slug }}/"
+noindex: true
+eleventyComputed:
+  title: "{{ qz.title }}"
+  description: "{{ qz.title }} is typed in the typing test now. This address sends you there."
+---
+{#- The quiz pages moved into the typing test in release 183 (art/
+    more-modes/plan.md, decision 15): /modes/capitals/?pick=country&
+    length=t60 is now /practice/?mode=capitals&ask=country&length=t60,
+    and the rest as puzzles/quiz-modes.js writes them (forwardOf). This
+    small page keeps the old addresses working: the line of script sends
+    the browser to the new address with the choice kept, and the link
+    does the same where scripts are off. A rule in _redirects cannot
+    read the part after "?", so it is a page. Out of the sitemap
+    (noindex). -#}
+<div class="section-page quiz-forward" id="quiz-forward">
+  <header class="page-title ap-title">
+    <h1 class="page-title__heading">{{ qz.title }}</h1>
+    <p class="page-title__lede">{{ qz.title }} is typed in the typing test now.</p>
+  </header>
+  <p><a id="quiz-forward-link" href="/practice/?mode={{ qz.id }}">Go to {{ qz.title }}</a></p>
+</div>
+<script>(function(){try{var q=new URLSearchParams(location.search),u="/practice/?mode={{ qz.id }}";var param={{ ("words" if qz.id == "spelling" else ("" if qz.chain else "ask")) | dump | safe }},picks={{ qz.picks | dump | safe }}.map(function(p){return p.id}),lens={{ qz.lengths | dump | safe }}.map(function(l){return l.id});var p=q.get("pick"),l=q.get("length");if(param&&p&&p!==picks[0]&&picks.indexOf(p)>=0)u+="&"+param+"="+p;if(l&&l!==lens[0]&&lens.indexOf(l)>=0)u+="&length="+l;var a=document.getElementById("quiz-forward-link");if(a)a.href=u;location.replace(u);}catch(e){}})();</script>

@@ -1,0 +1,225 @@
+{#- The settings row (plans/quiet.md, decision 3 and S1; phase 4 of the
+    quiet redesign). Every part of the Settings page prints its groups
+    and its rows with these macros, so a row is the same everywhere: the
+    name at the left, the control or its value at the right, and nothing
+    under it. The words come from assets/js/util/settings-copy.js, by the
+    control's id. A hint is not printed: it lives in the guide. Since
+    release 222 a group of rows has no information button of its own:
+    the page has one, beside its large title (src/settings.njk), whose
+    window holds the guide's openings for the page's groups and the
+    groups' notes (settingsCopy.about).
+
+    HOW TO USE IT
+
+    At the top of a part, once (the words "with context" matter: the
+    macros read settingsCopy):
+
+      {% import "partials/settings/row.njk" as row with context %}
+
+    A group is opened and closed around its rows. Its title, and the
+    guide's heading its information button opens, come from the group's
+    entry in settings-copy.js: `title` and `footnote`:
+
+      {{ row.group("sounds") }}
+        {{ row.toggle("pref-haptics") }}
+        {{ row.select("pref-timeWarning") }}
+        {{ row.range("pref-soundVolume", { min: 0, max: 100, step: 5, value: 50 }) }}
+      {{ row.endgroup("sounds") }}
+
+    Pass the group's id to endgroup: where the group's entry has
+    `beside` (a warning, or a note on a sub-page), it prints the
+    footnote, as <p id="<id>-note"> ({ noteId: "..." } gives it another
+    id). Any other note is a line of the page's i box instead.
+
+    The rows:
+
+      row.toggle(id, o)     an on-off setting, as a switch. o.checked
+                            starts it on.
+      row.select(id, o)     a list. Its choices come from settings-copy.js
+                            (o.selected is the value the page starts on),
+                            or from the template:
+                              {% call row.select("pref-errorSound") %}
+                                {% for s in errorSounds %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                              {% endcall %}
+      row.range(id, o)      a slider: o.min, o.max, o.step, o.value.
+                            o.out prints an <output id="<id>-out"> beside
+                            the name for the value now set.
+      row.number(id, o)     a number field: o.min, o.max, o.step,
+                            o.placeholder. o.speed marks a speed the
+                            person's unit converts (data-speed-input).
+      row.text(id, o)       a short text field: o.placeholder, o.maxlength.
+      row.opens(id, o)      a row that opens the next level: a picker, a
+                            sub-page or a dialog. It is a <button id>
+                            with a chevron, or an <a> where o.href is
+                            given. o.label is its name where `id` is not
+                            a control in settings-copy.js. o.value is an
+                            id for the span that shows the choice now
+                            made (a script fills it). o.sub names the
+                            sub-page it opens (data-settings-open, below).
+                            Called with {% call %}, what the caller
+                            writes goes in the row too: the hidden
+                            <select> that holds the picker's choice, so
+                            Search, the changed mark and Reset know it.
+      row.action(id, o)     a row that does something once: a <button>
+                            with no chevron. o.label, and o.danger for
+                            one that deletes for good.
+      row.custom(id, o)     anything else: the name at the left and what
+                            the caller writes at the right.
+                              {% call row.custom("pref-cursorColor") %}<input type="color" id="pref-cursorColor">{% endcall %}
+                            o.label names it where `id` is no control;
+                            o.plain writes the name as a <span
+                            id="<id>-name"> where the caller's control is
+                            not one field a <label for> can name;
+                            o.block puts the caller's markup on a line of
+                            its own under the name (a grid, a preview).
+
+    What every row takes in `o`:
+
+      o.attrs    a string of further attributes for the control itself,
+                 such as 'data-pref-auto="lineWidth" disabled'
+      o.row      a string of further attributes for the row, such as
+                 'id="pace-row" hidden' or 'data-keywords="mono"'
+      o.describedby   an id for aria-describedby, where a status line
+                 that a script fills belongs to the control
+      o.where    the name another place uses ("start", "quick"), as
+                 settingsCopy.label(id, where)
+
+    One level down. A sub-page holds the rows few people change, and
+    opens from a row of its group (the board's "Advanced"; nothing sits
+    deeper than this):
+
+      {{ row.opens("mistakes-more-open", { label: "Advanced", sub: "mistakes-more" }) }}
+      ...
+      {{ row.subpage("mistakes-more", "Mistakes") }}
+        {{ row.group("mistakes-advanced") }} ... {{ row.endgroup("mistakes-advanced") }}
+      {{ row.endsubpage() }}
+
+    Write the sub-page inside its category's <section>, after the groups.
+    settings-page.js shows it in place of the category and gives it a
+    back row; a link to a control inside it (/settings/#<id>) opens it;
+    with scripts off it is simply shown under its category.
+
+    WHAT THE MACROS WRITE (for a row written by hand, and for gates)
+
+      <div class="settings__group settings-group glist__group" id="sounds">
+        <div class="settings-group__head">
+          <h3 class="settings-group__title glist__title">Sound</h3>
+        </div>
+        <div class="glist__rows">
+          <div class="settings__row glist__row" data-kind="toggle">
+            <span class="glist__label" id="pref-haptics-name">Vibrate on a mistake</span>
+            <label class="toggle glist__hit"><input type="checkbox" id="pref-haptics" aria-labelledby="pref-haptics-name"><span class="toggle__track"></span></label>
+          </div>
+          <div class="settings__row glist__row" data-kind="select">
+            <label class="glist__label" for="pref-timeWarning">Warning before time runs out</label>
+            <select id="pref-timeWarning">…</select>
+          </div>
+        </div>
+        <p class="glist__footnote settings-group__note">One short line.</p>
+      </div>
+
+    The classes settings__row, settings__group, settings-group and toggle
+    stay because scripts and gates select them; the look is the grouped
+    list's (components/grouped-list.css) and pages/settings-list.css.
+    Control ids never change: settings-boot.js saves each control by its
+    id. -#}
+
+{#- ───────── a group ───────── -#}
+{% macro group(id, o = {}) -%}
+{%- set g = settingsCopy.groups[id] -%}
+<div class="settings__group settings-group glist__group" id="{{ id }}"{% if o.row %} {{ o.row | safe }}{% endif %}>
+{%- if g and g.title %}
+    <div class="settings-group__head">
+      <h3 class="settings-group__title glist__title">{{ g.title | safe }}</h3>
+{%- if g.beside == "tip" %}
+      <button type="button" class="info-btn info-btn--tip" id="{{ id }}-note" aria-label="More about {{ g.title | lower }}" data-tip="{{ settingsCopy.footnote(id) }}" data-tip-touch>{% inlineSvg "info" %}</button>
+{%- endif %}
+    </div>
+{%- endif %}
+    <div class="glist__rows">
+{%- endmacro %}
+
+{% macro endgroup(id, o = {}) -%}
+{%- set g = settingsCopy.groups[id] if id else null -%}
+    </div>
+{%- set note = settingsCopy.footnote(id) if (g and g.beside and g.beside != "tip") else "" -%}
+{%- if note %}
+    <p class="glist__footnote settings-group__note" id="{{ o.noteId if o.noteId else id ~ "-note" }}">{{ note | safe }}</p>
+{%- endif %}
+  </div>
+{%- endmacro %}
+
+{#- ───────── the rows ───────── -#}
+{% macro toggle(id, o = {}) -%}
+    <div class="settings__row glist__row" data-kind="toggle"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      <span class="glist__label" id="{{ id }}-name">{{ settingsCopy.label(id, o.where) | safe }}</span>
+      <label class="toggle glist__hit"><input type="checkbox" id="{{ id }}" aria-labelledby="{{ id }}-name"{% if o.describedby %} aria-describedby="{{ o.describedby }}"{% endif %}{% if o.checked %} checked{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}><span class="toggle__track"></span></label>
+    </div>
+{%- endmacro %}
+
+{% macro select(id, o = {}) -%}
+    <div class="settings__row glist__row" data-kind="select"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      <label class="glist__label" for="{{ id }}">{{ settingsCopy.label(id, o.where) | safe }}</label>
+      <select id="{{ id }}"{% if o.describedby %} aria-describedby="{{ o.describedby }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}>
+        {% if caller %}{{ caller() }}{% else %}{{ settingsCopy.options(id, o.selected, 8) | safe }}{% endif %}
+      </select>
+    </div>
+{%- endmacro %}
+
+{% macro range(id, o = {}) -%}
+    <div class="settings__row glist__row" data-kind="range"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      <label class="glist__label" for="{{ id }}">{{ settingsCopy.label(id, o.where) | safe }}{% if o.out %} <output id="{{ id }}-out" class="field__out" for="{{ id }}"></output>{% endif %}</label>
+      <input type="range" id="{{ id }}" min="{{ o.min }}" max="{{ o.max }}"{% if o.step != null %} step="{{ o.step }}"{% endif %}{% if o.value != null %} value="{{ o.value }}"{% endif %}{% if o.describedby %} aria-describedby="{{ o.describedby }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}>
+    </div>
+{%- endmacro %}
+
+{% macro number(id, o = {}) -%}
+    <div class="settings__row glist__row" data-kind="number"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      <label class="glist__label" for="{{ id }}">{{ settingsCopy.label(id, o.where) | safe }}</label>
+      <input type="number" id="{{ id }}" inputmode="numeric"{% if o.min != null %} min="{{ o.min }}"{% endif %}{% if o.max != null %} max="{{ o.max }}"{% endif %}{% if o.step != null %} step="{{ o.step }}"{% endif %}{% if o.value != null %} value="{{ o.value }}"{% endif %}{% if o.placeholder != null %} placeholder="{{ o.placeholder }}"{% endif %}{% if o.speed %} data-speed-input{% endif %}{% if o.describedby %} aria-describedby="{{ o.describedby }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}>
+    </div>
+{%- endmacro %}
+
+{% macro text(id, o = {}) -%}
+    <div class="settings__row glist__row" data-kind="text"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      <label class="glist__label" for="{{ id }}">{{ settingsCopy.label(id, o.where) | safe }}</label>
+      <input type="text" id="{{ id }}" autocomplete="off"{% if o.placeholder != null %} placeholder="{{ o.placeholder }}"{% endif %}{% if o.maxlength %} maxlength="{{ o.maxlength }}"{% endif %}{% if o.describedby %} aria-describedby="{{ o.describedby }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}>
+    </div>
+{%- endmacro %}
+
+{% macro opens(id, o = {}) -%}
+{%- set name = o.label if o.label else settingsCopy.label(id, o.where) -%}
+    <div class="settings__row glist__row glist__row--stretch" data-kind="opens"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      {% if o.href %}<a class="settings-open glist__hit" id="{{ id }}" href="{{ o.href }}"{% else %}<button type="button" class="settings-open glist__hit" id="{{ id }}"{% endif %}{% if o.sub %} data-settings-open="{{ o.sub }}"{% endif %}{% if o.attrs %} {{ o.attrs | safe }}{% endif %}><span class="glist__label"{% if o.labelId %} id="{{ o.labelId }}"{% endif %}>{{ name | safe }}</span></{{ "a" if o.href else "button" }}>
+      {{ caller() if caller }}
+      {%- if o.value %}
+      <span class="glist__value" id="{{ o.value }}"></span>
+      {%- endif %}
+      <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+    </div>
+{%- endmacro %}
+
+{% macro action(id, o = {}) -%}
+{%- set name = o.label if o.label else settingsCopy.label(id, o.where) -%}
+    <div class="settings__row glist__row glist__row--stretch{% if o.danger %} glist__row--danger{% endif %}" data-kind="action"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      <button type="button" class="settings-open glist__hit" id="{{ id }}"{% if o.attrs %} {{ o.attrs | safe }}{% endif %}><span class="glist__label">{{ name | safe }}</span></button>
+    </div>
+{%- endmacro %}
+
+{% macro custom(id, o = {}) -%}
+{%- set name = o.label if o.label else settingsCopy.label(id, o.where) -%}
+    <div class="settings__row glist__row{% if o.block %} settings__row--block{% endif %}" data-kind="custom"{% if o.row %} {{ o.row | safe }}{% endif %}>
+      {% if o.plain %}<span class="glist__label" id="{{ id }}-name">{{ name | safe }}</span>{% else %}<label class="glist__label" for="{{ id }}">{{ name | safe }}</label>{% endif %}
+      {{ caller() if caller }}
+    </div>
+{%- endmacro %}
+
+{#- ───────── one level down ───────── -#}
+{% macro subpage(id, title) -%}
+  <div class="settings-sub" id="{{ id }}" data-settings-sub>
+    <h3 class="settings-sub__title" id="{{ id }}-title" tabindex="-1">{{ title | safe }}</h3>
+{%- endmacro %}
+
+{% macro endsubpage() -%}
+  </div>
+{%- endmacro %}

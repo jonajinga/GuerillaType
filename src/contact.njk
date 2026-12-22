@@ -1,0 +1,344 @@
+---
+layout: layouts/base.njk
+title: "Contact"
+description: "Report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. One form, and it comes straight to me."
+pageSlug: contact
+---
+{#
+  One page for everything a visitor might send (the owner's decisions of
+  31 October 2026, plans/app.md 28 to 31): it replaces the old contact
+  page, the nine contribute forms and the practice page's feedback window.
+
+  The first question picks what the person wants to do; only that
+  choice's fields show. The reveal is CSS (:has), so it works without a
+  script. pages/contact-boot.js adds what needs one: required fields for
+  the choice in view (and none for the hidden ones, which it disables so
+  they are not sent), the subject line, the choice in the address, the
+  test filled in from the practice page, an idea filled in from the
+  address (?idea=, Word chain's word to suggest, release 210), the guide's answers for a
+  question, and
+  sending in place with the answer on this page.
+
+  Release 46 (plans/board.md and plans/boards.md, "Release 46"): the
+  form sends to the account service in both builds, which keeps the
+  message for its sender and the owner (src/assets/js/messages/). The
+  page then says Sent, gives the reference, and offers Open the message
+  and, signed out, Copy private link (46.1). The email and name fields
+  are gone (46.6); a review or a note keeps The name to show. The old
+  form service, the fallback for a service that cannot be reached, was
+  retired on 17 November 2026, once the owner had a signed-out message
+  on the desk and its alert; the form now has no action of its own and
+  says it did not send when the service cannot be reached. The spam challenge is
+  Cloudflare Turnstile, shown only to someone it is unsure of (46.7),
+  when the build has its site key.
+
+  Field names are the ones the old forms sent, so the messages read the
+  same in the inbox; src/assets/js/messages/fields.js lists them.
+#}
+{#- The board's box (release 47; plans/board.md, release 47): on the five
+    topics that can become a post. Unticked, a post is in my words. -#}
+{% macro boardCheck() %}
+    <label class="contact__check contact__board-check">
+      <input type="checkbox" name="permission_board" value="yes">
+      <span>You may publish this on the board as I wrote it. A post never shows who sent it.</span>
+    </label>
+{% endmacro %}
+{#- Similar posts while writing (release 50; plans/boards.md, 50.1 to
+    50.3 A): on the same five topics, up to five published posts like
+    the words typed so far, each opening its post, with Vote in the
+    build with accounts. pages/contact-boot.js matches in the browser
+    against the build's copy of the board (c-board-index), so nothing
+    typed leaves before Send; opening a post keeps the draft. -#}
+{% macro similarBox() %}
+    <div class="contact__faq contact__similar" data-similar hidden>
+      <p class="contact__faq-title">These posts may already ask for it:</p>
+      <ul class="contact__similar-list" data-similar-list></ul>
+      <p class="contact__similar-state" role="status" data-similar-state></p>
+    </div>
+{% endmacro %}
+{#- The Dead Drop since 22 November 2026 (the owner's rename), with one
+    line to say what it is. The form's own words keep "message": a
+    visitor still sends a message, and "Send a dispatch" to me read
+    oddly. -#}
+<header class="page-title ap-title contact__head">
+  <h1 class="page-title__heading" id="contact-title" tabindex="-1">Contact</h1>
+  {%- if site.accounts.api %}
+  <p class="page-title__lede" id="contact-lede">{% if site.ownerHandle %}Send a note to {{ site.ownerHandle }}.{% else %}Send a note to me.{% endif %}</p>
+  {%- else %}
+  <p class="page-title__lede" id="contact-lede">This copy of the site has no contact form. It is not connected to a message service, so nothing typed here could be sent.</p>
+  {%- endif %}
+  {%- if support.on %}
+  <p class="page-title__lede gift-line">{{ support.words.LINES.contact.text }} <a href="/support/" data-gift-link="contact">{{ support.words.LINES.contact.link }}</a></p>
+  {%- endif %}
+</header>
+
+{%- if site.accounts.api %}
+<form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
+  <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  {#- The topics (the owner's answers of 14 November 2026, plans/quiet.md
+      section 7, stream G): the grouped list, under two titles, each
+      title a row that opens its topics in place. Both start closed, so
+      the page opens on two rows; a choice in the address opens its
+      group (contact-boot.js), and <details> opens without a script.
+      Each topic is a label around its radio, so a press anywhere on the
+      row chooses it. The order is the one the topics always had. -#}
+  <fieldset class="contact__choices">
+    {#- For a screen reader alone: the two rows under it say it (the card rules of 9 December 2026). -#}
+    <legend class="contact__legend visually-hidden">What would you like to do?</legend>
+    {% set groups = [
+      ["Report or suggest", [["problem", "Report a problem"], ["idea", "Suggest an idea"], ["test", "Give feedback on a test"], ["type", "Suggest something to type"], ["game", "Suggest a game"]]],
+      ["Write to me", [["review", "Leave a review"], ["thanks", "Say thank you"], ["question", "Ask a question"], ["other", "Something else"]]]
+    ] %}
+    <div class="glist contact__list">
+      {%- for g in groups %}
+      <div class="glist__group">
+        <details class="glist__rows contact__topics">
+          <summary class="glist__row contact__topics-head"><span class="glist__label">{{ g[0] }}</span><span class="glist__chevron">{% inlineSvg "chevron-down" %}</span></summary>
+          <div>
+            {%- for c in g[1] %}
+            <label class="glist__row contact__choice"><span class="glist__label contact__choice-title">{{ c[1] }}</span><input type="radio" name="about" value="{{ c[0] }}"></label>
+            {%- endfor %}
+          </div>
+        </details>
+      </div>
+      {%- endfor %}
+    </div>
+  </fieldset>
+
+  {# ---- Report a problem ---- #}
+  <fieldset class="contact__group" data-for="problem">
+    <legend class="visually-hidden">Report a problem</legend>
+    <div class="field">
+      <label for="c-problem">What happened?</label>
+      <textarea id="c-problem" name="what_happened" rows="5" maxlength="4000" data-required></textarea>
+    </div>
+    {{ similarBox() }}
+    <div class="field">
+      <label for="c-expected">What did you expect? <span class="field__opt">Optional</span></label>
+      <textarea id="c-expected" name="what_expected" rows="3" maxlength="2000"></textarea>
+    </div>
+    <div class="field">
+      <label for="c-page">Which page? <span class="field__opt">Optional</span></label>
+      <input type="text" id="c-page" name="page" maxlength="400" data-fill="page">
+    </div>
+    <div class="field">
+      <label for="c-browser">Browser and device <span class="field__opt">Optional</span></label>
+      <input type="text" id="c-browser" name="browser" maxlength="300" data-fill="browser">
+      <span class="field__hint">Filled in from your browser to help me reproduce the problem. Clear it if you would rather not send it.</span>
+    </div>
+    {#- The board (release 47, 47.4 A): a problem about security or
+        privacy is never published, and the box below then goes. -#}
+    <label class="contact__check">
+      <input type="checkbox" name="security" value="yes">
+      <span>This is about security or privacy. It is never published.</span>
+    </label>
+    {{ boardCheck() }}
+  </fieldset>
+
+  {# ---- Suggest an idea ---- #}
+  <fieldset class="contact__group" data-for="idea">
+    <legend class="visually-hidden">Suggest an idea</legend>
+    <div class="field">
+      <label for="c-idea">Your idea</label>
+      <textarea id="c-idea" name="idea" rows="5" maxlength="4000" data-required data-fill="idea"></textarea>
+    </div>
+    {{ similarBox() }}
+    <div class="field">
+      <label for="c-idea-why">How would it help you? <span class="field__opt">Optional</span></label>
+      <textarea id="c-idea-why" name="why_it_helps" rows="3" maxlength="2000"></textarea>
+    </div>
+    {{ boardCheck() }}
+  </fieldset>
+
+  {# ---- Give feedback on a test ---- #}
+  <fieldset class="contact__group" data-for="test">
+    <legend class="visually-hidden">Give feedback on a test</legend>
+    <div class="field">
+      <label for="c-test">The test <span class="field__opt">Optional</span></label>
+      <input type="text" id="c-test" name="test" maxlength="400" data-fill="test" placeholder="For example: 30-second test, English 1k">
+    </div>
+    <div class="field">
+      <label for="c-test-feedback">Your feedback</label>
+      <textarea id="c-test-feedback" name="feedback" rows="5" maxlength="4000" data-required></textarea>
+    </div>
+    {{ similarBox() }}
+    {{ boardCheck() }}
+  </fieldset>
+
+  {# ---- Suggest something to type ---- #}
+  <fieldset class="contact__group" data-for="type">
+    <legend class="visually-hidden">Suggest something to type</legend>
+    <div class="field">
+      <label for="c-kind">What kind?</label>
+      <select id="c-kind" name="kind">
+        <option value="quote">A quote</option>
+        <option value="poem">A poem</option>
+        <option value="idiom">An idiom</option>
+        <option value="parable">A parable or fable</option>
+        <option value="story">A short story</option>
+        <option value="speech">A speech</option>
+        <option value="play">A play or a scene</option>
+        <option value="book">A book</option>
+        <option value="drill">A drill</option>
+      </select>
+    </div>
+
+    <div class="contact__kind" data-kind="quote">
+      <div class="field"><label for="c-quote-text">The quote</label><textarea id="c-quote-text" name="quote_text" rows="4" maxlength="1000" data-required></textarea></div>
+      <div class="field"><label for="c-quote-author">Who said or wrote it</label><input type="text" id="c-quote-author" name="quote_author" maxlength="120" data-required></div>
+      <div class="field"><label for="c-quote-source">Where it is from <span class="field__opt">Optional</span></label><input type="text" id="c-quote-source" name="quote_source" maxlength="160"></div>
+      <div class="field"><label for="c-quote-year">Year <span class="field__opt">Optional</span></label><input type="text" id="c-quote-year" name="quote_year" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}"></div>
+      <div class="field"><label for="c-quote-url">A link to the source <span class="field__opt">Optional</span></label><input type="url" id="c-quote-url" name="quote_source_url" maxlength="400"></div>
+    </div>
+
+    <div class="contact__kind" data-kind="poem">
+      <div class="field"><label for="c-poem-title">Title</label><input type="text" id="c-poem-title" name="poem_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-poem-author">Poet</label><input type="text" id="c-poem-author" name="poem_author" maxlength="160" data-required></div>
+      <div class="field"><label for="c-poem-year">Year</label><input type="text" id="c-poem-year" name="poem_year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" data-required></div>
+      <div class="field"><label for="c-poem-text">The poem</label><textarea id="c-poem-text" name="poem_text" rows="10" maxlength="8000" data-required></textarea></div>
+      <div class="field"><label for="c-poem-url">A link to the source <span class="field__opt">Optional</span></label><input type="url" id="c-poem-url" name="source_url" maxlength="400"></div>
+    </div>
+
+    <div class="contact__kind" data-kind="idiom">
+      <div class="field"><label for="c-idiom">The idiom</label><input type="text" id="c-idiom" name="idiom_text" maxlength="200" data-required></div>
+      <div class="field"><label for="c-idiom-meaning">What it means</label><textarea id="c-idiom-meaning" name="idiom_meaning" rows="3" maxlength="400" data-required></textarea></div>
+      <div class="field"><label for="c-idiom-origin">Where it comes from <span class="field__opt">Optional</span></label><textarea id="c-idiom-origin" name="idiom_origin" rows="3" maxlength="600"></textarea></div>
+      <div class="field"><label for="c-idiom-example">An example sentence <span class="field__opt">Optional</span></label><input type="text" id="c-idiom-example" name="idiom_example" maxlength="240"></div>
+    </div>
+
+    <div class="contact__kind" data-kind="parable">
+      <div class="field"><label for="c-parable-title">Title</label><input type="text" id="c-parable-title" name="parable_title" maxlength="160" data-required></div>
+      <div class="field"><label for="c-parable-text">The full text</label><textarea id="c-parable-text" name="parable_text" rows="8" maxlength="3000" data-required></textarea></div>
+      <div class="field"><label for="c-parable-moral">Its moral <span class="field__opt">Optional</span></label><input type="text" id="c-parable-moral" name="parable_moral" maxlength="240"></div>
+      <div class="field"><label for="c-parable-url">A link to the source <span class="field__opt">Optional</span></label><input type="url" id="c-parable-url" name="source_url" maxlength="400"></div>
+    </div>
+
+    <div class="contact__kind" data-kind="book">
+      <div class="field"><label for="c-book-title">Title</label><input type="text" id="c-book-title" name="book_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-book-author">Author</label><input type="text" id="c-book-author" name="book_author" maxlength="160" data-required></div>
+      <div class="field"><label for="c-book-year">Year published</label><input type="text" id="c-book-year" name="book_year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" data-required></div>
+      <div class="field"><label for="c-book-url">Its Project Gutenberg page <span class="field__opt">Optional</span></label><input type="url" id="c-book-url" name="book_url" maxlength="400"></div>
+      <div class="field"><label for="c-book-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-book-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
+    <div class="contact__kind" data-kind="story">
+      <div class="field"><label for="c-story-title">Title</label><input type="text" id="c-story-title" name="story_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-story-author">Author</label><input type="text" id="c-story-author" name="story_author" maxlength="160" data-required></div>
+      <div class="field"><label for="c-story-year">Year first published</label><input type="text" id="c-story-year" name="story_year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" data-required></div>
+      <div class="field"><label for="c-story-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-story-url" name="story_url" maxlength="400"></div>
+      <div class="field"><label for="c-story-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-story-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
+    <div class="contact__kind" data-kind="speech">
+      <div class="field"><label for="c-speech-title">The speech</label><input type="text" id="c-speech-title" name="speech_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-speech-speaker">Who gave it</label><input type="text" id="c-speech-speaker" name="speech_speaker" maxlength="160" data-required></div>
+      <div class="field"><label for="c-speech-year">Year given</label><input type="text" id="c-speech-year" name="speech_year" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}" data-required></div>
+      <div class="field"><label for="c-speech-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-speech-url" name="speech_url" maxlength="400"></div>
+      <div class="field"><label for="c-speech-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-speech-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
+    <div class="contact__kind" data-kind="play">
+      <div class="field"><label for="c-play-title">The play, and the scene if it is one</label><input type="text" id="c-play-title" name="play_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-play-author">Author</label><input type="text" id="c-play-author" name="play_author" maxlength="160" data-required></div>
+      <div class="field"><label for="c-play-year">Year first published</label><input type="text" id="c-play-year" name="play_year" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}" data-required></div>
+      <div class="field"><label for="c-play-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-play-url" name="play_url" maxlength="400"></div>
+      <div class="field"><label for="c-play-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-play-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
+    <div class="contact__kind" data-kind="drill">
+      <div class="field"><label for="c-drill-title">A name for the drill</label><input type="text" id="c-drill-title" name="drill_title" maxlength="120" data-required></div>
+      <div class="field"><label for="c-drill-words">Its words or sequences</label><textarea id="c-drill-words" name="drill_words" rows="8" maxlength="4000" data-required></textarea></div>
+      <div class="field"><label for="c-drill-why">What it trains</label><textarea id="c-drill-why" name="why_it_matters" rows="3" maxlength="500" data-required></textarea></div>
+    </div>
+    {{ similarBox() }}
+
+    <label class="contact__check" data-kind-check="quote poem parable story book play">
+      <input type="checkbox" name="public_domain" value="yes" data-required>
+      <span>It is in the public domain (in the United States, published before {{ publicDomain.before }}, or released under CC0).</span>
+    </label>
+    {{ boardCheck() }}
+  </fieldset>
+
+  {# ---- Suggest a game ---- #}
+  <fieldset class="contact__group" data-for="game">
+    <legend class="visually-hidden">Suggest a game</legend>
+    <div class="field"><label for="c-game-name">A name for the game</label><input type="text" id="c-game-name" name="game_name" maxlength="80" data-required></div>
+    <div class="field"><label for="c-game-how">How does it play?</label><textarea id="c-game-how" name="how_it_plays" rows="5" maxlength="2000" data-required></textarea></div>
+    {{ similarBox() }}
+    <div class="field"><label for="c-game-fun">Why would it be fun? <span class="field__opt">Optional</span></label><textarea id="c-game-fun" name="why_fun" rows="3" maxlength="800"></textarea></div>
+    <div class="field"><label for="c-game-habit">What typing habit would it build? <span class="field__opt">Optional</span></label><textarea id="c-game-habit" name="typing_habit" rows="3" maxlength="600"></textarea></div>
+    {{ boardCheck() }}
+  </fieldset>
+
+  {# ---- Leave a review ---- #}
+  <fieldset class="contact__group" data-for="review">
+    <legend class="visually-hidden">Leave a review</legend>
+    <div class="field"><label for="c-review-love">What you like</label><textarea id="c-review-love" name="what_you_love" rows="4" maxlength="600" data-required></textarea></div>
+    <div class="field"><label for="c-review-improve">What I should improve <span class="field__opt">Optional</span></label><textarea id="c-review-improve" name="what_to_improve" rows="3" maxlength="600"></textarea></div>
+    <div class="field"><label for="c-review-name">The name to show <span class="field__opt">Optional</span></label><input type="text" id="c-review-name" name="display_name" maxlength="80"><span class="field__hint">A first name is enough.</span></div>
+    <label class="contact__check">
+      <input type="checkbox" name="permission_publish" value="yes">
+      <span>You may publish this review on the reviews page, with the name above.</span>
+    </label>
+  </fieldset>
+
+  {# ---- Say thank you ---- #}
+  <fieldset class="contact__group" data-for="thanks">
+    <legend class="visually-hidden">Say thank you</legend>
+    <div class="field"><label for="c-thanks">Your note</label><textarea id="c-thanks" name="message" rows="4" maxlength="400" data-required></textarea></div>
+    <div class="field"><label for="c-thanks-name">The name to show <span class="field__opt">Optional</span></label><input type="text" id="c-thanks-name" name="display_name" maxlength="80"></div>
+    <label class="contact__check">
+      <input type="checkbox" name="permission_publish" value="yes">
+      <span>You may publish this note on the thanks wall, with the name above.</span>
+    </label>
+  </fieldset>
+
+  {# ---- Ask a question ---- #}
+  <fieldset class="contact__group" data-for="question">
+    <legend class="visually-hidden">Ask a question</legend>
+    <div class="field">
+      <label for="c-question">Your question</label>
+      <textarea id="c-question" name="question" rows="4" maxlength="4000" data-required aria-describedby="c-faq-hint"></textarea>
+    </div>
+    <div class="contact__faq" id="c-faq" hidden>
+      <p class="contact__faq-title" id="c-faq-hint">The guide may already answer it:</p>
+      <ul class="contact__faq-list" id="c-faq-list"></ul>
+    </div>
+    <script type="application/json" id="c-faq-index">{{ faqIndex | dump | safe }}</script>
+    <script type="application/json" id="c-board-index">{{ boardPosts.posts | boardSimilarIndex | safe }}</script>
+  </fieldset>
+
+  {# ---- Something else ---- #}
+  <fieldset class="contact__group" data-for="other">
+    <legend class="visually-hidden">Something else</legend>
+    <div class="field"><label for="c-other">Your message</label><textarea id="c-other" name="message" rows="6" maxlength="4000" data-required></textarea></div>
+  </fieldset>
+
+  {# ---- For every choice ---- #}
+  <div class="contact__common">
+    {#- Turnstile draws here only for someone it is unsure of. -#}
+    <div class="contact__challenge" id="contact-challenge"></div>
+    <button type="submit" class="btn btn--primary contact__send">Send</button>
+    <p class="contact__status" id="contact-status" role="status" tabindex="-1"></p>
+    <p class="contact__privacy">Your words are published only if you tick a box that says so.</p>
+    {#- The board (release 47, owner, 15 November 2026): linked from here. -#}
+    <p class="contact__privacy"><a href="/board/">Feedback</a> shows what others asked for, and what I plan to do.</p>
+  </div>
+</form>
+
+{#- After Send (46.1 A): the reference, where the reply will be, and the
+    message's private link while it lives only in this browser.
+    pages/contact-boot.js fills it in and shows it in place of the form. -#}
+<section class="contact-sent" id="contact-sent" aria-labelledby="contact-title" hidden>
+  <p id="contact-sent-ref"></p>
+  <p class="contact-sent__note" id="contact-sent-note" hidden>Clearing this browser loses it, unless you keep its private link.</p>
+  <div class="contact-sent__actions">
+    <a class="btn btn--primary" id="contact-sent-open" href="/you/messages/">Open the message</a>
+    <button type="button" class="btn" id="contact-sent-copy" hidden>{% inlineSvg "copy" %}<span>Copy private link</span></button>
+  </div>
+  <p class="contact__status" id="contact-sent-status" role="status"></p>
+</section>
+
+<script type="module" src="/assets/js/pages/contact-boot.js?v={{ cssVersion }}"></script>
+{%- endif %}

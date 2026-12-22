@@ -1,0 +1,90 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Boss",
+  description: "A boss the people in a camp fight together for a week, with their ranked runs, duels and races. Only the camp sees it.",
+  pageSlug: "groups-boss",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camp-boss/" : false),
+  },
+}
+---
+{#- A shared boss (release 69; plans/social.md, section 6, and
+    plans/boards.md, "Release 69, a shared boss"): one group's boss, at
+    /group-boss/?group=<id>, opened from the Boss row of that group on
+    Groups, which is the only way here, so Compete's panel is unchanged.
+    As the board draws it: the group's name to go back, the boss's
+    picture (its own icon from Boss Battle) and name, the health left as
+    a bar and in words, the days left, Type to hurt the boss, and your
+    own part this week (69.3 A), never anyone else's. With no boss, the
+    group's maker has Start a boss: the boss from Boss Battle's list
+    (69.4 A), its health per member (69.1 A) and the Monday it starts.
+    The maker may stop it. The marks of the weeks it fell show as
+    Bosses beaten (69.5 A). Built only with accounts, asked for only
+    signed in, and wired by pages/boss-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="groups-boss">
+  {{ you.title("Boss", "Camps", "/camps/", "boss-help", "How a shared boss works", "a-shared-boss") }}
+
+  {{ you.signedOut("A shared boss belongs to a camp of accounts, so the site knows whose runs count.") }}
+
+  <div id="account-signed-in" class="glist" hidden aria-busy="true">
+    <p class="glist__footnote" id="boss-status" role="status" hidden></p>
+
+    <section class="boss-now" id="boss-now" aria-labelledby="boss-name" hidden>
+      <span class="boss-now__face" id="boss-face" aria-hidden="true"></span>
+      <h2 class="boss-now__name" id="boss-name"></h2>
+      <span class="boss-now__bar" aria-hidden="true"><span id="boss-bar"></span></span>
+      <p class="boss-now__line" id="boss-health"></p>
+      <p class="boss-now__line" id="boss-when"></p>
+      <a class="btn btn--primary btn--block" id="boss-type" href="/ranked/" hidden>Type to hurt the boss</a>
+    </section>
+
+    <div class="glist__group" id="boss-you" hidden>
+      <ul class="glist__rows">
+        <li class="glist__row" id="boss-mine-row"><span class="glist__label">Your part this week</span><span class="glist__value" id="boss-mine"></span></li>
+        <li class="glist__row" id="boss-wins-row" hidden><span class="glist__label">Bosses beaten</span><span class="glist__value" id="boss-wins"></span></li>
+      </ul>
+      <p class="glist__footnote" id="boss-you-note">Only counted runs do damage. The camp's total is shown, not a ranking.</p>
+    </div>
+
+    {#- No boss: the maker starts one, as drawn. -#}
+    <section class="glist__group" id="boss-start" aria-labelledby="boss-start-h" hidden>
+      <h2 class="glist__title" id="boss-start-h">Start a boss</h2>
+      <div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Boss</span><select id="boss-pick"></select></label>
+        <div class="glist__row"><span class="glist__label">Health</span><span class="glist__value" id="boss-per"></span></div>
+        <div class="glist__row"><span class="glist__label">Starts</span><span class="glist__value" id="boss-starts"></span></div>
+        <button type="button" class="glist__row" id="boss-go"><span class="glist__label">Start the boss</span></button>
+      </div>
+      <p class="glist__footnote">The boss is the camp's every week, Monday to Sunday, until you stop it. If it falls by Sunday, the camp keeps a mark. If not, nothing is lost, and a new week starts.</p>
+    </section>
+
+    <div class="glist__group" id="boss-stop-group" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="boss-stop"><span class="glist__label">Stop the boss</span></button>
+      </div>
+      <p class="glist__footnote">It stops now, and this week's damage to it is deleted. The marks stay.</p>
+    </div>
+
+    {#- A group that is gone, or no group named: the one row to Groups. -#}
+    <div class="glist__group" id="boss-groups" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" href="/camps/">
+          <span class="glist__label">Camps</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {{ you.help("boss-help", "How a shared boss works", [
+    ["Starting", "The person who made a camp picks a boss from Boss Battle. It comes back every Monday until they stop it."],
+    ["Health", "2,000 for each member, so a small camp can win."],
+    ["Damage", "Each character you type correctly in a ranked run, a duel, or a camp race does one point of damage, up to 500 a run."],
+    ["The week", "If the boss falls by Sunday (UTC), the camp keeps a mark. If not, nothing is lost, and it comes back at full health."],
+    ["Private", "Only the people in the camp see the boss. You see the camp's total and your own part, never anyone else's."]
+  ], "", "a-shared-boss") }}
+</div>

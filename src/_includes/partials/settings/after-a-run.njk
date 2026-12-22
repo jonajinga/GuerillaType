@@ -1,0 +1,167 @@
+{# ═══════════════════════════ After a run ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+{#- One part of the results card: a handle to drag it by, its name, the
+    arrows that move it, and the switch that shows or hides it. -#}
+{% macro part(p, id) -%}
+      <li class="settings__row glist__row card-part" data-part="{{ p }}" data-kind="toggle">
+        <span class="card-part__grip" aria-hidden="true">{% inlineSvg "grip-vertical" %}</span>
+        <span class="card-part__text glist__label" id="{{ id }}-name">{{ settingsCopy.label(id) | safe }}</span>
+        <span class="card-part__move"><button type="button" class="card-part__btn" data-move="-1" aria-label="Move {{ settingsCopy.label(id, "plain") | safe }} up">{% inlineSvg "chevron-up" %}</button><button type="button" class="card-part__btn" data-move="1" aria-label="Move {{ settingsCopy.label(id, "plain") | safe }} down">{% inlineSvg "chevron-down" %}</button></span>
+        <label class="toggle"><input type="checkbox" id="{{ id }}" aria-labelledby="{{ id }}-name"><span class="toggle__track"></span></label>
+      </li>
+{%- endmacro %}
+<section class="settings-section" id="after-a-run" aria-labelledby="after-a-run-title">
+<header class="settings-section__head">
+  <h2 id="after-a-run-title" tabindex="-1">{{ settingsCopy.title("after-a-run") | safe }}</h2>
+</header>
+
+  {# Save results (the owner, December 13, 2026): on. Off, a run on the
+     typing test is shown and forgotten (practice-boot.js, handleUnsaved);
+     the test's Options has the same switch. #}
+  {{ row.group("result-saving") }}
+    {{ row.toggle("pref-saveResults", { checked: true }) }}
+  {{ row.endgroup("result-saving") }}
+
+  {#- The results card's layout opens one level down (plans/quiet.md,
+      phase 4), from this row. -#}
+  {{ row.group("after-a-run-card") }}
+    {#- Move to the results (plans/race-and-replay-polish.md, S1): on, the
+        page scrolls to the card when a run ends, as it always has; off,
+        it stays where it is (practice-boot.js, placeCard). -#}
+    {{ row.toggle("pref-resultsJump", { checked: true }) }}
+    {{ row.opens("results-card-open", { label: settingsCopy.title("results-card"), sub: "results-card-page", value: "results-card-value" }) }}
+  {{ row.endgroup("after-a-run-card") }}
+
+  {{ row.group("auto-advance") }}
+    {{ row.toggle("pref-autoAdvance-time") }}
+    {{ row.toggle("pref-autoAdvance-words") }}
+    {{ row.toggle("pref-autoAdvance-quote") }}
+    {{ row.toggle("pref-autoAdvance-adaptive") }}
+    {{ row.toggle("pref-autoAdvance-letters") }}
+    {{ row.toggle("pref-autoAdvance-custom") }}
+    {{ row.toggle("pref-autoAdvance-book") }}
+    {{ row.toggle("pref-autoAdvance-lesson") }}
+    {{ row.toggle("pref-autoAdvance-drill") }}
+    {{ row.toggle("pref-autoAdvance-challenge") }}
+    {{ row.toggle("pref-autoAdvance-idiom") }}
+    {{ row.toggle("pref-autoAdvance-poem") }}
+    {{ row.toggle("pref-autoAdvance-parable") }}
+  {{ row.endgroup("auto-advance") }}
+
+  {# The results card's numbers and the speed charts (plans/options.md,
+     section 12, item 9; util/number-look.js). #}
+  {{ row.group("results-numbers") }}
+    {{ row.toggle("pref-showDecimals") }}
+    {{ row.toggle("pref-graphsFromZero") }}
+    {# Summary in words: on since 23 November 2026 (profiles.js,
+       ON_BY_DEFAULT). #}
+    {{ row.toggle("pref-statsSummary", { checked: true }) }}
+    {# Two extras on the card (9 November 2026), both off by default: a
+       teasing remark (engine/teasing.js; the owner's exception to the
+       voice, plans/copy.md), and the numbers in the console only. Both
+       stayed off on 23 November 2026 (notes/defaults.md). #}
+    {% if held.teasing %}{{ row.toggle("pref-teasing") }}{% endif %}
+    {{ row.toggle("pref-glarses") }}
+    {# Your picture on a new best (release 38) went with release 227: the
+       owner (November 30, 2026) keeps the words alone, so the switch had
+       nothing left to turn off. Its address leads to the fireworks
+       (settings-page.js, ALIASES). #}
+    {# Fireworks on any new personal best (fx/best-fireworks.js): on. #}
+    {{ row.toggle("pref-bestFireworks") }}
+    {# Coaching on the results card (release 408, plans/coach.md): on. #}
+    {{ row.toggle("pref-coachCard") }}
+    {# Replay speed colors (plans/race-and-replay-polish.md, S2): the
+       replay tints each letter by its speed, or each whole word. #}
+    {{ row.select("pref-replayColors", { selected: "letters" }) }}
+  {{ row.endgroup("results-numbers") }}
+
+  {# The daily goal (engine/daily-goal.js; the owner's request of 9
+     November 2026): off until chosen, and still so when every feature
+     started on (23 November 2026; notes/defaults.md). pages/settings-goal.js
+     saves both lists and fills the second with the amounts for the kind chosen. #}
+  {{ row.group("daily-goal", { row: 'data-keywords="daily goal target aim minutes words runs per day today habit practice time"' }) }}
+    {{ row.select("pref-dailyGoal", { selected: "off" }) }}
+    {% call row.select("goal-amount", { attrs: "disabled" }) %}
+          {%- for n in [5, 10, 15, 20, 30, 45, 60, 90, 120] %}
+          <option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} minutes</option>
+          {%- endfor %}
+    {% endcall %}
+  {{ row.endgroup("daily-goal") }}
+
+  {# Result tags (M9). The words come from a fixed list of 24
+     (engine/social.js TAGS); pages/settings-personal.js draws them, a
+     quiet row each with a check when it is offered (they were chips
+     until task/apple-still, 24 November 2026: check-apple, C). #}
+  {{ row.group("result-tags") }}
+    <div class="tag-rows" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
+    <p class="settings-note" id="tag-picker-status" role="status"></p>
+    {#- Your own tags (the owner, December 13, 2026): up to 16, each up to
+        16 characters, kept in the profile and never shown to anybody
+        else. pages/settings-personal.js draws the list and saves. -#}
+    <div class="tag-rows" id="own-tags" role="group" aria-label="Your own tags"></div>
+    <div class="settings__row glist__row own-tags__add">
+      <label class="glist__label" for="own-tag-new" id="own-tag-new-name">Your own tag</label>
+      <input type="text" id="own-tag-new" class="own-tags__input" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+      <button type="button" class="btn btn--small" id="own-tag-add">Add</button>
+    </div>
+    <p class="settings-note" id="own-tags-status" role="status"></p>
+  {{ row.endgroup("result-tags") }}
+
+  {#- One level down: the results card's layout (the owner's request of
+      8 November 2026; util/results-layout.js). Every row is written out
+      here, so the search and the command line find each one;
+      pages/settings-card.js puts the parts in the profile's order, saves
+      each change and draws the preview. Edit on the card opens this
+      over the card (/settings/#results-card). -#}
+  {{ row.subpage("results-card-page", settingsCopy.title("results-card")) }}
+  <div class="settings__group settings-group glist__group card-editor" id="results-card" data-keywords="results card layout edit customize parts order top row headline">
+    <figure class="card-editor__preview">
+      <figcaption class="card-editor__caption" id="card-preview-caption">Preview, with a sample run</figcaption>
+      <div class="card-editor__stage" id="card-preview" aria-hidden="true" inert></div>
+    </figure>
+    <div class="card-editor__controls">
+      <div class="glist__rows">
+        {{ row.select("pref-resultsCard", { selected: "standard" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-head-title">Top row</h4>
+      <div class="glist__rows">
+        {{ row.select("pref-cardHead1", { selected: "speed" }) }}
+        {{ row.select("pref-cardHead2", { selected: "accuracy" }) }}
+        {{ row.select("pref-cardHead3", { selected: "raw" }) }}
+        {{ row.select("pref-cardHead4", { selected: "time" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-parts-title">Parts</h4>
+      <ol class="card-parts glist__rows" id="card-parts" aria-labelledby="card-parts-title">
+      {{ part("speed", "pref-cardShow-speed") }}
+      {{ part("accuracy", "pref-cardShow-accuracy") }}
+      {{ part("raw", "pref-cardShow-raw") }}
+      {{ part("consistency", "pref-cardShow-consistency") }}
+      {{ part("time", "pref-cardShow-time") }}
+      {{ part("pb", "pref-cardShow-pb") }}
+      {{ part("details", "pref-cardShow-details") }}
+      {{ part("actions", "pref-cardShow-actions") }}
+      </ol>
+      <h4 class="card-editor__title glist__title" id="card-chart-title">Chart</h4>
+      <div class="glist__rows">
+        {{ row.toggle("pref-cardChartSpeed") }}
+        {{ row.toggle("pref-cardChartRaw") }}
+        {{ row.toggle("pref-cardChartErrors") }}
+        {{ row.select("pref-cardChartSmooth", { selected: "light" }) }}
+        {{ row.select("pref-cardChartHeight", { selected: "medium" }) }}
+      </div>
+      <h4 class="card-editor__title glist__title" id="card-sections-title">More about this run</h4>
+      <div class="glist__rows">
+        {{ row.toggle("pref-cardSection-coaching") }}
+        {{ row.toggle("pref-cardSection-earned") }}
+        {{ row.toggle("pref-cardSection-missions") }}
+        {{ row.toggle("pref-cardSection-words") }}
+        {{ row.toggle("pref-cardSection-chart") }}
+        {{ row.toggle("pref-cardSection-keys") }}
+        {{ row.toggle("pref-cardSection-compared") }}
+        {{ row.toggle("pref-cardSection-run") }}
+      </div>
+      <p class="visually-hidden" id="card-editor-status" role="status"></p>
+    </div>
+  </div>
+  {{ row.endsubpage() }}
+</section>

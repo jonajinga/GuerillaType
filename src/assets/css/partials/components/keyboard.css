@@ -1,0 +1,25 @@
+.kb{display:block;width:100%;max-width:760px;margin-inline:auto}
+.kb__svg{width:100%;height:auto;display:block}
+/* Same reason as .live-kb__svg--numpad: the 10-key pad is a
+   compact near-square block, not a wide board. */
+.kb__svg--numpad{max-width:220px;margin:0 auto}
+.kb__key{stroke:var(--rule);stroke-width:1;fill:var(--bg-2);transition:fill var(--t-fast) var(--ease)}
+/* The keyboard on your desk (release 306; stats/viz-keyboard.js): its case
+   behind the board and its keycap color as a rim round each key. The
+   keys' own fills are the data and are not touched. */
+@media not (forced-colors:active){
+  .kb__svg[data-skin] .kb__case{fill:var(--kbs-case);stroke:var(--kbs-edge);stroke-width:1}
+  .kb__svg[data-skin] .kb__rim{fill:var(--kbs-a);stroke:var(--kbs-edge);stroke-width:.5}
+  .kb__svg[data-skin] .kb__rim--s{fill:var(--kbs-s)}
+}
+.kb__keylabel{font-family:var(--font-mono);font-size:12px;fill:var(--fg-0);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--bg-0);stroke-width:2.5px;stroke-linejoin:round}
+
+/* min-width:0: in the footer's row it may shrink, or at 320 px its bar ran 18 px off the side. */
+.kb-legend{display:flex;justify-content:center;align-items:center;gap:var(--space-3);font-size:var(--fs-200);color:var(--fg-2);min-width:0}
+.kb-legend__bar{width:200px;height:10px;background:linear-gradient(90deg, var(--bg-2), color-mix(in oklab, var(--fg-0) 40%, var(--bg-2)), color-mix(in oklab, var(--fg-0) 82%, var(--bg-2)));border:1px solid var(--rule);border-radius:0}
+.kb-legend__lbl{font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+.kb-footer{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-top:var(--space-3)}
+.kb-summary{font-size:var(--fs-200);color:var(--fg-2);margin:0;font-family:var(--font-sans);text-align:right}
+
+/* .kb-toggle, the choice of what the map shows, is the segmented
+   control (components/segmented.css). */

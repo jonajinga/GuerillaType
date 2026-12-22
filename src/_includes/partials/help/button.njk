@@ -1,0 +1,18 @@
+{#- Ask the guide (plans/live-help.md, L1): the button in the site
+    header's row, beside Search and You (partials/nav/header.njk), in
+    the build with accounts only. Until December 10, 2026 it floated at
+    the bottom right, over whatever the page scrolled under it. A header button with the Lucide circle-help icon (December 10, 2026; it showed the gorilla head while it floated), its name and its tooltip.
+    Its panel loads on the first press (help/panel.js). It hides during
+    a run, and when Settings turns it off (html[data-help="off"], set in
+    the head before the first paint). It stays while the guide cannot
+    answer, for the Founder tab (the owner, December 10, 2026).
+    components/help.css places it.
+    L2: while the founder is here, the founder's own picture with a
+    small dot takes the icon's place (help/presence.js). -#}
+<span class="help-fab" id="header-guide" data-help-fab>
+  <button type="button" class="help-fab__button" id="help-fab-button" aria-label="Ask the guide or talk with the founder" aria-haspopup="dialog" aria-expanded="false" data-tip="Ask the guide" data-tip-quiet>
+    <span class="help-fab__mark" data-help-icon aria-hidden="true">{% inlineSvg "circle-help" %}</span>
+    <span class="disc help-fab__face" data-help-face aria-hidden="true" hidden></span>
+    <span class="help-fab__dot" data-help-dot aria-hidden="true" hidden></span>
+  </button>
+</span>

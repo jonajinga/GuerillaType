@@ -1,0 +1,107 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: eb1911.pages
+  size: 1
+  addAllPagesToCollections: true
+  alias: pg
+permalink: "{{ pg.url }}"
+pageSlug: library-encyclopedia
+ogImage: "/og/encyclopedia.png"
+ogImageAlt: "The 1911 encyclopedia on GuerillaType: articles to read and type"
+eleventyComputed:
+  title: "{{ pg.title }}"
+  description: "{{ pg.description }}"
+---
+{#- The 1911 encyclopedia, A to Z (release 264; plans/modes.md, item 7;
+    notes/eb1911.md), on the pattern of the dictionary's page
+    (library-dictionary.njk). Since release 275 it is a page for each
+    letter, because one page for all 36,000 articles was more than a
+    phone should be asked to hold: /library/encyclopedia/ opens it with
+    the letters and the search (pg.letter is empty), and
+    /library/encyclopedia/<letter>/ holds that letter's articles in
+    order, a page of about 32 KB of rows at a time from the files
+    lib/eb1911.js writes, with the letters beside it. The first screen of
+    a letter is in the HTML; pages/encyclopedia-page.js loads the rest as
+    the reader nears the end, or on Show more, finds a title in the whole
+    encyclopedia, and marks each row with how much of it is typed.
+
+    A row is an article: its title, which opens it in the reader (the
+    article's page: its credit, its length, its progress, and Type the
+    whole article), how long it takes to type, at the person's own speed
+    once they have one (util/time-fill.js) and at 40 wpm until then, and
+    Type, its opening paragraph as one test. An article here and one the
+    script draws (rowHtml) are the same markup: change both. Its element
+    id is "a-" and its id. It reuses the dictionary's stylesheet. -#}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
+{% set eb = eb1911 %}
+{% macro row(r) -%}
+<li class="lib-item dict-row eb-row" id="a-{{ r.id }}" data-id="{{ r.id }}" data-chars="{{ r.chars }}" data-paras="{{ r.paras }}">
+  <div class="lib-item__main">
+    <p class="dict-row__head"><a class="dict-row__w eb-row__t" id="t-{{ r.id }}" href="/read/?eb={{ r.id }}">{{ r.title }}</a></p>
+    <p class="lib-item__line eb-row__meta">{{ time.type(r.chars) }}{% if r.sections > 1 %} · {{ r.sections }} sections{% endif %}</p>
+  </div>
+  <span class="lib-item__marks"></span>
+  <a class="btn btn--small lib-item__type" href="/practice/?book=eb:{{ r.id }}&amp;ch=0&amp;p=p0" aria-describedby="t-{{ r.id }}">Type</a>
+</li>
+{%- endmacro %}
+<div class="dict eb{% if not pg.letter %} eb--hub{% endif %}" id="eb" data-total="{{ eb.total }}" data-letter="{{ pg.letter }}">
+{{ apple.title(pg.title if pg.letter else "The 1911 encyclopedia", { cls: "dict__head", back: "The 1911 encyclopedia" if pg.letter else "Library", backHref: "/library/encyclopedia/" if pg.letter else "/menu/library/", info: { label: "About the 1911 encyclopedia", guide: "the-1911-encyclopedia", opens: "eb-about", tip: true } }) }}
+
+<dl class="dict-stats" id="eb-stats">
+  <div class="dict-stats__item"><dt>Articles</dt><dd>{{ eb.total | num }}</dd></div>
+  <div class="dict-stats__item"><dt>Typed</dt><dd id="eb-typed">0</dd></div>
+  <div class="dict-stats__item"><dt>Begun</dt><dd id="eb-begun">0</dd></div>
+</dl>
+
+<div class="dict-bar">
+  <form class="dict-find" id="eb-find" role="search" action="#">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Find an article</span>
+      <input type="search" id="eb-q" name="q" placeholder="Find an article" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="60">
+    </label>
+  </form>
+  <a class="btn btn--small" href="/practice/?mode=encyclopedia">Random</a>
+</div>
+<p class="dict-status" id="eb-status" role="status"></p>
+
+<div class="dict-body">
+  <nav class="dict-index" id="eb-index" aria-label="Letters">
+    <ol class="dict-index__list">
+      {%- for L in eb.letters %}
+      <li>{% if L.count %}<a class="dict-index__a" href="/library/encyclopedia/{{ L.l }}/"{% if L.l == pg.letter %} aria-current="page"{% endif %} data-letter="{{ L.l }}" data-count="{{ L.count }}" data-pages="{{ L.pages }}"><span class="dict-index__l">{{ L.L }}</span> <span class="dict-index__n">{{ L.count | num }}<span class="visually-hidden"> {{ "article" if L.count == 1 else "articles" }}</span></span></a>{% else %}<span class="dict-index__a dict-index__a--none" data-letter="{{ L.l }}"><span class="dict-index__l">{{ L.L }}</span><span class="visually-hidden">, no articles</span></span>{% endif %}</li>
+      {%- endfor %}
+    </ol>
+  </nav>
+
+  <div class="dict-main">
+    <p class="dict-more dict-more--before" id="eb-before" hidden><button type="button" class="btn" id="eb-prev">Show earlier articles</button></p>
+    <script>(function(s){try{if(location.hash.length>1){var h=s.parentNode;h.setAttribute("data-wait","");setTimeout(function(){h.removeAttribute("data-wait")},4000)}}catch(e){}})(document.currentScript)</script>
+    <div class="dict-list" id="eb-list">
+      {%- if pg.letter %}
+      <section class="dict-page" data-letter="{{ pg.letter }}" data-n="0" aria-labelledby="eb-letter-{{ pg.letter }}">
+        <h2 class="dict-letter" id="eb-letter-{{ pg.letter }}">{{ pg.L }}</h2>
+        <ul class="lib-list dict-rows" data-calm-content>
+          {%- for r in pg.rows %}
+          {{ row(r) }}
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+    </div>
+    <p class="dict-empty" id="eb-empty" hidden></p>
+    <p class="dict-more" id="eb-after"><button type="button" class="btn" id="eb-next">Show more</button></p>
+  </div>
+</div>
+</div>
+
+{% infoSheet "eb-about", "About the 1911 encyclopedia", "the-1911-encyclopedia" %}
+  <dl class="you-help">
+    <div><dt>Source</dt><dd>{{ eb.total | num }} articles from the 1911 <cite class="work">Encyclopedia Britannica</cite>, in the public domain. It is a reference work of 1911: later knowledge has overtaken it in places. I have not checked it, and nothing here says it is right.</dd></div>
+    <div><dt>Left out</dt><dd>Tables, pictures, formulas, and footnote marks, which can't be typed, and articles written to demean a group of people. Every other word is as printed.</dd></div>
+    <div><dt>How to use</dt><dd>Open an article to read it, or type it a section at a time from where you stopped. Type on a row types just its opening paragraph.</dd></div>
+  </dl>
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/encyclopedia-page.js?v={{ cssVersion }}"></script>

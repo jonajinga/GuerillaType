@@ -1,0 +1,10 @@
+---
+permalink: /data/twisters.json
+eleventyExcludeFromCollections: true
+---
+{#- The list of tongue twisters for the site search (assets/js/search.js):
+    each one's id, title, writer, year and first line, never its words,
+    which are in /data/twisters/<n>.json. -#}
+{%- set rows = [] -%}
+{%- for s in twisters -%}{%- set rows = (rows.push({ id: s.id, title: s.title, writer: s.writer, year: s.year, first: s.first }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

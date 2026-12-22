@@ -1,0 +1,58 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Camp league",
+  description: "Camps whose maker turned it on, placed each week by their members' typing, divided by their size. No member is named.",
+  pageSlug: "group-league",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camp-league/" : false),
+  },
+}
+---
+{#- Group against group (release 67; plans/social.md, section 6, 67, and
+    plans/boards.md, "Release 67, group against group"): under Compete,
+    beside Groups, reached from each group's Group league row on Groups
+    and from the guide. No menu row: Compete's panel is full.
+
+    - This week: every group in the league, highest score first, with
+      its generated name, its place and its score, and "Your group" on
+      your own (the first drawing). Never a member, never a size: the
+      account service sends neither.
+    - For each group you made (the second drawing): Enter the group
+      league, on from the start (the owner, 23 November 2026: every
+      feature starts on), which its maker can turn off; the group's name and, until it
+      first enters, Get a new name (67.4 A); and the rule that a group
+      needs 5 members (67.1 A), whose size is never shown.
+    - An account service from before release 67: the page says the
+      league is not ready, and shows nothing else.
+
+    Built only with accounts, asked for only signed in, and wired by
+    pages/group-league-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="group-league">
+  {{ you.title("Camp league", "Camps", "/camps/", "league-help", "How the camp league works", "camp-league") }}
+
+  {{ you.signedOut("The camp league is between camps of accounts, so the site knows whose runs count for which camp.") }}
+
+  <div id="account-signed-in" class="glist" hidden aria-busy="true">
+    <p class="glist__footnote" id="league-status" role="status" hidden></p>
+
+    <section class="glist__group" id="league-week" aria-labelledby="league-week-h" hidden>
+      <h2 class="glist__title" id="league-week-h">This week</h2>
+      <ol class="glist__rows" id="league-table"></ol>
+      <p class="glist__footnote">Characters typed correctly in ranked runs, per member. No member is named.</p>
+    </section>
+
+    <div id="league-made"></div>
+  </div>
+
+  {{ you.help("league-help", "How the camp league works", [
+    ["Entering", "Every camp of 5 or more is in the camp league, unless the person who made it turns off Enter the camp league, here."],
+    ["The score", "Each week, a camp scores the characters its members typed correctly in ranked runs, divided by all its members. So a bigger camp has no edge."],
+    ["What is shown", "Each camp's name, place, and score. Nobody sees who is in a camp."],
+    ["The name", "Until a camp first enters, the person who made it can ask for a new name. After that, the name stays."],
+    ["The week", "The league starts again each Monday at midnight UTC."]
+  ], "", "camp-league") }}
+</div>

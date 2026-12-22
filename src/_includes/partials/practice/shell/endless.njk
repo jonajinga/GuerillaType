@@ -1,0 +1,18 @@
+    {#- The endless runs in the typing area (release 182; pages/
+        endless-mode.js; art/more-modes/plan.md, decisions 7 to 9): the
+        live numbers (how far, and the time), then the run's lines, the
+        cursor's line second, and a status line a screen reader hears
+        once. The keys come through one text box, so a phone's keyboard
+        opens for it. html[data-endless] is set from the address before
+        the first paint, so the test's words never show in its place. -#}
+    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^({{ endless.modeIds }})$/.test(m||""))document.documentElement.setAttribute("data-endless","")})()</script>
+    <div class="tt-endless" id="tt-endless" hidden>
+      <p class="tt-endless__live" id="tt-endless-live" aria-hidden="true"><span class="tt-endless__num" id="tt-endless-items">0</span> <span class="tt-endless__unit" id="tt-endless-noun"></span><span class="tt-endless__num tt-endless__time" id="tt-endless-time">0:00</span></p>
+      <div class="tt-endless__box" id="tt-endless-box">
+        <label class="sr-only" for="tt-endless-input" id="tt-endless-input-label">Type the run</label>
+        <input class="tt-endless__input" id="tt-endless-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="tt-endless-status" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+        <div class="tt-endless__lines" id="tt-endless-lines" translate="no" aria-hidden="true"></div>
+      </div>
+      <p class="tt-endless__status" id="tt-endless-status" role="status"></p>
+      <p class="tt-endless__keys"><span class="tt-endless__keys-words"><kbd>Esc</kbd> ends the run. <kbd>Tab</kbd> starts it again.</span> <button type="button" class="btn btn--small tt-endless__end" id="tt-endless-end">End the run</button></p>
+    </div>

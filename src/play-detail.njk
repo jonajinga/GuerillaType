@@ -1,0 +1,24 @@
+---
+# One page per play (src/_data/plays.js): a scene of a longer play or a
+# short play whole. The page body is the book page's, from the shared
+# partial: a play is typed like a book. Plays share one link-preview
+# card, the site's own, so a play adds one file, its page, beside its
+# outline at /data/books/<slug>/.
+pagination:
+  data: plays
+  size: 1
+  alias: book
+  addAllPagesToCollections: true
+permalink: "/plays/{{ book.slug }}/"
+layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
+eleventyComputed:
+  # `| safe` for the reason given in library-detail.njk.
+  title: "{{ book.title | safe }} by {{ book.author | safe }}"
+  description: "Type {{ book.title | safe }} by {{ book.author | safe }}, a page at a time. The text is in the public domain, and your place in it is kept."
+  metaTitle: "{{ book | metaTitle('play') | safe }}"
+  metaDescription: "{{ book | metaDescription('play') | safe }}"
+---
+{% include "partials/book-reader.njk" %}

@@ -1,0 +1,8 @@
+{
+  "page": "/bracket/",
+  "final": false,
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 10, "screens": 2, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 10, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+  }
+}

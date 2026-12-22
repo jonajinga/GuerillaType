@@ -1,0 +1,67 @@
+{#- The pieces the You pages share (src/you-*.njk; plans/quiet.md, the
+    profiles board). Each page is the page title block with a way back,
+    an information button that opens a sheet of fuller help (decision
+    3; release 41a), and grouped lists. -#}
+
+{% import "partials/apple.njk" as apple %}
+{#- The title block, the Apple way's large title (partials/apple.njk): the
+    way back, the title, and the information button.
+    The button is a link to the guide's part on accounts (`guide`), so it
+    goes there with scripts off; with them on it opens the page's sheet,
+    `infoId` (util/opens.js). A line that says what the page is goes
+    in that sheet, as help()'s `lede`, never under the title (the owner,
+    November 29, 2026). -#}
+{% macro title(heading, back, backHref, infoId, infoLabel, guide = "accounts") %}
+{{ apple.title(heading, { back: back, backHref: backHref, id: "you-title", tabindex: true, info: ({ label: infoLabel, guide: guide, opens: infoId } if infoId else null) }) }}
+<p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+<p id="account-status" class="you-notice" role="status" hidden></p>
+{% endmacro %}
+
+{#- The same for an item page, whose way back is the layout's breadcrumb
+    to its collection (menu-coverage, I): no back link of its own
+    (release 75, a class and joining one, items of Classes). The large
+    title all the same (ap-title; family F, 23 November 2026). -#}
+{% macro itemTitle(heading, infoId, infoLabel, guide = "accounts") %}
+<header class="page-title ap-title">
+  <h1 class="page-title__heading" id="you-title" tabindex="-1">{{ heading }}</h1>
+  {%- if infoId %}
+  <div class="page-title__actions">
+    <a class="info-btn" href="{{ guide | guideHref }}" aria-label="{{ infoLabel }}" aria-haspopup="dialog" data-opens="{{ infoId }}">{% inlineSvg "info" %}</a>
+  </div>
+  {%- endif %}
+</header>
+<p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+<p id="account-status" class="you-notice" role="status" hidden></p>
+{% endmacro %}
+
+{#- The information sheet the title's button opens (release 41a, the
+    same sheet as every other information button's): a title, a list of
+    terms, More in the guide and Close. `rows` is a list of [term, words];
+    `id` names the sheet and `bodyId` its list; `guide` is the title's.
+    `lede`, when given, is the line that says what the page is, first in
+    the sheet (the Field Post and Dispatches). -#}
+{% macro help(id, heading, rows, bodyId, guide = "accounts", lede = "") %}
+{% infoSheet id, heading, guide %}
+    {%- if lede %}<p class="info-sheet__lede">{{ lede }}</p>{% endif %}
+    <dl class="you-help"{% if bodyId %} id="{{ bodyId }}"{% endif %}>
+      {%- for r in rows %}
+      <div><dt>{{ r[0] }}</dt><dd>{{ r[1] | safe }}</dd></div>
+      {%- endfor %}
+    </dl>
+{% endinfoSheet %}
+{% endmacro %}
+
+{#- What a page other than Account shows signed out: one row to Sign in. -#}
+{% macro signedOut(why) %}
+<div id="account-signed-out" class="glist">
+  <div class="glist__group">
+    <div class="glist__rows">
+      <a class="glist__row" href="/you/account/">
+        <span class="glist__label">Sign in</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </a>
+    </div>
+    <p class="glist__footnote">{{ why }}</p>
+  </div>
+</div>
+{% endmacro %}

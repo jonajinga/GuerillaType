@@ -1,0 +1,272 @@
+{# The data the test's text is drawn from, asked for in the head, beside
+   the stylesheet the first paint waits for (layouts/base.njk,
+   headScript, which places this before the stylesheet: after it, an
+   inline script would wait for the stylesheet to arrive). A lesson's own file is half a kilobyte and the
+   stylesheet about forty, so on a phone the data is in before the page
+   can paint, and the early script under the text (typing-shell.njk)
+   draws the title, the caption and, where the address fixes it, the
+   text, in the first paint. Until 1 November 2026 this asked from the
+   body, and the title painted a frame or more after everything else.
+
+   The requests are plain fetches, left in window.__ttPend by address:
+   the early script takes them from there, and practice-boot.js asks for
+   the same addresses later and has them from the browser's cache. A
+   book page asks for the book's outline and then the part that holds
+   its chapter (scripts/lib/book-parts.mjs). The home page asks only
+   when the test it opens on is a quote. #}
+{# The background sound's button (bg-sound-ui.js), when a sound is
+   chosen in this browser: set on <html> before the bar is drawn, so the
+   button is there from the first paint and nothing beside it moves. #}
+<script>{% minscript %}
+(function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
+{% endminscript %}</script>
+{#- A live race's address (/practice/?live=<code>, the rule practice-boot.js
+    uses for liveParam): <html> is marked is-live-boot before the first
+    paint, so the ordinary test is never drawn and then swapped for the
+    race (the owner, December 19, 2026: "it shows a standard test then
+    flashes to the race screen"). pages/live-run.js takes the mark off once
+    its own panel or race is on the screen, and the page shows itself
+    after a few seconds whatever happens. #}
+{% if site.accounts.enabled -%}
+<script>{% minscript %}
+(function(){try{var q=new URLSearchParams(location.search);if(!q.get("live"))return;var o=["duel","grouprace","bracket","relay","open","dailyduel"];for(var i=0;i<o.length;i++)if(q.get(o[i]))return;var h=document.documentElement;h.classList.add("is-live-boot");setTimeout(function(){h.classList.remove("is-live-boot");},6000);}catch(e){}})();
+{% endminscript %}</script>
+{%- endif %}
+{#- A test link (release 45; engine/shared-test.js has the rules, and
+    reads a link the same way): ?shared=1 on a timed, word, letters or quote test
+    marks <html> data-test-link="test", so the line above the text
+    (typing-shell.njk, #tt-test-link) is in the first paint and the text
+    never moves for it. A link that names someone's own text or word list
+    (custom=, book=custom:, lang=own-, or a modifier that mixes one in)
+    is refused: data-test-link="refused", and the address loses its
+    query here, first of all, so every script after this one and
+    practice-boot.js open the visitor's usual test. -#}
+{#- A setup link (release 228; engine/shared-test.js, expandSetup, reads
+    it the same way): ?setup=words/25/en-1k is put back as the release 45
+    address it stands for, with shared=1, before anything else reads the
+    address, so the rest of this script and the page read a test link as
+    they always did. A code that cannot be read is dropped, the visitor's
+    usual test opens, and data-test-link="broken" has the line above the
+    text say so. -#}
+<script>{% minscript %}
+(function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    if (q.has("setup")) {
+      var code = q.get("setup") || "", parts = code.split("/"), mode = parts[0], out = null;
+      var slug = new RegExp("^[\\p{Ll}\\p{Lo}\\p{M}0-9-]{1,80}$", "u"), len = /^[1-9]\d{0,4}$/, mods = /^[A-Za-z0-9_.-]{1,300}$/;
+      var x = { "-": "0&numbers=0", p: "1&numbers=0", n: "0&numbers=1", pn: "1&numbers=1" };
+      var mod = function (v) { return v == null || v === "" ? "none" : mods.test(v) ? v : null; };
+      var lang = function (v) { return v == null || v === "" ? "" : slug.test(v) ? "&lang=" + v : null; };
+      if (code.length <= 400 && (mode === "time" || mode === "words") && parts.length >= 2 && parts.length <= 5 && len.test(parts[1])) {
+        var l = lang(parts[2]), e = x[parts[3] == null || parts[3] === "" ? "-" : parts[3]], md = mod(parts[4]);
+        if (l != null && e && md) out = "mode=" + mode + "&" + (mode === "time" ? "duration=" : "words=") + parts[1] + l + "&punctuation=" + e + "&mods=" + md;
+      } else if (code.length <= 400 && mode === "quote" && parts.length <= 3 && (parts[1] == null || /^(short|medium|long|very-long|any|daily)$/.test(parts[1]))) {
+        var mq = mod(parts[2]);
+        if (mq) out = "mode=quote&quote=" + (parts[1] || "medium") + "&mods=" + mq;
+      } else if (mode === "letters" && parts.length <= 2) {
+        var ll = lang(parts[1]);
+        if (ll != null) out = "mode=letters" + ll;
+      }
+      if (!out) {
+        document.documentElement.setAttribute("data-test-link", "broken");
+        history.replaceState(history.state, "", location.pathname);
+        return;
+      }
+      history.replaceState(history.state, "", location.pathname + "?" + out + "&shared=1");
+      q = new URLSearchParams(location.search);
+    }
+    if (q.get("shared") !== "1") return;
+    var own = function (v) { return /^own-/i.test(v || ""); };
+    var mods = (q.get("mods") || "").split(/[._]/), mine = false;
+    for (var i = 0; i < mods.length; i++) if (own(mods[i])) mine = true;
+    if (q.has("custom") || /^custom:/i.test(q.get("book") || "") || q.get("mode") === "custom" || own(q.get("lang")) || mine) {
+      document.documentElement.setAttribute("data-test-link", "refused");
+      history.replaceState(history.state, "", location.pathname);
+      return;
+    }
+    var deep = ["lesson", "drill", "book", "challenge", "ranked", "duel", "dictation", "endurance", "tag", "collection", "qid"];
+    for (var k = 0; k < deep.length; k++) if (q.has(deep[k])) return;
+    var m = q.get("mode"), ql = q.get("quote") || "medium";
+    if (m === "time" || m === "words" || m === "letters" || (m === "quote" && /^(short|medium|long|very-long|any|daily)$/.test(ql))) document.documentElement.setAttribute("data-test-link", "test");
+  }catch(e){}
+})();
+{% endminscript %}</script>
+<script>{% minscript %}
+(function(){
+  try{
+    var q = new URLSearchParams(location.search), m = q.get("mode"), f = [], pend = window.__ttPend = {};
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
+    var deep = q.has("lesson") || q.has("drill") || q.has("book") || q.has("custom") || q.has("challenge") || q.has("ranked");
+    /* The reading data's address, as engine/data-url.js writes it
+       (src/_data/site.js, data). */
+    var DU = function (p) { return {{ site.data.origin | dump | safe }} + p + {{ ("?v=" + site.data.v if site.data.v else "") | dump | safe }}; };
+    var get = function (u) {
+      var p = fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
+      p.catch(function () {});
+      pend[u] = p;
+      return p;
+    };
+    var book = q.get("book");
+    /* Read in the test bar (typing-shell.njk; practice-boot.js,
+       readKind, keeps it right after): a text from the library, by the
+       address or the test chosen last. Set on <html> here, before the
+       body is drawn, so the button is in every frame the page paints. */
+    var rm = m || (!deep ? saved.m : "");
+    if (!q.has("challenge") && !q.has("ranked") && (/^(quote|idiom|poem|parable|myth|recipe|correspondence)$/.test(rm || "") || (book && !/^custom:/.test(book)))) document.documentElement.setAttribute("data-read-text", "");
+    /* Previous and Next quote in the bar, for a quote test, from the
+       first paint (practice-boot.js, syncQuoteSteps, keeps it right). */
+    if (!deep && rm === "quote") document.documentElement.setAttribute("data-quote-test", "");
+    /* Restart paragraph, Skip sentence and Skip paragraph in the bar, for
+       a long text (a book, a poem, a parable, an idiom or one of your
+       texts typed as itself), from the first paint (practice-boot.js,
+       longTextRun and syncLongTextItems, keeps it right). */
+    if (!q.has("challenge") && !q.has("ranked") && !q.has("lesson") && !q.has("drill") && !((rm === "custom" || q.has("custom")) && q.get("cm") === "1")
+      && (book || q.has("custom") || /^(custom|book|idiom|poem|parable|fable|myth|recipe|correspondence)$/.test(rm || ""))) document.documentElement.setAttribute("data-long-text", "");
+    if (q.has("challenge")) f.push("/data/challenges.json", "/data/words/en-1k.json");
+    else if (q.has("lesson") && /^\d+$/.test(q.get("lesson"))) f.push("/data/lessons/" + parseInt(q.get("lesson"), 10) + ".json", "/data/course-order.json", "/data/words/en-1k.json");
+    else if (q.has("drill")) f.push("/data/drills.json");
+    /* Only a library book has an outline here; a slug with a kind before
+       a colon (your texts, a song, a fact, an article...) has none. */
+    else if (book && !/:/.test(book)) {
+      var base = "/data/books/" + encodeURIComponent(book) + "/", ch = parseInt(q.get("ch"), 10);
+      get(DU(base + "index.json")).then(function (b) {
+        var info = b.chapters[ch >= 0 && b.chapters[ch] ? ch : 0];
+        /* A book in one part has it in the outline (book-parts.mjs). */
+        if (info && !(info.part === 0 && b.text)) get(DU(base + info.part + ".json"));
+      }).catch(function () {});
+    }
+    else if (m === "quote" || (!m && !deep && saved.m === "quote")) {
+      /* One quote file (engine/quotes.js, quoteShardOf and todaysQuote,
+         hand copies): the quote's own, today's, or one at random, which
+         typing-shell.njk then picks from (window.__ttQuoteShard). A
+         favorite or a collection needs the whole list. */
+      var QS = 64, qid = q.get("qid"), qsel = (q.has("mode") ? q.get("quote") : saved.q) || "medium", qn, tnow = new Date(), tday;
+      if (q.get("collection") || (!qid && qsel === "favorites")) f.push("/data/quotes.json");
+      else {
+        if (qid) { var fh = 2166136261; for (var qi = 0; qi < qid.length; qi++) { fh ^= qid.charCodeAt(qi); fh = Math.imul(fh, 16777619); } qn = (fh >>> 0) % QS; }
+        else if (qsel === "daily" && (window.__gtDayQuotes = {{ todaySet.themeQuotes | dump | safe }})[tday = Math.round(Date.UTC(tnow.getFullYear(), tnow.getMonth(), tnow.getDate()) / 86400000)]) {
+          /* An author's day (T6; engine/quotes.js, themedQuoteOf): the
+             Today page's quote, in the file the table names. */
+          qn = window.__gtDayQuotes[tday][0];
+        }
+        else if (qsel === "daily") { var dn = new Date(), dh = Math.imul(Math.round(Date.UTC(dn.getFullYear(), dn.getMonth(), dn.getDate()) / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; qn = (dh >>> 0) % QS; }
+        else {
+          /* A work first, then a quote of it (engine/quotes.js,
+             randomQuote, weightKey and weightedIndex, of which this is a
+             hand copy): the file by its weight for the length chosen
+             (src/_data/quoteWeights.js), which typing-shell.njk then
+             picks from by each quote's wn or wa. */
+          var QW = window.__ttQW = {{ quoteWeights | dump | safe }};
+          var wk = /^(short|medium|long|very-long)$/.test(qsel) ? qsel : qsel === "all" ? "" : "any", ww = (wk && QW[wk]) || [], wt = 0, wr, wi;
+          for (wi = 0; wi < ww.length; wi++) wt += ww[wi] > 0 ? ww[wi] : 0;
+          qn = -1;
+          if (wt > 0) {
+            wr = Math.random() * wt;
+            for (wi = 0; wi < ww.length && qn < 0; wi++) { var wx = ww[wi] > 0 ? ww[wi] : 0; if (wr < wx) qn = wi; else wr -= wx; }
+            for (wi = ww.length - 1; qn < 0 && wi >= 0; wi--) if (ww[wi] > 0) qn = wi;
+          }
+          if (qn < 0) qn = Math.floor(Math.random() * QS);
+          window.__ttQuoteShard = qn;
+        }
+        f.push("/data/quotes/" + qn + ".json");
+      }
+    }
+    else if (m === "dialogue" || (!m && !deep && saved.m === "dialogue")) {
+      /* A passage of dialogue (release 266; engine/dialogue.js, hand
+         copies of dialogueShardOf, dialogueTokens, findInWork, pickShard
+         and pickInShard): by its id (?did=), from its work's file; or by
+         the fair pick, a file weighed by its works with the length
+         chosen (index.json), one of those works evenly, and one of its
+         passages of that length evenly. Then the work's outline and the
+         part that holds the passage, which typing-shell.njk draws
+         (window.__ttDialogue). */
+      var DS = 64, did = q.get("did") || "", dsel = (q.has("mode") ? q.get("dialogue") : saved.dl) || "medium", dpick = null;
+      if (!/^(short|medium|long|any)$/.test(dsel)) dsel = "medium";
+      var dshard = function (s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % DS; };
+      var dtoks = function (w) {
+        var out = [], ex = -1, xs = String((w && w.x) || "").split(" ");
+        for (var k = 0; k < xs.length; k++) {
+          var mm = /^(\d+)\.(\d+)\.(\d+)([sml])(?::(\d+))?(\+?)$/.exec(xs[k]);
+          if (!mm) continue;
+          if (!mm[6] || ex < 0) ex++;
+          out.push({ c: +mm[1], p: +mm[2], n: +mm[3], b: { s: "short", m: "medium", l: "long" }[mm[4]], k: mm[5] == null ? null : +mm[5], ex: ex });
+        }
+        return out;
+      };
+      var dfits = function (t) { return dsel === "any" || t.b === dsel; };
+      var dm = /^([a-z0-9-]+)\.(\d+)\.(\d+)(?::(\d+))?$/.exec(did);
+      if (did && dm) dpick = get("/data/dialogue/" + dshard(dm[1]) + ".json").then(function (sh) {
+        var w = null, ws = (sh && sh.works) || [], k;
+        for (k = 0; k < ws.length; k++) if (ws[k] && ws[k].s === dm[1]) w = ws[k];
+        if (!w) return null;
+        var ts = dtoks(w), ch = +dm[2], p = +dm[3], hit = null, hold = null, near = null;
+        var far = function (t) { return Math.abs(t.c - ch) * 1e6 + Math.abs(t.p - p); };
+        for (k = 0; k < ts.length; k++) {
+          var t = ts[k];
+          if (!near || far(t) < far(near)) near = t;
+          if (t.c !== ch) continue;
+          if (t.p === p && (t.k || 0) === (+dm[4] || 0) && !hit) hit = t;
+          else if (t.p <= p && p < t.p + t.n && !hold) hold = t;
+        }
+        var tok = hit || hold || near;
+        return tok ? { w: w, t: tok } : null;
+      });
+      else if (!did) dpick = get("/data/dialogue/index.json").then(function (ix) {
+        var col = { short: 0, medium: 1, long: 2 }[dsel], tot = 0, k, n = -1;
+        if (col == null) col = 3;
+        for (k = 0; k < ix.w.length; k++) tot += ix.w[k][col];
+        if (!tot) return null;
+        var at = Math.floor(Math.random() * tot);
+        for (k = 0; k < ix.w.length && n < 0; k++) { at -= ix.w[k][col]; if (at < 0) n = k; }
+        return get("/data/dialogue/" + (n < 0 ? ix.w.length - 1 : n) + ".json");
+      }).then(function (sh) {
+        var ws = [], all = (sh && sh.works) || [];
+        for (var k = 0; k < all.length; k++) if (dtoks(all[k]).some(dfits)) ws.push(all[k]);
+        if (!ws.length) return null;
+        var w = ws[Math.floor(Math.random() * ws.length)], ts = dtoks(w).filter(dfits);
+        return { w: w, t: ts[Math.floor(Math.random() * ts.length)] };
+      });
+      if (dpick) window.__ttDialogue = dpick.then(function (pk) {
+        if (!pk) return null;
+        var base = "/data/books/" + encodeURIComponent(pk.w.s) + "/";
+        return get(DU(base + "index.json")).then(function (o) {
+          var info = o.chapters[pk.t.c];
+          if (!info) return null;
+          /* A work in one small part carries it in its outline (book-parts.mjs). */
+          return (info.part === 0 && o.text && o.text.chapters ? Promise.resolve(o.text) : get(DU(base + info.part + ".json"))).then(function (pt) {
+            return { w: pk.w, t: pk.t, o: o, part: pt, sel: did ? "id" : dsel };
+          });
+        });
+      }).catch(function () { return null; });
+    }
+    else if (m === "dictionary" || (!m && !deep && saved.m === "dictionary")) {
+      /* One dictionary file (release 90; engine/dictionary.js,
+         dictionaryShardOf, wordOfDayHash and dueReviews, hand copies):
+         the entry's own (?wid=), today's word, a missed word that is due
+         (tt:dictionary-review), or one at random, which typing-shell.njk
+         then picks from (window.__ttDictPick). */
+      var XS = 256, wid = q.get("wid"), xsel = (q.has("mode") ? q.get("dictionary") : saved.xl) || "medium", xn, xid = "", xrev = false;
+      var xshard = function (s) { var h = 2166136261; for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) % XS; };
+      if (!/^(short|medium|long|any|today)$/.test(xsel)) xsel = "medium";
+      if (wid) { xid = wid; xn = xshard(wid); }
+      else if (xsel === "today") { var xh = Math.imul(Math.floor(Date.now() / 86400000) ^ 0x5bd1e995, 0x85ebca6b); xh = Math.imul(xh ^ (xh >>> 13), 0xc2b2ae35); xh ^= xh >>> 16; xh = xh >>> 0; xn = xh % XS; xid = "#" + Math.floor(xh / XS); }
+      else {
+        var rv = {}; try { rv = JSON.parse(localStorage.getItem("tt:dictionary-review") || "{}") || {}; } catch (e) {}
+        var due = Object.keys(rv).filter(function (k) { var v = rv[k]; return v && +v.due <= Date.now() && (xsel === "any" || v.len === xsel); }).sort(function (a, b) { return rv[a].due - rv[b].due; });
+        if (due.length) { xid = due[0]; xn = xshard(due[0]); xrev = true; }
+        else xn = Math.floor(Math.random() * XS);
+      }
+      window.__ttDictPick = { shard: xn, id: xid, sel: wid ? "id" : xsel, review: xrev };
+      f.push(DU("/data/dictionary/" + xn + ".json"));
+    }
+    else if (m === "poem" && q.has("pid")) f.push("/data/poetry.json");
+    else if (m === "parable" && q.has("pid")) f.push("/data/parables.json");
+    else if (m === "idiom" && q.has("iid")) f.push("/data/idioms.json");
+    /* A letter or a myth (release 262): the list of ids every run reads. */
+    else if (m === "correspondence" || m === "myth") f.push("/data/" + (m === "myth" ? "myths" : "correspondence") + "/meta.json");
+    for (var i = 0; i < f.length; i++) get(f[i]);
+  }catch(e){}
+})();
+{% endminscript %}</script>

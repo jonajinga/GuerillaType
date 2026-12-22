@@ -1,0 +1,9 @@
+---
+permalink: /data/blanks.json
+eleventyExcludeFromCollections: true
+---
+{#- Fill in the blank (release 118; puzzles/blank.js): the sentences
+    chosen from the site's quotes, each with its blank and its credit,
+    for pages/puzzle-run.js. Built from src/data/quotes.json by
+    src/_data/blanks.js. -#}
+{{ blanks | dump | safe }}

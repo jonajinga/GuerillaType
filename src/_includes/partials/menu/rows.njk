@@ -1,0 +1,33 @@
+{#- The links of You's page (src/menu.njk; plans/menus.md). One macro.
+
+    row(i, sectionId): one link as a full-width row (the owner's answer
+    of 22 November 2026: one link to a row, with a chevron, under its
+    group's title, as Settings looks): its Lucide icon, its name and the
+    chevron, nothing more. Your picture's row shows your picture
+    (pages/you-picture-row.js) in place of the icon. Since the owner's
+    request of December 20, 2026 ("dont have any of the counts or
+    subtext next to the links on the you page, it is just too
+    distracting") no row on You has a value at its right: no count, no
+    line beside Stats, no inbox count, no codename, no picture name and
+    no team. Feedback keeps its tooltip, the Assembly's short line. A row
+    the data marks signedIn shows only to someone signed in
+    (components/social.css). Since the Apple way (22 November 2026)
+    only You's page draws these rows; the bar's section pages draw plain
+    links (src/menu.njk).
+
+    `inMenu` (release 125, the phone menu) leaves the picture out and
+    marks the current page; `ev` (release 436, You's page as its page of
+    everything, src/_data/everything.js) adds the icon, the tooltip and
+    the words the find field matches. -#}
+{%- macro row(i, sectionId, inMenu, ev) -%}
+        <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}{% if ev %} data-find="{{ (i.label + " " + i.tip + " " + i.keywords) | lower }}"{% endif %}>
+          <a class="glist__row" href="{{ i.href }}"{% if i.note == "assembly" %} data-tip="{{ site.assemblyShort }}"{% elif ev and i.tip %} data-tip="{{ i.tip }}"{% endif %}{% if i.href == "/you/picture/" and not inMenu %} id="you-picture-row"{% endif %}{% if inMenu and page.url == i.href %} aria-current="page"{% endif %}>
+            {%- if i.href == "/you/picture/" and not inMenu %}
+            <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
+            {%- endif %}
+            {%- if ev and i.icon and i.href != "/you/picture/" %}{% inlineSvg i.icon %}{% endif %}
+            <span class="glist__label">{{ i.label }}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+{%- endmacro -%}

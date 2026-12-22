@@ -1,0 +1,102 @@
+---
+layout: layouts/base.njk
+title: "Short stories"
+description: "Public-domain short stories, each typed whole from a named edition, a page at a time. Your place in each story is kept."
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Short stories", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (stories.length | num) + " short stories, each typed whole from a named edition, a page at a time.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the short stories", guide: "short-stories", tip: true } }) }}
+
+{# Set like the list of books (library.njk): one row per story, in the
+   HTML so it shows before any script runs. A row is the title, linked
+   to the story, a quiet line with the author, year and length, and how
+   far you are. Above it, the list controls every list page shares
+   (partials/list-controls.njk; 8 November 2026): a search, the author,
+   the length and how far you are, and a sort. #}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
+{% set storyAuthors = [] %}
+{% for s in stories | sort(false, false, "author") %}{% if s.author not in storyAuthors %}{% set storyAuthors = (storyAuthors.push(s.author), storyAuthors) %}{% endif %}{% endfor %}
+{% set authorOpts = [] %}{% for a in storyAuthors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
+{% set cfg = { key: "stories", one: "story", many: "stories", search: "Search the stories", placeholder: "Search stories", searchId: "stories-search", countId: "stories-count", total: stories.length,
+  filters: [
+    { key: "by", label: "Author", all: "All authors", options: authorOpts },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Under 2,500 words"], ["medium", "2,500 to 5,000 words"], ["long", "5,000 to 10,000 words"], ["longest", "Over 10,000 words"]] },
+    { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
+{{ lc.bar(cfg) }}
+{% set kf = { key: cfg.key, filters: ["by", "length", "status"], front: kindFronts.stories, all: "Every story" } %}
+{% include "partials/kind-front.njk" %}
+{% import "partials/cover.njk" as covers %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lib-list--covers" id="stories-list">
+  {% for story in stories %}
+  {%- set w = story.wordCount %}
+  <li class="lib-item lc-row story-row" data-id="{{ story.slug }}" data-f-by="{{ story.author | slugify }}" data-f-length="{{ 'short' if w < 2500 else ('medium' if w < 5000 else ('long' if w < 10000 else 'longest')) }}" data-s-length="{{ w }}" data-s-author="{{ story.author }}">
+    {{ covers.thumb(coverSheets.at("stories", story.slug), false, "story:" + story.slug) }}
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
+      <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ time.type(story.charCount) }}</p>
+    </div>
+    <span class="library-row__progress" data-slug="{{ story.slug }}" data-total="{{ story.paragraphCount }}"></span>
+  </li>
+  {% endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+
+<script type="module">
+  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { readIds } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
+  import { fillTimes } from "/assets/js/util/time-fill.js?v={{ cssVersion }}";
+  /* How far you are in each story, from the active profile's
+     bookProgress, and the read mark when the story has been read to its
+     end in the reader, as on the list of books. The same record feeds
+     the "How far you are" filter and the "Recently typed" sort. */
+  const READ = '<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this story to its end">{% inlineSvg "book-open-check" %}</span>';
+  const CHECK = '{% inlineSvg "check" %}';
+  mountListControls({
+    root: document.querySelector('[data-lc="stories"]'),
+    results: document.querySelector("[data-lc-results]"),
+    progress() {
+      const active = getActive();
+      const progMap = active.bookProgress || {};
+      const read = readIds(active, "book");
+      const out = new Map();
+      document.querySelectorAll("#stories-list .library-row__progress").forEach((el) => {
+        const slug = el.dataset.slug;
+        const prog = progMap[slug];
+        const total = parseInt(el.dataset.total, 10) || 0;
+        const typed = prog && prog.typed ? Object.values(prog.typed) : [];
+        const done = typed.length;
+        const mark = read.has(slug) ? READ : "";
+        const recent = typed.reduce((m, t) => Math.max(m, Date.parse(t && t.at) || 0), 0) || null;
+        const status = [done && total && done >= total ? "done" : done ? "started" : "", done >= total && total ? "" : "todo", read.has(slug) ? "read" : ""].filter(Boolean);
+        if (done || read.has(slug)) out.set(slug, { status, best: null, recent });
+        /* The row's typing time becomes the time left while it is part typed
+           (partials/time.njk, util/time-fill.js). */
+        const tt = el.parentNode.querySelector("[data-time-type]");
+        if (tt) {
+          if (done && total && done < total) tt.setAttribute("data-time-left", String(Math.round(Number(tt.dataset.timeChars) * (1 - done / total))));
+          else tt.removeAttribute("data-time-left");
+        }
+        el.classList.remove("is-done");
+        if (!done || !total) { el.innerHTML = mark; return; }
+        if (done >= total) {
+          el.innerHTML = mark + CHECK + "<span>Typed</span>";
+          el.classList.add("is-done");
+        } else {
+          const pct = Math.max(1, Math.floor((done / total) * 100));
+          el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
+        }
+      });
+      fillTimes(document.querySelector("[data-lc-results]"));
+      return out;
+    },
+  });
+</script>

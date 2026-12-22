@@ -1,0 +1,85 @@
+/* The board (release 47, src/board.njk and src/board-post.njk): Ideas and
+   problems under You, a list page with the shared list bar whose rows
+   are the grouped list's (components/grouped-list.css), and a post's
+   page, whose response and updates are a thread's boxes (messages.css).
+   Text is 12 px at the least (--fs-100), and every control is the list
+   bar's or a link of 44 px. */
+.board-page .page-title [hidden],.board-post [hidden]{display:none}
+.board-line{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-200)}
+.board-line:empty{display:none}
+.board-row__title{display:block;overflow-wrap:anywhere}
+
+/* A post: its tags, the response at the top, then the summary and the
+   dated updates, newest first. */
+.board-post{display:grid;gap:var(--space-4)}
+.board-post__tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}
+.board-tag{
+  display:inline-flex;align-items:center;
+  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);line-height:1.4;
+  color:var(--fg-1);border:1px solid var(--rule);padding:0 .4rem}
+.board-tag + .board-tag{color:var(--fg-2);border-color:var(--rule-soft)}
+/* Vote and Follow (release 48, 48.1 A): two buttons side by side, each
+   44 px tall (.btn), sharing the row on a phone. */
+.board-acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.board-acts > .btn{flex:1 1 9rem;max-width:16rem}
+.board-post > .board-line{margin:0}
+
+/* A vote with fixed answers (release 71; src/board-vote.njk): its row at
+   the top of the board, and its page: the answers as rows of 44 px with
+   a radio at the end, as on the contact page, then Vote; after voting,
+   each answer's share in words and a bar under it that only draws the
+   same number. Your own answer has a check, kept on this device. */
+.board-vote[hidden],.board-vote-page [hidden]{display:none}
+.board-vote{margin-bottom:var(--space-4)}
+.board-vote-page{display:grid;gap:var(--space-3)}
+.board-vote-page > .board-line,.board-vote__form > .board-line{margin:0}
+.board-vote__form{display:grid;gap:var(--space-3)}
+.board-vote__form fieldset{border:0;margin:0;padding:0;min-width:0}
+.board-vote__choice input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
+.board-vote__choice:has(input:checked){font-weight:var(--fw-semibold)}
+.board-vote__choice:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.glist__rows > li.board-vote__share{display:grid;gap:.4rem;padding:var(--space-3) var(--space-4);border-top:1px solid var(--sep)}
+.glist__rows > li.board-vote__share:first-child{border-top:0}
+.board-vote__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:1.5rem}
+.board-vote__top .glist__label{display:inline-flex;align-items:center;gap:.4rem}
+.board-vote__mine svg{width:1rem;height:1rem;vertical-align:middle}
+.board-vote__meter{display:block;height:6px;background:var(--rule-soft);overflow:hidden}
+.board-vote__meter > i{display:block;height:100%;background:var(--fg-0)}
+.board-post__h{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.board-post__text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:40em}
+.board-post__live{margin:0}
+.board-post__live a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
+.board-updates{list-style:none;margin:0;padding:0}
+.board-updates > li{padding:var(--space-3) 0;border-top:1px solid var(--rule-soft)}
+.board-updates > li:first-child{border-top:0;padding-top:0}
+.board-updates__date{margin:0 0 .2rem;font-size:var(--fs-200);color:var(--fg-2)}
+.board-updates__text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:40em}
+
+/* The roadmap (release 49, src/roadmap.njk; 49.1 A): three short lists of
+   the board's rows, one under another on a phone, side by side from a
+   tablet up; the same rows on every size. A Live row's What's new link
+   sits under it, 44 px tall. */
+.roadmap [hidden]{display:none}
+.roadmap__groups{display:grid;gap:var(--space-5);margin-bottom:var(--space-5)}
+@media (min-width:768px){.roadmap__groups{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.roadmap__heading{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.roadmap__empty{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+
+.roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3);font-size:var(--fs-200)}
+
+/* The Apple way (family G, 23 November 2026; artboard G1): the four
+   boards as the segmented switch under the title, one quiet line at
+   the foot, and a post's status, board and labels as one quiet line
+   of words, not boxed tags. */
+.board-seg{margin:0 0 var(--space-4)}
+/* Four names in one row down to 320 px: the type scales with the screen
+   (owner, 23 November 2026: text is never cut off). */
+.board-seg .seg__opt{padding-inline:2px;font-size:clamp(.75rem, 3.8vw, .9375rem)}
+.board-foot{margin:var(--space-5) 0 0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.5}
+.board-foot a{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.board-post__tags{gap:0;color:var(--fg-2);font-size:var(--fs-200)}
+.board-tag,.board-tag + .board-tag{border:0;padding:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.board-tag:first-child{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.board-tag + .board-tag::before{content:"\00b7";margin:0 .45em;color:var(--fg-2)}
+.board-post__h{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.board-post__text,.board-updates__text{max-width:38rem;line-height:1.6}

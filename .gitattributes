@@ -1,0 +1,13 @@
+# Test fixtures are compared line by line and byte for byte. Keep them
+# LF on every machine, so a Windows checkout with core.autocrlf does not
+# turn every line into "text\r" and fail the gates that read them.
+scripts/fixtures/** text eol=lf
+# Except the Word paste, whose CRLF line ends are the point of it:
+# Word puts one CRLF between paragraphs on the clipboard.
+scripts/fixtures/your-texts/word-paste.txt -text
+# The recorded Wikipedia answers are gzipped: bytes, not lines.
+scripts/fixtures/wikipedia/*.gz binary
+# Webster's dictionary of 1913 (release 90) is kept byte for byte as
+# Project Gutenberg serves it, CRLF line ends and all, so its hash
+# (scripts/import-webster.mjs, SOURCE_SHA256) holds on every machine.
+src/content/dictionary/webster-1913.txt -text

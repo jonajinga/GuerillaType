@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: "Drills"
+description: "Short drills on one part of the keyboard, on your own layout: a key, a row, a hand, a finger, numbers, symbols, code, and letter pairs and common words in many languages."
+---
+{% import "partials/list-controls.njk" as lc %}
+{#- The Apple way (the board's D2, approved on 23 November 2026): the
+    title large, one line under it, the search, and the drills as quiet
+    rows; the languages and the way to suggest a drill as plain links
+    after them. -#}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Drills", { cls: "lc-head", back: "Learn", backHref: "/menu/learn/", lede: "Short drills, from one key to whole words.", more: ["Row and finger drills use the QWERTY places of the keys, and a drill made from your own keys follows your layout.", "For whole tongue twisters from old books, see the <a href=\"/tongue-twisters/\">tongue twisters</a>."], info: { label: "About the drills", guide: "drills", tip: true } }) }}
+
+{# One row per drill (the owner's request of 8 November 2026): its name,
+   what it drills, its kind and keys, your best, and Start. The list
+   controls (partials/list-controls.njk) search, filter and sort them.
+   The row, hand and finger of each drill are worked out from its keys
+   for the person's keyboard layout (pages/drills-boot.js), and QWERTY's
+   in the HTML (engine/mode-lists.js). #}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/drill-list.njk" as dl %}
+{% set L = modeLists.drills %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<p class="lc-note" data-touch-note><button type="button" class="btn" data-touch-show>Show hidden drills</button></p>
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+{{ dl.rows(L, site.accounts.enabled) }}
+{{ lc.tail(cfg) }}
+</div>
+
+{# Below the list (which keeps a screen's height), so its links never
+   rewrap above the rows as the page's font arrives. #}
+<p class="lc-note lc-note--after">Other languages: {% for l in modeLists.drillLanguages %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
+
+<p class="lc-note lc-note--after lc-note--solo"><a href="/contact/?about=type&amp;kind=drill">Suggest a drill</a></p>

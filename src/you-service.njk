@@ -1,0 +1,74 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Service book",
+  description: "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file.",
+  pageSlug: "you-service",
+  permalink: "/you/service/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  preloadModules: "books",
+}
+---
+{#- The Service book (release 349; plans/service-mark-and-books.md,
+    "Release B", the board approved December 8, 2026): this week's, last
+    week's, and all your service points, the next milestone, the last
+    twelve weeks as a chart (and as a table), and every run's points,
+    newest first, with the week's points after each. Runs from before
+    release 349 kept no points of their own, so they show by the week. In
+    both builds, worked out in this browser from the open profile
+    (engine/books.js, engine/service.js); pages/books-page.js writes it
+    in. Weeks begin Monday at midnight UTC. -#}
+
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page book-page" data-book="service">
+  <header class="page-title ap-title book-title">
+    <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
+    <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.logbook(48) | safe }}</span><span>Service book</span></h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/service/" aria-label="How the Service book works" aria-haspopup="dialog" data-opens="service-help">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  <div data-book-full>
+    <dl class="ap-tiles" aria-label="Your service points">
+      <div class="ap-tile"><dt>This week</dt><dd class="ap-tile__value" data-fig="week">0</dd><dd class="ap-tile__sub" data-fig="week-sub">points</dd></div>
+      <div class="ap-tile"><dt>Last week</dt><dd class="ap-tile__value" data-fig="last">0</dd><dd class="ap-tile__sub" data-fig="last-sub">points</dd></div>
+      <div class="ap-tile"><dt>All time</dt><dd class="ap-tile__value" data-fig="all">0</dd><dd class="ap-tile__sub">points</dd></div>
+      <div class="ap-tile"><dt>Next milestone</dt><dd class="ap-tile__value" data-fig="next">{{ service.milestonePoints | num }}</dd><dd class="ap-tile__sub"><span class="book-goal" aria-hidden="true"><span data-fig="goal" style="width:0%"></span></span><span data-fig="next-sub">points to go, +{{ service.milestoneCoins }} coins at {{ service.milestonePoints | num }}</span></dd></div>
+    </dl>
+
+    <figure class="svc-chart" aria-labelledby="svc-chart-title">
+      <figcaption class="svc-chart__title" id="svc-chart-title">The last twelve weeks</figcaption>
+      <div class="svc-chart__plot" data-svc-chart></div>
+      <div class="svc-chart__foot">
+        <details class="svc-table" data-svc-table>
+          <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+          <table>
+            <caption class="visually-hidden">Service points a week, the last twelve weeks</caption>
+            <thead><tr><th scope="col">Week of</th><th scope="col">Points</th><th scope="col">Milestones</th><th scope="col">Coins</th></tr></thead>
+            <tbody data-svc-rows></tbody>
+          </table>
+        </details>
+        <button type="button" class="btn btn--small btn--quiet book-csv" data-book-csv data-tip="Download every run and week as a CSV file.">{% inlineSvg "download" %}<span>Export CSV</span></button>
+      </div>
+    </figure>
+
+    <div class="glist book-list" data-book-list></div>
+  </div>
+  {{ apple.empty("Your service points show here.", "Take a test", { href: "/", id: "service-empty", hidden: true }) }}
+  <noscript><p class="lib-empty">The Service book needs JavaScript: it is worked out in your browser.</p></noscript>
+  <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
+
+  {%- set serviceHelp = [
+    ["Service points", "One for each second you type, less one for each percent of accuracy under 100. Every kind of typing earns them."],
+    ["Weeks", "A week begins on Monday at midnight UTC, the same moment for everyone."],
+    ["Milestones", "Every " + (service.milestonePoints | num) + " points in a week is a milestone, worth " + service.milestoneCoins + " GuerillaCoin, up to " + service.weekCoinCap + " coins a week."],
+    ["Week after", "The figure under each run's points is the week's total once that run was counted."],
+    ["Older runs", "Runs from before the book kept their points show by the week, one row a week."],
+    ["Counted here", "In your browser, from your profile. Export CSV downloads every run and week."]
+  ] %}
+  {{ you.help("service-help", "How the Service book works", serviceHelp, "service-about", "service") }}
+</div>
+<script type="module" src="/assets/js/pages/books-page.js?v={{ cssVersion }}"></script>

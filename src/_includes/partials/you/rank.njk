@@ -1,0 +1,11 @@
+{#- Your own rank, large (plans/guerrilla-theme.md, items 1 and 2): the
+    48 px insignia, the rank's name and where the next one begins
+    ("Courier at 40 wpm"), from this browser's own level (engine/
+    skill.js), in both builds. Hidden until there is a level;
+    social/rank-tag.js, paintOwnRank, writes it. Under it, a link to
+    the ranks page (release 211), which lists every rank and what it
+    takes. -#}
+<div class="rank-own" data-rank-own hidden>
+  <span class="rank-own__mark" data-rank-own-mark aria-hidden="true"></span>
+  <span class="rank-own__text"><span class="rank-own__name"><span class="visually-hidden">Your rank: </span><span data-rank-own-name></span></span><span class="rank-own__next" data-rank-own-next></span><span class="rank-own__next" data-rank-own-pace hidden></span><a class="rank-own__link" href="/ranks/">All the ranks</a></span>
+</div>

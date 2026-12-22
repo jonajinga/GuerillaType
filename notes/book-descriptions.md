@@ -1,0 +1,43 @@
+# Books without a description
+
+Written by `scripts/fetch-se-descriptions.mjs`. A book's page shows its description, from its Standard Ebooks edition (CC0), as prose under its title. These 39 books have none, and show none:
+
+- `20000-leagues`, Twenty Thousand Leagues Under the Sea: a Project Gutenberg text, which has no description.
+- `a-modest-proposal`, A Modest Proposal: a Project Gutenberg text, which has no description.
+- `adam-bede`, Adam Bede: a Project Gutenberg text, which has no description.
+- `apology`, Apology: taken from the collection Dialogues, whose description is the collection's.
+- `bartleby`, Bartleby: taken from the collection Short Fiction, whose description is the collection's.
+- `billy-budd`, Billy Budd, Foretopman: taken from the collection Short Fiction, whose description is the collection's.
+- `caesar-cleopatra`, Caesar and Cleopatra: a Project Gutenberg text, which has no description.
+- `civil-disobedience`, On the Duty of Civil Disobedience: taken from the collection Essays, whose description is the collection's.
+- `common-sense`, Common Sense: taken from the collection Essays, whose description is the collection's.
+- `daisy-miller`, Daisy Miller: a Project Gutenberg text, which has no description.
+- `descent-of-man`, The Descent of Man: a Project Gutenberg text, which has no description.
+- `faust`, Faust: a Project Gutenberg text, which has no description.
+- `following-the-equator`, Following the Equator: a Project Gutenberg text, which has no description.
+- `hans-brinker`, Hans Brinker, or The Silver Skates: a Project Gutenberg text, which has no description.
+- `heart-of-darkness`, Heart of Darkness: taken from the collection Short Fiction, whose description is the collection's.
+- `john-barleycorn`, John Barleycorn: a Project Gutenberg text, which has no description.
+- `legend-sleepy-hollow`, The Legend of Sleepy Hollow: taken from the collection The Sketchbook of Geoffrey Crayon, Gent., whose description is the collection's.
+- `life-on-mississippi`, Life on the Mississippi: a Project Gutenberg text, which has no description.
+- `maggie-girl-streets`, Maggie: A Girl of the Streets: a Project Gutenberg text, which has no description.
+- `man-iron-mask`, The Man in the Iron Mask: taken from the collection The Vicomte de Bragelonne, whose description is the collection's.
+- `mysterious-stranger`, The Mysterious Stranger and Other Stories: a Project Gutenberg text, which has no description.
+- `penrod`, Penrod: a Project Gutenberg text, which has no description.
+- `plutarchs-lives`, Plutarch's Lives: a Project Gutenberg text, which has no description.
+- `poetics`, The Poetics of Aristotle: a Project Gutenberg text, which has no description.
+- `red-and-black`, The Red and the Black: a Project Gutenberg text, which has no description.
+- `roderick-hudson`, Roderick Hudson: a Project Gutenberg text, which has no description.
+- `seventeen`, Seventeen: a Project Gutenberg text, which has no description.
+- `six-records`, Six Records of a Floating Life: a Project Gutenberg text, which has no description.
+- `star-rover`, The Star Rover: a Project Gutenberg text, which has no description.
+- `tales-from-shakespeare`, Tales from Shakespeare: a Project Gutenberg text, which has no description.
+- `taras-bulba`, Taras Bulba: taken from the collection Short Fiction, whose description is the collection's.
+- `the-call-of-cthulhu`, The Call of Cthulhu: taken from the collection Short Fiction, whose description is the collection's.
+- `the-republic`, The Republic: taken from the collection Dialogues, whose description is the collection's.
+- `the-yellow-wallpaper`, The Yellow Wallpaper: a Project Gutenberg text, which has no description.
+- `therese-raquin`, Thérèse Raquin: a Project Gutenberg text, which has no description.
+- `tom-sawyer-abroad`, Tom Sawyer Abroad: a Project Gutenberg text, which has no description.
+- `typhoon`, Typhoon: taken from the collection Short Fiction, whose description is the collection's.
+- `what-maisie-knew`, What Maisie Knew: a Project Gutenberg text, which has no description.
+- `when-sleeper-wakes`, When the Sleeper Wakes: a Project Gutenberg text, which has no description.

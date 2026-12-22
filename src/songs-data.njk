@@ -1,0 +1,10 @@
+---
+permalink: /data/songs.json
+eleventyExcludeFromCollections: true
+---
+{#- The list of songs for the site search (assets/js/search.js): each
+    song's id, title, writer, year and first line, never its words, which
+    are in /data/songs/<n>.json for the reader and the practice page. -#}
+{%- set rows = [] -%}
+{%- for s in songs -%}{%- set rows = (rows.push({ id: s.id, title: s.title, writer: s.writer, year: s.year, first: s.first }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

@@ -1,0 +1,250 @@
+entry	line	id	occurrence	group	name	desc	secret	requires	test
+0	51	first-session	1	First steps	First keystroke	Complete your first session.	false		(p) => sessions(p) >= 1
+1	53	first-1k-chars	1	First steps	First thousand	Type 1,000 characters total.	false		(p) => chars(p) >= 1000
+2	55	ten-k-chars	1	First steps	Ten thousand	Type 10,000 characters total.	false		(p) => chars(p) >= 10000
+3	57	fifty-k-chars	1	First steps	Fifty thousand	Type 50,000 characters total.	false		(p) => chars(p) >= 50000
+4	59	hundred-k-chars	1	First steps	Six-figure typist	Type 100,000 characters total.	false		(p) => chars(p) >= 100000
+5	61	half-million-chars	1	First steps	Half a million	Type 500,000 characters total.	false		(p) => chars(p) >= 500000
+6	63	million-chars	1	First steps	Millionaire	Type 1,000,000 characters total.	false		(p) => chars(p) >= 1000000
+7	67	wpm-20	1	Speed	Above water	Hit 20 wpm in any session.	false		(p) => bestWpm(p) >= 20
+8	69	wpm-30	1	Speed	Crossing 30	Hit 30 wpm in any session.	false		(p) => bestWpm(p) >= 30
+9	71	wpm-40	1	Speed	Faster than handwriting	Hit 40 wpm in any session.	false		(p) => bestWpm(p) >= 40
+10	73	wpm-50	1	Speed	50 wpm	Hit 50 wpm in any session.	false		(p) => bestWpm(p) >= 50
+11	75	wpm-60	1	Speed	Above average	Hit 60 wpm — comfortable typing.	false		(p) => bestWpm(p) >= 60
+12	77	wpm-70	1	Speed	70 wpm	Hit 70 wpm in any session.	false		(p) => bestWpm(p) >= 70
+13	79	wpm-80	1	Speed	80 wpm	Hit 80 wpm — professional pace.	false		(p) => bestWpm(p) >= 80
+14	81	wpm-90	1	Speed	90 wpm	Hit 90 wpm in any session.	false		(p) => bestWpm(p) >= 90
+15	83	wpm-100	1	Speed	Triple digits	Hit 100 wpm in any session.	false		(p) => bestWpm(p) >= 100
+16	85	wpm-120	1	Speed	120 wpm	Sustained 120 wpm. Welcome to the upper deck.	false		(p) => bestWpm(p) >= 120
+17	87	wpm-140	1	Speed	Sonic speed	Hit 140 wpm. Few people get here.	false		(p) => bestWpm(p) >= 140
+18	89	wpm-160	1	Speed	Lightning	Hit 160 wpm. World-class territory.	false		(p) => bestWpm(p) >= 160
+19	93	acc-90	1	Accuracy	Reliable	Reach 90% accuracy in any session.	false		(p) => bestAcc(p) >= 90
+20	95	acc-95	1	Accuracy	Steady hand	Reach 95% accuracy in any session.	false		(p) => bestAcc(p) >= 95
+21	97	acc-98	1	Accuracy	Surgical	Reach 98% accuracy in any session.	false		(p) => bestAcc(p) >= 98
+22	99	acc-100	1	Accuracy	Perfect run	Finish a session at 100% accuracy.	false		(p) => bestAcc(p) >= 100
+23	101	acc-100-long	1	Accuracy	Spotless marathon	100% accuracy in a session ≥ 100 words.	false	(s) => s.acc >= 100 && s.chars >= 500	(p) => (p.sessions || []).some((s) => s.acc >= 100 && s.chars >= 500)
+24	106	sessions-5	1	Volume	Getting going	Complete five sessions.	false		(p) => sessions(p) >= 5
+25	108	sessions-10	1	Volume	Ten sessions	Complete ten sessions.	false		(p) => sessions(p) >= 10
+26	110	sessions-25	1	Volume	Twenty-five sessions	Complete twenty-five sessions.	false		(p) => sessions(p) >= 25
+27	112	sessions-50	1	Volume	Fifty sessions	Complete fifty sessions.	false		(p) => sessions(p) >= 50
+28	114	sessions-100	1	Volume	Centurion	Complete one hundred sessions.	false		(p) => sessions(p) >= 100
+29	116	sessions-200	1	Volume	Two hundred	Complete two hundred sessions.	false		(p) => sessions(p) >= 200
+30	118	sessions-500	1	Volume	Dedicated	Complete five hundred sessions.	false		(p) => sessions(p) >= 500
+31	122	time-30min	1	Time invested	Half hour	Type for 30 minutes total.	false		(p) => minutes(p) >= 30
+32	124	time-2h	1	Time invested	Two hours in	Type for 2 hours total.	false		(p) => minutes(p) >= 120
+33	126	time-10h	1	Time invested	Ten hours	Type for 10 hours total.	false		(p) => minutes(p) >= 600
+34	128	time-50h	1	Time invested	Fifty hours	Type for 50 hours total. Real practice.	false		(p) => minutes(p) >= 3000
+35	132	streak-2	1	Streaks	Day two	Practice on two consecutive days.	false		(p) => streak(p) >= 2
+36	134	streak-3	1	Streaks	Three-day streak	Practice on three consecutive days.	false		(p) => streak(p) >= 3
+37	136	streak-7	1	Streaks	One-week streak	Practice on seven consecutive days.	false		(p) => streak(p) >= 7
+38	138	streak-14	1	Streaks	Two-week streak	Practice on fourteen consecutive days.	false		(p) => streak(p) >= 14
+39	140	streak-30	1	Streaks	Month streak	Thirty consecutive days. The keyboard is part of you now.	false		(p) => streak(p) >= 30
+40	142	streak-60	1	Streaks	Two-month streak	Sixty consecutive days.	false		(p) => streak(p) >= 60
+41	144	streak-100	1	Streaks	Hundred-day streak	One hundred consecutive days.	false		(p) => streak(p) >= 100
+42	148	lesson-first	1	Lessons	First lesson	Clear lesson 1.	false		(p) => { try { return !!hasLesson(p, 1); } catch { return false; } }
+43	150	lesson-stage-1	1	Lessons	Home row complete	Clear all home-row lessons (1–7).	false		(p) => { try { for (let i = 1; i <= 7; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } }
+44	155	lesson-half	1	Lessons	Halfway through	Clear 12 lessons.	false		(p) => lessonClears(p) >= 12
+45	157	lesson-graduate	1	Lessons	Lesson graduate	Clear a final-stage lesson (20+).	false		(p) => { try { for (let i = 20; i <= 24; i++) if (hasLesson(p, i)) return true; } catch {} return false; }
+46	163	lesson-all	1	Lessons	Curriculum complete	Clear 80 lessons.	false		(p) => lessonClears(p) >= 80
+47	167	polyglot	1	Modes	Polyglot	Practice in three or more languages.	false		(p) => langs(p).size >= 3
+48	169	five-modes	1	Modes	Mode explorer	Use five different modes.	false		(p) => new Set((p.sessions || []).map((s) => s.mode)).size >= 5
+49	171	code-mode-50	1	Modes	Code monkey	Hit 50 wpm in code mode.	false		(p) => (p.sessions || []).some((s) => /code/.test(s.lang || "") && s.wpm >= 50)
+50	173	code-mode-80	1	Modes	Code maestro	Hit 80 wpm in code mode.	false		(p) => (p.sessions || []).some((s) => /code/.test(s.lang || "") && s.wpm >= 80)
+51	175	numbers-master	1	Modes	Numbers master	Hit 50 wpm on the numbers gauntlet.	false		(p) => (p.sessions || []).some((s) => /numbers/.test(s.lang || "") && s.wpm >= 50)
+52	177	punctuation-master	1	Modes	Punctuation master	Hit 60 wpm on the punctuation gauntlet.	false		(p) => (p.sessions || []).some((s) => /punctuation/.test(s.lang || "") && s.wpm >= 60)
+53	179	zen-1k	1	Modes	Zen mile	Type 1,000 characters in a single zen session.	false		(p) => (p.sessions || []).some((s) => s.mode === "zen" && s.chars >= 1000)
+54	183	challenge-first	1	Challenges	Challenge victor	Beat any challenge's goal.	false		(p) => challengesWon(p) >= 1
+55	185	challenge-five	1	Challenges	Five challenges down	Beat five different challenges.	false		(p) => challengesWon(p) >= 5
+56	187	challenge-all	1	Challenges	Challenge sweep	Beat every challenge.	false		(p) => challengesWon(p) >= 11
+57	191	pr-time-30	1	Bests	30-second PR	Set a personal best at the 30-second test.	false		(p) => !!modeBests(p)["time:30"]
+58	193	pr-time-60	1	Bests	Minute PR	Set a personal best at the 60-second test.	false		(p) => !!modeBests(p)["time:60"]
+59	195	pr-time-300	1	Bests	Five-minute PR	Set a personal best at the 5-minute test.	false		(p) => !!modeBests(p)["time:300"]
+60	197	pr-words-25	1	Bests	25-word PR	Set a personal best at 25 words.	false		(p) => !!modeBests(p)["words:25"]
+61	199	pr-words-100	1	Bests	100-word PR	Set a personal best at 100 words.	false		(p) => !!modeBests(p)["words:100"]
+62	201	all-time-prs	1	Bests	Time-mode collector	Set a personal best at every time duration.	false		(p) => ["time:15","time:30","time:60","time:120","time:300"].every((k) => !!modeBests(p)[k])
+63	205	comeback	1	Special	Comeback	Practice again after a 7+ day gap.	false		(p) => { const days = (p.sessions || []).map((s) => s.at).filter(Boolean).sort(); if (days.length < 2) return false; for (let i = 1; i < days.length; i++) { const a = new Date(days[i - 1]).getTime(); const b = new Date(days[i]).getTime(); if (b - a > 7 * 86400000) return true; } return false; }
+64	216	consistency-90	1	Special	Metronome	Hit 90% consistency in any session.	false		(p) => (p.sessions || []).some((s) => s.cons >= 90)
+65	218	consistency-95	1	Special	Tempo lord	Hit 95% consistency in any session.	false		(p) => (p.sessions || []).some((s) => s.cons >= 95)
+66	220	custom-text	1	Special	Bring your own	Type a custom-text session.	false		(p) => (p.sessions || []).some((s) => s.mode === "custom")
+67	222	library-reader	1	Special	Library reader	Type a passage from the public-domain library.	false		() => { try { return JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").some((t) => /passage/.test(t.title || "")); } catch { return false; } }
+68	226	speed-and-acc	1	Special	Speed and grace	Hit 80 wpm at 98% accuracy in the same session.	false	(s) => s.wpm >= 80 && s.acc >= 98	(p) => (p.sessions || []).some((s) => s.wpm >= 80 && s.acc >= 98)
+69	229	epic-quote	1	Special	Epic-quote tamer	Type a epic-length quote (500+ chars).	false	(s) => s.mode === "quote" && s.chars >= 500	(p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500)
+70	232	quote-collector	1	Special	Quote collector	Build a collection with at least 5 quotes.	false		(p) => (Array.isArray(p.collections) ? p.collections : []).some((c) => c && (c.ids || []).length >= 5)
+71	237	wpm-35	1	Speed	Climbing — 35 wpm	Hit 35 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 35
+72	238	wpm-45	1	Speed	Building speed — 45 wpm	Hit 45 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 45
+73	239	wpm-55	1	Speed	Cruising — 55 wpm	Hit 55 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 55
+74	240	wpm-65	1	Speed	Highway — 65 wpm	Hit 65 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 65
+75	241	wpm-75	1	Speed	Sprint — 75 wpm	Hit 75 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 75
+76	242	wpm-85	1	Speed	Above average — 85 wpm	Hit 85 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 85
+77	243	wpm-95	1	Speed	Fast — 95 wpm	Hit 95 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 95
+78	244	wpm-110	1	Speed	Very fast — 110 wpm	Hit 110 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 110
+79	245	wpm-130	1	Speed	Blazing — 130 wpm	Hit 130 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 130
+80	246	wpm-150	1	Speed	Inhuman — 150 wpm	Hit 150 wpm in any session.	false		(p) => (p.lifetime?.bestWpm || 0) >= 150
+81	249	vol-1k	1	Volume	1,000 chars typed	Cumulative 1,000 keystrokes.	false		(p) => (p.lifetime?.chars || 0) >= 1000
+82	250	vol-10k	1	Volume	10,000 chars typed	Cumulative 10,000 keystrokes.	false		(p) => (p.lifetime?.chars || 0) >= 10000
+83	251	vol-100k	1	Volume	100,000 chars typed	Cumulative 100,000 keystrokes.	false		(p) => (p.lifetime?.chars || 0) >= 100000
+84	252	vol-1m	1	Volume	Million-char milestone	One million characters in your lifetime.	false		(p) => (p.lifetime?.chars || 0) >= 1_000_000
+85	255	acc-99	1	Accuracy	Three-nines — 99%	Finish a session at 99%+ accuracy.	false	(s) => s.acc >= 99	(p) => (p.sessions || []).some((s) => s.acc >= 99)
+86	258	acc-995	1	Accuracy	Surgical — 99.5%	Finish a session at 99.5%+ accuracy.	false	(s) => s.acc >= 99.5	(p) => (p.sessions || []).some((s) => s.acc >= 99.5)
+87	265	streak-365	1	Streaks	Year of practice	Maintain a 365-day streak.	false		(p) => (p.lifetime?.streakDays || 0) >= 365
+88	274	recover-bad-session	1	Recovery	Comeback	Recover from an accuracy ≤ 60% session by hitting 95%+ within 3 sessions.	false	(s, p) => { if ((s.acc || 0) < 95) return false; const arr = p.sessions || []; // Look at the next 3 entries (index 1..3, i.e., the 3 sessions // before this one in time) for a ≤60% acc session. for (let i = 1; i <= 3 && i < arr.length; i++) { if ((arr[i].acc || 0) <= 60) return true; } return false; }	(p) => { const s = p.sessions || []; for (let i = 0; i < s.length - 1; i++) { if (s[i].acc <= 60) { for (let j = i + 1; j < Math.min(s.length, i + 4); j++) if (s[j].acc >= 95) return true; } } return false; }
+89	299	lesson-3-passed	1	Lessons	Three down	Pass 3 lessons.	false		(p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 3
+90	301	lesson-10-passed	1	Lessons	Ten down	Pass 10 lessons.	false		(p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 10
+91	303	lesson-25-passed	1	Lessons	Quarter way	Pass 25 lessons.	false		(p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 25
+92	305	lesson-50-passed	1	Lessons	Halfway there	Pass 50 lessons.	false		(p) => new Set((p.lessonResults || []).filter((r) => r.passed).map((r) => r.lessonId)).size >= 50
+93	312	fox-pangram	1	Special	Quick brown fox	Type a complete pangram (every letter A–Z).	true	(s) => { const t = (s.target || "").toLowerCase(); return new Set(t.replace(/[^a-z]/g, "")).size === 26; }	(p) => (p.sessions || []).some((s) => { const t = (s.target || "").toLowerCase(); const letters = new Set(t.replace(/[^a-z]/g, "")); return letters.size === 26; })
+94	322	no-mistakes	1	Special	Untouchable	Finish a 100+ char session with zero errors.	true	(s) => s.errors === 0 && s.chars >= 100	(p) => (p.sessions || []).some((s) => s.errors === 0 && s.chars >= 100)
+95	336	early-bird	1	Time of day	Early bird	Finish a session before 7 AM local time.	false	(s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() < 7; }	(p) => (p.sessions || []).some((s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() < 7; })
+96	341	night-owl	1	Time of day	Night owl	Finish a session after midnight (between 12 AM and 4 AM).	false	(s) => { const d = new Date(s.at); const h = d.getHours(); return !isNaN(d) && h >= 0 && h < 4; }	(p) => (p.sessions || []).some((s) => { const d = new Date(s.at); const h = d.getHours(); return !isNaN(d) && h >= 0 && h < 4; })
+97	347	lunch-break	1	Time of day	Lunch break	Finish a session between noon and 1 PM.	false	(s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() === 12; }	(p) => (p.sessions || []).some((s) => { const d = new Date(s.at); const h = d.getHours(); return !isNaN(d) && h === 12; })
+98	353	weekend-warrior	1	Time of day	Weekend warrior	Type at least one session on a Saturday and one on a Sunday.	false	(s) => { const d = new Date(s.at); const dy = d.getDay(); return dy === 0 || dy === 6; }	(p) => { const days = new Set((p.sessions || []).map((s) => { const d = new Date(s.at); return isNaN(d) ? -1 : d.getDay(); })); return days.has(0) && days.has(6); }
+99	365	endurance-5	1	Endurance	Five-minute mile	Complete a single session lasting 5 minutes.	false	(s) => (s.duration || 0) >= 300	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 300)
+100	368	endurance-15	1	Endurance	Quarter hour	Complete a single session lasting 15 minutes.	false	(s) => (s.duration || 0) >= 900	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 900)
+101	371	endurance-30	1	Endurance	Half hour	Complete a single session lasting 30 minutes.	false	(s) => (s.duration || 0) >= 1800	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 1800)
+102	378	missed-curated	1	Practice	Self-aware	Track at least 25 different missed words.	false		(p) => Object.keys(p.missedWords || {}).length >= 25
+103	380	missed-cleared	1	Practice	Cleaning house	Reduce your missed-words list below 10 after it grew above 25.	true		(p) => { const cur = Object.keys(p.missedWords || {}).length; const peak = p.missedWordsPeak || 0; return peak >= 25 && cur < 10; }
+104	390	library-first-paragraph	1	Library	First paragraph	Type your first paragraph from a public-domain book.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).some((b) => b.typed && Object.keys(b.typed).length > 0)
+105	393	library-first-chapter	1	Library	Chapter complete	Type at least 10 paragraphs in a single book.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).some((b) => b.typed && Object.keys(b.typed).length >= 10)
+106	396	library-bookworm	1	Library	Bookworm	Have typed paragraphs across 5 different books.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).filter((b) => b.typed && Object.keys(b.typed).length > 0).length >= 5
+107	403	variety-modes	1	Variety	Sampler	Try all six modes: time, words, quote, zen, custom, adaptive.	false	(s) => ["time", "words", "quote", "zen", "custom", "adaptive"].includes(s.mode)	(p) => { const used = new Set((p.sessions || []).map((s) => s.mode)); return ["time", "words", "quote", "zen", "custom", "adaptive"].every((m) => used.has(m)); }
+108	409	variety-langs	1	Variety	Polyglot typist	Practice from 10 different word lists.	false	(s) => !!s.lang	(p) => langs(p).size >= 10
+109	414	alphabet-word	1	Special	Whole alphabet	Type the whole alphabet a-z in a single session's target.	true	(s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "")	(p) => (p.sessions || []).some((s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || ""))
+110	417	speed-300-chars	1	Speed	Sprint demon	Hit 100 wpm on a session of 300+ characters.	false	(s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300	(p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300)
+111	422	wpm-25	1	Speed	25 wpm	Hit 25 wpm.	false		(p) => bestWpm(p) >= 25
+112	423	wpm-35	2	Speed	35 wpm	Hit 35 wpm.	false		(p) => bestWpm(p) >= 35
+113	424	wpm-45	2	Speed	45 wpm	Hit 45 wpm.	false		(p) => bestWpm(p) >= 45
+114	425	wpm-55	2	Speed	55 wpm	Hit 55 wpm.	false		(p) => bestWpm(p) >= 55
+115	426	wpm-65	2	Speed	65 wpm	Hit 65 wpm.	false		(p) => bestWpm(p) >= 65
+116	427	wpm-75	2	Speed	75 wpm	Hit 75 wpm.	false		(p) => bestWpm(p) >= 75
+117	428	wpm-85	2	Speed	85 wpm	Hit 85 wpm.	false		(p) => bestWpm(p) >= 85
+118	429	wpm-95	2	Speed	95 wpm	Hit 95 wpm.	false		(p) => bestWpm(p) >= 95
+119	430	wpm-110	2	Speed	110 wpm	Hit 110 wpm.	false		(p) => bestWpm(p) >= 110
+120	431	wpm-130	2	Speed	130 wpm	Hit 130 wpm. World-class territory.	false		(p) => bestWpm(p) >= 130
+121	432	wpm-150	2	Speed	150 wpm	Hit 150 wpm. Elite tier.	false		(p) => bestWpm(p) >= 150
+122	433	wpm-170	1	Speed	Mach 1	Hit 170 wpm. Almost too fast to read.	false		(p) => bestWpm(p) >= 170
+123	434	wpm-180	1	Speed	180 wpm	Hit 180 wpm. Record-book territory.	false		(p) => bestWpm(p) >= 180
+124	435	wpm-200	1	Speed	Two hundred	Hit 200 wpm. The ceiling.	false		(p) => bestWpm(p) >= 200
+125	438	sustain-60-500	1	Speed	Sustained 60	60 wpm on a 500+ char session.	false	(s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500	(p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500)
+126	441	sustain-80-500	1	Speed	Sustained 80	80 wpm on a 500+ char session.	false	(s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500	(p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500)
+127	444	sustain-100-1000	1	Speed	Sustained 100	100 wpm on a 1,000+ char session.	false	(s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000	(p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000)
+128	447	sustain-120-2000	1	Speed	Sustained 120	120 wpm on a 2,000+ char session.	false	(s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000	(p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000)
+129	452	streak-30	2	Streaks	Month-long focus	30-day streak.	false		(p) => streak(p) >= 30
+130	453	streak-60	2	Streaks	Two months	60-day streak.	false		(p) => streak(p) >= 60
+131	454	streak-100	2	Streaks	Hundred days	100-day streak.	false		(p) => streak(p) >= 100
+132	455	streak-180	1	Streaks	Half year	180-day streak.	false		(p) => streak(p) >= 180
+133	456	streak-365	2	Streaks	Year of typing	365-day streak. A full year.	false		(p) => streak(p) >= 365
+134	459	sessions-25	2	Volume	25 sessions	Complete 25 sessions.	false		(p) => sessions(p) >= 25
+135	460	sessions-100	2	Volume	100 sessions	Complete 100 sessions.	false		(p) => sessions(p) >= 100
+136	461	sessions-250	1	Volume	250 sessions	Complete 250 sessions.	false		(p) => sessions(p) >= 250
+137	462	sessions-500	2	Volume	500 sessions	Complete 500 sessions.	false		(p) => sessions(p) >= 500
+138	463	sessions-1000	1	Volume	1,000 sessions	Complete a thousand sessions.	false		(p) => sessions(p) >= 1000
+139	466	chars-2m	1	Volume	Two million chars	Type 2,000,000 characters.	false		(p) => chars(p) >= 2_000_000
+140	467	chars-5m	1	Volume	Five million chars	Type 5,000,000 characters.	false		(p) => chars(p) >= 5_000_000
+141	468	chars-10m	1	Volume	Ten million chars	Type 10,000,000 characters.	false		(p) => chars(p) >= 10_000_000
+142	471	time-1h	1	Time	One hour	Spend a total of one hour typing.	false		(p) => minutes(p) >= 60
+143	472	time-5h	1	Time	Five hours	Spend five hours typing.	false		(p) => minutes(p) >= 300
+144	473	time-25h	1	Time	Twenty-five hours	Spend a full day's worth of focus.	false		(p) => minutes(p) >= 25 * 60
+145	474	time-100h	1	Time	One hundred hours	Spend 100 hours typing.	false		(p) => minutes(p) >= 100 * 60
+146	475	time-500h	1	Time	Five hundred hours	Spend 500 hours -- expert territory.	false		(p) => minutes(p) >= 500 * 60
+147	478	endurance-5	2	Endurance	Five-minute focus	Type for 5 minutes in a single session.	false	(s) => (s.duration || 0) >= 300	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 300)
+148	481	endurance-10	1	Endurance	Ten-minute focus	Type for 10 minutes in a single session.	false	(s) => (s.duration || 0) >= 600	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 600)
+149	484	endurance-30	2	Endurance	Half-hour deep work	Type for 30 minutes in a single session.	false	(s) => (s.duration || 0) >= 1800	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 1800)
+150	487	endurance-60	1	Endurance	Hour of typing	Type for an entire hour in one session.	false	(s) => (s.duration || 0) >= 3600	(p) => (p.sessions || []).some((s) => (s.duration || 0) >= 3600)
+151	492	time-day-early-bird	1	Time of day	Early bird	Complete a session before 7am local time.	false	(s) => { try { return new Date(s.at).getHours() < 7; } catch { return false; } }	(p) => (p.sessions || []).some((s) => { try { return new Date(s.at).getHours() < 7; } catch { return false; } })
+152	497	time-day-night-owl	1	Time of day	Night owl	Complete a session after midnight local time.	false	(s) => { try { const h = new Date(s.at).getHours(); return h >= 0 && h < 5; } catch { return false; } }	(p) => (p.sessions || []).some((s) => { try { const h = new Date(s.at).getHours(); return h >= 0 && h < 5; } catch { return false; } })
+153	502	time-day-lunch	1	Time of day	Lunch break	Complete a session between 12pm and 1pm.	false	(s) => { try { const h = new Date(s.at).getHours(); return h === 12; } catch { return false; } }	(p) => (p.sessions || []).some((s) => { try { const h = new Date(s.at).getHours(); return h === 12; } catch { return false; } })
+154	507	time-day-weekend	1	Time of day	Weekend warrior	Complete a session on a Saturday or Sunday.	false	(s) => { try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; } }	(p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; } })
+155	514	acc-99	2	Accuracy	Near-perfect	Reach 99% accuracy in a session.	false		(p) => bestAcc(p) >= 99
+156	516	acc-99-medium	1	Accuracy	Steady at 99	99% accuracy on a 200+ char session.	false	(s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200	(p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200)
+157	519	acc-100-1000	1	Accuracy	Spotless thousand	100% accuracy on a 1,000+ char session.	false	(s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000	(p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000)
+158	524	tier-bronze	1	Challenges	Bronze tier	Clear the Bronze speed challenge.	false		(p) => !!(p.challengeBests || {})["speed-tier-bronze"]
+159	525	tier-silver	1	Challenges	Silver tier	Clear the Silver speed challenge.	false		(p) => !!(p.challengeBests || {})["speed-tier-silver"]
+160	526	tier-gold	1	Challenges	Gold tier	Clear the Gold speed challenge.	false		(p) => !!(p.challengeBests || {})["speed-tier-gold"]
+161	527	tier-platinum	1	Challenges	Platinum tier	Clear the Platinum speed challenge.	false		(p) => !!(p.challengeBests || {})["speed-tier-platinum"]
+162	528	tier-diamond	1	Challenges	Diamond tier	Clear the Diamond speed challenge.	false		(p) => !!(p.challengeBests || {})["speed-tier-diamond"]
+163	531	challenge-perfect-100	1	Challenges	Perfect hundred	Clear Perfect 100 (100 words at 100%).	false		(p) => !!(p.challengeBests || {})["perfect-100"]
+164	532	challenge-precision-50	1	Challenges	Precision keeper	Clear the Precision Run.	false		(p) => !!(p.challengeBests || {})["precision-50"]
+165	533	challenge-stop-error	1	Challenges	No mistakes	Clear the Stop on Error challenge.	false		(p) => !!(p.challengeBests || {})["stop-on-error"]
+166	534	challenge-no-backspace	1	Challenges	Forward only	Clear the No Backspace challenge.	false		(p) => !!(p.challengeBests || {})["no-backspace"]
+167	535	challenge-hour	1	Challenges	An hour straight	Clear the Hour of Power challenge.	false		(p) => !!(p.challengeBests || {})["hour-of-power"]
+168	536	challenge-1000-words	1	Challenges	Word marathon	Clear the 1000 Words challenge.	false		(p) => !!(p.challengeBests || {})["word-1000"]
+169	537	challenge-lightning	1	Challenges	Faster than thought	Clear the Lightning 15s challenge.	false		(p) => !!(p.challengeBests || {})["lightning-15"]
+170	538	challenge-alphabet	1	Challenges	Alphabet master	Clear the Alphabet Sprint.	false		(p) => !!(p.challengeBests || {})["alphabet-sprint"]
+171	539	challenge-poetry	1	Challenges	Poet typist	Clear the Poetry Run.	false		(p) => !!(p.challengeBests || {})["poetry-run"]
+172	540	challenge-speech	1	Challenges	Orator	Clear the Famous Speech challenge.	false		(p) => !!(p.challengeBests || {})["speech-run"]
+173	541	challenges-all-classic	1	Challenges	Classic complete	Clear all 11 original challenges.	false		(p) => ["sprint","marathon","word-100","word-500","quote-chase","mountain-climb","pangram","numbers","punctuation","code-mode","zen"].every((id) => !!(p.challengeBests || {})[id])
+174	543	challenges-all-tiers	1	Challenges	Tier ladder	Clear every speed tier (Bronze through Diamond).	false		(p) => ["speed-tier-bronze","speed-tier-silver","speed-tier-gold","speed-tier-platinum","speed-tier-diamond"].every((id) => !!(p.challengeBests || {})[id])
+175	547	lesson-foundation	1	Lessons	Foundation cleared	Clear the home-row foundation lessons (1-9).	false		(p) => { try { for (let i = 1; i <= 9; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } }
+176	549	lesson-50	1	Lessons	First fifty	Clear 50 lessons.	false		(p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } }
+177	551	lesson-100	1	Lessons	First hundred	Clear 100 lessons.	false		(p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=100; } catch { return false; } }
+178	553	lesson-250	1	Lessons	Halfway there	Clear 250 lessons.	false		(p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=250; } catch { return false; } }
+179	555	lesson-500	1	Lessons	Curriculum master	Clear all 500 lessons.	false		(p) => { try { for (let i=1; i<=500; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } }
+180	559	variety-langs-3	1	Variety	Multi-list	Practice from 3 different word lists.	false	(s) => !!s.lang	(p) => langs(p).size >= 3
+181	561	variety-langs-5	1	Variety	Diverse drills	Practice from 5 different word lists.	false	(s) => !!s.lang	(p) => langs(p).size >= 5
+182	563	variety-langs-20	1	Variety	Curriculum tourist	Practice from 20 different word lists.	false	(s) => !!s.lang	(p) => langs(p).size >= 20
+183	565	variety-drills-half	1	Variety	Drill explorer	Practice with 35+ different drills.	false		(p) => { const drills = new Set((p.sessions || []).map((s) => s.drill).filter(Boolean)); return drills.size >= 35; }
+184	570	variety-fingers	1	Variety	All ten fingers	Have samples on all 10 fingers in your per-finger map.	false		(p) => { const pf = p.perFinger || {}; const required = ["L_pinky","L_ring","L_middle","L_index","L_thumb","R_thumb","R_index","R_middle","R_ring","R_pinky"]; return required.every((f) => (pf[f]?.n || 0) > 0); }
+185	578	library-chars-10k	1	Library	First chapter	Type 10,000 characters from the public-domain library.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).reduce((sum, b) => sum + (b.chars || 0), 0) >= 10000
+186	581	library-chars-50k	1	Library	Bound volume	Type 50,000 characters from the library.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).reduce((sum, b) => sum + (b.chars || 0), 0) >= 50000
+187	584	library-chars-200k	1	Library	Full novel	Type 200,000 characters from the library.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).reduce((sum, b) => sum + (b.chars || 0), 0) >= 200000
+188	587	library-books-10	1	Library	Ten authors	Have typed paragraphs across 10 different books.	false	(s) => s.mode === "book"	(p) => libraryProgress(p).filter((b) => b.typed && Object.keys(b.typed).length > 0).length >= 10
+189	592	easter-fox	1	Special	Quick brown fox	Type the classic pangram in one session.	true	(s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "")	(p) => (p.sessions || []).some((s) => /quick brown fox jumps over the lazy dog/i.test(s.target || ""))
+190	595	easter-pangram-2	1	Special	Sphinx of quartz	Type the 'Sphinx of black quartz' pangram.	true	(s) => /sphinx of black quartz/i.test(s.target || "")	(p) => (p.sessions || []).some((s) => /sphinx of black quartz/i.test(s.target || ""))
+191	598	easter-100-on-fox	1	Special	Fox runner	Hit 100 wpm on a pangram session.	true	(s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "")	(p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || ""))
+192	601	easter-leetspeak	1	Special	Pi mind	Type a session whose target contains the first 50 digits of pi.	true	(s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "")	(p) => (p.sessions || []).some((s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || ""))
+193	604	easter-call-me-ishmael	1	Special	Call me Ishmael	Type the opening of Moby-Dick.	true	(s) => /^Call me Ishmael/.test(s.target || "")	(p) => (p.sessions || []).some((s) => /^Call me Ishmael/.test(s.target || ""))
+194	607	easter-zen-master	1	Special	Zen master	Complete a 30+ minute Zen session.	true	(s) => s.mode === "zen" && (s.duration || 0) >= 1800	(p) => (p.sessions || []).some((s) => s.mode === "zen" && (s.duration || 0) >= 1800)
+195	610	easter-no-mistakes-1k	1	Special	Untouchable	1000+ chars at 100% accuracy with zero backspaces.	true	(s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0	(p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0)
+196	613	easter-three-in-row	1	Special	Hat trick	Three sessions in a row at 90+ wpm and 95+ accuracy.	true	(s, p) => { const recent = (p.sessions || []).slice(0, 3); return recent.length === 3 && recent.every((x) => (x.wpm || 0) >= 90 && (x.acc || 0) >= 95); }	(p) => { const recent = (p.sessions || []).slice(0, 3); return recent.length === 3 && recent.every((s) => (s.wpm || 0) >= 90 && (s.acc || 0) >= 95); }
+197	631	streak-30	3	Streaks	Thirty-day streak	Type every day for thirty days running.	false		(p) => (p.lifetime && p.lifetime.streakDays || 0) >= 30
+198	633	streak-60	3	Streaks	Sixty-day streak	Two months of unbroken daily practice.	false		(p) => (p.lifetime && p.lifetime.streakDays || 0) >= 60
+199	635	streak-100	3	Streaks	Hundred-day streak	Hundred consecutive days. Ritual achieved.	false		(p) => (p.lifetime && p.lifetime.streakDays || 0) >= 100
+200	637	streak-180	2	Streaks	Half-year streak	180 days in a row. The keyboard is a third hand.	false		(p) => (p.lifetime && p.lifetime.streakDays || 0) >= 180
+201	639	streak-365	3	Streaks	Year-long streak	A full year without skipping a day.	false		(p) => (p.lifetime && p.lifetime.streakDays || 0) >= 365
+202	643	five-million-chars	1	Volume	Five million	Type five million characters lifetime.	false		(p) => (p.lifetime && p.lifetime.totalChars || 0) >= 5_000_000
+203	645	ten-million-chars	1	Volume	Ten million	Type ten million characters lifetime.	false		(p) => (p.lifetime && p.lifetime.totalChars || 0) >= 10_000_000
+204	647	sessions-500	3	Volume	Five hundred sessions	Complete five hundred sessions.	false		(p) => (p.sessions || []).length >= 500
+205	649	sessions-1000	2	Volume	Thousand sessions	Complete a thousand sessions.	false		(p) => (p.sessions || []).length >= 1000
+206	651	hours-10	1	Volume	Ten hours	Spend ten hours actively typing.	false		(p) => (p.lifetime && p.lifetime.totalMs || 0) >= 10 * 3600 * 1000
+207	653	hours-50	1	Volume	Fifty hours	Spend fifty hours actively typing.	false		(p) => (p.lifetime && p.lifetime.totalMs || 0) >= 50 * 3600 * 1000
+208	655	hours-100	1	Volume	Hundred hours	A hundred hours of focused typing.	false		(p) => (p.lifetime && p.lifetime.totalMs || 0) >= 100 * 3600 * 1000
+209	659	wpm-45	3	Speed	Forty-five	Hit 45 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 45
+210	661	wpm-55	3	Speed	Fifty-five	Hit 55 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 55
+211	663	wpm-65	3	Speed	Sixty-five	Hit 65 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 65
+212	665	wpm-75	3	Speed	Seventy-five	Hit 75 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 75
+213	667	wpm-85	3	Speed	Eighty-five	Hit 85 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 85
+214	669	wpm-95	3	Speed	Ninety-five	Hit 95 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 95
+215	671	wpm-110	3	Speed	One ten	Hit 110 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 110
+216	673	wpm-130	3	Speed	One thirty	Hit 130 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 130
+217	675	wpm-150	3	Speed	One fifty	Hit 150 wpm in any session.	false		(p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 150
+218	679	acc-99	3	Accuracy	Pristine	Reach 99% accuracy in any session.	false		(p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99)
+219	681	acc-99-5	1	Accuracy	Razor-sharp	Reach 99.5% accuracy in any session ≥ 50 words.	false		(p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99.5 && (s.chars || 0) >= 250)
+220	683	acc-100-marathon	1	Accuracy	Spotless marathon+	100% accuracy in a session ≥ 500 chars.	false		(p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 500)
+221	685	no-backspace-100	1	Accuracy	First take	Finish a session ≥ 100 chars with zero backspaces.	false		(p) => (p.sessions || []).some((s) => (s.chars || 0) >= 100 && (s.backspaces || 0) === 0)
+222	689	early-bird	2	Rituals	Early bird	Complete a session before 7 AM.	false		(p) => (p.sessions || []).some((s) => { try { return new Date(s.at).getHours() < 7; } catch { return false; } })
+223	691	night-owl	2	Rituals	Night owl	Complete a session after midnight.	false		(p) => (p.sessions || []).some((s) => { try { const h = new Date(s.at).getHours(); return h >= 0 && h < 5; } catch { return false; } })
+224	693	lunch-break	2	Rituals	Lunch break	Complete a session between noon and 1 PM.	false		(p) => (p.sessions || []).some((s) => { try { const h = new Date(s.at).getHours(); return h === 12; } catch { return false; } })
+225	695	monday-morning	1	Rituals	Monday momentum	Practice on a Monday before 9 AM.	false		(p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getDay() === 1 && d.getHours() < 9; } catch { return false; } })
+226	697	weekend-warrior	2	Rituals	Weekend warrior	Complete five sessions on weekends.	false		(p) => { const w = (p.sessions || []).filter((s) => { try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; } }); return w.length >= 5; }
+227	704	endurance-5min	1	Endurance	Five-minute push	One continuous session ≥ 5 minutes.	false		(p) => (p.sessions || []).some((s) => (s.ms || 0) >= 5 * 60 * 1000)
+228	706	endurance-15min	1	Endurance	Fifteen-minute push	One continuous session ≥ 15 minutes.	false		(p) => (p.sessions || []).some((s) => (s.ms || 0) >= 15 * 60 * 1000)
+229	708	endurance-30min	1	Endurance	Half-hour push	One continuous session ≥ 30 minutes.	false		(p) => (p.sessions || []).some((s) => (s.ms || 0) >= 30 * 60 * 1000)
+230	710	endurance-60min	1	Endurance	Hour-long push	One continuous session ≥ 60 minutes.	false		(p) => (p.sessions || []).some((s) => (s.ms || 0) >= 60 * 60 * 1000)
+231	714	modes-5	1	Variety	Mode explorer	Use five different practice modes.	false		(p) => new Set((p.sessions || []).map((s) => s.mode).filter(Boolean)).size >= 5
+232	716	modes-all	1	Variety	Mode collector	Use every practice mode at least once.	false		(p) => { const modes = new Set((p.sessions || []).map((s) => s.mode).filter(Boolean)); const required = ["time","words","quote","zen","custom","adaptive","idiom","poem"]; return required.every((m) => modes.has(m)); }
+233	722	langs-3	1	Variety	Polyglot starter	Practice in three different word sources.	false		(p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean)).size >= 3
+234	724	authors-5	1	Variety	Curator	Type quotes from five different authors.	false		(p) => { const authors = new Set(); (p.corpusProgress && p.corpusProgress.quote ? Object.keys(p.corpusProgress.quote) : []).forEach((id) => authors.add(id.split("-")[1] || id)); return authors.size >= 5; }
+235	732	quote-25	1	Mastery	Quote collector	Complete twenty-five different quotes.	false		(p) => Object.keys((p.corpusProgress && p.corpusProgress.quote) || {}).length >= 25
+236	734	quote-100	1	Mastery	Quote scholar	Complete one hundred different quotes.	false		(p) => Object.keys((p.corpusProgress && p.corpusProgress.quote) || {}).length >= 100
+237	736	idiom-25	1	Mastery	Phrase keeper	Complete twenty-five different idioms.	false		(p) => Object.keys((p.corpusProgress && p.corpusProgress.idiom) || {}).length >= 25
+238	738	poem-10	1	Mastery	Verse keeper	Complete ten public-domain poems.	false		(p) => Object.keys((p.corpusProgress && p.corpusProgress.poem) || {}).length >= 10
+239	740	poem-25	1	Mastery	Verse scholar	Complete twenty-five public-domain poems.	false		(p) => Object.keys((p.corpusProgress && p.corpusProgress.poem) || {}).length >= 25
+240	742	books-1	1	Mastery	First chapter	Start typing a book from the library.	false		(p) => libraryProgress(p).length >= 1
+241	744	books-5	1	Mastery	Five-book shelf	Begin five different books.	false		(p) => libraryProgress(p).length >= 5
+242	748	comeback	2	Growth	Comeback	Beat your previous best by 5+ wpm.	false		(p) => { const sessions = p.sessions || []; if (sessions.length < 2) return false; const sorted = [...sessions].sort((a, b) => new Date(a.at) - new Date(b.at)); let bestSoFar = 0; for (let i = 0; i < sorted.length; i++) { if (i > 0 && sorted[i].wpm >= bestSoFar + 5) return true; bestSoFar = Math.max(bestSoFar, sorted[i].wpm || 0); } return false; }
+243	760	from-the-pit	1	Growth	From the pit	Recover from a sub-60% accuracy session to 90%+ within three runs.	false		(p) => { const sessions = [...(p.sessions || [])].sort((a, b) => new Date(a.at) - new Date(b.at)); for (let i = 0; i < sessions.length; i++) { if ((sessions[i].acc || 100) < 60) { for (let j = i + 1; j < Math.min(sessions.length, i + 4); j++) { if ((sessions[j].acc || 0) >= 90) return true; } } } return false; }
+244	774	easter-alphabet	1	Special	Full alphabet	Type a session containing every letter of the alphabet.	true		(p) => (p.sessions || []).some((s) => { const target = (s.target || "").toLowerCase(); return /a/.test(target) && /b/.test(target) && /c/.test(target) && /d/.test(target) && /e/.test(target) && /f/.test(target) && /g/.test(target) && /h/.test(target) && /i/.test(target) && /j/.test(target) && /k/.test(target) && /l/.test(target) && /m/.test(target) && /n/.test(target) && /o/.test(target) && /p/.test(target) && /q/.test(target) && /r/.test(target) && /s/.test(target) && /t/.test(target) && /u/.test(target) && /v/.test(target) && /w/.test(target) && /x/.test(target) && /y/.test(target) && /z/.test(target); })
+245	783	easter-leap	1	Special	Leap day	Practice on February 29.	true		(p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 1 && d.getDate() === 29; } catch { return false; } })
+246	785	easter-pi	1	Special	Pi day	Practice on March 14.	true		(p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 2 && d.getDate() === 14; } catch { return false; } })
+247	787	easter-newyear	1	Special	Resolution kept	Practice on January 1.	true		(p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getMonth() === 0 && d.getDate() === 1; } catch { return false; } })
+248	789	easter-friday-13	1	Special	Unlucky day	Practice on Friday the 13th.	true		(p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getDay() === 5 && d.getDate() === 13; } catch { return false; } })

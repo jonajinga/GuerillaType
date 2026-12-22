@@ -1,0 +1,214 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your public page",
+  description: "Turn your public page on or off, and choose what it shows. It starts on, and you can turn it off at any time.",
+  pageSlug: "you-page",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/page/" : false),
+  },
+}
+---
+{#- Editing your public page (M4 and release 23; plans/quiet.md, the
+    profiles board): one page of switches. On from the start, unless the
+    person turns it off (the owner, 23 November 2026: every feature
+    starts on, including what shows a person to others). The information button holds the whole list of what the page
+    shows; it is the same list the account service accepts (anything
+    else is dropped there), so this page cannot promise less than is
+    sent. The pins and the favorites are rows that open a picker. Wired
+    by pages/account-panel.js; the publishing is sync/publish.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="page">
+  {{ you.title("Your public page", "You", "/menu/you/", "page-help", "What your page shows", "your-public-page") }}
+
+  {{ you.signedOut("A public page belongs to an account. It starts on when you sign in, and you can turn it off here.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group" id="account-public">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="account-public-toggle-name">Public page</span>
+            <span class="switch"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+        <li id="account-public-link" hidden>
+          <a class="glist__row" id="account-public-href" href="/u/">
+            <span class="glist__label">View your page</span>
+            <span class="glist__value" data-public-path></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {#- Share (TODO 5a): the site's share sheet (share/share.js), with
+            the page's address and nothing else. -#}
+        <li id="account-public-share-row" hidden>
+          <button type="button" class="glist__row" id="account-public-share" data-share data-share-kind="profile" data-share-surface="account">
+            <span class="glist__label">Share</span>
+            <span class="glist__icon" aria-hidden="true">{% inlineSvg "share-2" %}</span>
+          </button>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="account-public-status" role="status" hidden></p>
+      {#- Signed in, with the page on the last time (or never asked: it
+          starts on), View your page and Share show from the first frame,
+          so the switches under them do not move down when the account
+          service answers (release 435; audit of December 11, 2026, F8).
+          pages/account-panel.js keeps tt:pub-on and corrects both. -#}
+      <script>{% minscript %}
+(function () { try {
+  if (!document.documentElement.hasAttribute("data-signed-in") || localStorage.getItem("tt:pub-on") === "0") return;
+  var s = JSON.parse(localStorage.getItem("tt:session.v1") || "null"), h = s && s.user && s.user.handle;
+  if (typeof h !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(h)) return;
+  var path = "/u/" + h, a = document.getElementById("account-public-href"), v = a && a.querySelector("[data-public-path]");
+  if (a) a.setAttribute("href", path); if (v) v.textContent = path;
+  document.getElementById("account-public-link").hidden = false;
+  document.getElementById("account-public-share-row").hidden = false;
+} catch (e) {} })();
+{% endminscript %}</script>
+    </div>
+
+    {#- The rating's own switch (release 37; plans/boards.md, Q10): on
+        from the start since 23 November 2026, and apart from the page's switch, because it
+        also puts you on the Rating page's list. Wired by
+        pages/rating-switch.js (PUT /rating/public). -#}
+    <div class="glist__group" id="account-rating">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="account-rating-toggle-name">Show my rating</span>
+            <span class="switch"><input type="checkbox" id="account-rating-toggle" aria-labelledby="account-rating-toggle-name" aria-describedby="account-rating-note" checked disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="account-rating-note">Shows your rating on the Rating page and your public page.</p>
+      <p class="glist__footnote" id="account-rating-status" role="status" hidden></p>
+    </div>
+
+    {#- Season honors' own switch (release 270; plans/coins.md, C2): on
+        from the start, as every switch is, and apart from the page's,
+        since the account service reads it itself. Wired by
+        pages/honors-switch.js (PUT /honors/public). -#}
+    <div class="glist__group" id="account-honors">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="account-honors-toggle-name">Show my season honors</span>
+            <span class="switch"><input type="checkbox" id="account-honors-toggle" aria-labelledby="account-honors-toggle-name" aria-describedby="account-honors-note" checked disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="account-honors-note">Shows your top three places from past seasons on your public page.</p>
+      <p class="glist__footnote" id="account-honors-status" role="status" hidden></p>
+    </div>
+
+    {#- What the page shows (release 23; engine/public-summary.js): each
+        part a switch. Shown while the page is on. -#}
+    <section class="glist__group" id="account-public-parts" aria-labelledby="account-public-parts-h" hidden>
+      <h2 class="glist__title" id="account-public-parts-h">Show on my page</h2>
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Show my best runs</span><span class="switch"><input type="checkbox" data-pub-part="records"><span class="switch__track"></span></span></label></li>
+        {#- Release 36: the speed-duration curve (Stats, Endurance) and
+            the places on the leaderboards. Every part starts on (23
+            November 2026; engine/public-summary.js, SHOW_DEFAULT). -#}
+        <li><label class="glist__row"><span class="glist__label">Show my endurance</span><span class="switch"><input type="checkbox" data-pub-part="curve"><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Show my leaderboard places</span><span class="switch"><input type="checkbox" data-pub-part="ranks"><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Show my activity</span><span class="switch"><input type="checkbox" data-pub-part="activity"><span class="switch__track"></span></span></label></li>
+        <li><label class="glist__row"><span class="glist__label">Show my achievements</span><span class="switch"><input type="checkbox" data-pub-part="achievements"><span class="switch__track"></span></span></label></li>
+        <li id="account-public-pins" hidden>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="page-pins">
+            <span class="glist__label">Pinned achievements</span>
+            <span class="glist__value" data-pins-count></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </button>
+        </li>
+        <li><label class="glist__row"><span class="glist__label">Show my favorites</span><span class="switch"><input type="checkbox" data-pub-part="favorites"><span class="switch__track"></span></span></label></li>
+        <li id="account-public-favs" hidden>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="page-favs">
+            <span class="glist__label">Favorites</span>
+            <span class="glist__value" data-favs-count></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </button>
+        </li>
+        <li><label class="glist__row"><span class="glist__label">Show my library</span><span class="switch"><input type="checkbox" data-pub-part="library"><span class="switch__track"></span></span></label></li>
+        {#- Your quarters (plans/quarters.md, Q2b; quarters board 1,
+            decision 11): the room, with its trophy shelf and library
+            shelf, on from the start as every part is. Put away on
+            December 20, 2026 (site.quarters.shown): the switch is in only
+            while the room is shown; what the person chose stays kept
+            (account-panel.js, saveParts). -#}
+        {%- if site.quarters.on %}
+        <li><label class="glist__row"><span class="glist__label">Show my room</span><span class="switch"><input type="checkbox" data-pub-part="quarters"><span class="switch__track"></span></span></label></li>
+        {%- endif %}
+        {#- Your keyboard (release 303, WQ6; plans/keyboards.md): the one on
+            the desk, on its own card (and in the room, while Your room is shown). On from the start. -#}
+        <li><label class="glist__row"><span class="glist__label">Show my keyboard</span><span class="switch"><input type="checkbox" data-pub-part="keyboard"><span class="switch__track"></span></span></label></li>
+        {#- Your service points (release 323; engine/service.js), this
+            week's and all time's, counted by the account service. On
+            from the start. -#}
+        <li><label class="glist__row"><span class="glist__label">Show my service points</span><span class="switch"><input type="checkbox" data-pub-part="service"><span class="switch__track"></span></span></label></li>
+      </ul>
+    </section>
+
+    {#- Which of this browser's profiles the page shows. -#}
+    <div class="glist__group" id="account-public-profile" hidden>
+      <ul class="glist__rows">
+        <li><div class="glist__row"><span class="glist__label">Profile shown</span><span class="glist__value" data-public-profile></span></div></li>
+        <li id="account-public-actions" hidden><button type="button" class="glist__row" id="account-public-switch"><span class="glist__label">Show this profile instead</span></button></li>
+      </ul>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="page-pins" aria-labelledby="page-pins-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="page-pins-title">Pinned achievements</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">First</span><select data-pub-pin="0"></select></label>
+            <label class="glist__row"><span class="glist__label">Second</span><select data-pub-pin="1"></select></label>
+            <label class="glist__row"><span class="glist__label">Third</span><select data-pub-pin="2"></select></label>
+          </div>
+          <p class="glist__footnote">Up to three, shown first on your page.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="page-favs" aria-labelledby="page-favs-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="page-favs-title">Favorites</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <label class="glist__row"><span class="glist__label">Book</span><select data-pub-fav="book"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">{{ settingsCopy.label("set-layout", "plain") | safe }}</span><select data-pub-fav="layout"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Language</span><select data-pub-fav="lang"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Test modifier</span><select data-pub-fav="mod0"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Second test modifier</span><select data-pub-fav="mod1"><option value="">None</option></select></label>
+          <label class="glist__row"><span class="glist__label">Third test modifier</span><select data-pub-fav="mod2"><option value="">None</option></select></label>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="/assets/js/pages/rating-switch.js?v={{ cssVersion }}"></script>
+  <script type="module" src="/assets/js/pages/honors-switch.js?v={{ cssVersion }}"></script>
+  <script type="application/json" id="account-public-langs">{{ uLangNames | dump | safe }}</script>
+
+  {{ you.help("page-help", "What your page shows", [
+    ["Always", "Your codename, the date your account was made, any badges, your picture unless you chose No picture, your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself."],
+    ["Your choice", "Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + ("your places on the leaderboards, and your room" if site.quarters.on else "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off."],
+    ["Rating", "Your rating and tier for the season, while Show my rating is on."],
+    ["Season honors", "Each time you finished in the top three of a ranked board's season, while Show my season honors is on."],
+    ["Starts on", "Your page starts on when you sign in, with every part on. Turn off Public page to delete it; it stays off, on every device, until you turn it on again."],
+    ["Never", "A profile name, an email address, or text you typed."],
+    ["Labeled", "Numbers from this browser are marked as recorded here, not verified."],
+    ["Off", "Turning the page off deletes it at once."]
+  ], "account-public-what", "your-public-page") }}
+</div>

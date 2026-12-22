@@ -1,0 +1,22 @@
+  {# Modifiers (plans/options.md, section 2; plans/quiet.md, S6): the
+     picker of the test's modifiers, one press from the test, as Test
+     rules is. It is the picker Settings has under Typing test (partials/
+     mods-picker.njk), and its switches write the profile fields that one
+     writes (pages/practice-mods.js), so the two cannot disagree. Turning
+     one on that cannot go with another turns that one off and says so
+     in the line under the search. A change starts the test again, with
+     new words when the words change. The word list and layout choices
+     are filled in by the script when the dialog first opens, from the
+     word list picker above and the layout registry, so the page does
+     not carry four more copies of each list. The shared dialog's
+     classes draw it, as Test rules. #}
+  <dialog class="dialog rules-dialog mods-dialog" id="tt-mods-dialog" aria-labelledby="tt-mods-title" aria-describedby="tt-mods-now">
+    <div class="dialog__head rules-dialog__top">
+      <h2 class="dialog__title rules-dialog__title" id="tt-mods-title">Modifiers</h2>
+      <button type="button" class="dialog__close rules-dialog__close" id="tt-mods-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="dialog__body rules-dialog__body" id="tt-mods-form" method="dialog" novalidate>
+      {%- set modsWhere = "test" %}
+      {% include "partials/mods-picker.njk" %}
+    </form>
+  </dialog>

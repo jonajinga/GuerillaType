@@ -1,0 +1,22 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Feedback",
+  description: "A post on Feedback.",
+  pageSlug: "board-post",
+  permalink: "/board/404.html",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  eleventyImport: { collections: ["whatsNew"] },
+}
+---
+{#- A post newer than the build (release 47, 47.5 A). Pages answers an
+    address under /board/ that has no page of its own with the nearest
+    404.html, this one, so /board/<n>/ works from the moment the owner
+    publishes: pages/board-post.js reads the number from the address and
+    asks the account service for the post. With no such post, or none
+    to be had, the page says so. -#}
+{% set post = null %}
+{% set entryTitles = collections.whatsNew | boardEntryMap %}
+{% include "partials/board/post.njk" %}

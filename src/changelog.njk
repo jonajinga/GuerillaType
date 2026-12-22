@@ -1,0 +1,73 @@
+---
+layout: layouts/base.njk
+title: "What's new"
+description: "Every change to GuerillaType that you would notice, newest first, with filters and a feed to follow it."
+permalink: /changelog/
+feed: { url: "/changelog/feed.xml", title: "What's new at GuerillaType" }
+eleventyImport:
+  collections: ["whatsNew"]
+---
+{# What's new (release 42, plans/board.md; the owner's decisions of
+   15 November 2026: the page is What's new, at /changelog/, with one
+   Filter button that opens a sheet, and no "New" mark on its link).
+
+   One entry per release, from src/changelog/ (the collection whatsNew,
+   eleventy.config.js), newest first. Each is a row of the shared list
+   controls (partials/list-controls.njk): the date, the title, its lines,
+   each with New, Better or Fixed before it, and its labels
+   (src/_data/changeLabels.js). Filters, one level down in the shared sheet,
+   choose a label and a kind; with no script the list is whole. An entry
+   about something only the build with accounts has is not in the other
+   build at all. scripts/check-changelog.mjs holds the entries to their
+   rules, and this page and its feed to theirs. #}
+{#- The page's name is The Wire since 22 November 2026 (the owner:
+    "whats new is now The Wire"); its address, its files and the
+    collection keep the old name. -#}
+{% import "partials/list-controls.njk" as lc %}
+{% set entries = collections.whatsNew %}
+<header class="page-title ap-title lc-head">
+  <h1 class="page-title__heading">What's new</h1>
+  <div class="page-title__actions"><a class="btn btn--icon" href="/changelog/feed.xml" id="changelog-feed" aria-label="Follow by RSS" data-tip="Follow by RSS">{% inlineSvg "rss" %}</a></div>
+  {#- One line under the title (the tooltip rule of 9 December 2026); the
+      Battle Plans, which this line links, bring ideas to the Assembly. -#}
+  <p class="page-title__lede">Every change you would notice, newest first. What comes next is in the <a href="/roadmap/">roadmap</a>.</p>
+  {%- if support.on %}
+  <p class="page-title__lede gift-line">{{ support.words.LINES.changelog.text }} <a href="/support/" data-gift-link="changelog">{{ support.words.LINES.changelog.link }}</a></p>
+  {%- endif %}
+</header>
+{% set labelOpts = entries | whatsNewLabelOptions %}
+{% set kindOpts = entries | whatsNewKindOptions %}
+{% set cfg = { key: "changelog", one: "change", many: "changes", search: "Search What's new", placeholder: "Search changes", searchId: "changelog-search", countId: "changelog-count", total: entries.length,
+  filters: [
+    { key: "label", label: "Label", all: "Every label", options: labelOpts },
+    { key: "kind", label: "New, better or fixed", all: "New, better and fixed", options: kindOpts }
+  ],
+  sorts: [["", "Newest first", 1], ["oldest", "Oldest first", 1]] } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ol class="changelog" id="changelog-list">
+  {%- for e in entries %}
+  <li class="changelog__entry{% if loop.first %} changelog__entry--lead{% endif %} lc-row" id="{{ e.fileSlug }}" data-id="{{ e.fileSlug }}"{% if e.data.release %} data-release="{{ e.data.release }}"{% endif %} data-date="{{ e.date | htmlDateString }}" data-f-label="{{ e.data.labels | join(' ') }}" data-f-kind="{{ e.content | whatsNewKinds }}" data-s-oldest="{{ e.data.order }}">
+    <div class="lib-item__main">
+      <p class="changelog__date"><time datetime="{{ e.date | htmlDateString }}">{{ e.date | readableDate }}</time></p>
+      <h2 class="changelog__title">{{ e.data.title }}</h2>
+      {{ e.content | whatsNewLines | safe }}
+      <p class="changelog__labels"><span class="visually-hidden">Labels: </span>{% for l in e.data.labels %}<span class="changelog__tag">{{ l | labelName }}</span>{% endfor %}</p>
+    </div>
+  </li>
+  {%- endfor %}
+</ol>
+{{ lc.tail(cfg) }}
+</div>
+{%- if support.on %}
+<p class="gift-campaign" data-gift-campaign hidden>{{ support.words.LINES.campaign.text }} <a href="/support/" data-gift-link="changelog-campaign">{{ support.words.LINES.campaign.link }}</a></p>
+{%- endif %}
+
+<script type="module">
+  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
+  mountListControls({
+    root: document.querySelector('[data-lc="changelog"]'),
+    results: document.querySelector("[data-lc-results]"),
+  });
+</script>

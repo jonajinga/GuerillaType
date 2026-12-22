@@ -1,0 +1,10 @@
+---
+permalink: /data/rhymes.json
+eleventyExcludeFromCollections: true
+---
+{#- The list of rhymes for the site search (assets/js/search.js): each
+    rhyme's id, title, writer, year and first line, never its words or a
+    riddle's answer, which are in /data/rhymes/<n>.json. -#}
+{%- set rows = [] -%}
+{%- for s in rhymes -%}{%- set rows = (rows.push({ id: s.id, title: s.title, writer: s.writer, year: s.year, first: s.first }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

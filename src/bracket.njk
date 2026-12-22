@@ -1,0 +1,72 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Bracket",
+  description: "An elimination bracket of duels inside a camp. Only the camp sees it.",
+  pageSlug: "bracket",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/bracket/" : false),
+  },
+}
+---
+{#- A bracket (release 68; plans/social.md, section 6, 68, and
+    plans/boards.md, "Release 68, brackets and relays"), as drawn on the
+    tier 10 board: one group's bracket, at /bracket/?g=<group id>,
+    opened from the Bracket row of that group on Groups, whose name the
+    way back takes once it is known. Compete's panel is full, so there is
+    no menu row. The round and when it ends; each round's duels, who
+    played whom and who went through; Type your duel while yours is open
+    (/practice/?bracket=<duel id>, pages/duel-run.js); Leave the bracket;
+    and for the group's maker when none is under way, Start a bracket,
+    with the handicap off until they turn it on (68.4 A). Without a
+    group in the address, a row for each group you are in. Built only
+    with accounts, asked for only signed in, and wired by
+    pages/bracket-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="bracket">
+  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works", "camp-races-brackets-and-relays") }}
+
+  {{ you.signedOut("A bracket is played between accounts, so the site knows who typed what.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <p class="glist__footnote" id="bracket-when" hidden></p>
+
+    <div id="bracket-list" aria-busy="true"></div>
+
+    {#- Your duel, while it is open. -#}
+    <div class="glist__group" id="bracket-type-group" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" id="bracket-type" href="/practice/"><span class="glist__label">Type your duel</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      </div>
+    </div>
+
+    <div class="glist__group" id="bracket-leave-group" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="bracket-leave"><span class="glist__label">Leave the bracket</span></button>
+      </div>
+      <p class="glist__footnote">The bracket moves on only when a duel is finished. If you leave, your opponent goes through.</p>
+    </div>
+
+    {#- The maker, when no bracket is under way. -#}
+    <div class="glist__group" id="bracket-start-group" hidden>
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Handicap</span><span class="switch"><input type="checkbox" id="bracket-handicap"><span class="switch__track"></span></span></label></li>
+        <li><button type="button" class="glist__row" id="bracket-start"><span class="glist__label">Start a bracket</span></button></li>
+      </ul>
+      <p class="glist__footnote">Everyone in the camp is drawn into the bracket at random. With the handicap on, each of you is scored against your own average.</p>
+    </div>
+
+    <p class="glist__footnote" id="bracket-status" role="status" hidden></p>
+  </div>
+
+  {{ you.help("bracket-help", "How a bracket works", [
+    ["Starting", "The person who made a camp starts a bracket, and everyone in the camp is drawn into it at random."],
+    ["A duel", "Each duel is 25 common words, typed once by each of you."],
+    ["A round", "A round lasts three days, and your inbox tells you when your duel opens. If only one of you types it in time, that one goes through."],
+    ["The handicap", "If the person who made the camp turns it on, whoever beats their own average by more goes through."],
+    ["Leaving", "Anyone can leave, and their opponent goes through."],
+    ["Private", "Only the people in the camp see the bracket."]
+  ], "", "camp-races-brackets-and-relays") }}
+</div>

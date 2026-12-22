@@ -1,0 +1,12 @@
+---
+layout: layouts/base.njk
+permalink: /practice/boss/
+title: "Boss Battle: type to defeat the boss"
+description: "Five bosses in a row, each tougher than the last. Type each word before the boss strikes, and keep your three hearts."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-boss
+gameId: boss
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/boss-boot.js?v={{ cssVersion }}"></script>

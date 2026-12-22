@@ -1,0 +1,16 @@
+{
+  "id": "example-keyworks-basecamp",
+  "name": "Basecamp tenkeyless",
+  "maker": { "name": "Example Keyworks", "plate": { "text": "Example Keyworks", "color": "#CFA032", "ink": "#3B2C05" } },
+  "form": "tkl",
+  "case": { "shape": "g", "color": "#55602F", "glow": "green" },
+  "keycaps": { "alphas": "#E8DDBF", "mods": "#B5A574", "accent": "#C8372D", "space": "#B5A574", "legend": "#2F3318", "accentLegend": "#F8F2E6", "rows": { "2": "#DCCB9C" }, "keys": { "_space": "#6E7D2C" } },
+  "legend": { "font": "Inter 600", "size": "medium", "position": "center", "shifted": false },
+  "artisan": { "shape": "leaf" },
+  "feel": "tactile",
+  "voice": "deep",
+  "lights": { "mode": "ripple", "color": "amber", "brightness": "medium", "speed": "medium" },
+  "grade": "rare",
+  "price": 150,
+  "sale": { "from": "2027-01-04" }
+}

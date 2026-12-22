@@ -1,0 +1,691 @@
+{
+  "slug": "the-duchess-of-malfi-act-4-scene-2",
+  "kind": "play",
+  "title": "The Duchess of Malfi, Act IV, Scene II",
+  "play": "The Duchess of Malfi",
+  "scene": "Act IV, Scene II",
+  "author": "John Webster",
+  "year": "1623",
+  "yearNum": 1623,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "the-duchess-of-malfi",
+  "sourceTitle": "The Duchess of Malfi",
+  "sourceRef": "Standard Ebooks, john-webster_the-duchess-of-malfi, text/act-4.xhtml#scene-4-2, commit 891508f2fe1a",
+  "sourceUrl": "https://standardebooks.org/ebooks/john-webster/the-duchess-of-malfi",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-01-09",
+  "home": "/plays/the-duchess-of-malfi-act-4-scene-2/",
+  "wordCount": 3068,
+  "chapterCount": 1,
+  "paragraphCount": 160,
+  "charCount": 16954,
+  "speakers": [
+    "BOSALA",
+    "BOSOLA",
+    "CARIOLA",
+    "DUCHESS",
+    "FERDINAND",
+    "FIRST EXECUTIONER",
+    "FIRST MADMAN",
+    "FOURTH MADMAN",
+    "SECOND MADMAN",
+    "SERVANT",
+    "THIRD MADMAN"
+  ],
+  "check": {
+    "sourceWords": 3053,
+    "bookWords": 3053,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "19f75cdd05e44a8b"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Another room in the lodging of the Duchess."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Duchess and Cariola.]"
+        },
+        {
+          "id": "p2",
+          "text": "DUCHESS. What hideous noise was that?"
+        },
+        {
+          "id": "p3",
+          "text": "CARIOLA. ’Tis the wild consort\nOf madmen, lady, which your tyrant brother\nHath plac’d about your lodging. This tyranny,\nI think, was never practis’d till this hour."
+        },
+        {
+          "id": "p4",
+          "text": "DUCHESS. Indeed, I thank him. Nothing but noise and folly\nCan keep me in my right wits; whereas reason\nAnd silence make me stark mad. Sit down;\nDiscourse to me some dismal tragedy."
+        },
+        {
+          "id": "p5",
+          "text": "CARIOLA. O, ’twill increase your melancholy!"
+        },
+        {
+          "id": "p6",
+          "text": "DUCHESS. Thou art deceiv’d:\nTo hear of greater grief would lessen mine.\nThis is a prison?"
+        },
+        {
+          "id": "p7",
+          "text": "CARIOLA. Yes, but you shall live\nTo shake this durance off."
+        },
+        {
+          "id": "p8",
+          "text": "DUCHESS. Thou art a fool:\nThe robin-red-breast and the nightingale\nNever live long in cages."
+        },
+        {
+          "id": "p9",
+          "text": "CARIOLA. Pray, dry your eyes.\nWhat think you of, madam?"
+        },
+        {
+          "id": "p10",
+          "text": "DUCHESS. Of nothing;\nWhen I muse thus, I sleep."
+        },
+        {
+          "id": "p11",
+          "text": "CARIOLA. Like a madman, with your eyes open?"
+        },
+        {
+          "id": "p12",
+          "text": "DUCHESS. Dost thou think we shall know one another\nIn th’ other world?"
+        },
+        {
+          "id": "p13",
+          "text": "CARIOLA. Yes, out of question."
+        },
+        {
+          "id": "p14",
+          "text": "DUCHESS. O, that it were possible we might\nBut hold some two days’ conference with the dead!\nFrom them I should learn somewhat, I am sure,\nI never shall know here. I’ll tell thee a miracle:\nI am not mad yet, to my cause of sorrow:\nTh’ heaven o’er my head seems made of molten brass,\nThe earth of flaming sulphur, yet I am not mad.\nI am acquainted with sad misery\nAs the tann’d galley-slave is with his oar;\nNecessity makes me suffer constantly,\nAnd custom makes it easy. Who do I look like now?"
+        },
+        {
+          "id": "p15",
+          "text": "CARIOLA. Like to your picture in the gallery,\nA deal of life in show, but none in practice;\nOr rather like some reverend monument\nWhose ruins are even pitied."
+        },
+        {
+          "id": "p16",
+          "text": "DUCHESS. Very proper;\nAnd Fortune seems only to have her eyesight\nTo behold my tragedy.—How now!\nWhat noise is that?"
+        },
+        {
+          "id": "p17",
+          "text": "[Enter Servant.]"
+        },
+        {
+          "id": "p18",
+          "text": "SERVANT. I am come to tell you\nYour brother hath intended you some sport.\nA great physician, when the Pope was sick\nOf a deep melancholy, presented him\nWith several sorts of madmen, which wild object\nBeing full of change and sport, forc’d him to laugh,\nAnd so the imposthume broke: the selfsame cure\nThe duke intends on you."
+        },
+        {
+          "id": "p19",
+          "text": "DUCHESS. Let them come in."
+        },
+        {
+          "id": "p20",
+          "text": "SERVANT. There’s a mad lawyer; and a secular priest;\nA doctor that hath forfeited his wits\nBy jealousy; an astrologian\nThat in his works said such a day o’ the month\nShould be the day of doom, and, failing of’t,\nRan mad; an English tailor craz’d i’ the brain\nWith the study of new fashions; a gentleman-usher"
+        },
+        {
+          "id": "p21",
+          "text": "Quite beside himself with care to keep in mind\nThe number of his lady’s salutations\nOr “How do you,” she employ’d him in each morning;\nA farmer, too, an excellent knave in grain,\nMad ’cause he was hind’red transportation:\nAnd let one broker that’s mad loose to these,\nYou’d think the devil were among them."
+        },
+        {
+          "id": "p22",
+          "text": "DUCHESS. Sit, Cariola.—Let them loose when you please,\nFor I am chain’d to endure all your tyranny."
+        },
+        {
+          "id": "p23",
+          "text": "[Enter Madmen.]"
+        },
+        {
+          "id": "p24",
+          "text": "[Here by a Madman this song is sung to a dismal kind of music.]\nO, let us howl some heavy note,\nSome deadly dogged howl,\nSounding as from the threatening throat\nOf beasts and fatal fowl!\nAs ravens, screech-owls, bulls, and bears,\nWe’ll bell, and bawl our parts,\nTill irksome noise have cloy’d your ears\nAnd corrosiv’d your hearts.\nAt last, whenas our choir wants breath,\nOur bodies being blest,\nWe’ll sing, like swans, to welcome death,\nAnd die in love and rest."
+        },
+        {
+          "id": "p25",
+          "text": "FIRST MADMAN. Doom’s-day not come yet! I’ll draw it nearer by a perspective, or make a glass that shall set all the world on fire upon an instant. I cannot sleep; my pillow is stuffed with a litter of porcupines."
+        },
+        {
+          "id": "p26",
+          "text": "SECOND MADMAN. Hell is a mere glasshouse, where the devils are continually blowing up women’s souls on hollow irons, and the fire never goes out."
+        },
+        {
+          "id": "p27",
+          "text": "FIRST MADMAN. I have skill in heraldry."
+        },
+        {
+          "id": "p28",
+          "text": "SECOND MADMAN. Hast?"
+        },
+        {
+          "id": "p29",
+          "text": "FIRST MADMAN. You do give for your crest a woodcock’s head with the brains picked out on’t; you are a very ancient gentleman."
+        },
+        {
+          "id": "p30",
+          "text": "THIRD MADMAN. Greek is turned Turk: we are only to be saved by the Helvetian translation."
+        },
+        {
+          "id": "p31",
+          "text": "FIRST MADMAN. Come on, sir, I will lay the law to you."
+        },
+        {
+          "id": "p32",
+          "text": "SECOND MADMAN. O, rather lay a corrosive: the law will eat to the bone."
+        },
+        {
+          "id": "p33",
+          "text": "THIRD MADMAN. He that drinks but to satisfy nature is damn’d."
+        },
+        {
+          "id": "p34",
+          "text": "FOURTH MADMAN. If I had my glass here, I would show a sight should make all the women here call me mad doctor."
+        },
+        {
+          "id": "p35",
+          "text": "FIRST MADMAN. What’s he? a rope-maker?"
+        },
+        {
+          "id": "p36",
+          "text": "SECOND MADMAN. No, no, no, a snuffling knave that, while he shows the tombs, will have his hand in a wench’s placket."
+        },
+        {
+          "id": "p37",
+          "text": "THIRD MADMAN. Woe to the caroche that brought home my wife from the masque at three o’clock in the morning! It had a large featherbed in it."
+        },
+        {
+          "id": "p38",
+          "text": "FOURTH MADMAN. I have pared the devil’s nails forty times, roasted them in raven’s eggs, and cured agues with them."
+        },
+        {
+          "id": "p39",
+          "text": "THIRD MADMAN. Get me three hundred milch-bats, to make possets to procure sleep."
+        },
+        {
+          "id": "p40",
+          "text": "FOURTH MADMAN. All the college may throw their caps at me: I have made a soap-boiler costive; it was my masterpiece."
+        },
+        {
+          "id": "p41",
+          "text": "[Here the dance, consisting of Eight Madmen, with music answerable thereunto; after which, Bosala, like an old man, enters.]"
+        },
+        {
+          "id": "p42",
+          "text": "DUCHESS. Is he mad too?"
+        },
+        {
+          "id": "p43",
+          "text": "SERVANT. Pray, question him. I’ll leave you."
+        },
+        {
+          "id": "p44",
+          "text": "[Exeunt Servant and Madmen.]"
+        },
+        {
+          "id": "p45",
+          "text": "BOSOLA. I am come to make thy tomb."
+        },
+        {
+          "id": "p46",
+          "text": "DUCHESS. Ha! my tomb!\nThou speak’st as if I lay upon my deathbed,\nGasping for breath. Dost thou perceive me sick?"
+        },
+        {
+          "id": "p47",
+          "text": "BOSALA. Yes, and the more dangerously, since thy sickness is insensible."
+        },
+        {
+          "id": "p48",
+          "text": "DUCHESS. Thou art not mad, sure: dost know me?"
+        },
+        {
+          "id": "p49",
+          "text": "BOSOLA. Yes."
+        },
+        {
+          "id": "p50",
+          "text": "DUCHESS. Who am I?"
+        },
+        {
+          "id": "p51",
+          "text": "BOSOLA. Thou art a box of wormseed, at best but a salvatory of green mummy. What’s this flesh? a little crudded milk, fantastical puff-paste. Our bodies are weaker than those paper-prisons boys use to keep flies in; more contemptible, since ours is to preserve earthworms. Didst thou ever see a lark in a cage?"
+        },
+        {
+          "id": "p52",
+          "text": "Such is the soul in the body: this world is like her little turf of grass, and the heaven o’er our heads like her looking-glass, only gives us a miserable knowledge of the small compass of our prison."
+        },
+        {
+          "id": "p53",
+          "text": "DUCHESS. Am not I thy duchess?"
+        },
+        {
+          "id": "p54",
+          "text": "BOSOLA. Thou art some great woman, sure, for riot begins to sit on thy forehead (clad in gray hairs) twenty years sooner than on a merry milkmaid’s. Thou sleepest worse than if a mouse should be forced to take up her lodging in a cat’s ear: a little infant that breeds its teeth, should it lie with thee, would cry out, as if thou wert the more unquiet bedfellow."
+        },
+        {
+          "id": "p55",
+          "text": "DUCHESS. I am Duchess of Malfi still."
+        },
+        {
+          "id": "p56",
+          "text": "BOSOLA. That makes thy sleep so broken:\nGlories, like glowworms, afar off shine bright,\nBut, look’d to near, have neither heat nor light."
+        },
+        {
+          "id": "p57",
+          "text": "DUCHESS. Thou art very plain."
+        },
+        {
+          "id": "p58",
+          "text": "BOSOLA. My trade is to flatter the dead, not the living; I am a tomb-maker."
+        },
+        {
+          "id": "p59",
+          "text": "DUCHESS. And thou comest to make my tomb?"
+        },
+        {
+          "id": "p60",
+          "text": "BOSOLA. Yes."
+        },
+        {
+          "id": "p61",
+          "text": "DUCHESS. Let me be a little merry:—of what stuff wilt thou make it?"
+        },
+        {
+          "id": "p62",
+          "text": "BOSOLA. Nay, resolve me first, of what fashion?"
+        },
+        {
+          "id": "p63",
+          "text": "DUCHESS. Why, do we grow fantastical on our deathbed? Do we affect fashion in the grave?"
+        },
+        {
+          "id": "p64",
+          "text": "BOSOLA. Most ambitiously. Princes’ images on their tombs do not lie, as they were wont, seeming to pray up to heaven; but with their hands under their cheeks, as if they died of the toothache. They are not carved with their eyes fix’d upon the stars, but as their minds were wholly bent upon the world, the selfsame way they seem to turn their faces."
+        },
+        {
+          "id": "p65",
+          "text": "DUCHESS. Let me know fully therefore the effect\nOf this thy dismal preparation,\nThis talk fit for a charnel."
+        },
+        {
+          "id": "p66",
+          "text": "BOSOLA. Now I shall:—"
+        },
+        {
+          "id": "p67",
+          "text": "[Enter Executioners, with a coffin, cords, and a bell.]"
+        },
+        {
+          "id": "p68",
+          "text": "Here is a present from your princely brothers;\nAnd may it arrive welcome, for it brings\nLast benefit, last sorrow."
+        },
+        {
+          "id": "p69",
+          "text": "DUCHESS. Let me see it:\nI have so much obedience in my blood,\nI wish it in their veins to do them good."
+        },
+        {
+          "id": "p70",
+          "text": "BOSOLA. This is your last presence-chamber."
+        },
+        {
+          "id": "p71",
+          "text": "CARIOLA. O my sweet lady!"
+        },
+        {
+          "id": "p72",
+          "text": "DUCHESS. Peace; it affrights not me."
+        },
+        {
+          "id": "p73",
+          "text": "BOSOLA. I am the common bellman\nThat usually is sent to condemn’d persons\nThe night before they suffer."
+        },
+        {
+          "id": "p74",
+          "text": "DUCHESS. Even now thou said’st\nThou wast a tomb-maker."
+        },
+        {
+          "id": "p75",
+          "text": "BOSOLA. ’Twas to bring you\nBy degrees to mortification. Listen.\nHark, now everything is still,\nThe screech-owl and the whistler shrill\nCall upon our dame aloud,\nAnd bid her quickly don her shroud!\nMuch you had of land and rent;\nYour length in clay’s now competent:\nA long war disturb’d your mind;\nHere your perfect peace is sign’d."
+        },
+        {
+          "id": "p76",
+          "text": "Of what is’t fools make such vain keeping?\nSin their conception, their birth weeping,\nTheir life a general mist of error,\nTheir death a hideous storm of terror.\nStrew your hair with powders sweet,\nDon clean linen, bathe your feet,\nAnd (the foul fiend more to check)\nA crucifix let bless your neck.\n’Tis now full tide ’tween night and day;"
+        },
+        {
+          "id": "p77",
+          "text": "End your groan, and come away."
+        },
+        {
+          "id": "p78",
+          "text": "CARIOLA. Hence, villains, tyrants, murderers! Alas!\nWhat will you do with my lady?—Call for help!"
+        },
+        {
+          "id": "p79",
+          "text": "DUCHESS. To whom? To our next neighbours? They are mad-folks."
+        },
+        {
+          "id": "p80",
+          "text": "BOSOLA. Remove that noise."
+        },
+        {
+          "id": "p81",
+          "text": "DUCHESS. Farewell, Cariola.\nIn my last will I have not much to give:\nA many hungry guests have fed upon me;\nThine will be a poor reversion."
+        },
+        {
+          "id": "p82",
+          "text": "CARIOLA. I will die with her."
+        },
+        {
+          "id": "p83",
+          "text": "DUCHESS. I pray thee, look thou giv’st my little boy\nSome syrup for his cold, and let the girl\nSay her prayers ere she sleep."
+        },
+        {
+          "id": "p84",
+          "text": "[Cariola is forced out by the Executioners.]"
+        },
+        {
+          "id": "p85",
+          "text": "Now what you please:\nWhat death?"
+        },
+        {
+          "id": "p86",
+          "text": "BOSOLA. Strangling; here are your executioners."
+        },
+        {
+          "id": "p87",
+          "text": "DUCHESS. I forgive them:\nThe apoplexy, catarrh, or cough o’ th’ lungs,\nWould do as much as they do."
+        },
+        {
+          "id": "p88",
+          "text": "BOSOLA. Doth not death fright you?"
+        },
+        {
+          "id": "p89",
+          "text": "DUCHESS. Who would be afraid on’t,\nKnowing to meet such excellent company\nIn th’ other world?"
+        },
+        {
+          "id": "p90",
+          "text": "BOSOLA. Yet, methinks,\nThe manner of your death should much afflict you:\nThis cord should terrify you."
+        },
+        {
+          "id": "p91",
+          "text": "DUCHESS. Not a whit:\nWhat would it pleasure me to have my throat cut\nWith diamonds? or to be smothered\nWith cassia? or to be shot to death with pearls?\nI know death hath ten thousand several doors\nFor men to take their exits; and ’tis found\nThey go on such strange geometrical hinges,"
+        },
+        {
+          "id": "p92",
+          "text": "You may open them both ways: any way, for heaven-sake,\nSo I were out of your whispering. Tell my brothers\nThat I perceive death, now I am well awake,\nBest gift is they can give or I can take.\nI would fain put off my last woman’s-fault,\nI’d not be tedious to you."
+        },
+        {
+          "id": "p93",
+          "text": "FIRST EXECUTIONER. We are ready."
+        },
+        {
+          "id": "p94",
+          "text": "DUCHESS. Dispose my breath how please you; but my body\nBestow upon my women, will you?"
+        },
+        {
+          "id": "p95",
+          "text": "FIRST EXECUTIONER. Yes."
+        },
+        {
+          "id": "p96",
+          "text": "DUCHESS. Pull, and pull strongly, for your able strength\nMust pull down heaven upon me:—\nYet stay; heaven-gates are not so highly arch’d\nAs princes’ palaces; they that enter there\nMust go upon their knees. [Kneels.]—Come, violent death,\nServe for mandragora to make me sleep!—\nGo tell my brothers, when I am laid out,\nThey then may feed in quiet."
+        },
+        {
+          "id": "p97",
+          "text": "[They strangle her.]"
+        },
+        {
+          "id": "p98",
+          "text": "BOSOLA. Where’s the waiting-woman?\nFetch her: some other strangle the children."
+        },
+        {
+          "id": "p99",
+          "text": "[Enter Cariola.]"
+        },
+        {
+          "id": "p100",
+          "text": "Look you, there sleeps your mistress."
+        },
+        {
+          "id": "p101",
+          "text": "CARIOLA. O, you are damn’d\nPerpetually for this! My turn is next;\nIs’t not so ordered?"
+        },
+        {
+          "id": "p102",
+          "text": "BOSOLA. Yes, and I am glad\nYou are so well prepar’d for’t."
+        },
+        {
+          "id": "p103",
+          "text": "CARIOLA. You are deceiv’d, sir,\nI am not prepar’d for’t, I will not die;\nI will first come to my answer, and know\nHow I have offended."
+        },
+        {
+          "id": "p104",
+          "text": "BOSOLA. Come, despatch her.—\nYou kept her counsel; now you shall keep ours."
+        },
+        {
+          "id": "p105",
+          "text": "CARIOLA. I will not die, I must not; I am contracted\nTo a young gentleman."
+        },
+        {
+          "id": "p106",
+          "text": "FIRST EXECUTIONER. Here’s your wedding-ring."
+        },
+        {
+          "id": "p107",
+          "text": "CARIOLA. Let me but speak with the duke. I’ll discover\nTreason to his person."
+        },
+        {
+          "id": "p108",
+          "text": "BOSOLA. Delays:—throttle her."
+        },
+        {
+          "id": "p109",
+          "text": "FIRST EXECUTIONER. She bites and scratches."
+        },
+        {
+          "id": "p110",
+          "text": "CARIOLA. If you kill me now,\nI am damn’d; I have not been at confession\nThis two years."
+        },
+        {
+          "id": "p111",
+          "text": "BOSOLA. [To Executioners.] When?"
+        },
+        {
+          "id": "p112",
+          "text": "CARIOLA. I am quick with child."
+        },
+        {
+          "id": "p113",
+          "text": "BOSOLA. Why, then,\nYour credit’s saved."
+        },
+        {
+          "id": "p114",
+          "text": "[Executioners strangle Cariola.]"
+        },
+        {
+          "id": "p115",
+          "text": "Bear her into the next room;\nLet these lie still."
+        },
+        {
+          "id": "p116",
+          "text": "[Exeunt the Executioners with the body of Cariola.]"
+        },
+        {
+          "id": "p117",
+          "text": "[Enter Ferdinand.]"
+        },
+        {
+          "id": "p118",
+          "text": "FERDINAND. Is she dead?"
+        },
+        {
+          "id": "p119",
+          "text": "BOSOLA. She is what\nYou’d have her. But here begin your pity:\n[Shows the Children strangled.]\nAlas, how have these offended?"
+        },
+        {
+          "id": "p120",
+          "text": "FERDINAND. The death\nOf young wolves is never to be pitied."
+        },
+        {
+          "id": "p121",
+          "text": "BOSOLA. Fix your eye here."
+        },
+        {
+          "id": "p122",
+          "text": "FERDINAND. Constantly."
+        },
+        {
+          "id": "p123",
+          "text": "BOSOLA. Do you not weep?\nOther sins only speak; murder shrieks out.\nThe element of water moistens the earth,\nBut blood flies upwards and bedews the heavens."
+        },
+        {
+          "id": "p124",
+          "text": "FERDINAND. Cover her face; mine eyes dazzle: she died young."
+        },
+        {
+          "id": "p125",
+          "text": "BOSOLA. I think not so; her infelicity\nSeem’d to have years too many."
+        },
+        {
+          "id": "p126",
+          "text": "FERDINAND. She and I were twins;\nAnd should I die this instant, I had liv’d\nHer time to a minute."
+        },
+        {
+          "id": "p127",
+          "text": "BOSOLA. It seems she was born first:\nYou have bloodily approv’d the ancient truth,\nThat kindred commonly do worse agree\nThan remote strangers."
+        },
+        {
+          "id": "p128",
+          "text": "FERDINAND. Let me see her face\nAgain. Why didst thou not pity her? What\nAn excellent honest man mightst thou have been,\nIf thou hadst borne her to some sanctuary!\nOr, bold in a good cause, oppos’d thyself,\nWith thy advanced sword above thy head,\nBetween her innocence and my revenge!\nI bade thee, when I was distracted of my wits,\nGo kill my dearest friend, and thou hast done’t.\nFor let me but examine well the cause:"
+        },
+        {
+          "id": "p129",
+          "text": "What was the meanness of her match to me?\nOnly I must confess I had a hope,\nHad she continu’d widow, to have gain’d\nAn infinite mass of treasure by her death:\nAnd that was the main cause—her marriage,\nThat drew a stream of gall quite through my heart.\nFor thee, as we observe in tragedies\nThat a good actor many times is curs’d\nFor playing a villain’s part, I hate thee for’t,\nAnd, for my sake, say, thou hast done much ill well."
+        },
+        {
+          "id": "p130",
+          "text": "BOSOLA. Let me quicken your memory, for I perceive\nYou are falling into ingratitude: I challenge\nThe reward due to my service."
+        },
+        {
+          "id": "p131",
+          "text": "FERDINAND. I’ll tell thee\nWhat I’ll give thee."
+        },
+        {
+          "id": "p132",
+          "text": "BOSOLA. Do."
+        },
+        {
+          "id": "p133",
+          "text": "FERDINAND. I’ll give thee a pardon\nFor this murder."
+        },
+        {
+          "id": "p134",
+          "text": "BOSOLA. Ha!"
+        },
+        {
+          "id": "p135",
+          "text": "FERDINAND. Yes, and ’tis\nThe largest bounty I can study to do thee.\nBy what authority didst thou execute\nThis bloody sentence?"
+        },
+        {
+          "id": "p136",
+          "text": "BOSOLA. By yours."
+        },
+        {
+          "id": "p137",
+          "text": "FERDINAND. Mine! was I her judge?\nDid any ceremonial form of law\nDoom her to not-being? Did a complete jury\nDeliver her conviction up i’ the court?\nWhere shalt thou find this judgment register’d,\nUnless in hell? See, like a bloody fool,\nThou ’st forfeited thy life, and thou shalt die for’t."
+        },
+        {
+          "id": "p138",
+          "text": "BOSOLA. The office of justice is perverted quite\nWhen one thief hangs another. Who shall dare\nTo reveal this?"
+        },
+        {
+          "id": "p139",
+          "text": "FERDINAND. O, I’ll tell thee;\nThe wolf shall find her grave, and scrape it up,\nNot to devour the corpse, but to discover\nThe horrid murder."
+        },
+        {
+          "id": "p140",
+          "text": "BOSOLA. You, not I, shall quake for’t."
+        },
+        {
+          "id": "p141",
+          "text": "FERDINAND. Leave me."
+        },
+        {
+          "id": "p142",
+          "text": "BOSOLA. I will first receive my pension."
+        },
+        {
+          "id": "p143",
+          "text": "FERDINAND. You are a villain."
+        },
+        {
+          "id": "p144",
+          "text": "BOSOLA. When your ingratitude\nIs judge, I am so."
+        },
+        {
+          "id": "p145",
+          "text": "FERDINAND. O horror,\nThat not the fear of him which binds the devils\nCan prescribe man obedience!—\nNever look upon me more."
+        },
+        {
+          "id": "p146",
+          "text": "BOSOLA. Why, fare thee well.\nYour brother and yourself are worthy men!\nYou have a pair of hearts are hollow graves,\nRotten, and rotting others; and your vengeance,\nLike two chain’d-bullets, still goes arm in arm:\nYou may be brothers; for treason, like the plague,\nDoth take much in a blood. I stand like one\nThat long hath ta’en a sweet and golden dream:\nI am angry with myself, now that I wake."
+        },
+        {
+          "id": "p147",
+          "text": "FERDINAND. Get thee into some unknown part o’ the world,\nThat I may never see thee."
+        },
+        {
+          "id": "p148",
+          "text": "BOSOLA. Let me know\nWherefore I should be thus neglected. Sir,\nI serv’d your tyranny, and rather strove\nTo satisfy yourself than all the world:\nAnd though I loath’d the evil, yet I lov’d\nYou that did counsel it; and rather sought\nTo appear a true servant than an honest man."
+        },
+        {
+          "id": "p149",
+          "text": "FERDINAND. I’ll go hunt the badger by owl-light:\n’Tis a deed of darkness."
+        },
+        {
+          "id": "p150",
+          "text": "[Exit.]"
+        },
+        {
+          "id": "p151",
+          "text": "BOSOLA. He’s much distracted. Off, my painted honour!\nWhile with vain hopes our faculties we tire,\nWe seem to sweat in ice and freeze in fire.\nWhat would I do, were this to do again?\nI would not change my peace of conscience\nFor all the wealth of Europe.—She stirs; here’s life:—\nReturn, fair soul, from darkness, and lead mine"
+        },
+        {
+          "id": "p152",
+          "text": "Out of this sensible hell:—she’s warm, she breathes:—\nUpon thy pale lips I will melt my heart,\nTo store them with fresh colour.—Who’s there?\nSome cordial drink!—Alas! I dare not call:\nSo pity would destroy pity.—Her eye opes,\nAnd heaven in it seems to ope, that late was shut,\nTo take me up to mercy."
+        },
+        {
+          "id": "p153",
+          "text": "DUCHESS. Antonio!"
+        },
+        {
+          "id": "p154",
+          "text": "BOSOLA. Yes, madam, he is living;\nThe dead bodies you saw were but feign’d statues.\nHe’s reconcil’d to your brothers; the Pope hath wrought\nThe atonement."
+        },
+        {
+          "id": "p155",
+          "text": "DUCHESS. Mercy! [Dies.]"
+        },
+        {
+          "id": "p156",
+          "text": "BOSOLA. O, she’s gone again! there the cords of life broke.\nO sacred innocence, that sweetly sleeps\nOn turtles’ feathers, whilst a guilty conscience\nIs a black register wherein is writ\nAll our good deeds and bad, a perspective\nThat shows us hell! That we cannot be suffer’d\nTo do good when we have a mind to it!\nThis is manly sorrow;\nThese tears, I am very certain, never grew\nIn my mother’s milk. My estate is sunk"
+        },
+        {
+          "id": "p157",
+          "text": "Below the degree of fear: where were\nThese penitent fountains while she was living?\nO, they were frozen up! Here is a sight\nAs direful to my soul as is the sword\nUnto a wretch hath slain his father.\nCome, I’ll bear thee hence,\nAnd execute thy last will; that’s deliver\nThy body to the reverend dispose\nOf some good women: that the cruel tyrant\nShall not deny me. Then I’ll post to Milan,\nWhere somewhat I will speedily enact"
+        },
+        {
+          "id": "p158",
+          "text": "Worth my dejection."
+        },
+        {
+          "id": "p159",
+          "text": "[Exit with the body.]"
+        }
+      ]
+    }
+  ]
+}

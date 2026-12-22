@@ -1,0 +1,98 @@
+---
+layout: layouts/base.njk
+title: "Most improved"
+description: "A weekly board of the largest gains over each typist's own speed in the four weeks before, from ranked runs the server replayed."
+pageSlug: most-improved
+---
+{#
+  Most improved (release 54; plans/social.md, section 6, 54; plans/boards.md,
+  "Release 54"): Compete's Most improved row opens this page (54.3 A).
+  Built only with accounts (most-improved.11tydata.js), and painted by
+  assets/js/pages/most-improved-boot.js from the account service
+  (GET /lb/improved), with the rules of engine/improved.js.
+
+  - The board of the test on screen: the top 20 this week by gain, in
+    percent (54.2 A, 54.5 A), handles and gains only. Filters chooses the
+    test and the language.
+  - Signed in, Your gain first, seen by you alone: your place, gain,
+    best this week and average before; or, until you have enough runs,
+    what is missing and your runs in each period (54.4 A).
+  - An account service from before release 54 does not know the board:
+    the page says plainly it is not ready, and shows nothing else.
+  How the gain is measured is in the guide, behind the information
+  button.
+#}
+<div class="lb" id="mi">
+  <header class="page-title ap-title lb__title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading">Most improved</h1>
+  </header>
+
+  <div class="lb__head" id="mi-head">
+    <div class="lb__head-main">
+      <h2 class="lb__heading" id="mi-heading">60-second test</h2>
+      <p class="lb__sub"><span>This week</span><span class="lb__reset" id="mi-reset" hidden></span></p>
+    </div>
+    <div class="lb__head-actions">
+      <button type="button" class="btn lb__filters-open" id="mi-filters-open" aria-haspopup="dialog" aria-controls="mi-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
+      <a class="info-btn" href="/guide/most-improved/" aria-label="How the gain is measured">{% inlineSvg "info" %}</a>
+    </div>
+  </div>
+
+  <p class="lb__status" id="mi-status" role="status">Loading the board…</p>
+
+  <div class="glist">
+    {#- Signed in: your own gain, or what is missing (54.4 A). -#}
+    {#- The Apple way (family E): your gain first and large, in a card,
+        with your place under it; then what makes it up, as rows. -#}
+    <section class="glist__group cp-hero mi-hero" id="mi-mine" aria-labelledby="mi-mine-h" hidden>
+      <h2 class="cp-hero__label" id="mi-mine-h">Your gain</h2>
+      <p class="cp-hero__big" id="mi-big" hidden></p>
+      <p class="cp-hero__line" id="mi-big-line" hidden></p>
+      <p class="cp-hero__line" id="mi-missing" hidden></p>
+      <ul class="glist__rows" id="mi-mine-rows" aria-labelledby="mi-mine-h"></ul>
+      <p class="cp-hero__action"><a class="btn btn--primary" id="mi-play" href="/ranked/">Start a ranked run</a></p>
+    </section>
+
+    <div class="glist__group" id="mi-board" hidden>
+      <h2 class="glist__title" id="mi-board-h">Top 20 this week</h2>
+      <div class="lb-findname" id="mi-find" hidden></div>
+      <ol class="glist__rows" id="mi-entries" aria-labelledby="mi-board-h"></ol>
+      <p class="glist__footnote" id="mi-empty" hidden>Nobody is on this week's board yet.</p>
+    </div>
+
+    <p class="glist__footnote" id="mi-signed-out" hidden>Your own gain needs an account. <a href="/you/account/">Sign in</a></p>
+  </div>
+</div>
+
+{# The Filters sheet: the test and its language, as on the leaderboards
+   (release 31). A change shows its board at once, and the address
+   carries it. #}
+<dialog class="sheet lc-sheet lb-filters" id="mi-filters" aria-labelledby="mi-filters-title">
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head">
+    <h2 class="sheet__title" id="mi-filters-title" tabindex="-1">Filters</h2>
+    <button type="button" class="sheet__close" aria-label="Close" data-mi-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="sheet__body lc-sheet__body">
+    <div class="lc-fields">
+      <label class="lc-field">
+        <span class="lc-field__label">Test</span>
+        <select class="lib-select" id="mi-test">
+          {%- for g in improvedTests %}
+          <optgroup label="{{ g.group }}">{% for t in g.tests %}<option value="{{ t[0] }}">{{ t[1] }}</option>{% endfor %}</optgroup>
+          {%- endfor %}
+        </select>
+      </label>
+      <label class="lc-field" id="mi-lang-field">
+        <span class="lc-field__label">Language</span>
+        <select class="lib-select" id="mi-lang">{% for l in rankedLangs %}<option value="{{ l.code }}">{{ l.name }}</option>{% endfor %}</select>
+      </label>
+    </div>
+  </div>
+  <div class="lc-sheet__foot">
+    <button type="button" class="btn btn--primary" data-mi-close>Show the board</button>
+  </div>
+</dialog>
+
+<script type="module" src="/assets/js/pages/most-improved-boot.js?v={{ cssVersion }}"></script>

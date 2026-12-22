@@ -1,0 +1,120 @@
+---
+layout: layouts/base.njk
+title: "Dictionary"
+description: "Webster's Revised Unabridged Dictionary of 1913, A to Z: read the entries, keep favorites, and type any one of them."
+permalink: /library/dictionary/
+pageSlug: library-dictionary
+---
+{#- The dictionary, A to Z (release 214, plans/dictionary.md, D1; the
+    whole dictionary since release 236): every sense Dictionary mode uses,
+    in order, a page of about 32 KB at a time from the alphabetical files
+    lib/dictionary-az.js writes. The first screen of A's first page is in the HTML;
+    pages/dictionary-page.js loads the rest as the reader nears the end,
+    or on Show more, keeps the address on the sense at the top (#lucid),
+    and draws the marks: a check once typed, a star for a favorite. An
+    entry is its headword and part of speech over its senses, numbered
+    when there are more than one, each with its own Type.
+
+    An entry here and an entry the script draws (entryHtml) are the same
+    markup: change both. A sense's element id is "e-" and its id, since
+    an id ("main", "search") may be a page element's own. -#}
+{% import "partials/apple.njk" as apple %}
+{% set az = dictionaryAz %}
+{% macro row(g, x) -%}
+{%- set of = ("w-" + g.e + " n-" + x.id) if x.n else ("w-" + g.e) -%}
+<li class="lib-item dict-row" id="e-{{ x.id }}" data-id="{{ x.id }}">
+  <div class="lib-item__main">
+    <p class="lib-item__line dict-row__d">{% if x.n %}<span class="dict-row__n" id="n-{{ x.id }}">{{ x.n }}.</span> {% endif %}{{ x.d }}</p>
+  </div>
+  <span class="lib-item__marks"></span>
+  <button type="button" class="dict-row__fav" data-fav aria-pressed="false" aria-label="Favorite" aria-describedby="{{ of }}" data-tip="Add to your favorites">{% inlineSvg "star" %}</button>
+  <a class="btn btn--small lib-item__type" href="/practice/?mode=dictionary&amp;wid={{ x.id }}&amp;from=dictionary" aria-describedby="{{ of }}">Type</a>
+</li>
+{%- endmacro %}
+{% macro entry(g) -%}
+<li class="dict-entry" data-e="{{ g.e }}">
+  <p class="dict-row__head"><dfn class="dict-row__w" id="w-{{ g.e }}">{{ g.w }}</dfn>{% if g.p %} <span class="dict-row__p">{{ g.p }}</span>{% endif %}</p>
+  <ul class="lib-list dict-senses">
+    {%- for x in g.s %}
+    {{ row(g, x) }}
+    {%- endfor %}
+  </ul>
+</li>
+{%- endmacro %}
+<div class="dict" id="dict" data-total="{{ az.total }}">
+{{ apple.title("Dictionary", { cls: "dict__head", back: "Library", backHref: "/menu/library/", info: { label: "About the dictionary", guide: "dictionary-mode", opens: "dict-about", tip: true } }) }}
+
+{#- At the top: the entries typed of the whole, the favorites and the
+    best speed, filled by the script into room kept for them. -#}
+<dl class="dict-stats" id="dict-stats">
+  {#- "0/148,314" to see, the words for a screen reader; the best speed
+      shows once there is one (the card rules of 9 December 2026). -#}
+  <div class="dict-stats__item"><dt>Typed</dt><dd><span aria-hidden="true" id="dict-typed-short">0/{{ az.total | num }}</span><span class="visually-hidden" id="dict-typed">0 of {{ az.total | num }}</span></dd></div>
+  <div class="dict-stats__item"><dt>Favorites</dt><dd id="dict-favs">0</dd></div>
+  <div class="dict-stats__item" id="dict-best-item" hidden><dt>Best speed</dt><dd id="dict-best"></dd></div>
+</dl>
+
+{#- One line of controls: find a word, and which entries show. -#}
+<div class="dict-bar">
+  <form class="dict-find" id="dict-find" role="search" action="#">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Find a word</span>
+      <input type="search" id="dict-q" name="q" placeholder="Find a word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="40">
+    </label>
+  </form>
+  <label class="pop dict-show"><span class="pop__text" id="dict-show-text">All</span>{% inlineSvg "chevron-down" %}<select id="dict-show" aria-label="Show">
+    <option value="all">All</option>
+    <option value="fav">Favorites</option>
+    <option value="typed">Typed</option>
+    <option value="todo">Not yet</option>
+  </select></label>
+</div>
+<p class="dict-status" id="dict-status" role="status"></p>
+<p class="visually-hidden" id="dict-live" role="status"></p>
+
+<div class="dict-body">
+  {#- The A to Z index: a column at the left on a computer, each letter
+      with its count; a thin column at the right edge on a phone. A
+      letter no entry starts with is dimmed and not a link (X, before
+      release 236; none since). -#}
+  <nav class="dict-index" id="dict-index" aria-label="Letters">
+    <ol class="dict-index__list">
+      {%- for L in az.letters %}
+      <li>{% if L.count %}<a class="dict-index__a" href="#{{ L.first }}" data-letter="{{ L.l }}" data-count="{{ L.count }}" data-pages="{{ L.pages }}"><span class="dict-index__l">{{ L.L }}</span> <span class="dict-index__n">{{ L.count | num }}<span class="visually-hidden"> {{ "entry" if L.count == 1 else "entries" }}</span></span></a>{% else %}<span class="dict-index__a dict-index__a--none" data-letter="{{ L.l }}"><span class="dict-index__l">{{ L.L }}</span><span class="visually-hidden">, no entries</span></span>{% endif %}</li>
+      {%- endfor %}
+    </ol>
+  </nav>
+
+  <div class="dict-main">
+    <p class="dict-more dict-more--before" id="dict-before" hidden><button type="button" class="btn" id="dict-prev">Show earlier entries</button></p>
+    {#- While the address names an entry, the list waits, hidden, for the
+        script to draw that entry's page, so A never shows and then jumps.
+        If the script never comes, the list shows after four seconds. -#}
+    <script>(function(s){try{if(location.hash.length>1){var h=s.parentNode;h.setAttribute("data-wait","");setTimeout(function(){h.removeAttribute("data-wait")},4000)}}catch(e){}})(document.currentScript)</script>
+    <div class="dict-list" id="dict-list">
+      {%- if az.first %}
+      <section class="dict-page" data-letter="{{ az.first.l }}" data-n="0" aria-labelledby="dict-letter-{{ az.first.l }}">
+        <h2 class="dict-letter" id="dict-letter-{{ az.first.l }}">{{ az.first.L }}</h2>
+        <ul class="lib-list dict-rows" data-calm-content>
+          {%- for g in az.first.items %}
+          {{ entry(g) }}
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+    </div>
+    <p class="dict-empty" id="dict-empty" hidden></p>
+    <p class="dict-more" id="dict-after"><button type="button" class="btn" id="dict-next">Show more</button></p>
+  </div>
+</div>
+</div>
+
+{% infoSheet "dict-about", "About the dictionary", "dictionary-mode" %}
+  <dl class="you-help">
+    <div><dt>Source</dt><dd>{{ az.total | num }} entries from <cite class="work">Webster's Revised Unabridged Dictionary</cite> (1913), in the public domain, one for each sense of a word. Old senses keep the dictionary's labels, such as [Obs.] for obsolete.</dd></div>
+    <div><dt>Left out</dt><dd>Cross-references, and definitions that can't be typed, that the word filter holds back, or that the transcription broke.</dd></div>
+    <div><dt>How to use</dt><dd>Pick a letter or search for a word, then press Type on an entry. A check marks one you typed to the end at 80% accuracy or better, and the star saves it to your favorites.</dd></div>
+  </dl>
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/dictionary-page.js?v={{ cssVersion }}"></script>

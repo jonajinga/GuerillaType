@@ -1,0 +1,13 @@
+---
+release: 593
+date: 2026-12-22
+order: 621
+title: "Races and duels count toward your rating"
+labels: [compete]
+accounts: true
+---
+- New: A live race or a duel on a quote or on 50 words now counts toward your rating, under Races and duels. It earns the points any run earns, and winning earns nothing more.
+- New: Open duels and today's duel count too, and the list at the finish says Verified.
+- Better: Race now matches you by your rating, so a typist with a few good runs is not matched low, and its recordings come from people near your rating.
+- Better: Race now always races a rated text: a quote, the Weekly challenge, the Daily, or a 50-word test. Race again keeps a quote.
+- Better: After an open duel you can report the maker's run to me, and a run I remove leaves the rating too.

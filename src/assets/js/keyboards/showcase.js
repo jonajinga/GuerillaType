@@ -1,0 +1,158 @@
+/* The showcase (release K7, "The showcase"; plans/keyboards.md, "The
+   showcase"). A build drawn for somebody else's eyes, and a run typed out on
+   it. It loads only when a page asks: the public page when its build comes
+   on screen or Play is pressed, and the workbench when Play my best run is.
+   The typing page never loads it.
+
+   DRAWING. The build is the live keyboard's own drawing (viz/live-keyboard.js)
+   in a box of the page's own, so a keyboard on a public page and the one under
+   somebody's typing text are one picture: the same caps, the same lights, the
+   same press. What the visitor has chosen in Settings does not change it: the
+   build, its form, its legends and its light are the person's. The page shows
+   a still frame; a recording moves the keys only while it plays.
+
+   PLAYING. A run is a keystroke log (share/codec.js, the log the account
+   service keeps for a leaderboard run and this browser keeps for a run of its
+   own). Each key goes down and comes up on the drawing through showKey(),
+   which does what a hand's key does: the press, the light the build has, the
+   flash guard. A gap longer than a second is shortened to a second, as the
+   replay page shortens it, so a run plays in a little less than its own time.
+   The keys never leave the page: nothing is sent anywhere.
+
+   SOUND. Off until the person turns it on. The voice is the build's own: its
+   feel, the material of its case and the voice it wears, heard through the
+   site's one sound engine (engine/sounds.js previewKeyboardKey). Turning it
+   on here changes nothing the visitor has kept in Settings. */
+
+import { mountLiveKeyboard, showLiveKeyboard, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, showKey } from "../viz/live-keyboard.js";
+import { KB_LOOK_DEFAULTS } from "../viz/keyboard-geometry.js";
+import { getLayout } from "../engine/layouts.js";
+import { resolveBuild, buildLook, describeBuild } from "./build.js";
+import { cleanPublicBuild, buildOfPublic } from "./public-build.js";
+import { wornOf, partOf, PART_KINDS, PART_NAMES } from "./parts.js";
+import { skinOfValues } from "./skin.js";
+import { caseKindOf } from "./voice.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, decodeLog, fromBase64Url } from "../share/codec.js";
+
+/* The longest the player waits between two keys, in milliseconds, and how
+   long a key stays down. */
+export const GAP_MAX = 1000;
+export const HOLD_MS = 70;
+
+/* A public build, checked again here: or null. */
+export const checked = (raw) => cleanPublicBuild(raw, partOf);
+
+/* What a keyboard on the page is drawn from: { build, worn, r }. */
+export function wearOf(pub) {
+  const build = buildOfPublic(pub), worn = wornOf(build, new Set(pub.parts));
+  return { build, worn, r: resolveBuild({}, build, worn) };
+}
+
+/* Draw the build in the box the page holds (#tt-live-keyboard with its svg).
+   `layout` is the layout the person types on, when the site draws it. Still
+   unless `moving`. Resolves to the sentence a screen reader gets. */
+let run = 0;
+export async function drawBuild(pub, { layout = "qwerty", moving = false, keepStill = false } = {}) {
+  const mine = ++run;
+  const { build, worn, r } = wearOf(pub);
+  const look = { ...buildLook({}, { ...KB_LOOK_DEFAULTS, labels: "lower", keys: "numbers" }, build, worn) };
+  mountLiveKeyboard(getLayout(layout) ? layout : "qwerty", look);
+  setKeyboardBuild(r);
+  setKeyboardSize(1);
+  setKeyboardStill(keepStill || !moving);
+  const skin = await skinOfValues(worn.values);
+  if (mine === run) setKeyboardSkin(skin);
+  showLiveKeyboard(true);
+  const names = PART_KINDS.filter((k) => worn.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${partOf(worn.ids[k]).name.replace(/^[^,]+,\s*/, "").toLowerCase()}`);
+  return describeBuild(r, { parts: names });
+}
+export const setMoving = (on, keepStill) => setKeyboardStill(keepStill || !on);
+
+/* ---- sound ---- */
+let sounds = null;
+async function engine() { return (sounds ||= await import("../engine/sounds.js")); }
+/* What a key of this build sounds like: { feel, material, tone }. */
+export function heardOf(pub) {
+  const { worn, r } = wearOf(pub);
+  return { feel: r.feel, material: worn.values.case ? caseKindOf({ case: { material: worn.values.case } }) : "plastic", tone: worn.values.voice || "" };
+}
+/* Make the page ready to sound keys (a person's press has asked for it):
+   the volume they keep, or half. Nothing is written to their profile. */
+export async function readySound(volume) {
+  const s = await engine();
+  s.setSoundPrefs({ theme: "keyboard", volume: volume > 0 ? volume : 0.5, release: true, haptics: false, errorAlone: false });
+  return s;
+}
+/* A few keys, as a sample. Resolves when they are done. */
+export async function sample(pub, volume) {
+  const s = await readySound(volume), heard = heardOf(pub);
+  const word = "keyboard";
+  return new Promise((done) => {
+    let i = 0;
+    const next = () => {
+      if (i >= word.length) { done(); return; }
+      const ch = word[i++];
+      s.previewKeyboardKey(ch, heard);
+      showKey(ch, true);
+      setTimeout(() => { s.previewKeyboardKey(ch, heard, true); showKey(ch, false); setTimeout(next, 90); }, HOLD_MS);
+    };
+    next();
+  });
+}
+
+/* ---- the log ---- */
+/* Entries ([character, milliseconds] and the marks) from a proof's log
+   (base64url of the log's bytes), or [] when it cannot be read. */
+export function entriesOfProof(log) {
+  try { return decodeLog(fromBase64Url(String(log || ""))).entries || []; } catch { return []; }
+}
+
+/* What the text on the page reads after this entry: the characters typed so
+   far, with backspaces taking them back. */
+export function typedAfter(text, ch) {
+  if (ch === MARK_BACKSPACE) return text.slice(0, -1);
+  if (ch === MARK_WORD_BACKSPACE) return text.replace(/\S*\s*$/, "");
+  if (ch === MARK_PAUSE || ch === MARK_END || ch === MARK_SKIP || typeof ch !== "string") return text;
+  return text + ch;
+}
+
+/* Play the log on the drawing. `o`: sound ({ heard, s } or null), speed (1),
+   onText (the text so far), onEnd. Returns { stop(), playing() }. */
+export function play(entries, o = {}) {
+  const speed = o.speed > 0 ? o.speed : 1;
+  let i = 0, text = "", timer = 0, over = false;
+  const down = new Map();
+  const finish = (done) => {
+    if (over) return;
+    over = true;
+    clearTimeout(timer);
+    for (const [k, t] of down) { clearTimeout(t); showKey(k, false); }
+    down.clear();
+    if (o.onEnd) o.onEnd(done);
+  };
+  const act = (ch) => {
+    if (ch === MARK_END) { finish(true); return false; }
+    text = typedAfter(text, ch);
+    if (o.onText) o.onText(text);
+    const key = ch === MARK_BACKSPACE || ch === MARK_WORD_BACKSPACE ? "Backspace" : ch === "\n" ? "Enter" : ch;
+    if (typeof key !== "string" || !key || ch === MARK_PAUSE || ch === MARK_SKIP) return true;
+    if (down.has(key)) { clearTimeout(down.get(key)); showKey(key, false); }
+    showKey(key, true);
+    if (o.sound) o.sound.s.previewKeyboardKey(key, o.sound.heard);
+    down.set(key, setTimeout(() => {
+      down.delete(key);
+      showKey(key, false);
+      if (o.sound) o.sound.s.previewKeyboardKey(key, o.sound.heard, true);
+    }, HOLD_MS));
+    return true;
+  };
+  const step = () => {
+    if (over) return;
+    if (i >= entries.length) { finish(true); return; }
+    const e = entries[i++];
+    const wait = Math.min(Math.max(0, Number(e[1]) || 0), GAP_MAX) / speed;
+    timer = setTimeout(() => { if (act(e[0])) step(); }, wait);
+  };
+  step();
+  return { stop: () => finish(false), playing: () => !over };
+}

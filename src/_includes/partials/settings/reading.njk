@@ -1,0 +1,29 @@
+{# ═══════════════════════════ Reading ═══════════════════════════ #}
+{#- The reader (reader/reader.js) and highlights (highlights/*.js), after
+    Look as the owner asked (7 November 2026). pages/settings-reading.js
+    wires it. The reader's text size and Zen are kept on this device, as
+    the typing text's size is; the highlights setting is the profile's. -#}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="reading" aria-labelledby="reading-title" data-keywords="reader read book highlights notes zen swipe">
+<header class="settings-section__head">
+  <h2 id="reading-title" tabindex="-1">{{ settingsCopy.title("reading") | safe }}</h2>
+</header>
+
+  {{ row.group("reader-settings") }}
+    {{ row.select("pref-readerSize", { selected: "3" }) }}
+    {{ row.select("pref-readingFont", { selected: "test" }) }}
+    {{ row.select("pref-readerWidth", { selected: "medium" }) }}
+    {{ row.toggle("pref-readerZen") }}
+    {{ row.toggle("pref-swipePages", { checked: true }) }}
+  {{ row.endgroup("reader-settings") }}
+
+  {{ row.group("highlight-settings") }}
+    {#- The four styles as they look in the theme in use. -#}
+    <div class="settings__row glist__row settings__row--block" data-kind="custom">
+      <p class="hl-preview" id="hl-style-preview"><span class="hl-swatch hl-swatch--1">It was the best of times,</span> <span class="hl-swatch hl-swatch--2">it was the worst of times,</span> <span class="hl-swatch hl-swatch--3">it was the age of wisdom,</span> <span class="hl-swatch hl-swatch--4">it was the age of foolishness.</span></p>
+    </div>
+    {{ row.select("pref-highlightsWhileTyping", { selected: "hidden" }) }}
+    {{ row.opens("highlights-all", { label: "All your highlights", href: "/highlights/" }) }}
+  {{ row.endgroup("highlight-settings") }}
+
+</section>

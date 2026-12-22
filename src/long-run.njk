@@ -1,0 +1,41 @@
+---
+layout: layouts/base.njk
+title: "A long run"
+description: "One long run in full: its fatigue, its steadiest stretch, the keys that tired first and each minute."
+permalink: /long-run/
+---
+{# A long run in full (release 33; plans/boards.md, E1 and E6): a page
+   one level down from the results card's "This run in full", and from
+   the run's row in History and in Stats' Endurance report. The run is
+   read from this browser's profile by its id (/long-run/?id=s_...);
+   pages/long-run.js draws it. Back returns to the page that opened it. #}
+<div class="section-page long-run">
+  <header class="page-title ap-title">
+    <a class="page-title__back" id="long-run-back" href="/stats/#endurance-report">{% inlineSvg "chevron-left" %}<span>Back</span></a>
+    <h1 class="page-title__heading" id="long-run-title">A long run</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/endurance/#endurance-analysis" aria-label="About a long run">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <p class="long-run__missing" id="long-run-missing" hidden>This run is not kept in this browser. Choose one from <a href="/stats/#history">History</a>, in Stats.</p>
+  <div id="long-run-body" hidden>
+    <p class="page-title__lede" id="long-run-when"></p>
+    <dl class="long-run__figs" id="long-run-figs"></dl>
+    <p class="long-run__note" id="long-run-bars-note" hidden></p>
+    <div class="endurance-bars long-run__bars" id="long-run-bars" aria-hidden="true"></div>
+    <section class="long-run__part" id="long-run-keys" aria-labelledby="long-run-keys-title" hidden>
+      <h2 class="long-run__title" id="long-run-keys-title">Keys that tired first</h2>
+      <p class="long-run__note" id="long-run-keys-line"></p>
+      <div class="glist"><ul class="glist__rows" id="long-run-keys-rows"></ul></div>
+    </section>
+    <details class="long-run__minutes">
+      <summary>Each minute</summary>
+      <table class="letters-table">
+        <caption class="sr-only">Speed and accuracy of each minute</caption>
+        <thead><tr><th scope="col" id="long-run-minute-col">Minute</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th></tr></thead>
+        <tbody id="long-run-minutes"></tbody>
+      </table>
+    </details>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/long-run.js?v={{ cssVersion }}"></script>

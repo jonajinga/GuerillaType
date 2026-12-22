@@ -1,0 +1,136 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Inbox",
+  description: "Notices: races, duels, runs from friends, reactions, and your weekly field report. Only you see your inbox.",
+  pageSlug: "you-inbox",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/inbox/" : false),
+  },
+}
+---
+{#- The inbox (release 35; plans/boards.md, R1 to R10): the first row on
+    You. Notices, newest first, as a plain mail list (the Apple way,
+    family H): a row each, who it is from, the subject and the time,
+    which opens to the dispatch and what to do next; and
+    the switches for what may reach you, in a sheet the button by the
+    title opens, every one on to begin with (the owner, 23 November
+    2026; it was R10: race notices on, the rest off). Nothing here is anybody's words: the account service builds
+    every notice from numbers and the site's own phrases
+    (social/phrases.js). Built only with accounts, asked for only signed
+    in, and wired by pages/inbox-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page" data-account-root data-you-page="inbox">
+  {#- What can reach you (release 231; the owner, November 30, 2026:
+      "place this in a collapsible modal near the top"): a button by the
+      title opens the sheet of switches, which sat at the foot of the
+      page before. -#}
+  {% call apple.title("Inbox", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How the inbox works", guide: "the-inbox", opens: "inbox-help" } }) %}
+  <button type="button" class="btn btn--small inbox-switches-open" id="inbox-switches-open" aria-haspopup="dialog" data-opens="inbox-switches-sheet" data-signed-in-only>{% inlineSvg "settings" %}<span>What can reach you</span></button>
+  {% endcall %}
+  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice" role="status" hidden></p>
+
+  {{ you.signedOut("An inbox belongs to an account, so the site knows whose notices are whose.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <p class="glist__footnote inbox__intro">What friends send you, news of your duels and posts, and your weekly report. Only you see it.</p>
+    {#- The offer (release 78, P.2 A, as drawn): one row at the top,
+        shown while this device has notifications off (since 23 November
+        2026 whether or not anything has arrived, so the one ask is easy
+        to find), the account service is ready for them, and Not now has not
+        hidden it in the last 30 days on this device. Turn on asks the
+        browser, and only then. On an iPhone or iPad outside the Home
+        Screen app, the two steps of P.5 stand in place of Turn on.
+        Wired by pages/inbox-page.js with social/push-device.js. -#}
+    <section class="glist__group" id="inbox-push" aria-labelledby="inbox-push-q" hidden>
+      <div class="glist__rows">
+        <div class="glist__row inbox-push__row">
+          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a notice arrives. Settings chooses which.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
+          <span class="inbox-push__acts"><button type="button" class="btn btn--small" id="inbox-push-on">Turn on</button><button type="button" class="btn btn--small btn--quiet" id="inbox-push-later">Not now</button></span>
+        </div>
+      </div>
+      <p class="glist__footnote" id="inbox-push-status" role="status" hidden></p>
+    </section>
+
+    <div class="glist__group">
+      <ul class="glist__rows inbox__list" id="inbox-list" aria-labelledby="you-title" aria-busy="true"></ul>
+      {#- The notices this page last showed, for the account signed in
+          here (the owner's look-round of 15 November 2026): drawn before
+          the first paint, as they were, and not pressable, while the
+          inbox is asked for; pages/you-boot.js puts the answer in their
+          place in one step and keeps it for next time. Signing out
+          deletes the copy (auth/session.js). -#}
+      <script>try{var k=JSON.parse(localStorage.getItem("tt:inbox-kept")||"null"),s=JSON.parse(localStorage.getItem("tt:session.v1")||"null"),l=document.getElementById("inbox-list");if(k&&s&&s.user&&k.uid===s.user.id&&typeof k.html==="string"&&k.html&&document.documentElement.hasAttribute("data-signed-in")){var g=l.cloneNode(false);g.id="inbox-kept";g.removeAttribute("aria-labelledby");g.removeAttribute("aria-busy");g.setAttribute("aria-hidden","true");g.inert=true;g.innerHTML=k.html;l.hidden=true;l.parentNode.insertBefore(g,l)}}catch(e){}</script>
+      <p class="glist__footnote" id="inbox-status" role="status" hidden></p>
+    </div>
+  </div>
+
+  {#- The library's shelves, [id, name], for a shelf a friend suggests
+      (release 57, pages/inbox-page.js). Data, never shown. -#}
+  <script type="application/json" id="inbox-shelves">[{% for s in shelves.all %}[{{ s.id | dump | safe }},{{ s.name | dump | safe }}]{% if not loop.last %},{% endif %}{% endfor %}]</script>
+
+  {#- What can reach you: every kind starts on (the owner, 23 November
+      2026), and each switch is saved as it is pressed
+      (pages/inbox-page.js). /you/inbox/#inbox-switches, or a switch's
+      own id, opens the sheet. -#}
+  {% call apple.sheet("inbox-switches-sheet", "What can reach you", { cls: "inbox-switches-sheet" }) %}
+    <div class="glist glist--inset">
+      <section class="glist__group" id="inbox-switches" aria-labelledby="inbox-switches-sheet-title">
+        <ul class="glist__rows">
+          <li><label class="glist__row"><span class="glist__label">Race notices</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
+          <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" checked disabled><span class="switch__track"></span></span></label></li>
+          <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" checked disabled><span class="switch__track"></span></span></label></li>
+          <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- The field report (engine/field-report.js), on to begin with:
+              written in this browser from your own runs, so the switch is
+              a preference of the profile, not the account service's, and
+              works at once (pages/inbox-page.js). -#}
+          <li><label class="glist__row"><span class="glist__label">Field reports</span><span class="switch"><input type="checkbox" id="inbox-fieldreport" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- Suggestions from friends (release 57), on to begin with. Shown
+              only once the account service has answered with it, so an
+              older service shows no switch that does nothing. -#}
+          <li hidden data-inbox-pref-row="suggestions"><label class="glist__row"><span class="glist__label">Suggestions from friends</span><span class="switch"><input type="checkbox" id="inbox-suggestions" data-inbox-pref="suggestions" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- Posts you follow (release 48, 48.6 A), on to begin with, since
+              following is already a choice. Shown only once the account
+              service has answered with it, as Suggestions is. -#}
+          <li hidden data-inbox-pref-row="posts"><label class="glist__row"><span class="glist__label">Posts you follow</span><span class="switch"><input type="checkbox" id="inbox-posts" data-inbox-pref="posts" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- Starred boards reset (release 95), on to begin with: one notice
+              when leaderboards you starred reset. Shown only once the
+              account service has answered with it, as Suggestions is. -#}
+          <li hidden data-inbox-pref-row="boards"><label class="glist__row"><span class="glist__label">Starred boards reset</span><span class="switch"><input type="checkbox" id="inbox-boards" data-inbox-pref="boards" checked disabled><span class="switch__track"></span></span></label></li>
+          {#- Trading Post dispatches (0066), on to begin with: an offer on
+              your listing, a counter, a trade done. Shown only once the
+              account service has answered with it, as Suggestions is. -#}
+          <li hidden data-inbox-pref-row="trades"><label class="glist__row"><span class="glist__label">Trades</span><span class="switch"><input type="checkbox" id="inbox-trades" data-inbox-pref="trades" checked disabled><span class="switch__track"></span></span></label></li>
+        </ul>
+      </section>
+    </div>
+  {% endcall %}
+
+  {#- React: the site's phrases, one row each. One dialog for every
+      notice: the script writes which one it is for as it opens. -#}
+  <dialog class="dialog" id="inbox-reply" aria-labelledby="inbox-reply-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="inbox-reply-title">React</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows" id="inbox-phrases"></div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("inbox-help", "How the inbox works", [
+    ["What arrives", "Duels and rematches, races of runs you shared, friend requests, invitations to camps and books, phrases and suggestions from friends, my replies to your messages, and news of posts and trades you follow."],
+    ["Friend requests", "Someone pressed Add friend on your codename. Accept makes you friends; Decline ends the request, and they aren't told."],
+    ["Field reports", "Each Monday, a short report on your week before, written in this browser from your own runs. Nobody else sees it."],
+    ["What can reach you", "The button beside the title has a switch for each kind of notice. Every kind starts on; turn off any you don't want."],
+    ["Kept", "A notice is deleted after 30 days. Apart from duels and asks to race, nobody can send more than 20 a day."],
+    ["Blocking", "Blocking someone deletes everything between you in the inbox."]
+  ], "", "the-inbox", "Notices for you, newest first.") }}
+</div>

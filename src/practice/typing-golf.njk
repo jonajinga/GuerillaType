@@ -1,0 +1,14 @@
+---
+layout: layouts/base.njk
+permalink: /practice/typing-golf/
+title: "Typing Golf: nine short texts, as few strokes as you can"
+description: "Nine holes, each a proverb or a quote. A hole's par is its length; every Backspace is a stroke over par. A scorecard ends the round."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-typing-golf
+gameId: golf
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+{#- The holes each course draws from (src/_data/golfHoles.js). -#}
+<script type="application/json" id="gx-holes">{{ golfHoles | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/typing-golf-boot.js?v={{ cssVersion }}"></script>

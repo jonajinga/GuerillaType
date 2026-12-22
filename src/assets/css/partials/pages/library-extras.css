@@ -1,0 +1,133 @@
+/* Similar books and Recommended for you (release 14), on the library's
+   lists and item pages only, so global.css keeps its budget. */
+/* ── Similar books, on a book's, a story's or a speech's page ─────── */
+.similar{max-width:var(--col-book);margin:0 auto;padding:0 0 var(--space-8)}
+.similar > *{max-width:47.5rem}
+.similar__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.similar__list{list-style:none;margin:0;padding:0}
+.similar__item{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:var(--space-3);min-height:var(--tap-row);padding:var(--space-2) 0}
+.similar__list.lib-list--covers .similar__item{grid-template-columns:32px minmax(0,1fr)}
+.similar .lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);background-color:var(--bg-1);background-repeat:no-repeat}
+.similar .lib-item__cover--none{background:none}
+.similar__cover{overflow:hidden}
+.similar__cover img{display:block;width:32px;height:48px;object-fit:cover}
+.similar .lib-item__main{min-width:0}
+.similar .lib-item__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.4;color:var(--fg-0);text-decoration:none}
+/* The title's link covers its row, as in every list (quotes.css). */
+.similar .lib-item__title::after{content:"";position:absolute;inset:0;border-radius:var(--radius-sm)}
+.similar .lib-item__cover[data-cover]{position:relative;z-index:1}
+.similar .lib-item__line{margin:.15rem 0 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
+
+/* ── The front of /library/, the Apple way (plans/apple-sitewide.md,
+   phase 5; src/library.njk, partials/shelf.njk) ─────────────────────
+   The first page is the wide column of a book's page and an author's
+   (--col-book): the title, the search, the shelves, the Library's other
+   parts and the list of every book share its two edges. A page past
+   the first keeps the narrow list. */
+.lib-page--front .lc-head,.lib-page--front .lc,.lib-page--front .lc-results,
+.lib-page--front .lib-tools,.lib-page--front .lib-summary,.lib-page--front #library-list{max-width:var(--col-book)}
+.lib-front{max-width:var(--col-book);margin:var(--space-5) auto 0}
+.lib-front[hidden]{display:none}
+
+/* A shelf of covers is a shared part (pages/apple.css, partials/
+   shelf.njk); only the Library's own shelves are here. */
+/* Recommended for you writes why under each book: the starting books
+   keep that line's room. */
+.rec:not([data-personal="true"]) .shelf__card::after{content:"";display:block;height:calc(var(--fs-200) * 1.4)}
+.shelf--reading .shelf__row{min-height:calc(var(--shelf-card) * 1.5 + 2.6em + var(--fs-200) * 1.4 + var(--space-1) * 3 + 6px + var(--space-3))}
+
+.lib-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
+@media (max-width:767.98px){.lib-front__all{font-size:var(--fs-500)}}
+
+/* ── A picture, larger (only the library's lists and item pages have
+   covers and pictures to open) (util/picture-viewer.js) ───────────────────── */
+.item-cover__open{display:block;width:fit-content;max-width:100%;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
+.item-cover__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lib-item__cover[data-cover]{cursor:zoom-in}
+dialog.pv{max-width:min(56rem,96vw);width:auto;max-height:96vh;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+dialog.pv::backdrop{background:rgba(0,0,0,.8)}
+.pv__inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-3);max-height:96vh;overflow:auto;padding:var(--space-4);background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2)}
+.pv__frame{display:flex;justify-content:center;max-width:100%}
+.pv__img{display:block;max-width:min(100%,40rem);max-height:72vh;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
+.pv__text{max-width:min(48rem,100%);font-family:var(--font-sans);text-align:center}
+/* One line of credit and the i button beside it; it wraps under 320 px, never cut. */
+.pv__line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--space-1)}
+.pv__info[hidden]{display:none}
+.pv__info{margin-block:-6px}
+.pv__rights{overflow-wrap:anywhere}
+.pv__status:empty{display:none}
+.pv__status,.pv__credit{margin:var(--space-1) 0 0;max-width:none;font-size:var(--fs-300);line-height:1.5;color:var(--fg-2);overflow-wrap:anywhere}
+.pv__credit{margin:0;color:var(--fg-1);font-size:var(--fs-200)}
+.pv__credit i{font-style:italic}
+.pv__close{position:absolute;top:var(--space-2);right:var(--space-2);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bg-1);color:var(--fg-0);cursor:pointer}
+.pv__close:hover{background:var(--bg-2)}
+.pv__close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pv__close .icon,.pv__close svg{width:20px;height:20px}
+@media (prefers-reduced-motion:no-preference){
+  dialog.pv[open] .pv__inner{animation:pv-in var(--t-fast) var(--ease)}
+  @keyframes pv-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+}
+@media (max-width:767.98px){
+  dialog.pv{max-width:100vw;margin:auto 0 0;width:100%}
+  .pv__inner{border-radius:var(--radius) var(--radius) 0 0;padding:var(--space-6) var(--space-3) var(--space-5)}
+  .pv__img{max-height:62vh}
+}
+
+/* /first-lines/ and /last-lines/ (src/book-lines.njk; release 27): the
+   two links that switch between the lists. */
+/* The control itself is the segmented control (components/segmented.css). */
+/* At the left edge of the list's column, under the title. */
+.lines-switch{display:flex;margin:0 auto var(--space-3) max(0px, calc((100% - var(--col-list)) / 2))}
+#lines-list .lib-item__line cite{font-style:italic}
+/* A line is shown whole: the list's three-line cut would end it early. */
+#lines-list .lib-item__title{display:block;overflow:visible}
+
+/* ── A kind's list, the Apple way (plans/apple-sitewide.md, "Every
+   page", family C; partials/kind-front.njk) ─────────────────────────
+   The large title (ap-kind), the search, a shelf of covers or one
+   featured piece, then the list under its own heading, in the wide
+   column of the Library's front from 1024 px. */
+@media (min-width:1024px){.site-main:has(.ap-kind){--col-list:var(--col-book)}}
+.kind-front{max-width:var(--col-list);margin:var(--space-5) auto 0}
+.kind-front[hidden]{display:none}
+.kind-front__all{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
+@media (max-width:767.98px){.kind-front__all{font-size:var(--fs-500)}}
+/* A shelf of pictures (the fables'): the picture kept whole, square. */
+.shelf--art .author-book__cover{aspect-ratio:1 / 1;background:var(--bg-1)}
+.shelf--art .author-book__cover img{object-fit:contain}
+/* One featured piece where a kind has no pictures: a small label, its
+   title large, who and when, its opening as the reader sees it, and
+   Start typing and Read, two buttons of one width. No box. */
+.kind-feature{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);margin:0 0 var(--space-7);font-family:var(--font-sans)}
+.kind-feature > p,.kind-feature__title{margin:0;max-width:none}
+.kind-feature__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.kind-feature__title a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0);text-decoration:none}
+.kind-feature__title a:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:4px}
+.kind-feature__by{font-size:var(--fs-400);color:var(--fg-2)}
+.kind-feature__line{max-width:40rem !important;white-space:pre-line;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
+.kind-feature__go{margin-top:var(--space-3)}
+
+/* ── A myth's picture (release 293) ─────────────────────────────────────────
+   Small in its row on /myths/, and large at the top of the reading view,
+   one picture for every part of a story. A print or a line drawing sits
+   on a light mat, so the paper the engraver printed on stays paper in the
+   dark theme (--mat is a paper's own color, in both themes). Never on the
+   typing page. */
+:root{--mat:#efe8d8}
+.lib-item__pic{object-fit:cover}
+.lib-item__pic--mat{box-sizing:border-box;padding:3px;object-fit:contain;background-color:var(--mat)}
+.myth-pic{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0 auto var(--space-5);max-width:100%}
+.myth-pic__open{display:block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
+.myth-pic__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.myth-pic__img{display:block;max-width:100%;max-height:26rem;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
+/* The picture's box from its width and height in the list (release 435):
+   as wide as the picture, the column, or 26rem of height allow, so the
+   room is kept before the file arrives. */
+.myth-pic--sized .myth-pic__open{width:min(100%, calc(var(--pw) * 1px), calc(26rem * var(--pw) / var(--ph)))}
+.myth-pic--sized .myth-pic__img{width:100%;height:auto;aspect-ratio:var(--pw) / var(--ph)}
+.myth-pic--mat .myth-pic__img{box-sizing:border-box;padding:var(--space-2);background:var(--mat)}
+.myth-pic__line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--space-1);max-width:min(40rem,100%)}
+.myth-pic__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);text-align:center;overflow-wrap:anywhere}
+.myth-pic__credit i{font-style:italic}
+.myth-pic__info{margin-block:-6px}
+.pv__frame--mat .pv__img{box-sizing:border-box;padding:var(--space-3);background:var(--mat)}

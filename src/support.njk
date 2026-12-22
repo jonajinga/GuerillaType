@@ -1,0 +1,51 @@
+---js
+{
+  layout: "layouts/article.njk",
+  title: "Support",
+  pageSlug: "support",
+  /* Built only while the switch in src/_data/support.js is on; off, there
+     is no page, and it is in no list. */
+  permalink: (data) => (data.support.on ? "/support/" : false),
+  eleventyComputed: {
+    /* The page's h1 is PAGE.heading, which the layout takes from title. */
+    title: (data) => (data.support.on ? data.support.words.PAGE.heading : "Support"),
+    description: (data) => (data.support.on ? data.support.words.PAGE.description : ""),
+    eleventyExcludeFromCollections: (data) => !data.support.on,
+  },
+}
+---
+{%- if support.on %}
+{%- set W = support.words %}
+<link rel="stylesheet" href="/assets/support/page.css?v={{ cssVersion }}">
+<div class="gift-page">
+  {%- for para in W.PAGE.letter %}
+  <p>{{ para }}</p>
+  {%- endfor %}
+  <p class="gift-sign">{{ W.PAGE.signature }}</p>
+
+  <div class="gift-ask">
+    <p class="gift-ask__line">{{ W.PAGE.ask }}</p>
+    <p class="gift-ask__actions"><a class="btn btn--primary gift-give" href="{{ support.address }}" rel="noopener" data-gift-give="once">{% inlineSvg "heart" %}<span>{{ W.PAGE.button }}</span><span class="visually-hidden"> {{ W.PAGE.outside }}</span></a></p>
+    <p class="gift-ask__monthly"><a href="{{ support.monthly }}" rel="noopener" data-gift-give="monthly">{{ W.PAGE.monthly }}<span class="visually-hidden"> {{ W.PAGE.outside }}</span></a></p>
+    <p class="gift-small">{{ W.PAGE.smallPrint }}</p>
+  </div>
+
+  <h2 class="gift-other">{{ W.PAGE.other.heading }}</h2>
+  <ul>
+    {%- for item in W.PAGE.other.items %}
+    <li>{{ item | replace("Feedback", '<a href="/board/">Feedback</a>') | replace("Contact", '<a href="/contact/">Contact</a>') | safe }}</li>
+    {%- endfor %}
+  </ul>
+
+  <details class="article-more gift-questions"><summary>{{ W.QUESTIONS_TITLE }}</summary>
+    <dl class="gift-qa">
+    {%- for item in W.QUESTIONS %}
+    {%- if not item.accounts or site.accounts.enabled %}
+      <dt>{{ item.q }}</dt>
+      <dd>{{ item.a }}</dd>
+    {%- endif %}
+    {%- endfor %}
+    </dl>
+  </details>
+</div>
+{%- endif %}

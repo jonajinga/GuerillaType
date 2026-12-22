@@ -1,0 +1,120 @@
+---
+layout: layouts/base.njk
+title: "Challenges"
+description: "Goals for speed, accuracy and stamina, in ladders of tiers: timed runs, word counts, code, numbers, real texts, and a challenge for each day and each week. Your best for each is kept."
+ogImage: "/og/challenges.png"
+ogImageAlt: "Challenges on GuerillaType: goals for speed, accuracy and stamina"
+---
+{% import "partials/list-controls.njk" as lc %}
+{{ lc.head("Challenges", "challenges", "the challenges", "", "Learn", "/menu/learn/") }}
+
+{# One row per ladder (plans/challenges-drills.md; the owner's acceptance
+   of 8 November 2026): its name, what it asks, your progress, and Start,
+   which covers the row and opens the next tier you have not cleared.
+   The ladder's tiers are one level down (plans/quiet.md, decision 2):
+   the row's "7 tiers" opens them in place, each a link to that tier. Every challenge is made from the
+   catalog's families (engine/catalog.js) and the site's word lists;
+   the list controls (partials/list-controls.njk) search, filter and
+   sort the ladders. #}
+{% import "partials/list-controls.njk" as lc %}
+{% set L = modeLists.challenges %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length, countText: (L.rows.length | num) + " ladders · " + (L.total | num) + " challenges" } %}
+{# Now: today's challenge and this week's, picked from these by the date,
+   the same for everyone (engine/catalog.js); the month's goal, the
+   year's three ladders and the text of the year (engine/periodic.js),
+   added up from the visitor's own days. One grouped list
+   (notes/components.md). The build writes the month and the year as
+   they stand on its day (src/_data/periodic.js), and
+   pages/challenges-boot.js draws the day's and the week's picks and
+   brings the rest up to the visitor's date and progress. Each row's
+   height is kept, so nothing moves when it does. #}
+{%- set P = periodic -%}
+{%- set LABEL = { words: "Words", hours: "Hours", days: "Days" } -%}
+{#- The Apple way (the owner, 23 November 2026): today's challenge
+    first, large, on a card the whole of which starts it; this week's,
+    the month's and the year's after it as quiet rows on the page's
+    paper; then the search and every ladder. The card keeps two lines
+    for the name the script writes, so nothing moves. -#}
+<div class="glist glist--plain ch-now ch-period" data-period>
+  <noscript><style>.ch-now{display:none}</style></noscript>
+  <section class="glist__group ch-daily" aria-label="Today's challenge and this week's" data-daily data-pool-day="{{ modeLists.challengePools.day | join(' ') }}" data-pool-week="{{ modeLists.challengePools.week | join(' ') }}">
+    <div class="next-hero ch-today ch-daily__item" data-daily-day>
+      <p class="next-hero__eyebrow">Today's challenge</p>
+      <a class="next-hero__title ch-today__name ch-daily__link glist__hit" href="/challenges/" data-daily-link></a>
+      <p class="next-hero__line ch-today__state"><span class="ch-daily__state" data-daily-state></span></p>
+      <span class="btn next-hero__go" aria-hidden="true">Type</span>
+    </div>
+    <ul class="glist__rows">
+      <li><div class="glist__row glist__row--stretch ch-daily__item" data-daily-week><span class="glist__label"><a class="ch-daily__link glist__hit" href="/challenges/" data-daily-link></a><span class="glist__sub"><span class="ch-daily__when">This week</span> <span class="ch-daily__state" data-daily-state></span></span></span></div></li>
+    </ul>
+  </section>
+  <section class="glist__group" aria-labelledby="ch-month">
+    <h2 class="glist__title" id="ch-month">This month</h2>
+    <ul class="glist__rows">
+      {#- How far, "0/10", to see; the words and the days left for a screen
+          reader, and the days left in a tooltip (the card rules of 9 December 2026). -#}
+      <li><div class="glist__row ch-daily__item ch-period__goal" data-month><span class="glist__label"><span data-month-goal>{{ P.month.text }}</span></span><span class="glist__value" data-month-tip data-tip="{{ P.month.ends }}" data-tip-touch data-tip-quiet><span class="ch-daily__state" aria-hidden="true" data-month-short>{{ P.month.short }}</span><span class="visually-hidden"><span data-month-done>{{ P.month.done }}.</span> <span data-month-ends>{{ P.month.ends }}</span></span></span><span class="ch-bar" aria-hidden="true"><span class="ch-bar__fill"></span></span></div></li>
+    </ul>
+  </section>
+  <section class="glist__group" aria-labelledby="ch-year">
+    <h2 class="glist__title ch-period__title" id="ch-year">This year <span class="ch-period__ends" data-year-ends>{{ P.yearEnds }}</span></h2>
+    <ul class="glist__rows">
+      {%- for l in P.ladders %}
+      {#- "0/100,000" to see, the words and the tiers reached for a screen
+          reader, the tiers in a tooltip (the card rules of 9 December 2026). -#}
+      <li><div class="glist__row ch-daily__item ch-period__goal ch-period__ladder" data-ladder="{{ l.kind }}"><span class="glist__label">{{ LABEL[l.kind] }}</span><span class="glist__value" data-ladder-tip data-tip="0 of {{ l.tiers }} tiers reached" data-tip-touch data-tip-quiet><span aria-hidden="true" data-ladder-short>{{ l.short }}</span><span class="visually-hidden"><span data-ladder-done>{{ l.done }}</span>, <span data-ladder-tiers>0 of {{ l.tiers }} tiers.</span></span></span><span class="ch-bar" aria-hidden="true"><span class="ch-bar__fill"></span></span></div></li>
+      {%- endfor %}
+      {%- if P.text %}
+      <li><div class="glist__row glist__row--stretch ch-daily__item ch-period__text" data-year-text="{{ P.text.id }}"><span class="glist__label"><a class="ch-daily__link glist__hit" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ P.text.id | urlencode }}" data-year-text-link>{% if P.text.source %}{% if P.text.part %}“{{ P.text.source }}”{% else %}<i>{{ P.text.source }}</i>{% endif %}, by {% endif %}{{ P.text.author }}</a><span class="glist__sub">Text of the year<span class="ch-daily__state ch-period__best" data-year-best></span></span></span></div></li>
+      {%- endif %}
+    </ul>
+  </section>
+</div>
+
+<h2 class="learn-all" id="every-ladder">Every ladder</h2>
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lc-list">
+  {%- for r in L.rows %}
+  <li class="lib-item lc-row lc-row--start challenge-row" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-length="{{ r.length }}" data-s-difficulty="{{ r.score }}" data-s-newest="{{ r.added }}">
+    <div class="lib-item__main">
+      {#- The ladder's rule is the title's tooltip and words for a screen
+          reader, and the line under it gives only what the title does not
+          already say (the card rules of 9 December 2026: "15 seconds"
+          was on every row two or three times). -#}
+      {%- set durT = (r.durationSec | formatDuration) if r.durationSec else "" %}
+      {%- set wordsT = ((r.words | num) + " words") if r.words else "" %}
+      {%- set metaKind = r.name.indexOf(r.kindLabel) != 0 %}
+      {%- set metaDur = durT and r.name.indexOf(durT) == -1 %}
+      {%- set metaWords = wordsT and r.name.indexOf(wordsT) == -1 %}
+      <span class="lib-item__title" id="c-{{ r.id }}" data-tip="{{ r.line | speeds | escape }}" data-tip-touch data-tip-quiet>{{ r.name }}</span>
+      <p class="visually-hidden challenge-row__blurb">{{ r.line | speeds | safe }}</p>
+      {%- if metaKind or metaDur or metaWords %}
+      <p class="lc-meta">
+        {%- if metaKind %}<span>{{ r.kindLabel }}</span>{% endif %}
+        {%- if metaDur %}<span>{{ durT }}</span>{% endif %}
+        {%- if metaWords %}<span>{{ wordsT }}</span>{% endif %}
+      </p>
+      {%- endif %}
+      <details class="ch-ladder">
+        <summary class="ch-ladder__open"><span>{{ r.tiers.length }} {{ "tier" if r.tiers.length == 1 else "tiers" }}</span>{% inlineSvg "chevron-down" %}</summary>
+        <ol class="ch-tiers" aria-label="Tiers of {{ r.name }}">
+          {%- for t in r.tiers %}<li><a class="ch-tier" href="{{ t.href }}" data-tier="{{ t.id }}" data-wpm="{{ t.wpm }}" data-acc="{{ t.acc }}"><span data-speed-wpm="{{ t.wpm }}">{{ t.wpm }} wpm</span>{% if t.name %}, {{ t.name }}{% endif %}<span class="visually-hidden" data-tier-state></span></a></li>{% endfor %}
+        </ol>
+      </details>
+    </div>
+    <span class="lc-row__progress" data-lc-progress></span>
+    <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="c-{{ r.id }}" data-next>Type</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+{# Earlier years, each kept readable after it ends: drawn by
+   pages/challenges-boot.js when this profile practiced in one. #}
+<section class="ch-past" aria-labelledby="ch-past-title" data-past hidden>
+  <h2 class="ch-past__title" id="ch-past-title">Earlier years</h2>
+  <ul class="ch-past__list" data-past-list></ul>
+</section>

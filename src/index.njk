@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+title: ""
+description: "Power to the typists. Lessons, tests, books and games, free for everyone, with no account needed."
+pageSlug: "home"
+testHeading: "Typing test"
+preloadPractice: true
+headScript: "partials/practice/early-data.njk"
+---
+{# The home page is the typing test and nothing else (plans/app.md,
+   decision 13; decision 14 of 17 October: no newcomer line), with the
+   footer below. The same test as /practice/: the same partial, booted
+   by the same script (main.js maps "home" to practice-boot.js). The
+   page keeps its own title, description and JSON-LD; its heading is
+   for a screen reader. #}
+{#- Today's picks were a block under the test until 14 November 2026,
+   when they moved to a page of their own (plans/quiet.md, section 7):
+   an old link to /#today opens /today/ before the test is drawn. A
+   rule in _redirects cannot do this, since the part after "#" never
+   reaches the server. #}
+<script>if(location.hash==="#today")location.replace("/today/");</script>
+{% include "partials/practice/typing-shell.njk" %}
+{#- Pi Day (plans/boards.md, "Endless runs"; the owner, 24 November
+    2026): on March 14 by the visitor's own calendar, and no other day,
+    one quiet line under the test links to a pi run. Hidden in the page,
+    so no other day draws it. -#}
+<p class="pi-day-line" id="pi-day-line" hidden>March 14 is Pi Day. <a href="/practice/?mode=pi">Type pi</a> for as long as you can keep it right.</p>
+<script>(function(){var d=new Date();if(d.getMonth()===2&&d.getDate()===14){var p=document.getElementById("pi-day-line");if(p)p.hidden=false;}})();</script>
+
+<script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>
+{% if site.umami.enabled %}<script type="module" src="/assets/js/online.js?v={{ cssVersion }}"></script>{% endif %}

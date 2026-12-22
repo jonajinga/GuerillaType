@@ -1,0 +1,93 @@
+---
+layout: layouts/base.njk
+title: "Weekly leagues"
+description: "Each week a board of about 30 typists near your rating, in leagues from Lowland to Summit. The top move up and the bottom move down."
+pageSlug: leagues
+---
+{#
+  Weekly leagues (release 55; plans/social.md, section 6, 55; plans/boards.md,
+  "Release 55"): Compete's Weekly leagues row opens this page. Built only
+  with accounts (leagues.11tydata.js), and painted by
+  assets/js/pages/leagues-boot.js from the account service (GET and PUT
+  /leagues), with the rules of engine/leagues.js.
+
+  - Signed out, or after leaving (everyone with an account is in them
+    unless they leave, since 23 November 2026): what the leagues are,
+    and Join weekly leagues, or that they need an account.
+  - A member: the league's name, last week's move in one line (55.3 A),
+    and this week's board in three groups, Moves up, Stays and Moves
+    down (55.2 A), handles and best rated runs of the week, in points; or that there
+    is no board for you this week. Leave weekly leagues, in one step.
+  - An account service from before release 55 does not know the
+    leagues: the page says plainly they are not ready, and shows
+    nothing else.
+  How the leagues work is in the guide, behind the information button.
+#}
+{#- A list page (owner, 16 November 2026: "better formatting"): the
+    list pages' column, the information button beside the title, the
+    league's name with room under it, a note as a card with its action
+    under it, and Leave set apart at the end. -#}
+<div class="lb lb--list" id="wl">
+  <header class="page-title ap-title lb__title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading">Weekly leagues</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/weekly-leagues/" aria-label="How the leagues work">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  {#- The Apple way (family E): your league first and large, the week
+      and its reset over it, your place in it under it. -#}
+  <section class="cp-hero wl-hero" id="wl-head" aria-labelledby="wl-heading" hidden>
+    <p class="cp-hero__label"><span>This week</span><span class="lb__reset" id="wl-reset" hidden></span></p>
+    <h2 class="cp-hero__big cp-hero__big--name" id="wl-heading" tabindex="-1"></h2>
+    <p class="cp-hero__line" id="wl-place" hidden></p>
+  </section>
+
+  <p class="lb__status" id="wl-status" role="status">Loading the leagues…</p>
+
+  <div class="glist">
+    {#- Signed out, or after leaving. -#}
+    <div class="glist__group" id="wl-join" hidden>
+      <p class="glist__footnote" id="wl-intro"></p>
+      <p class="glist__footnote" id="wl-note"></p>
+      <p class="glist__footnote" id="wl-join-row"><button type="button" class="btn btn--primary" id="wl-join-btn">Join weekly leagues</button></p>
+      <p class="glist__footnote" id="wl-signed-out" hidden>Weekly leagues need an account. <a href="/you/account/">Sign in</a></p>
+    </div>
+
+    {#- A member: last week's move, in one line at the top (55.3 A). -#}
+    <p class="wl-line" id="wl-moved" hidden></p>
+    <div class="glist__group wl-note" id="wl-none" hidden>
+      <p id="wl-none-text"></p>
+    </div>
+
+    {#- Find a codename (lb/find-field.js): among the places below. -#}
+    <div class="glist__group lb-findname" id="wl-find" hidden></div>
+
+    {#- This week's board, in three groups (55.2 A). -#}
+    <div class="glist__group" id="wl-up" hidden>
+      <h2 class="glist__title" id="wl-up-h">Moves up</h2>
+      <ol class="glist__rows" id="wl-up-rows" aria-labelledby="wl-up-h"></ol>
+    </div>
+    <div class="glist__group" id="wl-stay" hidden>
+      <h2 class="glist__title" id="wl-stay-h">Stays</h2>
+      <ol class="glist__rows" id="wl-stay-rows" aria-labelledby="wl-stay-h"></ol>
+    </div>
+    <div class="glist__group" id="wl-down" hidden>
+      <h2 class="glist__title" id="wl-down-h">Moves down</h2>
+      <ol class="glist__rows" id="wl-down-rows" aria-labelledby="wl-down-h"></ol>
+    </div>
+    <p class="wl-line" id="wl-empty" hidden></p>
+    <p class="wl-line" id="wl-unlisted" hidden></p>
+    <p class="wl-actions" id="wl-play-row" hidden><a class="btn btn--primary" id="wl-play" href="/ranked/">Start a ranked run</a></p>
+
+    {#- Off again in one step. -#}
+    <div class="glist__group wl-leave" id="wl-leave" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="wl-leave-btn"><span class="glist__label">Leave weekly leagues</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/leagues-boot.js?v={{ cssVersion }}"></script>

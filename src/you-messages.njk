@@ -1,0 +1,97 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Messages",
+  description: "The messages you sent from the contact form, with my replies beside them.",
+  pageSlug: "you-messages",
+  permalink: "/you/messages/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Messages (release 46; plans/board.md, release 46, and plans/boards.md,
+    "Release 46"): the messages this person sent from the contact page,
+    each with my replies beside it. A row on You, after Inbox, in both
+    builds: a message needs no account. Signed out, this browser keeps a
+    private key for each (messages/api.js), and a message's private link
+    (#m=<id>.<key>) opens it on any device; with accounts, signed in, the
+    account keeps them, and Add this browser's messages joins the ones
+    sent here signed out. A thread opens in place (#<id>), with the
+    sender's answer box while it has room, and More: the private link and
+    Delete. Wired by pages/messages-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page messages-page" data-you-page="messages" data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-accounts{% endif %}>
+  {#- Dispatches since 22 November 2026 (the owner: "Change messages to
+      dispatches too."); a message is still what a visitor writes. -#}
+  {{ you.title("Messages", "You", "/menu/you/", "messages-help", "How messages are kept", "messages") }}
+
+  <div id="messages-list-view">
+    <p class="msg-note" id="messages-device-note" hidden>Clearing this browser loses them, unless you keep each private link.</p>
+    <div class="glist">
+      <div class="glist__group">
+        <ul class="glist__rows" id="messages-list" aria-labelledby="you-title" aria-busy="true"></ul>
+        <p class="glist__footnote" id="messages-status" role="status" hidden></p>
+      </div>
+      <div class="glist__group">
+        <div class="glist__rows">
+          {%- if site.accounts.enabled %}
+          <button type="button" class="glist__row" id="messages-claim" hidden>
+            <span class="glist__label">Add this browser's messages to your account</span>
+          </button>
+          <a class="glist__row" id="messages-signin" href="/you/account/" data-signed-out-only>
+            <span class="glist__label">Sign in to keep them with your account</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+          {%- endif %}
+          <a class="glist__row" href="/contact/">
+            <span class="glist__label">Write a new message</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <noscript><p class="glist__footnote">Your messages need JavaScript.</p></noscript>
+  </div>
+
+  {#- One thread, opened in place. -#}
+  <div id="messages-thread-view" class="msg-thread" hidden>
+    <p class="msg-thread__meta" id="msg-meta"></p>
+    {#- The board (release 47): the post I made from this message. -#}
+    <p class="msg-published" id="msg-published" hidden>Published as <a id="msg-published-link" href="/board/"></a>: <span id="msg-published-status"></span>.</p>
+    <div class="msg-thread__entries" id="msg-entries"></div>
+    <form class="msg-thread__answer" id="msg-answer" novalidate hidden>
+      <div class="field">
+        <label for="msg-answer-text">Your answer</label>
+        <textarea id="msg-answer-text" rows="4" maxlength="4000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn--primary">Send</button>
+      <p class="glist__footnote" id="msg-left"></p>
+    </form>
+    <p class="glist__footnote" id="msg-ended" hidden></p>
+    <p class="glist__footnote" id="msg-status" role="status" tabindex="-1"></p>
+  </div>
+
+  {#- More, on a thread: the private link while this browser holds it,
+      and Delete. -#}
+  <dialog class="dialog" id="msg-more" aria-labelledby="msg-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="msg-more-title">More</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="msg-copy"><span class="glist__label">Copy private link</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "copy" %}</span></button>
+          <button type="button" class="glist__row" id="msg-delete"><span class="glist__label">Delete</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("messages-help", "How messages are kept", [
+    ["Where they are", ("Signed in, your account keeps them. Signed out, this browser keeps a private key for each, and each one's private link opens it on any device." if site.accounts.enabled else "This browser keeps a private key for each, and each one's private link opens it on any device.")],
+    ["Replies", "My reply appears beside your message. You can answer in the same thread, which holds six messages."],
+    ["Kept", ("A closed message is deleted after 180 days, and one sent signed out after 180 days without a visit. Delete removes one at once." if site.accounts.enabled else "A message is deleted 180 days after it closes, or after 180 days without a visit. Delete removes one at once.")]
+  ], "", "messages", "Your messages to me, with my replies.") }}
+</div>
+<script type="module" src="/assets/js/pages/messages-page.js?v={{ cssVersion }}"></script>

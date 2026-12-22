@@ -1,0 +1,138 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Missions",
+  description: "Today's mission, this week's campaign, and the missions of the week, the month and the year, counted from what you type.",
+  pageSlug: "you-missions",
+  permalink: "/you/missions/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Missions (plans/guerrilla-theme.md, item 3; plans/boards.md,
+    "Missions and the field report"): today's mission large, the week's
+    campaign as seven marks, then the week's, the month's and the year's
+    missions in small type, each a few tasks, all of which complete it
+    (from November 29, 2026; engine/missions.js, ALL_FROM). In both builds: everything is worked out in this browser from
+    the open profile (engine/missions.js), so the page holds no mission
+    of its own; pages/missions-page.js writes them in. A task with a
+    place to do it is a link there. Beside each mission and the
+    campaign, its reward: the coin drawing and the number, from the
+    rewards table (src/_data/rewards.js, engine/depot.js REWARDS; release
+    223, plans/missions.md, M1, item 6). Under each, while it is not
+    done, Swap mission, whose window names the period's second mission
+    (item 3). -#}
+
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page missions-page" data-missions data-missions-pending>
+  {{ you.title("Missions", "You", "/menu/you/", "missions-help", "How missions work", "missions") }}
+
+  <section class="missions-today" aria-labelledby="missions-today-h">
+    <div class="missions-head"><h2 class="missions-today__title" id="missions-today-h">Today</h2><span class="missions-head__end"><span data-missions-swapbtn="daily"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.daily | num }}</span></span></span></div>
+    <p class="missions-today__state" id="missions-today-state" data-missions-state></p>
+    <ul class="missions-today__tasks" data-missions-tasks="daily" aria-labelledby="missions-today-h"></ul>
+  </section>
+
+  <section class="missions-campaign" aria-labelledby="missions-campaign-h">
+    <div class="missions-head"><h2 class="missions-campaign__title" id="missions-campaign-h">This week's campaign</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.campaign | num }}</span></span></div>
+    {#- The week's operation (release 270; plans/missions.md, M2): its
+        name and shape under the heading, from December 14, 2026, and
+        its dispatch once the seven days are done. -#}
+    <p class="missions-campaign__op" data-missions-op hidden></p>
+    <ol class="missions-campaign__marks" data-missions-marks aria-labelledby="missions-campaign-h"></ol>
+    <p class="missions-campaign__text" data-missions-campaign></p>
+    <p class="missions-campaign__dispatch" data-missions-dispatch hidden></p>
+  </section>
+
+  <div class="glist ap-rows missions-rest">
+    {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "This year"]] %}
+    <section class="glist__group" aria-labelledby="missions-{{ m[0] }}-h">
+      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2><span class="missions-head__end"><span data-missions-swapbtn="{{ m[0] }}"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards[m[0]] | num }}</span></span></span></div>
+      <ul class="glist__rows" data-missions-tasks="{{ m[0] }}" aria-labelledby="missions-{{ m[0] }}-h"></ul>
+      <p class="glist__footnote" data-missions-note="{{ m[0] }}"></p>
+    </section>
+    {%- endfor %}
+    {#- The season's mission (release 270; M2): long, for a badge and
+        not coins, in both builds. Hidden until the page writes it. -#}
+    <section class="glist__group" aria-labelledby="missions-season-h" data-missions-season hidden>
+      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-season-h">This season</h2><span class="missions-head__end"><span data-missions-season-tip></span><span class="missions-reward" data-missions-badge></span></span></div>
+      <ul class="glist__rows" data-missions-tasks="season" aria-labelledby="missions-season-h"></ul>
+      <p class="glist__footnote visually-hidden" data-missions-season-note></p>
+    </section>
+    <p class="glist__footnote missions-won" data-missions-won hidden></p>
+    <p class="glist__footnote missions-won" data-missions-badges hidden></p>
+  </div>
+  {#- Before the first paint (the owner, December 10, 2026: "the
+      missions page loads slowly and shifts a lot"): the missions as
+      panels/missions.js last drew them on this device, kept in
+      gt:missions-paint, when they were drawn today, for the open
+      profile, signed in or out as now, in the same unit and by this
+      build. The panel draws them again from the profile once its
+      modules arrive, and changes only what differs. Until then, and
+      with nothing kept, the three parts hold their place unseen
+      (data-missions-pending, in the markup, since the browser may draw
+      a frame before it reaches this script), so nothing on the page
+      moves. -#}
+  <script>{% minscript %}
+  (function () {
+    var root = document.querySelector("[data-missions]"), ok = false;
+    try {
+      var c = JSON.parse(localStorage.getItem("gt:missions-paint") || "null"), n = new Date();
+      var day = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+      var who = [localStorage.getItem("tt:active-profile") || "", document.documentElement.hasAttribute("data-signed-in") ? 1 : 0, window.__gtUnit || "wpm"].join("|");
+      var els = root.querySelectorAll("[data-missions-state],[data-missions-tasks],[data-missions-swapbtn],[data-missions-marks],[data-missions-campaign],[data-missions-op],[data-missions-dispatch],[data-missions-note],[data-missions-season],[data-missions-season-tip],[data-missions-badge],[data-missions-season-note],[data-missions-won],[data-missions-badges]");
+      if (c && c.v === 1 && c.ver === "{{ cssVersion }}" && c.day === day && c.who === who && c.s && c.s.length === els.length) {
+        ok = c.s.every(function (x) { return x && typeof x[0] === "string" && (x[3] === null || (typeof x[3] === "string" && !/<script|<iframe|<object|<embed|\son\w+\s*=|javascript:/i.test(x[3]))); });
+        if (ok) for (var i = 0; i < els.length; i++) {
+          var e = els[i], x = c.s[i];
+          if (x[3] !== null) e.innerHTML = x[3];
+          e.className = x[0];
+          e.hidden = !!x[1];
+          if (x[2]) e.setAttribute("data-met", ""); else e.removeAttribute("data-met");
+        }
+      }
+    } catch (e) { ok = false; }
+    if (ok) root.removeAttribute("data-missions-pending");
+    else setTimeout(function () { root.removeAttribute("data-missions-pending"); }, 8000);
+  })();
+  {% endminscript %}</script>
+  {#- The swap's window (release 223): the second mission, that a swap
+      is final for the period, Swap and Cancel, the Depot's confirm
+      pattern (#depot-q-confirm). pages/missions-page.js fills it. -#}
+  <dialog class="dialog missions-confirm" id="missions-swap-confirm" aria-labelledby="missions-swap-title" aria-describedby="missions-swap-other missions-swap-text">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="missions-swap-title" tabindex="-1">Swap this mission?</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-swap-cancel>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <p class="missions-confirm__mission" id="missions-swap-other"></p>
+      <p class="missions-confirm__text" id="missions-swap-text"></p>
+      <div class="missions-confirm__actions">
+        <button type="button" class="btn btn--primary" id="missions-swap-go">Swap</button>
+        <button type="button" class="btn" data-swap-cancel>Cancel</button>
+      </div>
+    </div>
+  </dialog>
+  <noscript><style>.missions-page[data-missions-pending]{min-height:0}</style><p class="lib-empty">Missions need JavaScript: they are counted in your browser.</p></noscript>
+
+  {%- set missionsHelp = [
+    ["Missions", "A mission for each day, week, month, and year, each of two or three tasks. Do every task to complete it."],
+    ["The same for everyone", "Everyone gets the same missions on the same day."],
+    ["Swap", "Before a mission is done, you can swap it once for another, with the same reward."],
+    ["When they begin", "At midnight by your device's clock. A week runs from Monday to Sunday."],
+    ["Campaigns", "Finish the daily mission on all seven days of a week to complete its campaign."],
+    ["Seasons", "Each season has a long mission. It earns a badge, not coins."],
+    ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
+    ["Counted here", "In your browser, from your last 1,000 runs and each day's totals." ~ ("" if site.accounts.enabled else " No mission is sent anywhere.")]
+  ] %}
+  {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
+  {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}
+</div>
+{#- The page's modules, all at once (as base.njk does for the typing
+    test): every module missions-page.js imports, read from the import
+    lines at build time (src/_data/pageModules.js), so the browser asks
+    for the whole chain together rather than one level at a time. -#}
+{%- for m in pageModules.missions %}
+<link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">
+{%- endfor %}
+<script type="module" src="/assets/js/pages/missions-page.js?v={{ cssVersion }}"></script>

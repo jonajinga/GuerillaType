@@ -1,0 +1,86 @@
+/* Tippy.js — "guerilla" theme. Matches the editorial paper-and-ink
+   aesthetic; tokens follow the active light/dark theme automatically.
+   Tippy injects `<div class="tippy-box" data-theme="guerilla">…</div>`
+   when the JS calls tippy(el, { theme: "guerilla" }). */
+
+.tippy-box[data-theme~="guerilla"]{
+  background:var(--bg-0);color:var(--fg-0);
+  border:1px solid var(--rule);border-radius:0;
+  box-shadow:var(--shadow-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;
+  letter-spacing:.005em;
+}
+.tippy-box[data-theme~="guerilla"] .tippy-content{
+  padding:.55rem .75rem;color:var(--fg-0);
+}
+.tippy-box[data-theme~="guerilla"] strong,
+.tippy-box[data-theme~="guerilla"] b{color:var(--fg-0);font-weight:600}
+.tippy-box[data-theme~="guerilla"] code{
+  font-size:.92em;
+  background:var(--bg-2);padding:.05em .3em;border-radius:0;
+}
+.tippy-box[data-theme~="guerilla"] kbd{
+  font-size:max(.85em, var(--fs-100));
+  background:var(--bg-2);border:1px solid var(--rule);
+  padding:.05em .3em;border-radius:0;
+  margin:0 .15em;
+}
+/* Arrow — same fill as the box; Tippy positions it via Popper. */
+.tippy-box[data-theme~="guerilla"] > .tippy-arrow{color:var(--bg-0)}
+.tippy-box[data-theme~="guerilla"][data-placement^="top"] > .tippy-arrow::before{border-top-color:var(--bg-0)}
+.tippy-box[data-theme~="guerilla"][data-placement^="bottom"] > .tippy-arrow::before{border-bottom-color:var(--bg-0)}
+.tippy-box[data-theme~="guerilla"][data-placement^="left"] > .tippy-arrow::before{border-left-color:var(--bg-0)}
+.tippy-box[data-theme~="guerilla"][data-placement^="right"] > .tippy-arrow::before{border-right-color:var(--bg-0)}
+
+/* ── Tippy core CSS — minimal subset, since we lazy-load only the JS
+   from the CDN. Without these rules the box has no positioning /
+   transforms / arrow shape. */
+.tippy-box{position:relative;background-color:var(--bg-0);color:var(--fg-0);border-radius:0;font-size:14px;line-height:1.4;outline:0;transition-property:transform,visibility,opacity}
+.tippy-box[data-placement^="top"]>.tippy-arrow{bottom:0}
+.tippy-box[data-placement^="top"]>.tippy-arrow:before{bottom:-7px;left:0;border-width:8px 8px 0;border-top-color:initial;transform-origin:center top}
+.tippy-box[data-placement^="bottom"]>.tippy-arrow{top:0}
+.tippy-box[data-placement^="bottom"]>.tippy-arrow:before{top:-7px;left:0;border-width:0 8px 8px;border-bottom-color:initial;transform-origin:center bottom}
+.tippy-box[data-placement^="left"]>.tippy-arrow{right:0}
+.tippy-box[data-placement^="left"]>.tippy-arrow:before{border-width:8px 0 8px 8px;border-left-color:initial;right:-7px;transform-origin:center left}
+.tippy-box[data-placement^="right"]>.tippy-arrow{left:0}
+.tippy-box[data-placement^="right"]>.tippy-arrow:before{left:-7px;border-width:8px 8px 8px 0;border-right-color:initial;transform-origin:center right}
+.tippy-box[data-inertia][data-state="visible"]{transition-timing-function:cubic-bezier(.54,1.5,.38,1.11)}
+.tippy-arrow{width:16px;height:16px;color:var(--bg-0)}
+.tippy-arrow:before{content:"";position:absolute;border-color:transparent;border-style:solid}
+.tippy-content{position:relative;padding:5px 9px;z-index:1}
+
+/* A tooltip opened by a tap on a touch screen (tooltips.js): larger,
+   outlined, with its element marked and an X to close it, so it is
+   plain that it is there and how to put it away. It stays up until it
+   is closed. */
+.tippy-box[data-theme~="touch"]{
+  border:1px solid var(--fg-1);
+  box-shadow:var(--shadow-2);
+  font-size:1rem;line-height:1.5;
+}
+.tippy-box[data-theme~="touch"] .tippy-content{padding:0}
+.tippy-box[data-theme~="touch"] > .tippy-arrow{color:var(--fg-1)}
+.tippy-box[data-theme~="touch"][data-placement^="top"] > .tippy-arrow::before{border-top-color:var(--fg-1)}
+.tippy-box[data-theme~="touch"][data-placement^="bottom"] > .tippy-arrow::before{border-bottom-color:var(--fg-1)}
+.tippy-box[data-theme~="touch"][data-placement^="left"] > .tippy-arrow::before{border-left-color:var(--fg-1)}
+.tippy-box[data-theme~="touch"][data-placement^="right"] > .tippy-arrow::before{border-right-color:var(--fg-1)}
+.tippy-box[data-theme~="touch"][data-state="hidden"]{opacity:0;transform:translateY(4px)}
+.tippy-box[data-theme~="touch"][data-reference-hidden]{visibility:hidden;pointer-events:none}
+.tip-touch{display:flex;align-items:flex-start}
+.tip-touch__text{flex:1;min-width:0;padding:.7rem 0 .75rem .9rem}
+.tip-touch__close{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;margin:0;padding:0;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+}
+.tip-touch__close:hover,.tip-touch__close:active{background:var(--bg-2);color:var(--fg-0)}
+.tip-touch__close .icon{width:20px;height:20px}
+[data-tip-open]{outline:2px solid var(--fg-0);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .tippy-box[data-theme~="touch"][data-state="hidden"]{transform:none}
+}
+:root[data-motion="off"] .tippy-box[data-theme~="touch"][data-state="hidden"]{transform:none}
+@media (forced-colors:active){
+  .tippy-box[data-theme~="touch"]{border-color:CanvasText}
+  [data-tip-open]{outline-color:Highlight}
+}

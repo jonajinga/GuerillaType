@@ -1,0 +1,9 @@
+---
+permalink: /data/guide/articles.json
+eleventyExcludeFromCollections: true
+---
+{#- The articles of this build, for Ask the guide's index
+    (scripts/guide-index.mjs): the one list of pages it reads besides the
+    fixed ones in src/assets/js/help/terms.js. An article only the build
+    with accounts has is not in the other build's file. -#}
+{{ guideWiki.articles | guideArticleList | dump | safe }}

@@ -1,0 +1,94 @@
+/* ── Background picture picker (background-picker.js) ───────────
+   A card per picture, None first, the kinds under sticky headings, in
+   a box of fixed height that scrolls on its own: filling it moves
+   nothing else on the page, and the thumbnails load as they scroll
+   into view. A page partial of its own, so a second chooser (the
+   test's More menu) can add it to that page's bundle too. */
+.bg-grid{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) 0 0}
+.bg-grid__tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;justify-content:space-between}
+.bg-grid__filters{display:flex;flex-wrap:wrap;gap:.4rem}
+.bg-grid input.bg-grid__search{flex:1 1 12rem;width:auto;max-width:18rem;min-height:36px;padding:.35rem .6rem;font-size:var(--fs-200)}
+.bg-grid > .field__hint{display:block;margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.bg-grid__status{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.bg-grid__status:empty{display:none}
+.bg-grid__scroll{
+  height:min(60vh,30rem);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 .5rem .5rem 0;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft);
+}
+.bg-grid__heading{
+  position:sticky;top:0;z-index:2;margin:0;padding:var(--space-2) 0 .4rem;
+  background:var(--bg-1);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);
+}
+.bg-grid__heading[hidden],.bg-grid__list[hidden]{display:none}
+.bg-grid__list{list-style:none;margin:0;padding:4px 4px var(--space-2);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.bg-grid__list--none{padding-top:var(--space-2)}
+.bg-card{position:relative;display:flex;min-width:0}
+.bg-card[hidden]{display:none}
+.bg-card__pick{
+  position:relative;isolation:isolate;flex:1;min-width:0;display:block;padding:0;overflow:hidden;
+  background:var(--bg-2);border:1px solid var(--rule-soft);border-radius:0;
+  color:var(--fg-0);font:inherit;text-align:left;cursor:pointer;
+}
+/* The shape is fixed before the file arrives (16 by 10, as the
+   thumbnails are), so a thumbnail loading moves nothing. */
+.bg-card__frame{display:block;aspect-ratio:16/10;background:var(--bg-2)}
+.bg-card__thumb{display:block;width:100%;height:100%;object-fit:cover}
+.bg-card__frame--none{background:var(--bg-0)}
+.bg-card__frame--sheet{background-repeat:no-repeat}
+/* Your picture: its own thumbnail, or, with none kept in this browser,
+   a picture icon over the page color, its name always shown. */
+.bg-card__frame--own{display:flex;align-items:flex-start;justify-content:center;padding-top:.6rem;background:var(--bg-0);color:var(--fg-1)}
+.bg-card__frame--own .icon{width:1.6rem;height:1.6rem}
+.bg-card--own[data-empty] .bg-card__name{opacity:1;transform:none}
+.bg-card--own:not([data-empty]) .bg-card__frame--own{display:block;padding:0}
+/* The name: title and artist on a strip of the page color, shown on
+   hover and on focus, and always on the chosen card and on None. */
+.bg-card__name{
+  position:absolute;left:0;right:0;bottom:0;z-index:1;
+  display:flex;flex-direction:column;gap:.05rem;padding:.3rem .45rem;
+  background:var(--bg-0);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.25;
+  opacity:0;transform:translateY(.3rem);transition:opacity 120ms ease,transform 120ms ease;
+}
+.bg-card__title{overflow-wrap:anywhere}
+.bg-card__by{color:var(--fg-1);font-size:.92em}
+.bg-card__pick:hover .bg-card__name,
+.bg-card__pick:focus-visible .bg-card__name,
+.bg-card__pick[aria-pressed="true"] .bg-card__name{opacity:1;transform:none}
+.bg-card[data-tone="none"] .bg-card__name{top:0;justify-content:center;align-items:center;background:transparent;opacity:1;transform:none;font-weight:var(--fw-semibold)}
+.bg-card__pick:hover{border-color:var(--fg-2)}
+.bg-card__pick:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* The chosen picture: a heavy frame in the accent over the picture, a
+   corner mark, and aria-pressed for a screen reader. */
+.bg-card__pick[aria-pressed="true"]{border-color:var(--accent)}
+.bg-card__pick[aria-pressed="true"]::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  box-shadow:inset 0 0 0 3px var(--accent);
+}
+.bg-card__pick[aria-pressed="true"]::before{
+  content:"";position:absolute;top:0;right:0;z-index:3;width:1.6rem;height:1.6rem;
+  background:linear-gradient(225deg,var(--accent) 50%,transparent 50%);
+}
+/* A cover (background-picker.js, coverCard): its thumbnail upright,
+   48 by 72 (a fable's picture a square of 72), from a sheet of a
+   hundred drawn at twice that, with its book's title and author beside
+   it at all times, so a long list can be read without pointing at each
+   card. */
+.bg-grid__list--covers{grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
+.bg-card--cover .bg-card__pick{display:flex;align-items:center;gap:.6rem;padding:.35rem}
+.bg-card--cover .bg-card__frame{flex:none;width:48px;height:72px;aspect-ratio:auto;background-color:var(--bg-2);background-repeat:no-repeat}
+.bg-card--art .bg-card__frame{width:72px;height:72px}
+.bg-card--cover .bg-card__name{position:static;flex:1;min-width:0;padding:0;background:none;opacity:1;transform:none;transition:none}
+.bg-card--cover .bg-card__title{display:block;overflow-wrap:anywhere}
+@media (max-width:479.98px){
+  .bg-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .bg-grid__list--covers{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .bg-card__name{transition:none;transform:none}
+}
+:root[data-motion="off"] .bg-card__name{transition:none;transform:none}
+@media (forced-colors:active){
+  .bg-card__pick[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}
+  .bg-card__pick[aria-pressed="true"]::before{background:Highlight;forced-color-adjust:none}
+}

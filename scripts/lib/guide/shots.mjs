@@ -1,0 +1,95 @@
+/* The guide's pictures: each is a real page of the built site, in a state
+   a few steps reach, for each size and each theme kind (light, dark).
+   scripts/guide-shots.mjs makes them; scripts/check-guide-media.mjs
+   opens the same states and checks that each picture still shows its page.
+
+     name    the picture's name, as {% guideShot "name", ... %} says it
+     url     the page
+     sizes   "phone" (390 x 844, a touch screen) and/or "computer" (1024 x 640)
+     frame   a CSS selector for what the picture shows; the viewport when absent
+     steps   what a person does first: ["click", sel] | ["type", sel, text]
+             | ["wait", ms] | ["waitFor", sel] | ["settle"] (pointer away, tooltips gone)
+     chrome  true keeps the whole viewport, the site's header and bar too; by
+             default a picture is the page's content, from the header down
+     out     a CSS selector for parts the picture leaves out, because they
+             differ from one device to the next
+     scale   deviceScaleFactor by size (default 2), for a picture over its ceiling
+     builds  "both" (default), "on" or "off": the builds the page is in
+             (on: with accounts)
+     seed    true opens the page as a person who has typed for a year
+             (lib/heavy-profile.mjs), for a page that is empty until
+             there are runs: Stats and Coach, on the About page */
+import { helpOn } from "../help-switch.mjs";
+export const SHOTS = [
+  { name: "depot", url: "/you/shop/", sizes: ["phone", "computer"] },
+  { name: "missions", url: "/you/missions/", sizes: ["phone", "computer"] },
+  { name: "ranks", url: "/ranks/", sizes: ["phone", "computer"] },
+  { name: "practice", url: "/", sizes: ["phone", "computer"] },
+  { name: "test-options", url: "/", sizes: ["computer"], steps: [["click", "#tt-options"], ["wait", 400]] },
+  { name: "test-sheet", url: "/", sizes: ["phone"], steps: [["click", "#tt-mode-summary"], ["wait", 600]], chrome: true },
+  { name: "pinned-menu", url: "/", sizes: ["computer"], steps: [["click", "#tt-pins-btn"], ["click", "#tt-pin"], ["wait", 4500]] },
+  { name: "share-page", url: "/r/?v=1&wpm=62&raw=65&acc=97&con=88&dur=30&n=155&err=5&mode=time&lang=en-1k&lay=qwerty&pb=1", sizes: ["phone", "computer"] },
+  { name: "wordlists", url: "/wordlists/", sizes: ["phone", "computer"] },
+  { name: "lessons", url: "/lessons/", sizes: ["phone", "computer"] },
+  { name: "lesson-page", url: "/practice/?lesson=81", sizes: ["phone", "computer"], steps: [["waitFor", "#tt-hands"], ["wait", 600], ["settle"]] },
+  { name: "hand-guide", url: "/practice/?lesson=81", sizes: ["phone", "computer"], frame: "#tt-hands", steps: [["waitFor", "#tt-hands"], ["wait", 600], ["settle"]] },
+  { name: "training", url: "/lessons/?view=training", sizes: ["phone", "computer"], steps: [["waitFor", ".train-key"], ["wait", 600]] },
+  { name: "drills", url: "/drills/", sizes: ["phone", "computer"] },
+  { name: "drills-french", url: "/drills/fr/", sizes: ["phone", "computer"] },
+  { name: "challenge-ladder", url: "/challenges/", sizes: ["phone", "computer"], frame: ".challenge-row[data-id=\"sp-60\"]", steps: [["click", ".challenge-row[data-id=\"sp-60\"] .ch-ladder__open"], ["wait", 400], ["settle"]] },
+  { name: "games", url: "/games/", sizes: ["phone", "computer"] },
+  { name: "game-catch", url: "/practice/game/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-race", url: "/practice/race/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-boss", url: "/practice/boss/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-storm", url: "/practice/storm/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-stars", url: "/practice/star-shooter/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-golf", url: "/practice/typing-golf/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-skyline", url: "/practice/skyline-guard/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "endurance", url: "/endurance/", sizes: ["phone", "computer"] },
+  { name: "dispatcher", url: "/dispatcher/", sizes: ["phone", "computer"], out: "section[aria-labelledby=\"dispatcher-voice-title\"]" },
+  { name: "library", url: "/library/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
+  { name: "book-page", url: "/library/pride-and-prejudice/", sizes: ["phone", "computer"], steps: [["waitFor", "#book-resume"], ["wait", 400]] },
+  { name: "plays", url: "/plays/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
+  { name: "stories", url: "/stories/", sizes: ["phone", "computer"], scale: { computer: 1.35 } },
+  { name: "speeches", url: "/speeches/", sizes: ["phone", "computer"] },
+  { name: "encyclopedia", url: "/library/encyclopedia/", sizes: ["phone", "computer"] },
+  { name: "quotes", url: "/quotes/", sizes: ["phone", "computer"], scale: { phone: 1.6 } },
+  { name: "idioms", url: "/idioms/", sizes: ["phone", "computer"] },
+  { name: "parables", url: "/parables/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
+  { name: "poetry", url: "/poetry/", sizes: ["phone", "computer"] },
+  { name: "songs", url: "/songs/", sizes: ["phone", "computer"] },
+  { name: "rhymes", url: "/rhymes/", sizes: ["phone", "computer"] },
+  { name: "self-talk", url: "/self-talk/", sizes: ["phone", "computer"], scale: { phone: 1.5, computer: 1.5 } },
+  { name: "facts", url: "/facts/", sizes: ["phone", "computer"] },
+  { name: "first-lines", url: "/first-lines/", sizes: ["phone", "computer"], scale: { phone: 1.5 } },
+  { name: "tour", url: "/?tour", sizes: ["phone", "computer"], steps: [["waitFor", ".tour-card"], ["wait", 400]], chrome: true },
+  { name: "test-rules", url: "/", sizes: ["phone", "computer"], frame: "#tt-rules-dialog", steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-rules:visible"], ["waitFor", "#tt-rules-dialog[open]"], ["wait", 400], ["settle"], ["wait", 200]] },
+  { name: "modifiers", url: "/", sizes: ["phone", "computer"], frame: "#tt-mods-dialog", steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-mods:visible"], ["click", "#tt-mods-dialog [data-mods-group=\"view\"] .mods__toggle"], ["click", "#tt-mods-dialog label:has(input[name=\"mirror\"])"], ["wait", 400], ["settle"], ["wait", 200]] },
+  { name: "mirrored", url: "/", sizes: ["phone", "computer"], steps: [["click", "#tt-options:visible, #tt-mode-summary:visible"], ["click", "#tt-mods:visible"], ["click", "#tt-mods-dialog [data-mods-group=\"view\"] .mods__toggle"], ["click", "#tt-mods-dialog label:has(input[name=\"mirror\"])"], ["click", "#tt-mods-close"], ["wait", 800]] },
+  { name: "modes-list", url: "/modes/", sizes: ["phone", "computer"] },
+  { name: "pi-run", url: "/practice/?mode=pi", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "riddle-run", url: "/practice/?mode=riddle&pz=a-riddle-a-riddle-as-i-suppose", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "morse-run", url: "/practice/?mode=morse&pz=7", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "blank-run", url: "/practice/?mode=blank&pz=q-adams-all-the-steam-in-the-world-could-not-lik", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "your-picture", url: "/you/picture/", sizes: ["phone", "computer"], steps: [["wait", 600]] },
+  { name: "workbench", url: "/keyboard/", sizes: ["phone", "computer"], steps: [["waitFor", "#wb-line"], ["wait", 800], ["settle"]] },
+  { name: "stats-first", url: "/stats/", sizes: ["phone", "computer"], frame: ".stats-first", steps: [["waitFor", ".stats-first .btn"], ["settle"]] },
+  { name: "achievements", url: "/stats/#achievements", sizes: ["phone", "computer"], steps: [["waitFor", "#achievements-next li"], ["wait", 600]] },
+  { name: "contact", url: "/contact/", sizes: ["phone", "computer"], frame: "#contact-form", steps: [["waitFor", ".contact__topics-head"], ["click", ".glist__group:first-child .contact__topics-head"], ["wait", 400], ["settle"]] },
+  { name: "help-panel", url: "/library/", sizes: ["phone", "computer"], frame: "#help-panel", builds: "on", help: true, steps: [["click", "#help-fab-button"], ["waitFor", "#help-panel[open]"], ["wait", 600], ["settle"]] },
+  { name: "search-panel", url: "/", sizes: ["phone", "computer"], frame: "dialog.site-search", steps: [["click", "#header-search"], ["waitFor", "dialog.site-search[open] .site-search__input, dialog.site-search[open] input"], ["wait", 900], ["settle"]] },
+  { name: "sign-in", url: "/you/account/", sizes: ["phone", "computer"], builds: "on" },
+  { name: "join-class", url: "/classes/join/", sizes: ["phone", "computer"], builds: "on" },
+  { name: "shelves", url: "/shelves/", sizes: ["phone", "computer"] },
+  { name: "custom", url: "/texts/add/", sizes: ["phone", "computer"], steps: [["wait", 800]] },
+  { name: "reader-more", url: "/read/?book=alice-in-wonderland&ch=0", sizes: ["computer"], steps: [["waitFor", ".reader__more"], ["click", ".reader__more"], ["wait", 600], ["settle"]] },
+  /* The About page's pictures (src/about.njk), beside lessons, library,
+     games and practice above. */
+  { name: "your-texts", url: "/texts/", sizes: ["phone", "computer"] },
+  { name: "stats", url: "/stats/", sizes: ["phone", "computer"], seed: true, frame: ".stats-sum", steps: [["wait", 1200]] },
+  { name: "coach", url: "/coach/", sizes: ["phone", "computer"], seed: true, steps: [["waitFor", ".coach-finding"], ["wait", 400]] },
+];
+/* A picture marked `help` (Ask the guide's panel) is taken only while the
+   guide is shown (src/_data/site.js, help; put away on December 15, 2026). */
+export const inBuild = (shot, build) => ((shot.builds || "both") === "both" || shot.builds === build) && (!shot.help || helpOn(build === "on"));

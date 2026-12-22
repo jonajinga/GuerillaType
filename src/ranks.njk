@@ -1,0 +1,80 @@
+---
+layout: layouts/base.njk
+title: "Ranks"
+description: "Every rank from Recruit to Legend, the level and speed where each begins, what your level measures, and how far you are from the next rank."
+pageSlug: ranks
+---
+{#- The ranks (the owner, November 29, 2026: "we need a dedicated ranks
+    page so folks know the rank system and what it takes to get there").
+
+    Every number here is read from the engine, never written again by
+    hand: the ranks, their levels and the speed where each begins from
+    engine/rank.js (src/_data/ranks.js), the level's step, its grace and
+    its window of presses from engine/skill.js (src/_data/rankRules.js),
+    and the insignia from lib/og/rank-art.js. What the page is goes in
+    its information button's window, not under the title (partials/
+    apple.njk, title).
+
+    Your own rank and how far the next one is are worked out in this
+    browser from the open profile (pages/ranks-page.js), in both builds.
+    A new visitor, or anyone with scripts off, sees the ranks and the line
+    that says to type a test first. -#}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/you/macros.njk" as you %}
+<div class="ranks-page">
+{{ apple.title("Ranks", { back: "You", backHref: "/menu/you/", info: { label: "About the ranks", guide: "measured-speed-and-levels", opens: "ranks-about", tip: true } }) }}
+
+<div class="glist ap-rows ranks-groups">
+  <section class="glist__group" aria-labelledby="ranks-you-title">
+    <h2 class="glist__title" id="ranks-you-title">Your rank</h2>
+    <div class="glist__rows">
+    <div class="ranks-you" data-ranks-you hidden>
+      <span class="ranks-you__mark" data-ranks-you-mark aria-hidden="true"></span>
+      <span class="ranks-you__text">
+        <span class="ranks-you__name" data-ranks-you-name></span>
+        <span class="ranks-you__line" data-ranks-you-level></span>
+        <span class="ranks-you__line" data-ranks-you-next></span>
+        <span class="ranks-you__line" data-ranks-you-held hidden></span>
+      </span>
+      <a class="info-btn" href="/guide/xp-and-levels/" aria-label="About your rank" data-tip="About your rank" aria-haspopup="dialog" data-opens="ranks-card-about">{% inlineSvg "info" %}</a>
+    </div>
+    <p class="ranks-you__none" data-ranks-none>Your rank shows here after a few runs of {{ rankRules.paceSeconds }} seconds or more. <a href="/">Start typing</a></p>
+    </div>
+  </section>
+
+  <section class="glist__group" aria-labelledby="ranks-list-title">
+    <h2 class="glist__title" id="ranks-list-title">The ranks</h2>
+    <ol class="glist__rows ranks-list">
+      {%- for r in ranks %}
+      <li><div class="glist__row ranks-row" data-rank="{{ r.id }}">
+        <span class="ranks-row__mark">{{ rankRules.insignia[loop.index0] | safe }}</span>
+        {#- The level a rank begins at is its tooltip, and words for a screen
+            reader: the rank's name already stands for it (the card rules of
+            9 December 2026). -#}
+        <span class="glist__label" data-tip="Level {{ r.from }}" data-tip-touch data-tip-quiet>{{ r.name }}<span class="visually-hidden">, level {{ r.from }}</span><span class="glist__sub ranks-row__yours" data-ranks-yours hidden>Your rank</span></span>
+        <span class="glist__value"{% if r.fromWpm %} data-ranks-wpm="{{ r.fromWpm }}"{% endif %}>{% if r.fromWpm %}From <b class="ranks-fig">{{ r.fromWpm }} wpm</b>{% else %}Where you start{% endif %}</span>
+      </div></li>
+      {%- endfor %}
+    </ol>
+  </section>
+
+  {%- set whereMore = "Signed in, your rank shows with your codename across the site, such as on You, on your public page, and on the leaderboards." if site.accounts.enabled else "" %}
+  <section class="glist__group" id="ranks-where" aria-labelledby="ranks-where-title">
+    <h2 class="glist__title" id="ranks-where-title">Where your rank shows</h2>
+    <ul class="glist__rows">
+      {{- apple.row({ label: "Stats", href: "/stats/#level", sub: "Your rank and measured speed" }) }}
+      {{- apple.row({ label: "You", href: "/menu/you/", sub: "Your rank under your picture" }) }}
+    </ul>
+  </section>
+</div>
+</div>
+{%- set about = [
+  ["Level", "Each level is " + (rankRules.step | string) + " wpm of your speed: level " + (rankRules.example.level | string) + " is " + (rankRules.example.from | string) + " up to " + (rankRules.example.to | string) + " wpm."],
+  ["Speed", "How fast you type your language's common words, with each mistake costing the time it takes to fix."],
+  ["Reads", "Your last " + (rankRules.presses | num) + " key presses, so it rises as you improve and falls if you slip. Time away changes nothing."],
+  ["Rank", "You earn a rank with " + rankRules.keptRuns + " runs at its first level or above, and keep it for good. A pip under the insignia fills for each level you reach in your rank."]
+] %}
+{%- if whereMore %}{% set about = (about.push(["Where your rank shows", whereMore]), about) %}{% endif %}
+{{ you.help("ranks-about", "About the ranks", about, "", "measured-speed-and-levels", (ranks.length | num) + " ranks, from " + rankRules.first + " to " + rankRules.last + ". Each is a band of levels. Ten runs earn one, and you keep it.") }}
+{{ you.help("ranks-card-about", "About your rank", [["Runs toward the next rank", "The next rank takes " + rankRules.keptRuns + " runs at its first level or above. The card shows how many you have."]], "", "measured-speed-and-levels") }}
+<script type="module" src="/assets/js/pages/ranks-page.js?v={{ cssVersion }}"></script>

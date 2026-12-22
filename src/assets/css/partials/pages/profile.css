@@ -1,0 +1,722 @@
+/* The You pages and the public profile (plans/quiet.md, phase 6, P1 to
+   P6; the profiles board): /you/account/, its Passkeys page,
+   /you/friends/, /you/page/ and /u/<handle>. It rides in the "profile"
+   and "leaderboards" bundles after their own partials. The rows are the
+   grouped list, the title is the page title block, the dialogs are the
+   dialog; a person's disc and row are in components/social.css. Only
+   each page's own layout is here. */
+
+/* Hidden means hidden: a list that is a flex box would show anyway. */
+.you-page [hidden],.u-profile [hidden],.rating [hidden]{display:none !important}
+/* A row that is the list's own <li>, where the row holds controls. */
+.glist__rows > li.glist__row{padding:6px var(--space-3) 6px var(--space-4)}
+/* ---- the You pages: one centered column, as a section page is ---- */
+.you-page{--page-col:34rem;--btn-small-h:34px;width:100%;max-width:var(--page-col);margin-inline:auto}
+.you-page .page-title{margin-bottom:var(--space-4)}
+.you-notice{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-0)}
+.you-notice[data-kind="error"]{color:var(--bad)}
+/* The ways to sign in: three buttons, one under another. */
+.you-signin{display:flex;flex-direction:column;gap:var(--space-2)}
+.you-signin .btn{min-height:var(--tap-target)}
+/* A field and its button in one row. */
+.you-field{gap:var(--space-2);padding-block:5px}
+.you-field input{flex:1 1 auto;min-width:0;width:auto;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;box-shadow:none}
+.you-field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.you-field input::placeholder{color:var(--fg-2)}
+.you-over{margin:0 0 2px}
+.you-handle{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+/* Delete account stands apart from the rest. */
+.you-apart{margin-top:var(--space-4)}
+.you-page .glist__row > select{min-height:var(--tap-target)}
+.friends__list[hidden]{display:none}
+.you-page .seg{margin-bottom:var(--space-2)}
+
+/* ---- the public profile (P1, P2, P6) ---- */
+.u-profile{--btn-small-h:34px;width:100%;max-width:34rem;margin-inline:auto;font-family:var(--font-sans)}
+.u-profile__missing{text-align:center;padding:var(--space-7) 0}
+.u-head{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);margin:0 0 var(--space-5);text-align:center}
+/* The Apple way (family F, 23 November 2026; plans/guerrilla-theme.md,
+   item 15): the picture 120 px, the codename bold, speed and streak as
+   two large-number tiles (pages/apple.css), achievements and XP as
+   quiet rows. A badge is a word, not a chip. */
+.u-head .disc--huge{width:120px;height:120px;font-size:3rem}
+.u-head__handle{margin:var(--space-3) 0 0;max-width:100%;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}
+.u-head__handle .rank-tag{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;line-height:1.4;color:var(--fg-1)}
+.u-head__sub,.u-head__meta{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.u-head__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-1) var(--space-2)}
+.u-head__badges{display:inline-flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2)}
+.u-head__badges[hidden]{display:none}
+.u-badge-word{color:var(--fg-1);font-weight:var(--fw-semibold)}
+.u-head__acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
+.u-head__follow{min-width:9rem}
+.u-head__duel{min-width:5rem}
+.u-head__duel[hidden]{display:none}
+.u-head__follow[aria-pressed="true"]{background:var(--bg-2);color:var(--fg-0)}
+.u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
+.u-tiles{width:100%;margin:var(--space-4) 0 0;text-align:left}
+.u-head .ap-tiles.u-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* A figure is never broken across two lines: the number stays whole, and its unit goes under it where the two do not fit. */
+.u-tiles .ap-tile__value{overflow-wrap:normal;word-break:normal}
+@media (min-width:1024px){.u-tiles .ap-tile{padding:var(--space-4)}.u-tiles .ap-tile__value{font-size:var(--fs-600)}}
+.u-fig[hidden]{display:none}
+.u-fig dt{white-space:nowrap}
+.u-fig dt .u-fig__check{vertical-align:-2px;margin-left:2px}
+.u-run__speed small{font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2)}
+.u-fig__check .icon,.u-title__note .icon{width:14px;height:14px}
+.u-fig__check{display:inline-flex}
+.u-fig__check[hidden]{display:none}
+.u-figs{width:100%;margin:var(--space-3) 0 0}
+
+/* A group's title with a note at its right. */
+.u-title{display:flex;align-items:center;gap:var(--space-2);min-height:20px}
+.u-title .glist__title{flex:1 1 auto}
+.u-title__note{display:inline-flex;align-items:center;gap:4px;padding-right:var(--space-4);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.u-title .info-btn{margin-left:calc(var(--space-4) * -1)}
+.u-body [data-u-part][hidden]{display:none}
+/* A verified run: the test and its accuracy, the speed, Watch. */
+.u-run{padding-block:5px}
+.u-run__speed{flex:none;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.u-run__speed strong{font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.u-bests__watch{flex:none;gap:6px}
+.u-bests__watch .icon{width:14px;height:14px}
+.u-bests__watch-note{flex-basis:100%;font-size:var(--fs-200);color:var(--fg-1)}
+.u-run:has(.u-bests__watch-note){flex-wrap:wrap}
+/* The year as 52 weekly bars (P2). */
+.u-weeks{padding:var(--space-4) var(--space-4) var(--space-2)}
+.u-weeks__bars{display:flex;align-items:flex-end;gap:2px;height:56px}
+.u-weeks__bar{flex:1 1 0;min-width:0;border-radius:1px;background:var(--fg-0)}
+.u-weeks__bar[data-empty]{height:2px;background:var(--rule-soft)}
+.u-weeks__months{display:flex;justify-content:space-between;margin-top:var(--space-1);font-size:var(--fs-100);color:var(--fg-2)}
+/* The three pinned achievements, side by side. */
+.u-pins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:0;padding:var(--space-4) var(--space-3) var(--space-3);list-style:none}
+.u-pins[hidden] + .glist__row::before{display:none}
+.u-pins .u-badge{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:0;border:0;background:none;text-align:center}
+.u-pins .u-badge__name{font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.25}
+.u-fav{margin:0}
+.u-fav dt,.u-fav dd{margin:0}
+.u-fav dd{white-space:normal}
+.u-fav dd a{color:inherit}
+
+/* One level down: the dialogs. */
+.u-wide{width:min(44rem, 92vw)}
+.u-days{overflow-x:auto}
+.u-days .contrib__svg{min-width:44rem}
+
+/* On a computer the header is a column at the left and the lists are
+   beside it, as the board draws it. */
+@media (min-width:1024px){
+  .u-profile{max-width:60rem}
+  .u-whole{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-7);align-items:start}
+  .u-head{position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));margin:0}
+}
+/* A name inside a row is a shade heavier than the row, not bold. */
+.you-page .glist__label strong{font-weight:var(--fw-medium)}
+
+/* A shared boss (release 69, /group-boss/): the boss's own icon from
+   Boss Battle, its name, and a bar of the health left, as the board
+   draws it. */
+.boss-now{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5);text-align:center}
+.boss-now__face{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;color:var(--fg-0)}
+.boss-now__face .icon{width:88px;height:88px;stroke-width:1.5}
+.boss-now__name{margin:0;font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2}
+.boss-now__bar{display:block;width:100%;height:8px;border-radius:4px;background:var(--bg-3);overflow:hidden}
+.boss-now__bar > span{display:block;height:100%;border-radius:4px;background:var(--fg-0);transform-origin:left center}
+.boss-now__line{margin:0;width:100%;text-align:left;color:var(--fg-1);font-size:var(--fs-300)}
+
+/* A private progress link (release 73): the link itself, which may
+   break anywhere, and Copy link's icon beside its words. The link's own
+   page, /p/<code>, is drawn as a You page, in this bundle. */
+.progress-url{overflow-wrap:anywhere}
+#progress-copy svg{width:18px;height:18px}
+
+/* The age question before the ways to sign in (release 75, S.1 A):
+   html[data-age13] is set before the first paint by the line in
+   src/you-account.njk, and by pages/account-panel.js on an answer. */
+.signin-age__q{margin:0 0 var(--space-3);font-size:var(--fs-400);color:var(--fg-0)}
+.glist__group.signin-under,.glist__group.signin-ways{display:none}
+html[data-age13="yes"] .signin-ways{display:flex}
+html[data-age13="yes"] .signin-age,html[data-age13="no"] .signin-age{display:none}
+html[data-age13="no"] .signin-under{display:flex}
+
+/* Finding friends (release 96): the invite on People, and its page. The
+   QR code stays dark on white in every theme, with its own quiet border,
+   so any phone's camera reads it. */
+.invite{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-3) 0}
+.invite[hidden]{display:none}
+.invite__qr{width:200px;height:200px;background:#fff;border:1px solid var(--rule-soft)}
+.invite__qr svg{display:block;width:100%;height:100%}
+.invite__code{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+.invite__code strong{font-family:var(--font-mono);letter-spacing:.08em;color:var(--fg-0)}
+.invite__code-label{color:var(--fg-2)}
+.invite__until{text-align:center}
+.invite__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.invite__actions .btn{min-height:44px}
+.invite-page .page-title{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-2)}
+.invite-page .disc--large{width:72px;height:72px;font-size:var(--fs-500)}
+.invite-page__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.invite-page__actions .btn{min-height:44px}
+.invite-page__actions [hidden]{display:none}
+.invite-page #iv-status{text-align:center}
+/* What an account adds (release 106): a title and three short lines. */
+.signin-lead__title{margin:0 0 var(--space-3);font-size:var(--fs-500, 1.25rem);color:var(--fg-0)}
+.signin-lead__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.signin-lead__list li{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--fg-1)}
+.signin-lead__list svg{flex:none;width:20px;height:20px;margin-top:.1em}
+
+/* Missions (plans/guerrilla-theme.md, item 3; pages/missions-page.js):
+   today's mission large, the campaign's seven marks, then the rest as
+   plain rows. */
+.missions-today{margin:0 0 var(--space-6)}
+.missions-today__title,.missions-campaign__title{margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.missions-today__state{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;color:var(--fg-0)}
+.missions-today__state:empty{display:none}
+.missions-today__tasks{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.missions-today__tasks > li{margin:0;padding:0}
+.missions-today__tasks > :not(:first-child) > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.missions-task--big{padding-block:var(--space-3);min-height:56px}
+.missions-task--big .missions-task__text{font-size:var(--fs-500);font-weight:var(--fw-medium);line-height:1.3}
+.missions-task .glist__label{white-space:normal}
+/* The count never gives way to a long task: it keeps its own width
+   ("Done" whole), up to 45% of the row, and the task wraps instead (the
+   owner's phone, 23 November 2026: "Done falls off the screen"). */
+.missions-task__count{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;min-width:min-content;max-width:45%;overflow:visible;text-overflow:clip;white-space:normal;text-align:right}
+.missions-task__count[data-met]{color:var(--good);font-weight:var(--fw-semibold)}
+.missions-task__count .icon{width:18px;height:18px;flex:none}
+.missions-campaign{margin:0 0 var(--space-6)}
+.missions-campaign__marks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0 var(--space-2);padding:0;list-style:none;max-width:28rem}
+.missions-mark{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.missions-mark__dot{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--rule);color:var(--bg-0);box-sizing:border-box}
+.missions-mark__dot .icon{width:20px;height:20px}
+.missions-mark[data-state="done"] .missions-mark__dot{background:var(--accent);border-color:var(--accent)}
+.missions-mark[data-state="today"] .missions-mark__dot{border-color:var(--fg-0)}
+.missions-mark[data-state="ahead"] .missions-mark__dot{border-style:dashed;border-color:var(--rule-soft)}
+.missions-mark__day{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.missions-mark[aria-current] .missions-mark__day{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.missions-campaign__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
+.missions-rest{display:flex;flex-direction:column;gap:var(--space-5)}
+/* Before the first drawing, when this device keeps none from today
+   (src/you-missions.njk): the three parts hold their place unseen, and
+   the page is a window tall, so nothing below them moves when they
+   arrive (release 391). */
+.missions-page[data-missions-pending]{min-height:100vh}
+.missions-page[data-missions-pending] > :is(.missions-today,.missions-campaign,.missions-rest){visibility:hidden}
+.missions-won[hidden]{display:none}
+/* The week's operation and its dispatch, and the season's badge beside
+   its mission (release 270). */
+.missions-campaign__op{margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
+/* The name's own line height is 1, inside the line's 1.4, so the line
+   keeps one height while the semibold face is still on its way and the
+   name is drawn in the fallback beside Inter (the two sit at different
+   baselines, and the line grew a pixel and then shrank: December 14,
+   2026, the first week with an operation). */
+.missions-campaign__op strong{color:var(--fg-0);font-weight:var(--fw-semibold);line-height:1}
+.missions-campaign__dispatch{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-0)}
+.missions-campaign__op[hidden],.missions-campaign__dispatch[hidden],[data-missions-season][hidden]{display:none}
+.missions-reward .icon{width:16px;height:16px;flex:none;align-self:center}
+/* Each mission's reward beside its title, the coin drawing and the
+   number (release 223), and the row that swaps it, under it. */
+.missions-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)}
+.missions-head > h2{flex:1 1 auto;min-width:0}
+.missions-head--rows{padding-right:0}
+.missions-head--rows > .glist__title{padding-inline:0}
+.missions-reward{display:inline-flex;align-items:center;gap:4px;flex:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.missions-reward .coin{width:16px;height:16px;flex:none;align-self:center}
+/* The swap's window, as the Depot's confirm. */
+.missions-confirm__mission{margin:0;color:var(--fg-0);font-weight:var(--fw-medium)}
+.missions-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
+.missions-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.missions-confirm__actions .btn{min-height:44px}
+
+/* The field report in the Field Post (engine/field-report.js): a
+   briefing, as the welcome's words are drawn. */
+/* The Field Post as a plain mail list (the Apple way, family H; the
+   board's H2; pages/inbox-page.js, mailHead). On the page's own paper,
+   one hairline under each row: the unread dot, who it is from in bold
+   while unread, the quiet time at the right, and the subject under
+   them, whole (never cut off). Pressing the row opens the dispatch
+   under it: the picture, the words, and what to do next. */
+.inbox__list{background:none;border-radius:0;overflow:visible;border-top:1px solid var(--sep)}
+.inbox__list > .inbox__row{position:relative;display:block;margin:0;padding:0;border-bottom:1px solid var(--sep)}
+.inbox__head{
+  display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:baseline;
+  width:100%;min-height:64px;margin:0;padding:12px var(--space-3) 12px 6px;border:0;border-radius:0;background:none;
+  color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;cursor:pointer;
+}
+@media (hover:hover){.inbox__head:hover{background:var(--bg-1)}}
+.inbox__head:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.inbox__mark{grid-column:1;grid-row:1;align-self:start;margin-top:6px;width:10px;height:10px;border-radius:50%;background:transparent}
+.inbox__row[data-new] .inbox__mark{background:var(--fg-0)}
+.inbox__line{display:contents}
+.inbox__from{grid-column:2;grid-row:1;min-width:0;font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.3;overflow-wrap:anywhere}
+.inbox__row[data-new] .inbox__from{font-weight:var(--fw-semibold)}
+.inbox__sep{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.inbox__when{grid-column:3;grid-row:1;font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
+.inbox__subject{grid-column:2 / 4;grid-row:2;min-width:0;font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);overflow-wrap:anywhere}
+.inbox__subject::first-letter{text-transform:uppercase}
+.inbox__head[aria-expanded="true"] .inbox__subject{color:var(--fg-1)}
+.inbox__body{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2) var(--space-3);padding:0 var(--space-3) var(--space-4) 26px}
+.inbox__body[hidden]{display:none}
+.inbox__body > .glist__label{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:2px;align-self:center}
+.inbox__body > .btn{flex:none;min-height:44px}
+.inbox__body > .inbox__icon{margin-right:0}
+.inbox__empty{padding:var(--space-4) 6px;color:var(--fg-2)}
+.inbox__report{flex:1 0 100%;margin:0 0 var(--space-2);padding-left:0;font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+.inbox__report p{margin:0 0 var(--space-2)}
+.inbox__report p:last-child{margin-bottom:0}
+.inbox__report kbd{font-family:var(--font-mono)}
+
+
+/* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5 and
+   6; pages/depot-page.js, pages/cache-page.js): your GuerillaCoin large,
+   then cards of gear drawn on your character, a grade mark and a price
+   on each. The coin is brass in both themes; everything else is the
+   theme's ink and paper. */
+.depot-purse{margin:0 0 var(--space-5)}
+.depot-purse__count{display:flex;align-items:center;gap:var(--space-2);margin:0;font-family:var(--font-sans)}
+.depot-purse__count .coin{flex:none;width:36px;height:36px}
+.depot-purse__num{font-size:var(--fs-800, 2.5rem);font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.depot-purse__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
+.depot-catalog{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-5)}
+.depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
+.depot-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
+.depot-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-family:var(--font-sans);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* The kinds drawn in their own box (release 195; lib/og/item-views.js). */
+.depot-card__art .item-bg{border-radius:var(--radius-sm, 6px)}
+.item-cursor-line{display:inline-flex;align-items:flex-end;font-family:var(--font-mono);font-size:calc(var(--cursor-h, 48px) * .62);line-height:1;color:var(--fg-1);gap:.02em}
+.depot-card__how{font-size:var(--fs-200);color:var(--fg-2)}
+.depot-card__art{display:block;width:112px;height:112px;line-height:0}
+.depot-card__art svg{width:100%;height:100%}
+.depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}
+.depot-card__season{font-size:var(--fs-100);color:var(--fg-1)}
+.depot-card__meta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1) var(--space-3);font-size:var(--fs-200);color:var(--fg-1)}
+.depot-grade,.depot-price{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.depot-grade svg,.depot-price svg{flex:none}
+.depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+/* The Trading Post's tile of coins: the drawing, then the number. */
+.trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
+.depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
+
+/* Country flags' sheet (release flags): a search, then rows by letter. */
+.depot-flags__note,.depot-flags__status{margin:0 0 var(--space-3);color:var(--fg-1)}
+.depot-flags input.depot-flags__search{width:100%;min-height:var(--tap-target);margin:0 0 var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
+.depot-flags__list{display:flex;flex-direction:column;gap:var(--space-4)}
+.depot-flag{align-items:center;gap:var(--space-3)}
+.depot-flag .glist__label{flex:1 1 auto;min-width:0}
+.depot-flag__img{flex:none;width:32px;height:24px;border-radius:2px;box-shadow:0 0 0 1px var(--rule-soft)}
+.depot-flag__buy{min-width:72px;min-height:44px}
+/* Release 196 (the Depot redesign board, B1 to B16): your character
+   large at the top, the sections as shelves that start closed, cards
+   that try their item on, and the item sheet with its dashed ring. */
+.depot-me{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 var(--space-5);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-me__pic{width:176px;height:176px;line-height:0}
+.depot-me__pic svg{width:100%;height:100%}
+@media (min-width:768px){.depot-me__pic{width:240px;height:240px}}
+.depot-me .depot-purse__count{justify-content:center;margin-top:var(--space-3)}
+.depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
+.depot-rows{margin:0 0 var(--space-6)}
+.depot-foot{margin:var(--space-6) 0 0}
+.depot-group{margin:0 0 var(--space-5)}
+.depot-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.depot-group__shelves{display:flex;flex-direction:column;gap:var(--space-2)}
+.depot-catalog{gap:var(--space-2);margin-top:0}
+.depot-catalog > *,.depot-sec__body{min-width:0}
+.depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
+.depot-sec__sum::-webkit-details-marker{display:none}
+.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
+.depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
+.depot-sec__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
+.depot-sec__chev svg{width:20px;height:20px}
+.depot-sec[open] > .depot-sec__sum .depot-sec__chev{transform:rotate(180deg)}
+.depot-sec__body{padding:0 var(--space-4) var(--space-4)}
+.depot-sec__tools{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-3);margin:0 0 var(--space-1)}
+.depot-sec__all{border:0;background:none;padding:0 var(--space-2);cursor:pointer}
+/* positioned, so what a card hides for a screen reader is clipped with the row */
+.depot-row{position:relative;grid-auto-columns:9.5rem;gap:var(--space-3)}
+@media (max-width:767.98px){.depot-row{grid-auto-columns:8.5rem;gap:var(--space-3);margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4);scroll-padding-inline:var(--space-4)}}
+.depot-sec--all .depot-row{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));overflow:visible}
+@media (max-width:767.98px){.depot-sec--all .depot-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.depot-item{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-item__btn{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
+.depot-item__btn:hover{background:var(--bg-2)}
+.depot-item__art{display:block;width:100%;max-width:112px;aspect-ratio:1;line-height:0}
+.depot-item__art svg{width:100%;height:100%}
+.depot-item__art--scene{aspect-ratio:8/5}
+.depot-item__art .item-bg{border-radius:var(--radius-sm, 6px)}
+.depot-item__art--find{display:flex;align-items:center;justify-content:center;color:var(--fg-1)}
+.depot-item__art--find svg{width:40%;height:40%}
+.depot-item__name{font-weight:var(--fw-medium);line-height:1.3;overflow-wrap:anywhere}
+.depot-item__season,.depot-later__when{font-size:var(--fs-100);color:var(--fg-1)}
+.depot-item__price{margin-top:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.depot-item[data-owned] .depot-item__price{color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.depot-item__buy{align-self:center;min-width:72px;min-height:44px}
+.depot-later{margin-top:var(--space-4)}
+.depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
+@media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.depot-later__btn{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.depot-later__btn:hover{background:var(--bg-2)}
+.depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* Wider on a computer (release 239; the owner, November 30, 2026: "the
+   supply depot page is really tall on desktops"). From 768 px the page
+   takes the site's whole column (--max-width, less the gutters) and an
+   open shelf is a grid of cards across it, every card of a row as tall
+   as the tallest. From 1024 px, two columns: your picture, coins and
+   rows on the left, held under the header while the shelves scroll on
+   the right; a left column taller than the window scrolls with the page
+   (data-unstuck, pages/depot-page.js). Below 768 px nothing changes. */
+@media (min-width:768px){
+  .you-page.depot-page{--page-col:none;max-width:none}
+  .depot-side{max-width:34rem;margin-inline:auto}
+  .depot-row,.depot-sec--all .depot-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--space-3);overflow:visible}
+  .depot-later__list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
+  /* Every card is already in the grid: See all stays only where it adds
+     what is not on sale today, or opens the flags. */
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools > :not(.info-btn){display:none}
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools:not(:has(.info-btn)){display:none}
+}
+@media (min-width:1024px){
+  .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .depot-side{max-width:none;margin:0;position:sticky;top:calc(var(--header-h, 64px) + var(--space-4))}
+  .depot-side[data-unstuck]{position:static}
+}
+.item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}
+.item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
+.item-sheet__pic:empty{display:none}
+.item-sheet__pic svg{width:100%;height:100%}
+.item-sheet__pic--scene{width:min(100%,15rem);height:auto;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden}
+.item-sheet__pic--try{outline:2px dashed var(--fg-1);outline-offset:4px}
+/* The grade, the price with its coin, where it goes, and its state: one quiet line each. */
+.item-sheet__meta{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__price{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin:var(--space-1) 0 0;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.item-sheet__price[hidden],.item-sheet__meta[hidden],.item-sheet__where[hidden],.item-sheet__state[hidden]{display:none}
+.item-sheet__price .coin{flex:none;width:18px;height:18px}
+.item-sheet__where{margin:var(--space-1) 0 0;max-width:32rem;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__state{margin:var(--space-2) 0 0;font-weight:var(--fw-semibold);color:var(--fg-0)}
+.item-sheet__line{margin:var(--space-3) 0 0;color:var(--fg-0);max-width:32rem}
+.item-sheet__extra{width:100%;margin:var(--space-3) 0 0;text-align:left}
+.item-sheet__extra:empty{display:none}
+.item-sheet__pair{margin:var(--space-4) auto 0}
+.item-sheet__pair[hidden]{display:none}
+.item-sheet__pair--one{grid-template-columns:1fr}
+.item-sheet__more{display:flex;flex-direction:column;align-items:center;margin:var(--space-2) 0 0;color:var(--fg-1)}
+.item-sheet__more[hidden]{display:none}
+.item-sheet__aside{margin:var(--space-1) 0;color:var(--fg-1)}
+.item-sheet__link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;background:none;padding:0 var(--space-2);color:var(--fg-0);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
+.item-sheet__note{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.cache-wear{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin:calc(var(--space-5) + 2.5rem) 0 var(--space-6)}
+.cache-page .cache-wear__pic{width:9rem;height:9rem;font-size:3.5rem}
+.cache-wear__text{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-family:var(--font-sans);margin-top:var(--space-4)}
+.cache-wear__count{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.cache-wear__list{color:var(--fg-1);max-width:36ch}
+.cache-note{text-align:center;color:var(--fg-1)}
+.cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
+.cache-part,.depot-part{margin:0 0 var(--space-4)}
+/* A row of Your cache: the thing's picture, its name, and where it is at the right. It opens the one sheet, so it has no chevron. */
+.cache-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.cache-row__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium);color:var(--fg-0)}
+.cache-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
+.cache-row__art svg{width:100%;height:100%}
+.cache-row__state{flex:none;max-width:45%;white-space:normal;text-align:right}
+.cache-foot{margin-top:var(--space-6)}
+[data-cache][data-hold]:not([data-painted]) .cache-foot{visibility:hidden}
+/* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
+.cache-empty[hidden],.cache-kits[hidden],.cache-note[hidden],.cache-flag[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
+.cache-flag{margin:0 0 var(--space-4)}
+.cache-kits{margin-top:var(--space-6)}
+/* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
+   the shared tiles, quiet rows with the item's drawing at their head,
+   the shared sheet for a listing, an offer and a new listing. Ink and
+   paper are the theme's; only the grade marks, the coin and the gear's
+   own cloth keep their colors. */
+.trading-body{gap:var(--space-5)}
+/* Three tiles, three to a row once they fit (the shared tiles are four from 900 px). */
+@media (min-width:640px){.ap-tiles.trading-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.trading-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.trading-row .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.trading-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
+.trading-row__art svg,.trading-sheet__art svg{width:100%;height:100%}
+.trading-row__art .qart{display:block;width:100%;height:100%}
+.trading-row__name{font-weight:var(--fw-medium);color:var(--fg-0)}
+.trading-row__value{flex:none;max-width:45%;white-space:normal;text-align:right}
+.trading-row__value .depot-grade{white-space:normal}
+.trading-row__flag{color:var(--fg-1)}
+.trading-filters .glist__row{min-height:48px}
+.trading-sheet__art{display:block;width:120px;height:120px;margin:0 auto var(--space-3);line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.trading-sheet__line{margin:0 0 var(--space-3);color:var(--fg-1);overflow-wrap:anywhere}
+.trading-facts{margin:0 0 var(--space-4);display:grid;gap:var(--space-2)}
+.trading-facts > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--sep)}
+.trading-facts dt{color:var(--fg-1)}
+.trading-facts dd{margin:0;color:var(--fg-0);text-align:right;overflow-wrap:anywhere}
+.trading-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.trading-actions .btn,.trading-sheet .ap-pair .btn{min-height:44px;flex:1 1 9rem}
+.trading-form{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4)}
+.trading-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.trading-form legend{padding:0}
+.trading-form .glist__row{min-height:48px}
+.trading-form .glist__row > input[type="radio"]{flex:none;margin-left:auto;width:22px;height:22px}
+.trading-form .glist__row > input[type="number"]{flex:0 1 8rem;margin-left:auto;min-height:44px;padding:0 var(--space-2);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:right}
+.trading-form__note{margin:0;color:var(--fg-1)}
+.trading-form__note:empty{display:none}
+.trading-who{color:var(--fg-1)}
+.trading-page [hidden]:not(#account-signed-in),.trading-sheet [hidden]{display:none !important}
+
+.cache-kit{display:flex;align-items:center;gap:var(--space-2)}
+.cache-kit__wear{flex:1 1 0;min-width:0}
+/* Wear stays whole on its one line; the kit's name and what is in it take the lines they need beside it. */
+.cache-kit__wear .glist__label{flex:1 1 0;min-width:0}
+.cache-kit__wear .glist__value{flex:none;white-space:nowrap}
+.cache-kits__save{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
+.cache-kits__save input{flex:1 1 12rem;min-height:44px;padding:0 var(--space-3);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
+/* ---- Compete the Apple way (family E; plans/boards.md, "The Apple
+   way, family E") ----
+   Compete's pages open on one large card: your best place this week on
+   the leaderboards, your place on a board, your league, your gain, the
+   weekly hour's clock, your rating, today's ranked run, your rival. It
+   rides here because every Compete page has this sheet: the
+   leaderboards bundle, the profile bundle (/d/ and /you/rival/) and
+   the all bundle (/rating/). The card is the stats cards' soft fill
+   (stats-summary.css), with no border, a small grey label, one very
+   large figure, a line under it and at most one button. The title over
+   it is bold, as Stats' is. */
+.cp-title .page-title__heading,[data-you-page="rival"] .page-title__heading,.od-page .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+.cp-hero{display:flex;flex-direction:column;gap:var(--space-1);min-width:0;margin:0;padding:var(--space-5);border:0;border-radius:calc(var(--radius) * 2.5);background:var(--bg-1);font-family:var(--font-sans);color:var(--fg-0)}
+.cp-hero[hidden]{display:none}
+:where(.cp-hero) > p{margin:0;max-width:none}
+.cp-hero__label{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
+.cp-hero__big{margin:var(--space-1) 0 0;max-width:none;font-family:var(--font-sans);font-size:clamp(3rem, 2.2rem + 3.4vw, 5.25rem);font-weight:var(--fw-bold);line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+/* A name rather than a figure (a league, a board, a run): large, not huge. */
+.cp-hero__big--name{font-size:clamp(2.25rem, 1.8rem + 2vw, 3.25rem);letter-spacing:-.025em;line-height:1.05}
+.cp-hero__unit{font-size:.4em;font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.cp-hero__line{font-size:var(--fs-300);line-height:1.45;color:var(--fg-1)}
+.cp-hero .cp-hero__action{margin-top:var(--space-3)}
+.cp-hero__action .btn{min-height:var(--tap-target);border-radius:var(--radius-pill);padding-inline:var(--space-5)}
+.cp-hero__action:has(> [hidden]:only-child){display:none}
+@media (min-width:768px){.cp-hero{padding:var(--space-6)}}
+
+/* The rival (/you/rival/): the rival's codename, then the two speeds
+   of the week side by side, large, then the rest as rows. No picture:
+   a rival is shown by rank and codename alone (check-rival). */
+.rival-hero{margin-bottom:var(--space-3)}
+.rival-hero__who{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.3;overflow-wrap:anywhere}
+.rival-hero__nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin:var(--space-3) 0 0}
+.rival-hero__nums > div{display:flex;flex-direction:column;gap:var(--space-1);min-width:0}
+.rival-hero__nums dt{font-size:var(--fs-200);color:var(--fg-2)}
+.rival-hero__nums dd{margin:0;font-size:clamp(1.75rem, 1.3rem + 2.2vw, 2.75rem);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.rival-hero__nums dd.is-words{font-size:var(--fs-400);font-weight:var(--fw-semibold);letter-spacing:0;line-height:1.3}
+/* An open duel (/d/): its two link buttons equal (rule 3), and who
+   took it as quiet rows. */
+.od-page .invite__actions{width:100%;max-width:24rem}
+.od-page .invite__actions .btn{flex:1 1 0;min-width:9rem}
+
+/* Groups, the Apple way (family F, 23 November 2026; the board's F4;
+   pages/groups-page.js): each group's name large, one line counting its
+   people, two equal buttons, the members under This week, then the
+   rest as quiet rows. */
+#groups-list{display:flex;flex-direction:column;gap:var(--space-7)}
+.glist__group.grp{gap:var(--space-3)}
+.grp .grp__name{padding:0;font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;color:var(--fg-0)}
+.grp__line{margin:-4px 0 0;font-size:var(--fs-300);color:var(--fg-2)}
+.grp .ap-pair{max-width:none;margin-bottom:var(--space-2)}
+.grp__week{margin-bottom:var(--space-2)}
+/* A member's codename is never broken inside a word, and their time is a
+   second line under it, never cut short (the owner, 24 November 2026). */
+.grp__week .person .glist__label{overflow-wrap:normal;word-break:normal}
+.grp__week .person .glist__sub{white-space:nowrap}
+/* Camps: the banner above the name, the bandana in the camp's color;
+   ink and paper follow the theme (lib/og/picture.js, bannerSvg). This
+   week, the camp's totals, sits quietly above the members. */
+.grp__banner{display:flex;margin:0 0 calc(var(--space-1) * -1);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
+.grp__banner svg{display:block;width:112px;height:auto}
+.grp__totals[hidden]{display:none}
+.grp__swatch{flex:none;display:inline-flex;width:44px;--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.grp__swatch svg{display:block;width:44px;height:auto}
+/* A friend request (pages/feed-page.js; the board's F3): the person on
+   one line, then Decline and Accept as two equal buttons. */
+.glist__row.friend-req{flex-wrap:wrap;row-gap:var(--space-3);padding-block:var(--space-3)}
+.friend-req .glist__label{flex:1 1 0}
+.friend-req__pair.ap-pair{flex:1 0 100%;max-width:none}
+.friend-req__pair .btn{min-height:44px}
+
+/* ---- Friends, Discover and open duels (release 203; the owner's answers
+   of 28 November 2026, drawn to plans/apple-sitewide.md) ----
+   A person is a row on a phone and a card from 900 px: the same markup
+   (social/people-row.js). Every label, name, button and row is one line,
+   cut with an ellipsis if it must be; only prose wraps. */
+.you-page--wide{--page-col:34rem}
+@media (min-width:900px){.you-page--wide{--page-col:64rem}}
+.plist__item{gap:var(--space-3);padding-block:var(--space-2)}
+.plist__who{display:flex;flex-direction:column;flex:1 1 0;min-width:0;color:inherit;text-decoration:none}
+a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decoration:none}
+.plist__name,.plist__sub{display:block;min-width:0;overflow-wrap:anywhere}
+.plist__name{font-weight:var(--fw-medium)}
+.plist__name .codename{white-space:nowrap}
+.plist__sub{margin-top:2px;font-size:var(--fs-200);line-height:1.35;color:var(--fg-2)}
+.plist__acts{display:flex;align-items:center;gap:var(--space-2);flex:none;min-width:0}
+.plist__acts .btn{min-height:var(--tap-target);white-space:nowrap;flex:none;margin:0}
+.plist__wide{display:none !important}
+.you-page .plist__acts .btn--icon{width:var(--tap-target)}
+.friends-seg{max-width:100%}
+@media (max-width:600px){
+  .friends-seg{display:flex;width:100%}
+  .friends-seg > .seg__opt{flex:1 1 0;padding-inline:var(--space-2)}
+}
+@media (min-width:900px){
+  .plist--grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:var(--space-3);background:none;border-radius:0;overflow:visible}
+  .plist--grid > .plist__item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--space-3);padding:var(--space-4);min-height:0;border-radius:var(--radius);background:var(--bg-1)}
+  .plist--grid > .plist__item::before{display:none}
+  .plist--grid > .plist__item > .plist__acts{grid-column:1 / -1}
+  .plist--grid .plist__wide{display:inline-flex !important}
+  .plist--grid .plist__acts .btn--icon{margin-left:auto}
+}
+.friends-more-rows{margin-top:var(--space-4)}
+.friends-seg + .glist__footnote{padding-top:var(--space-2)}
+.friends-seg{margin-bottom:var(--space-3)}
+
+/* A pop-up button: a name and a chevron (util/popup-button.js). */
+.pop-anchor{position:relative;display:inline-flex;min-width:0}
+.pop-btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);max-width:100%;padding-inline:var(--space-3);white-space:nowrap}
+.pop-btn__text{min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:left}
+.pop-btn__chev{display:inline-flex;flex:none;color:var(--fg-2)}
+.pop-btn__chev .icon{width:16px;height:16px}
+.pop-menu{right:auto;left:0}
+.pop-menu .more-menu__item{white-space:nowrap}
+
+/* Discover: its sections, and the one line of controls. */
+.dc-bar{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-2);margin-bottom:var(--space-3);min-width:0}
+.dc-bar[hidden]{display:none}
+.dc-sections{display:flex;flex-direction:column;gap:var(--space-5)}
+.dc-section[hidden]{display:none}
+@media (max-width:899.98px){.dc-bar{display:none}}
+
+/* Open duels, /d/: one line of controls, then the list. */
+.od-bar{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);min-width:0;flex-wrap:nowrap}
+/* Under 360 px the pop-up button takes a line of its own, so no choice is cut off. */
+@media (max-width:22.4em){.od-bar{flex-wrap:wrap}.od-bar .seg{flex:1 1 100%}.od-bar .seg > .seg__opt{flex:1 1 0}}
+.od-bar .seg{margin:0;flex:0 1 auto;min-width:0}
+.od-bar .pop-anchor{margin-left:auto}
+.od-list{margin:0}
+.od-item{padding-block:var(--space-2)}
+.od-item .plist__who{flex:1 1 0}
+.od-speed{flex:none;display:inline-flex;align-items:baseline;gap:.3em;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold)}
+.od-speed small{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
+.od-take{display:none !important}
+/* Duels, quieter (release 566; the duels and race board): Today's duel
+   joins Waiting for you as its last row; a duel of yours and an open duel
+   are each one row that opens; Your record is one row with the whole
+   count, which opens a row for each person; Online now is one row. */
+.od-part.glist{margin-top:0}
+#od-waiting-box:not([hidden]) + #od-daily-box{margin-top:calc(-1 * var(--space-4))}
+#od-waiting-box:not([hidden]) + #od-daily-box .glist__rows{border-top:1px solid var(--sep);border-top-left-radius:0;border-top-right-radius:0}
+#od-waiting-box:not([hidden]):has(+ #od-daily-box:not([hidden])) .glist__rows{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.od-row-link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--space-3);color:inherit;text-decoration:none}
+.od-row-link .plist__who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.od-row-link .plist__name{color:var(--fg-0);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.od-record-all{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
+.od-record-all[aria-expanded="true"] .glist__chevron .icon{transform:rotate(180deg)}
+.od-record-list{list-style:none;margin:0;padding:0}
+.od-record-list[hidden]{display:none}
+.od-rec .plist__who,.od-rec .od-rec__hit{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.od-rec .plist__acts{align-self:center}
+.od-item .glist__chevron,.od-row-link .glist__chevron{color:var(--fg-2)}
+.od-signin{margin-top:var(--space-4)}
+.od-lede-out{margin:0 0 var(--space-4);text-align:left}
+.od-part{margin-bottom:var(--space-4)}
+.od-open-title{margin-bottom:var(--space-2)}
+.od-rec__hit{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none}
+.od-head{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-3);min-width:0}
+.od-head .od-make-btn{margin-left:auto}
+.od-page--list{--page-col:34rem}
+@media (min-width:900px){.od-page--list{--page-col:48rem}}
+@media (max-width:899.98px){.od-make-text{display:none !important}}
+@media (min-width:900px){.od-make-icon{display:none !important}}
+/* The way back above the title, as on Inbox and Leaderboards (release 566;
+   the races session's survey of December 19, 2026). */
+.invite-page.od-page--list .page-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;justify-items:stretch;text-align:left;gap:var(--space-2) var(--space-4)}
+.invite-page.od-page--list .page-title__back{justify-self:start}
+.od-page--list .page-title__actions{margin-left:auto;display:flex;align-items:center;gap:var(--space-2)}
+.od-page--list .page-title__heading{text-align:left}
+.od-bar .pop-anchor{flex:none}
+.od-bar .seg > .seg__opt{padding-inline:var(--space-2)}
+
+/* Keyboards (release 303, WQ6): a drawing of a whole keyboard in a card, a
+   row or a sheet fills its box, whatever its shape (keyboards/draw.js). */
+.kb-art{display:block;line-height:0}
+.kb-art svg{display:block;width:100%;height:100%}
+.cache-row__art--kb{width:48px;height:48px}
+.trading-row__art .trading-row__kb{width:100%;height:100%}
+.u-keyboard{margin:var(--space-2) 0 0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.u-keyboard__art{width:min(100%,24rem)}
+.u-keyboard__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
+/* The build on the workbench (release K7): a still frame of the active build
+   under its name, the run typed out under it while Play is on. The box keeps
+   its room before the drawing arrives. */
+.u-build__fig{margin:var(--space-2) 0 0;display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.u-build__board.live-kb{margin-top:0;min-height:8rem}
+.u-build__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
+.u-build__typed{margin:var(--space-2) 0 0;font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
+.u-build__typed[hidden]{display:none}
+/* The heading's end: a swap button (shuffle) or a tip, then the reward.
+   The button's target is 44 px; it hangs so the heading row stays one
+   line (the declutter, December 9, 2026). */
+.missions-head__end{display:inline-flex;align-items:center;gap:var(--space-1);flex:none}
+.missions-head__end .info-btn{margin-block:-12px}
+.missions-head__end > span:empty{display:none}
+/* The Race page (release 537; src/race.njk): Make a race, the quiet line,
+   and one field for a race's code with Join beside it. */
+/* Its heading sits at the left with the info button at the right, as
+   every section page's does (owner, December 16, 2026): the page is not
+   an invitation's card, so it has no invite-page centering. */
+.race-page .page-title{margin-bottom:var(--space-3)}
+.race-page .invite-page__actions{margin:var(--space-2) 0 var(--space-3);justify-content:flex-start}
+.race-quiet{margin:0 0 var(--space-4)}
+.race-quiet a{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.race-code{margin-bottom:var(--space-4)}
+/* "Have a code?" and the lines under the buttons start at the page's left
+   edge, as the field and the buttons do (owner, December 16, 2026); a
+   title over a card of rows keeps the card's inset. */
+.race-page .race-code .glist__title,.race-page #race-now-status,.race-page .race-quiet{padding-inline:0}
+.race-code .glist__title label{font:inherit;color:inherit}
+.race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
+.race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}
+.race-code__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-code .btn{flex:none;min-height:44px}
+#race-signin .od-signin-btn{margin-top:var(--space-2)}
+/* Online now (release 539; social/online-now.js): an ask to race that
+   arrived on this page, one line with Join, above the list. */
+.online-now{margin-bottom:var(--space-4)}
+.online-now__ask{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3);margin-bottom:var(--space-2);border-radius:var(--radius-md,12px);background:var(--bg-1)}
+.online-now__ask-line{margin:0;flex:1 1 12rem;font-weight:var(--fw-semibold)}
+/* Race now (release 540): the buttons side by side. */
+.race-page .invite-page__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+/* Races to watch (release 546): each race's racers as a short row of
+   small pictures before its name. */
+.race-recent__pics{display:flex;flex:0 0 auto;align-items:center}
+.race-recent__pics .disc--small{margin-right:-6px;box-shadow:0 0 0 2px var(--bg-0)}
+.race-recent__pics .disc--small:last-child{margin-right:var(--space-2)}
+
+/* Standing (P2 of plans/rating-and-competition.md): the Performance
+   card's tiles, what makes the rating, the rank and the service rows.
+   A tile is as plain as an .ap-tile: the page's own paper tint, the
+   theme's tokens, no glow and no shadow. As many equal columns as fit
+   (one at 390 px, five on a wide profile column). Every word wraps; a
+   value may wrap too. */
+.u-standing__part{display:flex;flex-direction:column;gap:6px;min-width:0}
+.u-standing__part[hidden],.u-perf__tile[hidden],.u-perf__line[hidden],.u-standing__rows[hidden],.u-standing__rows > .glist__row[hidden],.u-standing .glist__footnote[hidden]{display:none}
+.u-standing__sub{margin:var(--space-2) 0 0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
+.u-perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.u-perf__tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.u-perf__tile dt{display:flex;align-items:flex-start;gap:var(--space-2);font-size:var(--fs-200);line-height:1.3;color:var(--fg-2);overflow-wrap:break-word}
+.u-perf__tile dt .icon,.u-perf__tile dt svg{flex:none;width:16px;height:16px;margin-top:2px}
+.u-perf__tile dd{margin:0;min-width:0}
+.u-perf__value{margin-top:var(--space-1);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:break-word}
+.u-perf__line{font-size:var(--fs-200);line-height:1.35;color:var(--fg-2);overflow-wrap:break-word}
+.u-perf__link{display:inline;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;font:inherit;color:var(--fg-0);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;overflow-wrap:break-word}
+.u-perf__link:disabled{cursor:default;text-decoration:none}
+.u-perf__note{display:block;margin-top:2px}
+.u-standing__rows > .glist__row::before{display:none}
+.u-standing__rows > .glist__row:not([hidden]) ~ .glist__row:not([hidden])::before{display:block}
+.u-standing .glist__label{overflow-wrap:break-word}
+.u-standing .glist__value{overflow-wrap:break-word;text-align:right}

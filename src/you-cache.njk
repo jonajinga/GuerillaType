@@ -1,0 +1,139 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your items",
+  description: "Every item you own from the Shop. Wear it on your picture, and save outfits as kits.",
+  pageSlug: "you-cache",
+  permalink: "/you/items/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Your cache (plans/guerrilla-theme.md, "Outfitting, kits and holidays";
+    plans/boards.md, "GuerillaCoin and the Supply Depot"), in both builds:
+    your picture large with what it wears, a switch of You, Keyboards and Quarters,
+    then every item you own, by group, each a row that opens the one sheet
+    for every thing, then your kits.
+    Worked out in this browser from the open profile; pages/cache-page.js
+    draws it. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page cache-page" data-cache>
+  {#- The links at the foot wait, unseen, for the first drawing of what
+      you own, so they do not show and then move down (profile.css).
+      Set by a script, so a browser without scripts still shows them;
+      four seconds on they show whatever has happened. -#}
+  <script>(function(s){try{var h=s.parentNode;h.setAttribute("data-hold","");setTimeout(function(){h.removeAttribute("data-hold")},4000)}catch(e){}})(document.currentScript)</script>
+  {{ you.title("Your items", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
+
+  <figure class="cache-wear">
+    <span class="disc cache-wear__pic" data-cache-preview aria-hidden="true"></span>
+    <figcaption class="cache-wear__text">
+      <span class="cache-wear__count" data-cache-count>Gear 0 of 4</span>
+      <span class="cache-wear__list" data-cache-worn>Nothing worn.</span>
+    </figcaption>
+  </figure>
+  <p class="cache-note" data-cache-nopic hidden>Gear is worn on a character's head. <a href="/you/picture/">Choose one on Your picture</a> to see it on you.</p>
+  <p class="you-notice" id="cache-status" role="status" hidden></p>
+  {%- if site.accounts.enabled %}
+
+  {#- Show my flag beside my codename (release flags; plans/guerrilla-
+      theme.md, "Country flags"): shown once you own a country flag, on
+      unless turned off (every feature starts on), kept in the profile
+      (social/my-outfit.js) and sent with your picture
+      (social/picture-account.js). Only with accounts: only an account
+      has a codename. -#}
+  <div class="glist cache-flag" data-cache-flag hidden>
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="cache-flag-name">Show my flag beside my codename</span>
+            <span class="switch"><input type="checkbox" id="cache-flag-toggle" data-cache-flag-toggle aria-labelledby="cache-flag-name" aria-describedby="cache-flag-note" checked><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="cache-flag-note">While you wear a country flag, anyone who sees your codename sees a small flag beside it.</p>
+    </div>
+  </div>
+
+  {#- Show what I wear: whether others see the picture as you dressed it,
+      wherever they see you. On unless turned off (every feature starts
+      on); kept in the profile (social/worn.js) and sent with your picture
+      (social/picture-account.js). Shown once you own gear. -#}
+  <div class="glist cache-flag" data-cache-show hidden>
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="cache-show-name">Show what I wear</span>
+            <span class="switch"><input type="checkbox" id="cache-show-toggle" data-cache-show-toggle aria-labelledby="cache-show-name" aria-describedby="cache-show-note" checked><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="cache-show-note">Anyone who sees your picture on the site sees it as you dressed it.</p>
+    </div>
+  </div>
+  {%- endif %}
+
+  {#- The switch (release 301, WQ4): You or Quarters, in place of the slot
+      filter (a quiet row holding a list). The one shown is kept for the
+      visit and shared with the Supply Depot. A thing's row opens the one
+      sheet for every thing, so a row has no chevron. -#}
+  {#- site.quarters.shown: the Room part is put away on December 20, 2026. -#}
+  {{ apple.seg("Part of your items", ([["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Room"]] if site.quarters.on else [["you", "You"], ["keyboards", "Keyboards"]]), "you", "part", { id: "cache-part", cls: "cache-part" }) }}
+  <div data-cache-panel="you">
+    <div class="cache-items" data-cache-items></div>
+    {{ apple.empty("Nothing here yet. The Shop sells gear for the GuerillaCoin your missions earn.", "Shop", { href: "/you/shop/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
+    <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
+      <div class="glist__group">
+        <h2 class="glist__title" id="cache-kits-h">Kits</h2>
+        <ul class="glist__rows" data-cache-kit-rows></ul>
+        <form class="cache-kits__save" data-cache-kit-form>
+          <label for="cache-kit-name" class="visually-hidden">Name for this outfit</label>
+          <input type="text" id="cache-kit-name" maxlength="24" autocomplete="off" placeholder="Name this outfit">
+          <button type="submit" class="btn">Save as a kit</button>
+        </form>
+        <p class="glist__footnote" data-cache-kit-note>Save what you wear now, then wear it again with one press. Up to six kits.</p>
+      </div>
+    </section>
+  </div>
+  {#- Keyboards (release 303, WQ6): the keyboards you own, by their groups,
+      each row its drawing, its name and whether it is the one you use. -#}
+  <div data-cache-panel="keyboards" hidden>
+    <div class="cache-items" data-cache-keyboards></div>
+    <p class="cache-note" data-cache-keyboards-empty hidden>You own no keyboard yet. The Shop sells them.</p>
+  </div>
+  {% if site.quarters.on %}<div data-cache-panel="quarters" hidden>
+    <div class="cache-items" data-cache-quarters></div>
+    <p class="cache-note" data-cache-quarters-empty hidden>You own nothing for your room yet. The Shop sells things for it.</p>
+  </div>{% endif %}
+
+  {#- Where to go from here: the Supply Depot, and with accounts the
+      Trading Post. A row that goes to another page has a chevron right. -#}
+  <div class="glist ap-rows cache-foot">
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li><a class="glist__row" href="/you/shop/"><span class="glist__label">Shop</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- if site.accounts.enabled %}
+        <li><a class="glist__row" href="/you/trades/"><span class="glist__label">Trades</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endif %}
+      </ul>
+    </div>
+  </div>
+  <noscript><p class="lib-empty">Your items needs JavaScript: what you own is kept in your browser.</p></noscript>
+
+  {%- set cacheHelp = [
+    ["Your items", "Everything you've bought in the Shop. The switch at the top moves between You" ~ (", Keyboards, and Room; press an item to wear it, place it, or sell it back." if site.quarters.on else " and Keyboards; press an item to wear it, use it, or sell it back.")],
+    ["Gear", "Up to four pieces at once, such as hats, glasses, and flags, plus a frame, a bandana, and your rank's patch."],
+    ["Country flags", "A country flag takes the place of a camp flag. A flag says nothing about where you live: anyone may fly any flag."],
+    ["Small pictures", "Your picture wears the same things at every size, from the You button to the top of the You page."],
+    ["Kits", "Save what you're wearing under a name, and put it back on with one press. Up to six."],
+    ["Keyboards", ("One keyboard you own sits on the desk in your room at a time." if site.quarters.on else "You use one keyboard you own at a time.")],
+    ["Who sees it", ("Signed in, anyone who sees your picture on the site sees it as you dressed it: friends, people you race, the leaderboards, and your public page. To keep it to yourself, turn off Show what I wear, here in Your items." if site.accounts.enabled else "Your gear shows on your own screen. Anyone you share a run with sees your picture without it.")]
+  ] %}
+  {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices."], ["Your flag and codename", "While you wear a country flag, others see a small flag beside your codename. To hide it, turn off Show my flag beside my codename, here in Your items."]]) %}{% endif %}
+  {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
+</div>
+{% include "partials/you/item-sheet.njk" %}
+<script type="module" src="/assets/js/pages/cache-page.js?v={{ cssVersion }}"></script>

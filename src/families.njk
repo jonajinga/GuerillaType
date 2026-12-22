@@ -1,0 +1,92 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Families",
+  description: "A household's family group. A child joins with a code and no account, and only the person who made it sees each member's progress.",
+  pageSlug: "families",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/" : false),
+  },
+}
+---
+{#- Family groups (release 70; plans/boards.md, "School features", 70.6
+    A and 70.7 A, with the tier 10 board's 70.2 A to 70.5 A): beside
+    Groups and Classes, under Play, reached from Groups until the menu
+    is laid out again (release 76). Join a family is for everyone: a
+    member 13 or older joins with their account, a younger child with
+    the code and no account (70.6 A). Signed in, the families you made,
+    each a row to its own page, with Make a family, the sheet a class has
+    with the household's box; and the families you are in with your
+    account. Built only with accounts, and wired by pages/families-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="families">
+  {{ you.title("Families", "You", "/menu/you/", "families-help", "How families work", "families") }}
+
+  <div class="glist">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <a class="glist__row" href="/families/join/" id="families-join">
+          <span class="glist__label">Join a family</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {{ you.signedOut("An adult signs in to make a family. A child needs no account to join one.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <section class="glist__group" aria-labelledby="families-made-h">
+      <h2 class="glist__title" id="families-made-h">Families you made</h2>
+      <ul class="glist__rows" id="families-made" aria-busy="true"></ul>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="families-make" aria-haspopup="dialog"><span class="glist__label">Make a family</span></button>
+      </div>
+    </section>
+    <section class="glist__group" id="families-in" aria-labelledby="families-in-h" hidden>
+      <h2 class="glist__title" id="families-in-h">Families you are in</h2>
+      <ul class="glist__rows" id="families-joined"></ul>
+    </section>
+    <p class="glist__footnote" id="families-status" role="status" hidden></p>
+  </div>
+
+  {#- Make a family, as a class is made (release 75): what you will see of
+      each member (70.2 A), then the box (70.6 A), then Make the family,
+      which stays off until it is ticked. The site names the family. -#}
+  <dialog class="dialog" id="families-new" aria-labelledby="families-new-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="families-new-title">Make a family</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <section class="glist__group" aria-labelledby="families-see-h">
+          <h3 class="glist__title" id="families-see-h">What you will see of each member</h3>
+          <ul class="glist__rows">
+            <li class="glist__row"><span class="glist__label">Minutes typed this week</span></li>
+            <li class="glist__row"><span class="glist__label">Speed and accuracy now</span></li>
+            <li class="glist__row"><span class="glist__label">Whether they met the goal</span></li>
+          </ul>
+          <p class="glist__footnote">Nothing they type. Everyone is told this before they join. The site names the family.</p>
+        </section>
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row class-adult"><input type="checkbox" id="families-adult"><span class="glist__label">I am an adult in this household.</span></label>
+            <button type="button" class="glist__row" id="families-create" disabled><span class="glist__label">Make the family</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("families-help", "How families work", [
+    ["A family", "An adult in the household makes one, and the site names it and gives it a code. The code works once and ends in seven days; New code makes another."],
+    ["Joining", "Anyone 13 or older joins with their account, and a younger child with the code alone. The site picks each member's name, which only they and the person who made the family see."],
+    ["What is seen", "The person who made the family sees each member's minutes typed this week, speed and accuracy, and whether they met the goal. Nothing they type. Everyone is told this before they join."],
+    ["The goal", "One goal for the family, in minutes a week each."],
+    ["Work", "The person who made the family can set one piece of work, which shows at the top of each member's Practice until it's done."],
+    ["Leaving", "Anyone can leave at any time, and their numbers are deleted at once. A family lasts until it is closed, or a year after anyone last visited."]
+  ], "", "families") }}
+</div>

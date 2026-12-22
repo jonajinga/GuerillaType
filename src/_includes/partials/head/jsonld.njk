@@ -1,0 +1,143 @@
+{# Site-wide JSON-LD. One @graph block emits every schema relevant to
+   the current page so Google can crawl them in a single pass.
+
+   Always present: WebSite (with SearchAction), Organization,
+                   SoftwareApplication, WebPage (AboutPage on /about/,
+                   ContactPage on /contact/).
+   Conditional:    BreadcrumbList on an item page (a book, a quote, a
+                   poem, an idiom, a fable, a word list): Home, its
+                   collection named as the menu names it, and the page,
+                   the same trail as its visible link back
+                   (partials/nav/breadcrumbs.njk). Pages the menus list
+                   carry none, as they show none.
+                   Book on /library/<slug>/. Its datePublished is a
+                   year of four digits or none (a year before 1000, or
+                   BC, is not a date schema.org reads), and it gives no
+                   numberOfPages, since a chapter is not a page.
+#}
+{% set canonical = canonicalUrl or (site.url + page.url) %}
+{% set crumbParent = false if (hideBreadcrumbs or crumbs) else navigation.parentOf(page.url) %}
+{% set crumbTrail = crumbs if (crumbs and not hideBreadcrumbs) else false %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site.url }}/#website",
+      "url": "{{ site.url }}/",
+      "name": "{{ site.title | jsonString | safe }}",
+      "description": "{{ site.description | jsonString | safe }}",
+      "inLanguage": "{{ site.language }}",
+      "publisher": { "@id": "{{ site.url }}/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "{{ site.url }}/search/?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "{{ site.url }}/#organization",
+      "name": "{{ site.title | jsonString | safe }}",
+      "url": "{{ site.url }}/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ site.url }}{{ site.ogImage }}"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "{{ site.url }}/#app",
+      "name": "{{ site.title | jsonString | safe }}",
+      "url": "{{ site.url }}/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "description": "{{ site.description | jsonString | safe }}",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": { "@id": "{{ site.url }}/#organization" }
+    },
+    {
+      "@type": "{% if page.url == '/about/' %}AboutPage{% elif page.url == '/contact/' %}ContactPage{% else %}WebPage{% endif %}",
+      "@id": "{{ canonical }}#webpage",
+      "url": "{{ canonical }}",
+      "name": "{{ (title or site.title) | jsonString | safe }}",
+      "description": "{{ (description or site.description) | jsonString | safe }}",
+      "isPartOf": { "@id": "{{ site.url }}/#website" },
+      "inLanguage": "{{ site.language }}"{% if crumbParent or crumbTrail %},
+      "breadcrumb": { "@id": "{{ canonical }}#breadcrumbs" }{% endif %}
+    }{% if crumbTrail %},
+    {
+      "@type": "BreadcrumbList",
+      "@id": "{{ canonical }}#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "{{ site.url }}/"
+        }{% for c in crumbTrail %},
+        {
+          "@type": "ListItem",
+          "position": {{ loop.index + 1 }},
+          "name": "{{ c.label | jsonString | safe }}",
+          "item": "{{ site.url }}{{ c.href }}"
+        }{% endfor %},
+        {
+          "@type": "ListItem",
+          "position": {{ (crumbTrail | length) + 2 }},
+          "name": "{{ (title or site.title) | jsonString | safe }}"
+        }
+      ]
+    }{% endif %}{% if crumbParent %},
+    {
+      "@type": "BreadcrumbList",
+      "@id": "{{ canonical }}#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "{{ site.url }}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "{{ crumbParent.label | jsonString | safe }}",
+          "item": "{{ site.url }}{{ crumbParent.href }}"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "{{ (title or site.title) | jsonString | safe }}"
+        }
+      ]
+    }{% endif %}{% if book %}{% set bm = bookMeta[book.slug] %},
+    {
+      "@type": "Book",
+      "@id": "{{ canonical }}#book",
+      "name": "{{ book.title | jsonString | safe }}",
+      "author": {
+        "@type": "Person",
+        "name": "{{ book.author | jsonString | safe }}"
+      },
+      "url": "{{ canonical }}",
+      "inLanguage": "{{ site.language }}",
+      "bookFormat": "https://schema.org/EBook",
+      "isAccessibleForFree": true,{% if bm and bm.pubYear and bm.pubYear >= 1000 %}
+      "datePublished": "{{ bm.pubYear }}",{% endif %}{% if bm and bm.genre %}
+      "genre": "{{ bm.genre }}",{% endif %}
+      "description": "{{ (description or (book.title + ' by ' + book.author)) | jsonString | safe }}",
+      "publisher": { "@id": "{{ site.url }}/#organization" },
+      "mainEntityOfPage": { "@id": "{{ canonical }}#webpage" }
+    }{% endif %}
+  ]
+}
+</script>

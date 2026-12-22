@@ -1,0 +1,116 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Friends",
+  description: "Your friends, what they did lately, and what you share with them. Only your friends see what you share.",
+  pageSlug: "you-friends",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/friends/" : false),
+  },
+}
+---
+{#- Friends (release 39; plans/boards.md, F1 to F3), as release 203
+    draws it (the owner's answers of 28 November 2026): the page opens on
+    your friends, each with a picture, a codename, a rank, one short line
+    of what they did lately and a Duel button. A segmented control
+    chooses what it shows: Friends (with how many), Activity (the friends
+    feed, which was the page before) and Requests (with how many), which
+    appears only while someone waits. Friends ends with four rows:
+    Discover people, and Following, Followers and Blocked, which open
+    their lists on People (src/you-friends-people.njk). There is no
+    "typing now" and no live presence, by the owner's choice.
+
+    Under Activity, what you share: one switch, on from the start (the
+    owner, 23 November 2026: every feature starts on, including what
+    shows a person to others; it was off until turned on, F2), and the
+    three kinds beneath it, shown only while it is on.
+
+    An event is a personal best, a book finished or an achievement
+    earned, sent by a friend's own browser and kept 14 days (F3). It
+    holds only a speed, a book's id or an achievement's id; this page
+    writes the words from the site's own lists. Built only with
+    accounts, asked for only signed in, and wired by pages/feed-page.js;
+    the sheets behind a friend's buttons are wired by
+    pages/account-panel.js. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page you-page--wide" data-account-root data-you-page="friends">
+  {% call apple.title("Friends", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How friends work", guide: "friends", opens: "friends-help" } }) %}
+  <a class="btn" id="friends-add-link" href="/you/friends/people/#friends-add-handle" data-signed-in-only>Add</a>
+  {% endcall %}
+  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice" role="status" hidden></p>
+
+  {{ you.signedOut("Friends need an account, so the site knows who follows whom.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="seg friends-seg" role="group" aria-label="Show" id="friends-seg">
+      <button type="button" class="seg__opt" id="friends-view-friends" data-friends-view="friends" aria-pressed="true">Friends <span class="friends__count" id="friends-count"></span></button>
+      <button type="button" class="seg__opt" id="friends-view-activity" data-friends-view="activity" aria-pressed="false">Activity</button>
+      <button type="button" class="seg__opt" id="friends-view-requests" data-friends-view="requests" aria-pressed="false" hidden>Requests <span class="friends__count" id="friends-requests-count"></span></button>
+    </div>
+    <p class="glist__footnote" id="friends-status" role="status" hidden></p>
+
+    <div class="glist__group" id="friends-panel-friends" data-friends-panel="friends">
+      <ul class="glist__rows plist plist--grid" id="friends-people-list" aria-label="Your friends" aria-busy="true"></ul>
+      <p class="glist__footnote" id="friends-none" hidden>You have no friends yet. Add someone by codename, find people in Discover, or make an invite link on People.</p>
+      <div class="glist__rows friends-more-rows" id="friends-people">
+        <a class="glist__row" href="/you/friends/discover/" id="friends-discover">
+          <span class="glist__label">Discover people</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+        <a class="glist__row" href="/you/friends/people/#following" id="friends-following-link">
+          <span class="glist__label">Following</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+        <a class="glist__row" href="/you/friends/people/#followers" id="friends-followers-link">
+          <span class="glist__label">Followers</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+        <a class="glist__row" href="/you/friends/people/#blocked" id="friends-blocked-link">
+          <span class="glist__label">Blocked</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="glist__group" id="friends-panel-activity" data-friends-panel="activity" hidden>
+      <ul class="glist__rows feed__list" id="friends-feed" aria-label="What your friends did" aria-busy="true"></ul>
+      <p class="glist__footnote" id="feed-status" role="status" hidden></p>
+      <section class="glist__group" id="feed-switches" aria-labelledby="feed-switches-h" hidden>
+        <h2 class="glist__title" id="feed-switches-h">What your friends see</h2>
+        <ul class="glist__rows">
+          <li><label class="glist__row"><span class="glist__label">Share with friends</span><span class="switch"><input type="checkbox" id="feed-share" data-feed-pref="share" checked disabled><span class="switch__track"></span></span></label></li>
+        </ul>
+        <ul class="glist__rows" id="feed-kinds" aria-label="What is shared" hidden>
+          <li><label class="glist__row"><span class="glist__label">Personal bests</span><span class="switch"><input type="checkbox" id="feed-best" data-feed-pref="best" disabled><span class="switch__track"></span></span></label></li>
+          <li><label class="glist__row"><span class="glist__label">Books finished</span><span class="switch"><input type="checkbox" id="feed-book" data-feed-pref="book" disabled><span class="switch__track"></span></span></label></li>
+          <li><label class="glist__row"><span class="glist__label">Achievements</span><span class="switch"><input type="checkbox" id="feed-badge" data-feed-pref="badge" disabled><span class="switch__track"></span></span></label></li>
+        </ul>
+      </section>
+    </div>
+
+    {#- Friend requests (release 83): the people who asked you and whom
+        you have not answered, with Accept and Decline. Under the
+        Requests segment since release 203. Filled by
+        pages/feed-page.js. -#}
+    <section class="glist__group" id="friend-requests" data-friends-panel="requests" aria-labelledby="friends-view-requests" hidden>
+      <ul class="glist__rows" id="friend-requests-list"></ul>
+      <p class="glist__footnote" id="friend-requests-status" role="status" hidden></p>
+    </section>
+  </div>
+
+  {% include "partials/friends/sheets.njk" %}
+
+  {{ you.help("friends-help", "How friends work", [
+    ["Friends", "People you follow who follow you back. Each shows what they shared lately, such as a personal best this week."],
+    ["Duel", "Starts a duel with that friend. More has Send a phrase, Suggest something, Study partner, Block and Report."],
+    ["Discover", "People you might type with, each with the reason. Add friend there sends a request, and nobody becomes a friend unless they say yes."],
+    ["Requests", "A request to you waits under Requests and in your inbox. If you decline, the person who asked isn't told."],
+    ["Activity", "What your friends did in the last 14 days: a personal best, a book finished, or an achievement earned."],
+    ["Share with friends", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared."],
+    ["Kept", "Each item is deleted after 14 days."]
+  ], "", "friends") }}
+</div>

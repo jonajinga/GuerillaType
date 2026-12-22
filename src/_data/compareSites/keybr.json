@@ -1,0 +1,162 @@
+{
+  "name": "Keybr",
+  "url": "https://www.keybr.com/",
+  "checked": "2026-12-13",
+  "rows": {
+    "free": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "paid_plan": {
+      "mark": "yes",
+      "text": "A premium account removes ads.",
+      "source": "https://www.keybr.com/"
+    },
+    "ads": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://www.keybr.com/"
+    },
+    "account_needed": {
+      "mark": "no",
+      "text": "Practice and tests open without sign-in.",
+      "source": "https://www.keybr.com/typing-test"
+    },
+    "signin_methods": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "lessons": {
+      "mark": "yes",
+      "text": "Guided lessons unlock letters one at a time.",
+      "source": "https://www.keybr.com/help"
+    },
+    "adaptive": {
+      "mark": "yes",
+      "text": "Practice words target the key giving you the most trouble.",
+      "source": "https://www.keybr.com/help"
+    },
+    "timed_tests": {
+      "mark": "yes",
+      "text": "15 seconds, 30 seconds, or one minute.",
+      "source": "https://www.keybr.com/typing-test"
+    },
+    "word_tests": {
+      "mark": "partly",
+      "text": "Tests are by characters: 100, 500, or 1,000.",
+      "source": "https://www.keybr.com/typing-test"
+    },
+    "quotes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "punct_numbers": {
+      "mark": "yes",
+      "text": "Punctuation and capital letter sliders, and a numbers mode.",
+      "source": "https://www.keybr.com/"
+    },
+    "books": {
+      "mark": "yes",
+      "text": "6 books, including Alice in Wonderland.",
+      "source": "https://www.keybr.com/"
+    },
+    "own_text": {
+      "mark": "yes",
+      "text": "Paste your own text.",
+      "source": "https://www.keybr.com/"
+    },
+    "code": {
+      "mark": "yes",
+      "text": "16 code syntaxes.",
+      "source": "https://www.keybr.com/"
+    },
+    "games": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.keybr.com/"
+    },
+    "live_races": {
+      "mark": "yes",
+      "text": "Multiplayer car races.",
+      "source": "https://www.keybr.com/multiplayer"
+    },
+    "duels": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.keybr.com/"
+    },
+    "leaderboards": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://www.keybr.com/high-scores"
+    },
+    "stats_history": {
+      "mark": "yes",
+      "text": "",
+      "source": "https://www.keybr.com/profile"
+    },
+    "key_stats": {
+      "mark": "yes",
+      "text": "Per-key speed charts and a keyboard heatmap.",
+      "source": "https://www.keybr.com/profile"
+    },
+    "export": {
+      "mark": "yes",
+      "text": "A Download Data button on your profile.",
+      "source": "https://www.keybr.com/profile"
+    },
+    "layouts": {
+      "mark": "yes",
+      "text": "81 layouts, including Dvorak, Colemak, and Workman.",
+      "source": "https://www.keybr.com/"
+    },
+    "languages": {
+      "mark": "yes",
+      "text": "33 languages.",
+      "source": "https://www.keybr.com/"
+    },
+    "themes": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "sounds": {
+      "mark": "yes",
+      "text": "Key sounds, error sounds, volume, and sound themes.",
+      "source": "https://www.keybr.com/"
+    },
+    "offline": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "mobile": {
+      "mark": "unknown",
+      "text": "",
+      "source": ""
+    },
+    "open_source": {
+      "mark": "partly",
+      "text": "The code is on GitHub.",
+      "source": "https://www.keybr.com/"
+    },
+    "classes": {
+      "mark": "no",
+      "text": "",
+      "source": "https://www.keybr.com/"
+    },
+    "privacy_notes": {
+      "mark": "yes",
+      "text": "Collects browser, language, referrer, and IP address. Account data can be deleted.",
+      "source": "https://www.keybr.com/privacy-policy"
+    }
+  },
+  "strengths": [
+    "Adaptive guided lessons that add letters as each key gets fast.",
+    "81 layouts, including Dvorak, Colemak, and Workman.",
+    "Detailed per-key charts and a heatmap, with data download."
+  ]
+}

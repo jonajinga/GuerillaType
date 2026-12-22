@@ -1,0 +1,8 @@
+---
+permalink: /data/challenges.json
+eleventyExcludeFromCollections: true
+---
+{#- Every challenge (src/_data/challenges.js), and each old id as
+    { id, alias } naming the challenge it opens (engine/catalog.js,
+    CHALLENGE_ALIASES), so an old link finds its challenge here. -#}
+{{ challengesJson | dump | safe }}

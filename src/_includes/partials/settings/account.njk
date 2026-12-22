@@ -1,0 +1,59 @@
+{# ═══════════════════════════ Account ═══════════════════════════ #}
+{#- Only in builds with accounts switched on. The account has pages of
+    its own under You since the quiet redesign (plans/quiet.md, the
+    profiles board): /you/account/, /you/friends/ and /you/page/. What
+    stays here is the way to them, so the menus' older Account link
+    (/settings/#account-card) and this section's (#account) still land
+    on a place that leads on. An address to a control that moved, such
+    as /settings/#sync-now, is sent to the control's new page by
+    pages/account-panel.js (MOVED), and scripts/lib/anchors/
+    settings-ids.json lists each as an alias. -#}
+{% import "partials/settings/row.njk" as row with context %}
+{% if site.accounts.enabled %}
+<section class="settings-section settings-section--account" id="account" aria-labelledby="account-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="account-title" tabindex="-1">{{ settingsCopy.title("account") | safe }}</h2>
+  <p class="settings-section__sub">{{ settingsCopy.sub("account") | safe }}</p>
+</header>
+  {{ row.group("account-card") }}
+    {% call row.opens("account-open", { label: '<span data-signed-out-only>Sign in</span><span data-signed-in-only>Account</span>', href: "/you/account/" }) %}<span class="glist__value" data-account-line hidden><span data-account-handle></span></span>{% endcall %}
+    {{ row.opens("account-friends-open", { label: "Friends", href: "/you/friends/", row: "data-signed-in-only" }) }}
+    {{ row.opens("account-page-open", { label: "Your public page", href: "/you/page/", row: "data-signed-in-only" }) }}
+    {#- Notifications on this device (release 78), one level down. -#}
+    {{ row.opens("push-open", { label: settingsCopy.title("push-device"), sub: "notifications", value: "push-open-value", row: "data-signed-in-only" }) }}
+  {{ row.endgroup("account-card") }}
+
+  {#- Notifications on this device (release 78; plans/boards.md, P.1 A to
+      P.6 A, as drawn): On this device, the five kinds' switches (and the
+      owner's own, shown to the owner's account alone), and quiet hours.
+      Each device keeps its own, with the account service, so none is in
+      a profile. pages/push-settings.js asks the service about this
+      device once, signed in, and never signed out; the browser's
+      permission is asked only when On this device is turned on. The
+      first group is written out so it has no heading of its own under
+      the sub-page's. -#}
+  {{ row.subpage("notifications", settingsCopy.title("push-device")) }}
+  <div class="settings__group settings-group glist__group" id="push-device">
+    <div class="glist__rows">
+    {{ row.toggle("push-on", { attrs: "disabled", describedby: "push-status" }) }}
+    </div>
+    <p class="glist__footnote settings-group__note" id="push-status" role="status" hidden></p>
+  </div>
+  {{ row.group("push-kinds", { row: "hidden" }) }}
+    {{ row.toggle("push-duels", { attrs: 'data-push-group="duels"' }) }}
+    {{ row.toggle("push-replies", { attrs: 'data-push-group="replies"' }) }}
+    {{ row.toggle("push-asks", { attrs: 'data-push-group="asks"' }) }}
+    {{ row.toggle("push-social", { attrs: 'data-push-group="social"' }) }}
+    {{ row.toggle("push-board", { attrs: 'data-push-group="board"' }) }}
+    {{ row.toggle("push-boards", { attrs: 'data-push-group="boards"' }) }}
+    {{ row.toggle("push-reminders", { attrs: 'data-push-group="reminders"' }) }}
+    {{ row.toggle("push-owner", { attrs: 'data-push-group="owner"', row: 'id="push-owner-row" hidden' }) }}
+  {{ row.endgroup("push-kinds") }}
+  {{ row.group("push-quiet-group", { row: "hidden" }) }}
+    {{ row.toggle("push-quiet") }}
+    {{ row.select("push-quiet-from", { selected: "1320" }) }}
+    {{ row.select("push-quiet-to", { selected: "480" }) }}
+  {{ row.endgroup("push-quiet-group") }}
+  {{ row.endsubpage() }}
+</section>
+{% endif %}

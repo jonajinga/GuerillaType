@@ -1,0 +1,81 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your rival",
+  description: "A typist to measure yourself against each week, as near your speed as I can find. Neither of you can write to the other.",
+  pageSlug: "you-rival",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/rival/" : false),
+  },
+}
+---
+{#- A rival (release 60; plans/social.md, section 6, and plans/boards.md,
+    "Release 60, a rival"): Compete's Your rival row opens it, in its
+    This week group since release 76 (it was a row on You before). With
+    a rival: their handle, whether
+    they practiced today, their speed this week, the change since last
+    week and your own speed this week (60.4, as drawn), and End pairing.
+    The same rows hold the owner standing in, or the sparring rival,
+    which is plainly not a person ("A rival for everyone", 23 November
+    2026); each has its own footnote. Then the switch, Find me a rival,
+    on unless you turn it off (23 November 2026), and what it does, and for the owner alone
+    how many people the owner stands in for. Nothing here can send the
+    rival anything. Built only with accounts, asked for only signed in,
+    and wired by pages/rival-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="rival">
+  {{ you.title("Your rival", "Compete", "/menu/compete/", "rival-help", "How a rival works", "study-partners-and-rivals") }}
+
+  {{ you.signedOut("A rival is paired between accounts, so the site knows whose speeds are whose.") }}
+
+  <div id="account-signed-in" class="glist" hidden aria-busy="true">
+    <p class="glist__footnote" id="rival-status" role="status" hidden></p>
+
+    {#- The Apple way (family E): the rival first and large, their
+        codename, then the two speeds of the week side by side; the
+        rest as rows. -#}
+    <section class="glist__group" id="rival-now" aria-labelledby="rival-now-h" hidden>
+      <div class="cp-hero rival-hero">
+        <h2 class="cp-hero__label" id="rival-now-h">This week</h2>
+        <p class="rival-hero__who" id="rival-handle"></p>
+        <dl class="rival-hero__nums">
+          <div><dt id="rival-week-label">Their speed this week</dt><dd id="rival-week"></dd></div>
+          <div><dt>Your speed this week</dt><dd id="rival-mine"></dd></div>
+        </dl>
+      </div>
+      <ul class="glist__rows">
+        <li class="glist__row"><span class="glist__label">Practiced today</span><span class="glist__value" id="rival-today"></span></li>
+        <li class="glist__row"><span class="glist__label">Change since last week</span><span class="glist__value" id="rival-change"></span></li>
+      </ul>
+      <p class="glist__footnote" id="rival-note-person">You cannot send this rival anything. To become friends, you would both have to follow each other, as with anyone.</p>
+      <p class="glist__footnote" id="rival-note-owner" hidden>Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place.</p>
+      <p class="glist__footnote" id="rival-note-spar" hidden>Your sparring rival is not a person. It types near your speed until a person turns up. Its speeds, and yours here, come from the runs on this device.</p>
+    </section>
+
+    <div class="glist__group" id="rival-end-group" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="rival-end"><span class="glist__label">End pairing</span></button>
+      </div>
+      <p class="glist__footnote" id="rival-end-note">It ends now for both of you.</p>
+    </div>
+
+    <div class="glist__group" id="rival-switch">
+      <ul class="glist__rows">
+        <li><label class="glist__row"><span class="glist__label">Find me a rival</span><span class="switch"><input type="checkbox" id="rival-on" disabled><span class="switch__track"></span></span></label></li>
+      </ul>
+      <p class="glist__footnote" id="rival-sees-h">On unless you turn it off. You and your rival see these about each other:</p>
+      <ul class="sees-list" role="list" id="rival-sees" aria-labelledby="rival-sees-h"><li>Rank</li><li>Codename</li><li>Speed this week</li><li>Change since last week</li><li>Practiced today</li></ul>
+      <p class="glist__footnote" id="rival-standing" hidden></p>
+    </div>
+  </div>
+
+  {{ you.help("rival-help", "How a rival works", [
+    ["Pairing", "Find me a rival pairs you with someone near your speed who has it on too. You have one rival at a time."],
+    ["When nobody else is free", "Until someone else is free, I stand in as your rival myself, or a sparring rival that types near your speed does."],
+    ["Your speed", "The average of your ranked runs over the last four weeks."],
+    ["What each of you sees", "The other's rank and codename, their speed this week and how it changed, and whether they practiced today. Being rivals gives neither of you a way to write to the other."],
+    ["Ending", "End pairing ends it for both of you, and your rival is told only that it ended. Turning off Find me a rival ends it too, and deletes what was kept for it."]
+  ], "", "study-partners-and-rivals") }}
+</div>

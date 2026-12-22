@@ -1,0 +1,127 @@
+---
+layout: layouts/base.njk
+title: "Site stats"
+description: "What everyone has typed here together: runs, characters, keystrokes and time, the modes, languages and layouts in use, and how speed and accuracy are spread. No names, and every count is the true one."
+pageSlug: totals
+---
+{#
+  Site totals (engine/site-totals.js; plans/stats-and-profiles.md,
+  section 4; plans/quiet.md, decision 3). Painted by
+  pages/totals-boot.js from GET /totals on the account service. Every
+  number's place is in the markup, so nothing moves when the numbers
+  come. Every figure is the true count, however small.
+
+  The last three lists (release 61) come from GET /totals/profiles:
+  totals worked out from synced profiles, once a day, each row with its
+  true count, hidden until there is a row.
+
+  The page is figures and their names. What is counted, what is left
+  out and why is in the guide, behind the information button, and on
+  the privacy page. Names for the modes, word lists and layouts come
+  from the build's own data, below.
+
+  Under the title, a quiet ticker (release 72) says one thing someone
+  did a few minutes ago, from GET /totals/ticker, asked with the
+  totals so the line comes with the numbers.
+
+  The control under it chooses the period: Day, Week, Month, Year or
+  All time, each the days that end today by the service's own date, or
+  two dates in the From and To fields. Every chart follows it: the
+  figures, the runs chart, the shares and the spread. The page asks the
+  service for that span (GET /totals?period= or ?from=&to=) and draws
+  the answer into the places the markup already holds; only the runs
+  chart's count of bars changes, inside the height it keeps.
+#}
+{%- set ROWS = [["done", "Runs finished"], ["early", "Runs ended early"], ["restarts", "Restarts"], ["chars", "Characters typed"], ["keys", "Keystrokes"], ["secs", "Time typed"]] -%}
+{%- set PERIODS = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "Year"], ["all", "All time"]] -%}
+<div class="totals" data-totals data-api="{{ site.accounts.api }}" data-period="all">
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
+    <h1 class="page-title__heading">Site stats</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/everyones-totals/" aria-label="About Site stats" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  {#- Site stats since December 12, 2026 (the owner's plain name;
+      Everyone's totals from December 10, Strength in Numbers from
+      22 November).
+      The line that says what the page is opens its information window,
+      written after this page's wrapper (release 379; the owner,
+      November 29, 2026). -#}
+  <p class="totals__status" data-totals-status role="status">{% if site.accounts.api %}Loading the totals.{% else %}This copy of the site has no account service, so it has no site stats.{% endif %}</p>
+  {#- A quiet ticker (release 72; engine/ticker.js): one line, set once
+      with the numbers when the page opens, and hidden when there is
+      nothing to say. No timer, no switch and no motion. #}
+  <p class="totals__ticker" data-ticker hidden></p>
+
+  <div class="seg seg--full ap-seg totals__range" role="group" aria-label="Period">
+    {%- for c in PERIODS %}
+    <button type="button" class="seg__opt" data-period-pick="{{ c[0] }}" aria-pressed="{{ 'true' if c[0] == 'all' else 'false' }}">{{ c[1] }}</button>
+    {%- endfor %}
+  </div>
+  {#- Two dates for a span of the reader's own: Show asks for it, and a
+      period's button fills both with its days. #}
+  <form class="totals__span" data-span-form novalidate>
+    <div class="totals__date"><label for="totals-from">From</label><input type="date" id="totals-from" name="from" data-span-from required></div>
+    <div class="totals__date"><label for="totals-to">To</label><input type="date" id="totals-to" name="to" data-span-to required></div>
+    <button type="submit" class="btn totals__show">Show</button>
+  </form>
+
+  <div class="glist totals__list">
+    <section class="glist__group" aria-labelledby="totals-sum">
+      <h2 class="visually-hidden" id="totals-sum">Runs and time</h2>
+      <dl class="glist__rows totals__figures">
+        {%- for r in ROWS %}
+        <div class="glist__row"><dt class="glist__label">{{ r[1] }}</dt><dd class="glist__value" data-cell="{{ r[0] }}">&nbsp;</dd></div>
+        {%- endfor %}
+      </dl>
+    </section>
+
+    <section class="glist__group" aria-labelledby="totals-days">
+      <h2 class="glist__title" id="totals-days" data-days-title>Runs by day</h2>
+      <ol class="totals__days" data-days aria-labelledby="totals-days">
+        {%- for i in range(0, 30) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-day-text></span></li>{% endfor %}
+      </ol>
+    </section>
+
+    {%- set SHARES = [["modes", "Kinds of practice"], ["langs", "Word lists"], ["layouts", "Keyboard layouts"]] %}
+    <div class="totals__grid">
+    {%- for s in SHARES %}
+    <section class="glist__group" aria-labelledby="totals-{{ s[0] }}">
+      <h2 class="glist__title" id="totals-{{ s[0] }}">{{ s[1] }}</h2>
+      <ul class="glist__rows totals__shares" data-shares="{{ s[0] }}"><li class="totals__share totals__empty">&nbsp;</li></ul>
+    </section>
+    {%- endfor %}
+    </div>
+
+    {#- The spread of speed and accuracy: one bar a band, to the busiest
+        band, a band with no run left empty. #}
+    {%- set HISTS = [["wpm", "Speed", 16, "0 wpm", "150 wpm and faster"], ["acc", "Accuracy", 11, "Under 80%", "99% and over"]] %}
+    {%- for h in HISTS %}
+    <section class="glist__group" aria-labelledby="totals-{{ h[0] }}">
+      <h2 class="glist__title" id="totals-{{ h[0] }}">{{ h[1] }}</h2>
+      <ol class="totals__days totals__hist" data-hist="{{ h[0] }}" aria-label="{{ h[1] }} of the runs before today in the period, by band">
+        {%- for i in range(0, h[2]) %}<li class="totals__day"><span class="totals__day-bar" style="--h:0"></span><span class="visually-hidden" data-band-text></span></li>{% endfor %}
+      </ol>
+      <p class="totals__axis" aria-hidden="true"><span>{{ h[3] }}</span><span>{{ h[4] }}</span></p>
+    </section>
+    {%- endfor %}
+
+    {#- From synced profiles (release 61; engine/profile-totals.js): the
+        achievements held most, the books read to their end most and the
+        hardest letter pairs, each with its true count, worked out
+        once a day. Each stays hidden until the service has rows for it,
+        and they are last on the page, so showing them moves nothing. #}
+    {%- set LISTS = [["achievements", "Achievements held most"], ["books", "Books read to the end most"], ["pairs", "Hardest letter pairs"]] %}
+    {%- for s in LISTS %}
+    <section class="glist__group" data-profile-group="{{ s[0] }}" aria-labelledby="totals-p-{{ s[0] }}" hidden>
+      <h2 class="glist__title" id="totals-p-{{ s[0] }}">{{ s[1] }}</h2>
+      <ul class="glist__rows" data-profile-list="{{ s[0] }}"></ul>
+    </section>
+    {%- endfor %}
+  </div>
+</div>
+{% infoSheet "page-about", "About Site stats", "site-stats" %}<p class="info-sheet__lede">What everyone has typed together.</p>{% endinfoSheet %}
+
+<script type="application/json" id="totals-names">{{ { lists: totalsNames.lists, layouts: totalsNames.layouts } | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/totals-boot.js?v={{ cssVersion }}"></script>

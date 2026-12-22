@@ -1,0 +1,1353 @@
+{
+  "slug": "the-alchemist-act-1-scene-1",
+  "kind": "play",
+  "title": "The Alchemist, Act I, Scene I",
+  "play": "The Alchemist",
+  "scene": "Act I, Scene I",
+  "author": "Ben Jonson",
+  "year": "1612",
+  "yearNum": 1612,
+  "playKind": "comedy",
+  "translator": null,
+  "translated": null,
+  "library": "the-alchemist-jonson",
+  "sourceTitle": "The Alchemist",
+  "sourceRef": "Standard Ebooks, ben-jonson_the-alchemist, text/act-1.xhtml#scene-1-1, commit c30fdbb18d23",
+  "sourceUrl": "https://standardebooks.org/ebooks/ben-jonson/the-alchemist",
+  "sourceName": "Standard Ebooks",
+  "released": "2019-04-12",
+  "home": "/plays/the-alchemist-act-1-scene-1/",
+  "wordCount": 4796,
+  "chapterCount": 1,
+  "paragraphCount": 327,
+  "charCount": 25948,
+  "speakers": [
+    "DAPPER",
+    "DOL COMMON",
+    "DRUGGER",
+    "FACE",
+    "SUBTLE"
+  ],
+  "check": {
+    "sourceWords": 4629,
+    "bookWords": 4629,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "f9f3b71fd16d1547"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "A room in Lovewit’s house."
+        },
+        {
+          "id": "p1",
+          "text": "FACE. Believ’t, I will."
+        },
+        {
+          "id": "p2",
+          "text": "SUBTLE. Thy worst. I fart at thee."
+        },
+        {
+          "id": "p3",
+          "text": "DOL COMMON. Have you your wits? Why, gentlemen! For love—"
+        },
+        {
+          "id": "p4",
+          "text": "FACE. Sirrah, I’ll strip you—"
+        },
+        {
+          "id": "p5",
+          "text": "SUBTLE. What to do? Lick figs\nOut at my—"
+        },
+        {
+          "id": "p6",
+          "text": "FACE. Rogue, rogue!—out of all your sleights."
+        },
+        {
+          "id": "p7",
+          "text": "DOL COMMON. Nay, look ye, sovereign, general, are you madmen?"
+        },
+        {
+          "id": "p8",
+          "text": "SUBTLE. O, let the wild sheep loose. I’ll gum your silks\nWith good strong water, an you come."
+        },
+        {
+          "id": "p9",
+          "text": "DOL COMMON. Will you have\nThe neighbours hear you? Will you betray all?\nHark! I hear somebody."
+        },
+        {
+          "id": "p10",
+          "text": "FACE. Sirrah—"
+        },
+        {
+          "id": "p11",
+          "text": "SUBTLE. I shall mar\nAll that the tailor has made, if you approach."
+        },
+        {
+          "id": "p12",
+          "text": "FACE. You most notorious whelp, you insolent slave,\nDare you do this?"
+        },
+        {
+          "id": "p13",
+          "text": "SUBTLE. Yes, faith; yes, faith."
+        },
+        {
+          "id": "p14",
+          "text": "FACE. Why, who\nAm I, my mongrel? Who am I?"
+        },
+        {
+          "id": "p15",
+          "text": "SUBTLE. I’ll tell you,\nSince you know not yourself."
+        },
+        {
+          "id": "p16",
+          "text": "FACE. Speak lower, rogue."
+        },
+        {
+          "id": "p17",
+          "text": "SUBTLE. Yes, you were once (time’s not long past) the good,\nHonest, plain, livery-three-pound-thrum, that kept\nYour master’s worship’s house here in the Friars,\nFor the vacations—"
+        },
+        {
+          "id": "p18",
+          "text": "FACE. Will you be so loud?"
+        },
+        {
+          "id": "p19",
+          "text": "SUBTLE. Since, by my means, translated Suburb-Captain."
+        },
+        {
+          "id": "p20",
+          "text": "FACE. By your means, Doctor Dog!"
+        },
+        {
+          "id": "p21",
+          "text": "SUBTLE. Within man’s memory,\nAll this I speak of."
+        },
+        {
+          "id": "p22",
+          "text": "FACE. Why, I pray you, have I\nBeen countenanced by you, or you by me?\nDo but collect, sir, where I met you first."
+        },
+        {
+          "id": "p23",
+          "text": "SUBTLE. I do not hear well."
+        },
+        {
+          "id": "p24",
+          "text": "FACE. Not of this, I think it.\nBut I shall put you in mind, sir;—at Pie-corner,\nTaking your meal of steam in, from cooks’ stalls,\nWhere, like the father of hunger, you did walk\nPiteously costive, with your pinched-horn-nose,\nAnd your complexion of the Roman wash,\nStuck full of black and melancholic worms,\nLike powder corns shot at the artillery-yard."
+        },
+        {
+          "id": "p25",
+          "text": "SUBTLE. I wish you could advance your voice a little."
+        },
+        {
+          "id": "p26",
+          "text": "FACE. When you went pinned up in the several rags\nYou had raked and picked from dunghills, before day;\nYour feet in mouldy slippers, for your kibes;\nA felt of rug, and a thin threaden cloak,\nThat scarce would cover your no buttocks—"
+        },
+        {
+          "id": "p27",
+          "text": "SUBTLE. So, sir!"
+        },
+        {
+          "id": "p28",
+          "text": "FACE. When all your alchemy, and your algebra,\nYour minerals, vegetals, and animals,\nYour conjuring, cozening, and your dozen of trades,\nCould not relieve your corps with so much linen\nWould make you tinder, but to see a fire;\nI gave you countenance, credit for your coals,\nYour stills, your glasses, your materials;\nBuilt you a furnace, drew you customers,\nAdvanced all your black arts; lent you, beside,\nA house to practise in—"
+        },
+        {
+          "id": "p29",
+          "text": "SUBTLE. Your master’s house!"
+        },
+        {
+          "id": "p30",
+          "text": "FACE. Where you have studied the more thriving skill\nOf bawdry since."
+        },
+        {
+          "id": "p31",
+          "text": "SUBTLE. Yes, in your master’s house.\nYou and the rats here kept possession.\nMake it not strange. I know you were one could keep\nThe buttery-hatch still locked, and save the chippings,\nSell the dole beer to aqua-vitae men,\nThe which, together with your Christmas vails\nAt post-and-pair, your letting out of counters,\nMade you a pretty stock, some twenty marks,\nAnd gave you credit to converse with cobwebs,\nHere, since your mistress’ death hath broke up house."
+        },
+        {
+          "id": "p32",
+          "text": "FACE. You might talk softlier, rascal."
+        },
+        {
+          "id": "p33",
+          "text": "SUBTLE. No, you scarab,\nI’ll thunder you in pieces: I will teach you\nHow to beware to tempt a Fury again,\nThat carries tempest in his hand and voice."
+        },
+        {
+          "id": "p34",
+          "text": "FACE. The place has made you valiant."
+        },
+        {
+          "id": "p35",
+          "text": "SUBTLE. No, your clothes.—\nThou vermin, have I ta’en thee out of dung,\nSo poor, so wretched, when no living thing\nWould keep thee company, but a spider, or worse?\nRaised thee from brooms, and dust, and watering-pots,\nSublimed thee, and exalted thee, and fixed thee\nIn the third region, called our state of grace?\nWrought thee to spirit, to quintessence, with pains"
+        },
+        {
+          "id": "p36",
+          "text": "Would twice have won me the philosopher’s work?\nPut thee in words and fashion, made thee fit\nFor more than ordinary fellowships?\nGiven thee thy oaths, thy quarrelling dimensions,\nThy rules to cheat at horse-race, cock-pit, cards,\nDice, or whatever gallant tincture else?\nMade thee a second in mine own great art?\nAnd have I this for thanks! Do you rebel,\nDo you fly out in the projection?"
+        },
+        {
+          "id": "p37",
+          "text": "Would you be gone now?"
+        },
+        {
+          "id": "p38",
+          "text": "DOL COMMON. Gentlemen, what mean you?\nWill you mar all?"
+        },
+        {
+          "id": "p39",
+          "text": "SUBTLE. Slave, thou hadst had no name—"
+        },
+        {
+          "id": "p40",
+          "text": "DOL COMMON. Will you undo yourselves with civil war?"
+        },
+        {
+          "id": "p41",
+          "text": "SUBTLE. Never been known, past equi clibanum,\nThe heat of horse-dung, under ground, in cellars,\nOr an alehouse darker than deaf John’s; been lost\nTo all mankind, but laundresses and tapsters,\nHad not I been."
+        },
+        {
+          "id": "p42",
+          "text": "DOL COMMON. Do you know who hears you, Sovereign?"
+        },
+        {
+          "id": "p43",
+          "text": "FACE. Sirrah—"
+        },
+        {
+          "id": "p44",
+          "text": "DOL COMMON. Nay, General, I thought you were civil."
+        },
+        {
+          "id": "p45",
+          "text": "FACE. I shall turn desperate, if you grow thus loud."
+        },
+        {
+          "id": "p46",
+          "text": "SUBTLE. And hang thyself, I care not."
+        },
+        {
+          "id": "p47",
+          "text": "FACE. Hang thee, collier,\nAnd all thy pots, and pans, in picture, I will,\nSince thou hast moved me—"
+        },
+        {
+          "id": "p48",
+          "text": "DOL COMMON. O, this will o’erthrow all."
+        },
+        {
+          "id": "p49",
+          "text": "FACE. Write thee up bawd in Paul’s, have all thy tricks\nOf cozening with a hollow coal, dust, scrapings,\nSearching for things lost, with a sieve and sheers,\nErecting figures in your rows of houses,\nAnd taking in of shadows with a glass,\nTold in red letters; and a face cut for thee,\nWorse than Gamaliel Ratsey’s."
+        },
+        {
+          "id": "p50",
+          "text": "DOL COMMON. Are you sound?\nHave you your senses, masters?"
+        },
+        {
+          "id": "p51",
+          "text": "FACE. I will have\nA book, but barely reckoning thy impostures,\nShall prove a true philosopher’s stone to printers."
+        },
+        {
+          "id": "p52",
+          "text": "SUBTLE. Away, you trencher-rascal!"
+        },
+        {
+          "id": "p53",
+          "text": "FACE. Out, you dog-leech!\nThe vomit of all prisons—"
+        },
+        {
+          "id": "p54",
+          "text": "DOL COMMON. Will you be\nYour own destructions, gentlemen?"
+        },
+        {
+          "id": "p55",
+          "text": "FACE. Still spewed out\nFor lying too heavy on the basket."
+        },
+        {
+          "id": "p56",
+          "text": "SUBTLE. Cheater!"
+        },
+        {
+          "id": "p57",
+          "text": "FACE. Bawd!"
+        },
+        {
+          "id": "p58",
+          "text": "SUBTLE. Cowherd!"
+        },
+        {
+          "id": "p59",
+          "text": "FACE. Conjurer!"
+        },
+        {
+          "id": "p60",
+          "text": "SUBTLE. Cutpurse!"
+        },
+        {
+          "id": "p61",
+          "text": "FACE. Witch!"
+        },
+        {
+          "id": "p62",
+          "text": "DOL COMMON. O me!\nWe are ruined, lost! Have you no more regard\nTo your reputations? Where’s your judgment? ’Slight,\nHave yet some care of me, of your republic—"
+        },
+        {
+          "id": "p63",
+          "text": "FACE. Away, this brach! I’ll bring thee, rogue, within\nThe statute of sorcery, tricesimo tertio\nOf Harry the Eighth: ay, and perhaps thy neck\nWithin a noose, for laundering gold and barbing it."
+        },
+        {
+          "id": "p64",
+          "text": "DOL COMMON. [Snatches Face’s sword.]\nYou’ll bring your head within a cockscomb, will you?\nAnd you, sir, with your menstrue—\n[Dashes Subtle’s vial out of his hand.]\nGather it up.—\n’Sdeath, you abominable pair of stinkards,\nLeave off your barking, and grow one again,\nOr, by the light that shines, I’ll cut your throats.\nI’ll not be made a prey unto the marshal,\nFor ne’er a snarling dog-bolt of you both.\nHave you together cozened all this while,"
+        },
+        {
+          "id": "p65",
+          "text": "And all the world, and shall it now be said,\nYou’ve made most courteous shift to cozen yourselves?\n[To Face.]\nYou will accuse him! You will “bring him in\nWithin the statute!” Who shall take your word?\nA whoreson, upstart, apocryphal Captain,\nWhom not a Puritan in Blackfriars will trust\nSo much as for a feather:\n[To Subtle.]\nand you, too,\nWill give the cause, forsooth! You will insult,\nAnd claim a primacy in the divisions!"
+        },
+        {
+          "id": "p66",
+          "text": "You must be chief! As if you only had\nThe powder to project with, and the work\nWere not begun out of equality?\nThe venture tripartite? All things in common?\nWithout priority? ’Sdeath! You perpetual curs,\nFall to your couples again, and cozen kindly,\nAnd heartily, and lovingly, as you should,\nAnd lose not the beginning of a term,\nOr, by this hand, I shall grow factious too,\nAnd take my part, and quit you."
+        },
+        {
+          "id": "p67",
+          "text": "FACE. ’Tis his fault;\nHe ever murmurs, and objects his pains,\nAnd says, the weight of all lies upon him."
+        },
+        {
+          "id": "p68",
+          "text": "SUBTLE. Why, so it does."
+        },
+        {
+          "id": "p69",
+          "text": "DOL COMMON. How does it? Do not we\nSustain our parts?"
+        },
+        {
+          "id": "p70",
+          "text": "SUBTLE. Yes, but they are not equal."
+        },
+        {
+          "id": "p71",
+          "text": "DOL COMMON. Why, if your part exceed today, I hope\nOurs may, tomorrow match it."
+        },
+        {
+          "id": "p72",
+          "text": "SUBTLE. Ay, they may."
+        },
+        {
+          "id": "p73",
+          "text": "DOL COMMON. May, murmuring mastiff! Ay, and do. Death on me!\nHelp me to throttle him."
+        },
+        {
+          "id": "p74",
+          "text": "[Seizes Subtle by the throat.]"
+        },
+        {
+          "id": "p75",
+          "text": "SUBTLE. Dorothy! Mistress Dorothy!\n’Ods precious, I’ll do anything. What do you mean?"
+        },
+        {
+          "id": "p76",
+          "text": "DOL COMMON. Because o’ your fermentation and cibation?"
+        },
+        {
+          "id": "p77",
+          "text": "SUBTLE. Not I, by heaven—"
+        },
+        {
+          "id": "p78",
+          "text": "DOL COMMON. Your Sol and Luna\n[To Face.]\n—help me."
+        },
+        {
+          "id": "p79",
+          "text": "SUBTLE. Would I were hanged then? I’ll conform myself."
+        },
+        {
+          "id": "p80",
+          "text": "DOL COMMON. Will you, sir? Do so then, and quickly: swear."
+        },
+        {
+          "id": "p81",
+          "text": "SUBTLE. What should I swear?"
+        },
+        {
+          "id": "p82",
+          "text": "DOL COMMON. To leave your faction, sir,\nAnd labour kindly in the common work."
+        },
+        {
+          "id": "p83",
+          "text": "SUBTLE. Let me not breathe if I meant aught beside.\nI only used those speeches as a spur\nTo him."
+        },
+        {
+          "id": "p84",
+          "text": "DOL COMMON. I hope we need no spurs, sir. Do we?"
+        },
+        {
+          "id": "p85",
+          "text": "FACE. ’Slid, prove today, who shall shark best."
+        },
+        {
+          "id": "p86",
+          "text": "SUBTLE. Agreed."
+        },
+        {
+          "id": "p87",
+          "text": "DOL COMMON. Yes, and work close and friendly."
+        },
+        {
+          "id": "p88",
+          "text": "SUBTLE. ’Slight, the knot\nShall grow the stronger for this breach, with me."
+        },
+        {
+          "id": "p89",
+          "text": "[They shake hands.]"
+        },
+        {
+          "id": "p90",
+          "text": "DOL COMMON. Why, so, my good baboons! Shall we go make\nA sort of sober, scurvy, precise neighbours,\nThat scarce have smiled twice since the king came in,\nA feast of laughter at our follies? Rascals,\nWould run themselves from breath, to see me ride,"
+        },
+        {
+          "id": "p91",
+          "text": "Or you t’ have but a hole to thrust your heads in,\nFor which you should pay ear-rent? No, agree.\nAnd may Don Provost ride a feasting long,\nIn his old velvet jerkin and stained scarfs,\nMy noble Sovereign, and worthy General,\nEre we contribute a new crewel garter"
+        },
+        {
+          "id": "p92",
+          "text": "To his most worsted worship."
+        },
+        {
+          "id": "p93",
+          "text": "SUBTLE. Royal Dol!\nSpoken like Claridiana, and thyself."
+        },
+        {
+          "id": "p94",
+          "text": "FACE. For which at supper, thou shalt sit in triumph,\nAnd not be styled Dol Common, but Dol Proper,\nDol Singular: the longest cut at night,\nShall draw thee for his Dol Particular."
+        },
+        {
+          "id": "p95",
+          "text": "[Bell rings without.]"
+        },
+        {
+          "id": "p96",
+          "text": "SUBTLE. Who’s that? One rings. To the window, Dol:"
+        },
+        {
+          "id": "p97",
+          "text": "[Exit Dol.]"
+        },
+        {
+          "id": "p98",
+          "text": "—pray heaven,\nThe master do not trouble us this quarter."
+        },
+        {
+          "id": "p99",
+          "text": "FACE. O, fear not him. While there dies one a week\nO’ the plague, he’s safe, from thinking toward London.\nBeside, he’s busy at his hop-yards now;\nI had a letter from him. If he do,\nHe’ll send such word, for airing of the house,\nAs you shall have sufficient time to quit it:\nThough we break up a fortnight, ’tis no matter."
+        },
+        {
+          "id": "p100",
+          "text": "[Reenter Dol.]"
+        },
+        {
+          "id": "p101",
+          "text": "SUBTLE. Who is it, Dol?"
+        },
+        {
+          "id": "p102",
+          "text": "DOL COMMON. A fine young quodling."
+        },
+        {
+          "id": "p103",
+          "text": "FACE. O,\nMy lawyer’s clerk, I lighted on last night,\nIn Holborn, at the Dagger. He would have\n(I told you of him) a familiar,\nTo rifle with at horses, and win cups."
+        },
+        {
+          "id": "p104",
+          "text": "DOL COMMON. O, let him in."
+        },
+        {
+          "id": "p105",
+          "text": "SUBTLE. Stay. Who shall do’t?"
+        },
+        {
+          "id": "p106",
+          "text": "FACE. Get you\nYour robes on: I will meet him as going out."
+        },
+        {
+          "id": "p107",
+          "text": "DOL COMMON. And what shall I do?"
+        },
+        {
+          "id": "p108",
+          "text": "FACE. Not be seen; away!"
+        },
+        {
+          "id": "p109",
+          "text": "[Exit Dol.]"
+        },
+        {
+          "id": "p110",
+          "text": "Seem you very reserved."
+        },
+        {
+          "id": "p111",
+          "text": "SUBTLE. Enough."
+        },
+        {
+          "id": "p112",
+          "text": "[Exit.]"
+        },
+        {
+          "id": "p113",
+          "text": "FACE. [Aloud and retiring.]\nGod be wi’ you, sir,\nI pray you let him know that I was here:\nHis name is Dapper. I would gladly have stayed, but—"
+        },
+        {
+          "id": "p114",
+          "text": "DAPPER. [Within.] Captain, I am here."
+        },
+        {
+          "id": "p115",
+          "text": "FACE. Who’s that?—He’s come, I think, Doctor."
+        },
+        {
+          "id": "p116",
+          "text": "[Enter Dapper.]"
+        },
+        {
+          "id": "p117",
+          "text": "Good faith, sir, I was going away."
+        },
+        {
+          "id": "p118",
+          "text": "DAPPER. In truth\nI am very sorry, Captain."
+        },
+        {
+          "id": "p119",
+          "text": "FACE. But I thought\nSure I should meet you."
+        },
+        {
+          "id": "p120",
+          "text": "DAPPER. Ay, I am very glad.\nI had a scurvy writ or two to make,\nAnd I had lent my watch last night to one\nThat dines today at the sheriff’s, and so was robbed\nOf my past-time."
+        },
+        {
+          "id": "p121",
+          "text": "[Reenter Subtle in his velvet cap and gown.]"
+        },
+        {
+          "id": "p122",
+          "text": "Is this the cunning-man?"
+        },
+        {
+          "id": "p123",
+          "text": "FACE. This is his worship."
+        },
+        {
+          "id": "p124",
+          "text": "DAPPER. Is he a Doctor?"
+        },
+        {
+          "id": "p125",
+          "text": "FACE. Yes."
+        },
+        {
+          "id": "p126",
+          "text": "DAPPER. And have you broke with him, Captain?"
+        },
+        {
+          "id": "p127",
+          "text": "FACE. Ay."
+        },
+        {
+          "id": "p128",
+          "text": "DAPPER. And how?"
+        },
+        {
+          "id": "p129",
+          "text": "FACE. Faith, he does make the matter, sir, so dainty\nI know not what to say."
+        },
+        {
+          "id": "p130",
+          "text": "DAPPER. Not so, good Captain."
+        },
+        {
+          "id": "p131",
+          "text": "FACE. Would I were fairly rid of it, believe me."
+        },
+        {
+          "id": "p132",
+          "text": "DAPPER. Nay, now you grieve me, sir. Why should you wish so?\nI dare assure you, I’ll not be ungrateful."
+        },
+        {
+          "id": "p133",
+          "text": "FACE. I cannot think you will, sir. But the law\nIs such a thing—and then he says, Read’s matter\nFalling so lately."
+        },
+        {
+          "id": "p134",
+          "text": "DAPPER. Read! He was an ass,\nAnd dealt, sir, with a fool."
+        },
+        {
+          "id": "p135",
+          "text": "FACE. It was a clerk, sir."
+        },
+        {
+          "id": "p136",
+          "text": "DAPPER. A clerk!"
+        },
+        {
+          "id": "p137",
+          "text": "FACE. Nay, hear me, sir. You know the law\nBetter, I think—"
+        },
+        {
+          "id": "p138",
+          "text": "DAPPER. I should, sir, and the danger:\nYou know, I showed the statute to you."
+        },
+        {
+          "id": "p139",
+          "text": "FACE. You did so."
+        },
+        {
+          "id": "p140",
+          "text": "DAPPER. And will I tell then! By this hand of flesh,\nWould it might never write good court-hand more,\nIf I discover. What do you think of me,\nThat I am a chiaus?"
+        },
+        {
+          "id": "p141",
+          "text": "FACE. What’s that?"
+        },
+        {
+          "id": "p142",
+          "text": "DAPPER. The Turk was here.\nAs one would say, do you think I am a Turk?"
+        },
+        {
+          "id": "p143",
+          "text": "FACE. I’ll tell the Doctor so."
+        },
+        {
+          "id": "p144",
+          "text": "DAPPER. Do, good sweet Captain."
+        },
+        {
+          "id": "p145",
+          "text": "FACE. Come, noble Doctor, pray thee let’s prevail;\nThis is the gentleman, and he is no chiaus."
+        },
+        {
+          "id": "p146",
+          "text": "SUBTLE. Captain, I have returned you all my answer.\nI would do much, sir, for your love—But this\nI neither may, nor can."
+        },
+        {
+          "id": "p147",
+          "text": "FACE. Tut, do not say so.\nYou deal now with a noble fellow, Doctor,\nOne that will thank you richly; and he is no chiaus:\nLet that, sir, move you."
+        },
+        {
+          "id": "p148",
+          "text": "SUBTLE. Pray you, forbear—"
+        },
+        {
+          "id": "p149",
+          "text": "FACE. He has\nFour angels here."
+        },
+        {
+          "id": "p150",
+          "text": "SUBTLE. You do me wrong, good sir."
+        },
+        {
+          "id": "p151",
+          "text": "FACE. Doctor, wherein? To tempt you with these spirits?"
+        },
+        {
+          "id": "p152",
+          "text": "SUBTLE. To tempt my art and love, sir, to my peril.\nFore heaven, I scarce can think you are my friend,\nThat so would draw me to apparent danger."
+        },
+        {
+          "id": "p153",
+          "text": "FACE. I draw you! A horse draw you, and a halter,\nYou, and your flies together—"
+        },
+        {
+          "id": "p154",
+          "text": "DAPPER. Nay, good Captain."
+        },
+        {
+          "id": "p155",
+          "text": "FACE. That know no difference of men."
+        },
+        {
+          "id": "p156",
+          "text": "SUBTLE. Good words, sir."
+        },
+        {
+          "id": "p157",
+          "text": "FACE. Good deeds, sir, Doctor Dogs-meat. ’Slight, I bring you\nNo cheating Clim o’ the Cloughs or Claribels,\nThat look as big as five-and-fifty, and flush;\nAnd spit out secrets like hot custard—"
+        },
+        {
+          "id": "p158",
+          "text": "DAPPER. Captain!"
+        },
+        {
+          "id": "p159",
+          "text": "FACE. Nor any melancholic under-scribe,\nShall tell the vicar; but a special gentle,\nThat is the heir to forty marks a year,\nConsorts with the small poets of the time,\nIs the sole hope of his old grandmother;\nThat knows the law, and writes you six fair hands,\nIs a fine clerk, and has his ciphering perfect.\nWill take his oath o’ the Greek Testament,\nIf need be, in his pocket; and can court\nHis mistress out of Ovid."
+        },
+        {
+          "id": "p160",
+          "text": "DAPPER. Nay, dear Captain—"
+        },
+        {
+          "id": "p161",
+          "text": "FACE. Did you not tell me so?"
+        },
+        {
+          "id": "p162",
+          "text": "DAPPER. Yes; but I’d have you\nUse master Doctor with some more respect."
+        },
+        {
+          "id": "p163",
+          "text": "FACE. Hang him, proud stag, with his broad velvet head!—\nBut for your sake, I’d choke, ere I would change\nAn article of breath with such a puckfist:\nCome, let’s be gone."
+        },
+        {
+          "id": "p164",
+          "text": "[Going.]"
+        },
+        {
+          "id": "p165",
+          "text": "SUBTLE. Pray you let me speak with you."
+        },
+        {
+          "id": "p166",
+          "text": "DAPPER. His worship calls you, Captain."
+        },
+        {
+          "id": "p167",
+          "text": "FACE. I am sorry\nI e’er embarked myself in such a business."
+        },
+        {
+          "id": "p168",
+          "text": "DAPPER. Nay, good sir; he did call you."
+        },
+        {
+          "id": "p169",
+          "text": "FACE. Will he take then?"
+        },
+        {
+          "id": "p170",
+          "text": "SUBTLE. First, hear me—"
+        },
+        {
+          "id": "p171",
+          "text": "FACE. Not a syllable, ’less you take."
+        },
+        {
+          "id": "p172",
+          "text": "SUBTLE. Pray you, sir—"
+        },
+        {
+          "id": "p173",
+          "text": "FACE. Upon no terms but an assumpsit."
+        },
+        {
+          "id": "p174",
+          "text": "SUBTLE. Your humour must be law.\n[He takes the four angels.]"
+        },
+        {
+          "id": "p175",
+          "text": "FACE. Why now, sir, talk.\nNow I dare hear you with mine honour. Speak.\nSo may this gentleman too."
+        },
+        {
+          "id": "p176",
+          "text": "SUBTLE. Why, sir—\n[Offering to whisper Face.]"
+        },
+        {
+          "id": "p177",
+          "text": "FACE. No whispering."
+        },
+        {
+          "id": "p178",
+          "text": "SUBTLE. Fore heaven, you do not apprehend the loss\nYou do yourself in this."
+        },
+        {
+          "id": "p179",
+          "text": "FACE. Wherein? For what?"
+        },
+        {
+          "id": "p180",
+          "text": "SUBTLE. Marry, to be so importunate for one,\nThat, when he has it, will undo you all:\nHe’ll win up all the money in the town."
+        },
+        {
+          "id": "p181",
+          "text": "FACE. How!"
+        },
+        {
+          "id": "p182",
+          "text": "SUBTLE. Yes, and blow up gamester after gamester,\nAs they do crackers in a puppet-play.\nIf I do give him a familiar,\nGive you him all you play for; never set him:\nFor he will have it."
+        },
+        {
+          "id": "p183",
+          "text": "FACE. You are mistaken, Doctor.\nWhy he does ask one but for cups and horses,\nA rifling fly; none of your great familiars."
+        },
+        {
+          "id": "p184",
+          "text": "DAPPER. Yes, Captain, I would have it for all games."
+        },
+        {
+          "id": "p185",
+          "text": "SUBTLE. I told you so."
+        },
+        {
+          "id": "p186",
+          "text": "FACE. [Taking Dapper aside.]\n’Slight, that is a new business!\nI understood you, a tame bird, to fly\nTwice in a term, or so, on Friday nights,\nWhen you had left the office, for a nag\nOf forty or fifty shillings."
+        },
+        {
+          "id": "p187",
+          "text": "DAPPER. Ay, ’tis true, sir;\nBut I do think now I shall leave the law,\nAnd therefore—"
+        },
+        {
+          "id": "p188",
+          "text": "FACE. Why, this changes quite the case.\nDo you think that I dare move him?"
+        },
+        {
+          "id": "p189",
+          "text": "DAPPER. If you please, sir;\nAll’s one to him, I see."
+        },
+        {
+          "id": "p190",
+          "text": "FACE. What! For that money?\nI cannot with my conscience; nor should you\nMake the request, methinks."
+        },
+        {
+          "id": "p191",
+          "text": "DAPPER. No, sir, I mean\nTo add consideration."
+        },
+        {
+          "id": "p192",
+          "text": "FACE. Why then, sir,\nI’ll try.—\n[Goes to Subtle.]\nSay that it were for all games, Doctor."
+        },
+        {
+          "id": "p193",
+          "text": "SUBTLE. I say then, not a mouth shall eat for him\nAt any ordinary, but on the score,\nThat is a gaming mouth, conceive me."
+        },
+        {
+          "id": "p194",
+          "text": "FACE. Indeed!"
+        },
+        {
+          "id": "p195",
+          "text": "SUBTLE. He’ll draw you all the treasure of the realm,\nIf it be set him."
+        },
+        {
+          "id": "p196",
+          "text": "FACE. Speak you this from art?"
+        },
+        {
+          "id": "p197",
+          "text": "SUBTLE. Ay, sir, and reason too, the ground of art.\nHe is of the only best complexion,\nThe Queen of Fairy loves."
+        },
+        {
+          "id": "p198",
+          "text": "FACE. What! Is he?"
+        },
+        {
+          "id": "p199",
+          "text": "SUBTLE. Peace.\nHe’ll overhear you. Sir, should she but see him—"
+        },
+        {
+          "id": "p200",
+          "text": "FACE. What?"
+        },
+        {
+          "id": "p201",
+          "text": "SUBTLE. Do not you tell him."
+        },
+        {
+          "id": "p202",
+          "text": "FACE. Will he win at cards too?"
+        },
+        {
+          "id": "p203",
+          "text": "SUBTLE. The spirits of dead Holland, living Isaac,\nYou’d swear, were in him; such a vigorous luck\nAs cannot be resisted. ’Slight, he’ll put\nSix of your gallants to a cloak, indeed."
+        },
+        {
+          "id": "p204",
+          "text": "FACE. A strange success, that some man shall be born to."
+        },
+        {
+          "id": "p205",
+          "text": "SUBTLE. He hears you, man—"
+        },
+        {
+          "id": "p206",
+          "text": "DAPPER. Sir, I’ll not be ingrateful."
+        },
+        {
+          "id": "p207",
+          "text": "FACE. Faith, I have confidence in his good nature:\nYou hear, he says he will not be ingrateful."
+        },
+        {
+          "id": "p208",
+          "text": "SUBTLE. Why, as you please; my venture follows yours."
+        },
+        {
+          "id": "p209",
+          "text": "FACE. Troth, do it, Doctor; think him trusty, and make him.\nHe may make us both happy in an hour;\nWin some five thousand pound, and send us two on’t."
+        },
+        {
+          "id": "p210",
+          "text": "DAPPER. Believe it, and I will, sir."
+        },
+        {
+          "id": "p211",
+          "text": "FACE. And you shall, sir.\n[Takes him aside.]\nYou have heard all?"
+        },
+        {
+          "id": "p212",
+          "text": "DAPPER. No, what was’t? Nothing, I, sir."
+        },
+        {
+          "id": "p213",
+          "text": "FACE. Nothing!"
+        },
+        {
+          "id": "p214",
+          "text": "DAPPER. A little, sir."
+        },
+        {
+          "id": "p215",
+          "text": "FACE. Well, a rare star\nReigned at your birth."
+        },
+        {
+          "id": "p216",
+          "text": "DAPPER. At mine, sir! No."
+        },
+        {
+          "id": "p217",
+          "text": "FACE. The Doctor\nSwears that you are—"
+        },
+        {
+          "id": "p218",
+          "text": "SUBTLE. Nay, Captain, you’ll tell all now."
+        },
+        {
+          "id": "p219",
+          "text": "FACE. Allied to the Queen of Fairy."
+        },
+        {
+          "id": "p220",
+          "text": "DAPPER. Who! That I am?\nBelieve it, no such matter—"
+        },
+        {
+          "id": "p221",
+          "text": "FACE. Yes, and that\nYou were born with a cawl on your head."
+        },
+        {
+          "id": "p222",
+          "text": "DAPPER. Who says so?"
+        },
+        {
+          "id": "p223",
+          "text": "FACE. Come,\nYou know it well enough, though you dissemble it."
+        },
+        {
+          "id": "p224",
+          "text": "DAPPER. I’fac, I do not; you are mistaken."
+        },
+        {
+          "id": "p225",
+          "text": "FACE. How!\nSwear by your fac, and in a thing so known\nUnto the Doctor? How shall we, sir, trust you\nIn the other matter? Can we ever think,\nWhen you have won five or six thousand pound,\nYou’ll send us shares in’t, by this rate?"
+        },
+        {
+          "id": "p226",
+          "text": "DAPPER. By Jove, sir,\nI’ll win ten thousand pound, and send you half.\nI’fac’s no oath."
+        },
+        {
+          "id": "p227",
+          "text": "SUBTLE. No, no, he did but jest."
+        },
+        {
+          "id": "p228",
+          "text": "FACE. Go to. Go thank the Doctor: he’s your friend,\nTo take it so."
+        },
+        {
+          "id": "p229",
+          "text": "DAPPER. I thank his worship."
+        },
+        {
+          "id": "p230",
+          "text": "FACE. So!\nAnother angel."
+        },
+        {
+          "id": "p231",
+          "text": "DAPPER. Must I?"
+        },
+        {
+          "id": "p232",
+          "text": "FACE. Must you! ’Slight,\nWhat else is thanks? Will you be trivial?—Doctor,\n[Dapper gives him the money.]\nWhen must he come for his familiar?"
+        },
+        {
+          "id": "p233",
+          "text": "DAPPER. Shall I not have it with me?"
+        },
+        {
+          "id": "p234",
+          "text": "SUBTLE. O, good sir!\nThere must a world of ceremonies pass;\nYou must be bathed and fumigated first:\nBesides the Queen of Fairy does not rise\nTill it be noon."
+        },
+        {
+          "id": "p235",
+          "text": "FACE. Not, if she danced, tonight."
+        },
+        {
+          "id": "p236",
+          "text": "SUBTLE. And she must bless it."
+        },
+        {
+          "id": "p237",
+          "text": "FACE. Did you never see\nHer royal Grace yet?"
+        },
+        {
+          "id": "p238",
+          "text": "DAPPER. Whom?"
+        },
+        {
+          "id": "p239",
+          "text": "FACE. Your aunt of Fairy?"
+        },
+        {
+          "id": "p240",
+          "text": "SUBTLE. Not since she kissed him in the cradle, Captain;\nI can resolve you that."
+        },
+        {
+          "id": "p241",
+          "text": "FACE. Well, see her Grace,\nWhate’er it cost you, for a thing that I know.\nIt will be somewhat hard to compass; but\nHowever, see her. You are made, believe it,\nIf you can see her. Her Grace is a lone woman,\nAnd very rich; and if she take a fancy,\nShe will do strange things. See her, at any hand.\n’Slid, she may hap to leave you all she has:\nIt is the Doctor’s fear."
+        },
+        {
+          "id": "p242",
+          "text": "DAPPER. How will’t be done, then?"
+        },
+        {
+          "id": "p243",
+          "text": "FACE. Let me alone, take you no thought. Do you\nBut say to me, Captain, I’ll see her Grace."
+        },
+        {
+          "id": "p244",
+          "text": "DAPPER. “Captain, I’ll see her Grace.”"
+        },
+        {
+          "id": "p245",
+          "text": "FACE. Enough."
+        },
+        {
+          "id": "p246",
+          "text": "[Knocking within.]"
+        },
+        {
+          "id": "p247",
+          "text": "SUBTLE. Who’s there?\nAnon.\n[Aside to Face.]\n—Conduct him forth by the back way.—\nSir, against one o’clock prepare yourself;\nTill when you must be fasting; only take\nThree drops of vinegar in at your nose,\nTwo at your mouth, and one at either ear;\nThen bathe your fingers’ ends and wash your eyes,\nTo sharpen your five senses, and cry “hum”\nThrice, and then “buz” as often; and then come."
+        },
+        {
+          "id": "p248",
+          "text": "[Exit.]"
+        },
+        {
+          "id": "p249",
+          "text": "FACE. Can you remember this?"
+        },
+        {
+          "id": "p250",
+          "text": "DAPPER. I warrant you."
+        },
+        {
+          "id": "p251",
+          "text": "FACE. Well then, away. It is but your bestowing\nSome twenty nobles ’mong her Grace’s servants,\nAnd put on a clean shirt: you do not know\nWhat grace her Grace may do you in clean linen."
+        },
+        {
+          "id": "p252",
+          "text": "[Exeunt Face and Dapper.]"
+        },
+        {
+          "id": "p253",
+          "text": "SUBTLE. [Within.] Come in! Good wives, I pray you forbear me now;\nTroth I can do you no good till afternoon—"
+        },
+        {
+          "id": "p254",
+          "text": "[Reenters, followed by Drugger.]"
+        },
+        {
+          "id": "p255",
+          "text": "What is your name, say you? Abel Drugger?"
+        },
+        {
+          "id": "p256",
+          "text": "DRUGGER. Yes, sir."
+        },
+        {
+          "id": "p257",
+          "text": "SUBTLE. A seller of tobacco?"
+        },
+        {
+          "id": "p258",
+          "text": "DRUGGER. Yes, sir."
+        },
+        {
+          "id": "p259",
+          "text": "SUBTLE. Umph!\nFree of the grocers?"
+        },
+        {
+          "id": "p260",
+          "text": "DRUGGER. Ay, and’t please you."
+        },
+        {
+          "id": "p261",
+          "text": "SUBTLE. Well—\nYour business, Abel?"
+        },
+        {
+          "id": "p262",
+          "text": "DRUGGER. This, and’t please your worship;\nI am a young beginner, and am building\nOf a new shop, and’t like your worship, just\nAt corner of a street:—Here is the plot on’t—\nAnd I would know by art, sir, of your worship,\nWhich way I should make my door, by necromancy,"
+        },
+        {
+          "id": "p263",
+          "text": "And where my shelves; and which should be for boxes,\nAnd which for pots. I would be glad to thrive, sir:\nAnd I was wished to your worship by a gentleman,\nOne Captain Face, that says you know men’s planets,\nAnd their good angels, and their bad."
+        },
+        {
+          "id": "p264",
+          "text": "SUBTLE. I do,\nIf I do see them—"
+        },
+        {
+          "id": "p265",
+          "text": "[Reenter Face.]"
+        },
+        {
+          "id": "p266",
+          "text": "FACE. What! My honest Abel?\nThough art well met here."
+        },
+        {
+          "id": "p267",
+          "text": "DRUGGER. Troth, sir, I was speaking,\nJust as your worship came here, of your worship:\nI pray you speak for me to Master Doctor."
+        },
+        {
+          "id": "p268",
+          "text": "FACE. He shall do anything.—Doctor, do you hear?\nThis is my friend, Abel, an honest fellow;\nHe lets me have good tobacco, and he does not\nSophisticate it with sack-lees or oil,\nNor washes it in muscadel and grains,\nNor buries it in gravel, under ground,"
+        },
+        {
+          "id": "p269",
+          "text": "Wrapped up in greasy leather, or pissed clouts:\nBut keeps it in fine lily pots, that, opened,\nSmell like conserve of roses, or French beans.\nHe has his maple block, his silver tongs,\nWinchester pipes, and fire of Juniper:\nA neat, spruce, honest fellow, and no goldsmith."
+        },
+        {
+          "id": "p270",
+          "text": "SUBTLE. He is a fortunate fellow, that I am sure on."
+        },
+        {
+          "id": "p271",
+          "text": "FACE. Already, sir, have you found it? Lo thee, Abel!"
+        },
+        {
+          "id": "p272",
+          "text": "SUBTLE. And in right way toward riches—"
+        },
+        {
+          "id": "p273",
+          "text": "FACE. Sir!"
+        },
+        {
+          "id": "p274",
+          "text": "SUBTLE. This summer\nHe will be of the clothing of his company,\nAnd next spring called to the scarlet; spend what he can."
+        },
+        {
+          "id": "p275",
+          "text": "FACE. What, and so little beard?"
+        },
+        {
+          "id": "p276",
+          "text": "SUBTLE. Sir, you must think,\nHe may have a receipt to make hair come:\nBut he’ll be wise, preserve his youth, and fine for’t;\nHis fortune looks for him another way."
+        },
+        {
+          "id": "p277",
+          "text": "FACE. ’Slid, Doctor, how canst thou know this so soon?\nI am amused at that!"
+        },
+        {
+          "id": "p278",
+          "text": "SUBTLE. By a rule, Captain,\nIn metoposcopy, which I do work by;\nA certain star in the forehead, which you see not.\nYour chestnut or your olive-coloured face\nDoes never fail: and your long ear doth promise.\nI knew’t by certain spots, too, in his teeth,\nAnd on the nail of his mercurial finger."
+        },
+        {
+          "id": "p279",
+          "text": "FACE. Which finger’s that?"
+        },
+        {
+          "id": "p280",
+          "text": "SUBTLE. His little finger. Look.\nYou were born upon a Wednesday?"
+        },
+        {
+          "id": "p281",
+          "text": "DRUGGER. Yes, indeed, sir."
+        },
+        {
+          "id": "p282",
+          "text": "SUBTLE. The thumb, in chiromancy, we give Venus;\nThe forefinger, to Jove; the midst, to Saturn;\nThe ring, to Sol; the least, to Mercury,\nWho was the lord, sir, of his horoscope,\nHis house of life being Libra; which foreshowed,\nHe should be a merchant, and should trade with balance."
+        },
+        {
+          "id": "p283",
+          "text": "FACE. Why, this is strange! Is it not, honest Nab?"
+        },
+        {
+          "id": "p284",
+          "text": "SUBTLE. There is a ship now, coming from Ormus,\nThat shall yield him such a commodity\nOf drugs\n[Pointing to the plan.]\n—This is the west, and this the south?"
+        },
+        {
+          "id": "p285",
+          "text": "DRUGGER. Yes, sir."
+        },
+        {
+          "id": "p286",
+          "text": "SUBTLE. And those are your two sides?"
+        },
+        {
+          "id": "p287",
+          "text": "DRUGGER. Ay, sir."
+        },
+        {
+          "id": "p288",
+          "text": "SUBTLE. Make me your door, then, south; your broad side, west:\nAnd on the east side of your shop, aloft,\nWrite Mathlai, Tarmiel, and Baraborat;\nUpon the north part, Rael, Velel, Thiel.\nThey are the names of those mercurial spirits,\nThat do fright flies from boxes."
+        },
+        {
+          "id": "p289",
+          "text": "DRUGGER. Yes, sir."
+        },
+        {
+          "id": "p290",
+          "text": "SUBTLE. And\nBeneath your threshold, bury me a loadstone\nTo draw in gallants that wear spurs: the rest,\nThey’ll seem to follow."
+        },
+        {
+          "id": "p291",
+          "text": "FACE. That’s a secret, Nab!"
+        },
+        {
+          "id": "p292",
+          "text": "SUBTLE. And, on your stall, a puppet, with a vice\nAnd a court-fucus to call city-dames:\nYou shall deal much with minerals."
+        },
+        {
+          "id": "p293",
+          "text": "DRUGGER. Sir, I have.\nAt home, already—"
+        },
+        {
+          "id": "p294",
+          "text": "SUBTLE. Ay, I know you have arsenic,\nVitriol, sal-tartar, argaile, alkali,\nCinoper: I know all.—This fellow, Captain,\nWill come, in time, to be a great distiller,\nAnd give a say—I will not say directly,\nBut very fair—at the philosopher’s stone."
+        },
+        {
+          "id": "p295",
+          "text": "FACE. Why, how now, Abel! Is this true?"
+        },
+        {
+          "id": "p296",
+          "text": "DRUGGER. [Aside to Face.]\nGood Captain,\nWhat must I give?"
+        },
+        {
+          "id": "p297",
+          "text": "FACE. Nay, I’ll not counsel thee.\nThou hear’st what wealth (he says, spend what thou canst,)\nThou’rt like to come to."
+        },
+        {
+          "id": "p298",
+          "text": "DRUGGER. I would gi’ him a crown."
+        },
+        {
+          "id": "p299",
+          "text": "FACE. A crown! And toward such a fortune? Heart,\nThou shalt rather gi’ him thy shop. No gold about thee?"
+        },
+        {
+          "id": "p300",
+          "text": "DRUGGER. Yes, I have a portague, I have kept this half-year."
+        },
+        {
+          "id": "p301",
+          "text": "FACE. Out on thee, Nab! ’Slight, there was such an offer—\nShalt keep’t no longer, I’ll give’t him for thee. Doctor,\nNab prays your worship to drink this, and swears\nHe will appear more grateful, as your skill\nDoes raise him in the world."
+        },
+        {
+          "id": "p302",
+          "text": "DRUGGER. I would entreat\nAnother favour of his worship."
+        },
+        {
+          "id": "p303",
+          "text": "FACE. What is’t, Nab?"
+        },
+        {
+          "id": "p304",
+          "text": "DRUGGER. But to look over, sir, my almanac,\nAnd cross out my ill-days, that I may neither\nBargain, nor trust upon them."
+        },
+        {
+          "id": "p305",
+          "text": "FACE. That he shall, Nab:\nLeave it, it shall be done, ’gainst afternoon."
+        },
+        {
+          "id": "p306",
+          "text": "SUBTLE. And a direction for his shelves."
+        },
+        {
+          "id": "p307",
+          "text": "FACE. Now, Nab,\nArt thou well pleased, Nab?"
+        },
+        {
+          "id": "p308",
+          "text": "DRUGGER. ’Thank, sir, both your worships."
+        },
+        {
+          "id": "p309",
+          "text": "FACE. Away."
+        },
+        {
+          "id": "p310",
+          "text": "[Exit Drugger.]"
+        },
+        {
+          "id": "p311",
+          "text": "Why, now, you smoaky persecutor of nature!\nNow do you see, that something’s to be done,\nBeside your beech-coal, and your corsive waters,\nYour crosslets, crucibles, and cucurbites?\nYou must have stuff brought home to you, to work on:\nAnd yet you think, I am at no expense\nIn searching out these veins, then following them,\nThen trying them out. ’Fore God, my intelligence\nCosts me more money, than my share oft comes to,\nIn these rare works."
+        },
+        {
+          "id": "p312",
+          "text": "SUBTLE. You are pleasant, sir."
+        },
+        {
+          "id": "p313",
+          "text": "[Reenter Dol.]"
+        },
+        {
+          "id": "p314",
+          "text": "—How now!\nWhat says my dainty Dolkin?"
+        },
+        {
+          "id": "p315",
+          "text": "DOL COMMON. Yonder fishwife\nWill not away. And there’s your giantess,\nThe bawd of Lambeth."
+        },
+        {
+          "id": "p316",
+          "text": "SUBTLE. Heart, I cannot speak with them."
+        },
+        {
+          "id": "p317",
+          "text": "DOL COMMON. Not afore night, I have told them in a voice,\nThorough the trunk, like one of your familiars.\nBut I have spied sir Epicure Mammon—"
+        },
+        {
+          "id": "p318",
+          "text": "SUBTLE. Where?"
+        },
+        {
+          "id": "p319",
+          "text": "DOL COMMON. Coming along, at far end of the lane,\nSlow of his feet, but earnest of his tongue\nTo one that’s with him."
+        },
+        {
+          "id": "p320",
+          "text": "SUBTLE. Face, go you and shift."
+        },
+        {
+          "id": "p321",
+          "text": "[Exit Face.]"
+        },
+        {
+          "id": "p322",
+          "text": "Dol, you must presently make ready, too."
+        },
+        {
+          "id": "p323",
+          "text": "DOL COMMON. Why, what’s the matter?"
+        },
+        {
+          "id": "p324",
+          "text": "SUBTLE. O, I did look for him\nWith the sun’s rising: ’marvel he could sleep,\nThis is the day I am to perfect for him\nThe magisterium, our great work, the stone;\nAnd yield it, made, into his hands: of which\nHe has, this month, talked as he were possessed.\nAnd now he’s dealing pieces on’t away.—\nMethinks I see him entering ordinaries,\nDispensing for the pox, and plaguey houses,\nReaching his dose, walking Moorfields for lepers,"
+        },
+        {
+          "id": "p325",
+          "text": "And offering citizens’ wives pomander-bracelets,\nAs his preservative, made of the elixir;\nSearching the spittal, to make old bawds young;\nAnd the highways, for beggars, to make rich.\nI see no end of his labours. He will make\nNature ashamed of her long sleep: when art,\nWho’s but a step-dame, shall do more than she,\nIn her best love to mankind, ever could:\nIf his dream lasts, he’ll turn the age to gold."
+        },
+        {
+          "id": "p326",
+          "text": "[Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

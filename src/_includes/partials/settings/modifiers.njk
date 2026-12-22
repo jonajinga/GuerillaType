@@ -1,0 +1,21 @@
+{# ═══════════════════════════ Modifiers ═══════════════════════════ #}
+{#- Test modifiers (plans/options.md, section 2; engine/modifiers.js),
+    one level down from Typing test (plans/quiet.md, S1 and S6): the row
+    "Modifiers" there opens this sub-page, which holds the one picker
+    (partials/mods-picker.njk) that the Modifiers dialog beside a test
+    holds too, drawn from the same list (for g in modifiers.groups, in
+    the picker) and saved the same way (util/mods-pref.js, through
+    pages/settings-mods.js). The sub-page keeps the id the category had,
+    and each group and switch its own (modifiers-words,
+    pref-mod-{{ m.id }}), so /settings/#modifiers still lands here.
+
+    typing-test.njk includes this file inside its own section, with
+    modifiersInTypingTest set; where settings.njk includes it again as a
+    category of its own, it prints nothing. -#}
+{%- if modifiersInTypingTest %}
+  <div class="settings-sub" id="modifiers" data-settings-sub data-keywords="modifier mods fun challenge">
+    <h3 class="settings-sub__title" id="modifiers-title" tabindex="-1">{{ settingsCopy.title("modifiers") | safe }}</h3>
+    {%- set modsWhere = "settings" %}
+    {% include "partials/mods-picker.njk" %}
+  </div>
+{%- endif %}

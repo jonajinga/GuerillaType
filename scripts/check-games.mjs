@@ -1,0 +1,579 @@
+#!/usr/bin/env node
+/* The games (notes/games-review.md): every game and every mode, on a
+   phone (390x844, touch) and a computer (1280x800), played the way a
+   person plays them, through the shared shell (assets/js/games/shell.js).
+
+     A. The start screen: the title, one Start, the modes as one
+        segmented control (aria-pressed), each tab carrying its mode's
+        personal best (the quiet sweep: no line for the mode or the best),
+        How to play in the guide behind the information button, and no
+        control under 44 px. No console errors on any page.
+     B. Start: a countdown, then play. The arena is fixed to the screen
+        and inside it; the page is locked (no scroll, and a swipe moves
+        nothing); the input is 16 px or more, so iOS does not zoom.
+     C. Play: typing the game's targets scores, a wrong key is counted
+        and not typed, and the round plays to its end (by typing, by the
+        clock or by letting targets go); the end screen shows the score,
+        accuracy and speed, and Play again has focus.
+     D. Pause: Escape pauses (game time stops), the pause menu has focus,
+        Resume counts down and play goes on; leaving the tab pauses.
+     E. Results: a round with 10 right keys or more is kept in
+        gameStats.byMode under the mode's key, with its count and wins,
+        and judged for achievements (First round); a shorter one is not.
+     F. Screen readers: the arena, the input, Pause and the end screen
+        have names, and the live region speaks during play.
+     G. Room: with the site's typing keyboard up the arena ends above it,
+        and its keys type into the game; with the window cut to 500 px
+        tall (a phone's keyboard) the line being typed stays on screen.
+     H. Reduced motion: the shell knows, and a caught word goes at once.
+     I. Frame time: with the CPU slowed four times, the median frame of
+        Catch the Word and Punctuation Storm, typed while they fall,
+        stays at 60 frames a second, and the game's own work in a frame
+     stays under 4 ms at the 95th percentile.
+     J. The games page: eight cards, every mode's personal best computed
+        from the profile, and the retired games gone from it.
+     L. The words' language (games/words.js): with Spanish chosen, Catch
+        the Word, Typing Race and Boss Battle draw from Spanish 1k, say
+        so on the start screen, and take a plain letter for an accented
+        one (e for é) with no wrong key; with English, the start screen
+        says nothing about it; with Vietnamese, Boss Battle is in
+        English and says why, and Typing Race is in Vietnamese.
+     K. The targets can be seen: mid-round, with nothing typed, each
+        game's targets (two or more falling words or fragments, the
+        boss's word, the race's next letters) lie inside the arena's
+        visible box, have size and full opacity, keep 4.5:1 against the
+        arena in Light and Dark, and their pixels show it: the
+        screenshot of each holds ink at that contrast.
+
+   window.__ttGameRate runs game time faster here, so a 60-second Sprint
+   ends in 12; nothing else about the round changes.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-games.mjs
+          (GAMES=catch,race to run some games only) */
+import { chromium } from "./lib/gate-browser.mjs";
+import sharp from "sharp";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
+
+const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
+/* The guide's ids, for the information button on each start screen. */
+const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
+const ONLY = (process.env.GAMES || "").split(",").filter(Boolean);
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
+
+const GAMES = [
+  { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse"]] },
+  { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
+  { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
+  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
+  /* Release 110; its own gate is check-star-shooter.mjs. */
+  { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
+  /* Release 123; its own gate is check-typing-golf.mjs. Nine holes take
+     longer than the other games' rounds, so it is ended from the pause
+     menu too. */
+  { id: "golf", url: "/practice/typing-golf/", modes: [["short", "golf-short"], ["long", "golf-long"]], quit: true },
+  /* Release 127; its own gate is check-skyline-guard.mjs. Classic ends
+     when six words have landed, and Sprint lasts two minutes, so game
+     time runs faster here. */
+  { id: "skyline", url: "/practice/skyline-guard/", modes: [["classic", "skyline-classic"], ["sprint", "skyline-sprint"]], rate: 8 },
+  /* Ciphers (plans/guerrilla-theme.md, item 9); its own gate is
+     check-ciphers.mjs. Five dispatches take a while, so Classic is ended
+     from the pause menu too; Daily is one dispatch. */
+  { id: "ciphers", url: "/practice/ciphers/", modes: [["classic", "ciphers-classic"], ["sprint", "ciphers-sprint"], ["daily", "ciphers-daily"]], quit: true },
+].filter((g) => !ONLY.length || ONLY.includes(g.id));
+const VIEWS = [
+  { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: "computer", viewport: { width: 1280, height: 800 } },
+];
+
+const browser = await chromium.launch();
+const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
+const stateOf = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.state : null));
+async function waitState(p, want, ms = 8000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { if ((await stateOf(p)) === want) return true; await p.waitForTimeout(40); }
+  return false;
+}
+async function press(p, sel, touch) { if (touch) await p.tap(sel); else await p.click(sel); }
+
+/* What a person would type next, read from the round. */
+function nextText(s) {
+  if (!s) return "";
+  if (s.game === "race") return s.text.slice(s.cursor, s.cursor + 24);
+  if (s.game === "boss") return s.word ? s.word.slice(s.buffer.length) : "";
+  if (s.game === "catch") {
+    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
+    const w = s.words.filter((x) => !x.power).sort((a, b) => b.p - a.p)[0] || s.words[0];
+    return w ? w.text : "";
+  }
+  if (s.game === "stars") {
+    if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
+    const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
+    return r ? r.text : "";
+  }
+  if (s.game === "skyline") {
+    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
+    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
+    return w ? w.text : "";
+  }
+  /* Ciphers: the keys left in the dispatch, hidden letters too. */
+  if (s.game === "ciphers") return s.between ? "" : s.rest.slice(0, 12);
+  if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
+  if (s.game === "storm") {
+    const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
+    return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
+  }
+  return "";
+}
+async function typeFor(p, ms, { stopWhen } = {}) {
+  const t0 = Date.now();
+  let typed = 0;
+  while (Date.now() - t0 < ms) {
+    const st = await stateOf(p);
+    if (st !== "play") { if (st === "end" || st === "ending") return typed; await p.waitForTimeout(40); continue; }
+    const s = await snap(p);
+    if (stopWhen && stopWhen(s)) return typed;
+    /* Typing Golf holds the cursor on a wrong key until Backspace. */
+    if (s.game === "golf" && s.error !== null) { await p.keyboard.press("Backspace"); continue; }
+    const t = nextText(s);
+    if (!t) { await p.waitForTimeout(60); continue; }
+    await p.keyboard.type(t, { delay: 8 });
+    typed += t.length;
+  }
+  return typed;
+}
+const freshProfile = async (p, extra = {}) => {
+  await p.evaluate((extra) => {
+    localStorage.clear();
+    const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { ...(extra.preferences || {}) }, settings: { ...(extra.settings || {}) }, sessions: [], gameStats: extra.gameStats || { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} }, achievements: [] }];
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+    localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
+  }, extra);
+};
+const profile = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {});
+
+async function newPage(view, opts = {}) {
+  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: opts.reduced ? "reduce" : "no-preference" });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 400)));
+  p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  p.errors = errors;
+  return { ctx, p };
+}
+async function openGame(p, g, mode, extra) {
+  await p.goto(B + g.url, { waitUntil: "load" });
+  await freshProfile(p, extra);
+  await p.goto(B + g.url + (mode ? "?mode=" + mode : ""), { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); new MutationObserver(() => { if (l.textContent) window.__gtLive.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
+}
+
+const GOALS = new Map((await import("../src/_data/games.js")).default.map((x) => [x.title, x.goal]));
+for (const view of VIEWS) {
+  const touch = !!view.hasTouch;
+  for (const g of GAMES) {
+    console.log(`\n${g.id}, ${view.name}`);
+    for (const [mode, key] of g.modes) {
+      const { ctx, p } = await newPage(view);
+      const extra = mode === "best" ? { gameStats: { byMode: { "race-easy": { highScore: 30, rounds: 1, wins: 1 } } } } : {};
+      await openGame(p, g, mode, extra);
+      const tag = `${g.id} ${mode} (${view.name})`;
+
+      /* A */
+      const a = await p.evaluate((mode) => {
+        const btns = [...document.querySelectorAll("[data-gx-mode]")];
+        const small = [...document.querySelectorAll("#gx-start button, #gx-start a, #gx-start summary")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map((e) => e.textContent.trim().slice(0, 20));
+        return {
+          title: (document.getElementById("gx-title") || {}).textContent,
+          pressed: btns.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.gxMode),
+          bests: Object.fromEntries(btns.map((b) => [b.dataset.gxMode, (b.querySelector("[data-gx-best]") || {}).textContent || ""])),
+          line: !document.getElementById("gx-mode-line").hidden,
+          howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href") || "",
+          under: document.querySelectorAll("#gx-start .page-title p").length,
+          about: [(document.querySelector("#gx-start .info-btn") || {}).dataset.opens || "", ((document.querySelector("#page-about .info-sheet__lede") || {}).textContent || "").trim()],
+          start: !!document.getElementById("game-start") && !document.getElementById("game-start").disabled,
+          small, startInView: document.getElementById("game-start").getBoundingClientRect().bottom <= innerHeight,
+        };
+      }, mode);
+      chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
+      if (mode === g.modes[0][0]) chk(a.small.length === 0 && a.startInView, `A. ${tag}: no control under 44 px, Start on the first screen`, JSON.stringify(a.small));
+      /* Release 379: the game's goal is the first line of the
+         information window, with nothing under the title. */
+      if (mode === g.modes[0][0]) chk(a.under === 0 && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: no line under the title; the goal is the first line of the information window`, JSON.stringify([a.under, a.about]));
+      if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === await guideHrefAt(String(a.title).toLowerCase().replace(/ /g, "-"), B) && guideIds.has(String(a.title).toLowerCase().replace(/ /g, "-")), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
+      if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30.00 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
+
+      /* B */
+      await p.evaluate((r) => { window.__ttGameRate = r; }, g.rate || 4);
+      await press(p, "#game-start", touch);
+      const counting = await stateOf(p);
+      const playing = await waitState(p, "play");
+      const b = await p.evaluate(() => {
+        const ar = document.getElementById("gx-arena").getBoundingClientRect();
+        const cs = getComputedStyle(document.getElementById("gx-arena"));
+        return {
+          fixed: cs.position === "fixed", inside: ar.top >= -1 && ar.bottom <= innerHeight + 1 && ar.height > 200,
+          lock: document.documentElement.classList.contains("gx-lock") && getComputedStyle(document.documentElement).overflow === "hidden",
+          font: parseFloat(getComputedStyle(document.getElementById("game-input")).fontSize),
+          focus: document.activeElement && document.activeElement.id, running: document.body.hasAttribute("data-running"),
+          y: scrollY, scale: visualViewport ? visualViewport.scale : 1,
+        };
+      });
+      chk(["loading", "count", "play"].includes(counting) && playing, `B. ${tag}: a countdown, then play`, counting);
+      chk(b.fixed && b.inside && b.lock && b.font >= 16 && b.focus === "game-input" && b.running, `B. ${tag}: the arena is fixed and on screen, the page locked, the input focused at 16 px or more`, JSON.stringify(b));
+      if (touch && mode === g.modes[0][0]) {
+        const cdp = await ctx.newCDPSession(p);
+        const pt = (y) => [{ x: 200, y }];
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pt(600) });
+        for (let y = 580; y >= 300; y -= 40) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pt(y) });
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await p.waitForTimeout(200);
+        const after = await p.evaluate(() => ({ y: scrollY, scale: visualViewport ? visualViewport.scale : 1, top: document.getElementById("gx-arena").getBoundingClientRect().top }));
+        chk(after.y === b.y && after.scale === 1, `B. ${tag}: a swipe during play scrolls and zooms nothing`, JSON.stringify(after));
+      }
+
+      /* D: pause and resume (first mode of each game) */
+      if (mode === g.modes[0][0]) {
+        await p.waitForTimeout(300);
+        await p.keyboard.press("Escape");
+        const paused = await waitState(p, "pause", 2000);
+        const t1 = (await snap(p)).gameMs;
+        await p.waitForTimeout(500);
+        const d = await p.evaluate(() => ({ menu: !document.getElementById("gx-pause-menu").hidden, focus: document.activeElement && document.activeElement.id, ms: window.__ttGame.snapshot().gameMs }));
+        chk(paused && d.menu && d.focus === "gx-resume" && d.ms === t1, `D. ${tag}: Escape pauses, time stops, Resume has focus`, JSON.stringify({ paused, ...d, t1 }));
+        await press(p, "#gx-resume", touch);
+        const back = await waitState(p, "play", 4000);
+        const focusBack = await p.evaluate(() => document.activeElement && document.activeElement.id);
+        chk(back && focusBack === "game-input", `D. ${tag}: Resume counts down and play goes on, typing again`, focusBack);
+        await p.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+        const hid = await waitState(p, "pause", 1500);
+        await p.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true }); });
+        chk(hid, `D. ${tag}: leaving the tab pauses`);
+        await press(p, "#gx-resume", touch);
+        await waitState(p, "play", 4000);
+      }
+
+      /* C: play. A wrong key first. */
+      const s0 = await snap(p);
+      /* A key the round cannot want next: Ciphers might want a q. */
+      await p.keyboard.press(g.id === "storm" || (g.id === "ciphers" && /^q/.test(s0.rest || "")) ? "Z" : "Q");
+      const s1 = await snap(p);
+      /* In Typing Golf it is typed, and held until Backspace (its own gate). */
+      chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer && (g.id !== "golf" || s1.error === "Q"), `C. ${tag}: a wrong key is counted${g.id === "golf" ? ", and held until Backspace" : " and not typed"}`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
+      /* Then type: to the end where typing ends it, else for a while
+         and then let it run out. */
+      const longPlay = (g.id === "race" && mode !== "pro") || (g.id === "boss" && mode === "normal");
+      await typeFor(p, longPlay ? 25000 : g.id === "race" ? 1000 : g.play || 3500);
+      const s2 = await snap(p);
+      chk(s2.right >= 10, `C. ${tag}: typing the targets counts right keys`, `${s2.right} right, score ${s2.score}`);
+      if (g.quit && (await stateOf(p)) === "play") {
+        await p.keyboard.press("Escape");
+        await waitState(p, "pause", 2000);
+        await press(p, "#gx-quit", touch);
+      }
+      const ended = await waitState(p, "end", g.id === "race" ? 25000 : 40000);
+      const c = await p.evaluate(() => ({
+        end: !document.getElementById("gx-end").hidden, arena: document.getElementById("gx-arena").hidden,
+        title: document.getElementById("gx-end-title").textContent, score: document.getElementById("gx-end-score").textContent.trim(),
+        stats: [...document.querySelectorAll("#gx-end-stats dt")].map((d) => d.textContent),
+        focus: document.activeElement && document.activeElement.id, lock: document.documentElement.classList.contains("gx-lock"),
+        running: document.body.hasAttribute("data-running"),
+      }));
+      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && c.stats.includes("Speed") && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
+      if (g.id === "race" && longPlay) chk(/You won|New personal best/.test(c.title), `C. ${tag}: typing the whole text beats the ghost`, c.title);
+      if (g.id === "race" && mode === "pro") chk(/ghost won/i.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
+      if (g.id === "boss" && mode === "normal") chk(/You won|New personal best/.test(c.title), `C. ${tag}: five bosses defeated wins the round`, c.title);
+
+      /* E */
+      const prof = await profile(p);
+      const m = ((prof.gameStats || {}).byMode || {})[key] || {};
+      chk(m.rounds === 1 && typeof m.lastPlayedAt === "string" && m.bestCount != null, `E. ${tag}: the round is kept under ${key}`, JSON.stringify(m));
+      chk(typeof m.bestAcc === "number" && m.bestAcc > 0 && m.bestAcc <= 100, `E. ${tag}: with its accuracy, the best so far, for Stats`, JSON.stringify(m));
+      if (g.id === "race" && longPlay) chk(m.wins === 1 && m.highScore > 0, `E. ${tag}: a win counts, and its speed is the personal best`, JSON.stringify(m));
+      if (g.id === "race" && mode === "pro") chk(!m.highScore && !m.wins, `E. ${tag}: a lost race sets no personal best`, JSON.stringify(m));
+      chk((prof.achievements || []).includes("game-first-round"), `E. ${tag}: First round is earned`, JSON.stringify(prof.achievements));
+
+      /* F */
+      const f = await p.evaluate(() => ({
+        arena: document.getElementById("gx-arena").getAttribute("aria-label"),
+        input: document.getElementById("game-input").getAttribute("aria-label"),
+        pause: document.getElementById("game-pause").getAttribute("aria-label"),
+        end: document.getElementById("gx-end").getAttribute("aria-labelledby"),
+        said: window.__gtLive.length, last: window.__gtLive[window.__gtLive.length - 1],
+      }));
+      chk(f.arena && f.input && f.pause === "Pause" && f.end && f.said >= 3, `F. ${tag}: names, and the live region spoke during play`, JSON.stringify(f));
+      chk(p.errors.length === 0, `A. ${tag}: no console errors`, p.errors.join(" | "));
+      await ctx.close();
+    }
+  }
+}
+
+/* E: a short round is not kept. */
+if (!ONLY.length || ONLY.includes("catch")) {
+  console.log("\nshort rounds");
+  const { ctx, p } = await newPage(VIEWS[1]);
+  await openGame(p, GAMES[0], "classic");
+  await p.click("#game-start");
+  await waitState(p, "play");
+  await p.keyboard.press("Escape");
+  await waitState(p, "pause");
+  await p.click("#gx-quit");
+  await waitState(p, "end");
+  const prof = await profile(p);
+  const note = await p.evaluate(() => document.getElementById("gx-end-note").textContent);
+  chk(!((prof.gameStats || {}).byMode || {})["catch-classic"] && /not kept/.test(note), "E. a round ended with no keys is not kept, and the end screen says so", note);
+  await ctx.close();
+}
+
+/* G: room for the keyboard. */
+if (!ONLY.length || ONLY.includes("catch")) {
+  console.log("\nkeyboards");
+  const { ctx, p } = await newPage(VIEWS[0]);
+  await openGame(p, GAMES[0], "defuse", { preferences: { mobileKeyboard: true } });
+  await p.tap("#game-start");
+  await waitState(p, "play");
+  await p.waitForTimeout(300);
+  const g1 = await p.evaluate(() => {
+    const k = document.getElementById("tt-vkbd");
+    const ar = document.getElementById("gx-arena").getBoundingClientRect();
+    const line = document.getElementById("gx-line").getBoundingClientRect();
+    return { k: !!k, kTop: k ? Math.round(k.getBoundingClientRect().top) : null, arBottom: Math.round(ar.bottom), lineBottom: Math.round(line.bottom), inputmode: document.getElementById("game-input").getAttribute("inputmode") };
+  });
+  chk(g1.k && g1.arBottom <= g1.kTop + 1 && g1.lineBottom <= g1.kTop + 1 && g1.inputmode === "none", "G. with the site's typing keyboard on, the arena and its line end above it, and the phone's keyboard stays closed", JSON.stringify(g1));
+  const word = (await snap(p)).words[0].text;
+  for (const ch of word) await p.tap(`#tt-vkbd [data-k="${ch}"]`);
+  await p.waitForTimeout(150);
+  const g2 = await snap(p);
+  chk(g2.caught === 1 && g2.right === word.length, "G. tapping the typing keyboard's keys catches the word", JSON.stringify({ word, caught: g2.caught, right: g2.right }));
+  await ctx.close();
+
+  const { ctx: c2, p: p2 } = await newPage(VIEWS[0]);
+  await openGame(p2, GAMES[0], "classic");
+  await p2.tap("#game-start");
+  await waitState(p2, "play");
+  await p2.setViewportSize({ width: 390, height: 500 });
+  await p2.waitForTimeout(400);
+  const g3 = await p2.evaluate(() => {
+    const ar = document.getElementById("gx-arena").getBoundingClientRect();
+    const line = document.getElementById("gx-line").getBoundingClientRect();
+    const st = document.getElementById("gx-stage").getBoundingClientRect();
+    return { arBottom: Math.round(ar.bottom), lineBottom: Math.round(line.bottom), stage: Math.round(st.height), vh: innerHeight };
+  });
+  chk(g3.arBottom <= g3.vh && g3.lineBottom <= g3.vh && g3.stage >= 150, "G. with 500 px of screen left (a phone's keyboard up) the arena fits it, the line stays on screen, and the stage keeps 150 px", JSON.stringify(g3));
+  await p2.setViewportSize({ width: 844, height: 390 });
+  await p2.waitForTimeout(400);
+  const g4 = await p2.evaluate(() => {
+    const line = document.getElementById("gx-line").getBoundingClientRect();
+    return { lineBottom: Math.round(line.bottom), vh: innerHeight, compact: document.getElementById("gx-arena").hasAttribute("data-compact"), overflowX: document.documentElement.scrollWidth > innerWidth };
+  });
+  chk(g4.lineBottom <= g4.vh && g4.compact, "G. turned to landscape the arena goes compact and the line stays on screen", JSON.stringify(g4));
+  await c2.close();
+}
+
+/* H: reduced motion. */
+if (!ONLY.length || ONLY.includes("catch")) {
+  console.log("\nreduced motion");
+  const { ctx, p } = await newPage(VIEWS[1], { reduced: true });
+  await openGame(p, GAMES[0], "defuse");
+  await p.click("#game-start");
+  await waitState(p, "play");
+  const word = (await snap(p)).words[0].text;
+  await p.keyboard.type(word, { delay: 10 });
+  const h = await p.evaluate(() => ({ reduced: document.getElementById("gx").hasAttribute("data-reduced"), dying: document.querySelectorAll(".is-caught, .gx-float").length }));
+  chk(h.reduced && h.dying === 0, "H. with reduced motion, the shell knows, and a caught word goes at once with no float", JSON.stringify(h));
+  await ctx.close();
+}
+
+/* I: frame time under a slowed CPU. */
+for (const gid of ["catch", "storm"]) {
+  if (ONLY.length && !ONLY.includes(gid)) continue;
+  console.log(`\nframes, ${gid}`);
+  const g = GAMES.find((x) => x.id === gid);
+  const { ctx, p } = await newPage(VIEWS[0]);
+  /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
+  await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
+  await p.evaluate(() => { window.__ttGameRate = 1; });
+  await p.tap("#game-start");
+  await waitState(p, "play");
+  await p.waitForTimeout(2500);
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await p.evaluate(() => window.__ttGame.resetCosts());
+  const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
+  await typeFor(p, 3800);
+  const fr = await framesP;
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+  /* Two measures. The gap between frames is the machine's as much as
+     the game's (a page doing nothing shows 100 ms gaps on a busy test
+     machine), so it is held to its median only. The game's own work in
+     each frame, slowed four times, must leave most of a 60 fps frame
+     free: 4 ms at the 95th percentile. */
+  chk(fr.p50 <= 17.5, `I. ${gid}: the median frame at 4x CPU slowdown while typing is a 60 fps frame`, JSON.stringify(fr));
+  chk(cost.n > 100 && cost.p95 <= 4, `I. ${gid}: the game's own work per frame at 4x slowdown (median, 95th, worst ms)`, JSON.stringify(cost));
+  await ctx.close();
+}
+
+/* J: the games page. */
+if (!ONLY.length) {
+  console.log("\nthe games page");
+  const { ctx, p } = await newPage(VIEWS[0]);
+  await p.goto(B + "/games/", { waitUntil: "load" });
+  await freshProfile(p, { gameStats: { byMode: { "catch-sprint": { highScore: 1234, rounds: 2 }, "race-medium": { highScore: 64, rounds: 1, wins: 1 } } } });
+  await p.goto(B + "/games/", { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  const j = await p.evaluate(() => ({
+    cards: [...document.querySelectorAll(".game-item")].map((c) => c.dataset.gameId),
+    /* Every game is a tile with its best from any mode. Until December
+       10, 2026 the newest game stood large at the top (the owner: "for
+       games I don't want a huge ciphers card anywhere"). */
+    feature: document.querySelectorAll(".game-feature, [class*='game-feature']").length,
+    heights: [...document.querySelectorAll(".game-grid > .game-tile .game-tile__title")].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))),
+    tops: Object.fromEntries([...document.querySelectorAll("[data-game-top]")].map((e) => [e.dataset.gameTop, e.textContent])),
+    tiles: document.querySelectorAll(".game-grid > .game-tile").length,
+    sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
+    race: document.querySelector('[data-game-best="race-medium"]').textContent,
+    none: document.querySelector('[data-game-best="boss-normal"]').textContent,
+    /* Word Stack and Word Snake came back as new games in releases 121
+       and 122, and were retired in release 127. */
+    retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
+    overflowX: document.documentElement.scrollWidth > innerWidth,
+  }));
+  const GAMES = (await import("../src/_data/games.js")).default;
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, in the games' own order; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
+  chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
+  chk(j.feature === 0 && j.tiles === 8 && new Set(j.heights).size === 1 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+    "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
+  chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
+  await ctx.close();
+}
+
+/* How to play in the guide: each game is an article of its own, which opens
+   with a paragraph under its heading; the start screen's link leads to it. */
+if (!ONLY.length) {
+  console.log("\nHow to play in the guide");
+  const { ctx, p } = await newPage(VIEWS[0]);
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
+  await p.waitForTimeout(900);
+  const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
+  chk(shut.every(Boolean) && opened.top >= 0 && opened.top < 300, "How to play: each game's article opens with a paragraph under its heading; a link to the heading lands on it", JSON.stringify({ shut, opened }));
+  await ctx.close();
+}
+
+/* L: the words' language. Played on a computer, typing each target
+   with its accents taken off: the plain letters must type it. */
+{
+  console.log("\nL. the words follow the word list's language");
+  const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
+  const view = VIEWS[1];
+  let accented = 0;
+  for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "normal", "es-1k", "es"], ["boss", "normal", "en-1k", "en"], ["boss", "normal", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
+    const g = GAMES.find((x) => x.id === id);
+    if (!g) continue;
+    const { ctx, p } = await newPage(view);
+    await openGame(p, g, mode, { settings: { language: lang } });
+    await p.waitForFunction(() => { const e = document.getElementById("gx-words"); return e && (!e.hidden || window.__gtWordsChecked); }, null, { timeout: 3000 }).catch(() => {});
+    const line = await p.evaluate(() => { const e = document.getElementById("gx-words"); return e && !e.hidden ? e.textContent : ""; });
+    const tag = `${id} ${mode} with ${lang}`;
+    if (want === "es") chk(/^The words are in Spanish, the language of your word list\. A plain letter types its accented form: [a-z] types \S\.$/.test(line), `L. ${tag}: the start screen says the words are Spanish, and how to type an accent`, line);
+    else if (lang === "vi-1k" && want === "en") chk(line === "The words are in English: your word list's language, Vietnamese, has too few words of the lengths this game needs.", `L. ${tag}: the start screen says why the words are English`, line);
+    else if (lang === "vi-1k") chk(/^The words are in Vietnamese, the language of your word list\./.test(line), `L. ${tag}: the start screen says the words are Vietnamese`, line);
+    else chk(line === "", `L. ${tag}: with English chosen the start screen says nothing about it`, line);
+    const list = new Set(await p.evaluate(async (l) => { const j = await (await fetch(`/data/words/${l}-1k.json`)).json(); return (Array.isArray(j) ? j : j.words).map((w) => w.normalize("NFC")); }, want));
+    await p.evaluate(() => { window.__ttGameRate = 2; });
+    await p.click("#game-start");
+    await waitState(p, "play");
+    const words = new Set();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 6000 && (await stateOf(p)) === "play") {
+      const s = await snap(p);
+      for (const w of seen(s)) words.add(w.normalize("NFC"));
+      const t = nextText(s);
+      if (!t) { await p.waitForTimeout(60); continue; }
+      const typed = plain(t);
+      for (let i = 0; i < t.length; i++) if (t[i] !== typed[i]) accented++;
+      /* A letter with no key on the gate's keyboard (Vietnamese đ) comes
+         as an input event, and the key catcher takes one within 50 ms of
+         a key as a phone's double (engine/input-capture.js): a person
+         typing it on their own keyboard is not that fast, so wait. */
+      for (const c of typed) {
+        if (c.charCodeAt(0) > 127) await p.waitForTimeout(60);
+        await p.keyboard.type(c, { delay: 8 });
+      }
+    }
+    const s = await snap(p);
+    const foreign = [...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w));
+    chk(words.size >= 3 && foreign.length === 0, `L. ${tag}: the words are from ${want}-1k`, `${words.size} words; not in it: ${foreign.slice(0, 5).join(", ")}`);
+    chk(s.right >= 10 && s.wrong === 0, `L. ${tag}: plain letters type every word, with no wrong key`, `${s.right} right, ${s.wrong} wrong`);
+    chk(p.errors.length === 0, `L. ${tag}: no console errors`, p.errors.join(" | "));
+    await ctx.close();
+  }
+  if (!ONLY.length || ["catch", "race", "boss"].every((x) => ONLY.includes(x))) chk(accented > 0, "L. some of those words had accents, typed with plain letters", `${accented} accented letters`);
+}
+
+/* K: the targets can be seen. */
+const lumOf = (rgb) => { const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-boss__text", 1], race: [".gx-tape__c.is-cur, .gx-tape__c:not(.is-done)", 1],
+  /* Typing Golf (release 123): the hole's letters. */
+  golf: [".gx-golf__c:not(.is-space)", 2],
+  /* Ciphers: the cipher letters, the puzzle itself. */
+  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2] };
+for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
+  /* Star Shooter and Skyline Guard draw their words on a canvas, which
+     has no elements to measure; their own gates read the ink from the
+     pixels. */
+  if (!TARGETS[g.id]) continue;
+  const [sel, need] = TARGETS[g.id];
+  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
+  const p = await ctx.newPage();
+  await openGame(p, g, g.modes[0][0]);
+  await p.evaluate(() => { window.__ttGameRate = 2; });
+  if (view.hasTouch) await p.tap("#game-start"); else await p.click("#game-start");
+  await waitState(p, "play");
+  await p.waitForFunction(([sel, need]) => document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel).length >= need, [sel, need], { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(150);
+  /* Hold the round still (its loop runs on requestAnimationFrame), so a
+     falling target is where it was measured when its box is captured:
+     on a busy machine the capture comes a moment later, and a moving
+     word had left its box. */
+  await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await p.waitForTimeout(100);
+  const items = await p.evaluate(([sel]) => {
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
+    const ar = document.getElementById("gx-arena").getBoundingClientRect();
+    const stage = document.getElementById("gx-stage").getBoundingClientRect();
+    const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
+    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].slice(0, 4).map((e) => {
+      const r = e.getBoundingClientRect();
+      let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
+      const cs = getComputedStyle(e);
+      return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
+        inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
+    });
+  }, [sel]);
+  const tag = `${g.id} (${view.name}, ${scheme})`;
+  const shown = items.filter((i) => i.inside && i.op > 0.9 && i.vis === "visible" && ratio(i.color, i.bg) >= 4.5 && ratio(i.color, i.arenaBg) >= 4.5);
+  chk(items.length >= need && shown.length >= need, `K. ${tag}: ${need} or more targets inside the arena, opaque, at 4.5:1 against it`, JSON.stringify(items.map((i) => ({ t: i.text, inside: i.inside, op: i.op, c: +ratio(i.color, i.bg).toFixed(1), a: +ratio(i.color, i.arenaBg).toFixed(1) }))));
+  /* The pixels: in each target's box, ink at 3:1 or more from its own background. */
+  let inked = 0;
+  for (const i of shown.slice(0, need)) {
+    const buf = await p.screenshot({ clip: { x: Math.max(0, i.x), y: Math.max(0, i.y), width: Math.max(1, Math.min(i.w, view.viewport.width - i.x)), height: Math.max(1, i.h) } });
+    const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+    let n = 0;
+    for (let k = 0; k < data.length; k += info.channels) if (ratio([data[k], data[k + 1], data[k + 2]], i.bg) >= 3) n++;
+    if (n >= 15) inked++;
+  }
+  chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}`);
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

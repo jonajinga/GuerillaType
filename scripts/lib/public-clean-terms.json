@@ -1,0 +1,185 @@
+{
+  "_about": [
+    "The terms scripts/check-public-clean.mjs keeps out of the public repository and the built site.",
+    "This file is the one list. Add a term to the group it belongs to; the gate reads it on every run. The file itself is never scanned.",
+    "A term is matched without regard to case. A space inside a term stands for one optional space, dot, hyphen or underscore, so \"monkey type\" also catches MonkeyType and monkey-type. A term starts and ends on a word boundary, unless it starts or ends with *, which stands for any letters or digits there: \"donation*\" catches donation and donations; \"*ajinga\" catches the name inside a web address.",
+    "scope \"all\" is scanned everywhere, third-party texts and the bytes of binary files included. scope \"own\" is scanned only in the project's own files: what is in thirdParty is skipped, so a public-domain book may say donation, and a character in a novel may be called Jon."
+  ],
+  "groups": [
+    {
+      "name": "owner",
+      "why": "The repository names no person and no business. Its own address on GitHub is allowed (see allowed).",
+      "scope": "all",
+      "terms": ["*ajinga*", "pikes peak web*", "pikespeakweb*", "inspector prime*", "inspectorprime*"]
+    },
+    {
+      "name": "owner, own files",
+      "why": "The owner's first name, and the place name in the business's name, are common enough in books to be checked only in the project's own files.",
+      "scope": "own",
+      "terms": ["jon", "pikes peak"]
+    },
+    {
+      "name": "other typing sites",
+      "why": "The repository names no other typing site or tool, and none of their trademarked feature names.",
+      "scope": "own",
+      "terms": [
+        "monkey type", "monkeytypegame", "funbox*",
+        "keybr", "typers guild", "enter trained", "typelit",
+        "typegg", "type gg", "type racer", "10 fast fingers", "ten fast fingers", "10ff",
+        "typing.com", "typing club", "edclub", "ratatype", "nitro type", "klavaro",
+        "keyhero", "typequicker", "toipe", "typing.io", "typing-speed-test",
+        "mavis beacon", "tipp10", "gtypist", "gnu typist", "typesy", "typing master",
+        "speed typing online", "ztype", "keymash", "typings.gg"
+      ]
+    },
+    {
+      "name": "other typing sites, described",
+      "why": "The owner, December 20, 2026: nothing alludes to other typing sites \"directly or indirectly; just speak to features and capabilities.\" These phrases describe another product without naming it. Write what GuerillaType does instead. They pass only in the comparison's files and the support files, which stand by the owner's earlier leave.",
+      "scope": "own",
+      "exceptIn": ["compare", "support"],
+      "exceptFiles": [
+        { "path": "PARITY.md", "why": "Release 581 removes this file; take this line out once it ships." }
+      ],
+      "terms": [
+        "typing sites", "typing site's", "other typing site*", "other typing test*", "other typing tutor*", "other typing app*", "other typing tool*", "another typing site*", "another typing test*", "another typing tutor*", "another typing app*", "another typing tool*", "any typing site", "typing tools", "typing programs", "typing curricula", "school typing",
+        "other sites", "other tutors", "other products",
+        "quote site*", "racing site*", "race site*", "book site*", "lesson site*", "code typing site*", "book typing site*", "quote typing", "quote racing",
+        "competitive quote*", "configurable test*", "configurable typing test*", "parity"
+      ]
+    },
+    {
+      "name": "money",
+      "why": "The repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue. The one gift link to Ko-fi (owner, December 10, 2026) is named only in the files under support, below.",
+      "scope": "own",
+      "terms": [
+        "donate", "donated", "donates", "donating", "donation*", "donor*", "sponsor*", "supporter*", "patreon", "ko fi", "stripe",
+        "paypal", "liberapay", "open collective", "buy me a coffee", "buymeacoffee",
+        "tip jar", "paid tier*", "premium tier*", "paywall*",
+        "revenue*", "monetiz*", "monetis*", "funding", "affiliate link*", "patrons circle"
+      ]
+    },
+    {"name": "emergency standards bodies", "why": "The dispatcher mode follows the national 911 standards but names no organization and no document number (plans/modes.md, item 2).", "scope": "own", "terms": ["nena", "apco", "nfpa", "number association", "communications officials", "fire protection association"]},
+    {
+      "name": "license history",
+      "why": "The project's own work is dedicated to the public domain, and the repository says nothing of any license it had before. Third-party licenses (MIT among them) are not caught: these are the phrases the project used about itself.",
+      "scope": "own",
+      "terms": [
+        "relicens*", "proprietary", "licence change*", "license change*",
+        "were mit licensed", "was mit licensed", "published under the mit license",
+        "released before october 6, 2026", "released before 6 october 2026"
+      ]
+    }
+  ],
+  "support": {
+    "_about": "Giving (the owner, December 10, 2026; CLAUDE.md and plans/support.md, \"Files\"). Ko-fi's name and the gift wording are allowed only in these files: the ones that draw the support places, the two that record the rule, and the gate that checks them. In them, a hit on one of these terms is let through; every other term of every group still fails. Elsewhere the terms fail as before, so a Ko-fi name on any other page or file is caught. A glob here must name a support file or folder by name: the gate refuses a glob that could reach the whole repository or the whole site.",
+    "terms": ["ko fi"],
+    "repo": [
+      "CLAUDE.md",
+      "plans/support.md",
+      "src/_data/support.js",
+      "src/assets/support/**",
+      "src/support.njk",
+      "src/support-thanks.njk",
+      "src/support-banner-js.njk",
+      "src/_includes/partials/support-banner.njk",
+      "scripts/check-support.mjs"
+    ],
+    "site": [
+      "support/index.html",
+      "support/thanks/index.html",
+      "assets/support/**",
+      "privacy/index.html"
+    ]
+  },
+  "compare": {
+    "_about": "The comparison (the owner, December 13, 2026; CLAUDE.md and plans/compare.md). The names of other typing sites are allowed only in these files: the ones that draw the comparison and the About page's small table, and the two that record the rule. In them, a hit on one of these names is let through; every other term of every group still fails. Elsewhere the names fail as before. A glob here must name a comparison file or folder, or the About page, by name.",
+    "terms": ["monkey type", "keybr", "10 fast fingers", "typers guild", "type gg", "typelit", "type racer", "typing.com", "ratatype", "typing club", "edclub", "nitro type"],
+    "repo": ["CLAUDE.md", "plans/compare.md", "plans/compare-sources.md", "src/_data/compare.js", "src/_data/compareSites/**", "src/compare.njk", "src/compare-site.njk", "src/about.njk"],
+    "site": ["compare/**", "about/index.html",
+      "about/index.md"]
+  },
+  "allowed": [
+    { "text": "I have no plans to monetize it or to lock anything behind a paywall", "why": "the About page's Why I made it, in the owner's words of December 15, 2026: no plans to monetize or lock anything behind a paywall" },
+    { "text": "/compare/monkeytype/", "why": "the address of one comparison page, which the calm gate measures as its kind's example (plans/compare.md)" },
+    { "text": "github.com/jonajinga/GuerillaType", "why": "the repository's own address, where the site links to its source (on GitHub it is jonajinga/GuerillaType; the match ignores case)" },
+    { "text": "github.com:jonajinga/GuerillaType", "why": "the same address, as git writes it for SSH" },
+    { "text": "jonajinga/GuerillaType", "why": "the same address, as the gh tool writes it" },
+    { "text": "Q1 Revenue: $1,234,567.89", "why": "a lesson's sample business report: about a made-up firm, not the site" },
+    { "text": "federal funding through Sept. 30", "why": "a lesson's sample news story: about a made-up bill, not the site" },
+    { "text": "SUM(o.total) AS revenue", "why": "a lesson's sample SQL query" },
+    { "text": "ORDER BY revenue DESC", "why": "a lesson's sample SQL query" },
+    { "text": "budget revenue profit invoice", "why": "a lesson's list of office words" },
+    { "text": "\"The Funding Bill\"", "why": "the title of a painting by Eastman Johnson, used for a book cover and credited" },
+    { "text": "/supporters", "why": "the old address of a page that is gone, redirected so old links still work, and its source files, which gates check are gone" },
+    { "text": "Revenue à moi", "why": "French, from a public-domain novel quoted in a gate's fixture" },
+    { "text": "gutenberg\\.org\\/(license|donate|contact)", "why": "the book ingester's pattern for Project Gutenberg's boilerplate, which it strips" }
+  ],
+  "thirdParty": {
+    "_about": "Paths, as globs, whose words are not the project's to change: public-domain books, the day's picks on /today/ (data/daily: each pick's title, its name where it is named by its own words, and how it opens, all taken from the texts as written), the books' descriptions from their Standard Ebooks editions (CC0), stories, speeches, songs, rhymes, tongue twisters, self-talk lines, poems, parables, quotes (and the files of the authors' pages, which carry each author's first quotes; their notes are checked in src/_data/authorNotes.json) and idioms, word lists' own words, the 1911 encyclopedia's articles (src/data/eb1911, public domain), vendored libraries, dependency lock files and fixtures copied from books. Only scope \"all\" is scanned in them.",
+    "repo": [
+      "src/data/**",
+      "src/_data/bookDescriptions.json",
+      "src/content/**",
+      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "src/assets/js/engine/ranked-quotes.js", "src/assets/js/engine/ranked-dialogue.js", "src/assets/js/engine/ranked-songs.js", "src/assets/js/engine/ranked-passages.js", "src/assets/vendor/**",
+      "src/assets/fonts/licenses/**",
+      "**/package-lock.json",
+      "scripts/fixtures/*lejournal*",
+      "scripts/fixtures/wikipedia/**",
+      "scripts/wordlists/snapshots/**",
+      "scripts/lib/covers.json",
+      "scripts/lib/dialogue-sample.json",
+      "scripts/lib/short-stories.json",
+      "scripts/lib/speeches.json",
+      "scripts/lib/plays.json",
+      "scripts/lib/songs.json",
+      "scripts/lib/self-talk.json",
+      "scripts/lib/rhymes.json",
+      "scripts/lib/twisters.json",
+      "scripts/quotes-verification.json",
+      "notes/data/**",
+      "scripts/lib/quotes-batch-*.json",
+      "notes/quotes-batch-*.md",
+      "scripts/lib/quotes-wikiquote.json",
+      "notes/quotes-wikiquote.md"
+    ],
+    "site": [
+      "data/daily/**",
+      "data/books/**",
+      "data/authors/*.json",
+      "data/stories/**",
+      "data/songs/**",
+      "data/quotes/**",
+      "data/dialogue/**",
+      "data/dictionary/**",
+      "data/songs.json",
+      "data/self-talk/**",
+      "data/self-talk.json",
+      "data/rhymes/**",
+      "data/rhymes.json",
+      "data/twisters/**",
+      "data/twisters.json",
+      "data/words/**",
+      "data/wikipedia/**",
+      "data/eb1911/**",
+      "data/myths/**",
+      "data/spelling/**",
+      "data/{covers,custom-sample,idioms,library,pangrams,parables,poetry,quote-sources,quotes,quotes-list,quotes-passages,speeches,speeches-words}.json",
+      "library/**",
+      "stories/**",
+      "speeches/**",
+      "plays/**",
+      "songs/**",
+      "self-talk/**",
+      "rhymes/**", "first-lines/**", "last-lines/**",
+      "tongue-twisters/**",
+      "poetry/**",
+      "parables/**",
+      "quotes/**",
+      "idioms/**",
+      "wordlists/**",
+      "wikipedia/**",
+      "assets/js/engine/ranked-words/**", "assets/js/engine/ranked-year-texts.js", "assets/js/engine/ranked-quotes.js", "assets/js/engine/ranked-dialogue.js", "assets/js/engine/ranked-songs.js", "assets/js/engine/ranked-passages.js", "assets/vendor/**",
+      "assets/fonts/licenses/**"
+    ]
+  }
+}

@@ -1,0 +1,530 @@
+/* Stats as a summary and ten reports in three groups (plans/quiet.md,
+   phase 6, T1 to T7; plans/boards.md, release 30, S1 to S9).
+   It rides in the "stats" bundle after stats.css.
+
+   The frame: .stats-app holds the list of reports (.stats-nav) and the
+   views (.stats-views). One view is shown; the others carry [data-off]
+   and stay laid out, out of sight, so their charts keep the width they
+   were drawn at (stats/views.js). On a phone the list of reports stands
+   under the summary; from 1024 px it is a sidebar (T6). */
+.stats-app{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}
+.stats-views{position:relative;min-width:0;width:100%;max-width:58rem}
+.stats-view{position:relative;min-width:0}
+.stats-view[data-off]{position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;visibility:hidden}
+.stats-view :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
+.stats-view :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.stats-view__head{margin-bottom:var(--space-4)}
+/* Your picture beside Your stats (23 November 2026): the header's own
+   disc (navigation.css, .you-disc), 40 px, drawn before the first paint,
+   so the heading never moves; the rank's patch at its lower left. */
+.stats-title{display:flex;align-items:center;gap:var(--space-3)}
+.stats-you{display:none}
+html[data-you] .stats-you{position:relative;display:inline-flex;flex:none}
+html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-400)}
+.stats-you__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.stats-you__patch:empty{display:none}
+.stats-you__patch .disc__patch{position:static;width:100%}
+.stats-you__patch svg{display:block;width:100%;height:auto}
+.stats-view > .stats-section:first-of-type{margin-top:0}
+
+.stats-nav{order:2;min-width:0;width:100%;max-width:58rem}
+.stats-app:not([data-view="summary"]) > .stats-nav,.stats-empty-mode .stats-nav{display:none}
+.stats-nav__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:0}
+.stats-nav .glist{gap:var(--space-3)}
+.stats-nav__summary{display:none}
+@media (min-width:1024px){
+  .stats-app{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .stats-nav{order:0;position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));max-height:calc(100vh - var(--header-h, 4rem) - var(--space-5));overflow-y:auto}
+  .stats-app:not([data-view="summary"]) > .stats-nav{display:block}
+  /* With no runs there is no sidebar (below): the rule above must not bring it back, or the list of reports stands over the report. */
+  .stats-empty-mode .stats-app > .stats-nav{display:none}
+  .stats-nav__title{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .stats-nav__summary{display:block}
+  /* The sidebar's rows stand on the page's own paper: no tint, no
+     hairlines, no chevrons, the figure in smaller type. */
+  .stats-nav .glist{gap:var(--space-2)}
+  .stats-nav .glist__rows{background:none;border-radius:0;overflow:visible}
+  .stats-nav .glist__row{border-radius:var(--radius);padding-inline:var(--space-3);gap:var(--space-2)}
+  .stats-nav .glist__row::before{display:none}
+  .stats-nav .glist__chevron{display:none}
+  .stats-nav .glist__value{flex:none;max-width:none;overflow:visible;font-size:var(--fs-150)}
+  /* A report's name never breaks inside a word ("Enduranc e" at 1024 px):
+     it keeps its longest word, and the figure beside it wraps instead. */
+  .stats-nav .glist__label{flex:1 1 0;min-width:min-content;overflow-wrap:normal}
+  /* The sidebar is the way back. With no runs there is no sidebar, so
+     the way back stays. */
+  .stats-app:not(.stats-empty-mode *) .stats-view__head > .page-title__back{display:none}
+  .stats-empty-mode .stats-app{display:block}
+}
+.gt-panel .stats-nav{top:0;max-height:none}
+
+/* ---- No runs yet: one line and one button ---- */
+.stats-first{display:none}
+/* The rest is the empty state's (.ap-empty, pages/apple.css). */
+.stats-empty-mode .stats-first{display:flex}
+.stats-empty-mode .stats-sum{display:none}
+.stats-empty-mode #summary .page-title__actions{display:none}
+
+/* ---- The summary (the Apple way, phase 4; plans/apple-sitewide.md) ----
+   The heading large, the switch of four periods, four large numbers on
+   soft cards (two by two on a phone, one row from 900 px), the one
+   chart under its title, and the keys to work on. The title, the tiles
+   and the switch are the shared parts (pages/apple.css). */
+.stats-sum{display:flex;flex-direction:column;gap:var(--space-5)}
+.stats-sum > *{min-width:0}
+.stats-sum__range > .seg__opt{min-height:var(--tap-target)}
+.ap-tile__sub .stats-delta{font-weight:var(--fw-semibold)}
+.stats-delta{display:inline-flex;align-items:center;gap:2px;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.stats-delta .icon{width:14px;height:14px}
+.stats-delta--up{color:var(--good)}
+.stats-delta--down{color:var(--bad)}
+.stats-sum__chart-title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:0;line-height:1.2}
+
+.stats-chart svg{display:block;width:100%;height:220px;overflow:visible}
+.lc .lc-grid{stroke:var(--sep);stroke-width:1}
+.lc .lc-area{fill:var(--bg-2);opacity:.7}
+/* Measured speed's band (release 256): one standard error either side. */
+.lc .lc-band{fill:var(--fg-0);opacity:.14}
+.lc .lc-line{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lc .lc-dot{fill:var(--fg-0)}
+.lc .lc-best{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:2}
+.lc text{fill:var(--fg-2);font-family:var(--font-sans);font-size:12px;font-variant-numeric:tabular-nums}
+
+.stats-next{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.stats-next[hidden]{display:none}
+.stats-next__row{display:flex;align-items:center;gap:var(--space-2);min-height:56px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);color:var(--fg-0);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
+.stats-next__row:hover{background:var(--bg-2);color:var(--fg-0)}
+.stats-next__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.stats-next__label{flex:1 1 auto}
+.stats-next__keys{display:inline-flex;gap:6px}
+.stats-next__go{display:none}
+
+.key-cap{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;border:1.5px solid var(--fg-1);border-radius:6px;background:var(--bg-0);color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1}
+.key-cap--big{min-width:44px;height:44px;font-size:var(--fs-400)}
+/* A capital letter is its letter key with Shift held (release 238):
+   a small "Shift" before the cap, so "Shift Z" never reads as the z
+   key, whose cap shows the lowercase letter. */
+.key-shift{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.key-shift__mod{font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2);white-space:nowrap}
+
+@media (min-width:900px){
+  .stats-sum__range{width:auto;align-self:flex-start}
+  .stats-sum__range > .seg__opt{flex:0 0 auto;min-width:6.5rem}
+  .stats-next{display:flex;align-items:center;padding-right:var(--space-3)}
+  .stats-next__row{flex:1 1 auto}
+  .stats-next__go{display:flex;flex:none;width:auto;background:var(--bg-2)}
+}
+/* The range stands in the title's row, before the information button,
+   only where the row holds both: from 1200 px. From 900 px to there the
+   reports' list takes 300 px of the page, and the range (417 px) covered
+   the title, which read "Your sta" at 1024 px (December 13, 2026; text
+   is never cut off). There it stands under the title, at its own width. */
+@media (min-width:1200px){
+  .stats-sum__range{position:absolute;top:0;right:calc(var(--tap-target) + var(--space-3))}
+}
+/* On a phone the reports stand under the summary as plain words, two
+   to a row: the name in bold and its one figure in small type under it
+   (rule 4: no boxes, hairlines or chevrons). Print stats and Share my
+   progress follow in small type. From 1024 px they are the sidebar. */
+@media (max-width:1023.98px){
+  .stats-nav .glist{gap:var(--space-4)}
+  .stats-nav .glist__group{gap:var(--space-1)}
+  .stats-nav .glist .glist__group .glist__title{padding-inline:0}
+  .stats-nav .glist__rows:not(.stats-nav__summary){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-4);background:none;border-radius:0;overflow:visible}
+  .stats-nav .glist__row{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:var(--space-2) 0;border-radius:var(--radius)}
+  .stats-nav .glist__row::before,.stats-nav .glist__chevron{display:none}
+  .stats-nav .glist__label{flex:none;font-weight:var(--fw-semibold)}
+  .stats-nav .glist__value{flex:none;max-width:100%;margin:0;font-size:var(--fs-200);text-align:left}
+  .stats-nav .glist__value:empty{display:none}
+  .stats-nav > .glist > .glist__rows:last-child{margin-top:var(--space-2)}
+  .stats-nav > .glist > .glist__rows:last-child .glist__row{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
+  .stats-nav > .glist > .glist__rows:last-child .glist__label{font-weight:var(--fw-regular)}
+  .stats-nav > .glist > .glist__rows:last-child .glist__icon .icon{width:16px;height:16px}
+  @media (hover:hover){.stats-nav a.glist__row:hover,.stats-nav button.glist__row:hover{background:none;text-decoration:underline;text-underline-offset:3px}}
+}
+
+/* ---- A report's sections ---- */
+.stats-section__title{align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:var(--space-2);min-height:var(--tap-target)}
+.stats-section__title h3{flex:0 1 auto;min-width:0;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:0;line-height:1.2}
+.stats-section__title .info-btn{margin-inline:-6px 0}
+.stats-section__note{margin:0 0 0 auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:right;font-variant-numeric:tabular-nums}
+p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
+.stats-section__note:empty{display:none}
+/* Slowest keys' note names its average ("Average key: 62 wpm, all
+   time", release 238): on a phone the note wraps after its comma, never the heading. */
+#slowest-keys .stats-section__title h3{flex:none}
+#slowest-keys .stats-section__title .stats-section__note{min-width:0;flex:0 1 auto}
+.stats-section__nobreak{white-space:nowrap}
+.stats-section__actions{margin-top:var(--space-3)}
+.stats-section .glist + .glist,.stats-section .glist__rows + .glist__rows{margin-top:var(--space-3)}
+.stats-section .glist{gap:0}
+/* A figure's row: the value in full, in the figures' own face. */
+.stats-view div.glist__row > .glist__value{flex:none;max-width:none;overflow:visible;color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+
+/* Speed: the choice, the chart, the key and the table. */
+#speed-by{margin-bottom:var(--space-3)}
+#speed-run[hidden],#progress-time[hidden]{display:none}
+.stats-progress{height:auto}
+.stats-progress__foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--space-2) var(--space-4);margin-top:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.stats-key{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
+.stats-key__ring{width:12px;height:12px;border:2px solid var(--fg-0);border-radius:50%;background:var(--bg-0)}
+.stats-key__band{width:16px;height:12px;border-radius:2px;background:color-mix(in oklab, var(--fg-0) 14%, transparent)}
+.stats-progress__table{margin:0;justify-self:end}
+.stats-progress__table[open]{grid-column:1 / -1;justify-self:stretch}
+.stats-progress__table summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-2);border-radius:var(--radius);color:var(--fg-0);font-weight:var(--fw-medium);list-style:none;cursor:pointer}
+.stats-progress__table summary::-webkit-details-marker{display:none}
+.stats-progress__table summary .icon{width:18px;height:18px;color:var(--fg-2)}
+.stats-progress__table .stats-table{font-size:var(--fs-200)}
+
+/* Activity: a month of days (stats/viz-month.js). */
+.month{max-width:28rem;font-family:var(--font-sans)}
+.month__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.month__title{margin:0;max-width:none;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.month__nav .icon{width:20px;height:20px}
+.month__nav:disabled{opacity:.35;cursor:default}
+.month__week,.month__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.month__week{margin:var(--space-1) 0;font-size:var(--fs-150);color:var(--fg-2);text-align:center}
+.month__day{display:flex;align-items:center;justify-content:center;height:var(--tap-target);min-width:0;margin:0;padding:0;border:0;border-radius:6px;background:transparent;color:var(--fg-1);font:inherit;font-size:var(--fs-300);font-variant-numeric:tabular-nums;cursor:pointer}
+.month__day:disabled{color:var(--fg-2);opacity:.55;cursor:default}
+.month__day[data-level="1"],.month__swatch[data-level="1"]{background:color-mix(in oklab, var(--fg-0) 14%, var(--bg-1))}
+.month__day[data-level="2"],.month__swatch[data-level="2"]{background:color-mix(in oklab, var(--fg-0) 38%, var(--bg-1))}
+.month__day[data-level="3"],.month__swatch[data-level="3"]{background:color-mix(in oklab, var(--fg-0) 62%, var(--bg-1))}
+.month__day[data-level="4"],.month__swatch[data-level="4"]{background:color-mix(in oklab, var(--fg-0) 86%, var(--bg-1))}
+.month__day:is([data-level="1"]){color:var(--fg-0)}
+.month__day:is([data-level="2"],[data-level="3"],[data-level="4"]){color:var(--bg-0);font-weight:var(--fw-medium)}
+.month__day[aria-current="date"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.month__day:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--fg-2)}
+.month__day[aria-pressed="true"]{outline:2px solid var(--fg-0);outline-offset:2px}
+.month__day:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.month__legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:var(--space-3) 0 0;max-width:none;font-size:var(--fs-150);color:var(--fg-2)}
+.month__swatch{width:14px;height:14px;border-radius:3px;background:var(--bg-2)}
+.contrib-detail .contrib__svg{max-width:100%;height:auto}
+@media (min-width:900px){
+  #contribution{display:grid;grid-template-columns:24rem minmax(0,1fr);column-gap:var(--space-5);align-items:start}
+  #contribution > .stats-section__title{grid-column:1 / -1}
+  #contribution > .contrib-detail{margin-top:0}
+}
+
+.stats-goal{align-items:stretch;margin:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.stats-goal .tt-goal__bar{width:100%;height:6px;border-radius:3px}
+
+/* Keys and fingers. */
+#heatmap > .kb-toggle{margin-bottom:var(--space-4)}
+.kb-toggle__btn[hidden]{display:none}
+.kb-layer{margin-left:auto}
+.kb-layer[hidden]{display:none}
+.kb-layer .seg__opt{font-family:var(--font-mono)}
+.kb{max-width:none}
+.kb__svg{max-width:100%}
+.kb__key{cursor:pointer;rx:5px}
+.kb__key--on{stroke:var(--fg-0);stroke-width:2.5}
+.kb__keylabel{font-size:14px}
+.kb-legend__lbl{text-transform:none;letter-spacing:0;font-weight:var(--fw-regular)}
+.kb-summary{flex:1 1 12rem;text-align:left}
+.kb-footer{justify-content:flex-start}
+.kb-legend{justify-content:flex-start}
+.kb-detail{display:flex;align-items:center;gap:var(--space-4);margin-top:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.kb-detail{flex-wrap:wrap}
+.kb-detail[hidden]{display:none}
+.kb-detail__split{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* A key's hesitation and the keys typed in its place (release 256). */
+.kb-detail__more{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+/* Keys you mix up (release 260): a line of drills under the kinds. */
+.mix-ups{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.mix-ups[hidden]{display:none}
+.mix-ups__label{margin-right:var(--space-1)}
+/* Slow words (release 256): a plain list beside the missed words. */
+.slow-words{list-style:none;margin:0;padding:0}
+.slow-words__word{display:block;font-family:var(--font-mono);overflow-wrap:anywhere}
+#slow-words-box[hidden],#missed-words-list[hidden],#speed-kind[hidden],#word-list-kind[hidden]{display:none}
+.kb-detail__figs{flex:1 1 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0}
+.kb-detail__figs dt{font-size:var(--fs-200);color:var(--fg-2)}
+.kb-detail__figs dd{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+
+.slow-keys{border-radius:var(--radius);background:var(--bg-1);overflow:hidden;font-family:var(--font-sans)}
+.slow-keys.stats-empty{padding:var(--space-5)}
+.slow-keys__list{list-style:none;margin:0;padding:0}
+.slow-keys__row{position:relative;display:grid;grid-template-columns:1.5rem auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);min-height:var(--tap-target);margin:0;padding:6px var(--space-4)}
+.slow-keys__row[hidden]{display:none}
+.slow-keys__row + .slow-keys__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep)}
+.slow-keys__rank{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.slow-keys__bar{position:relative;height:6px;border-radius:3px;background:var(--bg-3)}
+.slow-keys__bar > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
+.slow-keys__bar > i{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--fg-2)}
+.slow-keys__value{min-width:4.5rem;font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);text-align:right;font-variant-numeric:tabular-nums}
+.slow-keys__all{border-top:1px solid var(--sep)}
+.slow-keys__go{margin-top:var(--space-3)}
+.slow-keys__go[hidden]{display:none}
+
+/* The keyboard's third coloring, mastery (release 255): three tones,
+   what Keys at a glance's tiles were, and the same in its legend. */
+.kb__svg[data-metric="mastery"] .kb__key[data-status="mastered"]{fill:color-mix(in oklab, var(--good) 55%, var(--bg-2))}
+.kb__svg[data-metric="mastery"] .kb__key[data-status="learning"]{fill:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2))}
+.kb__svg[data-metric="mastery"] .kb__key[data-status="untyped"]{fill:var(--bg-2);stroke-dasharray:3 2}
+.kb-legend{flex-wrap:wrap}
+.kb-legend__item{display:inline-flex;align-items:center;gap:var(--space-2)}
+.kb-legend__swatch{display:inline-block;width:14px;height:14px;border:1px solid var(--rule)}
+.kb-legend__swatch[data-status="mastered"]{background:color-mix(in oklab, var(--good) 55%, var(--bg-2))}
+.kb-legend__swatch[data-status="learning"]{background:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2))}
+.kb-legend__swatch[data-status="untyped"]{background:var(--bg-2);border-style:dashed}
+/* A key takes focus (the arrow keys move it): its outline is its cap's. */
+.kb__keygroup{outline:none}
+.kb__keygroup:focus-visible .kb__key{stroke:var(--accent);stroke-width:3}
+/* The characters table, the keyboard's "Show as a table". */
+.kb-table{margin-top:var(--space-3)}
+.kb-table[open] summary{margin-bottom:var(--space-2)}
+.chart-table__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slow-keys__row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* A personal best's own history (release 255). */
+.mode-best__history summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--tap-target);cursor:pointer;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.mode-best__history-n{color:var(--fg-2);font-weight:var(--fw-regular)}
+.mode-best__steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.mode-best__steps li{display:flex;flex-wrap:wrap;gap:0 var(--space-2)}
+.mode-best__steps time{color:var(--fg-2)}
+
+/* Lessons as a list (release 255): a title wraps, never cut. */
+.lesson-row{align-items:center}
+.lesson-row .glist__label{overflow-wrap:anywhere;white-space:normal}
+.lesson-row__trend{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--fg-2)}
+.lesson-row__trend .icon{width:16px;height:16px}
+#lesson-trends-box[hidden],#lesson-trends-table[hidden]{display:none}
+#lesson-trends-table{margin-top:var(--space-2)}
+/* A chart with nothing to draw yet does not hold a tall empty box. */
+.stats-section .chart__svg--empty{max-height:6rem}
+/* The chord keeps its letters legible: on a phone its box scrolls sideways. */
+.stats-section .chart:has(> .chart__svg--chord){overflow-x:auto}
+.stats-section .chart__svg--chord{min-width:600px}
+.missed-words{padding:0;border:0;background:none;max-height:none;overflow:visible}
+
+/* The controls inside the reports' lists and tables: 44 px targets, and
+   14 px words (plans/quiet.md, standard 2). */
+.stats-view :is(.missed-d3__sort,.chart-table__sort){min-height:var(--tap-target);padding:0 var(--space-3);border:0;background:var(--bg-2);font-size:var(--fs-200);letter-spacing:0}
+.stats-view :is(.missed-d3__sort,.chart-table__sort).is-active{background:var(--fg-0);color:var(--bg-0)}
+.stats-view .history__sort{min-height:var(--tap-target)}
+.stats-view .history__field :is(select,input[type="date"],input[type="text"]){min-height:var(--tap-target)}
+.stats-view .history__field--check{min-height:var(--tap-target)}
+.stats-view .day-run__summary{min-height:var(--tap-target)}
+
+/* ---- Achievements (stats/achievements-view.js; T3, T4) ---- */
+.ach-count{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-500);color:var(--fg-2)}
+.ach-count strong{margin-right:.15em;font-size:3rem;font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;color:var(--fg-0);font-variant-numeric:tabular-nums}
+.ach-bar,.ach-meter{display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.ach-bar > span,.ach-meter > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
+.ach-bar{margin-bottom:var(--space-6)}
+.ach-next,.ach-groups,.ach-group__list{list-style:none;margin:0;padding:0}
+.ach-next,.ach-groups{border-radius:var(--radius);background:var(--bg-1);overflow:hidden;font-family:var(--font-sans)}
+.ach-next__row,.ach{position:relative;display:flex;align-items:center;gap:var(--space-4);margin:0;padding:var(--space-3) var(--space-4)}
+.ach-next__row + .ach-next__row::before,.ach-group + .ach-group::before,.ach + .ach::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep)}
+.ach-next__body,.ach__body{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ach-next__body .ach-meter{margin-top:6px}
+.ach__medal{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--bg-3);color:var(--fg-2)}
+.ach__medal .icon{width:20px;height:20px}
+.ach__mark{font-family:var(--font-mono);font-size:var(--fs-150);font-weight:var(--fw-bold);letter-spacing:-.02em}
+/* An earned badge: the one medal color, the brass of the palette (T4). */
+.ach--earned > .ach__medal,.ach-peek--earned > .ach__medal{background:var(--warn);color:var(--bg-0)}
+.ach__name{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.25;color:var(--fg-0)}
+.ach--locked .ach__name{color:var(--fg-1)}
+.ach__desc,.ach__when{font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.ach-group{position:relative}
+.ach-group__row{display:flex;align-items:center;gap:var(--space-3);min-height:64px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);list-style:none;cursor:pointer}
+.ach-group__row::-webkit-details-marker{display:none}
+.ach-group__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+@media (hover:hover){.ach-group__row:hover{background:var(--bg-2)}}
+.ach-group__name{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.ach-group__count{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.ach-group__peek{flex:none;display:inline-flex;gap:6px}
+.ach-group__peek .ach__medal{width:36px;height:36px}
+.ach-group__peek .ach__medal .icon{width:17px;height:17px}
+.ach-group__peek .ach__mark{font-size:var(--fs-100)}
+.ach-group__chevron{flex:none;display:inline-flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.ach-group__chevron .icon{width:18px;height:18px}
+.ach-group[open] > summary .ach-group__chevron{transform:rotate(180deg)}
+.ach-group[open] > summary .ach-group__peek{visibility:hidden}
+.ach-group__list{background:var(--bg-0);margin:0 var(--space-2) var(--space-2);border-radius:var(--radius)}
+@media (max-width:479.98px){
+  .ach-group__peek .ach-peek:nth-child(n+4){display:none}
+}
+/* Families and ladders (release 353; stats/achievements-view.js). Quiet
+   (the owner, December 9, 2026): a family is a disclosure row; inside it,
+   ladder cards of three lines and single achievements of one. An earned
+   mark is brass, a mark not earned an outline, the next tier a heavy
+   outline; counts are "4/15", and the words are for the tooltip and the
+   screen reader. Every name and count is one line. */
+.ach__medal--on{background:var(--warn);color:var(--bg-0)}
+.ach__medal--off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg-2);color:var(--fg-2)}
+.ach__medal--sm{width:28px;height:28px}
+.ach__medal--sm .icon{width:15px;height:15px}
+.ring{display:block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.ach__count{flex:none;white-space:nowrap;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.fam .ach-group__row{min-height:60px}
+.fam__line,.ach-next__line,.lad__head,.lad__next{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);min-width:0}
+.fam__line .ach__name,.ach-next__line .ach__name,.lad__head .ach__name{flex:1 1 auto;min-width:0}
+.fam__barline{display:flex;align-items:center;gap:var(--space-2);margin-top:6px}
+.fam__barline .fam__meter{flex:1 1 auto;margin-top:0}
+.fam__ribbon:empty{display:none}
+.fam__meter{margin-top:6px;height:4px;max-width:none}
+.fam__ribbon,.lad__ribbon{flex:none;display:block}
+.fam__body{padding:var(--space-2) var(--space-3) var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
+.ach-list{list-style:none;margin:0;padding:0;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.ach-list .ach{min-height:44px;gap:var(--space-3)}
+.ach-list .ach .ach__name{flex:1 1 auto;min-width:0}
+.ach--locked .ach__name{color:var(--fg-1)}
+.ach-fold{list-style:none;grid-column:1 / -1}
+.ach-fold__row{cursor:pointer;list-style:none;min-height:44px;gap:var(--space-3)}
+.ach-fold__row::-webkit-details-marker{display:none}
+.ach-fold__row:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.ach-fold__box[open] > summary .icon{transform:rotate(180deg)}
+.ach-list--in{background:transparent}
+.lad-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:minmax(0,1fr)}
+.lad{background:var(--bg-0);border-radius:var(--radius);padding:var(--space-3) var(--space-4);font-family:var(--font-sans);display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.lad__head{cursor:default}
+.lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.tiers{list-style:none;margin:0;padding:0;display:flex;gap:3px;align-items:flex-end}
+.tm--seg{flex:1 1 0;min-width:4px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.tm--seg.tm--on{background:var(--warn);box-shadow:none}
+.tm--seg.tm--next{box-shadow:inset 0 0 0 2.5px var(--fg-0)}
+.tm--dot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tm--dot i{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.tm--dot.tm--on i{background:var(--warn);box-shadow:none}
+.tm--dot.tm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
+.tm--dot > span{font-size:var(--fs-200);line-height:1.2;color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.lad__nexttext{flex:1 1 auto;min-width:0;font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+/* A set card's marks (stats/achievements-view.js, setCard): a rounded
+   square for each item, so a set never reads as tiers; a 24 px box for
+   each, which a pointer, a tap or the keyboard reaches for its tooltip. */
+.set__marks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px}
+.sm{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:default}
+.sm i{display:block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.sm--on i{background:var(--warn);box-shadow:none}
+.sm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
+.sm:focus-visible{outline:2px solid var(--focus);outline-offset:0}
+@media (min-width:860px){
+  .lad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ach-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ach-list .ach:nth-child(2)::before{display:none}
+}
+/* Achievements together (release 62; stats/together-view.js): the same
+   groups, one for each friend, and one line under them. */
+.ach-together__note{margin:var(--space-3) 0 0}
+@media (min-width:900px){
+  .ach-group__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ach-group__list .ach:nth-child(2)::before{display:none}
+}
+
+/* ---- Figures in a row (the Library report): a label over each ---- */
+.stats-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.stats-fig{display:flex;flex-direction:column;gap:1px;min-width:0}
+.stats-fig dt{font-size:var(--fs-200);color:var(--fg-2)}
+.stats-fig dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+@media (min-width:900px){
+  .stats-figs{grid-template-columns:minmax(0,1fr);gap:0;border-radius:var(--radius);background:var(--bg-1);padding:0 var(--space-4)}
+  .stats-fig{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;column-gap:var(--space-2);min-height:48px;padding:var(--space-3) 0}
+  .stats-fig + .stats-fig{border-top:1px solid var(--sep)}
+  .stats-fig dt{font-size:var(--fs-300);color:var(--fg-0)}
+  .stats-fig dd{font-size:var(--fs-300);font-weight:var(--fw-regular);color:var(--fg-1);text-align:right}
+}
+
+/* ---- The reports of release 30 (stats/reports-paint.js) ---- */
+.stats-range{margin-bottom:var(--space-4)}
+.stats-report__empty{margin:var(--space-3) 0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.stats-report__empty[hidden],.stats-view [hidden]{display:none}
+.stats-nav .glist__group .glist__title{padding-inline:var(--space-4)}
+/* Errors: a kind is a row with its share and a bar under it; a kind
+   with mistakes kept opens them. */
+.stats-kind{flex-wrap:wrap;row-gap:6px;padding-bottom:10px}
+.stats-kind .glist__value{color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200)}
+.stats-kind__meter{order:9;flex:1 0 100%;display:block;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden}
+.stats-kind__meter > span{display:block;height:100%;border-radius:3px;background:var(--fg-0)}
+.stats-kind__more > summary{list-style:none;cursor:pointer}
+.stats-kinds > li:not(:first-child) > .stats-kind__more > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.stats-kind__more > summary::-webkit-details-marker{display:none}
+@media (hover:hover){.stats-kind__more > summary:hover{background:var(--bg-2)}}
+.stats-kind__more[open] .stats-kind__chev .icon{transform:rotate(180deg)}
+.stats-kind__pairs{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0;padding:var(--space-1) var(--space-4) var(--space-3);list-style:none}
+.stats-kind__pairs .key-cap{width:auto;padding:0 var(--space-2);font-size:var(--fs-200)}
+/* Habits: bars by hour and by day; the fastest is the dark one. */
+.stats-bars svg{display:block;width:100%;height:160px;overflow:visible}
+.bc .bc-bar{fill:var(--bg-3)}
+.bc .bc-bar--on{fill:var(--fg-0)}
+.stats-sitting svg{height:180px}
+.stats-sitting[hidden]{display:none}
+/* Library: three figures, the longest book, then what was finished. */
+.stats-lib__figs{margin-bottom:var(--space-3);grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3)}
+@media (min-width:900px){.stats-lib__figs{grid-template-columns:minmax(0,1fr)}}
+.stats-lib__longest{margin:0 0 var(--space-2)}
+.stats-lib__row{gap:var(--space-3)}
+.stats-lib__row > .glist__value{flex:none;max-width:none}
+.stats-lib__longest i{font-style:italic}
+.stats-lib__cover{flex:none;width:32px;height:48px;border-radius:3px;background-color:var(--bg-3);background-repeat:no-repeat;box-shadow:inset 0 0 0 1px var(--sep)}
+.stats-lib__cover--none{background:var(--bg-2)}
+
+/* ---- Paper: every report, one after another ---- */
+@media print{
+  .stats-app{display:block}
+  .stats-view[data-off]{position:static;height:auto;overflow:visible;visibility:visible}
+  .stats-nav,.stats-view__head .page-title__back,.stats-app .info-btn,.stats-app .seg,.stats-first,.stats-next__go,.slow-keys__go,.month__nav{display:none !important}
+  .stats-view{break-before:page}
+  .stats-view#summary{break-before:auto}
+}
+
+/* Endurance (release 33; stats/endurance-view.js): a curve shorter than
+   the summary's chart. */
+.stats-endurance__chart svg{height:180px}
+/* Training (release 40; stats/training-view.js): the same height. */
+.stats-training__chart svg{height:180px}
+/* Its letters to pick wait, hidden, until there are some (.seg--full
+   would draw them). */
+#training-report .seg[hidden]{display:none}
+
+/* People like you (release 61; stats/people-view.js): the group's middle
+   speed as a heavier solid line, yours dashed, so the two differ by
+   weight and dash and not by color alone (plans/boards.md, 61.5). Both
+   in the page's own ink, so they read in a light and a dark theme. */
+.people__chart svg{height:236px}
+.people__chart[hidden],.people__key[hidden],.people__key li[hidden]{display:none}
+.lc .people-group{fill:none;stroke:var(--fg-2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.lc .people-group__dot{fill:var(--fg-2)}
+.lc .people-mine{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.lc .people-mine__dot{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:2}
+.people__key{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);margin:var(--space-3) 0 var(--space-5);padding:0;list-style:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.people__key li{display:inline-flex;align-items:center;gap:var(--space-2)}
+.people__swatch{display:inline-block;width:22px;height:0;border-top:3px solid var(--fg-2)}
+.people__swatch--mine{border-top:2px dashed var(--fg-0)}
+.people__picks{margin-top:var(--space-4)}
+
+/* By work (stats/works-view.js): the sort and the kind above the list,
+   side by side on a computer, one under the other on a phone. A title
+   of a work is in italics; a quote's opening words are in quotation
+   marks. */
+.stats-works__tools{display:flex;flex-direction:column;gap:var(--space-3);margin:var(--space-2) 0 var(--space-4)}
+.stats-works__tools[hidden]{display:none}
+.stats-works__tools .seg__opt{min-height:var(--tap-target)}
+.stats-works__kind{display:flex;align-items:center;gap:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+.stats-works__kind[hidden]{display:none}
+.stats-works__kind select{flex:1 1 auto;width:auto;min-width:0;min-height:var(--tap-target)}
+.stats-work__row{gap:var(--space-3)}
+.stats-work__row > .glist__value{flex:none;max-width:none;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+/* The sans face has no italic of its own, so the title's slant is drawn
+   (the page otherwise turns that off, reset.css). */
+.stats-work__row cite{font-style:italic;font-synthesis-style:auto}
+.stats-work__bit{white-space:nowrap}
+@media (min-width:900px){
+  .stats-works__tools{flex-direction:row;align-items:center}
+  .stats-works__tools .seg{flex:1 1 auto}
+  .stats-works__kind{flex:0 0 18rem}
+}
+/* While Stats draws (release 395; stats.njk sets html[data-stats-drawing]
+   for somebody with runs, pages/stats-boot.js takes it away): the report
+   shown keeps its heading, and its figures, the reports' rows and Print
+   wait out of sight, laid out, so nothing moves when they fill in. */
+html[data-stats-drawing] .stats-view:not([data-off]) > :not(.stats-view__head),html[data-stats-drawing] .stats-nav .glist > :not(.stats-nav__summary){visibility:hidden}
+/* Under 1024 px the list of reports sits under the summary, though it
+   comes first in the markup: a browser that paints before the summary
+   has arrived would show it at the top for a moment, so it waits too. */
+@media (max-width:1023.98px){html[data-stats-drawing] .stats-nav{visibility:hidden}}
+
+/* The figure in a report's one line, in bold; a gain in the good color
+   (the owner, December 12, 2026). */
+.stats-line__fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.stats-line__fig--up{color:var(--good)}

@@ -1,0 +1,13 @@
+{
+  "opens": "How the Service book works",
+  "page": "/you/service/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 115, "first": 2, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 115, "first": 2, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 115, "first": 2, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 115, "first": 2, "screens": 0.8, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+  }
+}

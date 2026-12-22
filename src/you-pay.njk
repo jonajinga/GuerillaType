@@ -1,0 +1,96 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Pay book",
+  description: "See every GuerillaCoin you earned and spent, by day, with your balance after each, and download it as a CSV file.",
+  pageSlug: "you-pay",
+  permalink: "/you/pay/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  preloadModules: "pay",
+}
+---
+{#- The Pay book (release 349; plans/service-mark-and-books.md, "Release
+    B", the board approved December 8, 2026): every coin earned and spent,
+    newest first, by day, each with the balance after it, over the four
+    figures of the coin ledger. In both builds: everything is worked out
+    in this browser from the open profile (engine/books.js, from
+    engine/depot.js ledgerOf), so the page holds no entry of its own;
+    pages/books-page.js writes them in. Each row opens where its coins
+    came from or went. The coin drawing is on the title and the Balance
+    figure only (the owner, December 8, 2026). -#}
+
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page book-page" data-book="pay">
+  <header class="page-title ap-title book-title">
+    <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
+    <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.coin(48) | safe }}</span><span>Pay book</span></h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/guerillacoin/" aria-label="How the Pay book works" aria-haspopup="dialog" data-opens="pay-help">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  <div data-book-full>
+    <dl class="ap-tiles" aria-label="Your GuerillaCoin">
+      <div class="ap-tile"><dt><span class="book-dt">{{ depotArt.coin(18) | safe }}Balance</span></dt><dd class="ap-tile__value" data-fig="balance">0</dd></div>
+      <div class="ap-tile"><dt>Earned</dt><dd class="ap-tile__value" data-fig="earned">0</dd></div>
+      <div class="ap-tile"><dt>Spent</dt><dd class="ap-tile__value" data-fig="spent">0</dd></div>
+      <div class="ap-tile"><dt>{% if site.accounts.enabled %}Traded or sold{% else %}Sold back{% endif %}</dt><dd class="ap-tile__value" data-fig="traded">0</dd></div>
+    </dl>
+
+    <div class="book-tools">
+      <div class="seg seg--full ap-seg" role="group" aria-label="Show">
+        <button type="button" class="seg__opt" aria-pressed="true" data-way="all">All</button>
+        <button type="button" class="seg__opt" aria-pressed="false" data-way="in">Earned</button>
+        <button type="button" class="seg__opt" aria-pressed="false" data-way="out">Spent</button>
+      </div>
+      <label class="book-pop"><span class="visually-hidden">Kind</span>
+        <select id="pay-kind" data-book-kind>
+          <option value="">All kinds</option>
+          <option value="mission">Missions</option>
+          <option value="achievement">Achievements</option>
+          <option value="drop">Supply drops</option>
+          <option value="service">Service milestones</option>
+          <option value="depot">Shop</option>
+          {#- site.quarters.shown: put away on December 20, 2026. -#}
+          {%- if site.quarters.on %}
+          <option value="quarters">Room</option>
+          {%- endif %}
+          {%- if site.accounts.enabled %}
+          <option value="trade">Trades</option>
+          {%- endif %}
+        </select>{% inlineSvg "chevron-down" %}</label>
+      <button type="button" class="btn btn--small btn--quiet book-csv" data-book-csv data-tip="Download every entry that matches the filter as a CSV file.">{% inlineSvg "download" %}<span>Export CSV</span></button>
+    </div>
+
+    <div class="glist book-list" data-book-list></div>
+    <p class="book-none" data-book-none hidden>Nothing matches this filter.</p>
+  </div>
+  {{ apple.empty("Your coins show here.", "Take a test", { href: "/", id: "pay-empty", hidden: true }) }}
+  <noscript><p class="lib-empty">The Pay book needs JavaScript: it is worked out in your browser.</p></noscript>
+
+  {#- The kinds' marks, which the script copies into each row: the medal
+      for an achievement, the logbook for a Service milestone, and Lucide
+      for the rest (the owner, December 8, 2026). -#}
+  <template data-mark="mission">{% inlineSvg "target" %}</template>
+  <template data-mark="achievement">{{ depotArt.honor(24) | safe }}</template>
+  <template data-mark="drop">{% inlineSvg "package" %}</template>
+  <template data-mark="service">{{ depotArt.logbook(24) | safe }}</template>
+  <template data-mark="depot">{% inlineSvg "store" %}</template>
+  <template data-mark="quarters">{% inlineSvg "house" %}</template>
+  <template data-mark="trade">{% inlineSvg "arrow-left-right" %}</template>
+  <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
+
+  {%- set payHelp = [
+    ["Balance", "The GuerillaCoin you have now: what you earned, less what you spent, with what you sold back" + (" or traded." if site.accounts.enabled else ".")],
+    ["Earned", "Coins from missions, campaigns, achievements, supply drops, and Service milestones."],
+    ["Spent", ("Coins paid for gear in the Shop and for your room." if site.quarters.on else "Coins paid for things in the Shop.")],
+    ["Traded or sold" if site.accounts.enabled else "Sold back", ("Coins from items sold back to the Shop, and coins given or taken in trades in Trades." if site.accounts.enabled else "Coins from items sold back to the Shop.")],
+    ["Dates", "Each entry shows when it was counted. Older missions sit at the end of their day, week, month, or year, and older achievements under Earlier."],
+    ["Balance after", "The figure under each amount is your balance once that entry was counted."],
+    ["Counted here", "In your browser, from your profile. Export CSV downloads the entries the filter shows."]
+  ] %}
+  {{ you.help("pay-help", "How the Pay book works", payHelp, "pay-about", "guerillacoin") }}
+</div>
+<script type="module" src="/assets/js/pages/books-page.js?v={{ cssVersion }}"></script>

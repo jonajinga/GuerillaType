@@ -1,0 +1,37 @@
+{
+  "back": {
+    "continue": [
+      { "title": "A Christmas Carol", "sub": "Continue · Charles Dickens", "icon": "book-open", "url": "/library/a-christmas-carol/" },
+      { "title": "Next lesson", "sub": "A key drill", "icon": "graduation-cap", "url": "/practice/?lesson=87" },
+      { "title": "Today's mission", "sub": "Type two sets of numbers and dates, and finish four runs.", "icon": "target", "url": "/practice/?mode=numbers" }
+    ],
+    "start": [
+      { "title": "Start typing", "sub": "60 seconds", "icon": "play", "url": "/practice/" },
+      { "title": "Today's quote", "icon": "quote", "url": "/practice/?mode=quote&quote=daily" }
+    ],
+    "recent": [
+      { "title": "The Raven (opening)", "sub": "Poem · Edgar Allan Poe", "icon": "clock", "url": "/poetry/" },
+      { "title": "Keyboard layouts", "sub": "Settings", "icon": "clock", "url": "/settings/#set-layout" },
+      { "title": "Word lists", "sub": "Library", "icon": "clock", "url": "/wordlists/" }
+    ],
+    "places": [
+      { "title": "Today", "icon": "sparkles", "url": "/today/" },
+      { "title": "Stats", "icon": "chart-column", "url": "/stats/" },
+      { "title": "Settings", "icon": "settings", "url": "/settings/" },
+      { "title": "Guide", "icon": "compass", "url": "/guide/" }
+    ]
+  },
+  "new": {
+    "start": [
+      { "title": "Start typing", "sub": "30 seconds", "icon": "play", "url": "/practice/" },
+      { "title": "First lesson", "sub": "F key drill", "icon": "graduation-cap", "url": "/practice/?lesson=81" },
+      { "title": "Today's quote", "icon": "quote", "url": "/practice/?mode=quote&quote=daily" }
+    ],
+    "places": [
+      { "title": "Today", "icon": "sparkles", "url": "/today/" },
+      { "title": "Stats", "icon": "chart-column", "url": "/stats/" },
+      { "title": "Settings", "icon": "settings", "url": "/settings/" },
+      { "title": "Guide", "icon": "compass", "url": "/guide/" }
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+# Calm ceilings raised on 14 November 2026
+
+By the owner's decision of 14 November 2026 (plans/quiet.md, section 6): the quiet redesign exceeds these ceilings by design, so each was raised to what the page measured. Written by `CALM_WRITE=1 CALM_RAISE=... npm run calm` in each build. In the same runs, 90 ceilings went down with accounts off and 112 with accounts on.
+
+## Accounts off (65)
+
+- /endurance/ at 390: controls in the first screen: 8 RAISED to 20
+- /dictation/ at 390: controls in the first screen: 12 RAISED to 15
+- /custom/ at 390: controls in the first screen: 10 RAISED to 13
+- /lessons/ at 390: controls in the first screen: 15 RAISED to 17
+- /drills/ at 390: controls in the first screen: 13 RAISED to 15
+- /drills/es/ at 390: controls in the first screen: 14 RAISED to 16
+- /challenges/ at 390: controls in the first screen: 10 RAISED to 13
+- /games/ at 390: controls in the first screen: 15 RAISED to 18
+- /practice/game/ at 390: controls in the first screen: 12 RAISED to 13
+- /practice/race/ at 390: controls in the first screen: 13 RAISED to 14
+- /practice/boss/ at 390: controls in the first screen: 11 RAISED to 12
+- /practice/storm/ at 390: controls in the first screen: 12 RAISED to 13
+- /library/ at 390: controls in the first screen: 15 RAISED to 19
+- /library/pinocchio/ at 390: controls in the first screen: 16 RAISED to 17
+- /stories/a-case-of-identity/ at 390: controls in the first screen: 16 RAISED to 17
+- /speeches/gettysburg-address/ at 390: controls in the first screen: 16 RAISED to 17
+- /read/?quote=q-thousand-miles at 390: controls in the first screen: 19 RAISED to 20
+- /poetry/p-blake-tyger/ at 390: controls in the first screen: 8 RAISED to 9
+- /idioms/id-acid-test/ at 390: controls in the first screen: 13 RAISED to 14
+- /parables/p-aesop-ant/ at 390: controls in the first screen: 11 RAISED to 12
+- /authors/ at 390: controls in the first screen: 15 RAISED to 19
+- /first-lines/ at 390: controls in the first screen: 17 RAISED to 19
+- /last-lines/ at 390: controls in the first screen: 17 RAISED to 19
+- /wordlists/en-1k/ at 390: controls in the first screen: 12 RAISED to 13
+- /wikipedia/ at 390: controls in the first screen: 11 RAISED to 12
+- /settings/ at 390: controls in the first screen: 13 RAISED to 18
+- /highlights/ at 390: controls in the first screen: 7 RAISED to 8
+- /menu/practice/ at 390: controls in the first screen: 13 RAISED to 14
+- /menu/learn/ at 390: controls in the first screen: 11 RAISED to 12
+- /menu/library/ at 390: controls in the first screen: 18 RAISED to 19
+- /menu/you/ at 390: controls in the first screen: 11 RAISED to 12
+- /guide/ at 390: controls in the first screen: 11 RAISED to 12
+- /guide/ at 390: screens tall: 91.7 RAISED to 105.5
+- /privacy/ at 390: controls in the first screen: 7 RAISED to 8
+- /terms/ at 390: controls in the first screen: 7 RAISED to 8
+- /license/ at 390: controls in the first screen: 10 RAISED to 11
+- /license/ at 390: screens tall: 41 RAISED to 41.5
+- /contact/ at 390: controls in the first screen: 14 RAISED to 15
+- /contact-thanks/ at 390: controls in the first screen: 8 RAISED to 9
+- /search/ at 390: words of interface: 17 RAISED to 18
+- /search/ at 390: controls in the first screen: 10 RAISED to 12
+- /why-contribute/ at 390: controls in the first screen: 6 RAISED to 8
+- /reviews/ at 390: controls in the first screen: 8 RAISED to 9
+- /thanks-wall/ at 390: controls in the first screen: 8 RAISED to 9
+- /r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&… at 390: controls in the first screen: 9 RAISED to 10
+- /s/ at 390: controls in the first screen: 8 RAISED to 9
+- /offline/ at 390: controls in the first screen: 10 RAISED to 11
+- /404.html at 390: controls in the first screen: 9 RAISED to 10
+- /sw-reset/ at 390: controls in the first screen: 8 RAISED to 10
+- /endurance/ at 1440: controls in the first screen: 16 RAISED to 19
+- /lessons/ at 1440: controls in the first screen: 21 RAISED to 22
+- /drills/ at 1440: controls in the first screen: 20 RAISED to 21
+- /settings/ at 1440: controls in the first screen: 22 RAISED to 30
+- /guide/ at 1440: screens tall: 71.5 RAISED to 82.6
+- /license/ at 1440: screens tall: 29.6 RAISED to 29.9
+- the test's setup, on a phone at 390: controls in the first screen: 16 RAISED to 17
+- Test rules at 1440: levels down: 1 RAISED to 2
+- Modifiers at 1440: levels down: 1 RAISED to 2
+- the results card's Details at 390: controls in the first screen: 1 RAISED to 17
+- the results card's Details at 390: screens tall: 1.7 RAISED to 1.9
+- the results card's Details at 390: levels down: 1 RAISED to 2
+- the results card's Details at 1440: controls in the first screen: 1 RAISED to 29
+- the results card's Details at 1440: levels down: 1 RAISED to 2
+- Settings, opened over the page at 390: controls in the first screen: 10 RAISED to 12
+- Settings, opened over the page at 1440: levels down: 1 RAISED to 2
+
+## Accounts on (48)
+
+- /endurance/ at 390: controls in the first screen: 10 RAISED to 21
+- /dictation/ at 390: controls in the first screen: 14 RAISED to 16
+- /custom/ at 390: controls in the first screen: 12 RAISED to 14
+- /lessons/ at 390: controls in the first screen: 17 RAISED to 18
+- /drills/ at 390: controls in the first screen: 15 RAISED to 16
+- /drills/es/ at 390: controls in the first screen: 16 RAISED to 17
+- /challenges/ at 390: controls in the first screen: 12 RAISED to 14
+- /games/ at 390: controls in the first screen: 17 RAISED to 19
+- /library/ at 390: controls in the first screen: 17 RAISED to 20
+- /stories/ at 390: controls in the first screen: 17 RAISED to 18
+- /songs/ at 390: controls in the first screen: 16 RAISED to 17
+- /rhymes/ at 390: controls in the first screen: 17 RAISED to 18
+- /tongue-twisters/ at 390: controls in the first screen: 17 RAISED to 18
+- /self-talk/ at 390: controls in the first screen: 16 RAISED to 17
+- /authors/ at 390: controls in the first screen: 17 RAISED to 20
+- /first-lines/ at 390: controls in the first screen: 19 RAISED to 20
+- /last-lines/ at 390: controls in the first screen: 19 RAISED to 20
+- /settings/ at 390: controls in the first screen: 15 RAISED to 20
+- /leaderboards/ at 390: controls in the first screen: 14 RAISED to 16
+- /totals/ at 390: controls in the first screen: 9 RAISED to 14
+- /menu/you/ at 390: words of interface: 23 RAISED to 25
+- /guide/ at 390: screens tall: 93.9 RAISED to 109.1
+- /license/ at 390: screens tall: 41 RAISED to 41.5
+- /search/ at 390: words of interface: 17 RAISED to 18
+- /search/ at 390: controls in the first screen: 11 RAISED to 12
+- /why-contribute/ at 390: controls in the first screen: 8 RAISED to 9
+- /sw-reset/ at 390: controls in the first screen: 10 RAISED to 11
+- /endurance/ at 1440: controls in the first screen: 17 RAISED to 20
+- /lessons/ at 1440: controls in the first screen: 22 RAISED to 23
+- /drills/ at 1440: controls in the first screen: 21 RAISED to 22
+- /settings/ at 1440: controls in the first screen: 24 RAISED to 32
+- /totals/ at 1440: controls in the first screen: 11 RAISED to 13
+- /menu/you/ at 1440: words of interface: 22 RAISED to 24
+- /guide/ at 1440: screens tall: 73.3 RAISED to 85.4
+- /privacy/ at 1440: screens tall: 11.4 RAISED to 11.8
+- /license/ at 1440: screens tall: 29.6 RAISED to 29.9
+- the header's You panel at 1440: words of interface: 16 RAISED to 20
+- the header's You panel at 1440: controls in the first screen: 10 RAISED to 12
+- the test's setup, on a phone at 390: controls in the first screen: 16 RAISED to 17
+- Test rules at 1440: levels down: 1 RAISED to 2
+- Modifiers at 1440: levels down: 1 RAISED to 2
+- the results card's Details at 390: controls in the first screen: 1 RAISED to 17
+- the results card's Details at 390: screens tall: 1.7 RAISED to 1.9
+- the results card's Details at 390: levels down: 1 RAISED to 2
+- the results card's Details at 1440: controls in the first screen: 1 RAISED to 29
+- the results card's Details at 1440: levels down: 1 RAISED to 2
+- Settings, opened over the page at 390: controls in the first screen: 8 RAISED to 13
+- Settings, opened over the page at 1440: levels down: 1 RAISED to 2

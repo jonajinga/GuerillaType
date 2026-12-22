@@ -1,0 +1,152 @@
+---
+layout: layouts/base.njk
+title: "Add a text"
+description: "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
+permalink: /texts/add/
+---
+{#- Adding a text (plans/your-texts.md, release 3), and editing one (release
+    8): the address /texts/add/#edit-<id> opens the same page on a text that
+    is already saved. The id rides after the #, so no server sees it; the
+    heading, the back link, the buttons and the box's words are changed by
+    pages/texts-add-boot.js, and the ways of adding a file are left out.
+
+    Adding a text (plans/your-texts.md, release 3): the box that takes a
+    text, moved here from the top of Your texts so that page can open on
+    the texts. What a file may be, how chapters are found, what is changed
+    on the way and where texts are kept is told in the guide, behind the
+    information button. -#}
+<header class="page-title ap-title">
+  <a class="page-title__back" id="add-back" href="/texts/">{% inlineSvg "chevron-left" %}<span id="add-back-text">Your texts</span></a>
+  <h1 class="page-title__heading" id="add-text">Add a text</h1>
+  <div class="page-title__actions">
+    <a class="info-btn" href="/guide/your-texts/" aria-label="About adding a text">{% inlineSvg "info" %}</a>
+  </div>
+</header>
+
+<section class="custom-form" aria-labelledby="add-text">
+  {# One place for all three ways in: paste or type into the box, drop a
+     file anywhere on it, or choose one. The drop zone is the whole box,
+     so a file dropped on the text area is read rather than pasted in as
+     its name. #}
+  {#- Edit one chapter at a time (release 11c): shown by pages/texts-add-boot.js
+      only for a text of two or more chapters. The line under it gives the
+      chosen chapter's whole title when the control cannot. -#}
+  <div class="field edit-which" id="edit-which" hidden>
+    <label for="edit-chapter">Edit</label>
+    <select id="edit-chapter"></select>
+    <p class="edit-which__title" id="edit-chapter-title" dir="auto" hidden></p>
+  </div>
+  <div class="uploader" id="uploader" data-drag="false">
+    <label class="uploader__label" for="paste-text">Paste a text here, or add a file</label>
+    <textarea id="paste-text" class="uploader__box" dir="auto" placeholder="Paste or type a text here." spellcheck="false" aria-describedby="uploader-hint"></textarea>
+    <div class="uploader__row">
+      {# A real button, so the file picker can be reached by keyboard. #}
+      <button type="button" class="btn btn--small uploader__browse" id="uploader-browse">{% inlineSvg "file-plus" %}Choose a file</button>
+      <span class="uploader__hint" id="uploader-hint">Plain text, Word, OpenDocument, RTF, Markdown, web page, EPUB or PDF. Or drop a file on the box.</span>
+    </div>
+    <input class="uploader__file" id="uploader-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.md,.markdown,.docx,.odt,.rtf,.html,.htm,.xhtml,.epub,.pdf,.json,application/json,text/plain,text/markdown,text/html,application/rtf,application/epub+zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text">
+    <p class="uploader__over" aria-hidden="true">Drop the file to read it</p>
+  </div>
+
+  {# Progress and errors, in the page and in words, where they stay until
+     the next step. The line keeps its height when empty, so nothing
+     below it moves when it fills. #}
+  <div class="import-status" id="import-status" role="status" aria-live="polite">
+    <progress class="import-status__bar" id="import-progress" max="100" hidden></progress>
+    <span class="import-status__text" id="import-status-text"></span>
+    {# Shown beside the line once a backup is read: the list is not on this page. #}
+    <a class="import-status__link" id="import-status-link" href="/texts/" hidden>Your texts</a>
+  </div>
+  <p class="custom-form__notice" id="paste-notice" hidden></p>
+
+  {#- A PDF that holds pictures of pages (release 513). Shown only after
+      one is chosen: it asks first, then fetches and runs the text reader
+      (engine/scan-read.js) and says how far it has got. data-sizes holds
+      the reader's file sizes, read from the files at build time
+      (src/_data/scanReader.js), so the size the question names is true. -#}
+  <div class="scan-ask" id="scan-ask" role="group" aria-describedby="scan-ask-text" data-sizes='{{ scanReader.json }}' hidden>
+    <p class="scan-ask__text" id="scan-ask-text"></p>
+    <progress class="scan-ask__bar" id="scan-progress" max="100" hidden></progress>
+    <div class="scan-ask__row">
+      <button type="button" class="btn btn--primary" id="scan-read">Read the pages</button>
+      <button type="button" class="btn" id="scan-stop" hidden>Stop</button>
+      <button type="button" class="btn" id="scan-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <section class="preview" id="import-preview" aria-labelledby="preview-heading" hidden>
+    <h3 class="preview__heading" id="preview-heading">What you will type</h3>
+    <p class="preview__stats" id="preview-stats"></p>
+    <p class="preview__scan-note" id="scan-note" hidden></p>
+    <p class="preview__chapters-line" id="chapter-notice" hidden></p>
+    <div class="preview__view">
+      <div class="seg preview__switch" id="preview-switch" role="radiogroup" aria-label="Show the text">
+        <label class="seg__opt"><input type="radio" name="preview-by" value="chapter" checked><span>By chapter</span></label>
+        <label class="seg__opt"><input type="radio" name="preview-by" value="segment"><span>By part</span></label>
+      </div>
+      <label class="preview__pick-label" for="preview-pick"><span class="visually-hidden">Which part to show</span>
+        <select id="preview-pick" class="preview__pick"></select>
+      </label>
+    </div>
+    {# Exactly what the practice page will ask for: the same paragraphs,
+       the same characters. Its own scroll box at a fixed height, so the
+       controls under it stay where they are while the text changes. #}
+    <div class="preview__text" id="preview-text" tabindex="0" role="region" aria-labelledby="preview-heading"></div>
+    <p class="preview__more" id="preview-more"></p>
+
+    <details class="preview__adjust" id="chapter-adjust">
+      <summary id="chapter-adjust-summary">Chapters</summary>
+      <div class="preview__adjust-body">
+        <label class="preview__option"><input type="checkbox" id="chapters-none"> Read it as one text, with no chapters</label>
+        <label class="preview__option" id="front-option" hidden><input type="checkbox" id="chapters-skip-front"> <span id="front-label">Leave out what comes before the first chapter</span></label>
+        <p class="preview__hint">Untick a heading to make it part of the chapter before it. Change a title to rename the chapter.</p>
+        <ol class="preview__chapter-list" id="chapter-list"></ol>
+      </div>
+    </details>
+
+    <details class="preview__changes" id="preview-changes" hidden>
+      <summary id="preview-changes-summary">Changed before you type</summary>
+      <ul class="preview__change-list" id="preview-change-list"></ul>
+    </details>
+    {#- The kind (release 10): Prose, Verse, Code or List, chosen from the
+        text and changed in a pop-up that pages/texts-add-boot.js draws. -#}
+    <div class="preview__kind">
+      <span id="preview-kind-host"></span>
+      <p class="preview__kind-note" id="preview-kind-note"></p>
+    </div>
+  </section>
+
+  <div class="ocr-panel" id="ocr-panel" hidden>
+    <p class="ocr-panel__lead" id="ocr-summary"></p>
+    <ul class="ocr-panel__list" id="ocr-changes"></ul>
+    <label class="ocr-panel__toggle">
+      <input type="checkbox" id="ocr-clean" checked>
+      <span>Clean up OCR noise</span>
+    </label>
+    <p class="ocr-panel__hint">Untick to keep the file exactly as it came, here and every time you type it.</p>
+  </div>
+
+  <div class="field">
+    <label for="paste-title">Title</label>
+    <input type="text" id="paste-title" dir="auto" maxlength="80" autocomplete="off" placeholder="Taken from the file or the first line">
+  </div>
+  <div class="custom-form__row">
+    <button type="button" class="btn btn--primary" id="paste-save">Save text</button>
+    {#- A text someone sent as a file (release 12): shown only for such a file. -#}
+    <button type="button" class="btn" id="paste-once" hidden>Type once</button>
+    <button type="button" class="btn" id="import-clear" hidden>Clear</button>
+    {#- Edit (release 8): the way back to the text's page, changing nothing.
+        Shown only when the address names a text to edit. -#}
+    <a class="btn" id="edit-cancel" href="/texts/" hidden>Cancel</a>
+  </div>
+
+  {# After a save: the way to start typing it, in the place the eye
+     already is. Focus moves here, so a screen reader hears it. #}
+  <div class="import-done" id="import-done" tabindex="-1" hidden>
+    <p class="import-done__lead" id="import-done-lead"></p>
+    <div class="import-done__ways">
+      <a class="btn btn--primary" id="import-done-chapter" href="/texts/">Type it</a>
+      <button type="button" class="btn" id="import-done-again">Add another text</button>
+    </div>
+  </div>
+</section>

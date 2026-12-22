@@ -1,0 +1,722 @@
+{
+  "slug": "dulcitius",
+  "kind": "play",
+  "title": "Dulcitius",
+  "play": "Dulcitius",
+  "scene": null,
+  "author": "Roswitha of Gandersheim",
+  "year": "10th century",
+  "yearNum": 970,
+  "playKind": "comedy",
+  "translator": "Christopher St. John",
+  "translated": 1923,
+  "library": "plays-gandersheim",
+  "sourceTitle": "Plays",
+  "sourceRef": "Standard Ebooks, roswitha-of-gandersheim_plays_christopher-st-john, text/dulcitius.xhtml#dulcitius-scene-1,dulcitius-scene-2,dulcitius-scene-3,dulcitius-scene-4,dulcitius-scene-5,dulcitius-scene-6,dulcitius-scene-7,dulcitius-scene-8,dulcitius-scene-9,dulcitius-scene-10,dulcitius-scene-11,dulcitius-scene-12,dulcitius-scene-13,dulcitius-scene-14, commit 3032b7def594",
+  "sourceUrl": "https://standardebooks.org/ebooks/roswitha-of-gandersheim/plays/christopher-st-john",
+  "sourceName": "Standard Ebooks",
+  "released": "2019-05-16",
+  "home": "/plays/dulcitius/",
+  "wordCount": 2325,
+  "chapterCount": 14,
+  "paragraphCount": 152,
+  "charCount": 12652,
+  "speakers": [
+    "AGAPE",
+    "CHIONIA",
+    "DIOCLETIAN",
+    "DULCITIUS",
+    "IRENA",
+    "SISINNIUS",
+    "SOLDIERS",
+    "USHERS",
+    "WIFE OF DULCITIUS"
+  ],
+  "check": {
+    "sourceWords": 2192,
+    "bookWords": 2192,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "68d72effe69f1f8b"
+  },
+  "chapters": [
+    {
+      "title": "Scene I",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "DIOCLETIAN. The pure and famous race to which you belong and your own rare beauty make it fitting that you should be wedded to the highest in our court. Thus we decree, making the condition that you first promise to deny your Christ and sacrifice to the gods."
+        },
+        {
+          "id": "p1",
+          "text": "AGAPE. We beg you not to concern yourself about us, and it is useless to make preparations for our marriage. Nothing can make us deny that Name which all should confess, or let our purity be stained."
+        },
+        {
+          "id": "p2",
+          "text": "DIOCLETIAN. What does this madness mean?"
+        },
+        {
+          "id": "p3",
+          "text": "AGAPE. What sign of madness do you see in us?"
+        },
+        {
+          "id": "p4",
+          "text": "DIOCLETIAN. It is clear enough."
+        },
+        {
+          "id": "p5",
+          "text": "AGAPE. In what way are we mad?"
+        },
+        {
+          "id": "p6",
+          "text": "DIOCLETIAN. Is it not madness to give up practising an ancient religion and run after this silly new Christian superstition?"
+        },
+        {
+          "id": "p7",
+          "text": "AGAPE. You are bold to slander the majesty of Almighty God. It is dangerous."
+        },
+        {
+          "id": "p8",
+          "text": "DIOCLETIAN. Dangerous? To whom?"
+        },
+        {
+          "id": "p9",
+          "text": "AGAPE. To you, and to the state you rule."
+        },
+        {
+          "id": "p10",
+          "text": "DIOCLETIAN. The girl raves. Take her away."
+        },
+        {
+          "id": "p11",
+          "text": "CHIONIA. My sister does not rave. She is right."
+        },
+        {
+          "id": "p12",
+          "text": "DIOCLETIAN. This maenad seems even more violent than the other! Remove her also from our presence, and we will question the third."
+        },
+        {
+          "id": "p13",
+          "text": "IRENA. You will find her as rebellious and as determined to resist."
+        },
+        {
+          "id": "p14",
+          "text": "DIOCLETIAN. Irena, you are the youngest in years. Show yourself the oldest in dignity."
+        },
+        {
+          "id": "p15",
+          "text": "IRENA. Pray tell me how."
+        },
+        {
+          "id": "p16",
+          "text": "DIOCLETIAN. Bow your head to the gods, and set an example to your sisters. It may rebuke and save them."
+        },
+        {
+          "id": "p17",
+          "text": "IRENA. Let those who wish to provoke the wrath of the Most High prostrate themselves before idols! I will not dishonour this head which has been anointed with heavenly oil by abasing it at the feet of images."
+        },
+        {
+          "id": "p18",
+          "text": "DIOCLETIAN. The worship of the gods does not bring dishonour to those who practise it, but, on the contrary, the greatest honour."
+        },
+        {
+          "id": "p19",
+          "text": "IRENA. What could be more shameful baseness, what baser shame, than to venerate slaves as if they were lords?"
+        },
+        {
+          "id": "p20",
+          "text": "DIOCLETIAN. I do not ask you to worship slaves, but the gods of princes and the rulers of the earth."
+        },
+        {
+          "id": "p21",
+          "text": "IRENA. A god who can be bought cheap in the marketplace, what is he but a slave?"
+        },
+        {
+          "id": "p22",
+          "text": "DIOCLETIAN. Enough of this presumptuous chatter. The rack shall put an end to it!"
+        },
+        {
+          "id": "p23",
+          "text": "IRENA. That is what we desire. We ask nothing better than to suffer the most cruel tortures for the love of Christ."
+        },
+        {
+          "id": "p24",
+          "text": "DIOCLETIAN. Let these obstinate women who dare to defy our authority be laden with chains and thrown into a dungeon. Let them be examined by Governor Dulcitius."
+        }
+      ]
+    },
+    {
+      "title": "Scene II",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "DULCITIUS. Soldiers, produce your prisoners."
+        },
+        {
+          "id": "p1",
+          "text": "SOLDIERS. The ones you wanted to see are in there."
+        },
+        {
+          "id": "p2",
+          "text": "DULCITIUS. Ye Gods, but these girls are beautiful! What grace, what charm!"
+        },
+        {
+          "id": "p3",
+          "text": "SOLDIERS. Perfect!"
+        },
+        {
+          "id": "p4",
+          "text": "DULCITIUS. I am enraptured!"
+        },
+        {
+          "id": "p5",
+          "text": "SOLDIERS. No wonder!"
+        },
+        {
+          "id": "p6",
+          "text": "DULCITIUS. I’m in love! Do you think they will fall in love with me?"
+        },
+        {
+          "id": "p7",
+          "text": "SOLDIERS. From what we know, you will have little success."
+        },
+        {
+          "id": "p8",
+          "text": "DULCITIUS. Why?"
+        },
+        {
+          "id": "p9",
+          "text": "SOLDIERS. Their faith is too strong."
+        },
+        {
+          "id": "p10",
+          "text": "DULCITIUS. A few sweet words will work wonders!"
+        },
+        {
+          "id": "p11",
+          "text": "SOLDIERS. They despise flattery."
+        },
+        {
+          "id": "p12",
+          "text": "DULCITIUS. Then I shall woo in another fashion—with torture!"
+        },
+        {
+          "id": "p13",
+          "text": "SOLDIERS. They would not care."
+        },
+        {
+          "id": "p14",
+          "text": "DULCITIUS. What’s to be done, then?"
+        },
+        {
+          "id": "p15",
+          "text": "SOLDIERS. That is for you to find out."
+        },
+        {
+          "id": "p16",
+          "text": "DULCITIUS. Lock them in the inner room—the one leading out of the passage where the pots and pans are kept."
+        },
+        {
+          "id": "p17",
+          "text": "SOLDIERS. Why there?"
+        },
+        {
+          "id": "p18",
+          "text": "DULCITIUS. I can visit them oftener."
+        },
+        {
+          "id": "p19",
+          "text": "SOLDIERS. It shall be done."
+        }
+      ]
+    },
+    {
+      "title": "Scene III",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "DULCITIUS. What can the prisoners be doing at this hour of night?"
+        },
+        {
+          "id": "p1",
+          "text": "SOLDIERS. They pass the time singing hymns."
+        },
+        {
+          "id": "p2",
+          "text": "DULCITIUS. Let us approach."
+        },
+        {
+          "id": "p3",
+          "text": "SOLDIERS. Now you can hear their silver-sweet voices in the distance."
+        },
+        {
+          "id": "p4",
+          "text": "DULCITIUS. Take your torches, and guard the doors. I will go in and enjoy myself in those lovely arms!"
+        },
+        {
+          "id": "p5",
+          "text": "SOLDIERS. Enter. We will wait for you here."
+        }
+      ]
+    },
+    {
+      "title": "Scene IV",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "AGAPE. What noise is that outside the door?"
+        },
+        {
+          "id": "p1",
+          "text": "IRENA. It is that wretch Dulcitius."
+        },
+        {
+          "id": "p2",
+          "text": "CHIONIA. Now may God protect us!"
+        },
+        {
+          "id": "p3",
+          "text": "AGAPE. Amen."
+        },
+        {
+          "id": "p4",
+          "text": "CHIONIA. There is more noise! It sounds like the clashing of pots and pans and fire-irons."
+        },
+        {
+          "id": "p5",
+          "text": "IRENA. I will go and look. Come quick and peep through the crack of the door!"
+        },
+        {
+          "id": "p6",
+          "text": "AGAPE. What is it?"
+        },
+        {
+          "id": "p7",
+          "text": "IRENA. Oh, look! He must be out of his senses! I believe he thinks that he is kissing us."
+        },
+        {
+          "id": "p8",
+          "text": "AGAPE. What is he doing?"
+        },
+        {
+          "id": "p9",
+          "text": "IRENA. Now he presses the saucepans tenderly to his breast, now the kettles and frying-pans! He is kissing them hard!"
+        },
+        {
+          "id": "p10",
+          "text": "CHIONIA. How absurd!"
+        },
+        {
+          "id": "p11",
+          "text": "IRENA. His face, his hands, his clothes! They are all as black as soot. He looks like an Ethiope."
+        },
+        {
+          "id": "p12",
+          "text": "AGAPE. I am glad. His body should turn black—to match his soul, which is possessed of a devil."
+        },
+        {
+          "id": "p13",
+          "text": "IRENA. Look! He is going now. Let us watch the soldiers and see what they do when he goes out."
+        }
+      ]
+    },
+    {
+      "title": "Scene V",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SOLDIERS. What’s this? Either one possessed by the devil, or the devil himself. Let’s be off!"
+        },
+        {
+          "id": "p1",
+          "text": "DULCITIUS. Soldiers, soldiers! Why do you hurry away? Stay, wait! Light me to my house with your torches."
+        },
+        {
+          "id": "p2",
+          "text": "SOLDIERS. The voice is our master’s voice, but the face is a devil’s. Come, let’s take to our heels! This devil means us no good."
+        },
+        {
+          "id": "p3",
+          "text": "DULCITIUS. I will hasten to the palace. I will tell the whole court how I have been insulted."
+        }
+      ]
+    },
+    {
+      "title": "Scene VI",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "DULCITIUS. Ushers, admit me at once. I have important business with the Emperor."
+        },
+        {
+          "id": "p1",
+          "text": "USHERS. Who is this fearsome, horrid monster? Coming here in these filthy rags! Come, let us beat him and throw him down the steps. Stop him from coming further."
+        },
+        {
+          "id": "p2",
+          "text": "DULCITIUS. Ye gods, what has happened to me? Am I not dressed in my best? Am I not clean and fine in my person? And yet everyone who meets me expresses disgust at the sight of me and treats me as if I were some foul monster! I will go to my wife. She will tell me the truth. But here she comes. Her looks are wild, her hair unbound, and all her household follow her weeping."
+        }
+      ]
+    },
+    {
+      "title": "Scene VII",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "WIFE OF DULCITIUS. My lord, my lord, what evil has come on you? Have you lost your reason, Dulcitius? Have the Christ-worshippers put a spell on you?"
+        },
+        {
+          "id": "p1",
+          "text": "DULCITIUS. Now at last I know! Those artful women have made an ass of me!"
+        },
+        {
+          "id": "p2",
+          "text": "WIFE OF DULCITIUS. What troubled me most, and made my heart ache, was that you should not know there was anything amiss with you."
+        },
+        {
+          "id": "p3",
+          "text": "DULCITIUS. Those impudent wenches shall be stripped and exposed naked in public. They shall have a taste of the outrage to which I have been subjected!"
+        }
+      ]
+    },
+    {
+      "title": "Scene VIII",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SOLDIERS. Here we are sweating like pigs and what’s the use? Their clothes cling to their bodies like their own skin. What’s more, our chief, who ordered us to strip them, sits there snoring, and there’s no way of waking him. We will go to the Emperor and tell him all that has passed."
+        }
+      ]
+    },
+    {
+      "title": "Scene IX",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "DIOCLETIAN. I grieve to hear of the outrageous way in which the Governor Dulcitius has been insulted and hoaxed! But these girls shall not boast of having blasphemed our gods with impunity, or of having made a mock of those who worship them. I will entrust the execution of my vengeance to Count Sisinnius."
+        }
+      ]
+    },
+    {
+      "title": "Scene X",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SISINNIUS. Soldiers, where are these impudent hussies who are to be put to the torture?"
+        },
+        {
+          "id": "p1",
+          "text": "SOLDIERS. In there."
+        },
+        {
+          "id": "p2",
+          "text": "SISINNIUS. Keep Irena back, and bring the others here."
+        },
+        {
+          "id": "p3",
+          "text": "SOLDIERS. Why is one to be treated differently?"
+        },
+        {
+          "id": "p4",
+          "text": "SISINNIUS. She is young, and besides she may be more easily influenced when not intimidated by her sisters."
+        },
+        {
+          "id": "p5",
+          "text": "SOLDIERS. That may be so."
+        }
+      ]
+    },
+    {
+      "title": "Scene XI",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SOLDIERS. We have brought the girls you asked for."
+        },
+        {
+          "id": "p1",
+          "text": "SISINNIUS. Agape, and you, Chionia, take my advice."
+        },
+        {
+          "id": "p2",
+          "text": "AGAPE. And if we do, what then?"
+        },
+        {
+          "id": "p3",
+          "text": "SISINNIUS. You will sacrifice to the gods."
+        },
+        {
+          "id": "p4",
+          "text": "AGAPE. We offer a perpetual sacrifice of praise to the true God, the eternal Father, to His Son, co-eternal, and to the Holy Ghost."
+        },
+        {
+          "id": "p5",
+          "text": "SISINNIUS. I do not speak of that sacrifice. That is prohibited on pain of the most severe penalties."
+        },
+        {
+          "id": "p6",
+          "text": "AGAPE. You have no power over us, and can never compel us to sacrifice to demons."
+        },
+        {
+          "id": "p7",
+          "text": "SISINNIUS. Do not be obstinate. Sacrifice to the gods, or by order of the Emperor Diocletian I must put you to death."
+        },
+        {
+          "id": "p8",
+          "text": "CHIONIA. Your Emperor has ordered you to put us to death, and you must obey, as we scorn his decree. If you were to spare us out of pity, you also would die."
+        },
+        {
+          "id": "p9",
+          "text": "SISINNIUS. Come, soldiers! Seize these blasphemers and fling them alive into the flames."
+        },
+        {
+          "id": "p10",
+          "text": "SOLDIERS. We will build a pyre at once. The fierceness of the fire will soon put an end to their insolence."
+        },
+        {
+          "id": "p11",
+          "text": "AGAPE. O Lord, we know Thy power! It would not be anything strange or new if the fire forgot its nature and obeyed Thee. But we are weary of this world, and we implore Thee to break the bonds that chain our souls, and to let our bodies be consumed that we may rejoice with Thee in heaven."
+        },
+        {
+          "id": "p12",
+          "text": "SOLDIERS. O wonderful, most wonderful! Their spirits have left their bodies, but there is no sign of any hurt. Neither their hair, nor their garments, much less their bodies, have been touched by the flames!"
+        },
+        {
+          "id": "p13",
+          "text": "SISINNIUS. Bring Irena here."
+        },
+        {
+          "id": "p14",
+          "text": "SOLDIERS. There she is."
+        }
+      ]
+    },
+    {
+      "title": "Scene XII",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SISINNIUS. Irena, take warning from the fate of your sisters, and tremble, for if you follow their example you will perish."
+        },
+        {
+          "id": "p1",
+          "text": "IRENA. I long to follow their example, and to die, that I may share their eternal joy."
+        },
+        {
+          "id": "p2",
+          "text": "SISINNIUS. Yield, yield!"
+        },
+        {
+          "id": "p3",
+          "text": "IRENA. I will yield to no man who persuades me to sin."
+        },
+        {
+          "id": "p4",
+          "text": "SISINNIUS. If you persist in your refusal, I shall not grant you a swift death. I shall eke it out and every day I shall increase and renew your torments."
+        },
+        {
+          "id": "p5",
+          "text": "IRENA. The greater my pain, the greater my glory!"
+        },
+        {
+          "id": "p6",
+          "text": "SISINNIUS. You are not afraid of being tortured, I know, but I can use another means that will be abhorrent to you."
+        },
+        {
+          "id": "p7",
+          "text": "IRENA. By Christ’s help I shall escape from all you can devise against me."
+        },
+        {
+          "id": "p8",
+          "text": "SISINNIUS. I can send you to a house of ill-fame, where your body will be abominably defiled."
+        },
+        {
+          "id": "p9",
+          "text": "IRENA. Better far that my body should suffer outrage than my soul."
+        },
+        {
+          "id": "p10",
+          "text": "SISINNIUS. When you are dishonoured and forced to live among harlots, you can no longer be numbered among the virgins."
+        },
+        {
+          "id": "p11",
+          "text": "IRENA. The wage of sin is death; the wage of suffering a crown. If the soul does not consent, there is not guilt."
+        },
+        {
+          "id": "p12",
+          "text": "SISINNIUS. In vain I try to spare her, and show pity to her youth!"
+        },
+        {
+          "id": "p13",
+          "text": "SOLDIERS. We could have told you as much. She is not to be frightened, and nothing can make her worship the gods."
+        },
+        {
+          "id": "p14",
+          "text": "SISINNIUS. I will show her no more mercy."
+        },
+        {
+          "id": "p15",
+          "text": "SOLDIERS. That is the only way to deal with her."
+        },
+        {
+          "id": "p16",
+          "text": "SISINNIUS. Have no pity. Be rough with her, and drag her to the lowest brothel you can find."
+        },
+        {
+          "id": "p17",
+          "text": "IRENA. They will never take me there."
+        },
+        {
+          "id": "p18",
+          "text": "SISINNIUS. Indeed! What can prevent them?"
+        },
+        {
+          "id": "p19",
+          "text": "IRENA. The power that rules the world."
+        },
+        {
+          "id": "p20",
+          "text": "SISINNIUS. We shall see."
+        },
+        {
+          "id": "p21",
+          "text": "IRENA. Yes! Sooner than you will like!"
+        },
+        {
+          "id": "p22",
+          "text": "SISINNIUS. Soldiers, do not let the absurd prophecies of this woman interfere with your duty."
+        },
+        {
+          "id": "p23",
+          "text": "SOLDIERS. We are not likely to be frightened by a slip of a girl! We will carry out your orders at once."
+        }
+      ]
+    },
+    {
+      "title": "Scene XIII",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SISINNIUS. Who are these men hurrying towards us? They cannot be the soldiers who took away Irena. Yet they resemble them. Yes, these are the men! Why have you returned so suddenly? Why are you panting for breath?"
+        },
+        {
+          "id": "p1",
+          "text": "SOLDIERS. We ran back to find you."
+        },
+        {
+          "id": "p2",
+          "text": "SISINNIUS. Where is the girl?"
+        },
+        {
+          "id": "p3",
+          "text": "SOLDIERS. On the crest of the mountain."
+        },
+        {
+          "id": "p4",
+          "text": "SISINNIUS. What mountain?"
+        },
+        {
+          "id": "p5",
+          "text": "SOLDIERS. The mountain yonder, nearest this place."
+        },
+        {
+          "id": "p6",
+          "text": "SISINNIUS. O fools, madmen! Have you lost your senses?"
+        },
+        {
+          "id": "p7",
+          "text": "SOLDIERS. What’s the matter? Why do you look at us so threateningly, and speak with such anger?"
+        },
+        {
+          "id": "p8",
+          "text": "SISINNIUS. May the gods crush you with their thunder!"
+        },
+        {
+          "id": "p9",
+          "text": "SOLDIERS. What have we done? How have we offended? We have only obeyed your orders."
+        },
+        {
+          "id": "p10",
+          "text": "SISINNIUS. Fools! Did I not tell you to take this rebellious girl to a brothel?"
+        },
+        {
+          "id": "p11",
+          "text": "SOLDIERS. That is so, but while we were on the way up came two young strangers and told us you had sent them to take Irena to the summit of the mountain."
+        },
+        {
+          "id": "p12",
+          "text": "SISINNIUS. I learn this for the first time from you."
+        },
+        {
+          "id": "p13",
+          "text": "SOLDIERS. So we see."
+        },
+        {
+          "id": "p14",
+          "text": "SISINNIUS. What were these strangers like?"
+        },
+        {
+          "id": "p15",
+          "text": "SOLDIERS. They were gorgeously dressed and looked like people of rank."
+        },
+        {
+          "id": "p16",
+          "text": "SISINNIUS. Did you not follow them?"
+        },
+        {
+          "id": "p17",
+          "text": "SOLDIERS. Yes, we followed them."
+        },
+        {
+          "id": "p18",
+          "text": "SISINNIUS. What did they do?"
+        },
+        {
+          "id": "p19",
+          "text": "SOLDIERS. They placed themselves one on each side of Irena, and told us to hasten and tell you what we had seen."
+        },
+        {
+          "id": "p20",
+          "text": "SISINNIUS. Then there is nothing to do but for me to mount my horse and ride to the mountain to discover who has dared to play us this trick."
+        },
+        {
+          "id": "p21",
+          "text": "SOLDIERS. We will come too."
+        }
+      ]
+    },
+    {
+      "title": "Scene XIV",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "SISINNIUS. What has happened to me? These Christians have bewitched me. I wander blindly round this hill, and when I stumble on a path I can neither follow it nor return upon my steps."
+        },
+        {
+          "id": "p1",
+          "text": "SOLDIERS. We are all the sport of some strange enchantment. We are exhausted. If you let this madwoman live an hour longer it will be the death of us all."
+        },
+        {
+          "id": "p2",
+          "text": "SISINNIUS. Take a bow one of you, bend it as far as you can, and loose a shaft that shall pierce this devilish witch."
+        },
+        {
+          "id": "p3",
+          "text": "SOLDIERS. That’s the way!"
+        },
+        {
+          "id": "p4",
+          "text": "IRENA. You wretched Sisinnius! Do you not blush for your shameful defeat? Are you not ashamed that you could not overcome the resolution of a little child without resorting to force of arms?"
+        },
+        {
+          "id": "p5",
+          "text": "SISINNIUS. I accept the shame gladly, since now I am sure of your death."
+        },
+        {
+          "id": "p6",
+          "text": "IRENA. To me my death means joy, but to you calamity. For your cruelty you will be damned in Tartarus. But I shall receive the martyr’s palm, and, adorned with the crown of virginity, I shall enter the azure palace of the Eternal King, to Whom be glory and honour forever and ever!"
+        }
+      ]
+    }
+  ]
+}

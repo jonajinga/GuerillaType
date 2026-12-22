@@ -1,0 +1,34 @@
+        {#- The mode, by name (release 182; art/more-modes/plan.md,
+            decision 5, board C). Since release 193 (the owner's answer A
+            of November 28, 2026) it is the bar's first button for every
+            test and mode on a computer, as it is the sheet's first row on
+            a phone (release 187): it names the test ("Time") and opens the
+            list of every mode under it, the tests first, then More modes'
+            groups (src/_data/modePanel.js), in two columns of one-line
+            rows with a check on the current one. The arrows move, Enter
+            or a press chooses and closes, Escape closes and returns to
+            the button. Then come the mode's own choices. In the phone's
+            sheet the row opens the sheet's Mode page (mode-sheet.njk).
+            practice-boot.js (the mode bar section) names the mode and
+            opens and closes the list; the inline script under the stage
+            names it before the first paint. Adaptive and letters have no
+            row (release 192): at their addresses the button names them
+            and checks none. -#}
+        <div class="mode-bar__group mode-pick" data-group="pick" data-for="time words quote dialogue dictionary zen adaptive letters seq quiz puzzle">
+          <button type="button" class="mode-bar__opt mode-pick__btn" id="tt-mode-pick" aria-expanded="false" aria-controls="tt-mode-panel" aria-label="Mode: Time. Every mode"><span class="mode-pick__label">Mode</span><span class="mode-pick__name" id="tt-mode-pick-name">Time</span>{% inlineSvg "chevron-down" %}</button>
+          <div class="mode-pick__panel" id="tt-mode-panel" role="group" aria-label="Every mode" hidden>
+            <div class="mode-pick__groups">
+              {%- for g in modePanel.groups %}
+              <section class="mode-pick__group" aria-labelledby="tt-mode-panel-{{ g.id }}">
+                <h3 class="mode-pick__title" id="tt-mode-panel-{{ g.id }}">{{ g.title }}</h3>
+                <ul class="mode-pick__rows">
+                  {%- for r in g.rows %}
+                  <li><a class="mode-pick__row" href="{{ r.href }}" data-mode-row="{{ r.id }}"{% if g.id == "tests" %} data-test{% endif %}{% if r.practice %} data-practice{% endif %}{% if loop.first and g.id == "tests" %} aria-current="true"{% endif %}><span class="mode-pick__rowname">{{ r.name }}</span>{% inlineSvg "check" %}</a></li>
+                  {%- endfor %}
+                </ul>
+              </section>
+              {%- endfor %}
+            </div>
+            <p class="mode-pick__foot"><a href="/modes/">Every mode, as a list</a></p>
+          </div>
+        </div>

@@ -1,0 +1,70 @@
+---
+layout: layouts/base.njk
+title: "Every mode"
+description: "Short runs with a twist, each opening in the typing test: proverbs, riddles, Morse code, mental math, quizzes, pi and other endless runs, counting, sprints, a spelling bee, and a word chain."
+---
+{# More modes as one grouped list (release 185; art/more-modes/plan.md,
+   decisions 2 to 4, approved by the owner on 24 November 2026, board
+   A). Seven groups from src/_data/modeGroups.js, each row a Lucide
+   icon, the mode's name, and a count from the data or, on this device,
+   your best, written by pages/modes-list.js. A row opens its mode in
+   the typing test at once, with your last choices: no form and no
+   sheet sits on this page, as a mode's choices live beside the test.
+   Each group folds, a native <details> as Endurance's longer runs are,
+   and every group is closed, so the page opens as seven lines and
+   stays within the calm ceilings of /modes/ (the owner, 24 November
+   2026, answer A2: keep them). A group opens with a press, with its
+   name in the address, or with a row's id. On a computer the groups
+   sit in two columns, the first four in the first.
+
+   The i box (release 226; plans/quiet.md, "The quiet pass", the
+   owner's decision of November 30, 2026): the line under the title and
+   the line under each row moved into the one window the title's
+   information button opens. It holds the guide's opening for More
+   modes, which says what the line under the title said, and then each
+   group's name with each mode's name and its line (modeGroups.js, line), so nothing is lost. A name
+   on a row wraps; nothing is cut. #}
+{%- macro group(g) %}
+      <section class="glist__group" id="{{ g.id }}" aria-labelledby="modes-{{ g.id }}-title">
+        <details class="modes-fold" id="modes-fold-{{ g.id }}">
+          <summary class="glist__row"><h2 class="glist__label" id="modes-{{ g.id }}-title">{{ g.title }}</h2><span class="glist__value">{{ g.rows.length }} modes</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+          <ul class="glist__rows">
+            {%- for r in g.rows %}
+            <li><a class="glist__row" id="modes-{{ r.id }}" href="{{ r.href }}"><span class="glist__icon">{% inlineSvg r.icon %}</span><span class="glist__label">{{ r.name }}</span>
+              {%- if r.count %}<span class="glist__value">{{ r.count | num }}<span class="visually-hidden"> {{ r.unit }}</span></span>
+              {%- elif r.seq %}<span class="glist__value" data-mode-best="{{ r.seq }}"></span>
+              {%- endif %}<span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+            {%- endfor %}
+          </ul>
+          {%- if g.footnote %}
+          <p class="glist__footnote">{{ g.footnote }}</p>
+          {%- endif %}
+        </details>
+      </section>
+{%- endmacro %}
+{% import "partials/apple.njk" as apple %}
+<div class="section-page modes-page">
+  {{ apple.title("Every mode", { back: "Practice", backHref: "/menu/practice/", info: { label: "About these modes", guide: "more-modes", opens: "modes-about" } }) }}
+  <div class="modes-list">
+    <div class="glist">
+      {%- for g in modeGroups.slice(0, 4) %}{{ group(g) }}{% endfor %}
+    </div>
+    <div class="glist">
+      {%- for g in modeGroups.slice(4) %}{{ group(g) }}{% endfor %}
+    </div>
+  </div>
+</div>
+{% infoSheet "modes-about", "About these modes", "more-modes" %}
+<p><span data-guide-opening="more-modes"></span></p>
+{%- for g in modeGroups %}
+<section class="modes-about__group" aria-labelledby="modes-about-{{ g.id }}">
+  <h3 class="modes-about__title" id="modes-about-{{ g.id }}">{{ g.title }}</h3>
+  <dl class="modes-about__list">
+    {%- for r in g.rows %}
+    <div class="modes-about__item"><dt>{{ r.name }}</dt><dd>{{ r.line }}</dd></div>
+    {%- endfor %}
+  </dl>
+</section>
+{%- endfor %}
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/modes-list.js?v={{ cssVersion }}"></script>

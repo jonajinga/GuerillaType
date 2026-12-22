@@ -1,0 +1,101 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Race",
+  description: "Race other people live on GuerillaType, a free, all-in-one typing site: the same text, at the same time, with every cursor in view.",
+  pageSlug: "race",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on, as /d/ is: without them the build
+     has no live races and no page that mentions them, and /race/ is the
+     site's 404. In the collections, so the sitemap lists it with
+     accounts; without them it has no address, and the sitemap skips it
+     (the search audit, December 16, 2026). */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/race/" : false),
+  },
+}
+---
+{#- The Race page (release 537; plans/races-more.md, change 1): the one
+    place that says what a live race is and starts one. Signed in, Make a
+    race opens the Duel sheet with Live on (social/duel-sheet.js), so a
+    race is made the one way the site makes them. Anyone, signed in or
+    not, can enter a race's code or link and Join, which goes to its
+    page, /d/<code>: the lobby while its room is open, the duel or its
+    replay after. Signed in, Online now (release 539) lists the people on
+    the site now, with Race beside each who may be asked. One quiet line says how many races began today and
+    offers Watch while a race open to watching is under way (GET
+    /live/today), and is left out when there is nothing to say. Online
+    now, Race now, open races and the daily race join this page in later
+    releases; Races to watch joined it in release 546. pages/race-page.js. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page od-page race-page" id="race-root">
+  {{ apple.title("Race", {
+    back: "Compete", backHref: "/menu/compete/", id: "race-title", tabindex: true,
+    lede: "Type the same text as other people, at the same time, and watch each cursor move.",
+    more: [
+      "Typing stops at a mistake until you fix it with Backspace, so every run ends with every letter right."
+    ],
+    terms: [
+      ["Race now", "Races you against people near your speed, starting within 10 seconds. A seat nobody takes goes to a recording of someone's earlier run."],
+      ["Make a race", "Start a race of your own, then share its link or ask friends to join. You need an account."],
+      ["Have a code?", "Enter a code or link someone sent you, and press Join. You don't need to sign in."],
+      ["The daily race", "A race on the day's Daily text, at the same time every day. Its lobby opens 10 minutes before."],
+      ["Open races", "Races waiting for one more racer. To keep your own off this list, turn off Make my races open in Settings, under Privacy."],
+      ["Races to watch", "Replays of races from the last seven days. To keep others from watching yours, turn off Let others watch my races in Settings, under Privacy."],
+      ["Online now", "People on the site right now. To stay off this list, turn off Show me as online in Settings, under Privacy."]
+    ],
+    info: { label: "How races work", guide: "live-duels" }
+  }) }}
+  <div class="invite-page__actions" id="race-actions" hidden>
+    <button type="button" class="btn btn--primary" id="race-now">Race now</button>
+    <button type="button" class="btn" id="race-make">Make a race</button>
+  </div>
+  <p class="glist__footnote" id="race-now-status" role="status"></p>
+  <p class="glist__footnote race-quiet" id="race-quiet" hidden><span id="race-quiet-text"></span> <a id="race-watch" href="/practice/" hidden>Watch</a></p>
+  <form class="glist race-code" id="race-code-form" novalidate>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-code-h"><label for="race-code">Have a code?</label></h2>
+      <div class="race-code__line">
+        <input class="race-code__input" type="text" id="race-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true" aria-describedby="race-code-status">
+        <button type="submit" class="btn" id="race-join">Join</button>
+      </div>
+      <p class="glist__footnote" id="race-code-status" role="status"></p>
+    </div>
+  </form>
+  {#- The daily race (release 542): one row, drawn by pages/race-page.js
+      from GET /live/daily, left out when the service does not answer. -#}
+  <div class="glist race-daily" id="race-daily" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-daily-h">The daily race</h2>
+      <ul class="glist__rows" aria-labelledby="race-daily-h">
+        <li class="glist__row race-daily__row"><span class="glist__label"><span id="race-daily-when"></span><span class="glist__sub" id="race-daily-sub">Today's Daily, 50 words</span></span><a class="btn" id="race-daily-go" href="/race/" hidden></a></li>
+      </ul>
+    </div>
+  </div>
+  {#- Open races (release 549): signed in, live races waiting in their
+      lobby with a seat free, drawn by pages/race-page.js from GET
+      /live/open and left out when there are none. -#}
+  <div class="glist race-open" id="race-open" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-open-h">Open races</h2>
+      <ul class="glist__rows plist" id="race-open-list" aria-labelledby="race-open-h"></ul>
+    </div>
+  </div>
+  {#- Races to watch (release 546): signed in, up to ten races of the last
+      seven days that were open to watching, drawn by pages/race-page.js
+      from GET /live/recent and left out when there are none. Each opens
+      the race's replay, where Race this is. -#}
+  <div class="glist race-recent" id="race-recent" hidden>
+    <div class="glist__group">
+      <h2 class="glist__title" id="race-recent-h">Races to watch</h2>
+      <ul class="glist__rows plist" id="race-recent-list" aria-labelledby="race-recent-h"></ul>
+    </div>
+  </div>
+  {#- Online now (release 539): signed in, drawn by social/online-now.js. -#}
+  <div id="race-online-host"></div>
+  <div id="race-signin" hidden>
+    <a class="btn od-signin-btn" href="/you/account/">Sign in</a>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/race-page.js?v={{ cssVersion }}"></script>

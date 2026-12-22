@@ -1,0 +1,141 @@
+---
+layout: layouts/base.njk
+title: "Your texts"
+description: "Type your own texts: paste a chapter, or add a Word, EPUB, PDF, Markdown or plain-text file. Whole books work, read by chapter or in short parts, and they stay in this browser."
+permalink: /texts/
+---
+{#- Your texts (plans/your-texts.md, release 3): the page opens on your
+    texts, with the text you were in on top and one button to go on. The
+    page was /custom/. Adding a text is its own page, /texts/add/
+    (src/texts-add.njk). The file keeps its old name, which the page's
+    script and styles are named for. -#}
+<header class="page-title ap-title">
+  <a class="page-title__back" href="/menu/practice/">{% inlineSvg "chevron-left" %}<span>Practice</span></a>
+  <h1 class="page-title__heading">Your texts</h1>
+  <div class="page-title__actions">
+    <a class="info-btn" href="/guide/your-texts/" aria-label="About your texts">{% inlineSvg "info" %}</a>
+  </div>
+</header>
+
+{#- Two views of one page, one at a time: the texts, and the word lists.
+    The address says which (#word-lists); pages/custom-boot.js shows one
+    and hides the other. -#}
+<div class="seg texts-views" id="texts-views" role="radiogroup" aria-label="Show">
+  <label class="seg__opt"><input type="radio" name="texts-view" value="texts" checked><span>Texts</span></label>
+  <label class="seg__opt"><input type="radio" name="texts-view" value="word-lists"><span>Word lists</span></label>
+</div>
+
+<div class="texts-view" id="view-texts">
+  {#- After a text is removed (release 488): one message with Undo, drawn
+      by the script, that stays until the next action. The region is here
+      from the start and empty, so what is put in it is read aloud. -#}
+  <div class="removed-note-host" id="removed-note" role="status" aria-live="polite"></div>
+
+  {#- One line of controls. Export all (release 481) is shown when there
+      is a text to save; Add reads its file back. -#}
+  <div class="texts-bar" id="texts-bar">
+    {#- Search and the order (release 7), drawn by the script from four
+        texts on, and the folder once there is one; the pop-ups are put
+        in front of Add. -#}
+    <div class="texts-find" id="texts-find" role="search" hidden>
+      <label class="visually-hidden" for="texts-search">Search your texts</label>
+      {% inlineSvg "search" %}
+      <input class="texts-find__field" id="texts-search" type="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <a class="btn btn--primary texts-bar__add" id="texts-add" href="/texts/add/">{% inlineSvg "plus" %}Add</a>
+    <button type="button" class="btn texts-bar__export" id="export-all" hidden>{% inlineSvg "download" %}Export all</button>
+  </div>
+
+  {#- What a search or a folder found, said politely, with a way to clear
+      the search; and the small field that renames a folder. -#}
+  <div class="texts-found-row" id="texts-found-row">
+    <p class="texts-found" id="texts-found" role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn--small texts-found__clear" id="texts-clear" hidden>Clear search</button>
+  </div>
+  <div class="tp-panel tp-panel--row texts-folder-rename" id="folder-rename" hidden>
+    <label class="visually-hidden" for="folder-rename-field" id="folder-rename-label">New name for the folder</label>
+    <input class="tp-panel__field" id="folder-rename-field" type="text" maxlength="40" autocomplete="off">
+    <button class="btn btn--small btn--primary" type="button" id="folder-rename-save">Save</button>
+    <button class="btn btn--small" type="button" id="folder-rename-cancel">Cancel</button>
+  </div>
+
+  {#- The text typed most recently, with one button to go on. Drawn by
+      the script; hidden until a text has been typed. -#}
+  <section class="left-off" id="left-off" aria-labelledby="left-off-label" hidden>
+    <h2 class="left-off__label" id="left-off-label">Where you left off</h2>
+    <p class="left-off__title" id="left-off-title"><a class="left-off__titlelink" id="left-off-title-link" href="/texts/"></a></p>
+    <div class="left-off__bar" id="left-off-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <div class="left-off__row">
+      <p class="left-off__line" id="left-off-line"></p>
+      <a class="btn btn--primary left-off__go" id="left-off-go" href="/texts/">Continue</a>
+    </div>
+  </section>
+
+  <h2 class="visually-hidden" id="saved-list-title">All texts</h2>
+  <div id="saved-list" class="saved-list"></div>
+
+  {#- Shown only while a text is removed and can be put back. -#}
+  <p class="removed-link" id="removed-link-row" hidden><a href="/texts/#removed" id="removed-link">Removed texts</a></p>
+</div>
+
+{#- Removed texts (release 488): each can be put back or deleted for good.
+    The address is /texts/#removed; pages/custom-boot.js shows it. -#}
+<section class="texts-view removed-view" id="view-removed" aria-labelledby="removed-title" hidden>
+  <p class="removed-back"><a id="removed-back" href="/texts/">{% inlineSvg "chevron-left" %}<span>Your texts</span></a></p>
+  <h2 class="removed-title" id="removed-title" tabindex="-1">Removed texts</h2>
+  <p class="removed-lead" id="removed-lead"></p>
+  <div class="saved-list" id="removed-list"></div>
+</section>
+
+{#- Your word lists (engine/own-lists.js; pages/word-lists-ui.js; the
+    owner's request of 9 November 2026): words or phrases typed at
+    random in a time or word test, chosen from the practice page's Word
+    list menu. Kept in this browser, like the texts. The other view of
+    the page, shown one at a time with the texts (pages/custom-boot.js). -#}
+<section class="word-lists" id="word-lists" aria-labelledby="word-lists-title" hidden>
+  <div class="word-lists__head">
+    <h2 id="word-lists-title">Your word lists</h2>
+    <a class="info-btn" href="/guide/your-word-lists/" aria-label="About your word lists">{% inlineSvg "info" %}</a>
+  </div>
+  <form class="word-lists__form" id="wl-form" novalidate>
+    <h3 class="word-lists__heading" id="wl-form-title">Make a word list</h3>
+    <div class="field">
+      <label for="wl-name">Name</label>
+      <input type="text" id="wl-name" maxlength="60" autocomplete="off" placeholder="For example, Spanish verbs">
+    </div>
+    <div class="field">
+      <label for="wl-words">Words or phrases</label>
+      <textarea id="wl-words" class="word-lists__box" spellcheck="false" aria-describedby="wl-words-hint wl-count"></textarea>
+      <span class="field__hint" id="wl-words-hint">To keep a phrase together, give it a line of its own or put a | between phrases, and say which below.</span>
+      <span class="field__hint" id="wl-count" aria-live="polite"></span>
+    </div>
+    <div class="word-lists__row">
+      <button type="button" class="btn btn--small" id="wl-file-btn">{% inlineSvg "file-plus" %}Add a text file</button>
+      <input class="uploader__file" id="wl-file" type="file" tabindex="-1" aria-hidden="true" accept=".txt,.text,.csv,.tsv,.md,text/plain,text/csv,text/markdown">
+    </div>
+    <div class="word-lists__choices">
+      <div class="field">
+        <label for="wl-split">What stays together</label>
+        <select id="wl-split">
+          <option value="words">Nothing: each word on its own</option>
+          <option value="lines">Each line</option>
+          <option value="pipe">The words between | signs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="wl-order">Order in a test</label>
+        <select id="wl-order">
+          <option value="shuffle">Shuffled: each once, then shuffled again</option>
+          <option value="random">Random: any of them at any time</option>
+          <option value="order">In order: as written, from the start</option>
+        </select>
+      </div>
+    </div>
+    <p class="word-lists__error" id="wl-error" role="alert" hidden></p>
+    <div class="custom-form__row">
+      <button type="submit" class="btn btn--primary" id="wl-save">Save word list</button>
+      <button type="button" class="btn" id="wl-cancel" hidden>Cancel</button>
+    </div>
+  </form>
+  <div class="word-lists__saved" id="wl-saved" aria-live="polite"></div>
+</section>

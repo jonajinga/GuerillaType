@@ -1,0 +1,225 @@
+/* ---- Test modifiers (engine/modifiers.js, pages/practice-mods.js) ----
+   The view a modifier asks for, drawn from data-mods on the text. Every
+   rule here keeps each letter's and each line's room, so the renderer's
+   positions stay good and no keystroke pays for a modifier: words are
+   hidden with visibility or opacity, and a mirrored or upside-down text
+   is a transform on the text box, which the renderer measures without
+   (tt-text--measuring, renderer.js _measure). The words the rules name
+   are the renderer's own marks: .tt-word--current, the word the cursor
+   is in, and .tt-word--past, a word it has left.
+
+   Motion: words that fade, and the words Memory hides, go over a short
+   fade; with reduced motion they go at once. The motion modifiers move
+   the text only when chosen, and never with reduced motion. Nothing
+   flashes or strobes. */
+
+/* Mirrored, upside down, or both: the text and its cursor together. */
+.tt-text[data-mods~="mirror"]{transform:scaleX(-1)}
+.tt-text[data-mods~="upsideDown"]{transform:scaleY(-1)}
+.tt-text[data-mods~="mirror"][data-mods~="upsideDown"]{transform:scale(-1, -1)}
+.tt-text.tt-text--measuring{transform:none !important}
+
+/* Words fade: a word fades away once the cursor has left it. */
+.tt-text[data-mods~="fade"] .tt-word{transition:opacity .6s var(--ease)}
+.tt-text[data-mods~="fade"] .tt-word--past{opacity:0}
+
+/* Next words hidden: nothing after the word you are on, but as many
+   words as chosen (data-ahead, 0 to 3). */
+.tt-text[data-mods~="hideAhead"] .tt-word--current ~ .tt-word{visibility:hidden}
+.tt-text[data-mods~="hideAhead"]:is([data-ahead="1"], [data-ahead="2"], [data-ahead="3"]) .tt-word--current + .tt-word,
+.tt-text[data-mods~="hideAhead"]:is([data-ahead="2"], [data-ahead="3"]) .tt-word--current + .tt-word + .tt-word,
+.tt-text[data-mods~="hideAhead"][data-ahead="3"] .tt-word--current + .tt-word + .tt-word + .tt-word{visibility:visible}
+
+/* One word at a time: only the word you are on. */
+.tt-text[data-mods~="oneWord"] .tt-word:not(.tt-word--current){visibility:hidden}
+
+/* Read ahead: once the run has begun, the word you are on is hidden,
+   and as many after it as chosen (data-read, 1 to 3). */
+.tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"] .tt-word--current,
+.tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"]:is([data-read="2"], [data-read="3"]) .tt-word--current + .tt-word,
+.tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"][data-read="3"] .tt-word--current + .tt-word + .tt-word{visibility:hidden}
+
+/* Memory: the words show, then every word not yet typed hides. */
+.tt-text[data-mods~="memory"] .tt-word{transition:opacity .4s var(--ease)}
+.tt-text[data-mods~="memory"][data-memory="gone"] .tt-word:not(.tt-word--past){opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .tt-text[data-mods~="fade"] .tt-word,
+  .tt-text[data-mods~="memory"] .tt-word{transition:none}
+}
+
+/* Scan lines: faint lines over the text and a soft glow on its letters,
+   standing still. Nothing flickers. */
+.tt-text[data-mods~="scanLines"]{background-image:repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in oklab, var(--fg-0) 7%, transparent) 2px 3px);text-shadow:0 0 6px color-mix(in oklab, var(--accent) 45%, transparent)}
+
+/* Listen only: a word shows only as it is typed. The word's own box
+   keeps its room (visibility), and a typed letter shows again. */
+.tt-text[data-mods~="listenOnly"] .tt-char{visibility:hidden}
+.tt-text[data-mods~="listenOnly"] .tt-char--correct,
+.tt-text[data-mods~="listenOnly"] .tt-char--incorrect,
+.tt-text[data-mods~="listenOnly"] .tt-char--space{visibility:visible}
+
+/* No spaces and underscores for spaces: the space between words drawn
+   narrow, or as an underscore. The space is still there, for the
+   cursor and a screen reader. */
+.tt-text[data-mods~="noSpace"] .tt-char--space{font-size:.3em}
+.tt-text[data-mods~="underscores"] .tt-char--space::after{content:"_";position:absolute;left:0;right:0;text-align:center;color:var(--fg-2)}
+.tt-text[data-mods~="underscores"] .tt-char--space.tt-char--correct::after{color:var(--fg-1)}
+
+/* Release 111 (notes/modifiers.md, "Added for release 111").
+
+   Letters in reverse and shuffled letters: a word becomes a row of
+   flex items, and its letters are drawn in a new order with `order`.
+   Only the drawing moves: the letters stay in the page in their own
+   order, for the engine and a screen reader, and the renderer measures
+   each letter where it is drawn, so the cursor goes to the letter to
+   type. The space after a word, and any letter typed past its end,
+   stay at its end. A word keeps its width, so no line moves. */
+.tt-text[data-mods][data-mods~="reversed"] .tt-word,
+.tt-text[data-mods][data-mods~="shuffled"] .tt-word{display:inline-flex}
+.tt-text[data-mods~="reversed"] .tt-word{flex-direction:row-reverse;justify-content:flex-end}
+.tt-text[data-mods~="reversed"] .tt-word > .tt-char.tt-char--space{order:-1}
+/* Shuffled: the first letter stays first; the next fifteen take the
+   places one of two fixed tables gives them, the second for every
+   other word, so a word looks the same each time it comes. A longer
+   word's later letters keep their order after them. */
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char{order:99}
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:first-child{order:1}
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(2){order:4}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(3){order:2}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(4){order:6}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(5){order:3}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(6){order:8}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(7){order:5}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(8){order:10}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(9){order:7}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(10){order:12}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(11){order:9}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(12){order:14}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(13){order:11}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(14){order:16}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(15){order:13}.tt-text[data-mods~="shuffled"] .tt-word > .tt-char:nth-child(16){order:15}
+.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(2){order:3}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(3){order:5}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(4){order:2}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(5){order:7}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(6){order:4}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(7){order:9}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(8){order:6}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(9){order:11}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(10){order:8}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(11){order:13}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(12){order:10}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(13){order:15}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(14){order:12}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(15){order:16}.tt-text[data-mods~="shuffled"] .tt-word:nth-child(even of .tt-word) > .tt-char:nth-child(16){order:14}
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char.tt-char--space,
+.tt-text[data-mods~="shuffled"] .tt-word > .tt-char.tt-char--extra{order:999 !important}
+
+/* Missing letters: one letter of most words, the second, the fourth or
+   the third in turn, is a blank line until it is typed. Its color
+   goes, so it keeps its room. */
+.tt-text[data-mods~="missing"] .tt-word:nth-child(3n+1 of .tt-word) > .tt-char:nth-child(2):not(.tt-char--space, .tt-char--correct, .tt-char--incorrect),
+.tt-text[data-mods~="missing"] .tt-word:nth-child(3n+2 of .tt-word) > .tt-char:nth-child(4):not(.tt-char--space, .tt-char--correct, .tt-char--incorrect),
+.tt-text[data-mods~="missing"] .tt-word:nth-child(3n of .tt-word) > .tt-char:nth-child(3):not(.tt-char--space, .tt-char--correct, .tt-char--incorrect){color:transparent;text-decoration:underline;text-decoration-color:var(--fg-2);text-decoration-thickness:2px;text-underline-offset:.2em}
+
+/* Every other word hidden: the second word, the fourth and so on, until
+   the cursor reaches it; then it stays. */
+.tt-text[data-mods~="everyOther"] .tt-word:nth-child(even of .tt-word):not(.tt-word--current, .tt-word--past){visibility:hidden}
+
+/* Blurred words ahead: every word after the one you are on, until you
+   reach it. A blur keeps each letter's room. */
+.tt-text[data-mods~="blurAhead"] .tt-word--current ~ .tt-word{filter:blur(.16em)}
+
+/* The motion modifiers (notes/modifiers.md): each moves only when it is
+   chosen, under the warning in its group, and none moves when the
+   device asks for reduced motion (below). The text box turns or moves
+   through rotate and translate, which keep the mirror's transform, and
+   the renderer measures it standing still (tt-text--measuring). */
+@keyframes gt-mod-sway{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
+@keyframes gt-mod-spin{to{rotate:360deg}}
+@keyframes gt-mod-shake{0%,100%{translate:0 0}25%{translate:-1.5px 1px}50%{translate:1.5px -1px}75%{translate:-1px -1px}}
+@keyframes gt-mod-letter{to{rotate:360deg}}
+@keyframes gt-mod-drift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes gt-mod-breathe{0%,100%{scale:1}50%{scale:1.035}}
+@keyframes gt-mod-wave{0%,100%{translate:0 0}50%{translate:0 -.14em}}
+.tt-text[data-mods~="sway"]{animation:gt-mod-sway 6s ease-in-out infinite}
+.tt-text[data-mods~="spin"]{animation:gt-mod-spin 30s linear infinite}
+.tt-text[data-mods~="shake"]{animation:gt-mod-shake .45s linear infinite}
+.tt-text[data-mods~="spinLetters"] .tt-char:not(.tt-char--space){display:inline-block}
+.tt-text[data-mods~="spinLetters"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){animation:gt-mod-letter 4s linear infinite}
+.tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n+2){animation-duration:5s;animation-direction:reverse}
+.tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n){animation-duration:6.5s}
+.tt-text[data-mods~="drift"]{background-image:linear-gradient(120deg, color-mix(in oklab, var(--accent) 14%, transparent), transparent 35%, color-mix(in oklab, var(--fg-0) 8%, transparent) 60%, transparent 80%, color-mix(in oklab, var(--accent) 12%, transparent));background-size:300% 300%;animation:gt-mod-drift 24s ease-in-out infinite;border-radius:var(--radius-sm)}
+/* Release 111: breathing text scales the text box (scale, which keeps
+   the other turns), and wavy letters lift each letter not typed yet,
+   each a little after the one before it. */
+.tt-text[data-mods~="breathe"]{animation:gt-mod-breathe 8s ease-in-out infinite}
+.tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space){display:inline-block}
+.tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){animation:gt-mod-wave 2.4s ease-in-out infinite}
+.tt-text[data-mods~="wave"] .tt-char:nth-child(4n+2){animation-delay:-.6s}
+.tt-text[data-mods~="wave"] .tt-char:nth-child(4n+3){animation-delay:-1.2s}
+.tt-text[data-mods~="wave"] .tt-char:nth-child(4n){animation-delay:-1.8s}
+.tt-text.tt-text--measuring,
+.tt-text.tt-text--measuring .tt-char{rotate:none !important;translate:none !important;scale:none !important;animation:none !important}
+@media (prefers-reduced-motion:reduce){
+  .tt-text[data-mods~="sway"], .tt-text[data-mods~="spin"], .tt-text[data-mods~="shake"], .tt-text[data-mods~="drift"], .tt-text[data-mods~="breathe"],
+  .tt-text[data-mods~="spinLetters"] .tt-char, .tt-text[data-mods~="wave"] .tt-char{animation:none !important;rotate:none;translate:none;scale:none}
+}
+:root[data-motion="off"] .tt-text[data-mods~="sway"],
+:root[data-motion="off"] .tt-text[data-mods~="spin"],
+:root[data-motion="off"] .tt-text[data-mods~="shake"],
+:root[data-motion="off"] .tt-text[data-mods~="drift"],
+:root[data-motion="off"] .tt-text[data-mods~="breathe"],
+:root[data-motion="off"] .tt-text[data-mods~="spinLetters"] .tt-char,
+:root[data-motion="off"] .tt-text[data-mods~="wave"] .tt-char{animation:none !important;rotate:none;translate:none;scale:none}
+
+/* The note under the text that names the modifiers. */
+.tt-caption .tt-mods-note{color:var(--fg-2)}
+
+/* ---- The control ----
+   A row of Options in the test bar, which names the modifiers on
+   (test-bar.css draws it; practice-mods.js, paintModsButton, fills it). */
+
+/* ---- The picker (partials/mods-picker.njk, pages/mods-picker.js) ----
+   One picker, in the Modifiers dialog beside a test and in Settings
+   under Typing test (plans/quiet.md, S6): a search field, the modifiers
+   that are on as quiet rows, and six groups that open in place, names only.
+   The look is the grouped list's (grouped-list.css): a tinted, rounded
+   surface, 44 px rows (48 on a touch screen), a hairline between them.
+   One column at every width: a group opens where it stands. */
+.mods{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}
+.mods__search{position:relative;display:flex;align-items:center;margin:0}
+.mods__search .icon{position:absolute;left:var(--space-3);width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.mods__search input{box-sizing:border-box;width:100%;height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 2.6rem;border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit}
+.mods__search input::placeholder{color:var(--fg-2)}
+.mods__search input:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* The modifiers that are on: quiet rows (grouped-list.css), each its
+   name and Turn off, on the same tinted surface as the groups. */
+.mods__on[hidden]{display:none}
+.mods__now,.mods__empty,.mods__note,.mods__footnote{margin:0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
+.mods__now,.mods__empty,.mods__note{padding:0 var(--space-4)}
+.mods__empty[hidden]{display:none}
+.mods__groups{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.mods__group{position:relative;margin:0;padding:0}
+.mods__group[data-miss]{display:none}
+.mods__head{margin:0;font:inherit}
+.mods__toggle{display:flex;align-items:center;gap:var(--space-2);width:100%;min-height:var(--tap-target);margin:0;padding:6px var(--space-3) 6px var(--space-4);border:0;border-radius:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
+.mods__group + .mods__group > .mods__head{border-top:1px solid var(--sep)}
+.mods__title{flex:1 1 auto;min-width:0}
+.mods__count{flex:none;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.mods__toggle .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.mods__toggle[aria-expanded="true"] .icon{transform:rotate(180deg)}
+.mods__toggle:focus-visible,.mods__name:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+/* Closed by the script (data-mods-ready): with scripts off every group is open. */
+.mods[data-mods-ready] .mods__group:not([data-open]) > .mods__panel{display:none}
+.mods__panel{padding:0 0 var(--space-2) var(--space-3)}
+.mods__rows{margin:0;padding:0;list-style:none}
+.mods .mods__row,.mods .mods__opt{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-3);min-height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 var(--space-3);border:0;border-top:1px solid var(--sep);background:none}
+.mods .mods__row[data-miss],.mods .mods__opt[hidden]{display:none}
+/* The name is a button that shows the one line; it fills the row up to
+   the switch, so the whole row is a target. */
+.mods__name{flex:1 1 0;align-self:stretch;min-width:0;min-height:var(--tap-target);margin:0;padding:6px 0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.mods .mods__row > .mods__switch{flex:none;margin:0 0 0 auto}
+.mods__desc,.mods__idle{flex:1 0 100%;margin:0;padding:0 3.5rem var(--space-2) 0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
+.mods__desc[hidden],.mods__idle[hidden]{display:none}
+.mods__idle{font-style:italic}
+.mods .mods__opt{padding-left:var(--space-5);border-top:0}
+.mods__opt-name{flex:1 1 auto;min-width:0;margin:0;color:var(--fg-1);font:inherit;font-size:var(--fs-200)}
+.mods__opt select{flex:0 1 auto;width:auto;min-width:4.75rem;max-width:100%;height:var(--tap-target);min-height:var(--tap-target);margin:0 0 0 auto;padding:0 .25rem 0 var(--space-2);border:0;border-radius:var(--radius-sm);background-color:transparent;justify-content:flex-end;color:var(--fg-1);font:inherit;cursor:pointer}
+.mods__opt select:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mods__footnote{padding:var(--space-2) var(--space-3) var(--space-1)}
+@media (pointer:coarse){
+  .mods__toggle,.mods__row,.mods__opt,.mods__name{min-height:var(--tap-row)}
+}
+/* A search shows every group that has a match, opened. */
+.mods[data-mods-ready][data-searching] .mods__group:not([data-miss]) > .mods__panel{display:block}
+.mods[data-searching] .mods__toggle{pointer-events:none}
+.mods[data-searching] .mods__toggle .icon{visibility:hidden}
+/* The search of Settings, and Show only changed, hide the rows that do
+   not match (data-settings-hidden, settings-page.js): the groups then
+   stand open, as for the picker's own search, and one with nothing left
+   goes. */
+.mods[data-mods-ready]:has([data-settings-hidden]) .mods__group:not([data-miss]) > .mods__panel{display:block}
+.mods:has([data-settings-hidden]) .mods__group:not(:has(.mods__row:not([data-settings-hidden]))){display:none}
+.mods:has([data-settings-hidden]) .mods__toggle .icon{visibility:hidden}
+/* In Settings a row may carry Reset (settings-page.js) and the dot of a
+   changed setting; neither moves the switch. */
+.mods .mods__row[data-changed]::before,.mods .mods__opt[data-changed]::before{content:none}
+.mods .mods__row > .settings-reset,.mods .mods__opt > .settings-reset{position:relative;top:auto;right:auto;flex:none;order:9;margin:0 0 0 var(--space-2)}
+.settings:not([data-changed-only]) .mods .settings-reset{display:none}
+.mods .mods__row[data-changed] > .mods__name::before,.mods .mods__opt[data-changed] > .mods__opt-name::before{content:"";display:inline-block;width:6px;height:6px;margin:0 .5em .15em 0;border-radius:50%;background:var(--fg-0);vertical-align:middle}

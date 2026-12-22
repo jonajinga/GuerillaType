@@ -1,0 +1,27 @@
+# A worktree may link node_modules from the main checkout; no trailing slash,
+# so the link is ignored as well as a real folder.
+node_modules
+_site
+_site/
+.cache/
+.DS_Store
+*.log
+.env
+.env.local
+.norvig-1m.txt
+
+# `npm run audit` writes 65 PNGs here. Untracked output from the project's
+# own gate should never be a trap that ends up in someone's commit.
+audit/
+
+# Wrangler dev state and local secrets for workers/api
+.wrangler/
+.dev.vars
+
+# Claude Code's agent worktrees: whole checkouts of this repository on
+# other branches, created and removed by the tool. Never commit them.
+.claude/worktrees/
+.tmp-dbg/
+.serve.pid
+# A gate's temporary copy of the Worker configuration (scripts/lib/gate-worker-config.mjs)
+workers/api/wrangler.gate-*.jsonc

@@ -1,0 +1,16 @@
+{# How long a text takes to read and to type (util/time-text.js; the
+   owner's request of 9 November 2026). The HTML gives the time at
+   40 wpm, true for a visitor with no runs; util/time-fill.js writes the
+   same line at the person's recent speed, and the time left from their
+   place where the page knows it. main.js loads it on any page that has
+   one of these.
+     {% import "partials/time.njk" as time %}
+     {{ time.line(book.charCount, book.wordCount, "book-details__meta") }}
+     {{ time.type(book.charCount) }}       a list row's "49 hr", its words
+                                           ("about 49 hours to type") for a
+                                           screen reader and, with the speed,
+                                           in a tooltip (the card rules of
+                                           9 December 2026) #}
+{% macro line(chars, words, cls, id) %}<p class="time-est{% if cls %} {{ cls }}{% endif %}"{% if id %} id="{{ id }}"{% endif %} data-time-est data-time-chars="{{ chars }}" data-time-words="{{ words }}">{{ chars | timeLine(words) | safe }}</p>{% endmacro %}
+{% macro type(chars) %}{{ chars | typeRow | safe }}{% endmacro %}
+{% macro basisText(wpm) %}Typing times use your recent speed, or <span data-speed-wpm="{{ wpm }}">{{ wpm }} wpm</span> until you have runs.{% endmacro %}

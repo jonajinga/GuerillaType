@@ -1,0 +1,17 @@
+{
+  "_about": [
+    "The dictionary's skip list (release 90, scripts/import-webster.mjs): entries of Webster's Revised Unabridged Dictionary (1913) held back by hand, by id, after reading them.",
+    "Since release 236 (the owner, November 30, 2026: \"None of those words concern me, add them all except the ones where the definition is broken in the file.\") it holds only the entries whose text the transcription broke; the 82 entries held back for their words are on the site, and HOLD_TERMS no longer holds back a definition.",
+    "skip: an entry's id (its headword, and -2, -3 for later entries of the same spelling) and why; every sense of it is left out. words: words kept out of the word lists drawn from the dictionary (Uncommon words, Long words, the field lists), and why; the lists keep their own rules."
+  ],
+  "skip": [
+    { "id": "devil", "why": "the transcription dropped a word" },
+    { "id": "gulf", "why": "a quotation runs into the definition" },
+    { "id": "intercourse", "why": "a quotation runs into the definition" }
+  ],
+  "words": [
+    { "word": "foreskin", "why": "anatomy of sex" },
+    { "word": "gaol", "why": "a British spelling" },
+    { "word": "whites", "why": "a discharge, under its old name" }
+  ]
+}

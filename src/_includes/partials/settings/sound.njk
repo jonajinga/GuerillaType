@@ -1,0 +1,80 @@
+{# ═══════════════════════════ Sound ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="sound" aria-labelledby="sound-title">
+<header class="settings-section__head">
+  <h2 id="sound-title" tabindex="-1">{{ settingsCopy.title("sound") | safe }}</h2>
+</header>
+
+  {{ row.group("sounds") }}
+    {#- Every sound off, and on again as it was (util/sound-switch.js):
+        the preference the Sound switch in the phone menu and in You's
+        panel changes. -#}
+    {{ row.toggle("pref-soundMuted") }}
+    {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
+    {% call row.select("pref-soundTheme", { describedby: "pref-soundTheme-credit-text" }) %}
+          {% for s in soundThemes %}{% if s.kind == "off" or s.kind == "keyboard" %}
+          <option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>
+          {% endif %}{% endfor %}
+          <optgroup label="Made in your browser">
+            {% for s in soundThemes %}{% if s.kind == "synth" %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endif %}{% endfor %}
+          </optgroup>
+          <optgroup label="Recorded">
+            {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endif %}{% endfor %}
+          </optgroup>
+    {% endcall %}
+    {# The credit for the recorded set that is chosen, one line ("Sound by
+       ..."), with its source and license in the i box beside it; or, when
+       its file could not be loaded, "Did not load. Playing Click." Filled
+       by settings-boot.js (release 296). #}
+    <p class="settings-note sound-credit" id="pref-soundTheme-credit" role="status" hidden><span id="pref-soundTheme-credit-text"></span><a class="info-btn info-btn--hang" id="pref-soundTheme-info" href="/guide/key-sounds/" data-opens="sound-rights" aria-haspopup="dialog" aria-label="About this sound's source and license" hidden>{% inlineSvg "info" %}</a></p>
+    <div class="settings__row glist__row" data-kind="custom">
+      <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
+      <button type="button" class="btn btn--small" id="sound-sample">{% inlineSvg "play" %}Play a sample</button>
+    </div>
+    {% call row.select("pref-errorSound") %}
+          {% for s in errorSounds %}
+          <option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>
+          {% endfor %}
+    {% endcall %}
+    {#- The quieter sound as a key comes up, with Your keyboard only
+        (settings-boot.js shows the row when that is the key sound). -#}
+    {{ row.toggle("pref-soundRelease", { row: 'id="pref-soundRelease-row" hidden' }) }}
+    {{ row.toggle("pref-errorSoundAlone") }}
+    {{ row.range("pref-soundVolume", { min: 0, max: 100, step: 5, value: 50 }) }}
+    {{ row.select("pref-timeWarning") }}
+    {{ row.toggle("pref-haptics") }}
+  {{ row.endgroup("sounds") }}
+
+  {#- The background sound (notes/reading-features-plan.md, part C; the
+      owner's answers of 7 November 2026). bg-sound-ui.js
+      (mountSettingsBg) saves these and plays the sound; the list is
+      generated from engine/bg-catalog.js (src/_data/bgSounds.js). -#}
+  {{ row.group("background-sound") }}
+    {% call row.select("pref-bgSound", { describedby: "bg-now" }) %}
+          <option value="off">{{ settingsCopy.choice("pref-bgSound", "off") | safe }}</option>
+          <optgroup label="Made in your browser">
+            {% for s in bgSounds.noise %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endfor %}
+          </optgroup>
+          {%- if bgSounds.loops.length %}
+          <optgroup label="Recorded">
+            {% for s in bgSounds.loops %}<option value="{{ s.id }}" data-bytes="{{ s.bytes }}">{{ s.name }}: {{ s.note }}</option>{% endfor %}
+          </optgroup>
+          {%- endif %}
+          {%- if bgSounds.music.length %}
+          <optgroup label="Music">
+            <option value="music">{{ settingsCopy.choice("pref-bgSound", "music") | safe }}</option>
+            {% for s in bgSounds.music %}<option value="{{ s.id }}" data-bytes="{{ s.bytes }}">{{ s.name }}, {{ s.artist }}</option>{% endfor %}
+          </optgroup>
+          {%- endif %}
+    {% endcall %}
+    {# What plays and who made it, with a link to the source. Filled by bg-sound-ui.js. #}
+    <p class="settings-note sound-credit" id="bg-now" hidden></p>
+    <div class="settings__row glist__row bg-controls" data-kind="custom" data-bg-control>
+      <button type="button" class="btn btn--small" id="bg-play" aria-pressed="false" disabled>{% inlineSvg "play" %}Play</button>
+      <button type="button" class="btn btn--small" id="bg-next" hidden>{% inlineSvg "skip-forward" %}Next track</button>
+    </div>
+    {{ row.range("pref-bgVolume", { min: 0, max: 100, step: 5, value: 30, out: true }) }}
+    {{ row.toggle("pref-bgFirstKey") }}
+  {{ row.endgroup("background-sound") }}
+  {% infoSheet "sound-rights", "About this sound", "key-sounds" %}<p id="sound-rights-text">Where the chosen recorded sound comes from, and the license that lets this site use it.</p>{% endinfoSheet %}
+</section>

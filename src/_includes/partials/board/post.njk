@@ -1,0 +1,62 @@
+{#- A post on the board (release 47; plans/boards.md, "Release 47"), at
+    /board/<n>/ (47.5 A): its title, its status, board and labels, my
+    response at the top, its summary, a Live post's link to What's new,
+    and the dated updates, newest first. Never who sent it: a post does
+    not hold it.
+
+    `post` is the build's copy (src/_data/boardPosts.js), or null for
+    /board/404.html, the page Pages serves for an address under /board/
+    with no page of its own: a post newer than the build. Either way,
+    pages/board-post.js asks the account service for the latest and draws
+    it into the same parts (board/view.js, drawPost). -#}
+<div class="board-post" data-board-post data-messages-api="{{ site.accounts.api }}"{% if post %} data-n="{{ post.n }}"{% endif %}>
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>Feedback</span></a>
+    <h1 class="page-title__heading" id="board-post-title" tabindex="-1">{{ post.title if post else "Feedback" }}</h1>
+  </header>
+  <p class="board-line" id="board-post-state" role="status">{% if not post %}This post is not in this copy of the site.{% endif %}</p>
+  <div class="board-post" id="board-post-body"{% if not post %} hidden{% endif %}>
+    <p class="board-post__tags" id="board-post-tags">
+      {%- if post %}<span class="board-tag">{{ boardLists.statuses[post.status] }}</span> <span class="board-tag">{{ boardLists.boards[post.board] }}</span>{% for l in post.labels %} <span class="board-tag">{{ l | labelName }}</span>{% endfor %}{% endif -%}
+    </p>
+    {#- The owner's rough estimate (release 50, 50.4 A), put in words when
+        the page opens (board/view.js, drawPost), so it is never a month
+        out of date; none until then. -#}
+    <p class="board-line" id="board-post-estimate" hidden></p>
+    {%- if site.accounts.enabled %}
+    {#- Vote and Follow (release 48, 48.1 A), Vote the primary. Hidden
+        until the account service answers for this account
+        (pages/board-post.js): an older service, or none, shows neither.
+        Signed out, Vote opens Sign in. Voting closes on a post that is
+        Live or Not planned (48.7 A), and Follow stays. -#}
+    <div class="board-acts" id="board-post-acts" hidden>
+      <button type="button" class="btn btn--primary" id="board-vote" aria-pressed="false">Vote</button>
+      <a class="btn btn--primary" id="board-vote-signin" href="/you/account/" hidden>Sign in to vote</a>
+      <button type="button" class="btn" id="board-follow" aria-pressed="false">Follow</button>
+    </div>
+    <p class="board-line" id="board-acts-state" role="status"></p>
+    {%- endif %}
+    {%- set counts = (post | boardCountLine) if post else "" %}
+    <p class="board-line" id="board-post-counts"{% if not counts %} hidden{% endif %}>{{ counts }}</p>
+    <div class="msg-box msg-box--reply" id="board-post-response"{% if not (post and post.response) %} hidden{% endif %}>
+      <p class="msg-box__label" id="board-post-response-label">My response{% if post and post.responseAt %}, {{ post.responseAt | readableDate }}{% endif %}</p>
+      <p class="msg-box__text" id="board-post-response-text">{{ post.response if post else "" }}</p>
+    </div>
+    <p class="board-post__live" id="board-post-live"{% if not (post and post.status == "live" and post.changelog) %} hidden{% endif %}><a href="/changelog/{% if post and post.changelog %}#{{ post.changelog }}{% endif %}">What's new{% if post and post.changelog and entryTitles[post.changelog] %}: {{ entryTitles[post.changelog] }}{% endif %}</a></p>
+    <section>
+      <h2 class="board-post__h">Summary</h2>
+      <p class="board-post__text" id="board-post-summary">{{ post.summary if post else "" }}</p>
+    </section>
+    <section id="board-post-updates-box"{% if not (post and post.updates.length) %} hidden{% endif %}>
+      <h2 class="board-post__h">Updates</h2>
+      <ol class="board-updates" id="board-post-updates">
+        {%- if post %}{% for u in post.updates %}
+        <li><p class="board-updates__date">{{ u.at | readableDate }}</p><p class="board-updates__text">{{ u.body if u.body else (boardLists.statuses[u.status] + ".") }}</p></li>
+        {%- endfor %}{% endif %}
+      </ol>
+    </section>
+  </div>
+</div>
+<script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
+<script type="application/json" id="board-entries">{{ entryTitles | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/board-post.js?v={{ cssVersion }}"></script>

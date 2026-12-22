@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -18 240 148" width="240" height="148" aria-hidden="true">
+  <title>Smoke screen, red</title>
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .i { fill: var(--ink-c); } .p { fill: var(--paper-c); }
+    .disc { fill: var(--disc, var(--panel, var(--paper-c))); }
+    .halo { stroke: var(--paper-c); fill: var(--paper-c); stroke-linejoin: round; stroke-linecap: round; }
+    .ink { fill: var(--ink-c); } .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo-r { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <defs><filter id="sm-red-78-b" filterUnits="userSpaceOnUse" x="-40" y="40" width="320" height="140"><feGaussianBlur stdDeviation="3.4"/></filter></defs><text font-family="Inter, system-ui, sans-serif" class="i" x="16" y="40" font-size="12" fill-opacity=".6">New personal best</text><text font-family="Inter, system-ui, sans-serif" class="i" x="16" y="72" font-size="30" font-weight="650">82 <tspan font-size="14" font-weight="500" fill-opacity=".6">wpm</tspan></text><g filter="url(#sm-red-78-b)"><circle cx="8" cy="118" r="30" fill="#D9534A" fill-opacity="0.55"/><circle cx="-1" cy="107.5" r="16.5" fill="#FFFFFF" fill-opacity="0.25"/><circle cx="40" cy="110" r="26" fill="#D9534A" fill-opacity="0.5"/><circle cx="32.2" cy="100.9" r="14.3" fill="#FFFFFF" fill-opacity="0.23"/><circle cx="74" cy="118" r="24" fill="#D9534A" fill-opacity="0.45"/><circle cx="66.8" cy="109.6" r="13.2" fill="#FFFFFF" fill-opacity="0.2"/><circle cx="104" cy="112" r="20" fill="#D9534A" fill-opacity="0.4"/><circle cx="98" cy="105" r="11" fill="#FFFFFF" fill-opacity="0.18"/><circle cx="132" cy="120" r="18" fill="#D9534A" fill-opacity="0.34"/><circle cx="126.6" cy="113.7" r="9.9" fill="#FFFFFF" fill-opacity="0.15"/><circle cx="160" cy="114" r="15" fill="#D9534A" fill-opacity="0.28"/><circle cx="155.5" cy="108.75" r="8.25" fill="#FFFFFF" fill-opacity="0.13"/><circle cx="186" cy="122" r="13" fill="#D9534A" fill-opacity="0.22"/><circle cx="182.1" cy="117.45" r="7.15" fill="#FFFFFF" fill-opacity="0.1"/><circle cx="210" cy="118" r="10" fill="#D9534A" fill-opacity="0.16"/><circle cx="207" cy="114.5" r="5.5" fill="#FFFFFF" fill-opacity="0.07"/><circle cx="230" cy="124" r="8" fill="#D9534A" fill-opacity="0.12"/><circle cx="227.6" cy="121.2" r="4.4" fill="#FFFFFF" fill-opacity="0.05"/><rect x="-10" y="124" width="260" height="20" fill="#D9534A" fill-opacity=".45"/></g></svg>

@@ -1,0 +1,170 @@
+{
+  "_about": "Every recording the background sound may use: the recorded ambience (kind loop) and the music (kind music), with where each came from and its license as its own page states it. \"site\": true puts a recording on the site; false keeps it as a candidate the owner can listen to. To change the music, set \"site\" on the ones to ship and run `node scripts/make-bg-audio.mjs` (it needs ffmpeg): it downloads what it lacks, cuts, evens the loudness, encodes, copies the chosen files into src/assets/audio/, and writes src/assets/js/engine/bg-tracks.js, the notices section and notes/background-music-candidates.md. A changed recording gets the next \"version\", so a file at an address never changes. Allowed licenses: CC0 1.0 and public domain; CC BY only to fill a gap (the owner's answer of 7 November 2026).",
+  "sounds": [
+    {
+      "id": "rec-rain", "kind": "loop", "site": true, "name": "Rain", "note": "on a window", "file": "rain", "version": 1,
+      "loop": { "whole": true },
+      "source": { "download": "https://opengameart.org/sites/default/files/Rain%20OGG.zip", "member": "3.ogg", "page": "https://opengameart.org/content/rain-loopable", "title": "Rain (loopable)", "by": "Ylmir", "host": "OpenGameArt", "license": "CC0", "stated": "License(s): CC0", "checked": "2026-11-08" },
+      "why": "Steady rain made to loop; the longest of the four loops in the pack (45 s)."
+    },
+    {
+      "id": "rec-forest", "kind": "loop", "site": true, "name": "Forest", "note": "birds and leaves", "file": "forest", "version": 1,
+      "loop": { "whole": true },
+      "source": { "download": "https://opengameart.org/sites/default/files/Forest_Ambience.mp3", "page": "https://opengameart.org/content/forest-ambience", "title": "Forest Ambience", "by": "TinyWorlds", "host": "OpenGameArt", "license": "CC0", "stated": "License(s): CC0; the page says \"It loops seamlessly\"", "checked": "2026-11-08" },
+      "why": "A quiet forest made for a game, made to loop."
+    },
+    {
+      "id": "rec-cafe", "kind": "loop", "site": true, "name": "Cafe", "note": "people talking quietly", "file": "cafe", "version": 1,
+      "loop": { "start": 300, "length": 60, "fade": 3 },
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/5/54/Cafe_ambiance.ogg", "page": "https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg", "title": "Cafe ambiance", "by": "Marble Toast", "host": "Wikimedia Commons", "license": "CC0", "stated": "{{self|cc-zero}}: \"The gentle back ground sound of a cafe with people chatting\", own work, 2024-07-07", "checked": "2026-11-08" },
+      "why": "Twenty minutes of a cafe's murmur, own work, CC0; one minute from its middle, crossfaded into itself."
+    },
+    {
+      "id": "rec-waves", "kind": "loop", "site": true, "name": "Waves", "note": "on a pebble beach", "file": "waves", "version": 1,
+      "loop": { "start": 0, "length": 37, "fade": 3 },
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/7/73/On_a_pebble_beach.ogg", "page": "https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg", "title": "On a pebble beach", "by": "earthcalling", "host": "Wikimedia Commons (from PDSounds.org)", "license": "Public domain", "stated": "{{PD-author|earthcalling}}, from PDSounds.org", "checked": "2026-11-08" },
+      "why": "Small waves breaking on pebbles; the whole recording, crossfaded into itself."
+    },
+
+    {
+      "id": "m-washed-up", "kind": "music", "site": true, "name": "Washed Up", "artist": "HoliznaCC0", "style": "lo-fi", "file": "washed-up", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/nOI7iSZu1JomcCiZGL8R8hwVQEQjcDv49AUyCLnz.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/ocean-memory-lo-fi-chill/washed-up/", "title": "Washed Up", "album": "Ocean Memory (Lo-fi Chill)", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-08" },
+      "why": "Slow lo-fi with soft keys and a steady beat; nothing in it asks for attention."
+    },
+    {
+      "id": "m-calm-currents", "kind": "music", "site": true, "name": "Calm Currents", "artist": "HoliznaCC0", "style": "lo-fi", "file": "calm-currents", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4rKapZUMNnNSPAOvpjlfSH6B5Ib8rgEWdvjnM7C6.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/calm-currents-lofi-relax-calm/", "title": "Calm Currents ( Lofi , Relax , Calm )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-08" },
+      "why": "Tagged relax and calm by its maker; an even tempo for a steady rhythm."
+    },
+    {
+      "id": "m-peaceful-drift", "kind": "music", "site": true, "name": "Peaceful Drift", "artist": "HoliznaCC0", "style": "lo-fi", "file": "peaceful-drift", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/SQvtLguk6S1VSthv0oXWycoB6ipUS0pt8jzAxxPq.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/peaceful-drift-lofi-nostalgic-calm/", "title": "Peaceful Drift ( Lofi , Nostalgic , Calm )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-08" },
+      "why": "Tagged nostalgic and calm; short and gentle."
+    },
+    {
+      "id": "m-tokyo-sunset", "kind": "music", "site": true, "name": "Tokyo Sunset", "artist": "HoliznaCC0", "style": "lo-fi", "file": "tokyo-sunset", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Xnd9Hr5AVzB68IlWcImKtXPlwCePD2G2m8ZFSVj4.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/", "title": "Tokyo Sunset ( Lofi , Peaceful , Soft )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-08" },
+      "why": "Tagged peaceful and soft; a light beat under warm chords."
+    },
+    {
+      "id": "m-tranquil-mindscape", "kind": "music", "site": false, "name": "Tranquil Mindscape", "artist": "HoliznaCC0", "style": "lo-fi", "file": "tranquil-mindscape", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/uxGaqYrlWHy1w4jA6fJki0NlNx6xkkFG5BMwI8JN.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tranquil-mindscape-lofi-happy-reflection/", "title": "Tranquil Mindscape ( Lofi , Happy , Reflection )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-08" },
+      "why": "Brighter than the four above (tagged happy); kept as a spare."
+    },
+    {
+      "id": "m-theta-frequency", "kind": "music", "site": false, "name": "Theta Frequency", "artist": "HoliznaCC0", "style": "lo-fi", "file": "theta-frequency", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/rSIDyunfJfiKNelwFuwbGKoLj5TO8eHFbdSa1zAb.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/theta-frequency-lofi-chill-calm/", "title": "Theta Frequency ( Lofi , Chill , Calm )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-08" },
+      "why": "Calm, but its name hints at a claim about the brain that the site will not make; kept as a spare under another name if chosen."
+    },
+    {
+      "id": "m-calm-piano", "kind": "music", "site": true, "name": "Calm Piano 1 (Vaporware)", "artist": "The Cynic Project", "style": "ambient piano", "file": "calm-piano", "version": 1,
+      "source": { "download": "https://opengameart.org/sites/default/files/003_Vaporware_2.mp3", "page": "https://opengameart.org/content/calm-piano-1-vaporware", "title": "Calm Piano 1 (Vaporware)", "by": "cynicmusic", "host": "OpenGameArt", "license": "CC0", "stated": "License(s): CC0. Copyright/attribution notice: \"ATTRIBUTION: The Cynic Project / cynicmusic.com / pixelsphere.org\"", "attribution": "The Cynic Project / cynicmusic.com / pixelsphere.org", "checked": "2026-11-08" },
+      "why": "Soft pads and a slow piano line, no beat."
+    },
+    {
+      "id": "m-another-august", "kind": "music", "site": true, "name": "Another August", "artist": "The Cynic Project", "style": "ambient", "file": "another-august", "version": 1,
+      "source": { "download": "https://opengameart.org/sites/default/files/013_Another_August_0.mp3", "page": "https://opengameart.org/content/another-august", "title": "Another August", "by": "cynicmusic", "host": "OpenGameArt", "license": "CC0", "stated": "License(s): CC0. Copyright/attribution notice: \"ATTRIBUTION: The Cynic Project / cynicmusic.com / pixelsphere.org\"", "attribution": "The Cynic Project / cynicmusic.com / pixelsphere.org", "checked": "2026-11-08" },
+      "why": "Serene ambient from the game Pixelsphere."
+    },
+    {
+      "id": "m-calm-ambient", "kind": "music", "site": false, "name": "Calm Ambient 2 (Synthwave 15k)", "artist": "The Cynic Project", "style": "ambient", "file": "calm-ambient", "version": 1,
+      "source": { "download": "https://opengameart.org/sites/default/files/002_Synthwave_15k.mp3", "page": "https://opengameart.org/content/calm-ambient-2-synthwave-15k", "title": "Calm Ambient 2 (Synthwave 15k)", "by": "cynicmusic", "host": "OpenGameArt", "license": "CC0", "stated": "License(s): CC0. Copyright/attribution notice: \"ATTRIBUTION: The Cynic Project / cynicmusic.com / pixelsphere.org\"", "attribution": "The Cynic Project / cynicmusic.com / pixelsphere.org", "checked": "2026-11-08" },
+      "why": "Ambient pads; its maker mentions \"some annoying plucky sound\", so a spare."
+    },
+    {
+      "id": "m-goldberg-aria", "kind": "music", "site": true, "name": "Goldberg Variations: Aria", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-aria", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kimiko_Ishizaka_-_01_-_Aria.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg", "title": "Aria (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page; the project's site: \"free of copyright (all uses allowed)\"", "checked": "2026-11-08" },
+      "why": "The slow, even Aria; solo piano, quiet throughout."
+    },
+    {
+      "id": "m-goldberg-13", "kind": "music", "site": true, "name": "Goldberg Variations: Variation 13", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-13", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/4/49/Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg", "title": "Variatio 13 a 2 Clav. (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
+      "why": "A gentle, flowing variation at an unhurried pace."
+    },
+    {
+      "id": "m-goldberg-21", "kind": "music", "site": false, "name": "Goldberg Variations: Variation 21", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-21", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/0/02/Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg", "title": "Variatio 21 Canone alla Settima (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
+      "why": "Slow and in a minor key; more serious than the two above."
+    },
+    {
+      "id": "m-goldberg-25", "kind": "music", "site": false, "name": "Goldberg Variations: Variation 25", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-25", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg", "title": "Variatio 25 a 2 Clav. (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
+      "why": "The slowest variation, over nine minutes; beautiful but heavy, and the largest file."
+    },
+    {
+      "id": "m-nocturne-9-2", "kind": "music", "site": true, "name": "Nocturne in E-flat major, Op. 9 No. 2", "artist": "Peter Johnston", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-9-2", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg", "title": "Nocturne No. 2 in E-flat Major, Op. 9", "by": "Peter Johnston (Musopen)", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
+      "why": "The best known nocturne: a slow, singing line. Recorded in mono."
+    },
+    {
+      "id": "m-nocturne-15-2", "kind": "music", "site": true, "name": "Nocturne in F-sharp major, Op. 15 No. 2", "artist": "Musopen", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-15-2", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/2/29/Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._15_no._2_in_F_sharp_major.ogg", "title": "Nocturne in F sharp major, Op. 15, no. 2", "by": "Musopen (the performer is not named)", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
+      "why": "Soft and ornamented, about four minutes."
+    },
+    {
+      "id": "m-nocturne-72-1", "kind": "music", "site": false, "name": "Nocturne in E minor, Op. 72 No. 1", "artist": "Musopen", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-72-1", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Chopin_-_Nocturne_Op._posth._72_no._1.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_Op._posth._72_no._1.ogg", "title": "Nocturne in E minor, Op. posth. 72 no. 1", "by": "Musopen (the performer is not named)", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
+      "why": "Even rolling chords under a slow melody; a good spare."
+    },
+    {
+      "id": "m-nocturne-55-1", "kind": "music", "site": false, "name": "Nocturne in F minor, Op. 55 No. 1", "artist": "Musopen", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-55-1", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Chopin_-_Nocturne-op-55-no-1.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne-op-55-no-1.ogg", "title": "Nocturne in F minor, Op. 55 no. 1", "by": "Musopen (the performer is not named)", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
+      "why": "Calm at first, livelier in its middle; a spare."
+    },
+    {
+      "id": "m-into-the-mist", "kind": "music", "site": true, "name": "Into the Mist", "artist": "HoliznaCC0", "style": "lo-fi", "file": "into-the-mist", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/cI5iv9Xga0OOvGsS7mGZn9BlTshZdzAqLW7bmArA.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/into-the-mist-lofi-calm-relaxed/", "title": "Into The Mist ( Lofi , Calm , Relaxed )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and relaxed by its maker; a soft, hazy beat."
+    },
+    {
+      "id": "m-down-time", "kind": "music", "site": true, "name": "Down Time", "artist": "HoliznaCC0", "style": "lo-fi", "file": "down-time", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/HXpGyFBObrT0P6D50O8gDWbuEmcOeFRZfcqKsc6C.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/down-time-lofi-peaceful-mp3/", "title": "Down Time ( LoFi , Peaceful ).mp3", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged peaceful; slow and even."
+    },
+    {
+      "id": "m-yet-again", "kind": "music", "site": true, "name": "Yet Again", "artist": "HoliznaCC0", "style": "lo-fi", "file": "yet-again", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/rila38RsMi1HTH23WeP4RunH9OdUqllcSjmbLuBZ.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/yet-again-lofi-peaceful/", "title": "Yet Again ( LoFi , Peaceful )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged peaceful; a gentle loop of keys over a light beat."
+    },
+    {
+      "id": "m-still-life", "kind": "music", "site": true, "name": "Still Life", "artist": "HoliznaCC0", "style": "lo-fi", "file": "still-life", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/X2xAunfMENT4KSm1XpnQC2qUUC4hcMVbDXBMw9GI.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/still-life-lofi-chill-nostalgic/", "title": "Still Life ( Lofi , Chill , Nostalgic )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged chill and nostalgic; warm and unhurried."
+    },
+    {
+      "id": "m-infinite-echoes", "kind": "music", "site": true, "name": "Infinite Echoes", "artist": "HoliznaCC0", "style": "lo-fi", "file": "infinite-echoes", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/fNTwTe4hAptJKPxgouogjFHY3KUWqInieyDckOSk.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/infinite-echoes-lofi-dreamy-soft/", "title": "Infinite Echoes ( Lofi , Dreamy , Soft )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged dreamy and soft; quiet throughout."
+    },
+    {
+      "id": "m-reminders", "kind": "music", "site": true, "name": "Reminders", "artist": "HoliznaCC0", "style": "lo-fi", "file": "reminders", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/r7Y9jjWggY2LIKonpPhkYrAQNJgm2daRHr5Kcc0I.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/reminders-lofi-calm-nostalgic/", "title": "Reminders ( Lofi , Calm , Nostalgic )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and nostalgic; a steady pulse to type to."
+    },
+    {
+      "id": "m-waiting-around", "kind": "music", "site": false, "name": "Waiting Around", "artist": "HoliznaCC0", "style": "lo-fi", "file": "waiting-around", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/aVNvUkfJVw1NI9zHSC3I8d760YbwCt31a3Wi6Ydl.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/waiting-around-lofi-calm/", "title": "Waiting Around ( LoFi , Calm )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm; relaxed and plain."
+    },
+    {
+      "id": "m-ease-into-night", "kind": "music", "site": true, "name": "Ease into Night", "artist": "HoliznaCC0", "style": "lo-fi", "file": "ease-into-night", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/XobMN43VCXdGmXCTuVc964P0O4gzMe0p2RoPTLKC.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/", "title": "Ease into Night ( Lofi , Relax , Chill )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged relax and chill; low and soft."
+    },
+    {
+      "id": "m-saturation", "kind": "music", "site": false, "name": "Saturation", "artist": "HoliznaCC0", "style": "lo-fi", "file": "saturation", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/AzjU0CJxOfUq7297vkoAR1oh6oz2JHI3aOlzjVOV.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/saturation-lofi-calm-relaxed/", "title": "Saturation ( Lofi , Calm , Relaxed )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and relaxed; a slow groove."
+    },
+    {
+      "id": "m-wetlands", "kind": "music", "site": false, "name": "Wetlands", "artist": "HoliznaCC0", "style": "lo-fi", "file": "wetlands", "version": 1,
+      "source": { "download": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4ZpahEeu0NHfAIjJXrlAvVUg8C4y71ycbjonRGke.mp3", "page": "https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/wetlands-lofi-calm-relaxed/", "title": "Wetlands ( Lofi , Calm , Relaxed )", "album": "Public Domain Lofi", "by": "HoliznaCC0", "host": "Free Music Archive", "license": "CC0", "stated": "licensed under a CC0 1.0 Universal License", "checked": "2026-11-21" },
+      "why": "Tagged calm and relaxed; mellow chords."
+    },
+    {
+      "id": "m-gymnopedie-1", "kind": "music", "site": false, "name": "Gymnopédie No. 1", "artist": "Robin Alciatore", "composer": "Erik Satie", "style": "piano", "file": "gymnopedie-1", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg", "page": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg", "title": "Gymnopédies - la 1ére. lent et douloureux", "by": "Robin Alciatore (Musopen)", "host": "Wikimedia Commons (from Musopen)", "license": "Public domain", "stated": "{{PD-author|Robin Alciatore}}; \"Public domain music from musopen.com\"", "checked": "2026-11-21" },
+      "why": "Slow and spare solo piano, marked lent; nothing in it rises."
+    }
+  ]
+}

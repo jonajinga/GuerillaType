@@ -1,0 +1,63 @@
+{# The cover picture of a book, story or parable (lib/covers.js, the
+   `cover` filter; scripts/fetch-covers.mjs made the files). Imported:
+     {% import "partials/cover.njk" as covers %}
+     {{ covers.page(book | cover, "on the cover of ...") }}
+     {{ covers.thumb(coverSheets.at("stories", story.slug)) }}
+   On a page, the one AVIF of the picture (the same file a background
+   shows), with its width and height, so its box is drawn before it
+   arrives and nothing moves, lazily, the alt text naming the picture,
+   and a line under it with the artist and year. A browser that cannot
+   show AVIF drops the figure rather than show a broken picture.
+   In a list, the thumbnail is a cell of a sheet (lib/cover-sheets.js):
+   one picture for the whole page, drawn as a background at half its
+   pixels, so it is sharp at 2x. It is decorative (the title beside it
+   names the item), so it is hidden from screen readers; an item
+   without a picture keeps the space empty, so the titles stay in line.
+   `view` ("book:<slug>", "story:<slug>", "parable:<id>") lets a click on
+   the thumbnail open the whole picture (util/picture-viewer.js reads it
+   from /data/covers.json, asked for on the first click only). The
+   thumbnail stays out of the keyboard's way, one stop per row being too
+   many in a list of 1,500; the item's own page has the picture as a
+   button.
+   A book's, a story's or a speech's page (partials/book-reader.njk)
+   shows its cover large at the head, as the button that opens the
+   page's details (`small`), and again in that sheet, with its credit
+   (`sheet`): the same file, so it is fetched once. The sheet's picture
+   is not a button, since a sheet opens nothing over itself. #}
+{% macro page(cv, of) %}
+{%- if cv %}
+<figure class="item-cover item-cover--{{ "art" if cv.art else "book" }}">
+  {#- A click or Enter opens the picture larger (util/picture-viewer.js,
+      loaded by main.js on the first one), with its credit line and, behind an i button, its rights. -#}
+  <button type="button" class="item-cover__open" data-picture data-picture-src="{{ cv.avif }}" data-picture-w="{{ cv.width }}" data-picture-h="{{ cv.height }}" data-picture-alt="{{ cv.alt }}" data-picture-title="{{ cv.picture.title or cv.work }}" data-picture-artist="{{ cv.picture.artist }}" data-picture-year="{{ cv.picture.year }}" data-picture-license="{{ cv.license }}" data-tip="View larger"><span class="visually-hidden">View larger: </span>
+  <img src="{{ cv.avif }}" alt="{{ cv.alt }}" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
+  </button>
+  <figcaption class="item-cover__credit">{{ cv.picture.artist or "Artist unknown" }}{% if cv.picture.year %}, {{ cv.picture.year }}{% endif %}{% if of %}, {{ of }}{% endif %}</figcaption>
+</figure>
+{%- endif %}
+{% endmacro %}
+
+{% macro thumb(at, art, view) %}
+{%- if at %}<span class="lib-item__cover{% if art %} lib-item__cover--art{% endif %}"{% if view %} data-cover="{{ view }}"{% endif %} style="background-image:url({{ at.url }});background-size:{{ at.size[0] }}px {{ at.size[1] }}px;background-position:{{ at.pos[0] }}px {{ at.pos[1] }}px" aria-hidden="true"></span>
+{%- else %}<span class="lib-item__cover lib-item__cover--none{% if art %} lib-item__cover--art{% endif %}" aria-hidden="true"></span>{% endif %}
+{%- endmacro %}
+
+{#- The cover at the head of a book's page, large (plans/apple-sitewide.md,
+    phase 1): the picture alone, inside the button that opens the
+    details (book-reader.njk), 2 by 3 like every cover, drawn by the
+    page's CSS. The button names itself, so the picture is decorative
+    here; a browser that cannot show AVIF drops it. -#}
+{% macro small(cv) %}
+{%- if cv %}<img class="book-header__cover-img" src="{{ cv.avif }}" alt="" width="280" height="420" decoding="async" onerror="this.remove()">{% endif %}
+{%- endmacro %}
+
+{#- The cover in a book's details sheet: as `page`, without the button,
+    with the artist's credit under it (the license is on /license/). -#}
+{% macro sheet(cv, of) %}
+{%- if cv %}
+<figure class="item-cover item-cover--book book-details__cover">
+  <img src="{{ cv.avif }}" alt="{{ cv.alt }}" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()">
+  <figcaption class="item-cover__credit">{{ cv.picture.artist or "Artist unknown" }}{% if cv.picture.year %}, {{ cv.picture.year }}{% endif %}{% if of %}, {{ of }}{% endif %}</figcaption>
+</figure>
+{%- endif %}
+{% endmacro %}

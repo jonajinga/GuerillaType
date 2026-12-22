@@ -1,0 +1,307 @@
+{
+  "slug": "atsumori",
+  "kind": "play",
+  "title": "Atsumori",
+  "play": "Atsumori",
+  "scene": null,
+  "author": "Zeami Motokiyo",
+  "year": "Before 1443",
+  "yearNum": 1443,
+  "playKind": "noh",
+  "translator": "Arthur Waley",
+  "translated": 1921,
+  "library": "plays-motokiyo",
+  "sourceTitle": "Plays",
+  "sourceRef": "Standard Ebooks, zeami-motokiyo_plays_various-translators, text/atsumori.xhtml#atsumori-act-1,atsumori-act-2, commit 4b94d3bb7866",
+  "sourceUrl": "https://standardebooks.org/ebooks/zeami-motokiyo/plays/various-translators",
+  "sourceName": "Standard Ebooks",
+  "released": "2026-03-16",
+  "home": "/plays/atsumori/",
+  "wordCount": 1664,
+  "chapterCount": 2,
+  "paragraphCount": 64,
+  "charCount": 8813,
+  "speakers": [
+    "ATSUMORI",
+    "CHORUS",
+    "PRIEST",
+    "REAPER",
+    "REAPERS",
+    "YOUNG REAPER"
+  ],
+  "check": {
+    "sourceWords": 1627,
+    "bookWords": 1627,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "f2be65638b2f64e4"
+  },
+  "chapters": [
+    {
+      "title": "Act I",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "PRIEST. Life is a lying dream, he only wakes\nWho casts the World aside.\nI am Kumagai no Naozane, a man of the country of Musashi. I have left my home and call myself the priest Rensei; this I have done because of my grief at the death of Atsumori, who fell in battle by my hand. Hence it comes that I am dressed in priestly guise.\nAnd now I am going down to Ichi-no-Tani to pray for the salvation of Atsumori’s soul."
+        },
+        {
+          "id": "p1",
+          "text": "[He walks slowly across the stage, singing a song descriptive of his journey.]\nI have come so fast that here I am already at Ichi-no-Tani, in the country of Tsu.\nTruly the past returns to my mind as though it were a thing of today.\nBut listen! I hear the sound of a flute coming from a knoll of rising ground. I will wait here till the flute-player passes, and ask him to tell me the story of this place."
+        },
+        {
+          "id": "p2",
+          "text": "REAPERS. To the music of the reaper’s flute\nNo song is sung\nBut the sighing of wind in the fields."
+        },
+        {
+          "id": "p3",
+          "text": "YOUNG REAPER. They that were reaping,\nReaping on that hill,\nWalk now through the fields\nHomeward, for it is dusk."
+        },
+        {
+          "id": "p4",
+          "text": "REAPERS. Short is the way that leads\nFrom the sea of Suma back to my home.\nThis little journey, up to the hill\nAnd down to the shore again, and up to the hill—\nThis is my life, and the sum of hateful tasks.\nIf one should ask me\nI too would answer"
+        },
+        {
+          "id": "p5",
+          "text": "That on the shores of Suma\nI live in sadness.\nYet if any guessed my name,\nThen might I too have friends.\nBut now from my deep misery\nEven those that were dearest\nAre grown estranged. Here must I dwell abandoned\nTo one thought’s anguish:\nThat I must dwell here."
+        },
+        {
+          "id": "p6",
+          "text": "PRIEST. Hey, you reapers! I have a question to ask you."
+        },
+        {
+          "id": "p7",
+          "text": "YOUNG REAPER. Is it to us you are speaking? What do you wish to know?"
+        },
+        {
+          "id": "p8",
+          "text": "PRIEST. Was it one of you who was playing on the flute just now?"
+        },
+        {
+          "id": "p9",
+          "text": "YOUNG REAPER. Yes, it was we who were playing."
+        },
+        {
+          "id": "p10",
+          "text": "PRIEST. It was a pleasant sound, and all the pleasanter because one does not look for such music from men of your condition."
+        },
+        {
+          "id": "p11",
+          "text": "YOUNG REAPER. Unlooked for from men of our condition, you say!\nHave you not read:—\n“Do not envy what is above you\nNor despise what is below you”?\nMoreover the songs of woodmen and the flute-playing of herdsmen,\nFlute-playing even of reapers and songs of wood-fellers\nThrough poets’ verses are known to all the world.\nWonder not to hear among us\nThe sound of a bamboo-flute."
+        },
+        {
+          "id": "p12",
+          "text": "PRIEST. You are right. Indeed it is as you have told me.\nSongs of woodmen and flute-playing of herdsmen ..."
+        },
+        {
+          "id": "p13",
+          "text": "REAPER. Flute-playing of reapers ..."
+        },
+        {
+          "id": "p14",
+          "text": "PRIEST. Songs of wood-fellers ..."
+        },
+        {
+          "id": "p15",
+          "text": "REAPERS. Guide us on our passage through this sad world."
+        },
+        {
+          "id": "p16",
+          "text": "PRIEST. Song ..."
+        },
+        {
+          "id": "p17",
+          "text": "REAPER. And dance ..."
+        },
+        {
+          "id": "p18",
+          "text": "PRIEST. And the flute ..."
+        },
+        {
+          "id": "p19",
+          "text": "REAPER. And music of many instruments ..."
+        },
+        {
+          "id": "p20",
+          "text": "CHORUS. These are the pastimes that each chooses to his taste.\nOf floating bamboo-wood\nMany are the famous flutes that have been made;\nLittle-Branch and Cicada-Cage,\nAnd as for the reaper’s flute,\nIts name is Green-leaf;\nOn the shore of Sumiyoshi\nThe Korean flute they play.\nAnd here on the shore of Suma\nOn Stick of the Salt-kilns\nThe fishers blow their tune."
+        },
+        {
+          "id": "p21",
+          "text": "PRIEST. How strange it is! The other reapers have all gone home, but you alone stay loitering here. How is that?"
+        },
+        {
+          "id": "p22",
+          "text": "REAPER. How is it, you ask? I am seeking for a prayer in the voice of the evening waves. Perhaps you will pray the Ten Prayers for me?"
+        },
+        {
+          "id": "p23",
+          "text": "PRIEST. I can easily pray the Ten Prayers for you, if you will tell me who you are."
+        },
+        {
+          "id": "p24",
+          "text": "REAPER. To tell you the truth—I am one of the family of Lord Atsumori."
+        },
+        {
+          "id": "p25",
+          "text": "PRIEST. One of Atsumori’s family? How glad I am!"
+        },
+        {
+          "id": "p26",
+          "text": "Then the priest joined his hands [He kneels down] and prayed:—"
+        },
+        {
+          "id": "p27",
+          "text": "Namu Amidabu.\nPraise to Amida Buddha!\n“If I attain to Buddhahood,\nIn the whole world and its ten spheres\nOf all that dwell here none shall call on my name\nAnd be rejected or cast aside.”"
+        },
+        {
+          "id": "p28",
+          "text": "CHORUS. “Oh, reject me not!\nOne cry suffices for salvation,\nYet day and night\nYour prayers will rise for me.\nHappy am I, for though you know not my name,\nYet for my soul’s deliverance\nAt dawn and dusk henceforward I know that you will pray.”"
+        },
+        {
+          "id": "p29",
+          "text": "So he spoke. Then vanished and was seen no more."
+        }
+      ]
+    },
+    {
+      "title": "Act II",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "PRIEST. Since this is so, I will perform all night the rites of prayer for the dead, and calling upon Amida’s name will pray again for the salvation of Atsumori."
+        },
+        {
+          "id": "p1",
+          "text": "[The ghost of Atsumori appears, dressed as a young warrior.]"
+        },
+        {
+          "id": "p2",
+          "text": "ATSUMORI. Would you know who I am\nThat like the watchmen at Suma Pass\nHave wakened at the cry of seabirds roaming\nUpon Awaji shore?\nListen, Rensei. I am Atsumori."
+        },
+        {
+          "id": "p3",
+          "text": "PRIEST. How strange! All this while I have never stopped beating my gong and performing the rites of the Law. I cannot for a moment have dozed, yet I thought that Atsumori was standing before me. Surely it was a dream."
+        },
+        {
+          "id": "p4",
+          "text": "ATSUMORI. Why need it be a dream? It is to clear the karma of my waking life that I am come here in visible form before you."
+        },
+        {
+          "id": "p5",
+          "text": "PRIEST. Is it not written that one prayer will wipe away ten thousand sins? Ceaselessly I have performed the ritual of the Holy Name that clears all sin away. After such prayers, what evil can be left? Though you should be sunk in sin as deep ..."
+        },
+        {
+          "id": "p6",
+          "text": "ATSUMORI. As the sea by a rocky shore,\nYet should I be salved by prayer."
+        },
+        {
+          "id": "p7",
+          "text": "PRIEST. And that my prayers should save you ..."
+        },
+        {
+          "id": "p8",
+          "text": "ATSUMORI. This too must spring\nFrom kindness of a former life."
+        },
+        {
+          "id": "p9",
+          "text": "PRIEST. Once enemies ..."
+        },
+        {
+          "id": "p10",
+          "text": "ATSUMORI. But now ..."
+        },
+        {
+          "id": "p11",
+          "text": "PRIEST. In truth may we be named ..."
+        },
+        {
+          "id": "p12",
+          "text": "ATSUMORI. Friends in Buddha’s Law."
+        },
+        {
+          "id": "p13",
+          "text": "CHORUS. There is a saying, “Put away from you a wicked friend; summon to your side a virtuous enemy.” For you it was said, and you have proven it true."
+        },
+        {
+          "id": "p14",
+          "text": "And now come tell with us the tale of your confession, while the night is still dark."
+        },
+        {
+          "id": "p15",
+          "text": "CHORUS. He bids the flowers of Spring\nMount the treetop that men may raise their eyes\nAnd walk on upward paths;\nHe bids the moon in autumn waves be drowned\nIn token that he visits laggard men\nAnd leads them out from valleys of despair."
+        },
+        {
+          "id": "p16",
+          "text": "ATSUMORI. Now the clan of Taira, building wall to wall,\nSpread over the earth like the leafy branches of a great tree:"
+        },
+        {
+          "id": "p17",
+          "text": "CHORUS. Yet their prosperity lasted but for a day;\nIt was like the flower of the convolvulus.\nThere was none to tell them\nThat glory flashes like sparks from flint-stone,\nAnd after—darkness.\nOh wretched, the life of men!"
+        },
+        {
+          "id": "p18",
+          "text": "ATSUMORI. When they were on high they afflicted the humble;\nWhen they were rich they were reckless in pride.\nAnd so for twenty years and more\nThey ruled this land.\nBut truly a generation passes like the space of a dream.\nThe leaves of the autumn of Juyei\nWere tossed by the four winds;\nScattered, scattered (like leaves too) floated their ships.\nAnd they, asleep on the heaving sea, not even in dreams"
+        },
+        {
+          "id": "p19",
+          "text": "Went back to home.\nCaged birds longing for the clouds—\nWild geese were they rather, whose ranks are broken\nAs they fly to southward on their doubtful journey.\nSo days and months went by; Spring came again\nAnd for a little while\nHere dwelt they on the shore of Suma\nAt the first valley.\nFrom the mountain behind us the winds blew down\nTill the fields grew wintry again.\nOur ships lay by the shore, where night and day"
+        },
+        {
+          "id": "p20",
+          "text": "The seagulls cried and salt waves washed on our sleeves.\nWe slept with fishers in their huts\nOn pillows of sand.\nWe knew none but the people of Suma.\nAnd when among the pine-trees\nThe evening smoke was rising,\nBrushwood, as they call it,\nBrushwood we gathered\nAnd spread for carpet.\nSorrowful we lived\nOn the wild shore of Suma,\nTill the clan Taira and all its princes\nWere but villagers of Suma."
+        },
+        {
+          "id": "p21",
+          "text": "ATSUMORI. But on the night of the sixth day of the second month\nMy father Tsunemori gathered us together.\n“Tomorrow,” he said, “we shall fight our last fight.\nTonight is all that is left us.”\nWe sang songs together, and danced."
+        },
+        {
+          "id": "p22",
+          "text": "PRIEST. Yes, I remember; we in our siege-camp\nHeard the sound of music\nEchoing from your tents that night;\nThere was the music of a flute ..."
+        },
+        {
+          "id": "p23",
+          "text": "ATSUMORI. The bamboo-flute! I wore it when I died."
+        },
+        {
+          "id": "p24",
+          "text": "PRIEST. We heard the singing ..."
+        },
+        {
+          "id": "p25",
+          "text": "ATSUMORI. Songs and ballads ..."
+        },
+        {
+          "id": "p26",
+          "text": "PRIEST. Many voices"
+        },
+        {
+          "id": "p27",
+          "text": "ATSUMORI. Singing to one measure."
+        },
+        {
+          "id": "p28",
+          "text": "[Atsumori dances.]"
+        },
+        {
+          "id": "p29",
+          "text": "First comes the Royal Boat."
+        },
+        {
+          "id": "p30",
+          "text": "CHORUS. The whole clan has put its boats to sea.\nHe will not be left behind;\nHe runs to the shore.\nBut the Royal Boat and the soldiers’ boats\nHave sailed far away."
+        },
+        {
+          "id": "p31",
+          "text": "ATSUMORI. What can he do?\nHe spurs his horse into the waves.\nHe is full of perplexity.\nAnd then"
+        },
+        {
+          "id": "p32",
+          "text": "CHORUS. He looks behind him and sees\nThat Kumagai pursues him;\nHe cannot escape.\nThen Atsumori turns his horse\nKnee-deep in the lashing waves,\nAnd draws his sword.\nTwice, three times he strikes; then, still saddled,\nIn close fight they twine; roll headlong together\nAmong the surf of the shore.\nSo Atsumori fell and was slain, but now the Wheel of Fate\nHas turned and brought him back."
+        },
+        {
+          "id": "p33",
+          "text": "[Atsumori rises from the ground and advances toward the Priest with uplifted sword.]\n“There is my enemy,” he cries, and would strike,\nBut the other is grown gentle\nAnd calling on Buddha’s name\nHas obtained salvation for his foe;\nSo that they shall be reborn together\nOn one lotus-seat.\n“No, Rensei is not my enemy.\nPray for me again, oh pray for me again.”"
+        }
+      ]
+    }
+  ]
+}

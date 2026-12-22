@@ -1,0 +1,690 @@
+{
+  "slug": "the-cherry-orchard-act-4",
+  "kind": "play",
+  "title": "The Cherry Orchard, Act IV",
+  "play": "The Cherry Orchard",
+  "scene": "Act IV",
+  "author": "Anton Chekhov",
+  "year": "1904",
+  "yearNum": 1904,
+  "playKind": "comedy",
+  "translator": "Constance Garnett",
+  "translated": 1923,
+  "library": "the-cherry-orchard",
+  "sourceTitle": "The Cherry Orchard",
+  "sourceRef": "Standard Ebooks, anton-chekhov_the-cherry-orchard_constance-garnett, text/act-4.xhtml#act-4, commit 956bf87b9eaf",
+  "sourceUrl": "https://standardebooks.org/ebooks/anton-chekhov/the-cherry-orchard/constance-garnett",
+  "sourceName": "Standard Ebooks",
+  "released": "2025-09-25",
+  "home": "/plays/the-cherry-orchard-act-4/",
+  "wordCount": 3565,
+  "chapterCount": 1,
+  "paragraphCount": 159,
+  "charCount": 19774,
+  "speakers": [
+    "ANYA",
+    "CHARLOTTA",
+    "DUNYASHA",
+    "EPIHODOV",
+    "FIRS",
+    "GAEV",
+    "LOPAHIN",
+    "LYUBOV",
+    "PISHTCHIK",
+    "TROFIMOV",
+    "VARYA",
+    "VOICE OF ANYA",
+    "VOICE OF TROFIMOV",
+    "YASHA"
+  ],
+  "check": {
+    "sourceWords": 3569,
+    "bookWords": 3569,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "ccc7d898c05b7f09"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Scene: Same as in First Act. There are neither curtains on the windows nor pictures on the walls: only a little furniture remains piled up in a corner as if for sale. There is a sense of desolation; near the outer door and in the background of the scene are packed trunks, travelling bags, etc. On the left the door is open, and from here the voices of Varya and Anya are audible. Lopahin is standing waiting. Yasha is holding a tray with glasses full of champagne."
+        },
+        {
+          "id": "p1",
+          "text": "In front of the stage Epihodov is tying up a box. In the background behind the scene a hum of talk from the peasants who have come to say goodbye. The voice of Gaev: “Thanks, brothers, thanks!”"
+        },
+        {
+          "id": "p2",
+          "text": "YASHA. The peasants have come to say goodbye. In my opinion, Yermolay Alexeyevitch, the peasants are good-natured, but they don’t know much about things."
+        },
+        {
+          "id": "p3",
+          "text": "[The hum of talk dies away. Enter across front of stage Lyubov Andreyevna and Gaev. She is not weeping, but is pale; her face is quivering—she cannot speak.]"
+        },
+        {
+          "id": "p4",
+          "text": "GAEV. You gave them your purse, Lyuba. That won’t do—that won’t do!"
+        },
+        {
+          "id": "p5",
+          "text": "LYUBOV. I couldn’t help it! I couldn’t help it!"
+        },
+        {
+          "id": "p6",
+          "text": "[Both go out.]"
+        },
+        {
+          "id": "p7",
+          "text": "LOPAHIN. [In the doorway, calls after them.] You will take a glass at parting? Please do. I didn’t think to bring any from the town, and at the station I could only get one bottle. Please take a glass [a pause]. What? You don’t care for any? [Comes away from the door.] If I’d known, I wouldn’t have bought it. Well, and I’m not going to drink it. [Yasha carefully sets the tray down on a chair.] You have a glass, Yasha, anyway."
+        },
+        {
+          "id": "p8",
+          "text": "YASHA. Good luck to the travellers, and luck to those that stay behind! [Drinks.] This champagne isn’t the real thing, I can assure you."
+        },
+        {
+          "id": "p9",
+          "text": "LOPAHIN. It cost eight roubles the bottle [a pause]. It’s devilish cold here."
+        },
+        {
+          "id": "p10",
+          "text": "YASHA. They haven’t heated the stove today—it’s all the same since we’re going [laughs]."
+        },
+        {
+          "id": "p11",
+          "text": "LOPAHIN. What are you laughing for?"
+        },
+        {
+          "id": "p12",
+          "text": "YASHA. For pleasure."
+        },
+        {
+          "id": "p13",
+          "text": "LOPAHIN. Though it’s October, it’s as still and sunny as though it were summer. It’s just right for building! [Looks at his watch; says in doorway.] Take note, ladies and gentlemen, the train goes in forty-seven minutes; so you ought to start for the station in twenty minutes. You must hurry up!"
+        },
+        {
+          "id": "p14",
+          "text": "[Trofimov comes in from out of doors wearing a greatcoat.]"
+        },
+        {
+          "id": "p15",
+          "text": "TROFIMOV. I think it must be time to start, the horses are ready. The devil only knows what’s become of my goloshes; they’re lost. [In the doorway.] Anya! My goloshes aren’t here. I can’t find them."
+        },
+        {
+          "id": "p16",
+          "text": "LOPAHIN. And I’m getting off to Harkov. I am going in the same train with you. I’m spending all the winter at Harkov. I’ve been wasting all my time gossiping with you and fretting with no work to do. I can’t get on without work. I don’t know what to do with my hands, they flap about so queerly, as if they didn’t belong to me."
+        },
+        {
+          "id": "p17",
+          "text": "TROFIMOV. Well, we’re just going away, and you will take up your profitable labours again."
+        },
+        {
+          "id": "p18",
+          "text": "LOPAHIN. Do take a glass."
+        },
+        {
+          "id": "p19",
+          "text": "TROFIMOV. No, thanks."
+        },
+        {
+          "id": "p20",
+          "text": "LOPAHIN. Then you’re going to Moscow now?"
+        },
+        {
+          "id": "p21",
+          "text": "TROFIMOV. Yes. I shall see them as far as the town, and tomorrow I shall go on to Moscow."
+        },
+        {
+          "id": "p22",
+          "text": "LOPAHIN. Yes, I daresay, the professors aren’t giving any lectures, they’re waiting for your arrival."
+        },
+        {
+          "id": "p23",
+          "text": "TROFIMOV. That’s not your business."
+        },
+        {
+          "id": "p24",
+          "text": "LOPAHIN. How many years have you been at the University?"
+        },
+        {
+          "id": "p25",
+          "text": "TROFIMOV. Do think of something newer than that—that’s stale and flat [hunts for goloshes]. You know we shall most likely never see each other again, so let me give you one piece of advice at parting: don’t wave your arms about—get out of the habit. And another thing, building villas, reckoning up that the summer visitors will in time become independent farmers—reckoning like that, that’s not the thing to do either."
+        },
+        {
+          "id": "p26",
+          "text": "After all, I am fond of you: you have fine delicate fingers like an artist, you’ve a fine delicate soul."
+        },
+        {
+          "id": "p27",
+          "text": "LOPAHIN. [Embraces him.] Goodbye, my dear fellow. Thanks for everything. Let me give you money for the journey, if you need it."
+        },
+        {
+          "id": "p28",
+          "text": "TROFIMOV. What for? I don’t need it."
+        },
+        {
+          "id": "p29",
+          "text": "LOPAHIN. Why, you haven’t got a halfpenny."
+        },
+        {
+          "id": "p30",
+          "text": "TROFIMOV. Yes, I have, thank you. I got some money for a translation. Here it is in my pocket, [anxiously] but where can my goloshes be!"
+        },
+        {
+          "id": "p31",
+          "text": "VARYA. [From the next room.] Take the nasty things! [Flings a pair of goloshes on to the stage.]"
+        },
+        {
+          "id": "p32",
+          "text": "TROFIMOV. Why are you so cross, Varya? h’m! ... but those aren’t my goloshes."
+        },
+        {
+          "id": "p33",
+          "text": "LOPAHIN. I sowed three thousand acres with poppies in the spring, and now I have cleared forty thousand profit. And when my poppies were in flower, wasn’t it a picture! So here, as I say, I made forty thousand, and I’m offering you a loan because I can afford to. Why turn up your nose? I am a peasant—I speak bluntly."
+        },
+        {
+          "id": "p34",
+          "text": "TROFIMOV. Your father was a peasant, mine was a chemist—and that proves absolutely nothing whatever. [Lopahin takes out his pocketbook.] Stop that—stop that. If you were to offer me two hundred thousand I wouldn’t take it. I am an independent man, and everything that all of you, rich and poor alike, prize so highly and hold so dear, hasn’t the slightest power over me—it’s like so much fluff fluttering in the air. I can get on without you. I can pass by you. I am strong and proud."
+        },
+        {
+          "id": "p35",
+          "text": "Humanity is advancing towards the highest truth, the highest happiness, which is possible on earth, and I am in the front ranks."
+        },
+        {
+          "id": "p36",
+          "text": "LOPAHIN. Will you get there?"
+        },
+        {
+          "id": "p37",
+          "text": "TROFIMOV. I shall get there [a pause]. I shall get there, or I shall show others the way to get there."
+        },
+        {
+          "id": "p38",
+          "text": "[In the distance is heard the stroke of an axe on a tree.]"
+        },
+        {
+          "id": "p39",
+          "text": "LOPAHIN. Goodbye, my dear fellow; it’s time to be off. We turn up our noses at one another, but life is passing all the while. When I am working hard without resting, then my mind is more at ease, and it seems to me as though I too know what I exist for; but how many people there are in Russia, my dear boy, who exist, one doesn’t know what for. Well, it doesn’t matter. That’s not what keeps things spinning. They tell me Leonid Andreyevitch has taken a situation."
+        },
+        {
+          "id": "p40",
+          "text": "He is going to be a clerk at the bank—6,000 roubles a year. Only, of course, he won’t stick to it—he’s too lazy."
+        },
+        {
+          "id": "p41",
+          "text": "ANYA. [In the doorway.] Mamma begs you not to let them chop down the orchard until she’s gone."
+        },
+        {
+          "id": "p42",
+          "text": "TROFIMOV. Yes, really, you might have the tact [walks out across the front of the stage]."
+        },
+        {
+          "id": "p43",
+          "text": "LOPAHIN. I’ll see to it! I’ll see to it! Stupid fellows! [Goes out after him.]"
+        },
+        {
+          "id": "p44",
+          "text": "ANYA. Has Firs been taken to the hospital?"
+        },
+        {
+          "id": "p45",
+          "text": "YASHA. I told them this morning. No doubt they have taken him."
+        },
+        {
+          "id": "p46",
+          "text": "ANYA. [To Epihodov, who passes across the drawing-room.] Semyon Pantaleyevitch, inquire, please, if Firs has been taken to the hospital."
+        },
+        {
+          "id": "p47",
+          "text": "YASHA. [In a tone of offence.] I told Yegor this morning—why ask a dozen times?"
+        },
+        {
+          "id": "p48",
+          "text": "EPIHODOV. Firs is advanced in years. It’s my conclusive opinion no treatment would do him good; it’s time he was gathered to his fathers. And I can only envy him [puts a trunk down on a cardboard hatbox and crushes it]. There, now, of course—I knew it would be so."
+        },
+        {
+          "id": "p49",
+          "text": "YASHA. [Jeeringly.] Two and twenty misfortunes!"
+        },
+        {
+          "id": "p50",
+          "text": "VARYA. [Through the door.] Has Firs been taken to the hospital?"
+        },
+        {
+          "id": "p51",
+          "text": "ANYA. Yes."
+        },
+        {
+          "id": "p52",
+          "text": "VARYA. Why wasn’t the note for the doctor taken too?"
+        },
+        {
+          "id": "p53",
+          "text": "ANYA. Oh, then, we must send it after them [goes out]."
+        },
+        {
+          "id": "p54",
+          "text": "VARYA. [From the adjoining room.] Where’s Yasha? Tell him his mother’s come to say goodbye to him."
+        },
+        {
+          "id": "p55",
+          "text": "YASHA. [Waves his hand.] They put me out of all patience! [Dunyasha has all this time been busy about the luggage. Now, when Yasha is left alone, she goes up to him.]"
+        },
+        {
+          "id": "p56",
+          "text": "DUNYASHA. You might just give me one look, Yasha. You’re going away. You’re leaving me [weeps and throws herself on his neck]."
+        },
+        {
+          "id": "p57",
+          "text": "YASHA. What are you crying for? [Drinks the champagne.] In six days I shall be in Paris again. Tomorrow we shall get into the express train and roll away in a flash. I can scarcely believe it! Vive la France! It doesn’t suit me here—it’s not the life for me; there’s no doing anything. I have seen enough of the ignorance here. I have had enough of it [drinks champagne]. What are you crying for? Behave yourself properly, and then you won’t cry."
+        },
+        {
+          "id": "p58",
+          "text": "DUNYASHA. [Powders her face, looking in a pocket-mirror.] Do send me a letter from Paris. You know how I loved you, Yasha—how I loved you! I am a tender creature, Yasha."
+        },
+        {
+          "id": "p59",
+          "text": "YASHA. Here they are coming!"
+        },
+        {
+          "id": "p60",
+          "text": "[Busies himself about the trunks, humming softly. Enter Lyubov Andreyevna, Gaev, Anya and Charlotta Ivanovna.]"
+        },
+        {
+          "id": "p61",
+          "text": "GAEV. We ought to be off. There’s not much time now [looking at Yasha]. What a smell of herrings!"
+        },
+        {
+          "id": "p62",
+          "text": "LYUBOV. In ten minutes we must get into the carriage [casts a look about the room]. Farewell, dear house, dear old home of our fathers! Winter will pass and spring will come, and then you will be no more; they will tear you down! How much those walls have seen! [Kisses her daughter passionately.] My treasure, how bright you look! Your eyes are sparkling like diamonds! Are you glad? Very glad?"
+        },
+        {
+          "id": "p63",
+          "text": "ANYA. Very glad! A new life is beginning, mamma."
+        },
+        {
+          "id": "p64",
+          "text": "GAEV. Yes, really, everything is all right now. Before the cherry orchard was sold, we were all worried and wretched, but afterwards, when once the question was settled conclusively, irrevocably, we all felt calm and even cheerful. I am a bank clerk now—I am a financier—cannon off the red. And you, Lyuba, after all, you are looking better; there’s no question of that."
+        },
+        {
+          "id": "p65",
+          "text": "LYUBOV. Yes. My nerves are better, that’s true. [Her hat and coat are handed to her.] I’m sleeping well. Carry out my things, Yasha. It’s time. [To Anya.] My darling, we shall soon see each other again. I am going to Paris. I can live there on the money your Yaroslavl auntie sent us to buy the estate with—hurrah for auntie!—but that money won’t last long."
+        },
+        {
+          "id": "p66",
+          "text": "ANYA. You’ll come back soon, mamma, won’t you? I’ll be working up for my examination in the high school, and when I have passed that, I shall set to work and be a help to you. We will read all sorts of things together, mamma, won’t we? [Kisses her mother’s hands.] We will read in the autumn evenings. We’ll read lots of books, and a new wonderful world will open out before us [dreamily]. Mamma, come soon."
+        },
+        {
+          "id": "p67",
+          "text": "LYUBOV. I shall come, my precious treasure [embraces her]."
+        },
+        {
+          "id": "p68",
+          "text": "[Enter Lopahin. Charlotta softly hums a song.]"
+        },
+        {
+          "id": "p69",
+          "text": "GAEV. Charlotta’s happy; she’s singing!"
+        },
+        {
+          "id": "p70",
+          "text": "CHARLOTTA. [Picks up a bundle like a swaddled baby.] Bye, bye, my baby. [A baby is heard crying: “Ooah! ooah!”] Hush, hush, my pretty boy! [Ooah! ooah!] Poor little thing! [Throws the bundle back.] You must please find me a situation. I can’t go on like this."
+        },
+        {
+          "id": "p71",
+          "text": "LOPAHIN. We’ll find you one, Charlotta Ivanovna. Don’t you worry yourself."
+        },
+        {
+          "id": "p72",
+          "text": "GAEV. Everyone’s leaving us. Varya’s going away. We have become of no use all at once."
+        },
+        {
+          "id": "p73",
+          "text": "CHARLOTTA. There’s nowhere for me to be in the town. I must go away. [Hums.] What care I ..."
+        },
+        {
+          "id": "p74",
+          "text": "[Enter Pishtchik.]"
+        },
+        {
+          "id": "p75",
+          "text": "LOPAHIN. The freak of nature!"
+        },
+        {
+          "id": "p76",
+          "text": "PISHTCHIK. [Gasping.] Oh! ... let me get my breath. ... I’m worn out ... my most honoured ... Give me some water."
+        },
+        {
+          "id": "p77",
+          "text": "GAEV. Want some money, I suppose? Your humble servant! I’ll go out of the way of temptation [goes out]."
+        },
+        {
+          "id": "p78",
+          "text": "PISHTCHIK. It’s a long while since I have been to see you ... dearest lady. [To Lopahin.] You are here ... glad to see you ... a man of immense intellect ... take ... here [gives Lopahin money] 400 roubles. That leaves me owing 840."
+        },
+        {
+          "id": "p79",
+          "text": "LOPAHIN. [Shrugging his shoulders in amazement.] It’s like a dream. Where did you get it?"
+        },
+        {
+          "id": "p80",
+          "text": "PISHTCHIK. Wait a bit ... I’m hot ... a most extraordinary occurrence! Some Englishmen came along and found in my land some sort of white clay. [To Lyubov Andreyevna.] And 400 for you ... most lovely ... wonderful [gives money]. The rest later [sips water]. A young man in the train was telling me just now that a great philosopher advises jumping off a housetop. “Jump!” says he; “the whole gist of the problem lies in that.” [Wonderingly.] Fancy that, now! Water, please!"
+        },
+        {
+          "id": "p81",
+          "text": "LOPAHIN. What Englishmen?"
+        },
+        {
+          "id": "p82",
+          "text": "PISHTCHIK. I have made over to them the rights to dig the clay for twenty-four years ... and now, excuse me ... I can’t stay ... I must be trotting on. I’m going to Znoikovo ... to Kardamanovo. ... I’m in debt all round [sips]. ... To your very good health! ... I’ll come in on Thursday."
+        },
+        {
+          "id": "p83",
+          "text": "LYUBOV. We are just off to the town, and tomorrow I start for abroad."
+        },
+        {
+          "id": "p84",
+          "text": "PISHTCHIK. What! [In agitation.] Why to the town? Oh, I see the furniture ... the boxes. No matter ... [through his tears] ... no matter ... men of enormous intellect ... these Englishmen. ... Never mind ... be happy. God will succour you ... no matter ... everything in this world must have an end [kisses Lyubov Andreyevna’s hand]. If the rumour reaches you that my end has come, think of this ... old horse, and say: “There once was such a man in the world ..."
+        },
+        {
+          "id": "p85",
+          "text": "Semyonov-Pishtchik ... the kingdom of heaven be his!” ... most extraordinary weather ... yes. [Goes out in violent agitation, but at once returns and says in the doorway.] Dashenka wishes to be remembered to you [goes out]."
+        },
+        {
+          "id": "p86",
+          "text": "LYUBOV. Now we can start. I leave with two cares in my heart. The first is leaving Firs ill. [Looking at her watch.] We have still five minutes."
+        },
+        {
+          "id": "p87",
+          "text": "ANYA. Mamma, Firs has been taken to the hospital. Yasha sent him off this morning."
+        },
+        {
+          "id": "p88",
+          "text": "LYUBOV. My other anxiety is Varya. She is used to getting up early and working; and now, without work, she’s like a fish out of water. She is thin and pale, and she’s crying, poor dear! [A pause.] You are well aware, Yermolay Alexeyevitch, I dreamed of marrying her to you, and everything seemed to show that you would get married [whispers to Anya and motions to Charlotta and both go out]. She loves you—she suits you."
+        },
+        {
+          "id": "p89",
+          "text": "And I don’t know—I don’t know why it is you seem, as it were, to avoid each other. I can’t understand it!"
+        },
+        {
+          "id": "p90",
+          "text": "LOPAHIN. I don’t understand it myself, I confess. It’s queer somehow, altogether. If there’s still time, I’m ready now at once. Let’s settle it straight off, and go ahead; but without you, I feel I shan’t make her an offer."
+        },
+        {
+          "id": "p91",
+          "text": "LYUBOV. That’s excellent. Why, a single moment’s all that’s necessary. I’ll call her at once."
+        },
+        {
+          "id": "p92",
+          "text": "LOPAHIN. And there’s champagne all ready too [looking into the glasses]. Empty! Someone’s emptied them already. [Yasha coughs.] I call that greedy."
+        },
+        {
+          "id": "p93",
+          "text": "LYUBOV. [Eagerly.] Capital! We will go out. Yasha, allez! I’ll call her in. [At the door.] Varya, leave all that; come here. Come along! [Goes out with Yasha.]"
+        },
+        {
+          "id": "p94",
+          "text": "LOPAHIN. [Looking at his watch.] Yes."
+        },
+        {
+          "id": "p95",
+          "text": "[A pause. Behind the door, smothered laughter and whispering, and, at last, enter Varya.]"
+        },
+        {
+          "id": "p96",
+          "text": "VARYA. [Looking a long while over the things.] It is strange, I can’t find it anywhere."
+        },
+        {
+          "id": "p97",
+          "text": "LOPAHIN. What are you looking for?"
+        },
+        {
+          "id": "p98",
+          "text": "VARYA. I packed it myself, and I can’t remember [a pause]."
+        },
+        {
+          "id": "p99",
+          "text": "LOPAHIN. Where are you going now, Varvara Mihailova?"
+        },
+        {
+          "id": "p100",
+          "text": "VARYA. I? To the Ragulins. I have arranged to go to them to look after the house—as a housekeeper."
+        },
+        {
+          "id": "p101",
+          "text": "LOPAHIN. That’s in Yashnovo? It’ll be seventy miles away [a pause]. So this is the end of life in this house!"
+        },
+        {
+          "id": "p102",
+          "text": "VARYA. [Looking among the things.] Where is it? Perhaps I put it in the trunk. Yes, life in this house is over—there will be no more of it."
+        },
+        {
+          "id": "p103",
+          "text": "LOPAHIN. And I’m just off to Harkov—by this next train. I’ve a lot of business there. I’m leaving Epihodov here, and I’ve taken him on."
+        },
+        {
+          "id": "p104",
+          "text": "VARYA. Really!"
+        },
+        {
+          "id": "p105",
+          "text": "LOPAHIN. This time last year we had snow already, if you remember; but now it’s so fine and sunny. Though it’s cold, to be sure—three degrees of frost."
+        },
+        {
+          "id": "p106",
+          "text": "VARYA. I haven’t looked [a pause]. And besides, our thermometer’s broken [a pause]."
+        },
+        {
+          "id": "p107",
+          "text": "[Voice at the door from the yard: “Yermolay Alexeyevitch!”]"
+        },
+        {
+          "id": "p108",
+          "text": "LOPAHIN. [As though he had long been expecting this summons.] This minute!"
+        },
+        {
+          "id": "p109",
+          "text": "[Lopahin goes out quickly. Varya sitting on the floor and laying her head on a bag full of clothes, sobs quietly. The door opens. Lyubov Andreyevna comes in cautiously.]"
+        },
+        {
+          "id": "p110",
+          "text": "LYUBOV. Well? [A pause.] We must be going."
+        },
+        {
+          "id": "p111",
+          "text": "VARYA. [Has wiped her eyes and is no longer crying.] Yes, mamma, it’s time to start. I shall have time to get to the Ragulins today, if only you’re not late for the train."
+        },
+        {
+          "id": "p112",
+          "text": "LYUBOV. [In the doorway.] Anya, put your things on."
+        },
+        {
+          "id": "p113",
+          "text": "[Enter Anya, then Gaev and Charlotta Ivanovna. Gaev has on a warm coat with a hood. Servants and cabmen come in. Epihodov bustles about the luggage.]"
+        },
+        {
+          "id": "p114",
+          "text": "LYUBOV. Now we can start on our travels."
+        },
+        {
+          "id": "p115",
+          "text": "ANYA. [Joyfully.] On our travels!"
+        },
+        {
+          "id": "p116",
+          "text": "GAEV. My friends—my dear, my precious friends! Leaving this house forever, can I be silent? Can I refrain from giving utterance at leave-taking to those emotions which now flood all my being?"
+        },
+        {
+          "id": "p117",
+          "text": "ANYA. [Supplicatingly.] Uncle!"
+        },
+        {
+          "id": "p118",
+          "text": "VARYA. Uncle, you mustn’t!"
+        },
+        {
+          "id": "p119",
+          "text": "GAEV. [Dejectedly.] Cannon and into the pocket ... I’ll be quiet. ..."
+        },
+        {
+          "id": "p120",
+          "text": "[Enter Trofimov and afterwards Lopahin.]"
+        },
+        {
+          "id": "p121",
+          "text": "TROFIMOV. Well, ladies and gentlemen, we must start."
+        },
+        {
+          "id": "p122",
+          "text": "LOPAHIN. Epihodov, my coat!"
+        },
+        {
+          "id": "p123",
+          "text": "LYUBOV. I’ll stay just one minute. It seems as though I have never seen before what the walls, what the ceilings in this house were like, and now I look at them with greediness, with such tender love."
+        },
+        {
+          "id": "p124",
+          "text": "GAEV. I remember when I was six years old sitting in that window on Trinity Day watching my father going to church."
+        },
+        {
+          "id": "p125",
+          "text": "LYUBOV. Have all the things been taken?"
+        },
+        {
+          "id": "p126",
+          "text": "LOPAHIN. I think all. [Putting on overcoat, to Epihodov.] You, Epihodov, mind you see everything is right."
+        },
+        {
+          "id": "p127",
+          "text": "EPIHODOV. [In a husky voice.] Don’t you trouble, Yermolay Alexeyevitch."
+        },
+        {
+          "id": "p128",
+          "text": "LOPAHIN. Why, what’s wrong with your voice?"
+        },
+        {
+          "id": "p129",
+          "text": "EPIHODOV. I’ve just had a drink of water, and I choked over something."
+        },
+        {
+          "id": "p130",
+          "text": "YASHA. [Contemptuously.] The ignorance!"
+        },
+        {
+          "id": "p131",
+          "text": "LYUBOV. We are going—and not a soul will be left here."
+        },
+        {
+          "id": "p132",
+          "text": "LOPAHIN. Not till the spring."
+        },
+        {
+          "id": "p133",
+          "text": "VARYA. [Pulls a parasol out of a bundle, as though about to hit someone with it. Lopahin makes a gesture as though alarmed.] What is it? I didn’t mean anything."
+        },
+        {
+          "id": "p134",
+          "text": "TROFIMOV. Ladies and gentlemen, let us get into the carriage. It’s time. The train will be in directly."
+        },
+        {
+          "id": "p135",
+          "text": "VARYA. Petya, here they are, your goloshes, by that box. [With tears.] And what dirty old things they are!"
+        },
+        {
+          "id": "p136",
+          "text": "TROFIMOV. [Putting on his goloshes.] Let us go, friends!"
+        },
+        {
+          "id": "p137",
+          "text": "GAEV. [Greatly agitated, afraid of weeping.] The train—the station! Double baulk, ah!"
+        },
+        {
+          "id": "p138",
+          "text": "LYUBOV. Let us go!"
+        },
+        {
+          "id": "p139",
+          "text": "LOPAHIN. Are we all here? [Locks the side-door on left.] The things are all here. We must lock up. Let us go!"
+        },
+        {
+          "id": "p140",
+          "text": "ANYA. Goodbye, home! Goodbye to the old life!"
+        },
+        {
+          "id": "p141",
+          "text": "TROFIMOV. Welcome to the new life!"
+        },
+        {
+          "id": "p142",
+          "text": "[Trofimov goes out with Anya. Varya looks round the room and goes out slowly. Yasha and Charlotta Ivanovna, with her dog, go out.]"
+        },
+        {
+          "id": "p143",
+          "text": "LOPAHIN. Till the spring, then! Come, friends, till we meet! [Goes out.]"
+        },
+        {
+          "id": "p144",
+          "text": "[Lyubov Andreyevna and Gaev remain alone. As though they had been waiting for this, they throw themselves on each other’s necks, and break into subdued smothered sobbing, afraid of being overheard.]"
+        },
+        {
+          "id": "p145",
+          "text": "GAEV. [In despair.] Sister, my sister!"
+        },
+        {
+          "id": "p146",
+          "text": "LYUBOV. Oh, my orchard!—my sweet, beautiful orchard! My life, my youth, my happiness, goodbye! goodbye!"
+        },
+        {
+          "id": "p147",
+          "text": "VOICE OF ANYA. [Calling gaily.] Mamma!"
+        },
+        {
+          "id": "p148",
+          "text": "VOICE OF TROFIMOV. [Gaily, excitedly.] Aa-oo!"
+        },
+        {
+          "id": "p149",
+          "text": "LYUBOV. One last look at the walls, at the windows. My dear mother loved to walk about this room."
+        },
+        {
+          "id": "p150",
+          "text": "GAEV. Sister, sister!"
+        },
+        {
+          "id": "p151",
+          "text": "VOICE OF ANYA. Mamma!"
+        },
+        {
+          "id": "p152",
+          "text": "VOICE OF TROFIMOV. Aa-oo!"
+        },
+        {
+          "id": "p153",
+          "text": "LYUBOV. We are coming. [They go out.]"
+        },
+        {
+          "id": "p154",
+          "text": "[The stage is empty. There is the sound of the doors being locked up, then of the carriages driving away. There is silence. In the stillness there is the dull stroke of an axe in a tree, clanging with a mournful lonely sound. Footsteps are heard. Firs appears in the doorway on the right. He is dressed as always—in a pea-jacket and white waistcoat, with slippers on his feet. He is ill.]"
+        },
+        {
+          "id": "p155",
+          "text": "FIRS. [Goes up to the doors, and tries the handles.] Locked! They have gone ... [sits down on sofa]. They have forgotten me. ... Never mind ... I’ll sit here a bit. ... I’ll be bound Leonid Andreyevitch hasn’t put his fur coat on and has gone off in his thin overcoat [sighs anxiously]. I didn’t see after him. ... These young people ... [mutters something that can’t be distinguished]. Life has slipped by as though I hadn’t lived. [Lies down.] I’ll lie down a bit. ..."
+        },
+        {
+          "id": "p156",
+          "text": "There’s no strength in you, nothing left you—all gone! Ech! I’m good for nothing [lies motionless]."
+        },
+        {
+          "id": "p157",
+          "text": "[A sound is heard that seems to come from the sky, like a breaking harp-string, dying away mournfully. All is still again, and there is heard nothing but the strokes of the axe far away in the orchard.]"
+        },
+        {
+          "id": "p158",
+          "text": "[Curtain.]"
+        }
+      ]
+    }
+  ]
+}

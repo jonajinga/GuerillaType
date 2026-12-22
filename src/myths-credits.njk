@@ -1,0 +1,18 @@
+---
+layout: layouts/article.njk
+title: "Pictures for the myths"
+description: "Each myth has one picture from the public domain. Here is every work, its artist, its year and where it comes from."
+permalink: /myths/credits/
+---
+{#- The credits for the myths' pictures (release 293; plans/quality-wave.md,
+    item 13c): every work, its artist, its year and its source, in the
+    order of the book. The count and the names are computed from
+    src/data/myth-pictures.json. -#}
+{%- set total = myths.pictures | length %}
+<p>Each of the <a href="/myths/">myths</a> that Thomas Bulfinch tells has one picture, shown at the top of its reading view and small in its row on the list. {{ total | num }} of the {{ myths.items.length | num }} have one. {% if myths.unpictured %}The rest have none yet, either because I could not confirm that a picture of them is free to use or because they are new to the list. {% endif %}Each picture is a painting, a print, or a drawing in the public domain in the United States. Press a picture to see it larger, with its rights behind the i. The <a href="/license/#myth-pictures">license page</a> says the same in brief.</p>
+
+<ul>
+{%- for p in myths.pictures %}
+  <li><em>{{ p.work }}</em>, {{ p.artist or "artist unknown" }}{% if p.year %}, {{ p.year }}{% endif %}. For {{ p.title }}. <a href="{{ p.source }}" rel="noopener">Source: Wikimedia Commons</a>. {{ p.rights }}</li>
+{%- endfor %}
+</ul>

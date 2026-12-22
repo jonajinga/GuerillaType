@@ -1,0 +1,2106 @@
+{
+ "about": "Dialogue finder sample (release 266, plans/dialogue.md, DL1): 300 paragraphs from 30 works of different styles (double quotes, single quotes, a dash before a speech, quoted letters, journals, verse, frame tales), each marked by hand, by reading it in its place. speech: true when the paragraph holds words a character says aloud in the scene (a turn of talk, a cry, a monologue or a tale told aloud); false for narration, a thought, words written or printed (a letter, a note, a sign, a book), a quoted title or phrase, and verse. scripts/check-dialogue-finder.mjs measures every rule of scripts/lib/dialogue.mjs against it. Corrected on December 1, 2026, on a second reading in context: black-beauty 33.17 is part of a tale the old horse Captain tells aloud (the edition prints some paragraphs of it without opening marks), so speech.",
+ "marked": "December 1, 2026",
+ "items": [
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "1.9",
+   "speech": true,
+   "text": "I beckoned the clerk into my room, and asked, ‘Who was that?’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "1.20",
+   "speech": true,
+   "text": "‘Did he know my name?’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "1.41",
+   "speech": true,
+   "text": "‘Understand me, Mr. Sampson. I don’t imagine that you have retired. It is not so bad as that. But Mr. Meltham—’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "1.64",
+   "speech": false,
+   "text": "I took my part in the conversation with him after a time, and we got on remarkably well. In the drawing-room I asked the host how long he had known Mr. Slinkton. He answered, not many months; he had met him at the house of a celebrated painter then present, who had known him well when he was travelling with his nieces in Italy for their health."
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "2.20",
+   "speech": true,
+   "text": "‘Yes. He lives on the same staircase with me; his door is opposite. I never thought he would make me his reference though.’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "3.24",
+   "speech": true,
+   "text": "‘It is well you have not been longer, or my niece might have died of curiosity to know who her shadow is, Mr. Sampson.’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "3.40",
+   "speech": true,
+   "text": "‘And you know what a voice is in it when the storm comes?’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "4.11",
+   "speech": true,
+   "text": "Without gratifying his desire to know how I came there, I said, quietly, ‘How is your niece, Mr. Slinkton?’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "4.13",
+   "speech": true,
+   "text": "‘I am sorry to say, Mr. Sampson, that my niece has proved treacherous and ungrateful to her best friend. She left me without a word of notice or explanation. She was misled, no doubt, by some designing rascal. Perhaps you may have heard of it.’"
+  },
+  {
+   "work": "hunted-down",
+   "kind": "story",
+   "id": "4.37",
+   "speech": true,
+   "text": "The infatuated drunkard who never drank a fiftieth part of the liquor you plied him with, but poured it away, here, there, everywhere—almost before your eyes; who bought over the fellow you set to watch him and to ply him, by outbidding you in his bribe, before he had been at his work three days—with whom you have observed no caution, yet who was so bent on ridding the earth of you as a wild beast, that he would have defeated you if you had been ever so prudent—that drunkard whom you have, many a time, left on the floor of this room, and who has even let you go out of it, alive and undeceived, when you have turned him over with your foot—has, almost as often, on the same night, within an hour, within a few minutes, watched you awake, had his hand at your pillow when you were asleep, turned over your papers, taken samples from your bottles and packets of powder, changed their contents, rifled every secret of your life!’"
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.3",
+   "speech": false,
+   "text": "About ten o’clock on the following morning, seedy and hungry, I was dragging myself along Portland Place, when a child that was passing, towed by a nursemaid, tossed a luscious big pear—minus one bite—into the gutter. I stopped, of course, and fastened my desiring eye on that muddy treasure. My mouth watered for it, my stomach craved it, my whole being begged for it."
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.16",
+   "speech": false,
+   "text": "I must have sat there stunned and blinking at the note as much as a minute before I came rightly to myself again. The first thing I noticed, then, was the landlord. His eye was on the note, and he was petrified. He was worshipping, with all his body and soul, but he looked as if he couldn’t stir hand or foot. I took my cue in a moment, and did the only rational thing there was to do. I reached the note towards him, and said carelessly:"
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.30",
+   "speech": true,
+   "text": "‘Yes, sir.’"
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.80",
+   "speech": false,
+   "text": "The fact had gone all abroad that the foreign crank who carried million-pound bills in his vest-pocket was the patron saint of the place. That was enough. From being a poor, struggling, little hand-to-mouth enterprise, it had become celebrated, and overcrowded with customers. Harris was so grateful that he forced loans upon me, and would not be denied; and so, pauper as I was, I had money to spend, and was living like the rich and the great."
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.86",
+   "speech": true,
+   "text": "Well, you can imagine how it was with a young fellow who had never been taken notice of before, and now all of a sudden couldn’t say a thing that wasn’t taken up and repeated everywhere; couldn’t stir abroad without constantly overhearing the remark flying from lip to lip, ‘There he goes; that’s him!’ couldn’t take his breakfast without a crowd to look on; couldn’t appear in an opera-box without concentrating there the fire of a thousand lorgnettes."
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.91",
+   "speech": false,
+   "text": "In fact I was more than willing; I was glad. When the crash should come, he might somehow be able to save me from total destruction; I didn’t know how, but he might think of a way, maybe. I couldn’t venture to unbosom myself to him at this late date, a thing which I would have been quick to do in the beginning of this awful career of mine in London."
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.119",
+   "speech": true,
+   "text": "‘But you must. You must come and stop with me to-night, when we leave here, and tell me all about it.’"
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.126",
+   "speech": false,
+   "text": "It couldn’t be settled, of course, struggle as we might and did, he finally (and injudiciously) trying to play birth and antiquity, and I ‘seeing’ his Conqueror and ‘raising’ him with Adam, whose direct posterity I was, as shown by my name, while he was of a collateral branch, as shown by his, and by his recent Norman origin; so we all processioned back to the drawing-room again and had a perpendicular lunch—plate of sardines and a strawberry, and you group yourself and stand up and eat it."
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.139",
+   "speech": true,
+   "text": "‘No, I don’t know that it would; in fact, I’m afraid it wouldn’t; but, you see, there’s so much dependent upon it that——’"
+  },
+  {
+   "work": "the-1000000-bank-note",
+   "kind": "story",
+   "id": "0.207",
+   "speech": true,
+   "text": "‘Well,’ I said, ‘I’m just as grateful as I can be, but really I don’t want one.’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.10",
+   "speech": true,
+   "text": "‘Yes,’ said the landlord, ‘that’s his name, Doctor Wolfe Macfarlane.’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.38",
+   "speech": true,
+   "text": "But his tribulation was not yet entirely at an end, for even as he was passing Fettes clutched him by the arm and these words came in a whisper, and yet painfully distinct, ‘Have you seen it again?’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.86",
+   "speech": true,
+   "text": "‘I’m a pretty bad fellow myself,’ the stranger remarked, ‘but Macfarlane is the boy—Toddy Macfarlane I call him. Toddy, order your friend another glass.’ Or it might be, ‘Toddy, you jump up and shut the door.’ ‘Toddy hates me,’ he said again. ‘Oh yes, Toddy, you do!’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.89",
+   "speech": true,
+   "text": "‘We medicals have a better way than that,’ said Fettes. ‘When we dislike a dead friend of ours, we dissect him.’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.104",
+   "speech": true,
+   "text": "Fettes found a voice, the ghost of his own: ‘Pay you!’ he cried. ‘Pay you for that?’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.107",
+   "speech": true,
+   "text": "‘Give me the key, then,’ said the other, calmly, holding out his hand."
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.131",
+   "speech": false,
+   "text": "Late one afternoon the pair set forth, well wrapped in cloaks and furnished with a formidable bottle. It rained without remission—a cold, dense, lashing rain. Now and again there blew a puff of wind, but these sheets of falling water kept it down. Bottle and all, it was a sad and silent drive as far as Penicuik, where they were to spend the evening."
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.139",
+   "speech": true,
+   "text": "‘The great thing is not to be afraid. Now, between you and me, I don’t want to hang—that’s practical; but for all cant, Macfarlane, I was born with a contempt. Hell, God, Devil, right, wrong, sin, crime, and all the old gallery of curiosities—they may frighten boys, but men of the world, like you and me, despise them. Here’s to the memory of Gray!’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.152",
+   "speech": true,
+   "text": "‘For God’s sake,’ said he, making a great effort to arrive at speech, ‘for God’s sake, let’s have a light!’"
+  },
+  {
+   "work": "the-body-snatcher",
+   "kind": "story",
+   "id": "0.160",
+   "speech": false,
+   "text": "And as Fettes took the lamp his companion untied the fastenings of the sack and drew down the cover from the head. The light fell very clear upon the dark, well-moulded features and smooth-shaven cheeks of a too familiar countenance, often beheld in dreams of both of these young men."
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.6",
+   "speech": true,
+   "text": "‘My God!’ said the Swiss courier, speaking in French, which I do not hold (as some authors appear to do) to be such an all-sufficient excuse for a naughty word, that I have only to write it in that language to make it innocent; ‘if you talk of ghosts—’"
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.8",
+   "speech": true,
+   "text": "‘Of what then?’ asked the Swiss."
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.9",
+   "speech": true,
+   "text": "‘If I knew of what then,’ said the German, ‘I should probably know a great deal more.’"
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.28",
+   "speech": true,
+   "text": "‘Indubitably, signore; very well.’"
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.44",
+   "speech": false,
+   "text": "Carolina shook her head."
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.46",
+   "speech": false,
+   "text": "Upon my word I was fearful after this (said the Genoese courier) of our coming to the old palazzo, lest some such ill-starred picture should happen to be there. I knew there were many there; and, as we got nearer and nearer to the place, I wished the whole gallery in the crater of Vesuvius. To mend the matter, it was a stormy dismal evening when we, at last, approached that part of the Riviera. It thundered; and the thunder of my city and its environs, rolling among the high hills, is very loud."
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.76",
+   "speech": false,
+   "text": "Turning from her to him, I used to see him in the shaded gardens, or the large half-lighted sala, looking, as I might say, ‘fixedly upon her out of darkness.’ But, truly, I had not forgotten la bella Carolina’s words describing the face in the dream."
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.88",
+   "speech": true,
+   "text": "‘O Baptista! O, for the Lord’s sake! where is my mistress?’"
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.97",
+   "speech": true,
+   "text": "Mr. James and I were to start for Germany in about a week. The exact day depended on business. Mr. John came to Poland Street (where I was staying in the house), to pass that week with Mr. James. But, he said to his brother on the second day, ‘I don’t feel very well, James. There’s not much the matter with me; but I think I am a little gouty. I’ll go home and put myself under the care of my old housekeeper, who understands my ways. If I get quite better, I’ll come back and see you before you go."
+  },
+  {
+   "work": "to-be-read-at-dusk",
+   "kind": "story",
+   "id": "0.110",
+   "speech": true,
+   "text": "Mr. James and I looked at one another. ‘Wilhelm,’ said he, ‘this is strange. I wish you to come with me!’ I helped him to dress, partly there and partly in the chaise; and no grass grew under the horses’ iron shoes between Poland Street and the Forest."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "0.20",
+   "speech": true,
+   "text": "―Tell me, Mulligan, Stephen said quietly."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "0.34",
+   "speech": true,
+   "text": "―The bard’s noserag. A new art colour for our Irish poets: snotgreen. You can almost taste it, can’t you?"
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "1.4",
+   "speech": true,
+   "text": "―Very good. Where?"
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "9.46",
+   "speech": false,
+   "text": "The Malahide road was quiet. It pleased Father Conmee, road and name. The joybells were ringing in gay Malahide. Lord Talbot de Malahide, immediate hereditary lord admiral of Malahide and the seas adjoining. Then came the call to arms and she was maid, wife and widow in one day. Those were old worldish days, loyal times in joyous townlands, old times in the barony."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "10.363",
+   "speech": true,
+   "text": "―Go on, Simon."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "10.586",
+   "speech": true,
+   "text": "―Mr Dollard, they murmured low."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "11.413",
+   "speech": true,
+   "text": "―O Jakers, Jenny, says Joe, how short your shirt is!"
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "13.136",
+   "speech": false,
+   "text": "Mr Dixon, to turn the table, took on to ask of Mr Mulligan himself whether his incipient ventripotence, upon which he rallied him, betokened an ovoblastic gestation in the prostatic utricle or male womb or was due as with the noted physician, Mr Austin Meldon, to a wolf in the stomach."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "16.447",
+   "speech": false,
+   "text": "Voyages in China by “Viator” (recovered with brown paper, red ink title)."
+  },
+  {
+   "work": "ulysses",
+   "kind": "book",
+   "id": "16.573",
+   "speech": false,
+   "text": "A Vere Foster’s handwriting copybook, property of Milly (Millicent) Bloom, certain pages of which bore diagram drawings marked Papli, which showed a large globular head with 5 hairs erect, 2 eyes in profile, the trunk full front with 3 large buttons, 1 triangular foot: 2 fading photographs of queen Alexandra of England and of Maud Branscombe, actress and professional beauty: a Yuletide card, bearing on it a pictorial representation of a parasitic plant, the legend Mizpah, the date Xmas 1892, the name of the senders: from Mr and Mrs M. Comerford, the versicle: May this Yuletide bring to thee, Joy and peace and welcome glee: a butt of red partly liquefied sealing wax, obtained from the stores department of Messrs Hely’s, Ltd., 89, 90 and 91 Dame street: a box containing the remainder of a gross of gilt “J” pennibs, obtained from same department of same firm: an old sandglass which rolled containing sand which rolled: a sealed prophecy (never unsealed) written by Leopold Bloom in 1886 concerning the consequences of the passing into law of William Ewart Gladstone’s Home Rule bill of 1886 (never passed into law): a bazaar ticket no 2004, of S."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "0.94",
+   "speech": false,
+   "text": "Clongowes Wood College"
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "0.320",
+   "speech": true,
+   "text": "―I think there were more strangers down than last Christmas."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "0.344",
+   "speech": true,
+   "text": "―Why then, said Mr. Casey, it is a most instructive story. It happened not long ago in the county Wicklow where we are now."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "0.569",
+   "speech": true,
+   "text": "―Other hand! shouted the prefect of studies."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "4.292",
+   "speech": true,
+   "text": "―Intellectual crankery is better out of this movement than in it."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "4.338",
+   "speech": true,
+   "text": "―You know one reason why, answered Stephen."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "4.377",
+   "speech": true,
+   "text": "―The tragic emotion, in fact, is a face looking two ways, towards terror and towards pity, both of which are phases of it. You see I use the word arrest. I mean that the tragic emotion is static. Or rather the dramatic emotion is. The feelings excited by improper art are kinetic, desire or loathing. Desire urges us to possess, to go to something; loathing urges us to abandon, to go from something. The arts which excite them, pornographical or didactic, are therefore improper arts."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "4.393",
+   "speech": true,
+   "text": "―We are right, he said, and the others are wrong. To speak of these things and to try to understand their nature and, having understood it, to try slowly and humbly and constantly to express, to press out again, from the gross earth or what it brings forth, from sound and shape and colour which are the prison gates of our soul, an image of the beauty we have come to understand—that is art."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "4.688",
+   "speech": true,
+   "text": "―Um, Cranly answered, holding out what remained of the half chewed fig and jerking it towards the squat student’s mouth in sign that he should eat."
+  },
+  {
+   "work": "portrait-artist",
+   "kind": "book",
+   "id": "4.746",
+   "speech": true,
+   "text": "―That blithering idiot, Temple! I swear to Moses, do you know, that I’ll be the death of that fellow one time."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "4.92",
+   "speech": true,
+   "text": "And Venus cried, angrily, “My son, then, has a mistress! And it is Psyche, who witched away my beauty and was the rival of my godhead, whom he loves!”"
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "5.7",
+   "speech": false,
+   "text": "Its effect upon the elder youth was a more practical one: it stimulated the literary ambition, already so strong a motive with him, by a signal example of success, and made him more than ever an ardent, indefatigable student of words, of the means or instrument of the literary art."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "6.10",
+   "speech": false,
+   "text": "Flavian had caught, indeed, something of the rhyming cadence, the sonorous organ-music of the medieval Latin, and therewithal something of its unction and mysticity of spirit. There was in his work, along with the last splendour of the classical language, a touch, almost prophetic, of that transformed life it was to have in the rhyming middle age, just about to dawn."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "11.61",
+   "speech": false,
+   "text": "“All but at this present that future is, in which nature, who disposeth all things in order, will transform whatsoever thou now seest, fashioning from its substance somewhat else, and therefrom somewhat else in its turn, lest the world grow old. We are such stuff as dreams are made of—disturbing dreams. Awake, then! and see thy dream as it is, in comparison with that erewhile it seemed to thee."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "18.49",
+   "speech": false,
+   "text": "That divine companion figured no longer as but an occasional wayfarer beside him; but rather as the unfailing “assistant,” without whose inspiration and concurrence he could not breathe or see, instrumenting his bodily senses, rounding, supporting his imperfect thoughts. How often had the thought of their brevity spoiled for him the most natural pleasures of life, confusing even his present sense of them by the suggestion of disease, of death, of a coming end, in everything!"
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "19.35",
+   "speech": true,
+   "text": "“It follows, that we mortals, being altogether of little account, able wholly to discern no great matter, sometimes not even a little one, for the most part at a loss regarding what happens even with ourselves, may hardly speak with security as to what may be the powers of the immortal gods concerning Kingfisher, or Nightingale."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "23.44",
+   "speech": true,
+   "text": "—Very different."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "23.106",
+   "speech": true,
+   "text": "—Ah! Hermotimus! what the Truth may be, you philosophers may be able to tell better than I. But so much at least I know of her, that she is one by no means pleasant to those who hear her speak: in the matter of pleasantness, she is far surpassed by Falsehood: and Falsehood has the pleasanter countenance. She, nevertheless, being conscious of no alloy within, discourses with boldness to all men, who therefore have little love for her."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "23.115",
+   "speech": true,
+   "text": "—Surely."
+  },
+  {
+   "work": "marius-the-epicurean",
+   "kind": "book",
+   "id": "25.32",
+   "speech": false,
+   "text": "“After these things their martyrdom was parted into divers manners. Plaiting as it were one crown of many colours and every sort of flowers, they offered it to God. Maturus, therefore, Sanctus and Blandina, were led to the wild beasts. And Maturus and Sanctus passed through all the pains of the amphitheatre, as if they had suffered nothing before: or rather, as having in many trials overcome, and now contending for the prize itself, were at last dismissed."
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "1.73",
+   "speech": false,
+   "text": "—“The Devil on Earth” (London, 1712)"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "2.26",
+   "speech": false,
+   "text": "As Death was a-riding out one day,\nAcross Mount Carmel he took his way,\nWhere he met a mendicant monk,\nSome three or four quarters drunk,\nWith a holy leer and a pious grin,\nRagged and fat and as saucy as sin,\nWho held out his hands and cried:\n“Give, give in Charity’s name, I pray.\nGive in the name of the Church. O give,\nGive that her holy sons may live!”\nAnd Death replied,\nSmiling long and wide:\n“I’ll give, holy father, I’ll give thee—a ride.”"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "6.75",
+   "speech": false,
+   "text": "—Pobeter Dunk"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "7.45",
+   "speech": false,
+   "text": "That which your Majesty requires.”\nDeep lines of thought were seen to plow\nTheir way across the royal brow.\n“Your state is desperate, no question;\nPray favor me with a suggestion.”\n“O King of Men,” the spokesman said,\n“If you’ll impose upon each head\nA tax, the augmented revenue\nWe’ll cheerfully divide with you.”\nAs flashes of the sun illume\nThe parted storm-cloud’s sullen gloom,\nThe king smiled grimly. “I decree\nThat it be so—and, not to be"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "8.55",
+   "speech": false,
+   "text": "“Lo! by the laying on of hands,”\nSay parson, priest and dervise,\n“We consecrate your cash and lands\nTo ecclesiastic service.\nNo doubt you’ll swear till all is blue\nAt such an imposition. Do.”"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "12.99",
+   "speech": false,
+   "text": "—Martin Bulstrode"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "15.28",
+   "speech": false,
+   "text": "Patience"
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "15.70",
+   "speech": false,
+   "text": "An irritating toy that restores life to dead noises."
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "18.68",
+   "speech": false,
+   "text": "Half a loaf is better than a whole one if there is much else."
+  },
+  {
+   "work": "the-devils-dictionary",
+   "kind": "book",
+   "id": "18.175",
+   "speech": false,
+   "text": "Who so well as he can know the might and majesty that he shrines? Truly and soberly, the soul and the stomach are one Divine Entity; and such was the belief of Promasius, who nevertheless erred in denying it immortality. He had observed that its visible and material substance failed and decayed with the rest of the body after death, but of its immaterial essence he knew nothing."
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "5.15",
+   "speech": true,
+   "text": "I opened it with apathy; the theory which he attempts to demonstrate, and the wonderful facts which he relates, soon changed this feeling into enthusiasm. A new light seemed to dawn upon my mind; and, bounding with joy, I communicated my discovery to my father. My father looked carelessly at the titlepage of my book, and said, “Ah! Cornelius Agrippa! My dear Victor, do not waste your time upon this; it is sad trash.”"
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "7.4",
+   "speech": false,
+   "text": "None but those who have experienced them can conceive of the enticements of science. In other studies you go as far as others have gone before you, and there is nothing more to know; but in a scientific pursuit there is continual food for discovery and wonder."
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "9.37",
+   "speech": false,
+   "text": "When you read their writings, life appears to consist in a warm sun and a garden of roses—in the smiles and frowns of a fair enemy, and the fire that consumes your own heart. How different from the manly and heroical poetry of Greece and Rome!"
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "15.28",
+   "speech": true,
+   "text": "“My mode of life in my hovel was uniform. During the morning, I attended the motions of the cottagers; and when they were dispersed in various occupations, I slept: the remainder of the day was spent in observing my friends. When they had retired to rest, if there was any moon, or the night was starlight, I went into the woods, and collected my own food and fuel for the cottage."
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "17.16",
+   "speech": true,
+   "text": "“Safie resolved to remain with her father until the moment of his departure, before which time the Turk renewed his promise that she should be united to his deliverer; and Felix remained with them in expectation of that event; and in the meantime he enjoyed the society of the Arabian, who exhibited towards him the simplest and tenderest affection."
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "18.43",
+   "speech": true,
+   "text": "“ ‘No, they are French. But let us change the subject. I am an unfortunate and deserted creature; I look around, and I have no relation or friend upon earth. These amiable people to whom I go have never seen me, and know little of me. I am full of fears; for if I fail there, I am an outcast in the world forever.’"
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "19.19",
+   "speech": true,
+   "text": "“And now, with the world before me, whither should I bend my steps? I resolved to fly far from the scene of my misfortunes; but to me, hated and despised, every country must be equally horrible. At length the thought of you crossed my mind. I learned from your papers that you were my father, my creator; and to whom could I apply with more fitness than to him who had given me life?"
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "24.21",
+   "speech": true,
+   "text": "“Are you better now, sir?” said she."
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "24.31",
+   "speech": true,
+   "text": "“I fear that this place is very shocking to you; can I do anything to make you more comfortable?”"
+  },
+  {
+   "work": "frankenstein",
+   "kind": "book",
+   "id": "28.45",
+   "speech": true,
+   "text": "The ice cracked behind us, and was driven with force towards the north; a breeze sprung from the west, and on the 11th the passage towards the south became perfectly free. When the sailors saw this, and that their return to their native country was apparently assured, a shout of tumultuous joy broke from them, loud and long-continued. Frankenstein, who was dozing, awoke, and asked the cause of the tumult. “They shout,” I said, “because they will soon return to England.”"
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "1.66",
+   "speech": false,
+   "text": "“At Purfleet, on a byroad, I came across just such a place as seemed to be required, and where was displayed a dilapidated notice that the place was for sale. It is surrounded by a high wall, of ancient structure, built of heavy stones, and has not been repaired for a large number of years. The closed gates are of heavy old oak and iron, all eaten with rust."
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "3.77",
+   "speech": false,
+   "text": "To my intense astonishment I saw that it was unlocked. Suspiciously, I looked all round, but could see no key of any kind."
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "5.20",
+   "speech": true,
+   "text": "Look here all around you in what airt ye will; all them steans, holdin’ up their heads as well as they can out of their pride, is acant—simply tumblin’ down with the weight o’ the lies wrote on them, ‘Here lies the body’ or ‘Sacred to the memory’ wrote on all of them, an’ yet in nigh half of them there bean’t no bodies at all; an’ the memories of them bean’t cared a pinch of snuff about, much less sacred. Lies all of them, nothin’ but lies of one kind or another!"
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "8.92",
+   "speech": true,
+   "text": "How can he’—and he pointed at me with the same look and gesture as that with which once he pointed me out to his class, on, or rather after, a particular occasion which he never fails to remind me of—‘know anything of a young ladies? He has his madams to play with, and to bring them back to happiness, and to those that love them. It is much to do, and, oh, but there are rewards, in that we can bestow such happiness. But the young ladies!"
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "11.53",
+   "speech": true,
+   "text": "“That’s so.”"
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "11.113",
+   "speech": true,
+   "text": "You must not be alone; for to be alone is to be full of fears and alarms. Come to the drawing-room, where there is a big fire, and there are two sofas. You shall lie on one, and I on the other, and our sympathy will be comfort to each other, even though we do not speak, and even if we sleep.” Arthur went off with him, casting back a longing look on Lucy’s face, which lay in her pillow, almost whiter than the lawn."
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "14.114",
+   "speech": true,
+   "text": "“If I could spare you one pang, my poor friend,” he said, “God knows I would. But this night our feet must tread in thorny paths; or later, and forever, the feet you love must walk in paths of flame!”"
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "20.71",
+   "speech": true,
+   "text": "“Nonsense, Mina. It is a shame to me to hear such a word. I would not hear it of you; and I shall not hear it from you. May God judge me by my deserts, and punish me with more bitter suffering than even this hour, if by any act or will of mine anything ever come between us!” He put out his arms and folded her to his breast; and for a while she lay there sobbing. He looked at us over her bowed head, with eyes that blinked damply above his quivering nostrils; his mouth was set as steel."
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "20.79",
+   "speech": true,
+   "text": "I looked into Renfield’s room; but there was no trace there except—!” Again he paused. “Go on,” said Harker hoarsely; so he bowed his head and moistening his lips with his tongue, added: “except that the poor fellow is dead.” Mrs. Harker raised her head, looking from one to the other of us she said solemnly:—"
+  },
+  {
+   "work": "dracula",
+   "kind": "book",
+   "id": "26.21",
+   "speech": false,
+   "text": "At first I think somewhat strange, but soon I see that there be only one such byroad. It is used but little, and very different from the coach road from the Bukovina to Bistritz, which is more wide and hard, and more of use."
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "7.0",
+   "speech": true,
+   "text": "A Dog and a Sow were arguing and each claimed that its own young ones were finer than those of any other animal. “Well,” said the Sow at last, “mine can see, at any rate, when they come into the world: but yours are born blind.”"
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "21.2",
+   "speech": false,
+   "text": "Persuasion is better than force."
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "94.0",
+   "speech": false,
+   "text": "When Jupiter was creating man, he told Mercury to make an infusion of lies, and to add a little of it to the other ingredients which went to the making of the Tradesmen. Mercury did so, and introduced an equal amount into each in turn—the tallow-chandler, and the greengrocer, and the haberdasher, and all, till he came to the horse-dealer, who was last on the list, when, finding that he had a quantity of the infusion still left, he put it all into him."
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "112.0",
+   "speech": true,
+   "text": "An old Woman picked up an empty Wine-jar which had once contained a rare and costly wine, and which still retained some traces of its exquisite bouquet. She raised it to her nose and sniffed at it again and again. “Ah,” she cried, “how delicious must have been the liquid which has left behind so ravishing a smell.”"
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "115.1",
+   "speech": true,
+   "text": "At last she said, “You make a great nuisance of yourself at night by crowing and keeping people awake: so I am going to make an end of you.” But the Cock defended himself by saying that he crowed in order that men might wake up and set about the day’s work in good time, and that they really couldn’t very well do without him. “That may be,” said the Cat, “but whether they can or not, I’m not going without my dinner”; and she killed and ate him."
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "152.1",
+   "speech": true,
+   "text": "When he returned to look at his traps he found several cranes caught, and among them a Stork, which begged to be let go, and said, “You ought not to kill me: I am not a crane, but a Stork, as you can easily see by my feathers, and I am the most honest and harmless of birds.” But the Farmer replied, “It’s nothing to me what you are: I find you among these cranes, who ruin my crops, and, like them, you shall suffer.”"
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "203.0",
+   "speech": true,
+   "text": "A Crab once left the seashore and went and settled in a meadow some way inland, which looked very nice and green and seemed likely to be a good place to feed in. But a hungry Fox came along and spied the Crab and caught him. Just as he was going to be eaten up, the Crab said, “This is just what I deserve; for I had no business to leave my natural home by the sea and settle here as though I belonged to the land.”"
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "222.2",
+   "speech": false,
+   "text": "But the Beetle noticed this and made a ball of dirt the size of an Eagle’s egg, and flew up and deposited it in Jupiter’s lap. When Jupiter saw the dirt, he stood up to shake it out of his robe, and, forgetting about the eggs, he shook them out too, and they were broken just as before. Ever since then, they say, Eagles never lay their eggs at the season when Beetles are about."
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "262.0",
+   "speech": true,
+   "text": "A number of Foxes assembled on the bank of a river and wanted to drink; but the current was so strong and the water looked so deep and dangerous that they didn’t dare to do so, but stood near the edge encouraging one another not to be afraid. At last one of them, to shame the rest, and show how brave he was, said, “I am not a bit frightened! See, I’ll step right into the water!” He had no sooner done so than the current swept him off his feet."
+  },
+  {
+   "work": "aesops-fables",
+   "kind": "book",
+   "id": "267.1",
+   "speech": true,
+   "text": "This was because he had no great opinion of the simple country deities, but thought that the thief would not pass undetected by the shrewder gods of the town. When they got inside the gates the first thing they heard was the town crier proclaiming a reward for information about a thief who had stolen something from the city temple. “Well,” said the Man to himself, “it strikes me I had better go back home again."
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "1.32",
+   "speech": true,
+   "text": "“I won’t indeed!” said Alice, in a great hurry to change the subject of conversation. “Are you—are you fond—of—of dogs?” The Mouse did not answer, so Alice went on eagerly: “There is such a nice little dog near our house I should like to show you! A little bright-eyed terrier, you know, with oh, such long curly brown hair!"
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "2.32",
+   "speech": true,
+   "text": "“You promised to tell me your history, you know,” said Alice, “and why it is you hate—C and D,” she added in a whisper, half afraid that it would be offended again."
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "5.24",
+   "speech": true,
+   "text": "“It’s a Cheshire cat,” said the Duchess, “and that’s why. Pig!”"
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "5.61",
+   "speech": true,
+   "text": "“But I don’t want to go among mad people,” Alice remarked."
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "5.81",
+   "speech": false,
+   "text": "“Well! I’ve often seen a cat without a grin,” thought Alice; “but a grin without a cat! It’s the most curious thing I ever saw in my life!”"
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "5.82",
+   "speech": true,
+   "text": "She had not gone much farther before she came in sight of the house of the March Hare: she thought it must be the right house, because the chimneys were shaped like ears and the roof was thatched with fur. It was so large a house, that she did not like to go nearer till she had nibbled some more of the left-hand bit of mushroom, and raised herself to about two feet high: even then she walked up towards it rather timidly, saying to herself, “Suppose it should be raving mad after all!"
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "6.18",
+   "speech": true,
+   "text": "“You might just as well say,” added the Dormouse, who seemed to be talking in his sleep, “that ‘I breathe when I sleep’ is the same thing as ‘I sleep when I breathe’!”"
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "6.49",
+   "speech": true,
+   "text": "You know the song, perhaps?”"
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "7.24",
+   "speech": true,
+   "text": "“Get up!” said the Queen, in a shrill, loud voice, and the three gardeners instantly jumped up, and began bowing to the King, the Queen, the royal children, and everybody else."
+  },
+  {
+   "work": "alice-in-wonderland",
+   "kind": "book",
+   "id": "9.2",
+   "speech": true,
+   "text": "“No, indeed,” said Alice. “What sort of a dance is it?”"
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "3.20",
+   "speech": true,
+   "text": "“But, Ned, you, a whaler by profession, familiarised with all the great marine mammalia—you, whose imagination might easily accept the hypothesis of enormous cetaceans, you ought to be the last to doubt under such circumstances!”"
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "9.5",
+   "speech": false,
+   "text": "In fact, I was already obliged to increase my respirations to eke out of this cell the little oxygen it contained, when suddenly I was refreshed by a current of pure air, and perfumed with saline emanations. It was an invigorating sea breeze, charged with iodine. I opened my mouth wide, and my lungs saturated themselves with fresh particles."
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "10.51",
+   "speech": true,
+   "text": "Let me tell you then, Professor, that you will not regret the time passed on board my vessel. You are going to visit the land of marvels.”"
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "24.37",
+   "speech": false,
+   "text": "There were also some Isabella sharks, with rounded snouts marked with dark spots. These powerful creatures often hurled themselves at the windows of the saloon with such violence as to make us feel very insecure. At such times Ned Land was no longer master of himself."
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "25.58",
+   "speech": true,
+   "text": "“Faith, with a good harpoon! You know, sir, these sharks are ill-fashioned beasts. They turn on their bellies to seize you, and in that time——”"
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "35.25",
+   "speech": true,
+   "text": "But, the operation being over, Captain Nemo said, “Let us go up; we must not abuse our position, nor expose the Nautilus too long to such great pressure.”"
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "36.3",
+   "speech": true,
+   "text": "“Speak, Ned.”"
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "39.58",
+   "speech": true,
+   "text": "“It will be a hindrance,” said Ned."
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "42.17",
+   "speech": true,
+   "text": "“In a church!” cried the Canadian."
+  },
+  {
+   "work": "20000-leagues",
+   "kind": "book",
+   "id": "44.13",
+   "speech": false,
+   "text": "Doubtless this cable will last for a great length of time, for they find that the gutta-percha covering is improved by the sea-water. Besides, on this level, so well chosen, the cable is never so deeply submerged as to cause it to break. The Nautilus followed it to the lowest depth, which was more than 2,212 fathoms, and there it lay without any anchorage; and then we reached the spot where the accident had taken place in 1863."
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "0.50",
+   "speech": true,
+   "text": "Dr. Mortimer blinked through his glasses in mild astonishment. “Why was it bad?”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "1.42",
+   "speech": true,
+   "text": "“Now, Mr. Holmes, we will give you something a little more recent. This is the Devon County Chronicle of May 14th of this year. It is a short account of the facts elicited at the death of Sir Charles Baskerville which occurred a few days before that date.”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "2.60",
+   "speech": true,
+   "text": "I have cross-examined these men, one of them a hardheaded countryman, one a farrier, and one a moorland farmer, who all tell the same story of this dreadful apparition, exactly corresponding to the hellhound of the legend. I assure you that there is a reign of terror in the district, and that it is a hardy man who will cross the moor at night.”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "4.18",
+   "speech": true,
+   "text": "“But, surely, you said that it was a new brown boot?”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "4.130",
+   "speech": true,
+   "text": "“Until we got three-quarters down Regent Street. Then my gentleman threw up the trap, and he cried that I should drive right away to Waterloo Station as hard as I could go. I whipped up the mare and we were there under the ten minutes. Then he paid up his two guineas, like a good one, and away he went into the station. Only just as he was leaving he turned round and he said: ‘It might interest you to know that you have been driving Mr. Sherlock Holmes.’ That’s how I come to know the name.”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "6.116",
+   "speech": true,
+   "text": "“I talked as if Dr. Watson were a resident instead of being merely a visitor,” said she. “It cannot much matter to him whether it is early or late for the orchids. But you will come on, will you not, and see Merripit House?”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "10.13",
+   "speech": true,
+   "text": "“You knew him, did you not?”"
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "11.26",
+   "speech": true,
+   "text": "“My dear fellow, you have been invaluable to me in this as in many other cases, and I beg that you will forgive me if I have seemed to play a trick upon you. In truth, it was partly for your own sake that I did it, and it was my appreciation of the danger which you ran which led me to come down and examine the matter for myself."
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "13.41",
+   "speech": false,
+   "text": "A sound of quick steps broke the silence of the moor. Crouching among the stones we stared intently at the silver-tipped bank in front of us. The steps grew louder, and through the fog, as through a curtain, there stepped the man whom we were awaiting. He looked round him in surprise as he emerged into the clear, starlit night. Then he came swiftly along the path, passed close to where we lay, and went on up the long slope behind us."
+  },
+  {
+   "work": "hound-of-the-baskervilles",
+   "kind": "book",
+   "id": "13.96",
+   "speech": false,
+   "text": "Once only we saw a trace that someone had passed that perilous way before us. From amid a tuft of cotton grass which bore it up out of the slime some dark thing was projecting. Holmes sank to his waist as he stepped from the path to seize it, and had we not been there to drag him out he could never have set his foot upon firm land again. He held an old black boot in the air. “Meyers, Toronto,” was printed on the leather inside."
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "0.70",
+   "speech": true,
+   "text": "“If they would rather die,” said Scrooge, “they had better do it, and decrease the surplus population. Besides—excuse me—I don’t know that.”"
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "0.98",
+   "speech": false,
+   "text": "To say that he was not startled, or that his blood was not conscious of a terrible sensation to which it had been a stranger from infancy, would be untrue. But he put his hand upon the key he had relinquished, turned it sturdily, walked in, and lighted his candle."
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "0.133",
+   "speech": true,
+   "text": "“I don’t know,” said Scrooge."
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "1.35",
+   "speech": false,
+   "text": "Scrooge reverently disclaimed all intention to offend or any knowledge of having wilfully “bonneted” the Spirit at any period of his life. He then made bold to inquire what business brought him there."
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "1.45",
+   "speech": true,
+   "text": "“Good Heaven!” said Scrooge, clasping his hands together, as he looked about him. “I was bred in this place. I was a boy here!”"
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "1.127",
+   "speech": true,
+   "text": "“A golden one.”"
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "1.134",
+   "speech": true,
+   "text": "“I was a boy,” he said impatiently."
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "2.82",
+   "speech": false,
+   "text": "Hallo! A great deal of steam! The pudding was out of the copper. A smell like a washing-day! That was the cloth. A smell like an eating-house and a pastrycook’s next door to each other, with a laundress’s next door to that! That was the pudding! In half a minute Mrs. Cratchit entered—flushed, but smiling proudly—with the pudding, like a speckled cannonball, so hard and firm, blazing in half of half-a-quartern of ignited brandy, and bedight with Christmas holly stuck into the top."
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "3.127",
+   "speech": true,
+   "text": "They drew about the fire, and talked, the girls and mother working still. Bob told them of the extraordinary kindness of Mr. Scrooge’s nephew, whom he had scarcely seen but once, and who, meeting him in the street that day, and seeing that he looked a little—“just a little down, you know,” said Bob, inquired what had happened to distress him. “On which,” said Bob, “for he is the pleasantest-spoken gentleman you ever heard, I told him. ‘I am heartily sorry for it, Mr. Cratchit,’ he said, ‘and heartily sorry for your good wife.’ By the by, how he ever knew that I don’t know.”"
+  },
+  {
+   "work": "a-christmas-carol",
+   "kind": "book",
+   "id": "3.134",
+   "speech": true,
+   "text": "“Only hear that, Peter,” said Mrs. Cratchit."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "2.23",
+   "speech": false,
+   "text": "With a sigh of repletion Samms replaced the tankard and turned again to his peculiar host."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "2.115",
+   "speech": true,
+   "text": "“National Police Headquarters—Chief of the Detective Bureau,” Costigan reported, crisply. “Between forty three and forty five; six feet and half an inch; one seventy five. Hard, fine, keen, a Big Time Operator if there ever was one. Looked a lot like your father, Jill; the same dark auburn hair, just beginning to gray, and the same deep orange-yellow markings in his eyes."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "2.119",
+   "speech": true,
+   "text": "“I landed on the campus of the University of Arisia,” Northrop stated, flatly. “Immense place—hundreds of thousands of students. They look me to the Physics Department—to the private laboratory of the Department Head himself. He had a panel with about a million meters and gauges on it; he scanned and measured every individual component element of my brain. Then he made a pattern, on a milling router just about as complicated as his panel."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "6.126",
+   "speech": false,
+   "text": "That left Operation Affick. Close up. It had three tremendous advantages. First, the Hill’s own offensive weapons—as long as they lasted. Second, the new Rodebush-Bergenholm fields. Third, no sneak attack could be made without detection and interception. It had one tremendous disadvantage; some stuff, and probably a lot of it, would get through."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "8.81",
+   "speech": false,
+   "text": "Also, therefore, there is lightning. Not in the mild and occasional flashes which we of gentle Terra know, but in a continuous, blinding glare which outshines a normal sun; in battering, shattering, multi-billion-volt discharges which not only make darkness unknown there, but also distort beyond recognition and beyond function the warp and the woof of space itself. Sight is almost completely useless in that fantastically altered medium. So is the ultra-beam."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "10.105",
+   "speech": true,
+   "text": "“Of course!” Jill giggled, but sobered quickly. “He’s a smooth, smooth worker, Dad. We are organizing, of course, and putting out propaganda of our own, but there’s so pitifully little that we can actually do—look and listen to this for a minute, and you’ll see what I mean.”"
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "12.31",
+   "speech": false,
+   "text": "“ ‘Fourth, upon request, to maintain complete secrecy concerning any Narcotics operation: and"
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "12.72",
+   "speech": true,
+   "text": "We’ll merely isolate the whole damned continent—throw a screen around it and over it that a microbe won’t be able to get through—one that would make that iron curtain I read about look like a bride’s veil—and we’ll keep them isolated until they beg to join up on our terms. Strictly legal, and the perfect solution. How about me giving the boys a briefing on it, right now?”"
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "17.2",
+   "speech": true,
+   "text": "“Now is the time for all good men and true to come to the aid of the party, eh?” Clio Costigan giggled."
+  },
+  {
+   "work": "first-lensman",
+   "kind": "book",
+   "id": "17.34",
+   "speech": true,
+   "text": "Morgan is the real boss and the real menace, the Operating Engineer of the lowest-down, lousiest, filthiest, rottenest, most corrupt machine of murderers, extortionists, bribe-takers, panderers, perjurers, and other pimples on the body politic that has ever disgraced any so-called civilized government. Good night.”"
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "1.0",
+   "speech": false,
+   "text": "Nothing more happened for some days. I think it was about a week after, when what I have now to tell took place."
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "3.66",
+   "speech": true,
+   "text": "“That tree stands on the hearth of your kitchen, and grows nearly straight up its chimney,” he said."
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "7.17",
+   "speech": false,
+   "text": "Then at length I began to think the interview a strange one. But in truth it was hardly stranger that my visitor should remember Sir Upward, than that he should have been my great-grandfather’s librarian!"
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "16.88",
+   "speech": true,
+   "text": "“They are upheld by hope, but they do not in the least know their hope; to understand it, is yet immeasurably beyond them,” answered Mr. Raven."
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "19.14",
+   "speech": true,
+   "text": "She gave no heed. I followed her like a child whose mother pretends to abandon him. “I will be your slave!” I said, and laid my hand on her arm."
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "27.22",
+   "speech": true,
+   "text": "“I am ready to believe whatever you tell me—as soon as I understand what it means.”"
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "31.32",
+   "speech": true,
+   "text": "“Open eyes!” twenty voices a little way off shouted at once; but when I obeyed, not a creature was visible except the elephants that bore me. I knew the children marvellously quick in getting out of the way—the giants had taught them that; but when I raised myself, and looking about in the open shrubless forest, could descry neither hand nor heel, I stared in “blank astonishment.”"
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "35.23",
+   "speech": false,
+   "text": "I carried her into the court: the sun shone upon a white face, and the pitiful shadow of a ghostly smile. Her head hung back. She was “dead as earth.”"
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "38.18",
+   "speech": true,
+   "text": "“Alas, you are another now, not yourself! Will you not be your real self?”"
+  },
+  {
+   "work": "lilith",
+   "kind": "book",
+   "id": "41.66",
+   "speech": true,
+   "text": "“There is no early or late here,” he rejoined. “For him the true time then first begins who lays himself down. Men are not coming home fast; women are coming faster. A desert, wide and dreary, parts him who lies down to die from him who lies down to live. The former may well make haste, but here is no haste.”"
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "4.26",
+   "speech": false,
+   "text": "As for Merrylegs, he and I soon became great friends; he was such a cheerful, plucky, good-tempered little fellow that he was a favorite with everyone, and especially with Miss Jessie and Flora, who used to ride him about in the orchard, and have fine games with him and their little dog Frisky."
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "10.14",
+   "speech": true,
+   "text": "“What do you mean,” said the other, “the checkreins? Oh, ah! I know that’s a hobby of yours; well, the fact is, I like to see my horses hold their heads up.”"
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "15.8",
+   "speech": true,
+   "text": "Then I heard a cry of “Fire!” outside, and the old hostler quietly and quickly came in; he got one horse out, and went to another, but the flames were playing round the trapdoor, and the roaring overhead was dreadful."
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "23.12",
+   "speech": true,
+   "text": "“Oh, do not hurry yourself; Lizzie and I shall not run away from you.”"
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "26.8",
+   "speech": true,
+   "text": "“You had better write to him, York. I should be more particular about the place than the money he would fetch.”"
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "27.18",
+   "speech": true,
+   "text": "At first he tried to dislodge it with his hand, but as it was now very tightly wedged he drew a stone-pick out of his pocket, and very carefully and with some trouble got it out. Then holding it up he said, “There, that’s the stone your horse had picked up. It is a wonder he did not fall down and break his knees into the bargain!”"
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "30.11",
+   "speech": true,
+   "text": "“Yes, sir,” said Alfred, “I have noticed the same myself, when I have exercised him.”"
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "32.8",
+   "speech": false,
+   "text": "After driving through the side street we came to the large cab stand where Jerry had said “Good night.” On one side of this wide street were high houses with wonderful shop fronts, and on the other was an old church and churchyard, surrounded by iron palisades."
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "33.17",
+   "speech": true,
+   "text": "Many a brave man went down, many a horse fell, flinging his rider to the earth; many a horse without a rider ran wildly out of the ranks; then terrified at being alone, with no hand to guide him, came pressing in among his old companions, to gallop with them to the charge."
+  },
+  {
+   "work": "black-beauty",
+   "kind": "book",
+   "id": "44.44",
+   "speech": true,
+   "text": "There is a cottage now empty that will just suit us, with a garden and a henhouse, and apple-trees, and everything! and her coachman is going away in the spring, and then she will want father in his place; and there are good families round, where you can get a place in the garden or the stable, or as a pageboy; and there’s a good school for me; and mother is laughing and crying by turns, and father does look so happy!”"
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "5.129",
+   "speech": false,
+   "text": "I said to myself, “They dare not murder me—they dare not incarcerate me;—they are answerable to the court to which I have appealed for my forthcoming—they dare not be guilty of any violence.” Just as I had come to this comfortable conclusion, which indeed was the triumph of the sophistry of hope, the door of my cell was thrown open, and the Superior, attended by his four satellites, reentered."
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "7.35",
+   "speech": true,
+   "text": "Our situation has happened to unite very opposite characters in the same adventure, but it is an union inevitable and inseparable. Your destiny is now bound to mine by a tie which no human force can break—we part no more forever. The secret that each is in possession of, must be watched by the other. Our lives are in each other’s hands, and a moment of absence might be that of treachery."
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "11.26",
+   "speech": true,
+   "text": "And does not such a picture excite your pride to deny them a drop?”"
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "21.14",
+   "speech": false,
+   "text": "Isidora curtsied low, and sat on one of the cushions with which the room was heaped—while a spectacled duenna, enthroned on another cushion at the right hand of Doña Clara, read, with sundry pauses and some difficulty, the following letter, which Doña Clara had just received from her husband, who had landed, not “at Ossuna,” but at a real seaport town in Spain, and was now on his way to join his family."
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "22.50",
+   "speech": true,
+   "text": "“None,” said Fra Jose listening, not without some appearance of perturbation—“None,” he added, in a more tranquil and assured voice, after a pause; “and the noise which I did hear about two hours ago, was of short continuance, and has not been renewed.”"
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "25.2",
+   "speech": false,
+   "text": "Coleridge—"
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "27.121",
+   "speech": true,
+   "text": "“Do you not know us?” said the foremost, holding up a lanthern which he held in his hand. Its light fell on a group worthy the pencil of a Rembrandt. The room lay in complete darkness, except where that strong and unbroken light fell. It glared on the rigid and moveless obduracy of Walberg’s despair, who appeared stiffening into stone as he sat."
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "29.193",
+   "speech": true,
+   "text": "“Cease, cease,” said Elinor with that dignity which grief alone can give—“If I have indeed devoted to an earthly love that which is due to God alone, is not my punishment certain in a future state? Has it not already commenced here?"
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "33.49",
+   "speech": true,
+   "text": "“It is a shrewd question,” said Melmoth, “but why am I in your imagination excluded from the love of God?”"
+  },
+  {
+   "work": "melmoth-the-wanderer",
+   "kind": "book",
+   "id": "33.69",
+   "speech": true,
+   "text": "In this my hour of danger and suffering, the first families in Spain would have been waiting round my door. Alone, unaided, unsustained, unconsoled, I must undergo the terrible struggle of nature—terrible to those whose beds are smoothed by the hands of affection, whose agonies are soothed by the presence of a mother—who hears the first feeble cry of her infant echoed by the joy of exulting noble relatives. Oh Melmoth! what must be mine! I must suffer in secrecy and in silence!"
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "0.42",
+   "speech": true,
+   "text": "“Well, sir, I and my wife had gone to bed about ten o’clock, our regular time, and had gone to sleep. Our room was on the second floor, in the rear. Some time later—I never did exactly know what time it was—I woke up, coughing. The room was all full of smoke, and my wife was sort of strangling. I jumped up, and dragged her down the back stairs and out the back door, not thinking of anything but getting her out of there."
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "32.271",
+   "speech": false,
+   "text": "An automatic was in each."
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "40.31",
+   "speech": true,
+   "text": "I’m not interested in the money, and I don’t want you to make any special attempt to recover that; it could hardly be done, I’m afraid, without publicity. I want you to find Burke before he does something else.”"
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "49.8",
+   "speech": true,
+   "text": "“Then Fag Kilcourse saw me one day on the street, and knew me in spite of my new hair, complexion and clothes. Fag hadn’t much brains, but he had eyes that could see through anything. I don’t blame Fag. He acted according to his code. He came up to my apartment, having followed me home; and I told him that I was going to marry Burke and be a respectable housewife. That was dumb of me. Fag was square."
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "96.31",
+   "speech": false,
+   "text": "My first job was to get over that."
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "114.43",
+   "speech": false,
+   "text": "In 1901 the Philadelphia police grabbed him again, charging him with being the head of the first organized automobile-stealing ring. He was released without trial, for lack of evidence. But the district attorney lost his job in the resultant scandal. In 1908 Conyers appeared on the Pacific Coast—at Seattle, Portland, San Francisco, and Los Angeles—in company with a con-man known as “Duster” Hughes."
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "158.54",
+   "speech": true,
+   "text": "“Don’t shoot,” I muttered in his ear."
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "160.13",
+   "speech": true,
+   "text": "Flora Brace and Ann Newhall did know, but if we say he was acting on orders all the time, nobody can deny it.”"
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "168.60",
+   "speech": true,
+   "text": "“Yes!”"
+  },
+  {
+   "work": "continental-op-stories",
+   "kind": "book",
+   "id": "200.148",
+   "speech": true,
+   "text": "“Do you think he planned it that way from the beginning?” Moley asked."
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "1.31",
+   "speech": true,
+   "text": "He looked at the priest and shouted, “Every night priest five against one!” They all laughed again."
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "8.102",
+   "speech": true,
+   "text": "“How are the cars?” Manera asked."
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "8.198",
+   "speech": true,
+   "text": "What corps?” and so on. “I’m sorry for your head, Tenente. I hope you feel better. I’m sending you now with the English ambulance.”"
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "9.3",
+   "speech": true,
+   "text": "“How are you, baby? How do you feel? I bring you this—” It was a bottle of cognac. The orderly brought a chair and he sat down, “and good news. You will be decorated. They want to get you the medaglia d’argento but perhaps they can get only the bronze.”"
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "10.82",
+   "speech": true,
+   "text": "“I don’t love.”"
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "13.37",
+   "speech": true,
+   "text": "“Ho ho ho,” I said bitterly. “How funny if he would cut my throat. Ho ho ho.”"
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "24.189",
+   "speech": true,
+   "text": "“To hell with you,” said Rinaldi. “To hell with the whole damn business.” He sat back in his chair."
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "29.22",
+   "speech": true,
+   "text": "“I don’t know. All I know is a German staff car went along that road.”"
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "33.22",
+   "speech": true,
+   "text": "“How about some sandwiches?”"
+  },
+  {
+   "work": "a-farewell-to-arms",
+   "kind": "book",
+   "id": "40.156",
+   "speech": true,
+   "text": "“I’ll make it work. I’ll turn it all the way.”"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "0.40",
+   "speech": true,
+   "text": "And then Nova Scotia is right close to the Island. It isn’t as if we were getting him from England or the States. He can’t be much different from ourselves.”"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "1.31",
+   "speech": true,
+   "text": "And I’ve never had a pretty dress in my life that I can remember—but of course it’s all the more to look forward to, isn’t it? And then I can imagine that I’m dressed gorgeously. This morning when I left the asylum I felt so ashamed because I had to wear this horrid old wincey dress. All the orphans had to wear them, you know. A merchant in Hopeton last winter donated three hundred yards of wincey to the asylum."
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "1.40",
+   "speech": false,
+   "text": "He detested the way they had of sidling past him timidly, with sidewise glances, as if they expected him to gobble them up at a mouthful if they ventured to say a word. This was the Avonlea type of well-bred little girl. But this freckled witch was very different, and although he found it rather difficult for his slower intelligence to keep up with her brisk mental processes he thought that he “kind of liked her chatter.” So he said as shyly as usual:"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "4.35",
+   "speech": true,
+   "text": "“Isn’t the sea wonderful?” said Anne, rousing from a long, wide-eyed silence. “Once, when I lived in Marysville, Mr. Thomas hired an express wagon and took us all to spend the day at the shore ten miles away. I enjoyed every moment of that day, even if I had to look after the children all the time. I lived it over in happy dreams for years. But this shore is nicer than the Marysville shore. Aren’t those gulls splendid? Would you like to be a gull?"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "10.18",
+   "speech": false,
+   "text": "Anne started off irreproachably, arrayed in the stiff black-and-white sateen, which, while decent as regards length and certainly not open to the charge of skimpiness, contrived to emphasize every corner and angle of her thin figure. Her hat was a little, flat, glossy, new sailor, the extreme plainness of which had likewise much disappointed Anne, who had permitted herself secret visions of ribbon and flowers."
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "20.20",
+   "speech": true,
+   "text": "I’m not half so skinny as I was when I came here, but I have no dimples yet. If I had perhaps I could influence people for good. Mrs. Allan said we ought always to try to influence other people for good. She talked so nice about everything. I never knew before that religion was such a cheerful thing. I always thought it was kind of melancholy, but Mrs. Allan’s isn’t, and I’d like to be a Christian if I could be one like her. I wouldn’t want to be one like Mr. Superintendent Bell.”"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "24.74",
+   "speech": true,
+   "text": "“Well now, I was proud of her and I did tell her so ’fore she went upstairs,” said Matthew. “We must see what we can do for her some of these days, Marilla. I guess she’ll need something more than Avonlea school by and by.”"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "32.2",
+   "speech": false,
+   "text": "The east gable was a very different place from what it had been on that night four years before, when Anne had felt its bareness penetrate to the marrow of her spirit with its inhospitable chill. Changes had crept in, Marilla conniving at them resignedly, until it was as sweet and dainty a nest as a young girl could desire."
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "34.23",
+   "speech": true,
+   "text": "Girls, don’t talk about exams! Look at that arch of pale green sky over those houses and picture to yourselves what it must look like over the purply-dark beechwoods back of Avonlea.”"
+  },
+  {
+   "work": "anne-of-green-gables",
+   "kind": "book",
+   "id": "37.11",
+   "speech": true,
+   "text": "“What did Mr. Sadler want, Marilla?”"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "0.21",
+   "speech": true,
+   "text": "No gentleman but wishes to avoid a scene,’ says he. ‘Name your figure.’ Well, we screwed him up to a hundred pounds for the child’s family; he would have clearly liked to stick out; but there was something about the lot of us that meant mischief, and at last he struck."
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "1.31",
+   "speech": true,
+   "text": "“You will not find Dr. Jekyll; he is from home,” replied Mr. Hyde, blowing in the key. And then suddenly, but still without looking up, “How did you know me?” he asked."
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "1.42",
+   "speech": true,
+   "text": "“Common friends?” echoed Mr. Hyde, a little hoarsely. “Who are they?”"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "1.66",
+   "speech": false,
+   "text": "And then by a return on his former subject, he conceived a spark of hope. “This Master Hyde, if he were studied,” thought he, “must have secrets of his own: black secrets, by the look of him; secrets compared to which poor Jekyll’s worst would be like sunshine. Things cannot continue as they are. It turns me cold to think of this creature stealing like a thief to Harry’s bedside; poor Harry, what a wakening!"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "4.17",
+   "speech": true,
+   "text": "“I wish you to judge for me entirely,” was the reply. “I have lost confidence in myself.”"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "4.20",
+   "speech": true,
+   "text": "“I knew it,” said Utterson. “He meant to murder you. You have had a fine escape.”"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "7.91",
+   "speech": true,
+   "text": "“Use!” echoed Poole. “Do you not see, sir, it is broken? much as if a man had stamped on it.”"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "7.108",
+   "speech": false,
+   "text": "“Henry Jekyll.”"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "8.10",
+   "speech": false,
+   "text": "“Confident as I am that you will not trifle with this appeal, my heart sinks and my hand trembles at the bare thought of such a possibility. Think of me at this hour, in a strange place, labouring under a blackness of distress that no fancy can exaggerate, and yet well aware that, if you will but punctually serve me, my troubles will roll away like a story that is told. Serve me, my dear Lanyon, and save"
+  },
+  {
+   "work": "jekyll-and-hyde",
+   "kind": "book",
+   "id": "9.94",
+   "speech": false,
+   "text": "And this again, that that insurgent horror was knit to him closer than a wife, closer than an eye; lay caged in his flesh, where he heard it mutter and felt it struggle to be born; and at every hour of weakness, and in the confidence of slumber, prevailed against him, and deposed him out of life. The hatred of Hyde for Jekyll was of a different order."
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "1.47",
+   "speech": true,
+   "text": "“It’s true,” he said, “I didn’t finish in the first ten in the Open, and I was knocked out in the semifinal of the Amateur, but I won the French Open last year.”"
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "2.117",
+   "speech": false,
+   "text": "The fifth and sixth holes produced no unusual features. Peter won the fifth in eleven, and James the sixth in ten. The short seventh they halved in nine. The eighth, always a tricky hole, they took no liberties with, James, sinking a long putt with his twenty-third, just managing to halve. A ding-dong race up the hill for the ninth found James first at the pin, and they finished the first nine with James one up."
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "3.62",
+   "speech": true,
+   "text": "“Absurd! He loves you devotedly.”"
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "6.72",
+   "speech": true,
+   "text": "“I take it that you made some sort of demonstration?”"
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "11.78",
+   "speech": false,
+   "text": "Of all those who had listened to the High Priest’s speech, none had listened more intently than the King’s half-brother, Ascobaruch. A sinister, disappointed man, this Ascobaruch, with mean eyes and a crafty smile. All his life he had been consumed with ambition, and until now it had looked as though he must go to his grave with this ambition unfulfilled. All his life he had wanted to be King of Oom, and now he began to see daylight."
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "15.180",
+   "speech": true,
+   "text": "“Bradbury,” said Mrs. Fisher."
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "16.143",
+   "speech": false,
+   "text": "Again I was doubtful what view to take. It was a pretty, poetic idea, not unlike Browning’s “Last Ride Together,” but I was not sure if it was altogether wise. However, it was none of my business, so I merely patted him on the shoulder and he gathered up his clubs and went off."
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "18.48",
+   "speech": false,
+   "text": "A hard protuberance in his coat-pocket attracted Mrs. Podmarsh’s notice. She swooped and drew out a big-bowled pipe."
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "21.88",
+   "speech": true,
+   "text": "“With you?”"
+  },
+  {
+   "work": "golf-stories",
+   "kind": "book",
+   "id": "21.297",
+   "speech": true,
+   "text": "They look at you as if you were a half-witted child. They click their tongues. They make odd Scotch noises. I could not endure the strain. And then this wonderful girl, to whom in a burst of emotion I had confided my unhappy case, offered to give me private lessons. So I went with her to some of those indoor practising places. But here, too, my sensibilities were racked by the fact that unsympathetic eyes observed me. So I fixed up a room here where we could be alone.”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "1.14",
+   "speech": true,
+   "text": "“Yes,” I said with assurance; “I could eat some mutton.”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "2.23",
+   "speech": true,
+   "text": "“That man’s a passenger,” said Montgomery. “I’d advise you to keep your hands off him.”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "3.11",
+   "speech": true,
+   "text": "“Thank no one. You had the need, and I had the knowledge; and I injected and fed you much as I might have collected a specimen. I was bored and wanted something to do. If I’d been jaded that day, or hadn’t liked your face, well—it’s a curious question where you would have been now!”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "5.18",
+   "speech": true,
+   "text": "“You look,” said he, “as though you had scarcely breakfasted.” His little eyes were a brilliant black under his heavy brows. “I must apologise for that. Now you are our guest, we must make you comfortable—though you are uninvited, you know.” He looked keenly into my face. “Montgomery says you are an educated man, Mr. Prendick; says you know something of science. May I ask what that signifies?”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "7.17",
+   "speech": true,
+   "text": "Montgomery had stopped eating while I told him this. “Rum!” he said. “I can’t see it.” He resumed his meal. “I had no idea of it,” he said, and masticated. “The crew of the schooner must have felt it the same. Made a dead set at the poor devil. You saw the captain?”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "13.50",
+   "speech": true,
+   "text": "“I rested from work for some days after this, and was in a mind to write an account of the whole affair to wake up English physiology. Then I came upon the creature squatting up in a tree and gibbering at two of the Kanakas who had been teasing him. I threatened him, told him the inhumanity of such a proceeding, aroused his sense of shame, and came home resolved to do better before I took my work back to England. I have been doing better."
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "15.85",
+   "speech": false,
+   "text": "Then came Moreau in a cluster of the beast people, his wide-brimmed straw hat blown off, his revolver in hand, and his lank white hair streaming out. The hyena-swine ran beside me, keeping pace with me and glancing furtively at me out of his feline eyes, and the others came pattering and shouting behind us."
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "19.31",
+   "speech": true,
+   "text": "“Go away!” cried I."
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "20.28",
+   "speech": true,
+   "text": "“I tell you it is so,” I said. “The master and the house of pain will come again. Woe be to him who breaks the law!”"
+  },
+  {
+   "work": "doctor-moreau",
+   "kind": "book",
+   "id": "20.39",
+   "speech": false,
+   "text": "One thing about him entertained me a little: he had a fantastic trick of coining new words. He had an idea, I believe, that to gabble about names that meant nothing was the proper use of speech. He called it “big thinks” to distinguish it from “little thinks,” the sane everyday interests of life."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "21.78",
+   "speech": false,
+   "text": "The evil abnormality I speak of did not become manifest at first. Setting me down on a surface which I recognized as sand rather than rock, my captors passed a rope around my chest and dragged me a few feet to a ragged opening in the ground, into which they presently lowered me with much rough handling."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "23.43",
+   "speech": false,
+   "text": "The man who had brought me now squirmed to a point directly beside the hideous flame, and made stiff ceremonial motions to the semicircle he faced. At certain stages of the ritual they did grovelling obeisance, especially when he held above his head that abhorrent Necronomicon he had taken with him; and I shared all the obeisances because I had been summoned to this festival by the writings of my forefathers."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "23.54",
+   "speech": false,
+   "text": "When I went delirious at hearing that the hospital stood near the old churchyard on Central Hill, they sent me to St. Mary’s Hospital in Arkham, where I could have better care. I liked it there, for the doctors were broad-minded, and even lent me their influence in obtaining the carefully sheltered copy of Alhazred’s objectionable Necronomicon from the library of Miskatonic University. They said something about a “psychosis,” and agreed I had better get any harassing obsessions off my mind."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "24.16",
+   "speech": false,
+   "text": "There in the dark, upon that riven tomb by the deserted house, we talked on about the “unnamable,” and after my friend had finished his scoffing I told him of the awful evidence behind the story at which he had scoffed the most."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "38.20",
+   "speech": true,
+   "text": "“O friend and companion of night, thou who rejoices in the baying of dogs [here a hideous howl burst forth] and spilt blood, [here nameless sounds vied with morbid shriekings] who wanderest in the midst of shades among the tombs, [here a whistling sigh occurred] who longest for blood and bringest terror to mortals, [short, sharp cries from myriad throats] Gorgo, [repeated as response] Mormo, [repeated with ecstasy] thousand-faced moon, [sighs and flute notes] look favorably on our sacrifices!”"
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "41.30",
+   "speech": true,
+   "text": "No, Thurber, these ancient places are dreaming gorgeously and overflowing with wonder and terror and escapes from the commonplace, and yet there’s not a living soul to understand or profit by them. Or, rather, there’s only one living soul—for I haven’t been digging around in the past for nothing!"
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "62.18",
+   "speech": true,
+   "text": "“You ought to hear, though, what some of the old-timers tell about the black reef off the coast—Devil Reef, they call it. It’s well above water a good part of the time, and never much below it, but at that you could hardly call it an island. The story is that there’s a whole legion of devils seen sometimes on that reef—sprawled about, or darting in and out of some kind of caves near the top."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "72.18",
+   "speech": true,
+   "text": "“You must know what I hinted in the car—that she isn’t Asenath at all, but really old Ephraim himself. I suspected it a year and a half ago, and I know it now. Her handwriting shows it when she goes off guard—sometimes she jots down a note in writing that’s just like her father’s manuscripts, stroke for stroke—and sometimes she says things that nobody but an old man like Ephraim could say."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "74.1",
+   "speech": true,
+   "text": "As I listened I thought I heard a sort of half-liquid bubbling noise—“glub ... glub ... glub”—which had an odd suggestion of inarticulate, unintelligible word and syllable divisions. I called, “Who is it?” But the only answer was “glub-glub ... glub-glub.” I could only assume that the noise was mechanical; but fancying that it might be a case of a broken instrument able to receive but not to send, I added, “I can’t hear you."
+  },
+  {
+   "work": "short-fiction-lovecraft",
+   "kind": "book",
+   "id": "76.30",
+   "speech": false,
+   "text": "Dutee himself thought little of the house, for he grew up to be a privateersman, and served with distinction on the Vigilant under Captain Cahoone in the War of 1812."
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.22",
+   "speech": false,
+   "text": "The other, intended for the reception of genuine cases of spiritual distress and out-of-the-way afflictions of a psychic nature, was entirely draped and furnished in a soothing deep green, calculated to induce calmness and repose of mind. And this room was the one in which Dr. Silence interviewed the majority of his “queer” cases, and the one into which he had directed Barker to show his present caller."
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.30",
+   "speech": false,
+   "text": "This spyhole was so placed that it commanded a view of almost the entire room, and, looking through it, the doctor saw a hat, gloves, and umbrella lying on a chair by the table, but searched at first in vain for their owner."
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.64",
+   "speech": false,
+   "text": "John Silence looked up with a start, for Mr. Mudge’s back was to the door, and there was no mirror. He saw the brown eye of Barker glued to the little circle of glass, and he crossed the room without a word and snapped down the black shutter provided for the purpose, and then heard Barker snuffle away along the passage."
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.74",
+   "speech": true,
+   "text": "“Here, however, came a change. At this point I was no longer absorbing the fruits of studies I had made before; it was the beginning of new efforts to learn for the first time, and I had to go slowly and laboriously through terrible work. Here I sought for the theories and speculations of others."
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.88",
+   "speech": true,
+   "text": "And this tessaract was bounded by cubes! Moreover, I also saw its content—its insides.”"
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.92",
+   "speech": true,
+   "text": "Mr. Mudge moved farther forward till he was balanced dangerously on the very edge of the chair. “From this starting point,” he resumed, “I began my studies and experiments, and continued them for years. I had money, and I was without friends. I lived in solitude and experimented. My intellect, of course, had little part in the work, for intellectually it was all unthinkable. Never was the limitation of mere reason more plainly demonstrated."
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.129",
+   "speech": true,
+   "text": "“Precisely. I will be quick. I was leading up to the point of how to effect your cure. The way is this: You must simply learn to block the entrances.”"
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.156",
+   "speech": true,
+   "text": "“He’s not taken his ’at with him, sir.”"
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.161",
+   "speech": true,
+   "text": "“Mr. Mudge has his own way of coming and going, and prefers it. If he returns by the door at any time remember to bring him instantly to me, and be kind and gentle with him and ask no questions. Also, remember, Barker, to think pleasantly, sympathetically, affectionately of him while he is away. Mr. Mudge is a very suffering gentleman.”"
+  },
+  {
+   "work": "a-victim-of-higher-space",
+   "kind": "story",
+   "id": "0.167",
+   "speech": true,
+   "text": "“Yes, sir,” said Barker, leaving the room with a deep sigh and a hurried glance at the wastepaper basket where his master had dropped the pink paper."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.13",
+   "speech": true,
+   "text": "“You can’t live in the woods,” said Van Cheele."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.16",
+   "speech": true,
+   "text": "“I don’t sleep at night; that’s my busiest time.”"
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.19",
+   "speech": true,
+   "text": "“Flesh,” said the boy, and he pronounced the word with slow relish, as though he were tasting it."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.25",
+   "speech": true,
+   "text": "“I suppose you mean that you hunt with a dog?” hazarded Van Cheele."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.46",
+   "speech": true,
+   "text": "“You told me I was not to stay in the woods,” said the boy calmly."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.53",
+   "speech": false,
+   "text": "A naked homeless child appealed to Miss Van Cheele as warmly as a stray kitten or derelict puppy would have done."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.62",
+   "speech": true,
+   "text": "“What I thought I saw was something so extraordinary that no really sane man could dignify it with the credit of having actually happened. I was standing, the last evening I was with you, half-hidden in the hedge-growth by the orchard gate, watching the dying glow of the sunset. Suddenly I became aware of a naked boy, a bather from some neighbouring pool, I took him to be, who was standing out on the bare hillside also watching the sunset."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.63",
+   "speech": true,
+   "text": "His pose was so suggestive of some wild faun of Pagan myth that I instantly wanted to engage him as a model, and in another moment I think I should have hailed him. But just then the sun dipped out of view, and all the orange and pink slid out of the landscape, leaving it cold and grey. And at the same moment an astounding thing happened—the boy vanished too!”"
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.66",
+   "speech": false,
+   "text": "But Van Cheele did not stop for anything as futile as thought. Already he was tearing at top speed towards the station. He dismissed the idea of a telegram. “Gabriel-Ernest is a werewolf” was a hopelessly inadequate effort at conveying the situation, and his aunt would think it was a code message to which he had omitted to give her the key. His one hope was that he might reach home before sundown."
+  },
+  {
+   "work": "gabriel-ernest",
+   "kind": "story",
+   "id": "0.73",
+   "speech": false,
+   "text": "It was on her initiative that a memorial brass was put up in the parish church to “Gabriel-Ernest, an unknown boy, who bravely sacrificed his life for another.”"
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.7",
+   "speech": true,
+   "text": "“Oh, certainly, certainly,” said Amblecope hastily; long and complicated stories that were not told by himself were abominable in his eyes. He turned the pages of Country Life and became spuriously interested in the picture of a Mongolian pheasant."
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.8",
+   "speech": true,
+   "text": "“Not a bad representation of the Mongolian variety,” he exclaimed, holding it up for his neighbour’s inspection. “They do very well in some covers. Take some stopping too, once they’re fairly on the wing. I suppose the biggest bag I ever made in two successive days—”"
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.9",
+   "speech": true,
+   "text": "“My aunt, who owns the greater part of Lincolnshire,” broke in Treddleford, with dramatic abruptness, “possesses perhaps the most remarkable record in the way of a pheasant bag that has ever been achieved. She is seventy-five and can’t hit a thing, but she always goes out with the guns. When I say she can’t hit a thing, I don’t mean to say that she doesn’t occasionally endanger the lives of her fellow-guns, because that wouldn’t be true."
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.10",
+   "speech": true,
+   "text": "In fact, the chief government whip won’t allow ministerial M.P.’s to go out with her; ‘We don’t want to incur by-elections needlessly,’ he quite reasonably observed. Well, the other day she winged a pheasant, and brought it to earth with a feather or two knocked out of it; it was a runner, and my aunt saw herself in danger of being done out of about the only bird she’d hit during the present reign."
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.11",
+   "speech": true,
+   "text": "Of course she wasn’t going to stand that; she followed it through bracken and brushwood, and when it took to the open country and started across a ploughed field she jumped on to the shooting pony and went after it. The chase was a long one, and when my aunt at last ran the bird to a standstill she was nearer home than she was to the shooting party; she had left that some five miles behind her.”"
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.14",
+   "speech": true,
+   "text": "“Some birds, of course, take a lot of killing,” said Amblecope; “so do some fish. I remember once I was fishing in the Exe, lovely trout stream, lots of fish, though they don’t run to any great size—”"
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.16",
+   "speech": true,
+   "text": "There was a low stone bridge just over this pool, and on the last day of his fishing holiday a motor van ran violently into the parapet and turned completely over; no one was hurt, but part of the parapet was knocked away, and the entire load that the van was carrying was pitched over and fell a little way into the pool."
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.18",
+   "speech": false,
+   "text": "There was silence for nearly half a minute in the smoking-room, and Treddleford began to let his mind steal back towards the golden road that led to Samarkand. Amblecope, however, rallied, and remarked in a rather tired and dispirited voice:"
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.24",
+   "speech": true,
+   "text": "She picked out two of the most presentable-looking of the beasts and had them dusted and made as tidy as was possible at short notice, and set out for the Nineveh mansion. You may imagine the sensation that her small but imposing caravan created when she arrived at the hall door. The entire garden-party flocked up to gape. My sister was rather glad to slip down from her camel, and the groom was thankful to scramble down from his."
+  },
+  {
+   "work": "a-defensive-diamond",
+   "kind": "story",
+   "id": "0.29",
+   "speech": false,
+   "text": "The dragon-green, the luminous, the dark, the serpent-haunted sea."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.7",
+   "speech": false,
+   "text": "When his old mother received his body, carried home by bystanders, she did not weep, but for a long time stayed motionless, looking at it; then, stretching out her wrinkled hand over the body, she promised him a vendetta. She would have no one stay with her, and shut herself up with the body, together with the howling dog. The animal howled continuously, standing at the foot of the bed, her head thrust towards her master, her tail held tightly between her legs."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.11",
+   "speech": true,
+   "text": "“There, there, you shall be avenged, my little one, my boy, my poor child. Sleep, sleep, you shall be avenged, do you hear! Your mother swears it! And your mother always keeps her word; you know she does.”"
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.12",
+   "speech": false,
+   "text": "Slowly she bent over him, pressing her cold lips on the dead lips."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.15",
+   "speech": false,
+   "text": "Antoine Saverini was buried next day, and before long there was no more talk of him in Bonifacio."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.18",
+   "speech": false,
+   "text": "All alone, all day long, sitting by the window, she looked over there and pondered revenge. How could she do it without another’s help, so feeble as she was, so near to death? But she had promised, she had sworn upon the body. She could not forget, she could not wait. What was she to do? She could no longer sleep at night, she had no more sleep nor peace; obstinately she searched for a way. The dog slumbered at her feet and sometimes, raising her head, howled into the empty spaces."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.34",
+   "speech": false,
+   "text": "She had taught the dog to rend and devour it without hiding food in its throat. Afterwards she would reward the dog with the gift of the black pudding she had cooked for her."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.35",
+   "speech": true,
+   "text": "As soon as she saw the man, Sémillante would tremble, then turn her eyes towards her mistress, who would cry “Off!” in a whistling tone, raising her finger."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.36",
+   "speech": false,
+   "text": "When she judged that the time was come, Mother Saverini went to confession and took communion one Sunday morning with an ecstatic fervour; then, putting on a man’s clothes, like an old ragged beggar, she bargained with a Sardinian fisherman, who took her, accompanied by the dog, to the other side of the straits."
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.40",
+   "speech": true,
+   "text": "“Hey! Nicolas!”"
+  },
+  {
+   "work": "a-vendetta",
+   "kind": "story",
+   "id": "0.42",
+   "speech": true,
+   "text": "“Off, off, bite him, bite him!”"
+  }
+ ]
+}

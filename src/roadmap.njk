@@ -1,0 +1,67 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Roadmap",
+  description: "What I plan to build, what I am building, and what went live in the last 60 days.",
+  pageSlug: "roadmap",
+  permalink: "/roadmap/",
+  hideBreadcrumbs: true,
+  eleventyImport: { collections: ["whatsNew"] },
+}
+---
+{#- The roadmap (release 49; plans/board.md, release 49, and plans/boards.md,
+    "Release 49"), a public page by the owner's decision. Three groups,
+    Planned, Building, and Live lately (the last 60 days), from the
+    board's posts only: three short lists, one under another on a phone,
+    side by side on a tablet or computer, the same rows on every size and
+    no control (49.1 A). Each row shows the title, the labels, and the
+    votes and follows from 1 (release 92), and opens its post; a Live row also links to its
+    What's new entry. Linked from What's new, the board and the guide, not
+    the footer (49.2 A).
+
+    The rows are the build's copy (src/_data/boardPosts.js), so the page
+    is whole without a script; pages/roadmap-page.js asks the account
+    service for the latest when the page opens and draws the groups again
+    from it. When the latest cannot be loaded, one quiet line says when
+    the copy was made (49.3 A), and the copy stays. -#}
+{#- Battle Plans since 22 November 2026 (the owner's rename); the
+    address and the files keep "roadmap". -#}
+{% set copy = boardPosts.at %}
+{% set groups = boardPosts.posts | roadmapGroups %}
+{% set entryTitles = collections.whatsNew | boardEntryMap %}
+<div class="roadmap" data-roadmap data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ copy }}">
+<header class="page-title ap-title">
+  <h1 class="page-title__heading">Roadmap</h1>
+  <p class="page-title__lede">What I plan to build, what I am building, and what went live in the last 60 days.</p>
+  {#- One line under the title (the tooltip rule of 9 December 2026): the
+      Assembly is the last row, Every idea and problem. -#}
+</header>
+<p class="board-line" id="roadmap-state" role="status">{% if not copy %}No posts to show.{% endif %}</p>
+<div class="roadmap__groups">
+{%- for g in roadmapLists %}
+  <section class="roadmap__group" aria-labelledby="roadmap-h-{{ g.id }}">
+    <h2 class="roadmap__heading" id="roadmap-h-{{ g.id }}">{{ g.name }}</h2>
+    <div class="glist"{% if not groups[g.id].length %} hidden{% endif %}><div class="glist__group">
+      <ul class="glist__rows" id="roadmap-{{ g.id }}" aria-labelledby="roadmap-h-{{ g.id }}">
+        {%- for p in groups[g.id] %}
+        <li class="roadmap-row" data-id="{{ p.n }}">
+          <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set sub = p | roadmapSub %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          {%- if p.changelog and entryTitles[p.changelog] %}
+          <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">What's new: {{ entryTitles[p.changelog] }}</a>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+    </div></div>
+    <p class="roadmap__empty" id="roadmap-empty-{{ g.id }}"{% if groups[g.id].length or not copy %} hidden{% endif %}>{{ g.empty }}</p>
+  </section>
+{%- endfor %}
+</div>
+<div class="glist roadmap__board"><div class="glist__group"><ul class="glist__rows">
+  <li><a class="glist__row" href="/board/"><span class="glist__label">Every idea and problem</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+</ul></div></div>
+</div>
+
+<script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
+<script type="application/json" id="board-entries">{{ entryTitles | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/roadmap-page.js?v={{ cssVersion }}"></script>

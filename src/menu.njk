@@ -1,0 +1,109 @@
+---
+pagination:
+  data: navigation.menuPages
+  size: 1
+  alias: section
+  addAllPagesToCollections: true
+permalink: "{{ section.page.href }}"
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{{ section.label }}"
+  description: "{{ section.page.description | safe }}"
+  pageSlug: "menu-{{ section.id }}"
+---
+{#- A section's page (plans/quiet.md, decisions 5 and 6, and N1 to N7;
+    plans/menus.md): the page a tab of the phone's bar opens, and a real
+    address at every width. It lists every link of the section, so each
+    is two presses from the bar: the tab, then the link.
+
+    Since the owner's decision of 22 November 2026 ("navigation the
+    Apple way", the design board in plans/boards.md) a section of the
+    bar lays them out as the header's panel does: its main places in
+    large type under a small title (page.lead), with one small link
+    under them, then its other groups in small type, two columns on a
+    phone, each under its title. Plain text links: no boxes, no
+    chevrons. All of it fits one phone screen (390 by 844), under the
+    header and above the bar, so the page's title is for screen readers
+    there; from 768 px it shows. The lead's id is the anchor of the
+    group it emptied, if any, so the group pages of release 119 still
+    redirect to their links (/menu/<section>/#<group>, src/_redirects).
+    One page for each section that has a `page` in
+    src/_data/navigation.js, which also says what it holds, so no link
+    is written here.
+
+    You's page (/menu/you/, which no tab opens: its links are the phone
+    menu's) keeps the grouped list (.glist), one link to a row with a
+    chevron, as Settings looks (partials/menu/rows.njk).
+
+    Plain links: nothing here needs a script. nav.js, on every page,
+    points Next lesson at this browser's next lesson and hides it once
+    every lesson is passed (data-next-lesson, data-nav-item). On You,
+    pages/you-head.js writes who you are at the top and
+    pages/you-picture-row.js draws your picture in the Your picture
+    row; no row on You has a value beside it (the owner, December 20,
+    2026). On Compete lb/compete-values.js writes the values beside the
+    links (data-compete-value: a best place, the weekly hour's
+    countdown, the rival's day).
+    pages/section-page.css holds this page's own layout. A group whose
+    links are all the account's (People) shows only to someone signed
+    in, where one Sign in row stands for them (partials/you/header.njk;
+    components/social.css, html[data-signed-in]). -#}
+{%- import "partials/apple.njk" as apple -%}
+{%- set p = section.page -%}
+<div class="section-page{% if section.id != "you" %} section-page--places{% endif %}" data-section-page="{{ section.id }}"{% if section.id == "you" %} data-everything="you"{% endif %}>
+  {{ apple.title(section.label, { id: "section-page-title" }) }}
+  {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
+  {%- if section.id == "library" %}
+  {#- Continue (the section pages, third part; plans/menu-overhaul.md,
+      section 10): the book this browser has open, where there is one.
+      The script beside it draws the row before the first paint from what
+      pages/library-continue.js kept the last time, so nothing moves;
+      that module then works it out afresh. With nothing to continue the
+      row stays hidden, and with scripts off it is never shown. -#}
+  <a class="section-continue" href="/library/" data-library-continue hidden>{% inlineSvg "book-open" %}<span class="section-continue__text"><span class="section-continue__kicker">Continue</span><span class="section-continue__title" data-continue-title></span></span>{% inlineSvg "chevron-right" %}</a>
+  <script>{% minscript %}
+(function () { try { var v = JSON.parse(localStorage.getItem("tt:library-continue") || "null"), a = document.querySelector("[data-library-continue]"); if (a && v && typeof v.href === "string" && /^\/library\/[^/]+\/$/.test(v.href) && typeof v.title === "string" && v.title) { a.href = v.href; a.querySelector("[data-continue-title]").textContent = v.title; a.hidden = false; } } catch (e) {} })();
+  {% endminscript %}</script>
+  <script type="module" src="/assets/js/pages/library-continue.js?v={{ cssVersion }}"></script>
+  {%- endif %}
+  {#- The menu itself first (the menus' contents, December 10, 2026): the
+      first step, the quick choices and the three groups the header's
+      panel shows, from the same macro. Every other link of the section
+      follows under one closed row, Everything in <section>, so the
+      page opens short and still holds every link, two presses away. -#}
+  {%- if section.id != "you" %}
+  {%- import "partials/nav/menu-contents.njk" as mc with context %}
+{{ mc.contents(section, "page", page.url) }}
+  {%- endif %}
+  {#- Everything in <section> is a page of its own since release 436
+      (src/everything.njk): the menu's last row above leads to it, at
+      every width, so no link is written twice here. You's page is its
+      own list of everything, from the same data and macro. -#}
+  {%- if section.id == "you" %}
+  {%- import "partials/menu/everything.njk" as evm with context %}
+  {%- import "partials/menu/rows.njk" as rows with context %}
+  {%- set ev = everything.of("you") %}
+{{ evm.find(ev, false) }}
+  {#- You's rows keep the grouped list (.glist), one link to a row with a
+      chevron, as Settings looks, and no value beside them
+      (partials/menu/rows.njk). -#}
+  <div class="glist ap-rows" data-everything-groups>
+    {%- for g in ev.groups %}
+    <section class="glist__group" id="{{ g.id }}" aria-labelledby="section-group-{{ g.id }}" data-everything-group{% if g.signedIn %} data-signed-in-only{% endif %}>
+      <h2 class="glist__title" id="section-group-{{ g.id }}">{{ g.label }}</h2>
+      <ul class="glist__rows" aria-labelledby="section-group-{{ g.id }}">
+        {%- for i in g.rows %}
+{{ rows.row(i, section.id, false, true) }}
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+  {%- endif %}
+</div>
+{%- if section.id == "you" %}
+<script type="module" src="/assets/js/pages/everything.js?v={{ cssVersion }}"></script>
+{%- endif %}
+{%- if section.id == "compete" %}
+<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+{%- endif %}

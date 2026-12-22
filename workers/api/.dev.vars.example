@@ -1,0 +1,25 @@
+# Local settings for `npm run dev` (wrangler dev). Copy to `.dev.vars`,
+# which is gitignored. Nothing here is a real secret.
+
+# Where the local build of the site is served. Being http:// is what puts
+# the Worker in local mode: non-Secure cookies and localhost CORS origins.
+# A Worker in local mode refuses every request that does not arrive on
+# localhost, so this can never take effect on a deployed Worker.
+# 8765 is where the gates serve `_site`; use 8080 for the Eleventy dev server.
+APP_ORIGIN=http://localhost:8765
+
+# Return emailed sign-in links to the page instead of mailing them, so
+# sign-in works with no mail provider. Honoured only together with the
+# http:// APP_ORIGIN above and a request that arrived on localhost.
+DEV_LINKS=1
+
+# Signs the OAuth state. Any string of 16 characters or more.
+STATE_SECRET=local-dev-state-secret-0123456789
+
+# Provider sign-in only works locally with real OAuth apps whose redirect
+# is http://localhost:8791/auth/callback/<provider>. Leave these out and
+# use email sign-in, which needs nothing.
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=

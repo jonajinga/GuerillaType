@@ -1,0 +1,64 @@
+---
+layout: layouts/base.njk
+title: "Rhymes"
+eleventyComputed:
+  description: "Nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles in verse, all printed before {{ publicDomain.before }}. Read one or type its words."
+ogImage: "/og/rhymes.png"
+ogImageAlt: "Rhymes on GuerillaType: nursery rhymes, limericks and riddles to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Rhymes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (rhymes.length | num) + " rhymes, all printed before " ~ publicDomain.before ~ ", to read or type.", info: { label: "About the rhymes", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
+
+{# The rhymes (notes/rhymes.md; the owner's decisions of 8 November
+   2026), listed as the songs are (songs.njk). No rhyme has a page of its
+   own: each row opens it in the reader (/read/?rhyme=<id>), and Type
+   opens it on the practice page (?book=rhyme:<id>). Above it the list
+   controls every list page shares: a search over the titles, writers
+   and first lines, and the words once they have loaded; the kind, the
+   collection, the writer, the length and your marks; and a sort. A
+   riddle's answer is in no row: the reader shows it when asked. #}
+{% import "partials/list-controls.njk" as lc %}
+{%- set KINDS = [["nursery", "Nursery rhymes"], ["limerick", "Limericks"], ["nonsense", "Nonsense verse"], ["counting", "Counting-out rhymes"], ["skipping", "Skipping rhymes"], ["riddle", "Riddles"]] %}
+{%- set kindOpts = [] %}{% for k in KINDS %}{% if rhymeSources.kinds[k[0]] %}{% set kindOpts = (kindOpts.push(k), kindOpts) %}{% endif %}{% endfor %}
+{%- set colOpts = [] %}{% for src in rhymeSources.rhymes %}{% set colOpts = (colOpts.push([src.key, src.book]), colOpts) %}{% endfor %}
+{%- set writers = [] %}{% for s in rhymes | sort(false, false, "writer") %}{% if s.writer not in writers %}{% set writers = (writers.push(s.writer), writers) %}{% endif %}{% endfor %}
+{%- set writerOpts = [] %}{% for w in writers %}{% set writerOpts = (writerOpts.push([w | slugify, w]), writerOpts) %}{% endfor %}
+{% set cfg = { key: "rhymes", one: "rhyme", many: "rhymes", search: "Search titles, writers and words", placeholder: "Search rhymes", searchId: "rhymes-search", countId: "rhymes-count", total: rhymes.length,
+  filters: [
+    { key: "kind", label: "Kind", all: "Every kind", options: kindOpts },
+    { key: "from", label: "Collection", all: "Every collection", options: colOpts },
+    { key: "by", label: "Writer", all: "Every writer", options: writerOpts },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Under 50 words"], ["medium", "50 to 149 words"], ["long", "150 words or more"]] },
+    { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
+  random: { id: "rhymes-random", label: "Random rhyme", tip: "Type one picked at random from the ones shown" } } %}
+{{ lc.bar(cfg) }}
+{% set kf = { key: cfg.key, filters: ["kind", "from", "by", "length", "status"], front: kindFronts.rhymes, all: "Every rhyme" } %}
+{% include "partials/kind-front.njk" %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="rhymes-list">
+  {%- for s in rhymes %}
+  {%- set w = s.words %}
+  {%- set when = ("published " + s.year) if s.yearIs == "collection" else s.year %}
+  <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-kind="{{ s.kind }}" data-f-from="{{ s.collection }}" data-f-by="{{ s.writer | slugify }}" data-f-length="{{ 'short' if w < 50 else ('medium' if w < 150 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-s-writer="{{ s.writer }}" data-more="{{ s.source }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title" id="r-{{ s.id }}" href="/practice/?book=rhyme:{{ s.id }}">{{ s.title }}</a>
+      <p class="lib-item__line">{{ s.writer }} · {{ when }} · {{ w | num }} words{% if s.riddle %} · Riddle{% endif %}</p>
+      <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
+    </div>
+    <span class="library-row__progress" data-slug="rhyme:{{ s.id }}" data-total="{{ s.paras }}"></span>
+    <a class="btn btn--small lib-item__type" href="/read/?rhyme={{ s.id }}" aria-describedby="r-{{ s.id }}">Read</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+
+<script type="module">
+  import { mountRhymeList } from "/assets/js/rhymes/list.js?v={{ cssVersion }}";
+  mountRhymeList("rhyme", { read: '{% inlineSvg "book-open-check" %}', check: '{% inlineSvg "check" %}' });
+</script>

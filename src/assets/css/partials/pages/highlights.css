@@ -1,0 +1,185 @@
+/* Highlights and notes (highlights/*.js): the four styles, the bar, a
+   note's mark, the note dialog, the reader's list of one
+   text, the highlights page and the preview in Settings > Reading.
+
+   The four styles. The site is flat ink on paper in about 190 themes, so
+   a highlight cannot be a fixed yellow: each is a soft tint of one of
+   the theme's own colors under the words, and each has a line of its
+   own, so they are told apart without color (the owner's answer 2):
+   solid, double, dotted, wavy. The words over a tint are drawn half way
+   from the theme's ink to black (white in a dark theme), so they stay
+   as readable as on the paper: scripts/check-highlights.mjs holds them
+   to 4.5:1 on every tint of every theme. */
+::highlight(gt-hl-1){color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background-color:color-mix(in srgb, var(--accent) 20%, var(--bg-0));text-decoration:underline solid var(--accent);text-decoration-thickness:2px}
+::highlight(gt-hl-2){color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background-color:color-mix(in srgb, var(--good) 20%, var(--bg-0));text-decoration:underline double var(--good)}
+::highlight(gt-hl-3){color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background-color:color-mix(in srgb, var(--warn) 20%, var(--bg-0));text-decoration:underline dotted var(--warn);text-decoration-thickness:2px}
+::highlight(gt-hl-4){color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background-color:color-mix(in srgb, var(--secondary) 20%, var(--bg-0));text-decoration:underline wavy var(--secondary)}
+/* The highlight whose bar is open. */
+::highlight(gt-hl-focus){background-color:color-mix(in srgb, var(--focus) 26%, var(--bg-0))}
+/* While typing, when Settings > Reading asks for them: a line only. */
+::highlight(gt-hl-typing){text-decoration:underline solid var(--fg-2);text-decoration-thickness:1px}
+
+/* The same, drawn as <mark> where the browser has no Custom Highlight API. */
+.hl-mark{color:inherit;background:none}
+.hl-mark--1{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--accent) 20%, var(--bg-0));text-decoration:underline solid var(--accent) 2px}
+.hl-mark--2{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--good) 20%, var(--bg-0));text-decoration:underline double var(--good)}
+.hl-mark--3{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--warn) 20%, var(--bg-0));text-decoration:underline dotted var(--warn) 2px}
+.hl-mark--4{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--secondary) 20%, var(--bg-0));text-decoration:underline wavy var(--secondary)}
+.hl-mark--focus{background:color-mix(in srgb, var(--focus) 26%, var(--bg-0))}
+.hl-mark--typing{background:none;text-decoration:underline solid var(--fg-2) 1px}
+
+/* A sample of a style: the bar's buttons, the lists, the preview. */
+.hl-swatch{display:inline-block;min-width:1.6em;padding:0 .15em;font-family:var(--font-reading);font-size:1rem;line-height:1.3;color:var(--fg-0);text-align:center;text-underline-offset:.15em}
+.hl-swatch--1{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--accent) 20%, var(--bg-0));text-decoration:underline solid var(--accent) 2px}
+.hl-swatch--2{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--good) 20%, var(--bg-0));text-decoration:underline double var(--good)}
+.hl-swatch--3{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--warn) 20%, var(--bg-0));text-decoration:underline dotted var(--warn) 2px}
+.hl-swatch--4{color:var(--fg-0);color:color-mix(in srgb, var(--fg-0) 50%, light-dark(#000, #fff));background:color-mix(in srgb, var(--secondary) 20%, var(--bg-0));text-decoration:underline wavy var(--secondary)}
+.hl-swatch:empty{width:1.1em;min-width:0;height:.9em;vertical-align:-.05em}
+
+/* ── The bar ── */
+.hl-bar{
+  position:absolute;z-index:calc(var(--z-popover) + 10);display:flex;align-items:center;gap:2px;padding:4px;
+  border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);
+  box-shadow:var(--shadow-2, 0 4px 16px rgba(0,0,0,.18));font-family:var(--font-sans);
+}
+.hl-bar[hidden]{display:none}
+.hl-bar__styles{display:flex;gap:2px;padding-right:4px;margin-right:2px;border-right:1px solid var(--rule-soft)}
+.hl-bar__btn{
+  display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 6px;
+  border:1px solid transparent;border-radius:var(--radius-sm);background:none;color:var(--fg-0);cursor:pointer;
+}
+.hl-bar__btn[hidden]{display:none}
+.hl-bar__btn .icon{width:18px;height:18px}
+.hl-bar__btn:hover{background:var(--bg-1)}
+.hl-bar__btn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-bar__style[aria-pressed="true"]{border-color:var(--fg-0);background:var(--bg-1)}
+.hl-bar__attach{margin:0 4px}
+.hl-bar__attach[hidden]{display:none}
+/* A phone: at the foot of the screen, clear of the system's own menu
+   and the selection's handles, which sit at the selection. */
+.hl-bar--dock{
+  /* Centered by its margins: with left at 50% its width would be cut to
+     half the screen, and it would wrap. */
+  position:fixed;left:0 !important;right:0;top:auto !important;bottom:max(var(--space-3), env(safe-area-inset-bottom));
+  width:max-content;max-width:calc(100vw - 16px);margin:0 auto;flex-wrap:wrap;justify-content:center;
+}
+.hl-bar--dock .hl-bar__btn{min-width:40px;height:44px}
+.hl-bar--dock .hl-bar__styles{padding-right:2px;margin-right:0}
+/* Above the phone's bottom bar, as the toast is (navigation.css). */
+@media (max-width:767.98px) and (min-height:500px){
+  .hl-bar--dock{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom) + var(--space-2))}
+  html[data-zen] .hl-bar--dock{bottom:max(var(--space-3), env(safe-area-inset-bottom))}
+}
+
+/* ── A note's mark, at the end of its highlight ── */
+.hl-note-mark{
+  display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;margin:0 .1em;padding:0;
+  vertical-align:.1em;border:0;border-radius:2px;background:none;color:var(--fg-1);cursor:pointer;
+}
+.hl-note-mark .icon{width:.8em;height:.8em}
+.hl-note-mark:hover{color:var(--fg-0);background:var(--bg-1)}
+.hl-note-mark:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (pointer:coarse){.hl-note-mark{width:1.6em;height:1.6em}}
+
+/* The reader's row: how many there are. */
+.reader__hl{position:relative}
+.reader__hl[data-count]:not([data-count=""])::after{
+  content:attr(data-count);position:absolute;top:2px;right:2px;min-width:1.2em;padding:0 .25em;
+  border-radius:var(--radius-pill);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);line-height:1.2em;font-weight:var(--fw-semibold, 600);
+}
+/* S: selecting by word. */
+.reader[data-hl-selecting] .reader__body{outline:2px dashed var(--focus);outline-offset:6px}
+
+/* Find it again. */
+.hl-attach{margin:0 0 1.5em;padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-left:3px solid var(--fg-0);background:var(--bg-1);font-family:var(--font-sans);font-size:var(--fs-300)}
+.hl-attach p{margin:0 0 .5em}
+.hl-attach blockquote{margin:0 0 .75em;font-family:var(--font-reading);color:var(--fg-1)}
+
+/* ── A note, written in Markdown (highlights/markdown.js) ── */
+.note-md{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.55;color:var(--fg-0);overflow-wrap:anywhere}
+.note-md > :first-child{margin-top:0}
+.note-md > :last-child{margin-bottom:0}
+.note-md p,.note-md ul,.note-md ol,.note-md blockquote,.note-md pre{margin:0 0 .6em}
+.note-md ul,.note-md ol{padding-left:1.4em}
+.note-md blockquote{padding-left:.8em;border-left:2px solid var(--rule);color:var(--fg-1)}
+.note-md code{font-family:var(--font-mono);font-size:.9em;background:var(--bg-2);padding:0 .2em}
+.note-md pre{overflow:auto;padding:.5em;background:var(--bg-2)}
+.note-md pre code{background:none;padding:0}
+.note-md .note-md__h{font-weight:var(--fw-semibold, 600)}
+.note-md hr{border:0;border-top:1px solid var(--rule);margin:.8em 0}
+
+/* ── The note dialog ── */
+.hl-note-dialog{max-width:min(40rem,94vw)}
+.hl-note-dialog__quote{margin:0 0 var(--space-3);padding-left:.8em;border-left:2px solid var(--rule);font-family:var(--font-reading);color:var(--fg-1);max-height:8em;overflow:auto}
+.hl-note-dialog__quote[hidden]{display:none}
+.hl-note-dialog__text{width:100%;min-height:9em;padding:var(--space-2);border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300);line-height:1.5;resize:vertical}
+.hl-note-dialog__preview,.hl-note-dialog__view{min-height:6em;padding:var(--space-2);border:1px solid var(--rule-soft);margin-bottom:var(--space-3)}
+.hl-note-dialog__preview[hidden],.hl-note-dialog__view[hidden],.hl-note-dialog [data-edit][hidden]{display:none}
+.hl-note-dialog .info-modal__actions{flex-wrap:wrap}
+.hl-note-dialog__gap{flex:1}
+
+/* ── One text's list: a side panel on a wide screen, a sheet on a phone ── */
+.hl-panel{max-width:28rem;width:100%;height:100%;max-height:100%;margin:0 0 0 auto;border-width:0 0 0 1px}
+@media (max-width:639.98px){
+  .hl-panel{max-width:none;height:auto;max-height:85vh;margin:auto 0 0;border-width:1px 0 0}
+}
+.hl-panel__body{display:flex;flex-direction:column;gap:var(--space-5);overflow:auto}
+.hl-panel__h{margin:0 0 var(--space-2);font-size:var(--fs-300);font-weight:var(--fw-semibold, 600)}
+.hl-panel__ch{margin:var(--space-3) 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-2);font-weight:var(--fw-medium)}
+.hl-panel__empty{margin:0 0 var(--space-2);color:var(--fg-2);font-size:var(--fs-200)}
+.hl-panel__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-3)}
+.hl-panel__text-note .note-md{margin-bottom:var(--space-2)}
+.hl-panel__foot{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.hl-panel__foot .btn .icon{width:16px;height:16px}
+
+/* One highlight in a list (the reader's, and /highlights/). */
+.hl-item{padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}
+.hl-item__quote{
+  display:flex;gap:var(--space-2);align-items:flex-start;width:100%;padding:var(--space-1);margin:0;
+  border:0;border-radius:var(--radius-sm);background:none;color:var(--fg-0);text-align:left;cursor:pointer;
+  font-family:var(--font-reading);font-size:var(--fs-300);line-height:1.5;
+}
+a.hl-item__quote{text-decoration:none}
+.hl-item__quote:hover:not(:disabled){background:var(--bg-1)}
+.hl-item__quote:disabled{cursor:default;color:var(--fg-1)}
+.hl-item__quote:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-item__quote .hl-swatch{flex:none;margin-top:.25em}
+.hl-item__note{margin:var(--space-1) 0 0 calc(1.1em + var(--space-2) + var(--space-1))}
+.hl-item__actions{display:flex;flex-wrap:wrap;gap:var(--space-1);margin:var(--space-2) 0 0 calc(1.1em + var(--space-2) + var(--space-1))}
+.hl-item__actions .btn .icon{width:15px;height:15px}
+.hl-item__where{display:block;margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+
+/* ── The highlights page ── */
+.hl-page{max-width:var(--col-list, 48rem);margin:0 auto}
+.hl-page__tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:0 0 var(--space-5)}
+.hl-page__search{flex:1 1 16rem;min-width:0}
+.hl-page__search input{width:100%;min-height:44px;padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit}
+.hl-page__tools select{width:auto;flex:0 1 auto;min-height:44px;padding:0 var(--space-2);border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit}
+.hl-page__group{margin:0 0 var(--space-6)}
+.hl-page__group > h2{font-size:var(--fs-400);margin:0 0 var(--space-3)}
+.hl-page__text{margin:0 0 var(--space-5)}
+.hl-page__text > h3{margin:0 0 var(--space-1);font-size:var(--fs-300)}
+.hl-page__text > h3 a{color:inherit}
+.hl-page__by{margin:0 0 var(--space-2);color:var(--fg-2);font-size:var(--fs-200)}
+.hl-page__empty{color:var(--fg-1)}
+.hl-page__empty-cta{margin:var(--space-4) 0 0}
+.hl-page__status{min-height:1.5em;color:var(--fg-2);font-size:var(--fs-200)}
+.hl-page__export{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-6) 0 0}
+.hl-page__export .btn .icon{width:16px;height:16px}
+
+/* ── Settings > Reading: the styles, as they look in this theme ── */
+.hl-preview{margin:0;padding:var(--space-3) var(--space-4);border:1px solid var(--rule-soft);background:var(--bg-0);font-family:var(--font-reading);font-size:1.15rem;line-height:1.7}
+.hl-preview .hl-swatch{font-size:inherit;min-width:0;padding:0 .1em}
+.hl-preview__names{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+
+@media (forced-colors:active){
+  ::highlight(gt-hl-1),::highlight(gt-hl-2),::highlight(gt-hl-3),::highlight(gt-hl-4){background-color:Mark;color:MarkText}
+  ::highlight(gt-hl-focus){background-color:Highlight;color:HighlightText}
+}
+
+/* The practice page: the text can be selected while no run is going
+   (highlights/practice-hl.js sets data-hl-select). */
+.tt-text[data-hl-select]{user-select:text;-webkit-user-select:text}
+.tt-text[data-hl-select] .tt-caret{user-select:none;-webkit-user-select:none}
+/* [hidden] wins over the display these set. */
+.hl-note-dialog .btn[hidden],.hl-page__tools[hidden],.hl-page__export[hidden]{display:none}

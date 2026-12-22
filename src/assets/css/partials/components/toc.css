@@ -1,0 +1,249 @@
+/* Sticky TOC — appears alongside .article-layout on wide viewports.
+   Below 1024px, collapses to a top-of-page summary. */
+
+/* Mobile: block flow so the TOC and body share one containing block
+   and `position:sticky` on the TOC has the article body's full height
+   to stick within. Single-column grid on mobile would put each item
+   in its own row track, and sticky on a grid item is constrained to
+   the row -- so a one-row TOC effectively can't stick. */
+.article-layout{
+  display:block;
+  max-width:var(--max-width);margin-inline:auto;
+  /* No side padding: .site-main's gutter is the column's edge, and a
+     second gutter here moved the contents in from it. */
+  padding:var(--space-6) 0 var(--space-10);
+}
+.article-layout > .article-toc{margin-bottom:var(--space-5)}
+/* Phones (<=767px): hide the TOC entirely. On a narrow screen the
+   table of contents stacks above the article and eats most of the
+   above-the-fold space, pushing the actual prose below the device
+   bezel. The article still has its headings; readers scroll. The
+   TOC reappears as a side rail on tablet portrait and up. */
+@media (max-width:767.98px){
+  .toc-host > .article-toc,
+  .toc-host > .page-toc{display:none !important}
+}
+@media (min-width:1024px){
+  .article-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-8)}
+  .article-layout.has-cta{grid-template-columns:240px minmax(0,1fr) 280px}
+  .article-layout--plain{grid-template-columns:minmax(0,1fr)}
+  .article-layout--plain.has-cta{grid-template-columns:minmax(0,1fr) 280px}
+  .article-layout > .article-toc{margin-bottom:0}
+}
+
+/* Article TOC -- sticky only on desktop. On phones / small tablets
+   the TOC stacks above the article body and scrolls away with it,
+   so it doesn't eat valuable above-the-fold space while reading on
+   a small viewport. Sticky returns at >=1024px where there's room
+   for it in a side rail. */
+.article-toc{
+  align-self:start;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.article-toc::-webkit-scrollbar{width:0;height:0;display:none}
+@media (min-width:1024px){
+  .article-toc{
+    position:sticky;top:calc(var(--header-h, 58px) + 12px);
+    max-height:calc(100svh - var(--header-h, 58px) - 32px);overflow:auto;
+    z-index:var(--z-sticky);
+  }
+}
+.article-toc__title{
+  font-family:var(--font-sans);font-size:.75rem;
+  color:var(--fg-2);font-weight:var(--fw-semibold);
+  margin-bottom:.6rem;padding-bottom:.45rem;border-bottom:1px solid var(--rule);
+}
+.article-toc__list{display:flex;flex-direction:column;gap:.05rem}
+.article-toc__list a{
+  display:flex;align-items:center;padding:.45rem .65rem;
+  color:var(--fg-1);text-decoration:none;
+  border-left:2px solid transparent;
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;
+  transition:color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+.article-toc__list a:hover{color:var(--fg-0);border-left-color:var(--rule);background:var(--bg-2)}
+.article-toc__list a.is-active{color:var(--fg-0);font-weight:var(--fw-semibold);border-left-color:var(--fg-0);background:transparent}
+.article-toc__list a[data-level="3"]{padding-left:1.4rem;font-size:.9em}
+/* Every row of the contents is a 44 px target (plans/quiet.md, the
+   standard, 2), at every width. In a long contents (the guide's) the
+   rows under a section show only while that section is the one in
+   view, so the list is the sections, about forty rows, and not every
+   heading (auto-toc.js). */
+.article-toc__list a{min-height:var(--tap-target)}
+.article-toc__list a[hidden]{display:none}
+/* The guide's own search field: its Lucide icon. */
+.guide-search__icon{display:inline-flex}
+.guide-search__icon .icon{width:18px;height:18px}
+
+.article-body{max-width:78ch}
+.article-body p,.article-body ul,.article-body ol{max-width:none}
+.article-body > p:first-of-type{font-size:var(--fs-400);color:var(--fg-1);margin-top:var(--space-2)}
+.article-body h2{margin-top:var(--space-8);margin-bottom:var(--space-3);scroll-margin-top:120px;padding-top:var(--space-3);border-top:1px solid var(--rule)}
+.article-body h2:first-of-type{padding-top:0;border-top:0}
+.article-body h3{margin-top:var(--space-6);margin-bottom:var(--space-3);scroll-margin-top:120px}
+.article-body ul,.article-body ol{padding-left:1.4em;margin-bottom:var(--space-4);margin-top:var(--space-2)}
+.article-body p + ul, .article-body p + ol{margin-top:calc(-1 * var(--space-1))}
+.article-body ul{list-style:disc}
+/* A closed section in an article (the guide's How to play for each game,
+   the quiet sweep): <details class="article-more"> right after a
+   heading, its <summary> one line that opens it in place. A link to the
+   heading, or to anything inside, opens it (auto-toc.js, openMore), and
+   the guide's search opens one that holds a match. In Markdown:
+
+     ### Catch the Word
+
+     <details class="article-more"><summary>How to play</summary>
+
+     - the body, any Markdown, with a blank line before and after
+
+     </details>
+*/
+.article-more{margin:0 0 var(--space-4)}
+.article-more > summary{
+  list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-1);
+  min-height:var(--tap-target);margin-left:-2px;padding-right:var(--space-2);border-radius:var(--radius);
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);
+}
+.article-more > summary::-webkit-details-marker{display:none}
+.article-more > summary::before{
+  content:"";flex:none;width:.5em;height:.5em;margin:0 .45em 0 .3em;
+  border-right:2px solid var(--fg-2);border-bottom:2px solid var(--fg-2);transform:rotate(-45deg);
+}
+.article-more[open] > summary::before{transform:rotate(45deg)}
+.article-more > summary:hover{color:var(--fg-1)}
+.article-more > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.article-more > :not(summary):first-of-type{margin-top:var(--space-2)}
+.article-body ol{list-style:decimal}
+.article-body li{margin-bottom:.4em}
+.article-body table{width:100%;border-collapse:collapse;margin:var(--space-4) 0;font-size:var(--fs-300)}
+.article-body th,.article-body td{padding:.55rem .8rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.article-body th{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:500;text-transform:none;letter-spacing:normal}
+.article-body figure{margin:var(--space-5) 0}
+.article-body figcaption{font-size:var(--fs-200);color:var(--fg-2);margin-top:.4em}
+
+.article-head{margin-bottom:var(--space-7);padding-bottom:var(--space-5);border-bottom:1px solid var(--rule)}
+.article-head .eyebrow{margin-bottom:var(--space-3)}
+
+/* Collapsible article TOC. The title is a clickable toggle that
+   collapses the list while keeping itself visible. Plus/minus glyph
+   on the right indicates state. State persists per-page in localStorage.
+   NOTE: do NOT add `position:relative` here -- the earlier rule sets
+   `position:sticky` and overriding it with relative breaks the sticky
+   behavior site-wide. */
+.article-toc__title{
+  display:flex;align-items:center;justify-content:space-between;min-height:var(--tap-target);
+  cursor:pointer;user-select:none;text-transform:none;letter-spacing:normal}
+.article-toc__title::after{
+  content:"−";
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;line-height:1;
+  font-family:var(--font-sans);font-size:1rem;color:var(--fg-2);
+}
+.article-toc[data-collapsed="true"] .article-toc__title::after{content:"+"}
+.article-toc[data-collapsed="true"] .article-toc__list{display:none}
+
+/* The site map (src/sitemap-human.njk): sections that open in place
+   (native <details>), and inside each every link a row, stretched over
+   its line, 44 px tall at least and 48 on a touch screen. */
+.sitemap-page,.sitemap-head{max-width:var(--col-list);margin-inline:auto}
+.sitemap-page__controls{display:flex;gap:var(--space-2);margin-bottom:var(--space-4)}
+.sitemap-section{margin:0 0 var(--space-2);border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.sitemap-section > summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  min-height:var(--tap-row);padding:0 var(--space-3) 0 var(--space-4);
+}
+.sitemap-section > summary::-webkit-details-marker{display:none}
+.sitemap-section > summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.sitemap-section[open] > summary .icon{transform:rotate(180deg)}
+.sitemap-section > summary:hover{background:var(--bg-2)}
+.sitemap-section > summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.sitemap-section > summary h2{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);letter-spacing:0;color:var(--fg-0)}
+.sitemap-section > h3{margin:0;padding:var(--space-4) var(--space-4) var(--space-1);border-top:1px solid var(--sep);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);letter-spacing:0;color:var(--fg-2)}
+.sitemap-section > ul{margin:0;padding:0;list-style:none}
+.sitemap-section li{
+  position:relative;margin:0;max-width:none;min-height:var(--tap-target);padding:.7rem var(--space-4);border-top:1px solid var(--sep);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2);overflow-wrap:anywhere;
+}
+@media (pointer:coarse){.sitemap-section li{min-height:var(--tap-row)}}
+.sitemap-section li > a{color:var(--fg-0);font-size:var(--fs-300);text-decoration:none}
+.sitemap-section li > a::after{content:"";position:absolute;inset:0}
+.sitemap-section li:has(> a:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.sitemap-section li > a:focus-visible{outline:none}
+@media (hover:hover){.sitemap-section li:hover{background:var(--bg-2)}}
+.article-head h1{margin-top:0;margin-bottom:var(--space-4)}
+.article-lede{font-family:var(--font-display);font-size:var(--fs-500);color:var(--fg-1);max-width:62ch;margin:0;font-weight:400;line-height:1.45}
+
+/* Page-level floating TOC — for pages that opt in via the page-toc.njk
+   partial without committing to the full article-layout grid. On wide
+   viewports the host becomes a 2-column grid (TOC + content); narrow
+   viewports stack and the TOC hides. */
+.toc-host{display:block;position:relative}
+/* page-toc shown always now (mobile + desktop); sticky at every
+   viewport. On narrow screens it stacks above the content and
+   anchors to the top as you scroll. On wide screens it slots into
+   a left gutter via float. */
+.toc-host > .page-toc{
+  display:block;
+  scrollbar-width:none;-ms-overflow-style:none;
+  margin-bottom:var(--space-3);
+}
+.toc-host > .page-toc::-webkit-scrollbar{width:0;height:0;display:none}
+@media (min-width:1024px){
+  /* Wide viewport: TOC pulled into a left gutter via float so the
+     content keeps its full reading width, and pinned sticky so it
+     follows the reader down the page. */
+  .toc-host{padding-left:226px}
+  .toc-host > .page-toc{
+    position:sticky;
+    top:calc(var(--header-h, 58px) + 12px);
+    max-height:calc(100svh - var(--header-h, 58px) - 32px);
+    overflow:auto;z-index:var(--z-sticky);
+    width:200px;
+    margin-left:-226px;margin-bottom:0;
+    float:left;
+  }
+  .toc-host::after{content:"";display:block;clear:both}
+}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.article-body{font-family:var(--font-reading)}
+.article-head h1:last-child{margin-bottom:0}
+.article-head{margin-bottom:var(--space-6)}
+
+/* Below 1024 px an article's contents are a bar that stays under the
+   header. It names the section in view; a press opens the list over the
+   page, and Escape, a press outside or a choice closes it. */
+.article-toc__now{display:none}
+@media (max-width:1023.98px){
+  .article-layout > .article-toc{
+    position:sticky;top:var(--header-h, 58px);z-index:var(--z-sticky-top);
+    margin:0 0 var(--space-4);padding:0;
+    background:var(--bg-0);border-bottom:1px solid var(--rule);
+  }
+  .article-layout > .article-toc .article-toc__title{
+    display:flex;align-items:center;gap:var(--space-2);
+    margin:0;padding:.6rem 0;border-bottom:0;cursor:pointer;
+    min-height:44px;font-size:var(--fs-200);
+  }
+  .article-layout > .article-toc .article-toc__title::after{
+    content:"";margin-left:auto;width:.5rem;height:.5rem;flex:none;
+    border-right:2px solid var(--fg-2);border-bottom:2px solid var(--fg-2);
+    transform:rotate(45deg) translateY(-2px);
+  }
+  .article-layout > .article-toc[data-open="true"] .article-toc__title::after{transform:rotate(225deg)}
+  .article-layout > .article-toc .article-toc__now{
+    display:block;min-width:0;overflow-wrap:anywhere;
+    color:var(--fg-0);font-weight:var(--fw-regular, 400);
+  }
+  .article-layout > .article-toc .article-toc__now:empty{display:none}
+  /* The list: closed until the bar is pressed, whatever the desktop's
+     collapsed choice was. */
+  .article-layout > .article-toc .article-toc__list{
+    display:none;position:absolute;left:0;right:0;top:100%;
+    max-height:min(60svh, 28rem);overflow:auto;
+    background:var(--bg-0);border:1px solid var(--rule);border-top:0;
+    box-shadow:0 12px 24px rgb(0 0 0 / .12);
+  }
+  .article-layout > .article-toc[data-open="true"] .article-toc__list{display:flex}
+}

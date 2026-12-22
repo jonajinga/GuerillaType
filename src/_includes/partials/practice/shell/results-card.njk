@@ -1,0 +1,8 @@
+  {# tabindex="-1" so practice-boot can move focus here the moment the
+     card is drawn. It is not in the tab order (-1, not 0); it is a
+     landing place, so a keyboard user lands at the top of the card and
+     tabs forward through its actions instead of being held inside the
+     typing input, which used to swallow Tab. It sits right after the
+     text and takes its place while it shows (test-bar.css). #}
+  <div id="tt-results" class="results results--run" tabindex="-1" hidden></div>
+{% include "partials/results-marks.njk" %}

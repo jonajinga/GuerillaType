@@ -1,0 +1,762 @@
+[
+  {
+    "repo": "william-shakespeare_poetry",
+    "file": "sonnets.xhtml",
+    "commit": "0f50face8b99754e9cf6301dfb11747da14dac75",
+    "edition": "Poetry, by William Shakespeare (Standard Ebooks)",
+    "author": "William Shakespeare",
+    "year": "1609",
+    "source": "Shakespeare's Sonnets",
+    "tags": [
+      "sonnet"
+    ],
+    "indent": false,
+    "poems": [
+      {
+        "article": "sonnet-1",
+        "id": "po-shakespeare-sonnet-1",
+        "title": "Sonnet 1"
+      },
+      {
+        "article": "sonnet-2",
+        "id": "po-shakespeare-sonnet-2",
+        "title": "Sonnet 2"
+      },
+      {
+        "article": "sonnet-3",
+        "id": "po-shakespeare-sonnet-3",
+        "title": "Sonnet 3"
+      },
+      {
+        "article": "sonnet-4",
+        "id": "po-shakespeare-sonnet-4",
+        "title": "Sonnet 4"
+      },
+      {
+        "article": "sonnet-5",
+        "id": "po-shakespeare-sonnet-5",
+        "title": "Sonnet 5"
+      },
+      {
+        "article": "sonnet-6",
+        "id": "po-shakespeare-sonnet-6",
+        "title": "Sonnet 6"
+      },
+      {
+        "article": "sonnet-7",
+        "id": "po-shakespeare-sonnet-7",
+        "title": "Sonnet 7"
+      },
+      {
+        "article": "sonnet-8",
+        "id": "po-shakespeare-sonnet-8",
+        "title": "Sonnet 8"
+      },
+      {
+        "article": "sonnet-9",
+        "id": "po-shakespeare-sonnet-9",
+        "title": "Sonnet 9"
+      },
+      {
+        "article": "sonnet-10",
+        "id": "po-shakespeare-sonnet-10",
+        "title": "Sonnet 10"
+      },
+      {
+        "article": "sonnet-11",
+        "id": "po-shakespeare-sonnet-11",
+        "title": "Sonnet 11"
+      },
+      {
+        "article": "sonnet-12",
+        "id": "po-shakespeare-sonnet-12",
+        "title": "Sonnet 12"
+      },
+      {
+        "article": "sonnet-13",
+        "id": "po-shakespeare-sonnet-13",
+        "title": "Sonnet 13"
+      },
+      {
+        "article": "sonnet-14",
+        "id": "po-shakespeare-sonnet-14",
+        "title": "Sonnet 14"
+      },
+      {
+        "article": "sonnet-15",
+        "id": "po-shakespeare-sonnet-15",
+        "title": "Sonnet 15"
+      },
+      {
+        "article": "sonnet-16",
+        "id": "po-shakespeare-sonnet-16",
+        "title": "Sonnet 16"
+      },
+      {
+        "article": "sonnet-17",
+        "id": "po-shakespeare-sonnet-17",
+        "title": "Sonnet 17"
+      },
+      {
+        "article": "sonnet-19",
+        "id": "po-shakespeare-sonnet-19",
+        "title": "Sonnet 19"
+      },
+      {
+        "article": "sonnet-20",
+        "id": "po-shakespeare-sonnet-20",
+        "title": "Sonnet 20"
+      },
+      {
+        "article": "sonnet-21",
+        "id": "po-shakespeare-sonnet-21",
+        "title": "Sonnet 21"
+      },
+      {
+        "article": "sonnet-22",
+        "id": "po-shakespeare-sonnet-22",
+        "title": "Sonnet 22"
+      },
+      {
+        "article": "sonnet-23",
+        "id": "po-shakespeare-sonnet-23",
+        "title": "Sonnet 23"
+      },
+      {
+        "article": "sonnet-24",
+        "id": "po-shakespeare-sonnet-24",
+        "title": "Sonnet 24"
+      },
+      {
+        "article": "sonnet-25",
+        "id": "po-shakespeare-sonnet-25",
+        "title": "Sonnet 25"
+      },
+      {
+        "article": "sonnet-26",
+        "id": "po-shakespeare-sonnet-26",
+        "title": "Sonnet 26"
+      },
+      {
+        "article": "sonnet-27",
+        "id": "po-shakespeare-sonnet-27",
+        "title": "Sonnet 27"
+      },
+      {
+        "article": "sonnet-28",
+        "id": "po-shakespeare-sonnet-28",
+        "title": "Sonnet 28"
+      },
+      {
+        "article": "sonnet-30",
+        "id": "po-shakespeare-sonnet-30",
+        "title": "Sonnet 30"
+      },
+      {
+        "article": "sonnet-31",
+        "id": "po-shakespeare-sonnet-31",
+        "title": "Sonnet 31"
+      },
+      {
+        "article": "sonnet-32",
+        "id": "po-shakespeare-sonnet-32",
+        "title": "Sonnet 32"
+      },
+      {
+        "article": "sonnet-33",
+        "id": "po-shakespeare-sonnet-33",
+        "title": "Sonnet 33"
+      },
+      {
+        "article": "sonnet-34",
+        "id": "po-shakespeare-sonnet-34",
+        "title": "Sonnet 34"
+      },
+      {
+        "article": "sonnet-35",
+        "id": "po-shakespeare-sonnet-35",
+        "title": "Sonnet 35"
+      },
+      {
+        "article": "sonnet-36",
+        "id": "po-shakespeare-sonnet-36",
+        "title": "Sonnet 36"
+      },
+      {
+        "article": "sonnet-37",
+        "id": "po-shakespeare-sonnet-37",
+        "title": "Sonnet 37"
+      },
+      {
+        "article": "sonnet-38",
+        "id": "po-shakespeare-sonnet-38",
+        "title": "Sonnet 38"
+      },
+      {
+        "article": "sonnet-39",
+        "id": "po-shakespeare-sonnet-39",
+        "title": "Sonnet 39"
+      },
+      {
+        "article": "sonnet-40",
+        "id": "po-shakespeare-sonnet-40",
+        "title": "Sonnet 40"
+      },
+      {
+        "article": "sonnet-41",
+        "id": "po-shakespeare-sonnet-41",
+        "title": "Sonnet 41"
+      },
+      {
+        "article": "sonnet-42",
+        "id": "po-shakespeare-sonnet-42",
+        "title": "Sonnet 42"
+      },
+      {
+        "article": "sonnet-43",
+        "id": "po-shakespeare-sonnet-43",
+        "title": "Sonnet 43"
+      },
+      {
+        "article": "sonnet-44",
+        "id": "po-shakespeare-sonnet-44",
+        "title": "Sonnet 44"
+      },
+      {
+        "article": "sonnet-45",
+        "id": "po-shakespeare-sonnet-45",
+        "title": "Sonnet 45"
+      },
+      {
+        "article": "sonnet-46",
+        "id": "po-shakespeare-sonnet-46",
+        "title": "Sonnet 46"
+      },
+      {
+        "article": "sonnet-47",
+        "id": "po-shakespeare-sonnet-47",
+        "title": "Sonnet 47"
+      },
+      {
+        "article": "sonnet-48",
+        "id": "po-shakespeare-sonnet-48",
+        "title": "Sonnet 48"
+      },
+      {
+        "article": "sonnet-49",
+        "id": "po-shakespeare-sonnet-49",
+        "title": "Sonnet 49"
+      },
+      {
+        "article": "sonnet-50",
+        "id": "po-shakespeare-sonnet-50",
+        "title": "Sonnet 50"
+      },
+      {
+        "article": "sonnet-51",
+        "id": "po-shakespeare-sonnet-51",
+        "title": "Sonnet 51"
+      },
+      {
+        "article": "sonnet-52",
+        "id": "po-shakespeare-sonnet-52",
+        "title": "Sonnet 52"
+      },
+      {
+        "article": "sonnet-53",
+        "id": "po-shakespeare-sonnet-53",
+        "title": "Sonnet 53"
+      },
+      {
+        "article": "sonnet-54",
+        "id": "po-shakespeare-sonnet-54",
+        "title": "Sonnet 54"
+      },
+      {
+        "article": "sonnet-55",
+        "id": "po-shakespeare-sonnet-55",
+        "title": "Sonnet 55"
+      },
+      {
+        "article": "sonnet-56",
+        "id": "po-shakespeare-sonnet-56",
+        "title": "Sonnet 56"
+      },
+      {
+        "article": "sonnet-57",
+        "id": "po-shakespeare-sonnet-57",
+        "title": "Sonnet 57"
+      },
+      {
+        "article": "sonnet-58",
+        "id": "po-shakespeare-sonnet-58",
+        "title": "Sonnet 58"
+      },
+      {
+        "article": "sonnet-59",
+        "id": "po-shakespeare-sonnet-59",
+        "title": "Sonnet 59"
+      },
+      {
+        "article": "sonnet-60",
+        "id": "po-shakespeare-sonnet-60",
+        "title": "Sonnet 60"
+      },
+      {
+        "article": "sonnet-61",
+        "id": "po-shakespeare-sonnet-61",
+        "title": "Sonnet 61"
+      },
+      {
+        "article": "sonnet-62",
+        "id": "po-shakespeare-sonnet-62",
+        "title": "Sonnet 62"
+      },
+      {
+        "article": "sonnet-63",
+        "id": "po-shakespeare-sonnet-63",
+        "title": "Sonnet 63"
+      },
+      {
+        "article": "sonnet-64",
+        "id": "po-shakespeare-sonnet-64",
+        "title": "Sonnet 64"
+      },
+      {
+        "article": "sonnet-65",
+        "id": "po-shakespeare-sonnet-65",
+        "title": "Sonnet 65"
+      },
+      {
+        "article": "sonnet-66",
+        "id": "po-shakespeare-sonnet-66",
+        "title": "Sonnet 66"
+      },
+      {
+        "article": "sonnet-67",
+        "id": "po-shakespeare-sonnet-67",
+        "title": "Sonnet 67"
+      },
+      {
+        "article": "sonnet-68",
+        "id": "po-shakespeare-sonnet-68",
+        "title": "Sonnet 68"
+      },
+      {
+        "article": "sonnet-69",
+        "id": "po-shakespeare-sonnet-69",
+        "title": "Sonnet 69"
+      },
+      {
+        "article": "sonnet-70",
+        "id": "po-shakespeare-sonnet-70",
+        "title": "Sonnet 70"
+      },
+      {
+        "article": "sonnet-71",
+        "id": "po-shakespeare-sonnet-71",
+        "title": "Sonnet 71"
+      },
+      {
+        "article": "sonnet-72",
+        "id": "po-shakespeare-sonnet-72",
+        "title": "Sonnet 72"
+      },
+      {
+        "article": "sonnet-74",
+        "id": "po-shakespeare-sonnet-74",
+        "title": "Sonnet 74"
+      },
+      {
+        "article": "sonnet-75",
+        "id": "po-shakespeare-sonnet-75",
+        "title": "Sonnet 75"
+      },
+      {
+        "article": "sonnet-76",
+        "id": "po-shakespeare-sonnet-76",
+        "title": "Sonnet 76"
+      },
+      {
+        "article": "sonnet-77",
+        "id": "po-shakespeare-sonnet-77",
+        "title": "Sonnet 77"
+      },
+      {
+        "article": "sonnet-78",
+        "id": "po-shakespeare-sonnet-78",
+        "title": "Sonnet 78"
+      },
+      {
+        "article": "sonnet-79",
+        "id": "po-shakespeare-sonnet-79",
+        "title": "Sonnet 79"
+      },
+      {
+        "article": "sonnet-80",
+        "id": "po-shakespeare-sonnet-80",
+        "title": "Sonnet 80"
+      },
+      {
+        "article": "sonnet-81",
+        "id": "po-shakespeare-sonnet-81",
+        "title": "Sonnet 81"
+      },
+      {
+        "article": "sonnet-82",
+        "id": "po-shakespeare-sonnet-82",
+        "title": "Sonnet 82"
+      },
+      {
+        "article": "sonnet-83",
+        "id": "po-shakespeare-sonnet-83",
+        "title": "Sonnet 83"
+      },
+      {
+        "article": "sonnet-84",
+        "id": "po-shakespeare-sonnet-84",
+        "title": "Sonnet 84"
+      },
+      {
+        "article": "sonnet-85",
+        "id": "po-shakespeare-sonnet-85",
+        "title": "Sonnet 85"
+      },
+      {
+        "article": "sonnet-86",
+        "id": "po-shakespeare-sonnet-86",
+        "title": "Sonnet 86"
+      },
+      {
+        "article": "sonnet-87",
+        "id": "po-shakespeare-sonnet-87",
+        "title": "Sonnet 87"
+      },
+      {
+        "article": "sonnet-88",
+        "id": "po-shakespeare-sonnet-88",
+        "title": "Sonnet 88"
+      },
+      {
+        "article": "sonnet-89",
+        "id": "po-shakespeare-sonnet-89",
+        "title": "Sonnet 89"
+      },
+      {
+        "article": "sonnet-90",
+        "id": "po-shakespeare-sonnet-90",
+        "title": "Sonnet 90"
+      },
+      {
+        "article": "sonnet-91",
+        "id": "po-shakespeare-sonnet-91",
+        "title": "Sonnet 91"
+      },
+      {
+        "article": "sonnet-92",
+        "id": "po-shakespeare-sonnet-92",
+        "title": "Sonnet 92"
+      },
+      {
+        "article": "sonnet-93",
+        "id": "po-shakespeare-sonnet-93",
+        "title": "Sonnet 93"
+      },
+      {
+        "article": "sonnet-94",
+        "id": "po-shakespeare-sonnet-94",
+        "title": "Sonnet 94"
+      },
+      {
+        "article": "sonnet-95",
+        "id": "po-shakespeare-sonnet-95",
+        "title": "Sonnet 95"
+      },
+      {
+        "article": "sonnet-96",
+        "id": "po-shakespeare-sonnet-96",
+        "title": "Sonnet 96"
+      },
+      {
+        "article": "sonnet-97",
+        "id": "po-shakespeare-sonnet-97",
+        "title": "Sonnet 97"
+      },
+      {
+        "article": "sonnet-98",
+        "id": "po-shakespeare-sonnet-98",
+        "title": "Sonnet 98"
+      },
+      {
+        "article": "sonnet-99",
+        "id": "po-shakespeare-sonnet-99",
+        "title": "Sonnet 99"
+      },
+      {
+        "article": "sonnet-100",
+        "id": "po-shakespeare-sonnet-100",
+        "title": "Sonnet 100"
+      },
+      {
+        "article": "sonnet-101",
+        "id": "po-shakespeare-sonnet-101",
+        "title": "Sonnet 101"
+      },
+      {
+        "article": "sonnet-102",
+        "id": "po-shakespeare-sonnet-102",
+        "title": "Sonnet 102"
+      },
+      {
+        "article": "sonnet-103",
+        "id": "po-shakespeare-sonnet-103",
+        "title": "Sonnet 103"
+      },
+      {
+        "article": "sonnet-104",
+        "id": "po-shakespeare-sonnet-104",
+        "title": "Sonnet 104"
+      },
+      {
+        "article": "sonnet-105",
+        "id": "po-shakespeare-sonnet-105",
+        "title": "Sonnet 105"
+      },
+      {
+        "article": "sonnet-106",
+        "id": "po-shakespeare-sonnet-106",
+        "title": "Sonnet 106"
+      },
+      {
+        "article": "sonnet-107",
+        "id": "po-shakespeare-sonnet-107",
+        "title": "Sonnet 107"
+      },
+      {
+        "article": "sonnet-108",
+        "id": "po-shakespeare-sonnet-108",
+        "title": "Sonnet 108"
+      },
+      {
+        "article": "sonnet-109",
+        "id": "po-shakespeare-sonnet-109",
+        "title": "Sonnet 109"
+      },
+      {
+        "article": "sonnet-110",
+        "id": "po-shakespeare-sonnet-110",
+        "title": "Sonnet 110"
+      },
+      {
+        "article": "sonnet-111",
+        "id": "po-shakespeare-sonnet-111",
+        "title": "Sonnet 111"
+      },
+      {
+        "article": "sonnet-112",
+        "id": "po-shakespeare-sonnet-112",
+        "title": "Sonnet 112"
+      },
+      {
+        "article": "sonnet-113",
+        "id": "po-shakespeare-sonnet-113",
+        "title": "Sonnet 113"
+      },
+      {
+        "article": "sonnet-114",
+        "id": "po-shakespeare-sonnet-114",
+        "title": "Sonnet 114"
+      },
+      {
+        "article": "sonnet-115",
+        "id": "po-shakespeare-sonnet-115",
+        "title": "Sonnet 115"
+      },
+      {
+        "article": "sonnet-117",
+        "id": "po-shakespeare-sonnet-117",
+        "title": "Sonnet 117"
+      },
+      {
+        "article": "sonnet-118",
+        "id": "po-shakespeare-sonnet-118",
+        "title": "Sonnet 118"
+      },
+      {
+        "article": "sonnet-119",
+        "id": "po-shakespeare-sonnet-119",
+        "title": "Sonnet 119"
+      },
+      {
+        "article": "sonnet-120",
+        "id": "po-shakespeare-sonnet-120",
+        "title": "Sonnet 120"
+      },
+      {
+        "article": "sonnet-121",
+        "id": "po-shakespeare-sonnet-121",
+        "title": "Sonnet 121"
+      },
+      {
+        "article": "sonnet-122",
+        "id": "po-shakespeare-sonnet-122",
+        "title": "Sonnet 122"
+      },
+      {
+        "article": "sonnet-123",
+        "id": "po-shakespeare-sonnet-123",
+        "title": "Sonnet 123"
+      },
+      {
+        "article": "sonnet-124",
+        "id": "po-shakespeare-sonnet-124",
+        "title": "Sonnet 124"
+      },
+      {
+        "article": "sonnet-125",
+        "id": "po-shakespeare-sonnet-125",
+        "title": "Sonnet 125"
+      },
+      {
+        "article": "sonnet-126",
+        "id": "po-shakespeare-sonnet-126",
+        "title": "Sonnet 126"
+      },
+      {
+        "article": "sonnet-127",
+        "id": "po-shakespeare-sonnet-127",
+        "title": "Sonnet 127"
+      },
+      {
+        "article": "sonnet-128",
+        "id": "po-shakespeare-sonnet-128",
+        "title": "Sonnet 128"
+      },
+      {
+        "article": "sonnet-129",
+        "id": "po-shakespeare-sonnet-129",
+        "title": "Sonnet 129"
+      },
+      {
+        "article": "sonnet-131",
+        "id": "po-shakespeare-sonnet-131",
+        "title": "Sonnet 131"
+      },
+      {
+        "article": "sonnet-132",
+        "id": "po-shakespeare-sonnet-132",
+        "title": "Sonnet 132"
+      },
+      {
+        "article": "sonnet-133",
+        "id": "po-shakespeare-sonnet-133",
+        "title": "Sonnet 133"
+      },
+      {
+        "article": "sonnet-134",
+        "id": "po-shakespeare-sonnet-134",
+        "title": "Sonnet 134"
+      },
+      {
+        "article": "sonnet-135",
+        "id": "po-shakespeare-sonnet-135",
+        "title": "Sonnet 135"
+      },
+      {
+        "article": "sonnet-136",
+        "id": "po-shakespeare-sonnet-136",
+        "title": "Sonnet 136"
+      },
+      {
+        "article": "sonnet-137",
+        "id": "po-shakespeare-sonnet-137",
+        "title": "Sonnet 137"
+      },
+      {
+        "article": "sonnet-138",
+        "id": "po-shakespeare-sonnet-138",
+        "title": "Sonnet 138"
+      },
+      {
+        "article": "sonnet-139",
+        "id": "po-shakespeare-sonnet-139",
+        "title": "Sonnet 139"
+      },
+      {
+        "article": "sonnet-140",
+        "id": "po-shakespeare-sonnet-140",
+        "title": "Sonnet 140"
+      },
+      {
+        "article": "sonnet-141",
+        "id": "po-shakespeare-sonnet-141",
+        "title": "Sonnet 141"
+      },
+      {
+        "article": "sonnet-142",
+        "id": "po-shakespeare-sonnet-142",
+        "title": "Sonnet 142"
+      },
+      {
+        "article": "sonnet-143",
+        "id": "po-shakespeare-sonnet-143",
+        "title": "Sonnet 143"
+      },
+      {
+        "article": "sonnet-144",
+        "id": "po-shakespeare-sonnet-144",
+        "title": "Sonnet 144"
+      },
+      {
+        "article": "sonnet-145",
+        "id": "po-shakespeare-sonnet-145",
+        "title": "Sonnet 145"
+      },
+      {
+        "article": "sonnet-146",
+        "id": "po-shakespeare-sonnet-146",
+        "title": "Sonnet 146"
+      },
+      {
+        "article": "sonnet-147",
+        "id": "po-shakespeare-sonnet-147",
+        "title": "Sonnet 147"
+      },
+      {
+        "article": "sonnet-148",
+        "id": "po-shakespeare-sonnet-148",
+        "title": "Sonnet 148"
+      },
+      {
+        "article": "sonnet-149",
+        "id": "po-shakespeare-sonnet-149",
+        "title": "Sonnet 149"
+      },
+      {
+        "article": "sonnet-150",
+        "id": "po-shakespeare-sonnet-150",
+        "title": "Sonnet 150"
+      },
+      {
+        "article": "sonnet-151",
+        "id": "po-shakespeare-sonnet-151",
+        "title": "Sonnet 151"
+      },
+      {
+        "article": "sonnet-152",
+        "id": "po-shakespeare-sonnet-152",
+        "title": "Sonnet 152"
+      },
+      {
+        "article": "sonnet-153",
+        "id": "po-shakespeare-sonnet-153",
+        "title": "Sonnet 153"
+      },
+      {
+        "article": "sonnet-154",
+        "id": "po-shakespeare-sonnet-154",
+        "title": "Sonnet 154"
+      }
+    ]
+  }
+]

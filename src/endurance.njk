@@ -1,0 +1,98 @@
+---
+layout: layouts/base.njk
+title: "Endurance"
+description: "Long typing runs, from five minutes to a whole day or until you stop, with the speed and accuracy of every minute, breaks whenever you need them, saved as you go."
+---
+{# Endurance (plans/endurance.md, phase 1; release 25), as a setup page
+   of the quiet redesign (plans/quiet.md, decisions 2 and 3): grouped
+   lists whose rows each open a run. How a long run works (splits,
+   breaks, Resume, bests, the stamina plan, intervals and tempo runs) is
+   told in the guide, behind the information button.
+
+   Training (release 40; plans/boards.md, P1 and P2) comes first, above
+   the lengths: the stamina plan as one row, its seven steps drawn as
+   marks and where you stand as the row's value, opening the next step's
+   run; then an interval run and a tempo run (pages/endurance-run.js,
+   ?train=). The plan is read from the endurance bests
+   (engine/endurance-training.js), so it is drawn by the script below;
+   the first step is written in the page, as a new visitor has it.
+
+   Lengths: each opens a timed test with ?endurance=1, or zen for until
+   you stop. The hours sit one press down, under Longer runs, so the
+   page shows no more choices at first than it did before Training came
+   (the calm gate's first screen). #}
+{%- set LENGTHS = [[300, "5 minutes"], [600, "10 minutes"], [1200, "20 minutes"], [1800, "30 minutes"], [2700, "45 minutes"], [3600, "1 hour"]] %}
+{%- set HOURS = [[7200, "2 hours"], [14400, "4 hours"], [28800, "8 hours"], [43200, "12 hours"], [86400, "24 hours"]] %}
+<div class="section-page endurance">
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/menu/practice/">{% inlineSvg "chevron-left" %}<span>Practice</span></a>
+    <h1 class="page-title__heading" id="endurance-title">Endurance</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/endurance/" aria-label="About endurance" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  {#- The page's line is the first words of its information window
+      (release 379; the owner, November 29, 2026). -#}
+  {% infoSheet "page-about", "About endurance", "endurance" %}<p class="info-sheet__lede">Long runs, with the speed and accuracy of every minute.</p>{% endinfoSheet %}
+  {#- The Apple way (the owner, 23 November 2026): the stamina plan
+      first, as a large card the whole of which opens its next step,
+      with its seven marks; the other runs follow as rows. -#}
+  {%- set STEPS = [5, 10, 15, 20, 30, 45, 60] %}
+  <a class="next-hero endurance__plan" id="endurance-plan" href="/practice/?mode=time&amp;duration=300&amp;endurance=1">
+    <span class="next-hero__eyebrow">Stamina plan</span>
+    <span class="next-hero__title endurance__plan-value" id="endurance-plan-value">Step 1 of 7</span>
+    <span class="next-hero__line">Runs from {{ STEPS[0] }} minutes to an hour, in {{ STEPS.length }} steps.</span>
+    <span class="endurance__steps" aria-hidden="true">{% for m in STEPS %}<span class="endurance__step"{% if loop.first %} data-next{% endif %}></span>{% endfor %}</span>
+    <span class="btn next-hero__go" aria-hidden="true">Type</span>
+  </a>
+  <div class="glist">
+    <section class="glist__group" aria-labelledby="endurance-training-title">
+      <h2 class="glist__title" id="endurance-training-title">Training</h2>
+      <ul class="glist__rows endurance__training">
+        <li><a class="glist__row" href="/practice/?mode=time&amp;duration=1200&amp;endurance=1&amp;train=intervals"><span class="glist__label">Intervals</span><span class="glist__value">20 minutes</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        <li><a class="glist__row" href="/practice/?mode=time&amp;duration=1200&amp;endurance=1&amp;train=tempo"><span class="glist__label">Tempo run</span><span class="glist__value">20 minutes</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+    </section>
+    <section class="glist__group" aria-labelledby="endurance-lengths-title">
+      <h2 class="glist__title" id="endurance-lengths-title">Lengths</h2>
+      <ul class="glist__rows endurance__lengths">
+        {%- for l in LENGTHS %}
+        <li><a class="glist__row" href="/practice/?mode=time&amp;duration={{ l[0] }}&amp;endurance=1"><span class="glist__label">{{ l[1] }}</span><span class="glist__value endurance__best" data-best="t:{{ l[0] }}"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endfor %}
+        <li><details class="endurance__more" id="endurance-hours"><summary class="glist__row"><span class="glist__label">Longer runs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+          <ul class="glist__rows">
+            {%- for l in HOURS %}
+            <li><a class="glist__row" href="/practice/?mode=time&amp;duration={{ l[0] }}&amp;endurance=1"><span class="glist__label">{{ l[1] }}</span><span class="glist__value endurance__best" data-best="t:{{ l[0] }}"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+            {%- endfor %}
+          </ul>
+        </details></li>
+        <li><a class="glist__row" href="/practice/?mode=zen&amp;endurance=1"><span class="glist__label">Until I stop</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      </ul>
+      <p class="glist__footnote">A run is saved as it goes.</p>
+    </section>
+  </div>
+</div>
+
+<script type="module">
+  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+  import { staminaPlan, stepHref, planValue } from "/assets/js/engine/endurance-training.js?v={{ cssVersion }}";
+  const p = getActive() || {};
+  const b = p.enduranceBests || {};
+  for (const el of document.querySelectorAll("[data-best]")) {
+    const r = b[el.dataset.best];
+    el.textContent = r ? `Best ${speedText(r.wpm, speedUnit(p))}, ${Math.round(r.acc)}%` : "";
+  }
+  /* A best of two hours or more opens Longer runs, so it is in view. */
+  if (Object.keys(b).some((k) => /^t:(\d+)$/.test(k) && Number(k.slice(2)) >= 7200)) document.getElementById("endurance-hours").open = true;
+  /* The stamina plan: its marks, where you stand, and the next step. */
+  const plan = staminaPlan(b);
+  const row = document.getElementById("endurance-plan");
+  const step = plan.steps[plan.next >= 0 ? plan.next : plan.steps.length - 1];
+  row.href = stepHref(step);
+  document.getElementById("endurance-plan-value").textContent = planValue(plan);
+  row.querySelectorAll(".endurance__step").forEach((el, i) => {
+    el.toggleAttribute("data-done", plan.steps[i].done);
+    el.toggleAttribute("data-next", i === plan.next);
+  });
+</script>

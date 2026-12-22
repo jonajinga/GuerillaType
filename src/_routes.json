@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/r", "/r/", "/s", "/s/*", "/u", "/u/*", "/p", "/p/*", "/f", "/f/*", "/d", "/d/*","/wikipedia-api/*", "/api/online", "/.well-known/search", "/texts/add/shared", "/texts/add/shared/"],
+  "exclude": []
+}

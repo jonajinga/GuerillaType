@@ -1,0 +1,13 @@
+{
+  "opens": "How your room works",
+  "page": "/you/room/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 193, "first": 1, "screens": 1.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 193, "first": 1, "screens": 1.1, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 195, "first": 1, "screens": 1.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 195, "first": 1, "screens": 1.2, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+  }
+}

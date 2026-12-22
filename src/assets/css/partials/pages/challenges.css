@@ -1,0 +1,99 @@
+/* /challenges/: one calm list (quotes.css) with the list controls
+   (list-controls.css). Nothing of its own since 8 November 2026. */
+.challenge-row__goal [data-speed-wpm]{font-variant-numeric:tabular-nums}
+/* A ladder's tiers (plans/challenges-drills.md; plans/quiet.md, decision
+   2): one level down, behind the row's "7 tiers", which opens them in
+   place. Each tier is a link to that tier, 44 px tall, a cleared one
+   with its mark. The ladder sits above the row's Start, which covers
+   the rest of the row. */
+.ch-ladder{position:relative;z-index:1;width:fit-content;max-width:100%;margin:var(--space-1) 0 calc(-1 * var(--space-2) - 2px)}
+.ch-ladder[open]{width:auto;margin-bottom:0}
+.ch-ladder__open{
+  display:inline-flex;align-items:center;gap:.25rem;min-height:var(--tap-target);margin-left:calc(-1 * var(--space-2));padding:0 var(--space-2);
+  border-radius:var(--radius);list-style:none;cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);
+}
+.ch-ladder__open::-webkit-details-marker{display:none}
+.ch-ladder__open .icon{width:16px;height:16px}
+.ch-ladder[open] > .ch-ladder__open .icon{transform:rotate(180deg)}
+.ch-ladder__open:hover{background:var(--bg-2);color:var(--fg-0)}
+.ch-tiers{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-1) 0 0;padding:0;list-style:none}
+.ch-tier{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-height:var(--tap-target);padding:0 .75rem;
+  /* One width for every plain tier, wider than its words in any face:
+     a row's tiers wrap at the same place before and after the site's
+     font arrives, so nothing below them moves. */
+  min-width:5.5rem;box-sizing:border-box;
+  border:1px solid var(--rule);border-radius:var(--radius-pill);
+  font-family:var(--font-sans);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-1);text-decoration:none;white-space:nowrap;
+}
+.ch-tier:hover{border-color:var(--fg-2);color:var(--fg-0)}
+.ch-tier.is-cleared{background:var(--bg-2);border-color:transparent;color:var(--fg-0)}
+.ch-tier.is-cleared::before{content:"";position:absolute;left:.4rem;top:50%;width:.4rem;height:.4rem;margin-top:-.2rem;border-radius:50%;background:var(--good)}
+.ch-tier.is-next{border-color:var(--fg-1);color:var(--fg-0);font-weight:var(--fw-medium)}
+
+/* Now: today's challenge and this week's, this month and this year, as
+   one grouped list above the ladders (src/challenges.njk). A row's
+   height is set, so filling it moves nothing: a picked challenge's name
+   and a line under it, each one line, cut short if it must be. */
+.ch-now{max-width:var(--col-list);margin:0 auto var(--space-6)}
+.ch-daily__item{height:3.75rem}
+.ch-daily__item .glist__label,.ch-daily__item .glist__sub,.ch-daily__link{display:block;overflow-wrap:anywhere}
+.ch-daily__link{min-height:1.25em;color:var(--fg-0);text-decoration:none}
+.ch-daily__link:focus-visible{outline:none}
+.ch-daily__item:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.ch-daily__state .icon{width:1em;height:1em;vertical-align:-.125em;color:var(--good)}
+.ch-past{max-width:var(--col-list);margin:var(--space-5) auto 0}
+.ch-past__title{font-size:var(--fs-400);margin:0 0 var(--space-2)}
+.ch-past__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;font-size:var(--fs-300);color:var(--fg-1)}
+.ch-past__list strong{color:var(--fg-0)}
+@media (forced-colors:active){.ch-tier.is-cleared::before{background:CanvasText}}
+
+/* Today's challenge, the Apple way: the lessons page's card
+   (lessons.css, .next-hero), the whole of it one target (the name's
+   link covers it). Its name keeps two lines and its state one, so the
+   script's words move nothing. This week's, the month's and the year's
+   follow as quiet rows on the page's paper (.glist--plain). */
+.ch-now .ch-daily{gap:var(--space-4)}
+.ch-today.ch-daily__item{position:relative;height:auto}
+.ch-today .ch-daily__link{display:-webkit-box;white-space:normal;text-overflow:clip;color:var(--card-ink);text-decoration:none}
+.ch-today .ch-daily__link::after{border-radius:22px}
+.ch-today:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:3px;border-radius:22px}
+/* The name and its state are written after the page is drawn, so
+   their room is kept: two lines for the name on a phone, one from
+   768 px, where the longest pick fits; one for the state. */
+.ch-today .next-hero__title{min-height:2.3em;min-height:2lh}
+@media (min-width:768px){.ch-today .next-hero__title{font-size:2rem;min-height:1.15em;min-height:1lh}}
+.ch-today .next-hero__line{min-height:1.45em;min-height:1lh}
+.ch-today .ch-daily__state .icon{color:currentColor}
+@media (hover:hover){.ch-today.next-hero:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] .ch-today.next-hero:hover .next-hero__go{background:var(--fg-1)}}
+.ch-now .glist__title{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0)}
+.ch-now.glist--plain .glist__row{padding-inline:var(--space-1)}
+.ch-now.glist--plain .glist__title{padding-inline:var(--space-1)}
+/* The month's goal reads as the year's rows do: its name on the left,
+   how far on the right, "✓ Met" on one line; the year's countdown lines
+   up with the rows; the year's text adds its best after a dot, and
+   nothing while there is none (owner, December 12, 2026: "poor
+   presentation here"). */
+.ch-period .glist__value .icon{display:inline-block}
+.ch-period .glist__value{white-space:nowrap}
+/* Each goal has a slim bar along the foot of its row, filling as it
+   comes, green once it is met; the year's countdown sits beside its
+   heading; the month's Met is a small green badge (owner, December 12,
+   2026: "this whole thing can be presented fancier/prettier and more
+   clearly"). */
+.ch-period__goal{position:relative}
+.ch-bar{position:absolute;left:var(--space-1);right:var(--space-1);bottom:.55rem;height:6px;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden}
+.ch-bar__fill{display:block;height:100%;width:var(--ch-p,0%);border-radius:inherit;background:var(--accent, var(--fg-0));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.ch-period__goal.is-met .ch-bar__fill{background:var(--good)}
+.ch-period__goal .glist__label,.ch-period__goal .glist__value{align-self:flex-start;padding-top:.7rem}
+.ch-period__goal .glist__label{font-weight:var(--fw-semibold, 600)}
+.ch-period__goal .glist__value{color:var(--fg-1)}
+.ch-period__title{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem var(--space-3)}
+.ch-period__ends{margin-left:auto;font-size:var(--fs-200);font-weight:var(--fw-regular, 400);color:var(--fg-2)}
+.ch-met{display:inline-flex;align-items:center;gap:.3em;padding:.1em .6em;border-radius:999px;background:color-mix(in oklab, var(--good) 16%, transparent);color:var(--good);font-weight:var(--fw-semibold, 600)}
+.ch-met .icon{color:currentColor}
+:root[data-motion="off"] .ch-bar__fill{transition:none}
+@media (prefers-reduced-motion:reduce){.ch-bar__fill{transition:none}}
+@media (forced-colors:active){.ch-bar{background:Canvas;border:1px solid CanvasText}.ch-bar__fill{background:CanvasText}}
+.ch-period__best:not(:empty)::before{content:"\00b7";margin-inline:.4em;color:var(--fg-2)}

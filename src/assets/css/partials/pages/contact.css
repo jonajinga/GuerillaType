@@ -1,0 +1,99 @@
+/* The contact page (src/contact.njk): one form for everything. Only the
+   chosen choice's fields show, by :has(), so it works without a script. */
+.contact{max-width:var(--col-list);margin:var(--space-6) auto 0;display:grid;gap:var(--space-5)}
+.contact__head{margin-bottom:0}
+.contact fieldset{border:0;margin:0;padding:0;min-width:0}
+.contact__legend{font-size:var(--fs-500);font-weight:var(--fw-semibold);margin-bottom:var(--space-3);padding:0}
+
+/* The topics: the grouped list (components/grouped-list.css), under two
+   titles, each a row that opens its topics in place; a radio at the
+   right of each topic, as in Test rules; the chosen row in bold. */
+.contact__list{gap:var(--space-3)}
+.contact__topics-head{list-style:none;cursor:pointer;font-weight:var(--fw-semibold)}
+.contact__topics-head::-webkit-details-marker{display:none}
+@media (prefers-reduced-motion:no-preference){.contact__topics-head .glist__chevron .icon{transition:transform var(--t-fast) var(--ease)}}
+.contact__topics[open] .contact__topics-head .glist__chevron .icon{transform:rotate(180deg)}
+@media (hover:hover){.contact__topics-head:hover{background:var(--bg-2)}}
+.contact__choice input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0);cursor:pointer}
+.contact__choice:has(input:checked){font-weight:var(--fw-semibold)}
+.contact__choice:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+
+/* Only the chosen group, and only the chosen kind of suggestion. */
+.contact__group,.contact__kind,.contact__common,[data-kind-check]{display:none}
+.contact .contact__group{gap:var(--space-4);padding:var(--space-5);background:var(--bg-1);border-radius:var(--radius);
+  scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
+/* Fields on the grey panel are white, so they still stand out from it. */
+.contact .contact__group input[type="text"],.contact .contact__group input[type="email"],.contact .contact__group input[type="url"],.contact .contact__group select,.contact .contact__group textarea{background:var(--bg-0)}
+.contact:has(input[name="about"]:checked) .contact__common{display:grid;gap:var(--space-4)}
+.contact:has(input[name="about"][value="problem"]:checked) [data-for="problem"],
+.contact:has(input[name="about"][value="idea"]:checked) [data-for="idea"],
+.contact:has(input[name="about"][value="test"]:checked) [data-for="test"],
+.contact:has(input[name="about"][value="type"]:checked) [data-for="type"],
+.contact:has(input[name="about"][value="game"]:checked) [data-for="game"],
+.contact:has(input[name="about"][value="review"]:checked) [data-for="review"],
+.contact:has(input[name="about"][value="thanks"]:checked) [data-for="thanks"],
+.contact:has(input[name="about"][value="question"]:checked) [data-for="question"],
+.contact:has(input[name="about"][value="other"]:checked) [data-for="other"]{display:grid}
+.contact__kind{gap:var(--space-4)}
+.contact:has(#c-kind option[value="quote"]:checked) [data-kind="quote"],
+.contact:has(#c-kind option[value="poem"]:checked) [data-kind="poem"],
+.contact:has(#c-kind option[value="idiom"]:checked) [data-kind="idiom"],
+.contact:has(#c-kind option[value="parable"]:checked) [data-kind="parable"],
+.contact:has(#c-kind option[value="story"]:checked) [data-kind="story"],
+.contact:has(#c-kind option[value="speech"]:checked) [data-kind="speech"],
+.contact:has(#c-kind option[value="play"]:checked) [data-kind="play"],
+.contact:has(#c-kind option[value="book"]:checked) [data-kind="book"],
+.contact:has(#c-kind option[value="drill"]:checked) [data-kind="drill"]{display:grid}
+.contact:has(#c-kind option[value="quote"]:checked) [data-kind-check~="quote"],
+.contact:has(#c-kind option[value="poem"]:checked) [data-kind-check~="poem"],
+.contact:has(#c-kind option[value="parable"]:checked) [data-kind-check~="parable"],
+.contact:has(#c-kind option[value="story"]:checked) [data-kind-check~="story"],
+.contact:has(#c-kind option[value="play"]:checked) [data-kind-check~="play"],
+.contact:has(#c-kind option[value="book"]:checked) [data-kind-check~="book"]{display:flex}
+
+.contact .field{display:grid;gap:.35rem;margin:0}
+.contact .field label{font-weight:var(--fw-medium)}
+.field__opt{font-weight:var(--fw-regular);color:var(--fg-2);font-size:var(--fs-200);margin-left:.35rem}
+.contact input[type="text"],.contact input[type="email"],.contact input[type="url"],.contact select,.contact textarea{width:100%;padding:.6rem .75rem;min-height:44px;font:inherit;color:var(--fg-0)}
+.contact textarea{resize:vertical}
+.contact__check{gap:.6rem;align-items:flex-start;line-height:1.45;cursor:pointer}
+.contact__check input{width:20px;height:20px;margin-top:.15rem;flex:none;accent-color:var(--fg-0)}
+@media (max-width:600px){.contact .contact__group{padding:var(--space-4)}}
+/* Turnstile's box, which it fills only for someone it is unsure of. */
+.contact__challenge:empty{display:none}
+.contact__send{justify-self:start;min-width:9rem}
+.contact__status{margin:0;min-height:1.5em;font-weight:var(--fw-medium)}
+.contact__status[data-kind="good"]{color:var(--good)}
+.contact__status[data-kind="bad"]{color:var(--bad)}
+.contact__status:focus{outline:none}
+.contact__privacy{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+/* The board (release 47): a problem about security or privacy is never
+   published, so its board box goes while that box is ticked. The link
+   to the board is a 44 px target. */
+.contact__group:has(input[name="security"]:checked) .contact__board-check{display:none}
+.contact__privacy a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
+
+/* After Send (release 46, 46.1): the reference and the two ways to the
+   message, in place of the form. */
+.contact-sent{max-width:var(--col-list);margin:var(--space-6) auto 0;display:grid;gap:var(--space-4)}
+.contact-sent[hidden],.contact[hidden]{display:none}
+.contact-sent p{margin:0}
+.contact-sent__note{padding:var(--space-3) var(--space-4);background:var(--bg-1);border-radius:var(--radius-sm)}
+.contact-sent__actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.contact-sent__actions .btn{min-height:44px;gap:.5rem}
+@media (max-width:600px){.contact-sent__actions{display:grid}}
+
+/* A question: the FAQ answers most like it. */
+.contact__faq{padding:var(--space-3) var(--space-4);background:var(--bg-0);border-radius:var(--radius-sm)}
+.contact__faq-title{margin:0 0 .35rem;font-size:var(--fs-200);color:var(--fg-2)}
+.contact__faq-list{margin:0;padding-left:1.1rem;display:grid;gap:.25rem}
+/* An idea or a problem: published posts like it (release 50), each a
+   44 px row that opens the post, with Vote beside it when it can be. */
+.contact__similar-list{margin:0;padding:0;list-style:none;display:grid;gap:.25rem}
+.contact__similar-row{display:flex;align-items:center;gap:var(--space-2)}
+.contact__similar-link{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;color:var(--fg-1);text-decoration:none}
+.contact__similar-link:hover>span:first-child{text-decoration:underline}
+.contact__similar-sub{font-size:var(--fs-200);color:var(--fg-2)}
+.contact__similar-vote{flex:none;min-height:44px}
+.contact__similar-state:empty{display:none}
+.contact__similar-state{margin:.35rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}

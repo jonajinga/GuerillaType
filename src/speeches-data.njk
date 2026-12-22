@@ -1,0 +1,11 @@
+---
+permalink: /data/speeches.json
+eleventyExcludeFromCollections: true
+---
+{#- The list of speeches for the site search (assets/js/search.js) and
+    the highlights page's groups (highlights/sources.js): each speech's
+    address part, title, speaker, year and occasion, never its text,
+    which is in /data/books/<slug>/ for the pages that type it. -#}
+{%- set rows = [] -%}
+{%- for s in speeches -%}{%- set rows = (rows.push({ slug: s.slug, title: s.title, author: s.author, year: s.year, occasion: s.occasion, kind: speechKinds[s.speechKind].one }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: "Shelves"
+description: "Books, stories, speeches, songs, and poems gathered by theme, by length, and by period, each shelf a short list ready to type."
+pageSlug: "shelves"
+permalink: "/shelves/"
+---
+{#- Themed shelves (release 34; plans/content-modes.md, section 6): a
+    short grouped list, as a section page is (src/menu.njk;
+    pages/section-page.css), one row for each shelf in
+    src/_data/shelves.js, with its count worked out from its texts.
+    Library's Shelves row opens it (src/_data/navigation.js), and each
+    row opens the shelf's list (src/shelf.njk). How the shelves are made
+    is in the guide, behind the information button. -#}
+<div class="section-page shelves-page" id="shelves">
+  {% import "partials/apple.njk" as apple %}
+  {{ apple.title("Shelves", { id: "shelves-title", back: "Library", backHref: "/menu/library/", lede: (shelves.all.length | num) + " shelves of texts, gathered by theme, by length and by period.", info: { label: "About the shelves", guide: "shelves", tip: true } }) }}
+  <div class="glist ap-rows">
+    {%- for g in shelves.groups %}
+    <section class="glist__group" aria-labelledby="shelves-group-{{ g.id }}">
+      <h2 class="glist__title" id="shelves-group-{{ g.id }}">{{ g.label }}</h2>
+      <ul class="glist__rows" aria-labelledby="shelves-group-{{ g.id }}">
+        {%- for s in g.shelves %}
+        <li>
+          <a class="glist__row" href="{{ s.permalink }}">
+            <span class="glist__label">{{ s.name }}</span>
+            <span class="glist__value">{{ s.items.length | num }}</span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+</div>

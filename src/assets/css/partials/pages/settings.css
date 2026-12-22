@@ -1,0 +1,628 @@
+/* The settings page: what is left of the page of 1 November 2026
+   (notes/settings-redesign.md), for the parts not yet rebuilt as grouped
+   lists and for what the two share (the search field, the status line,
+   the cards, the theme grid, the preview, the results card's editor).
+   The page's layout, the list of groups and the grouped-list row are in
+   pages/settings-list.css, which rides after this file and wins. */
+
+.settings{max-width:46rem;margin-inline:auto}
+/* From 1024 px the contents and the settings fill the page's column,
+   as Stats does, so the contents start on the column's edge, under the
+   head's hairline. */
+@media (min-width:1024px){
+  .settings{margin-inline:0}
+}
+
+/* ---- The search, in the contents' first slot ---- */
+.settings-search{position:relative;flex:1 1 auto;min-width:0}
+.settings-search__icon{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);display:flex;color:var(--fg-2);pointer-events:none}
+.settings-search__icon .icon{width:18px;height:18px}
+.settings-search .settings-search__input{padding-left:2.5rem;padding-right:2.6rem;min-height:44px;margin:0}
+/* Room for the key hint or Clear search only while one can show, so a
+   narrow phone has more of the field for the words "Search settings". */
+.settings-search .settings-search__input:placeholder-shown{padding-right:.75rem}
+@media (hover:hover), (pointer:fine){
+  .settings-search .settings-search__input:placeholder-shown{padding-right:2.6rem}
+}
+/* On the narrowest phones the Sections button beside it needs its room:
+   the field gives up its icon, so "Search settings" still fits. */
+@media (max-width:360px){
+  .settings-search__icon{display:none}
+  .settings-search .settings-search__input{padding-left:.75rem}
+}
+/* The browser's own clear button is replaced by one in the site's look. */
+.settings-search .settings-search__input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.settings-search__clear{
+  position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;
+  border-radius:var(--radius-sm);color:var(--fg-2);
+}
+.settings-search__clear:hover{color:var(--fg-0);background:var(--bg-2)}
+.settings-search__clear .icon{width:18px;height:18px}
+.settings-search__clear[hidden]{display:none}
+.settings-search__key{
+  position:absolute;right:.7rem;top:50%;transform:translateY(-50%);
+  min-width:1.6em;text-align:center;font-family:var(--font-sans);font-size:.8125rem;line-height:1.4;
+  border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-2);pointer-events:none;
+}
+/* The key hint is for a keyboard; a touch screen has none to press. */
+@media (hover:none) and (pointer:coarse){.settings-search__key{display:none}}
+.settings-search__key[hidden],
+.settings-search__input:focus ~ .settings-search__key,
+.settings-search__input:not(:placeholder-shown) ~ .settings-search__key{display:none}
+
+/* ---- Status, and what shows when nothing matches ---- */
+.settings-status{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.settings-empty{padding:var(--space-6) var(--space-4);margin-bottom:var(--space-6);text-align:center;background:var(--bg-1);border-radius:var(--radius)}
+.settings-empty[hidden]{display:none}
+.settings-empty__text{margin:0 auto var(--space-3);max-width:26rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+
+/* ---- A category ---- */
+.settings-section{margin-bottom:var(--space-8)}
+.settings-section__head{margin-bottom:var(--space-4)}
+.settings-section__head h2,
+.settings-section--account .settings-card__head h2{margin:0 0 .2rem;font-size:var(--fs-600);line-height:1.25}
+.settings-section__head h2:focus{outline:none}
+.settings-section__head h2:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.settings-section__sub{margin:0;max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+
+/* ---- A group: one tinted box ---- */
+.settings-group{
+  margin:0 0 var(--space-4);padding:var(--space-4) 0 var(--space-1);
+  background:var(--bg-1);border-radius:var(--radius);
+}
+.settings-group__title{margin:0 var(--space-4) .1rem;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.35}
+.settings-group__sub{margin:0 var(--space-4) var(--space-2);max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.settings-group__sub kbd{font-size:max(.8em, var(--fs-100))}
+/* A group with no heading of its own (the Sound category is one box). */
+.settings-group > .settings__row:first-child{border-top:0}
+.settings-group:not(:has(> .settings-group__title)){padding-top:var(--space-1)}
+
+/* A group that is a card of its own controls (profiles, presets, tags,
+   backup, the account): the box's padding, the card's insides. */
+.settings-group.settings-card{padding:var(--space-4);border:0}
+.settings-card .settings-group__title{margin-inline:0}
+.settings-card__head{margin-bottom:var(--space-3)}
+
+/* ---- A setting ---- */
+/* Measures are in rem, not ch: a ch is the width of the font's zero,
+   which changes when the site's font arrives, and a line that rewrapped
+   then moved the page. */
+.settings__row{
+  position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);
+  padding:var(--space-3) var(--space-4);border-top:1px solid var(--rule-soft);
+}
+.settings__row > label{flex:1;margin:0}
+.settings__row > .field{flex:1;min-width:0;margin:0}
+.settings__row .toggle{margin-left:auto}
+.settings__row > label.toggle{flex:0 0 auto}
+.settings__row > span{flex:1;min-width:0}
+/* The name: a switch's first span, or a field's label, in one size. */
+.settings__row > span:first-child,
+.settings__row > .field > label{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5;margin:0}
+.settings__row > span:first-child > [id$="-name"]{display:block}
+.settings__row .field__hint{display:block;max-width:38rem;margin-top:.2rem;font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.5;color:var(--fg-2)}
+/* A hint shown only sometimes (the credit of the chosen recorded sound
+   or background picture) is hidden with the attribute, which the
+   display above would otherwise overrule. */
+.settings__row .field__hint[hidden]{display:none}
+.settings__row .field{gap:.35rem}
+.settings__row .field > select,
+.settings__row .field > input[type="text"],
+.settings__row .field > input[type="search"],
+.settings__row .field > input[type="number"],
+.settings__row .field > input[type="range"]{max-width:30rem}
+.settings__row .field > input[type="number"]{max-width:10rem}
+.settings__row[hidden]{display:none}
+/* A setting that is a few boxes (Difficulty and minimums in practice):
+   its name as a field's label, then the boxes, then the hint. */
+.settings-checks__name{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
+.settings__row[data-changed] > .field > .settings-checks__name{padding-right:5.25rem}
+.settings-checks__list{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
+.settings-check{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0);cursor:pointer}
+.settings-check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--fg-0)}
+.settings-check input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* The live value beside a range label ("2.2 rem"), and the button
+   that hands the size or width back to the stylesheet. */
+.field__out{margin-left:.5em;font-weight:400;color:var(--fg-2)}
+/* Find a font (settings-text-layout.js): the box sits above the list it
+   narrows; the count under it says nothing until something is typed. */
+.settings__row .field > .font-find__count:empty{display:none}
+.own-font{display:flex;flex-direction:column;gap:var(--space-2)}
+.own-font .field__hint{margin:0}
+.field [data-pref-auto]{align-self:flex-start}
+/* A row of a plain sentence and a button (Light / dark, Start over). */
+.settings__row > .btn{flex:0 0 auto}
+
+/* Changed from its default: a bar down the left edge, and Reset beside
+   the name. Reset is placed over the name's line, which keeps room for
+   it, so it appearing moves nothing below. Its visible pill is the
+   height of the line; the hit area around it is 40 px tall, clear of the control below. */
+.settings__row[data-changed]::before{
+  content:"";position:absolute;left:0;top:var(--space-3);bottom:var(--space-3);width:3px;
+  border-radius:0 2px 2px 0;background:var(--fg-0);
+}
+.settings__row[data-changed] > .field > label,
+.settings__row[data-changed] > span:first-child > [id$="-name"]{padding-right:5.25rem}
+.settings-reset{
+  position:absolute;top:var(--space-3);right:var(--space-4);z-index:1;
+  display:inline-flex;align-items:center;height:1.5rem;min-height:0;padding:0 .65rem;
+  border-radius:var(--radius-pill);background:var(--bg-2);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-medium);line-height:1;
+}
+.settings-reset::after{content:"";position:absolute;inset:-8px -6px}
+.settings-reset:hover{background:var(--fg-0);color:var(--bg-0)}
+.settings-reset[hidden]{display:none}
+/* Beside a switch, Reset sits left of it. */
+.settings__row[data-kind="toggle"] .settings-reset{right:calc(var(--space-4) + 44px + var(--space-3))}
+
+.settings__row--block{display:block}
+
+/* A choice in a list matched the search, where the words cannot be
+   highlighted. */
+.settings-match-note{display:block;margin-top:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 0 var(--fg-0);border-radius:2px;padding:0 1px}
+
+/* Filtered out by the search or by "Show only changed". */
+[data-settings-hidden]{display:none !important}
+
+/* A setting reached by a link: a short wash of the focus color. With
+   reduced motion it holds still, and the script takes it off. */
+.settings-flash{animation:settings-flash 2.6s var(--ease) 1}
+@keyframes settings-flash{
+  0%,35%{background-color:color-mix(in oklab, var(--focus) 18%, transparent)}
+  100%{background-color:transparent}
+}
+@media (prefers-reduced-motion:reduce){
+  .settings-flash{animation:none;background-color:color-mix(in oklab, var(--focus) 18%, transparent)}
+}
+:root[data-motion="off"] .settings-flash{animation:none;background-color:color-mix(in oklab, var(--focus) 18%, transparent)}
+
+/* ---- More settings: the rare ones, folded ---- */
+.settings-more{border-top:1px solid var(--rule-soft)}
+.settings-more__summary{
+  display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 var(--space-4);
+  list-style:none;cursor:pointer;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);
+}
+.settings-more__summary::-webkit-details-marker{display:none}
+.settings-more__summary:hover{color:var(--fg-0)}
+.settings-more__summary .icon{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.settings-more[open] > .settings-more__summary .icon{transform:rotate(180deg)}
+.settings-more > .settings__row{border-top:1px solid var(--rule-soft)}
+.settings-more > .theme-builder{padding:var(--space-2) var(--space-4) var(--space-4)}
+.settings-group.settings-card .settings-more{margin-inline:calc(-1 * var(--space-4))}
+
+
+/* ---- The preview ---- */
+.settings-preview__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding-right:var(--space-4)}
+.settings-preview__head .settings-group__title{margin-bottom:0}
+.settings-preview__play .icon{width:14px;height:14px}
+.settings-preview{padding:var(--space-2) var(--space-4) var(--space-4);overflow:hidden}
+.settings-preview__text{
+  position:relative;max-width:var(--typing-max-width, none);
+  max-height:calc(3em * var(--text-lh, 1.55));overflow:hidden;
+  font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-typing);line-height:var(--text-lh, 1.55);
+  color:var(--fg-2);letter-spacing:var(--text-ls, 0);word-spacing:0;user-select:none;-webkit-user-select:none;
+}
+/* The cursor blinks here as Cursor blink sets it (typing-surface.css),
+   and holds still while the preview types. */
+.settings-preview__text[data-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
+.settings-preview__text[data-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
+.settings-preview__text[data-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
+.settings-preview__text .tt-caret.tt-caret--trail{transition:none}
+/* Under My cursor color: in the warning color when the practice page
+   will draw the cursor in another color. */
+.cursor-contrast:empty{display:none}
+.cursor-contrast[data-ok="false"]{color:var(--warn, var(--fg-1))}
+/* How the text looks, as typing-surface.css draws it on the stage. */
+.settings-preview__text[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-0)}
+.settings-preview__text[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}
+.settings-preview__text[data-look~="colorful"]:not([data-look~="flip"]) .tt-char--correct,
+.settings-preview__text[data-look~="colorful"][data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--tt-colorful, var(--fg-0))}
+.settings-preview__text[data-look~="word"] .tt-word--current,
+.settings-preview__text:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word,
+.settings-preview__text:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word,
+.settings-preview__text[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word{background:var(--bg-2);border-radius:var(--radius-sm);box-shadow:0 0 0 .1em var(--bg-2)}
+.settings-preview__text[data-look~="word"] .tt-word--current .tt-char:not(.tt-char--incorrect),
+.settings-preview__text:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word .tt-char,
+.settings-preview__text:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word .tt-char,
+.settings-preview__text[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word .tt-char{color:var(--fg-0)}
+.settings-preview__text[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
+.settings-preview__text[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow 420ms ease-out}
+.settings-preview__text[data-typos="both"] .tt-char--incorrect[data-target]::after{
+  content:attr(data-target);position:absolute;left:0;right:0;top:92%;
+  font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--fg-2);text-decoration:none;pointer-events:none;
+}
+.settings-preview__text[data-typos="below"] .tt-char--incorrect[data-typed]:not([data-typed=""])::after{
+  content:attr(data-typed);position:absolute;left:0;right:0;top:92%;
+  font-size:max(.55em, var(--fs-100));line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none;
+}
+
+/* ---- Phones ---- */
+@media (max-width:479.98px){
+  .settings__row{gap:var(--space-2);padding-block:.65rem}
+  /* The switch is 44 px wide (it was 36). Half of the 8 px comes from
+     the gap and half from the row's edge, so the name and its hint keep
+     the width they had and no hint wraps onto one more line. */
+  .settings__row:has(.toggle){gap:var(--space-1)}
+  .settings__row .toggle{margin-right:calc(-1 * var(--space-1))}
+  .settings__row .field__hint{font-size:.8125rem;line-height:1.45}
+  .settings-group.settings-card{padding:var(--space-3)}
+  .settings-card__actions{gap:.4rem}
+  .settings-card__actions .btn{flex:1 1 auto;min-width:0}
+  /* A label beside its value takes half a phone's width and breaks an
+     email address mid-word; on a phone the label goes on top. */
+  .settings-card__field{flex-direction:column;align-items:flex-start;gap:.35rem}
+  .settings-card__field > *{max-width:100%}
+  .settings-card__field > .settings-card__label{min-width:0;text-align:left}
+  .settings-card__field #account-email{overflow-wrap:anywhere}
+}
+
+/* ── Theme builder ───────────────────────────────────────────── */
+.theme-builder{display:flex;flex-direction:column;gap:var(--space-4)}
+.theme-builder__grid{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));
+  gap:.6rem;
+}
+.theme-builder__swatch{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.5rem .6rem;background:transparent;
+  border:1px solid var(--rule);border-radius:0;
+  font-size:var(--fs-200);color:var(--fg-1);cursor:pointer;min-height:44px;
+}
+.theme-builder__swatch span{flex:1;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75rem;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.theme-builder__swatch input[type="color"]{
+  width:32px;height:32px;border:0;padding:0;background:transparent;cursor:pointer;
+  border-radius:0;
+}
+.theme-builder__warn{
+  margin:0;padding:.6rem .8rem;
+  background:color-mix(in oklab, var(--bad) 12%, var(--bg-0));
+  border:1px solid var(--bad);border-radius:0;
+  color:var(--bad);font-size:var(--fs-200);line-height:1.5;
+}
+.theme-builder__preview{
+  padding:var(--space-3) var(--space-4);
+  background:transparent;border:1px solid var(--rule);border-radius:0;
+  color:var(--fg-0);
+}
+.theme-builder__preview p{margin:0 0 .6rem;line-height:1.55}
+.theme-builder__preview-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.theme-builder__pill{
+  display:inline-flex;align-items:center;
+  padding:.2rem .6rem;border-radius:0;
+  font-family:var(--font-sans);font-size:var(--fs-200);
+}
+.theme-builder__pill--good{background:color-mix(in oklab, var(--good) 18%, transparent);color:var(--good)}
+/* The text takes 15% of the ink: the theme's red alone was 4.47:1 on its
+   own tint, just under 4.5 (Lighthouse, 31 October). Mixing toward the
+   ink raises it on light and dark themes alike. */
+.theme-builder__pill--bad {background:color-mix(in oklab, var(--bad) 18%, transparent);color:color-mix(in oklab, var(--bad) 85%, var(--fg-0))}
+.theme-builder__actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.theme-builder__name{
+  /* NOTE: forms.css's input[type="text"] selector outranks this
+     class on specificity, so background/color/border/font here never
+     actually apply -- the input renders from forms.css's rule
+     (transparent, bordered) regardless of what is written below.
+     Kept matching the resolved style rather than deleted, so nothing
+     changes if that ever stops being true. */
+  flex:1;min-width:160px;padding:.55rem .7rem;
+  background:transparent;border:1px solid var(--rule);border-radius:0;
+  color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);
+}
+.theme-builder__import{display:flex;flex-direction:column;gap:.4rem;padding-top:var(--space-3);border-top:1px dashed var(--rule)}
+.theme-builder__import label{font-size:var(--fs-200);color:var(--fg-2)}
+.theme-builder__import textarea{
+  padding:.55rem .7rem;background:transparent;
+  border:1px solid var(--rule);border-radius:0;
+  color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200);
+  resize:vertical;
+}
+.theme-builder__import button{align-self:flex-start}
+.theme-builder__saved h4{margin:0 0 .6rem;font-size:var(--fs-400)}
+.theme-builder__saved ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.4rem}
+.theme-builder__saved-row{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.5rem .7rem;background:transparent;
+  border:1px solid var(--rule);border-radius:0;
+}
+.theme-builder__saved-swatches{display:inline-flex;gap:.15rem;flex-shrink:0}
+.theme-builder__saved-swatches span{
+  width:14px;height:14px;border-radius:0;border:1px solid var(--rule);
+}
+.theme-builder__saved-name{flex:1;font-weight:500;color:var(--fg-0)}
+
+/* ── Settings cards: profiles, presets, tags, backup, the account ── */
+.settings-card{
+  background:transparent;border:1px solid var(--rule);
+  border-radius:0;padding:var(--space-5);
+  margin-bottom:var(--space-4);
+}
+.settings-card__head{margin-bottom:var(--space-4)}
+.settings-card__head h2,.settings-card__head h3{margin-bottom:.3rem}
+.settings-card__sub{color:var(--fg-2);max-width:62ch;margin:0;font-family:var(--font-sans);font-size:var(--fs-200)}
+
+.settings-card__field{
+  display:flex;align-items:center;gap:var(--space-3);
+  padding-bottom:var(--space-4);margin-bottom:var(--space-4);
+  border-bottom:1px solid var(--rule);
+}
+.settings-card__label{
+  font-family:var(--font-sans);font-size:.75rem;
+  color:var(--fg-2);font-weight:var(--fw-semibold);min-width:8rem;margin:0;text-transform:none;letter-spacing:normal}
+.settings-card__select{
+  flex:1;max-width:320px;padding:.55rem .8rem;
+  background:transparent;color:var(--fg-0);
+  border:1px solid var(--rule);border-radius:0;
+  font-family:var(--font-sans);font-size:var(--fs-300);min-height:44px;
+}
+.settings-card__select:focus{border-color:var(--fg-0)}
+.settings-card__select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.settings-card__actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:0}
+.settings-card__actions .btn{flex:0 0 auto}
+
+.settings-card__rule{margin:var(--space-5) 0;border:0;border-top:1px solid var(--rule)}
+
+.settings-card__backup{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-4);
+}
+.settings-card__backup-text{flex:1;min-width:240px}
+.settings-card__backup-text h3{margin:0 0 .3rem 0;font-size:var(--fs-400)}
+.settings-card__backup-actions{display:flex;gap:.5rem;flex-shrink:0;align-items:stretch}
+/* Force <button> and <label class="btn"> to render at the EXACT same
+   size — same width (1fr each), same height, same padding, same font.
+   <button> and <label> resolve box sizing differently by default. */
+.settings-card__backup-actions .btn{
+  flex:1 1 11rem;min-width:11rem;width:11rem;
+  height:44px;min-height:44px;max-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:0 1rem;margin:0;
+  font-size:var(--fs-300);line-height:1;font-weight:500;
+  font-family:var(--font-sans);
+  box-sizing:border-box;cursor:pointer;
+  border-width:1px;border-style:solid;
+  text-align:center;
+}
+
+.settings-card__quota{
+  margin-top:var(--space-3);padding-top:var(--space-3);
+  border-top:1px solid var(--rule);
+}
+.settings-card__quota-bar{
+  height:6px;background:var(--bg-2);border:1px solid var(--rule);border-radius:0;
+  overflow:hidden;margin-bottom:.4rem;
+}
+.settings-card__quota-fill{
+  height:100%;background:var(--fg-0);
+  transition:width var(--t-enter) var(--ease);width:0%;
+}
+.settings-card__quota-text{
+  font-family:var(--font-sans);font-size:var(--fs-200);
+  color:var(--fg-2);margin:0;letter-spacing:.04em;
+}
+
+/* Account card. Only in builds with accounts switched on. */
+.settings-card__notice{
+  margin:0 0 var(--space-4);padding:.6rem .8rem;max-width:62ch;
+  border:1px solid var(--rule);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:var(--fs-200);
+}
+.settings-card__notice[data-kind="error"]{border-color:var(--bad);color:var(--bad)}
+.settings-card__inline{margin:var(--space-4) 0}
+.settings-card__inline-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
+.settings-card__inline-row input{flex:1 1 16rem;max-width:320px;min-height:44px}
+/* Same height as the input it sits beside, which is also the 44px touch target. */
+.settings-card__inline-row .btn{min-height:44px}
+#account-offline{margin-top:.75rem}
+/* The sync block: one column beside its label, top-aligned. */
+#account-sync{align-items:flex-start}
+/* The public-profile block has the same shape, with the switch as the
+   first line of its column. The row is the ordinary settings row,
+   minus the padding a full-width row needs, so the switch lines up
+   with the sentence under it. */
+#account-public{align-items:flex-start;border-bottom:0;margin-bottom:0;padding-bottom:0}
+.settings-card__switch{padding:0;max-width:62ch;align-items:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0)}
+#account-public-href{overflow-wrap:anywhere}
+.settings-card__sync{display:flex;flex-direction:column;gap:.75rem;flex:1 1 auto;min-width:0}
+.settings-card__sync > p{margin:0}
+.settings-card__sync .settings-card__actions{margin:0}
+/* The questions sync asks: one profile per line, two answers each. */
+.settings-card__asks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.settings-card__asks li{padding:.6rem .8rem;border:1px solid var(--rule);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0)}
+.settings-card__asks li p{margin:0 0 .5rem}
+/* A passkey's row: what it is, then Remove at the row's end. */
+#passkeys-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.settings-card__asks .settings-card__actions{margin:0}
+#account-signed-in .settings-card__sub + .settings-card__actions{margin-top:var(--space-4)}
+/* The profile list and its Switch button share a line. */
+.settings-card__select-row{display:flex;gap:var(--space-2);align-items:stretch;flex:1 1 auto;width:100%;max-width:420px}
+.settings-card__select-row .settings-card__select{flex:1;min-width:0;max-width:none}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.settings-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.settings-card__select,.theme-builder__import textarea{background:var(--bg-1);border-radius:var(--radius)}
+
+/* Fields sit on the paper color inside a tinted box, so they read as
+   fields there, every one alike (check-restyle-fixes F9 compares them). */
+.settings-search .settings-search__input{background:var(--bg-1)}
+.settings-group :is(select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="email"]),
+.settings-card :is(select, textarea, input[type="text"], input[type="search"], input[type="number"], input[type="email"]){background:var(--bg-0)}
+/* Backup's two buttons share a phone's width instead of running off it. */
+@media (max-width:479.98px){
+  .settings-card__backup-actions{flex:1 1 100%;flex-wrap:wrap}
+  .settings-card__backup-actions .btn{flex:1 1 9rem;min-width:0;width:auto}
+}
+
+/* ── Theme grid (plans/options.md, section 5) ─────────────────────
+   One card per theme. The swatch carries its theme's colors inline
+   (--sw-*, written by settings.njk from src/_data/themes.js): the paper,
+   typed text, the cursor in the accent, untyped text, and the accent
+   and second color, as the theme draws a test. Everything outside the
+   swatch is in the page's own theme. */
+.theme-grid{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) 0}
+.theme-grid__tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;justify-content:space-between}
+.theme-grid__filters{display:flex;flex-wrap:wrap;gap:.4rem}
+.theme-grid input.theme-grid__search{flex:1 1 12rem;width:auto;max-width:18rem;min-height:36px;padding:.35rem .6rem;font-size:var(--fs-200)}
+.theme-grid > .field__hint{display:block;margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.theme-grid__status{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.theme-grid__status:empty{display:none}
+/* 190 cards are four thousand pixels of page, more on a phone, and the
+   rest of Look sits below them. The cards scroll
+   in a box of their own; focus moving with the arrow keys brings each
+   card into view, and the kind's heading stays at the top. */
+.theme-grid__scroll{max-height:min(70vh,36rem);overflow-y:auto;overscroll-behavior:contain;padding:0 .5rem .5rem 0;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+/* The cards are more than half of the page's elements, and Look is far
+   down it: the browser skips their style and layout until the box nears
+   the screen (or something in it has focus, or find-in-page looks in
+   it), so every restyle while the page opens costs half as much. The
+   cards stay in the page for search, links and screen readers. Skipped,
+   the box is as tall as it always is with the cards in it, its
+   max-height, so drawing them moves nothing; "auto" keeps the height it
+   last had. */
+.theme-grid__scroll{content-visibility:auto;contain-intrinsic-block-size:auto min(70vh,36rem)}
+.theme-grid__heading{position:sticky;top:0;z-index:1;margin:0;padding:var(--space-2) 0 .4rem;background:var(--bg-0);font-size:var(--fs-300)}
+.settings-group .theme-grid__heading{background:var(--bg-1)}
+.theme-grid__list{padding:4px 4px var(--space-2)}
+.theme-grid__heading[hidden],.theme-grid__list[hidden]{display:none}
+.theme-grid__list{list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.theme-card{position:relative;display:flex;min-width:0}
+.theme-card[hidden]{display:none}
+.theme-card__pick{
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:.35rem;
+  padding:.35rem .35rem .4rem;background:transparent;border:1px solid var(--rule-soft);border-radius:0;
+  color:var(--fg-1);font:inherit;text-align:left;cursor:pointer;
+}
+.theme-card__pick:hover{border-color:var(--fg-2);color:var(--fg-0)}
+.theme-card__pick:focus-visible,.theme-card__star:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* The chosen theme: a heavier frame in the accent, a change of shape
+   as well as of color, and aria-pressed for a screen reader. */
+.theme-card__pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);color:var(--fg-0)}
+.theme-card__swatch{
+  display:flex;align-items:center;height:2.3rem;padding:0 .6rem;
+  background:var(--sw-bg);color:var(--sw-fg);border:1px solid var(--rule-soft);
+  font-family:var(--font-mono);font-size:1.05rem;line-height:1;
+}
+.theme-card__untyped{color:var(--sw-mute)}
+.theme-card__cursor{display:inline-block;width:2px;height:1.15em;margin:0 1px;background:var(--sw-ac)}
+/* The accent and the second color, as two small blocks at the end. */
+.theme-card__chips{display:flex;gap:3px;margin-left:auto}
+.theme-card__chips > span{width:10px;height:10px;background:var(--sw-ac)}
+.theme-card__chips > span + span{background:var(--sw-2)}
+.theme-card__name{
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.3;
+  padding-right:1.9rem;overflow-wrap:anywhere;
+}
+/* A 44 px target (it was 32 px). The star is drawn where it was: the
+   target grew 6 px each way about it, so it hangs a few px into the
+   gap between two cards. */
+.theme-card__star{
+  position:absolute;right:calc(.2rem - 6px);bottom:calc(.1rem - 6px);
+  display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  background:transparent;border:0;border-radius:0;color:var(--fg-2);cursor:pointer;
+}
+.theme-card__star:hover{color:var(--fg-0)}
+.theme-card__star .icon{width:18px;height:18px}
+.icon-use{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-card__star[aria-pressed="true"]{color:var(--accent)}
+.theme-card__star[aria-pressed="true"] .icon-use{fill:currentColor}
+@media (max-width:479.98px){
+  .theme-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+
+
+/* ---- After a run > Results card (pages/settings-card.js) ----
+   A preview of the card, then the controls: the layout, the top row,
+   the parts in their order and the chart. On a wide screen the preview
+   stays in view while the controls scroll under it. */
+.card-editor__layout{display:grid;gap:var(--space-2)}
+.card-editor__preview{margin:0 var(--space-4) var(--space-2);padding:var(--space-2);background:var(--bg-0);border-radius:var(--radius);z-index:1}
+@media (min-width:768px) and (min-height:700px){
+  .card-editor__preview{position:sticky;top:calc(var(--header-h, 58px) + var(--space-2));box-shadow:0 6px 16px -12px color-mix(in oklab, var(--fg-0) 40%, transparent)}
+}
+.card-editor__caption{margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+/* The card, drawn smaller: the same classes as the one after a run. */
+.card-editor__stage{zoom:.6;pointer-events:none;user-select:none}
+.card-editor__stage .results{margin:0 auto;max-width:880px}
+.card-editor__stage .results__heading{font-size:var(--fs-500)}
+.card-editor__stage .results__details-summary{display:flex;align-items:center;gap:.5rem;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0)}
+.card-editor__stage .results__details{padding-top:var(--space-2)}
+.card-editor__stage .results__parts > .results__details:not([data-off]){display:block;margin-top:var(--space-3);border-top:1px solid var(--rule-soft)}
+@media (max-width:639.98px){
+  .card-editor__preview{margin-inline:var(--space-3)}
+  .card-editor__stage{zoom:.75}
+}
+.card-editor__title{margin:var(--space-3) var(--space-4) .1rem;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-0)}
+.card-editor__sub{margin:0 var(--space-4) var(--space-2);max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+/* The parts: a handle to drag by, the name, two arrows, the switch. */
+.card-parts{list-style:none;margin:0;padding:0}
+.card-parts > .card-part{align-items:center;gap:var(--space-2);background:var(--bg-1)}
+.card-part__grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:44px;margin-left:calc(-1 * var(--space-2));color:var(--fg-2);cursor:grab;touch-action:none}
+.card-part__grip .icon{width:18px;height:18px}
+.card-part--dragging{position:relative;z-index:2;box-shadow:0 8px 20px -10px color-mix(in oklab, var(--fg-0) 50%, transparent);border-radius:var(--radius-sm)}
+.card-part--dragging .card-part__grip{cursor:grabbing}
+.card-parts > .card-part > .card-part__text{min-width:min-content;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
+.card-parts > .card-part > .card-part__move{flex:none;display:inline-flex;gap:2px;min-width:auto}
+.card-parts > .card-part > .card-part__grip{flex:none;min-width:auto}
+/* A part is a grid, so its arrows, switch and Reset keep their columns
+   whether or not it has changed (the owner, December 9, 2026: Reset
+   pushed the arrows left and the name onto two lines). On a phone Reset
+   sits under the arrows and switch, at the right; with room, it has a
+   column of its own before the arrows, kept when it is empty. The name
+   is never narrower than its longest word. */
+.settings__row.glist__row.card-part{
+  display:grid;grid-template-columns:28px minmax(min-content,1fr) auto auto;
+  grid-template-areas:"grip name move switch" ". . reset reset";
+  column-gap:var(--space-2);row-gap:0;align-items:center;
+}
+.card-parts > .card-part > .card-part__grip{grid-area:grip}
+.card-parts > .card-part > .card-part__text{grid-area:name;overflow-wrap:normal;word-break:normal}
+.card-parts > .card-part > .card-part__move{grid-area:move}
+.card-parts > .card-part > label.toggle{grid-area:switch;margin-left:0}
+.card-parts > .card-part > .settings-reset{grid-area:reset;justify-self:end;margin:2px 0 6px}
+/* On the narrowest phones the gaps close a little, so the longest name,
+   Consistency, fits whole and the columns stay put. */
+@media (max-width: 359.98px){
+  .settings__row.glist__row.card-part{grid-template-columns:24px minmax(min-content,1fr) auto auto;column-gap:4px}
+  .card-parts > .card-part > .card-part__move{gap:0}
+}
+@media (min-width: 600px){
+  .settings__row.glist__row.card-part{grid-template-columns:28px minmax(min-content,1fr) 5.5rem auto auto;grid-template-areas:"grip name reset move switch"}
+  .card-parts > .card-part > .settings-reset{margin:0}
+}
+.card-part__btn{
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;
+  background:transparent;color:var(--fg-1);border:1px solid var(--rule-soft);border-radius:var(--radius-sm);cursor:pointer;
+}
+.card-part__btn .icon{width:18px;height:18px}
+.card-part__btn:hover:not(:disabled){background:var(--bg-2);color:var(--fg-0)}
+.card-part__btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card-part__btn:disabled{opacity:.35;cursor:default}
+.card-parts > .card-part .toggle{margin-left:0}
+@media (prefers-reduced-motion: reduce){
+  .card-part--dragging{box-shadow:none}
+}
+:root[data-motion="off"] .card-part--dragging{box-shadow:none}
+
+/* Letter practice: the progress line and its two buttons
+   (pages/settings-letters.js). */
+.settings-letters__status{display:block;color:var(--fg-0)}
+.settings-letters__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2)}
+
+/* Account and Profile and data are the first thing on the page, so what
+   arrives after load keeps its room: the saved-presets line and the
+   storage note (check-settings-page, layout shift). */
+#presets .presets__list{min-height:22px}
+.settings-card__quota-text{min-height:24px}
+/* What a public page shows (release 23; pages/account-panel.js). */
+.settings-card__parts{border:1px solid var(--rule);border-radius:var(--radius);padding:var(--space-2) var(--space-3);margin:var(--space-2) 0 0;display:grid;gap:.35rem}
+.settings-card__parts[hidden]{display:none}
+.settings-card__parts legend{padding:0 .25rem;color:var(--fg-0);font-weight:var(--fw-medium)}
+.settings-card__parts > label{display:flex;align-items:center;gap:.5rem;min-height:2.25rem}
+.settings-card__pins,.settings-card__favs{display:grid;gap:.35rem;padding-left:1.75rem}
+.settings-card__pins[hidden],.settings-card__favs[hidden]{display:none}
+.settings-card__favs label{display:grid;gap:.2rem;color:var(--fg-1)}
+.settings-card__pins select,.settings-card__favs select{min-height:2.25rem;max-width:100%}

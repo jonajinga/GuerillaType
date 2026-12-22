@@ -1,0 +1,252 @@
+/* Your quarters (src/you-quarters.njk; plans/quarters.md, Q1 and QW1):
+   the scene is the page. A small title, then the outside, as wide as the
+   window allows while it still fits the screen, and inside it the room
+   the door leads to; buttons over the places of each; List view's
+   grouped lists for anyone who prefers them. The drawings' own tokens
+   and motion are quarters-art.css, written by scripts/quarters-art.mjs.
+   The room (400 by 250) and the outside (240 by 150) are both 8 by 5,
+   so they share one stage and a spot's place in percent is the same on
+   the drawing at every width. */
+.you-page.quarters-page{--page-col:72rem;max-width:max(34rem, min(72rem, calc((100svh - 14rem) * 1.6)))}
+.quarters-page .page-title{margin-bottom:var(--space-3)}
+.quarters-page .ap-title .page-title__heading{font-size:var(--fs-600)}
+.quarters-page .page-title__actions .btn{white-space:nowrap}
+.quarters-page .quarters-listview{min-height:44px}
+.quarters-listview[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.quarters-list,.quarters-page > .you-notice{max-width:34rem;margin-inline:auto}
+.qscene{margin:0 0 var(--space-5)}
+.qscene__stage{position:relative;width:100%;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);isolation:isolate}
+.qscene__view{position:absolute;inset:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.qscene__view:focus{outline:none}
+.qscene__art{position:absolute;inset:0;line-height:0}
+/* The note of what just happened: the site's toast (components/toast.css),
+   at the foot of the scene's picture while the scene shows. */
+.qscene__stage > .qscene__toast{position:absolute;bottom:var(--space-3);max-width:min(440px, calc(100% - 2rem))}
+.qscene__art svg{display:block;width:100%;height:100%}
+.qscene__spots{position:absolute;inset:0}
+.qscene.is-moving{pointer-events:none}
+/* A spot: the place's whole box, at least 44 px each way, with a dot at
+   its middle so a touch screen shows where to press, and its name as a
+   tag on hover and focus. */
+.qspot{position:absolute;left:var(--x);top:var(--y);width:max(44px, var(--w));height:max(44px, var(--h));transform:translate(-50%,-50%);margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--fg-0);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qspot::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--bg-0);box-shadow:0 0 0 2px var(--fg-0),0 1px 4px rgba(0,0,0,.35)}
+.qspot:hover{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.qspot:focus-visible{outline:3px solid var(--focus);outline-offset:1px;background:rgba(255,255,255,.14)}
+.qspot__tag{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);max-width:min(18rem, 80vw);padding:4px 10px;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none;opacity:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.qspot[data-up] .qspot__tag{top:auto;bottom:calc(100% + 4px)}
+.qspot[data-edge="l"] .qspot__tag{left:0;transform:none}
+.qspot[data-edge="r"] .qspot__tag{left:auto;right:0;transform:none}
+.qspot:hover .qspot__tag,.qspot:focus-visible .qspot__tag,.qspot--door .qspot__tag{opacity:1}
+/* The way in: its tag always shows, so the first thing to do is plain. */
+.qspot--door::before{background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0),0 1px 4px rgba(0,0,0,.35)}
+/* On the new outside the way in's tag sits at the left of its dot, level with it, so no other spot's dot is under its words. */
+.qspot--side .qspot__tag{left:auto;right:calc(50% + 14px);top:50%;bottom:auto;transform:translateY(-50%)}
+.qspot--wrap .qspot__tag{white-space:normal;width:max-content;max-width:min(9rem,40vw);text-align:left;border-radius:10px;overflow:visible}
+.qspot--side-r .qspot__tag{left:calc(50% + 14px);right:auto}
+.qspot--next .qspot__tag{white-space:normal;width:max-content;max-width:min(16rem, 70vw);text-align:left;border-radius:10px}
+@media (prefers-reduced-motion:no-preference){.qspot__tag{transition:opacity var(--t-fast) var(--ease)}}
+/* Under the scene: Step outside, the step, and the outside's tools. */
+.qscene__bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin-top:var(--space-3)}
+.qscene__step{margin:0;flex:1 1 12rem;min-width:0;font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.qscene__out .icon,.qscene__out svg{width:18px;height:18px}
+.qscene__tools{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.qscene__tools[hidden],.qscene__out[hidden]{display:none}
+/* A place's choices beside its spot, on a computer (the page sets
+   --pop-x and --pop-y from the spot); on a phone they stay the sheet. */
+@media (min-width:640px){
+  dialog.quarters-sheet.is-pop{position:fixed;inset:auto;left:var(--pop-x, 50%);top:var(--pop-y, 20%);margin:0;width:min(22rem, calc(100vw - 24px));max-height:var(--pop-h, calc(100vh - 24px));border-radius:calc(var(--radius) * 2)}
+  dialog.quarters-sheet.is-pop::backdrop{background:rgba(0,0,0,.12)}
+  dialog.quarters-sheet.is-pop .sheet__grip{display:none}
+}
+.quarters-room{margin:calc(var(--space-5) + 2.5rem) 0 var(--space-5);display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.quarters-room__art{width:100%;max-width:760px;line-height:0;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);aspect-ratio:400/250;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.quarters-room__svg,.quarters-outside__svg{display:block;width:100%;height:auto}
+.quarters-room__step{font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-align:center;overflow-wrap:anywhere;max-width:100%}
+.quarters-need .glist__value{display:inline-flex;align-items:center;gap:4px}
+.quarters-need .glist__value svg{width:16px;height:16px}
+.quarters-need.is-done .glist__value{color:var(--fg-0)}
+.quarters-build{justify-content:flex-start}
+.quarters-build .btn{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.quarters-outside{margin:var(--space-6) auto var(--space-4);max-width:320px;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.quarters-outside__art{width:100%;line-height:0;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);aspect-ratio:240/150}
+.quarters-outside__caption{font-family:var(--font-sans);color:var(--fg-1);font-size:var(--fs-200)}
+.quarters-sheet__set{border:0;margin:0;padding:0;min-width:0}
+.quarters-sheet .glist__row .btn{flex:none;min-height:44px;white-space:nowrap}
+/* The choice sheets (release 230): a grid of picture cards, 2 across on
+   a phone, 3 at a tablet's width and 4 on a computer, each the picture
+   at the card's full width in one aspect, so a row's cards are one
+   height, and under it only the name, which wraps and is never cut. */
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);padding-top:var(--space-1)}
+@media (min-width:600px){.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){.qgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.qcard{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);min-width:0;margin:0;padding:var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.qcard:hover{background:var(--bg-2)}
+.qcard__radio{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.qcard__pic{position:relative;display:block;width:100%;aspect-ratio:1;line-height:0;border-radius:var(--radius-sm, 6px);overflow:hidden;background:var(--bg-0);pointer-events:none}
+.qgrid--scene .qcard__pic{aspect-ratio:8/5}
+.qcard__pic svg{display:block;width:100%;height:100%}
+.qgrid:not(.qgrid--scene) .qcard__pic > svg{width:78%;height:78%;margin:11%}
+.qcard__pic > .icon{width:40%;height:40%;margin:30%;color:var(--fg-1)}
+.qcard__pic--none{background:transparent;box-shadow:inset 0 0 0 2px var(--rule-soft)}
+.qcard__name{display:block;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;overflow-wrap:anywhere;hyphens:auto;pointer-events:none}
+.qcard.is-locked .qcard__name{color:var(--fg-1)}
+/* Yours and chosen: a ring and a check. */
+.qcard__check{position:absolute;top:6px;right:6px;display:none;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--bg-0);line-height:0}
+.qcard__check .icon{width:16px;height:16px;stroke-width:3}
+.qcard:has(.qcard__radio:checked){box-shadow:inset 0 0 0 2px var(--accent);background:var(--bg-1)}
+.qcard:has(.qcard__radio:checked) .qcard__check{display:inline-flex}
+.qcard:has(.qcard__radio:focus-visible),.qcard.is-locked:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Not yours: the price on the picture (or the award of the achievement
+   that earns it), and a lock. */
+.qcard__badge{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:999px;background:var(--bg-0);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;line-height:20px;box-shadow:0 0 0 1px var(--rule-soft)}
+.qcard__badge .coin{width:16px;height:16px;flex:none}
+.qcard__badge .icon{width:16px;height:16px;margin-left:2px}
+.qcard__lock{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--bg-0);color:var(--fg-1);line-height:0;box-shadow:0 0 0 1px var(--rule-soft)}
+.qcard__lock .icon{width:14px;height:14px}
+.qsheet__lead{margin:0 0 var(--space-3);font-family:var(--font-sans);color:var(--fg-0);font-weight:var(--fw-medium)}
+.qsheet__lead:empty,.qsheet__note:empty,.qsheet__foot:empty{display:none}
+.qsheet__foot{margin-top:var(--space-4)}
+.qsheet__foot .btn{display:flex;width:100%;min-height:44px;justify-content:center;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.qsheet__foot .btn+.btn{margin-top:var(--space-2)}
+.qsheet__note{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+/* The card of something not yet yours, in the sheet. */
+/* A choice sheet is wide enough for its grid: beside its spot on a
+   computer, and as a centered sheet from List view. */
+@media (min-width:640px){
+  dialog.qsheet.is-pop{width:min(30rem, calc(100vw - 24px))}
+  dialog.qsheet:not(.is-pop){left:0;right:0;margin-inline:auto;width:min(40rem, 100vw)}
+}
+@media (min-width:1024px){dialog.qsheet.is-pop{width:min(38rem, calc(100vw - 24px))}}
+/* Narrowed by quarters-page.js (beside) when four columns would not fit
+   beside the spot. */
+@media (min-width:1024px){dialog.qsheet.is-pop.is-narrow{width:min(30rem, calc(100vw - 24px))}dialog.qsheet.is-pop.is-narrow .qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Hide spots (release 230): the dots and their tags go, the places to
+   press stay, and a spot the keyboard is on shows itself. */
+.qscene__spots-btn{min-height:44px}
+.qscene__spots-btn .icon,.qscene__spots-btn svg{width:18px;height:18px}
+.qscene.is-bare .qspot:not(:focus-visible)::before{display:none}
+.qscene.is-bare .qspot:not(:focus-visible) .qspot__tag{opacity:0}
+.qscene.is-bare .qspot:hover:not(:focus-visible){background:transparent;box-shadow:none}
+/* On a public page (plans/quarters.md, Q2b; release 234): the quarters
+   across the whole column, outside first, the room a press away; two
+   views on one 8 by 5 stage, crossfading, at once with less motion. */
+.quarters-room.u-quarters{margin:var(--space-2) 0 0;width:100%;max-width:none;align-items:stretch}
+.u-qstage{position:relative;width:100%;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);isolation:isolate}
+.u-qview{position:absolute;inset:0;line-height:0;opacity:1;visibility:visible;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.u-qview.quarters-room__art{max-width:none;aspect-ratio:auto;border-radius:0}
+.u-qview svg{display:block;width:100%;height:100%}
+.u-quarters[data-view="outside"] .u-qview--inside,.u-quarters[data-view="inside"] .u-qview--outside{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.u-qview{transition:opacity var(--t-enter) var(--ease),visibility 0s linear var(--t-enter)}.u-quarters[data-view="outside"] .u-qview--outside,.u-quarters[data-view="inside"] .u-qview--inside{transition:opacity var(--t-enter) var(--ease),visibility 0s}}
+/* The door: a place to press over the way in, with nothing drawn on it. */
+.u-qdoor{position:absolute;left:var(--x);top:var(--y);width:max(44px, var(--w));height:max(44px, var(--h));transform:translate(-50%,-50%);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.u-qbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);width:100%}
+.u-qtoggle{min-height:44px}
+.u-qtoggle[hidden]{display:none}
+.u-qacts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.u-quarters .quarters-room__step{font-weight:var(--fw-regular);color:var(--fg-1);font-size:var(--fs-200);text-align:left;flex:1 1 10rem}
+/* A quarters purchase, asked once more (Your quarters and the Depot's
+   sheet). */
+.quarters-confirm__art{display:flex;justify-content:center;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.quarters-confirm__art:empty{display:none}
+.quarters-confirm__art--scene svg{width:100%;max-width:240px;height:auto}
+.quarters-confirm__meta{margin:var(--space-3) 0 0;color:var(--fg-0);font-weight:var(--fw-medium)}
+.quarters-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
+.quarters-confirm__actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.quarters-confirm__actions .btn{min-height:44px}
+/* The living sky (QW2, quarters/sky.js): a layer behind the outside's
+   drawing, the hour's gradient with the sun, the moon and the stars in
+   their own light; the drawing over it draws the hills, so the moon
+   sets behind them. Only opacity and transforms move. The page pauses
+   it all (.is-still) while hidden or off screen; with less motion asked
+   for, nothing here moves at all. */
+.qsky{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--vb-campSky)}
+.qsky[hidden]{display:none}
+.qscene [data-sky]{display:none}
+.qsky__stars{position:absolute;inset:0}
+.qsky__star{position:absolute;width:calc(var(--s) * .417%);aspect-ratio:1;margin:calc(var(--s) * -.208%) 0 0 calc(var(--s) * -.208%);border-radius:50%;background:#FFF7E0;box-shadow:0 0 3px 0 rgba(255,247,224,.7);animation:qs-tw 4s ease-in-out infinite;will-change:opacity}
+.qsky.is-day .qsky__star{animation:none}
+@keyframes qs-tw{0%,100%{opacity:1}45%{opacity:.3}60%{opacity:.85}}
+.qsky__track{position:absolute;inset:0}
+.qsky.is-gliding .qsky__track{transition:transform 60s linear,opacity 60s linear}
+.qsky__sun,.qsky__moon{position:absolute;left:0;top:0;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;line-height:0}
+.qsky__sun{width:6%;background:radial-gradient(circle,#FFF6D8 0 46%,rgba(255,246,216,.45) 52%,rgba(255,246,216,0) 72%)}
+.qsky__moon{filter:drop-shadow(0 0 6px rgba(245,239,217,.45))}
+.qsky__moon svg{width:100%;height:100%;display:block}
+.qsky__shoot{position:absolute;width:11%;height:2px;border-radius:2px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,247,224,0),#FFF7E0);opacity:0;pointer-events:none}
+/* In the window, the hour's stars; the lights glow larger at night;
+   the sun's shaft through the window by day only. */
+.qscene .qsky__twinkle{animation:qs-tw 4s ease-in-out infinite}
+.qscene .glow{transform:scale(var(--qs-glow,1));transform-box:fill-box;transform-origin:center}
+.qscene__view--inside path[fill="var(--vb-shaft)"]{opacity:var(--qs-day,1)}
+/* Indoors: a page of the open book turns now and then, a sleeping pet
+   breathes; outside, the smoke drifts with the wind. */
+.qscene .page-turn{animation:qs-page 23s ease-in-out 6s infinite}
+@keyframes qs-page{0%,90%{transform:scaleX(1);opacity:1}95%{transform:scaleX(0)}99.4%{transform:scaleX(-1);opacity:1}100%{transform:scaleX(-1);opacity:0}}
+.qscene .breathe{animation:qs-breathe 3.8s ease-in-out infinite}
+@keyframes qs-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.05)}}
+.qscene .smoke{animation-name:qs-smoke;animation-duration:4.2s}
+@keyframes qs-smoke{0%{transform:translate(0,2px);opacity:0}30%{opacity:1}100%{transform:translate(4px,-9px);opacity:0}}
+.qscene.is-still *,.qscene.is-still *::before,.qscene.is-still *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.qsky *,.qscene .qsky__twinkle,.qscene .page-turn,.qscene .breathe,.qscene .smoke{animation:none!important}.qsky .qsky__track{transition:none!important}.qsky__shoot{display:none}}
+:root[data-motion="off"] .qsky *,
+:root[data-motion="off"] .qscene .qsky__twinkle,
+:root[data-motion="off"] .qscene .page-turn,
+:root[data-motion="off"] .qscene .breathe,
+:root[data-motion="off"] .qscene .smoke{animation:none!important}
+:root[data-motion="off"] .qsky .qsky__track{transition:none!important}
+:root[data-motion="off"] .qsky__shoot{display:none}
+/* The Art place's sheet (release 253): the frames as release 230's
+   cards, how often the art changes, and the site's pictures as cards by
+   kind, each a check box, the ones chosen ringed and ticked. Every name
+   wraps and is never cut. */
+.qart-head{padding:0;margin:var(--space-4) 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.qsheet--art .quarters-sheet__set:first-of-type .qart-head{margin-top:0}
+.qart-every{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin-top:var(--space-4);padding:var(--space-1) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.qart-every__label{font-weight:var(--fw-medium);color:var(--fg-0)}
+.qart-every__select{min-height:44px;padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
+.qart-every__select:focus-visible,.qart-search__input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.qart-count{margin:0 0 var(--space-2);color:var(--fg-1);font-size:var(--fs-200)}
+.qart-search{display:block;margin-bottom:var(--space-3)}
+.qart-search__input{box-sizing:border-box;width:100%;min-height:44px;padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
+.qart-none{margin:0 0 var(--space-3);color:var(--fg-1)}
+.qart-group{margin-bottom:var(--space-4)}
+.qart-group[hidden],.qcard--piece[hidden]{display:none}
+.qart-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.qcard__pic--piece{aspect-ratio:8/5;background:var(--bg-2)}
+.qcard__pic--piece img{display:block;width:100%;height:100%;object-fit:cover}
+.qcard__by{display:block;margin-top:calc(-1 * var(--space-1));font-family:var(--font-sans);font-size:var(--fs-150);color:var(--fg-1);line-height:1.3;overflow-wrap:anywhere;pointer-events:none}
+/* The Art sheet's top row: Frame (its swatch and name, opening the
+   frames) and Change the art, then the pictures at once. */
+.qart-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-3)}
+.qart-bar .qart-every{flex:1 1 12rem;margin-top:0}
+.qart-frame-btn{flex:1 1 12rem;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:var(--space-1) var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;cursor:pointer}
+.qart-frame-btn:hover{background:var(--bg-2)}
+.qart-frame-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.qart-frame-btn__swatch{flex:none;width:32px;height:29px;line-height:0}
+.qart-frame-btn__swatch svg{display:block;width:100%;height:100%}
+.qart-frame-btn__words{flex:1;min-width:0;display:flex;flex-direction:column}
+.qart-frame-btn__label{font-size:var(--fs-150);color:var(--fg-1)}
+.qart-frame-btn__name{font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.qart-frame-btn > svg:last-child,.qart-frame-btn > .icon{flex:none;width:18px;height:18px;color:var(--fg-1)}
+.qframes[hidden]{display:none}
+.qframes__title{margin:var(--space-3) 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.qframes__title:focus{outline:none}
+/* one row on a phone too: the two side by side, each its small label
+   over its value */
+.qart-bar > .qart-frame-btn,.qart-bar > .qart-every{flex:1 1 9rem}
+.qart-bar .qart-every{flex-direction:column;align-items:stretch;justify-content:center;gap:0;padding:var(--space-1) var(--space-2)}
+.qart-bar .qart-every__label{font-size:var(--fs-150);font-weight:normal;color:var(--fg-1);padding-left:var(--space-1)}
+.qart-bar .qart-every__select{min-height:44px;border:0;background:transparent;padding:0 var(--space-1);font-weight:var(--fw-medium)}
+.qart-bar .qart-every:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.qart-bar .qart-every__select:focus-visible{outline:none}
+.qsheet__back{align-self:flex-start;min-height:44px}
+.qsheet__back .icon{width:18px;height:18px}
+/* Your pet (release 308, WQ9): its picture, then a field for each thing
+   you choose, each a list. Nothing is typed. */
+.qpet__pic{display:flex;justify-content:center;margin:0 0 var(--space-3);line-height:0}
+.qpet__pic svg{display:block;width:144px;height:144px;max-width:100%}
+.qpet__fields{display:flex;flex-direction:column;gap:var(--space-2)}
+.qpet__field{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-1) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.qpet__label{font-weight:var(--fw-medium);color:var(--fg-0)}
+.qpet__select{flex:1 1 10rem;min-width:0;max-width:100%}
+.qcard:focus-visible{outline:3px solid var(--focus);outline-offset:2px}

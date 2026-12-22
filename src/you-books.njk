@@ -1,0 +1,85 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Books together",
+  description: "Books you type with a friend, with the chapter each of you has reached. Only the two of you see it.",
+  pageSlug: "you-books",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/books/" : false),
+  },
+}
+---
+{#- Books together (release 39; plans/boards.md, F10): a row on You. A
+    book typed with a friend is a row with the book's title, the friend,
+    and the chapter each has reached; an invitation has Join and No.
+    Start one picks any book of the library from a list (the books you
+    have typed in first), then a friend, each in a
+    sheet of its own, one after the other, since one dialog never opens
+    over another. A book's page has a line for each friend typing it with
+    you (social/together.js). Built only with accounts, asked for only
+    signed in, and wired by pages/together-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="books">
+  {{ you.title("Books together", "You", "/menu/you/", "books-help", "How books together work", "books-together") }}
+
+  {{ you.signedOut("Typing a book together needs an account, so the site knows who is typing with whom.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group">
+      <ul class="glist__rows" id="together-list" aria-labelledby="you-title" aria-busy="true"></ul>
+      <p class="glist__footnote" id="together-status" role="status" hidden></p>
+    </div>
+
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="together-start"><span class="glist__label">Start a book together</span></button>
+      </div>
+    </div>
+  </div>
+
+  {#- Start, first: the book, from a list of every book of the library,
+      the books this profile has typed in first (the owner, 15 November
+      2026: a dropdown, with no need to have typed in a book first). A
+      native select, so a phone opens its own picker; the script fills
+      it (social/together.js, fillBookPick). -#}
+  <dialog class="dialog" id="together-books" aria-labelledby="together-books-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="together-books-title">Choose a book</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Book</span><select id="together-book-pick"></select></label>
+            <button type="button" class="glist__row" id="together-book-next" aria-haspopup="dialog"><span class="glist__label">Choose a friend</span></button>
+          </div>
+          <p class="glist__footnote" id="together-book-note" role="status" hidden></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {#- Start, then: the friend to type it with. -#}
+  <dialog class="dialog" id="together-friends" aria-labelledby="together-friends-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="together-friends-title">Choose a friend</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <ul class="glist__rows" id="together-friend-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("books-help", "How books together work", [
+    ["Books together", "A book of the library that you type with a friend. Each of you sees the chapter the other has reached."],
+    ["Start", "Choose any book of the library, then a friend. They see it here and can join."],
+    ["The book's page", "Says which friends are typing it with you, and their chapters."],
+    ["Leaving", "Either of you can leave, which deletes it for both."],
+    ["Limit", "You can type up to 5 books together at a time."]
+  ], "", "books-together") }}
+</div>

@@ -1,0 +1,74 @@
+/* The sheet (plans/quiet.md, standards 6 and 8; notes/components.md).
+
+   What it is for: a few controls that belong to the page under them,
+   brought up from the bottom edge of a phone: the test's setup, a
+   list's filters. It is the phone's form of the dialog, and every
+   dialog becomes one under 640 px. A sheet never opens another sheet,
+   and a tab of the bar never opens one (decision 6): a list of places
+   is a page.
+
+     <dialog class="sheet" aria-labelledby="x-title">
+       <div class="sheet__grip" aria-hidden="true"></div>
+       <div class="sheet__head">
+         <h2 class="sheet__title" id="x-title">Test setup</h2>
+         <button type="button" class="sheet__close" aria-label="Close">{% inlineSvg "x" %}</button>
+       </div>
+       <div class="sheet__body"> ... </div>
+     </dialog>
+
+   The parts (the title row, the 44 px Close button, the body) are the
+   dialog's and are styled with it, in components/dialog.css; this file
+   is the frame: the whole width, at most 88% of the screen's height,
+   rounded at the top, clear of the home indicator, scrolling inside
+   itself. A grouped list inside a sheet takes .glist--inset only when
+   the sheet is tinted; on the paper it is plain .glist.
+
+   The older classes are the same component and keep their names:
+   .mode-sheet (the test's setup, which covers the whole screen under
+   768 px: pages/practice.css; it carries .sheet and its parts beside its
+   own names since 24 November 2026) and, under 640 px, .rules-dialog and
+   .shortcuts-overlay. The tab bar's .tab-sheet (navigation.css) goes in
+   phase 3. New markup uses .sheet. */
+.sheet,.mode-sheet{
+  position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;max-height:88svh;margin:0;
+  padding:0 0 env(safe-area-inset-bottom);border:0;border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+  background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+/* The grip: every sheet has one on a phone, drawn by the frame where the
+   markup has none (the board's one frame, family B). */
+.sheet__grip,.mode-sheet__grip{width:36px;height:5px;margin:8px auto 0;border-radius:999px;background:var(--rule-soft)}
+@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  .sheet[open],.mode-sheet[open]{animation:sheet-in var(--t-enter) var(--ease-spring)}
+}
+/* Under 640 px a dialog is a sheet. */
+@media (max-width:639.98px){
+  .dialog,.rules-dialog,.shortcuts-overlay{
+    position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88vh;max-height:88svh;margin:0;
+    padding-bottom:env(safe-area-inset-bottom);border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+  }
+  :is(.dialog,.rules-dialog,.shortcuts-overlay):not(:has(> .sheet__grip),.ap-confirm)::before{content:"";display:block;width:36px;height:5px;margin:8px auto 0;border-radius:999px;background:var(--rule-soft)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:639.98px){
+  .dialog[open],.rules-dialog[open],.shortcuts-overlay[open]{animation:sheet-in var(--t-enter) var(--ease-spring)}
+}
+
+/* The fade out of every sheet and dialog that shares this frame. The test's
+   setup sheet is a flex column only while open (practice.css), so while it
+   fades it keeps the column: the layout moves to the base rule and the
+   closed state ends at display:none. */
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.mode-sheet{display:flex;flex-direction:column;overflow:hidden}
+    dialog.mode-sheet:not([open]){display:none}
+  }
+}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay){transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay):not([open]){opacity:0}
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay)::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog:is(.sheet,.mode-sheet,.dialog,.rules-dialog,.shortcuts-overlay):not([open])::backdrop{opacity:0}
+  }
+}

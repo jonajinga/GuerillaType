@@ -1,0 +1,194 @@
+/* The one place a text comes in, /texts/add/: a box to paste into, a
+   button for a file, and the whole box as a drop target. */
+.uploader{position:relative;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);background:transparent;border:1px dashed var(--rule);border-radius:var(--radius);color:var(--fg-2);transition:border-color var(--t-fast), background var(--t-fast)}
+.uploader[data-drag="true"]{border-color:var(--fg-0);background:var(--bg-2)}
+.uploader__label{color:var(--fg-0);font-weight:600}
+.uploader__box{width:100%;min-height:9rem;resize:vertical;font-family:var(--font-sans);line-height:1.5}
+@media (min-width:640px){.uploader__box{min-height:11rem}}
+.uploader__row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.uploader__browse{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
+.uploader__browse .icon{width:18px;height:18px}
+.uploader__hint{flex:1 1 16rem;font-size:var(--fs-200)}
+.uploader__file{display:none}
+/* What a drag over the box says. Over the box, never beside it, so the
+   page does not move when a file is dragged in. */
+.uploader__over{display:none;position:absolute;inset:0;margin:0;align-items:center;justify-content:center;background:var(--bg-2);color:var(--fg-0);font-size:var(--fs-500);border-radius:var(--radius);pointer-events:none}
+.uploader[data-drag="true"] .uploader__over{display:flex}
+
+/* One column at every width: a row never changes width when something
+   opens under it (release 482). */
+.saved-list{display:flex;flex-direction:column;gap:var(--space-2);max-width:720px;margin-top:var(--space-4)}
+.saved-item{display:flex;flex-direction:column;gap:.4rem;padding:var(--space-3);background:transparent;border:1px solid var(--rule)}
+
+/* Band 1: what the text is.
+
+   The size used to be a flex sibling of the title inside the <h3>,
+   pushed to the far edge with justify-content:space-between. At phone
+   width that gave the heading two children competing for one line and
+   the loser broke: "826.8" above "KB". A measured value is one token
+   and must never be hyphenated by a layout that cannot tell.
+
+   So the title now owns its line and wraps like the prose it is, and
+   the size sits below it with the badges, nowrap, in a muted line that
+   is allowed to wrap BETWEEN its items and never inside one.
+
+   overflow-wrap:anywhere on the title because an imported filename can
+   be one unbroken 40-character token with no spaces and no hyphens
+   ("The_Odyssey_Homer_Full_text"), and a word that cannot break is a
+   card that overflows its own border. */
+.saved-item__head{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.saved-item__title{font-weight:600;font-size:var(--fs-400);line-height:1.3;margin:0;min-width:0;overflow-wrap:anywhere}
+.saved-item__tags{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.saved-item__size{white-space:nowrap;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+.saved-item__meta{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
+/* The date is one token. At 375 px the meta line was breaking after
+   "Sep 16," and leaving "2026" alone on a line of its own -- the same
+   fault as the size, one measurement torn in half by a line break that
+   could not tell. The line may still wrap BEFORE the date. */
+.saved-item__when{white-space:nowrap}
+
+/* Band 2: the two ways to read the same text -- segments (~500
+   characters at a time) and chapters (six paragraphs a page, the way
+   the library's books read).
+
+   A grid, not a flex row, and that is the whole point. Flex gave the
+   label a min-width and then let wrapped buttons start back at x=0
+   underneath it, so the second line of a wrapping row sat under the
+   label and the two rows' first buttons did not line up with each
+   other. With a fixed first column both rows begin their buttons at
+   the same x at every width, and a button that wraps wraps INSIDE the
+   second column, staying clear of the label.
+
+   --saved-how is shared by both rows on purpose: one value, so the
+   columns cannot drift apart.
+
+   The label is small and sentence-case now. It used to be uppercase
+   monospace at font-size:var(--fs-100) -- a token that is not defined
+   anywhere in this stylesheet, so the declaration was invalid and the
+   size was simply inherited from the card. "BY SEGMENT" was therefore
+   rendering at body size in caps, which is why it ate enough width to
+   push the buttons onto a second line on a phone. */
+.saved-item{--saved-how:4.5rem}
+/* Every control in the card is the same height.
+
+   base.css sets the site's touch-target floor as
+   `button, a.btn, [role="button"], summary{min-height:44px}`. The
+   `a.btn` half of that selector is element+class and so outranks
+   .btn--small's `min-height:0`, while the bare `button` half does not.
+   The result was that a LINK styled as a small button came out 44 px
+   tall and a BUTTON styled the same way came out 37 px, side by side
+   in the same row -- "Type" (a link) next to "Choose segment" (a
+   button), their tops three pixels apart.
+
+   Raising the buttons to the floor rather than dropping the links to
+   37 px: 44 px is a deliberate touch target and this card is the
+   phone-first part of the page. */
+.saved-item .btn{min-height:44px}
+.saved-item__actions{display:grid;grid-template-columns:var(--saved-how) minmax(0,1fr);gap:.4rem .5rem;align-items:center;margin-top:.4rem}
+.saved-item__how{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;align-self:center}
+.saved-item__ways{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;min-width:0}
+.saved-item__actions--chapter{margin-top:.2rem;padding-top:.4rem;border-top:1px dotted var(--rule)}
+/* Why a row cannot do what it offers -- a whole line of its own, since
+   it is a sentence and not a control. */
+.saved-item__hint{flex:1 1 100%;color:var(--fg-2);font-size:var(--fs-200)}
+
+/* Band 3: what to do with the text itself.
+
+   Pin, rename and delete act on the whole saved text, not on either
+   way of reading it. They used to be the tail of the segment row,
+   where on a phone they wrapped underneath "Type / Choose segment" and
+   read as two more segment controls. Quiet -- borderless until hovered
+   or focused -- because none of them is the thing you came to the card
+   to do. */
+.saved-item__manage{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.2rem;padding-top:.4rem;border-top:1px dotted var(--rule)}
+.saved-item__manage .btn{border-color:transparent;color:var(--fg-2);padding-inline:.5rem}
+.saved-item__manage .btn:hover,.saved-item__manage .btn:focus-visible{border-color:var(--fg-0);color:var(--fg-0)}
+
+/* Rename, in place. The global input rule sets width:100%, which in a
+   flex row would push both buttons out of the card, so the field is
+   told to be a flex item instead. */
+.saved-item__rename{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.saved-item__rename[hidden]{display:none}
+.saved-item__exportlabel{font-size:var(--fs-300);color:var(--fg-1)}
+.saved-item__renamefield{flex:1 1 9rem;width:auto;min-width:0;min-height:0;padding:.35rem .5rem;font-size:var(--fs-300)}
+
+.saved-item__pin,.saved-item__sample,.saved-item__here{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);white-space:nowrap}
+.saved-item__pin{color:var(--bg-0);background:var(--fg-0);text-transform:none;letter-spacing:normal}
+/* Borders, not fills: SAMPLE is informational, not an active/pinned
+   state, so it gets the badge treatment (badges.css .badge) instead
+   of the pin's inverted fill. */
+.saved-item__sample{color:var(--fg-1);background:transparent;border:1px solid var(--rule);text-transform:none;letter-spacing:normal}
+/* A text the account keeps on this device only (release 41c, 41c.2):
+   the sample's quiet badge, and nothing more said. */
+.saved-item__here{color:var(--fg-1);border:1px solid var(--rule);text-transform:none;letter-spacing:normal}
+
+/* Segment picker. A 600-page import is thousands of segments, so the
+   open card takes the full grid width and pages through them rather
+   than rendering the lot. */
+.seg-picker{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:var(--space-2)}
+.seg-picker[hidden]{display:none}
+.seg-picker__bar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.seg-picker__filter{flex:1 1 12rem;min-width:0}
+.seg-picker__jump{display:flex;gap:.4rem;align-items:center;color:var(--fg-2);font-size:var(--fs-200)}
+.seg-picker__jumpnum{width:7rem}
+.seg-picker__count{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
+.seg-picker__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:26rem;overflow-y:auto}
+.seg-picker__item{display:flex;gap:var(--space-2);align-items:baseline;padding:.4rem .5rem;border:1px solid transparent;color:var(--fg-1);text-decoration:none;background:var(--bg-0)}
+.seg-picker__item:hover,.seg-picker__item:focus-visible{border-color:var(--fg-0);background:var(--bg-2);color:var(--fg-0)}
+.seg-picker__item.is-current{border-color:var(--fg-0)}
+.seg-picker__item.is-current .seg-picker__n{color:var(--fg-0)}
+.seg-picker__n{flex:0 0 4.5rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:right}
+.seg-picker__preview{flex:1 1 auto;min-width:0;font-size:var(--fs-200);overflow-wrap:anywhere}
+/* Pages and per-chapter progress, trailing the chapter title. */
+.seg-picker__meta{color:var(--fg-2);font-family:var(--font-sans)}
+.seg-picker__done{flex:0 0 auto;display:inline-flex;align-self:center;color:var(--fg-2)}
+.seg-picker__done .icon{width:16px;height:16px}
+.seg-picker__pager{display:flex;gap:var(--space-2);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.seg-picker__page{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
+.saved-item__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.saved-item{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.saved-item__sample,.saved-item__here{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
+
+/* A text as a row (release 482).
+
+   The main band holds who it is, on the left, and three things at the
+   right that stay together: one fact (the percent typed, New, or a
+   check), one button, and More. They sit on the title's row; when the
+   title would be squeezed under 11rem they wrap as one group onto a
+   row of their own, at the right. The title wraps like prose and is
+   never cut. A row has no width of its own to change: the list is one
+   column, and what a menu item opens goes under the band, full width. */
+.saved-item__main{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
+.saved-item__main .saved-item__head{flex:1 1 11rem;min-width:0}
+.saved-item__side{display:flex;align-items:center;gap:var(--space-2);margin-left:auto}
+.saved-item__chapmeta{white-space:nowrap}
+.saved-item__chapmeta:empty{display:none}
+/* The fact is one short token and never breaks. */
+.saved-item__fact{display:inline-flex;align-items:center;justify-content:flex-end;min-width:2.5rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums;white-space:nowrap}
+.saved-item__fact .icon{width:20px;height:20px;color:var(--fg-0)}
+.saved-item__fact[data-fact="new"]{color:var(--fg-2)}
+/* A row is one link to the text's page (release 487): the link holds the
+   row's padding, so the whole row is the target, and a note under it
+   keeps the row's own. */
+.saved-row{padding:0;gap:0}
+.saved-item__link{min-height:3.5rem;padding:var(--space-3);color:inherit;text-decoration:none;border-radius:var(--radius)}
+.saved-item__link:hover{background:var(--bg-2)}
+.saved-item__link:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.saved-row .saved-item__note,.saved-row .saved-item__hint{margin:0;padding:0 var(--space-3) var(--space-3)}
+.saved-item__tags>*{min-width:0}
+.saved-empty__add{margin:var(--space-2) 0 0}
+
+/* The chapter picker's rows read from the left: the number, then a body
+   that holds the title and, to its right when they fit, the pages and
+   the percent typed. When they do not fit they wrap under the title,
+   from the title's own left edge, because they are wrapped inside the
+   body, not the row. Never centered; the number is not pushed away from
+   the edge. */
+.seg-picker__item--chapter{justify-content:flex-start;text-align:left;column-gap:.5rem}
+.seg-picker__item--chapter .seg-picker__n{flex:0 0 2rem;text-align:left}
+.seg-picker__body{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .5rem;text-align:left}
+.seg-picker__body .seg-picker__preview{flex:1 1 auto;min-width:0;text-align:left}
+.seg-picker__body .seg-picker__meta{flex:0 0 auto;font-size:var(--fs-200);white-space:nowrap}

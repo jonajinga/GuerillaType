@@ -1,0 +1,28 @@
+/* The ranks page (src/ranks.njk, pages/ranks-page.js; release 211):
+   your own rank, large, and every rank in a grouped list, each with its
+   insignia in the theme's ink and paper (components/social.css), brass
+   the one fixed color. */
+.ranks-page{--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
+.ranks-you{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4)}
+.ranks-you[hidden]{display:none}
+.ranks-you__mark{flex:none;line-height:0}
+.ranks-you__mark svg{display:block;width:48px;height:auto}
+.ranks-you__text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.ranks-you__name{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.ranks-you__line{font-size:var(--fs-200);color:var(--fg-2)}
+.ranks-you__none{margin:0;padding:var(--space-3) var(--space-4);color:var(--fg-1)}
+.ranks-you__none[hidden]{display:none}
+.ranks-you__none a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px;padding:2px 0}
+.ranks-list{list-style:none;padding:0;margin:0}
+.ranks-row__mark{flex:none;line-height:0}
+.ranks-row__mark svg{display:block;width:32px;height:32px}
+.ranks-row[aria-current] .glist__label{font-weight:var(--fw-semibold)}
+.ranks-row__yours[hidden]{display:none}
+.ranks-how .glist__row{display:block;margin:0;max-width:none;line-height:1.5;padding-top:var(--space-3);padding-bottom:var(--space-3)}
+/* A rank's starting speed is never cut: the label wraps instead. */
+.ranks-row .glist__value{flex:none;max-width:none;overflow:visible;font-weight:var(--fw-regular)}
+@media (min-width:700px){.ranks-row .glist__label{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.6em}}
+
+/* The speed a rank starts from, in bold, so the column reads as a scale
+   (the owner, December 12, 2026). */
+.ranks-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}

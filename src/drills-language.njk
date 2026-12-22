@@ -1,0 +1,33 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: modeLists.drillLanguages
+  size: 1
+  alias: lang
+  addAllPagesToCollections: true
+permalink: "/drills/{{ lang.code }}/"
+pageSlug: drills
+eleventyComputed:
+  title: "Drills in {{ lang.name }}"
+  description: "Letter pairs, groups and the commonest words of {{ lang.name }}, a drill each, made from its 5,000 commonest words."
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Drills in " + lang.name, { cls: "lc-head", back: "Drills", backHref: "/drills/", lede: "Letter pairs, groups and words, from the commonest down.", info: { label: "About the drills", guide: "drills", tip: true } }) }}
+
+{# A page a language (plans/challenges-drills.md, decision 6): its 60
+   commonest letter pairs, its 40 commonest groups, and its words by
+   rank, each a drill made from its 5,000-word list when the run starts
+   (engine/catalog.js). The list controls as on /drills/. #}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/drill-list.njk" as dl %}
+{% set L = lang.list %}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+{{ dl.rows(L) }}
+{{ lc.tail(cfg) }}
+</div>
+<p class="lc-note lc-note--after">Other languages: {% set others = [] %}{% for l in modeLists.drillLanguages %}{% if l.code != lang.code %}{% set others = (others.push(l), others) %}{% endif %}{% endfor %}{% for l in others %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
+

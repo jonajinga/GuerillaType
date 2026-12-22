@@ -1,0 +1,39 @@
+/* The Coach page (src/coach.njk, pages/coach-boot.js; release 408): what
+   your stats say, each finding a row that opens in place to its figures,
+   one button and a link to its report. The look is the design board's of
+   December 11, 2026. On a computer the column is 720 px and centered. */
+.coach-page{display:block}
+/* The list stays out of sight until the script has findings to draw (the grouped list sets its own display). */
+.coach-page .glist[hidden]{display:none}
+.coach-finding{width:100%}
+.coach-finding > summary{list-style:none;cursor:pointer}
+.coach-finding > summary::-webkit-details-marker{display:none}
+.coach-finding > summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.coach-finding[open] > summary .icon{transform:rotate(180deg)}
+.coach-finding__body{display:flex;flex-direction:column;gap:var(--space-3);padding:0 var(--space-4) var(--space-4)}
+.coach-facts{display:grid;grid-template-columns:1fr auto;gap:6px var(--space-4);margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.coach-facts dt{margin:0;overflow-wrap:anywhere}
+.coach-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.coach-finding__go{margin:0;box-sizing:border-box}
+.coach-finding__more{display:flex;align-items:center;justify-content:center;min-height:44px;margin:-6px 0 -10px;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.coach-more .glist__value{flex:none}
+@media (min-width:900px){.coach-page{max-width:720px;margin-inline:auto;width:100%}}
+
+/* Release C2: "Working on", the week's plan and last week's result. The
+   look is the design board's of December 11, 2026. */
+.coach-page .coach-aim[hidden]{display:none}
+.coach-aim{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-5);padding:0 var(--space-4)}
+.coach-aim__label{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0)}
+.coach-aim .pop{flex:0 1 auto}
+.coach-page .glist{gap:var(--space-5)}
+.coach-week{display:flex;flex-direction:column;gap:var(--space-3)}
+.coach-week__go{margin:0;box-sizing:border-box}
+.coach-week__done{margin:0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.coach-week__remake{margin:0;box-sizing:border-box}
+.coach-step{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--bg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.coach-step[data-done]{background:var(--fg-0);color:var(--bg-0)}
+.coach-step .icon{width:14px;height:14px}
+.coach-week .glist__value{flex:none;max-width:none;white-space:nowrap}
+
+/* A figure in a finding, in bold (the owner, December 12, 2026). */
+.coach-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}

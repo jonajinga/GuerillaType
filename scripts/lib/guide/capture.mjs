@@ -1,0 +1,72 @@
+/* Opening a picture's state, for the maker and the gate alike, so they
+   cannot drift: a new context for each picture, at its size and theme,
+   with the motion reduced and the help button off; the page opened to
+   network idle; the random numbers seeded and the day fixed; the steps; a pause; the site's header, tab bar and help button taken
+   out of the picture; then the fingerprint of what the picture shows. */
+import { fingerprint } from "./fingerprint.mjs";
+import { heavySeedSource } from "../heavy-profile.mjs";
+
+export const SIZES = {
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  computer: { viewport: { width: 1024, height: 640 }, isMobile: false, hasTouch: false },
+};
+
+export async function openShot(browser, base, shot, size, theme) {
+  const s = SIZES[size];
+  const ctx = await browser.newContext({ viewport: s.viewport, deviceScaleFactor: (shot.scale && shot.scale[size]) || 2, isMobile: s.isMobile, hasTouch: s.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); localStorage.setItem("gt:help", "off"); } catch (e) {} }, theme);
+  /* A page that draws words or tips at random draws the same ones every
+     time, so the picture and the gate see one state. */
+  await ctx.addInitScript(() => { let a = 0x9e3779b9; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; });
+  /* A page that follows the calendar (today's mission, today's picks, a
+     streak) is photographed on one fixed day, noon on December 11, 2026,
+     so its picture does not go stale at midnight. Only the date read
+     with no argument is fixed; timers run as ever. */
+  await ctx.addInitScript(() => {
+    const T = Date.UTC(2026, 11, 11, 12, 0, 0), Real = Date;
+    class Fixed extends Real { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
+    window.Date = Fixed;
+  });
+  const page = await ctx.newPage();
+  await page.goto(base.replace(/\/$/, "") + shot.url, { waitUntil: "networkidle" });
+  /* A page that is empty until there are runs is pictured with a year
+     of them: the same made-up profile every time, as of the fixed day. */
+  if (shot.seed) {
+    /* A learner's numbers, not a fast typist's: the About page is read
+       by someone starting out (the owner's answer of December 13, 2026). */
+    await page.evaluate(async (src) => (new Function(`return (${src})`)())({ speed: 0.5 }), heavySeedSource);
+    await page.reload({ waitUntil: "networkidle" });
+  }
+  for (const [kind, a, b] of shot.steps || []) {
+    if (kind === "click") await page.click(a);
+    else if (kind === "type") await page.fill(a, b);
+    else if (kind === "wait") await page.waitForTimeout(a);
+    else if (kind === "waitFor") await page.waitForSelector(a);
+    /* "settle": the pointer leaves the page and no tooltip stays up, so a
+       picture shows the page and not what the last click left hovering. */
+    else if (kind === "settle") {
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.querySelectorAll("[data-tippy-root]").forEach((e) => e.remove()));
+    }
+    else throw new Error(`${shot.name}: no step "${kind}"`);
+  }
+  /* out: parts of the page a picture leaves out, because they differ from
+     one device to the next (a line about the voices this device has). */
+  if (shot.out) await page.addStyleTag({ content: `${shot.out}{display:none!important}` });
+  await page.waitForTimeout(400);
+  /* A picture shows the page's content, not the site's frame: from the
+     header's bottom edge down, with the phone's tab bar and the help
+     button out of sight. chrome: true keeps the whole viewport. */
+  let top = 0;
+  if (!shot.frame && !shot.chrome) {
+    await page.addStyleTag({ content: "#tab-bar,.help-fab{display:none!important}" });
+    top = Math.ceil(await page.evaluate(() => { const h = document.getElementById("site-header"); return h ? h.getBoundingClientRect().bottom : 0; }));
+  }
+  const vp = s.viewport;
+  return {
+    ctx, page, top,
+    fp: () => fingerprint(page, shot.frame, top),
+    png: () => (shot.frame ? page.locator(shot.frame).screenshot({ type: "png" })
+      : page.screenshot({ type: "png", clip: { x: 0, y: top, width: vp.width, height: vp.height - top } })),
+  };
+}

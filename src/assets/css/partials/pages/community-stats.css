@@ -1,0 +1,134 @@
+/* /community-stats/ -- public typing data, inline bar charts
+   driven by data baked from Umami at build time. */
+
+/* Hero numerics row above the chart stack. Four big-number cards
+   matching the page's section-card language but with a denser
+   headline value as the primary read. */
+.community-hero{
+  margin:var(--space-4) 0 var(--space-5);
+}
+.community-hero__cards{
+  display:grid;gap:var(--space-3);
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+}
+.community-hero__card{
+  background:transparent;border:1px solid var(--rule);
+  border-radius:0;padding:var(--space-4);
+  display:flex;flex-direction:column;gap:.25rem;
+  min-height:148px;
+}
+@media (max-width:1023.98px){
+  .community-hero__cards{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+@media (max-width:560px){
+  .community-hero__cards{grid-template-columns:1fr}
+}
+.community-hero__label{
+  font-family:var(--font-sans);font-size:.75rem;
+  color:var(--fg-2);font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
+.community-hero__value{
+  font-family:var(--font-display);
+  font-size:var(--fs-700);font-weight:500;
+  color:var(--fg-0);line-height:1;
+  font-variant-numeric:tabular-nums;
+  margin:.15rem 0 .1rem;
+}
+.community-hero__sub{
+  font-family:var(--font-sans);font-size:.78rem;
+  color:var(--fg-2);letter-spacing:.02em;line-height:1.45;
+}
+
+.community-stats{
+  display:flex;flex-direction:column;gap:var(--space-5);
+  margin:var(--space-5) 0;
+}
+
+.community-stat{
+  background:transparent;
+  border:1px solid var(--rule);border-radius:0;
+  padding:var(--space-5);
+}
+.community-stat__head{
+  display:flex;align-items:baseline;gap:var(--space-3);
+  margin:0 0 var(--space-3);flex-wrap:wrap;
+}
+.community-stat__num{
+  font-family:var(--font-sans);font-size:.75rem;
+  color:var(--fg-2);margin:0;font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
+.community-stat h2{
+  font-family:var(--font-display);font-weight:500;
+  font-size:var(--fs-500);margin:0;
+}
+.community-stat__total{
+  font-family:var(--font-sans);font-size:.78rem;
+  letter-spacing:.04em;margin-left:auto;
+  color:var(--fg-2);font-variant-numeric:tabular-nums;
+}
+.community-stat__lede{
+  color:var(--fg-1);line-height:1.65;
+  margin:0 0 var(--space-4);max-width:62ch;
+}
+.community-stat__chart{
+  display:flex;flex-direction:column;gap:.45rem;
+}
+.community-stat__empty{
+  padding:var(--space-3) 0;text-align:center;font-size:var(--fs-200);
+}
+
+/* One row per bucket: label (left, fixed width), bar (flex), count. */
+.cs-bar{
+  display:grid;
+  grid-template-columns:minmax(6.5rem, 14ch) 1fr minmax(3.5rem, auto);
+  align-items:center;gap:.8rem;
+  font-family:var(--font-sans);font-size:.8125rem;
+  font-variant-numeric:tabular-nums;
+}
+.cs-bar__label{
+  color:var(--fg-2);letter-spacing:.02em;
+  min-width:0;overflow-wrap:anywhere;
+}
+.cs-bar__track{
+  position:relative;display:block;
+  height:14px;background:var(--bg-2);
+  border:1px solid var(--rule);border-radius:0;
+  overflow:hidden;
+}
+.cs-bar__fill{
+  position:absolute;left:0;top:0;bottom:0;
+  background:var(--fg-0);
+  transition:width .4s cubic-bezier(.22,.61,.36,1);
+}
+.cs-bar__count{
+  color:var(--fg-0);text-align:right;
+  font-variant-numeric:tabular-nums;font-weight:500;
+}
+
+/* Methodology block sits under the chart stack. */
+.community-stats__methodology{
+  margin-top:var(--space-6);padding-top:var(--space-5);
+  border-top:1px solid var(--rule);
+}
+.community-stats__methodology h2{
+  font-family:var(--font-display);font-weight:500;
+  font-size:var(--fs-500);margin:0 0 var(--space-3);
+}
+.community-stats__methodology ul{
+  list-style:disc;padding-left:1.4rem;
+  display:flex;flex-direction:column;gap:.6rem;
+  line-height:1.6;color:var(--fg-1);
+  max-width:64ch;
+}
+.community-stats__methodology code{
+  font-family:var(--font-mono);font-size:.88em;
+  padding:.05em .35em;background:var(--bg-2);
+  border:1px solid var(--rule-soft);border-radius:0;
+}
+
+@media (max-width:639.98px){
+  .community-stat{padding:var(--space-4)}
+  .cs-bar{
+    grid-template-columns:minmax(5rem, 10ch) 1fr minmax(2.5rem, auto);
+    gap:.5rem;font-size:.78rem;
+  }
+  .cs-bar__track{height:12px}
+}

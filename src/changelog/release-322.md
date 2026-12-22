@@ -1,0 +1,14 @@
+---
+release: 322
+date: 2026-12-06
+order: 350
+title: "Lights, all of them"
+labels: [typing-test, look-and-sound, accessibility]
+---
+- New: Three more free lights. Breathing swells and fades. Finger zones gives each finger its own color. Heat warms the keys you miss most, from your own stats.
+- New: Three lights in the Supply Depot. Ripple sends a ring out from each key you press, Wave drifts two colors across the board, and Color cycle turns slowly through colors. The workbench lists them with their price until they are yours.
+- New: Lights while you type, in Settings, Keyboard. At first only the gentle lights play during a test, and any other rests on Steady until the test ends. Choose Effects and every light plays.
+- New: An underglow, an edge light under the case, in a color you choose. It starts off, and during a test it stays steady unless you choose Effects.
+- New: The workbench has a Fn key. Hold it, or turn on Show the settings keys, and keys 1 to 8 dim or brighten the light, step to the light before or after, change the volume, and turn the sound off or on.
+- New: A 75 percent keyboard on your desk adds a knob for the volume. Neither the knob nor the Fn key works during a test.
+- Better: Nothing on the keyboard flashes more than three times a second, at any speed. With reduced motion, Ripple, Wave, Breathing and Color cycle show one still picture.

@@ -1,0 +1,64 @@
+---
+layout: layouts/base.njk
+title: "Weekly hour"
+description: "Every Sunday for one hour, everyone types the same 60-second text, and the results appear when the hour closes."
+pageSlug: weekly-hour
+---
+{#
+  The weekly typing hour (release 63; plans/social.md, section 6, 63;
+  plans/boards.md, "Release 63"): Compete's Weekly hour row opens this
+  page. Built only with accounts (weekly-hour.11tydata.js), and painted
+  by assets/js/pages/weekly-hour-boot.js from the account service
+  (GET /lb/hour), with the rules of engine/hour.js.
+
+  - The card: before the hour, the time left until it opens, in the
+    reader's own time (63.1 A); during it, the time left, the last
+    start, and one button, Type the hour's text: a ranked run signed
+    in (one a week, 63.2 A), the same text unranked signed out.
+  - The last hour that closed (63.4 A): your own result and place,
+    signed in, and how many typed it, at any size; the top ten by
+    handle only at 10 or more (engine/hour.js, LIST_MIN).
+  - An account service from before release 63 does not know the hour:
+    the page says plainly it is not ready, and shows nothing else.
+  How the hour works is in the guide, behind the information button.
+#}
+<div class="lb hour" id="wh">
+  <header class="page-title ap-title lb__title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading" id="wh-title">Weekly hour</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/weekly-hour/" aria-label="How the weekly hour works">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  <p class="lb__status" id="wh-status" role="status">Loading the weekly hour…</p>
+
+  <section class="cp-hero hour-hero" id="wh-card" aria-labelledby="wh-card-label" hidden>
+    <p class="hour-hero__label" id="wh-card-label"></p>
+    <p class="hour-hero__big" id="wh-left"></p>
+    <p class="hour-hero__line" id="wh-line"></p>
+    <p class="hour-hero__note" id="wh-mine" hidden></p>
+    <p class="hour-hero__action" id="wh-go-p" hidden><a class="btn btn--primary btn--block" id="wh-go" href="/practice/?ranked=hour">Type the hour's text</a></p>
+    <p class="hour-hero__note">Everyone types the same 60 seconds of text. You can type it without an account; only a run from an account is ranked.</p>
+  </section>
+
+  <div class="glist" id="wh-results" hidden>
+    {#- Signed in: your own result of the last hour, if you typed it. -#}
+    <div class="glist__group" id="wh-you" hidden>
+      <h2 class="glist__title" id="wh-you-h">Your result</h2>
+      <ul class="glist__rows" id="wh-you-rows" aria-labelledby="wh-you-h"></ul>
+    </div>
+
+    <div class="glist__group" id="wh-board">
+      <h2 class="glist__title" id="wh-board-h">The last hour</h2>
+      <p class="glist__footnote" id="wh-closed"></p>
+      <div class="lb-findname" id="wh-find" hidden></div>
+      <ol class="glist__rows" id="wh-entries" aria-labelledby="wh-board-h" hidden></ol>
+      <p class="glist__footnote" id="wh-count"></p>
+    </div>
+
+    <p class="glist__footnote" id="wh-signed-out" hidden>Your own result needs an account. <a href="/you/account/">Sign in</a></p>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/weekly-hour-boot.js?v={{ cssVersion }}"></script>

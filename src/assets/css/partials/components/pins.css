@@ -1,0 +1,28 @@
+/* Pinned (release 43; pins-ui.js, plans/boards.md, release 43).
+
+   What it is for: the Pin buttons outside the typing page, pressed
+   while pinned. The row of chips below (.pins-row) was the test's until
+   release 228. */
+
+/* The Pinned and recent menu and the rows of You, then Pinned, are in
+   pages/pins.css: only the typing page and You, then Pinned, use them,
+   and global.css keeps its budget. */
+
+.pins-row{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) var(--space-4) var(--space-3)}
+.pins-row[hidden]{display:none}
+.pins-row__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
+.pins-row__list{display:flex;gap:var(--space-2);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:2px}
+.pin-chip{
+  flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:16rem;padding:0 12px;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;text-decoration:none;white-space:nowrap;
+}
+.pin-chip .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.pin-chip__label{min-width:0;overflow-wrap:anywhere}
+.pin-chip--recent{border-style:dashed;color:var(--fg-1)}
+.pin-chip:hover,.pin-chip:focus-visible{background:var(--bg-2)}
+.pin-chip[aria-current="page"]{border-color:var(--accent)}
+
+/* Pin, elsewhere: the accent while pinned. */
+.pin-btn[aria-pressed="true"],.pin-btn[aria-pressed="true"] .icon{color:var(--accent)}
+.lc-pin{align-self:flex-start}

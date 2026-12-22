@@ -1,0 +1,189 @@
+// Writes Quarters' drawing code and catalog into the site from the
+// approved boards (art/quarters, quarters boards 1 and 2, approved by the
+// owner on November 28, 2026; plans/quarters.md).
+//
+//   src/assets/js/quarters/art/*.js       the drawing code itself
+//                                         (art/quarters kit, items, frames, room,
+//                                         kinds, keycap, and their
+//                                         tokens), comments taken out, so
+//                                         the browser draws any room at
+//                                         any step with any things in it
+//                                         from about 50 KB compressed,
+//                                         not from thousands of files
+//   src/assets/js/engine/quarters-catalog.js
+//                                         the things on sale: id, name,
+//                                         place, grade; no drawing
+//   src/assets/css/partials/pages/quarters-art.css
+//                                         the drawings' tokens, light and
+//                                         dark by every theme's own mode
+//                                         (src/_data/themes.js), and
+//                                         their motion, which stops when
+//                                         the device asks for less
+//
+// Run: node scripts/quarters-art.mjs (or --check, which exits 1 when any
+// file is stale; scripts/check-quarters.mjs runs it).
+//
+// Ink and paper follow the theme: the drawings' --q-ink and --q-paper are
+// the site's --fg-0 and --bg-0, so every theme, custom ones included,
+// draws them in its own ink. A material keeps its hue and takes its dark
+// tones under a theme whose mode is dark.
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ART = join(ROOT, "art");
+export const OUT_DIR = join(ROOT, "src/assets/js/quarters/art");
+export const CATALOG_JS = join(ROOT, "src/assets/js/engine/quarters-catalog.js");
+export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
+
+/* The places sold (plans/quarters.md): the room's own (Q1) and Door,
+   Roof and Yard, outside (Q2). The finishes, the views and the seasonal
+   sets come in Q3. */
+export const Q1_PLACES = ["shelf", "library", "desk", "wall", "window", "floor", "light", "pet", "door", "roof", "yard", "wallpaper", "flooring"];
+/* Drawings that wait for code the site does not have yet. The gorilla
+   weather vane waited for the master mark, which release 194 put in the
+   site (SITE_CODE above draws it from there). */
+const WAITS = new Set([]);
+/* What earns a Revolutionary kind or style (decision 53, 57): the
+   achievement's id in engine/achievements.js. */
+const EARN = { airship: "wpm-100", sub: "streak-365", "style-lighthouse-hq": "days-250" };
+
+/* The sources and how their imports are written in the site. */
+const SOURCES = [
+  ["vector-best/tokens.mjs", "vb-tokens.js", []],
+  ["tokens.mjs", "art-tokens.js", []],
+  ["quarters/keycap.mjs", "keycap.js", []],
+  ["quarters/kit.mjs", "kit.js", [["../vector-best/tokens.mjs", "./vb-tokens.js"], ["../../lib/og/picture.js", "../../og/picture.js"], ["../tokens.mjs", "./art-tokens.js"]]],
+  ["quarters/items.mjs", "items.js", [["./kit.mjs", "./kit.js"], ["./keycap.mjs", "./keycap.js"]]],
+  ["quarters/frames.mjs", "frames.js", [["./kit.mjs", "./kit.js"]]],
+  ["quarters/room.mjs", "room.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["./frames.mjs", "./frames.js"]]],
+  ["quarters/kinds.mjs", "kinds.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["../../lib/og/flags.js", "../../og/flags.js"]]],
+];
+
+/* The master mark in the site (release 194): the art draws it from
+   art/phase0/mark.mjs, which the site does not serve; the site's copy
+   draws the same mark from lib/og/picture.js (markSvg, written from the
+   same construction by scripts/gen-mark.mjs, with the same one-eye rule
+   at small sizes), so the gorilla weather vane cuts the mark the site
+   shows everywhere else. */
+const SITE_CODE = {
+  "quarters/kit.mjs": [
+    ['import { BANDANAS } from "../../lib/og/picture.js";', 'import { BANDANAS, markSvg as SITE_MARK } from "../../lib/og/picture.js";'],
+    ["let MARKMOD = null;", "let MARKMOD = { mark: (t, o) => SITE_MARK({ cut: \"head\", size: o.size, ink: t.ink, paper: t.paper, disc: false }) };"],
+    ["let MARKGEOM = null;", "let MARKGEOM = { compactSvg: (svg) => svg };"],
+    ['export async function loadMark() { MARKMOD = await import("../phase0/mark.mjs"); MARKGEOM = await import("../parts/geom.mjs"); }', "export async function loadMark() {}"],
+  ],
+};
+
+/* Comments out: a block comment that starts a line, and a line that is
+   only a line comment. Nothing inside a string or a pattern starts a
+   line with them in these files. */
+export function strip(src) {
+  return src
+    .replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*\n/gm, "")
+    .replace(/^[ \t]*\/\/[^\n]*\n/gm, "")
+    .replace(/\n{2,}/g, "\n");
+}
+const HEAD = (from) => `/* Generated by scripts/quarters-art.mjs from art/${from}, the approved quarters drawings; do not edit. */\n`;
+
+export function codeFiles() {
+  const out = {};
+  for (const [from, to, swaps] of SOURCES) {
+    let src = readFileSync(join(ART, from), "utf8");
+    for (const [a, b] of SITE_CODE[from] || []) {
+      if (!src.includes(a)) throw new Error(`quarters-art: ${from} no longer has ${a}`);
+      src = src.split(a).join(b);
+    }
+    for (const [a, b] of swaps) {
+      if (!src.includes(`"${a}"`)) throw new Error(`quarters-art: ${from} no longer imports ${a}`);
+      src = src.split(`"${a}"`).join(`"${b}"`);
+    }
+    out[to] = HEAD(from) + strip(src);
+  }
+  return out;
+}
+
+const list = (rows) => JSON.stringify(rows, null, 0).replace(/\},\{/g, "},\n  {").replace(/^\[/, "[\n  ").replace(/\]$/, ",\n]");
+export async function catalogFile() {
+  const I = await import(join(ART, "quarters/items.mjs"));
+  /* The desk lamp comes with the desk from the Bungalow up and is not sold (the owner, November 28, 2026). */
+  const K = await import(join(ART, "quarters/kinds.mjs"));
+  const kinds = K.KINDS.map((k) => ({ id: k.id, name: k.name, grade: k.grade === "free" ? "free" : k.grade, steps: k.steps, ...(EARN[k.id] ? { earn: EARN[k.id] } : {}) }));
+  const styles = K.STYLES.map((s) => ({ id: s.id, name: s.name, step: s.step, grade: s.grade, ...(EARN[s.id] ? { earn: EARN[s.id] } : {}) }));
+  /* The Art place's frames (release 253): the plain wood frame free and
+     everyone's, the rest sold at the quarters' grades. */
+  const F = await import(join(ART, "quarters/frames.mjs"));
+  const frames = F.FRAMES.map((f) => ({ id: f.id, name: f.name, grade: f.grade }));
+  const rows = I.ITEMS.filter((it) => it.id !== "desk-lamp" && !WAITS.has(it.id) && Q1_PLACES.includes(it.place) && !it.season && ["standard", "rare", "unique"].includes(it.grade))
+    .map((it) => ({ id: it.id, name: it.name.replace(/^Rug, (\w)/, (m, c) => `Rug, ${c}`), place: it.place, grade: it.grade, ...(it.motion ? { motion: it.motion } : {}) }));
+  /* Wallpapers and floorings (release 288): drawn by room.mjs, sold like any thing. */
+  const R = await import(join(ART, "quarters/room.mjs"));
+  for (const w of [...R.WALLPAPERS, ...R.FLOORINGS]) rows.push({ id: w.id, name: w.name, place: w.place, grade: w.grade });
+  return `/* The quarters things on sale (plans/quarters.md; quarters boards 1 and 2,
+   decisions 7, 59 and 60, and the owner's answer D1: Standard, Rare and
+   Unique things are all sold). Generated by scripts/quarters-art.mjs from
+   art/quarters/items.mjs; do not edit. Each thing's drawing is the art's
+   own (assets/js/quarters/art/items.js), found by the same id. */
+export const THINGS = Object.freeze(${list(rows)}.map((t) => Object.freeze(t)));
+/* The kinds of quarters (decisions 49 to 55): the field quarters are
+   everyone's; a kind is had once and covers all five steps. */
+export const KINDS = Object.freeze(${list(kinds)}.map((t) => Object.freeze(t)));
+/* The styles of the field quarters' steps (decisions 57 and 58): only
+   the outside of their step. */
+export const STYLES = Object.freeze(${list(styles)}.map((t) => Object.freeze(t)));
+/* The frames of the Art place (release 253): the plain wood frame is
+   everyone's; the rest are sold at the quarters' grades. Drawn by
+   assets/js/quarters/art/frames.js, found by the same id. */
+export const FRAMES = Object.freeze(${list(frames)}.map((t) => Object.freeze(t)));
+export const FREE_FRAME = ${JSON.stringify(F.FREE_FRAME)};
+`;
+}
+
+export async function cssFile() {
+  const K = await import(join(ART, "quarters/kit.mjs"));
+  const T = (await import(join(ROOT, "src/_data/themes.js"))).default;
+  const dark = T.rows.filter((t) => t.mode === "dark").map((t) => `[data-theme="${t.id}"]`).join(",");
+  const decl = (mode) => Object.entries(K.VARS[mode]).filter(([k]) => !k.startsWith("q-ink") && !k.startsWith("q-paper")).map(([k, v]) => `--${k}:${v}`).join(";");
+  /* The single plays of a page turned and a trophy shining wait for
+     the phase that says when they play (plans/quarters.md, Q3). */
+  const motion = K.MOTION_RULES.filter((r) => !/^\.(page-turn|shine-host)\{/.test(r)).map((r) => {
+    const i = r.indexOf("@keyframes");
+    const sel = r.slice(0, i).replace(/(^|\})\s*([^{}]+)\{/g, (m, a, s) => `${a}${s.split(",").map((x) => `.qart ${x.trim()}`).join(",")}{`);
+    return sel + r.slice(i);
+  }).join("\n");
+  /* The pets' loops (release 308, scripts/pets-art.mjs) ride with the
+     quarters', on the same classes of the same drawings. */
+  const pets = await (await import("./lib/pets-css.mjs")).petCss();
+  return `/* Quarters' drawings: their tokens and their motion. Generated by
+   scripts/quarters-art.mjs from art/quarters/kit.mjs and the themes'
+   modes (src/_data/themes.js); do not edit. */
+.qart{--q-ink:var(--fg-0);--q-paper:var(--bg-0);${decl("light")}}
+:is(${dark}) .qart{${decl("dark")}}
+.qart .qv{${decl("light")}}
+${motion}
+${pets}
+@media (prefers-reduced-motion:reduce){.qart *{animation:none!important}}
+`;
+}
+
+export async function expected() {
+  const files = {};
+  for (const [name, text] of Object.entries(codeFiles())) files[join(OUT_DIR, name)] = text;
+  files[CATALOG_JS] = await catalogFile();
+  files[CSS] = await cssFile();
+  return files;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const files = await expected();
+  if (process.argv.includes("--check")) {
+    const stale = Object.entries(files).filter(([p, t]) => !existsSync(p) || readFileSync(p, "utf8") !== t).map(([p]) => p.replace(ROOT + "/", ""));
+    if (stale.length) { console.error(`quarters-art: stale, run node scripts/quarters-art.mjs:\n  ${stale.join("\n  ")}`); process.exit(1); }
+    console.log(`quarters-art: ${Object.keys(files).length} files current`);
+  } else {
+    mkdirSync(OUT_DIR, { recursive: true });
+    for (const [p, t] of Object.entries(files)) writeFileSync(p, t);
+    console.log(`quarters-art: wrote ${Object.keys(files).length} files`);
+  }
+}

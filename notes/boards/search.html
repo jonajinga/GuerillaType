@@ -1,0 +1,98 @@
+<title>Search design board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="The design board for GuerillaType's search panel: what it offers before typing, grouped results while typing, the no-results state, and what loads when. Screenshots at 390 and 1440 px in light and dark, with accounts on and off, and eight open questions with recommendations.">
+<style>
+/* One reading column; screenshots sit in rows that scroll inside themselves. */
+:root{--bg:#fafaf8;--card:#fff;--fg:#16161a;--fg2:#55555e;--rule:#d5d5d0;--accent:#8a4a16;--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131316;--card:#1c1c20;--fg:#f0f0ec;--fg2:#b0b0b8;--rule:#3a3a42;--accent:#e0a070;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131316;--card:#1c1c20;--fg:#f0f0ec;--fg2:#b0b0b8;--rule:#3a3a42;--accent:#e0a070;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1120px;margin:0 auto}
+h1{font-size:2rem;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.375rem;margin:56px 0 8px;padding-top:18px;border-top:1px solid var(--rule);text-wrap:balance}
+h3{font-size:1.0625rem;margin:28px 0 4px}
+p,ul,ol{max-width:68ch;margin:0 0 12px}ul,ol{padding-left:20px}li{margin-bottom:6px}
+.lede{color:var(--fg2)}
+.row{display:flex;gap:16px;overflow-x:auto;padding:8px 0 12px;align-items:flex-start}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin:8px 0 12px}
+figure{margin:0;min-width:0}figcaption{font-size:.8125rem;font-weight:600;color:var(--fg2);margin-bottom:6px}
+.ph{flex:none;width:250px}img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:.9375rem;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--rule);padding:7px 14px 7px 0;text-align:left;vertical-align:top}th{color:var(--fg2);font-weight:600}
+.q{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:12px 0;max-width:76ch}.q p{margin:4px 0;max-width:none}.q b{color:var(--accent)}
+code{font-size:.875em}
+</style>
+<main>
+<h1>Search: the design board</h1>
+<p class="lede">December 11, 2026. The owner's request: "When someone clicks into our search button they should be presented smart options: make it world class/best in class." The plan is <code>plans/search.md</code> on the branch <code>task/search-plan</code>. Nothing here is built on the site.</p>
+<p>Every screenshot is the proposed panel drawn over a real page of main (release 407), built with accounts on and with accounts off, and every result in it comes from that build's own data through the proposal's matcher. The sample visitor's book, lesson and mission are real ones; today's mission is the one the site gives on December 11. The site's optional typing fonts are blocked in this container, so the typing text behind the panel shows a fallback face.</p>
+<p><b>Checked on every screenshot:</b> no group name, row title or button the site writes wraps or is cut at 390 or 1440; no row or button is under 44 px; nothing scrolls sideways. The only text on two lines is a name (a long book title) or the mission's own sentence.</p>
+
+<h2>Today</h2>
+<div class="row"><figure class="ph"><figcaption>Today: the panel as it opens, 390, dark</figcaption><img loading="lazy" src="search-shots/before-390-dark-on.jpg" alt="Today: the panel as it opens, 390, dark" width="390" height="844"></figure></div>
+<p>A field, Close and an empty screen. Opening it also downloads the whole library's text: 17 files, 4.6 MB, 1.39 MB compressed, on a phone too.</p>
+
+<h2>1. Before typing</h2>
+<p>Up to four short groups. <b>Continue</b> shows only what this browser holds: the text you stopped in, your next lesson, today's mission. <b>Start</b> is your own test and today's quote. <b>Recent</b> is the last three results you opened, with Clear as its last row. <b>Places</b> is what the phone's bar does not hold. On a phone it is one column with what is yours first; from 768 px it is two columns and nothing scrolls.</p>
+<p>Nothing personal leaves the device and nothing is counted. Recent is kept in this browser alone, outside the profile, so it never syncs; a switch in Settings turns it off.</p>
+<h3>A returning visitor</h3>
+<div class="row"><figure class="ph"><figcaption>Before typing, 390, light, accounts on</figcaption><img loading="lazy" src="search-shots/empty-390-light-on.jpg" alt="Before typing, 390, light, accounts on" width="390" height="844"></figure><figure class="ph"><figcaption>Before typing, 390, dark, accounts on</figcaption><img loading="lazy" src="search-shots/empty-390-dark-on.jpg" alt="Before typing, 390, dark, accounts on" width="390" height="844"></figure><figure class="ph"><figcaption>Before typing, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/empty-390-light-off.jpg" alt="Before typing, 390, light, accounts off" width="390" height="844"></figure><figure class="ph"><figcaption>Before typing, 390, dark, accounts off</figcaption><img loading="lazy" src="search-shots/empty-390-dark-off.jpg" alt="Before typing, 390, dark, accounts off" width="390" height="844"></figure></div><div class="grid"><figure class="dk"><figcaption>Before typing, 1440, light, accounts on</figcaption><img loading="lazy" src="search-shots/empty-1440-light-on.jpg" alt="Before typing, 1440, light, accounts on" width="1440" height="900"></figure><figure class="dk"><figcaption>Before typing, 1440, dark, accounts on</figcaption><img loading="lazy" src="search-shots/empty-1440-dark-on.jpg" alt="Before typing, 1440, dark, accounts on" width="1440" height="900"></figure><figure class="dk"><figcaption>Before typing, 1440, light, accounts off</figcaption><img loading="lazy" src="search-shots/empty-1440-light-off.jpg" alt="Before typing, 1440, light, accounts off" width="1440" height="900"></figure><figure class="dk"><figcaption>Before typing, 1440, dark, accounts off</figcaption><img loading="lazy" src="search-shots/empty-1440-dark-off.jpg" alt="Before typing, 1440, dark, accounts off" width="1440" height="900"></figure></div>
+<h3>A new visitor</h3>
+<p>Nothing to continue and nothing recent, so two groups, seven rows. First lesson stands where Next lesson will.</p>
+<div class="row"><figure class="ph"><figcaption>New visitor, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/new-390-light-off.jpg" alt="New visitor, 390, light, accounts off" width="390" height="844"></figure></div>
+<div class="grid"><figure class="dk"><figcaption>New visitor, 1440, dark, accounts on</figcaption><img loading="lazy" src="search-shots/new-1440-dark-on.jpg" alt="New visitor, 1440, dark, accounts on" width="1440" height="900"></figure></div>
+
+<h2>2. While typing</h2>
+<p>Results in groups by kind: Actions, Settings, Pages, Lessons, Library, Games, Dictionary. Up to three rows a group and twelve in all. The group with the best match comes first and its first row is highlighted, so Enter takes the top row. The matched words are set heavier. The two builds differ where they should: "lead" finds Leaderboards only with accounts.</p>
+<div class="row"><figure class="ph"><figcaption>While typing, 390, light, accounts on</figcaption><img loading="lazy" src="search-shots/typing-390-light-on.jpg" alt="While typing, 390, light, accounts on" width="390" height="844"></figure><figure class="ph"><figcaption>While typing, 390, dark, accounts on</figcaption><img loading="lazy" src="search-shots/typing-390-dark-on.jpg" alt="While typing, 390, dark, accounts on" width="390" height="844"></figure><figure class="ph"><figcaption>While typing, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/typing-390-light-off.jpg" alt="While typing, 390, light, accounts off" width="390" height="844"></figure><figure class="ph"><figcaption>While typing, 390, dark, accounts off</figcaption><img loading="lazy" src="search-shots/typing-390-dark-off.jpg" alt="While typing, 390, dark, accounts off" width="390" height="844"></figure></div><div class="grid"><figure class="dk"><figcaption>While typing, 1440, light, accounts on</figcaption><img loading="lazy" src="search-shots/typing-1440-light-on.jpg" alt="While typing, 1440, light, accounts on" width="1440" height="900"></figure><figure class="dk"><figcaption>While typing, 1440, dark, accounts on</figcaption><img loading="lazy" src="search-shots/typing-1440-dark-on.jpg" alt="While typing, 1440, dark, accounts on" width="1440" height="900"></figure><figure class="dk"><figcaption>While typing, 1440, light, accounts off</figcaption><img loading="lazy" src="search-shots/typing-1440-light-off.jpg" alt="While typing, 1440, light, accounts off" width="1440" height="900"></figure><figure class="dk"><figcaption>While typing, 1440, dark, accounts off</figcaption><img loading="lazy" src="search-shots/typing-1440-dark-off.jpg" alt="While typing, 1440, dark, accounts off" width="1440" height="900"></figure></div>
+<h3>Actions as results</h3>
+<p>A number offers its test. Enter starts it.</p>
+<div class="row"><figure class="ph"><figcaption>“60”, 390, dark, accounts on</figcaption><img loading="lazy" src="search-shots/action-390-dark-on.jpg" alt="“60”, 390, dark, accounts on" width="390" height="844"></figure></div>
+<div class="grid"><figure class="dk"><figcaption>“60 sec”, 1440, light, accounts off</figcaption><img loading="lazy" src="search-shots/action-1440-light-off.jpg" alt="“60 sec”, 1440, light, accounts off" width="1440" height="900"></figure></div>
+<h3>Other words for the same thing</h3>
+<p>"Dark mode" finds the dark themes and the setting that follows the system. "Caret" finds the cursor settings, and "font size" finds Text size. A setting's row opens Settings at that very setting.</p>
+<div class="row"><figure class="ph"><figcaption>“dark mode”, 390, dark, accounts off</figcaption><img loading="lazy" src="search-shots/synonym-390-dark-off.jpg" alt="“dark mode”, 390, dark, accounts off" width="390" height="844"></figure><figure class="ph"><figcaption>“font size”, 390, light, accounts on</figcaption><img loading="lazy" src="search-shots/setting-390-light-on.jpg" alt="“font size”, 390, light, accounts on" width="390" height="844"></figure><figure class="ph"><figcaption>“poems”, a plural, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/plural-390-light-off.jpg" alt="“poems”, a plural, 390, light, accounts off" width="390" height="844"></figure></div>
+<div class="grid"><figure class="dk"><figcaption>“caret”, 1440, light, accounts on</figcaption><img loading="lazy" src="search-shots/synonym-1440-light-on.jpg" alt="“caret”, 1440, light, accounts on" width="1440" height="900"></figure></div>
+<h3>Mistyped words</h3>
+<p>Only when nothing matches as typed is a word set right, and one quiet line says so.</p>
+<div class="row"><figure class="ph"><figcaption>“chirstmas carol”, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/typo-390-light-off.jpg" alt="“chirstmas carol”, 390, light, accounts off" width="390" height="844"></figure></div>
+<div class="grid"><figure class="dk"><figcaption>“setings”, 1440, dark, accounts on</figcaption><img loading="lazy" src="search-shots/typo-1440-dark-on.jpg" alt="“setings”, 1440, dark, accounts on" width="1440" height="900"></figure></div>
+<h3>The dictionary</h3>
+<p>One word is looked up, and its entry is a row with its definition. It costs two small requests, under 10 KB together.</p>
+<div class="row"><figure class="ph"><figcaption>“lucid”, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/dictionary-390-light-off.jpg" alt="“lucid”, 390, light, accounts off" width="390" height="844"></figure></div>
+<h3>Keys and screen readers</h3>
+<ul><li>A combobox over one listbox, as now; each group is a named group inside it, so a screen reader says the group on entering it.</li><li>Up and Down through every row; Home and End; Left and Right between the two columns before typing only; Enter opens; Shift and Enter opens the search page; Escape closes and focus returns.</li><li>Before typing no row is highlighted, so Enter in an empty field does nothing by accident.</li><li>The status says the count, "Results for christmas carol", or "No results", once typing pauses.</li></ul>
+
+<h2>3. No results</h2>
+<p>One sentence, then offers as rows the arrow keys reach. Ask the guide shows only with accounts, and the words are sent only if the person presses it.</p>
+<div class="row"><figure class="ph"><figcaption>No results, 390, light, accounts off</figcaption><img loading="lazy" src="search-shots/none-390-light-off.jpg" alt="No results, 390, light, accounts off" width="390" height="844"></figure><figure class="ph"><figcaption>No results, 390, dark, accounts on</figcaption><img loading="lazy" src="search-shots/none-390-dark-on.jpg" alt="No results, 390, dark, accounts on" width="390" height="844"></figure></div>
+<div class="grid"><figure class="dk"><figcaption>No results, 1440, light, accounts on</figcaption><img loading="lazy" src="search-shots/none-1440-light-on.jpg" alt="No results, 1440, light, accounts on" width="1440" height="900"></figure></div>
+
+<h2>4. Speed</h2>
+<p>Measured on the builds of main, with the board's own index builder.</p>
+<div class="tw"><table>
+<tr><th>When</th><th>What loads</th><th>Size</th></tr>
+<tr><td>Today, on opening</td><td>Every text of the library, 17 files</td><td>1.39 MB compressed</td></tr>
+<tr><td>Proposed: the empty panel</td><td>Nothing; it is drawn from the profile in memory</td><td>0</td></tr>
+<tr><td>Proposed: on opening</td><td>The site index: 1,454 pages, settings, actions, lessons, drills, games and word lists</td><td>23 KB (brotli), 27 KB (gzip)</td></tr>
+<tr><td>Proposed: the first key</td><td>The titles: 6,678 authors, books, stories, speeches, poems, songs, fables and idioms</td><td>106 KB (brotli)</td></tr>
+<tr><td>Proposed: three letters and a pause</td><td>The texts themselves, as today; held back when the browser asks to save data</td><td>1.2 MB</td></tr>
+<tr><td>Proposed: one word</td><td>The dictionary's page for it</td><td>about 9 KB</td></tr>
+</table></div>
+<p>Both files are written at build time from the site's own data: the menus, the games, the word lists, the lessons and drills, and the settings rows the build already reads. The 93 pages listed by hand in the search script move into data.</p>
+<p>A key's whole answer, on a phone's size with the processor slowed four times, worst key of each word: "christmas carol" 16 ms, "dark mode" 9 ms, "numpad" 8 ms, and "chirstmas", which is set right, 45 ms.</p>
+
+<h2>Releases</h2>
+<ol><li><b>S1. The index and the matching.</b> Faster to open, forgiving, and lessons, drills and the dictionary found. The panel looks as it does now.</li><li><b>S2. The panel.</b> Before typing, groups, the no-results offers, Recent and its switch.</li><li><b>S3. The search page</b> takes the same design.</li></ol>
+<p>S2 can ship first if the owner would rather see the panel first; it needs none of S1.</p>
+
+<h2>Open questions</h2>
+<div class="q"><p><b>1. Recent: results opened, or words typed?</b></p><p>Recommended: results opened. One press goes straight there, and what is stored is only titles of the site's own places, never what a person typed.</p></div>
+<div class="q"><p><b>2. What Start holds.</b></p><p>Recommended: Start typing (your own test) and Today's quote, with First lesson for a new visitor. The 30-second test is one word away: "30" offers it.</p></div>
+<div class="q"><p><b>3. Today's mission in Continue.</b></p><p>Recommended: yes, in both builds, until it is done. It is the one thing that is new each day.</p></div>
+<div class="q"><p><b>4. The order of groups while typing.</b></p><p>Recommended: the group with the best match first. A fixed order would put "Theme: Dark" under three pages for "dark".</p></div>
+<div class="q"><p><b>5. The texts wait for three letters.</b></p><p>Recommended: yes. It saves 1.2 MB for everyone who came for a page, a setting or a title.</p></div>
+<div class="q"><p><b>6. The panel's calm ceilings rise.</b></p><p>Recommended: approve the rise by exactly what is measured at the build. The empty panel adds words and controls by design; it also overturns "search lists nothing until something is typed" (November 14) and one assertion of the search gate.</p></div>
+<div class="q"><p><b>7. The command line's "menus" choice.</b></p><p>Recommended: keep it, as a fifth group after Places, so nobody who chose it loses anything.</p></div>
+<div class="q"><p><b>8. Challenges.</b></p><p>Recommended: index the ladders, not each rung, so Lessons is not buried under rungs that differ by a number.</p></div>
+</main>

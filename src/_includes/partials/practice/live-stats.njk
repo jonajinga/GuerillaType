@@ -1,0 +1,76 @@
+{# The live numbers above the text while a run is going (decision 15):
+   the time left, or the words left, or how much of a text is done, and
+   speed, accuracy and burst only when turned on in Settings. The
+   engine writes the [data-live] values; practice-boot.js sets the
+   data-show-* attributes once, at boot, so the row never changes shape
+   during a run.
+
+   data-style is Settings > Practice > Readout style (plans/options.md,
+   section 1): text, bar (each number over a short bar that fills,
+   live-stats__bar, filled by practice-boot.js) or corner (small, at
+   the right end of the line). The recent average (--avg) is filled at
+   the start of each run from the runs already recorded.
+
+   Every readout keeps to one line, and the row wraps as a whole when
+   they do not all fit (a phone with everything on). So that the row
+   is as tall at the first paint as it is at the end of a run, each
+   number and label that changes holds the room of its widest value
+   (data-reserve, test-bar.css), and the inline script in
+   typing-shell.njk shows the same readouts before any module loads
+   (tt:first-test "r"). #}
+<div id="tt-live" class="live-stats" role="group" aria-live="off" aria-label="Live stats" data-style="text" data-show-wpm="false" data-show-acc="false" data-show-burst="false" data-show-avg="false">
+  <div class="live-stats__metric live-stats__metric--time" data-tip="Time or progress">
+    <span class="live-stats__value tabular" data-live="time" data-reserve="00%">30</span>
+    <span class="live-stats__label" data-live-label="time" data-reserve="seconds left" data-reserve-zen="seconds elapsed">seconds left</span>
+    <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
+  </div>
+  <div class="live-stats__metric live-stats__metric--wpm" data-tip="Speed">
+    <span class="live-stats__value tabular" data-live="wpm" data-reserve="000.00" data-speed-reserve>0</span>
+    <span class="live-stats__label" data-speed-unit>wpm</span>
+    <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
+  </div>
+  <div class="live-stats__metric live-stats__metric--acc" data-tip="Accuracy">
+    <span class="live-stats__value tabular" data-reserve=""><span class="live-stats__num"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span><span class="live-stats__reserve" aria-hidden="true">100<span class="live-stats__suffix">%</span></span></span>
+    <span class="live-stats__label">accuracy</span>
+    <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
+  </div>
+  <div class="live-stats__metric live-stats__metric--burst" data-tip="Burst">
+    <span class="live-stats__value tabular" data-live="burst" data-reserve="000.00" data-speed-reserve>0</span>
+    <span class="live-stats__label">burst</span>
+  </div>
+  {# One item: "54 wpm · 86%", then "last 10". The room it holds
+     depends on what it shows (data-avg on #tt-live). Until it is
+     filled, it holds a stand-in of the same height, unseen
+     (data-avg-empty), so filling it moves nothing. #}
+  <div class="live-stats__metric live-stats__metric--avg" data-tip="Recent average">
+    <span class="sr-only">Recent average:</span>
+    <span class="live-stats__value tabular" data-reserve=""><span class="live-stats__num" data-live="avg">0</span><span class="live-stats__reserve" data-for="speed" aria-hidden="true"><span data-speed-reserve-text>000.00</span><span class="live-stats__suffix"> <span data-speed-unit>wpm</span></span></span><span class="live-stats__reserve" data-for="acc" aria-hidden="true">100<span class="live-stats__suffix">%</span></span><span class="live-stats__reserve" data-for="both" aria-hidden="true"><span data-speed-reserve-text>000.00</span><span class="live-stats__suffix"> <span data-speed-unit>wpm</span></span> · 100<span class="live-stats__suffix">%</span></span></span>
+    <span class="live-stats__label" data-live-label="avg" data-reserve="last run" data-reserve-also="last 10">last 10</span>
+  </div>
+</div>
+{# The readouts that are on (tt:first-test "r", util/text-look.js
+   readoutTokens, kept by practice-boot.js), and their color and
+   strength (lc, lo), set the moment the row
+   exists, before the first paint: on a narrow screen with several on,
+   the row takes two or three lines, and it must take them from the
+   start, not when the page's script arrives. #}
+<script>{% minscript %}
+  (function(){
+    try{
+      var d = document, s = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
+      /* The timer and live numbers' color and strength (lc, lo;
+         util/number-look.js), on <body> as practice-boot.js puts them:
+         lo only for a strength the person chose, 100 included. */
+      if (s.lc === "text" || s.lc === "faint") d.body.setAttribute("data-live-color", s.lc);
+      if (s.lo === 100 || s.lo === 75 || s.lo === 50 || s.lo === 25) d.body.setAttribute("data-live-fade", String(s.lo));
+      if (typeof s.r !== "string" || !/^[a-z -]{1,80}$/.test(s.r)) return;
+      var lv = d.getElementById("tt-live"), rt = " " + s.r + " ", m;
+      lv.setAttribute("data-show-wpm", rt.indexOf(" wpm ") > -1 ? "true" : "false");
+      lv.setAttribute("data-show-acc", rt.indexOf(" acc ") > -1 ? "true" : "false");
+      lv.setAttribute("data-show-burst", rt.indexOf(" burst ") > -1 ? "true" : "false");
+      if ((m = / avg-(speed|acc|both) /.exec(rt))) { lv.setAttribute("data-show-avg", "true"); lv.setAttribute("data-avg", m[1]); lv.setAttribute("data-avg-empty", "true"); }
+      if ((m = / style-(bar|corner) /.exec(rt))) lv.setAttribute("data-style", m[1]);
+      if ((m = / timer-(bar|text|off) /.exec(rt))) d.body.setAttribute("data-timer-style", m[1]);
+    }catch(e){}
+  })();
+{% endminscript %}</script>

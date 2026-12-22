@@ -1,0 +1,84 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: shelves.all
+  size: 1
+  alias: shelf
+  addAllPagesToCollections: true
+permalink: "{{ shelf.permalink }}"
+eleventyComputed:
+  title: "{{ shelf.name }}"
+  description: "{{ shelf.name }}: a shelf of the library, ready to type."
+  pageSlug: "shelf"
+---
+{#- One shelf (src/_data/shelves.js): its texts as a list, with the list
+    bar every list page shares (partials/list-controls.njk): a search,
+    Filters (the kind, where the shelf holds more than one, and the
+    sort) and Random. A row is the title, linked to the text ready to
+    type, and a quiet line with the author, year, kind and typing time
+    (partials/time.njk, at 40 wpm until the person has runs of their
+    own). A book's or a story's row shows its cover beside the title,
+    as the Library's and the stories' lists do (partials/cover.njk; the
+    owner's look-round of 15 November 2026): on a shelf that holds a
+    cover, a row without one keeps the space empty, so the titles stay
+    in line, and a shelf with none (The sea) is the plain list. The
+    cover sits outside the row's main part, so the search, the sorts
+    and Random read the same words as before. -#}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
+{% import "partials/cover.njk" as covers %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title(shelf.name, { cls: "lc-head ap-kind", lede: (shelf.items.length | num) + " texts on this shelf, ready to type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the shelves", guide: "shelves", tip: true } }) }}
+{%- set many = shelf.kinds.length > 1 %}
+{%- set filters = [] %}
+{%- if many %}{% set filters = (filters.push({ key: "kind", label: "Kind", all: "Every kind", options: shelf.kinds }), filters) %}{% endif %}
+{%- set cfg = { key: "shelf-" + shelf.id, one: "text", many: "texts", search: "Search this shelf", placeholder: "Search texts", searchId: "shelf-search", countId: "shelf-count", total: shelf.items.length,
+  filters: filters,
+  sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1]],
+  random: { id: "shelf-random", label: "Random text", tip: "Type one picked at random from the ones shown" } } %}
+{#- Suggest to a friend (release 57): this shelf, to a friend's inbox,
+    beside Pin in the Filters sheet. Signed in only; social/suggest.js
+    closes the sheet before its own opens. -#}
+{% call lc.bar(cfg) %}{% if site.accounts.enabled %}<button type="button" class="btn lc-suggest" data-signed-in-only data-suggest data-suggest-item='{"kind":"shelf","id":"{{ shelf.id }}"}' data-suggest-name="{{ shelf.name }}">{% inlineSvg "hand-heart" %}<span>Suggest to a friend</span></button>{% endif %}{% endcall %}
+{#- Which rows have a cover: a book's from the library's sheets, a
+    story's from the stories' (coverSheets.at, null without one). -#}
+{#- The shelf's covers, as the Library's front shows them
+    (src/_data/libraryShelves.js); a shelf with too few has none. -#}
+{%- set ls = null %}{% for s in libraryShelves.shelves %}{% if s.id == shelf.id %}{% set ls = s %}{% endif %}{% endfor %}
+{% set kf = { key: cfg.key, filters: ["kind"] if many else [], front: { shelf: { id: shelf.id, name: "On this shelf", all: "", cards: ls.cards } } if ls else {}, all: "Every text" } %}
+{% include "partials/kind-front.njk" %}
+{%- set covered = [] %}
+{%- for it in shelf.items %}{% if (it.kind == "book" and coverSheets.at("library", it.key)) or (it.kind == "story" and coverSheets.at("stories", it.key)) %}{% set covered = (covered.push(it.id), covered) %}{% endif %}{% endfor %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list{% if covered.length %} lib-list--covers{% endif %}" id="shelf-list">
+  {%- for it in shelf.items %}
+  <li class="lib-item lc-row" data-id="{{ it.id }}" data-f-kind="{{ it.kind }}" data-s-length="{{ it.chars }}"{% if it.year %} data-s-year="{{ it.year }}"{% endif %} data-s-author="{{ it.by }}">
+    {%- if covered.length %}
+    {%- set at = coverSheets.at("library", it.key) if it.kind == "book" else (coverSheets.at("stories", it.key) if it.kind == "story" else null) %}
+    {{ covers.thumb(at, false, it.id) }}
+    {%- endif %}
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="{{ it.href }}">{{ it.title }}</a>
+      <p class="lib-item__line">{{ it.by }}{% if it.yearText %} · {{ it.yearText }}{% endif %}{% if many %} · {{ it.kindOne }}{% endif %} · {{ time.type(it.chars) }}</p>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+<script type="module">
+  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
+  const list = mountListControls({
+    root: document.querySelector('[data-lc="shelf-{{ shelf.id }}"]'),
+    results: document.querySelector("[data-lc-results]"),
+  });
+  /* Random: one of the texts shown, ready to type. */
+  const rnd = document.getElementById("shelf-random");
+  if (rnd && list) rnd.addEventListener("click", () => {
+    const pool = list.matched().length ? list.matched() : list.rows;
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (r) location.href = r.el.querySelector(".lib-item__title").href;
+  });
+</script>

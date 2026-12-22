@@ -1,0 +1,151 @@
+/* Ask the guide (plans/live-help.md, L1): the floating button and its
+   panel, in the build with accounts only (partials/help/button.njk,
+   assets/js/help/panel.js).
+
+   The button stands in the site header's row, beside Search and You
+   (partials/nav/header.njk), a header button of 44 px, so it covers
+   nothing: floating at the bottom right until December 10, 2026, it lay
+   over words and controls as a page scrolled under it. It
+   steps aside during a run (the owner, December 9, 2026: during a run
+   only, not whenever the typing area has focus), when
+   Settings turns it off, and while the guide cannot answer.
+
+   The panel is the site's dialog (dialog.css): on a computer it opens
+   under the header, at the right, below the button, instead of in the
+   middle of the window; under 640 px
+   it is the sheet, as every dialog is. Nothing slides or fades for
+   anyone who asks for less motion. */
+.help-fab{display:inline-flex;flex:none}
+.help-fab__button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-pill);background:transparent;cursor:pointer}
+.help-fab__button:hover{background:var(--bg-1)}
+.help-fab__button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.help-fab__button{position:relative}
+.help-fab__mark{display:inline-flex;color:var(--fg-1)}
+.help-fab__mark .icon{width:20px;height:20px}
+.help-fab__button:hover .help-fab__mark{color:var(--fg-0)}
+.help-fab__mark[hidden],.help-fab__face[hidden],.help-fab__dot[hidden]{display:none}
+/* L2: the founder's picture while the founder is here, with the dot. */
+.help-fab__face{width:40px;height:40px;font-size:1rem}
+.help-fab__dot,.help-founder__dot{position:absolute;right:2px;bottom:2px;width:12px;height:12px;border:2px solid var(--bg-0);border-radius:50%;background:var(--good)}
+.help-founder__dot[data-here="no"]{background:var(--fg-2)}
+/* On a phone the typing page's header holds the test's controls. The
+   button is there only when they fit beside it at their natural width
+   (the owner, December 10, 2026: hide it if it would crowd a long mode
+   name, show it if not). typing-shell.njk measures and sets
+   html[data-guide-room]; until it does, the button is left out, so it
+   never stands over the controls. It is beside You on every other page. */
+@media (max-width:767.98px){html:not([data-guide-room]) .site-header__slot[data-test-slot] ~ .site-header__tools .help-fab{display:none}}
+html[data-help="off"] .help-fab,html[data-zen] .help-fab{display:none}
+/* During a run it steps aside but keeps its box, so nothing in the
+   header moves as it goes and comes back (check-quiet-header). */
+body[data-running] .help-fab{visibility:hidden}
+@media print{.help-fab{display:none !important}}
+
+/* Held still (the owner, December 12, 2026: "Too much shifting here"):
+   the panel is a column of three, the tabs, a scroll area and a foot.
+   The rows and the answers scroll inside the area, which grows downward;
+   the question box stays pinned in the foot. On a phone the sheet keeps
+   one height for both tabs and for every answer, and when the keyboard
+   opens its top edge stays put while its foot rises to the keyboard
+   (help/panel.js, fitKeyboard, sets --help-kb and --help-vv). */
+.help-panel[open]{display:flex;flex-direction:column;overflow:hidden}
+.help-panel::before,.help-panel .dialog__head{flex:none}
+.help-panel .dialog__body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
+.help-panel__scroll{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--space-3);overflow-y:auto;overscroll-behavior:contain}
+.help-panel__foot{flex:none;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3) 0 var(--space-4)}
+@media (max-width:639.98px){
+  .help-panel.dialog{bottom:var(--help-kb, 0px);height:min(calc(min(88svh, 40rem) - var(--help-kb, 0px)), calc(var(--help-vv, 100svh) - var(--space-2)));max-height:none}
+}
+.help-panel__log{display:flex;flex-direction:column;gap:var(--space-3);margin:0;padding:0;list-style:none}
+/* Before any question the list of answers is empty and takes no room, and
+   the common questions sit a little closer under Read the guide, so that
+   nine of them and the row above fit the phone's sheet with nothing to
+   scroll (help/faq.js; check-guide). */
+.help-panel__log:empty{display:none}
+.help-panel__read + .help-panel__faq{margin-top:calc(var(--space-2) - var(--space-3))}
+/* A question is a button that folds its answer away and opens it again
+   (help/panel.js). It is a row as wide as the sheet, at least 44 px tall,
+   with the question's words in their bubble and a chevron at the right
+   that turns. Only the chevron eases; the answer comes and goes at once,
+   since a height is not animated. */
+.help-panel__fold{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-2);font:inherit;text-align:left;cursor:pointer}
+.help-panel__fold:hover,.help-panel__fold:focus-visible{color:var(--fg-0)}
+.help-panel__fold .icon{flex:0 0 auto;width:20px;height:20px;transition:transform var(--t-fast) var(--ease)}
+.help-panel__fold[aria-expanded="true"] .icon{transform:rotate(180deg)}
+.help-panel__q{min-width:0;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);overflow-wrap:anywhere}
+.help-panel__a{margin:0;color:var(--fg-0);line-height:1.5;overflow-wrap:anywhere}
+.help-panel__sources{display:flex;flex-direction:column;gap:0;margin:var(--space-1) 0 0;padding:0;list-style:none}
+.help-panel__sources a{display:flex;align-items:center;min-height:44px;color:var(--accent);overflow-wrap:anywhere}
+.help-panel__hand{align-self:flex-start}
+.help-panel__form{display:flex;gap:var(--space-2);align-items:flex-end}
+/* The question box is the site's own face, not the typing font a text
+   area takes elsewhere (forms.css). */
+.help-panel__input{flex:1 1 auto;min-width:0;min-height:44px;max-height:8rem;resize:none;font-family:var(--font-sans)}
+.help-panel__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.help-panel__status:empty{display:none}
+/* Read the guide: the first row of the tab, a link to the guide's front
+   page, with a chevron as a row that opens a page has. One line at 390 px;
+   it wraps before it would ever be cut. */
+.help-panel__read{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:44px;color:var(--fg-0);text-decoration:none;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.help-panel__read:hover,.help-panel__read:focus-visible{color:var(--accent)}
+.help-panel__read .icon{flex:0 0 auto;width:20px;height:20px;opacity:var(--ink-chevron)}
+/* Common questions, before the first question (help/faq.js): quiet rows,
+   each a link to its answer in the guide. */
+.help-panel__faq{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.help-panel__faq[hidden]{display:none}
+.help-panel__faq li{border-bottom:1px solid var(--rule)}
+/* A common question is a button: it answers in the sheet (help/panel.js,
+   answerCommon), and takes nobody away to the guide. */
+.help-panel__faq-q{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;text-align:start;cursor:pointer;overflow-wrap:anywhere}
+.help-panel__faq-q:hover,.help-panel__faq-q:focus-visible{color:var(--accent)}
+/* Speak a question: a 44 px microphone beside Ask; while it listens it
+   takes the accent, with no motion. */
+.help-panel__mic{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:var(--radius-pill);background:none;color:var(--fg-1);cursor:pointer}
+.help-panel__mic .icon{width:20px;height:20px}
+.help-panel__mic:hover,.help-panel__mic:focus-visible{color:var(--fg-0);border-color:var(--fg-2)}
+.help-panel__mic[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg-0)}
+/* Read aloud, beside an answer. */
+.help-panel__speak{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px 0 0 -10px;padding:0;border:0;border-radius:var(--radius-pill);background:none;color:var(--fg-2);cursor:pointer}
+.help-panel__speak .icon{width:18px;height:18px}
+.help-panel__speak:hover,.help-panel__speak:focus-visible,.help-panel__speak[aria-pressed="true"]{color:var(--fg-0)}
+@media (min-width:640px){
+  .help-panel.dialog{position:fixed;inset:calc(56px + var(--space-2)) max(var(--space-3), env(safe-area-inset-right)) auto auto;margin:0;width:min(400px, calc(100vw - 2 * var(--space-3)));max-height:min(560px, calc(100vh - 56px - 2 * var(--space-3)))}
+}
+
+/* L2: the tabs, and the Founder tab (help/chat.js). */
+.help-panel .dialog__head{gap:var(--space-2)}
+.help-panel__tabs{flex:1 1 auto;display:inline-flex}
+.help-panel__tab{flex:1 1 0;min-height:44px;white-space:nowrap}
+.help-panel__pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.help-panel__pane[hidden]{display:none}
+/* The Founder tab, tightened (the owner, December 10, 2026: "poorly
+   formatted"): a short head line, messages close together in a run from
+   one side and a little apart where the side changes, each with a
+   squarer corner on its own side; the founder's filled in a quiet tone,
+   yours in the panel's; the hand-over and the delete small, at the foot. */
+.help-chat{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.help-chat > .help-panel__scroll{gap:var(--space-2)}
+.help-founder{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-1);font-weight:600;color:var(--fg-0)}
+.help-founder__pic{position:relative;display:inline-flex;flex:none}
+.help-founder__disc{width:32px;height:32px}
+.help-founder__head{display:block;width:22px;height:22px;margin:auto}
+.help-founder__name{overflow-wrap:anywhere}
+.help-founder__mark{display:inline-flex;color:var(--accent)}
+.help-founder__mark .icon{width:16px;height:16px}
+.help-founder__greet{margin:var(--space-2) 0 var(--space-3);color:var(--fg-1);line-height:1.5}
+.help-founder__line{margin:0}
+.help-founder__line + .help-founder__line{margin-top:var(--space-2)}
+.help-founder .help-founder__dot{width:10px;height:10px;right:0;bottom:0}
+.help-chat__log{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.help-chat__log:empty{display:none}
+.help-chat__msg{max-width:80%;margin:0;padding:.4rem .7rem;border-radius:1.1rem;font-size:var(--fs-300, 1rem);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg-0)}
+.help-chat__msg[data-by="visitor"]{align-self:flex-end;background:var(--bg-2);border-bottom-right-radius:.35rem}
+.help-chat__msg[data-by="founder"]{align-self:flex-start;background:var(--bg-3, var(--bg-2));border:1px solid var(--rule);border-bottom-left-radius:.35rem}
+.help-chat__msg[data-by="visitor"] + .help-chat__msg[data-by="founder"],.help-chat__msg[data-by="founder"] + .help-chat__msg[data-by="visitor"]{margin-top:var(--space-2)}
+.help-chat__msg[data-pending]{opacity:.55}
+.help-chat__away{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2)}
+.help-chat__ended{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.help-chat__away[hidden],.help-chat__ended[hidden],.help-chat__delete[hidden],.help-chat__waiting[hidden],.help-panel__form[hidden]{display:none}
+.help-chat__end{margin:0;color:var(--fg-0)}
+.help-chat__delete{align-self:center;min-height:44px;padding:0 var(--space-2);border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-200);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.help-chat__delete:hover,.help-chat__delete:focus-visible{color:var(--fg-0)}

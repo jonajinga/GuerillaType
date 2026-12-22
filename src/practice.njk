@@ -1,0 +1,20 @@
+---
+layout: layouts/base.njk
+title: "Practice"
+description: "Choose a timed test, a set number of words, a quote, a poem, your own text or adaptive practice, and start typing."
+hideBreadcrumbs: true
+hidePageHeader: true
+preloadPractice: true
+headScript: "partials/practice/early-data.njk"
+---
+{# A lesson, challenge, drill, quote or book page needs its data before
+   it can draw anything. partials/practice/early-data.njk asks for it in
+   the head, beside the stylesheet, so the early script in the shell can
+   draw the title, the caption and (where the address fixes it) the text
+   in the first paint, and practice-boot.js finds it in the browser's
+   cache. A lesson needs only its own small file (src/lesson-item-data.njk)
+   and the course order, and a book page the book's outline and the part
+   of the book that holds its chapter (scripts/lib/book-parts.mjs). #}
+{% include "partials/practice/typing-shell.njk" %}
+
+<script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>

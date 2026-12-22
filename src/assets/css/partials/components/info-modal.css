@@ -1,0 +1,62 @@
+/* The site's small dialogs: confirmations and prompts (util/modal.js)
+   and the notes of a highlight. (The "How it works" window that gave it
+   its name was removed on 1 November 2026: More links to the guide, and
+   ? lists the keyboard shortcuts. The feedback form's rules and the old
+   information link's went with family B, 23 November 2026: the form is
+   the contact page since 31 October, and no page drew the link.) */
+
+/* The frame is the dialog's (dialog.css): rounded, no rule, the title
+   large and bold, Close round. A confirmation (util/modal.js) is the
+   board's B2: centered, its line, then Cancel and the action, two equal
+   buttons, the action dark. */
+.info-modal{width:min(540px, 92vw);background:var(--bg-0);color:var(--fg-0);border:0;border-radius:calc(var(--radius) * 2);padding:0;box-shadow:var(--shadow-2)}
+.info-modal::backdrop{background:rgba(0,0,0,.35);backdrop-filter:none}
+.info-modal__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4)}
+.info-modal__title{margin:0;font-family:var(--font-sans);font-size:1.25rem;font-weight:var(--fw-bold);line-height:1.25;letter-spacing:-.015em}
+/* Its size (44 by 44 px) and its round look are the dialog's Close
+   button's (dialog.css). */
+.info-modal__close{border-radius:999px;background:var(--bg-2);color:var(--fg-0)}
+.info-modal__close:hover{background:var(--rule-soft)}
+.info-modal__close .icon{width:20px;height:20px}
+.info-modal__body{padding:0 var(--space-4) var(--space-4);color:var(--fg-1)}
+.info-modal__message{margin:0 0 var(--space-4);color:var(--fg-1);font-size:var(--fs-300);line-height:1.5}
+.info-modal__actions{display:flex;justify-content:flex-end;gap:var(--space-2);padding-top:var(--space-3)}
+.info-modal--confirm{width:min(22rem, calc(100vw - 3.5rem));text-align:center}
+.info-modal--confirm .info-modal__body{padding:var(--space-5) var(--space-4) var(--space-4)}
+.info-modal--confirm .info-modal__title{margin-bottom:var(--space-2)}
+.info-modal--confirm .info-modal__message{color:var(--fg-2)}
+.info-modal__message[data-paragraphs]{white-space:pre-line}
+.info-modal--confirm .info-modal__message[data-paragraphs]{text-align:left}
+.info-modal--confirm .info-modal__typed{text-align:left}
+.info-modal--confirm .info-modal__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding-top:var(--space-1)}
+.info-modal--confirm .info-modal__actions .btn{justify-content:center;min-height:48px;border:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.info-modal--confirm .info-modal__actions .btn:not(.btn--primary){background:var(--bg-1);color:var(--fg-0)}
+@media (prefers-reduced-motion:no-preference){.info-modal[open]{animation:sheet-in var(--t-enter) var(--ease-spring)}}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.info-modal{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.info-modal:not([open]){opacity:0}
+    dialog.info-modal::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.info-modal:not([open])::backdrop{opacity:0}
+  }
+}
+.info-modal__label{
+  display:block;margin-bottom:.4rem;
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.info-modal__input{
+  width:100%;padding:.55rem .7rem;
+  background:var(--bg-2);border:1px solid var(--rule);
+  border-radius:var(--radius);color:var(--fg-0);
+  font-size:var(--fs-300);font-family:var(--font-sans);
+}
+.info-modal__input:focus{border-color:var(--fg-0)}
+.info-modal__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Typed confirmation (util/modal.js): the box, and the line that says
+   why the button does not work yet. The line keeps its height, so the
+   dialog does not jump when it changes. */
+.info-modal__typed{margin:0 0 var(--space-3)}
+/* The box only for a word to type: .field's display hid nothing before. */
+.info-modal__typed[hidden]{display:none}
+.info-modal__typed .info-modal__label{font-size:var(--fs-200);color:var(--fg-1)}
+.info-modal__hint{margin:.4rem 0 0;min-height:1.4em;font-size:var(--fs-200);color:var(--fg-2)}
+.info-modal--prompt .info-modal__body{padding-top:var(--space-1)}

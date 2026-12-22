@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -18 240 148" width="240" height="148" aria-hidden="true">
+  <title>Floating hearts</title>
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .i { fill: var(--ink-c); } .p { fill: var(--paper-c); }
+    .disc { fill: var(--disc, var(--panel, var(--paper-c))); }
+    .halo { stroke: var(--paper-c); fill: var(--paper-c); stroke-linejoin: round; stroke-linecap: round; }
+    .ink { fill: var(--ink-c); } .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo-r { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <defs></defs><text font-family="Inter, system-ui, sans-serif" class="i" x="16" y="40" font-size="12" fill-opacity=".6">New personal best</text><text font-family="Inter, system-ui, sans-serif" class="i" x="16" y="72" font-size="30" font-weight="650">82 <tspan font-size="14" font-weight="500" fill-opacity=".6">wpm</tspan></text><path d="M140,96.3 C128.8,89.3 133.7,80.9 140,86.85 C146.3,80.9 151.2,89.3 140,96.3 Z" fill="#C8243F"/><path d="M168,68.1 C153.6,59.1 159.9,48.3 168,55.95 C176.1,48.3 182.4,59.1 168,68.1 Z" fill="#E2508A"/><path d="M196,35.4 C186.4,29.4 190.6,22.2 196,27.3 C201.4,22.2 205.6,29.4 196,35.4 Z" fill="#C8243F"/><path d="M214,81.2 C201.2,73.2 206.8,63.6 214,70.4 C221.2,63.6 226.8,73.2 214,81.2 Z" fill="#F08DB0"/><path d="M186,108.5 C178,103.5 181.5,97.5 186,101.75 C190.5,97.5 194,103.5 186,108.5 Z" fill="#E2508A"/><path d="M228,18.5 C220,13.5 223.5,7.5 228,11.75 C232.5,7.5 236,13.5 228,18.5 Z" fill="#C8243F"/><path d="M150,33.6 C143.6,29.6 146.4,24.8 150,28.2 C153.6,24.8 156.4,29.6 150,33.6 Z" fill="#F08DB0"/></svg>

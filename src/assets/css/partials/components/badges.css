@@ -1,0 +1,10 @@
+/* Badges and tags — bordered, uppercase Inter, no fill. */
+.badge{display:inline-flex;align-items:center;padding:.15rem .5rem;font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);background:transparent;color:var(--fg-1);border:1px solid var(--rule);border-radius:0;text-transform:none;letter-spacing:normal}
+.badge--accent{color:var(--fg-0);border-color:var(--fg-0)}
+.badge--good{color:var(--good);border-color:var(--good)}
+.badge--bad{color:var(--bad);border-color:var(--bad)}
+
+/* Verified (rating plan, P3; lb/verified.js): the badge and the word, in the theme's good color mixed with its ink so it reads in both themes. It leads a rated run's posting line on the results card, and stands once beside a rated board's name and over the Rating page's best runs, so it lives with the badges every page loads. */
+.ranked-result__verified{display:inline-flex;align-items:baseline;gap:.25em;font-weight:var(--fw-semibold);color:color-mix(in oklab, var(--good) 55%, var(--fg-0));text-decoration:none}
+a.ranked-result__verified:hover span{text-decoration:underline}
+.ranked-result__verified svg{align-self:center;width:1em;height:1em;flex:none}

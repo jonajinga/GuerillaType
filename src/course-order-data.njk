@@ -1,0 +1,9 @@
+---
+permalink: /data/course-order.json
+eleventyExcludeFromCollections: true
+---
+{#- Every lesson id in teaching order (engine/course.js), for the menus'
+    Next lesson. nav.js fetches it only for somebody who has passed a
+    lesson; everyone else is sent to the first lesson, which the build
+    writes into the link. About 2 KB, against 148 KB for the lessons. -#}
+{{ navigation.courseOrder | dump | safe }}

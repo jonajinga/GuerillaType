@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>Courier</title>
+  <!-- GuerillaType rank 4 of 12, levels 9 to 10. Ink and paper follow the theme
+       (--ink, --paper); brass #A27A0C is the one fixed color. 24 box; reads at 16 and 48 px. -->
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .ink { fill: var(--ink-c); }
+    .ink-line { fill: none; stroke: var(--ink-c); stroke-width: 1.6; stroke-linecap: round; }
+    .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <path class="ink" d="M12,5.15 L21,10.35 L21,13.45 L12,8.25 L3,13.45 L3,10.35 Z"/><rect class="brass" x="3" y="15.65" width="18" height="3.2" rx="0.6"/>
+</svg>

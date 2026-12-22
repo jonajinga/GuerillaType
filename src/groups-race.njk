@@ -1,0 +1,55 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Camp race",
+  description: "One text for the people in a camp, typed once each within a day. Only the camp sees it.",
+  pageSlug: "groups-race",
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/race/" : false),
+  },
+}
+---
+{#- A group race (release 41e; plans/boards.md, "Release 41e, a group
+    race"). Reached from each group's Group race row on Groups since
+    release 76 (M.4), so it is an item of Groups and has the one link
+    back to it, the breadcrumb (partials/nav/breadcrumbs.njk), as
+    Reading together has; it has no menu row. One group of rows for each group
+    you are in: its race, open or the latest, with each member's speed
+    once you may see it, fastest first; Type the race while it is open
+    and you have not typed it; and, for the group's maker when no race
+    is open, Start a race. The site picks 25 common words, as for a
+    duel, and each member types them once within a day on the practice
+    page (/practice/?grouprace=<id>, pages/duel-run.js). Built only with
+    accounts, asked for only signed in, and wired by
+    pages/group-race-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="groups-race">
+  {{ you.itemTitle("Camp race", "race-help", "How a camp race works", "camp-races-brackets-and-relays") }}
+
+  {{ you.signedOut("A camp race is between accounts, so the site knows who typed what.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div id="race-list" aria-busy="true"></div>
+
+    {#- In no group: the way to make one. -#}
+    <div class="glist__group" id="race-none" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" href="/camps/">
+          <span class="glist__label">Camps</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+      <p class="glist__footnote">You are in no camp. Make one on Camps.</p>
+    </div>
+
+    <p class="glist__footnote" id="race-status" role="status" hidden></p>
+  </div>
+
+  {{ you.help("race-help", "How a camp race works", [
+    ["Starting", "The person who made a camp starts a race on 25 common words."],
+    ["Typing", "Each member types it once, to the end, within a day."],
+    ["Speeds", "You see the others' speeds once you've typed it, and everyone's when the day is over."],
+    ["Private", "Only the people in the camp see the race."]
+  ], "", "camp-races-brackets-and-relays") }}
+</div>

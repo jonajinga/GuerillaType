@@ -1,0 +1,157 @@
+{# ═══════════════════════════ Typing test ═══════════════════════════ #}
+{#- Rows of a name and a value (plans/quiet.md, decision 3; the board's
+    Typing test page is the model), written with the row macros
+    (partials/settings/row.njk). Most-used first; the rows few people
+    change sit one level down, in sub-pages that open from a row:
+    Modifiers (the picker, partials/settings/modifiers.njk), Restart,
+    Letter training, Minimums, and the rest of Mistakes. Every hint has
+    left the page for the guide (partials/guide/test-behavior.md), which
+    the page's information button, beside its title, opens. -#}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="typing-test" aria-labelledby="typing-test-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="typing-test-title" tabindex="-1">{{ settingsCopy.title("typing-test") | safe }}</h2>
+</header>
+
+  {{ row.group("words") }}
+    {# Auto-populated from the wordlists registry so every list
+       registered in src/_data/wordlists.js shows up here without
+       a second source-of-truth. #}
+    {% call row.select("set-language") %}
+          {% for g in wordlistGroups %}
+          <optgroup label="{{ g }}">
+            {% for w in wordlists %}{% if w.group == g %}
+            <option value="{{ w.id }}"{% if w.flavor %} title="{{ w.name }}: {{ w.flavor }}"{% endif %}>{{ w.name }}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
+          {% endfor %}
+    {% endcall %}
+    {# British spelling (plans/options.md, sections 6 and 12): the map is
+       src/data/spelling/en-gb.json, from VarCon (THIRD-PARTY-NOTICES.md). #}
+    {{ row.toggle("pref-britishSpelling") }}
+    {{ row.opens("modifiers-open", { label: "Modifiers", value: "modifiers-now", sub: "modifiers" }) }}
+    {{ row.opens("restart-open", { label: "Restart", value: "restart-now", sub: "restart-page" }) }}
+    {{ row.opens("letters-open", { label: "Letter training", sub: "letters-page" }) }}
+  {{ row.endgroup("words") }}
+
+  {#- The level follows the rules in the three groups under it, and
+      choosing one sets them (pages/settings-typing.js), as Test rules
+      beside a test does. -#}
+  {{ row.group("test-level") }}
+    {{ row.select("pref-ruleLevel", { selected: "standard" }) }}
+  {{ row.endgroup("test-level") }}
+
+  {{ row.group("assists") }}
+    {{ row.toggle("pref-forgiveErrors") }}
+    {{ row.toggle("pref-spaceSkipsWords") }}
+    {{ row.toggle("pref-ignoreCapitalization") }}
+    {{ row.toggle("pref-skipPunctuation") }}
+    {{ row.toggle("pref-lazyMode") }}
+  {{ row.endgroup("assists") }}
+
+  {{ row.group("difficulty") }}
+    {{ row.select("pref-difficulty", { selected: "normal" }) }}
+    {# The input extras (plans/options.md, sections 6 and 12;
+       engine/typing-engine.js). #}
+    {{ row.toggle("pref-oppositeShift") }}
+    {{ row.opens("minimums-open", { label: "Minimums", value: "minimums-now", sub: "minimums" }) }}
+  {{ row.endgroup("difficulty") }}
+
+  {#- id="test-behaviour": the old Test behavior card's address, which
+      the guide and older links use. The two hidden boxes in the first
+      row are the controls that did what Stop on error set to Each
+      letter does ("Stop cursor on error", "Allow forward typing past
+      errors"): one control now, and their ids kept as aliases, which
+      settings-boot.js keeps in step with the list (decision 2). -#}
+  {{ row.group("test-behaviour") }}
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="pref-stopOnErrorMode">{{ settingsCopy.label("pref-stopOnErrorMode") | safe }}</label>
+      <select id="pref-stopOnErrorMode">
+        {{ settingsCopy.options("pref-stopOnErrorMode", "off", 8) | safe }}
+      </select>
+      <input type="checkbox" id="pref-stopOnError" data-alias-of="pref-stopOnErrorMode" hidden>
+      <input type="checkbox" id="set-freedom" data-alias-of="pref-stopOnErrorMode" hidden>
+    </div>
+    {{ row.select("pref-deleteOnError", { selected: "off" }) }}
+    {{ row.select("pref-indicateTypos", { selected: "below" }) }}
+    {{ row.opens("mistakes-more-open", { label: "Advanced", sub: "mistakes-more" }) }}
+  {{ row.endgroup("test-behaviour") }}
+
+  {#- ───────── one level down ───────── -#}
+  {% set modifiersInTypingTest = true %}
+  {% include "partials/settings/modifiers.njk" %}
+  {% set modifiersInTypingTest = false %}
+
+  {{ row.subpage("mistakes-more", "Mistakes") }}
+    {{ row.group("mistakes-advanced") }}
+      {{ row.toggle("pref-blindMode") }}
+      {{ row.select("pref-confidenceMode", { selected: "off" }) }}
+      {{ row.toggle("pref-strictSpace") }}
+      {# The input settings added on 9 November 2026 (
+         engine/typing-engine.js). Each default is the test as it was. #}
+      {{ row.toggle("pref-ignoreLeadSpace") }}
+      {{ row.toggle("pref-lockCorrectWords") }}
+      {{ row.toggle("pref-quickEnd", { checked: true }) }}
+      {{ row.toggle("pref-hideExtraLetters") }}
+    {{ row.endgroup("mistakes-advanced") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("minimums", "Minimums") }}
+    {{ row.group("fail-minimums") }}
+      {{ row.number("pref-minWpm", { min: 0, max: 400, step: 1, placeholder: "off" }) }}
+      {{ row.number("pref-minAcc", { min: 0, max: 100, step: 1, placeholder: "off" }) }}
+      {{ row.number("pref-minBurst", { min: 0, max: 400, step: 1, placeholder: "off" }) }}
+      {{ row.select("pref-minBurstMode", { selected: "fixed" }) }}
+    {{ row.endgroup("fail-minimums") }}
+    {# Where difficulty and the minimums apply besides tests (the owner's
+       decision of 2 November 2026; engine/test-rules.js, RULE_GROUPS).
+       One switch per kind of practice. The hidden input holds the row's
+       value as one list ("lessons drills"), so the changed marker and
+       Reset treat the row as one setting; settings-boot.js keeps it and
+       the boxes in step. #}
+    {{ row.group("fail-rules-practice") }}
+      {% call row.custom("pref-failRulesAlso", { plain: true, block: true, row: 'id="fail-rules-also"' }) %}
+        <input type="hidden" id="pref-failRulesAlso" value="">
+        <span class="settings-checks__list" role="group" aria-labelledby="pref-failRulesAlso-name">
+          {%- for g in ruleGroups %}
+          <label class="settings-check"><span class="settings-check__name">{{ g.label }}</span><span class="toggle"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span class="toggle__track"></span></span></label>
+          {%- endfor %}
+        </span>
+      {% endcall %}
+    {{ row.endgroup("fail-rules-practice") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("restart-page", "Restart") }}
+    {{ row.group("restart") }}
+      {{ row.select("pref-quickRestart", { selected: "off" }) }}
+      {{ row.select("pref-paragraphRestart", { selected: "tab" }) }}
+      {{ row.toggle("pref-repeatQuotes") }}
+    {{ row.endgroup("restart") }}
+  {{ row.endsubpage() }}
+
+  {#- Letter practice (engine/letters.js; pages/settings-letters.js): the
+      target every unlocked letter must reach, and the progress of the
+      word list's language on the layout chosen under Keyboard. -#}
+  {{ row.subpage("letters-page", "Letter training") }}
+    {{ row.group("letters") }}
+      {{ row.number("pref-lettersWpm", { min: 10, max: 150, step: 1, value: 25, speed: true }) }}
+      {{ row.select("pref-lettersAcc", { selected: "95" }) }}
+      {{ row.select("pref-lettersSeconds", { selected: "45" }) }}
+    {{ row.endgroup("letters") }}
+    {#- The stages after the letters (release 32): one grouped list of
+        switches, labels only; the guide says what each adds. -#}
+    {{ row.group("letters-stages") }}
+      {{ row.toggle("pref-lettersCapitals", { checked: true }) }}
+      {{ row.toggle("pref-lettersPunctuation", { checked: true }) }}
+      {{ row.toggle("pref-lettersNumbers", { checked: true }) }}
+      {{ row.toggle("pref-lettersSymbols", { checked: true }) }}
+    {{ row.endgroup("letters-stages") }}
+    <div class="settings__group settings-group glist__group" id="letters-progress">
+      <div class="glist__rows">
+        {{ row.action("letters-unlock-all", { label: "Unlock every letter", row: 'id="letters-progress-row"' }) }}
+        {{ row.action("letters-reset", { label: "Reset letter progress" }) }}
+      </div>
+      <p class="glist__footnote settings-group__note settings-letters__status" id="letters-status" role="status">Your letter progress shows here.</p>
+    </div>
+  {{ row.endsubpage() }}
+</section>

@@ -1,0 +1,773 @@
+---
+layout: layouts/base.njk
+preloadModules: stats
+title: "Stats"
+description: "Your progress: your speed over time, a calendar of the days you practiced, the keys that slow you down, and your achievements."
+---
+{% import "partials/apple.njk" as apple %}
+{#- Stats (plans/quiet.md, T1 to T7): a summary of about one phone screen,
+    and six reports one level down. One page, one report shown at a time:
+    the address names it (/stats/#progress), and an address that names
+    anything inside a report (/stats/#mode-bests, /stats/#achievements-grid)
+    opens that report and goes to the part, so every older link lands.
+    stats/views.js does the showing, on the page and when Stats is open
+    over another page (panels.js); the short script under the markup does
+    it once before the first paint.
+
+    A report that is not shown is still laid out, out of sight
+    (stats-summary.css, [data-off]), so each chart is drawn once at the
+    width it will be seen at.
+
+    The list of reports is one <nav>: under the summary on a phone, a
+    sidebar from 1024 px (T6).
+
+    A row of figures: a label, an optional second line, and the value at
+    the right, filled by pages/stats-boot.js through its data attribute. -#}
+{%- macro fig(label, attr, key, init, sub, subInit) -%}
+<div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
+{%- endmacro -%}
+{%- macro head(id, title, guide, about, extra, lead) -%}
+<div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="{{ guide | guideHref }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
+{%- endmacro -%}
+{%- macro top(id, title) -%}
+<header class="page-title stats-view__head">
+  <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
+  <h2 class="page-title__heading" id="{{ id }}" tabindex="-1">{{ title }}</h2>
+</header>
+{%- endmacro -%}
+{%- macro topi(id, title, guide, about) -%}
+<header class="page-title stats-view__head">
+  <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
+  <h2 class="page-title__heading" id="{{ id }}" tabindex="-1">{{ title }}</h2>
+  <div class="page-title__actions"><a class="info-btn" href="{{ guide | guideHref }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a></div>
+</header>
+{%- endmacro -%}
+{#- A report's own time range (T5, S9): the summary's four choices,
+    named for what they hold, so a rolling 30 days is never called a
+    month (release 242). Under it, the note a range carries when it
+    reaches past the runs kept (stats/kept-range.js). -#}
+{%- macro range(report, name, on) -%}
+<div class="seg seg--full stats-range" data-report-range="{{ report }}" role="group" aria-label="Time range of {{ name }}">
+  {%- for r in [["7", "7 days"], ["30", "30 days"], ["365", "12 months"], ["all", "All time"]] %}
+  <button type="button" class="seg__opt" data-range="{{ r[0] }}" aria-pressed="{{ "true" if r[0] == on else "false" }}">{{ r[1] }}</button>
+  {%- endfor %}
+</div>
+<p class="stats-section__note stats-cap" data-cap-note="{{ report }}" hidden></p>
+{%- endmacro -%}
+{#- The reports, in three groups (S1). A report marked hidden has its
+    row shown by its own script once it has something to show: Training
+    (release 40, P8) once there is a Training lesson. A report marked
+    accounts is only in the build with accounts: People like you
+    (release 61) draws its groups from the account service. -#}
+{%- set groups = [
+  { title: "Speed and progress", reports: [
+    { id: "progress", label: "Progress" },
+    { id: "endurance-report", label: "Endurance", hidden: true },
+    { id: "training-report", label: "Training", hidden: true },
+    { id: "habits", label: "Habits" },
+    { id: "by-kind", label: "By kind of typing" },
+    { id: "people-like-you", label: "People like you", accounts: true }
+  ] },
+  { title: "Keys and errors", reports: [
+    { id: "keys-and-fingers", label: "Keys and fingers" },
+    { id: "errors", label: "Errors" },
+    { id: "letters-and-words", label: "Letters and words" }
+  ] },
+  { title: "Records", reports: [
+    { id: "runs-and-bests", label: "Runs and bests" },
+    { id: "library-stats", label: "Library" },
+    { id: "by-work", label: "By work", hidden: true },
+    { id: "games", label: "Games", hidden: true },
+    { id: "achievements", label: "Achievements" }
+  ] }
+] -%}
+{#- Before anything of Stats is drawn: somebody with no runs gets the one
+    line and the one button. It runs ahead of the markup, so a browser
+    that paints part of the page early never paints the summary first
+    (the page moved as it loaded, check-alignment). Somebody with runs
+    gets html[data-stats-drawing] until pages/stats-boot.js has drawn the
+    report shown (release 395): its heading shows at once, and what its
+    figures and charts fill in appears in place, without first showing
+    zeros that then move the page; five seconds at most, should the
+    script never come. -#}
+<script>(function(){try{var main=document.getElementById("main")||document.body;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null;for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];if(!(p&&p.lifetime&&p.lifetime.sessions>0))main.classList.add("stats-empty-mode");else{var r=document.documentElement;r.setAttribute("data-stats-drawing","");setTimeout(function(){r.removeAttribute("data-stats-drawing")},5000);}}catch(e){}})();</script>
+<div class="stats-app" id="stats-main" data-stats data-view="summary">
+
+{# Print-only cover page. Hidden in normal layout via .print-only;
+   shown by the @media print rule in print.css, which also prints every
+   report, one after another. #}
+<section class="stats-print-cover print-only" aria-hidden="true">
+  <img class="stats-print-cover__mark" src="/assets/img/icon-192.png" alt="" width="120" height="120">
+  <p class="stats-print-cover__brand">{{ site.title }}</p>
+  <p class="stats-print-cover__tagline">{{ site.tagline }}</p>
+  <hr class="stats-print-cover__rule">
+  <p class="stats-print-cover__report-eyebrow">Report</p>
+  <p class="stats-print-cover__report-title">Typing statistics</p>
+  <p class="stats-print-cover__date" id="stats-print-date"></p>
+  <p class="stats-print-cover__profile" id="stats-print-profile"></p>
+  <p class="stats-print-cover__url">{{ site.url }}</p>
+</section>
+
+<nav class="stats-nav" id="stats-nav" aria-label="Stats reports">
+  <h2 class="stats-nav__title" id="reports-title">Reports</h2>
+  <div class="glist">
+    <ul class="glist__rows stats-nav__summary">
+      <li><a class="glist__row" href="#summary" aria-current="page"><span class="glist__label">Summary</span></a></li>
+    </ul>
+    {%- for g in groups %}
+    <section class="glist__group" aria-labelledby="reports-{{ loop.index }}">
+      <h3 class="glist__title" id="reports-{{ loop.index }}">{{ g.title }}</h3>
+      <ul class="glist__rows">
+        {%- for r in g.reports %}{% if not r.accounts or site.accounts.enabled %}
+        <li{% if r.hidden %} hidden data-report-row="{{ r.id }}"{% endif %}><a class="glist__row" href="#{{ r.id }}"><span class="glist__label">{{ r.label }}</span><span class="glist__value" data-preview="{{ r.id }}"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+    <div class="glist__rows">
+      <button type="button" class="glist__row" id="stats-print" onclick="window.print()"><span class="glist__icon">{% inlineSvg "printer" %}</span><span class="glist__label">Print stats</span></button>
+      {#- A private progress link (release 73): beside Print stats, the
+          other way to show your stats to someone. Only in the build with
+          accounts, since the account service keeps the link. -#}
+      {%- if site.accounts.enabled %}
+      <a class="glist__row" id="stats-progress-link" href="/you/progress-link/"><span class="glist__icon">{% inlineSvg "share-2" %}</span><span class="glist__label">Share my progress</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
+    </div>
+  </div>
+</nav>
+
+<div class="stats-views">
+
+{# ───────────── The summary (T1; the Apple way, phase 4) ─────────────
+   plans/apple-sitewide.md, phase 4: the heading large, the switch of
+   four periods, four large numbers on soft cards, one chart, and the
+   keys to work on. The reports stand under it as plain links (.stats-nav,
+   on a phone), or beside it as the sidebar (from 1024 px). #}
+<section class="stats-view" id="summary" data-stats-view aria-labelledby="stats-title">
+  <header class="page-title ap-title stats-view__head">
+    {#- Your picture beside the heading (23 November 2026; plans/
+        boards.md, "Your picture, front and center"): 40 px, drawn before
+        the first paint by the header's early script, as every
+        [data-you-nav] is (partials/nav/you-early.njk), and kept by
+        social/you-button.js; your rank's patch is added by
+        stats/you-picture.js. With None chosen and no codename there is
+        nothing to show, and html[data-you] is not set, so it is not
+        drawn at all. -#}
+    <h1 class="page-title__heading stats-title" id="stats-title" tabindex="-1"><span class="stats-you" aria-hidden="true"><span class="you-disc" data-you-nav></span><span class="stats-you__patch" data-stats-you-patch></span></span>Your stats</h1>
+    {#- The early script ran before this heading was parsed: the header's
+        drawing is copied in now, before the first paint, with its own
+        clip. -#}
+    <script>{% minscript %}
+(function () { try { var d = document.querySelector("#stats-title [data-you-nav]"), h = document.querySelector("#site-header [data-you-nav]"); if (!d || !h) return; ["style", "data-pic", "data-tone"].forEach(function (a) { if (h.hasAttribute(a)) d.setAttribute(a, h.getAttribute(a)); }); d.innerHTML = h.innerHTML.replace(/pic-clip-you-[\w-]+/g, "pic-clip-you-stats"); } catch (e) {} })();
+{% endminscript %}</script>
+    <div class="page-title__actions"><a class="info-btn" href="/guide/stats/" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
+  </header>
+
+  {# With no runs yet: one line and one button. The short script above
+     the markup shows it before the first paint. #}
+  {{ apple.empty("Type your first test and your stats will appear here.", "Start a 30-second test", { cls: "stats-first", href: "/practice/?mode=time&duration=30", btnCls: "stats-cta" }) }}
+
+  <div class="stats-sum">
+    {#- 7 days is today and the six days before it, 30 days and 12 months
+        the same back by 30 and 365 days (stats/kept-range.js). -#}
+    {{ apple.seg("Time range of the summary", [["7", "7 days"], ["30", "30 days"], ["365", "12 months"], ["all", "All time"]], "30", "range", { id: "stats-range", cls: "stats-sum__range" }) }}
+    {% call apple.tiles({ cls: "stats-tiles" }) %}
+      {{ apple.tile("Average speed", '<span data-sum="speed">0</span> <span class="ap-tile__unit" data-speed-unit>wpm</span>', "", '<span data-sum="speedChange">&nbsp;</span>') }}
+      {{ apple.tile("Accuracy", '<span data-sum="acc">None yet</span>', "", '<span data-sum="accChange">&nbsp;</span>') }}
+      {{ apple.tile("Time typed", '<span data-sum="time">None yet</span>', "", '<span data-sum="runs">&nbsp;</span>') }}
+      {{ apple.tile("Streak", '<span data-tile="streak">0 days</span>', "", '<span data-sum="longest">&nbsp;</span>') }}
+    {% endcall %}
+    <section class="stats-sum__chart" aria-labelledby="summary-chart-title">
+      <h2 class="stats-sum__chart-title" id="summary-chart-title" data-sum="chartTitle">Speed by day</h2>
+      <div class="stats-chart"><svg id="summary-svg" role="img" aria-label="Your average speed over the time chosen"></svg></div>
+    </section>
+    <div class="stats-next">
+      <a class="stats-next__row" href="/coach/"><span class="stats-next__label">Work on next</span><span class="stats-next__keys" data-sum="keys"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+      <a class="btn btn--block stats-next__go" href="/practice/?mode=adaptive">Practice these keys</a>
+    </div>
+  </div>
+</section>
+
+{# ───────────── Progress ───────────── #}
+<section class="stats-view stats-category" id="progress" data-stats-view data-off aria-labelledby="progress-title">
+  {{ top("progress-title", "Progress") }}
+
+  {# Speed: your measured speed (release 256; stats/measured-view.js),
+     the default, or All runs: by run (the last runs, stats/viz-trend-d3.js)
+     or by day, week or month (stats/now-view.js). The older parts keep
+     their ids. #}
+  <section class="stats-section" id="trend">
+    {{ head("speed-trend", "Speed", "speed-trend-in-stats", "the speed charts", '<span class="stats-section__note" id="speed-note"></span>') }}
+    <div class="seg seg--full" id="speed-kind" role="group" aria-label="Speed shown" hidden>
+      <button type="button" class="seg__opt" data-kind="measured" aria-pressed="true">Measured</button>
+      <button type="button" class="seg__opt" data-kind="runs" aria-pressed="false">All runs</button>
+    </div>
+    <div id="speed-measured">
+      <div class="stats-chart stats-progress"><svg id="measured-svg" role="img" aria-label="Your measured speed each day, with a band"></svg></div>
+      <p class="stats-section__lede" id="measured-line" hidden></p>
+      <div class="stats-progress__foot">
+        <span class="stats-key"><span class="stats-key__band" aria-hidden="true"></span>How sure the line is</span>
+        <details class="stats-progress__table">
+          <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+          <table class="stats-table"><thead><tr><th scope="col">Day</th><th scope="col">Measured speed</th></tr></thead><tbody id="measured-rows"></tbody></table>
+        </details>
+      </div>
+    </div>
+    <div id="speed-runs" hidden>
+    <div class="seg seg--full" id="speed-by" role="group" aria-label="Speed by">
+      <button type="button" class="seg__opt" data-unit="run" aria-pressed="false">Run</button>
+      <button type="button" class="seg__opt" data-unit="day" aria-pressed="false">Day</button>
+      <button type="button" class="seg__opt" data-unit="week" aria-pressed="true">Week</button>
+      <button type="button" class="seg__opt" data-unit="month" aria-pressed="false">Month</button>
+    </div>
+    {#- By run (release 255): the chart is one picture whose name gives
+        the range, and a table under it, out of sight, gives each run, so
+        a screen reader reads the values the dots hold. -#}
+    <div id="speed-run" hidden>
+      <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" role="img" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
+      <p class="stats-section__note" id="trend-note"></p>
+      <table class="visually-hidden"><caption>Your speed in each of your last runs, oldest first, with the average of each seven</caption><thead><tr><th scope="col">Run</th><th scope="col">When</th><th scope="col">Speed</th><th scope="col">Average of seven</th><th scope="col">Accuracy</th><th scope="col">Mode</th></tr></thead><tbody id="trend-rows"></tbody></table>
+    </div>
+    <div id="progress-time">
+      <div class="stats-chart stats-progress"><svg id="progress-svg" role="img" aria-label="The average speed of your runs in each period"></svg></div>
+      <div class="stats-progress__foot">
+        <span class="stats-key"><span class="stats-key__ring" aria-hidden="true"></span>New personal best</span>
+        <details class="stats-progress__table">
+          <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+          <table class="stats-table"><thead><tr><th scope="col">Period</th><th scope="col">Runs</th><th scope="col">Speed</th><th scope="col">Accuracy</th><th scope="col">New best</th></tr></thead><tbody id="progress-rows"></tbody></table>
+        </details>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  {# Activity (T2): a month of days, each a 44 px target; a day opens its
+     runs (stats/viz-month.js). #}
+  <section class="stats-section" id="contribution">
+    {{ head("daily-activity", "Activity", "daily-activity-grid", "the activity calendar", '<span class="stats-section__note" id="contrib-summary"></span>') }}
+    <div class="month" id="contrib-month"></div>
+    <div id="contrib-detail" class="contrib-detail" hidden>
+      <div class="contrib-detail__head">
+        <h4 class="contrib-detail__title" id="contrib-detail-title"></h4>
+        <button type="button" class="btn btn--small" id="contrib-detail-close">Close</button>
+      </div>
+      <p class="contrib-detail__sum muted" id="contrib-detail-sum"></p>
+      <svg id="contrib-day-svg" class="contrib__svg" role="img" aria-label="The day by hour"></svg>
+      <ul class="contrib-detail__sessions" id="contrib-detail-sessions"></ul>
+    </div>
+  </section>
+
+  <section class="stats-section" id="goal-today">
+    {{ head("daily-goal-today", "Daily goal") }}
+    <p class="tt-goal stats-goal" id="stats-goal" hidden><span class="tt-goal__text" data-goal-text></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
+    <div class="glist" id="stats-goal-off"><div class="glist__rows"><a class="glist__row" href="/settings/#daily-goal"><span class="glist__label">Set a daily goal</span><span class="glist__value">None</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a></div></div>
+  </section>
+
+  {# This month (stats/now-view.js): against last month, and, when
+     Settings asks for it, a few sentences in plain words. #}
+  <section class="stats-section" id="now">
+    {{ head("now-title", "This month", "this-month", "this month's figures") }}
+    <div class="stats-now__words" id="now-words" hidden></div>
+    <div class="glist"><div class="glist__rows" id="now-tiles">
+      {{ fig("Average speed", "now", "wpm", "None yet", "wpmSub", "&nbsp;") }}
+      {{ fig("Average accuracy", "now", "acc", "None yet", "accSub", "&nbsp;") }}
+      {{ fig("Time typed", "now", "hours", "None yet", "hoursSub", "&nbsp;") }}
+      {{ fig("Words typed", "now", "words", "0", "wordsSub", "&nbsp;") }}
+      {{ fig("Days practiced", "now", "days", "0", "daysSub", "&nbsp;") }}
+    </div></div>
+  </section>
+
+  {# Accuracy that means something (stats/accuracy-view.js). #}
+  <section class="stats-section" id="accuracy">
+    {{ head("accuracy-title", "Accuracy", "accuracy-in-stats", "the accuracy figures", '<span class="stats-section__note" id="accuracy-note"></span>') }}
+    <div class="glist"><div class="glist__rows" id="accuracy-tiles">
+      {{ fig("Average accuracy", "acc", "average", "None yet", "averageSub", "") }}
+      {{ fig("Clean runs", "acc", "clean", "None yet") }}
+      {{ fig("Errors per 1,000 keys", "acc", "errors", "None yet", "errorsSub", "") }}
+      {{ fig("Accuracy at speed", "acc", "fast", "None yet", "fastSub", "") }}
+      {{ fig("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
+    </div></div>
+  </section>
+
+  {# Level and measured speed (engine/skill.js; T7). Filled by stats/skill-view.js;
+     hidden until there is a run. #}
+  <section class="stats-section" id="level" hidden>
+    {{ head("level-and-xp", "Level and measured speed", "xp-and-levels", "levels and measured speed") }}
+    {#- Your rank (plans/guerrilla-theme.md, items 1 and 2), from the same
+        level, large, with where the next one begins. -#}
+    {% include "partials/you/rank.njk" %}
+    <div class="stats-level">
+      <span class="stats-level__label">Level</span>
+      <span class="stats-level__value" data-xp="level">1</span>
+      <span class="stats-level__body">
+        <span class="stats-level__line" data-xp="line"></span>
+        <span data-xp="meter"></span>
+        <span class="stats-level__sub" data-xp="sub"></span>
+      </span>
+    </div>
+    <div class="stats-level__detail" data-xp="detail"></div>
+  </section>
+
+  {# This month's goal and the year's three ladders (engine/periodic.js),
+     the same as on the challenges page. #}
+  <section class="stats-section" id="this-year">
+    {{ head("this-year-title", "This year", "this-year-in-stats", "the month's goal and the year's ladders") }}
+    <div class="glist"><div class="glist__rows" id="this-year-tiles">
+      <div class="glist__row"><span class="glist__label"><span data-year="monthGoal">{{ periodic.month.text }}</span><span class="glist__sub" data-tip-sub data-year="monthSub">{{ periodic.month.ends }}</span></span><span class="glist__value" data-year="month">0</span></div>
+      {{ fig("Words this year", "year", "words", "0", "wordsSub", "") }}
+      {{ fig("Hours this year", "year", "hours", "0", "hoursSub", "") }}
+      {{ fig("Days practiced this year", "year", "days", "0", "daysSub", "") }}
+    </div></div>
+  </section>
+
+  {# The mission log (release 223; plans/missions.md, M1, item 4): the
+     missions done each month, the longest run of daily missions and the
+     campaigns finished, from the same count as the coins (engine/depot.js,
+     missionLog), all time. A record, not a pressure: no goal, no streak
+     to keep. stats/mission-log-view.js fills it. #}
+  <section class="stats-section" id="mission-log">
+    {{ head("mission-log-title", "Missions", "missions", "missions") }}
+    <div class="glist"><div class="glist__rows" id="mission-log-tiles">
+      {{ fig("Completed", "mlog", "total", "0") }}
+      {{ fig("Longest daily run", "mlog", "longest", "None") }}
+      {{ fig("Campaigns finished", "mlog", "campaigns", "0") }}
+    </div></div>
+    <div class="glist" id="mission-log-months-box" hidden><section class="glist__group" aria-labelledby="mission-log-months-h"><h4 class="glist__title" id="mission-log-months-h">By month</h4><ul class="glist__rows" id="mission-log-months" role="list"></ul></section></div>
+  </section>
+
+  {# Service (release 311; engine/service.js): the effort count, apart
+     from ranks and levels. A point for each second of active typing, a
+     point off for each percent of accuracy under 100, nothing under 85%.
+     Your weeks, your last run in plain words, and the next milestone.
+     stats/service-view.js fills it from the profile, in both builds. #}
+  <section class="stats-section" id="service-points">
+    {#- The logbook beside the heading is a picture; the word stays (release 344). -#}
+    {{ head("service-title", "Service", "service", "Service", "", depotArt.logbook(20)) }}
+    <div class="glist"><div class="glist__rows" id="service-tiles">
+      {{ fig("This week", "svc", "week", "0 service points", "weekSub", "") }}
+      {{ fig("Last week", "svc", "last", "0 service points") }}
+      {{ fig("All time", "svc", "all", "0 service points", "allSub", "") }}
+      {{ fig("Your last run", "svc", "run", "None yet", "runSub", "") }}
+      {#- The board itself, with accounts: its page is reached from here
+          and from Change board on the leaderboards. -#}
+      {%- if site.accounts.enabled %}
+      <a class="glist__row" id="service-board-link" href="/leaderboards/service/"><span class="glist__label">Service board</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
+    </div></div>
+    <p class="tt-goal stats-goal" id="service-next"><span class="tt-goal__text" data-svc-next></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
+  </section>
+
+  {#- Lessons (release 255, C4): one row a lesson, most recent first,
+      with its latest result, its best, whether it is passed, and an
+      arrow for the way its speed is going (stats/viz-lesson-trends.js).
+      "lesson-trends-svg" was the chart's id, and leads here. -#}
+  <section class="stats-section" id="lesson-trends" data-alias="lesson-trends-svg">
+    {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lessons") }}
+    <p class="stats-section__note" id="lesson-trends-empty"></p>
+    <div class="glist" id="lesson-trends-box" hidden><ul class="glist__rows lesson-rows" id="lesson-trends-list"></ul></div>
+    <details class="stats-progress__table" id="lesson-trends-table" hidden>
+      <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+      <table class="stats-table"><thead><tr><th scope="col">Lesson</th><th scope="col">Runs</th><th scope="col">Latest</th><th scope="col">Best</th><th scope="col">Passed</th><th scope="col">Trend</th></tr></thead><tbody id="lesson-trends-rows"></tbody></table>
+    </details>
+  </section>
+</section>
+
+{# ───────────── Endurance (release 33, E7 to E9; stats/endurance-view.js) ─────────────
+   The best speed held for each of six lengths, as one curve, each point
+   a record of its own; then the long runs, each opening its page
+   (/long-run/). Its own range (release 30's), all time at first. #}
+<section class="stats-view stats-category" id="endurance-report" data-stats-view data-off aria-labelledby="endurance-report-title">
+  {{ topi("endurance-report-title", "Endurance", "endurance-report-in-stats", "Endurance in Stats") }}
+  {{ range("endurance-report", "Endurance", "all") }}
+  <section class="stats-section" id="speed-by-length">
+    {{ head("speed-by-length-title", "Speed by length") }}
+    <div class="stats-chart stats-endurance__chart" aria-hidden="true"><svg id="endurance-curve-svg"></svg></div>
+    <div class="glist"><ul class="glist__rows" id="endurance-curve-rows"></ul></div>
+  </section>
+  <section class="stats-section" id="long-runs">
+    {{ head("long-runs-title", "Long runs") }}
+    <p class="stats-section__note" id="endurance-runs-empty"></p>
+    <div class="glist"><ul class="glist__rows" id="endurance-runs"></ul></div>
+    <p class="stats-section__note" id="endurance-runs-note" hidden></p>
+  </section>
+</section>
+
+{# ───────────── Training (release 40, P8; stats/training-view.js) ─────────────
+   Training's letters: how many are unlocked and the focus, then each
+   day's confidence, for all the letters or one of the three weakest,
+   with a table for a screen reader. Its own range, 30 days at first.
+   Its row in the list shows once there is a Training lesson. #}
+<section class="stats-view stats-category" id="training-report" data-stats-view data-off aria-labelledby="training-report-title">
+  {{ topi("training-report-title", "Training", "training-report-in-stats", "Training in Stats") }}
+  {{ range("training-report", "Training", "30") }}
+  <p class="stats-section__lede" id="training-line"></p>
+  <section class="stats-section" id="training-confidence">
+    {{ head("training-confidence-title", "Confidence over the days") }}
+    <div class="seg seg--full" id="training-letter" role="group" aria-label="Whose confidence" hidden></div>
+    <div class="stats-chart stats-training__chart" aria-hidden="true"><svg id="training-svg"></svg></div>
+    <table class="visually-hidden"><caption id="training-caption">The average confidence of your letters, each day you had a lesson</caption><thead><tr><th scope="col">Day</th><th scope="col">Confidence</th></tr></thead><tbody id="training-rows"></tbody></table>
+  </section>
+</section>
+
+{% if site.accounts.enabled -%}
+{# ───────────── People like you (release 61; stats/people-view.js) ─────────────
+   How typists who started at a speed went on over their first five
+   weeks: the middle speed of each group, however small, from the
+   account service, worked out once a day. Your own line is drawn here
+   from this browser's profile, dashed, and is never sent. A band nobody
+   began in says so and draws nothing (61.5). Only in the build with
+   accounts. #}
+<section class="stats-view stats-category" id="people-like-you" data-stats-view data-off aria-labelledby="people-like-you-title">
+  {{ topi("people-like-you-title", "People like you", "people-like-you-in-stats", "People like you") }}
+  <p class="stats-section__lede" id="people-line" role="status">Loading the groups.</p>
+  <div class="stats-chart people__chart" id="people-chart" aria-hidden="true" hidden><svg id="people-svg"></svg></div>
+  <ul class="people__key" id="people-key" hidden>
+    <li><span class="people__swatch people__swatch--group" aria-hidden="true"></span>The group’s middle speed</li>
+    <li id="people-key-mine"><span class="people__swatch people__swatch--mine" aria-hidden="true"></span>Your speed</li>
+  </ul>
+  <table class="visually-hidden"><caption>The group’s middle speed, how many typists it is from, and yours, in each of the first five weeks</caption><thead><tr><th scope="col">Week</th><th scope="col">The group</th><th scope="col">Typists</th><th scope="col">You</th></tr></thead><tbody id="people-rows"></tbody></table>
+  <div class="glist people__picks">
+    <ul class="glist__rows">
+      <li><label class="glist__row"><span class="glist__label">Started at</span><select id="people-band"></select></label></li>
+      <li><label class="glist__row"><span class="glist__label">Show my line</span><span class="switch"><input type="checkbox" id="people-mine" checked><span class="switch__track"></span></span></label></li>
+    </ul>
+  </div>
+</section>
+{%- endif %}
+
+{# ───────────── Habits (S4, S5; stats/reports-paint.js) ─────────────
+   When you type and how fast, by the browser's own clock: speed by
+   hour, then by day, then through a sitting. Each chart is a table for
+   a screen reader. #}
+<section class="stats-view stats-category" id="habits" data-stats-view data-off aria-labelledby="habits-title">
+  {{ topi("habits-title", "Habits", "habits-in-stats", "Habits") }}
+  {{ range("habits", "Habits", "30") }}
+  <p class="stats-report__empty" data-report-empty="habits" hidden>No runs in this time.</p>
+  <section class="stats-section" id="time-of-day">
+    {{ head("time-of-day-title", "Time of day") }}
+    <p class="stats-section__lede" id="habits-hour-line"></p>
+    <div class="stats-bars" aria-hidden="true"><svg id="habits-hours-svg"></svg></div>
+    <table class="visually-hidden"><caption>Your runs and average speed by hour</caption><thead><tr><th scope="col">Hour</th><th scope="col">Runs</th><th scope="col">Speed</th></tr></thead><tbody id="habits-hours-rows"></tbody></table>
+  </section>
+  <section class="stats-section" id="day-of-week">
+    {{ head("day-of-week-title", "Day of the week") }}
+    <p class="stats-section__lede" id="habits-day-line"></p>
+    <div class="stats-bars" aria-hidden="true"><svg id="habits-days-svg"></svg></div>
+    <table class="visually-hidden"><caption>Your runs and average speed by day of the week</caption><thead><tr><th scope="col">Day</th><th scope="col">Runs</th><th scope="col">Speed</th></tr></thead><tbody id="habits-days-rows"></tbody></table>
+  </section>
+  <section class="stats-section" id="through-a-sitting">
+    {{ head("through-a-sitting-title", "Through a sitting") }}
+    <p class="stats-section__lede" id="habits-sitting-line"></p>
+    <div class="stats-chart stats-sitting" aria-hidden="true"><svg id="habits-sitting-svg"></svg></div>
+    <table class="visually-hidden"><caption>Your average speed at each run of a sitting</caption><thead><tr><th scope="col">Run</th><th scope="col">Sittings</th><th scope="col">Speed</th></tr></thead><tbody id="habits-sitting-rows"></tbody></table>
+  </section>
+</section>
+
+{# ───────────── By kind of typing (S6; stats/reports-paint.js) ─────────────
+   One choice above one list: by mode, by text, and, for someone who has
+   typed in more than one, by language and by layout. #}
+<section class="stats-view stats-category" id="by-kind" data-stats-view data-off aria-labelledby="by-kind-title">
+  {{ topi("by-kind-title", "By kind of typing", "by-kind-in-stats", "typing by kind") }}
+  {{ range("by-kind", "By kind of typing", "30") }}
+  <section class="stats-section" id="by-kind-section">
+    <div class="seg seg--full" id="by-kind-view" role="group" aria-label="Group your runs by">
+      <button type="button" class="seg__opt" data-kind-view="mode" aria-pressed="false">Mode</button>
+      <button type="button" class="seg__opt" data-kind-view="text" aria-pressed="true">Text</button>
+      <button type="button" class="seg__opt" data-kind-view="language" aria-pressed="false" hidden>Language</button>
+      <button type="button" class="seg__opt" data-kind-view="layout" aria-pressed="false" hidden>Layout</button>
+    </div>
+    <p class="stats-report__empty" data-report-empty="by-kind" hidden>No runs in this time.</p>
+    <div class="glist"><ul class="glist__rows" id="by-kind-list"></ul></div>
+    <p class="stats-section__note" id="by-kind-note"></p>
+  </section>
+</section>
+
+{# ───────────── Keys and fingers ───────────── #}
+<section class="stats-view stats-category" id="keys-and-fingers" data-stats-view data-off aria-labelledby="keys-and-fingers-title">
+  {{ top("keys-and-fingers-title", "Keys and fingers") }}
+
+  {#- The keyboard (release 255, C2): colored by speed, errors or
+      mastery (what Keys at a glance showed), each key a stop for the
+      arrow keys, with its figures in the card under it; the characters
+      table is its "Show as a table". The ids of Keys at a glance lead
+      here. -#}
+  <section class="stats-section" id="heatmap" data-alias="keys-at-a-glance keys-at-a-glance-title key-strip-host">
+    <div class="seg seg--full kb-toggle" role="group" aria-label="Color the keys by">
+      <button type="button" class="seg__opt kb-toggle__btn" data-metric="avgMs" aria-pressed="false">Speed</button>
+      <button type="button" class="seg__opt kb-toggle__btn" data-metric="errorRate" aria-pressed="true">Errors</button>
+      <button type="button" class="seg__opt kb-toggle__btn" data-metric="mastery" aria-pressed="false">Mastery</button>
+    </div>
+    {{ head("keyboard-heatmap", "Keyboard", "keyboard-heatmap-in-stats", "the keyboard", '<span class="seg kb-layer" id="kb-layer" role="group" aria-label="Keys shown"><button type="button" class="seg__opt" data-layer="abc" aria-pressed="true">abc</button><button type="button" class="seg__opt" data-layer="123" aria-pressed="false">123</button></span>') }}
+    <div class="kb"><svg id="kb-svg" role="group" aria-label="Keyboard"></svg></div>
+    <div class="kb-footer">
+      <div class="kb-legend" id="kb-legend"><span class="kb-legend__lbl">Fewer errors</span><span class="kb-legend__bar" aria-hidden="true"></span><span class="kb-legend__lbl">More errors</span></div>
+      <p class="kb-summary" id="kb-summary"></p>
+    </div>
+    <div class="kb-detail" id="kb-detail" hidden></div>
+    {#- "character-report" was its own section, under Letters and words;
+        its heading's id leads here too. -#}
+    <details class="stats-progress__table kb-table" id="character-report" data-alias="character-report-title">
+      <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
+      <div id="char-table-host"></div>
+    </details>
+  </section>
+
+  <section class="stats-section" id="slowest-keys">
+    {{ head("slowest-keys-title", "Slowest keys", "slowest-keys-in-stats", "the slowest keys", '<span class="stats-section__note" id="perkey-note"></span>') }}
+    <div id="perkey-list" class="slow-keys"></div>
+    <a class="btn btn--block slow-keys__go" href="/practice/?mode=adaptive">Practice these keys</a>
+  </section>
+
+  <section class="stats-section" id="per-finger-errors">
+    {{ head("per-finger-errors-title", "Fingers", "fingers-in-stats", "the fingers") }}
+    <p class="stats-section__lede" id="perfinger-summary"></p>
+    <div class="chart" aria-hidden="true"><svg id="perfinger-svg" class="chart__svg"></svg></div>
+    <table class="visually-hidden"><caption>Each finger's error rate, average key time and presses</caption><thead><tr><th scope="col">Finger</th><th scope="col">Error rate</th><th scope="col">Average key time</th><th scope="col">Presses</th></tr></thead><tbody id="perfinger-rows"></tbody></table>
+  </section>
+
+</section>
+
+{# ───────────── Errors (S3; stats/reports-paint.js) ─────────────
+   The six kinds of error, most first, each with its share and a bar; a
+   kind opens the mistakes it is made of. Counted only from runs that
+   kept their wrong keys (engine/error-kinds.js). #}
+<section class="stats-view stats-category" id="errors" data-stats-view data-off aria-labelledby="errors-title">
+  {{ topi("errors-title", "Errors", "errors-in-stats", "the kinds of error") }}
+  {{ range("errors", "Errors", "30") }}
+  <section class="stats-section" id="error-kinds">
+    <p class="stats-report__empty" data-report-empty="errors" hidden></p>
+    <div class="glist"><ul class="glist__rows stats-kinds" id="error-kinds-list"></ul></div>
+    <p class="stats-section__note" id="error-kinds-note"></p>
+    {#- Keys you mix up (release 260; engine/confusions.js): each pair
+        worth a drill starts one. -#}
+    <p class="mix-ups" id="mix-ups" hidden></p>
+  </section>
+  <section class="stats-section" id="early-and-late">
+    {{ head("early-and-late-title", "Early and late in a run") }}
+    <p class="stats-section__lede" id="error-halves-line"></p>
+    <div class="glist"><div class="glist__rows" id="error-halves">
+      {{ fig("First half", "halves", "early", "None yet") }}
+      {{ fig("Second half", "halves", "late", "None yet") }}
+      {{ fig("Speed, second half", "halves", "pace", "None yet", "paceSub", "") }}
+    </div></div>
+  </section>
+</section>
+
+{# ───────────── Letters and words ───────────── #}
+<section class="stats-view stats-category" id="letters-and-words" data-stats-view data-off aria-labelledby="letters-and-words-title">
+  {{ top("letters-and-words-title", "Letters and words") }}
+
+  <section class="stats-section" id="missed-words-section">
+    {{ head("missed-words", "Missed words", "missed-words-in-stats", "missed words", '<span class="stats-section__note" id="missed-words-summary"></span>') }}
+    {#- Missed or Slow (release 256): the words you mistype, or the words
+        you pause before (engine/slow-words.js), with the same Practice
+        and Clear. -#}
+    <div class="seg seg--full" id="word-list-kind" role="group" aria-label="Words shown" hidden>
+      <button type="button" class="seg__opt" data-words="missed" aria-pressed="true">Missed</button>
+      <button type="button" class="seg__opt" data-words="slow" aria-pressed="false">Slow</button>
+    </div>
+    <div class="missed-words" id="missed-words-list"></div>
+    <div class="glist" id="slow-words-box" hidden><ol class="glist__rows slow-words" id="slow-words-list"></ol></div>
+    <div class="stats-section__actions">
+      <a class="btn btn--primary" id="word-list-practice" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
+      <button type="button" class="btn" id="missed-words-reset">Clear</button>
+    </div>
+  </section>
+
+
+  {#- Slowest letter pairs (release 256; stats/slow-pairs.js), where the
+      bigram chord was: a list, each pair a button that opens the triples
+      that end in it. The section and its heading keep the chord's ids,
+      so older links land. -#}
+  <section class="stats-section" id="bigram-chord-section" data-alias="bigram-chord-svg bigram-chord-chains">
+    {{ head("bigram-chord", "Slowest letter pairs", "bigram-chord-in-stats", "the slowest letter pairs", '<span class="stats-section__note" id="pairs-note"></span>') }}
+    <div id="slow-pairs" class="slow-pairs"></div>
+  </section>
+</section>
+
+{# ───────────── Runs and bests ───────────── #}
+<section class="stats-view stats-category" id="runs-and-bests" data-stats-view data-off aria-labelledby="runs-and-bests-title">
+  {{ top("runs-and-bests-title", "Runs and bests") }}
+
+  {# The heading keeps "personal-bests-by-mode", the id its older title
+     had, so links made before the test mode still land here. #}
+  {#- Each best opens its own history (release 255, C3), so the ids of
+      the Records timeline lead here. -#}
+  <section class="stats-section" id="personal-bests" data-alias="records timeline-of-records records-list">
+    {{ head("personal-bests-by-mode", "Personal bests", "personal-bests-in-stats", "personal bests") }}
+    <div id="mode-bests" class="mode-bests"></div>
+    {#- The names of the word lists (held-back ones too, whose bests are
+        kept) and keyboard layouts, so a best can be
+        named in words (pages/stats-boot.js). -#}
+    {#- Each word list's language, for By kind of typing (stats/reports-paint.js). -#}
+    <script type="application/json" id="list-langs">{ {%- for w in wordlists.concat(wordlistsHidden) %}{% if w.lang %}{{ w.id | dump | safe }}:{{ w.lang | dump | safe }},{% endif %}{% endfor -%} "":""}</script>
+    <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
+  </section>
+
+
+  {# Not "history": the heading keeps that id. Recent runs became part
+     of it (release 255, C1), so its ids lead here. #}
+  <section class="stats-section" id="history-section" data-alias="recent-runs recent-runs-title sessions-list">
+    {{ head("history", "History", "history-in-stats", "the history of your runs") }}
+    <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>
+  </section>
+
+
+  {# The person's totals (stats/accuracy-view.js), with the four figures
+     that stood at the top of the old page. #}
+  <section class="stats-section" id="totals">
+    {{ head("totals-title", "Totals", "totals-in-stats", "the totals") }}
+    <p class="stats-section__lede" id="stats-summary"></p>
+    <div class="glist"><div class="glist__rows" id="stats-tiles">
+      <div class="glist__row"><span class="glist__label">Runs</span><span class="glist__value" data-tile="sessions">0</span></div>
+      <div class="glist__row"><span class="glist__label">Best <span data-speed-unit>wpm</span></span><span class="glist__value" data-tile="bestWpm">0</span></div>
+      <div class="glist__row"><span class="glist__label" id="totals-acc-label">Accuracy, last 30 runs</span><span class="glist__value" data-tile="avgAcc">None yet</span></div>
+      <div class="glist__row"><span class="glist__label">Days practiced</span><span class="glist__value" data-tile="days">0</span></div>
+    </div>
+    <div class="glist__rows" id="totals-tiles">
+      {{ fig("Characters typed", "total", "chars", "0") }}
+      {{ fig("Time typed", "total", "time", "None yet") }}
+      {{ fig("Runs started", "total", "started", "0") }}
+      {{ fig("Runs finished", "total", "finished", "0") }}
+      {{ fig("Restarts", "total", "restarts", "0") }}
+    </div></div>
+    {#- The owner, November 22, 2026: a flagged run is kept in history,
+        marked, and left out of every total (engine/session-recorder.js). #}
+    <p class="stats-section__lede visually-hidden" id="totals-flagged">Runs flagged as faster than a person types are not counted here.</p>
+  </section>
+</section>
+
+{# ───────────── Library (S7, S8; stats/reports-paint.js) ─────────────
+   Texts typed to their end, never those only read: the figures, the
+   longest book, then each text finished, newest first. All time at
+   first (S9). #}
+<section class="stats-view stats-category" id="library-stats" data-stats-view data-off aria-labelledby="library-stats-title">
+  {{ topi("library-stats-title", "Library", "library-in-stats", "the Library report") }}
+  {{ range("library-stats", "Library", "all") }}
+  <dl class="stats-figs stats-lib__figs">
+    <div class="stats-fig"><dt>Books</dt><dd data-lib="books">0</dd></div>
+    <div class="stats-fig"><dt>Pages</dt><dd data-lib="pages">0</dd></div>
+    <div class="stats-fig"><dt>Paragraphs</dt><dd data-lib="paras">0</dd></div>
+    <div class="stats-fig"><dt>Time</dt><dd data-lib="time">0 min</dd></div>
+  </dl>
+  <p class="stats-section__lede stats-lib__longest" id="lib-longest" hidden></p>
+  <section class="stats-section" id="typed-to-the-end">
+    {{ head("typed-to-the-end-title", "Typed to the end") }}
+    <p class="stats-report__empty" data-report-empty="library-stats"></p>
+    <div class="glist"><ul class="glist__rows stats-lib__list" id="lib-finished"></ul></div>
+  </section>
+</section>
+
+{# ───────────── By work (stats/works-view.js) ─────────────
+   Every work typed (the owner, 23 November 2026): a book, a story, a
+   speech, a play, an article, a poem, a song, a rhyme, a quote or any
+   other text of the site with a name, with its speed, accuracy and time,
+   each a link to its page. Its totals are kept as sums
+   (engine/work-stats.js), all time, so it has no range: a kind to narrow
+   it, and a sort. #}
+<section class="stats-view stats-category" id="by-work" data-stats-view data-off aria-labelledby="by-work-title">
+  {{ topi("by-work-title", "By work", "by-work-in-stats", "typing by work") }}
+  <p class="stats-report__empty" data-report-empty="by-work"></p>
+  <div class="stats-works__tools" id="by-work-tools" hidden>
+    <div class="seg seg--full" id="by-work-sort" role="group" aria-label="Sort the works by">
+      <button type="button" class="seg__opt" data-sort="recent" aria-pressed="true">Recent</button>
+      <button type="button" class="seg__opt" data-sort="speed" aria-pressed="false">Speed</button>
+      <button type="button" class="seg__opt" data-sort="accuracy" aria-pressed="false">Accuracy</button>
+      <button type="button" class="seg__opt" data-sort="time" aria-pressed="false">Time</button>
+    </div>
+    <label class="stats-works__kind" hidden><span>Kind</span><select id="by-work-kind"><option value="">Every kind</option></select></label>
+  </div>
+  <div class="glist"><ul class="glist__rows stats-works__list" id="by-work-list" hidden></ul></div>
+  <p class="stats-section__note" id="by-work-note"></p>
+</section>
+
+{# ───────────── Games (stats/games-view.js) ─────────────
+   Each game and mode, from the profile's gameStats. Games add no XP and
+   no level (the owner's decision of 8 November 2026). #}
+<section class="stats-view stats-category" id="games" data-stats-view data-off aria-labelledby="games-title">
+  {{ top("games-title", "Games") }}
+  <section class="stats-section" id="game-stats">
+    <div id="game-stats-root" class="game-stats"></div>
+    <script type="application/json" id="game-stats-names">[
+      {%- for g in games -%}
+      {"id":{{ g.id | dump | safe }},"title":{{ g.title | dump | safe }},"url":{{ g.url | dump | safe }},"wins":{{ "true" if g.wins else "false" }},"modes":[
+        {%- for m in g.modes -%}
+        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}}{% if not loop.last %},{% endif %}
+        {%- endfor -%}
+      ]}{% if not loop.last %},{% endif %}
+      {%- endfor -%}
+    ]</script>
+  </section>
+</section>
+
+{# ───────────── Achievements (T3, T4; stats/achievements-view.js) ─────────────
+   The three nearest goals, then the groups, one row each, which open
+   their badges. #}
+<section class="stats-view stats-category" id="achievements" data-stats-view data-off aria-labelledby="achievements-title">
+  <header class="page-title stats-view__head">
+    <a class="page-title__back" href="#summary">{% inlineSvg "chevron-left" %}<span>Stats</span></a>
+    <h2 class="page-title__heading" id="achievements-title" tabindex="-1">Achievements</h2>
+    <div class="page-title__actions"><a class="info-btn" href="{{ "achievements" | guideHref }}" aria-label="About achievements">{% inlineSvg "info" %}</a></div>
+  </header>
+  <p class="ach-count" id="achievements-count"></p>
+  <div class="ach-bar" aria-hidden="true"><span id="achievements-bar"></span></div>
+  <section class="stats-section" id="achievements-next-section">
+    {{ head("achievements-next-title", "Next up") }}
+    <ol class="ach-next" id="achievements-next"></ol>
+  </section>
+  <section class="stats-section" id="achievements-all">
+    {{ head("achievements-all-title", "Families") }}
+    <div id="achievements-grid" class="ach-groups"></div>
+  </section>
+  {#- Ribbons (plans/ranks-and-honors.md; honors/ribbons-view.js),
+      after the families and shown once a first ribbon is held, so a
+      newcomer's page is as it was: the ribbons worn, in rows of three,
+      then two rows that open, every ribbon (with the count) and Choose
+      (which to wear, and their order). -#}
+  <section class="stats-section" id="achievements-ribbons" hidden>
+    {{ head("achievements-ribbons-title", "Ribbons", "ribbons", "ribbons") }}
+    {#- Everyday (the ribbons) or Dress (the miniature medals), shown once
+        a medal is held; Medals opens every medal. -#}
+    <div class="seg seg--full rib-dress" id="achievements-dress" role="group" aria-label="What you wear" hidden>
+      <button type="button" class="seg__opt" data-dress="0" aria-pressed="true">Everyday</button>
+      <button type="button" class="seg__opt" data-dress="1" aria-pressed="false">Dress</button>
+    </div>
+    <div class="rib-panel" id="achievements-worn-rack"></div>
+    <details class="rib-choose" id="achievements-medals" hidden>
+      <summary class="rib-choose__row"><span class="glist__label">Medals</span><span class="rib-head__count" id="achievements-medals-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+      <ul class="rib-grid rib-grid--in" id="achievements-medals-grid"></ul>
+    </details>
+    <details class="rib-choose" id="achievements-ribbons-all">
+      <summary class="rib-choose__row"><span class="glist__label">All ribbons</span><span class="rib-head__count" id="achievements-ribbons-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+      <ul class="rib-grid rib-grid--in" id="achievements-ribbons-grid"></ul>
+    </details>
+    <details class="rib-choose" id="achievements-worn-details">
+      <summary class="rib-choose__row"><span class="glist__label">Choose</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+      <div class="rib-choose__body" id="achievements-worn-choose"></div>
+    </details>
+  </section>
+  {% if site.accounts.enabled -%}
+  {#- Achievements together (release 62; stats/together-view.js): the
+      ones two friends earn at the same moment, from duels and books
+      typed together, a group for each friend. Only in the build with
+      accounts, and shown only signed in, once the account service has
+      answered with at least one friend. -#}
+  <section class="stats-section" id="achievements-together" hidden>
+    {{ head("achievements-together-title", "Together") }}
+    <div id="achievements-together-groups" class="ach-groups"></div>
+    <p class="stats-section__note ach-together__note">Both of you earn each one at the same moment. Nothing is taken away once earned.</p>
+  </section>
+  {%- endif %}
+</section>
+
+</div>
+
+{#- Lucide drawings for markup the scripts build (stats/icons.js clones
+    them by name), so the page carries only the ones it uses. -#}
+<template id="stats-icons">
+  {%- for n in ["footprints", "gauge", "crosshair", "layers", "hourglass", "chevrons-up", "flame", "graduation-cap", "sliders-horizontal", "swords", "sword", "dumbbell", "ribbon", "sparkles", "undo-2", "sun-moon", "timer", "target", "book-open", "shuffle", "clock", "coffee", "crown", "sprout", "gamepad-2", "scale", "pin", "flag", "blocks", "puzzle", "keyboard", "wand-sparkles", "trophy", "arrow-down-to-line", "car", "castle", "cloud-lightning", "rocket", "building-2", "key-round", "worm", "eye-off", "chevron-down", "chevron-up", "chevron-left", "chevron-right", "arrow-up", "arrow-down", "minus", "medal", "check", "compass"] %}{% inlineSvg n %}{% endfor -%}
+</template>
+</div>
+{# Before the first paint: an address that names a report shows that
+   report, so nothing changes when the stats script arrives. #}
+<script>(function(){try{var app=document.getElementById("stats-main");var h=decodeURIComponent(location.hash.slice(1)),el=h&&(document.getElementById(h)||app.querySelector('[data-alias~="'+h.replace(/["\\]/g,"")+'"]')),v=el&&el.closest("[data-stats-view]");if(v&&app.contains(v)&&v.id!=="summary"){var all=app.querySelectorAll("[data-stats-view]");for(var j=0;j<all.length;j++)all[j].toggleAttribute("data-off",all[j]!==v);app.setAttribute("data-view",v.id);}}catch(e){}})();</script>

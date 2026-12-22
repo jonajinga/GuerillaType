@@ -1,0 +1,74 @@
+{#- The contents of a long page: one component for Stats and Settings
+    (plans/options.md, section 11, item 1; the owner's decision of 1
+    November 2026). Styles: css/partials/pages/contents.css. Behavior:
+    assets/js/contents.js.
+
+    From 1024 px it is a sidebar beside the page that stays in view and
+    scrolls within itself when it is long. Below 1024 px it is a slim bar
+    that stays under the header, with a Sections button that names the
+    section in view and opens a sheet of the sections. The same <nav>
+    serves both: the script moves it into the sheet while the sheet is
+    open and back when it closes, so there is one list, one set of ids
+    and one landmark. Nothing stays in view on a short screen (under
+    500 px tall, which covers 400% zoom).
+
+    Everything is in the page as built, the first section already
+    marked, so the page does not move when the script arrives.
+
+    The list is made from the page when it is built
+    (lib/contents-list.js, the "contents-list" transform): each element
+    of the page marked data-contents-level="1" (a category) or "2" (a
+    part of the category before it) is listed, nested, under the words
+    of its own h2 or h3, or its data-contents-label. The list here is
+    left empty for it to fill.
+
+    Set before including it:
+      contents.id     a short name; gives the ids <id>-bar,
+                      <id>-sections-toggle, <id>-sheet
+      contents.label  the navigation's name for a screen reader
+      contents.hash   "page" when the page's own script follows the
+                      address (Settings); otherwise this component scrolls
+                      to a section named in the address, on load and later
+      contentsLead    optional HTML before the list (Settings: its search)
+      contentsExtra   optional HTML after the list (Settings: Show only
+                      changed); it goes into the sheet with the list
+    The page wraps this and its own column in
+    <div class="contents-layout">, the column being
+    <div class="contents-main">. -#}
+<div class="contents{% if contentsLead %} contents--lead{% endif %}" id="{{ contents.id }}-bar" data-contents{% if contents.hash == "page" %} data-contents-hash="page"{% endif %}>
+  {%- if contentsLead %}
+  {{ contentsLead | safe }}
+  {%- endif %}
+  <button type="button" class="contents__toggle" id="{{ contents.id }}-sections-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ contents.id }}-sheet" data-contents-toggle>
+    <span class="contents__toggle-text">
+      <span class="contents__toggle-label">Sections</span><span class="visually-hidden">, </span>
+      <span class="contents__now" data-contents-now></span>
+    </span>
+    {% inlineSvg "chevron-down" %}
+  </button>
+  <div class="contents__home" data-contents-home>
+    <div class="contents__panel" data-contents-panel>
+      <nav class="contents__nav" aria-label="{{ contents.label }}">
+        <ul class="contents__list" data-contents-list></ul>
+      </nav>
+      {%- if contentsExtra %}
+      {{ contentsExtra | safe }}
+      {%- endif %}
+    </div>
+  </div>
+  {#- The sheet, in the bottom bar's own style (navigation.css, .tab-sheet):
+      a native modal dialog, so focus stays inside, the page behind is
+      inert and Escape closes it. contents.js adds a tap outside, a swipe
+      down and Close, and gives focus back to Sections. -#}
+  <dialog class="tab-sheet contents-sheet" id="{{ contents.id }}-sheet" aria-labelledby="{{ contents.id }}-sheet-title" data-contents-sheet>
+    <div class="tab-sheet__inner">
+      <span class="tab-sheet__handle" aria-hidden="true"></span>
+      <div class="tab-sheet__top">
+        <h2 class="tab-sheet__title" id="{{ contents.id }}-sheet-title" tabindex="-1">Sections</h2>
+        <button type="button" class="tab-sheet__close" aria-label="Close" data-contents-close>{% inlineSvg "x" %}</button>
+      </div>
+      <div class="contents-sheet__body" data-contents-sheet-body></div>
+    </div>
+  </dialog>
+</div>
+<script type="module" src="/assets/js/contents.js?v={{ cssVersion }}"></script>

@@ -1,0 +1,85 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Reading together",
+  description: "A book a camp types together, one chapter a week. Only the people in the camp see it.",
+  pageSlug: "groups-reading",
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/camps/reading/" : false),
+  },
+}
+---
+{#- Group reading schedules (release 66; plans/social.md, section 6, and
+    plans/boards.md, "Release 66, group reading schedules"): an option
+    on typing a book together, for a whole group. Reached from each
+    group's Reading together row on Groups, so it is an item of Groups
+    and has the one link back to it, as the board draws (the breadcrumb,
+    partials/nav/breadcrumbs.njk); it adds no menu row.
+
+    One group of rows for each group you are in: the book it is reading,
+    the week's chapter with Type chapter N, and each member's place as
+    "Chapter N of M" and a bar (66.4 A), then the line on the week. For
+    the group's maker, Read a book together when no book is open, which
+    opens the sheet the board draws, and Stop reading while one is. The
+    books a group finished together are its marks. Built only with
+    accounts, asked for only signed in, and wired by
+    pages/group-reading-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="groups-reading">
+  {{ you.itemTitle("Reading together", "reading-help", "How reading together works", "camps") }}
+
+  {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div id="reading-list" aria-busy="true"></div>
+
+    {#- In no group: the way to make one. -#}
+    <div class="glist__group" id="reading-none" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" href="/camps/">
+          <span class="glist__label">Camps</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+      <p class="glist__footnote">You are in no camp. Make one on Camps.</p>
+    </div>
+
+    <p class="glist__footnote" id="reading-status" role="status" hidden></p>
+  </div>
+
+  {#- Read a book together, as the board draws it: the book, from every
+      book of the library with the ones this profile has typed in first
+      (social/together.js, fillBookPick); when the first chapter opens,
+      now or next Monday; the pace; the Monday the last chapter opens,
+      from the book's own chapters; and Start reading. One sheet for
+      every group: the script writes which one it is for. -#}
+  <dialog class="dialog" id="reading-set" aria-labelledby="reading-set-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="reading-set-title">Read a book together</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <p class="glist__footnote">A new chapter opens each Monday. Members see one another's progress, and nothing else.</p>
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Book</span><select id="reading-book"></select></label>
+            <label class="glist__row"><span class="glist__label">First chapter opens</span><select id="reading-starts"></select></label>
+            <div class="glist__row"><span class="glist__label">Pace</span><span class="glist__value">One chapter a week</span></div>
+            <div class="glist__row"><span class="glist__label">Last chapter opens</span><span class="glist__value" id="reading-last"></span></div>
+            <button type="button" class="glist__row" id="reading-start" disabled><span class="glist__label">Start reading</span></button>
+          </div>
+          <p class="glist__footnote" id="reading-set-note" role="status">A member who leaves does not hold the camp back.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("reading-help", "How reading together works", [
+    ["A book", "The person who made a camp chooses a book, and a new chapter opens each Monday (UTC). Earlier chapters stay open."],
+    ["Progress", "Each member's chapter, from their own typing in the book."],
+    ["The mark", "When everyone in the camp has typed the book to the end, the camp earns a mark."],
+    ["Private", "Only the people in the camp see it."]
+  ], "", "camps") }}
+</div>

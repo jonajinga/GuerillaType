@@ -1,0 +1,13 @@
+{
+  "opens": "a poem's More menu",
+  "page": "/poetry/p-blake-tyger/",
+  "final": true,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 9, "first": 9, "screens": 0.3, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 0 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 9, "first": 9, "screens": 0.2, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 0 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 9, "first": 9, "screens": 0.3, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 0 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 9, "first": 9, "screens": 0.2, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 0 }
+  }
+}

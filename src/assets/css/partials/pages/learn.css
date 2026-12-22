@@ -1,0 +1,155 @@
+/* Learn's pages, the Apple way (the owner, 23 November 2026; the
+   design board's family D, plans/boards.md): the large card that opens
+   the lessons page, today's challenge and Endurance's stamina plan; the
+   lessons page's path of stages; More modes' large links; and the bold
+   titles of Learn's pages. Its own partial, in the bundles of the
+   lessons, the drills, the challenges, your texts and the tools
+   (eleventy.config.js, PAGE_BUNDLES), since a page partial reaches only
+   the pages whose bundle names it. */
+/* ── The front, the Apple way (plans/guerrilla-theme.md, item 13; the
+   board's D1 and D3) ─────────────────────────────────────────────────
+   One large card for the next lesson, in the page's ink with paper
+   type (a soft raised card in the dark theme, where an ink card would
+   be a slab of light), then the course as a path of stages: a line
+   down the left through a dot for each, filled once passed, ringed for
+   the stage of the next lesson. The card's lines keep their room, so
+   the script that writes them before the page is drawn moves nothing.
+   From 1024 px the card and the path stand side by side, and the page
+   takes the wider column the Library's front takes. */
+@media (min-width:1024px){body[data-page="lessons"] .site-main{--col-list:var(--col-book)}}
+.learn-front{max-width:var(--col-list);margin:0 auto var(--space-7);display:grid;gap:var(--space-5)}
+.next-hero{
+  --card-ink:var(--bg-0);--card-soft:color-mix(in oklab, var(--bg-0) 74%, var(--fg-0));
+  display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);
+  padding:var(--space-5);border-radius:22px;background:var(--fg-0);color:var(--card-ink);
+}
+[data-theme="dark"] .next-hero{--card-ink:var(--fg-0);--card-soft:var(--fg-2);background:var(--bg-2)}
+.next-hero > *{margin:0;max-width:none}
+.next-hero__eyebrow{font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--card-soft)}
+.next-hero__eyebrow:empty{display:none}
+.next-hero__title{
+  font-family:var(--font-display);font-size:1.75rem;font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.02em;color:var(--card-ink);
+  text-wrap:balance;overflow-wrap:anywhere;
+}
+.next-hero__line{font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.45;color:var(--card-soft)}
+.next-hero__bar{width:100%;max-width:26rem;height:4px;margin:var(--space-2) 0 var(--space-1);border-radius:2px;background:color-mix(in oklab, var(--card-ink) 24%, transparent);overflow:hidden}
+.next-hero__fill{display:block;width:0;height:100%;border-radius:inherit;background:var(--card-ink)}
+.next-hero .next-hero__go,.next-hero a.next-hero__go:visited{min-height:48px;padding:0 1.75rem;border:0;border-radius:999px;background:var(--card-ink);color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-semibold);text-decoration:none}
+[data-theme="dark"] .next-hero .next-hero__go,[data-theme="dark"] .next-hero a.next-hero__go:visited{background:var(--fg-0);color:var(--bg-0)}
+.next-hero a.next-hero__go:hover,.next-hero a.next-hero__go:focus-visible{background:var(--card-soft);color:var(--fg-0)}
+[data-theme="dark"] .next-hero a.next-hero__go:hover,[data-theme="dark"] .next-hero a.next-hero__go:focus-visible{background:var(--fg-1);color:var(--bg-0)}
+.next-hero__go:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+/* Drills, one plain link under the card. */
+.learn-front__more{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
+.learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);min-width:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
+.learn-front__link:hover{color:var(--fg-2)}
+/* A chevron after the word, so it reads as the link it is and not as a
+   heading with nothing under it (December 12, 2026). */
+.learn-front__link{gap:.15rem}
+.learn-front__link .icon{width:18px;height:18px;flex:none;color:var(--fg-2)}
+/* The line runs through every dot; the first starts at its dot. */
+/* Open, the rest of the stages follow the first five, and the link to
+   close them again comes after them. */
+/* The course: the list's own title and its count, over its search. */
+.learn-all-head{max-width:var(--col-list);margin:0 auto var(--space-3);display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3)}
+.learn-all-head > .learn-all{flex:1 1 auto;margin:0;max-width:none}
+.learn-all{max-width:var(--col-list);margin:0 auto var(--space-3);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.015em;scroll-margin-top:calc(var(--header-h, 4rem) + var(--space-3))}
+@media (max-width:767.98px){.learn-all{font-size:var(--fs-500)}}
+@media (min-width:768px){
+  .next-hero{padding:var(--space-6) var(--space-7) var(--space-6) var(--space-6)}
+  .next-hero__title{font-size:2.5rem}
+  .next-hero__line{font-size:var(--fs-400)}
+}
+@media (forced-colors:active){.next-hero{border:1px solid CanvasText}.next-hero__fill{background:CanvasText}}
+
+/* Learn's pages, the Apple way (the owner, 23 November 2026, the
+   board's family D): the title large and bold, as Stats' and the
+   Library's are, on the lessons, the drills (and each language's), the
+   challenges, More modes, your texts, dictation, the 911 dispatcher,
+   endurance and a long run. */
+body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="texts-add"],[data-page="texts-text"],[data-page="dictation"],[data-page="dispatcher"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+@media (min-width:1024px){
+  body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"]) .page-title__heading{font-size:var(--fs-display)}
+}
+/* Endurance's stamina plan (src/endurance.njk): the card, one link, its
+   step in large type on one line, its seven marks in the card's ink. */
+a.endurance__plan,a.endurance__plan:visited,a.endurance__plan:hover{position:relative;margin-bottom:var(--space-6);text-decoration:none;color:var(--card-ink)}
+.endurance__plan .next-hero__title{min-height:0}
+.endurance__plan .next-hero__line{min-height:0}
+.endurance__plan .endurance__steps{margin:var(--space-2) 0 var(--space-1);gap:4px}
+.endurance__plan .endurance__step{width:10px;height:18px;background:color-mix(in oklab, var(--card-ink) 24%, transparent)}
+.endurance__plan .endurance__step[data-done]{background:var(--card-ink)}
+.endurance__plan .endurance__step[data-next]{background:var(--card-soft)}
+a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media (hover:hover){a.endurance__plan:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] a.endurance__plan:hover .next-hero__go{background:var(--fg-1)}}
+/* More modes as one grouped list (src/modes.njk, release 185; board A
+   of art/more-modes/plan.md): each row an icon, the mode's name (its
+   line is in the i box since release 226), and a count or your best at
+   the right. The hairline
+   between rows starts where the names start. From 1024 px the groups
+   sit in two columns, so the page is one screen and a little more. */
+.modes-list{display:grid;gap:var(--space-5);align-items:start}
+.modes-list a.glist__row{padding-block:var(--space-2)}
+.modes-list .glist__label{font-weight:var(--fw-semibold)}
+.modes-list .glist__value{font-size:var(--fs-200)}
+.modes-list .glist__rows > :not(:first-child) > .glist__row::before{left:calc(var(--space-4) + 20px + var(--space-3))}
+/* Each group folds (the owner, 24 November 2026, answer A2): the card is
+   the <details>, its summary a 44 px row with the group's name large, a
+   count of its modes and a chevron that turns when it opens. */
+.modes-fold{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.modes-fold > summary{list-style:none;cursor:pointer}
+.modes-fold > summary::-webkit-details-marker{display:none}
+.modes-fold > summary .glist__label{font-size:var(--fs-400);font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.modes-fold[open] > summary .glist__chevron .icon{transform:rotate(180deg)}
+@media (hover:hover){.modes-fold > summary:hover{background:var(--bg-2)}}
+.modes-fold .glist__rows{border-radius:0;background:none}
+.modes-fold .glist__rows > li > .glist__row::before,.modes-fold .glist__rows > :first-child > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.modes-fold .glist__footnote{padding:var(--space-2) var(--space-4) var(--space-3)}
+/* The i box of More modes (release 226): each group's name, then each
+   mode's name over its line. Names wrap; nothing is cut. */
+.modes-about__group{margin-top:var(--space-5)}
+.modes-about__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
+.modes-about__list{margin:0;display:grid;gap:var(--space-2)}
+.modes-about__item dt{font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
+.modes-about__item dd{margin:0}
+@media (min-width:1024px){
+  .section-page.modes-page{--page-col:64rem}
+  .modes-list{grid-template-columns:1fr 1fr;column-gap:var(--space-6)}
+}
+
+/* Dictation's Read (release 227: three choices). Where the name and the
+   choices do not fit on one line, the choices drop under the name and
+   share the row's width; a choice's words wrap rather than scroll, so
+   none is cut at 320 px. */
+.dictation .glist__row[hidden]{display:none}
+:is(.dictation,.dispatcher) .glist__row:has(> .seg){flex-wrap:wrap;row-gap:var(--space-2)}
+:is(.dictation,.dispatcher) .glist__row > .seg{display:flex;overflow:visible}
+:is(.dictation,.dispatcher) .glist__row > .seg > .seg__opt{flex:1 1 auto;min-width:var(--tap-target);white-space:normal;text-align:center}
+
+/* The 911 dispatcher (release 265): the call's clock and the number on
+   the screen over the fields, then the result's tiles and the record.
+   Every word wraps; nothing is cut. */
+.dispatcher [hidden]{display:none!important}
+.dispatcher__bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4);margin:0 0 var(--space-2)}
+.dispatcher__status{margin:0;flex:1 1 14rem;color:var(--fg-1)}
+.dispatcher__clock{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.dispatcher__screen{margin:0 0 var(--space-4);color:var(--fg-2);overflow-wrap:anywhere}
+.dispatcher__screen-number{color:var(--fg-0);font-variant-numeric:tabular-nums}
+.dispatcher__words{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.dispatcher__words p{margin:0 0 var(--space-1)}
+.dispatcher__form input{min-height:var(--tap-target)}
+.dispatcher__form .ap-pair{margin-top:var(--space-4)}
+.dispatcher__why{margin:0 0 var(--space-4);color:var(--fg-1)}
+.dispatcher__verdict{margin:0 0 var(--space-2)}
+.dispatcher__tiles{margin-bottom:var(--space-5)}
+.dispatcher__record-title{margin:0 0 var(--space-2)}
+.dispatcher__record{margin:0 0 var(--space-5);display:grid;gap:var(--space-3)}
+.dispatcher__item dt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-3);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.dispatcher__item dd{margin:0;color:var(--fg-2);overflow-wrap:anywhere}
+.dispatcher__points{font-variant-numeric:tabular-nums;font-weight:var(--fw-medium)}
+.dispatcher__item--missed .dispatcher__points{color:var(--bad)}
+/* Release 279: tiles whose figures never break inside a word (a unit may
+   wrap whole to its own line), sized to fit two across at 320 px. */
+.dispatcher__tiles .ap-tile{padding:var(--space-3) var(--space-4)}
+.dispatcher__tiles .ap-tile__value{font-size:clamp(1.25rem, .9rem + 1.6vw, 1.75rem);overflow-wrap:normal;word-break:normal}
+.dispatcher__tiles .ap-tile dd.ap-tile__sub{overflow-wrap:normal;word-break:normal}

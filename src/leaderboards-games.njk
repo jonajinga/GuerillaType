@@ -1,0 +1,89 @@
+---
+layout: layouts/base.njk
+title: "Game boards"
+description: "A leaderboard for every game and mode, this week and of all time. Ciphers and Typing Golf rounds are played again by the server from their keys."
+pageSlug: game-boards
+hideBreadcrumbs: true
+---
+{#
+  The game boards (plans/boards.md, "Game boards"). Built only with
+  accounts (leaderboards-games.11tydata.js), and painted by
+  assets/js/pages/game-boards-page.js from the account service
+  (GET /lb/games/:board).
+
+  - One board on screen: the game and mode in Board, the window in
+    Window (this week or all time; Ciphers' Daily, today or all time).
+    The address carries the board, so a row of the hub, a games tile
+    and a game's end card open it.
+  - Signed in, your place first and large, seen by you alone.
+  - The top 100: a place, a generated handle and a score. No free text
+    from anyone is ever shown.
+  - Play opens the game in that mode.
+  How each game's rounds are checked is in the guide, behind the
+  information button, and in one line under the board.
+#}
+<div class="lb lbg" id="lbg">
+  <header class="page-title ap-title lb__title">
+    <a class="page-title__back" href="/leaderboards/">{% inlineSvg "chevron-left" %}<span>All leaderboards</span></a>
+    <h1 class="page-title__heading">Game boards</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/game-boards/" aria-label="How the game boards work">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  <div class="lb__head">
+    <div class="lb__head-main">
+      <h2 class="lb__heading" id="lbg-heading">{{ gameBoards[0].title }}, {{ gameBoards[0].boards[0].label }}</h2>
+      <p class="lb__sub" id="lbg-sub">This week</p>
+    </div>
+    <div class="lb__head-actions">
+      <a class="btn btn--primary" id="lbg-play" href="{{ gameBoards[0].url }}">Play</a>
+    </div>
+  </div>
+
+  <div class="glist">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <label class="glist__row">
+          <span class="glist__label">Board</span>
+          <select class="lib-select" id="lbg-board">
+            {%- for g in gameBoards %}
+            <optgroup label="{{ g.title }}">{% for b in g.boards %}<option value="{{ b.board }}"{% if b.ghost %} data-ghost="{{ b.ghost }}"{% endif %}>{{ g.title }}{% if not b.only %}, {{ b.label }}{% endif %}</option>{% endfor %}</optgroup>
+            {%- endfor %}
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Window</span>
+          <select class="lib-select" id="lbg-window">
+            <option value="week">This week</option>
+            <option value="all">All time</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  {#- The loading line stands where the board will be, inside the list,
+      and the line under the board shows with it, so nothing moves when
+      the board arrives (release 435; audit of December 11, 2026, F8). -#}
+  <div class="glist">
+    <p class="lb__status" id="lbg-status" role="status">Loading the board…</p>
+    {#- Signed in: your place first and large (the Apple way, family E). -#}
+    <section class="glist__group cp-hero" id="lbg-mine" aria-labelledby="lbg-mine-h" hidden>
+      <h2 class="cp-hero__label" id="lbg-mine-h">Your place</h2>
+      <p class="cp-hero__big" id="lbg-big"></p>
+      <p class="cp-hero__line" id="lbg-line"></p>
+    </section>
+
+    <div class="glist__group" id="lbg-list" hidden>
+      <h2 class="glist__title" id="lbg-list-h">Top 100</h2>
+      <div class="lb-findname" id="lbg-find"></div>
+      <ol class="glist__rows" id="lbg-entries" aria-labelledby="lbg-list-h"></ol>
+      <p class="glist__footnote" id="lbg-empty" hidden></p>
+    </div>
+    <p class="glist__footnote" id="lbg-how"></p>
+  </div>
+</div>
+
+<script type="application/json" id="lbg-data">{{ gameBoards | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/game-boards-page.js?v={{ cssVersion }}"></script>

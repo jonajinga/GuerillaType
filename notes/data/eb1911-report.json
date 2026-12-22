@@ -1,0 +1,64 @@
+{
+ "source": "a download of English Wikisource (enwikisource-latest-pages-articles-multistream.xml.bz2)",
+ "listed": 36705,
+ "workPages": 422,
+ "withParts": {
+  "articles": 33,
+  "parts": 260
+ },
+ "redirects": 1770,
+ "kept": 36695,
+ "chars": 237017527,
+ "marked": {
+  "not proofread": 1427,
+  "set on its own page": 168
+ },
+ "leftOut": {
+  "no text on Wikisource": 5,
+  "excluded": 5
+ },
+ "left": [
+  {
+   "title": "Cory, William Johnson",
+   "why": "no text on Wikisource"
+  },
+  {
+   "title": "Freedmen's Bureau",
+   "why": "excluded"
+  },
+  {
+   "title": "Germonius, Anastasius",
+   "why": "no text on Wikisource"
+  },
+  {
+   "title": "Gros, Antoine Jean, Baron",
+   "why": "no text on Wikisource"
+  },
+  {
+   "title": "Hegesippus (Christian)",
+   "why": "no text on Wikisource"
+  },
+  {
+   "title": "Ku Klux Klan",
+   "why": "excluded"
+  },
+  {
+   "title": "Lynch Law",
+   "why": "excluded"
+  },
+  {
+   "title": "Negro",
+   "why": "excluded"
+  },
+  {
+   "title": "Suczawa",
+   "why": "no text on Wikisource"
+  },
+  {
+   "title": "Union League of America, The",
+   "why": "excluded"
+  }
+ ],
+ "files": 1081,
+ "bytes": 248317810
+}

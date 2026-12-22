@@ -1,0 +1,42 @@
+{#- The announcement (release 108; src/_data/newsLines.js): one short
+    line at the top of the page, above the header, while its days last in
+    the visitor's own time. Close puts it away on this device
+    (tt:announce-seen, the ids closed). Drawn before the first paint, from
+    the lines carried in the page, so nothing moves after it appears.
+
+    A browser driven by a gate (navigator.webdriver) sees none unless the
+    gate asks for it (window.__ttAnnounce), so every other gate measures
+    the same page on every day of the year. -#}
+{%- set lines = newsLines | announceWindow(site.accounts.enabled) -%}
+{%- if lines.length %}
+<div class="announce" id="announce" role="region" aria-label="Announcement" hidden>
+  <p class="announce__text"><span data-announce-text></span> <a class="announce__link" data-announce-link hidden></a></p>
+  <button type="button" class="announce__close" data-announce-close aria-label="Close the announcement">{% inlineSvg "x" %}</button>
+</div>
+<script type="application/json" id="announce-data">{{ lines | dump | safe }}</script>
+<script>{% minscript %}
+(function () {
+  try {
+    if (navigator.webdriver && !window.__ttAnnounce) return;
+    var L = JSON.parse(document.getElementById("announce-data").textContent);
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var today = window.__ttAnnounceDay || (d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()));
+    var seen = [];
+    try { seen = JSON.parse(localStorage.getItem("tt:announce-seen") || "[]") || []; } catch (e) {}
+    var a = null;
+    for (var i = 0; i < L.length; i++) if (L[i].start <= today && today <= L[i].end && seen.indexOf(L[i].id) < 0) { a = L[i]; break; }
+    if (!a) return;
+    var box = document.getElementById("announce");
+    box.querySelector("[data-announce-text]").textContent = a.text;
+    if (a.href) { var k = box.querySelector("[data-announce-link]"); k.href = a.href; k.textContent = a.label || "More"; k.hidden = false; }
+    box.setAttribute("data-announce-id", a.id);
+    box.hidden = false;
+    box.querySelector("[data-announce-close]").addEventListener("click", function () {
+      try { seen.push(a.id); localStorage.setItem("tt:announce-seen", JSON.stringify(seen.slice(-60))); } catch (e) {}
+      box.hidden = true;
+      var m = document.getElementById("main"); if (m) { m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); }
+    });
+  } catch (e) {}
+})();
+{% endminscript %}</script>
+{%- endif %}

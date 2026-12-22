@@ -1,0 +1,31 @@
+---
+permalink: /data/quotes-list.json
+eleventyExcludeFromCollections: true
+---
+{#- Every quote of the list, in its order, for the rows src/quotes.njk
+    draws beyond the page's own hundred and fifty (pages/quotes-boot.js):
+      authors: [[name, filter value, the name with its link to
+                 /authors/ when it has one (authorLinks)], ...]
+      works:   [[the page of a work a quote is from, the work's title
+                 when the quote names a part of it], ...]
+      rows:    [[id, text, author's index, work, 1 when the work is part
+                 of something larger, year shown, era, where found, year
+                 for the sort, the work's index or -1, and for a passage
+                 its length], ...]
+    A passage (400 characters or more) has its opening only, with an
+    ellipsis; /data/quotes-passages.json has its whole words, for the
+    searches (src/quotes-passages-data.njk).
+    The same fields as the page's own rows, worked out the same way. -#}
+{%- set authors = [] -%}
+{%- for a in quoteFacets.authors -%}{%- set html = a | authorLinks -%}{%- set authors = (authors.push([a, a | slugify, html if "<a " in html else ""]), authors) -%}{%- endfor -%}
+{%- set rows = [] -%}
+{%- for q in quotes -%}
+{%- set wi = authorIndex.quoteWorks.at[q.id] -%}
+{%- set wi = wi if wi != undefined else -1 -%}
+{%- if q.opening -%}
+{%- set rows = (rows.push([q.id, q.opening, quoteFacets.authors.indexOf(q.author), q.source or "", 1 if q.sourceKind == "part" else 0, q.year if q.year else null, q.era, q.from, q.y, wi, q.text | length]), rows) -%}
+{%- else -%}
+{%- set rows = (rows.push([q.id, q.text, quoteFacets.authors.indexOf(q.author), q.source or "", 1 if q.sourceKind == "part" else 0, q.year if q.year else null, q.era, q.from, q.y, wi]), rows) -%}
+{%- endif -%}
+{%- endfor -%}
+{{ { authors: authors, works: authorIndex.quoteWorks.works, rows: rows } | dump | safe }}

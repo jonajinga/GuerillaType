@@ -1,0 +1,105 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Feedback",
+  description: "Feedback: the ideas, problems and requests for things to type that I have published, each with its status and my response.",
+  pageSlug: "board",
+  permalink: "/board/",
+  hideBreadcrumbs: true,
+}
+---
+{#- The board (release 47; plans/board.md, release 47, and plans/boards.md,
+    "Release 47"): Ideas and problems, under You (owner, 15 November
+    2026), at /board/ (47.5 A); the Assembly since the owner's word of
+    22 November 2026 ("needs a fun revolutionary name and to be
+    positioned so people actually use it"), with one line under its
+    heading (site.assemblyLine; voting needs an account, so without
+    accounts it says "see"). Ideas, Problems and Things to type that
+    the owner published from the desk, newest first, each opening its
+    post at /board/<n>/. One line of controls, the search and Filters,
+    with the board, the label, the status and the sort inside (47.1 A);
+    New and Status are the sorts until votes come (47.2 A).
+
+    The rows are the build's copy (src/_data/boardPosts.js), so the list
+    is whole without a script; pages/board-page.js asks the account
+    service for the latest when the page opens and draws the same rows
+    from it, then runs the shared list controls. When the latest cannot
+    be loaded, the line above the list says so, and the copy stays. No
+    row names who sent anything: a post never holds it. -#}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{% set posts = boardPosts.posts %}
+{% set labelOpts = posts | boardLabelOptions %}
+<div class="board-page" data-board data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ boardPosts.at }}">
+<header class="page-title ap-title lc-head">
+  <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
+  <h1 class="page-title__heading" id="board-title">Feedback</h1>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/the-feedback-board/" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
+  <p class="page-title__lede" id="assembly-line">{% if not site.accounts.api %}This copy of the site has no contact form, so nobody can add a post here. <a href="/roadmap/">What I build next</a> is on the roadmap.{% else %}<a href="/contact/?about=idea">Suggest an idea</a>, <a href="/contact/?about=problem">report a problem</a>, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} <a href="/roadmap/">what I build next</a>.{% endif %}</p>
+</header>
+{% set cfg = { key: "board", one: "post", many: "posts", search: "Search the board", placeholder: "Search posts", searchId: "board-search", countId: "board-count", total: posts.length,
+  filters: [
+    { key: "board", label: "Board", all: "Every board", options: [["ideas", "Ideas"], ["problems", "Problems"], ["type", "Things to type"]] },
+    { key: "label", label: "Label", all: "Every label", options: labelOpts },
+    { key: "status", label: "Status", all: "Every status", options: [["review", "Under review"], ["planned", "Planned"], ["building", "Building"], ["live", "Live"], ["not_planned", "Not planned"]] }
+  ],
+  sorts: ([["", "Newest first", 1], ["votes", "Most votes", -1], ["status", "By status", 1]] if site.accounts.enabled else [["", "Newest first", 1], ["status", "By status", 1]]) } %}
+{#- Most votes (release 48, 47.2 A's Top) only where people can vote: the
+    build with accounts. A post with no vote has no count to sort by, so
+    those keep their newest-first order after the rest. -#}
+{%- if site.accounts.enabled %}
+{#- A vote with fixed answers (release 71; plans/boards.md, "Release
+    71"), at the top of the board, one at a time (71.1 A): the question,
+    whether it is open, and its page, /board/vote/. Only in the build
+    with accounts, and hidden until the account service answers with a
+    vote (pages/board-page.js), so an older service, or none, or no vote
+    yet, leaves the board as it was. -#}
+<div class="glist board-vote" id="vote-row" hidden>
+  <section class="glist__group" aria-labelledby="vote-row-h">
+    <h2 class="glist__title" id="vote-row-h">Vote</h2>
+    <div class="glist__rows">
+      <a class="glist__row" href="/board/vote/"><span class="glist__label" id="vote-row-q"></span><span class="glist__value" id="vote-row-open"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+    </div>
+  </section>
+</div>
+{%- endif %}
+{#- The Apple way (family G; the board's artboard G1, 23 November 2026):
+    the four boards as a segmented switch under the title, the one
+    choice a visitor makes most. It sets the Board filter of the sheet,
+    which stays, so both say the same; pages/board-page.js wires it and
+    shows it, and without a script it is not drawn. -#}
+<noscript><style>.board-seg{display:none !important}</style></noscript>
+{{ apple.seg("Board", [["", "Everything"], ["ideas", "Ideas"], ["problems", "Problems"], ["type", "To type"]], "", "board-pick", { id: "board-seg", cls: "board-seg" }) }}
+{{ lc.bar(cfg) }}
+<p class="board-line" id="board-state" role="status">{% if not posts.length %}{% if boardPosts.at %}Nothing is on the board yet.{% else %}No posts to show.{% endif %}{% endif %}</p>
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<div class="glist">
+  <div class="glist__group">
+    <ul class="glist__rows" id="board-list" aria-labelledby="board-title">
+      {%- for p in posts %}
+      <li class="lc-row board-row" data-id="{{ p.n }}" data-f-board="{{ p.board }}" data-f-status="{{ p.status }}" data-f-label="{{ p.labels | join(' ') }}" data-s-status="{{ boardLists.order.indexOf(p.status) }}"{% if p.votes %} data-s-votes="{{ p.votes }}"{% endif %} data-more="{{ p.summary }} {{ p.response or '' }}">
+        <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span><span class="glist__sub">{{ boardLists.boards[p.board] }}{% for l in p.labels %}, {{ l | labelName }}{% endfor %}</span>{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__value">{{ boardLists.statuses[p.status] }}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</div>
+{{ lc.tail(cfg) }}
+</div>
+<p class="board-foot">A post never shows who sent it.{% if site.accounts.api %} <a href="/contact/">Add yours from the contact form</a>.{% endif %}</p>
+
+<script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
+
+{% import "partials/you/macros.njk" as you %}
+{%- if site.accounts.enabled %}
+{% set votesHelp = [["Votes", "With an account at least a day old, press Vote to back a post, and press it again to take your vote back. Your inbox tells you when a post you voted for changes, unless you turn off Follow on the post. Each post shows how many voted and how many follow it, never who."]] %}
+{%- else %}{% set votesHelp = [] %}{% endif %}
+{%- if site.accounts.api %}{% set addYours = [["Add yours", "Write to me from the <a href=\"/contact/\">contact form</a>. Your message stays private, under You, then Messages."]] %}{% else %}{% set addYours = [] %}{% endif %}
+{{ you.help("board-help", "How the board works", [
+  ["What is here", "Ideas, problems, and requests that people sent me, and work I plan myself. I write each post in my own words, or in the sender's if they allowed it."],
+  ["Who sent it", "A post never shows who sent it. I never publish a problem about security or privacy."],
+  ["Statuses", "Each post is Under review, Planned, Building, Live, or Not planned. Not planned always says why."]
+].concat(addYours).concat(votesHelp), "", "the-feedback-board") }}
+</div>
+<script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>

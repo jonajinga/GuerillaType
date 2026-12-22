@@ -1,0 +1,12 @@
+{
+  "page": "/correspondence/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 45, "first": 19, "screens": 6.6, "wrapped": 7, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 70, "first": 20, "screens": 5.7, "wrapped": 0, "counts": 0, "twice": 0 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 19, "screens": 6.6, "wrapped": 7, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 79, "first": 20, "screens": 5.7, "wrapped": 0, "counts": 0, "twice": 0 }
+  }
+}

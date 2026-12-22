@@ -1,0 +1,19 @@
+---js
+{
+  layout: "layouts/base.njk",
+  pageSlug: "board-post",
+  hideBreadcrumbs: true,
+  pagination: { data: "boardPosts.posts", size: 1, alias: "post", addAllPagesToCollections: true },
+  permalink: (data) => `/board/${data.post.n}/`,
+  eleventyImport: { collections: ["whatsNew"] },
+  eleventyComputed: {
+    title: (data) => data.post.title,
+    description: (data) => `${data.boardLists.statuses[data.post.status]}, on Feedback.`,
+  },
+}
+---
+{#- A post's page from the build's copy (release 47, 47.5 A): one for each
+    post the build found. A post published since has no page here, and
+    Pages serves /board/404.html for it (src/board-shell.njk). -#}
+{% set entryTitles = collections.whatsNew | boardEntryMap %}
+{% include "partials/board/post.njk" %}

@@ -1,0 +1,21 @@
+/* The small pages that say one thing (plans/quiet.md, section 7, stream
+   G): not found (src/404.njk), an expired short link (src/s.njk), offline
+   (src/offline.njk) and Reset the stored site (src/sw-reset.njk). Each
+   is a title, one sentence and one filled button, centered in the
+   column. */
+.notfound{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-block:var(--space-10);min-height:50vh}
+.notfound__code{
+  font-family:var(--font-display);font-size:clamp(4rem, 3rem + 5vw, 7rem);
+  color:var(--fg-2);line-height:1;font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+}
+.notfound__title{margin-top:var(--space-3);text-wrap:balance}
+.notfound__text{max-width:32em;margin:var(--space-3) 0 0;color:var(--fg-1);text-wrap:pretty}
+.notfound__cta{margin-top:var(--space-5)}
+/* Reset the stored site: what the reset did, line by line, shown once
+   the button is pressed; and its steps, one level down. */
+.notfound__log{width:100%;max-width:32em;margin:var(--space-5) 0 0;padding:var(--space-3);background:var(--bg-2);border-radius:var(--radius);font-family:var(--font-mono);font-size:var(--fs-150);text-align:left;white-space:pre-line}
+.notfound__log:empty{display:none}
+.notfound__more{width:100%;max-width:32em;margin-top:var(--space-5);text-align:left}
+.notfound__more summary{display:list-item;min-height:var(--tap-target);padding:.7rem 0;cursor:pointer;color:var(--fg-1)}
+.notfound__more ul{margin:0;padding-left:1.2rem;color:var(--fg-1);font-size:var(--fs-200)}

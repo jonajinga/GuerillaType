@@ -1,0 +1,153 @@
+---
+layout: layouts/base.njk
+title: "A shared result"
+description: "A typing result someone shared with you: their speed and accuracy, and sometimes the text they typed."
+permalink: /r/
+pageSlug: share-result
+noindex: true
+noThirdPartyScripts: true
+eleventyExcludeFromCollections: true
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+
+{#
+  The landing page for a shared run.
+
+  Everything on this page is painted by share-boot.js from the URL:
+  the numbers from the query, which browsers do send, and the text and
+  the keystroke replay from the fragment, which they never do. The
+  markup below is the empty frame -- and it has to exist as markup,
+  because functions/r/index.js rewrites the <head> of THIS file with
+  HTMLRewriter to give a scraper the right preview card. A page that
+  built its own <head> in JavaScript would show every share as the
+  default card.
+
+  Every block starts hidden. Nothing here says anything until the query
+  has been through validate.js.
+#}
+
+{# A class that sets display beats the hidden attribute, which left
+   the empty challenge line showing as a coloured bar under the numbers.
+   On this page, hidden means hidden. #}
+<style>#tt-shared [hidden]{display:none !important}#tt-shared-body{margin-top:var(--space-5)}</style>
+
+<div class="share-landing" style="max-width:880px;margin:var(--space-6) auto var(--space-7);padding:0 var(--space-4)">
+
+  {# Invalid or absent query. Plain, no stack trace, no empty card. #}
+  <div id="tt-invalid" class="share-landing__invalid" hidden
+       style="text-align:center;padding:var(--space-7) var(--space-4)">
+    <h1>This link is not a result I can show</h1>
+    <p style="margin-top:var(--space-3);color:var(--fg-1)">The numbers in it are missing or out of range, so the link may have been cut short on its way here.</p>
+    <p style="margin-top:var(--space-5)">
+      <a class="btn btn--primary" href="/practice/">Type something yourself</a>
+    </p>
+  </div>
+
+  {# The card. Same classes as the results card on /practice/, so it is
+     the same object, not a lookalike that drifts. #}
+  <article id="tt-shared" class="results" hidden aria-labelledby="tt-shared-heading">
+    {#- The Apple way (family G; artboard G4): who typed it, then the
+        speed large and centered, as pages/site-pages.css draws it. -#}
+    <header class="results__intro ap-head">
+      {#- The sharer's picture, when the link carries one and no handle
+          is shown beside it (release 41b): a run shared signed out, or
+          without a name, in both builds. share-boot.js shows it. -#}
+      <span class="disc disc--big results__pic" id="tt-shared-pic" aria-hidden="true" hidden></span>
+      <h1 class="results__heading" id="tt-shared-heading">Someone typed this</h1>
+      <p class="results__sub" id="tt-shared-sub" hidden></p>
+    </header>
+    {#- Whose run it is, with their picture and Add friend (plans/quiet.md,
+        the profiles board; release 41b; release 83): only in builds with
+        accounts, and only for a run whose link names a handle, which a
+        run its sharer shared signed in does by default, as does one
+        opened by Watch. Filled by social/run-by.js; signed out there is
+        no button. A friend sees Your friend instead. -#}
+    {%- if site.accounts.enabled %}
+    <div class="glist glist--inset run-by" id="tt-shared-by" hidden>
+      <div class="glist__rows">
+        <div class="glist__row person">
+          <span class="disc" data-person-disc aria-hidden="true"></span>
+          <span class="glist__label"><span data-person-handle></span><span class="glist__sub" data-person-friend hidden>Your friend</span></span>
+          <button type="button" class="btn btn--small btn--primary" data-follow hidden>Add friend</button>
+        </div>
+      </div>
+      <p class="glist__footnote" data-follow-note role="status" hidden></p>
+    </div>
+    {%- endif %}
+    <div class="results__head">
+      <p class="results__title"><span class="results__title-num" data-r="wpm">0</span> <small class="results__title-unit" data-speed-unit>wpm</small></p>
+      <div class="results__meta-wrap">
+        <span class="results__pr" data-r="pb" hidden></span>
+        <span class="results__meta" data-r="meta"></span>
+      </div>
+    </div>
+    <div class="results__grid">
+      <div class="results__metric results__metric--big"><span class="results__value" data-r="wpm2">0</span><span class="results__label" data-speed-unit>wpm</span></div>
+      <div class="results__metric"><span class="results__value" data-r="raw">0</span><span class="results__label">raw</span></div>
+      <div class="results__metric"><span class="results__value" data-r="acc">0%</span><span class="results__label">accuracy</span></div>
+      <div class="results__metric"><span class="results__value" data-r="con">0%</span><span class="results__label">consistency</span></div>
+    </div>
+    <p class="results__challenge results__challenge--pass" data-r="ok" hidden></p>
+
+    <div class="results__actions" id="tt-shared-actions">
+      {# Under the numbers, on the first screen, so the thing a viewer
+         came for is the first thing they can do. Type this test is shown
+         when the link carries the text, which is every run whose words
+         travelled or have a public page; otherwise Try this yourself
+         opens a test of the same kind. #}
+      <button type="button" class="btn results__btn btn--primary" id="tt-type-this" hidden>
+        <span class="results__btn-label">Type this test</span>
+      </button>
+      <a class="btn results__btn btn--primary" id="tt-try" href="/practice/">
+        <span class="results__btn-label">Try this yourself</span>
+      </a>
+      {#- One filled button and More (plans/quiet.md, section 7, stream
+          G): the results card's own menu (.more-menu), wired by
+          share-boot.js. -#}
+      <div class="results__more-wrap">
+        <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-shared-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-shared-menu">{% inlineSvg "ellipsis" %}<span class="results__btn-label">More</span></button>
+        <div class="more-menu results__menu" id="tt-shared-menu" role="menu" aria-labelledby="tt-shared-more" hidden>
+          {%- if site.accounts.enabled %}
+          {#- For a mutual friend of the person named (release 41b, 41b.3):
+              social/run-friend.js shows them. Duel on this text only for
+              a run of a quote a duel can type again. -#}
+          <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-duel-this" hidden><span class="more-menu__icon">{% inlineSvg "swords" %}</span><span class="more-menu__label">Duel on this text</span></button>
+          <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-send-phrase" hidden><span class="more-menu__icon">{% inlineSvg "message-square" %}</span><span class="more-menu__label">Send a phrase</span></button>
+          {%- endif %}
+          <button type="button" class="more-menu__item" role="menuitem" tabindex="-1" id="tt-reshare"><span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share this</span></button>
+          <a class="more-menu__item" role="menuitem" tabindex="-1" href="/stats/"><span class="more-menu__icon">{% inlineSvg "gauge" %}</span><span class="more-menu__label">Your own stats</span></a>
+        </div>
+      </div>
+    </div>
+
+
+    {# "Type this test" (plans/app.md, decision 25): the same test, typed
+       here, with their run as a ghost cursor. share/ghost.js fills this
+       when the button above is pressed, and while it is in use the
+       buttons and the blocks under it step aside. #}
+    <section id="tt-ghost" class="ghost-run" hidden aria-labelledby="tt-ghost-heading"></section>
+
+    <div id="tt-shared-body">
+    {# What was typed. From the fragment when it travelled, or fetched
+       from /data/ when the link named something public. #}
+    <p class="results__progress" data-r="text-label" hidden></p>
+    <div id="tt-shared-text" class="tt-text tt-text--reader tt-text--full" data-r="text" hidden></div>
+
+    {# Phase D3 fills this. The container and the button exist now so
+       the player has somewhere to land and the gate has something to
+       assert about; both stay hidden until there is a replay to play. #}
+    <div id="tt-replay-root" class="share-landing__replay" hidden>
+      <button type="button" id="tt-replay-play" class="btn" hidden>Play this run</button>
+    </div>
+
+    {# The run second by second, its character counts and its words,
+       read off the keystroke log by stats/run-detail.js. Only a link
+       that carries a replay and its text can fill this; it stays
+       hidden for every other link. #}
+    <div id="tt-run-detail" class="run-detail" hidden></div>
+    </div>
+    {#- No note about what the link carries (release 41a, part 2; the
+        owner, 15 November 2026): the privacy page keeps those facts. -#}
+  </article>
+</div>

@@ -1,0 +1,44 @@
+/* The word lists, /wordlists/ and /wordlists/<id>/. Their rows and
+   their search are the library's (quotes.css, in the same bundle); this
+   adds the groups and the words themselves (the owner's request of 1
+   November 2026: cleaner and more minimal, no boxes). */
+
+/* ── The index: the list controls (list-controls.css) and its groups;
+   the sources under the list. ───────────────────────────────────── */
+.wordlist-row__count{font-variant-numeric:tabular-nums}
+.wordlist-sources{margin-top:var(--space-8)}
+.wordlist-sources[open]{padding-bottom:var(--space-3)}
+.wordlist-sources__title{margin:0 0 var(--space-2);font-size:var(--fs-500)}
+.wordlist-group__note{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.wordlist-group__note a{color:var(--fg-1)}
+
+/* ── A list's page ────────────────────────────────────────────────── */
+/* The page title block (components/page-title.css): the name and the
+   information button, one quiet line, and Practice this list. */
+.wordlist-detail__meta{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+/* As wide as the heading, not the 68ch a paragraph gets by default (a
+   ch changes when the fonts arrive; quotes.css says more). */
+.wordlist-detail__meta p{margin:0;max-width:none}
+.wordlist-detail__actions{display:flex;gap:var(--space-2);margin-top:var(--space-2)}
+/* The About dialog: what the list is best for, its source and licence. */
+.wordlist-detail__about p{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.55;color:var(--fg-1)}
+.wordlist-detail__about p:last-child{margin-bottom:0}
+.wordlist-detail__term{color:var(--fg-2)}
+
+/* The search, held under the header on the page's own ground. */
+.wordlist-detail__bar{
+  display:flex;align-items:center;gap:var(--space-3);
+  padding:var(--space-2) 0;margin-bottom:var(--space-3);
+  background:var(--bg-0);position:sticky;top:var(--header-h, 58px);z-index:var(--z-sticky);
+}
+.wordlist-detail__count{margin:0;max-width:none;flex:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The words in plain columns: no chip around each. */
+.wordlist-detail__list{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(7rem, 1fr));gap:0 var(--space-4);
+}
+.wordlist-detail__word{padding:.1rem 0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:break-word}
+.wordlist-detail__word--w2{grid-column:span 2}
+.wordlist-detail__word--w3{grid-column:span 3}
+@media (max-width:480px){.wordlist-detail__word--w2,.wordlist-detail__word--w3{grid-column:1 / -1}}
+.wordlist-detail__word[hidden]{display:none}

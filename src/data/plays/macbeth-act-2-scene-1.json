@@ -1,0 +1,139 @@
+{
+  "slug": "macbeth-act-2-scene-1",
+  "kind": "play",
+  "title": "Macbeth, Act II, Scene I",
+  "play": "Macbeth",
+  "scene": "Act II, Scene I",
+  "author": "William Shakespeare",
+  "year": "1606",
+  "yearNum": 1606,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "macbeth",
+  "sourceTitle": "Macbeth",
+  "sourceRef": "Standard Ebooks, william-shakespeare_macbeth, text/act-2.xhtml#scene-2-1, commit 7c46f20fda0c",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/macbeth",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-05-07",
+  "home": "/plays/macbeth-act-2-scene-1/",
+  "wordCount": 565,
+  "chapterCount": 1,
+  "paragraphCount": 24,
+  "charCount": 3060,
+  "speakers": [
+    "BANQUO",
+    "FLEANCE",
+    "MACBETH"
+  ],
+  "check": {
+    "sourceWords": 571,
+    "bookWords": 571,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "a295ac5ce677327c"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Court of Macbeth’s castle."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Banquo, and Fleance bearing a torch before him.]"
+        },
+        {
+          "id": "p2",
+          "text": "BANQUO. How goes the night, boy?"
+        },
+        {
+          "id": "p3",
+          "text": "FLEANCE. The moon is down; I have not heard the clock."
+        },
+        {
+          "id": "p4",
+          "text": "BANQUO. And she goes down at twelve."
+        },
+        {
+          "id": "p5",
+          "text": "FLEANCE. I take’t, ’tis later, sir."
+        },
+        {
+          "id": "p6",
+          "text": "BANQUO. Hold, take my sword. There’s husbandry in heaven;\nTheir candles are all out. Take thee that too.\nA heavy summons lies like lead upon me,\nAnd yet I would not sleep: merciful powers,\nRestrain in me the cursed thoughts that nature\nGives way to in repose!"
+        },
+        {
+          "id": "p7",
+          "text": "[Enter Macbeth, and a Servant with a torch.]"
+        },
+        {
+          "id": "p8",
+          "text": "Give me my sword.\nWho’s there?"
+        },
+        {
+          "id": "p9",
+          "text": "MACBETH. A friend."
+        },
+        {
+          "id": "p10",
+          "text": "BANQUO. What, sir, not yet at rest? The king’s a-bed:\nHe hath been in unusual pleasure, and\nSent forth great largess to your offices.\nThis diamond he greets your wife withal,\nBy the name of most kind hostess; and shut up\nIn measureless content."
+        },
+        {
+          "id": "p11",
+          "text": "MACBETH. Being unprepared,\nOur will became the servant to defect;\nWhich else should free have wrought."
+        },
+        {
+          "id": "p12",
+          "text": "BANQUO. All’s well.\nI dreamt last night of the three weird sisters:\nTo you they have show’d some truth."
+        },
+        {
+          "id": "p13",
+          "text": "MACBETH. I think not of them:\nYet, when we can entreat an hour to serve,\nWe would spend it in some words upon that business,\nIf you would grant the time."
+        },
+        {
+          "id": "p14",
+          "text": "BANQUO. At your kind’st leisure."
+        },
+        {
+          "id": "p15",
+          "text": "MACBETH. If you shall cleave to my consent, when ’tis,\nIt shall make honour for you."
+        },
+        {
+          "id": "p16",
+          "text": "BANQUO. So I lose none\nIn seeking to augment it, but still keep\nMy bosom franchised and allegiance clear,\nI shall be counsell’d."
+        },
+        {
+          "id": "p17",
+          "text": "MACBETH. Good repose the while!"
+        },
+        {
+          "id": "p18",
+          "text": "BANQUO. Thanks, sir: the like to you! [Exeunt Banquo and Fleance.]"
+        },
+        {
+          "id": "p19",
+          "text": "MACBETH. Go bid thy mistress, when my drink is ready,\nShe strike upon the bell. Get thee to bed. [Exit Servant.]\nIs this a dagger which I see before me,\nThe handle toward my hand? Come, let me clutch thee.\nI have thee not, and yet I see thee still.\nArt thou not, fatal vision, sensible\nTo feeling as to sight? or art thou but\nA dagger of the mind, a false creation,"
+        },
+        {
+          "id": "p20",
+          "text": "Proceeding from the heat-oppressed brain?\nI see thee yet, in form as palpable\nAs this which now I draw.\nThou marshall’st me the way that I was going;\nAnd such an instrument I was to use.\nMine eyes are made the fools o’ the other senses,\nOr else worth all the rest; I see thee still,\nAnd on thy blade and dudgeon gouts of blood,\nWhich was not so before. There’s no such thing:"
+        },
+        {
+          "id": "p21",
+          "text": "It is the bloody business which informs\nThus to mine eyes. Now o’er the one half-world\nNature seems dead, and wicked dreams abuse\nThe curtain’d sleep; witchcraft celebrates\nPale Hecate’s offerings, and wither’d murder,\nAlarum’d by his sentinel, the wolf,\nWhose howl’s his watch, thus with his stealthy pace,\nWith Tarquin’s ravishing strides, towards his design"
+        },
+        {
+          "id": "p22",
+          "text": "Moves like a ghost. Thou sure and firm-set earth,\nHear not my steps, which way they walk, for fear\nThy very stones prate of my whereabout,\nAnd take the present horror from the time,\nWhich now suits with it. Whiles I threat, he lives:\nWords to the heat of deeds too cold breath gives. [A bell rings.]\nI go, and it is done; the bell invites me.\nHear it not, Duncan; for it is a knell"
+        },
+        {
+          "id": "p23",
+          "text": "That summons thee to heaven or to hell. [Exit.]"
+        }
+      ]
+    }
+  ]
+}

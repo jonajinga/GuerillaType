@@ -1,0 +1,50 @@
+---
+pagination:
+  data: idioms
+  size: 1
+  alias: idiom
+  addAllPagesToCollections: true
+permalink: "/idioms/{{ idiom.id }}/"
+layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
+pageSlug: "idiom-detail"
+eleventyComputed:
+  # See quote-detail.njk: `| safe` stops the double escape that put a
+  # literal &#39; in og:title.
+  title: "{{ idiom.text | safe }}: meaning and typing practice"
+  description: "{{ idiom.text | safe }}: {{ idiom.meaning | safe }}. Type the phrase on GuerillaType."
+  metaTitle: "{{ idiom | metaTitle('idiom') | safe }}"
+  metaDescription: "{{ idiom | metaDescription('idiom') | safe }}"
+  # One card for every idiom (release 218).
+  ogImage: "/og/idioms.png"
+  ogImageAlt: "Idioms on GuerillaType: old sayings and their meanings to type"
+---
+{% set ITEM = {
+  kind: "idiom",
+  id: idiom.id,
+  title: idiom.text,
+  saveTitle: idiom.text,
+  text: idiom.text,
+  meaning: idiom.meaning
+} %}
+{% set typeHref = "/practice/?mode=idiom&iid=" + idiom.id + "&from=idiom" %}
+{% set shareTitle = idiom.text %}
+{% set shareText = idiom.text + ": " + idiom.meaning %}
+
+{# The idiom is the page's title, set in the reading face, so it is
+   shown once (the old page printed it as a heading and again as a
+   block quote under it); its meaning follows. #}
+<article class="corpus-page corpus-page--idiom" data-corpus-kind="idiom" data-corpus-id="{{ idiom.id }}">
+  <header class="corpus-page__head ap-head">
+    <h1 class="corpus-page__title corpus-page__title--text">{{ idiom.text | reading }}</h1>
+    {% if idiom.meaning %}<p class="corpus-page__meaning"><span class="visually-hidden">Meaning: </span>{{ idiom.meaning }}</p>{% endif %}
+    {# The tags as words, not slugs ("near miss", not "near-miss"); a
+       dialect tag is left out: it names the idiom's English, not its topic. #}
+    {% set topics = [] %}{% for t in idiom.tags %}{% if t != "american-english" and t != "british-english" %}{% set topics = (topics.push(t | replace("-", " ")), topics) %}{% endif %}{% endfor %}
+    {%- if topics | length %}<p class="corpus-page__byline">{{ topics | join(" · ") }}</p>{% endif %}
+  </header>
+
+  {% include "partials/corpus/detail-actions.njk" %}
+</article>

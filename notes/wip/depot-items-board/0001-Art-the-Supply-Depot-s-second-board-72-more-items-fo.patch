@@ -1,0 +1,1808 @@
+From 0104cffe6da1c123b8e45daf1bc5a373da1df188 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 24 Nov 2026 09:47:35 +0000
+Subject: [PATCH 1/2] Art: the Supply Depot's second board, 72 more items for
+ GuerillaCoin
+
+The owner asked for a board with dozens more items to earn with
+GuerillaCoin. This draws 72, in every slot, including the four not yet
+stocked (backgrounds, cursors, nameplates and personal best effects),
+for the owner to approve before any reaches the catalog.
+
+The wearable items are written in lib/og/depot-art.js's own form and
+drawn through the site's own outfitSvg, so the board shows them on each
+head exactly as the Depot would. items-board-2.json is the list the
+catalog can be generated from once approved. Nothing live changes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019d7yQxDGLFyWmZR6SvFoov
+---
+ art/depot/board2.mjs         | 228 +++++++++
+ art/depot/items-board-2.json | 644 ++++++++++++++++++++++++++
+ art/depot/items-board-2a.png | Bin 0 -> 848280 bytes
+ art/depot/items-board-2b.png | Bin 0 -> 809645 bytes
+ art/depot/items-board-2c.png | Bin 0 -> 820279 bytes
+ art/depot/items-board-2d.png | Bin 0 -> 1080052 bytes
+ art/depot/items2.mjs         | 864 +++++++++++++++++++++++++++++++++++
+ 7 files changed, 1736 insertions(+)
+ create mode 100644 art/depot/board2.mjs
+ create mode 100644 art/depot/items-board-2.json
+ create mode 100644 art/depot/items-board-2a.png
+ create mode 100644 art/depot/items-board-2b.png
+ create mode 100644 art/depot/items-board-2c.png
+ create mode 100644 art/depot/items-board-2d.png
+ create mode 100644 art/depot/items2.mjs
+
+diff --git a/art/depot/board2.mjs b/art/depot/board2.mjs
+new file mode 100644
+index 00000000..ac324393
+--- /dev/null
++++ b/art/depot/board2.mjs
+@@ -0,0 +1,228 @@
++// Draws the second Supply Depot board (items2.mjs) as PNGs at
++// deviceScaleFactor 2, and writes its item list as JSON.
++// Run: node art/depot/board2.mjs            (the board)
++//      node art/depot/board2.mjs preview a,b (a close look at some items)
++// Each item is drawn on its own, as a Depot card shows it, and worn on two
++// characters in the light and the dark theme. Wearable items go through
++// the site's own outfitSvg (lib/og/outfit.js), so they sit on every head
++// exactly as they would once they are in the catalog.
++import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
++import { dirname, join } from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++import { createRequire } from "node:module";
++import { tmpdir } from "node:os";
++import * as N from "./items2.mjs";
++import { GRADES, gradeSvg, coinSvg, STYLE } from "./draw.mjs";
++
++const OUT = dirname(fileURLToPath(import.meta.url));
++const ROOT = join(OUT, "..", "..");
++const require = createRequire(import.meta.url);
++const FONT = pathToFileURL(join(ROOT, "src/assets/fonts/iosevka-latin.woff2")).href;
++
++/* outfitSvg reads a frozen DEPOT_ART; give it one with the new items too.
++   A copy of outfit.js in a scratch folder imports a module that merges them. */
++const tmp = join(tmpdir(), `gt-board2-${process.pid}`);
++mkdirSync(tmp, { recursive: true });
++const og = pathToFileURL(join(ROOT, "lib/og")).href;
++writeFileSync(join(tmp, "art.mjs"), `import * as A from "${og}/depot-art.js";\nimport { ART } from "${pathToFileURL(join(OUT, "items2.mjs")).href}";\nexport const SEED = A.SEED, ANCHORS = A.ANCHORS;\nexport const DEPOT_ART = { ...A.DEPOT_ART, ...ART };\n`);
++const src = readFileSync(join(ROOT, "lib/og/outfit.js"), "utf8")
++  .replace(`from "./depot-art.js"`, `from "./art.mjs"`)
++  .replace(/from "\.\/(picture|flags)\.js"/g, (_, m) => `from "${og}/${m}.js"`);
++writeFileSync(join(tmp, "outfit.mjs"), src);
++const { outfitSvg } = await import(pathToFileURL(join(tmp, "outfit.mjs")).href);
++rmSync(tmp, { recursive: true, force: true });
++
++const THEMES = {
++  light: { paper: "#FFFFFF", ink: "#111111", muted: "#5C5C5C", panel: "#F4F4F3", line: "#E4E4E2", wash: "#EDEDEC" },
++  dark: { paper: "#111111", ink: "#EDEDED", muted: "#9B9B9B", panel: "#1C1C1C", line: "#2C2C2C", wash: "#181818" },
++};
++const vars = (t) => Object.entries(THEMES[t]).map(([k, v]) => `--${k}:${v}`).join(";") + `;--pic-ink:${THEMES[t].ink};--pic-paper:${t === "dark" ? THEMES[t].panel : "#FFFFFF"};--ink-c:var(--ink);--paper-c:var(--paper)`;
++
++const CHARS = ["gorilla", "female", "orangutan", "chimpanzee", "female-tuft", "orangutan-pads"];
++const CHAR_NAMES = { gorilla: "Gorilla", female: "Female gorilla", "female-tuft": "Female gorilla with a tuft", orangutan: "Orangutan", "orangutan-pads": "Orangutan with cheek pads", chimpanzee: "Chimpanzee" };
++const FACES = ["original", "grin", "determined", "smile", "focused", "wink"];
++let seedN = 0;
++const wear = (id, who, size, extra = {}) => outfitSvg({ who, worn: [id], size, seed: `b${++seedN}`, cut: "head", ...extra });
++
++/* The two characters each item is shown on: they take turns, and an item
++   drawn for the mark's ear goes on two gorilla heads. */
++const PAIRS = [["gorilla", "orangutan"], ["female", "chimpanzee"], ["orangutan-pads", "gorilla"], ["chimpanzee", "female-tuft"], ["female-tuft", "orangutan"], ["gorilla", "chimpanzee"], ["orangutan", "female"]];
++const EAR_PAIRS = [["gorilla", "female"], ["female-tuft", "gorilla"]];
++let turn = 0, earTurn = 0;
++function pairFor(it) {
++  if (it.fits) return EAR_PAIRS[earTurn++ % EAR_PAIRS.length];
++  return PAIRS[turn++ % PAIRS.length];
++}
++
++const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
++const vbSet = (svg, vb) => svg.replace(/viewBox="[^"]+"/, `viewBox="${vb}" preserveAspectRatio="xMidYMid meet"`).replace(/ width="[^"]+" height="[^"]+"/, ' width="100%" height="100%"');
++
++/* The item on its own: only its own drawing, cut to what it covers (the
++   page measures it and sets the box). Paint, details and bandanas need a
++   face to read, so they show on the plain mark, as the Depot's card does. */
++function solo(it) {
++  const a = N.ART[it.id];
++  if (!a) return "";
++  if (a.kind === "band" || a.kind === "look" || (a.kind === "gear" && a.layer === "body" && a.at)) {
++    return outfitSvg({ worn: [it.id], size: 80, seed: `s${++seedN}`, cut: "head", tight: true });
++  }
++  const seed = `s${++seedN}`;
++  const body = [a.defs ? `<defs>${a.defs.split("§").join(seed)}</defs>` : "", (a.draw || "").split("§").join(seed)].join("");
++  return `<svg class="solo" xmlns="http://www.w3.org/2000/svg" viewBox="204 20 268 268" width="100%" height="100%" aria-hidden="true"><g class="fit">${body}</g></svg>`;
++}
++
++const price = (g) => g === "revolutionary"
++  ? `<span class="price earned">Earned, not sold</span>`
++  : `<span class="price">${coinSvg(15)}<b>${GRADES[g].price.toLocaleString("en-US")}</b></span>`;
++const gradeTag = (g) => `<span class="grade">${gradeSvg(g, 16)}${GRADES[g].name}</span>`;
++const SEASON_NAMES = { july4: "Fourth of July", halloween: "Halloween", christmas: "Christmas", newyear: "New Year", valentine: "Valentine's Day", lunar: "Lunar New Year", dead: "Day of the Dead", thanks: "Thanksgiving", birthday: "GuerillaType's birthday" };
++const meta = (it) => `<div class="meta"><div class="name">${esc(it.name)}</div>`
++  + `<div class="sub">${it.season ? `In season: ${SEASON_NAMES[it.season]}` : it.earnedBy ? `Earned by ${esc(it.earnedBy)}` : it.fits ? "Gorilla heads only (the mark's ear)" : "&#160;"}</div>`
++  + `<div class="row">${gradeTag(it.grade)}${price(it.grade)}</div></div>`;
++const themed = (t, inner, cls = "") => `<div class="th ${t} ${cls}" style="${vars(t)}">${inner}</div>`;
++
++function wearCard(it) {
++  const [a, b] = pairFor(it);
++  const fa = FACES[seedN % FACES.length], fb = FACES[(seedN + 2) % FACES.length];
++  const pics = (t) => themed(t, wear(it.id, a, 96, { face: fa }) + wear(it.id, b, 96, { face: fb }), "pics");
++  return `<div class="card"><div class="top"><div class="art">${solo(it)}</div>${meta(it)}</div>`
++    + `<div class="worn">${pics("light")}${pics("dark")}</div><div class="who">${CHAR_NAMES[a]} and ${CHAR_NAMES[b].toLowerCase()}</div></div>`;
++}
++function sceneCard(it, light, dark, { wide } = {}) {
++  return `<div class="card${wide ? " wide" : ""}"><div class="top"><div class="art scene">${light}</div>${meta(it)}</div>`
++    + `<div class="scenes">${themed("light", light)}${themed("dark", dark)}</div></div>`;
++}
++function bgCard(it) {
++  const [a] = pairFor(it);
++  const one = (t) => themed(t, `<div class="bg">${N.backgroundScene(it.id, { w: 240 })}<div class="over"><span class="typed">the quiet ri</span><span class="cur"></span>ver runs past</div></div>`);
++  return `<div class="card"><div class="top"><div class="art scene">${vbSet(N.backgroundScene(it.id), "0 0 240 120")}</div>${meta(it)}</div><div class="scenes">${one("light")}${one("dark")}</div></div>`;
++}
++function cursorCard(it) {
++  const one = (t) => themed(t, `<div class="line">${N.cursorScene(it.id, { w: 200 }).replace(/viewBox="0 0 200 50"/, 'viewBox="64 4 136 42"')}</div>`);
++  return `<div class="card"><div class="top"><div class="art scene cur-art">${vbSet(N.cursorScene(it.id), "116 4 56 46")}</div>${meta(it)}</div><div class="scenes">${one("light")}${one("dark")}</div></div>`;
++}
++function plateCard(it) {
++  const [a, b] = pairFor(it);
++  const one = (t, who) => themed(t, `<div class="plate">${wear("none", who, 40)}${N.nameplateScene(it.id)}</div>`);
++  return `<div class="card wide"><div class="top"><div class="art scene">${N.nameplateScene(it.id)}</div>${meta(it)}</div><div class="plates">${one("light", a)}${one("dark", b)}</div><div class="who">Beside the ${CHAR_NAMES[a].toLowerCase()} and the ${CHAR_NAMES[b].toLowerCase()}, as on a board</div></div>`;
++}
++function effectCard(it) {
++  const frames = N.effectFrames(it.id);
++  const strip = (t) => themed(t, frames.map((s, k) => `<div class="ef"><span>${k + 1}</span>${s.replace(/ width="240" height="148"/, ' width="100%" height="auto"')}</div>`).join(""), "frames");
++  const dark = N.effectFrames(it.id);
++  return `<div class="card wide"><div class="top">${meta(it)}</div>${strip("light")}${themed("dark", dark.map((s, k) => `<div class="ef"><span>${k + 1}</span>${s.replace(/ width="240" height="148"/, ' width="100%" height="auto"')}</div>`).join(""), "frames")}</div>`;
++}
++
++const SECTIONS = [
++  ["head", "Head", "Over the bandana, drawn high so the band shows. No beret in the owner's red and gold, and none with a star."],
++  ["face", "Face", "Paint shows on small pictures too; glasses and the party horn move with each head's eye and mouth."],
++  ["neck", "Neck", "Over the frame, at the neck."],
++  ["back", "Back", "Behind the picture: only what passes the circle shows."],
++  ["flag", "Flag", "Camp banners and pennants on the camp flag's pole."],
++  ["frame", "Frame", "A ring around the round picture."],
++  ["bandana", "Bandana", "The band and both tails."],
++  ["look", "Face and body", "Part of the look, never counted as gear."],
++  ["background", "Background", "Behind the typing test, quiet enough to type over."],
++  ["cursor", "Cursor", "The typing cursor, before the e of river."],
++  ["nameplate", "Nameplate", "How a codename is set on boards and the profile. The codename is a sample."],
++  ["effect", "Personal best effect", "Three frames of each, on the result card."],
++];
++function section([slot, title, note]) {
++  const items = N.ITEMS.filter((it) => it.slot === slot);
++  const body = items.map((it) => slot === "background" ? bgCard(it) : slot === "cursor" ? cursorCard(it) : slot === "nameplate" ? plateCard(it) : slot === "effect" ? effectCard(it) : wearCard(it)).join("");
++  return `<section><h3>${title}<span>${items.length} ${items.length === 1 ? "item" : "items"}. ${note}</span></h3><div class="cards ${slot}">${body}</div></section>`;
++}
++
++const count = (k) => N.ITEMS.filter((it) => it.grade === k).length;
++const legend = `<div class="marks">${["standard", "rare", "unique", "revolutionary"].map((g) => `<span class="gm">${gradeSvg(g, 16)}${GRADES[g].name} <small>${g === "revolutionary" ? "earned by a feat, never sold" : `${coinSvg(13)}${GRADES[g].price}`}</small> <small>${count(g)} on this board</small></span>`).join("")}<span class="big">Every item is earned with GuerillaCoin. Nothing is sold for money.</span></div>`;
++
++const css = `
++@font-face{font-family:Iosevka;src:url(${FONT}) format("woff2")}
++*{box-sizing:border-box} html,body{margin:0;background:var(--paper)}
++body{font-family:Inter,system-ui,sans-serif;color:var(--ink);width:1200px;padding:28px 32px 36px}
++h1{margin:0 0 6px;font:650 24px Inter,system-ui,sans-serif;letter-spacing:-.01em} h1 span{font-weight:400;color:var(--muted);font-size:15px;margin-left:8px}
++.lead{margin:4px 0 10px;color:var(--muted);font-size:14px;line-height:1.5;max-width:960px}
++h3{margin:24px 0 10px;font:600 16px Inter,system-ui,sans-serif} h3 span{font-weight:400;color:var(--muted);font-size:13px;margin-left:10px}
++.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
++.cards.nameplate,.cards.effect{grid-template-columns:repeat(2,minmax(0,1fr))}
++.card{background:var(--panel);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
++.top{display:flex;gap:10px;align-items:center}
++.art{width:88px;height:88px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--paper);border-radius:10px;--disc:var(--paper);--pic-paper:var(--paper)}
++.art svg{display:block;width:80px;height:80px}
++.art.scene{width:120px;height:auto;min-height:60px;padding:6px}
++.art.scene svg{width:100%;height:auto}
++.art.cur-art{width:88px;height:76px} .art.cur-art svg{height:100%}
++.wide .art.scene{width:260px;background:none;padding:0}
++.meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
++.name{font-size:13.5px;font-weight:600;line-height:1.25}
++.sub{font-size:11.5px;color:var(--muted);line-height:1.3}
++.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;margin-top:3px;font-size:12px;color:var(--muted)}
++.grade{display:flex;align-items:center;gap:5px;white-space:nowrap}
++.price{display:flex;align-items:center;gap:4px;color:var(--ink);white-space:nowrap} .price b{font-weight:600;font-variant-numeric:tabular-nums} .price.earned{color:var(--muted)}
++svg{display:block}
++.worn,.scenes,.plates{display:grid;grid-template-columns:1fr 1fr;gap:6px}
++.th{background:var(--paper);color:var(--ink);border-radius:10px;border:1px solid var(--line)}
++.th.pics{display:flex;justify-content:center;gap:0;padding:2px 0} .th.pics svg{width:50%;height:auto}
++.scenes .th{padding:6px;display:flex;align-items:center;justify-content:center}
++.scenes .th svg{width:100%;height:auto}
++.who{font-size:11px;color:var(--muted);text-align:center;margin-top:-3px}
++.bg{position:relative;width:100%;border-radius:6px;overflow:hidden;border:1px solid var(--line)} .bg svg{width:100%;height:auto}
++.bg .over{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:12px/1 Iosevka,monospace;color:var(--ink);opacity:.45;white-space:nowrap}
++.bg .over .typed{opacity:1;color:var(--ink)} .bg .over{opacity:1} .bg .over{color:color-mix(in srgb,var(--ink) 45%,transparent)} .bg .over .typed{color:var(--ink)}
++.bg .cur{display:inline-block;width:1.5px;height:13px;background:var(--ink);vertical-align:-2px}
++.line svg{width:100%;height:auto}
++.plate{display:flex;align-items:center;gap:8px;padding:8px;--disc:var(--paper)} .plate svg:last-child{flex:1;width:100%;height:auto}
++.plate > svg:first-child{flex:none}
++.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}
++.ef{position:relative} .ef span{position:absolute;top:2px;right:6px;font-size:10px;color:var(--muted)}
++.ef svg{width:100%;height:auto}
++.marks{display:flex;gap:18px;align-items:center;margin:10px 0 0;padding:10px 12px;background:var(--panel);border-radius:12px;font-size:13px;flex-wrap:wrap}
++.gm{display:flex;align-items:center;gap:6px} .gm small{display:flex;align-items:center;gap:3px;color:var(--muted);font-size:12px;margin-left:2px} .big{margin-left:auto;color:var(--muted);font-size:12.5px}
++.pv{display:flex;flex-wrap:wrap;gap:8px} .pv .th{display:flex;flex-wrap:wrap;gap:4px;padding:4px;width:100%} .pv svg{flex:none}
++`;
++
++/* Measures each solo drawing and fits its box to it. */
++const FIT = `<script>for(const s of document.querySelectorAll("svg.solo")){const b=s.querySelector("g.fit").getBBox();const p=Math.max(b.width,b.height)*0.06+4;const side=Math.max(b.width,b.height)+2*p;s.setAttribute("viewBox",[b.x+b.width/2-side/2,b.y+b.height/2-side/2,side,side].join(" "));}</script>`;
++const page = (title, body) => `<!doctype html><meta charset="utf-8"><title>${title}</title><style>:root{${vars("light")}} ${css}</style>${STYLE.replace("svg {", ":root svg {")}<body>${body}${FIT}</body>`;
++
++const { chromium } = require("playwright");
++const browser = await chromium.launch();
++async function shoot(html, file) {
++  const p = await browser.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2 });
++  p.on("pageerror", (e) => console.error("page error:", e.message));
++  await p.setContent(html, { waitUntil: "load" });
++  await p.evaluate(() => document.fonts.ready);
++  await p.waitForTimeout(200);
++  const h = await p.evaluate(() => document.documentElement.scrollHeight);
++  await p.screenshot({ path: file, fullPage: true });
++  await p.close();
++  return h;
++}
++
++if (process.argv[2] === "preview") {
++  const ids = (process.argv[3] || "").split(",").filter(Boolean);
++  const big = (t) => themed(t, ids.map((id) => CHARS.map((who) => wear(id, who, 150)).join("")).join(""), "pics");
++  const html = page("preview", `<div class="pv">${big("light")}${big("dark")}</div><div class="pv">${ids.map((id) => `<div class="art" style="width:160px;height:160px">${solo(N.ITEMS.find((i) => i.id === id))}</div>`).join("")}</div>`);
++  const out = process.argv[4] || join(tmpdir(), "board2-preview.png");
++  await shoot(html, out);
++  console.log(out);
++} else {
++  const head = (part, of) => `<h1>Supply Depot, board 2<span>${N.ITEMS.length} new items to earn with GuerillaCoin. Part ${part} of ${of}.</span></h1>`;
++  const lead = `<p class="lead">Each item on its own, as the Depot's card shows it, then worn on two characters in the light and the dark theme. Prices follow the grade. Seasonal items are sold only in their season. The owner's beret is the owner's alone and is not on this board.</p>`;
++  const parts = [SECTIONS.slice(0, 2), SECTIONS.slice(2, 5), SECTIONS.slice(5, 8), SECTIONS.slice(8)];
++  const files = [];
++  for (let k = 0; k < parts.length; k++) {
++    const file = join(OUT, `items-board-2${"abcd"[k]}.png`);
++    const h = await shoot(page(`Board 2, part ${k + 1}`, head(k + 1, parts.length) + (k === 0 ? lead + legend : "") + parts[k].map(section).join("")), file);
++    files.push(`${file} 1200x${h}`);
++  }
++  const json = {
++    board: "Supply Depot, board 2",
++    drawn: "art/depot/items2.mjs",
++    note: "Prices follow the grade (engine/depot.js, PRICES): Standard 50, Rare 150, Unique 400; Revolutionary is earned, never sold. Every item is earned with GuerillaCoin.",
++    items: N.ITEMS.map(({ id, name, slot, grade, price, season, group, small, fits, earnedBy, note }) => ({ id, name, slot, grade, price, season, ...(group ? { group } : {}), ...(small ? { small } : {}), ...(fits ? { fits } : {}), ...(earnedBy ? { earnedBy } : {}), ...(note ? { note } : {}) })),
++  };
++  writeFileSync(join(OUT, "items-board-2.json"), JSON.stringify(json, null, 2) + "\n");
++  console.log(files.join("\n"));
++}
++await browser.close();
+diff --git a/art/depot/items-board-2.json b/art/depot/items-board-2.json
+new file mode 100644
+index 00000000..d5cc57b1
+--- /dev/null
++++ b/art/depot/items-board-2.json
+@@ -0,0 +1,644 @@
++{
++  "board": "Supply Depot, board 2",
++  "drawn": "art/depot/items2.mjs",
++  "note": "Prices follow the grade (engine/depot.js, PRICES): Standard 50, Rare 150, Unique 400; Revolutionary is earned, never sold. Every item is earned with GuerillaCoin.",
++  "items": [
++    {
++      "id": "head-jungle",
++      "name": "Jungle hat",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "hat"
++    },
++    {
++      "id": "head-helmet",
++      "name": "Helmet with leaves",
++      "slot": "head",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "hat"
++    },
++    {
++      "id": "head-goggles",
++      "name": "Goggles, pushed up",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "hat"
++    },
++    {
++      "id": "head-beret-olive",
++      "name": "Olive beret",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "hat",
++      "note": "engine/depot.js neverSold() refuses any item with \"beret\" in its id or name; the owner decides whether other berets may be sold"
++    },
++    {
++      "id": "head-beret-navy",
++      "name": "Navy beret",
++      "slot": "head",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "hat",
++      "note": "as Olive beret"
++    },
++    {
++      "id": "head-beret-sand",
++      "name": "Sand beret",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "hat",
++      "note": "as Olive beret"
++    },
++    {
++      "id": "head-eyeshade",
++      "name": "Green eyeshade",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "hat"
++    },
++    {
++      "id": "head-straw",
++      "name": "Straw hat",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "hat"
++    },
++    {
++      "id": "head-antlers",
++      "name": "Antler headband",
++      "slot": "head",
++      "grade": "standard",
++      "price": 50,
++      "season": "christmas",
++      "group": "hat"
++    },
++    {
++      "id": "face-paint-tiger",
++      "name": "Face paint, tiger stripes",
++      "slot": "face",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "paint",
++      "small": true
++    },
++    {
++      "id": "face-paint-leaf",
++      "name": "Face paint, leaf camouflage",
++      "slot": "face",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "paint",
++      "small": true
++    },
++    {
++      "id": "face-quill",
++      "name": "Quill behind the ear",
++      "slot": "face",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "ear",
++      "fits": [
++        "gorilla",
++        "female",
++        "female-tuft"
++      ]
++    },
++    {
++      "id": "face-earring",
++      "name": "Key cap earring",
++      "slot": "face",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "ear",
++      "fits": [
++        "gorilla",
++        "female",
++        "female-tuft"
++      ]
++    },
++    {
++      "id": "face-halfmoon",
++      "name": "Half-moon reading glasses",
++      "slot": "face",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "eyes"
++    },
++    {
++      "id": "face-hearts",
++      "name": "Heart glasses",
++      "slot": "face",
++      "grade": "standard",
++      "price": 50,
++      "season": "valentine",
++      "group": "eyes"
++    },
++    {
++      "id": "face-calavera",
++      "name": "Marigold face paint",
++      "slot": "face",
++      "grade": "rare",
++      "price": 150,
++      "season": "dead",
++      "group": "paint",
++      "small": true
++    },
++    {
++      "id": "face-horn",
++      "name": "Party horn",
++      "slot": "face",
++      "grade": "standard",
++      "price": 50,
++      "season": "newyear",
++      "group": "mouth"
++    },
++    {
++      "id": "neck-binoculars",
++      "name": "Binoculars",
++      "slot": "neck",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "neck-bandolier-pencils",
++      "name": "Pencil bandolier",
++      "slot": "neck",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "neck-bandolier-keys",
++      "name": "Key cap bandolier",
++      "slot": "neck",
++      "grade": "unique",
++      "price": 400,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "neck-ribbon-scarf",
++      "name": "Typewriter ribbon scarf",
++      "slot": "neck",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "neck-medal-star",
++      "name": "Brass star medal",
++      "slot": "neck",
++      "grade": "unique",
++      "price": 400,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "neck-medal-bronze",
++      "name": "Bronze key medal",
++      "slot": "neck",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "neck-collar-pins",
++      "name": "Field collar with pins",
++      "slot": "neck",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "neck"
++    },
++    {
++      "id": "back-radio",
++      "name": "Field radio",
++      "slot": "back",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "back"
++    },
++    {
++      "id": "back-sheath",
++      "name": "Machete sheath",
++      "slot": "back",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "back"
++    },
++    {
++      "id": "back-rucksack",
++      "name": "Rucksack and bedroll",
++      "slot": "back",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "back"
++    },
++    {
++      "id": "back-maptube",
++      "name": "Map tube",
++      "slot": "back",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "back"
++    },
++    {
++      "id": "back-gloves",
++      "name": "Ink-stained gloves",
++      "slot": "back",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "back"
++    },
++    {
++      "id": "back-batwings",
++      "name": "Bat wings",
++      "slot": "back",
++      "grade": "rare",
++      "price": 150,
++      "season": "halloween",
++      "group": "back"
++    },
++    {
++      "id": "flag-pennant-long",
++      "name": "Long pennant",
++      "slot": "flag",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "flag"
++    },
++    {
++      "id": "flag-mountain",
++      "name": "Camp banner, mountain",
++      "slot": "flag",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "flag"
++    },
++    {
++      "id": "flag-signal",
++      "name": "Signal flag, checkered",
++      "slot": "flag",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "flag"
++    },
++    {
++      "id": "flag-quills",
++      "name": "Camp banner, crossed quills",
++      "slot": "flag",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "flag"
++    },
++    {
++      "id": "flag-stars",
++      "name": "Star pennant",
++      "slot": "flag",
++      "grade": "standard",
++      "price": 50,
++      "season": "july4",
++      "group": "flag"
++    },
++    {
++      "id": "frame-contour",
++      "name": "Contour lines frame",
++      "slot": "frame",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "frame-ribbon",
++      "name": "Typewriter ribbon frame",
++      "slot": "frame",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "frame-keys",
++      "name": "Key cap frame",
++      "slot": "frame",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "frame-laurel",
++      "name": "Laurel frame",
++      "slot": "frame",
++      "grade": "unique",
++      "price": 400,
++      "season": null
++    },
++    {
++      "id": "frame-flare",
++      "name": "Signal flare frame",
++      "slot": "frame",
++      "grade": "revolutionary",
++      "price": null,
++      "season": null,
++      "earnedBy": "a 100-day streak"
++    },
++    {
++      "id": "band-desert",
++      "name": "Desert bandana",
++      "slot": "bandana",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "band-checker",
++      "name": "Checker bandana",
++      "slot": "bandana",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "band-ochre",
++      "name": "Ochre bandana",
++      "slot": "bandana",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "band-paisley",
++      "name": "Paisley bandana",
++      "slot": "bandana",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "band-keys",
++      "name": "Key cap bandana",
++      "slot": "bandana",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "look-freckles",
++      "name": "Freckles",
++      "slot": "look",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "freckles",
++      "small": true
++    },
++    {
++      "id": "look-ink-smudge",
++      "name": "Ink smudge",
++      "slot": "look",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "smudge",
++      "small": true
++    },
++    {
++      "id": "look-tattoo-quill",
++      "name": "Quill tattoo",
++      "slot": "look",
++      "grade": "standard",
++      "price": 50,
++      "season": null,
++      "group": "tattoo",
++      "small": true
++    },
++    {
++      "id": "look-tattoo-compass",
++      "name": "Compass rose tattoo",
++      "slot": "look",
++      "grade": "rare",
++      "price": 150,
++      "season": null,
++      "group": "tattoo",
++      "small": true
++    },
++    {
++      "id": "background-desk",
++      "name": "Typewriter desk",
++      "slot": "background",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "background-pass",
++      "name": "Mountain pass",
++      "slot": "background",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "background-crates",
++      "name": "Supply crates",
++      "slot": "background",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "background-fireflies",
++      "name": "Fireflies at dusk",
++      "slot": "background",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "background-lanterns",
++      "name": "Lantern street",
++      "slot": "background",
++      "grade": "rare",
++      "price": 150,
++      "season": "lunar"
++    },
++    {
++      "id": "background-harvest",
++      "name": "Harvest moon",
++      "slot": "background",
++      "grade": "standard",
++      "price": 50,
++      "season": "thanks"
++    },
++    {
++      "id": "cursor-pencil",
++      "name": "Pencil",
++      "slot": "cursor",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "cursor-typebar",
++      "name": "Typebar",
++      "slot": "cursor",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "cursor-quill",
++      "name": "Quill",
++      "slot": "cursor",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "cursor-firefly",
++      "name": "Firefly",
++      "slot": "cursor",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "cursor-lamp",
++      "name": "Signal lamp",
++      "slot": "cursor",
++      "grade": "unique",
++      "price": 400,
++      "season": null
++    },
++    {
++      "id": "cursor-candle",
++      "name": "Birthday candle",
++      "slot": "cursor",
++      "grade": "standard",
++      "price": 50,
++      "season": "birthday"
++    },
++    {
++      "id": "plate-tape",
++      "name": "Field tape",
++      "slot": "nameplate",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "plate-typewriter",
++      "name": "Typewritten slip",
++      "slot": "nameplate",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "plate-dogtag",
++      "name": "Dog tag",
++      "slot": "nameplate",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "plate-crate",
++      "name": "Crate stencil",
++      "slot": "nameplate",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "plate-ribbon",
++      "name": "Ribbon banner",
++      "slot": "nameplate",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "effect-planes",
++      "name": "Paper airplanes",
++      "slot": "effect",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "effect-fireflies",
++      "name": "Firefly swarm",
++      "slot": "effect",
++      "grade": "standard",
++      "price": 50,
++      "season": null
++    },
++    {
++      "id": "effect-coins",
++      "name": "Coin shower",
++      "slot": "effect",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "effect-searchlights",
++      "name": "Searchlights",
++      "slot": "effect",
++      "grade": "rare",
++      "price": 150,
++      "season": null
++    },
++    {
++      "id": "effect-typebars",
++      "name": "Typebar fan",
++      "slot": "effect",
++      "grade": "unique",
++      "price": 400,
++      "season": null
++    },
++    {
++      "id": "effect-aurora",
++      "name": "Aurora",
++      "slot": "effect",
++      "grade": "revolutionary",
++      "price": null,
++      "season": null,
++      "earnedBy": "reaching the Legend rank"
++    }
++  ]
++}
+diff --git a/art/depot/items-board-2a.png b/art/depot/items-board-2a.png
+new file mode 100644
+index 00000000..b5affc3d
+Binary files /dev/null and b/art/depot/items-board-2a.png differ
+diff --git a/art/depot/items-board-2b.png b/art/depot/items-board-2b.png
+new file mode 100644
+index 00000000..1fe9adaf
+Binary files /dev/null and b/art/depot/items-board-2b.png differ
+diff --git a/art/depot/items-board-2c.png b/art/depot/items-board-2c.png
+new file mode 100644
+index 00000000..5a2fba23
+Binary files /dev/null and b/art/depot/items-board-2c.png differ
+diff --git a/art/depot/items-board-2d.png b/art/depot/items-board-2d.png
+new file mode 100644
+index 00000000..259b7c07
+Binary files /dev/null and b/art/depot/items-board-2d.png differ
+diff --git a/art/depot/items2.mjs b/art/depot/items2.mjs
+new file mode 100644
+index 00000000..aadb2ec9
+--- /dev/null
++++ b/art/depot/items2.mjs
+@@ -0,0 +1,864 @@
++// The Supply Depot's second board: more items to earn with GuerillaCoin
++// (the owner, 24 November 2026: "Let us build a design board with dozens
++// of more items to buy with GuerillaCoin"). Drawn fresh in the manner of
++// the first board (draw.mjs): the mark's 512 units around the head's
++// circle (center 338, 158, radius 88); ink and paper are var(--ink-c) and
++// var(--paper-c), so they follow the theme; every other color is the
++// item's own, fixed; each piece that breaks the circle gets a paper halo.
++//
++// Wearable items are written in lib/og/depot-art.js's own form (kind,
++// layer, at, under, defs, draw, with "§" for the picture's seed), so the
++// catalog can take them as they are once the board is approved. The new
++// slots (background, cursor, nameplate, effect) are whole small scenes.
++//
++// Nothing here is sold for money: every item is earned with GuerillaCoin.
++// No beret in the owner's red and gold, and none with a star.
++
++const f = (n) => +(+n).toFixed(2);
++const rad = (d) => (d * Math.PI) / 180;
++const pol = (cx, cy, r, deg) => [f(cx + r * Math.cos(rad(deg))), f(cy + r * Math.sin(rad(deg)))];
++export const BRASS = "#A27A0C";
++const C = { cx: 338, cy: 158 };
++const RING = { r0: 88, r1: 104, mid: 96, w: 16 };
++
++const HALO = "fill:var(--paper-c);stroke:var(--paper-c);stroke-linejoin:round;stroke-linecap:round";
++const halo = (d, w = 7) => `<path style="${HALO}" stroke-width="${w}" d="${d}"/>`;
++const fillP = (d, c, extra = "") => `<path fill="${c}"${extra ? " " + extra : ""} d="${d}"/>`;
++/* Paths drawn as the first board does: every halo first, then the shapes. */
++const withHalo = (list, w = 7) => list.map(([d]) => halo(d, w)).join("") + list.map(([d, c, x]) => fillP(d, c, x)).join("");
++/* A stroked line with a paper edge under it. */
++const line = (d, c, w, pw = 3) => `<path d="${d}" fill="none" style="stroke:var(--paper-c)" stroke-width="${w + 2 * pw}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
++const ink = "var(--ink-c)", paper = "var(--paper-c)";
++const LIFT = -12;
++const haloRing = () => `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="var(--paper-c)" stroke-width="${RING.w + 6}"/>`;
++const arc = (r, a0, a1) => { const [x0, y0] = pol(C.cx, C.cy, r, a0), [x1, y1] = pol(C.cx, C.cy, r, a1); return `M${x0},${y0} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1},${y1}`; };
++const annulus = (r0, r1) => `M${C.cx - r1},${C.cy} a${r1},${r1} 0 1 0 ${2 * r1},0 a${r1},${r1} 0 1 0 ${-2 * r1},0 Z M${C.cx - r0},${C.cy} a${r0},${r0} 0 1 1 ${2 * r0},0 a${r0},${r0} 0 1 1 ${-2 * r0},0 Z`;
++const starD = (cx, cy, r, inner = 0.42) => { const p = []; for (let k = 0; k < 10; k++) p.push(pol(cx, cy, k % 2 ? r * inner : r, -90 + k * 36)); return `M${p.map((q) => q.join(",")).join(" L")} Z`; };
++const blob = (pts) => {
++  const n = pts.length; let d = `M${pts[0].join(",")}`;
++  for (let k = 0; k < n; k++) {
++    const p0 = pts[(k - 1 + n) % n], p1 = pts[k], p2 = pts[(k + 1) % n], p3 = pts[(k + 2) % n];
++    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${p2.join(",")}`;
++  }
++  return d + " Z";
++};
++const leafD = (len, w) => `M0,0 C${w},${f(-len * 0.25)} ${f(w * 0.8)},${f(-len * 0.75)} 0,${-len} C${f(-w * 0.8)},${f(-len * 0.75)} ${-w},${f(-len * 0.25)} 0,0 Z`;
++const leaf = (x, y, len, w, ang, c, vein) => `<g transform="translate(${x} ${y}) rotate(${ang})"><path fill="${c}" d="${leafD(len, w)}"/>${vein ? `<path d="M0,-1 V${f(-len * 0.8)}" stroke="${vein}" stroke-width="1.2" stroke-linecap="round"/>` : ""}</g>`;
++const heartD = (x, y, r) => `M${x},${f(y + r * 0.9)} C${f(x - r * 1.6)},${f(y - r * 0.1)} ${f(x - r * 0.9)},${f(y - r * 1.3)} ${x},${f(y - r * 0.45)} C${f(x + r * 0.9)},${f(y - r * 1.3)} ${f(x + r * 1.6)},${f(y - r * 0.1)} ${x},${f(y + r * 0.9)} Z`;
++
++/* A pencil from (x0, y0) to its point at (x1, y1), w wide. */
++function pencil(x0, y0, x1, y1, w = 6, body = "#E8B53A", haloW = 3) {
++  const len = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, h = w / 2;
++  const g = `M0,${-h} H${f(len - 9)} L${f(len)},0 L${f(len - 9)},${h} H0 Z`;
++  return `<g transform="translate(${x0} ${y0}) rotate(${f(a)})">`
++    + (haloW ? `<path style="${HALO}" stroke-width="${haloW}" d="M-1,${-h} H${f(len - 9)} L${f(len)},0 L${f(len - 9)},${h} H-1 Z"/>` : "")
++    + `<path fill="${body}" d="${g}"/><path fill="#E9D3A8" d="M${f(len - 9)},${-h} L${f(len)},0 L${f(len - 9)},${h} Z"/>`
++    + `<path fill="#3A3A3A" d="M${f(len - 3)},${f(-h / 3)} L${f(len)},0 L${f(len - 3)},${f(h / 3)} Z"/>`
++    + `<rect x="0" y="${-h}" width="5" height="${w}" fill="#E58C8C"/><rect x="5" y="${-h}" width="3" height="${w}" fill="#9EA39A"/>`
++    + `<path d="M8,${f(-h / 3)} H${f(len - 9)}" stroke="#C99522" stroke-width=".9"/></g>`;
++}
++/* A key cap, seen from the front, centered at (x, y), s across. */
++function keycap(x, y, s, cap = "#F2EEE4", edge = "#5C5C5C", ch = "", rot = 0) {
++  const h = s / 2;
++  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-h}" y="${-h}" width="${s}" height="${s}" rx="${f(s * 0.2)}" fill="${cap}" stroke="${edge}" stroke-width="${f(Math.max(0.8, s * 0.07))}"/>`
++    + `<rect x="${f(-h + s * 0.16)}" y="${f(-h + s * 0.1)}" width="${f(s * 0.68)}" height="${f(s * 0.62)}" rx="${f(s * 0.14)}" fill="#FFFFFF" fill-opacity=".35"/>`
++    + (ch ? `<text x="0" y="${f(s * 0.17)}" font-family="Inter, system-ui, sans-serif" font-size="${f(s * 0.5)}" font-weight="700" text-anchor="middle" fill="#2A2A2A">${ch}</text>` : "")
++    + `</g>`;
++}
++
++/* ================================================================ *
++ * Headgear (layer "hat"): sits high, so the whole band shows.       *
++ * ================================================================ */
++const HATS = {
++  "head-jungle": {
++    draw: () => {
++      const crown = "M299,99 C295,79 303,59 321,51 C337,44 356,45 369,52 C383,60 389,78 387,97 Z";
++      const brim = "M250,110 C262,97 300,93 338,91 C376,89 410,91 428,101 C434,107 428,114 418,113 C386,105 352,104 338,105 C304,106 276,111 262,117 C252,121 245,116 250,110 Z";
++      return `<g transform="translate(0 ${LIFT})">` + withHalo([[crown, "#A8925C"], [brim, "#8E7A48"]])
++        + fillP("M297,90 C324,85 360,84 388,88 L388,97 C360,93 324,94 297,99 Z", "#5E5232")
++        + `<path d="M256,112 C296,102 360,98 424,104" fill="none" stroke="#C2AE78" stroke-width="1.8" stroke-dasharray="4 3"/>`
++        + `<path d="M310,68 C326,58 348,56 366,62" fill="none" stroke="#C2AE78" stroke-width="2.4" stroke-linecap="round"/>`
++        + `<circle cx="318" cy="76" r="2.2" fill="#5E5232"/><circle cx="364" cy="74" r="2.2" fill="#5E5232"/>`
++        + leaf(374, 92, 30, 7, 28, "#3E8E4F", "#2C6B3A") + leaf(380, 92, 22, 5, 52, "#5E9E3A", "#3E7A2A")
++        // the chin cord's toggle, hanging at the back of the brim
++        + `<path d="M268,114 C264,126 266,136 272,144" fill="none" style="stroke:var(--paper-c)" stroke-width="5" stroke-linecap="round"/><path d="M268,114 C264,126 266,136 272,144" fill="none" stroke="#5E5232" stroke-width="2" stroke-linecap="round"/>`
++        + `<ellipse cx="272" cy="147" rx="3.6" ry="4.6" fill="#7B5A2C" style="stroke:var(--paper-c)" stroke-width="1.6"/></g>`;
++    },
++  },
++  "head-helmet": {
++    defs: `<pattern id="net-§" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(40)"><rect width="10" height="10" fill="#6C7843"/><path d="M0,0 V10 M0,0 H10" stroke="#4A5530" stroke-width="1.4"/></pattern>`,
++    draw: () => {
++      const dome = "M290,100 C286,70 306,44 340,42 C374,41 396,64 396,96 L396,100 C376,96 316,96 290,100 Z";
++      const rim = "M284,101 C316,95 372,94 402,98 L402,104 C372,100 316,101 284,107 Z";
++      let s = `<g transform="translate(0 ${LIFT + 2})">` + halo(dome) + halo(rim);
++      // sprigs of leaves, stuck in the net, drawn under the dome's edge first
++      const sprig = [[300, 66, 26, 7, -58, "#3E8E4F"], [314, 50, 30, 8, -30, "#5E9E3A"], [340, 44, 28, 7, 4, "#3E8E4F"], [366, 48, 26, 7, 30, "#2F7A3A"], [386, 62, 22, 6, 58, "#5E9E3A"]];
++      s += sprig.map(([x, y, l, w, a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path style="${HALO}" stroke-width="5" d="${leafD(l, w)}"/></g>`).join("");
++      s += sprig.map(([x, y, l, w, a, c]) => leaf(x, y, l, w, a, c, "#24502C")).join("");
++      s += fillP(dome, "url(#net-§)") + `<path d="${dome}" fill="none" stroke="#3F4826" stroke-width="2"/>` + fillP(rim, "#4A5530");
++      s += `<path d="M306,64 C322,52 344,50 362,56" fill="none" stroke="#97A56A" stroke-width="3" stroke-linecap="round"/>`;
++      s += leaf(330, 78, 20, 6, -14, "#5E9E3A", "#24502C") + leaf(356, 74, 18, 5, 22, "#3E8E4F", "#24502C");
++      return s + `</g>`;
++    },
++  },
++  "head-goggles": {
++    draw: () => {
++      // the strap round the crown, just over the bandana, then the lenses pushed up on the brow
++      const strap = "M290,98 C312,86 350,80 392,86";
++      let s = line(strap, "#3A3A36", 7, 3);
++      s += `<path d="M300,94 C320,85 352,80 386,84" fill="none" stroke="#6A6A62" stroke-width="1.4" stroke-dasharray="3 3"/>`;
++      const lensAt = (cx, cy, rx, ry, rot) => `<g transform="rotate(${rot} ${cx} ${cy})">`
++        + `<ellipse cx="${cx}" cy="${cy}" rx="${rx + 4}" ry="${ry + 4}" style="fill:var(--paper-c)"/>`
++        + `<ellipse cx="${cx}" cy="${cy}" rx="${rx + 1}" ry="${ry + 1}" fill="#4A4A44"/>`
++        + `<ellipse cx="${cx}" cy="${cy}" rx="${rx - 2.4}" ry="${ry - 2.4}" fill="#E0662A" fill-opacity=".85"/>`
++        + `<ellipse cx="${cx}" cy="${cy}" rx="${rx - 2.4}" ry="${ry - 2.4}" fill="none" stroke="${BRASS}" stroke-width="1.6"/>`
++        + `<path d="M${cx - rx * 0.5},${cy - ry * 0.2} C${cx - rx * 0.4},${cy - ry * 0.55} ${cx - rx * 0.1},${cy - ry * 0.62} ${cx + rx * 0.1},${cy - ry * 0.6}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".85"/></g>`;
++      s += lensAt(394, 86, 9, 11, -6) + `<path d="M368,84 L384,84" stroke="var(--paper-c)" stroke-width="7" stroke-linecap="round"/><path d="M368,84 L384,84" stroke="#4A4A44" stroke-width="3.4" stroke-linecap="round"/>` + lensAt(355, 85, 13, 12, -8);
++      return s;
++    },
++  },
++  /* Berets in other colors: no star, and the tab and leather band make
++     them a soldier's plain beret, not the owner's (CLAUDE.md). The cloth
++     falls to the back of the head, the other way from the owner's. */
++  ...Object.fromEntries([["olive", "#5D6B33", "#7C8B4A"], ["navy", "#2C3E66", "#4A5F8E"], ["sand", "#B89A62", "#D2B884"]].map(([k, c, hi]) => [`head-beret-${k}`, {
++    draw: () => {
++      const cloth = "M292,102 C276,98 258,88 258,74 C258,60 282,50 314,47 C346,45 374,52 386,66 C394,76 394,90 388,98 Z";
++      const band = "M290,97 C320,92 360,90 389,92 L389,101 C360,99 320,101 291,106 Z";
++      return `<g transform="translate(0 -4)">` + withHalo([[cloth, c], [band, "#3A2A1A"]])
++        + `<path d="M268,80 C284,64 322,56 360,60" fill="none" stroke="${hi}" stroke-width="3" stroke-linecap="round"/>`
++        + `<path d="M300,99 L380,94" stroke="#6B5434" stroke-width="1.2" stroke-dasharray="3 2.4"/>`
++        + `<path style="${HALO}" stroke-width="4" d="M330,47 C330,42 333,39 337,40 C339,42 339,45 338,48 Z"/><path fill="${c}" d="M330,47 C330,42 333,39 337,40 C339,42 339,45 338,48 Z"/>`
++        + `<path d="M262,90 C264,94 268,97 274,99" fill="none" stroke="#3A2A1A" stroke-width="2.4" stroke-linecap="round"/></g>`;
++    },
++  }])),
++  "head-eyeshade": {
++    draw: () => {
++      const band = "M292,100 C320,93 356,90 392,93 L392,100 C356,97 320,100 293,107 Z";
++      const visor = "M382,92 C404,88 426,92 440,102 C432,108 414,110 396,106 L382,103 Z";
++      let s = pencil(278, 100, 336, 74, 6.4, "#E8B53A", 4);
++      s += withHalo([[band, "#2C6B3A"], [visor, "#2FA05A"]]);
++      s += `<path d="${visor}" fill="#FFFFFF" fill-opacity=".18"/><path d="M386,96 C404,93 422,96 434,102" fill="none" stroke="#C9F0D2" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`;
++      return `<g transform="translate(0 -6)">${s}</g>`;
++    },
++  },
++  "head-straw": {
++    draw: () => {
++      const crown = "M303,98 L306,64 C307,56 312,52 320,52 L366,54 C374,54 378,58 379,66 L384,96 Z";
++      const brim = "M256,104 C266,96 300,94 338,93 C376,92 412,94 424,100 C428,105 420,109 410,108 C382,105 352,104 338,105 C304,106 280,109 266,111 C256,112 252,108 256,104 Z";
++      let s = `<g transform="translate(0 ${LIFT})">` + withHalo([[crown, "#D9BB6E"], [brim, "#CBA95A"]]);
++      for (let y = 62; y < 92; y += 6) s += `<path d="M307,${y} L381,${y - 1}" stroke="#B89448" stroke-width="1" stroke-opacity=".8"/>`;
++      s += `<path d="M262,105 C300,99 370,97 418,102" fill="none" stroke="#B89448" stroke-width="1.2" stroke-dasharray="2 2"/>`;
++      s += fillP("M304,84 L381,82 L383,93 L303,96 Z", "#2F5A8A") + `<path d="M304,88 L382,86" stroke="#9EC0E0" stroke-width="1.4"/>`;
++      return s + `</g>`;
++    },
++  },
++  "head-antlers": {
++    draw: () => {
++      const band = "M292,98 C312,84 352,78 392,86";
++      const antler = (x, y, s, flip) => {
++        const d = "M0,0 C-2,-12 -1,-24 -6,-34 C-9,-40 -14,-42 -18,-40 C-14,-38 -11,-34 -10,-30 C-13,-30 -17,-32 -20,-30 C-16,-27 -12,-25 -9,-22 C-7,-14 -7,-6 -6,0 Z";
++        return `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})"><path style="${HALO}" stroke-width="5" d="${d}"/><path fill="#8A5A34" d="${d}"/><path d="M-3,-4 C-4,-14 -5,-22 -8,-30" fill="none" stroke="#B9835A" stroke-width="1.6" stroke-linecap="round"/></g>`;
++      };
++      let s = antler(318, 86, 1.25, false) + antler(360, 80, 1.25, true);
++      s += line(band, "#2C6B3A", 6, 3);
++      s += `<circle cx="339" cy="80" r="5.6" fill="#E0B23A" style="stroke:var(--paper-c)" stroke-width="2"/><path d="M335,80 H343" stroke="#8A6A14" stroke-width="1.4"/>`;
++      s += `<circle cx="330" cy="84" r="3.6" fill="#C8372D"/><circle cx="348" cy="82" r="3.6" fill="#C8372D"/><path d="M330,80 C334,76 344,76 348,79" fill="none" stroke="#2C6B3A" stroke-width="2"/>`;
++      return `<g transform="translate(0 -4)">${s}</g>`;
++    },
++  },
++};
++
++/* ================================================================ *
++ * Face: paint (layer body, at the cheek), things behind the ear     *
++ * (the mark's ear, so gorilla heads only), glasses (at the eye) and *
++ * things in the mouth (at the mouth).                               *
++ * ================================================================ */
++const FACE = {
++  "face-paint-tiger": {
++    layer: "body", at: "cheek",
++    draw: () => ["M334,158 L352,153 L364,156 L350,158.6 Z", "M336,168 L356,161 L368,163.5 L352,167 Z", "M340,177.5 L358,171 L366,173 L353,177 Z"]
++      .map((d, k) => `<path fill="${k === 1 ? "#B98A2C" : "#4F8A2A"}" d="${d}"/>`).join(""),
++  },
++  "face-paint-leaf": {
++    layer: "body", at: "cheek",
++    draw: () => fillP(blob([[334, 160], [344, 154], [352, 157], [346, 163], [337, 165]]), "#4F8A2A")
++      + fillP(blob([[352, 160], [362, 156], [368, 160], [360, 166], [352, 165]]), "#8A6A2C")
++      + fillP(blob([[338, 170], [350, 166], [358, 170], [350, 176], [340, 176]]), "#2F6A3A")
++      + fillP(blob([[356, 169], [364, 167], [366, 173], [358, 175]]), "#4F8A2A"),
++  },
++  "face-quill": {
++    layer: "face", fits: ["gorilla", "female", "female-tuft"],
++    draw: () => {
++      const vane = "M300,132 C292,120 280,100 266,72 C262,62 262,56 266,52 C276,58 286,74 294,96 C298,108 301,120 300,132 Z";
++      return halo(vane, 6) + `<path d="M302,140 L298,128" stroke="var(--paper-c)" stroke-width="7" stroke-linecap="round"/>`
++        + fillP(vane, "#ECE3CC") + `<path d="M266,52 C276,70 290,100 300,132" fill="none" stroke="#8C7A5A" stroke-width="1.8" stroke-linecap="round"/>`
++        + `<path d="M272,66 L280,72 M276,78 L284,82 M281,90 L289,92 M285,102 L292,103 M268,80 L276,84 M274,94 L283,97" stroke="#BCAE8E" stroke-width="1.2" stroke-linecap="round"/>`
++        + `<path d="M298,128 L303,142" stroke="#23336B" stroke-width="3" stroke-linecap="round"/>`;
++    },
++  },
++  "face-earring": {
++    layer: "face", fits: ["gorilla", "female", "female-tuft"],
++    draw: () => `<circle cx="302" cy="165" r="4.4" fill="none" style="stroke:var(--paper-c)" stroke-width="5"/><circle cx="302" cy="165" r="4.4" fill="none" stroke="${BRASS}" stroke-width="2"/>`
++      + `<rect x="292" y="168" width="20" height="20" rx="4.6" style="fill:var(--paper-c)"/>` + keycap(302, 178, 15, "#1F8585", "#145E5E")
++      + `<path d="M298,176 H306" stroke="#E6F3F0" stroke-width="1.8" stroke-linecap="round"/>`,
++  },
++  "face-halfmoon": {
++    layer: "face", at: "eye",
++    draw: () => {
++      const lens = (cx, cy, sx) => `M${f(cx - 11 * sx)},${cy} H${f(cx + 11 * sx)} C${f(cx + 11 * sx)},${cy + 7} ${f(cx + 6 * sx)},${cy + 11} ${cx},${cy + 11} C${f(cx - 6 * sx)},${cy + 11} ${f(cx - 11 * sx)},${cy + 7} ${f(cx - 11 * sx)},${cy} Z`;
++      const near = lens(356, 160, 1), far = lens(391, 159.4, 0.86);
++      const chain = "M345,163 C340,190 336,214 330,232";
++      return `<path d="${chain}" fill="none" style="stroke:var(--paper-c)" stroke-width="5" stroke-linecap="round"/><path d="${chain}" fill="none" stroke="${BRASS}" stroke-width="1.8" stroke-dasharray="0.1 3.6" stroke-linecap="round"/>`
++        + `<path d="M345,161 L311,140.6" stroke="var(--paper-c)" stroke-width="6" stroke-linecap="round"/>`
++        + [far, near].map((d) => halo(d, 6) + `<path d="${d}" fill="#D8EAE6" fill-opacity=".45"/><path d="${d}" fill="none" stroke="${BRASS}" stroke-width="2.2" stroke-linejoin="round"/>`).join("")
++        + `<path d="M367,160.6 C371,157 377,157 381,160" fill="none" style="stroke:var(--paper-c)" stroke-width="5" stroke-linecap="round"/><path d="M367,160.6 C371,157 377,157 381,160" fill="none" stroke="${BRASS}" stroke-width="2" stroke-linecap="round"/>`
++        + `<path d="M345,161 L311,140.6" stroke="${BRASS}" stroke-width="2.2" stroke-linecap="round"/>`
++        + `<path d="M350,164 C352,167 356,168 359,167" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>`;
++    },
++  },
++  "face-hearts": {
++    layer: "face", at: "eye",
++    draw: () => {
++      const near = heartD(355.5, 155, 9.6), far = `<g transform="translate(391.5 155) scale(-0.86 1) translate(-391.5 -155)">`;
++      const lens = (d) => halo(d, 6) + `<path d="${d}" fill="#E2508A" fill-opacity=".9"/><path d="${d}" fill="none" stroke="#B0204A" stroke-width="2.2" stroke-linejoin="round"/>`;
++      return `<path d="M344,149 L311,140.6" stroke="var(--paper-c)" stroke-width="7" stroke-linecap="round"/>`
++        + far + lens(heartD(391.5, 155, 9.6)) + `</g>` + lens(near)
++        + `<path d="M366.4,150 C371,146 377,146 381.6,150" fill="none" style="stroke:var(--paper-c)" stroke-width="5.5" stroke-linecap="round"/><path d="M366.4,150 C371,146 377,146 381.6,150" fill="none" stroke="#B0204A" stroke-width="2.4" stroke-linecap="round"/>`
++        + `<path d="M344,149 L311,140.6" stroke="#B0204A" stroke-width="2.6" stroke-linecap="round"/>`
++        + `<path d="M348.6,151 C349.6,148 352,146.6 354.6,147" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".9"/>`;
++    },
++  },
++  "face-calavera": {
++    layer: "body", at: "eye",
++    draw: () => {
++      // a ring of marigold petals round the far eye, dots under it, a flower on the cheek
++      let s = "";
++      for (let k = 0; k < 10; k++) { const a = -90 + k * 36, [x, y] = pol(391.5, 156.4, 14, a); s += `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.4" transform="rotate(${a} ${x} ${y})" fill="${k % 2 ? "#F2A02E" : "#E0662A"}"/>`; }
++      s += [[350, 170], [356, 173], [362, 175]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#C94C78"/>`).join("");
++      for (let k = 0; k < 6; k++) { const [x, y] = pol(344, 160, 4.6, k * 60); s += `<circle cx="${x}" cy="${y}" r="3" fill="#C94C78"/>`; }
++      return s + `<circle cx="344" cy="160" r="2.6" fill="#F2C94C"/>`;
++    },
++  },
++  "face-horn": {
++    layer: "face", at: "mouth",
++    draw: () => {
++      const cone = "M398,192 L442,176 L446,188 L400,197 Z";
++      let s = `<path d="M398,194 L446,182" stroke="var(--paper-c)" stroke-width="16" stroke-linecap="round"/>`;
++      s += fillP(cone, "#F2B630");
++      for (const t of [0.3, 0.55, 0.8]) { const x = 398 + 46 * t, y0 = 192 - 16 * t, y1 = 197 - 9 * t; s += `<path d="M${f(x)},${f(y0)} L${f(x + 2)},${f(y1)}" stroke="#1F8585" stroke-width="3.6"/>`; }
++      s += `<path d="M444,180 C454,176 462,180 460,188 C458,194 450,194 450,188 C450,184 456,184 456,188" fill="none" style="stroke:var(--paper-c)" stroke-width="6" stroke-linecap="round"/>`
++        + `<path d="M444,180 C454,176 462,180 460,188 C458,194 450,194 450,188 C450,184 456,184 456,188" fill="none" stroke="#C94C78" stroke-width="3" stroke-linecap="round"/>`;
++      return s + `<rect x="394" y="191" width="7" height="7" rx="1.6" fill="#E0402E"/>`;
++    },
++  },
++};
++
++/* ================================================================ *
++ * Neck: over the frame, at the neck. Cords and sashes, then what    *
++ * hangs from them.                                                  *
++ * ================================================================ */
++const cord = (d, c = "#9C7342", w = 4) => line(d, c, w, 2.5);
++const sashD = "M300,214 L314,204 L432,270 L420,284 Z";
++const NECK = {
++  "neck-binoculars": {
++    draw: () => {
++      let s = cord("M352,230 C368,242 390,240 410,226", "#3A3A36", 3.6);
++      const barrel = (x) => `<rect x="${x}" y="236" width="16" height="34" rx="5" fill="#3B4A34"/><rect x="${x + 1}" y="264" width="14" height="10" rx="3" fill="#2A3326"/>`
++        + `<ellipse cx="${x + 8}" cy="274" rx="6" ry="2.6" fill="#6FA7B8"/><rect x="${x + 2}" y="244" width="12" height="9" rx="1.6" fill="#55664C"/>`;
++      s += `<path style="${HALO}" stroke-width="7" d="M404,236 H440 V276 H404 Z"/>` + `<g transform="rotate(-8 422 256)">${barrel(404)}${barrel(422)}<rect x="418" y="240" width="8" height="12" rx="2" fill="#2A3326"/><circle cx="422" cy="238" r="4" fill="#55664C" stroke="#2A3326" stroke-width="1.4"/></g>`;
++      return s;
++    },
++  },
++  "neck-bandolier-pencils": {
++    draw: () => {
++      let s = halo(sashD, 7);
++      for (let k = 0; k < 6; k++) { const t = 0.16 + k * 0.14, x = 308 + 118 * t, y = 210 + 66 * t; s += `<g transform="translate(${f(x)} ${f(y)}) rotate(-60)">${pencil(-14, 0, 16, 0, 5.4, ["#E8B53A", "#3E8E4F", "#C8372D", "#2F74D6"][k % 4], 3)}</g>`; }
++      s += fillP(sashD, "#8A7A4E");
++      s += `<path d="M304,212 L424,278" stroke="#B5A579" stroke-width="1.2" stroke-dasharray="3 3"/>`;
++      for (let k = 0; k < 6; k++) { const t = 0.16 + k * 0.14, x = 308 + 118 * t, y = 210 + 66 * t; s += `<g transform="translate(${f(x)} ${f(y)}) rotate(29)"><rect x="-6" y="-9" width="12" height="18" rx="2" fill="#6E6040"/><path d="M-6,-3 H6" stroke="#4E4430" stroke-width="1"/></g>`; }
++      // the pencils' tops show over the loops
++      for (let k = 0; k < 6; k++) { const t = 0.16 + k * 0.14, x = 308 + 118 * t, y = 210 + 66 * t; const [px, py] = [f(x + 8.5 * Math.cos(rad(-60))), f(y + 8.5 * Math.sin(rad(-60)))]; s += `<g transform="translate(${px} ${py}) rotate(-60)"><rect x="0" y="-2.7" width="8" height="5.4" fill="${["#E8B53A", "#3E8E4F", "#C8372D", "#2F74D6"][k % 4]}"/><rect x="8" y="-2.7" width="3" height="5.4" fill="#9EA39A"/><rect x="11" y="-2.7" width="4" height="5.4" rx="1" fill="#E58C8C"/></g>`; }
++      return s;
++    },
++  },
++  "neck-bandolier-keys": {
++    draw: () => {
++      let s = halo(sashD, 7) + fillP(sashD, "#3A2E26");
++      s += `<path d="M304,212 L424,278" stroke="#7A5C3C" stroke-width="1.2" stroke-dasharray="3 3"/><path d="M312,204.6 L430,270" stroke="#5A4636" stroke-width="1"/>`;
++      const letters = "GUERILA";
++      for (let k = 0; k < 7; k++) { const t = 0.1 + k * 0.13, x = 307 + 118 * t, y = 209 + 66 * t; s += keycap(f(x), f(y), 12.5, k === 3 ? "#F2B630" : "#F2EEE4", "#2A2A2A", letters[k], 29); }
++      s += `<rect x="412" y="268" width="12" height="9" rx="2" transform="rotate(29 418 272)" fill="${BRASS}" stroke="#6F5408" stroke-width="1.2"/>`;
++      return s;
++    },
++  },
++  "neck-ribbon-scarf": {
++    draw: () => {
++      const scarf = "M314,236 C340,250 382,252 416,232 L421,250 C386,272 336,270 308,254 Z";
++      const half = "M311,245 C338,259 384,261 418.5,241 L421,250 C386,272 336,270 308,254 Z";
++      const tails = "M352,258 L340,284 L352,284 L364,262 Z M366,262 L376,288 L388,284 L375,259 Z";
++      const tailsRed = "M346,271 L340,284 L352,284 L358,272 Z M371,274 L376,288 L388,284 L381,271 Z";
++      return halo(scarf + " " + tails) + fillP(scarf, "#26262A") + fillP(half, "#C8372D") + fillP(tails, "#26262A") + fillP(tailsRed, "#C8372D")
++        + `<path d="M316,241 C342,255 382,256 417,237" fill="none" stroke="#55555C" stroke-width="1" />`
++        + `<circle cx="362" cy="258" r="9" fill="${BRASS}" stroke="#6F5408" stroke-width="1.6"/><circle cx="362" cy="258" r="3.2" fill="#6F5408"/>`
++        + [0, 60, 120, 180, 240, 300].map((a) => { const [x, y] = pol(362, 258, 6.2, a); return `<circle cx="${x}" cy="${y}" r="1" fill="#E8CC74"/>`; }).join("");
++    },
++  },
++  "neck-medal-star": {
++    draw: () => {
++      let s = cord("M352,230 C368,240 388,240 408,228", "#1F8585", 3.6);
++      const rib = "M404,228 L424,228 L424,252 L414,246 L404,252 Z";
++      s += halo(rib) + `<path d="M404,228 L424,228 L424,252 L414,246 L404,252 Z" fill="#1F8585"/><path d="M410,228 V249 M418,228 V249" stroke="#F2EEE4" stroke-width="2.4"/>`;
++      s += halo(starD(414, 266, 17, 0.45), 7) + `<path d="${starD(414, 266, 17, 0.45)}" fill="${BRASS}" stroke="#6F5408" stroke-width="1.8" stroke-linejoin="round"/>`;
++      s += `<path d="${starD(414, 266, 9, 0.45)}" fill="#DDBB55"/><circle cx="414" cy="266" r="3" fill="#6F5408"/>`;
++      return s;
++    },
++  },
++  "neck-medal-bronze": {
++    draw: () => {
++      let s = cord("M352,230 C368,240 388,240 408,228", "#7C8F3A", 3.6);
++      const rib = "M405,228 H423 L420,248 H408 Z";
++      s += halo(rib) + fillP(rib, "#E0662A") + `<path d="M411,228 L410.4,248 M417,228 L417.6,248" stroke="#7C8F3A" stroke-width="3"/>`;
++      s += `<circle cx="414" cy="263" r="17" style="fill:var(--paper-c)"/><circle cx="414" cy="263" r="14" fill="#A8652E"/><circle cx="414" cy="263" r="14" fill="none" stroke="#6E3E18" stroke-width="1.8"/><circle cx="414" cy="263" r="10.4" fill="none" stroke="#D49A60" stroke-width="1.2"/>`;
++      s += `<rect x="408" y="257" width="12" height="12" rx="2.4" fill="#D49A60"/><rect x="410.4" y="258.6" width="7.2" height="6.4" rx="1.4" fill="#A8652E"/>`;
++      return s;
++    },
++  },
++  "neck-collar-pins": {
++    draw: () => {
++      // a khaki field collar, open at the throat, with two brass pins
++      const left = "M318,226 C330,236 344,244 356,246 L346,268 L322,250 Z";
++      const right = "M424,222 C414,236 400,244 388,247 L404,270 L426,248 Z";
++      const back = "M318,226 C350,244 396,246 424,222 L426,232 C398,254 348,252 316,236 Z";
++      let s = withHalo([[back, "#8E7E55"], [left, "#B3A276"], [right, "#B3A276"]]);
++      s += `<path d="M324,232 L342,256 M418,230 L402,258" stroke="#8E7E55" stroke-width="1.2" stroke-dasharray="2.4 2"/>`;
++      s += keycap(334, 246, 11, BRASS, "#6F5408", "", -28) + `<path d="M330.5,247 L337.5,243" stroke="#E8CC74" stroke-width="1.6" stroke-linecap="round"/>`;
++      s += `<g transform="translate(410 247) rotate(30)"><path d="M-6,4 L6,-4 M-6,-4 L6,4" stroke="#6F5408" stroke-width="4.6" stroke-linecap="round"/><path d="M-6,4 L6,-4 M-6,-4 L6,4" stroke="${BRASS}" stroke-width="2.8" stroke-linecap="round"/></g>`;
++      return s;
++    },
++  },
++};
++
++/* ================================================================ *
++ * Back (layer behind, drawn before the picture: only what passes    *
++ * the circle shows) and two pieces at the shoulder (layer body).    *
++ * ================================================================ */
++const BACK = {
++  "back-radio": {
++    layer: "behind",
++    draw: () => {
++      const box = "M210,168 C210,163 214,160 219,160 H262 C267,160 270,163 270,168 V244 C270,249 267,252 262,252 H219 C214,252 210,249 210,244 Z";
++      let s = `<path d="M240,162 L228,40" stroke="var(--paper-c)" stroke-width="8" stroke-linecap="round"/><path d="M240,162 L228,40" stroke="#33372E" stroke-width="3" stroke-linecap="round"/><circle cx="228" cy="40" r="4.4" fill="#33372E"/>`;
++      s += halo(box) + fillP(box, "#55602F") + fillP("M214,176 H266 V184 H214 Z", "#46502A");
++      s += `<rect x="216" y="190" width="30" height="16" rx="2" fill="#2C3122"/><rect x="219" y="193" width="24" height="10" rx="1.4" fill="#C9D86A" fill-opacity=".85"/><path d="M222,198 H240" stroke="#55602F" stroke-width="1.2"/>`;
++      s += `<circle cx="222" cy="220" r="5.6" fill="#2C3122"/><circle cx="222" cy="220" r="2" fill="#9EA39A"/><circle cx="238" cy="222" r="4.4" fill="#2C3122"/><path d="M216,236 H246" stroke="#46502A" stroke-width="3" stroke-linecap="round"/>`;
++      s += `<path d="M216,244 C204,252 200,266 210,274 C220,282 236,276 240,266" fill="none" stroke="var(--paper-c)" stroke-width="7"/><path d="M216,244 C204,252 200,266 210,274 C220,282 236,276 240,266" fill="none" stroke="#2C3122" stroke-width="2.6" stroke-dasharray="4 1.6"/>`;
++      return s;
++    },
++  },
++  "back-sheath": {
++    layer: "behind",
++    draw: () => {
++      // a canvas sheath slung behind the back; only its wooden grip shows over the shoulder
++      const sheath = "M226,250 L282,92 C284,86 292,86 292,94 L240,256 C238,262 224,258 226,250 Z";
++      const grip = "M284,94 L300,48 C302,43 309,44 308,50 L293,96 Z";
++      let s = halo(sheath) + halo(grip) + fillP(sheath, "#8A7A4E") + fillP(grip, "#7B5A2C");
++      s += `<path d="M232,246 L284,98" stroke="#B5A579" stroke-width="1.2" stroke-dasharray="3 3"/>`;
++      s += [[262, 158], [248, 198]].map(([x, y]) => `<rect x="${x - 9}" y="${y - 4}" width="20" height="8" rx="1.6" transform="rotate(-71 ${x} ${y})" fill="#5E5232"/>`).join("");
++      s += `<path d="M290,80 L296,62 M296,84 L302,66" stroke="#5A3E1E" stroke-width="1.4"/><circle cx="305" cy="48" r="3" fill="${BRASS}"/>`;
++      s += fillP("M279,96 L297,102 L295,108 L277,102 Z", "#6B5434");
++      return s;
++    },
++  },
++  "back-rucksack": {
++    layer: "behind",
++    draw: () => {
++      // the pack's top over the left shoulder, a red bedroll strapped across it
++      const pack = "M214,150 C214,140 220,134 230,134 H266 C276,134 282,140 282,150 V236 C282,244 276,248 268,248 H228 C220,248 214,244 214,236 Z";
++      const flap = "M212,138 C212,128 220,122 230,122 H268 C278,122 284,128 284,138 V168 C284,172 281,174 277,174 H219 C215,174 212,172 212,168 Z";
++      const roll = "M214,110 C214,103 219,99 226,99 H272 C279,99 284,103 284,110 C284,117 279,121 272,121 H226 C219,121 214,117 214,110 Z";
++      let s = halo(pack) + halo(flap) + halo(roll) + fillP(pack, "#6B7442") + fillP(flap, "#59613A") + fillP(roll, "#9C3A2E");
++      s += `<path d="M226,100 V120 M270,100 V120" stroke="#3B2A1A" stroke-width="3"/><ellipse cx="216" cy="110" rx="3.6" ry="10" fill="#7E2C22"/><path d="M216,103 C213,106 213,114 216,117" fill="none" stroke="#C25A4A" stroke-width="1.2"/>`;
++      s += `<path d="M218,170 H278" stroke="#8E9862" stroke-width="1.4" stroke-dasharray="3 3"/><rect x="242" y="164" width="11" height="15" rx="2" fill="${BRASS}" stroke="#6F5408" stroke-width="1.4"/>`;
++      s += `<rect x="220" y="196" width="26" height="30" rx="4" fill="#59613A"/><path d="M220,205 H246" stroke="#46502A" stroke-width="2"/>`;
++      return s;
++    },
++  },
++  "back-maptube": {
++    layer: "behind",
++    draw: () => {
++      const tube = "M222,256 L272,56 L292,61 L242,261 Z";
++      let s = halo(tube) + halo("M268,52 L296,59 L292,74 L264,67 Z") + fillP(tube, "#4A6FA0");
++      s += `<path d="M230,252 L278,60" stroke="#7E9CC6" stroke-width="2.4" stroke-linecap="round"/>`;
++      s += fillP("M268,52 L296,59 L292,74 L264,67 Z", "#2F4C78");
++      s += `<path d="M274,50 C272,36 282,30 292,34 C286,40 284,46 286,54 Z" fill="#E8DCC0" stroke="#B9A57A" stroke-width="1.2"/><path d="M280,40 C282,38 286,37 288,38" stroke="#8A6034" stroke-width="1" fill="none"/>`;
++      s += [[258, 108], [238, 188]].map(([x, y]) => `<rect x="${x - 3}" y="${y - 10}" width="24" height="5" transform="rotate(14 ${x} ${y})" fill="#8A6034"/>`).join("");
++      return s;
++    },
++  },
++  "back-gloves": {
++    layer: "behind",
++    draw: () => {
++      // a pair of canvas work gloves, clipped by a carabiner, ink on the fingertips
++      const glove = "M0,0 C-6,0 -9,6 -9,14 L-9,30 C-9,34 -6,36 -3,36 L-4,46 C-4,50 0,50 0,46 L0,38 L2,50 C2,54 6,54 6,50 L5,38 L8,48 C8,52 12,52 12,48 L10,36 L14,42 C15,46 19,44 18,40 L13,26 L13,14 C13,6 8,0 0,0 Z";
++      const one = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path style="${HALO}" stroke-width="6" d="${glove}"/><path fill="#CDB88A" d="${glove}"/><path d="M-9,10 H13" stroke="#A89064" stroke-width="3"/>`
++        + `<path fill="#23336B" d="M-4,44 C-4,49 0,49 0,45 L0,42 L-3.6,42 Z M2.6,47 C2.6,52 6,52 6,49 L5.6,45 L2.4,45 Z M8.4,45 C8.4,50 12,50 12,46 L11.4,43 L8.2,43 Z"/>`
++        + `<circle cx="10" cy="30" r="3.4" fill="#23336B" fill-opacity=".8"/></g>`;
++      let s = one(232, 182, 18) + one(246, 186, -10);
++      s += `<path d="M232,160 C230,150 238,146 242,152 L244,172 C244,178 236,178 236,172 Z" fill="none" style="stroke:var(--paper-c)" stroke-width="6"/><path d="M232,160 C230,150 238,146 242,152 L244,172 C244,178 236,178 236,172 Z" fill="none" stroke="#8E969C" stroke-width="2.6"/>`;
++      return s;
++    },
++  },
++  "back-batwings": {
++    layer: "behind",
++    draw: () => {
++      const wing = "M0,0 C-14,-20 -36,-34 -60,-34 C-54,-28 -52,-20 -54,-12 C-46,-16 -38,-14 -34,-8 C-28,-14 -18,-14 -12,-8 C-8,-6 -4,-2 0,0 Z";
++      const at = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path style="${HALO}" stroke-width="${f(6 / s)}" d="${wing}"/><path fill="#3B2A4E" d="${wing}"/><path d="M0,0 L-34,-26 M0,0 L-30,-10 M0,0 L-14,-8" stroke="#7A68A0" stroke-width="${f(1.6 / s)}"/></g>`;
++      return at(288, 176, 1.7, 28) + `<g transform="translate(676 0) scale(-1 1)">${at(288, 176, 1.7, 28)}</g>`;
++    },
++  },
++};
++
++/* ================================================================ *
++ * Flags: on the camp flag's pole (x 238), the cloth flying right.   *
++ * ================================================================ */
++const pole = () => `<path d="M238,30 V274" stroke="var(--paper-c)" stroke-width="9" stroke-linecap="round"/><path d="M238,30 V274" stroke="#6B5434" stroke-width="4" stroke-linecap="round"/><circle cx="238" cy="28" r="4.4" fill="${BRASS}"/>`;
++const CLOTH = "M240,38 C262,30 282,46 306,38 V78 C282,86 262,70 240,78 Z";
++const FLAGS = {
++  "flag-pennant-long": {
++    draw: () => { const d = "M240,36 C270,40 300,52 338,58 C300,64 270,72 240,80 Z"; return pole() + halo(d, 6) + fillP(d, "#D98C1C") + fillP("M240,52 C266,54 292,57 314,58 C292,60 266,63 240,66 Z", "#7B3A12"); },
++  },
++  "flag-mountain": {
++    draw: () => pole() + halo(CLOTH, 6) + fillP(CLOTH, "#23906A") + fillP("M240,38 C262,30 282,46 306,38 L306,45 C282,52 262,37 240,45 Z", "#1A6E50")
++      + fillP("M254,68 L268,50 L274,57 L280,49 L294,68 Z", "#F4F1E8") + fillP("M268,50 L272,55 L266,57 Z M280,49 L284,54 L278,55 Z", "#1A6E50"),
++  },
++  "flag-signal": {
++    defs: `<clipPath id="sig-§"><path d="${CLOTH}"/></clipPath>`,
++    draw: () => {
++      let checks = "";
++      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) if ((r + c) % 2 === 0) checks += `<rect x="${240 + c * 11}" y="${30 + r * 13}" width="11" height="13" fill="#2F5FA8"/>`;
++      return pole() + halo(CLOTH, 6) + fillP(CLOTH, "#F4F1E8") + `<g clip-path="url(#sig-§)">${checks}</g><path d="${CLOTH}" fill="none" stroke="#2F5FA8" stroke-width="1.2"/>`;
++    },
++  },
++  "flag-quills": {
++    draw: () => {
++      const q = (r) => `<g transform="rotate(${r} 273 59)"><path d="M273,42 C278,48 279,62 274,74 L272,74 C268,62 269,48 273,42 Z" fill="#ECE3CC"/><path d="M273,44 V76" stroke="#8C7A5A" stroke-width="1"/></g>`;
++      let fringe = ""; for (let y = 40; y < 78; y += 4) fringe += `<path d="M306,${y} h5" stroke="${BRASS}" stroke-width="2" stroke-linecap="round"/>`;
++      return pole() + halo("M240,38 C262,30 282,46 312,38 V78 C282,86 262,70 240,78 Z", 6) + fringe + fillP(CLOTH, "#7D4A9A") + fillP("M240,38 C262,30 282,46 306,38 L306,45 C282,52 262,37 240,45 Z", "#5E3878") + q(-28) + q(28);
++    },
++  },
++  "flag-stars": {
++    draw: () => {
++      const d = "M240,36 L320,58 L240,80 Z";
++      return pole() + halo(d, 6) + `<defs><clipPath id="sp-§"><path d="${d}"/></clipPath></defs><g clip-path="url(#sp-§)"><rect x="240" y="30" width="90" height="60" fill="#F4F1E8"/>`
++        + [44, 56, 68].map((y) => `<rect x="240" y="${y}" width="90" height="5.4" fill="#C0302B"/>`).join("") + `<rect x="240" y="30" width="30" height="60" fill="#2A4A8C"/></g>`
++        + `<path d="${starD(254, 58, 7.4)}" fill="#F4F1E8"/>`;
++    },
++  },
++};
++
++/* ================================================================ *
++ * Frames: a ring from r 88 to r 104.                                *
++ * ================================================================ */
++const FRAMES = {
++  "frame-contour": {
++    defs: `<clipPath id="ct-§"><path fill-rule="evenodd" d="${annulus(RING.r0, RING.r1)}"/></clipPath>`,
++    draw: () => {
++      let s = haloRing() + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="#E8DCC0" stroke-width="${RING.w}"/><g clip-path="url(#ct-§)">`;
++      // three small hills read as closed contours sitting across the ring
++      for (const [a, n] of [[-60, 4], [70, 3], [200, 4]]) {
++        const [cx, cy] = pol(C.cx, C.cy, RING.mid, a);
++        for (let k = 1; k <= n; k++) {
++          const pts = []; for (let t = 0; t < 24; t++) { const th = t / 24 * Math.PI * 2, r = k * 4.2 * (1 + 0.14 * Math.sin(3 * th + k)); pts.push([f(cx + r * 1.3 * Math.cos(th)), f(cy + r * Math.sin(th))]); }
++          s += `<path d="M${pts.map((p) => p.join(",")).join(" L")} Z" fill="none" stroke="#8A6034" stroke-width="${k === n ? 1.4 : 0.9}" stroke-opacity=".85"/>`;
++        }
++      }
++      for (let k = 0; k < 3; k++) s += `<path d="${arc(RING.r0 + 3 + k * 5, -170 + k * 40, 30 + k * 30)}" fill="none" stroke="#8A6034" stroke-width=".9" stroke-opacity=".7"/>`;
++      s += `<path d="${arc(RING.mid + 1, 100, 170)}" fill="none" stroke="#3E7FB8" stroke-width="2" stroke-linecap="round"/></g>`;
++      return s + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.r0}" fill="none" stroke="#8A6034" stroke-width="1.6"/><circle cx="${C.cx}" cy="${C.cy}" r="${RING.r1}" fill="none" stroke="#8A6034" stroke-width="1.6"/>`;
++    },
++  },
++  "frame-ribbon": {
++    draw: () => {
++      let s = haloRing() + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid + 4}" fill="none" stroke="#232326" stroke-width="8"/><circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid - 4}" fill="none" stroke="#C8372D" stroke-width="8"/>`;
++      s += `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid + 4}" fill="none" stroke="#4A4A50" stroke-width=".8" stroke-dasharray="1 5"/><circle cx="${C.cx}" cy="${C.cy}" r="${RING.r1}" fill="none" stroke="#77777E" stroke-width="1.2"/>`;
++      for (const a of [135, 45]) {
++        const [x, y] = pol(C.cx, C.cy, RING.mid, a);
++        s += `<circle cx="${x}" cy="${y}" r="15" style="fill:var(--paper-c)"/><circle cx="${x}" cy="${y}" r="12" fill="${BRASS}" stroke="#6F5408" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="8" fill="#232326"/><circle cx="${x}" cy="${y}" r="3.2" fill="#E8CC74"/>`
++          + [0, 120, 240].map((b) => { const [px, py] = pol(x, y, 5.6, b + a); return `<circle cx="${px}" cy="${py}" r="1.2" fill="#6F5408"/>`; }).join("");
++      }
++      return s;
++    },
++  },
++  "frame-laurel": {
++    draw: () => {
++      let s = haloRing() + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="${BRASS}" stroke-width="2.4"/>`;
++      // leaves along both sides, from the bottom up to the top, where they nearly meet
++      for (const side of [1, -1]) for (let k = 0; k < 13; k++) {
++        const a = 90 - side * (14 + k * 12.4), [x, y] = pol(C.cx, C.cy, RING.mid, a);
++        const out = k % 2 ? 1 : -1, ang = a + (side > 0 ? -90 : 90) + out * 28 * side;
++        s += `<g transform="translate(${x} ${y}) rotate(${f(ang + 90)})"><path style="${HALO}" stroke-width="3" d="${leafD(14, 4.6)}"/><path fill="${k % 3 ? "#4E7F2A" : "#6E9E3A"}" d="${leafD(14, 4.6)}"/><path d="M0,-1 V-10" stroke="#2F5A1A" stroke-width=".9"/></g>`;
++      }
++      const [bx, by] = pol(C.cx, C.cy, RING.mid, 90);
++      s += `<path style="${HALO}" stroke-width="5" d="M${bx - 18},${by + 2} L${bx - 26},${by + 14} L${bx - 16},${by + 12} L${bx - 6},${by + 4} Z M${bx + 18},${by + 2} L${bx + 26},${by + 14} L${bx + 16},${by + 12} L${bx + 6},${by + 4} Z"/>`
++        + `<path fill="#C8372D" d="M${bx - 18},${by + 2} L${bx - 26},${by + 14} L${bx - 16},${by + 12} L${bx - 6},${by + 4} Z M${bx + 18},${by + 2} L${bx + 26},${by + 14} L${bx + 16},${by + 12} L${bx + 6},${by + 4} Z"/>`
++        + `<rect x="${bx - 12}" y="${by - 6}" width="24" height="12" rx="3" fill="${BRASS}" stroke="#6F5408" stroke-width="1.6"/><path d="M${bx - 7},${by} H${bx + 7}" stroke="#E8CC74" stroke-width="1.6" stroke-linecap="round"/>`;
++      return s;
++    },
++  },
++  "frame-flare": {
++    defs: `<radialGradient id="fg-§" cx="338" cy="158" r="128" gradientUnits="userSpaceOnUse"><stop offset=".83" stop-color="#FF6A3D" stop-opacity="0"/><stop offset=".84" stop-color="#FF6A3D" stop-opacity=".5"/><stop offset=".92" stop-color="#F08A32" stop-opacity=".25"/><stop offset="1" stop-color="#F08A32" stop-opacity="0"/></radialGradient>`,
++    draw: () => {
++      let s = `<circle cx="${C.cx}" cy="${C.cy}" r="128" fill="url(#fg-§)"/>` + haloRing()
++        + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="#E8432E" stroke-width="${RING.w - 2}"/>`
++        + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="#FFB25C" stroke-width="5"/>`
++        + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="#FFE9C4" stroke-width="1.6"/>`;
++      for (let k = 0; k < 16; k++) {
++        const a = k * 22.5 + 8, [x0, y0] = pol(C.cx, C.cy, RING.r1 + 3, a), [x1, y1] = pol(C.cx, C.cy, RING.r1 + (k % 2 ? 9 : 14), a);
++        s += `<path d="M${x0},${y0} L${x1},${y1}" stroke="#F08A32" stroke-width="2" stroke-linecap="round"/>`;
++      }
++      const [fx, fy] = pol(C.cx, C.cy, RING.mid, -45);
++      return s + `<circle cx="${fx}" cy="${fy}" r="9" fill="#E8432E" style="stroke:var(--paper-c)" stroke-width="2"/><circle cx="${fx}" cy="${fy}" r="4.6" fill="#FFE9C4"/>`;
++    },
++  },
++  "frame-keys": {
++    draw: () => {
++      let s = haloRing() + `<circle cx="${C.cx}" cy="${C.cy}" r="${RING.mid}" fill="none" stroke="#3A3A3E" stroke-width="${RING.w + 2}"/>`;
++      const letters = "QWERTYUIOPASDFGHJKLZXCVB";
++      for (let k = 0; k < 24; k++) { const a = -90 + k * 15, [x, y] = pol(C.cx, C.cy, RING.mid, a); s += keycap(x, y, 12.6, k % 8 === 0 ? "#F2B630" : "#F2EEE4", "#2A2A2A", letters[k], f(a + 90)); }
++      return s;
++    },
++  },
++};
++
++/* ================================================================ *
++ * Bandanas: a pattern or a solid on the band and tails.             *
++ * ================================================================ */
++const pat = (id, w, h, body, rot) => `<pattern id="${id}-§" patternUnits="userSpaceOnUse" width="${w}" height="${h}"${rot ? ` patternTransform="rotate(${rot})"` : ""}>${body}</pattern>`;
++const paisley = (x, y, s, r, c, dot) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path fill="${c}" d="M0,6 C-6,6 -8,0 -6,-4 C-4,-8 2,-9 4,-12 C6,-6 6,2 0,6 Z"/><circle cx="-2" cy="1" r="1.6" fill="${dot}"/></g>`;
++const BANDS = {
++  "band-desert": { fill: "url(#bd-§)", line: null, defs: pat("bd", 40, 40, `<rect width="40" height="40" fill="#C9AD7C"/>`
++    + fillP(blob([[2, 6], [16, 2], [22, 10], [12, 16], [0, 14]]), "#A88A5A") + fillP(blob([[24, 22], [36, 20], [42, 30], [30, 36], [22, 30]]), "#A88A5A")
++    + fillP(blob([[22, 2], [34, 4], [36, 12], [26, 14]]), "#E2CFA4") + fillP(blob([[4, 24], [14, 22], [16, 32], [6, 36]]), "#E2CFA4")
++    + fillP(blob([[14, 18], [22, 17], [20, 22], [13, 22]]), "#7E6440")) },
++  "band-checker": { fill: "url(#bc-§)", line: null, defs: pat("bc", 12, 12, `<rect width="12" height="12" fill="#F2E8D8"/><rect width="6" height="12" fill="#C0302B" fill-opacity=".55"/><rect width="12" height="6" fill="#C0302B" fill-opacity=".55"/>`, -8) },
++  "band-paisley": { fill: "url(#bp-§)", line: null, defs: pat("bp", 30, 26, `<rect width="30" height="26" fill="#2C3E66"/>` + paisley(8, 8, 1, 20, "#E9DFC6", "#C0302B") + paisley(23, 20, 0.9, 200, "#E9DFC6", "#C0302B")
++    + `<circle cx="22" cy="6" r="1.4" fill="#E9DFC6"/><circle cx="6" cy="20" r="1.4" fill="#E9DFC6"/><circle cx="15" cy="13" r="1" fill="#C0302B"/>`) },
++  "band-keys": { fill: "url(#bk-§)", line: null, defs: pat("bk", 18, 16, `<rect width="18" height="16" fill="#3D4F5E"/><rect x="3" y="3" width="9" height="9" rx="2" fill="#E9E4D6"/><rect x="4.6" y="4" width="5.8" height="5" rx="1.2" fill="#FFFFFF" fill-opacity=".5"/><rect x="13" y="11" width="4" height="4" rx="1" fill="#F2B630"/>`, -10) },
++  "band-ochre": { fill: "#A6761A", line: "#E3C98A" },
++};
++
++/* ================================================================ *
++ * Face and body (kind look): part of the look, never gear.          *
++ * ================================================================ */
++const tat = (inner) => `<g transform="rotate(-12 306 214)">${inner}</g>`;
++const LOOKS = {
++  "look-freckles": { at: "cheek",
++    draw: () => [[352, 168, 1.5], [358, 166, 1.3], [364, 168.5, 1.5], [355, 173, 1.2], [361, 172, 1.4], [348, 172, 1.2], [367, 173, 1.1]]
++      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + 0.9}" style="fill:var(--paper-c)" fill-opacity=".9"/><circle cx="${x}" cy="${y}" r="${r}" fill="#A0602E"/>`).join("") },
++  "look-tattoo-quill": { at: "body",
++    draw: () => tat(`<path d="M300,232 C298,218 304,202 318,194 C318,208 312,222 300,232 Z" fill="#7D4A9A" style="stroke:var(--paper-c)" stroke-width="2.2" stroke-linejoin="round"/><path d="M296,238 L316,198" style="stroke:var(--paper-c)" stroke-width="1.8" stroke-linecap="round"/><path d="M303,214 L309,215 M306,207 L312,208" style="stroke:var(--paper-c)" stroke-width="1.4" stroke-linecap="round"/><circle cx="294" cy="240" r="2.4" fill="#7D4A9A" style="stroke:var(--paper-c)" stroke-width="1.4"/>`) },
++  "look-tattoo-compass": { at: "body",
++    draw: () => tat(`<circle cx="306" cy="214" r="15" fill="none" style="stroke:var(--paper-c)" stroke-width="2"/><path d="M306,197 L310,210 L323,214 L310,218 L306,231 L302,218 L289,214 L302,210 Z" fill="#1F8585" style="stroke:var(--paper-c)" stroke-width="1.8" stroke-linejoin="round"/><path d="M306,197 L310,210 L306,214 L302,210 Z" fill="#C8372D"/><circle cx="306" cy="214" r="2.2" style="fill:var(--paper-c)"/>`) },
++  "look-ink-smudge": { at: "cheek",
++    draw: () => {
++      const d = "M336,162 C340,156 350,154 358,156 C364,158 368,162 366,166 C362,168 356,166 350,167 C344,168 338,168 336,162 Z";
++      return `<path d="${d}" style="fill:var(--paper-c);stroke:var(--paper-c)" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="#2B3A8C" fill-opacity=".85"/>`
++        + `<path d="M342,161 C346,158 354,158 360,161 M345,164 C349,162 354,162 358,164" fill="none" stroke="#8FA0E0" stroke-width="1" stroke-linecap="round"/>`
++        + `<circle cx="370" cy="168" r="1.8" fill="#2B3A8C"/>`;
++    } },
++};
++
++/* ================================================================ *
++ * The wearable entries, in depot-art.js's own form.                 *
++ * ================================================================ */
++const entry = (kind, o) => ({ kind, layer: o.layer || null, at: o.at || null, under: "", defs: o.defs || "", draw: o.draw(), ...(o.fits ? { fits: o.fits } : {}) });
++export const ART = {
++  ...Object.fromEntries(Object.entries(HATS).map(([k, o]) => [k, entry("gear", { ...o, layer: "hat" })])),
++  ...Object.fromEntries(Object.entries(FACE).map(([k, o]) => [k, entry("gear", o)])),
++  ...Object.fromEntries(Object.entries(NECK).map(([k, o]) => [k, entry("gear", { ...o, layer: "neck" })])),
++  ...Object.fromEntries(Object.entries(BACK).map(([k, o]) => [k, entry("gear", o)])),
++  ...Object.fromEntries(Object.entries(FLAGS).map(([k, o]) => [k, entry("gear", { ...o, layer: "behind" })])),
++  ...Object.fromEntries(Object.entries(FRAMES).map(([k, o]) => [k, { kind: "frame", defs: o.defs || "", draw: o.draw() }])),
++  ...Object.fromEntries(Object.entries(BANDS).map(([k, o]) => [k, { kind: "band", fill: o.fill, line: o.line, defs: o.defs || "" }])),
++  ...Object.fromEntries(Object.entries(LOOKS).map(([k, o]) => [k, { kind: "look", at: o.at, defs: "", draw: o.draw() }])),
++};
++for (const id of Object.keys(ART)) if (ART[id].kind === "gear" && ART[id].layer === "body" && ART[id].at) ART[id].small = true;
++for (const id of Object.keys(ART)) if (ART[id].kind === "look") ART[id].small = true;
++
++/* ================================================================ *
++ * Backgrounds: 240 by 120, quiet, on the theme's paper.             *
++ * ================================================================ */
++const inkF = (o) => `fill="var(--ink-c)" fill-opacity="${o}"`;
++export const BACKGROUNDS = {
++  "background-desk": () => {
++    let s = `<rect x="0" y="96" width="240" height="24" ${inkF(0.07)}/><rect x="0" y="94" width="240" height="2.5" ${inkF(0.16)}/>`;
++    // a typewriter at the left, a stack of paper, a lamp's warm pool at the right
++    s += `<path d="M14,94 L20,70 H86 L92,94 Z" ${inkF(0.14)}/><rect x="10" y="62" width="88" height="8" rx="4" ${inkF(0.18)}/><rect x="30" y="40" width="48" height="24" fill="#F4F1E8" fill-opacity=".5" stroke="var(--ink-c)" stroke-opacity=".14"/>`;
++    s += `<path d="M36,48 H70 M36,54 H64" stroke="var(--ink-c)" stroke-opacity=".18" stroke-width="1.2"/>`;
++    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) s += `<circle cx="${28 + c * 8 + r * 2}" cy="${76 + r * 6}" r="2" ${inkF(0.2)}/>`;
++    s += `<rect x="120" y="86" width="40" height="8" ${inkF(0.1)}/><rect x="122" y="81" width="38" height="5" ${inkF(0.08)}/><rect x="119" y="77" width="40" height="4" ${inkF(0.1)}/>`;
++    s += `<defs><radialGradient id="desk-g" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#E7A43A" stop-opacity=".24"/><stop offset="1" stop-color="#E7A43A" stop-opacity="0"/></radialGradient></defs><path d="M206,30 L236,94 H170 Z" fill="url(#desk-g)"/>`;
++    s += `<path d="M222,94 V60 L206,30" fill="none" stroke="var(--ink-c)" stroke-opacity=".2" stroke-width="2"/><path d="M196,34 L206,22 L218,32 Z" ${inkF(0.2)}/>`;
++    s += `<path d="M180,94 V80 C180,76 194,76 194,80 V94 Z" fill="#9C3A2E" fill-opacity=".3"/><path d="M194,82 C200,82 200,90 194,90" fill="none" stroke="#9C3A2E" stroke-opacity=".3" stroke-width="2"/>`;
++    return s;
++  },
++  "background-pass": () => {
++    let s = `<path d="M0,120 L0,74 L34,40 L58,62 L96,18 L132,58 L156,40 L196,82 L222,58 L240,70 V120 Z" fill="#5E7790" fill-opacity=".16"/>`;
++    s += `<path d="M84,32 L96,18 L108,32 L102,30 L96,34 L90,30 Z" fill="#FFFFFF" fill-opacity=".7" stroke="#5E7790" stroke-opacity=".3" stroke-width=".8"/><path d="M28,46 L34,40 L40,46 L34,48 Z M150,46 L156,40 L162,46 L156,48 Z" fill="#FFFFFF" fill-opacity=".7" stroke="#5E7790" stroke-opacity=".3" stroke-width=".8"/>`;
++    s += `<path d="M0,120 L0,96 L40,80 L82,98 L120,74 L170,100 L210,84 L240,96 V120 Z" fill="#3E5A3A" fill-opacity=".18"/>`;
++    s += `<path d="M116,120 C124,110 108,104 118,96 C126,90 120,84 126,78" fill="none" stroke="#8A6034" stroke-opacity=".4" stroke-width="1.6" stroke-dasharray="3 3"/>`;
++    for (const [x, y] of [[20, 100], [30, 104], [200, 98], [212, 104], [222, 100]]) s += `<path d="M${x},${y + 10} L${x + 5},${y} L${x + 10},${y + 10} Z" fill="#2F6A3A" fill-opacity=".26"/>`;
++    return s;
++  },
++  "background-crates": () => {
++    let s = `<rect x="0" y="108" width="240" height="12" ${inkF(0.06)}/>`;
++    const crate = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#8A6034" fill-opacity=".16" stroke="#8A6034" stroke-opacity=".32"/><path d="M${x},${y} L${x + w},${y + h} M${x + w},${y} L${x},${y + h}" stroke="#8A6034" stroke-opacity=".18"/>`;
++    s += crate(8, 70, 40, 38) + crate(48, 78, 34, 30) + crate(20, 38, 34, 32) + crate(180, 64, 46, 44) + crate(192, 34, 30, 30);
++    s += `<text x="60" y="98" font-family="Iosevka, ui-monospace, monospace" font-size="9" font-weight="700" fill="#8A6034" fill-opacity=".45">GT</text><text x="190" y="92" font-family="Iosevka, ui-monospace, monospace" font-size="9" font-weight="700" fill="#8A6034" fill-opacity=".45">No. 7</text>`;
++    s += `<path d="M96,108 C100,86 120,78 140,80 C156,82 168,92 170,108 Z" fill="#6B7442" fill-opacity=".2"/><path d="M110,92 C122,90 140,90 156,96" fill="none" stroke="#6B7442" stroke-opacity=".3"/>`;
++    return s;
++  },
++  "background-fireflies": () => {
++    let s = `<rect width="240" height="120" fill="#1E2C55" fill-opacity=".07"/>`;
++    s += `<path d="M0,120 V104 C20,100 30,92 40,104 C50,94 60,98 70,106 C90,98 110,104 130,100 C150,96 170,104 190,98 C210,94 226,100 240,96 V120 Z" fill="#2F6A3A" fill-opacity=".18"/>`;
++    for (const [x, h] of [[12, 22], [18, 30], [26, 18], [210, 26], [218, 34], [226, 20], [150, 18], [156, 24]]) s += `<path d="M${x},${120 - 10} C${x + 2},${120 - h} ${x + 6},${120 - h - 4} ${x + 8},${120 - h - 6}" fill="none" stroke="#2F6A3A" stroke-opacity=".28" stroke-width="1.4"/>`;
++    s += `<defs><radialGradient id="ff-g"><stop offset="0" stop-color="#E8E05A" stop-opacity=".8"/><stop offset="1" stop-color="#E8E05A" stop-opacity="0"/></radialGradient></defs>`;
++    for (const [x, y, r] of [[30, 60, 6], [62, 34, 5], [100, 70, 4], [138, 46, 6], [176, 24, 4], [204, 62, 5], [224, 36, 4], [84, 90, 4], [164, 84, 5]]) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ff-g)"/><circle cx="${x}" cy="${y}" r="1.2" fill="#C9B820"/>`;
++    return s;
++  },
++  "background-lanterns": () => {
++    let s = "";
++    for (const [y0, sag, n, o] of [[8, 14, 6, 0], [30, 12, 5, 18]]) {
++      s += `<path d="M0,${y0} Q120,${y0 + sag * 2} 240,${y0}" fill="none" stroke="var(--ink-c)" stroke-opacity=".18"/>`;
++      for (let k = 0; k < n; k++) {
++        const x = o + 20 + k * (200 / (n - 1)) * (n === 6 ? 1 : 0.9), t = x / 240, y = y0 + 4 * sag * t * (1 - t) + 2;
++        s += `<path d="M${f(x)},${f(y)} v3" stroke="var(--ink-c)" stroke-opacity=".2"/><ellipse cx="${f(x)}" cy="${f(y + 10)}" rx="8" ry="7" fill="#C0282D" fill-opacity=".32"/><rect x="${f(x - 4)}" y="${f(y + 2)}" width="8" height="2" fill="#E0B23A" fill-opacity=".45"/><path d="M${f(x)},${f(y + 17)} v5" stroke="#E0B23A" stroke-opacity=".5" stroke-width="1.2"/>`;
++      }
++    }
++    s += `<path d="M0,112 H240" stroke="var(--ink-c)" stroke-opacity=".1" stroke-width="8"/>`;
++    return s;
++  },
++  "background-harvest": () => {
++    let s = `<circle cx="186" cy="44" r="26" fill="#E3A72F" fill-opacity=".3"/><circle cx="178" cy="38" r="4" fill="#E3A72F" fill-opacity=".2"/><circle cx="194" cy="52" r="3" fill="#E3A72F" fill-opacity=".2"/>`;
++    s += `<path d="M0,96 C60,90 180,90 240,96 V120 H0 Z" fill="#B8862A" fill-opacity=".14"/>`;
++    for (let k = 0; k < 7; k++) s += `<path d="M${-10 + k * 40},120 L${60 + k * 22},96" stroke="#8C4A22" stroke-opacity=".16" stroke-width="1.4"/>`;
++    s += `<path d="M30,98 C30,78 44,70 54,70 C64,70 78,78 78,98 Z" fill="#D2A040" fill-opacity=".3"/><path d="M38,86 H70 M34,94 H74" stroke="#8C6A22" stroke-opacity=".25"/>`;
++    s += `<path d="M120,96 V80 M116,84 L120,78 L124,84 M114,90 L120,84 L126,90" fill="none" stroke="#8C6A22" stroke-opacity=".3" stroke-width="1.2"/>`;
++    return s;
++  },
++};
++export function backgroundScene(key, { w = 240 } = {}) {
++  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="${w}" height="${f(w / 2)}" aria-hidden="true"><rect style="fill:var(--paper-c)" width="240" height="120"/>${BACKGROUNDS[key]()}</svg>`;
++}
++
++/* ================================================================ *
++ * Cursors: in a line of typing text, before "er" of "river".        *
++ * ================================================================ */
++const LINE = "the quiet river runs past the mill";
++const AT = 13;
++export const CURSORS = {
++  "cursor-pencil": (cx, base) => ({ behind: false, svg: `<g transform="translate(${cx} ${base + 5}) rotate(-90)">${pencil(0, 0, 25, 0, 4.6, "#E8B53A", 0)}</g>` }),
++  "cursor-quill": (cx, base) => ({ behind: false, svg: `<g transform="translate(${cx} ${base + 4})"><path d="M0,0 C-1,-8 2,-18 9,-26 C10,-18 8,-8 0,0 Z" fill="#ECE3CC" stroke="#8C7A5A" stroke-width=".9"/><path d="M0,0 L8,-24" stroke="#8C7A5A" stroke-width=".9"/><path d="M0,0 L-1,3" stroke="#23336B" stroke-width="2" stroke-linecap="round"/></g><circle cx="${cx - 2}" cy="${base + 6.5}" r="1.4" fill="#23336B"/>` }),
++  "cursor-firefly": (cx, base, id) => ({ behind: true, svg: `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#E8E05A" stop-opacity=".75"/><stop offset="1" stop-color="#E8E05A" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${base - 7}" rx="10" ry="16" fill="url(#${id})"/><rect x="${cx - 1.3}" y="${base - 18}" width="2.6" height="22" rx="1.3" fill="#9AA51E"/><circle cx="${cx + 5}" cy="${base - 21}" r="1.6" fill="#C9B820"/><path d="M${cx + 3.6},${base - 22.6} l-2,-2 M${cx + 6.4},${base - 22.6} l2,-2" stroke="#C9B820" stroke-width=".8"/>` }),
++  "cursor-typebar": (cx, base) => ({ behind: false, svg: `<path d="M${cx},${base + 5} V${base - 14}" stroke="#7E868C" stroke-width="2.2" stroke-linecap="round"/><rect x="${cx - 3}" y="${base - 21}" width="6" height="8" rx="1.2" fill="#3E454C"/><rect x="${cx - 1.6}" y="${base - 19.6}" width="3.2" height="2.4" fill="#C9D0D4"/><circle cx="${cx}" cy="${base + 5}" r="1.8" fill="#3E454C"/>` }),
++  "cursor-lamp": (cx, base, id) => ({ behind: true, svg: `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#F2B630" stop-opacity=".55"/><stop offset="1" stop-color="#F2B630" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${base - 7}" rx="9" ry="16" fill="url(#${id})"/>`
++    + `<rect x="${cx - 1.5}" y="${base - 18}" width="3" height="3" rx="1.5" fill="#E89A1E"/><rect x="${cx - 1.5}" y="${base - 13}" width="3" height="9" rx="1.5" fill="#E89A1E"/><rect x="${cx - 1.5}" y="${base - 2}" width="3" height="3" rx="1.5" fill="#E89A1E"/><rect x="${cx - 4}" y="${base + 3}" width="8" height="2.6" rx="1" fill="${BRASS}"/>` }),
++  "cursor-candle": (cx, base, id) => ({ behind: false, svg: `<defs><clipPath id="${id}"><rect x="${cx - 2}" y="${base - 13}" width="4" height="18" rx="1"/></clipPath></defs><rect x="${cx - 2}" y="${base - 13}" width="4" height="18" rx="1" fill="#F2EEE4" stroke="#B9B4A6" stroke-width=".6"/><g clip-path="url(#${id})">${[0, 6, 12, 18].map((d) => `<path d="M${cx - 4},${base - 13 + d + 4} L${cx + 4},${base - 13 + d}" stroke="#E2508A" stroke-width="2"/>`).join("")}</g>`
++    + `<path d="M${cx},${base - 15} v2" stroke="#3A3A3A" stroke-width=".8"/><path d="M${cx},${base - 24} C${cx + 3.4},${base - 20} ${cx + 2.6},${base - 15.4} ${cx},${base - 15} C${cx - 2.6},${base - 15.4} ${cx - 3.4},${base - 20} ${cx},${base - 24} Z" fill="#F2A02E"/><path d="M${cx},${base - 20} C${cx + 1.2},${base - 18.4} ${cx + 1},${base - 16.6} ${cx},${base - 16.4} C${cx - 1},${base - 16.6} ${cx - 1.2},${base - 18.4} ${cx},${base - 20} Z" fill="#FFE9C4"/>` }),
++};
++let cuid = 0;
++export function cursorScene(key, { w = 360 } = {}) {
++  const fs = 20, adv = fs * 0.5, x0 = 14, base = 34;
++  const xs = (a, b) => Array.from({ length: b - a }, (_, k) => f(x0 + (a + k) * adv)).join(" ");
++  const cx = f(x0 + AT * adv);
++  const font = `font-family="Iosevka, ui-monospace, monospace" font-size="${fs}"`;
++  const { behind, svg } = CURSORS[key](cx, base, `cu2-${++cuid}`);
++  const typed = `<text ${font} style="fill:var(--ink-c)" x="${xs(0, AT)}" y="${base}">${LINE.slice(0, AT)}</text>`;
++  const rest = `<text ${font} style="fill:var(--ink-c)" fill-opacity=".42" x="${xs(AT, LINE.length)}" y="${base}">${LINE.slice(AT)}</text>`;
++  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 50" width="${w}" height="50" aria-hidden="true">` + (behind ? svg + typed + rest : typed + rest + svg) + `</svg>`;
++}
++
++/* ================================================================ *
++ * Nameplates: how a codename is set on boards and the profile.      *
++ * The sample codename is a generated one, never a real name.        *
++ * ================================================================ */
++const MONO = `font-family="Iosevka, ui-monospace, monospace"`;
++const SANS = `font-family="Inter, system-ui, sans-serif"`;
++export const NAMEPLATES = {
++  "plate-tape": () => {
++    const w = 236;
++    return [w, `<path d="M2,6 L${w - 4},3 L${w - 1},20 L${w - 4},38 L2,36 L5,21 Z" fill="#6B7442"/><path d="M8,10 L${w - 8},7.6 M8,32.6 L${w - 8},33.6" stroke="#B9C27E" stroke-width="1" stroke-dasharray="3 2.4"/>`
++      + `<text ${MONO} font-size="15" font-weight="700" letter-spacing=".6" x="16" y="26" fill="#F4F1E8"><tspan fill-opacity=".7">SCOUT</tspan> BRASSKESTREL482</text>`];
++  },
++  "plate-typewriter": () => {
++    const w = 236, word = "Scout BrassKestrel482";
++    let t = ""; let x = 14;
++    for (let k = 0; k < word.length; k++) { const dy = [0, -0.6, 0.4, 0, 0.7, -0.3][k % 6], op = [1, 0.86, 0.94, 0.8, 1, 0.9][k % 6]; t += `<tspan x="${f(x)}" y="${f(26 + dy)}" fill-opacity="${op}">${word[k] === " " ? "&#160;" : word[k]}</tspan>`; x += 9.6; }
++    return [w, `<rect x="1" y="2" width="${w - 2}" height="37" fill="#F7F3E6" stroke="#C9BE9A" stroke-width="1"/><path d="M1,8 H${w - 1}" stroke="#C0302B" stroke-opacity=".35"/>`
++      + `<text ${MONO} font-size="16" fill="#26262A">${t}</text><path d="M68,31 H${f(x - 4)}" stroke="#C0302B" stroke-width="1.2"/>`];
++  },
++  "plate-dogtag": () => {
++    const w = 236;
++    return [w, `<rect x="2" y="2" width="${w - 4}" height="37" rx="14" fill="#C9D0D4" stroke="#5E666C" stroke-width="2"/><rect x="7" y="6" width="${w - 14}" height="29" rx="11" fill="none" stroke="#AEB6BB" stroke-width="1.4"/>`
++      + `<circle cx="20" cy="20.5" r="4.6" style="fill:var(--paper-c)" stroke="#5E666C" stroke-width="1.6"/>`
++      + `<text ${MONO} font-size="14" font-weight="700" letter-spacing=".8" x="33" y="26" fill="#FFFFFF" fill-opacity=".8">SCOUT BRASSKESTREL482</text><text ${MONO} font-size="14" font-weight="700" letter-spacing=".8" x="32" y="25" fill="#4A5258">SCOUT BRASSKESTREL482</text>`];
++  },
++  "plate-crate": () => {
++    const w = 236;
++    return [w, `<rect x="1" y="1" width="${w - 2}" height="39" rx="2" fill="#C49A5C"/><path d="M1,14 H${w - 1} M1,27 H${w - 1}" stroke="#A47A42" stroke-width="1.2"/><path d="M40,4 C60,6 80,3 100,6 M130,33 C150,30 170,35 200,32" stroke="#A47A42" stroke-width=".8" fill="none"/>`
++      + `<circle cx="9" cy="8" r="1.8" fill="#6B5434"/><circle cx="${w - 9}" cy="8" r="1.8" fill="#6B5434"/><circle cx="9" cy="33" r="1.8" fill="#6B5434"/><circle cx="${w - 9}" cy="33" r="1.8" fill="#6B5434"/>`
++      + `<text ${MONO} font-size="14" font-weight="800" letter-spacing=".4" x="18" y="26" fill="#26262A" fill-opacity=".78"><tspan fill="#9C2A20" fill-opacity=".8">SCOUT</tspan> BRASSKESTREL482</text>`];
++  },
++  "plate-ribbon": () => {
++    const w = 252;
++    const end = (x, s) => `<path d="M${x},8 L${x - 24 * s},8 L${x - 16 * s},20 L${x - 24 * s},33 L${x},33 Z" fill="#8E2B2B"/><path d="M${x},33 L${x + 8 * s},38 L${x + 8 * s},27 Z" fill="#5E1A1A"/>`;
++    return [w, end(26, 1) + `<g transform="scale(-1 1) translate(${-w} 0)">${end(26, 1)}</g>`
++      + `<path d="M34,3 C90,0 162,0 218,3 L218,30 C162,27 90,27 34,30 Z" fill="#C0302B"/><path d="M34,6 C90,3 162,3 218,6 M34,27 C90,24 162,24 218,27" fill="none" stroke="#E8CC74" stroke-width="1.2"/>`
++      + `<text ${SANS} font-size="14" font-weight="700" x="126" y="21" text-anchor="middle" fill="#FFF4DC"><tspan font-weight="500" fill-opacity=".8">Scout</tspan> BrassKestrel482</text>`];
++  },
++};
++export function nameplateScene(key) {
++  const [w, body] = NAMEPLATES[key]();
++  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 42" width="${w}" height="42" aria-hidden="true">${body}</svg>`;
++}
++
++/* ================================================================ *
++ * Personal best effects: three frames of each, on the result card.  *
++ * ================================================================ */
++const pbText = () => `<text ${SANS} style="fill:var(--ink-c)" x="16" y="40" font-size="12" fill-opacity=".6">New personal best</text>`
++  + `<text ${SANS} style="fill:var(--ink-c)" x="16" y="72" font-size="30" font-weight="650">82 <tspan font-size="14" font-weight="500" fill-opacity=".6">wpm</tspan></text>`;
++let euid = 0;
++const card = (inner, defs = "", under = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -18 240 148" width="240" height="148" aria-hidden="true"><defs>${defs}</defs>${under}${pbText()}${inner}</svg>`;
++const coin = (x, y, r, tilt = 1) => `<g transform="translate(${f(x)} ${f(y)}) scale(${f(tilt)} 1)"><circle r="${r}" fill="#B8901F" stroke="#6A5007" stroke-width="${f(r * 0.14)}"/><circle r="${f(r * 0.66)}" fill="none" stroke="#E4C35A" stroke-width="${f(r * 0.12)}"/><path d="M${f(-r * 0.3)},${f(-r * 0.12)} C${f(-r * 0.3)},${f(-r * 0.5)} ${f(r * 0.3)},${f(-r * 0.5)} ${f(r * 0.3)},${f(-r * 0.12)} L${f(r * 0.24)},${f(r * 0.34)} H${f(-r * 0.24)} Z" fill="#6A5007"/></g>`;
++const plane = (x, y, s, r, c = "#F4F1E8") => `<g transform="translate(${f(x)} ${f(y)}) rotate(${r}) scale(${s})"><path d="M0,0 L-22,-6 L-14,0 L-22,8 Z" fill="${c}" stroke="#8A8F96" stroke-width="1"/><path d="M0,0 L-14,0 L-16,5 Z" fill="#C9CED4"/></g>`;
++export const EFFECTS = {
++  "effect-coins": () => [
++    card([[150, 110, 7, 0.4], [176, 96, 8, 1], [204, 112, 6, 0.6]].map((c) => coin(...c)).join("")),
++    card([[140, 40, 8, 0.7], [168, 16, 9, 1], [196, 4, 8, 0.3], [222, 30, 7, 0.8], [182, 54, 7, 1], [210, 70, 6, 0.5], [128, 70, 6, 1]].map((c) => coin(...c)).join("")
++      + [[160, 30], [212, 16], [190, 36]].map(([x, y]) => `<path d="M${x - 4},${y} H${x + 4} M${x},${y - 4} V${y + 4}" stroke="#E4C35A" stroke-width="1.6" stroke-linecap="round"/>`).join("")),
++    card([[146, 100, 7, 0.5], [170, 112, 8, 1], [194, 90, 7, 0.9], [216, 108, 6, 0.4], [230, 80, 6, 1], [126, 116, 6, 0.8], [204, 120, 7, 1]].map((c) => coin(...c)).join("")),
++  ],
++  "effect-searchlights": () => {
++    const beam = (x, ang, o, id) => `<g transform="rotate(${ang} ${x} 132)"><path d="M${x - 3},132 L${x - 22},-18 L${x + 22},-18 L${x + 3},132 Z" fill="url(#${id})" fill-opacity="${o}"/></g><rect x="${x - 7}" y="124" width="14" height="8" rx="2" ${inkF(0.35)}/>`;
++    const id = `sl-${++euid}`, defs = `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F2D27A" stop-opacity=".75"/><stop offset="1" stop-color="#F2D27A" stop-opacity=".05"/></linearGradient>`;
++    return [[-24, 24], [-6, 8], [12, -14]].map(([a, b]) => card("", defs, beam(150, a, 0.7, id) + beam(212, b, 0.7, id)));
++  },
++  "effect-fireflies": () => {
++    const id = `ffx-${++euid}`, defs = `<radialGradient id="${id}"><stop offset="0" stop-color="#E8E05A" stop-opacity=".85"/><stop offset="1" stop-color="#E8E05A" stop-opacity="0"/></radialGradient>`;
++    const fly = (x, y, r = 6) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="url(#${id})"/><circle cx="${f(x)}" cy="${f(y)}" r="1.3" fill="#9AA51E"/>`;
++    const pts = [[132, 110], [150, 120], [170, 104], [196, 118], [218, 112], [230, 96], [142, 92], [206, 90], [182, 124]];
++    return [0, 0.55, 1].map((t) => card(pts.map(([x, y], k) => { const [tx, ty] = pol(186, 26, 16 + (k % 3) * 9, k * 40); return fly(x + (tx - x) * t, y + (ty - y) * t, t === 1 ? 7 : 6); }).join(""), defs));
++  },
++  "effect-planes": () => [
++    card(plane(130, 112, 1, -24) + plane(118, 86, 0.8, -18, "#E9F0F6")),
++    card(plane(178, 60, 1, -30) + plane(160, 40, 0.8, -26, "#E9F0F6") + `<path d="M112,112 C130,100 150,84 166,68" fill="none" stroke="var(--ink-c)" stroke-opacity=".2" stroke-dasharray="2 4"/>`),
++    card(plane(226, 6, 1, -40) + plane(204, -4, 0.8, -34, "#E9F0F6") + `<path d="M120,112 C150,96 180,60 214,14" fill="none" stroke="var(--ink-c)" stroke-opacity=".2" stroke-dasharray="2 4"/><path d="M118,94 C140,80 170,40 194,4" fill="none" stroke="var(--ink-c)" stroke-opacity=".14" stroke-dasharray="2 4"/>`),
++  ],
++  "effect-typebars": () => {
++    const bars = (spread) => { let s = ""; for (let k = 0; k < 9; k++) { const a = -90 + (k - 4) * spread, [x1, y1] = pol(186, 122, 82, a); s += `<path d="M186,122 L${x1},${y1}" stroke="#7E868C" stroke-width="2.2" stroke-linecap="round"/><g transform="translate(${x1} ${y1}) rotate(${f(a + 90)})"><rect x="-4" y="-6" width="8" height="9" rx="1.4" fill="#3E454C"/><rect x="-2.4" y="-4.6" width="4.8" height="3" fill="#C9D0D4"/></g>`; } return s + `<path d="M152,124 C164,116 208,116 220,124 Z" fill="#3E454C"/><rect x="150" y="122" width="72" height="6" rx="3" fill="${BRASS}"/>`; };
++    return [card(bars(3)), card(bars(9)), card(bars(14) + [[186, 22], [150, 50], [222, 50]].map(([x, y]) => `<path d="${starD(x, y, 5)}" fill="${BRASS}"/>`).join(""))];
++  },
++  "effect-aurora": () => {
++    const id = `au-${++euid}`;
++    const defs = `<linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FD06A" stop-opacity="0"/><stop offset=".5" stop-color="#4FD06A" stop-opacity=".5"/><stop offset="1" stop-color="#4FD06A" stop-opacity="0"/></linearGradient>`
++      + `<linearGradient id="${id}-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A877F0" stop-opacity="0"/><stop offset=".5" stop-color="#A877F0" stop-opacity=".45"/><stop offset="1" stop-color="#A877F0" stop-opacity="0"/></linearGradient>`
++      + `<filter id="${id}-b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>`;
++    const band = (ph, y, c, amp) => { let d = `M100,${y}`; for (let x = 100; x <= 244; x += 8) d += ` L${x},${f(y + amp * Math.sin((x / 28) + ph))}`; for (let x = 244; x >= 100; x -= 8) d += ` L${x},${f(y + 34 + amp * 0.6 * Math.sin((x / 22) + ph + 1))}`; return `<path d="${d} Z" fill="url(#${id}-${c})" filter="url(#${id}-b)"/>`; };
++    const stars = [[120, -6], [150, 4], [214, 0], [232, 20], [176, -10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" style="fill:var(--ink-c)" fill-opacity=".45"/>`).join("");
++    return [0, 1.2, 2.4].map((ph, k) => card(stars + band(ph, -10 + k * 2, "g", 10) + band(ph + 2, 22, "v", 8), defs));
++  },
++};
++export function effectFrames(key) { return EFFECTS[key](); }
++
++/* ================================================================ *
++ * The list: id, name, slot, grade, season, and where it is drawn.   *
++ * group as the catalog's: pieces of one group are not worn          *
++ * together. Prices follow the grade (engine/depot.js, PRICES).      *
++ * ================================================================ */
++export const PRICES = { standard: 50, rare: 150, unique: 400, revolutionary: null };
++const I = (id, name, slot, grade, season = null, x = {}) => ({ id, name, slot, grade, season, ...x });
++export const ITEMS = [
++  I("head-jungle", "Jungle hat", "head", "standard", null, { group: "hat" }),
++  I("head-helmet", "Helmet with leaves", "head", "rare", null, { group: "hat" }),
++  I("head-goggles", "Goggles, pushed up", "head", "standard", null, { group: "hat" }),
++  I("head-beret-olive", "Olive beret", "head", "standard", null, { group: "hat", note: "engine/depot.js neverSold() refuses any item with \"beret\" in its id or name; the owner decides whether other berets may be sold" }),
++  I("head-beret-navy", "Navy beret", "head", "rare", null, { group: "hat", note: "as Olive beret" }),
++  I("head-beret-sand", "Sand beret", "head", "standard", null, { group: "hat", note: "as Olive beret" }),
++  I("head-eyeshade", "Green eyeshade", "head", "standard", null, { group: "hat" }),
++  I("head-straw", "Straw hat", "head", "standard", null, { group: "hat" }),
++  I("head-antlers", "Antler headband", "head", "standard", "christmas", { group: "hat" }),
++
++  I("face-paint-tiger", "Face paint, tiger stripes", "face", "standard", null, { group: "paint", small: true }),
++  I("face-paint-leaf", "Face paint, leaf camouflage", "face", "standard", null, { group: "paint", small: true }),
++  I("face-quill", "Quill behind the ear", "face", "rare", null, { group: "ear", fits: ["gorilla", "female", "female-tuft"] }),
++  I("face-earring", "Key cap earring", "face", "standard", null, { group: "ear", fits: ["gorilla", "female", "female-tuft"] }),
++  I("face-halfmoon", "Half-moon reading glasses", "face", "rare", null, { group: "eyes" }),
++  I("face-hearts", "Heart glasses", "face", "standard", "valentine", { group: "eyes" }),
++  I("face-calavera", "Marigold face paint", "face", "rare", "dead", { group: "paint", small: true }),
++  I("face-horn", "Party horn", "face", "standard", "newyear", { group: "mouth" }),
++
++  I("neck-binoculars", "Binoculars", "neck", "rare", null, { group: "neck" }),
++  I("neck-bandolier-pencils", "Pencil bandolier", "neck", "rare", null, { group: "neck" }),
++  I("neck-bandolier-keys", "Key cap bandolier", "neck", "unique", null, { group: "neck" }),
++  I("neck-ribbon-scarf", "Typewriter ribbon scarf", "neck", "rare", null, { group: "neck" }),
++  I("neck-medal-star", "Brass star medal", "neck", "unique", null, { group: "neck" }),
++  I("neck-medal-bronze", "Bronze key medal", "neck", "standard", null, { group: "neck" }),
++  I("neck-collar-pins", "Field collar with pins", "neck", "standard", null, { group: "neck" }),
++
++  I("back-radio", "Field radio", "back", "rare", null, { group: "back" }),
++  I("back-sheath", "Machete sheath", "back", "standard", null, { group: "back" }),
++  I("back-rucksack", "Rucksack and bedroll", "back", "standard", null, { group: "back" }),
++  I("back-maptube", "Map tube", "back", "standard", null, { group: "back" }),
++  I("back-gloves", "Ink-stained gloves", "back", "standard", null, { group: "back" }),
++  I("back-batwings", "Bat wings", "back", "rare", "halloween", { group: "back" }),
++
++  I("flag-pennant-long", "Long pennant", "flag", "standard", null, { group: "flag" }),
++  I("flag-mountain", "Camp banner, mountain", "flag", "standard", null, { group: "flag" }),
++  I("flag-signal", "Signal flag, checkered", "flag", "standard", null, { group: "flag" }),
++  I("flag-quills", "Camp banner, crossed quills", "flag", "rare", null, { group: "flag" }),
++  I("flag-stars", "Star pennant", "flag", "standard", "july4", { group: "flag" }),
++
++  I("frame-contour", "Contour lines frame", "frame", "standard"),
++  I("frame-ribbon", "Typewriter ribbon frame", "frame", "rare"),
++  I("frame-keys", "Key cap frame", "frame", "rare"),
++  I("frame-laurel", "Laurel frame", "frame", "unique"),
++  I("frame-flare", "Signal flare frame", "frame", "revolutionary", null, { earnedBy: "a 100-day streak" }),
++
++  I("band-desert", "Desert bandana", "bandana", "standard"),
++  I("band-checker", "Checker bandana", "bandana", "standard"),
++  I("band-ochre", "Ochre bandana", "bandana", "standard"),
++  I("band-paisley", "Paisley bandana", "bandana", "rare"),
++  I("band-keys", "Key cap bandana", "bandana", "rare"),
++
++  I("look-freckles", "Freckles", "look", "standard", null, { group: "freckles", small: true }),
++  I("look-ink-smudge", "Ink smudge", "look", "standard", null, { group: "smudge", small: true }),
++  I("look-tattoo-quill", "Quill tattoo", "look", "standard", null, { group: "tattoo", small: true }),
++  I("look-tattoo-compass", "Compass rose tattoo", "look", "rare", null, { group: "tattoo", small: true }),
++
++  I("background-desk", "Typewriter desk", "background", "standard"),
++  I("background-pass", "Mountain pass", "background", "standard"),
++  I("background-crates", "Supply crates", "background", "standard"),
++  I("background-fireflies", "Fireflies at dusk", "background", "rare"),
++  I("background-lanterns", "Lantern street", "background", "rare", "lunar"),
++  I("background-harvest", "Harvest moon", "background", "standard", "thanks"),
++
++  I("cursor-pencil", "Pencil", "cursor", "standard"),
++  I("cursor-typebar", "Typebar", "cursor", "standard"),
++  I("cursor-quill", "Quill", "cursor", "rare"),
++  I("cursor-firefly", "Firefly", "cursor", "rare"),
++  I("cursor-lamp", "Signal lamp", "cursor", "unique"),
++  I("cursor-candle", "Birthday candle", "cursor", "standard", "birthday"),
++
++  I("plate-tape", "Field tape", "nameplate", "standard"),
++  I("plate-typewriter", "Typewritten slip", "nameplate", "standard"),
++  I("plate-dogtag", "Dog tag", "nameplate", "standard"),
++  I("plate-crate", "Crate stencil", "nameplate", "standard"),
++  I("plate-ribbon", "Ribbon banner", "nameplate", "rare"),
++
++  I("effect-planes", "Paper airplanes", "effect", "standard"),
++  I("effect-fireflies", "Firefly swarm", "effect", "standard"),
++  I("effect-coins", "Coin shower", "effect", "rare"),
++  I("effect-searchlights", "Searchlights", "effect", "rare"),
++  I("effect-typebars", "Typebar fan", "effect", "unique"),
++  I("effect-aurora", "Aurora", "effect", "revolutionary", null, { earnedBy: "reaching the Legend rank" }),
++].map((it) => ({ ...it, price: PRICES[it.grade] }));
+-- 
+2.43.0
+

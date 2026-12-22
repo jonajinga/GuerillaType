@@ -1,0 +1,91 @@
+---
+layout: layouts/base.njk
+title: "Endless boards"
+description: "A leaderboard for every endless run and its sudden death, this week and of all time, and one for Pi Day. The server plays each run's keys again and counts it itself."
+pageSlug: endless-boards
+hideBreadcrumbs: true
+---
+{#
+  The endless runs' boards (plans/boards.md, "Endless runs"). Built only
+  with accounts (leaderboards-endless.11tydata.js), and painted by
+  assets/js/pages/endless-boards-page.js from the account service
+  (GET /lb/sequences/:board), as the game boards are.
+
+  - One board on screen: the run in Board, its rules in Rules (stop on
+    error or sudden death), the window in Window. Pi Day is a board of
+    its own, a year at a time. The address carries the board.
+  - Signed in, your place first and large, seen by you alone.
+  - The top 100: a place, a generated handle, how far and how long.
+  - Start opens the run.
+#}
+<div class="lb lbg" id="lbs">
+  <header class="page-title ap-title lb__title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading">Endless boards</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/endless-runs/" aria-label="How the endless runs work" data-opens="lbs-about" aria-haspopup="dialog">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  <div class="lb__head">
+    <div class="lb__head-main">
+      <h2 class="lb__heading" id="lbs-heading">Pi</h2>
+      <p class="lb__sub" id="lbs-sub">This week</p>
+    </div>
+    <div class="lb__head-actions">
+      <a class="btn btn--primary" id="lbs-play" href="/practice/?mode=pi">Type</a>
+    </div>
+  </div>
+
+  <div class="glist">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <label class="glist__row">
+          <span class="glist__label">Board</span>
+          <select class="lib-select" id="lbs-board">
+            {%- for g in endless.groups %}
+            <optgroup label="{{ g.title }}">{% for s in g.list %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</optgroup>
+            {%- endfor %}
+            <optgroup label="Days"><option value="pi-day">Pi Day</option></optgroup>
+          </select>
+        </label>
+        <label class="glist__row" id="lbs-rule-row">
+          <span class="glist__label">Rules</span>
+          <select class="lib-select" id="lbs-rule">
+            <option value="stop">Stop on error</option>
+            <option value="death">Sudden death</option>
+          </select>
+        </label>
+        <label class="glist__row">
+          <span class="glist__label">Window</span>
+          <select class="lib-select" id="lbs-window">
+            <option value="week">This week</option>
+            <option value="all">All time</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  {#- The loading line stands where the board will be, inside the list,
+      and the line under the board shows with it, so nothing moves when
+      the board arrives (release 435; audit of December 11, 2026, F8). -#}
+  <div class="glist">
+    <p class="lb__status" id="lbs-status" role="status">Loading the board…</p>
+    <section class="glist__group cp-hero" id="lbs-mine" aria-labelledby="lbs-mine-h" hidden>
+      <h2 class="cp-hero__label" id="lbs-mine-h">Your place</h2>
+      <p class="cp-hero__big" id="lbs-big"></p>
+      <p class="cp-hero__line" id="lbs-line"></p>
+    </section>
+
+    <div class="glist__group" id="lbs-list" hidden>
+      <h2 class="glist__title" id="lbs-list-h">Top 100</h2>
+      <div class="lb-findname" id="lbs-find"></div>
+      <ol class="glist__rows" id="lbs-entries" aria-labelledby="lbs-list-h"></ol>
+      <p class="glist__footnote" id="lbs-empty" hidden></p>
+    </div>
+    <p class="glist__footnote" id="lbs-how">The most reached ranks first, and the faster on a tie.</p>
+  </div>
+</div>
+{% infoSheet "lbs-about", "How the endless boards count", "endless-runs" %}<p>The site replays each run to check it. The most reached ranks first, and the faster run wins a tie; a sprint ranks by its time.</p>{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/endless-boards-page.js?v={{ cssVersion }}"></script>

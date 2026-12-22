@@ -1,0 +1,74 @@
+{# ═══════════════════════════ Keyboard ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="keyboard" aria-labelledby="keyboard-title">
+<header class="settings-section__head">
+  <h2 id="keyboard-title" tabindex="-1">{{ settingsCopy.title("keyboard") | safe }}</h2>
+</header>
+
+  {{ row.group("layout") }}
+    {# Options come from src/_data/layouts.js so this list can't drift
+       out of sync with the LAYOUTS table the visualisations read. #}
+    {% call row.select("set-layout", { row: 'id="settings-layout-row"' }) %}
+          {% for fam in layoutFamilies %}
+          <optgroup label="{{ fam }}">
+            {% for l in layouts %}{% if l.family == fam %}
+            <option value="{{ l.id }}">{{ l.name }}{% if l.note %}: {{ l.note }}{% endif %}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
+          {% endfor %}
+    {% endcall %}
+    {# M7b layout emulation. Lives beside the layout picker because it
+       changes what that picker means. #}
+    {{ row.toggle("pref-layoutEmulate", { row: 'id="settings-emulate-row"' }) }}
+  {{ row.endgroup("layout") }}
+
+  {{ row.group("on-screen-keyboard") }}
+    {{ row.toggle("pref-showVirtualKeyboard") }}
+    {# The workbench (release K3; src/keyboard.njk): its form, legends,
+       feel and lights, kept as builds. #}
+    {{ row.opens("kb-workbench-open", { label: "Build your keyboard", href: "/keyboard/" }) }}
+    {# The on-screen keyboard's mode and size (plans/options.md, section 1,
+       group 4). viz/live-keyboard.js. #}
+    {{ row.select("pref-keyboardMode", { selected: "next" }) }}
+    {{ row.range("pref-keyboardSize", { min: 50, max: 100, step: 5, value: 100, out: true }) }}
+    {# Its look: shape, labels and how many keys (the owner's request of
+       2 November 2026). viz/keyboard-geometry.js places the keys;
+       pages/settings-keyboard.js saves these three. #}
+    {{ row.select("pref-keyboardShape", { selected: "staggered" }) }}
+    {# The layout the drawing shows, when it is not the keyboard layout
+       (viz/keyboard-geometry.js, drawnLayout). #}
+    {% call row.select("pref-keyboardLayout") %}
+          <option value="" selected title="{{ settingsCopy.choice("pref-keyboardLayout", "") | safe }}">{{ settingsCopy.choice("pref-keyboardLayout", "", true) | safe }}</option>
+          {% for fam in layoutFamilies %}{% if fam != "Pad" %}
+          <optgroup label="{{ fam }}">
+            {% for l in layouts %}{% if l.family == fam %}
+            <option value="{{ l.id }}">{{ l.name }}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
+          {% endif %}{% endfor %}
+    {% endcall %}
+    {{ row.select("pref-keyboardLabels", { selected: "fading" }) }}
+    {{ row.select("pref-keyboardKeys", { selected: "numbers" }) }}
+    {{ row.toggle("pref-keyboardFingerColors") }}
+    {# Reduced motion for the keyboard (release 304; viz/live-keyboard.js,
+       setKeyboardStill). #}
+    {{ row.toggle("pref-keyboardStill") }}
+    {# Calm or Effects while a test runs (release K6; viz/live-keyboard.js). #}
+    {{ row.select("pref-keyboardEffects", { selected: "calm" }) }}
+    {# The hidden board (release 312; viz/live-keyboard.js). #}
+    {{ row.toggle("pref-keyboardHidden") }}
+    {# The desk keyboard's colors on the on-screen keyboard and the key
+       map in Stats (release 306; keyboards/skin.js). #}
+    {{ row.toggle("pref-plainKeyboard") }}
+{% if held.handGuide %}
+    {# The hand guide (viz/hand-guide.js; the owner's request of 9
+       November 2026). Saved by settings-boot.js with the other lists. #}
+    {{ row.select("pref-handGuide", { selected: "lessons" }) }}
+{% endif %}
+  {{ row.endgroup("on-screen-keyboard") }}
+
+  {{ row.group("this-device") }}
+    {{ row.toggle("pref-physicalKeyboard") }}
+    {{ row.toggle("pref-mobileKeyboard") }}
+  {{ row.endgroup("this-device") }}
+</section>

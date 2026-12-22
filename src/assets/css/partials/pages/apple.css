@@ -1,0 +1,333 @@
+/* The Apple way's shared parts (plans/apple-sitewide.md, "Every page";
+   notes/apple-parts.md; the macros are partials/apple.njk).
+
+   What phases 1 to 5 drew for one page each, named once for every page:
+   the large title's weight (Stats), the large-number tiles (Stats' four
+   cards), a shelf of covers and its cards (the Library and an author's
+   page), two equal buttons (a book's Continue and Read), plain links in
+   titled groups (the Library's other parts), and the empty state
+   (Stats with no runs). The rows, the switch, the sheet and the toast
+   are the components they already were (grouped-list.css,
+   segmented.css, dialog.css and sheet.css, toast.css).
+
+   It is a page partial, in every page bundle, so global.css keeps
+   under its budget (check-theme-grid, H). It comes before every other
+   page partial, so a page's own rules still win where a page needs
+   them. Colors and sizes are the tokens', so the dark theme and every
+   other theme follow; every target is 44 px. */
+
+/* ---- The large title (components/page-title.css, with Stats' weight) */
+.ap-title .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+
+/* ---- Large-number tiles ---- */
+.ap-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+.ap-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.ap-tile dt{font-size:var(--fs-200);color:var(--fg-2)}
+.ap-tile dd{margin:0}
+.ap-tile__value{margin-top:var(--space-1);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.ap-tile__pair{white-space:normal}
+.ap-tile__unit{font-size:var(--fs-300);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.ap-tile dd.ap-tile__sub{margin-top:var(--space-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+@media (min-width:900px){
+  .ap-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ap-tile{padding:var(--space-4) var(--space-5)}
+}
+
+/* ---- A cover: the picture 2 by 3, the title, a quiet line (an
+   author's books, a shelf) ---- */
+.author-book{display:flex;flex-direction:column;gap:var(--space-2);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
+.author-book__cover{position:relative;display:block;aspect-ratio:2 / 3;border-radius:var(--radius);background:var(--bg-1);overflow:hidden;box-shadow:var(--shadow-1)}
+.author-book__cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.author-book__blank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-3);text-align:center;font-family:var(--font-display);font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.25;color:var(--fg-1)}
+.author-book__title{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.3}
+.author-book__line{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.author-book:hover .author-book__title{text-decoration:underline;text-underline-offset:3px}
+.author-book:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:var(--radius)}
+
+/* ---- A shelf of covers (partials/shelf.njk): its title and See all on
+   one line, then a row of covers that scrolls sideways inside itself
+   and snaps to a cover. The row reaches 6 px past the column on each
+   side, so a focused cover's ring is not cut, and its first cover still
+   starts on the column's edge. Its scroll bar is hidden: on a touch
+   screen a swipe moves it, on a computer the arrows do, and the
+   keyboard brings each cover into view as it reaches it. ---- */
+.shelf[hidden]{display:none}
+.shelf{margin:0 0 var(--space-7);container-type:inline-size}
+.shelf__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);margin:0 0 var(--space-2)}
+.shelf__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.012em}
+.shelf__tools{display:flex;align-items:center;gap:var(--space-3);flex:none}
+.shelf__all{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);text-decoration:none;white-space:nowrap}
+.shelf__all:hover{color:var(--fg-0);text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+.shelf__arrows{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:768px){
+  .shelf__arrows:not([hidden]){display:inline-flex;gap:var(--space-1)}
+}
+.shelf__arrow{
+  display:inline-flex;align-items:center;justify-content:center;width:var(--tap-target);height:var(--tap-target);padding:0;
+  border:0;border-radius:999px;background:var(--bg-1);color:var(--fg-0);cursor:pointer;transition:background var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease);
+}
+.shelf__arrow:hover:not(:disabled){background:var(--bg-2)}
+.shelf__arrow:disabled{opacity:.35;cursor:default}
+.shelf__arrow svg{width:1.25rem;height:1.25rem}
+.shelf__row{
+  display:grid;--shelf-n:3;--shelf-gap:var(--space-4);--shelf-card:calc((100cqw - (var(--shelf-n) - 1) * var(--shelf-gap)) / var(--shelf-n));
+  grid-auto-flow:column;grid-auto-columns:var(--shelf-card);gap:var(--shelf-gap);
+  list-style:none;margin:0 -6px;padding:6px 6px var(--space-3);
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;scroll-padding-inline:6px;scrollbar-width:none;
+}
+.shelf__row::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:no-preference){.shelf__row{scroll-behavior:smooth}}
+.shelf__item{min-width:0;scroll-snap-align:start}
+.shelf__item:last-child{scroll-snap-align:end}
+/* The title keeps room for two lines, so a card filled later takes the
+   room it had; a longer title or line wraps and is never cut off, and
+   the row's cards stretch to the tallest. */
+.shelf__card{gap:var(--space-1);container-type:inline-size}
+/* A title steps down on a narrow card so each word fits on its line;
+   a word is broken only when it is longer than the card. */
+.shelf__card .author-book__cover{margin-bottom:var(--space-1)}
+.shelf__name{display:block;overflow-wrap:break-word;font-size:clamp(.75rem,10cqi,var(--fs-300));line-height:1.3;min-height:2.6em}
+.shelf__line{display:block;overflow-wrap:break-word;line-height:1.4}
+/* A row shows whole covers only (owner, December 5, 2026: "text should
+   never get cut off"): the row's width is shared out so a whole number
+   of covers fits, the number growing with the room, a cover never
+   narrower than 8.25 rem on a computer and 6.5 rem on a phone. The row
+   snaps to a cover and the arrows move it by the covers in view. On a
+   phone the row runs to the screen's edges. */
+@container (min-width:36rem){.shelf__row{--shelf-n:4}}
+@container (min-width:45.25rem){.shelf__row{--shelf-n:5}}
+@container (min-width:54.5rem){.shelf__row{--shelf-n:6}}
+@container (min-width:63.75rem){.shelf__row{--shelf-n:7}}
+@media (max-width:767.98px){
+  .shelf__row{--shelf-n:2}
+  @container (min-width:21.5rem){.shelf__row{--shelf-n:3}}
+  @container (min-width:29rem){.shelf__row{--shelf-n:4}}
+  @container (min-width:36.5rem){.shelf__row{--shelf-n:5}}
+  @container (min-width:44rem){.shelf__row{--shelf-n:6}}
+  .shelf__title{font-size:var(--fs-500)}
+  .shelf__row{margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);scroll-padding-inline:var(--gutter)}
+}
+
+/* ---- Two equal buttons (a book's Continue and Read) ---- */
+.ap-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);width:100%;max-width:32.5rem;white-space:nowrap}
+.ap-pair .btn{justify-content:center;min-height:52px;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+/* A pair may wrap to two lines, so a long label such as "Place in your quarters" is never cut off (WQ4, D25 point 5). The button grows to hold it. */
+.ap-pair--wrap,.item-sheet__pair{white-space:normal}
+.ap-pair--wrap .btn,.item-sheet__pair .btn{white-space:normal;height:auto;padding-block:var(--space-2);text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.ap-pair .btn .icon{width:18px;height:18px}
+/* ---- A confirmation (apple.confirm; the board's B2): in the middle at
+   every width, a phone included, centered words, Cancel first, the
+   action dark. The same look as util/modal.js's (info-modal.css). ---- */
+.ap-confirm,.ap-confirm[open]{position:fixed;inset:0;width:min(22rem, calc(100vw - 3.5rem));height:fit-content;margin:auto;padding:0;border-radius:calc(var(--radius) * 2);text-align:center}
+.ap-confirm .dialog__body{padding:var(--space-5) var(--space-4) var(--space-4)}
+.ap-confirm__title{margin-bottom:var(--space-2)}
+.ap-confirm__line{margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-2)}
+.ap-confirm .ap-pair{max-width:none;gap:var(--space-2)}
+.ap-confirm .ap-pair .btn{min-height:48px;border:0}
+.ap-confirm .ap-pair .btn:not(.btn--primary){background:var(--bg-1);color:var(--fg-0)}
+
+
+/* ---- The empty state: one line and one action, in the middle ---- */
+.ap-empty{display:flex;flex-direction:column;align-items:center;gap:var(--space-5);padding:18vh 0 12vh;text-align:center}
+.ap-empty[hidden]{display:none}
+.ap-empty__line{margin:0;max-width:16em;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-1);text-wrap:balance}
+.ap-empty .btn{min-width:min(100%, 16rem)}
+/* One inside a page, under its title or where a list was: less room
+   above it, and the page's own styles for the old box give way. */
+.ap-empty.ap-empty--in{margin:0;padding:var(--space-8) var(--space-4) var(--space-7);list-style:none;background:none;color:inherit}
+.ap-empty--in[hidden]{display:none}
+.glist__rows:has(> .ap-empty){background:none}
+
+
+/* ---- Release 204's look (the owner, November 28, 2026), kept here, in
+   every page bundle, so global.css stays under its 44 KB budget
+   (check-theme-grid, H). Each rule is one every page can show. */
+
+/* iOS text size (release 204, the owner, November 28, 2026). On an
+   iPhone or iPad the root takes the system body size, so the Text Size
+   setting scales the site; the shorthand resets the family, so the body
+   sets its own. -apple-system-body is 17 px at the default size, so
+   every token (tokens.css) is its pixel size over 17 in rem, to four
+   places: the default looks the same as everywhere else. The
+   touch-callout test keeps Safari on a Mac (where the system body is
+   13 px) and every other browser at 100%. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html{font:-apple-system-body}
+  :root {
+    --fs-50: 0.6471rem;
+    --fs-100: 0.7059rem;
+    --fs-150: 0.7647rem;
+    --fs-200: 0.8824rem;
+    --fs-300: 0.9412rem;
+    --fs-400: 1rem;
+    --fs-500: 1.1765rem;
+    --fs-600: 1.2941rem;
+    --fs-700: 1.6471rem;
+    --fs-800: 2rem;
+    --fs-display: 2.7059rem;
+  }
+  @media (min-width: 768px) {
+    :root {
+    --fs-700: 1.8824rem;
+    --fs-800: 2.3529rem;
+    --fs-display: 3.0588rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    :root {
+    --fs-700: 2rem;
+    --fs-800: 2.5882rem;
+    --fs-display: 3.4118rem;
+    }
+  }
+}
+
+/* A link that leaves the site wears a small external-link icon after its
+   words (release 204, the owner, November 28, 2026). Lucide's
+   external-link, drawn as a mask in the link's own color at stroke 1.75.
+   The alternative text after the slash is what a screen reader adds to
+   the link's name. Not on a link that is a picture, an icon or a
+   button, and not on paper (print.css writes the address there). */
+@media screen{
+  a[href^="http"]:not([href*="guerillatype.com"]):not(.btn):not(.btn--icon):not(:has(> img, > svg, > picture)):not([data-no-ext])::after{
+    content:"" / " (opens another site)";
+    display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.05em;
+    background:currentColor;
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+            mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+  }
+}
+
+/* Release 204 (the owner, November 28, 2026): Light and Dark, the
+   defaults, are the high-contrast look, where a quiet button has a solid
+   fill and a visible edge. Every other theme keeps it quiet. */
+[data-theme="light"] .btn--quiet,[data-theme="dark"] .btn--quiet{background:var(--bg-2);color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--rule)}
+[data-theme="light"] .btn--quiet:hover,[data-theme="light"] .btn--quiet:focus-visible,[data-theme="dark"] .btn--quiet:hover,[data-theme="dark"] .btn--quiet:focus-visible{background:var(--bg-3)}
+/* A grouped list inside an article (the Field Manual's Take the tour row,
+   release 204): the article's own bullets stay off it. */
+.prose .glist__rows,.article-body .glist__rows{list-style:none;padding:0;margin:0}
+.prose .glist__rows > li,.article-body .glist__rows > li{list-style:none;margin:0}
+
+/* The results card's who typed it and its coin line (release 201): any
+   page that draws a results card can show them, and apple.css is in
+   every page bundle, so they live here rather than in global.css, which
+   was over its 44 KB cap once 201 to 210 came together. */
+.results__who{display:flex;justify-content:center;margin:0 0 var(--space-2);min-width:0}
+.results__who-line{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);min-width:0;max-width:100%;white-space:nowrap}
+.results__who-plate{flex:0 1 240px;min-width:0;max-width:100%;line-height:0;color:var(--fg-0)}
+.results__who-plate svg{display:block;width:100%;height:auto}
+/* A flag on its pole hangs 18 px clear of the picture's left edge (.disc__pole): counted here, so the line is centered with it. */
+.results__who-line:has(> .disc[data-pole]){padding-left:18px}
+.results__who-pic{flex:none;width:32px;height:32px;font-size:var(--fs-200)}
+.results__who-name{flex:0 1 auto;min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
+.results__who-rank{flex:none;display:inline-flex;align-items:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.results__who-rank svg{flex:none}
+.results__who-line > .name-flag{flex:none;margin-left:0}
+.results__earned-slot{display:flex;justify-content:center;margin:var(--space-3) 0 0;min-width:0}
+.results__earned{display:inline-flex;align-items:center;gap:var(--space-2);max-width:100%;margin:0;padding:.3rem .8rem;border-radius:var(--radius-pill);background:var(--bg-2);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.3;color:var(--fg-0);white-space:nowrap;perspective:240px}
+.results__earned-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+/* The one earned line (December 7, 2026): a sentence, centered, that wraps
+   (no pill), with the link that opens the section saying what each part
+   was for at its end, on the same line when it fits. */
+.results__earned-box{display:block;max-width:100%;min-width:0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-0)}
+.results__earned.results__earned-line{display:block;margin:0;padding:0;background:none;border-radius:0;white-space:normal;perspective:240px;font-size:inherit}
+/* The service mark, the field logbook (release 344): a picture in its own
+   colors, set in a line beside its number or its words. */
+.logbook{display:inline-block;flex:none;vertical-align:-.28em}
+.stats-section__title .logbook,.lb__mark .logbook,.u-mark .logbook{margin-right:.4em;vertical-align:-.3em}
+.results__logbook{display:inline-flex;flex:none;line-height:0}
+.results__logbook .logbook{display:block;width:20px;height:20px}
+.results__note .results__logbook{margin:0 .4em 0 0}
+.results__earned-link{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em 1.5em;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.results__earned-more{display:contents}
+/* Each mark centered on its number's figures (the owner, December 8, 2026: the marks sat high). */
+.results__fig{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+.results__fig-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+/* What this run added, so each figure starts with "+" (December 9, 2026). Drawn by CSS with no spoken text: the button's own sentence and the hidden words say "34 XP earned", never "plus". */
+.results__fig-n::before{content:"+" / ""}
+/* Only the figure pointed at is underlined (December 9, 2026); on the keyboard the line is one button, so its focus ring surrounds all the figures and each shows its underline. */
+.results__fig:hover .results__fig-n{text-decoration:underline}
+.results__earned-link:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--radius-sm)}
+.results__earned-link:focus-visible .results__fig-n{text-decoration:underline}
+.results__earned-link:disabled{cursor:default;color:inherit}
+.results__earned-why{min-width:0;color:var(--fg-1);overflow-wrap:anywhere}
+.results__coin{display:inline-flex;flex:none;line-height:0;transform-style:preserve-3d}
+.results__coin .coin{width:20px;height:20px}
+/* A flag on its pole beside a picture (release 229; social/person.js):
+   the pole in the theme's ink at the disc's left (release 252; the
+   owner, November 30, 2026: "to the left of the user icon pic not the
+   right"), rising past its top, the flag at its head flying toward the
+   picture, so it shows its front with the hoist at the pole; the
+   pole stands clear of the rank's patch, which reaches 8% past the
+   disc's left; under 28 px the flag after the codename shows
+   instead, and a large picture that wears the flag needs no pole. The
+   flag after the codename beside it is then for a screen reader only.
+   Here, in every page's bundle, since global.css is at its cap. */
+/* Named twice, to win over social.css's .disc[data-pic], which comes later and clips a picture to its circle: a picture with a pole and no patch (a public page's) lost the flag to it. */
+.disc.disc[data-pole],.lb__disc.lb__disc[data-pole]{overflow:visible}
+.lb__disc[data-gear-room]{margin-left:calc(.75rem + var(--room-l,0))}
+.lb__disc--big[data-gear-room],.lb__disc--me[data-gear-room]{margin-left:var(--room-l,0)}
+/* The one rule for how far the pole stands from its picture (December 7,
+   2026; the owner: "the flag placement like that should be standard across
+   the site"). The proportions are You's head's (a 120 px picture): the flag
+   one tenth of the picture's width from its edge, the cloth a quarter of it
+   wide; a small picture keeps a floor, so the flag stays readable and clear
+   of the rank's patch. Every place that draws a pole (social/person.js) uses
+   it, so no page sets its own. */
+.disc__pole{position:absolute;right:calc(100% + max(3px,9.7%));bottom:2%;height:112%;width:clamp(14px,25%,30px);line-height:0;pointer-events:none}
+.disc__pole::before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:max(1.5px,5%);border-radius:1px;background:var(--fg-0)}
+.disc__pole svg{position:absolute;left:max(1.5px,5%);top:4%;width:calc(100% - max(1.5px,5%));height:auto;aspect-ratio:4/3;border-radius:0 1px 1px 0;box-shadow:0 0 0 1px var(--rule)}
+.disc--small .disc__pole{display:none}
+.name-flag[data-on-pole]{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);box-shadow:none}
+/* Your study partner on You (release 229; social/partner-line.js): a
+   grouped-list row under a small label. */
+.you-partner{margin:0 0 var(--space-5)}
+.you-partner__row{gap:var(--space-3)}
+.you-partner__name{display:block;font-weight:var(--fw-medium);color:var(--fg-0);overflow-wrap:anywhere}
+/* A supply drop (release 229; fx/supply-drop.js): a stage of fixed
+   height under the numbers, centered on the card's axis, drawn in its
+   last state (the crate open, the coin out); the motion plays over it. */
+.results__earned-stack{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);width:100%;min-width:0}
+.drop{width:100%;min-width:0}
+.drop__stage{position:relative;height:96px;overflow:clip;color:var(--fg-0);pointer-events:none}
+.drop__stage svg{display:block;overflow:visible}
+.drop__plane,.drop__fall{position:absolute;left:50%;translate:-50% 0}
+.drop__plane{top:0;z-index:1;opacity:0}
+.drop__fall{bottom:1px;width:52px;height:63px}
+.drop__got{position:absolute;left:50%;bottom:45px;translate:-50% 0;display:inline-flex;align-items:center;gap:.35em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1;white-space:nowrap;transition:opacity .25s}
+.drop__got-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.drop[data-open="moving"] .drop__got{opacity:0}
+@media (prefers-reduced-motion:reduce){.drop__got{transition:none}}
+.drop__chute{position:absolute;top:0;left:6px;opacity:0;transform-origin:50% 100%}
+.drop__crate{position:absolute;bottom:0;left:0}
+.drop__box{transform-box:fill-box;transform-origin:50% 100%}
+.drop__lid{transform-box:fill-box;transform-origin:50% 50%;transform:translate(-40px,18px) rotate(-12deg)}
+/* A coin in running text (the Earned list, the balance): inline, about
+   the height of a capital, its center on the middle of the lowercase
+   letters (December 8, 2026). */
+.results__coins{display:inline;white-space:nowrap}
+.results__coins .results__coin{display:inline-block;vertical-align:-.12em;margin-right:.2em;line-height:0}
+.results--run .results__coins .results__coin .coin,.results__coins .coin{display:block;width:.9em;height:.9em}
+@media (max-width:639.98px) and (max-height:700px){
+  .results--run .results__who{margin-bottom:var(--space-1)}
+  .results--run .results__who-pic{width:28px;height:28px}
+  .results--run .results__earned-slot{margin-top:0}
+  .results--run .results__earned{padding:0 .6rem;font-size:var(--fs-200)}
+  .results--run .results__earned-box{font-size:var(--fs-150);line-height:1.4}
+  .results--run .results__earned-stack{gap:0}
+  .results--run .drop__stage{height:84px}
+  .results--run .results__earned .coin,.results--run .results__coin .coin,.results--run .results__logbook .logbook{width:16px;height:16px}
+}
+
+/* A small table of plain facts (release 294): a header row, a name in each
+   row's first cell, and words that wrap rather than cut. Used where a few
+   short paragraphs said the same things as a list and its details. */
+.fact-table{width:100%;border-collapse:collapse;font-size:var(--fs-200);line-height:1.45}
+.fact-table caption{text-align:left}
+.fact-table th,.fact-table td{padding:var(--space-1) var(--space-3) var(--space-1) 0;text-align:left;font-weight:var(--fw-regular);color:var(--fg-0);vertical-align:top;overflow-wrap:break-word;border-bottom:1px solid var(--rule-soft)}
+.fact-table thead th{font-weight:var(--fw-medium);color:var(--fg-2)}
+.fact-table tbody th{color:var(--fg-0)}
+.fact-table a{color:var(--fg-1)}
+.fact-table-note{margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);color:var(--fg-2)}
+.fact-table--3 th:last-child,.fact-table--3 td:last-child{width:5.5rem;padding-right:0}

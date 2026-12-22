@@ -1,0 +1,190 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Account",
+  description: "Sign in to keep your profiles in step on every device, or sign out. Optional, and nothing is locked without it.",
+  pageSlug: "you-account",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on (src/_data/site.js): with them off
+     there is no account, so there is no page about one. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/account/" : false),
+  },
+}
+---
+{#- Account (plans/quiet.md, the profiles board): the Account card that
+    was on Settings, as a page of grouped lists. Signed out it is the
+    sign-in page; signed in it is the handle, the ways of signing in,
+    sync, the two ways of signing out, and Delete account, set apart at
+    the bottom. Every control keeps the id it had on Settings, and
+    pages/account-panel.js wires them as it did (pages/you-boot.js
+    mounts it). Signing in is optional and locks nothing. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="account">
+  {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts", "accounts") }}
+
+  <div id="account-signed-out" class="glist">
+    {#- What an account adds, first and in three lines (release 106).
+        Each is true of the build with accounts, the only one with this
+        page. -#}
+    <section class="glist__group signin-lead" aria-labelledby="signin-lead-title">
+      <h2 class="signin-lead__title" id="signin-lead-title">Create an account, or sign in</h2>
+      <ul class="signin-lead__list">
+        <li>{% inlineSvg "refresh-cw" %}<span>Your runs, bests and settings on every device.</span></li>
+        <li>{% inlineSvg "trophy" %}<span>The leaderboards, friends and duels.</span></li>
+        <li>{% inlineSvg "key-round" %}<span>Free, with no password and a codename made for you.</span></li>
+      </ul>
+    </section>
+    {#- The age question (release 75; plans/boards.md, "School features",
+        S.1 A, and the board's first screen): an account is for people 13
+        or older. Asked once in this browser, before the ways to sign in;
+        only the answer is kept, in this browser (tt:age13), never a birth
+        date. The line below sets html[data-age13] before the first paint,
+        so a browser that has answered never sees the question flash. -#}
+    <script>try{var a13=localStorage.getItem("tt:age13");if(a13==="yes"||a13==="no")document.documentElement.setAttribute("data-age13",a13)}catch(e){}</script>
+    <section class="glist__group signin-age" id="signin-age" aria-labelledby="signin-age-q">
+      <p class="signin-age__q" id="signin-age-q">Before you make an account: are you 13 or older?</p>
+      <div class="you-signin">
+        <button type="button" class="btn btn--primary btn--block" id="signin-age-yes">Yes, I am 13 or older</button>
+        <button type="button" class="btn btn--block" id="signin-age-no">No</button>
+      </div>
+      <p class="glist__footnote">I keep only your answer, never your birth date. Everything on the site works without an account.</p>
+    </section>
+    <div class="glist__group signin-under" id="signin-under">
+      <p class="signin-age__q">Accounts are for people 13 or older.</p>
+      <p class="glist__footnote">Without an account, your progress stays in this browser, and a class code still works.</p>
+      <div class="glist__rows">
+        <a class="glist__row" href="/classes/join/">
+          <span class="glist__label">Join a class</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+    <div class="glist__group signin-ways">
+      <div class="you-signin" role="group" aria-label="Ways to sign in">
+        <button type="button" class="btn btn--block" id="signin-google">Continue with Google</button>
+        <button type="button" class="btn btn--block" id="signin-github">Continue with GitHub</button>
+        {#- Passkeys (release 28; auth/passkey.js). Shown only where the
+            browser supports them: the line at the foot of this page
+            shows it before the first paint. -#}
+        <button type="button" class="btn btn--block" id="signin-passkey" data-needs-passkey hidden>Sign in with a passkey</button>
+      </div>
+    </div>
+    <div class="glist__group signin-ways">
+      <h2 class="glist__title"><label for="signin-email">Or get a sign-in link</label></h2>
+      <form id="signin-email-form" class="glist__rows" novalidate>
+        <div class="glist__row you-field">
+          <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" placeholder="Email" required>
+          <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
+        </div>
+      </form>
+      <p class="glist__footnote" id="account-devlink" hidden></p>
+      <p class="glist__footnote">There is no password, and your name here is a generated codename.</p>
+    </div>
+  </div>
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group">
+      <div class="glist__rows">
+        <div class="glist__row">
+          <span class="glist__label"><span class="glist__sub you-over">Codename</span><strong id="account-handle" class="you-handle"></strong></span>
+          <button type="button" class="btn btn--small" id="account-reroll">New codename</button>
+        </div>
+        {#- Your picture, beside the handle (the owner's request of 15
+            November 2026, with release 41b): the same row as on You,
+            drawn by pages/you-picture-row.js. -#}
+        <a class="glist__row" href="/you/picture/" id="account-picture">
+          <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
+          <span class="glist__label">Your picture</span>
+          <span class="glist__value" data-you-picture-value>None</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+      <p class="glist__footnote" id="account-offline" hidden></p>
+    </div>
+
+    <section class="glist__group" aria-labelledby="account-methods-h">
+      <h2 class="glist__title" id="account-methods-h">Sign-in methods</h2>
+      <ul class="glist__rows" id="account-providers">
+        <li><div class="glist__row" data-provider="google"><span class="glist__label">Google</span><span class="glist__value" data-provider-state>Not in use</span></div></li>
+        <li><div class="glist__row" data-provider="github"><span class="glist__label">GitHub</span><span class="glist__value" data-provider-state>Not in use</span></div></li>
+        <li><div class="glist__row" data-provider="email"><span class="glist__label">Email link</span><span class="glist__value" data-provider-state>Not in use</span></div></li>
+        <li>
+          <a class="glist__row" href="/you/account/passkeys/" id="account-passkeys">
+            <span class="glist__label">Passkeys</span>
+            <span class="glist__value" data-passkey-count></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    {#- Sync. The engine is account.js's; this row says what it says and
+        relays Sync now. -#}
+    <div class="glist__group" id="account-sync">
+      <div class="glist__rows">
+        <div class="glist__row">
+          <span class="glist__label">Sync<span class="glist__sub" id="sync-status" role="status" tabindex="-1">Checking your account&hellip;</span></span>
+          <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+        </div>
+      </div>
+    </div>
+
+    {#- A Default with work in it, signing in on a new device (release
+        298): one plain question per profile, drawn by pages/account-panel.js
+        from the sync engine's offers. -#}
+    <section class="glist__group" id="sync-offers-group" aria-labelledby="sync-offers-h" hidden>
+      <h2 class="glist__title" id="sync-offers-h">Join your work</h2>
+      <ul class="glist__rows" id="sync-offers"></ul>
+    </section>
+
+    {#- Profiles in your account (release 41c, 41c.1): one switch per
+        profile on this device, drawn by pages/account-panel.js. Each
+        joins the account at sign-in; off keeps it on this device only. -#}
+    <section class="glist__group" id="sync-profiles-group" aria-labelledby="sync-profiles-h" hidden>
+      <h2 class="glist__title" id="sync-profiles-h">Profiles in your account</h2>
+      <ul class="glist__rows" id="sync-profiles"></ul>
+    </section>
+
+    {#- Post my runs to the boards (24 November 2026; plans/boards.md):
+        on unless turned off, kept by the account service, so it holds
+        on every device. Wired by pages/post-runs-switch.js; the card of
+        a run that was not posted links here. -#}
+    <div class="glist__group" id="post-runs">
+      <ul class="glist__rows">
+        <li>
+          <label class="glist__row">
+            <span class="glist__label" id="post-runs-toggle-name">Post my runs to the boards</span>
+            <span class="switch"><input type="checkbox" id="post-runs-toggle" data-post-runs data-post-runs-status="post-runs-status" aria-labelledby="post-runs-toggle-name" aria-describedby="post-runs-note" checked disabled><span class="switch__track"></span></span>
+          </label>
+        </li>
+      </ul>
+      <p class="glist__footnote" id="post-runs-note">Off: runs are not sent and do not count.</p>
+      <p class="glist__footnote" id="post-runs-status" role="status" hidden></p>
+    </div>
+
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="signout"><span class="glist__label">Sign out</span></button>
+        <button type="button" class="glist__row" id="signout-all"><span class="glist__label">Sign out everywhere</span></button>
+      </div>
+    </div>
+
+    <div class="glist__group you-apart">
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="account-delete"><span class="glist__label">Delete account</span></button>
+      </div>
+    </div>
+  </div>
+
+  {{ you.help("account-help", "About accounts", [
+    ["Optional", "Everything on this site works signed out."],
+    ["No password", "There is no password to choose or forget."],
+    ["Your codename", "Generated, never typed. A new codename changes the address of your public page."],
+    ["Sync", "Your profiles, word lists and texts stay up to date on every device you sign in on. Switch a profile off to keep it on this device only."],
+    ["Boards", "A ranked run posts itself to its board when it ends. Turn off Post my runs to the boards to keep every run off them, on every device; your rating, leagues, and time typed stop counting them, and entries already on a board stay until you remove them."]
+  ], "", "accounts") }}
+  <script type="module" src="/assets/js/pages/post-runs-switch.js?v={{ cssVersion }}"></script>
+  <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
+</div>

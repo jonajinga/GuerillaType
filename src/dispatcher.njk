@@ -1,0 +1,104 @@
+---
+layout: layouts/base.njk
+title: "911 dispatcher"
+noGift: true
+description: "A made-up caller reports an emergency in your device's voice, and you type the address, the callback number and the details into a dispatcher's fields, scored as the national standards score a call."
+---
+{# The 911 dispatcher mode (release 265; plans/modes.md, item 2), a
+   setup page of the quiet redesign as Dictation's is: the choices as a
+   grouped list, then the call and its fields on the same page, then the
+   result (pages/dispatcher.js). The calls, the order of the fields and
+   the scoring are in assets/js/dispatcher/calls.js, and every count here
+   comes from it (src/_data/dispatcher.js). The i box says what the mode
+   is and is not, and which standards it follows, named by what they are
+   and never by who publishes them (the repository names no
+   organization; notes/dispatcher-standards.md has each figure and its
+   section). #}
+{% import "partials/apple.njk" as apple %}
+<div class="section-page dispatcher">
+  {{ apple.title("911 dispatcher", { back: "Practice", backHref: "/menu/practice/", info: { label: "About 911 dispatcher", guide: "dispatcher", opens: "dispatcher-about" }, id: "dispatcher-title" }) }}
+
+  <section id="dispatcher-setup" aria-label="Choices">
+    <form class="dispatcher__start" id="dispatcher-start">
+      <button type="submit" class="btn btn--primary btn--big btn--block">Take a call</button>
+      <div class="glist">
+        <div class="glist__group">
+          <div class="glist__rows">
+            <div class="glist__row" role="radiogroup" aria-labelledby="dispatcher-play-label">
+              <span class="glist__label" id="dispatcher-play-label">Call</span>
+              <span class="seg">
+                <label class="seg__opt"><input type="radio" name="play" value="normal" checked><span>Normal</span></label>
+                <label class="seg__opt"><input type="radio" name="play" value="faster"><span>Faster</span></label>
+                <label class="seg__opt"><input type="radio" name="play" value="once"><span>Once</span></label>
+              </span>
+            </div>
+            <div class="glist__row" role="radiogroup" aria-labelledby="dispatcher-spell-label">
+              <span class="glist__label" id="dispatcher-spell-label">Names spelled in</span>
+              <span class="seg">
+                {%- for a in dispatcher.alphabets %}
+                <label class="seg__opt"><input type="radio" name="alphabet" value="{{ a.id }}"{% if loop.first %} checked{% endif %}><span>{{ a.name }}</span></label>
+                {%- endfor %}
+              </span>
+            </div>
+          </div>
+          <p class="glist__footnote">{{ dispatcher.calls }} calls, each with a made-up address, number and name.</p>
+        </div>
+        <section class="glist__group" aria-labelledby="dispatcher-voice-title">
+          <h2 class="glist__title" id="dispatcher-voice-title">Voice</h2>
+          <ul class="glist__rows">
+            <li><button type="button" class="glist__row" id="dispatcher-sample"><span class="glist__label">Hear the voice</span></button></li>
+            <li><a class="glist__row" href="/settings/#spoken-words"><span class="glist__label">Voice and speed</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+          </ul>
+          <p class="glist__footnote" id="dispatcher-voice" role="status"></p>
+        </section>
+      </div>
+    </form>
+  </section>
+
+  <section class="dispatcher__call" id="dispatcher-call" aria-labelledby="dispatcher-call-title" hidden>
+    <h2 class="visually-hidden" id="dispatcher-call-title">The call</h2>
+    <div class="dispatcher__bar">
+      <p class="dispatcher__status" id="dispatcher-status" role="status"></p>
+      <p class="dispatcher__clock"><span class="visually-hidden">Time </span><span id="dispatcher-clock">0:00</span></p>
+    </div>
+    <p class="dispatcher__screen">Number on screen <span class="dispatcher__screen-number" id="dispatcher-screen"></span></p>
+    <div class="dispatcher__words" id="dispatcher-words" hidden></div>
+    <form class="dispatcher__form" id="dispatcher-form" autocomplete="off" novalidate>
+      {%- for f in dispatcher.fields %}
+      <div class="field">
+        <label for="dispatcher-{{ f.id }}">{{ f.label }}</label>
+        <input type="text" id="dispatcher-{{ f.id }}" name="{{ f.id }}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"{% if f.id == "callback" %} inputmode="tel"{% endif %} enterkeyhint="{{ 'send' if loop.last else 'next' }}" aria-describedby="dispatcher-{{ f.id }}-hint">
+        <span class="field__hint" id="dispatcher-{{ f.id }}-hint">{{ f.hint }}</span>
+      </div>
+      {%- endfor %}
+      <div class="ap-pair">
+        <button type="button" class="btn" id="dispatcher-again">Play again</button>
+        <button type="submit" class="btn btn--primary" id="dispatcher-send">Send</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="dispatcher__result" id="dispatcher-result" aria-labelledby="dispatcher-verdict" hidden>
+    <h2 class="dispatcher__verdict" id="dispatcher-verdict" tabindex="-1"></h2>
+    <p class="dispatcher__why" id="dispatcher-why"></p>
+    {% call apple.tiles({ cls: "dispatcher__tiles" }) %}
+      {{ apple.tile("Score", '<span id="dispatcher-score"></span>', "", '<span id="dispatcher-points"></span>') }}
+      {{ apple.tile("Time", '<span id="dispatcher-time"></span>', "", '<span id="dispatcher-target"></span>') }}
+      {{ apple.tile("Speed", '<span id="dispatcher-speed"></span>', "", "From the start of the call") }}
+      {{ apple.tile("Urgent detail", '<span id="dispatcher-urgent"></span>', "", '<span id="dispatcher-urgent-what"></span>') }}
+    {% endcall %}
+    <p class="dispatcher__why" id="dispatcher-service" hidden></p>
+    <h3 class="dispatcher__record-title">The record</h3>
+    <dl class="dispatcher__record" id="dispatcher-record"></dl>
+    <div class="ap-pair">
+      <button type="button" class="btn btn--primary" id="dispatcher-next">Next call</button>
+      <button type="button" class="btn" id="dispatcher-change">Change choices</button>
+    </div>
+  </section>
+</div>
+{% infoSheet "dispatcher-about", "About 911 dispatcher", "dispatcher" %}
+<p class="info-sheet__lede">Typing practice in the shape of a 911 call taker's work. It is not training for the job, and it is no qualification for it.</p>
+<p>Every call is made up. A voice plays the caller, and you type what you hear into the fields, pressing <kbd>Tab</kbd> to move between them. The address and the callback number come first, as the national 911 call-processing standard (2026) sets them, and a wrong character in either means help can't be sent.</p>
+<p>Scores follow the national quality-assurance standard for emergency communications (2025): each item is right or wrong, and the address is worth {{ dispatcher.points.address }} of the {{ dispatcher.possible }} points. The clock runs until you press Send: aim for {{ dispatcher.target.high }} seconds when life, health, or property is at risk, and {{ dispatcher.target.other }} for any other call.</p>
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/dispatcher.js?v={{ cssVersion }}"></script>

@@ -1,0 +1,21 @@
+/* The toast (util/dom.js, toast(); the board's B6, plans/boards.md, "The
+   Apple way, family B"): one dark rounded bar at the foot of the window,
+   over the phone's bottom bar there (navigation.css), with a mark, the
+   message, and Undo wherever the action can be undone, a 44 px button.
+   Its colors are the theme's ink and paper turned over, so Dark and
+   every other theme follow. A problem has the alert mark; the words say
+   what happened. It rises a little as it shows, and only fades with
+   reduced motion. */
+.toast{position:fixed;left:50%;bottom:var(--space-5);z-index:var(--z-toast);box-sizing:border-box;width:max-content;max-width:min(440px, calc(100vw - 2rem));min-height:52px;padding:.25rem 1rem;border:0;border-radius:calc(var(--radius) * 1.75);background:var(--fg-0);color:var(--bg-0);box-shadow:var(--shadow-2);font-family:var(--font-sans);font-size:.9375rem;line-height:1.35;opacity:0;transform:translateX(-50%) translateY(var(--move-far));transition:opacity var(--t-exit) var(--ease-exit), transform 0s linear var(--t-exit);pointer-events:none}
+.toast:not([hidden]){display:flex;align-items:center;gap:.625rem}
+.toast[data-show="true"]{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:no-preference){.toast[data-show="true"]{transition:opacity var(--t-enter) var(--ease-spring), transform var(--t-enter) var(--ease-spring)}}
+.toast__mark{flex:none;width:18px;height:18px}
+.toast__text{flex:1 1 auto;min-width:0;padding-block:.5rem}
+/* With Undo: the button can be pressed, and is as large as any target. */
+.toast--action{padding-right:.375rem;pointer-events:auto}
+.toast__action{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 .875rem;border:0;border-radius:var(--radius);background:transparent;color:inherit;font:inherit;font-weight:var(--fw-semibold);cursor:pointer}
+.toast__action:hover{background:color-mix(in srgb, currentColor 14%, transparent)}
+.toast__action:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){.toast{transform:translateX(-50%);transition:opacity var(--t-exit)}}
+:root[data-motion="off"] .toast{transform:translateX(-50%);transition:opacity var(--t-exit)}

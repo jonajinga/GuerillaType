@@ -1,0 +1,58 @@
+---
+pagination:
+  data: parables
+  size: 1
+  alias: parable
+  addAllPagesToCollections: true
+permalink: "/parables/{{ parable.id }}/"
+layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
+pageSlug: "parable-detail"
+eleventyComputed:
+  # See quote-detail.njk for why every one of these carries `| safe`.
+  title: "{{ parable.title | safe }}: a parable to type"
+  description: "{{ parable.text | truncate(160) | safe }}"
+  metaTitle: "{{ parable | metaTitle('parable') | safe }}"
+  metaDescription: "{{ parable | metaDescription('parable') | safe }}"
+  # One card for every parable (release 218).
+  ogImage: "/og/parables.png"
+  ogImageAlt: "Parables on GuerillaType: fables and parables to type"
+---
+{% set ITEM = {
+  kind: "parable",
+  id: parable.id,
+  title: parable.title,
+  saveTitle: parable.title,
+  text: parable.text,
+  source: parable.source,
+  credit: parable.credit,
+  sourceYear: parable.year,
+  moral: parable.moral,
+  moralSource: parable.moralSource,
+  changed: parable.changed
+} %}
+{% set typeHref = "/practice/?mode=parable&pid=" + parable.id + "&from=parable" %}
+{% set shareTitle = parable.title %}
+{% set shareText = parable.text | truncate(160) %}
+
+<article class="corpus-page corpus-page--parable" data-corpus-kind="parable" data-corpus-id="{{ parable.id }}">
+  <header class="corpus-page__head ap-head">
+    {# A picture of the fable from an illustrated edition (lib/covers.js),
+       with the book it is from when that is not the one the text is. #}
+    {% import "partials/cover.njk" as covers %}
+    {% set cv = parable | cover %}
+    {% set winter = cv and cv.picture.artist == "Milo Winter" %}
+    {% set sameBook = ("Aesop for Children" if winter else "Vernon Jones") in (parable.source or "") %}
+    {{ covers.page(cv, ("from " + ("The Aesop for Children" if winter else "Aesop's Fables")) if cv and not sameBook else "") }}
+    <h1 class="corpus-page__title">{{ parable.title }}</h1>
+    {% if parable.source %}<p class="corpus-page__byline">{{ parable.source | workTitle | workLink(parable.source, "Aesop", "parable:" + parable.id) | safe }}{% if parable.credit %}, {{ parable.credit }}{% endif %}{% if parable.year %} ({{ parable.year }}){% endif %}</p>{% endif %}
+  </header>
+
+  <div class="corpus-page__text corpus-page__text--parable"><p>{{ parable.text | reading }}</p></div>
+  {% if parable.moral %}<p class="corpus-page__moral"><span class="visually-hidden">Moral: </span>{{ parable.moral | reading }}</p>{% endif %}
+  {% if parable.moralCredit %}<p class="corpus-page__moral-credit">{{ parable.moralCredit }}</p>{% endif %}
+
+  {% include "partials/corpus/detail-actions.njk" %}
+</article>

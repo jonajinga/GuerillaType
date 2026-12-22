@@ -1,0 +1,898 @@
+[
+ {
+  "id": 541,
+  "title": "A Little Princess",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Frances Hodgson Burnett",
+  "work": "A Little Princess",
+  "year": 1905,
+  "score": 3.63,
+  "text": "If I am a princess in rags and tatters, I can be a princess inside. It would be easy to be a princess if I were dressed in cloth of gold, but it is a great deal more of a triumph to be one all the time when no one knows it."
+ },
+ {
+  "id": 542,
+  "title": "Hindu Tales from the Sanskrit",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "S. M. Mitra",
+  "work": "Hindu Tales from the Sanskrit",
+  "year": 1919,
+  "score": 4.06,
+  "text": "The woodcutter could not say a word, but just gazed and gazed at them, till one of them said to him: “Who are you, and what are you doing in the very depths of the forest where we have never before seen a man?”"
+ },
+ {
+  "id": 543,
+  "title": "The Good Soldier",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Ford Madox Ford",
+  "work": "The Good Soldier",
+  "year": 1915,
+  "score": 4.16,
+  "text": "Pride and reserve are not the only things in life; perhaps they are not even the best things. But if they happen to be your particular virtues you will go all to pieces if you let them go."
+ },
+ {
+  "id": 544,
+  "title": "Cakes and Ale",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "W. Somerset Maugham",
+  "work": "Cakes and Ale",
+  "year": 1930,
+  "score": 4.23,
+  "text": "I raised my eyebrows. I had not seen Roy for three months and then only for a few minutes at a party; he had been very friendly, he always was, and when we separated he had expressed his hearty regret that we met so seldom."
+ },
+ {
+  "id": 545,
+  "title": "Back to Methuselah",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "George Bernard Shaw",
+  "work": "Back to Methuselah",
+  "year": 1921,
+  "score": 4.27,
+  "text": "The rock and tree are on the border of a glade in which lies a dead fawn all awry, its neck being broken. Adam, crouching with one hand on the rock, is staring in consternation at the dead body. He has not noticed the serpent on his left hand. He turns his face to his right and calls excitedly."
+ },
+ {
+  "id": 546,
+  "title": "Moonfleet",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "John Meade Falkner",
+  "work": "Moonfleet",
+  "year": 1898,
+  "score": 4.31,
+  "text": "The village of Moonfleet lies half a mile from the sea on the right or west bank of the Fleet stream. This rivulet, which is so narrow as it passes the houses that I have known a good jumper clear it without a pole, broadens out into salt marshes below the village, and loses itself at last in a lake of brackish water."
+ },
+ {
+  "id": 547,
+  "title": "The Mirror of the Sea",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Joseph Conrad",
+  "work": "The Mirror of the Sea",
+  "year": 1906,
+  "score": 4.35,
+  "text": "History repeats itself, but the special call of an art which has passed away is never reproduced. It is as utterly gone out of the world as the song of a destroyed wild bird."
+ },
+ {
+  "id": 548,
+  "title": "Table-Talk",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "William Hazlitt",
+  "work": "Table-Talk",
+  "year": 1821,
+  "score": 4.39,
+  "text": "In writing, you have to contend with the world; in painting, you have only to carry on a friendly strife with Nature. You sit down to your task, and are happy. From the moment that you take up the pencil, and look Nature in the face, you are at peace with your own heart."
+ },
+ {
+  "id": 549,
+  "title": "The Lost World",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Arthur Conan Doyle",
+  "work": "The Lost World",
+  "year": 1912,
+  "score": 4.43,
+  "text": "I am convinced that he really believed in his heart that I came round to the Chestnuts three days a week for the pleasure of his company, and very especially to hear his views upon bimetallism, a subject upon which he was by way of being an authority."
+ },
+ {
+  "id": 550,
+  "title": "The Autobiography of Calvin Coolidge",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Calvin Coolidge",
+  "work": "The Autobiography of Calvin Coolidge",
+  "year": 1929,
+  "score": 4.45,
+  "text": "When people not accustomed to Washington came to the office, or when I met them on some special occasion, they often remarked that it seemed to be my busy day, to which my stock reply came to be that all days were busy and there was little difference among them."
+ },
+ {
+  "id": 551,
+  "title": "The Two Bags",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "parable"
+  ],
+  "author": "Aesop",
+  "work": "The Two Bags",
+  "year": 1912,
+  "score": 4.48,
+  "text": "Every man carries Two Bags about with him, one in front and one behind, and both are packed full of faults. The Bag in front contains his neighbours’ faults, the one behind his own. Hence it is that men do not see their own faults, but never fail to see those of others."
+ },
+ {
+  "id": 552,
+  "title": "The Wealth of Nations",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Adam Smith",
+  "work": "The Wealth of Nations",
+  "year": 1776,
+  "score": 4.5,
+  "text": "Consumption is the sole end and purpose of all production; and the interest of the producer ought to be attended to, only so far as it may be necessary for promoting that of the consumer."
+ },
+ {
+  "id": 553,
+  "title": "Among my Books",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "James Russell Lowell",
+  "work": "Among my Books",
+  "year": 1870,
+  "score": 4.53,
+  "text": "Whoever can endure unmixed delight, whoever can tolerate music and painting and poetry all in one, whoever wishes to be rid of thought and to let the busy anvils of the brain be silent for a time, let him read in the “Faery Queen.”"
+ },
+ {
+  "id": 554,
+  "title": "Those Barren Leaves",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Aldous Huxley",
+  "work": "Those Barren Leaves",
+  "year": 1925,
+  "score": 4.55,
+  "text": "The ideal, he reflected, as he replaced his cap and once more started climbing, the ideal would be to win a big prize in the lottery. A really immense prize."
+ },
+ {
+  "id": 555,
+  "title": "My First Summer in the Sierra",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "John Muir",
+  "work": "My First Summer in the Sierra",
+  "year": 1911,
+  "score": 4.57,
+  "text": "I was in the mood to accept work of any kind that would take me into the mountains whose treasures I had tasted last summer in the Yosemite region. The flock, he explained, would be moved gradually higher through the successive forest belts as the snow melted, stopping for a few weeks at the best places we came to."
+ },
+ {
+  "id": 556,
+  "title": "The Scarlet Letter",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Nathaniel Hawthorne",
+  "work": "The Scarlet Letter",
+  "year": 1850,
+  "score": 4.59,
+  "text": "My heart was a habitation large enough for many guests, but lonely and chill, and without a household fire. I longed to kindle one! It seemed not so wild a dream."
+ },
+ {
+  "id": 557,
+  "title": "A Connecticut Yankee in King Arthur’s Court",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Mark Twain",
+  "work": "A Connecticut Yankee in King Arthur’s Court",
+  "year": 1889,
+  "score": 4.61,
+  "text": "As he talked along, softly, pleasantly, flowingly, he seemed to drift away imperceptibly out of this world and time, and into some remote era and old forgotten country; and so he gradually wove such a spell about me that I seemed to move among the specters and shadows and dust and mold of a gray antiquity, holding speech with a relic of it!"
+ },
+ {
+  "id": 558,
+  "title": "Geronimo’s Story of His Life",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Geronimo",
+  "work": "Geronimo’s Story of His Life",
+  "year": 1906,
+  "score": 4.63,
+  "text": "We are vanishing from the earth, yet I cannot think we are useless or Usen would not have created us. He created all tribes of men and certainly had a righteous purpose in creating each."
+ },
+ {
+  "id": 559,
+  "title": "Short Fiction",
+  "source": "literal",
+  "difficulty": 3,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Aleksandr Kuprin",
+  "work": "Short Fiction",
+  "year": 1894,
+  "score": 4.66,
+  "text": "The room is partitioned off by red screens of printed calico: the smaller part on the left is the bedroom of the landlady and her children; that on the right is blocked up with varied odds and ends of furniture—bedridden, rickety, and lame."
+ },
+ {
+  "id": 560,
+  "title": "King Lear",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "William Shakespeare",
+  "work": "King Lear",
+  "year": 1606,
+  "score": 4.68,
+  "text": "A man may see how this world goes with no eyes. Look with thine ears: see how yond justice rails upon yond simple thief. Hark, in thine ear: change places; and, handy-dandy, which is the justice, which is the thief?"
+ },
+ {
+  "id": 561,
+  "title": "Against the Grain",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "J.-K. Huysmans",
+  "work": "Against the Grain",
+  "year": 1884,
+  "score": 4.7,
+  "text": "In other days, when he was still in the habit of inviting women to his house, he had fitted up a boudoir where, amid dainty carved furniture of the light-yellow camphor-wood of Japan, under a sort of tent of pink Indian satin, the flesh tints borrowed a soft, warm glow from the artfully disposed lights sifting down through the rich material."
+ },
+ {
+  "id": 562,
+  "title": "The House at Pooh Corner",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "A. A. Milne",
+  "work": "The House at Pooh Corner",
+  "year": 1928,
+  "score": 4.72,
+  "text": "Pooh began to feel a little more comfortable, because when you are a Bear of Very Little Brain, and you Think of Things, you find sometimes that a Thing which seemed very Thingish inside you is quite different when it gets out into the open and has other people looking at it."
+ },
+ {
+  "id": 563,
+  "title": "Wild Animals I Have Known",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Ernest Thompson Seton",
+  "work": "Wild Animals I Have Known",
+  "year": 1898,
+  "score": 4.74,
+  "text": "Crows know the value of organization, and are as well drilled as soldiers—very much better than some soldiers, in fact, for crows are always on duty, always at war, and always dependent on each other for life and safety."
+ },
+ {
+  "id": 564,
+  "title": "Steppenwolf",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Hermann Hesse",
+  "work": "Steppenwolf",
+  "year": 1927,
+  "score": 4.75,
+  "text": "How foolish to wear oneself out in vain longing for warmth! Solitude is independence. It had been my wish and with the years I had attained it. It was cold. Oh, cold enough! But it was also still, wonderfully still and vast like the cold stillness of space in which the stars revolve."
+ },
+ {
+  "id": 565,
+  "title": "Representative Men",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Ralph Waldo Emerson",
+  "work": "Representative Men",
+  "year": 1850,
+  "score": 4.77,
+  "text": "Nature seems to exist for the excellent. The world is upheld by the veracity of good men: they make the earth wholesome. They who lived with them found life glad and nutritious. Life is sweet and tolerable only in our belief in such society; and actually, or ideally, we manage to live with superiors. We call our children and our lands by their names."
+ },
+ {
+  "id": 566,
+  "title": "Middlemarch",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "George Eliot",
+  "work": "Middlemarch",
+  "year": 1871,
+  "score": 4.79,
+  "text": "Some set out, like Crusaders of old, with a glorious equipment of hope and enthusiasm and get broken by the way, wanting patience with each other and the world."
+ },
+ {
+  "id": 567,
+  "title": "Dracula",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Bram Stoker",
+  "work": "Dracula",
+  "year": 1897,
+  "score": 4.81,
+  "text": "The impression I had was that we were leaving the West and entering the East; the most western of splendid bridges over the Danube, which is here of noble width and depth, took us among the traditions of Turkish rule."
+ },
+ {
+  "id": 568,
+  "title": "The Wyvern Mystery",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "J. Sheridan Le Fanu",
+  "work": "The Wyvern Mystery",
+  "year": 1869,
+  "score": 4.83,
+  "text": "“If I’m not home before the sun goes down, aunt, Mr. Fairfield will be so angry,” said the girl, laying a hand on each shoulder of kind old Lady Wyndale, and looking fondly, but also sadly, into her face."
+ },
+ {
+  "id": 569,
+  "title": "The Indiscreet Jewels",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Denis Diderot",
+  "work": "The Indiscreet Jewels",
+  "year": 1748,
+  "score": 4.84,
+  "text": "If it be true, that they had at Banza the best theatrical pieces, and the worst playhouses in all Africa; in return they had the most beautiful college in the world, and the most wretched predictions."
+ },
+ {
+  "id": 570,
+  "title": "On the Art of Reading",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Arthur Quiller-Couch",
+  "work": "On the Art of Reading",
+  "year": 1920,
+  "score": 4.86,
+  "text": "My discharge, such as it was, at any rate provoked another professor (emeritus, learned, sagacious, venerable) to retort that the true business of a Chair such as this is to instruct young men how to read rather than how to write. Well, be it so. I accept the challenge."
+ },
+ {
+  "id": 571,
+  "title": "The Magic City",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "E. Nesbit",
+  "work": "The Magic City",
+  "year": 1910,
+  "score": 4.88,
+  "text": "After that Helen said, “This is my brother Philip,” and the man shook hands with him—across Helen, another thing which Philip knew was not manners, and said, “I hope we shall be the best of friends.” Pip said, “How do you do?” because that is the polite thing to say. But inside himself he said, “I don’t want to be friends with you.”"
+ },
+ {
+  "id": 572,
+  "title": "The Sea-Wolf",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Jack London",
+  "work": "The Sea-Wolf",
+  "year": 1904,
+  "score": 4.9,
+  "text": "Had it not been my custom to run up to see him every Saturday afternoon and to stop over till Monday morning, this particular January Monday morning would not have found me afloat on San Francisco Bay."
+ },
+ {
+  "id": 573,
+  "title": "The Inheritors",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Joseph Conrad and Ford Madox Ford",
+  "work": "The Inheritors",
+  "year": 1901,
+  "score": 4.92,
+  "text": "We went through the old gateway and I cast a glance over my shoulder. The noon sun was shining over the masonry, over the little saints’ effigies, over the little fretted canopies, the grime and the white streaks of bird-dropping."
+ },
+ {
+  "id": 574,
+  "title": "Pastors and Masters",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Ivy Compton-Burnett",
+  "work": "Pastors and Masters",
+  "year": 1925,
+  "score": 4.95,
+  "text": "Mr. Merry, a tall, thin man about fifty, leaned back in his chair, and fixed on his pupils his little, pale, screwed up eyes, to which he had the gift of imparting an alluring kindness. His feelings towards them, affection, disgust, pride and despair, seemed to oust each other over his face."
+ },
+ {
+  "id": 575,
+  "title": "Tarzan, Lord of the Jungle",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Edgar Rice Burroughs",
+  "work": "Tarzan, Lord of the Jungle",
+  "year": 1928,
+  "score": 4.97,
+  "text": "In peace he had lived with Dango the hyena, Sheeta the leopard and Numa the lion. Man alone had made war upon him. Man, who holds the unique distinction among created things of making war on all living creatures, even to his own kind. Man, the ruthless; man, the pitiless; man, the most hated living organism that Nature has evolved."
+ },
+ {
+  "id": 576,
+  "title": "Lolly Willowes",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Sylvia Townsend Warner",
+  "work": "Lolly Willowes",
+  "year": 1926,
+  "score": 4.99,
+  "text": "Caroline spoke affectionately, but her thoughts were elsewhere. They had already journeyed back to London to buy an eiderdown for the bed in the small spare-room. If the washstand were moved towards the door, would it be possible to fit in a writing-table between it and the fireplace? Perhaps a bureau would be better, because of the extra drawers? Yes, that was it."
+ },
+ {
+  "id": 577,
+  "title": "A Book-Lover’s Holidays in the Open",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Theodore Roosevelt",
+  "work": "A Book-Lover’s Holidays in the Open",
+  "year": 1916,
+  "score": 5,
+  "text": "With me were my two younger sons, Archie and Quentin, aged nineteen and fifteen respectively, and a cousin of theirs, Nicholas, aged twenty. The cousin had driven our horses, and what outfit we did not ourselves carry, from southern Arizona to the north side of the canyon, and had then crossed the canyon to meet us."
+ },
+ {
+  "id": 578,
+  "title": "Recollections of Full Years",
+  "source": "literal",
+  "difficulty": 4,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Helen Herron Taft",
+  "work": "Recollections of Full Years",
+  "year": 1914,
+  "score": 5.03,
+  "text": "My mother’s brother, Judge Isaac Clinton Collins, and one of my two brothers also graduated at Yale, while my other brother graduated at Harvard, so it will be seen that both my husband and I grew up in the midst of strong collegiate traditions."
+ },
+ {
+  "id": 579,
+  "title": "Far from the Madding Crowd",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Thomas Hardy",
+  "work": "Far from the Madding Crowd",
+  "year": 1874,
+  "score": 5.04,
+  "text": "The stopping peculiarity of his watch Oak remedied by thumps and shakes, and he escaped any evil consequences from the other two defects by constant comparisons with and observations of the sun and stars, and by pressing his face close to the glass of his neighbours’ windows, till he could discern the hour marked by the green-faced timekeepers within."
+ },
+ {
+  "id": 580,
+  "title": "Erewhon",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Samuel Butler (1835)",
+  "work": "Erewhon",
+  "year": 1872,
+  "score": 5.07,
+  "text": "I prefer the risk of being doubted to that of being anticipated, and have therefore concealed my destination on leaving England, as also the point from which I began my more serious and difficult journey."
+ },
+ {
+  "id": 581,
+  "title": "Memoirs of a Revolutionist",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Peter Kropotkin",
+  "work": "Memoirs of a Revolutionist",
+  "year": 1899,
+  "score": 5.09,
+  "text": "Even the railways—when they made an irruption into the old capital—grouped apart in special centres on the outskirts of the old town their stores and machine-works, their heavily loaded carts and engines."
+ },
+ {
+  "id": 582,
+  "title": "The Absolute at Large",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Karel Čapek",
+  "work": "The Absolute at Large",
+  "year": 1922,
+  "score": 5.11,
+  "text": "Upon this scene of unspeakable indigence enters a visitor in rich furs. “I have come to have a look at your invention.” The half-blind inventor fails to recognize his old schoolfellow."
+ },
+ {
+  "id": 583,
+  "title": "The Little Demon",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Fyodor Sologub",
+  "work": "The Little Demon",
+  "year": 1905,
+  "score": 5.14,
+  "text": "“Of course, you are ready to believe all she tells you,” said Routilov with animation. “It’s easy enough to make up a tale. Why didn’t you see the Princess herself?”"
+ },
+ {
+  "id": 584,
+  "title": "The Prisoner of Zenda",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Anthony Hope",
+  "work": "The Prisoner of Zenda",
+  "year": 1894,
+  "score": 5.17,
+  "text": "“My dear Rose,” I answered, laying down my egg-spoon, “why in the world should I do anything? My position is a comfortable one. I have an income nearly sufficient for my wants (no one’s income is ever quite sufficient, you know), I enjoy an enviable social position: I am brother to Lord Burlesdon, and brother-in-law to that charming lady, his countess. Behold, it is enough!”"
+ },
+ {
+  "id": 585,
+  "title": "Unto This Last",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "John Ruskin",
+  "work": "Unto This Last",
+  "year": 1860,
+  "score": 5.19,
+  "text": "We need examples of people who, leaving Heaven to decide whether they are to rise in the world, decide for themselves that they will be happy in it, and have resolved to seek—not greater wealth, but simpler pleasure; not higher fortune, but deeper felicity; making the first of possessions, self-possession; and honouring themselves in the harmless pride and calm pursuits of peace."
+ },
+ {
+  "id": 586,
+  "title": "The Man in Lower Ten",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Mary Roberts Rinehart",
+  "work": "The Man in Lower Ten",
+  "year": 1909,
+  "score": 5.23,
+  "text": "I never see a shivering, white-faced wretch in the prisoners’ dock that I do not hark back with shuddering horror to the strange events on the Pullman car Ontario, between Washington and Pittsburg, on the night of September ninth, last."
+ },
+ {
+  "id": 587,
+  "title": "The Book of Tea",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Okakura Kakuzō",
+  "work": "The Book of Tea",
+  "year": 1906,
+  "score": 5.26,
+  "text": "Teaism is a cult founded on the adoration of the beautiful among the sordid facts of everyday existence. It inculcates purity and harmony, the mystery of mutual charity, the romanticism of the social order."
+ },
+ {
+  "id": 588,
+  "title": "The Consolation of Philosophy",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Boethius",
+  "work": "The Consolation of Philosophy",
+  "year": 523,
+  "score": 5.3,
+  "text": "To his wondering inquiries she explains her presence, and recalls to his mind the persecutions to which Philosophy has oftentimes from of old been subjected by an ignorant world. Ch. IV. Philosophy bids Boethius declare his griefs. He relates the story of his unjust accusation and ruin. He concludes with a prayer (Song V) that the moral disorder in human affairs may be set right.—Ch. V."
+ },
+ {
+  "id": 589,
+  "title": "Murder in the Maze",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "J. J. Connington",
+  "work": "Murder in the Maze",
+  "year": 1927,
+  "score": 5.33,
+  "text": "The King’s Counsel let his attention wander for a moment to the rooks sailing, in their effortless flight around the tree-crests by the river; then, with something more than apparent reluctance, he turned away from the landscape."
+ },
+ {
+  "id": 590,
+  "title": "Thérèse Raquin",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Émile Zola",
+  "work": "Thérèse Raquin",
+  "year": 1867,
+  "score": 5.36,
+  "text": "Both these books were issued by Lacroix, a famous go-ahead publisher and bookseller in those days, whose place of business stood at one of the corners of the Rue Vivienne and the Boulevard Montmartre, and who, as Lacroix, Verboeckhoven et Cie., ended in bankruptcy in the early seventies."
+ },
+ {
+  "id": 591,
+  "title": "Suspense",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Henry Seton Merriman",
+  "work": "Suspense",
+  "year": 1890,
+  "score": 5.41,
+  "text": "“I was thinking of Theo Trist,” replied the girl gravely. She did not meet her companion’s gaze, but looked wistfully across the fjord towards the bleak dismal cliffs."
+ },
+ {
+  "id": 592,
+  "title": "The Venetians",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "M. E. Braddon",
+  "work": "The Venetians",
+  "year": 1893,
+  "score": 5.46,
+  "text": "At Danieli’s the hall and staircase, reading-room, smoking-room, and saloons were crowded with people; English and American for the most part, but with a sprinkling of French and German. Shrewd Yankees were bargaining on the sea-washed steps below the hall-door with gondoliers almost as shrewd. Quanto per la notte—tutte la notte, sul canale?"
+ },
+ {
+  "id": 593,
+  "title": "The Child of the Cavern",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Jules Verne",
+  "work": "The Child of the Cavern",
+  "year": 1877,
+  "score": 5.55,
+  "text": "“If Mr. James Starr will come tomorrow to the Aberfoyle coal-mines, Dochart pit, Yarrow shaft, a communication of an interesting nature will be made to him.”"
+ },
+ {
+  "id": 594,
+  "title": "The History of the Decline and Fall of the Roman Empire",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Edward Gibbon",
+  "work": "The History of the Decline and Fall of the Roman Empire",
+  "year": 1776,
+  "score": 5.65,
+  "text": "Our habits of thinking so fondly connect the order of the universe with the fate of man, that this gloomy period of history has been decorated with inundations, earthquakes, uncommon meteors, preternatural darkness, and a crowd of prodigies fictitious or exaggerated."
+ },
+ {
+  "id": 595,
+  "title": "Sartor Resartus",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "quote"
+  ],
+  "author": "Thomas Carlyle",
+  "work": "Sartor Resartus",
+  "year": 1833,
+  "score": 5.77,
+  "text": "As the Swiss Inscription says: Sprechen ist silbern, Schweigen ist golden (Speech is silvern, Silence is golden); or as I might rather express it: Speech is of Time, Silence is of Eternity."
+ },
+ {
+  "id": 596,
+  "title": "The Crowd",
+  "source": "literal",
+  "difficulty": 5,
+  "tags": [
+   "prose",
+   "reading",
+   "book"
+  ],
+  "author": "Gustave Le Bon",
+  "work": "The Crowd",
+  "year": 1895,
+  "score": 6.65,
+  "text": "A psychological crowd once constituted, it acquires certain provisional but determinable general characteristics. To these general characteristics there are adjoined particular characteristics which vary according to the elements of which the crowd is composed, and may modify its mental constitution."
+ }
+]

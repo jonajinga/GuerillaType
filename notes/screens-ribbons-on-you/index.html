@@ -1,0 +1,171 @@
+<title>Ribbons on You</title>
+<meta name="claude:search" content="A design board for showing the ribbons a typist wears on the You page of a typing tutor. Screenshots at phone and desktop widths, in light and dark, compare today's page with a rack of ribbons under the picture, the same rack on a public profile and in the picture menu, and a later Dress view of miniature medals. It ends with the calm measures and the open questions.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design board the owner reads and answers
+   IDEA a uniform's ribbon rack, shown where it would be worn
+   PICTURE the screenshots themselves, phone and desktop, side by side
+   COLOUR paper or ink ground, the rank brass #A27A0C as the one accent, olive for "recommended"
+   TYPE Inter throughout
+   LAYOUT title and the answer first; then one band per proposal, phones in a row, desktop beneath */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f0e9);--mute:light-dark(#555555,#a8a6a0);--rule:light-dark(#dddad2,#333331);--panel:light-dark(#f4f3ef,#1b1b1a);--brass:#A27A0C;--olive:light-dark(#4f5a2e,#a6b064)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
+.band:first-of-type{border-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-size:17px;margin:24px 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{font-size:18px;max-width:62ch}
+.mute{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid currentColor;margin-left:8px;vertical-align:4px}
+.tag.rec{color:var(--olive)}
+.tag.later{color:var(--brass)}
+.tag.no{color:var(--mute)}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:12px}
+.desks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.fact{background:var(--panel);border-radius:10px;padding:14px 16px}
+.fact b{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:560px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600}
+td.up{color:var(--brass);font-weight:600}
+ol.qs{padding-left:20px;margin:12px 0 0}
+ol.qs li{margin-bottom:14px;max-width:75ch}
+ol.qs b{display:block}
+.answer{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.answer{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+
+<section class="band"><div class="wrap answer">
+  <div>
+    <h1>Ribbons on You</h1>
+    <p class="lede">Recommended: wear the ribbons on the You page, right under the picture, rank and codename, in rows of three at wear size. The whole rack is one link to the Ribbons section. With nothing worn it is not there at all.</p>
+    <p class="mute">Drawn December 9, 2026 from a prototype on branch task/ribbons-on-you, built in both builds (accounts off, and on). Nothing is built on the site. The fonts are a fallback face, as the sandbox blocks the font host.</p>
+  </div>
+  <figure><img src="img/you-tip-off-1440-light.png" alt="The You page at 1440 px with the rack under the rank; a tooltip reads Speed, 4 devices"><figcaption>Proposal 1 at 1440 px: pointing at a ribbon names it and its devices.</figcaption></figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The You page today</h2>
+  <p>The head holds the picture, the rank, the codename (with accounts), the level and streak line, the coin and service line, and the two numbers. Release 362 put the worn ribbons on Stats, Achievements and on a public profile; the You page shows none.</p>
+  <div class="phones">
+    <figure><img src="img/you-current-off-390-light.png" alt="You page today, phone, light, accounts off"><figcaption>390, light, accounts off</figcaption></figure>
+    <figure><img src="img/you-current-off-390-dark.png" alt="You page today, phone, dark, accounts off"><figcaption>390, dark, accounts off</figcaption></figure>
+    <figure><img src="img/you-current-on-390-light.png" alt="You page today, phone, light, accounts on"><figcaption>390, light, accounts on</figcaption></figure>
+    <figure><img src="img/you-current-on-390-dark.png" alt="You page today, phone, dark, accounts on"><figcaption>390, dark, accounts on</figcaption></figure>
+  </div>
+  <div class="desks">
+    <figure><img src="img/you-current-off-1440-light.png" alt="You page today, desktop, light, accounts off"><figcaption>1440, light, accounts off</figcaption></figure>
+    <figure><img src="img/you-current-on-1440-dark.png" alt="You page today, desktop, dark, accounts on"><figcaption>1440, dark, accounts on</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>1. A ribbon rack on You<span class="tag rec">Recommended</span></h2>
+  <p>Twelve ribbons worn: eleven families and the 2026 campaign. Each is 36 by 13.5 px with its brass devices, three to a row and four rows at most, a 2 px gap like a sewn rack. The rack sits between the rank line and the coins.</p>
+  <div class="phones">
+    <figure><img src="img/you-rack-off-390-light.png" alt="You page with the rack, phone, light, accounts off"><figcaption>390, light, accounts off</figcaption></figure>
+    <figure><img src="img/you-rack-off-390-dark.png" alt="You page with the rack, phone, dark, accounts off"><figcaption>390, dark, accounts off</figcaption></figure>
+    <figure><img src="img/you-rack-on-390-light.png" alt="You page with the rack, phone, light, accounts on"><figcaption>390, light, accounts on</figcaption></figure>
+    <figure><img src="img/you-rack-on-390-dark.png" alt="You page with the rack, phone, dark, accounts on"><figcaption>390, dark, accounts on</figcaption></figure>
+  </div>
+  <div class="desks">
+    <figure><img src="img/you-rack-off-1440-light.png" alt="You page with the rack, desktop, light, accounts off"><figcaption>1440, light, accounts off</figcaption></figure>
+    <figure><img src="img/you-rack-off-1440-dark.png" alt="You page with the rack, desktop, dark, accounts off"><figcaption>1440, dark, accounts off</figcaption></figure>
+    <figure><img src="img/you-rack-on-1440-light.png" alt="You page with the rack, desktop, light, accounts on"><figcaption>1440, light, accounts on</figcaption></figure>
+    <figure><img src="img/you-rack-on-1440-dark.png" alt="You page with the rack, desktop, dark, accounts on"><figcaption>1440, dark, accounts on</figcaption></figure>
+  </div>
+  <h3>Fewer worn, and none</h3>
+  <p>A short last row is centered, as on a uniform. With no ribbon worn the rack is hidden: no empty box and no sentence.</p>
+  <div class="phones">
+    <figure><img src="img/you-four-off-390-light.png" alt="Four ribbons worn, phone, light"><figcaption>Four worn, light, accounts off</figcaption></figure>
+    <figure><img src="img/you-four-on-390-dark.png" alt="Four ribbons worn, phone, dark, accounts on"><figcaption>Four worn, dark, accounts on</figcaption></figure>
+    <figure><img src="img/you-none-off-390-light.png" alt="No ribbons worn, phone, light"><figcaption>None worn, accounts off</figcaption></figure>
+    <figure><img src="img/you-none-on-390-light.png" alt="No ribbons worn, phone, light, accounts on"><figcaption>None worn, accounts on</figcaption></figure>
+  </div>
+  <div class="facts">
+    <div class="fact"><b>One control</b>The rack is a single link to Stats, Achievements, Ribbons, where the worn ribbons are chosen. Its name for a screen reader lists each ribbon: "Ribbons worn: Speed, 4 devices; Accuracy, 3 devices; …".</div>
+    <div class="fact"><b>Tooltips</b>Each ribbon's tooltip holds its family and devices ("Speed, 4 devices") and nothing to press. Hover and focus open it; a tap is the open question below.</div>
+    <div class="fact"><b>Who sees it</b>Every ribbon held is worn until taken off, so anyone with one achievement has a rack. A new visitor has none, and the page is as it is today.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What it costs: <code>npm run calm</code></h2>
+  <p>Measured in the prototype on the same seeded You page twice: with the rack shown, and with every ribbon taken off. The difference is the rack alone. Brass marks a measure that rose.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>You page, seeded</th><th>small</th><th>tiny</th><th>words</th><th>first screen</th><th>screens</th></tr></thead>
+    <tbody>
+      <tr><td>Accounts off, 390</td><td>2 → 2</td><td class="up">0 → 1</td><td class="up">88 → 89</td><td>15 → 14</td><td class="up">2.5 → 2.6</td></tr>
+      <tr><td>Accounts off, 1440</td><td>2 → 2</td><td class="up">0 → 1</td><td class="up">121 → 122</td><td>16 → 15</td><td class="up">2.3 → 2.4</td></tr>
+      <tr><td>Accounts on, 390</td><td>2 → 2</td><td class="up">0 → 1</td><td class="up">100 → 101</td><td>15 → 15</td><td class="up">3.0 → 3.1</td></tr>
+      <tr><td>Accounts on, 1440</td><td>2 → 2</td><td class="up">0 → 1</td><td class="up">141 → 142</td><td>16 → 16</td><td class="up">2.7 → 2.8</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px">The new visitor the gate measures (<code>menu-you</code>) does not change: 66 and 99 words off, 78 and 119 on, within today's ceilings, because the rack is hidden there. The one tiny text and the one word are the year "2026" drawn on the campaign ribbon, about 4 px tall at wear size. The rack adds one link, but it pushes a row below the first screen at 1440 and at 390 off, so the first-screen count falls by one there. The two small controls are in the seeded page with or without the rack.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>2. The same rack on a public profile<span class="tag rec">With accounts</span></h2>
+  <p>Release 362 already draws the worn ribbons on a profile, at 84 px in a gray panel, and only while that person shows their achievements (<code>u-boot.js</code>, <code>show.achievements</code>). The proposal keeps that rule and draws the rack as on You: wear size, no panel, under the rank and codename. On someone else's profile there is nothing to change, so it is not a link; each ribbon keeps its own tooltip.</p>
+  <div class="phones">
+    <figure><img src="img/profile-current-on-390-light.png" alt="Profile today with 84 px ribbons in a panel, phone, light"><figcaption>Today, 390, light</figcaption></figure>
+    <figure><img src="img/profile-rack-on-390-light.png" alt="Profile with the wear-size rack, phone, light"><figcaption>Proposed, 390, light</figcaption></figure>
+    <figure><img src="img/profile-current-on-390-dark.png" alt="Profile today, phone, dark"><figcaption>Today, 390, dark</figcaption></figure>
+    <figure><img src="img/profile-rack-on-390-dark.png" alt="Profile with the rack, phone, dark"><figcaption>Proposed, 390, dark</figcaption></figure>
+  </div>
+  <div class="desks">
+    <figure><img src="img/profile-current-on-1440-light.png" alt="Profile today, desktop, light"><figcaption>Today, 1440, light</figcaption></figure>
+    <figure><img src="img/profile-rack-on-1440-light.png" alt="Profile with the rack, desktop, light"><figcaption>Proposed, 1440, light</figcaption></figure>
+    <figure><img src="img/profile-current-on-1440-dark.png" alt="Profile today, desktop, dark"><figcaption>Today, 1440, dark</figcaption></figure>
+    <figure><img src="img/profile-rack-on-1440-dark.png" alt="Profile with the rack, desktop, dark"><figcaption>Proposed, 1440, dark</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>3. A small rack in your picture's menu<span class="tag no">Not recommended</span></h2>
+  <p>Drawn only so it can be seen. The ribbons are 24 px wide under the level in the menu's card, which exists only with accounts. The menu is being redone in another session, so nothing should be added to it now; the rack also crowds the card at 24 px, where the devices barely read.</p>
+  <div class="phones">
+    <figure><img src="img/menu-rack-on-390-light.png" alt="Picture menu with a small rack, phone, light"><figcaption>390, light</figcaption></figure>
+    <figure><img src="img/menu-rack-on-390-dark.png" alt="Picture menu with a small rack, phone, dark"><figcaption>390, dark</figcaption></figure>
+  </div>
+  <div class="desks">
+    <figure><img src="img/menu-rack-on-1440-light.png" alt="Picture menu with a small rack, desktop, light"><figcaption>1440, light</figcaption></figure>
+    <figure><img src="img/menu-rack-on-1440-dark.png" alt="Picture menu with a small rack, desktop, dark"><figcaption>1440, dark</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The Dress switch<span class="tag later">Later, phase 2</span></h2>
+  <p>From the plan: Everyday shows the ribbons, Dress the miniature medals, each hung from a short piece of its ribbon. This is a sketch over the page, with Dress chosen; the medal shapes are rough stand-ins for the approved art. Not to be built now.</p>
+  <div class="phones">
+    <figure><img src="img/you-dress-off-390-light.png" alt="Sketch of the Dress switch with miniature medals, light"><figcaption>390, light</figcaption></figure>
+    <figure><img src="img/you-dress-off-390-dark.png" alt="Sketch of the Dress switch with miniature medals, dark"><figcaption>390, dark</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Open questions</h2>
+  <ol class="qs">
+    <li><b>A tap on a phone.</b>The rack is one link, so a tap opens the Ribbons section, not a tooltip; the site's tooltips skip links on touch. The other way is a rack of twelve tooltips with no link, which is twelve stops for a keyboard. Recommended: keep the one link. Hover shows each ribbon's tooltip, focus shows one tooltip naming all of them, and the Ribbons section a tap opens names each ribbon anyway.</li>
+    <li><b>The year on the campaign ribbon at wear size.</b>"2026" is about 4 px tall at 36 px and is the only thing the calm gate counts against the rack. Recommended: at wear size draw the campaign ribbon without the year, which its tooltip gives once; keep the year at 84 px and up.</li>
+    <li><b>The profile's rack.</b>Recommended: redraw the live profile rack at wear size without its panel, so a person's ribbons look the same on You and on their profile.</li>
+    <li><b>Where the Dress switch lives, in phase 2.</b>A switch on the rack adds a second control to the You page's first screen. Recommended: put Everyday and Dress in the Ribbons section, as a choice of what to wear, and let You and the profile show whichever is chosen, with no switch of their own.</li>
+  </ol>
+  <h3>For the build, not for the owner</h3>
+  <p>The prototype loads the whole achievement list (138 KB) to work out the devices, and the rack arrives after the head, so the coins move down. The build should keep the worn list with its devices beside the honors setting when it changes, as the public summary already does, and hold the rack's room before the first paint, as the head holds its numbers.</p>
+</div></section>

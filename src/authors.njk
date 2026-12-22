@@ -1,0 +1,62 @@
+---
+layout: layouts/base.njk
+title: "Authors"
+description: "Everyone whose books, stories, poems, speeches, songs, rhymes, fables, self-talk lines or quotes are here more than once, with everything of theirs to read or type."
+---
+{% import "partials/list-controls.njk" as lc %}
+{# The authors (lib/authors.js; the owner's request of 9 November 2026:
+   an author's name should lead to "their quotes, books, etc."). One
+   page, not one per author: /authors/?a=<slug> shows one author's page,
+   read from /data/authors/<n>.json (src/authors-shards.njk) by
+   pages/authors-boot.js, and the list below is every author, in the
+   HTML so it shows before any script runs. A name in a byline, a
+   caption or a list row anywhere on the site links here.
+
+   An author's page is drawn the Apple way (plans/apple-sitewide.md,
+   phase 1): the way back to Authors above, the name very large, their
+   life in one plain line and the note on them as prose; then their
+   books as a row of covers, each with its year and how much is typed;
+   then their stories, poems, speeches, quotes and the rest, each under
+   a heading of its own, each count said once.
+
+   While the address names an author, the script below hides the list
+   before it paints, and authors-boot.js fills the page. Without
+   JavaScript the address shows the list, and each name in it is the
+   same address. #}
+<script>try{if(/[?&]a=[a-z0-9-]/.test(location.search))document.documentElement.setAttribute("data-author-view","")}catch(e){}</script>
+
+<p class="author-view__back"><a class="breadcrumbs__link" href="/authors/" id="author-back">Authors</a></p>
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Authors", { cls: "lc-head", id: "authors-title", info: { label: "About authors and sources", guide: "authors-and-sources", tip: true } }) }}
+
+<section class="author-view" id="author-view" aria-labelledby="authors-title" hidden>
+  <p class="author-view__life" id="author-life" hidden></p>
+  <p class="author-view__note" id="author-note" hidden></p>
+  <div id="author-works"></div>
+  <p class="lib-empty" id="author-missing" role="status" hidden></p>
+</section>
+
+<div class="author-index" id="author-index">
+{% set cfg = { key: "authors", one: "author", many: "authors", search: "Search authors", placeholder: "Search names", searchId: "authors-search", countId: "authors-count", total: authorIndex.authors.length,
+  filters: [
+    { key: "kind", label: "Has", all: "Anything", options: authorIndex.kinds }
+  ],
+  sorts: [["", "Name, A to Z", 1], ["count", "Most texts first", -1]] } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="authors-list">
+  {%- for a in authorIndex.authors %}
+  <li class="lib-item lc-row author-row" data-id="{{ a.slug }}" data-f-kind="{{ a.kinds | join(' ') }}" data-s-count="{{ a.total }}"{% if a.names.length > 1 %} data-more="{{ a.names | join(' ') }}"{% endif %}>
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="/authors/?a={{ a.slug }}">{{ a.name }}</a>
+      <p class="lib-item__line">{{ a.summary }}</p>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+</div>
+
+<script type="module" src="/assets/js/pages/authors-boot.js?v={{ cssVersion }}"></script>

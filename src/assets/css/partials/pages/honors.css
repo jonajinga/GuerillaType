@@ -1,0 +1,61 @@
+/* Ribbons (plans/ranks-and-honors.md; honors/ribbon-art.js draws them,
+   honors/ribbons-view.js lays them out): the Achievements page's rack
+   and what is worn, and the rack on a public page. Each ribbon is 8 by
+   3; its colors are in the drawing itself. Names stay on one line and
+   are short enough to need no cutting (the owner, November 29, 2026). */
+.rib{display:block;width:84px;height:auto;aspect-ratio:8/3}
+.rib--wear{width:36px}
+.rib--row{width:48px;flex:none}
+.rib-head__count{margin-left:auto;margin-right:var(--space-2);font-family:var(--font-sans);font-variant-numeric:tabular-nums;color:var(--fg-1)}
+.rib-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+@media (min-width:720px){.rib-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.rib-cell{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--space-3) var(--space-1);border:1px solid transparent;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-align:center}
+.rib-cell__name{white-space:nowrap}
+.rib-cell--off{background:transparent;border:1px dashed var(--rule)}
+.rib-cell--off :is(.rib,.medal){opacity:.38;filter:grayscale(.6)}
+.rib-cell--off .rib-cell__name{color:var(--fg-2);font-weight:var(--fw-regular,400)}
+.rib-cell:focus-visible,.rib-rack__item:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rib-panel{padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.rib-rack{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,84px);gap:0 var(--space-4);justify-content:center}
+/* Each ribbon worn is a 44 px target for its tooltip. */
+.rib-rack__item{display:flex;align-items:center;min-height:44px;border-radius:3px}
+.rib-choose{margin-top:var(--space-2);overflow:hidden;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.rib-choose__row{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:0 var(--space-4);cursor:pointer;list-style:none}
+.rib-choose__row::-webkit-details-marker{display:none}
+.rib-choose__row .glist__label{flex:1 1 auto}
+.rib-choose[open] .rib-choose__row .glist__chevron svg{transform:rotate(180deg)}
+.rib-choose__body{display:flex;flex-direction:column;gap:var(--space-3);padding:0 var(--space-4) var(--space-4)}
+.rib-rows{list-style:none;margin:0;padding:0}
+.rib-row{display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
+.rib-row + .rib-row{border-top:1px solid var(--sep)}
+.rib-row__name{flex:1 1 auto;min-width:0;white-space:nowrap}
+.rib-row__move{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--fg-0);cursor:pointer}
+.rib-row__move:disabled{opacity:.3;cursor:default}
+.rib-row .switch{flex:none}
+.rib-rows__title{display:flex;justify-content:space-between;margin:var(--space-2) 0 0}
+.rib-rows__title .ach__count{font-weight:var(--fw-regular,400)}
+.u-ribbons{width:100%;margin:var(--space-3) 0 0}
+/* At wear size (a public page, as on You): 36 by 13.5 px, three to a
+   row with 2 px between, a short last row centered, no panel; the rack
+   is one 44 px stop for a keyboard. */
+.rib-rack--wear{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px;width:132px;min-height:44px;margin:0 auto;padding:6px 10px;border-radius:var(--radius)}
+.rib-rack--wear:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rib-rack__rib{display:block;line-height:0}
+.rib-rack--wear .rib{width:36px}
+/* The rack of every ribbon, inside All ribbons: on the panel, so a cell
+   held takes the inset surface. */
+.rib-grid--in{padding:0 var(--space-3) var(--space-3)}
+.rib-grid--in .rib-cell{background:var(--bg-2)}
+.rib-grid--in .rib-cell--off{background:transparent}
+/* Medals (honors/medal-art.js): a full medal in each cell of Medals,
+   48 by 64; the miniatures worn in Dress, in one row in place of the
+   ribbons, 32 px wide on the Achievements page and 20 px (wear size) on
+   a public page. */
+.medal{display:block;width:48px;height:auto;aspect-ratio:3/4}
+.rib-dress{margin:0 0 var(--space-2)}
+.dress{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:44px;margin:0 auto;border-radius:var(--radius)}
+.dress:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dress__mini{display:block;line-height:0}
+.dress .mini{display:block;width:20px;height:auto;aspect-ratio:5/7}
+.dress--big{gap:var(--space-3)}
+.dress--big .mini{width:32px}

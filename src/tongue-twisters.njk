@@ -1,0 +1,55 @@
+---
+layout: layouts/base.njk
+title: "Tongue twisters"
+eleventyComputed:
+  description: "Tongue twisters printed before {{ publicDomain.before }}, from Peter Piper's book of 1813 and other old collections. Read one or type it, and filter by the sounds it drills."
+ogImage: "/og/tongue-twisters.png"
+ogImageAlt: "Tongue twisters on GuerillaType: old tongue twisters to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Tongue twisters", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (twisters.length | num) + " tongue twisters, all printed before " ~ publicDomain.before ~ ".", info: { label: "About the tongue twisters", guide: "rhymes-and-tongue-twisters", tip: true } }) }}
+
+{# The tongue twisters (notes/rhymes.md; the owner's decisions of 8
+   November 2026), listed as the songs are (songs.njk): each row opens
+   the twister in the reader (/read/?twister=<id>), and Type opens it on
+   the practice page (?book=twister:<id>). The sounds a twister drills
+   are worked out from its words (lib/rhyme-list.js). The Tongue twisters
+   drill (/drills/) stays as it was, beside this list (the owner's
+   decision), and each links to the other. #}
+{% import "partials/list-controls.njk" as lc %}
+{%- set soundOpts = [] %}{% for k, n in rhymeSources.sounds | dictsort %}{% set soundOpts = (soundOpts.push([k | replace("-", "end-"), k | soundLabel]), soundOpts) %}{% endfor %}
+{% set cfg = { key: "twisters", one: "tongue twister", many: "tongue twisters", search: "Search titles and words", placeholder: "Search twisters", searchId: "twisters-search", countId: "twisters-count", total: twisters.length,
+  filters: [
+    { key: "sound", label: "Sound", all: "Every sound", options: soundOpts },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Under 15 words"], ["medium", "15 to 39 words"], ["long", "40 words or more"]] },
+    { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Title, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "twisters-random", label: "Random tongue twister", tip: "Type one picked at random from the ones shown" } } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="twisters-list">
+  {%- for s in twisters %}
+  {%- set w = s.words %}
+  {%- set when = ("published " + s.year) if s.yearIs == "collection" else s.year %}
+  <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-sound="{% for k in s.sounds %}{{ k | replace('-', 'end-') }} {% endfor %}" data-f-length="{{ 'short' if w < 15 else ('medium' if w < 40 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-more="{{ s.source }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title" id="t-{{ s.id }}" href="/practice/?book=twister:{{ s.id }}">{{ s.title }}</a>
+      <p class="lib-item__line">{% if s.sounds.length %}{% for k in s.sounds %}{{ k | soundLabel }}{{ ", " if not loop.last }}{% endfor %} · {% endif %}{{ w | num }} words · {{ s.writer }}, {{ when }}</p>
+      <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
+    </div>
+    <span class="library-row__progress" data-slug="twister:{{ s.id }}" data-total="{{ s.paras }}"></span>
+    <a class="btn btn--small lib-item__type" href="/read/?twister={{ s.id }}" aria-describedby="t-{{ s.id }}">Read</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+
+<script type="module">
+  import { mountRhymeList } from "/assets/js/rhymes/list.js?v={{ cssVersion }}";
+  mountRhymeList("twister", { read: '{% inlineSvg "book-open-check" %}', check: '{% inlineSvg "check" %}' });
+</script>

@@ -1,0 +1,28 @@
+/* The game boards (plans/boards.md, "Game boards"), for the
+   leaderboards hub's Games group, the game boards page and the games
+   page: each game of src/_data/games.js that has boards, in its order,
+   with each mode's board from assets/js/games/game-boards.js, the one
+   list the account service shares; then Word chain, a mode on /modes/
+   with a board of its own (release quizzes), and Word ladder, whose
+   daily ladder has one (release 263).
+
+   [{ id, title, url, icon, boards: [{ board, mode, label, ghost?, daily?, only? }] }]
+
+   `only` marks a board that is its game's one, named by the game alone.
+
+   A race's mode is named by its ghost's speed, which the page writes in
+   the reader's unit (`ghost`); every other mode by its label. */
+import games from "./games.js";
+import { boardOfMode, gameBoard } from "../assets/js/games/game-boards.js";
+
+export default games
+  .map((g) => ({
+    id: g.id, title: g.title, url: g.url, icon: g.icon,
+    boards: g.modes
+      .map((m) => ({ m, board: boardOfMode(g.id, m.id) }))
+      .filter((x) => x.board)
+      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) })),
+  }))
+  .filter((g) => g.boards.length)
+  .concat([{ id: "chain", title: "Word chain", url: "/modes/word-chain/", icon: "puzzle", boards: [{ board: "chain", mode: "chain", label: "Longest chain", only: true }] }])
+  .concat([{ id: "ladder", title: "Word ladder", url: "/practice/?mode=ladder", icon: "git-commit-vertical", boards: [{ board: "ladder", mode: "daily", label: "Today’s ladder", only: true, daily: true }] }]);

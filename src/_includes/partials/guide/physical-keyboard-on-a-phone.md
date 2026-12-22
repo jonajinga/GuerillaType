@@ -1,0 +1,29 @@
+## A physical keyboard on a phone or tablet
+
+Two settings under **This device** in [Settings, Keyboard](/settings/keyboard/#pref-physicalKeyboard) say how you type on a phone or tablet. One says the device has a physical keyboard, and the other types on the site's own keyboard on the screen. Both start off and belong to this device{% if site.accounts.enabled %}, and your account does not carry them to your other devices{% endif %}.
+
+### Which one you want
+
+| You type on | Turn on |
+| --- | --- |
+| A phone or tablet's own keyboard | Neither. This is the first choice. |
+| A keyboard attached to a phone or tablet, such as a keyboard case | [**This device has a physical keyboard**](/settings/keyboard/#pref-physicalKeyboard) |
+| The site's own keys on the screen, in the layout you chose | [**Typing keyboard**](/settings/keyboard/#pref-mobileKeyboard) |
+
+### This device has a physical keyboard
+
+A web page cannot tell a tablet with a keyboard case from one without. So on a phone or tablet the site waits for a tap on the text before a run, to bring up the device's keyboard. Turn on **This device has a physical keyboard** if you type on a physical keyboard here, and each run takes your keys at once, with no tap first.
+
+With it on, a run on this device also counts as typed on a keyboard in your stats, not on a touch screen.
+
+On a computer, leave it off. It changes nothing there.
+
+### Typing keyboard
+
+[**Typing keyboard**](/settings/keyboard/#pref-mobileKeyboard) taps the keys of the site's own keyboard, in the layout you chose, instead of your phone's or tablet's keyboard. You can practice Dvorak, Colemak or a language your device has no keyboard for. Hold a key to see its accented letters. **Close**, above the keys, brings your own keyboard back.
+
+It starts off, on a computer too. While it is up, it takes the place of the drawing from [The on-screen keyboard](/guide/on-screen-keyboard/). [Mobile](/guide/mobile/) tells how its keys work: Shift, the digits and symbols, and Backspace.
+
+### Auto-advance on a touch screen
+
+With [Auto-advance](/guide/auto-advance/) on, the next run takes your next key if the device's keyboard is still up. Otherwise one tap on the text starts it. With a physical keyboard declared, no tap is needed.

@@ -1,0 +1,81 @@
+/* The button (plans/quiet.md, standards 2 and 8; notes/components.md).
+
+   What it is for: something that happens when pressed. A place to go is
+   a link or a row of a grouped list; a value that is on or off is a
+   switch. One class, .btn, on a <button> or an <a>.
+
+   Weights, one of each:
+     .btn                 the plain button: a tinted fill. Most buttons.
+     .btn--primary        the one main action of a screen: filled with
+                          the ink (decision N1: Start typing, Next lesson).
+                          At most one on a screen.
+     .btn--quiet          no fill until pointed at: an action of little
+                          weight beside others.
+     .btn--icon           an icon alone, 44 by 44 px, with an aria-label.
+
+   Sizes. Every size has a target at least 44 px tall and 44 px wide:
+     .btn                 44 px tall.
+     .btn--big            48 px tall, 16 px text: a primary button that
+                          stands alone above a list, usually with
+                          .btn--block (the whole width).
+     .btn--small          looks 30 px tall, for a button inside a row or
+                          beside a field, and its target is still 44 px:
+                          an ::after of its own reaches 7 px above and
+                          below it. The target is widened, not the
+                          button, so that no row on the 170 places that
+                          use it grew taller on the day the standard
+                          came in. A small button therefore wants 14 px
+                          of clear space from a control above or below
+                          it, and must not be given overflow:hidden.
+
+   Until 13 November 2026 .btn--small set min-height:0 and its target
+   was 30 px tall. The owner's boards draw the small button 34 px tall
+   (--btn-small-h); a surface takes that height when it is rebuilt.
+
+   Names kept for the markup that has them, each the plain button:
+   .btn--secondary, .btn--ghost and .btn--danger. New markup does not
+   use them. */
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  min-width:var(--tap-target);min-height:var(--tap-target);padding:.7em 1.4em;
+  border:1px solid transparent;border-radius:var(--radius);
+  background:var(--bg-2);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.1;letter-spacing:0;
+  text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.btn:hover,.btn:focus-visible{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:1em;height:1em;flex-shrink:0}
+/* .btn sets display:inline-flex, which beats the UA sheet's
+   [hidden]{display:none}, so every `pauseBtn.hidden = true` on the game
+   pages was doing nothing -- Pause sat next to Start before a round had
+   begun on Boss Battle and Punctuation Storm alike. Same
+   pattern every other component in this directory already uses
+   (.vkbd[hidden], .live-kb[hidden], .seg-picker[hidden] ...). */
+.btn[hidden]{display:none}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;pointer-events:none}
+
+/* Primary: filled with the ink. Both colors flip with the theme. */
+.btn--primary,a.btn--primary,a.btn--primary:visited,.site-footer a.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--bg-0)}
+
+/* Quiet: no fill at rest. */
+.btn--quiet{background:transparent;color:var(--fg-1)}
+.btn--quiet:hover,.btn--quiet:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+
+/* Sizes. */
+.btn--big{min-height:var(--tap-row);padding:.9em 1.8em;font-size:1rem;font-weight:var(--fw-semibold)}
+.btn--small{min-height:var(--btn-small-h, 30px);padding:.45em .9em;border-radius:var(--radius-sm);font-size:var(--fs-200)}
+.btn--small::after{content:"";position:absolute;inset:calc((var(--btn-small-h, 30px) - var(--tap-target)) / 2 - 1px) -1px}
+.btn--block{display:flex;width:100%}
+
+/* An icon button, for a secondary action beside a primary one (the
+   library's pages, 1 November 2026): no fill until pointed at, a 44 px
+   target, and a name for a screen reader (aria-label) and on hover and
+   focus (data-tip). Pressed, its icon fills. */
+.btn--icon{width:44px;height:44px;min-height:44px;padding:0;gap:0;background:transparent;color:var(--fg-1)}
+.btn--icon:hover,.btn--icon:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+.btn--icon .icon{width:20px;height:20px}
+.btn--icon[aria-pressed="true"]{color:var(--fg-0)}
+.btn--icon[aria-pressed="true"] .icon{fill:currentColor}

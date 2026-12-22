@@ -1,0 +1,43 @@
+---
+layout: layouts/base.njk
+---
+{#- noToc: true also sets the page in one reading column (the guide's
+    topics and A to Z pages, plans/guide-wiki.md). A page with no h2 or h3 has no contents list, decided here at build
+    time: the article takes the whole width from the first frame. Until
+    release 435 auto-toc.js hid the list after the page painted, and from
+    1024 px the article then fell into the list's 240 px column (the
+    myths' credits page, audit of December 11, 2026, F9). -#}
+{%- set bodyHtml = content | string -%}
+{%- set plain = noToc or not ("<h2" in bodyHtml or "<h3" in bodyHtml) -%}
+<div class="article-layout{% if cta %} has-cta{% endif %}{% if plain %} article-layout--plain{% endif %}">
+{% if not plain %}
+  <aside class="article-toc" aria-label="On this page">
+    <div class="article-toc__title">On this page</div>
+    <nav class="article-toc__list"></nav>
+  </aside>
+{% endif %}
+  <article class="article-body">
+    {# Title only (the owner's decision of 31 October 2026: pages keep
+       just their titles, and how the site works is told in the guide). #}
+    {#- The large title of the Apple way (family G, 23 November 2026;
+        partials/apple.njk): the title bold and large, the prose under
+        it at a reading measure (pages/site-pages.css). -#}
+    <header class="page-title ap-title article-head">
+      <h1 class="page-title__heading">{{ title }}</h1>
+    </header>
+    {{ content | safe }}
+  </article>
+
+  {% if cta %}
+  <aside class="article-cta">
+    <h3>{{ cta.title }}</h3>
+    <p>{{ cta.body }}</p>
+    {% for action in cta.actions %}
+    <a class="btn{% if action.primary %} btn--primary{% endif %}" href="{{ action.url }}">{{ action.label }}</a>
+    {% endfor %}
+  </aside>
+  {% endif %}
+
+</div>
+
+{% if not noToc %}<script type="module" src="/assets/js/auto-toc.js?v={{ cssVersion }}"></script>{% endif %}

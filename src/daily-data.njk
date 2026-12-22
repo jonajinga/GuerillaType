@@ -1,0 +1,13 @@
+---
+pagination:
+  data: dailyPicks
+  size: 1
+  alias: dm
+permalink: "/data/daily/{{ dm.month }}.json"
+eleventyExcludeFromCollections: true
+---
+{#- The day's set for one month of the calendar (src/_data/dailyPicks.js;
+    plans/todays-picks.md): /data/daily/<YYYY>-<MM>.json, a list of that
+    month's days, each with a pick for each dealt slot, read by
+    assets/js/today.js on /today/ (src/today.njk). -#}
+{{ dm.days | dump | safe }}

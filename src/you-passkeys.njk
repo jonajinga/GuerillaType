@@ -1,0 +1,43 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Passkeys",
+  description: "The passkeys on your account: add one on this device, or remove one.",
+  pageSlug: "you-passkeys",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/account/passkeys/" : false),
+  },
+}
+---
+{#- Passkeys (release 28), one level down from Account (plans/quiet.md,
+    the profiles board). The list is the account's own, from the account
+    service; a passkey's name is worked out from the browser that made
+    it, never typed. Wired by pages/account-panel.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="passkeys">
+  {{ you.title("Passkeys", "Account", "/you/account/", "passkeys-help", "About passkeys", "passkeys") }}
+
+  {{ you.signedOut("A passkey is added to an account, so sign in another way first.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <section class="glist__group" id="account-passkeys" aria-labelledby="passkeys-h">
+      <h2 class="glist__title" id="passkeys-h">On this account</h2>
+      <ul class="glist__rows" id="passkeys-list" hidden></ul>
+      <p class="glist__footnote" id="passkeys-status" role="status" tabindex="-1">Checking your passkeys&hellip;</p>
+    </section>
+    <div class="glist__group" data-needs-passkey hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="passkey-add"><span class="glist__label">Add a passkey</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "plus" %}</span></button>
+      </div>
+    </div>
+  </div>
+
+  {{ you.help("passkeys-help", "About passkeys", [
+    ["What it is", "A passkey signs you in with your fingerprint, face or screen lock, with no email to wait for."],
+    ["Lost device", "Sign in with the emailed link, Google or GitHub, and remove its passkey here."],
+    ["Limit", "An account holds up to 10."]
+  ], "passkeys-about", "passkeys") }}
+  <script>if(window.PublicKeyCredential)for(const e of document.querySelectorAll("[data-account-root] [data-needs-passkey]"))e.hidden=false</script>
+</div>

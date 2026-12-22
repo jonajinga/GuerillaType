@@ -1,0 +1,65 @@
+import { chromium } from "/home/user/GuerillaType/.claude/worktrees/lbx/scripts/lib/gate-browser.mjs";
+const B = process.env.BASE_URL;
+const OUT = "/tmp/claude-0/-home-user-GuerillaType/6e6d6273-31a1-5833-a6f6-0dc53494a49c/scratchpad/library-extras";
+const browser = await chromium.launch();
+const seedSrc = `
+  const m = await import("/assets/js/profiles.js");
+  if (!m.hasStoredProfiles()) m.saveProfiles(m.getProfiles());
+  const t = new Date(); const day = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  m.updateActive((p) => {
+    p.sessions = Array.from({ length: 8 }, (_, i) => ({ id: 'r' + i, at: new Date(Date.now() - i * 60000).toISOString(), mode: 'time', wpm: 52, raw: 54, acc: 97, cons: 80, chars: 300, correctChars: 295, errors: 5 }));
+    p.bookProgress = { "frankenstein": { typed: { "0:p0": { at: new Date().toISOString() } } } };
+    p.preferences.dailyGoal = "minutes"; p.preferences.dailyGoalMinutes = 15;
+    p.daily = p.daily || {}; p.daily[day] = { sessions: 4, timeMs: 6 * 60000 + 20000, chars: 2100 };
+    return p;
+  });`;
+for (const [w, h, tag] of [[1280, 900, "1280"], [390, 844, "390"]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: w < 500, hasTouch: w < 500 });
+  const p = await ctx.newPage();
+  await p.goto(B + "/library/dracula/", { waitUntil: "networkidle" });
+  await p.screenshot({ path: `${OUT}/book-new-visitor-${tag}.png` });
+  await p.evaluate(`(async () => { ${seedSrc} })()`);
+  await p.reload({ waitUntil: "networkidle" });
+  await p.screenshot({ path: `${OUT}/book-header-${tag}.png` });
+  await p.locator(".book-reader__footer").scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/book-page-time-${tag}.png` });
+  await p.locator(".similar").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(500);
+  await p.screenshot({ path: `${OUT}/similar-books-${tag}.png` });
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.click(".item-cover__open");
+  await p.waitForTimeout(700);
+  await p.screenshot({ path: `${OUT}/cover-viewer-${tag}.png` });
+  await p.keyboard.press("Escape");
+  await p.goto(B + "/library/", { waitUntil: "networkidle" });
+  await p.waitForTimeout(800);
+  await p.screenshot({ path: `${OUT}/library-recommended-${tag}.png` });
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  await p.screenshot({ path: `${OUT}/practice-goal-${tag}.png` });
+  await p.goto(B + "/stats/#goal-today", { waitUntil: "networkidle" });
+  await p.waitForTimeout(800);
+  await p.locator("#goal-today").scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/stats-goal-${tag}.png` });
+  await p.goto(B + "/settings/#daily-goal", { waitUntil: "networkidle" });
+  await p.waitForTimeout(600);
+  await p.locator("#daily-goal").scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${OUT}/settings-goal-${tag}.png` });
+  await p.goto(B + "/poetry/", { waitUntil: "domcontentloaded" });
+  const href = await p.$eval("#corpus-list .lib-item__title", (a) => a.getAttribute("href"));
+  await p.goto(B + href, { waitUntil: "networkidle" });
+  await p.screenshot({ path: `${OUT}/poem-time-${tag}.png` });
+  /* A run, for the card. */
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+  await p.waitForFunction(() => window.__tt && window.__tt.target).catch(() => {});
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  for (const ch of t) await p.keyboard.type(ch, { delay: 60 });
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(900);
+  await p.screenshot({ path: `${OUT}/results-goal-${tag}.png` });
+  await ctx.close();
+}
+await browser.close();
+console.log("done");

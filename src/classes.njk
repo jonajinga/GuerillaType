@@ -1,0 +1,90 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Classes",
+  description: "A teacher's classes. Pupils join with a code and no account, and only the teacher sees their progress.",
+  pageSlug: "classes",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/classes/" : false),
+  },
+}
+---
+{#- Classes (release 75; plans/boards.md, "School features", S.1 A to
+    S.7 A, and the board's drawings): beside Groups, under Play, and
+    reached from Groups until the menu is laid out again (release 76).
+    Join a class is for everyone, with no account (S.3 A). Signed in, the
+    classes you made, each a row to its own page, and Make a class, which
+    opens the sheet the board draws: what you will see of each pupil, and
+    the box to tick (S.2 A). Built only with accounts, and wired by
+    pages/classes-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="classes">
+  {{ you.title("Classes", "You", "/menu/you/", "classes-help", "How classes work", "classes") }}
+
+  <div class="glist">
+    <div class="glist__group">
+      <div class="glist__rows">
+        <a class="glist__row" href="/classes/join/" id="classes-join">
+          {#- No "No account needed" beside it: the line under Sign in says
+              a pupil needs none (the card rules of 9 December 2026). -#}
+          <span class="glist__label">Join a class</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {{ you.signedOut("A teacher signs in to make a class. A pupil needs no account.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <section class="glist__group" aria-labelledby="classes-mine-h">
+      <h2 class="glist__title" id="classes-mine-h">Your classes</h2>
+      <ul class="glist__rows" id="classes-list" aria-busy="true"></ul>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="classes-make" aria-haspopup="dialog"><span class="glist__label">Make a class</span></button>
+      </div>
+      <p class="glist__footnote" id="classes-status" role="status" hidden></p>
+    </section>
+  </div>
+
+  {#- Make a class, as the board draws it: what you will see of each
+      pupil, then the box to tick, then Make the class, which stays off
+      until it is ticked (S.2 A). The site names the class. -#}
+  <dialog class="dialog" id="classes-new" aria-labelledby="classes-new-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="classes-new-title">Make a class</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <section class="glist__group" aria-labelledby="classes-see-h">
+          <h3 class="glist__title" id="classes-see-h">What you will see of each pupil</h3>
+          <ul class="glist__rows">
+            <li class="glist__row"><span class="glist__label">Lessons passed</span></li>
+            <li class="glist__row"><span class="glist__label">Speed and accuracy now</span></li>
+            <li class="glist__row"><span class="glist__label">Minutes typed this week</span></li>
+            <li class="glist__row"><span class="glist__label">Five weakest keys</span></li>
+          </ul>
+          <p class="glist__footnote">Nothing they type, and no other run. Pupils are told this before they join. The site names the class.</p>
+        </section>
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row class-adult"><input type="checkbox" id="classes-adult"><span class="glist__label">I am a teacher, or another adult in charge of these pupils.</span></label>
+            <button type="button" class="glist__row" id="classes-create" disabled><span class="glist__label">Make the class</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("classes-help", "How classes work", [
+    ["A class", "A teacher, or another adult in charge of pupils, makes one. The site names it and gives it a code, such as QTR-4827."],
+    ["Pupils", "Pupils join with the code on Join a class, with no account. The site picks each pupil's name, which only the teacher and that pupil see."],
+    ["What the teacher sees", "Each pupil's lessons passed, speed and accuracy now, minutes typed this week and five weakest keys. Nothing they type, and no run."],
+    ["Work", "The teacher can set one piece of work at a time, which shows at the top of each pupil's Practice until it's done."],
+    ["Leaving", "A pupil can leave at any time, and their numbers are deleted at once. The teacher can take a pupil out, or close the class, which deletes it."],
+    ["How long", "A class is kept until its teacher closes it, or for a year after anyone last visited it."]
+  ], "", "classes") }}
+</div>

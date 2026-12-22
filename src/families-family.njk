@@ -1,0 +1,95 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "A family",
+  description: "One family, as the person who made it sees it: the code, the goal, the work set, and each member's week.",
+  pageSlug: "families-family",
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/family/" : false),
+  },
+}
+---
+{#- One family, as its maker sees it (release 70; the school features
+    board's last screen): /families/family/?id=<id>, from a row on
+    Families. The family's name as the title; the line that everyone was
+    told what the maker sees (70.3 A); the code, which works once and
+    ends in seven days, with New code and Copy code (70.4 A); the goal,
+    with Change the goal (70.5 A); the work, on a class's sheet
+    (partials/you/work-sheet.njk); and this week: the maker's own row,
+    from this browser, then each member's minutes, whether the goal is
+    met, speed and accuracy (70.2 A). A member's row offers Take out.
+    Close the family asks for a typed word. Built only with accounts,
+    and wired by pages/families-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/you/work-sheet.njk" as work %}
+<div class="you-page" data-account-root data-you-page="families-family">
+  {{ you.itemTitle("A family", "family-help", "How a family works", "families") }}
+
+  {{ you.signedOut("Only the person who made a family sees it.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div id="family-view" hidden>
+      <div class="glist__group">
+        <p class="glist__footnote family-told">Everyone here was told that you see their minutes, speed and accuracy, and whether they met the goal.</p>
+        <div class="glist__rows">
+          <div class="glist__row"><span class="glist__label"><span>Code</span><span class="glist__sub" id="family-code-note"></span></span><span class="glist__value class-code" id="family-code"></span></div>
+          <button type="button" class="glist__row" id="family-new-code"><span class="glist__label">New code</span></button>
+          <button type="button" class="glist__row" id="family-copy"><span class="glist__label">Copy code</span></button>
+          <button type="button" class="glist__row" id="family-goal-open" aria-haspopup="dialog"><span class="glist__label">Goal</span><span class="glist__value" id="family-goal"></span></button>
+        </div>
+      </div>
+
+      <section class="glist__group" aria-labelledby="family-work-title">
+        <h2 class="glist__title" id="family-work-title">Work</h2>
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="family-work-open" aria-haspopup="dialog">
+            <span class="glist__label"><span id="family-work-what">None set</span><span class="glist__sub" id="family-work-done"></span></span>
+            <span class="glist__value" id="family-work-act">Set work</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="glist__group" aria-labelledby="family-week-title">
+        <h2 class="glist__title" id="family-week-title">This week</h2>
+        <ul class="glist__rows" id="family-members"></ul>
+        <p class="glist__footnote">Only you see the others' numbers. Anyone can leave at any time. Press someone to take them out.</p>
+      </section>
+
+      <div class="glist__group">
+        <div class="glist__rows">
+          <button type="button" class="glist__row glist__row--danger" id="family-close"><span class="glist__label">Close the family</span></button>
+        </div>
+      </div>
+    </div>
+    <p class="glist__footnote" id="family-status" role="status" hidden></p>
+  </div>
+
+  {{ work.workSheet("each member's") }}
+
+  {#- Change the goal: one goal, in minutes a week each (70.5 A). -#}
+  <dialog class="dialog" id="family-goal-sheet" aria-labelledby="family-goal-sheet-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="family-goal-sheet-title">Change the goal</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Minutes a week each</span><select id="family-goal-pick"></select></label>
+            <button type="button" class="glist__row" id="family-goal-set"><span class="glist__label">Set the goal</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {{ you.help("family-help", "How a family works", [
+    ["The code", "It works once and ends in seven days. Make a new one for each person who joins."],
+    ["Names", "The site picks each member's name. Ask each one which name is theirs."],
+    ["What you see", "Each member's minutes typed this week (since Monday), speed and accuracy over the last 30 runs, and whether they met the goal. A member's browser sends these when Practice opens and after a run."],
+    ["Work", "One piece at a time, as a teacher sets for a class. A lesson stage is done when every lesson in it is passed; a test, Training or adaptive practice when the member has typed it once since you set it."],
+    ["Closing", "Close the family deletes it and every member's numbers for good."]
+  ], "", "families") }}
+</div>

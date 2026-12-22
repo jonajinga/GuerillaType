@@ -1,0 +1,170 @@
+/* The Earned section's tallies (release 346; plans/earned-tallies.md, "The
+   board, approved"): each total the run added to, as a row of its mark,
+   the new total and the gain.
+
+     [coin]    1,666                       +5
+     [compass] 62.20 wpm measured speed    +0.40 wpm
+               (the level bar, sliding from the speed before the run)
+     [logbook] 52,340 · 2,196 this week    +28
+     [medal]   Achievements                +2
+               Night owl, Speed demon
+
+   A row with no gain is left out. Each total carries its words in a
+   tooltip (the site's Tippy, data-tip): "GuerillaCoin balance: 1,661
+   before this run, 1,666 now." A screen reader reads the same words, once,
+   from a hidden sentence with the final numbers; the figures that move
+   are hidden from it.
+
+   The roll runs once, when the section first shows (rollWhenShown): about
+   0.9 s, the rows 0.12 s apart, each total counting up from the one
+   before the run, the gains fading in, the level bar sliding from where
+   it was, and one glint across the medal near 0.6 s. Never with reduced
+   motion, and never under automation unless a gate asks
+   (window.__ttTallies), as fx/count-up.js does; then the rows are drawn
+   at once in their final state, which is how they are written. */
+
+import { reducedMotion } from "../util/motion.js";
+import { loadAnime } from "./count-up.js";
+import { coinMark, compassMark, logbookMark, honorMark } from "./coin-line.js";
+import { ribbonSvg } from "../honors/ribbon-art.js";
+import { miniSvg } from "../honors/medal-art.js";
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
+const reduced = () => reducedMotion();
+
+/* A mark, drawn for a screen reader as nothing: the words beside it say
+   what it is. */
+function markHtml(node, kind) {
+  if (!node) return `<span class="results__tally-mark" aria-hidden="true"></span>`;
+  const svg = node.querySelector("svg");
+  if (svg) { svg.removeAttribute("role"); svg.removeAttribute("aria-label"); svg.setAttribute("aria-hidden", "true"); }
+  return `<span class="results__tally-mark results__tally-mark--${kind}" aria-hidden="true">${node.innerHTML}${kind === "honor" ? `<span class="results__glint"></span>` : ""}</span>`;
+}
+
+/* One row. `t` is { id, kind, mark, from, to, gain, tip, said, unit,
+   lead, bar, under, attrs, href }: `href` makes the total a link (the
+   coins open the Pay book and the service points the Service book,
+   release 349); `lead` a figure shown before the total (the
+   service's all time), `bar` the level bar's two places in percent,
+   `under` a line under the row (the new achievements' names). */
+function rowHtml(t) {
+  const lead = t.lead ? `<span class="results__tally-lead" data-from="${t.lead.from}" data-to="${t.lead.to}">${fmt(t.lead.to)}</span><span class="results__tally-sep"> · </span>` : "";
+  const bar = t.bar ? `<span class="results__tally-bar xp-meter" aria-hidden="true"><span class="xp-meter__fill" data-from="${t.bar.from.toFixed(1)}" style="width:${t.bar.to.toFixed(1)}%"></span></span>` : "";
+  return `<div class="results__row results__tally" id="${t.id}" data-tally="${t.kind}"${t.attrs ? " " + t.attrs : ""}>`
+    + markHtml(t.mark, t.kind)
+    + (t.href ? `<a class="results__tally-main" href="${esc(t.href)}" data-tip="${esc(t.tip)}">` : `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`)
+    + `<span class="results__tally-fig" aria-hidden="true">${t.label ? `<b class="results__tally-label">${esc(t.label)}</b>` : `${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>`}${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
+    + `<span class="visually-hidden">${esc(t.said)}</span>${t.href ? "</a>" : "</span>"}`
+    + `<span class="results__tally-gain" aria-hidden="true">${t.gainText != null ? esc(t.gainText) : `+${fmt(t.gain)}`}</span>`
+    + bar
+    + (t.under || "")
+    + `</div>`;
+}
+
+/* The measured speed for a run that did not raise it (the owner,
+   December 14, 2026: a fall shows "the new format with the users profile
+   rank", as a rise does): the same row, the rank's insignia, the speed,
+   and the change on the right, "\u22120.40 wpm" or "No change"; or, with no
+   speed to show, the short word ("Soon", "Not worked out") in its place.
+   The words stay in its tooltip. `speed` is the figure with its unit, as
+   the page says it ("61.80 wpm"); the row's `unit` names it. */
+export function xpStillHtml({ speed, gain, label, tip, bar }) {
+  return rowHtml({ id: "results-xp-said", kind: "compass", mark: compassMark(), label: label || speed || null, unit: label ? "" : "measured speed", gainText: label ? "" : gain || "", tip, said: tip, bar });
+}
+
+/* The rows, as HTML, from what the run added:
+     coins:   { before, after, reasons: ["5 from a supply drop", ...] }
+     xp:      { speed, gain, tip, bar: { from, to } }   (the measured speed
+              and its rise, each with its unit: "62.20 wpm", "+0.40 wpm")
+     service: { allBefore, all, week, gain }
+     honor:   { before, after, lines: [{ text, desc }], more }
+   each null when the run added nothing to it. */
+export function talliesHtml({ coins, xp, service, honor }) {
+  const rows = [];
+  if (coins && coins.after > coins.before) {
+    const reasons = (coins.reasons || []).filter(Boolean).map((t) => `${t}.`).join(" ");
+    const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${reasons ? " " + reasons : ""}`;
+    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", href: "/you/pay/", mark: coinMark(), from: coins.before, to: coins.after, gain: coins.after - coins.before, tip, said: tip }));
+  }
+  if (xp && xp.speed && xp.gain) {
+    /* Words, not a counted number: a speed has places, and the bar is
+       what slides. */
+    rows.push(rowHtml({ id: "results-xp-row", kind: "compass", mark: compassMark(), label: xp.speed, unit: "measured speed", gainText: xp.gain, tip: xp.tip, said: xp.tip, bar: xp.bar }));
+  }
+  if (service && service.gain > 0) {
+    const tip = `Service points: ${fmt(service.allBefore)} before this run, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;
+    /* All time leads the row only when it differs from this week: in a
+       first week the two are one number, said once (the owner's card
+       rules, December 9, 2026). */
+    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", href: "/you/service/", mark: logbookMark(), lead: service.all !== service.week ? { from: service.allBefore, to: service.all } : null, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
+  }
+  if (honor && honor.after > honor.before) {
+    const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
+    /* A ribbon or a device the run added comes first, on one row of
+       its own: each ribbon drawn with its devices and the family's short
+       name beside it; a screen
+       reader hears "a new Streaks ribbon" or "a third Speed device"
+       (the ribbons and medals board, section 3d). A medal is drawn as its
+       miniature, "A Speed medal". */
+    const nth = ["first", "second", "third", "fourth"];
+    const ribbons = (honor.ribbons || []).map((g) => {
+      const said = g.kind === "ribbon" ? `A new ${g.family} ribbon` : g.kind === "medal" ? `A ${g.family} medal` : `A ${nth[g.devices - 1] || "new"} ${g.family} device`;
+      return `<span class="results__ribbon" data-tip="${esc(said)}">${g.kind === "medal" ? miniSvg(g.id) : ribbonSvg(g.id, g.devices)}<span aria-hidden="true">${esc(g.name)}</span><span class="visually-hidden">${esc(said)}</span></span>`;
+    }).join("");
+    const lines = (ribbons ? `<span class="results__ribbons">${ribbons}</span>` : "") + (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}</span>`).join("");
+    const more = honor.more > 0 ? `<a class="results__achievement-more" href="/stats/#achievements">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
+    rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), label: "Achievements", gain: honor.after - honor.before, tip, said: tip,
+      under: lines || more ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${lines}${more}</p>` : "" }));
+  }
+  return rows.join("");
+}
+
+/* Play the rows of a section once. */
+export async function playTallies(sec) {
+  if (!sec || reduced() || (navigator.webdriver && !window.__ttTallies)) return;
+  const rows = [...sec.querySelectorAll(".results__tally")];
+  if (!rows.length) return;
+  const A = await loadAnime();
+  if (!A || !A.animate || !sec.isConnected) return;
+  window.__ttTalliesPlayed = true;
+  const DUR = 900, STEP = 120;
+  rows.forEach((row, i) => {
+    const delay = i * STEP;
+    for (const el of row.querySelectorAll("[data-from][data-to]")) {
+      const from = Number(el.dataset.from) || 0, to = Number(el.dataset.to) || 0;
+      if (from === to) continue;
+      const v = { n: from };
+      const show = () => { el.textContent = fmt(v.n); };
+      show();
+      A.animate(v, { n: to, duration: DUR, delay, ease: "outExpo", onUpdate: show, onComplete: () => { v.n = to; show(); } });
+    }
+    const gain = row.querySelector(".results__tally-gain");
+    if (gain) { gain.style.opacity = "0"; A.animate(gain, { opacity: [0, 1], duration: 360, delay: delay + 300, ease: "outQuad", onComplete: () => { gain.style.opacity = ""; } }); }
+    const fill = row.querySelector(".xp-meter__fill[data-from]");
+    if (fill) {
+      const to = fill.style.width;
+      fill.style.width = `${fill.dataset.from}%`;
+      A.animate(fill, { width: [`${fill.dataset.from}%`, to], duration: DUR, delay, ease: "outExpo" });
+    }
+    const glint = row.querySelector(".results__glint");
+    if (glint) A.animate(glint, { translateX: ["-130%", "130%"], opacity: [0, 0.9, 0], duration: 420, delay: 600, ease: "inOutQuad" });
+  });
+}
+
+/* Roll the section's tallies the first time it shows: More about this
+   run and the section both open, the section not hidden. */
+export function rollWhenShown(details, sec) {
+  if (!details || !sec || !sec.querySelector(".results__tally")) return;
+  let done = false;
+  const go = () => {
+    if (done || !details.open || !sec.open || sec.hidden || !sec.isConnected) return;
+    done = true;
+    details.removeEventListener("toggle", go);
+    sec.removeEventListener("toggle", go);
+    playTallies(sec);
+  };
+  details.addEventListener("toggle", go);
+  sec.addEventListener("toggle", go);
+  go();
+}

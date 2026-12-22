@@ -1,0 +1,107 @@
+/* GENERATED from src/data/words/*-1k.json (the list of files, not their
+ * words): every 1,000-word list the site has, for the check that a run
+ * sent to a friend carries only words of its own list (inbox.ts). The
+ * words are read from the site's own files at deploy, so a deploy picks
+ * up any change to them. A list added later is refused until this file
+ * names it. */
+import l_ar_1k from "../../../../src/data/words/ar-1k.json";
+import l_az_1k from "../../../../src/data/words/az-1k.json";
+import l_be_1k from "../../../../src/data/words/be-1k.json";
+import l_bg_1k from "../../../../src/data/words/bg-1k.json";
+import l_bs_1k from "../../../../src/data/words/bs-1k.json";
+import l_ca_1k from "../../../../src/data/words/ca-1k.json";
+import l_cs_1k from "../../../../src/data/words/cs-1k.json";
+import l_da_1k from "../../../../src/data/words/da-1k.json";
+import l_de_1k from "../../../../src/data/words/de-1k.json";
+import l_el_1k from "../../../../src/data/words/el-1k.json";
+import l_en_1k from "../../../../src/data/words/en-1k.json";
+import l_eo_1k from "../../../../src/data/words/eo-1k.json";
+import l_es_1k from "../../../../src/data/words/es-1k.json";
+import l_et_1k from "../../../../src/data/words/et-1k.json";
+import l_eu_1k from "../../../../src/data/words/eu-1k.json";
+import l_fa_1k from "../../../../src/data/words/fa-1k.json";
+import l_fi_1k from "../../../../src/data/words/fi-1k.json";
+import l_fr_1k from "../../../../src/data/words/fr-1k.json";
+import l_gl_1k from "../../../../src/data/words/gl-1k.json";
+import l_he_1k from "../../../../src/data/words/he-1k.json";
+import l_hr_1k from "../../../../src/data/words/hr-1k.json";
+import l_hu_1k from "../../../../src/data/words/hu-1k.json";
+import l_id_1k from "../../../../src/data/words/id-1k.json";
+import l_is_1k from "../../../../src/data/words/is-1k.json";
+import l_it_1k from "../../../../src/data/words/it-1k.json";
+import l_la_1k from "../../../../src/data/words/la-1k.json";
+import l_lt_1k from "../../../../src/data/words/lt-1k.json";
+import l_lv_1k from "../../../../src/data/words/lv-1k.json";
+import l_mk_1k from "../../../../src/data/words/mk-1k.json";
+import l_ms_1k from "../../../../src/data/words/ms-1k.json";
+import l_nl_1k from "../../../../src/data/words/nl-1k.json";
+import l_nn_1k from "../../../../src/data/words/nn-1k.json";
+import l_no_1k from "../../../../src/data/words/no-1k.json";
+import l_oc_1k from "../../../../src/data/words/oc-1k.json";
+import l_pl_1k from "../../../../src/data/words/pl-1k.json";
+import l_pt_1k from "../../../../src/data/words/pt-1k.json";
+import l_ro_1k from "../../../../src/data/words/ro-1k.json";
+import l_ru_1k from "../../../../src/data/words/ru-1k.json";
+import l_sk_1k from "../../../../src/data/words/sk-1k.json";
+import l_sl_1k from "../../../../src/data/words/sl-1k.json";
+import l_sq_1k from "../../../../src/data/words/sq-1k.json";
+import l_sr_1k from "../../../../src/data/words/sr-1k.json";
+import l_sv_1k from "../../../../src/data/words/sv-1k.json";
+import l_sw_1k from "../../../../src/data/words/sw-1k.json";
+import l_tl_1k from "../../../../src/data/words/tl-1k.json";
+import l_tr_1k from "../../../../src/data/words/tr-1k.json";
+import l_uk_1k from "../../../../src/data/words/uk-1k.json";
+import l_ur_1k from "../../../../src/data/words/ur-1k.json";
+import l_vi_1k from "../../../../src/data/words/vi-1k.json";
+
+export const WORD_LISTS: Record<string, unknown> = {
+  "ar-1k": l_ar_1k as unknown,
+  "az-1k": l_az_1k as unknown,
+  "be-1k": l_be_1k as unknown,
+  "bg-1k": l_bg_1k as unknown,
+  "bs-1k": l_bs_1k as unknown,
+  "ca-1k": l_ca_1k as unknown,
+  "cs-1k": l_cs_1k as unknown,
+  "da-1k": l_da_1k as unknown,
+  "de-1k": l_de_1k as unknown,
+  "el-1k": l_el_1k as unknown,
+  "en-1k": l_en_1k as unknown,
+  "eo-1k": l_eo_1k as unknown,
+  "es-1k": l_es_1k as unknown,
+  "et-1k": l_et_1k as unknown,
+  "eu-1k": l_eu_1k as unknown,
+  "fa-1k": l_fa_1k as unknown,
+  "fi-1k": l_fi_1k as unknown,
+  "fr-1k": l_fr_1k as unknown,
+  "gl-1k": l_gl_1k as unknown,
+  "he-1k": l_he_1k as unknown,
+  "hr-1k": l_hr_1k as unknown,
+  "hu-1k": l_hu_1k as unknown,
+  "id-1k": l_id_1k as unknown,
+  "is-1k": l_is_1k as unknown,
+  "it-1k": l_it_1k as unknown,
+  "la-1k": l_la_1k as unknown,
+  "lt-1k": l_lt_1k as unknown,
+  "lv-1k": l_lv_1k as unknown,
+  "mk-1k": l_mk_1k as unknown,
+  "ms-1k": l_ms_1k as unknown,
+  "nl-1k": l_nl_1k as unknown,
+  "nn-1k": l_nn_1k as unknown,
+  "no-1k": l_no_1k as unknown,
+  "oc-1k": l_oc_1k as unknown,
+  "pl-1k": l_pl_1k as unknown,
+  "pt-1k": l_pt_1k as unknown,
+  "ro-1k": l_ro_1k as unknown,
+  "ru-1k": l_ru_1k as unknown,
+  "sk-1k": l_sk_1k as unknown,
+  "sl-1k": l_sl_1k as unknown,
+  "sq-1k": l_sq_1k as unknown,
+  "sr-1k": l_sr_1k as unknown,
+  "sv-1k": l_sv_1k as unknown,
+  "sw-1k": l_sw_1k as unknown,
+  "tl-1k": l_tl_1k as unknown,
+  "tr-1k": l_tr_1k as unknown,
+  "uk-1k": l_uk_1k as unknown,
+  "ur-1k": l_ur_1k as unknown,
+  "vi-1k": l_vi_1k as unknown,
+};

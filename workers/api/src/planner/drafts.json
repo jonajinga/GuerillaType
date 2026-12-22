@@ -1,0 +1,2569 @@
+[
+ {
+  "day": "2026-12-01",
+  "theme": "tip",
+  "title": "New here? A short tour shows you around the site",
+  "body": "Take the tour, in the guide and under Learn, walks you through the site one short card at a time: the test, its results, the lessons, the library, a book, the games, stats and settings.\n\nNext and Back move from page to page. Leave it at any step, or press Esc, and Take the tour picks up where you stopped.\n\nhttps://guerillatype.com/?tour\n\nIf you took it, what did you find that you had missed before?",
+  "link": "/?tour"
+ },
+ {
+  "day": "2026-12-02",
+  "theme": "text",
+  "title": "Text of the day: Pride and Prejudice, by Jane Austen. Does its first line make you want the second?",
+  "body": "Today's text is Pride and Prejudice, by Jane Austen (1813). It begins:\n\n> It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 61 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/pride-and-prejudice/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/pride-and-prejudice/"
+ },
+ {
+  "day": "2026-12-03",
+  "theme": "know",
+  "title": "Did you know how much of English sits on the home row?",
+  "body": "I counted the letters in the 1,000 words of the site's English 1k list. On QWERTY, 33.7% of them are typed on the home row. On Dvorak, 66.1% are.\n\nDvorak was designed to keep your fingers where they rest, and this is what that looks like in numbers.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDid that surprise you?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2026-12-04",
+  "theme": "new",
+  "title": "Type in a font that suits your eyes, or your own",
+  "body": "Release 7 brought many more typing fonts, grouped under headings, among them fonts made to be easy to read, such as OpenDyslexic and Atkinson Hyperlegible Next.\n\nYou can also choose a font file of your own and type in it. It stays in this browser. Text layout sets the line height, spacing and justification.\n\nhttps://guerillatype.com/settings/while-you-type/#text-and-cursor\n\nWhich font do you type in?",
+  "link": "/settings/while-you-type/#text-and-cursor"
+ },
+ {
+  "day": "2026-12-05",
+  "theme": "thread",
+  "title": "December results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2026-12-06",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2026-12-07",
+  "theme": "challenge",
+  "title": "Can you hold 40 wpm for 1 minute?",
+  "body": "This week's challenge: Type for 1 minute at 40 wpm or faster, with 95% accuracy.\n\nSpeed comes from rhythm more than effort. Read a word or two ahead of the cursor, and let your fingers follow your eyes.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=sp-60-40\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=time&duration=60&challenge=sp-60-40"
+ },
+ {
+  "day": "2026-12-08",
+  "theme": "tip",
+  "title": "Practice Dvorak or Colemak without changing your computer's settings",
+  "body": "Choose a keyboard layout in Settings, under Keyboard, and turn on Emulate this layout. Each key you press then types that layout's character, whatever your computer is set to.\n\nIt covers the plain keys and Shift. The on-screen keyboard and the hand guide follow the layout you chose, so you can learn where the keys are.\n\nhttps://guerillatype.com/settings/keyboard/\n\nHas anyone switched layouts this way? How long did the first week take?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2026-12-09",
+  "theme": "text",
+  "title": "Text of the day: Moby Dick, by Herman Melville. Does its first line make you want the second?",
+  "body": "Today's text is Moby Dick, by Herman Melville (1851). It begins:\n\n> Call me Ishmael.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 136 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/moby-dick/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/moby-dick/"
+ },
+ {
+  "day": "2026-12-10",
+  "theme": "know",
+  "title": "Did you know the most common letter in everyday English words is e?",
+  "body": "In the site's English 1k list, the commonest letters are e, t and a: 13.5%, 7.2% and 7.2% of all the letters.\n\nOn QWERTY your left middle finger types the e. Adaptive practice and the heatmap show how your own fingers handle each one.\n\nhttps://guerillatype.com/stats/\n\nWhat would you have guessed?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2026-12-11",
+  "theme": "new",
+  "title": "Find a quote by a word you remember",
+  "body": "Release 9 brought Search quotes, the magnifying glass in a quote test. It finds a quote by its words, its author, its work or its year, and starts it at once.\n\nThe same release added Repeat quotes, which brings the same quote back when you restart in the middle of it, and your own word lists.\n\nhttps://guerillatype.com/practice/?mode=quote\n\nWhat quote would you search for first?",
+  "link": "/practice/?mode=quote"
+ },
+ {
+  "day": "2026-12-12",
+  "theme": "thread",
+  "title": "What keyboard layout do you use, and why?",
+  "body": "QWERTY, Dvorak, Colemak, Workman, or something rarer. Tell me what you type on and how you came to it.\n\nThe site has training for each of them, if you are thinking of a change.\n\nhttps://guerillatype.com/lessons/\n\nWhat would it take for you to switch?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2026-12-13",
+  "theme": "poll",
+  "title": "Poll: How many fingers do you type with?",
+  "body": "No wrong answers. Count the fingers that actually press keys.\n\n- All ten\n- Six to nine\n- Five or fewer\n- I have never counted\n\nhttps://guerillatype.com/lessons/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2026-12-14",
+  "theme": "challenge",
+  "title": "Can you type 50 words at 98% accuracy?",
+  "body": "This week's challenge: Type 50 words at 98% accuracy or better, at 40 wpm or faster.\n\nSlow down until the mistakes stop, then build back up. A wrong key costs more than the time it takes to fix.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=ac-50-98-40\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=50&challenge=ac-50-98-40"
+ },
+ {
+  "day": "2026-12-15",
+  "theme": "tip",
+  "title": "Race yourself with the pace cursor",
+  "body": "The pace cursor is a second cursor that moves at a speed you set, so you can see whether you are ahead or behind as you type.\n\nIn Settings, under While you type, it can follow your average, your personal best, your last run, your average today, your best with a tag, or a speed you choose.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhich pace do you race: your average, or your best?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2026-12-16",
+  "theme": "text",
+  "title": "Text of the day: Treasure Island, by Robert Louis Stevenson. Does its first line make you want the second?",
+  "body": "Today's text is Treasure Island, by Robert Louis Stevenson (1881). It begins:\n\n> Squire Trelawney, Doctor Livesey, and the rest of these gentlemen having asked me to write down the whole particulars about Treasure Island, from the beginning to the end…\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 34 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/treasure-island/\n\nWhat is the best first line you know?",
+  "link": "/library/treasure-island/"
+ },
+ {
+  "day": "2026-12-17",
+  "theme": "know",
+  "title": "Did you know Colemak keeps more of English on the home row than QWERTY?",
+  "body": "Counting the letters of the English 1k list, 69.7% land on the home row on Colemak, against 33.7% on QWERTY.\n\nColemak moves fewer keys than Dvorak does, and leaves z, x, c and v where they were, so the shortcuts for cut, copy and paste stay put.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDo you know a better one?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2026-12-18",
+  "theme": "new",
+  "title": "Hear the words as you type them",
+  "body": "Release 12 brought Spoken words, now Read aloud while you type, in Settings under Accessibility. Your browser reads the text aloud in a voice on your device as you type.\n\nIt can say each word, each key and the finger that types it, or each sentence before you type it, in the voice, speed and volume you choose.\n\nhttps://guerillatype.com/settings/accessibility/\n\nWould you use it, or does a voice put you off?",
+  "link": "/settings/accessibility/"
+ },
+ {
+  "day": "2026-12-19",
+  "theme": "thread",
+  "title": "Share a passage you loved typing",
+  "body": "Some texts are a pleasure under the fingers: a rhythm, a word you like, a sentence that lands.\n\nPost a line or two from something you typed in the library, and say what it was.\n\nhttps://guerillatype.com/library/\n\nWhat was it, and why did it stay with you?",
+  "link": "/library/"
+ },
+ {
+  "day": "2026-12-20",
+  "theme": "poll",
+  "title": "Poll: Which keyboard layout do you type on?",
+  "body": "The site trains every layout it has, from QWERTY to Canary.\n\n- QWERTY\n- Dvorak\n- Colemak or Colemak-DH\n- Something else\n\nhttps://guerillatype.com/settings/keyboard/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2026-12-21",
+  "theme": "challenge",
+  "title": "Can you type a pangram at 35 wpm?",
+  "body": "This week's challenge: A pangram, picked at random, at 35 wpm and 97% accuracy.\n\nReal text has capitals, commas and quotation marks. Read the whole line before you start it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=quote&challenge=tx-pangram-35\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=quote&challenge=tx-pangram-35"
+ },
+ {
+  "day": "2026-12-22",
+  "theme": "tip",
+  "title": "Set a daily goal you can keep",
+  "body": "A daily goal, in Settings under After a run, is minutes of typing, words typed or runs finished. A quiet line under the test, on the results card and on Stats shows how far you are today.\n\nEverything you type counts toward it: tests, lessons, drills, challenges, books, your texts, and the rounds of the games. It is off until you choose one.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat goal do you set yourself, and do you keep it?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2026-12-23",
+  "theme": "text",
+  "title": "Text of the day: A Christmas Carol, by Charles Dickens. Does its first line make you want the second?",
+  "body": "Today's text is A Christmas Carol, by Charles Dickens (1843). It begins:\n\n> Marley was dead, to begin with.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 5 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/a-christmas-carol/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/a-christmas-carol/"
+ },
+ {
+  "day": "2026-12-24",
+  "theme": "know",
+  "title": "Did you know \"exaggerated\" can be typed with the left hand alone?",
+  "body": "On QWERTY, \"exaggerated\" is the longest word in the site's English 10k list that uses only left-hand keys: 11 letters without the right hand.\n\nThe left hand carries more of English on QWERTY than the right, even though most people are right-handed.\n\nhttps://guerillatype.com/wordlists/en-10k/\n\nDoes that match how it feels under your fingers?",
+  "link": "/wordlists/en-10k/"
+ },
+ {
+  "day": "2026-12-25",
+  "theme": "new",
+  "title": "A book for the holidays, chosen from what you like",
+  "body": "Happy holidays, everyone.\n\nRelease 14 added similar books under each book, each with the reason that counted most, and Recommended for you at the top of the library: books like the ones you typed or read, worked out in your browser.\n\nIf you have a quiet day this week, it is a good way to find a book to type.\n\nhttps://guerillatype.com/library/\n\nWhat are you reading over the holidays?",
+  "link": "/library/"
+ },
+ {
+  "day": "2026-12-26",
+  "theme": "thread",
+  "title": "How did you learn to type?",
+  "body": "At school, from a book, on your own, or never quite. Every typist here learned some other way.\n\nI would like to hear how each of you started.\n\nhttps://guerillatype.com/lessons/\n\nHow did you learn, and what would you tell yourself back then?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2026-12-27",
+  "theme": "poll",
+  "title": "Poll: What do you practice most?",
+  "body": "Everything counts toward your stats, measured speed, and streak, but we all have a favorite.\n\n- Timed tests\n- Quotes\n- Lessons and drills\n- Books and your texts\n\nhttps://guerillatype.com/practice/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2026-12-28",
+  "theme": "challenge",
+  "title": "This week's challenge is Alphabet sprint. Can you clear it?",
+  "body": "This week's challenge: Type the alphabet five times in a row, no errors.\n\nThis one is its own kind of test. Read the setup once before you start.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=5&challenge=alphabet-sprint\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=words&words=5&challenge=alphabet-sprint"
+ },
+ {
+  "day": "2026-12-29",
+  "theme": "tip",
+  "title": "Two keys restart a test, and Esc ends it",
+  "body": "Press Tab, then Enter, to restart the test you are on. Tab asks first, and any other key cancels, so you never restart by accident.\n\nEsc ends the run and saves it, and Enter on the results card starts the next test. Shift and ? opens a short list of the keyboard shortcuts when you are not typing.\n\nhttps://guerillatype.com/guide/all/#keyboard-shortcuts\n\nWhich shortcut do you use most?",
+  "link": "/guide/all/#keyboard-shortcuts"
+ },
+ {
+  "day": "2026-12-30",
+  "theme": "text",
+  "title": "Text of the day: The Time Machine, by H. G. Wells. Does its first line make you want the second?",
+  "body": "Today's text is The Time Machine, by H. G. Wells (1895). It begins:\n\n> The Time Traveller (for so it will be convenient to speak of him) was expounding a recondite matter to us.\n\nEarly science fiction mixes plain storytelling with long scientific words, so it works both your speed and your accuracy.\n\nIt is in 13 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/the-time-machine/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/the-time-machine/"
+ },
+ {
+  "day": "2026-12-31",
+  "theme": "know",
+  "title": "Did you know the longest right-hand word is only 7 letters?",
+  "body": "On QWERTY, the longest word in the site's English 10k list typed with the right hand alone is \"million\", at 7 letters.\n\nThe left hand's longest is \"exaggerated\", at 11. The right hand has fewer vowels: only u, i and o, with y.\n\nhttps://guerillatype.com/wordlists/en-10k/\n\nDid that surprise you?",
+  "link": "/wordlists/en-10k/"
+ },
+ {
+  "day": "2027-01-01",
+  "theme": "new",
+  "title": "A new year, a goal for the month, and ladders for the year",
+  "body": "Happy New Year.\n\nRelease 18 gave the challenges page a goal for the month, the same for everyone, and three ladders for the year: words typed, hours typed and days practiced. Stats shows the same under This year.\n\nIt also brought the text of the year: one passage, the same for everyone all year, with your best run of it kept. Today a new year's ladders begin, with a new text of the year.\n\nhttps://guerillatype.com/challenges/\n\nWhat is your typing goal for the year?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-01-02",
+  "theme": "thread",
+  "title": "January results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-01-03",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-01-04",
+  "theme": "challenge",
+  "title": "Can you type 100 words at 50 wpm without slowing down?",
+  "body": "This week's challenge: Type 100 words at 50 wpm or faster, with 95% accuracy.\n\nOver a long count, an even pace beats a fast start. Settle in for the first few words, then hold what feels easy.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=100&challenge=ds-100-50\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=100&challenge=ds-100-50"
+ },
+ {
+  "day": "2027-01-05",
+  "theme": "tip",
+  "title": "Type the book you are reading, from your own file",
+  "body": "Your texts takes a paste, or a file: plain text, Markdown, Word, OpenDocument, RTF, a saved web page, EPUB or PDF. A whole book is fine.\n\nBefore you save, the page shows exactly what you will type and lists everything it changed and why. Your texts stay in this browser.\n\nhttps://guerillatype.com/texts/\n\nWhat would you type first if you could type anything?",
+  "link": "/texts/"
+ },
+ {
+  "day": "2027-01-06",
+  "theme": "text",
+  "title": "Text of the day: Alice’s Adventures in Wonderland, by Lewis Carroll. Does its first line make you want the second?",
+  "body": "Today's text is Alice’s Adventures in Wonderland, by Lewis Carroll (1865). It begins:\n\n> Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading…\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 12 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/alice-in-wonderland/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/alice-in-wonderland/"
+ },
+ {
+  "day": "2027-01-07",
+  "theme": "know",
+  "title": "Did you know \"typewriter\" uses only the top row?",
+  "body": "On QWERTY, \"typewriter\" is the longest word in the site's English 10k list typed on the top row of letters alone: 10 letters, from q to p.\n\nThe top row holds four vowels, e, u, i and o, which is why so many words fit on it.\n\nhttps://guerillatype.com/wordlists/en-10k/\n\nWhat would you have guessed?",
+  "link": "/wordlists/en-10k/"
+ },
+ {
+  "day": "2027-01-08",
+  "theme": "new",
+  "title": "See your month at a glance",
+  "body": "Since release 20, Stats opens with This month: your average speed and accuracy, time typed, words typed and days practiced, each beside last month's.\n\nProgress over time draws your average speed by day, week or month, with a ring where a test set a personal best.\n\nhttps://guerillatype.com/stats/\n\nHow did last month go for you?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-01-09",
+  "theme": "thread",
+  "title": "Your typing goal for this year",
+  "body": "A speed, an accuracy, a book to finish, a layout to learn.\n\nPost it here, and come back in December to say how it went.\n\nhttps://guerillatype.com/challenges/\n\nWhat is your goal?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-01-10",
+  "theme": "poll",
+  "title": "Poll: What is the best length for a typing test?",
+  "body": "The mode bar offers 15, 30, 60 and 120 seconds, or a length of your own.\n\n- 15 seconds\n- 30 seconds\n- 60 seconds\n- 120 seconds or more\n\nhttps://guerillatype.com/practice/?mode=time\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/practice/?mode=time"
+ },
+ {
+  "day": "2027-01-11",
+  "theme": "challenge",
+  "title": "No Backspace for 50 words: can you stay at 95%?",
+  "body": "This week's challenge: Type 50 words without Backspace, at 95% accuracy and 30 wpm or faster.\n\nThere is no Backspace in this one, so a wrong key stays wrong. Look at each word before you type it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=nf-50-95-30\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=50&challenge=nf-50-95-30"
+ },
+ {
+  "day": "2027-01-12",
+  "theme": "tip",
+  "title": "Make a word list of your own",
+  "body": "Your word lists, on the Your texts page, takes your own words or phrases and types them in a time test or a word test, like any of the site's lists.\n\nChoose whether each word stands alone or each line stays together, and whether they come shuffled, at random, or in order. Each list keeps its own personal bests.\n\nhttps://guerillatype.com/texts/\n\nWhat would you put on yours: names, terms from work, or words you always misspell?",
+  "link": "/texts/"
+ },
+ {
+  "day": "2027-01-13",
+  "theme": "text",
+  "title": "Text of the day: The Adventures of Sherlock Holmes, by Arthur Conan Doyle. Does its first line make you want the second?",
+  "body": "Today's text is The Adventures of Sherlock Holmes, by Arthur Conan Doyle (1892). It begins:\n\n> To Sherlock Holmes she is always the woman.\n\nA mystery keeps you reading, and wanting the next paragraph is the best reason to keep typing.\n\nIt is in 14 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/sherlock-holmes/\n\nWhat is the best first line you know?",
+  "link": "/library/sherlock-holmes/"
+ },
+ {
+  "day": "2027-01-14",
+  "theme": "know",
+  "title": "Did you know QWERTY gives your left hand most of the work?",
+  "body": "Of the letters in the English 1k list, 58.9% are typed with the left hand on QWERTY. On Dvorak, 43.6% are, since Dvorak puts every vowel under the left hand.\n\nNeither is wrong, but it shows why a layout feels the way it does.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDo you know a better one?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2027-01-15",
+  "theme": "new",
+  "title": "Sound and theme, one press away",
+  "body": "Release 21 put a Sound panel and a Theme panel in the header. Sound sets the key sound, the error sound and the background sound, each with its volume.\n\nTheme switches light and dark, or follows your system, with favorites and recent themes first and a search of every theme.\n\nhttps://guerillatype.com/settings/sound/\n\nDo you type with sound on or off?",
+  "link": "/settings/sound/"
+ },
+ {
+  "day": "2027-01-16",
+  "theme": "thread",
+  "title": "Stuck at the same speed? Let's talk about plateaus",
+  "body": "Most of us have spent weeks at one number. Some got past it by slowing down, some by changing texts, some by resting.\n\nPost what worked for you, or where you are stuck now.\n\nhttps://guerillatype.com/practice/?mode=adaptive\n\nWhat got you off your last plateau?",
+  "link": "/practice/?mode=adaptive"
+ },
+ {
+  "day": "2027-01-17",
+  "theme": "poll",
+  "title": "Poll: Do you fix mistakes as you go?",
+  "body": "Some fix every wrong key, some type on and accept the cost.\n\n- I always fix them\n- Only when I notice\n- I type on\n- It depends on the test\n\nhttps://guerillatype.com/guide/all/#mistakes\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/guide/all/#mistakes"
+ },
+ {
+  "day": "2027-01-18",
+  "theme": "challenge",
+  "title": "How even is your speed? This week's challenge asks for 70% consistency",
+  "body": "This week's challenge: Type for 1 minute at 50 wpm or faster with 70% consistency: an even speed, word by word.\n\nConsistency is how even your speed is, word by word. Aim for a steady beat, not bursts and pauses.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=cs-60-70-50\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=60&challenge=cs-60-70-50"
+ },
+ {
+  "day": "2027-01-19",
+  "theme": "tip",
+  "title": "Zen mode: type with no clock and no score",
+  "body": "Zen is untimed and endless. It stops only when you press Esc. There is no goal and no personal best, so nothing is riding on it.\n\nI use it to warm up, and on days when a timed test feels like too much.\n\nhttps://guerillatype.com/practice/?mode=zen\n\nDo you ever type for its own sake, with nothing to measure?",
+  "link": "/practice/?mode=zen"
+ },
+ {
+  "day": "2027-01-20",
+  "theme": "text",
+  "title": "Text of the day: Great Expectations, by Charles Dickens. Does its first line make you want the second?",
+  "body": "Today's text is Great Expectations, by Charles Dickens (1861). It begins:\n\n> My father’s family name being Pirrip, and my Christian name Philip, my infant tongue could make of both names nothing longer or more explicit than Pip.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 59 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/great-expectations/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/great-expectations/"
+ },
+ {
+  "day": "2027-01-21",
+  "theme": "know",
+  "title": "Did you know \"in\" is the commonest pair of letters?",
+  "body": "Across the words of the site's English 1k list, the commonest pairs of letters are \"in\", \"ng\" and \"er\".\n\nFast typists type pairs like these as one movement. The stats page shows your speed on letter pairs too.\n\nhttps://guerillatype.com/stats/\n\nDoes that match how it feels under your fingers?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-01-22",
+  "theme": "new",
+  "title": "Training builds each lesson from your own letters",
+  "body": "Release 24 gave the lessons page two ways to learn: Course, the lessons in order, and Training, which builds each lesson from your own letters.\n\nTraining draws your keyboard with the focus letter outlined, how sure you are of each letter, and the locked letters hatched.\n\nhttps://guerillatype.com/lessons/\n\nCourse or Training: which do you use?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-01-23",
+  "theme": "thread",
+  "title": "What is your warm-up?",
+  "body": "A few runs of Zen, a drill, a tongue twister, or straight into a test.\n\nTell me what you do before you try for a personal best.\n\nhttps://guerillatype.com/practice/?mode=zen\n\nHow many runs do you need before you hit your stride?",
+  "link": "/practice/?mode=zen"
+ },
+ {
+  "day": "2027-01-24",
+  "theme": "poll",
+  "title": "Poll: Which of the newest games do you play most?",
+  "body": "The games page has 8 games. Here are the four newest.\n\n- Star Shooter\n- Typing Golf\n- Skyline Guard\n- Ciphers\n\nhttps://guerillatype.com/games/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/games/"
+ },
+ {
+  "day": "2027-01-25",
+  "theme": "challenge",
+  "title": "Only the second half counts. Can you finish at 45 wpm?",
+  "body": "This week's challenge: Type for 3 minutes; only the second half counts. Clear it at 45 wpm and 96% accuracy.\n\nOnly the second half counts, so use the first half to warm up and find your pace.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=180&challenge=sw-3-45\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=180&challenge=sw-3-45"
+ },
+ {
+  "day": "2027-01-26",
+  "theme": "tip",
+  "title": "Let the site find your weak keys",
+  "body": "Adaptive practice watches every key you type on this device and builds words around the keys and letter pairs that slow you down most.\n\nDo a few runs in any other mode first, so it has something to go on. The heatmap on the stats page shows the same keys.\n\nhttps://guerillatype.com/practice/?mode=adaptive\n\nWhich key turned out to be your weakest?",
+  "link": "/practice/?mode=adaptive"
+ },
+ {
+  "day": "2027-01-27",
+  "theme": "text",
+  "title": "Text of the day: A Tale of Two Cities, by Charles Dickens. Does its first line make you want the second?",
+  "body": "Today's text is A Tale of Two Cities, by Charles Dickens (1859). It begins:\n\n> It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light…\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 45 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/a-tale-of-two-cities/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/a-tale-of-two-cities/"
+ },
+ {
+  "day": "2027-01-28",
+  "theme": "know",
+  "title": "Did you know a longer word list means longer words?",
+  "body": "The average word in the site's English 1k list has 5.3 letters. In English 10k it has 7.0.\n\nSo the same speed on a bigger list is a harder test. A word in wpm is always five characters, whatever the list.\n\nhttps://guerillatype.com/wordlists/\n\nDid that surprise you?",
+  "link": "/wordlists/"
+ },
+ {
+  "day": "2027-01-29",
+  "theme": "new",
+  "title": "Endurance: type for as long as you like",
+  "body": "Release 25 brought the Endurance page: runs of 5 minutes to 24 hours, or until you stop. Paused time never counts, and a saved run waits seven days.\n\nEach minute of typing gives a split, and the card says whether your second half was faster.\n\nhttps://guerillatype.com/endurance/\n\nWhat is the longest you have typed in one go?",
+  "link": "/endurance/"
+ },
+ {
+  "day": "2027-01-30",
+  "theme": "thread",
+  "title": "Which game do you play most?",
+  "body": "The games page has Catch the Word, Typing Race, Boss Battle, Punctuation Storm, Star Shooter, Typing Golf, Skyline Guard, and Ciphers.\n\nEach plays a different way. Tell me which one you come back to.\n\nhttps://guerillatype.com/games/\n\nWhat is your best round, and in which game?",
+  "link": "/games/"
+ },
+ {
+  "day": "2027-01-31",
+  "theme": "poll",
+  "title": "Poll: Light theme or dark?",
+  "body": "Alt and T switches between them, and Settings has many of each.\n\n- Light\n- Dark\n- Whatever my system says\n- I switch with the time of day\n\nhttps://guerillatype.com/settings/look/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/look/"
+ },
+ {
+  "day": "2027-02-01",
+  "theme": "challenge",
+  "title": "Can you type 50 numbers at 40 wpm?",
+  "body": "This week's challenge: 50 numbers, at 40 wpm and 96% accuracy.\n\nMarks, digits and capitals take you off the home row and back. Keep your hands anchored and reach, rather than lift.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=mk-numbers-50-40\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=50&challenge=mk-numbers-50-40"
+ },
+ {
+  "day": "2027-02-02",
+  "theme": "tip",
+  "title": "Learn the keyboard a letter at a time",
+  "body": "Letter practice starts you on six letters and words made of those letters alone. When every letter you have is fast and accurate enough, the next one joins them.\n\nThe order comes from your language and your keyboard layout, from the home row outward, so it differs between QWERTY, Dvorak and Colemak.\n\nhttps://guerillatype.com/practice/?mode=letters\n\nHow many letters did you have unlocked after your first week?",
+  "link": "/practice/?mode=letters"
+ },
+ {
+  "day": "2027-02-03",
+  "theme": "text",
+  "title": "Text of the day: The Picture of Dorian Gray, by Oscar Wilde. Does its first line make you want the second?",
+  "body": "Today's text is The Picture of Dorian Gray, by Oscar Wilde (1890). It begins:\n\n> The studio was filled with the rich odour of roses, and when the light summer wind stirred amidst the trees of the garden, there came through the open door the heavy scent of the lilac…\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 20 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/dorian-gray/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/dorian-gray/"
+ },
+ {
+  "day": "2027-02-04",
+  "theme": "know",
+  "title": "Did you know how short a pangram can be?",
+  "body": "A pangram uses every letter of the alphabet. The shortest of the site's pangrams is \"sphinx of black quartz, judge my vow\", with 29 letters.\n\nA pangram run is one of the challenges, and it touches every letter key once at least.\n\nhttps://guerillatype.com/challenges/\n\nWhat would you have guessed?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-02-05",
+  "theme": "new",
+  "title": "Dictation: type what a voice reads to you",
+  "body": "Release 26 brought Dictation. A voice on your device reads a quote or a list of words aloud, a part at a time, and you type what you hear.\n\nSay it again repeats the part. Punctuation and capitals are passed over unless you choose them, since a voice says neither.\n\nhttps://guerillatype.com/dictation/\n\nIs typing by ear harder than typing what you see?",
+  "link": "/dictation/"
+ },
+ {
+  "day": "2027-02-06",
+  "theme": "thread",
+  "title": "February results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-02-07",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-02-08",
+  "theme": "challenge",
+  "title": "Can you type a quote at 55 wpm?",
+  "body": "This week's challenge: A quote, picked at random, at 55 wpm and 96% accuracy.\n\nReal text has capitals, commas and quotation marks. Read the whole line before you start it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=quote&challenge=tx-quote-medium-55\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=quote&challenge=tx-quote-medium-55"
+ },
+ {
+  "day": "2027-02-09",
+  "theme": "tip",
+  "title": "Made-up words make you read every letter",
+  "body": "The Made-up words modifier types words that are not real, built from the letter pairs of your word list. You cannot type them from habit, so you read each letter.\n\nModifiers are in a test's Options, and in Settings under Modifiers. A run with a modifier sets no personal best, so try it freely.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nDid your speed drop much without real words to lean on?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-02-10",
+  "theme": "text",
+  "title": "Text of the day: Jane Eyre, by Charlotte Brontë. Does its first line make you want the second?",
+  "body": "Today's text is Jane Eyre, by Charlotte Brontë (1847). It begins:\n\n> There was no possibility of taking a walk that day.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 38 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/jane-eyre/\n\nWhat is the best first line you know?",
+  "link": "/library/jane-eyre/"
+ },
+ {
+  "day": "2027-02-11",
+  "theme": "know",
+  "title": "Did you know how Workman compares with QWERTY and Colemak?",
+  "body": "Counting the letters of the English 1k list, 64.3% land on the home row on Workman, against 33.7% on QWERTY and 69.7% on Colemak.\n\nWorkman puts the commonest letters where the fingers reach most easily, not only on the home row. Training works on it like any other layout.\n\nhttps://guerillatype.com/lessons/\n\nDo you know a better one?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-02-12",
+  "theme": "new",
+  "title": "The first line of every book in the library",
+  "body": "Release 27 brought First lines and Last lines to the library: the first sentence of each book and the last, with search and filters. A line opens the paragraph it belongs to, ready to type.\n\nIt is a good way to find a book: read the openings until one pulls you in.\n\nhttps://guerillatype.com/first-lines/\n\nWhich first line pulled you in?",
+  "link": "/first-lines/"
+ },
+ {
+  "day": "2027-02-13",
+  "theme": "thread",
+  "title": "Do you look at your hands? Honest answers only",
+  "body": "Touch typing means not looking, but plenty of fast typists glance now and then.\n\nNo judgment in this thread. Say how you really type.\n\nhttps://guerillatype.com/lessons/\n\nHow often do you look, and when?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-02-14",
+  "theme": "poll",
+  "title": "Poll: Which love story would you rather type?",
+  "body": "For Valentine's Day, four from the library.\n\n- Pride and Prejudice\n- Jane Eyre\n- Wuthering Heights\n- Romeo and Juliet\n\nhttps://guerillatype.com/library/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-02-15",
+  "theme": "challenge",
+  "title": "Can you hold 80 wpm for 15 seconds?",
+  "body": "This week's challenge: Type for 15 seconds at 80 wpm or faster, with 95% accuracy.\n\nSpeed comes from rhythm more than effort. Read a word or two ahead of the cursor, and let your fingers follow your eyes.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=15&challenge=sp-15-80\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=15&challenge=sp-15-80"
+ },
+ {
+  "day": "2027-02-16",
+  "theme": "tip",
+  "title": "Rest a finger, or work around one key",
+  "body": "A letter held back is a modifier that leaves out every word with the letter you choose. Use it to rest a sore finger, or to practice around a key you keep reaching for.\n\nIt is in a test's Options, under Modifiers, with the other modifiers for the words.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich letter would you hold back first?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-02-17",
+  "theme": "text",
+  "title": "Text of the day: Little Women, by Louisa May Alcott. Does its first line make you want the second?",
+  "body": "Today's text is Little Women, by Louisa May Alcott (1868). It begins:\n\n> “Christmas won’t be Christmas without any presents,” grumbled Jo, lying on the rug.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 47 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/little-women/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/little-women/"
+ },
+ {
+  "day": "2027-02-18",
+  "theme": "know",
+  "title": "Did you know \"shall\" lives entirely on the home row?",
+  "body": "On QWERTY, \"shall\" is the longest word in the site's English 10k list typed without leaving the home row: 5 letters.\n\nThe home row of QWERTY has only one vowel, a, which keeps the list of such words short.\n\nhttps://guerillatype.com/drills/\n\nDoes that match how it feels under your fingers?",
+  "link": "/drills/"
+ },
+ {
+  "day": "2027-02-19",
+  "theme": "new",
+  "title": "Typing right to left",
+  "body": "Release 29 brought Arabic, Hebrew, Persian and Urdu, with their word lists and keyboard layouts. Their tests run right to left: the words start at the right and the cursor moves left.\n\nPersian has its own digits when Numbers is on.\n\nhttps://guerillatype.com/practice/\n\nDoes anyone here type a right-to-left language?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-02-20",
+  "theme": "thread",
+  "title": "Typing in a second language",
+  "body": "The site has word lists in many languages, and keyboard layouts to match.\n\nIf you type in more than one, tell me which, and what makes the second one harder.\n\nhttps://guerillatype.com/wordlists/\n\nWhich language is hardest under your fingers?",
+  "link": "/wordlists/"
+ },
+ {
+  "day": "2027-02-21",
+  "theme": "poll",
+  "title": "Poll: Do you type with sound on?",
+  "body": "The site has key sounds, error sounds and background sound, each with its own volume.\n\n- Key sounds on\n- Background sound only\n- Both\n- Silence\n\nhttps://guerillatype.com/settings/sound/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/sound/"
+ },
+ {
+  "day": "2027-02-22",
+  "theme": "challenge",
+  "title": "Can you keep up 40 wpm for 5 minutes?",
+  "body": "This week's challenge: Type for 5 minutes and hold 40 wpm at 96% accuracy.\n\nSit back, drop your shoulders, and choose a pace you could keep all day. The last minute is where it is won.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=300&challenge=nd-5-40\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=300&challenge=nd-5-40"
+ },
+ {
+  "day": "2027-02-23",
+  "theme": "tip",
+  "title": "Type from memory with Read ahead",
+  "body": "Read ahead hides the word you are on once you start, so you type it from memory while your eyes move on. Memory shows the words for a few seconds, then hides them.\n\nBoth train the habit that fast typists share: reading ahead of their fingers.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nHow far ahead do you read when you type?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-02-24",
+  "theme": "text",
+  "title": "Text of the day: The Wind in the Willows, by Kenneth Grahame. Does its first line make you want the second?",
+  "body": "Today's text is The Wind in the Willows, by Kenneth Grahame (1908). It begins:\n\n> The Mole had been working very hard all the morning, spring-cleaning his little home.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 12 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/wind-in-the-willows/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/wind-in-the-willows/"
+ },
+ {
+  "day": "2027-02-25",
+  "theme": "know",
+  "title": "Did you know a word in wpm is always five characters?",
+  "body": "Speed in words per minute counts every five characters, spaces included, as a word. So a test of short words and a test of long ones are measured the same way.\n\nSettings can show your speed as characters per minute instead, where nothing is averaged at all.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nDid that surprise you?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-02-26",
+  "theme": "new",
+  "title": "Four reports that show how you type",
+  "body": "Release 30 added four reports to Stats. Errors ranks the kinds of mistake you make, such as a key beside the right one or two letters swapped.\n\nHabits shows your speed by hour and by day. By kind of typing compares modes, texts and layouts. Library counts the books you typed to the end.\n\nhttps://guerillatype.com/stats/\n\nWhat did your Errors report show you?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-02-27",
+  "theme": "thread",
+  "title": "What is the worst typo you have ever sent?",
+  "body": "We have all sent one. An email, a message, a document for work.\n\nShare yours, and what it should have said.\n\nhttps://guerillatype.com/practice/\n\nWhat is yours?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-02-28",
+  "theme": "poll",
+  "title": "Poll: When do you practice?",
+  "body": "Habits, in Stats, shows when you are fastest. This is about when you actually type.\n\n- Morning\n- Afternoon\n- Evening\n- Late at night\n\nhttps://guerillatype.com/stats/#habits\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/stats/#habits"
+ },
+ {
+  "day": "2027-03-01",
+  "theme": "challenge",
+  "title": "Can you type Python at 35 wpm?",
+  "body": "This week's challenge: 50 tokens of Python at 35 wpm and 95% accuracy.\n\nCode is full of symbols, and the little fingers do most of that work. Accuracy matters more than speed here.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=cd-code-py-35\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=50&challenge=cd-code-py-35"
+ },
+ {
+  "day": "2027-03-02",
+  "theme": "tip",
+  "title": "Type what you hear, not what you see",
+  "body": "Hear each word says each word aloud in a voice on your device as you reach it. Listen only does the same and shows nothing until you type it.\n\nBoth are modifiers, under Listening. Nothing you type leaves your device.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nIs typing by ear harder or easier for you than reading?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-03-03",
+  "theme": "text",
+  "title": "Text of the day: Heart of Darkness, by Joseph Conrad. Does its first line make you want the second?",
+  "body": "Today's text is Heart of Darkness, by Joseph Conrad (1896). It begins:\n\n> The Nellie, a cruising yawl, swung to her anchor without a flutter of the sails, and was at rest.\n\nA short story is complete in a sitting, so you can type one to the end.\n\nIt is in 3 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/heart-of-darkness/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/heart-of-darkness/"
+ },
+ {
+  "day": "2027-03-04",
+  "theme": "know",
+  "title": "Did you know your level is not your best speed?",
+  "body": "Your level on this site is your effective speed: how fast you would type everyday text, with each mistake counted as the time it takes to fix. Each level is 5 wpm wide.\n\nIt comes from your last few thousand keys, so one lucky run cannot raise it.\n\nhttps://guerillatype.com/stats/#level-and-xp\n\nWhat would you have guessed?",
+  "link": "/stats/#level-and-xp"
+ },
+ {
+  "day": "2027-03-05",
+  "theme": "new",
+  "title": "Training on every keyboard layout",
+  "body": "Since release 32, Training works on every keyboard layout. Letters unlock from the home row outward, and a letter your layout has no key for is left out.\n\nOnce every letter is unlocked, Training goes on through capitals, punctuation, numbers and symbols, one key at a time.\n\nhttps://guerillatype.com/lessons/\n\nWhich layout do you train on?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-03-06",
+  "theme": "thread",
+  "title": "March results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-03-07",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-03-08",
+  "theme": "challenge",
+  "title": "Can you type 100 words at 99% accuracy?",
+  "body": "This week's challenge: Type 100 words at 99% accuracy or better, at 40 wpm or faster.\n\nSlow down until the mistakes stop, then build back up. A wrong key costs more than the time it takes to fix.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=100&challenge=ac-100-99-40\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=100&challenge=ac-100-99-40"
+ },
+ {
+  "day": "2027-03-09",
+  "theme": "tip",
+  "title": "Mix two languages in one test",
+  "body": "Mixed languages takes each word from one of the word lists you choose, so a test can switch between English and Spanish, or between any of the site's languages, word by word.\n\nIt is a modifier for the words, in a test's Options.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich languages do you type, and which pair would you mix?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-03-10",
+  "theme": "text",
+  "title": "Text of the day: Walden, by Henry David Thoreau. Does its first line make you want the second?",
+  "body": "Today's text is Walden, by Henry David Thoreau (1854). It begins:\n\n> When I wrote the following pages, or rather the bulk of them, I lived alone, in the woods, a mile from any neighbor, in a house which I had built myself, on the shore of Walden Pond, in Concord…\n\nShort, weighty sentences make you slow down and read what you type, which is no bad thing for accuracy.\n\nIt is in 18 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/walden/\n\nWhat is the best first line you know?",
+  "link": "/library/walden/"
+ },
+ {
+  "day": "2027-03-11",
+  "theme": "know",
+  "title": "Did you know two hyphens make a dash?",
+  "body": "Many people type two hyphens for a dash. In the library's texts, a hyphen types a dash, and a second hyphen right after it is set aside: neither right nor wrong, and not counted as a key.\n\nThe plain ' and \" keys type curly quotation marks the same way, so you never need a special key.\n\nhttps://guerillatype.com/guide/all/#how-do-i-type-a-long-dash-or-a-curly-quote\n\nDo you know a better one?",
+  "link": "/guide/all/#how-do-i-type-a-long-dash-or-a-curly-quote"
+ },
+ {
+  "day": "2027-03-12",
+  "theme": "new",
+  "title": "Shelves: books gathered by theme, length and period",
+  "body": "Release 34 brought Shelves to the library: books, stories, speeches, songs and poems gathered by theme, by length and by period.\n\nEach shelf is a list with search, filters and Random.\n\nhttps://guerillatype.com/shelves/\n\nWhich shelf would you start with?",
+  "link": "/shelves/"
+ },
+ {
+  "day": "2027-03-13",
+  "theme": "thread",
+  "title": "Show your setup: theme, font and keyboard",
+  "body": "Post a picture of where you type, or just describe it: the theme, the typing font, the keyboard.\n\nSettings has many themes and fonts, and a theme of your own.\n\nhttps://guerillatype.com/settings/look/\n\nWhat does yours look like?",
+  "link": "/settings/look/"
+ },
+ {
+  "day": "2027-03-14",
+  "theme": "poll",
+  "title": "Poll: How long do you practice on a normal day?",
+  "body": "Even a few minutes a day adds up.\n\n- Under 5 minutes\n- 5 to 15 minutes\n- 15 to 30 minutes\n- More than 30 minutes\n\nhttps://guerillatype.com/settings/after-a-run/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-03-15",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of long words at 45 wpm?",
+  "body": "This week's challenge: 60 seconds of Long words at 45 wpm and 95% accuracy.\n\nWords you seldom type break your habits. Look at each one before your fingers start, and let accuracy lead.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-en-long-45\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-en-long-45"
+ },
+ {
+  "day": "2027-03-16",
+  "theme": "tip",
+  "title": "Add numbers and punctuation to plain word lists",
+  "body": "Numbers mixed in puts years, times, prices and percentages among the words. More punctuation adds brackets, quotes, colons and other marks to far more words.\n\nReal writing is full of both, and a plain word list has neither.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhat slows you down more: digits or punctuation?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-03-17",
+  "theme": "text",
+  "title": "Text of the day: Meditations, by Marcus Aurelius. Does its first line make you want the second?",
+  "body": "Today's text is Meditations, by Marcus Aurelius (170). It begins:\n\n> From my grandfather Verus I learned good morals and the government of my temper.\n\nShort, weighty sentences make you slow down and read what you type, which is no bad thing for accuracy.\n\nIt is in 12 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/meditations/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/meditations/"
+ },
+ {
+  "day": "2027-03-18",
+  "theme": "know",
+  "title": "Did you know a mistake you fix still counts against your accuracy?",
+  "body": "Accuracy here is the share of keys you typed right the first time. Fixing a wrong key makes the text right, but the first press still counts.\n\nRaw speed counts every key, right or wrong. Settings, under After a run, can put it on the results card.\n\nhttps://guerillatype.com/guide/all/#mistakes\n\nDoes that match how it feels under your fingers?",
+  "link": "/guide/all/#mistakes"
+ },
+ {
+  "day": "2027-03-19",
+  "theme": "new",
+  "title": "What happens to your speed over a long run",
+  "body": "Release 33 added endurance analysis. After a long run the results card shows how much your speed fell from the start to the end, or rose, with a bar for each minute and the five keys that slowed most.\n\nStats has an Endurance report: your best speed held for 1, 5, 10, 20, 30 and 60 minutes.\n\nhttps://guerillatype.com/endurance/\n\nDoes your speed fall or rise as a long run goes on?",
+  "link": "/endurance/"
+ },
+ {
+  "day": "2027-03-20",
+  "theme": "thread",
+  "title": "Do you type with music?",
+  "body": "Some people type to music, some to silence, some to the site's own background sound.\n\nTell me what you play, if anything.\n\nhttps://guerillatype.com/settings/sound/\n\nDoes music make you faster or slower?",
+  "link": "/settings/sound/"
+ },
+ {
+  "day": "2027-03-21",
+  "theme": "poll",
+  "title": "Poll: Which of the More modes is your favorite?",
+  "body": "Each has a best of its own.\n\n- Proverbs\n- Riddles\n- Numbers and dates\n- Morse code\n- Fill in the blank\n\nhttps://guerillatype.com/modes/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-03-22",
+  "theme": "challenge",
+  "title": "The cursor stops at every mistake. Can you still reach 45 wpm?",
+  "body": "This week's challenge: The cursor stops at every wrong key until it is right. 50 words at 45 wpm and 96%.\n\nEvery mistake holds you up, so the fastest way through is to make fewer of them.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=so-50-45\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=words&words=50&challenge=so-50-45"
+ },
+ {
+  "day": "2027-03-23",
+  "theme": "tip",
+  "title": "Choose what happens to a word once you type it",
+  "body": "Finished words, in Settings under Text and cursor, decides what a word does once you have typed it: it can stay, fade, hide, turn to dots, burn, explode, float away or shrink.\n\nHide and Dots keep your eyes on what comes next.\n\nhttps://guerillatype.com/settings/while-you-type/#text-and-cursor\n\nWhich one do you use, and which is the most distracting?",
+  "link": "/settings/while-you-type/#text-and-cursor"
+ },
+ {
+  "day": "2027-03-24",
+  "theme": "text",
+  "title": "Text of the day: The Adventures of Huckleberry Finn, by Mark Twain. Does its first line make you want the second?",
+  "body": "Today's text is The Adventures of Huckleberry Finn, by Mark Twain (1884). It begins:\n\n> You don’t know about me without you have read a book by the name of The Adventures of Tom Sawyer; but that ain’t no matter.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 43 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/huckleberry-finn/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/huckleberry-finn/"
+ },
+ {
+  "day": "2027-03-25",
+  "theme": "know",
+  "title": "Did you know a dictionary word you miss comes back to you?",
+  "body": "In Dictionary mode, a word you type under 95% accuracy comes back the next day. Type it well and it returns after 3 more days, then after 7, and then it is learned.\n\nIt is the same idea as flash cards, built into a typing test.\n\nhttps://guerillatype.com/practice/?mode=dictionary\n\nDid that surprise you?",
+  "link": "/practice/?mode=dictionary"
+ },
+ {
+  "day": "2027-03-26",
+  "theme": "new",
+  "title": "A reminder to stop and stretch",
+  "body": "Release 40 added Break reminder, in Settings under While you type: off, every 10 minutes of typing, or every 25. It waits for the end of your run.\n\nTake a break shows five stretches, each in words beside a drawing.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nDo you take breaks when you practice?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-03-27",
+  "theme": "thread",
+  "title": "Code typists: which language is hardest to type?",
+  "body": "Code is full of brackets, quotes and symbols, and every language has its own mix.\n\nThe site has code word lists for many languages, and code challenges on the challenges page.\n\nhttps://guerillatype.com/challenges/\n\nWhich language slows you down most, and why?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-03-28",
+  "theme": "poll",
+  "title": "Poll: Do you look at the keys?",
+  "body": "Honest answers make the best polls.\n\n- Never\n- Now and then\n- Often\n- For numbers and symbols only\n\nhttps://guerillatype.com/lessons/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-03-29",
+  "theme": "challenge",
+  "title": "Can you type 30 words with punctuation at 50 wpm?",
+  "body": "This week's challenge: 30 words with punctuation, at 50 wpm and 95% accuracy.\n\nMarks, digits and capitals take you off the home row and back. Keep your hands anchored and reach, rather than lift.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=30&challenge=mk-punctuation-30-50\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=30&challenge=mk-punctuation-30-50"
+ },
+ {
+  "day": "2027-03-30",
+  "theme": "tip",
+  "title": "Build a theme of your own",
+  "body": "Settings, under Look, has the site's themes with a search, and a theme of your own: choose the background, the text, the cursor and the rest, and save it.\n\nAlt and T switches between day and night at any time.\n\nhttps://guerillatype.com/settings/look/\n\nIf you made one, what colors did you choose?",
+  "link": "/settings/look/"
+ },
+ {
+  "day": "2027-03-31",
+  "theme": "text",
+  "title": "Text of the day: Emma, by Jane Austen. Does its first line make you want the second?",
+  "body": "Today's text is Emma, by Jane Austen (1815). It begins:\n\n> Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence…\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 55 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/emma/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/emma/"
+ },
+ {
+  "day": "2027-04-01",
+  "theme": "know",
+  "title": "Did you know Morse code is on the site?",
+  "body": "Morse code, on More modes, shows five common words or eight letters in dots and dashes, plays them as tones, or both. You type the letters.\n\nThe tones can run from 5 to 20 words a minute.\n\nhttps://guerillatype.com/modes/\n\nWhat would you have guessed?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-04-02",
+  "theme": "new",
+  "title": "A picture of your own, and the gorilla",
+  "body": "Release 38 let you choose a picture: the site's gorilla with one of ten faces and nine bandanas, or one of the background pictures or book covers.\n\nThe gorilla's ink and paper follow your theme; only the bandana keeps its color. It never shows while you type.\n\nhttps://guerillatype.com/you/picture/\n\nWhich face and bandana did you pick?",
+  "link": "/you/picture/"
+ },
+ {
+  "day": "2027-04-03",
+  "theme": "thread",
+  "title": "April results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-04-04",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-04-05",
+  "theme": "challenge",
+  "title": "Can you type a poem at 45 wpm?",
+  "body": "This week's challenge: A poem, picked at random, at 45 wpm and 96% accuracy.\n\nReal text has capitals, commas and quotation marks. Read the whole line before you start it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=quote&challenge=tx-poem-45\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=quote&challenge=tx-poem-45"
+ },
+ {
+  "day": "2027-04-06",
+  "theme": "tip",
+  "title": "Measure your speed in characters, not words",
+  "body": "Speed unit, in Settings under While you type, shows your speed as words per minute, characters per minute, words per second or characters per second.\n\nA word is five characters, so 60 wpm is 300 cpm. Every speed on the site follows the unit you choose.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhich unit makes more sense to you?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-04-07",
+  "theme": "text",
+  "title": "Text of the day: The Call of the Wild, by Jack London. Does its first line make you want the second?",
+  "body": "Today's text is The Call of the Wild, by Jack London (1903). It begins:\n\n> Buck did not read the newspapers, or he would have known that trouble was brewing, not alone for himself, but for every tidewater dog, strong of muscle and with warm, long hair…\n\nAn adventure moves fast, so it is easy to type one more page than you meant to.\n\nIt is in 7 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/call-of-the-wild/\n\nWhat is the best first line you know?",
+  "link": "/library/call-of-the-wild/"
+ },
+ {
+  "day": "2027-04-08",
+  "theme": "know",
+  "title": "Did you know the site can read the text to you as you type?",
+  "body": "Read aloud while you type, in Settings under Accessibility, has your browser say each word, each key and its finger, or each sentence before you type it, in a voice on your device.\n\nNothing you type leaves your device, and a screen reader is told only when a test starts and ends.\n\nhttps://guerillatype.com/settings/accessibility/\n\nDo you know a better one?",
+  "link": "/settings/accessibility/"
+ },
+ {
+  "day": "2027-04-09",
+  "theme": "new",
+  "title": "Plays to type, scene by scene",
+  "body": "Release 41 brought plays to type, from *Hamlet* and *Macbeth* to Wilde, Chekhov and Synge, each a scene or a whole short play.\n\nA speech is typed with the speaker's name first, and stage directions in square brackets.\n\nhttps://guerillatype.com/plays/\n\nWhich play would you type a scene from?",
+  "link": "/plays/"
+ },
+ {
+  "day": "2027-04-10",
+  "theme": "thread",
+  "title": "What would you like to type that the site does not have?",
+  "body": "A kind of text, a book, a language, a mode. Tell me here, and if you like, send it through the contact form so I can see it with the rest.\n\nI read every message.\n\nhttps://guerillatype.com/contact/\n\nWhat should I add?",
+  "link": "/contact/"
+ },
+ {
+  "day": "2027-04-11",
+  "theme": "poll",
+  "title": "Poll: What speed are you aiming for?",
+  "body": "Your target, not your speed today.\n\n- 60 wpm\n- 80 wpm\n- 100 wpm\n- 120 wpm or more\n\nhttps://guerillatype.com/challenges/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-04-12",
+  "theme": "challenge",
+  "title": "Can you hold 70 wpm for 30 seconds?",
+  "body": "This week's challenge: Type for 30 seconds at 70 wpm or faster, with 95% accuracy.\n\nSpeed comes from rhythm more than effort. Read a word or two ahead of the cursor, and let your fingers follow your eyes.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=30&challenge=sp-30-70\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=30&challenge=sp-30-70"
+ },
+ {
+  "day": "2027-04-13",
+  "theme": "tip",
+  "title": "Put the numbers you care about on the results card",
+  "body": "Settings, under After a run, lays out the results card: choose up to four numbers for its top row, and whether it shows raw speed, consistency, the chart, missed words and the rest.\n\nMinimal shows speed, accuracy and the actions, and nothing else.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat do you look at first after a run?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-04-14",
+  "theme": "text",
+  "title": "Text of the day: The Jungle Book, by Rudyard Kipling. Does its first line make you want the second?",
+  "body": "Today's text is The Jungle Book, by Rudyard Kipling (1894). It begins:\n\n> It was seven o’clock of a very warm evening in the Seeonee hills when Father Wolf woke up from his day’s rest, scratched himself, yawned…\n\nA short story is complete in a sitting, so you can type one to the end.\n\nIt is in 7 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/the-jungle-book/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/the-jungle-book/"
+ },
+ {
+  "day": "2027-04-15",
+  "theme": "know",
+  "title": "Did you know you can type the numbers in words?",
+  "body": "Numbers and dates, on More modes, shows five numbers, years or dates in figures, and you type each in words, as American English says them.\n\nThe guide sets out the rule, from \"nineteen oh five\" to \"March third, nineteen twelve\".\n\nhttps://guerillatype.com/modes/\n\nDoes that match how it feels under your fingers?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-04-16",
+  "theme": "new",
+  "title": "Help where you need it",
+  "body": "Release 41a made every information button open a sheet on the page you are on: the opening paragraph of that part of the guide, More in the guide, and Close.\n\nMore in the guide opens the guide at that part, and Back brings you to the page again.\n\nhttps://guerillatype.com/guide/\n\nIs there a part of the site you wish had more help?",
+  "link": "/guide/"
+ },
+ {
+  "day": "2027-04-17",
+  "theme": "thread",
+  "title": "Speed or accuracy: which do you train first?",
+  "body": "Some say get accurate and the speed will come. Some say push the speed and clean up later.\n\nWhere do you stand, and what has worked for you?\n\nhttps://guerillatype.com/guide/all/#accuracy-before-speed\n\nWhich do you train first?",
+  "link": "/guide/all/#accuracy-before-speed"
+ },
+ {
+  "day": "2027-04-18",
+  "theme": "poll",
+  "title": "Poll: What do you type most at work?",
+  "body": "Practice that matches your work pays off soonest.\n\n- Email and messages\n- Code\n- Documents and reports\n- I do not type for work\n\nhttps://guerillatype.com/texts/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/texts/"
+ },
+ {
+  "day": "2027-04-19",
+  "theme": "challenge",
+  "title": "Can you type 200 words at 60 wpm without slowing down?",
+  "body": "This week's challenge: Type 200 words at 60 wpm or faster, with 95% accuracy.\n\nOver a long count, an even pace beats a fast start. Settle in for the first few words, then hold what feels easy.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=200&challenge=ds-200-60\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=words&words=200&challenge=ds-200-60"
+ },
+ {
+  "day": "2027-04-20",
+  "theme": "tip",
+  "title": "Hide your results for a while",
+  "body": "Results in the console, in Settings under After a run, hides your speed, accuracy and chart on the results card and writes them to your browser's console instead.\n\nThe run is saved as usual and your stats show it. It helps when watching the number every run makes you tense.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nDo you type better when you stop watching the number?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-04-21",
+  "theme": "text",
+  "title": "Text of the day: Twenty Thousand Leagues Under the Sea, by Jules Verne. Does its first line make you want the second?",
+  "body": "Today's text is Twenty Thousand Leagues Under the Sea, by Jules Verne (September 1, 1994). It begins:\n\n> The year 1866 was signalised by a remarkable incident, a mysterious and puzzling phenomenon, which doubtless no one has yet forgotten.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 48 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/20000-leagues/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/20000-leagues/"
+ },
+ {
+  "day": "2027-04-22",
+  "theme": "know",
+  "title": "Did you know the site keeps working without a connection?",
+  "body": "Every page you open while connected is kept in your browser, so you can open it again offline. That includes the word lists, lessons and books you have used.\n\nBack online, each page is fetched fresh.\n\nhttps://guerillatype.com/guide/all/#offline-and-installing\n\nDid that surprise you?",
+  "link": "/guide/all/#offline-and-installing"
+ },
+ {
+  "day": "2027-04-23",
+  "theme": "new",
+  "title": "What's new, with every change you would notice",
+  "body": "Release 42 brought the What's new page: every change you would notice, newest first, with filters by label and by New, Better and Fixed.\n\nIt has an RSS feed too, so you can follow along without an account.\n\nhttps://guerillatype.com/changelog/\n\nHow do you like to hear about changes?",
+  "link": "/changelog/"
+ },
+ {
+  "day": "2027-04-24",
+  "theme": "thread",
+  "title": "What is the longest you have typed in one go?",
+  "body": "Ten minutes, an hour, a whole chapter. The Endurance page goes up to 24 hours, though I do not recommend it.\n\nTell me your longest run.\n\nhttps://guerillatype.com/endurance/\n\nHow long, and how did your speed hold up?",
+  "link": "/endurance/"
+ },
+ {
+  "day": "2027-04-25",
+  "theme": "poll",
+  "title": "Poll: Which kind of book would you rather type?",
+  "body": "The library sorts its books by genre.\n\n- Mystery\n- Adventure\n- Science fiction\n- Philosophy\n\nhttps://guerillatype.com/library/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-04-26",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of Spanish 1k at 45 wpm?",
+  "body": "This week's challenge: 60 seconds of Spanish 1k at 45 wpm and 95% accuracy.\n\nA new language changes the letter pairs your fingers expect. Go slowly for the first run and let your hands learn them.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-es-1k-45\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-es-1k-45"
+ },
+ {
+  "day": "2027-04-27",
+  "theme": "tip",
+  "title": "Let the results card tease you",
+  "body": "Teasing remarks, in Settings under After a run, adds a short joke about the run under the numbers: fast, slow, careful, careless, a new best or a fail.\n\nIt teases the run, never you, and it is off until you turn it on.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nHas one made you laugh?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-04-28",
+  "theme": "text",
+  "title": "Text of the day: Around the World in Eighty Days, by Jules Verne. Does its first line make you want the second?",
+  "body": "Today's text is Around the World in Eighty Days, by Jules Verne (1873). It begins:\n\n> Mr. Phileas Fogg lived, in 1872, at No. 7, Saville Row, Burlington Gardens, the house in which Sheridan died in 1814.\n\nAn adventure moves fast, so it is easy to type one more page than you meant to.\n\nIt is in 37 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/around-the-world-eighty-days/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/around-the-world-eighty-days/"
+ },
+ {
+  "day": "2027-04-29",
+  "theme": "know",
+  "title": "Did you know a personal best needs the whole test?",
+  "body": "A test sets a personal best only when you type it to the end, it is at least 15 seconds or 10 words long, and you did not pause it.\n\nA timed test with no key in its last 5 seconds sets none. A test that sets no best is still saved, and the results card says why.\n\nhttps://guerillatype.com/guide/all/#practice-modes\n\nWhat would you have guessed?",
+  "link": "/guide/all/#practice-modes"
+ },
+ {
+  "day": "2027-04-30",
+  "theme": "new",
+  "title": "Pin what you type most",
+  "body": "Release 43 brought Pin, in a test's Options. It keeps what you are typing: a test as you set it up, a lesson, a drill, a challenge, dictation, endurance, or a book at its page.\n\nYour pins sit in one row at the top of a test's Options, with the last five things you started after them.\n\nhttps://guerillatype.com/you/pinned/\n\nWhat would you pin first?",
+  "link": "/you/pinned/"
+ },
+ {
+  "day": "2027-05-01",
+  "theme": "thread",
+  "title": "May results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-05-02",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-05-03",
+  "theme": "challenge",
+  "title": "This week's challenge is Numbers and alphabet. Can you clear it?",
+  "body": "This week's challenge: Digits 0 to 9, then a to z, then the digits and the capitals again.\n\nThis one is its own kind of test. Read the setup once before you start.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=4&challenge=numbers-alphabet\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=4&challenge=numbers-alphabet"
+ },
+ {
+  "day": "2027-05-04",
+  "theme": "tip",
+  "title": "A few plain sentences about your month",
+  "body": "Summary in words, in Settings under After a run, puts a few sentences at the top of the stats page: how your speed and accuracy this month compare with last month, and the key you miss most often.\n\nIt is off by default.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWould you rather read your progress in words or in charts?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-05-05",
+  "theme": "text",
+  "title": "Text of the day: The Secret Garden, by Frances Hodgson Burnett. Does its first line make you want the second?",
+  "body": "Today's text is The Secret Garden, by Frances Hodgson Burnett (1910). It begins:\n\n> When Mary Lennox was sent to Misselthwaite Manor to live with her uncle everybody said she was the most disagreeable-looking child ever seen.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 27 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/the-secret-garden/\n\nWhat is the best first line you know?",
+  "link": "/library/the-secret-garden/"
+ },
+ {
+  "day": "2027-05-06",
+  "theme": "know",
+  "title": "Did you know every key you type teaches the site something?",
+  "body": "The site keeps your recent speed and errors for every character and every pair of letters. Adaptive practice builds words from the keys you miss most, then the slowest for their finger.\n\nA key with few presses is drawn toward your own usual error rate, so one slip does not count for too much.\n\nhttps://guerillatype.com/practice/?mode=adaptive\n\nDo you know a better one?",
+  "link": "/practice/?mode=adaptive"
+ },
+ {
+  "day": "2027-05-07",
+  "theme": "new",
+  "title": "Collections of quotes, poems, idioms and parables",
+  "body": "Release 44 let a collection hold poems, idioms and parables as well as quotes. Type in order types a collection one text after another.\n\nShare gives a link to a collection under a name the site chose, never yours, and whoever opens it can save a copy of their own.\n\nhttps://guerillatype.com/you/collections/\n\nWhat would your first collection be?",
+  "link": "/you/collections/"
+ },
+ {
+  "day": "2027-05-08",
+  "theme": "thread",
+  "title": "Night owls and early birds: when do you type best?",
+  "body": "The Habits report in Stats shows your speed by hour and by day.\n\nIf you have enough runs, look at yours and tell me when you are fastest.\n\nhttps://guerillatype.com/stats/#habits\n\nWhat time of day are you fastest?",
+  "link": "/stats/#habits"
+ },
+ {
+  "day": "2027-05-09",
+  "theme": "poll",
+  "title": "Poll: Which modifier sounds most fun?",
+  "body": "None of these sets a personal best, so there is nothing to lose.\n\n- Backward\n- Mirrored\n- Upside down\n- Made-up words\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-05-10",
+  "theme": "challenge",
+  "title": "Can you type 40 acronyms at 45 wpm?",
+  "body": "This week's challenge: 40 acronyms in capitals, at 45 wpm and 95% accuracy.\n\nMarks, digits and capitals take you off the home row and back. Keep your hands anchored and reach, rather than lift.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=40&challenge=mk-capitals-40-45\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=words&words=40&challenge=mk-capitals-40-45"
+ },
+ {
+  "day": "2027-05-11",
+  "theme": "tip",
+  "title": "See which finger types the next key",
+  "body": "The hand guide shows two hands under the text, with the finger for the next key lit. Settings, under Keyboard, chooses where it shows: the first lessons, every test, or nowhere.\n\nIf your device asks for less motion, the finger is lit where it rests.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDid you learn with a guide like this, or by feel?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2027-05-12",
+  "theme": "text",
+  "title": "Text of the day: Anne of Green Gables, by L. M. Montgomery. Does its first line make you want the second?",
+  "body": "Today's text is Anne of Green Gables, by L. M. Montgomery (1908). It begins:\n\n> Mrs. Rachel Lynde lived just where the Avonlea main road dipped down into a little hollow…\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 38 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/anne-of-green-gables/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/anne-of-green-gables/"
+ },
+ {
+  "day": "2027-05-13",
+  "theme": "know",
+  "title": "Did you know letter practice starts with six letters?",
+  "body": "Letter practice starts you on six letters, chosen as the common letters that make the most real words together on your keyboard layout. Each new letter joins when the others are ready.\n\nA letter needs 25 presses before it is judged, and its last 60 presses count.\n\nhttps://guerillatype.com/practice/?mode=letters\n\nDoes that match how it feels under your fingers?",
+  "link": "/practice/?mode=letters"
+ },
+ {
+  "day": "2027-05-14",
+  "theme": "new",
+  "title": "Send someone the exact test you just typed",
+  "body": "Release 45 brought Share this test, under Share on a results card. It sends a link to a timed, word or quote test as you set it up, with nothing about you or the run.\n\nThe link opens that test, and the other person's own settings stay as they are.\n\nhttps://guerillatype.com/practice/\n\nWould you send a friend a test to beat?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-05-15",
+  "theme": "thread",
+  "title": "Which word always trips your fingers?",
+  "body": "Everyone has one. A word with an awkward pair of letters, or one your fingers want to spell another way.\n\nMissed words, in Stats, may tell you yours.\n\nhttps://guerillatype.com/stats/\n\nWhat is yours?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-05-16",
+  "theme": "poll",
+  "title": "Poll: What accuracy do you aim for?",
+  "body": "Accuracy is the share of keys you typed right the first time.\n\n- 95%\n- 97%\n- 99%\n- 100%, every time\n\nhttps://guerillatype.com/challenges/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-05-17",
+  "theme": "challenge",
+  "title": "How even is your speed? This week's challenge asks for 80% consistency",
+  "body": "This week's challenge: Type for 2 minutes at 50 wpm or faster with 80% consistency: an even speed, word by word.\n\nConsistency is how even your speed is, word by word. Aim for a steady beat, not bursts and pauses.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=120&challenge=cs-120-80-50\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=120&challenge=cs-120-80-50"
+ },
+ {
+  "day": "2027-05-18",
+  "theme": "tip",
+  "title": "Show the keyboard under the text",
+  "body": "The on-screen keyboard, in Settings under Keyboard, draws a keyboard under the text and marks the next key to press. It starts off.\n\nIt follows the keyboard layout you chose, so it is a way to learn a new one.\n\nhttps://guerillatype.com/settings/keyboard/\n\nDoes it help you, or pull your eyes down?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2027-05-19",
+  "theme": "text",
+  "title": "Text of the day: The Wonderful Wizard of Oz, by L. Frank Baum. Does its first line make you want the second?",
+  "body": "Today's text is The Wonderful Wizard of Oz, by L. Frank Baum (1900). It begins:\n\n> Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmer’s wife.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 24 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/wizard-of-oz/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/wizard-of-oz/"
+ },
+ {
+  "day": "2027-05-20",
+  "theme": "know",
+  "title": "Did you know a lesson needs 95% accuracy to pass?",
+  "body": "A lesson on this site passes at 95% accuracy, at a speed that starts at 12 wpm and rises stage by stage. Speed comes later: the course is there to build the right finger for each key first.\n\nTraining, beside the course, builds each lesson from your own letters.\n\nhttps://guerillatype.com/lessons/\n\nDid that surprise you?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-05-21",
+  "theme": "new",
+  "title": "Ideas and problems, in the open",
+  "body": "Release 47 brought Ideas and problems: the ideas, problems and requests for things to type that I have published, each with its status, its labels and my response.\n\nWhen you write on the contact page, you can let me publish your idea as you wrote it. A post never shows who sent it.\n\nhttps://guerillatype.com/board/\n\nWhat would you like to see on it?",
+  "link": "/board/"
+ },
+ {
+  "day": "2027-05-22",
+  "theme": "thread",
+  "title": "Teachers and parents: how do you teach typing?",
+  "body": "If you teach typing to a class or to your own children, I would like to hear how.\n\nWhat keeps them going, and what makes them stop?\n\nhttps://guerillatype.com/lessons/\n\nWhat works for you?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-05-23",
+  "theme": "poll",
+  "title": "Poll: What do you type on?",
+  "body": "No brands, just the shape of the thing.\n\n- A laptop keyboard\n- A full-size keyboard\n- A compact keyboard\n- A split keyboard\n\nhttps://guerillatype.com/guide/all/#posture-and-the-keyboard\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/guide/all/#posture-and-the-keyboard"
+ },
+ {
+  "day": "2027-05-24",
+  "theme": "challenge",
+  "title": "No Backspace for 100 words: can you stay at 97%?",
+  "body": "This week's challenge: Type 100 words without Backspace, at 97% accuracy and 50 wpm or faster.\n\nThere is no Backspace in this one, so a wrong key stays wrong. Look at each word before you type it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=100&challenge=nf-100-97-50\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=100&challenge=nf-100-97-50"
+ },
+ {
+  "day": "2027-05-25",
+  "theme": "tip",
+  "title": "Type on one moving line with Tape",
+  "body": "Tape shows a test as a single line that scrolls left as the cursor moves, like a ticker. It is a switch in a test's Options, and the site remembers it.\n\nIt works for nearly everything: tests, lessons, drills, books and your own texts.\n\nhttps://guerillatype.com/practice/\n\nLines or tape: which keeps you faster?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-05-26",
+  "theme": "text",
+  "title": "Text of the day: Gulliver’s Travels, by Jonathan Swift. Does its first line make you want the second?",
+  "body": "Today's text is Gulliver’s Travels, by Jonathan Swift (1727). It begins:\n\n> My father had a small estate in Nottinghamshire: I was the third of five sons.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 39 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/gullivers-travels/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/gullivers-travels/"
+ },
+ {
+  "day": "2027-05-27",
+  "theme": "know",
+  "title": "Did you know a challenge turns the assists off?",
+  "body": "A challenge run turns every assist off, and a run typed with modifiers does not clear it. So when a challenge says cleared, it means it.\n\nThe ladders go from 20 wpm to well past 100.\n\nhttps://guerillatype.com/challenges/\n\nWhat would you have guessed?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-05-28",
+  "theme": "new",
+  "title": "A public roadmap",
+  "body": "Release 49 brought the roadmap: the posts I plan to build, those I am building, and those that went live in the last 60 days.\n\nEach opens its post, and one that went live links to its entry in What's new.\n\nhttps://guerillatype.com/roadmap/\n\nWhat would you put at the top of it?",
+  "link": "/roadmap/"
+ },
+ {
+  "day": "2027-05-29",
+  "theme": "thread",
+  "title": "Phone typists: is it the same skill?",
+  "body": "Typing on a phone and typing on a keyboard feel like two different skills.\n\nThe site works on both. Tell me how your numbers compare.\n\nhttps://guerillatype.com/practice/\n\nHow does your phone speed compare with your keyboard speed?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-05-30",
+  "theme": "poll",
+  "title": "Poll: Do you use the on-screen keyboard?",
+  "body": "It marks the next key under the text, and it starts off.\n\n- Always\n- When learning a layout\n- Never\n- I did not know it was there\n\nhttps://guerillatype.com/settings/keyboard/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2027-05-31",
+  "theme": "challenge",
+  "title": "Can you type a speech at 50 wpm?",
+  "body": "This week's challenge: A speech, picked at random, at 50 wpm and 96% accuracy.\n\nReal text has capitals, commas and quotation marks. Read the whole line before you start it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=quote&challenge=tx-speech-50\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=quote&challenge=tx-speech-50"
+ },
+ {
+  "day": "2027-06-01",
+  "theme": "tip",
+  "title": "Keep a profile for each person, or each purpose",
+  "body": "A device can hold several profiles, each with its own settings, runs, personal bests, achievements and saved texts. Switch between them in Settings, under Profile and data.\n\nA family can share one computer, or you can keep a profile for each keyboard.\n\nhttps://guerillatype.com/settings/profile-and-data/\n\nDo you keep more than one profile?",
+  "link": "/settings/profile-and-data/"
+ },
+ {
+  "day": "2027-06-02",
+  "theme": "text",
+  "title": "Text of the day: The Life and Adventures of Robinson Crusoe, by Daniel Defoe. Does its first line make you want the second?",
+  "body": "Today's text is The Life and Adventures of Robinson Crusoe, by Daniel Defoe (1719). It begins:\n\n> I was born in the year 1632, in the city of York, of a good family, though not of that country, my father being a foreigner of Bremen, who settled first at Hull.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 20 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/robinson-crusoe/\n\nWhat is the best first line you know?",
+  "link": "/library/robinson-crusoe/"
+ },
+ {
+  "day": "2027-06-03",
+  "theme": "know",
+  "title": "Did you know an endurance run can last 24 hours?",
+  "body": "Endurance runs last from 5 minutes to 24 hours, or until you stop. Breaks are welcome: paused time never counts, and a saved run waits seven days.\n\nEach minute gives a split, and the card says whether your second half was faster.\n\nhttps://guerillatype.com/endurance/\n\nDo you know a better one?",
+  "link": "/endurance/"
+ },
+ {
+  "day": "2027-06-04",
+  "theme": "new",
+  "title": "Similar posts while you write",
+  "body": "Since release 50, when you write on the contact page about a problem or an idea, up to five posts that may already ask for it show under your words.\n\nYour browser finds them, so nothing you write leaves it before you press Send.\n\nhttps://guerillatype.com/contact/\n\nHave you ever found your idea was already there?",
+  "link": "/contact/"
+ },
+ {
+  "day": "2027-06-05",
+  "theme": "thread",
+  "title": "June results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-06-06",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-06-07",
+  "theme": "challenge",
+  "title": "Can you hold 60 wpm for 2 minutes?",
+  "body": "This week's challenge: Type for 2 minutes at 60 wpm or faster, with 95% accuracy.\n\nSpeed comes from rhythm more than effort. Read a word or two ahead of the cursor, and let your fingers follow your eyes.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=120&challenge=sp-120-60\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=120&challenge=sp-120-60"
+ },
+ {
+  "day": "2027-06-08",
+  "theme": "tip",
+  "title": "Back up your progress in one file",
+  "body": "Your profiles live in this browser, so clearing its data deletes them. Export JSON, in Settings under Profile and data, saves every profile in one file.\n\nImporting never throws runs away: a profile you already have is merged with the file, keeping the runs and bests of both.\n\nhttps://guerillatype.com/settings/profile-and-data/\n\nWhen did you last make a backup?",
+  "link": "/settings/profile-and-data/"
+ },
+ {
+  "day": "2027-06-09",
+  "theme": "text",
+  "title": "Text of the day: The Count of Monte Cristo, by Alexandre Dumas. Does its first line make you want the second?",
+  "body": "Today's text is The Count of Monte Cristo, by Alexandre Dumas (1844). It begins:\n\n> On the 24th of February, 1815, the lookout at Notre-Dame de la Garde signalled the three-master, the Pharaon from Smyrna, Trieste, and Naples.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 117 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/count-of-monte-cristo/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/count-of-monte-cristo/"
+ },
+ {
+  "day": "2027-06-10",
+  "theme": "know",
+  "title": "Did you know the address keeps your test?",
+  "body": "The address of the practice page follows your choices: mode, length, word list, punctuation and numbers. So a test can be bookmarked, or sent to someone, and opens the same.\n\nYour own settings stay as they are when you open someone else's.\n\nhttps://guerillatype.com/practice/\n\nDoes that match how it feels under your fingers?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-06-11",
+  "theme": "new",
+  "title": "The daily text: the same 50 words for everyone",
+  "body": "Release 59 put the daily text on the Today page: the same 50 words for everyone today, for anyone to type.\n\nIt sets no personal best, since the same words come back all day.\n\nhttps://guerillatype.com/today/\n\nDo you type the daily text?",
+  "link": "/today/"
+ },
+ {
+  "day": "2027-06-12",
+  "theme": "thread",
+  "title": "Have you typed a whole book?",
+  "body": "The library keeps your place paragraph by paragraph, so a book can be typed a little each day.\n\nIf you have finished one, tell me which, and how long it took.\n\nhttps://guerillatype.com/library/\n\nWhich book, and would you do it again?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-06-13",
+  "theme": "poll",
+  "title": "Poll: Phone or computer?",
+  "body": "The site works on both, and phones have their own layout of the test.\n\n- Computer only\n- Mostly computer\n- Mostly phone\n- Both equally\n\nhttps://guerillatype.com/practice/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-06-14",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of sailing words at 45 wpm?",
+  "body": "This week's challenge: 60 seconds of Sailing words at 45 wpm and 95% accuracy.\n\nWords you seldom type break your habits. Look at each one before your fingers start, and let accuracy lead.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-en-field-sailing-45\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-en-field-sailing-45"
+ },
+ {
+  "day": "2027-06-15",
+  "theme": "tip",
+  "title": "Type with no connection",
+  "body": "Every page you open while you are connected is kept in your browser, with what it needs to run, so you can open it again offline.\n\nYou can also install the site as an app. To get ready for a trip, open the pages you will want while you still have a connection.\n\nhttps://guerillatype.com/guide/all/#offline-and-installing\n\nWhere do you practice when you are offline?",
+  "link": "/guide/all/#offline-and-installing"
+ },
+ {
+  "day": "2027-06-16",
+  "theme": "text",
+  "title": "Text of the day: The Great Gatsby, by F. Scott Fitzgerald. Does its first line make you want the second?",
+  "body": "Today's text is The Great Gatsby, by F. Scott Fitzgerald (1925). It begins:\n\n> In my younger and more vulnerable years my father gave me some advice that I’ve been turning over in my mind ever since.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 9 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/the-great-gatsby/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/the-great-gatsby/"
+ },
+ {
+  "day": "2027-06-17",
+  "theme": "know",
+  "title": "Did you know there is a way to type without seeing your results?",
+  "body": "Results in the console, in Settings under After a run, writes your speed and accuracy to the browser's console instead of the results card.\n\nYour runs are saved and your stats show them. It is for days when the number gets in the way.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nDid that surprise you?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-06-18",
+  "theme": "new",
+  "title": "The menu, laid out again",
+  "body": "Release 76 put every section's menu in named groups of at most five rows, so every page has a row.\n\nLetter practice and Adaptive practice live in Learn, in a Training group beside Training.\n\nhttps://guerillatype.com/sitemap/\n\nIs there a page you still find hard to reach?",
+  "link": "/sitemap/"
+ },
+ {
+  "day": "2027-06-19",
+  "theme": "thread",
+  "title": "Switching layouts: tell us how it went",
+  "body": "Moving from QWERTY to Dvorak or Colemak means weeks of slow typing. Some stick with it, some go back.\n\nIf you switched, or tried to, tell the story.\n\nhttps://guerillatype.com/settings/keyboard/\n\nWas it worth it?",
+  "link": "/settings/keyboard/"
+ },
+ {
+  "day": "2027-06-20",
+  "theme": "poll",
+  "title": "Poll: Which language besides English do you type?",
+  "body": "The site has word lists in many languages.\n\n- Spanish\n- French\n- German\n- Another one\n- Only English\n\nhttps://guerillatype.com/wordlists/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/wordlists/"
+ },
+ {
+  "day": "2027-06-21",
+  "theme": "challenge",
+  "title": "Can you type 30 symbols at 35 wpm?",
+  "body": "This week's challenge: 30 symbols from the site's code lists, and no letters, at 35 wpm and 95% accuracy.\n\nMarks, digits and capitals take you off the home row and back. Keep your hands anchored and reach, rather than lift.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=30&challenge=mk-symbols-30-35\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=30&challenge=mk-symbols-30-35"
+ },
+ {
+  "day": "2027-06-22",
+  "theme": "tip",
+  "title": "Find anything with one key",
+  "body": "Press / whenever no test or game is going, or Ctrl and K at any time, to search the site: pages, settings, books, quotes and the rest.\n\nIn Settings, / searches the settings themselves.\n\nhttps://guerillatype.com/search/\n\nWhat do you search for most?",
+  "link": "/search/"
+ },
+ {
+  "day": "2027-06-23",
+  "theme": "text",
+  "title": "Text of the day: The Art of War, by Sun Tzu. Does its first line make you want the second?",
+  "body": "Today's text is The Art of War, by Sun Tzu (null). It begins:\n\n> Sun Tzǔ said: The art of war is of vital importance to the State.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 13 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/art-of-war/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/art-of-war/"
+ },
+ {
+  "day": "2027-06-24",
+  "theme": "know",
+  "title": "Did you know a mirrored keyboard is a modifier?",
+  "body": "Mirrored keys makes each letter key type the letter of the key across from it, so q types p. Mirrored draws the text as a mirror shows it.\n\nNeither sets a personal best, which is just as well.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhat would you have guessed?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-06-25",
+  "theme": "new",
+  "title": "A quieter screen while you type",
+  "body": "Since release 80, the header and the mode bar fade as you start typing, and nothing on the page moves. One quiet line stays above the text: the time or the words left, Restart, Pause, End test and sound.\n\nMove the mouse, tab to the header, or end the run, and everything comes back.\n\nhttps://guerillatype.com/practice/\n\nDo you like the screen quiet, or everything in view?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-06-26",
+  "theme": "thread",
+  "title": "How do you sit when you type?",
+  "body": "Desk height, chair, wrists, breaks. The guide has a part on posture, but your own habits matter more.\n\nWhat has made typing more comfortable for you?\n\nhttps://guerillatype.com/guide/all/#posture-and-the-keyboard\n\nWhat changed things most for you?",
+  "link": "/guide/all/#posture-and-the-keyboard"
+ },
+ {
+  "day": "2027-06-27",
+  "theme": "poll",
+  "title": "Poll: What should a finished word do?",
+  "body": "Finished words, in Settings, decides.\n\n- Stay\n- Fade\n- Hide\n- Something showier\n\nhttps://guerillatype.com/settings/while-you-type/#text-and-cursor\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/while-you-type/#text-and-cursor"
+ },
+ {
+  "day": "2027-06-28",
+  "theme": "challenge",
+  "title": "Can you type 50 words with no wrong key?",
+  "body": "This week's challenge: Type 50 words with no wrong key, at 40 wpm or faster.\n\nSlow down until the mistakes stop, then build back up. A wrong key costs more than the time it takes to fix.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=ac-50-100-40\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=50&challenge=ac-50-100-40"
+ },
+ {
+  "day": "2027-06-29",
+  "theme": "tip",
+  "title": "Skip a sentence in a long text",
+  "body": "In a book, a poem or one of your texts, Shift and Enter skips the rest of the sentence, Ctrl and Enter the rest of the paragraph, and Tab goes back to the start of the paragraph.\n\nTab and then Enter still restarts the whole text.\n\nhttps://guerillatype.com/guide/all/#restart-and-skip-in-a-long-text\n\nDo you type a book straight through, or skip around?",
+  "link": "/guide/all/#restart-and-skip-in-a-long-text"
+ },
+ {
+  "day": "2027-06-30",
+  "theme": "text",
+  "title": "Text of the day: Common Sense, by Thomas Paine. Does its first line make you want the second?",
+  "body": "Today's text is Common Sense, by Thomas Paine (1776). It begins:\n\n> Perhaps the sentiments contained in the following pages, are not yet sufficiently fashionable to procure them general favor; a long habit of not thinking a thing wrong…\n\nShort, weighty sentences make you slow down and read what you type, which is no bad thing for accuracy.\n\nIt is in 6 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/common-sense/\n\nWhat is the best first line you know?",
+  "link": "/library/common-sense/"
+ },
+ {
+  "day": "2027-07-01",
+  "theme": "know",
+  "title": "Did you know today's picks are the same for everyone?",
+  "body": "Today's picks, under the test on the home page, are a book, a passage, a fact and a speech. Everyone gets the same ones, and they change at midnight UTC.\n\nSo when you talk about today's passage here, everyone has typed the same words.\n\nhttps://guerillatype.com/\n\nDo you know a better one?",
+  "link": "/"
+ },
+ {
+  "day": "2027-07-02",
+  "theme": "new",
+  "title": "Dialogue: type the conversations in books",
+  "body": "Release 82 brought Dialogue, beside Quote in the mode bar: a passage of spoken lines from a novel or a short story in the library.\n\nEach speaker's turn is a line of its own. After the run, Details names the book, its author and its chapter.\n\nhttps://guerillatype.com/practice/?mode=dialogue\n\nIs dialogue easier or harder to type than prose?",
+  "link": "/practice/?mode=dialogue"
+ },
+ {
+  "day": "2027-07-03",
+  "theme": "thread",
+  "title": "July results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-07-04",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Happy Fourth of July to everyone in the US.\n\nEvery Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-07-05",
+  "theme": "challenge",
+  "title": "Can you keep up 50 wpm for 10 minutes?",
+  "body": "This week's challenge: Type for 10 minutes and hold 50 wpm at 96% accuracy.\n\nSit back, drop your shoulders, and choose a pace you could keep all day. The last minute is where it is won.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=600&challenge=nd-10-50\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=600&challenge=nd-10-50"
+ },
+ {
+  "day": "2027-07-06",
+  "theme": "tip",
+  "title": "Every author, with their books, stories and poems",
+  "body": "Authors lists everyone with two texts or more in the library, each with their books, stories, poems and speeches.\n\nAn author's name is a link to their entry wherever it shows.\n\nhttps://guerillatype.com/authors/\n\nWhich author do you come back to?",
+  "link": "/authors/"
+ },
+ {
+  "day": "2027-07-07",
+  "theme": "text",
+  "title": "Text of the day: Siddhartha, by Hermann Hesse. Does its first line make you want the second?",
+  "body": "Today's text is Siddhartha, by Hermann Hesse (1922). It begins:\n\n> In the shade of the house, in the sunshine of the riverbank near the boats, in the shade of the Sal-wood forest, in the shade of the fig tree is where Siddhartha grew up…\n\nShort, weighty sentences make you slow down and read what you type, which is no bad thing for accuracy.\n\nIt is in 14 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/siddhartha/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/siddhartha/"
+ },
+ {
+  "day": "2027-07-08",
+  "theme": "know",
+  "title": "Did you know you can type in Morse code, binary or hexadecimal?",
+  "body": "Among the modifiers for the words are Morse code, binary, hexadecimal, and IPv4 and IPv6 addresses.\n\nThey are a strange way to practice digits and symbols, and a good one.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nDoes that match how it feels under your fingers?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-07-09",
+  "theme": "new",
+  "title": "Dictionary mode: one word and its meaning",
+  "body": "Release 90 brought Dictionary: one entry of Webster's dictionary of 1913, the word, its part of speech and its first definition, such as \"lucid (adj.): Shining; bright; resplendent.\"\n\nToday gives today's word, the same for everyone that day.\n\nhttps://guerillatype.com/practice/?mode=dictionary\n\nWhat is the best word you have met there?",
+  "link": "/practice/?mode=dictionary"
+ },
+ {
+  "day": "2027-07-10",
+  "theme": "thread",
+  "title": "Which modifier do you love, and which do you hate?",
+  "body": "The site has dozens of modifiers, from Backward and Mirrored to Made-up words and Morse code.\n\nSome are practice, some are just for fun.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich one would you recommend, and which one is cruel?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-07-11",
+  "theme": "poll",
+  "title": "Poll: Short texts or long ones?",
+  "body": "A quote is over in seconds; a book can take months.\n\n- Short quotes\n- Long quotes and passages\n- Whole chapters\n- Whatever comes\n\nhttps://guerillatype.com/quotes/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/quotes/"
+ },
+ {
+  "day": "2027-07-12",
+  "theme": "challenge",
+  "title": "Can you type JavaScript at 35 wpm?",
+  "body": "This week's challenge: 50 tokens of JavaScript at 35 wpm and 95% accuracy.\n\nCode is full of symbols, and the little fingers do most of that work. Accuracy matters more than speed here.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=cd-code-js-35\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=words&words=50&challenge=cd-code-js-35"
+ },
+ {
+  "day": "2027-07-13",
+  "theme": "tip",
+  "title": "Short drills for the keys you need",
+  "body": "Drills are short runs on one part of the keyboard, on your own layout: a key, a row, a hand, a finger, numbers, symbols, code, and letter pairs and common words in many languages.\n\nEach is short, so they fit between other things.\n\nhttps://guerillatype.com/drills/\n\nWhich drill do you find hardest?",
+  "link": "/drills/"
+ },
+ {
+  "day": "2027-07-14",
+  "theme": "text",
+  "title": "Text of the day: Black Beauty, by Anna Sewell. Does its first line make you want the second?",
+  "body": "Today's text is Black Beauty, by Anna Sewell (1877). It begins:\n\n> The first place that I can well remember was a large pleasant meadow with a pond of clear water in it.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 49 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/black-beauty/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/black-beauty/"
+ },
+ {
+  "day": "2027-07-15",
+  "theme": "know",
+  "title": "Did you know? Mercury is about 4,900 kilometers across, a little more than a third as wide as Earth.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NASA Goddard Space Flight Center.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDid that surprise you?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-07-16",
+  "theme": "new",
+  "title": "How long you have typed today",
+  "body": "Since release 91, the results card shows how long you have typed today on this device, under the run's time, such as \"18 min today\".\n\nIt counts tests as Stats does, so the two agree.\n\nhttps://guerillatype.com/practice/\n\nHow long do you type on a normal day?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-07-17",
+  "theme": "thread",
+  "title": "Where did you start, and where are you now?",
+  "body": "Your first speed and your speed today. Stats keeps both, in Progress over time.\n\nPost the two numbers, and how long it took to get from one to the other.\n\nhttps://guerillatype.com/stats/\n\nWhat was the biggest jump, and what caused it?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-07-18",
+  "theme": "poll",
+  "title": "Poll: Do you warm up before a test?",
+  "body": "Some people need a few runs, some are fastest on the first.\n\n- Always\n- Sometimes\n- Never\n- My first run is my best\n\nhttps://guerillatype.com/practice/?mode=zen\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/practice/?mode=zen"
+ },
+ {
+  "day": "2027-07-19",
+  "theme": "challenge",
+  "title": "Can you type a long quote at 50 wpm?",
+  "body": "This week's challenge: A long quote, picked at random, at 50 wpm and 97% accuracy.\n\nReal text has capitals, commas and quotation marks. Read the whole line before you start it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=quote&challenge=tx-quote-long-50\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=quote&challenge=tx-quote-long-50"
+ },
+ {
+  "day": "2027-07-20",
+  "theme": "tip",
+  "title": "Ladders of challenges, from easy to hard",
+  "body": "The challenges page sets out ladders, each a test with targets that rise: speed for 15 seconds to 2 minutes, distance, accuracy, endurance, no fixing, code, languages and more.\n\nA run with assists or modifiers clears nothing, so a clear means what it says.\n\nhttps://guerillatype.com/challenges/\n\nWhich ladder are you climbing now?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-07-21",
+  "theme": "text",
+  "title": "Text of the day: Winnie-the-Pooh, by A. A. Milne. Does its first line make you want the second?",
+  "body": "Today's text is Winnie-the-Pooh, by A. A. Milne (1926). It begins:\n\n> Here is Edward Bear, coming downstairs now, bump, bump, bump, on the back of his head, behind Christopher Robin.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 10 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/winnie-the-pooh/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/winnie-the-pooh/"
+ },
+ {
+  "day": "2027-07-22",
+  "theme": "know",
+  "title": "Did you know? Blue whales eat almost nothing but krill, straining seawater through plates of baleen that hang from the roofs of their mouths.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NOAA.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nWhat would you have guessed?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-07-23",
+  "theme": "new",
+  "title": "A share card that shows your whole run",
+  "body": "Release 94 made the card you share show your speed in your own unit, raw speed, accuracy, consistency and time, with a line of your speed through the run.\n\nThe share sheet shows the card as others will see it, before you share it.\n\nhttps://guerillatype.com/practice/\n\nDo you share your runs?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-07-24",
+  "theme": "thread",
+  "title": "Your favorite quote to type",
+  "body": "The quotes page has thousands of quotes. Some feel good to type and some feel good to read.\n\nPost one you like to type.\n\nhttps://guerillatype.com/quotes/\n\nWhich one, and why that one?",
+  "link": "/quotes/"
+ },
+ {
+  "day": "2027-07-25",
+  "theme": "poll",
+  "title": "Poll: How did you learn to type?",
+  "body": "Every typist got here some way.\n\n- At school\n- On my own\n- With lessons online\n- Still learning\n\nhttps://guerillatype.com/lessons/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-07-26",
+  "theme": "challenge",
+  "title": "This week's challenge is Mountain climb. Can you clear it?",
+  "body": "This week's challenge: Words get harder as you climb: the 200 most common, then to the 1,000th, then to the 5,000th.\n\nThis one is its own kind of test. Read the setup once before you start.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=80&challenge=mountain-climb\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=80&challenge=mountain-climb"
+ },
+ {
+  "day": "2027-07-27",
+  "theme": "tip",
+  "title": "Lessons in order, from the home row out",
+  "body": "Course, on the lessons page, takes you through the keyboard lesson by lesson. Training, beside it, builds each lesson from your own letters.\n\nA lesson needs 95% accuracy to pass, at a speed that starts at 12 wpm on the home row, so the first goal is control, not speed.\n\nhttps://guerillatype.com/lessons/\n\nWhich lesson took you the most tries?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-07-28",
+  "theme": "text",
+  "title": "Text of the day: The Thirty-Nine Steps, by John Buchan. Does its first line make you want the second?",
+  "body": "Today's text is The Thirty-Nine Steps, by John Buchan (1915). It begins:\n\n> I returned from the city about three o’clock on that May afternoon pretty well disgusted with life.\n\nAn adventure moves fast, so it is easy to type one more page than you meant to.\n\nIt is in 10 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/39-steps/\n\nWhat is the best first line you know?",
+  "link": "/library/39-steps/"
+ },
+ {
+  "day": "2027-07-29",
+  "theme": "know",
+  "title": "Did you know? The skeleton, with its cartilage, ligaments and tendons, makes up about 20 percent of the body’s weight.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from National Cancer Institute, U.S. National Institutes of Health.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDo you know a better one?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-07-30",
+  "theme": "new",
+  "title": "On this day: a speech from today's date in history",
+  "body": "Release 99 put On this day on the Today page: a speech from the library given on today's date in history, to type.\n\nOn a day with none, it takes the nearest within three days.\n\nhttps://guerillatype.com/today/\n\nWhich speech would you like to see there?",
+  "link": "/today/"
+ },
+ {
+  "day": "2027-07-31",
+  "theme": "thread",
+  "title": "How long do you practice each day?",
+  "body": "Five minutes, half an hour, or only on weekends. There is no right answer.\n\nTell me what fits your day.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nHow long, and when?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-08-01",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-08-02",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of French 1k at 45 wpm?",
+  "body": "This week's challenge: 60 seconds of French 1k at 45 wpm and 95% accuracy.\n\nA new language changes the letter pairs your fingers expect. Go slowly for the first run and let your hands learn them.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-fr-1k-45\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-fr-1k-45"
+ },
+ {
+  "day": "2027-08-03",
+  "theme": "tip",
+  "title": "The heatmap shows the keys that slow you down",
+  "body": "The stats page draws your keyboard layout with each key shaded by its speed or its error rate, as you choose. A pale key is clean; a darker one is slower or less accurate, against your worst key.\n\nPress or point at a key to read its speed, its error rate and how often you pressed it.\n\nhttps://guerillatype.com/stats/\n\nWhat did your heatmap show you?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-08-04",
+  "theme": "text",
+  "title": "Text of the day: Northanger Abbey, by Jane Austen. Does its first line make you want the second?",
+  "body": "Today's text is Northanger Abbey, by Jane Austen (1817). It begins:\n\n> No one who had ever seen Catherine Morland in her infancy would have supposed her born to be an heroine.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 31 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/northanger-abbey/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/northanger-abbey/"
+ },
+ {
+  "day": "2027-08-05",
+  "theme": "know",
+  "title": "Did you know? The tilt of Earth’s axis gives the planet its seasons: each half has summer when it leans toward the Sun.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NASA.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDoes that match how it feels under your fingers?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-08-06",
+  "theme": "new",
+  "title": "A shared run sends its link with its picture",
+  "body": "Since release 100, Share on a phone sends the picture and the link together, and the words with it name the test, such as \"10 words, English 1k\".\n\nBefore, many apps kept the picture and dropped the link.\n\nhttps://guerillatype.com/practice/\n\nWhere do you share your runs?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-08-07",
+  "theme": "thread",
+  "title": "August results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-08-08",
+  "theme": "poll",
+  "title": "Poll: Which report in Stats do you open first?",
+  "body": "Stats has many reports. Which one do you check?\n\n- Progress over time\n- The keyboard heatmap\n- Errors\n- Personal bests\n\nhttps://guerillatype.com/stats/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-08-09",
+  "theme": "challenge",
+  "title": "Can you hold 70 wpm for 1 minute?",
+  "body": "This week's challenge: Type for 1 minute at 70 wpm or faster, with 95% accuracy.\n\nSpeed comes from rhythm more than effort. Read a word or two ahead of the cursor, and let your fingers follow your eyes.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=sp-60-70\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=60&challenge=sp-60-70"
+ },
+ {
+  "day": "2027-08-10",
+  "theme": "tip",
+  "title": "Your level measures skill, not time spent",
+  "body": "Your level is your effective speed: how fast you would type everyday text in your language, with each mistake counted as the time it takes to fix. Each level is 5 wpm wide.\n\nYour measured speed rises when you improve and falls when you slip. Time away changes nothing.\n\nhttps://guerillatype.com/stats/#level-and-xp\n\nWhat level are you now, and what was your first?",
+  "link": "/stats/#level-and-xp"
+ },
+ {
+  "day": "2027-08-11",
+  "theme": "text",
+  "title": "Text of the day: The Scarlet Letter, by Nathaniel Hawthorne. Does its first line make you want the second?",
+  "body": "Today's text is The Scarlet Letter, by Nathaniel Hawthorne (1850). It begins:\n\n> A throng of bearded men, in sad-colored garments, and gray, steeple-crowned hats, intermixed with women, some wearing hoods and others bareheaded, was assembled in front of a wooden edifice…\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 24 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/the-scarlet-letter/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/the-scarlet-letter/"
+ },
+ {
+  "day": "2027-08-12",
+  "theme": "know",
+  "title": "Did you know? The ocean covers about 71 percent of Earth’s surface and holds about 97 percent of its water.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NASA.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDid that surprise you?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-08-13",
+  "theme": "new",
+  "title": "Long texts on a phone keep your line in view",
+  "body": "Since release 103, typing a long text on a phone keeps the line you are typing above the keyboard.\n\nBefore, it could slip behind the keyboard and its bar.\n\nhttps://guerillatype.com/library/\n\nDo you practice on your phone?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-08-14",
+  "theme": "thread",
+  "title": "Tips for someone starting today",
+  "body": "Imagine a friend who has never touch typed asks you how to start.\n\nWhat would you tell them?\n\nhttps://guerillatype.com/lessons/\n\nWhat is the one thing you wish you had known?",
+  "link": "/lessons/"
+ },
+ {
+  "day": "2027-08-15",
+  "theme": "poll",
+  "title": "Poll: Tape or lines?",
+  "body": "Tape shows the test as one line that scrolls, like a ticker.\n\n- Lines\n- Tape\n- Depends on the text\n- I have not tried tape\n\nhttps://guerillatype.com/practice/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-08-16",
+  "theme": "challenge",
+  "title": "Only the second half counts. Can you finish at 60 wpm?",
+  "body": "This week's challenge: Type for 5 minutes; only the second half counts. Clear it at 60 wpm and 96% accuracy.\n\nOnly the second half counts, so use the first half to warm up and find your pace.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=300&challenge=sw-5-60\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=time&duration=300&challenge=sw-5-60"
+ },
+ {
+  "day": "2027-08-17",
+  "theme": "tip",
+  "title": "A personal best for each setup",
+  "body": "Each setup keeps its own personal best: the test, its length, its word list, punctuation and numbers, its rules, and your keyboard layout.\n\nSo a best with punctuation never hides a best without it. The stats page lists every one under Personal bests.\n\nhttps://guerillatype.com/stats/\n\nWhich of your bests are you proudest of?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-08-18",
+  "theme": "text",
+  "title": "Text of the day: Narrative of the Life of Frederick Douglass, by Frederick Douglass. Does its first line make you want the second?",
+  "body": "Today's text is Narrative of the Life of Frederick Douglass, by Frederick Douglass (1845). It begins:\n\n> I was born in Tuckahoe, near Hillsborough, and about twelve miles from Easton, in Talbot County, Maryland.\n\nA life told in the first person reads like speech, which makes it easy to type at a steady pace.\n\nIt is in 11 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/frederick-douglass/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/frederick-douglass/"
+ },
+ {
+  "day": "2027-08-19",
+  "theme": "know",
+  "title": "Did you know? Nothing, not matter, energy or information, can travel faster than light does in empty space.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from National Institute of Standards and Technology.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nWhat would you have guessed?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-08-20",
+  "theme": "new",
+  "title": "Fairy tales and all 154 of Shakespeare's sonnets",
+  "body": "Release 107 added more fairy tales by the Brothers Grimm and by Hans Christian Andersen, among them \"Briar Rose\" and \"The Snow Man\".\n\nIt also added Shakespeare's sonnets, all 154 of them, each on its own page in Poetry.\n\nhttps://guerillatype.com/poetry/\n\nDo you have a favorite sonnet?",
+  "link": "/poetry/"
+ },
+ {
+  "day": "2027-08-21",
+  "theme": "thread",
+  "title": "Which of the More modes do you like?",
+  "body": "More modes has Proverbs, Riddles, Numbers and dates, Morse code and Fill in the blank, each with a best of its own.\n\nTell me which you play, and which you skip.\n\nhttps://guerillatype.com/modes/\n\nWhich is your favorite, and what would you add?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-08-22",
+  "theme": "poll",
+  "title": "Poll: Do you practice typing code?",
+  "body": "The site has code word lists and code challenges.\n\n- Every week\n- Now and then\n- Never\n- I write code but never practice it\n\nhttps://guerillatype.com/challenges/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-08-23",
+  "theme": "challenge",
+  "title": "This week's challenge is Your keys. Can you clear it?",
+  "body": "This week's challenge: 50 words chosen for the keys you type slowest or miss most, at 30 wpm and 95% accuracy.\n\nThe words come from the keys your own runs show are slowest or missed most, so it is a different test for each of you.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=yk-30\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=50&challenge=yk-30"
+ },
+ {
+  "day": "2027-08-24",
+  "theme": "tip",
+  "title": "Tag a run to say how it went",
+  "body": "On a results card, open Details and press a tag to put it on that run. Settings, under After a run, chooses which tags are offered.\n\nThe pace cursor can race your best with a tag, and the run history filters by them.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat tags would you use: tired, new keyboard, coffee?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-08-25",
+  "theme": "text",
+  "title": "Text of the day: The Autobiography of Benjamin Franklin, by Benjamin Franklin. Does its first line make you want the second?",
+  "body": "Today's text is The Autobiography of Benjamin Franklin, by Benjamin Franklin (1771). It begins:\n\n> Dear Son: I have ever had pleasure in obtaining any little anecdotes of my ancestors.\n\nA life told in the first person reads like speech, which makes it easy to type at a steady pace.\n\nIt is in 19 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/the-autobiography-of-benjamin-franklin/\n\nWhat is the best first line you know?",
+  "link": "/library/the-autobiography-of-benjamin-franklin/"
+ },
+ {
+  "day": "2027-08-26",
+  "theme": "know",
+  "title": "Did you know? A mole of anything holds about 602 sextillion particles, a number known as the Avogadro constant.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from National Institute of Standards and Technology.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDo you know a better one?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-08-27",
+  "theme": "new",
+  "title": "A line for news, when there is some",
+  "body": "Release 108 added a short line at the top of the page that now and then says what is new or worth a look.\n\nClose it, and it stays closed on that device.\n\nhttps://guerillatype.com/changelog/\n\nHow often do you want to hear what is new?",
+  "link": "/changelog/"
+ },
+ {
+  "day": "2027-08-28",
+  "theme": "thread",
+  "title": "What would be on your own word list?",
+  "body": "Your word lists, on the Your texts page, take any words you choose: terms from work, names, words you misspell.\n\nShare what yours would hold.\n\nhttps://guerillatype.com/texts/\n\nWhat words do you type every day that a common word list does not have?",
+  "link": "/texts/"
+ },
+ {
+  "day": "2027-08-29",
+  "theme": "poll",
+  "title": "Poll: Break reminders: on or off?",
+  "body": "Settings can remind you every 10 or 25 minutes of typing.\n\n- Every 10 minutes\n- Every 25 minutes\n- Off\n- I take breaks without one\n\nhttps://guerillatype.com/settings/while-you-type/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-08-30",
+  "theme": "challenge",
+  "title": "Can you type 500 words at 50 wpm without slowing down?",
+  "body": "This week's challenge: Type 500 words at 50 wpm or faster, with 95% accuracy.\n\nOver a long count, an even pace beats a fast start. Settle in for the first few words, then hold what feels easy.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=500&challenge=ds-500-50\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=words&words=500&challenge=ds-500-50"
+ },
+ {
+  "day": "2027-08-31",
+  "theme": "tip",
+  "title": "Rate a quote, and keep your favorites",
+  "body": "On a quote's results card, under Details, the heart adds it to your favorites and the stars rate it. Poems, idioms and parables have the same in More.\n\nThe quotes page's Favorites filter shows only yours.\n\nhttps://guerillatype.com/quotes/\n\nWhat is the best quote you have typed here?",
+  "link": "/quotes/"
+ },
+ {
+  "day": "2027-09-01",
+  "theme": "text",
+  "title": "Text of the day: The Origin of Species, by Charles Darwin. Does its first line make you want the second?",
+  "body": "Today's text is The Origin of Species, by Charles Darwin (1859). It begins:\n\n> When we compare the individuals of the same variety or sub-variety of our older cultivated plants and animals, one of the first points which strikes us is…\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 99 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/origin-of-species/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/origin-of-species/"
+ },
+ {
+  "day": "2027-09-02",
+  "theme": "know",
+  "title": "Did you know? A googol is the number 1 followed by 100 zeros.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from Wolfram MathWorld.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDoes that match how it feels under your fingers?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-09-03",
+  "theme": "new",
+  "title": "Star Shooter: type to shoot the asteroids",
+  "body": "Release 110 brought Star Shooter. Words drift in from every side as asteroids. Type one and your ship turns to it and fires.\n\nA long word comes as a big asteroid, which splits in two when you hit it. Classic gives you three lives, Sprint 60 seconds.\n\nhttps://guerillatype.com/practice/star-shooter/\n\nWhat is your best round?",
+  "link": "/practice/star-shooter/"
+ },
+ {
+  "day": "2027-09-04",
+  "theme": "thread",
+  "title": "September results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-09-05",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-09-06",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of German 1k at 45 wpm?",
+  "body": "This week's challenge: 60 seconds of German 1k at 45 wpm and 95% accuracy.\n\nA new language changes the letter pairs your fingers expect. Go slowly for the first run and let your hands learn them.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-de-1k-45\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-de-1k-45"
+ },
+ {
+  "day": "2027-09-07",
+  "theme": "tip",
+  "title": "Tongue twisters for the fingers",
+  "body": "Tongue twisters are as hard to type as they are to say: the same letters over and over, in an order your fingers do not expect.\n\nThe page holds twisters printed before 1931, and filters them by the sounds they drill.\n\nhttps://guerillatype.com/tongue-twisters/\n\nWhich one tripped your fingers?",
+  "link": "/tongue-twisters/"
+ },
+ {
+  "day": "2027-09-08",
+  "theme": "text",
+  "title": "Text of the day: The War of the Worlds, by H. G. Wells. Does its first line make you want the second?",
+  "body": "Today's text is The War of the Worlds, by H. G. Wells (1898). It begins:\n\n> No one would have believed in the last years of the nineteenth century that this world was being watched keenly and closely by intelligences greater than man’s and yet as mortal as his own…\n\nEarly science fiction mixes plain storytelling with long scientific words, so it works both your speed and your accuracy.\n\nIt is in 27 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/war-of-the-worlds/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/war-of-the-worlds/"
+ },
+ {
+  "day": "2027-09-09",
+  "theme": "know",
+  "title": "Did you know? The Latin word for the Sun is “sol,” which gives English the word “solar.”",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NASA.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDid that surprise you?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-09-10",
+  "theme": "new",
+  "title": "Words that change how they look",
+  "body": "Release 111 added modifiers that change how a word looks: Letters in reverse, Shuffled letters and Missing letters. You still type the word as it is spelled.\n\nEvery other word hidden and Blurred words ahead keep the words to come out of sight until you reach them.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich one is hardest for you?",
+  "link": "/settings/typing-test/#modifiers"
+ },
+ {
+  "day": "2027-09-11",
+  "theme": "thread",
+  "title": "The happiest moment you have had typing",
+  "body": "A personal best, a book finished, a lesson passed after many tries.\n\nTell me about one.\n\nhttps://guerillatype.com/stats/\n\nWhat was yours?",
+  "link": "/stats/"
+ },
+ {
+  "day": "2027-09-12",
+  "theme": "poll",
+  "title": "Poll: What brings you back to practice?",
+  "body": "We all need a reason to come back tomorrow.\n\n- A daily goal\n- Challenges\n- The games\n- A book I am typing\n\nhttps://guerillatype.com/challenges/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-09-13",
+  "theme": "challenge",
+  "title": "Can you type 100 numbers at 45 wpm?",
+  "body": "This week's challenge: 100 numbers, at 45 wpm and 96% accuracy.\n\nMarks, digits and capitals take you off the home row and back. Keep your hands anchored and reach, rather than lift.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=100&challenge=mk-numbers-100-45\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=words&words=100&challenge=mk-numbers-100-45"
+ },
+ {
+  "day": "2027-09-14",
+  "theme": "tip",
+  "title": "Short lines to steady you",
+  "body": "Self-talk holds short lines to say to yourself when you need steadying or courage, from writers published in 1930 or earlier, Marcus Aurelius and Ralph Waldo Emerson among them.\n\nSearch by words, writer or theme, and type any of them.\n\nhttps://guerillatype.com/self-talk/\n\nDo you have a line you come back to?",
+  "link": "/self-talk/"
+ },
+ {
+  "day": "2027-09-15",
+  "theme": "text",
+  "title": "Text of the day: King Solomon’s Mines, by H. Rider Haggard. Does its first line make you want the second?",
+  "body": "Today's text is King Solomon’s Mines, by H. Rider Haggard (1885). It begins:\n\n> It is a curious thing that at my age…\n\nAn adventure moves fast, so it is easy to type one more page than you meant to.\n\nIt is in 20 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/king-solomons-mines/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/king-solomons-mines/"
+ },
+ {
+  "day": "2027-09-16",
+  "theme": "know",
+  "title": "Did you know? Pollination is the moving of pollen from the anther of a flower to the stigma, the part that receives it.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from USDA Forest Service.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nWhat would you have guessed?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-09-17",
+  "theme": "new",
+  "title": "More modes, and old proverbs",
+  "body": "Release 114 brought the More modes page: short runs with a twist, each with a best of its own.\n\nThe first was Proverbs: type one of the old English proverbs gathered in 1880, then see the word it was filed under.\n\nhttps://guerillatype.com/modes/\n\nWhat is your favorite proverb?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-09-18",
+  "theme": "thread",
+  "title": "Do you type poems differently from prose?",
+  "body": "Poems keep their lines and their rhythm when you type them. Some people find them slower, some faster.\n\nTry one from Poetry and tell me how it went.\n\nhttps://guerillatype.com/poetry/\n\nSlower or faster for you?",
+  "link": "/poetry/"
+ },
+ {
+  "day": "2027-09-19",
+  "theme": "poll",
+  "title": "Poll: Plays or poems?",
+  "body": "Both are in the library, and they type very differently.\n\n- Plays\n- Poems\n- Both\n- Neither, give me prose\n\nhttps://guerillatype.com/plays/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/plays/"
+ },
+ {
+  "day": "2027-09-20",
+  "theme": "challenge",
+  "title": "Can you type 250 words at 98% accuracy?",
+  "body": "This week's challenge: Type 250 words at 98% accuracy or better, at 40 wpm or faster.\n\nSlow down until the mistakes stop, then build back up. A wrong key costs more than the time it takes to fix.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=250&challenge=ac-250-98-40\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=250&challenge=ac-250-98-40"
+ },
+ {
+  "day": "2027-09-21",
+  "theme": "tip",
+  "title": "Type a Wikipedia article",
+  "body": "The Wikipedia page reads and types any article from English Wikipedia: search for one, open today's featured article, or pick one at random. Your place in each is kept.\n\nPick a subject you want to read about, and you learn something while you practice.\n\nhttps://guerillatype.com/wikipedia/\n\nWhich article would you type first?",
+  "link": "/wikipedia/"
+ },
+ {
+  "day": "2027-09-22",
+  "theme": "text",
+  "title": "Text of the day: Kidnapped, by Robert Louis Stevenson. Does its first line make you want the second?",
+  "body": "Today's text is Kidnapped, by Robert Louis Stevenson (1886). It begins:\n\n> I will begin the story of my adventures with a certain morning early in the month of June, the year of grace 1751, when I took the key for the last time out of the door of my father’s house.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 30 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/kidnapped/\n\nWhat is the best first line you know?",
+  "link": "/library/kidnapped/"
+ },
+ {
+  "day": "2027-09-23",
+  "theme": "know",
+  "title": "Did you know? The world has one global ocean, divided into named regions: the Pacific, Atlantic, Indian, Arctic and Southern Oceans.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NOAA National Ocean Service.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDo you know a better one?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-09-24",
+  "theme": "new",
+  "title": "Riddles: type the answer",
+  "body": "Release 115 added Riddles to More modes. Read an old riddle and type its answer, which stays hidden until you type it.\n\nThen you see the riddle in full, with its answer as the book prints it.\n\nhttps://guerillatype.com/modes/\n\nHow many did you get without a guess?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-09-25",
+  "theme": "thread",
+  "title": "Do you use a daily goal?",
+  "body": "A daily goal can be minutes of typing, words typed or runs finished. Some find it helps, some find it nags.\n\nTell me whether you use one.\n\nhttps://guerillatype.com/settings/after-a-run/\n\nWhat goal, and does it help?",
+  "link": "/settings/after-a-run/"
+ },
+ {
+  "day": "2027-09-26",
+  "theme": "poll",
+  "title": "Poll: Which of today's picks do you try first?",
+  "body": "The home page has a book, a passage, a fact and a speech each day.\n\n- The book\n- The passage\n- The fact\n- The speech\n\nhttps://guerillatype.com/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/"
+ },
+ {
+  "day": "2027-09-27",
+  "theme": "challenge",
+  "title": "Can you type HTML at 35 wpm?",
+  "body": "This week's challenge: 50 tokens of HTML at 35 wpm and 95% accuracy.\n\nCode is full of symbols, and the little fingers do most of that work. Accuracy matters more than speed here.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=50&challenge=cd-code-html-35\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=words&words=50&challenge=cd-code-html-35"
+ },
+ {
+  "day": "2027-09-28",
+  "theme": "tip",
+  "title": "Poems keep their lines when you type them",
+  "body": "Poetry holds public-domain poems, from short lyrics to all of Shakespeare's sonnets. Verse keeps its lines and their capitals as you type.\n\nA poem has a rhythm of its own, and typing it is a different feel from prose.\n\nhttps://guerillatype.com/poetry/\n\nWhich poem would you choose to type?",
+  "link": "/poetry/"
+ },
+ {
+  "day": "2027-09-29",
+  "theme": "text",
+  "title": "Text of the day: The Woman in White, by Wilkie Collins. Does its first line make you want the second?",
+  "body": "Today's text is The Woman in White, by Wilkie Collins (1859). It begins:\n\n> This is the story of what a woman’s patience can endure, and what a Man’s resolution can achieve.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 62 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/woman-in-white/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/woman-in-white/"
+ },
+ {
+  "day": "2027-09-30",
+  "theme": "know",
+  "title": "Did you know? Venus takes about 243 Earth days to turn once on its axis, which is longer than its year of about 225 days.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NASA Goddard Space Flight Center.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDoes that match how it feels under your fingers?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-10-01",
+  "theme": "new",
+  "title": "Numbers and dates, in words",
+  "body": "Release 116 added Numbers and dates to More modes: five numbers, years or dates in figures, which you type in words, as American English says them.\n\nThe guide sets out the rule, from \"nineteen oh five\" to \"March third, nineteen twelve\".\n\nhttps://guerillatype.com/modes/\n\nDo you say years the way the rule does?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-10-02",
+  "theme": "thread",
+  "title": "October results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-10-03",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-10-04",
+  "theme": "challenge",
+  "title": "Can you type a short quote at 70 wpm?",
+  "body": "This week's challenge: A short quote, picked at random, at 70 wpm and 96% accuracy.\n\nReal text has capitals, commas and quotation marks. Read the whole line before you start it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=quote&challenge=tx-quote-short-70\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=quote&challenge=tx-quote-short-70"
+ },
+ {
+  "day": "2027-10-05",
+  "theme": "tip",
+  "title": "Type the speeches that changed things",
+  "body": "Speeches holds famous speeches from every age, typed a page at a time: inaugural addresses, orations, sermons and speeches from the dock. Your place in each is kept.\n\nA speech is written to be heard, so its sentences have a rhythm that carries you along.\n\nhttps://guerillatype.com/speeches/\n\nWhich speech would you most like to type?",
+  "link": "/speeches/"
+ },
+ {
+  "day": "2027-10-06",
+  "theme": "text",
+  "title": "Text of the day: My Ántonia, by Willa Cather. Does its first line make you want the second?",
+  "body": "Today's text is My Ántonia, by Willa Cather (1918). It begins:\n\n> I first heard of Ántonia on what seemed to me an interminable journey across the great midland plain of North America.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 45 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/my-antonia/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/my-antonia/"
+ },
+ {
+  "day": "2027-10-07",
+  "theme": "know",
+  "title": "Did you know? Blue whales live in every ocean except the Arctic.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NOAA.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDid that surprise you?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-10-08",
+  "theme": "new",
+  "title": "Morse code, by sight or by ear",
+  "body": "Release 117 added Morse code to More modes: read five common words or eight letters in Morse code, hear them as tones, or both, and type their letters.\n\nThe tones run from 5 to 20 words a minute.\n\nhttps://guerillatype.com/modes/\n\nHas anyone here learned Morse code?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-10-09",
+  "theme": "thread",
+  "title": "What do you type all day for work?",
+  "body": "Email, code, reports, chat, transcription. The kind of typing you do all day shapes what you should practice.\n\nTell me what yours is.\n\nhttps://guerillatype.com/texts/\n\nDoes practice here help you at work?",
+  "link": "/texts/"
+ },
+ {
+  "day": "2027-10-10",
+  "theme": "poll",
+  "title": "Poll: How hard are the Monday challenges?",
+  "body": "I want them to be a stretch, not a wall.\n\n- Too easy\n- About right\n- Too hard\n- I have not tried one\n\nhttps://guerillatype.com/challenges/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-10-11",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of Latin 1k at 30 wpm?",
+  "body": "This week's challenge: 60 seconds of Latin 1k at 30 wpm and 95% accuracy.\n\nA new language changes the letter pairs your fingers expect. Go slowly for the first run and let your hands learn them.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-la-1k-30\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-la-1k-30"
+ },
+ {
+  "day": "2027-10-12",
+  "theme": "tip",
+  "title": "Idioms and parables: short texts with a story",
+  "body": "Idioms holds common English idioms, each with its meaning. Parables holds public-domain parables and short fables.\n\nEach is short enough for one run, and each has a page of its own.\n\nhttps://guerillatype.com/idioms/\n\nWhat is your favorite saying?",
+  "link": "/idioms/"
+ },
+ {
+  "day": "2027-10-13",
+  "theme": "text",
+  "title": "Text of the day: The Legend of Sleepy Hollow, by Washington Irving. Does its first line make you want the second?",
+  "body": "Today's text is The Legend of Sleepy Hollow, by Washington Irving (1820). It begins:\n\n> In the bosom of one of those spacious coves which indent the eastern shore of the Hudson, at that broad expansion of the river denominated by the ancient Dutch navigators the Tappan Zee…\n\nA tale this old reads like something told aloud, with a rhythm that carries you.\n\nIt is in 1 chapter, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/legend-sleepy-hollow/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/legend-sleepy-hollow/"
+ },
+ {
+  "day": "2027-10-14",
+  "theme": "know",
+  "title": "Did you know? Bones are living tissue: they need a blood supply, use oxygen and change shape in response to stress.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from National Cancer Institute, U.S. National Institutes of Health.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nWhat would you have guessed?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-10-15",
+  "theme": "new",
+  "title": "Fill in the blank",
+  "body": "Release 118 added Fill in the blank to More modes: a sentence from the quotes with one word missing. Type the whole sentence, the missing word with it.\n\nIt is part memory, part reading, and part typing.\n\nhttps://guerillatype.com/modes/\n\nHow often do you get the word right?",
+  "link": "/modes/"
+ },
+ {
+  "day": "2027-10-16",
+  "theme": "thread",
+  "title": "Which book should everyone type once?",
+  "body": "The library has hundreds of public-domain books. If you could hand one to every typist here, which would it be?\n\nSay why.\n\nhttps://guerillatype.com/library/\n\nWhich one, and why?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-10-17",
+  "theme": "poll",
+  "title": "Poll: What should next month's Monday challenges focus on?",
+  "body": "I will read the results and choose with them.\n\n- Speed\n- Accuracy\n- Endurance\n- Code and symbols\n\nhttps://guerillatype.com/challenges/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-10-18",
+  "theme": "challenge",
+  "title": "No Backspace for 200 words: can you stay at 95%?",
+  "body": "This week's challenge: Type 200 words without Backspace, at 95% accuracy and 50 wpm or faster.\n\nThere is no Backspace in this one, so a wrong key stays wrong. Look at each word before you type it.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=200&challenge=nf-200-95-50\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=200&challenge=nf-200-95-50"
+ },
+ {
+  "day": "2027-10-19",
+  "theme": "tip",
+  "title": "Songs to type",
+  "body": "Songs holds folk songs, ballads, sea shanties and more, all published before 1931. Read one or type its words.\n\nIf you know the tune, it is hard not to hear it as you go.\n\nhttps://guerillatype.com/songs/\n\nIs there a song you would type to the end?",
+  "link": "/songs/"
+ },
+ {
+  "day": "2027-10-20",
+  "theme": "text",
+  "title": "Text of the day: Frankenstein, by Mary Shelley. Does its first line make you want the second?",
+  "body": "Today's text is Frankenstein, by Mary Shelley (1818). It begins:\n\n> You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.\n\nEarly science fiction mixes plain storytelling with long scientific words, so it works both your speed and your accuracy.\n\nIt is in 29 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/frankenstein/\n\nWhat is the best first line you know?",
+  "link": "/library/frankenstein/"
+ },
+ {
+  "day": "2027-10-21",
+  "theme": "know",
+  "title": "Did you know? The plate that carries North America moves about as fast as your fingernails grow.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NASA.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDo you know a better one?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-10-22",
+  "theme": "new",
+  "title": "Play: every game in one place",
+  "body": "Release 119 gave the games a tab of their own, Play, in the bar and in the header.\n\nEach section's menu now fits one phone screen, and nothing is more than three presses from the bar.\n\nhttps://guerillatype.com/games/\n\nWhich game do you open first?",
+  "link": "/games/"
+ },
+ {
+  "day": "2027-10-23",
+  "theme": "thread",
+  "title": "Accuracy above 98%: how do you get there?",
+  "body": "Getting from 95% to 98% is harder than getting from 90% to 95%.\n\nIf you type at 98% or better, tell the rest of us how.\n\nhttps://guerillatype.com/challenges/\n\nWhat changed when your accuracy went up?",
+  "link": "/challenges/"
+ },
+ {
+  "day": "2027-10-24",
+  "theme": "poll",
+  "title": "Poll: Which speed unit do you use?",
+  "body": "Settings can show your speed in words or characters, per minute or per second.\n\n- wpm\n- cpm\n- wps or cps\n- I did not know I could change it\n\nhttps://guerillatype.com/settings/while-you-type/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-10-25",
+  "theme": "challenge",
+  "title": "How even is your speed? This week's challenge asks for 90% consistency",
+  "body": "This week's challenge: Type for 1 minute at 50 wpm or faster with 90% consistency: an even speed, word by word.\n\nConsistency is how even your speed is, word by word. Aim for a steady beat, not bursts and pauses.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=cs-60-90-50\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=time&duration=60&challenge=cs-60-90-50"
+ },
+ {
+  "day": "2027-10-26",
+  "theme": "tip",
+  "title": "Choose how strict a test is",
+  "body": "The rules for a test are one of five words: standard, assisted, strict, expert or master. Press Rules in a test's Options to change them.\n\nAn assist, such as forgive errors, makes a test assisted. Expert and master raise the bar on mistakes.\n\nhttps://guerillatype.com/guide/all/#rule-levels\n\nWhich rules do you type under?",
+  "link": "/guide/all/#rule-levels"
+ },
+ {
+  "day": "2027-10-27",
+  "theme": "text",
+  "title": "Text of the day: The Turn of the Screw, by Henry James. Does its first line make you want the second?",
+  "body": "Today's text is The Turn of the Screw, by Henry James (1898). It begins:\n\n> The story had held us, round the fire, sufficiently breathless, but except the obvious remark that it was gruesome, as, on Christmas Eve in an old house, a strange tale should essentially be…\n\nGothic prose is long-breathed and full of commas and semicolons: good practice for punctuation, and a good story in the dark months.\n\nIt is in 25 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/turn-of-the-screw/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/turn-of-the-screw/"
+ },
+ {
+  "day": "2027-10-28",
+  "theme": "know",
+  "title": "Did you know? The Gulf Stream, a warm current in the Atlantic, flows at about 6.4 kilometers per hour on average, and up to about 9 near the surface.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from NOAA National Ocean Service.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDoes that match how it feels under your fingers?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-10-29",
+  "theme": "new",
+  "title": "A tour of the site",
+  "body": "Release 120 brought Take the tour, in the guide and under Learn. Each step is a short card beside what it describes: the test, its results, the lessons, the library, the games, stats and settings.\n\nLeave it at any step, and it picks up where you stopped.\n\nhttps://guerillatype.com/?tour\n\nWhat would you add to the tour?",
+  "link": "/?tour"
+ },
+ {
+  "day": "2027-10-30",
+  "theme": "thread",
+  "title": "Do you race the pace cursor?",
+  "body": "The pace cursor moves at a speed you set, or at your average, or your best.\n\nTell me whether racing it makes you faster, or just anxious.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhich pace do you race?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-10-31",
+  "theme": "poll",
+  "title": "Poll: Which ghost story would you type tonight?",
+  "body": "For Halloween, four from the library.\n\n- Dracula\n- Frankenstein\n- The Turn of the Screw\n- The Legend of Sleepy Hollow\n\nhttps://guerillatype.com/library/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-11-01",
+  "theme": "challenge",
+  "title": "Can you keep up 50 wpm for 20 minutes?",
+  "body": "This week's challenge: Type for 20 minutes and hold 50 wpm at 96% accuracy.\n\nSit back, drop your shoulders, and choose a pace you could keep all day. The last minute is where it is won.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=1200&challenge=nd-20-50\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=1200&challenge=nd-20-50"
+ },
+ {
+  "day": "2027-11-02",
+  "theme": "tip",
+  "title": "Accuracy first, then speed",
+  "body": "The guide's advice for anyone new to touch typing is to get accurate before you get fast. A mistake costs the time to fix it, and the habit of making it.\n\nAccuracy on the results card is the share of keys you typed right the first time.\n\nhttps://guerillatype.com/guide/all/#accuracy-before-speed\n\nDid you learn accuracy first, or speed first?",
+  "link": "/guide/all/#accuracy-before-speed"
+ },
+ {
+  "day": "2027-11-03",
+  "theme": "text",
+  "title": "Text of the day: Mrs. Dalloway, by Virginia Woolf. Does its first line make you want the second?",
+  "body": "Today's text is Mrs. Dalloway, by Virginia Woolf (1925). It begins:\n\n> Mrs. Dalloway said she would buy the flowers herself.\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 1 chapter, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/mrs-dalloway/\n\nWhich opening line would you rather type: this one, or one you love?",
+  "link": "/library/mrs-dalloway/"
+ },
+ {
+  "day": "2027-11-04",
+  "theme": "know",
+  "title": "Did you know? The candela, the unit of how bright light looks, is defined using the shade of green light that the human eye sees most easily.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from National Institute of Standards and Technology.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDid that surprise you?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-11-05",
+  "theme": "new",
+  "title": "Typing Golf: as few strokes as you can",
+  "body": "Release 123 brought Typing Golf. A round is nine holes, each a proverb or a quote. A hole's par is its number of characters, and every Backspace is a stroke over par.\n\nThere is no clock. A scorecard ends the round.\n\nhttps://guerillatype.com/practice/typing-golf/\n\nWhat was your score for nine holes?",
+  "link": "/practice/typing-golf/"
+ },
+ {
+  "day": "2027-11-06",
+  "theme": "thread",
+  "title": "November results thread: what is your best 60 seconds?",
+  "body": "Once a month, a thread for everyone's numbers. Type a 60-second test on English 1k and post your speed and accuracy, whatever they are.\n\nBeginners are as welcome as anyone. Next month, come back and post again, and we can all see how far each of us came.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60\n\nWhat did you get, and what are you working on this month?",
+  "link": "/practice/?mode=time&duration=60"
+ },
+ {
+  "day": "2027-11-07",
+  "theme": "hour",
+  "title": "The weekly hour is today. Will you type it?",
+  "body": "Every Sunday from 16:00 to 17:00 UTC, everyone types the same 60 seconds of text, and the results appear when the hour closes. The page shows it in your own time.\n\nAnyone can type the hour's text. With an account, you have one ranked run each hour, and the board shows the top ten once 10 or more have typed it.\n\nhttps://guerillatype.com/weekly-hour/\n\nWhat speed are you aiming for today?",
+  "link": "/weekly-hour/",
+  "accounts": true
+ },
+ {
+  "day": "2027-11-08",
+  "theme": "challenge",
+  "title": "Can you type 1 minute of English advanced vocabulary at 45 wpm?",
+  "body": "This week's challenge: 60 seconds of English advanced vocabulary at 45 wpm and 95% accuracy.\n\nWords you seldom type break your habits. Look at each one before your fingers start, and let accuracy lead.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=lg-en-advanced-45\n\nPost your speed and accuracy below. Did you clear it, and how many tries did it take?",
+  "link": "/practice/?mode=time&duration=60&challenge=lg-en-advanced-45"
+ },
+ {
+  "day": "2027-11-09",
+  "theme": "tip",
+  "title": "How you sit changes how you type",
+  "body": "The guide's part on posture and the keyboard covers how to sit, where your wrists go, and how to rest your hands on the home row.\n\nSmall changes there can do more than another hundred runs.\n\nhttps://guerillatype.com/guide/all/#posture-and-the-keyboard\n\nWhat changed your typing more: practice or your setup?",
+  "link": "/guide/all/#posture-and-the-keyboard"
+ },
+ {
+  "day": "2027-11-10",
+  "theme": "text",
+  "title": "Text of the day: A Room With a View, by E. M. Forster. Does its first line make you want the second?",
+  "body": "Today's text is A Room With a View, by E. M. Forster (1908). It begins:\n\n> “The Signora had no business to do it,” said Miss Bartlett…\n\nA novel gives you real sentences, with commas, quotation marks and capitals where a reader expects them, and a story to pull you on to the next page.\n\nIt is in 20 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/a-room-with-a-view/\n\nHave you read it? Would you type it to the end?",
+  "link": "/library/a-room-with-a-view/"
+ },
+ {
+  "day": "2027-11-11",
+  "theme": "know",
+  "title": "Did you know? The chemical symbol for sodium is Na, and for potassium it is K.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from National Center for Biotechnology Information, U.S. National Library of Medicine.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nWhat would you have guessed?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-11-12",
+  "theme": "new",
+  "title": "Many more achievements",
+  "body": "Release 124 added many more achievements: for each game and its modes, More modes, dictation, languages and layouts, each stage of the course, and endurance runs.\n\nThere are achievements for the days and hours you practice, and for coming back after time away. Stats lists them all.\n\nhttps://guerillatype.com/stats/#achievements\n\nWhich achievement took you longest?",
+  "link": "/stats/#achievements"
+ },
+ {
+  "day": "2027-11-13",
+  "theme": "thread",
+  "title": "Which stretch helps your hands?",
+  "body": "Take a break, from the break reminder, shows five stretches. Some of you will know others.\n\nShare the one that helps you most.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nWhat do you do between runs?",
+  "link": "/settings/while-you-type/"
+ },
+ {
+  "day": "2027-11-14",
+  "theme": "poll",
+  "title": "Poll: How do you feel after a bad run?",
+  "body": "It happens to everyone.\n\n- Restart at once\n- Take a break\n- Keep going and forget it\n- Close the tab\n\nhttps://guerillatype.com/practice/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-11-15",
+  "theme": "challenge",
+  "title": "The cursor stops at every mistake. Can you still reach 60 wpm?",
+  "body": "This week's challenge: The cursor stops at every wrong key until it is right. 100 words at 60 wpm and 96%.\n\nEvery mistake holds you up, so the fastest way through is to make fewer of them.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=100&challenge=so-100-60\n\nWhat did you get, and what was the hardest part?",
+  "link": "/practice/?mode=words&words=100&challenge=so-100-60"
+ },
+ {
+  "day": "2027-11-16",
+  "theme": "tip",
+  "title": "Highlight a passage and keep a note",
+  "body": "In the reader you can highlight a passage and write a note on it. Highlights and notes, under You, lists them all, grouped by text, with search and export.\n\nTyping a book becomes reading it, with a pen in your hand.\n\nhttps://guerillatype.com/highlights/\n\nDo you take notes as you read?",
+  "link": "/highlights/"
+ },
+ {
+  "day": "2027-11-17",
+  "theme": "text",
+  "title": "Text of the day: The Railway Children, by E. Nesbit. Does its first line make you want the second?",
+  "body": "Today's text is The Railway Children, by E. Nesbit (1906). It begins:\n\n> They were not railway children to begin with.\n\nA children's book uses short, clear sentences, so it is good for finding an even pace.\n\nIt is in 14 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/railway-children/\n\nWhat is the best first line you know?",
+  "link": "/library/railway-children/"
+ },
+ {
+  "day": "2027-11-18",
+  "theme": "know",
+  "title": "Did you know? Pi is sometimes called Archimedes’ constant, after the Greek mathematician who worked out an early estimate of it.",
+  "body": "That is one of the facts on the Facts page, where each one is checked against its source. This one comes from Wolfram MathWorld.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDo you know a better one?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-11-19",
+  "theme": "new",
+  "title": "Every menu link two presses away",
+  "body": "Since release 125, every link in a menu is two presses from the bar: the tab, then the link.\n\nOn a phone, a section's page lists all of its links under their groups, as buttons of one size, and each page fits on one screen.\n\nhttps://guerillatype.com/menu/practice/\n\nWhich menu link do you use most?",
+  "link": "/menu/practice/"
+ },
+ {
+  "day": "2027-11-20",
+  "theme": "thread",
+  "title": "What made you want to type faster?",
+  "body": "A job, a game, school, writing, or just curiosity.\n\nTell me what started it for you.\n\nhttps://guerillatype.com/practice/\n\nWhat keeps you at it?",
+  "link": "/practice/"
+ },
+ {
+  "day": "2027-11-21",
+  "theme": "poll",
+  "title": "Poll: Which do you want more of in the library?",
+  "body": "I add texts as I find good public-domain editions.\n\n- Novels\n- Short stories\n- Poems\n- Speeches and essays\n\nhttps://guerillatype.com/library/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/library/"
+ },
+ {
+  "day": "2027-11-22",
+  "theme": "challenge",
+  "title": "This week's challenge is Code marathon. Can you clear it?",
+  "body": "This week's challenge: 200 tokens of JavaScript. Symbols matter.\n\nThis one is its own kind of test. Read the setup once before you start.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=words&words=200&challenge=code-marathon\n\nCleared it, or close? What got in the way?",
+  "link": "/practice/?mode=words&words=200&challenge=code-marathon"
+ },
+ {
+  "day": "2027-11-23",
+  "theme": "tip",
+  "title": "Nursery rhymes and nonsense verse",
+  "body": "Rhymes holds nursery rhymes, limericks, nonsense verse and counting-out rhymes, all printed before 1931. Read one or type its words.\n\nThey are short and quick, good for a warm-up.\n\nhttps://guerillatype.com/rhymes/\n\nWhich rhyme from your childhood do you still know by heart?",
+  "link": "/rhymes/"
+ },
+ {
+  "day": "2027-11-24",
+  "theme": "text",
+  "title": "Text of the day: The Hound of the Baskervilles, by Arthur Conan Doyle. Does its first line make you want the second?",
+  "body": "Today's text is The Hound of the Baskervilles, by Arthur Conan Doyle (1902). It begins:\n\n> Mr. Sherlock Holmes, who was usually very late in the mornings, save upon those not infrequent occasions when he was up all night, was seated at the breakfast table.\n\nA mystery keeps you reading, and wanting the next paragraph is the best reason to keep typing.\n\nIt is in 15 chapters, and the library keeps your place paragraph by paragraph, so you can type it a little at a time.\n\nhttps://guerillatype.com/library/hound-of-the-baskervilles/\n\nHave you typed a whole book here? Which one?",
+  "link": "/library/hound-of-the-baskervilles/"
+ },
+ {
+  "day": "2027-11-25",
+  "theme": "know",
+  "title": "Did you know? The word “googol” was made up in 1938 by Milton Sirotta, the 9-year-old nephew of the mathematician Edward Kasner.",
+  "body": "Happy Thanksgiving to everyone in the US.\n\nThat is one of the facts on the Facts page, where each one is checked against its source. This one comes from Wolfram MathWorld.\n\nEach fact is short enough for one run, so the page is practice and a little reading at once.\n\nhttps://guerillatype.com/facts/\n\nDoes that match how it feels under your fingers?",
+  "link": "/facts/"
+ },
+ {
+  "day": "2027-11-26",
+  "theme": "new",
+  "title": "Skyline Guard: keep the words off the cities",
+  "body": "Release 127 brought Skyline Guard. Words fall toward six cities along the ground. Type one and a missile rises from the launcher and bursts it in the sky.\n\nA word that lands knocks down the city under it. Classic lasts until every city is down, and Sprint lasts two minutes.\n\nhttps://guerillatype.com/practice/skyline-guard/\n\nWhich wave did you reach?",
+  "link": "/practice/skyline-guard/"
+ },
+ {
+  "day": "2027-11-27",
+  "theme": "thread",
+  "title": "Ask anything about the site",
+  "body": "If you have a question about how something works, ask it here. I will answer what I can, and the guide answers most of the rest.\n\nNo question is too small.\n\nhttps://guerillatype.com/guide/\n\nWhat do you want to know?",
+  "link": "/guide/"
+ },
+ {
+  "day": "2027-11-28",
+  "theme": "poll",
+  "title": "Poll: Do you type the daily text?",
+  "body": "The daily text on the Today page is the same 50 words for everyone.\n\n- Every day\n- Some days\n- Never\n- I did not know about it\n\nhttps://guerillatype.com/today/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "link": "/today/"
+ },
+ {
+  "day": "2027-11-29",
+  "theme": "challenge",
+  "title": "Can you hold 100 wpm for 1 minute?",
+  "body": "This week's challenge: Type for 1 minute at 100 wpm or faster, with 95% accuracy.\n\nSpeed comes from rhythm more than effort. Read a word or two ahead of the cursor, and let your fingers follow your eyes.\n\nAssists are off for a challenge run, and a run typed with modifiers does not clear it, so it is you and the keys.\n\nhttps://guerillatype.com/practice/?mode=time&duration=60&challenge=sp-60-100\n\nPost your best try below. What would you change for the next one?",
+  "link": "/practice/?mode=time&duration=60&challenge=sp-60-100"
+ },
+ {
+  "day": "2027-11-30",
+  "theme": "tip",
+  "title": "Warnings for Caps Lock and the clock",
+  "body": "Caps Lock warning, in Settings under While you type, tells you when Caps Lock is on before it spoils a run.\n\nTime warning, under Sound, plays a soft double tick 5, 10 or 15 seconds before a timed test ends.\n\nhttps://guerillatype.com/settings/while-you-type/\n\nHas Caps Lock ever ruined a good run for you?",
+  "link": "/settings/while-you-type/"
+ }
+]

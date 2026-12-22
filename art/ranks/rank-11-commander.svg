@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>Commander</title>
+  <!-- GuerillaType rank 11 of 12, levels 26 to 31. Ink and paper follow the theme
+       (--ink, --paper); brass #A27A0C is the one fixed color. 24 box; reads at 16 and 48 px. -->
+  <style>
+    svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
+    .ink { fill: var(--ink-c); }
+    .ink-line { fill: none; stroke: var(--ink-c); stroke-width: 1.6; stroke-linecap: round; }
+    .paper { fill: var(--paper-c); }
+    .patch { fill: var(--paper-c); stroke: var(--ink-c); stroke-width: 2.2; stroke-linejoin: round; }
+    .halo { fill: none; stroke: var(--paper-c); stroke-width: 5.6; stroke-linejoin: round; }
+    .brass { fill: #A27A0C; }
+  </style>
+  <path class="brass" d="M6.1,6.8 L7.8,10.25 L11.62,10.81 L8.86,13.5 L9.51,17.29 L6.1,15.5 L2.69,17.29 L3.34,13.5 L0.58,10.81 L4.4,10.25 Z"/><path class="brass" d="M17.9,6.8 L19.6,10.25 L23.42,10.81 L20.66,13.5 L21.31,17.29 L17.9,15.5 L14.49,17.29 L15.14,13.5 L12.38,10.81 L16.2,10.25 Z"/>
+</svg>

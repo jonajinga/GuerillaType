@@ -1,0 +1,104 @@
+/* Theme background lives on <html> so the browser fills the gap
+   between pages with the paper colour: no white flash. */
+html{font-size:100%;-webkit-text-size-adjust:100%;background:var(--bg-0);color:var(--fg-0)}
+body{
+  display:flex;flex-direction:column;min-height:100svh;
+  font-family:var(--font-body);font-size:var(--fs-400);line-height:1.7;
+  color:var(--fg-0);background:var(--bg-0);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+}
+/* Single-colour rule: the page reads as one continuous paper. Nothing
+   between <body> and the content paints a different shade; components
+   that need their own surface (drawers, modals, tooltips, key caps)
+   are not page-level wrappers and keep theirs. */
+main,section,article,.site-main,.site-footer{background:transparent}
+
+/* A link to #something must not land the target under the sticky
+   header. main.js measures the header into --header-h; the fallback
+   covers the moment before it runs. Headings with their own
+   scroll-margin (prose, articles, posts) are more specific and keep it. */
+:target{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
+
+/* Icons are Lucide, placed by the inlineSvg shortcode: stroke in the
+   color of the text around them, never shrunk by a flex row. */
+/* Release 204 (the owner, November 28, 2026): every Lucide icon is drawn at stroke 1.75, whatever its file says. */
+.icon{flex-shrink:0;stroke:currentColor;stroke-width:1.75}
+
+/* Inter carries the UI chrome: anything you press, type into, or read
+   as a label. Prose stays in the serif. */
+button,input,select,textarea,label,.btn,.badge,.chip,nav,.eyebrow{font-family:var(--font-sans)}
+button,input,select,textarea{font-size:var(--fs-300)}
+
+a{color:var(--fg-0);text-decoration-thickness:1px;text-underline-offset:3px;transition:color var(--t-fast) var(--ease)}
+a:hover{color:var(--accent-deep)}
+
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--fg-0);color:var(--bg-0);padding:.75rem 1.25rem;z-index:var(--z-skip);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
+.skip-link:focus{left:1rem;top:1rem;outline:2px solid var(--focus);outline-offset:2px}
+hr{border:0;border-top:1px solid var(--rule);margin:var(--space-7) 0}
+
+/* Selection: blue in light (matches the focus ring), a cream wash in
+   dark so body text never turns invisible under a highlight. */
+::selection{background:var(--focus);color:#fff;text-shadow:none}
+[data-theme="dark"] ::selection{background:rgba(238,232,216,.85);color:#12110E}
+
+/* Universal focus-visible — a 2px blue ring with offset. Blue is the
+   one chromatic colour in the UI, so it cannot be mistaken for a
+   hover state on a monochrome page. */
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:0}
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:none}
+
+/* Reduced motion (and the Motion switch) is handled in reset.css. */
+
+/* Universal touch-target floor — overridable via data-touch="compact". */
+button, a.btn, [role="button"], summary{min-height:44px}
+button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
+
+/* iOS auto-zoom guard: any focused control below 16 px zooms the page. */
+@media (max-width:767.98px),
+       (hover:none) and (pointer:coarse){
+  input, select, textarea{font-size:16px !important}
+}
+
+.muted{color:var(--fg-2)}
+.center{text-align:center}
+.visually-hidden,.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* PWA install chip -- pinned bottom-right, dismissable. Hidden by
+   default; the pwa.js module sets data-show="true" when the browser
+   fires beforeinstallprompt and the user hasn't already dismissed. */
+.pwa-chip{
+  position:fixed;right:var(--space-4);bottom:var(--space-4);
+  max-width:min(380px, 92vw);
+  display:flex;align-items:center;gap:.6rem;
+  padding:.7rem .85rem;background:var(--bg-0);
+  border:1px solid var(--rule);border-radius:0;
+  box-shadow:var(--shadow-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);z-index:calc(var(--z-popover) + 5);
+  opacity:0;transform:translateY(8px);
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+}
+.pwa-chip[data-show="true"]{opacity:1;transform:none}
+.pwa-chip__copy{flex:1;line-height:1.4}
+.pwa-chip__close{
+  /* A 44 px target that takes the room of the 28 px it was. */
+  width:44px;height:44px;margin:-8px;line-height:1;font-size:1.2rem;
+  background:transparent;border:0;border-radius:var(--radius);color:var(--fg-2);cursor:pointer;
+}
+.pwa-chip__close:hover{color:var(--fg-0);background:var(--bg-2)}
+sup{font-size:max(.55em, var(--fs-100));vertical-align:super;line-height:0;font-weight:inherit;display:inline;position:relative;top:-.3em}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+:root{--shadow-1:0 1px 2px rgba(0,0,0,.06);--shadow-2:0 10px 30px rgba(0,0,0,.10)}
+
+
+/* The page change (release 451, plans/motion.md): a soft cross-fade of
+   the whole page in --t-page. The old page and the new one fade on the
+   same curve, so whatever is the same on both, the header and the bottom
+   bar among it, holds still and only what differs is seen to change.
+   Presses go through to the page under the fade. The rule that turns it
+   on is in the page's head (layouts/base.njk), where the Motion switch
+   and the device's setting can take it away. */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--t-page);animation-timing-function:var(--ease)}

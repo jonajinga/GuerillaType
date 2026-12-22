@@ -1,0 +1,91 @@
+---
+layout: layouts/base.njk
+title: "Ranked runs"
+description: "Ranked runs: a card for each run, with what it is, when its board starts again, your best, your place, what the next place takes, and one button to start it."
+pageSlug: ranked
+---
+{#
+  Ranked runs (plans/quiet.md, section 7, answer 3; the owner's "More
+  ranked runs" of 14 November 2026; release 202; the owner's design of
+  December 1, 2026, "Boards, Redesigned", built as drawn in release 508).
+  Compete's one row for the ranked runs opens this page. Built only with
+  accounts (ranked.11tydata.js), and painted by
+  assets/js/pages/ranked-boot.js.
+
+  One paragraph says what a ranked run is. Then a card for each run, in
+  a grid of three on a computer and one under another on a phone: the
+  Daily, the Weekly challenge, 60 seconds, 15 seconds, 50 words, the Text
+  of the year, and Another run, whose choices of the test, its length
+  or, for code, the language, and punctuation and numbers where a ranked
+  run offers it, reach every other run there is. A card says what the
+  run is, how long its board has left, your best run of the period and
+  your place on its board, what the next place takes ("0.84 wpm from
+  11th."), and has two buttons: one starts the run, named for the goal
+  ("Try for 11th", "Get ranked", "Try again" in first place), and one
+  opens its board. The one shared run that needs you today has a heavier
+  border and says so in words. Signed out the first button is Sign in,
+  and one line says a ranked run needs an account.
+
+  A run begins at /practice/?ranked=<board>, at once. The rules of a
+  ranked run are in the guide, behind the information button; the line
+  under the cards says the two that keep a run off a board.
+#}
+{%- macro card(id, name, what, href) -%}
+      <li class="rk-run ranked__run" id="ranked-{{ id }}" data-ranked-row="{{ id }}">
+        <div class="rk-run__head"><h2 class="rk-run__title" id="ranked-{{ id }}-name" data-ranked-name>{{ name }}</h2><p class="rk-run__reset" data-ranked-reset hidden></p></div>
+        <p class="rk-run__what" data-ranked-what>{{ what }}</p>
+        {{- caller() if caller }}
+        <dl class="rk-run__figs">
+          <div><dt>Your best</dt><dd data-ranked-best>None yet</dd></div>
+          <div><dt>Your place</dt><dd data-ranked-place>Not ranked</dd></div>
+        </dl>
+        <p class="rk-run__next" data-ranked-next hidden></p>
+        <div class="rk-run__acts">
+          <a class="btn btn--primary rk-run__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
+          <a class="btn rk-run__board" data-ranked-board href="/leaderboards/?board={{ href }}" aria-describedby="ranked-{{ id }}-name">See the board</a>
+        </div>
+      </li>
+{%- endmacro %}
+<div class="ranked" data-ranked>
+  <header class="page-title ap-title cp-title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading" id="ranked-title">Ranked runs</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/ranked-runs/" aria-label="How ranked runs work">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <div class="cp-stack">
+    <p class="rk-intro">The server picks the text and replays every keystroke, so every place is true. Each card says what the run is, when its board starts again, and where you stand.</p>
+    {#- Signed out, the first button is Sign in, and this line says why. -#}
+    <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
+    <ul class="rk-runs" id="ranked-cards">
+      {{ card("daily", "Daily 50 words", "50 words, the same text for everyone today.", "daily") }}
+      {{ card("weekly", "Weekly challenge", "One passage for the week, the same for everyone.", "weekly") }}
+      {{ card("time-60", "60 seconds", "Fresh words on every run, from the 1,000-word list.", "time-60") }}
+      {{ card("time-15", "15 seconds", "Fresh words on every run, from the 1,000-word list.", "time-15") }}
+      {{ card("words-50", "50 words", "Fresh words on every run, from the 1,000-word list.", "words-50") }}
+      {{ card("year", "Text of the year", "One passage all year. Your best stands until the year ends.", "year") }}
+      {#- Another run: the choice reaches every other run. -#}
+      {% call card("choice", "2 minutes", "Fresh words on every run, from the 1,000-word list.", "time-120") %}
+        <div class="glist rk-choice">
+          <div class="glist__group">
+            <div class="glist__rows">
+              <div class="glist__row"><span class="glist__label">Test</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-test" aria-label="Test"></select></label></div>
+              <div class="glist__row"><span class="glist__label" id="ranked-length-name">Length</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-length" aria-labelledby="ranked-length-name"></select></label></div>
+              <label class="glist__row" id="ranked-pn-row" hidden><span class="glist__label" id="ranked-pn-name">Punctuation and numbers</span><span class="switch"><input type="checkbox" id="ranked-pn" aria-labelledby="ranked-pn-name"><span class="switch__track"></span></span></label>
+            </div>
+          </div>
+        </div>
+        <p class="rk-start__note" id="ranked-lang-note" hidden></p>
+      {% endcall %}
+    </ul>
+    {#- Each card's reset, written before the first paint, so its line
+        has its words and its room at once and nothing moves when the
+        page's script arrives (the same words as lb/reset-text.js; the
+        script writes them again each minute, by the service's clock). -#}
+    <script>(function(){try{var n=Date.now(),D=864e5,day=Math.floor(n/D)*D+D,mon=(Math.floor((n-4*D)/(7*D))+1)*7*D+4*D,yr=Date.UTC(new Date(n).getUTCFullYear()+1,0,1);function t(ms){var m=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return"Resets in "+(d?d+" d "+h+" h":h?h+" h "+m%60+" min":m%60+" min")}var c=document.querySelectorAll("[data-ranked-row]");for(var i=0;i<c.length;i++){var id=c[i].getAttribute("data-ranked-row"),r=c[i].querySelector("[data-ranked-reset]");if(r){r.textContent=t((id==="daily"?day:id==="year"?yr:mon)-n);r.hidden=false}}}catch(e){}})();</script>
+    <p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted. Every other run posts itself. Post my runs to the boards, on Account, turns that off.</p>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/ranked-boot.js?v={{ cssVersion }}"></script>

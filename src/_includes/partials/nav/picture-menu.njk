@@ -1,0 +1,193 @@
+{#- Your picture's menu (release 200; the owner's design of November 28,
+    2026, "Your picture opens what is yours" and "On a phone", approved
+    that day). Your picture, the header's one tool at every width, opens
+    it on every page (partials/nav/header.njk, #section-button-you).
+
+    From the top, since release 367 (plans/menu-overhaul.md): the card
+    of who you are, in both builds (your picture, your codename under
+    your rank or, signed out with accounts, Sign in in its place, your
+    level, and your coins as the coin's drawing and the number: the
+    owner's standing rule of November 28, 2026, "guerillacoin should
+    always use my guerillacoin logo instead of text"); then Search, a
+    button drawn as a field that opens the site search (search.js), as
+    "/" does from any page (shortcuts.js; release 371); then Settings and
+    Sound side by side, each a button that opens a small window of its
+    own (below); then what has arrived, the Field Post (with accounts,
+    signed in) with the count of notices waiting there
+    (social/notice-dot.js; release 227) and Dispatches beside it; then
+    the groups Progress, People and Gear, read from You's data
+    (src/_data/navigation.js, `panel` and `at`), each row a Lucide icon
+    and a name; and, for someone signed in, Account. The card's picture
+    opens Everything in You, You's page, which keeps every link.
+    Where the phone's bar is not shown (a phone held sideways), the
+    sections come first, as the phone menu had them.
+
+    A native <dialog> opened with showModal(): focus stays inside, the
+    page behind is inert, and Escape closes it, with focus back on your
+    picture (picture-menu.js). From 768 px it hangs from your picture;
+    below, it fills the screen, rising from the bottom (the owner,
+    November 29, 2026). It opens in about 350 ms, at once with reduced
+    motion (navigation.css). Every row is 44 px and one line from 360
+    px; only the card's codename wraps, so it is never cut (the owner,
+    November 29, 2026), and the card's picture opens Your picture.
+
+    The two windows hold controls of Settings itself: each changes the
+    same setting the same way Settings does (util/pref-write.js and the
+    command line's writers, command-line.js), so the two always agree.
+    Settings holds Theme (Light, Dark or System), then Keyboard layout,
+    Word list, Typing font and Live speed, the ones Settings' Start here
+    begins with, and All settings at its foot; Sound holds the switch
+    for every sound, Key sound and its volume, and the background sound,
+    its volume, and Play. A list of more than three choices is a pop-up
+    (a native select, its name and a chevron), filled from the list the
+    Settings page builds (/data/commands.json) when the window opens. -#}
+{%- set you = navigation.youSection -%}
+{%- set pm = you.page.panel -%}
+{%- set here = navigation.sectionOf(page.url) -%}
+<dialog class="picture-menu" id="picture-menu" aria-label="You" data-picture-menu>
+  <div class="pm__inner">
+  <div class="pm__top">
+    <button type="button" class="sheet__close pm__close" aria-label="Close" data-pm-close>{% inlineSvg "x" %}</button>
+  </div>
+
+  {#- Who you are, first, in both builds (release 367; plans/menu-overhaul.md).
+      Signed in: your codename under your rank. Signed out, with accounts:
+      Sign in in the name's place, the one thing a signed-out person may
+      want from an account, where it was the menu's last row; it carries
+      the page it was pressed on, so signing in ends back here
+      (account-panel.js, returnPath), and the stylesheet shows it or the
+      name before the first paint (html[data-signed-in],
+      components/social.css). Without accounts: the rank and level this
+      browser holds. No state is written as a sentence. -#}
+  <div class="pm-card" data-pm-card>
+    {#- Your picture opens Everything in You, You's page (the owner,
+        December 10, 2026; until then it opened Your picture, which You's
+        page leads to by your picture there). -#}
+    <a class="pm-card__pic" href="/menu/you/" aria-label="Everything in You"{% if page.url == "/menu/you/" %} aria-current="page"{% endif %}><span class="disc disc--you" data-pm-disc aria-hidden="true"></span></a>
+    <div class="pm-card__text">
+      {%- if site.accounts.enabled and page.url != "/you/account/" %}
+      <a class="pm-card__signin" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}" data-signed-out-only>Sign in{% inlineSvg "chevron-right" %}</a>
+      {%- endif %}
+      <p class="pm-card__name" data-pm-name>You</p>
+      <p class="pm-card__sub" data-pm-sub hidden></p>
+    </div>
+    {#- The right column, right-aligned on one edge: the coin and its
+        count, and under it the logbook and this week's service points
+        (release 344; plans/service-mark-and-books.md). The coin opens
+        the Pay book and the logbook the Service book (release 349), in
+        both builds since release 367. The logbook's words, "service
+        points this week", are its accessible name and its tooltip; the
+        count is written by picture-menu-card.js, and the line is hidden
+        until there are some points. -#}
+    <div class="pm-card__side">
+      <div><a class="pm-card__coins" href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet{% if page.url == "/you/pay/" %} aria-current="page"{% endif %}><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coinImg(20) | safe }}</span><span data-pm-coins>0</span></a></div>
+      <div data-pm-service-row hidden><a class="pm-card__coins" href="/you/service/" data-pm-service data-tip="Service points this week" data-tip-quiet{% if page.url == "/you/service/" %} aria-current="page"{% endif %}><span class="pm-logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-pm-service-n></span></a></div>
+    </div>
+  </div>
+
+  {#- Search (release 371; plans/menu-overhaul.md): a button drawn as a
+      field, since a press opens the site search itself, with the menu
+      closed, and the typing happens there. Until then it was a field
+      whose first key closed the menu and opened the search under the
+      hand. -#}
+  <button type="button" class="pm-search" id="pm-search" aria-keyshortcuts="/" data-pm-search>{% inlineSvg "search" %}<span class="pm-search__label">Search the site</span><kbd class="pm-search__key" aria-hidden="true">/</kbd></button>
+
+  <div class="pm-pair">
+    <button type="button" class="pm-btn" id="pm-settings-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-settings" data-pm-window="settings">{% inlineSvg "settings" %}<span class="pm-btn__label">Settings</span></button>
+    <button type="button" class="pm-btn" id="pm-sound-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-sound" data-pm-window="sound">{% inlineSvg "volume-2" %}<span class="pm-btn__label">Sound</span><span class="pm-btn__value" data-pm-sound-value></span></button>
+  </div>
+
+  {#- Shown only where the bar is not (navigation.css). -#}
+  <nav class="pm-sections" aria-label="Sections">
+    <ul class="pm-rows">
+      {%- for s in navigation.barSections %}
+      <li><a class="pm-row" href="{{ s.page.href }}" data-menu-section="{{ s.id }}"{% if here == s.id %} aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>{% inlineSvg s.icon %}<span class="pm-row__label">{{ s.label }}</span></a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+
+  {#- What has arrived for you (release 367): the Field Post, with the
+      count of what waits there (release 227; signed in), and Dispatches,
+      side by side. A row of the account's is left out for someone signed
+      out, as You's page leaves it out ([data-signed-in-only]). -#}
+  <ul class="pm-post pm-rows">
+    {%- for i in pm.news %}
+    <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span>{% if i.note == "inbox" %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}</a></li>
+    {%- endfor %}
+  </ul>
+
+  <div class="pm-groups pm-groups--{{ pm.blocks.length }}">
+    {%- for g in pm.blocks %}
+    <section class="pm-group pm-group--{{ g.id }}" aria-labelledby="pm-group-{{ g.id }}">
+      <h2 class="pm-group__title" id="pm-group-{{ g.id }}">{{ g.label }}</h2>
+      <ul class="pm-rows">
+        {%- for i in g.items %}
+        <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+
+  <ul class="pm-rows pm-foot">
+    {#- Everything in You had a row here until release 381; the card's
+        picture now opens it (the owner, December 10, 2026), and a menu
+        offers each address once. -#}
+    {%- if pm.account %}
+    {#- Account, for someone signed in (release 367): where a person signs
+        out, three presses away until then. -#}
+    <li data-signed-in-only><a class="pm-row" href="{{ pm.account.href }}"{% if page.url == pm.account.href %} aria-current="page"{% endif %}>{% inlineSvg pm.account.icon %}<span class="pm-row__label">{{ pm.account.label }}</span></a></li>
+    {%- endif %}
+    {#- Support, once giving is switched on (src/_data/support.js): the
+        heart is always beside its word. Nothing is written while off. -#}
+    {%- for i in navigation.footer %}{% if i.pictureMenu %}
+    <li><a class="pm-row" href="{{ i.href }}" data-gift-link="menu"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+    {%- endif %}{% endfor %}
+    {#- Shown only while the browser offers to install the site (pwa.js). -#}
+    <li><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
+  </ul>
+  </div>
+</dialog>
+
+<dialog class="pm-window" id="pm-settings" aria-labelledby="pm-settings-title" data-pm-window-of="settings">
+  <div class="pm-window__top">
+    <h2 class="pm-window__title" id="pm-settings-title">Settings</h2>
+    <button type="button" class="sheet__close" aria-label="Close Settings" data-pm-window-close>{% inlineSvg "chevron-left" %}{% inlineSvg "x" %}</button>
+  </div>
+  <div class="pm-set">
+    <p class="pm-set__label" id="pm-theme-label">{{ settingsCopy.title("theme") | safe }}</p>
+    <div class="seg seg--full pm-seg" role="group" aria-labelledby="pm-theme-label">
+      <button type="button" class="seg__opt" data-pm-theme="light" aria-pressed="false">Light</button>
+      <button type="button" class="seg__opt" data-pm-theme="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="seg__opt" data-pm-theme="system" aria-pressed="false">System</button>
+    </div>
+  </div>
+  <div class="pm-set pm-lines">
+    {%- for id in ["set-layout", "set-language", "pref-typingFont"] %}
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label(id, "start") | safe }}</span><span class="pm-pop"><select class="pm-pop__select" data-pm-select="{{ id }}"></select>{% inlineSvg "chevron-down" %}</span></label>
+    {%- endfor %}
+    <div class="pm-line"><span class="pm-line__label" id="pm-live-label">{{ settingsCopy.label("set-live-wpm", "start") | safe }}</span><button type="button" class="pm-switch" role="switch" aria-checked="false" aria-labelledby="pm-live-label" data-pm-switch="set-live-wpm"><span class="switch__track" aria-hidden="true"></span></button></div>
+  </div>
+  <a class="pm-line pm-line--link" href="/settings/" data-pm-all><span class="pm-line__label">All settings</span>{% inlineSvg "chevron-right" %}</a>
+</dialog>
+
+<dialog class="pm-window" id="pm-sound" aria-labelledby="pm-sound-title" data-pm-window-of="sound">
+  <div class="pm-window__top">
+    <h2 class="pm-window__title" id="pm-sound-title">Sound</h2>
+    <button type="button" class="sheet__close" aria-label="Close Sound" data-pm-window-close>{% inlineSvg "chevron-left" %}{% inlineSvg "x" %}</button>
+  </div>
+  <div class="pm-set pm-lines">
+    {#- Every sound on or off and on again as it was (util/sound-switch.js;
+        nav.js works every [data-sound-switch]), as the test bar's sound
+        icon did. -#}
+    <div class="pm-line"><span class="pm-line__label" id="pm-sound-label">{{ settingsCopy.label("pref-soundMuted", "header") | safe }}</span><button type="button" class="pm-switch" role="switch" aria-checked="false" aria-labelledby="pm-sound-label" data-sound-switch id="pm-sound-switch"><span class="switch__track" aria-hidden="true"></span></button></div>
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-soundTheme", "quick") | safe }}</span><span class="pm-pop"><select class="pm-pop__select" data-pm-select="pref-soundTheme"></select>{% inlineSvg "chevron-down" %}</span></label>
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-soundVolume", "plain") | safe }}</span><input type="range" class="pm-range" min="0" max="100" step="5" value="50" data-pm-range="soundVolume"></label>
+  </div>
+  <div class="pm-set pm-lines">
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-bgSound", "plain") | safe }}</span><span class="pm-pop"><select class="pm-pop__select" data-pm-select="pref-bgSound"></select>{% inlineSvg "chevron-down" %}</span></label>
+    <label class="pm-line"><span class="pm-line__label">{{ settingsCopy.label("pref-bgVolume", "plain") | safe }}</span><input type="range" class="pm-range" min="0" max="100" step="5" value="30" data-pm-range="bgVolume"></label>
+    <div class="pm-line" data-pm-bg-row hidden><span class="pm-line__label" data-pm-bg-now></span><button type="button" class="btn btn--small pm-bg-play" aria-pressed="false" data-pm-bg-play>Play</button></div>
+  </div>
+  <a class="pm-line pm-line--link" href="/settings/sound/" data-pm-all><span class="pm-line__label">Sound settings</span>{% inlineSvg "chevron-right" %}</a>
+</dialog>

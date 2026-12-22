@@ -1,0 +1,75 @@
+/* The dialog (plans/quiet.md, standards 6 and 8; notes/components.md).
+
+   What it is for: a question or a short task that must be finished or
+   closed before anything else: Test rules, the keyboard shortcuts, a
+   confirmation. On a computer it is a box in the middle of the window;
+   under 640 px it is the sheet (components/sheet.css), rising from the
+   bottom, because the thumb is there. A list of places to go is not a
+   dialog: it is a page. A dialog never opens another dialog or a sheet.
+
+     <dialog class="dialog" aria-labelledby="x-title">
+       <div class="dialog__head">
+         <h2 class="dialog__title" id="x-title">Test rules</h2>
+         <button type="button" class="dialog__close" aria-label="Close">{% inlineSvg "x" %}</button>
+       </div>
+       <div class="dialog__body"> ... </div>
+       <p class="dialog__foot"> ... </p>       optional, inside the body
+     </dialog>
+
+   Always a native <dialog> opened with showModal(): the page behind is
+   inert, Escape closes it and focus returns to what opened it. The
+   title row stays in view while the body scrolls. The Close button is
+   44 by 44 px, at the right of the title row.
+
+   The older classes are the same component and keep their names, because
+   scripts and gates select them: .rules-dialog (Test rules, Modifiers,
+   Search quotes) and .shortcuts-overlay, each with its __top or __head,
+   __title, __close, __body and __foot. Test rules, Modifiers and Search
+   quotes carry .dialog and its parts beside their old names since 24
+   November 2026 (the last pages the Apple way). The Close button's size
+   also serves .info-modal__close and .share-sheet__close. New markup
+   uses .dialog.
+
+   A confirmation (util/modal.js, apple.confirm) is the one box that
+   stays in the middle on a phone too, as the board draws it: its line,
+   then Cancel and the action as two equal buttons, Cancel first, the
+   action dark (the owner's answer of 23 November 2026).
+
+   The bare element rule below is the look of a <dialog> with no class
+   of its own (the confirmations of util/modal.js add theirs in
+   info-modal.css). */
+dialog{padding:0;border:0;border-radius:calc(var(--radius) * 2);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);max-width:min(640px,92vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+
+.dialog,.rules-dialog,.shortcuts-overlay{
+  width:min(32rem, 92vw);max-height:min(90vh, 52rem);padding:0;
+  border:0;border-radius:calc(var(--radius) * 2);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.dialog::backdrop,.rules-dialog::backdrop,.shortcuts-overlay::backdrop,.sheet::backdrop,.mode-sheet::backdrop{background:rgba(0,0,0,.35);backdrop-filter:none}
+/* The page behind does not scroll while one is open. */
+html:has(.dialog[open]),html:has(.rules-dialog[open]),html:has(.sheet[open]),html:has(.mode-sheet[open]){overflow:hidden}
+
+/* The title row: it stays while the body scrolls. */
+.dialog__head,.sheet__head,.rules-dialog__top,.shortcuts-overlay__head,.mode-sheet__top{
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
+  padding:var(--space-2) max(var(--space-2), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left));
+  border:0;background:var(--bg-0);
+}
+/* The board's one frame (plans/boards.md, "The Apple way, family B"):
+   the title large and bold, Close a round 44 px button beside it. */
+.dialog__title,.sheet__title,.rules-dialog__title,.shortcuts-overlay__title,.mode-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.25rem;font-weight:var(--fw-bold);line-height:1.25;letter-spacing:-.015em}
+/* Close: 44 by 44 px, whatever draws the cross. */
+.dialog__close,.sheet__close,.rules-dialog__close,.shortcuts-overlay__close,.mode-sheet__close,.info-modal__close,.share-sheet__close{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:var(--tap-target);height:var(--tap-target);min-height:var(--tap-target);margin:0;padding:0;
+  border:0;border-radius:999px;background:var(--bg-2);color:var(--fg-0);cursor:pointer;
+}
+.dialog__close:hover,.sheet__close:hover,.rules-dialog__close:hover,.shortcuts-overlay__close:hover,.mode-sheet__close:hover{background:var(--rule-soft)}
+.dialog__close:focus-visible,.sheet__close:focus-visible,.rules-dialog__close:focus-visible,.shortcuts-overlay__close:focus-visible,.mode-sheet__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.dialog__close .icon,.sheet__close .icon,.rules-dialog__close .icon,.shortcuts-overlay__close .icon,.mode-sheet__close .icon{width:20px;height:20px}
+.dialog__body,.sheet__body,.rules-dialog__body,.mode-sheet__body{
+  padding:0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left));
+  font-family:var(--font-sans);font-size:var(--fs-300);
+}
+.dialog__foot,.sheet__foot,.rules-dialog__foot{margin:var(--space-4) 0 0;font-size:var(--fs-200)}

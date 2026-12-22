@@ -1,0 +1,81 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Join a family",
+  description: "Join your family's group with its code. A child needs no account, and anyone can leave at any time.",
+  pageSlug: "families-join",
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/families/join/" : false),
+  },
+}
+---
+{#- Join a family (release 70; the school features board's "join a
+    family, the notice" screen). The notice comes first, above Join and
+    at the top of the family's page once joined (70.3 A). The code you
+    were given, then the family's goal and Join the family. Signed in,
+    you join with your account (13 or older, since an account is: S.1
+    A); otherwise with no account, as a pupil joins a class, and this
+    browser keeps a key for the open profile (social/family-place.js).
+    Once joined: the family, your name in it, your week against the goal,
+    the work, and Leave the family. Built only with accounts, and wired
+    by pages/family-join-page.js; nothing here asks anyone to sign in. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-you-page="families-join">
+  {{ you.itemTitle("Join a family", "fjoin-help", "How joining a family works", "families") }}
+
+  <p class="you-notice family-told" id="fjoin-told">The person who made this family will see your minutes typed this week, your speed and accuracy, and whether you met the family's goal. Nothing you type. You can leave at any time.</p>
+
+  <div class="glist" id="fjoin-form-box">
+    <div class="glist__group">
+      <h2 class="glist__title"><label for="fjoin-code">The code you were given</label></h2>
+      {#- Find starts disabled, and the page's script turns it on once it
+          handles the form (pages/family-join-page.js): pressed before then,
+          the form would submit as a plain page load and lose the code. #}
+      <form id="fjoin-form" class="glist__rows" novalidate>
+        <div class="glist__row you-field">
+          <input type="text" id="fjoin-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FAM-2493" maxlength="12" required>
+          <button type="submit" class="btn btn--small" id="fjoin-find" disabled>Find the family</button>
+        </div>
+      </form>
+      <p class="glist__footnote">The code works once and ends in seven days.</p>
+    </div>
+    <div class="glist__group" id="fjoin-found" hidden>
+      <h2 class="glist__title" id="fjoin-found-name"></h2>
+      <div class="glist__rows">
+        <div class="glist__row"><span class="glist__label">This family's goal</span><span class="glist__value" id="fjoin-found-goal"></span></div>
+        <button type="button" class="glist__row" id="fjoin-go"><span class="glist__label">Join the family</span></button>
+      </div>
+      <p class="glist__footnote" id="fjoin-how"></p>
+    </div>
+  </div>
+
+  <div class="glist" id="fjoin-place" hidden>
+    <section class="glist__group" aria-labelledby="fjoin-name">
+      <h2 class="glist__title" id="fjoin-name"></h2>
+      <div class="glist__rows">
+        <div class="glist__row"><span class="glist__label">Your name in this family</span><span class="glist__value" id="fjoin-me"></span></div>
+        <div class="glist__row"><span class="glist__label">This week</span><span class="glist__value" id="fjoin-week"></span></div>
+        <a class="glist__row" id="fjoin-work" href="/practice/" hidden>
+          <span class="glist__label"><span id="fjoin-work-what"></span><span class="glist__sub" id="fjoin-work-state"></span></span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </section>
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="fjoin-leave"><span class="glist__label">Leave the family</span></button>
+      </div>
+    </div>
+  </div>
+
+  <p class="glist__footnote" id="fjoin-status" role="status" hidden></p>
+
+  {{ you.help("fjoin-help", "How joining a family works", [
+    ["With or without an account", "Signed in, you join with your account. A child under 13 joins with no account, and their place is kept with the profile open."],
+    ["Your name", "The site picks it. Only you and the person who made the family see it."],
+    ["What is seen", "The person who made the family sees your minutes typed this week, your speed and accuracy, and whether you met the goal. Nothing you type."],
+    ["Work", "When work is set, it shows at the top of Practice until you have done it."],
+    ["Leaving", "You can leave at any time, and your numbers are deleted at once."]
+  ], "", "families") }}
+</div>

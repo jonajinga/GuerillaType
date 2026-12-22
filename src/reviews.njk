@@ -1,0 +1,30 @@
+---
+layout: layouts/base.njk
+title: "Reviews"
+description: "What typists say about GuerillaType, published with their permission."
+permalink: /reviews/
+---
+{#- The reviews the owner published from the desk (release 46, 46.10 A):
+    the build's copy (src/_data/published.js), then the latest, asked
+    for when the page opens (pages/walls-boot.js). Each shows the words
+    and the name its writer chose, and nothing else. -#}
+<div class="article-body" style="max-width:920px;margin:var(--space-5) auto;padding:0 var(--space-4)" data-messages-api="{{ site.accounts.api }}">
+  {#- One sentence and one button (plans/quiet.md, section 7, stream G). -#}
+  <header class="page-title ap-title">
+    <h1 class="page-title__heading">Reviews</h1>
+    <p class="page-title__lede">Reviews are published here only with their authors' permission<span data-published-none{% if published.review.length %} hidden{% endif %}>, and there are none yet</span>.</p>
+  </header>
+  {%- if site.accounts.api %}
+  <p class="walls__cta" style="margin:0 0 var(--space-6)"><a class="btn btn--primary" href="/contact/?about=review">Leave a review</a></p>
+  {%- endif %}
+
+  <div class="walls__list" data-published="review">
+    {%- for r in published.review %}
+    <article class="wall-note">
+      <p class="wall-note__words">{{ r.body }}</p>
+      <p class="wall-note__by"><strong>{{ r.name or "Anonymous" }}</strong>, <span>{{ r.at | readableDate }}</span></p>
+    </article>
+    {%- endfor %}
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/walls-boot.js?v={{ cssVersion }}"></script>

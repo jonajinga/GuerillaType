@@ -1,0 +1,27 @@
+/* The board's search panel (plans/search.md). It sits on the site's own
+   dialog classes (components/site-search.css), so the field, Close and
+   the phone's full screen are the live ones; what is new is below. */
+.ssp{width:min(680px, calc(100vw - 32px))}
+.ssp .site-search__panel{height:min(480px, 66vh)}
+.ssp .site-search__results{padding:.25rem .375rem .5rem}
+.ssp .site-search__foot[hidden]{display:none}
+.ssp-cols{display:block}
+.ssp-group{min-width:0}
+.ssp-group__title{margin:0;padding:.625rem .75rem .25rem;font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.ssp .site-search__row{flex-direction:row;align-items:center;justify-content:flex-start;gap:.75rem;min-height:44px;padding:.3125rem .75rem}
+.ssp .site-search__row > .icon{flex:0 0 auto;width:20px;height:20px;color:var(--fg-2)}
+.ssp-row__text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ssp .site-search__title{font-size:.9375rem}
+.ssp .site-search__title b{font-weight:var(--fw-bold, 700)}
+.ssp .site-search__row--two{min-height:52px}
+.ssp-note{margin:0;padding:.625rem 1.125rem 0;color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem}
+.ssp-none{margin:0;padding:.875rem 1.125rem .25rem;color:var(--fg-1);font-family:var(--font-sans);font-size:.9375rem;overflow-wrap:anywhere}
+@media (min-width:768px){
+  .ssp-cols--two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:.375rem;align-items:start}
+}
+@media (max-width:767.98px){
+  .ssp{width:100%}
+  .ssp .site-search__panel{height:auto}
+  .ssp .site-search__row{min-height:48px}
+  .ssp .site-search__row--two{min-height:56px}
+}

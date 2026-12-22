@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+title: "Recipes"
+description: "Recipes from Fannie Merritt Farmer's cookbook, in its chapters. Pick one and type it, with its fractions and measures."
+ogImage: "/og/recipes.png"
+ogImageAlt: "Recipes on GuerillaType: an old cookbook's recipes to type"
+---
+{#- The recipes (release 263; plans/modes.md, item 5, the owner's choice
+    of November 29, 2026), on the list the proverbs use (partials/corpus/
+    list.njk): one row a recipe, its chapter under it, each row typing
+    that recipe (?mode=recipe&pz=<id>), and Chapter to browse them by the
+    book's chapters. Recipes mode stays on the mode bar for one at random.
+    The explanation and the credit are in the i box. -#}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Recipes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the recipes", guide: "recipes-mode", opens: "recipes-about", tip: true } }) }}
+
+{% set lib = { kind: "recipe", search: "Search recipes and ingredients", label: "Search recipes", random: "Random recipe" } %}
+{% include "partials/corpus/list.njk" %}
+
+{% set src = recipes.source %}
+{% infoSheet "recipes-about", "About the recipes", "recipes-mode" %}
+  <div class="corpus-about">
+    <p>{{ recipes.items.length | num }} recipes from Fannie Merritt Farmer's <cite class="work">The Boston Cooking-School Cook Book</cite>, in the book's own words. Choose a chapter, or search by name or ingredient.</p>
+    <p>Press a recipe to type it, or Read to read it first. You type a fraction with a slash, such as 1/2 or 1 1/2. A check marks one you typed to the end at 80% accuracy or better.</p>
+    <p>{{ time.basisText(timeDefaultWpm) }}</p>
+    {%- if src %}
+    <p>From <cite class="work">{{ src.title }}</cite>, by {{ src.by }}, first printed in {{ src.first }}; this is the {{ src.printed }}. {{ src.rights }} Typed from <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a>.</p>
+    {%- endif %}
+  </div>
+{% endinfoSheet %}

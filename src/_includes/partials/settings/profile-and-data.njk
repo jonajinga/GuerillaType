@@ -1,0 +1,65 @@
+{# ═══════════════════════════ Profile and data ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title">
+<header class="settings-section__head">
+  <h2 id="profile-and-data-title" tabindex="-1">{{ settingsCopy.title("profile-and-data") | safe }}</h2>
+</header>
+
+  {{ row.group("profiles") }}
+    <div class="settings__row glist__row" data-kind="custom">
+      <label class="glist__label" for="profile-select">Active profile</label>
+      <select id="profile-select" class="settings-card__select"><option>Default</option></select>
+      <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
+    </div>
+    {{ row.action("profile-add", { label: "New profile" }) }}
+    {{ row.action("profile-rename", { label: "Rename this profile" }) }}
+    {{ row.action("profile-delete", { label: "Delete this profile", danger: true }) }}
+  {{ row.endgroup("profiles") }}
+
+  {# Presets (M9) are pins since release 43 (plans/boards.md, TODO.md
+     item 43): the eight lettered presets show under You, then Pinned,
+     each opening its test with the settings it saved (engine/pins.js),
+     and this group is one line to them. Its old controls' ids lead
+     here (scripts/lib/anchors/settings-ids.json, aliases). #}
+  {#- Presets (release 518; the owner, December 13, 2026): the whole set
+      of settings, saved under a name and put back with one press. They
+      live here, beside Export settings, because a preset is the same
+      set a settings file holds, kept in the profile in place of a file;
+      and Settings is where a person changes what a preset puts back.
+      pages/settings-presets.js draws the list and saves. The lettered
+      presets of before stay pins, one line below. -#}
+  {{ row.group("presets") }}
+    <div class="setting-presets" id="setting-presets" role="list" aria-label="Your presets"></div>
+    <div class="settings__row glist__row setting-presets__add">
+      <label class="glist__label" for="setting-preset-name" id="setting-preset-name-name">Name</label>
+      <input type="text" id="setting-preset-name" class="setting-presets__input" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+      <button type="button" class="btn btn--small" id="setting-preset-save">Save these settings</button>
+    </div>
+    <p class="settings-note" id="setting-presets-note">A preset does not change when your settings change later.</p>
+    <p class="settings-note" id="setting-presets-status" role="status"></p>
+    {{ row.opens("presets-pinned", { label: "Presets from before are pins", href: "/you/pinned/" }) }}
+  {{ row.endgroup("presets") }}
+
+  {{ row.group("backup") }}
+    {{ row.action("profile-export", { label: "Export JSON" }) }}
+    {# A button, not a label: a label for a hidden input cannot take
+       focus, so Import was mouse-only. #}
+    {{ row.action("profile-import-button", { label: "Import JSON" }) }}
+    <input id="profile-import" type="file" accept="application/json" hidden>
+    {# Settings alone, as a file (plans/options.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    {{ row.action("settings-export", { label: "Export settings", row: 'id="settings-file"' }) }}
+    {{ row.action("settings-import-button", { label: "Import settings" }) }}
+    <input id="settings-import" type="file" accept="application/json" hidden>
+    <div class="settings-note settings-card__quota">
+      <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
+      <p class="settings-card__quota-text" id="quota-hint"></p>
+    </div>
+  {{ row.endgroup("backup") }}
+
+  {{ row.group("start-over", { row: 'data-danger' }) }}
+    {{ row.action("reset-settings", { label: "Reset settings" }) }}
+    {{ row.action("reset-model", { label: "Forget weak keys" }) }}
+    {{ row.action("reset-all", { label: "Delete everything", danger: true }) }}
+  {{ row.endgroup("start-over") }}
+</section>

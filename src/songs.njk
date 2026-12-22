@@ -1,0 +1,144 @@
+---
+layout: layouts/base.njk
+title: "Songs"
+eleventyComputed:
+  description: "Folk songs, ballads, sea shanties, Gilbert and Sullivan, Burns and patriotic songs, all published before {{ publicDomain.before }}. Read one or type its words."
+ogImage: "/og/songs.png"
+ogImageAlt: "Songs on GuerillaType: folk songs, ballads and shanties to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Songs", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (songs.length | num) + " songs, all published before " ~ publicDomain.before ~ ", to read or type.", info: { label: "About the songs", guide: "songs", tip: true } }) }}
+
+{# The songs (notes/songs.md; the owner's decisions of 8 November 2026).
+   No song has a page of its own: each row opens the song in the reader
+   (/read/?song=<id>), and Type opens it on the practice page
+   (?book=song:<id>), as a Wikipedia article is opened by its address.
+   One row per song, in the HTML so the list shows before any script
+   runs: the title, a quiet line with the writer and the year, the first
+   line, and how far you are. Above it the list controls every list page
+   shares (partials/list-controls.njk): a search over the titles,
+   writers, years and first lines, and the words once they have loaded;
+   the kind, the time, the country, the writer, the length and your
+   marks; and a sort. #}
+{% import "partials/list-controls.njk" as lc %}
+{%- set KINDS = [["ballad", "Ballads"], ["folk", "Folk songs"], ["sea", "Sea songs and shanties"], ["popular", "Popular songs"], ["stage", "Stage songs"], ["patriotic", "Patriotic songs"], ["anthem", "National anthems"]] %}
+{%- set ERAS = [["before-1700", "Before 1700"], ["1700s", "1700 to 1799"], ["1800-1849", "1800 to 1849"], ["1850-1899", "1850 to 1899"], ["1900-1930", "1900 to " ~ publicDomain.lastYear]] %}
+{%- set kindOpts = [] %}{% for k in KINDS %}{% if songSources.kinds[k[0]] %}{% set kindOpts = (kindOpts.push(k), kindOpts) %}{% endif %}{% endfor %}
+{%- set countries = [] %}{% for s in songs | sort(false, false, "country") %}{% if s.country not in countries %}{% set countries = (countries.push(s.country), countries) %}{% endif %}{% endfor %}
+{%- set countryOpts = [] %}{% for c in countries %}{% set countryOpts = (countryOpts.push([c | slugify, c]), countryOpts) %}{% endfor %}
+{%- set writers = [] %}{% for s in songs | sort(false, false, "writer") %}{% if s.writer not in writers %}{% set writers = (writers.push(s.writer), writers) %}{% endif %}{% endfor %}
+{%- set writerOpts = [] %}{% for w in writers %}{% set writerOpts = (writerOpts.push([w | slugify, w]), writerOpts) %}{% endfor %}
+{% set cfg = { key: "songs", one: "song", many: "songs", search: "Search titles, writers and words", placeholder: "Search songs", searchId: "songs-search", countId: "songs-count", total: songs.length,
+  filters: [
+    { key: "kind", label: "Kind", all: "Every kind", options: kindOpts },
+    { key: "era", label: "Published", all: "Any time", options: ERAS },
+    { key: "country", label: "Country", all: "Every country", options: countryOpts },
+    { key: "by", label: "Writer", all: "Every writer", options: writerOpts },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Under 200 words"], ["medium", "200 to 499 words"], ["long", "500 to 999 words"], ["longest", "1,000 words or more"]] },
+    { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["started", "Started, not finished"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Title, A to Z", 1], ["writer", "Writer, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
+  random: { id: "songs-random", label: "Random song", tip: "Type one picked at random from the ones shown" } } %}
+{{ lc.bar(cfg) }}
+{% set kf = { key: cfg.key, filters: ["kind", "era", "country", "by", "length", "status"], front: kindFronts.songs, all: "Every song" } %}
+{% include "partials/kind-front.njk" %}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="songs-list">
+  {%- for s in songs %}
+  {%- set w = s.words %}
+  {%- set era = "before-1700" if s.year < 1700 else ("1700s" if s.year < 1800 else ("1800-1849" if s.year < 1850 else ("1850-1899" if s.year < 1900 else "1900-1930"))) %}
+  {%- set when = ("written by " + s.year) if s.yearIs == "written" else (("published " + s.year) if s.yearIs == "collection" else s.year) %}
+  <li class="lib-item lc-row song-row" data-id="{{ s.id }}" data-f-kind="{{ s.kind }}" data-f-era="{{ era }}" data-f-country="{{ s.country | slugify }}" data-f-by="{{ s.writer | slugify }}" data-f-length="{{ 'short' if w < 200 else ('medium' if w < 500 else ('long' if w < 1000 else 'longest')) }}" data-s-length="{{ w }}" data-s-year="{{ s.year }}" data-s-newest="{{ s.year }}" data-s-writer="{{ s.writer }}" data-more="{{ [s.music or '', s.work or '', s.country, s.source] | join(' ') }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title" id="s-{{ s.id }}" href="/practice/?book=song:{{ s.id }}">{{ s.title }}</a>
+      <p class="lib-item__line">{{ s.writer }}{% if s.work %} · {{ s.work }}{% endif %} · {{ when }} · {{ w | num }} words</p>
+      <p class="lib-item__line song-row__first">{{ s.first | reading }}</p>
+    </div>
+    <span class="library-row__progress" data-slug="song:{{ s.id }}" data-total="{{ s.paras }}"></span>
+    <a class="btn btn--small lib-item__type" href="/read/?song={{ s.id }}" aria-describedby="s-{{ s.id }}">Read</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+<script type="module">
+  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { readIds } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
+  import { SHARDS } from "/assets/js/songs/data.js?v={{ cssVersion }}";
+  /* How far you are in each song, from the active profile's bookProgress
+     ("song:<id>"), and the read mark when it was read to its end in the
+     reader, as on the list of stories. */
+  const READ = '<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this song to its end">{% inlineSvg "book-open-check" %}</span>';
+  const CHECK = '{% inlineSvg "check" %}';
+  const list = mountListControls({
+    root: document.querySelector('[data-lc="songs"]'),
+    results: document.querySelector("[data-lc-results]"),
+    /* The reader's Previous and Next follow this list (reader/siblings.js). */
+    keepOrder: true,
+    progress() {
+      const active = getActive();
+      const progMap = active.bookProgress || {};
+      const read = readIds(active, "song");
+      const out = new Map();
+      document.querySelectorAll("#songs-list .library-row__progress").forEach((el) => {
+        const slug = el.dataset.slug;
+        const id = slug.slice(5);
+        const prog = progMap[slug];
+        const total = parseInt(el.dataset.total, 10) || 0;
+        const typed = prog && prog.typed ? Object.values(prog.typed) : [];
+        const done = typed.length;
+        const mark = read.has(id) ? READ : "";
+        const recent = typed.reduce((m, t) => Math.max(m, Date.parse(t && t.at) || 0), 0) || null;
+        const status = [done && total && done >= total ? "done" : done ? "started" : "", done >= total && total ? "" : "todo", read.has(id) ? "read" : ""].filter(Boolean);
+        out.set(id, { status, best: null, recent });
+        el.classList.remove("is-done");
+        if (!done || !total) { el.innerHTML = mark; return; }
+        if (done >= total) {
+          el.innerHTML = mark + CHECK + "<span>Typed</span>";
+          el.classList.add("is-done");
+        } else {
+          const pct = Math.max(1, Math.floor((done / total) * 100));
+          el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
+        }
+      });
+      return out;
+    },
+  });
+  /* The search reads the songs' words too, once they have loaded: on the
+     first sign that a search is wanted, the songs' files come in the
+     background (no page of its own holds them), and each row's words join
+     what the search reads. */
+  const box = document.getElementById("songs-search");
+  let words = null;
+  function loadWords() {
+    if (words || !list) return;
+    words = Promise.all(Array.from({ length: SHARDS }, (_, n) => fetch(`/data/songs/${n}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))))
+      .then((files) => {
+        const all = Object.assign({}, ...files);
+        for (const r of list.rows) {
+          const s = all[r.id];
+          if (!s) continue;
+          const text = s.chapters.flatMap((c) => c.paragraphs.map((p) => p.text)).join(" ");
+          r.el.dataset.more = `${r.el.dataset.more || ""} ${text}`;
+          r.hay = null;
+        }
+        list.redraw();
+      });
+  }
+  if (box) {
+    box.addEventListener("focus", loadWords, { once: true });
+    box.addEventListener("input", loadWords, { once: true });
+    if (box.value) loadWords();
+  }
+  /* Random song: one of the songs shown, in the reader. */
+  const rnd = document.getElementById("songs-random");
+  if (rnd && list) rnd.addEventListener("click", () => {
+    const pool = list.matched().length ? list.matched() : list.rows;
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (r) location.href = r.el.querySelector(".lib-item__title").href;
+  });
+</script>

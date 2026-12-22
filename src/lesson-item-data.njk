@@ -1,0 +1,16 @@
+---
+pagination:
+  data: lessons
+  size: 1
+  alias: lesson
+permalink: "/data/lessons/{{ lesson.id }}.json"
+eleventyExcludeFromCollections: true
+---
+{#- One lesson, as it is in /data/lessons.json, with its number in the
+    course (n). A lesson on the practice page needs only its own record
+    to draw its title, caption and set text: about half a kilobyte, where
+    the whole list is 148 KB (44 KB compressed), which a phone waited for
+    before it could draw anything (plans/app.md, section 5). The early
+    script in partials/practice/typing-shell.njk and practice-boot.js
+    (engine/lesson-text.js, getLessonById) read it. -#}
+{{ lesson | lessonRecord(navigation.courseOrder) | dump | safe }}

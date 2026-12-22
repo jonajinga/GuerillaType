@@ -1,0 +1,59 @@
+---
+layout: layouts/base.njk
+title: "This season's book"
+description: "Everyone types one book together, a chapter at a time: how far the whole site has come, and the chapter now open. No names, only totals."
+pageSlug: site-book
+---
+{#
+  The site's book (release 64; plans/social.md, section 6, 64;
+  plans/boards.md, "Release 64, a site-wide book"; engine/site-book.js).
+  Library's row This season's book opens it. Built only with accounts
+  (site-book.11tydata.js), and painted by assets/js/pages/site-book-boot.js
+  from GET /totals/book on the account service.
+
+  As drawn on the board: the book's title, one line, the progress of the
+  whole book as a bar, a percent and "N of M characters" (64.4 A), the
+  chapter now open with its own percent, one button to type it, and the
+  chapters, each Done, Open or Not yet open. Every place is in the markup,
+  so the answer moves nothing; until it comes, the first chapter is shown
+  open. How it counts is in the guide, behind the information button.
+#}
+{%- set B = siteBookOutline -%}
+<div class="totals sbook" data-site-book data-api="{{ site.accounts.api }}">
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
+    <h1 class="page-title__heading"><i>{{ B.title }}</i></h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/the-sites-book/" aria-label="How the site's book counts" aria-haspopup="dialog" data-opens="sbook-about">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+
+  <div class="sbook__progress">
+    <div class="sbook__bar" aria-hidden="true"><span class="sbook__fill" data-sb-fill style="--p:0"></span></div>
+    <p class="sbook__line" data-sb-line role="status">Loading the progress.</p>
+  </div>
+
+  {#- Type the open chapter, and read the book in the library: two
+      buttons of one width (the Apple way, family C). -#}
+  <div class="ap-pair sbook__go">
+    <a class="btn btn--primary sbook__type" data-sb-type href="/practice/?book={{ B.slug | urlencode }}&amp;ch=0&amp;page=0">Type chapter 1</a>
+    <a class="btn" href="/read/?book={{ B.slug | urlencode }}&amp;zen=1">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+  </div>
+
+  <div class="glist ap-rows">
+    <section class="glist__group" aria-labelledby="sb-chapters">
+      <h2 class="glist__title" id="sb-chapters">Chapters</h2>
+      <ol class="glist__rows" data-sb-chapters>
+        {%- for ch in B.chapters %}
+        <li><div class="glist__row" data-sb-ch="{{ loop.index0 }}" data-title="{{ ch.title | reading }}"><span class="glist__label">Chapter {{ loop.index }}<span class="glist__sub">{{ ch.title | reading }}</span></span><span class="glist__value" data-sb-state>{{ "Open" if loop.first else "Not yet open" }}</span></div></li>
+        {%- endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+
+{% infoSheet "sbook-about", "How the site's book counts", "the-sites-book" %}
+<p class="info-sheet__lede">This season, everyone types one book together, by {{ B.author }}. Only totals are counted, never names.</p>
+{% endinfoSheet %}
+
+<script type="module" src="/assets/js/pages/site-book-boot.js?v={{ cssVersion }}"></script>

@@ -1,0 +1,622 @@
+#!/usr/bin/env node
+/* A typing test a screen reader can follow (plans/accessibility.md,
+   phase 2).
+
+   Before this, a screen reader user with focus in the typing input
+   heard "Typing input" and nothing more: not the text, not a mistake,
+   not the result. The live speed readout sat in a live region that
+   changed on every frame, the restart and focus prompts were CSS
+   decoration, and the practice page had no heading. a11y/test-reader.js
+   now describes the input with the word to type and the next one, and
+   speaks what the setting "Read the test aloud" asks for.
+
+     A. The reader's helpers say keys and fingers as a person would.
+     B. No prompt lives in CSS, and the live numbers are never spoken.
+     C. Settings offers the three levels, each word by default.
+   In a browser (BASE_URL and a built _site; skipped, and said so,
+   without them):
+     D. The practice page's heading and title name the test.
+     E. The input is described by the word to type and the next one,
+        and the description moves with you.
+     F. "Each word": the start, then each new word, and no mistakes.
+     G. "Each word, and every mistake" says the mistake and the key.
+     H. "Nothing while you type": the start, then silence, then the
+        result. The result's heading takes focus.
+     I. A run too short to count says so.
+     J. A Spanish list marks its words as Spanish.
+     K. A lesson's description gives its keys and their fingers.
+     L. The restart and focus prompts are in the page, not in CSS.
+     M. The home page is the same test (plans/app.md, decision 13),
+        read the same way, and the next test is described before its
+        first key.
+     N. Test rules (1 November 2026): the button's name says the rule
+        level it shows, the dialog is named, each group of choices is a
+        named group, and every switch, choice and number reads its own
+        name.
+     O. Level and measured speed (engine/skill.js): the stats section is a named
+        heading that takes focus from the contents, its bars are hidden
+        from a screen reader and the sentences beside them say the same,
+        and the results card's measured speed line reads as one sentence after
+        another, its bar hidden.
+     P. The results card's editor (Settings > After a run > Results
+        card, 8 November 2026): every part's switch and arrows are
+        named for the part, a move is said in a status line and keeps
+        focus with the part, the preview is hidden from a screen reader
+        and out of reach, and the card's Edit is a named link.
+     R. Short counts: every visible "4/15" has its words, "4 of 15",
+        for a screen reader.
+     Q. Your quarters, the flat picture: the outside and the room are
+        named groups of real buttons, each place and the scaffolding
+        opens a dialog, a count short to the eye is read in words,
+        Enter on the way in goes inside with the focus on the room,
+        Escape steps outside, and Hide spots and List view say whether
+        they are pressed.
+     T. A text's own page (release 487): one heading, a named More that
+        says it opens, a named switch with its line, progress bars with
+        names and values, the numbers with their tooltips in words, the
+        place as "4 of 15", and a check that says Typed.
+
+   Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
+          BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve, join } from "node:path";
+import { pageSource } from "./lib/page-source.mjs";
+import { copyInPlace } from "./lib/settings-copy-source.mjs";
+import { settingsPagesHtml } from "./lib/settings-pages.mjs";
+import { engineReady } from "./lib/settled.mjs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 220) : ""}`);
+}
+
+const reader = await import(pathToFileURL(resolve(ROOT, "src/assets/js/a11y/test-reader.js")).href);
+
+console.log("\nA. keys and fingers, as a person says them");
+chk(reader.spokenFinger("L_index") === "left index finger", "L_index is the left index finger", reader.spokenFinger("L_index"));
+chk(reader.spokenFinger("R_pinky") === "right pinky finger", "R_pinky is the right pinky finger", reader.spokenFinger("R_pinky"));
+chk(reader.spokenFinger("R_thumb") === "right thumb", "R_thumb is the right thumb", reader.spokenFinger("R_thumb"));
+chk(reader.spokenKey(" ") === "space" && reader.spokenKey(";") === "semicolon" && reader.spokenKey("f") === "f", "space, semicolon and f are said by name");
+chk(reader.readAloudLevel({}) === "words" && reader.readAloudLevel({ readAloud: "shout" }) === "words", "with no setting, or a bad one, each word is read");
+chk(reader.readAloudLevel({ readAloud: "results" }) === "results", "a chosen level is kept");
+
+console.log("\nB. no prompt in CSS; the live numbers are silent");
+{
+  const walk = (d, out = []) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p, out); else if (e.name.endsWith(".css")) out.push(p); } return out; };
+  const prompts = [];
+  for (const f of walk(resolve(ROOT, "src/assets/css"))) {
+    const s = readFileSync(f, "utf8");
+    for (const m of s.matchAll(/content\s*:\s*"([^"]{8,})"/g)) if (/[a-z]{3,} [a-z]{2,}/i.test(m[1])) prompts.push(`${f.slice(ROOT.length + 1)}: ${m[1]}`);
+  }
+  chk(prompts.length === 0, "no sentence is written in a CSS content property", prompts.join(" | "));
+  const live = read("src/_includes/partials/practice/live-stats.njk");
+  chk(/id="tt-live"[^>]*aria-live="off"/.test(live), "the live speed, accuracy and time are not a live region");
+  const kb = read("src/_includes/partials/practice/live-keyboard.njk");
+  chk(/id="tt-live-keyboard-finger"[^>]*aria-live="off"/.test(kb), "nor is the on-screen keyboard's finger line, which changes with every key");
+}
+
+console.log("\nC. the setting");
+{
+  /* The list's choices are printed from util/settings-copy.js;
+     copyInPlace puts them back, as the page is built. */
+  /* The row macro prints a select's choices from settings-copy.js, so
+     the source holds no <option>: the built page is read where there is
+     one. */
+  /* Settings is a page for each group since release 128: all of them. */
+  const s = settingsPagesHtml() || copyInPlace(pageSource("src/settings.njk"));
+  const sel = (s.match(/<select id="?pref-readAloud[\s">][\s\S]*?<\/select>/) || [""])[0];
+  const values = [...sel.matchAll(/value="?([^"\s>]+)/g)].map((m) => m[1]);
+  chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
+  chk(/"readAloud"/.test(read("src/assets/js/pages/settings-boot.js")), "and saves the choice");
+  /* A row is a name and a value (plans/quiet.md, decision 3): the hints
+     of Typing test, While you type and Text and cursor are in the guide,
+     so no control there is described by one. What is still described is
+     described by something on the page: a status line a script fills,
+     or a modifier's one line in the picker. */
+  const builtSettings = resolve(ROOT, "_site/settings/index.html");
+  if (existsSync(builtSettings)) {
+    const html = settingsPagesHtml();
+    /* The built page is minified: an attribute may have lost its quotes. */
+    const ids = new Set([...html.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
+    const at = (id) => html.search(new RegExp(`\\sid="?${id}["\\s>]`));
+    /* Each category, from its <section> to the next one (the panes no
+       longer keep them side by side). Modifiers is a sub-page inside
+       Typing test. */
+    const section = (id) => { const i = at(id); if (i < 0) return ""; const j = html.indexOf("<section", i + 1); return html.slice(i, j < 0 ? undefined : j); };
+    const parts = ["typing-test", "while-you-type", "text-and-cursor"].map(section);
+    const mine = parts.join("");
+    const refs = [...mine.matchAll(/aria-describedby=(?:"([^"]+)"|([^\s>]+))/g)].flatMap((m) => (m[1] || m[2]).split(/\s+/));
+    const dangling = refs.filter((id) => !ids.has(id));
+    const hints = refs.filter((id) => /-hint$/.test(id) && !/^pref-mod-/.test(id));
+    chk(parts.every(Boolean) && /id="?modifiers[\s"]/.test(mine) && dangling.length === 0, `in the typing settings, every aria-describedby names something on the page (${refs.length})`, dangling.slice(0, 8).join(", "));
+    chk(hints.length === 0 && !/class="?field__hint/.test(mine), "and none names a hint: the hints left the page for the guide", hints.slice(0, 8).join(", "));
+  } else console.log("  SKIP  no _site/settings/index.html: build first");
+}
+
+const B = process.env.BASE_URL;
+if (!B) {
+  console.log("\n(D to M skipped: no BASE_URL. Serve _site and set BASE_URL to run them.)");
+} else {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const setLevel = (level) => page.evaluate(async (lv) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.readAloud = lv; p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false, test: false }); return p; });
+  }, level);
+  const surfaceText = () => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  const sr = () => page.evaluate(() => {
+    const input = document.getElementById("tt-input");
+    const ids = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    const words = document.querySelector("#tt-stage .tt-sr-words");
+    const live = document.querySelector("#tt-stage .tt-sr-live");
+    return {
+      ids, wordsId: words && words.id,
+      words: words ? words.textContent : null,
+      wordsLang: words ? [...words.querySelectorAll("[lang]")].map((e) => e.lang) : [],
+      live: live ? live.textContent : null,
+      liveAttr: live ? `${live.getAttribute("aria-live")}/${live.getAttribute("aria-atomic")}` : "",
+      described: ids.map((id) => (document.getElementById(id) || {}).textContent || "").join(" ").replace(/\s+/g, " ").trim(),
+    };
+  });
+  const settle = () => page.waitForTimeout(120);
+  /* Wait for what a check is about to read, in place of a fixed wait
+     (task/faster-gates); the check still reads and judges it. settle()
+     stays where a check holds that nothing is said. */
+  const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 8000 }).catch(() => {});
+  const liveMatches = (re) => until((src) => new RegExp(src).test((document.querySelector("#tt-stage .tt-sr-live") || {}).textContent || ""), re.source);
+  const open = async (path, level) => {
+    await page.goto(B + "/", { waitUntil: "load" });
+    await setLevel(level);
+    await page.goto(B + path, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    /* The early script draws the letters before the engine is up, and
+       a key typed then reaches no engine and no live region: wait for
+       the engine, as the calm gate does (task/faster-gates; the first
+       run of 23 November 2026 read the live region as missing). */
+    await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-stage .tt-sr-live"), null, { timeout: 20000 }).catch(() => {});
+    await page.click("#tt-stage");
+    await settle();
+  };
+  const words = (t) => t.trim().split(/\s+/);
+
+  console.log("\nD. the heading and title name the test");
+  await open("/practice/?mode=time&duration=30", "words");
+  const head = await page.evaluate(() => ({ h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()), title: document.title }));
+  chk(head.h1.length === 1 && head.h1[0] === "Timed test, 30 seconds", "the page has one h1, \"Timed test, 30 seconds\"", head.h1.join(" | "));
+  chk(head.title === "Timed test, 30 seconds | GuerillaType", "and the title says the same", head.title);
+
+  console.log("\nE. the input is described by the word to type and the next");
+  const text = await surfaceText();
+  const [w1, w2, w3] = words(text);
+  let s = await sr();
+  chk(s.ids.includes(s.wordsId), "the input's aria-describedby points to the words line", s.ids.join(" "));
+  chk(s.words === `Type: ${w1}. Next: ${w2}.`, "before the first key it names the first word and the next", JSON.stringify(s.words));
+  chk(s.liveAttr === "polite/true", "the spoken line is a polite, whole-line live region", s.liveAttr);
+  chk(s.live === "", "and says nothing before the run starts", JSON.stringify(s.live));
+
+  console.log("\nF. \"Each word\": the start, each word, no mistakes");
+  await page.keyboard.type(w1[0], { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === "Started. Timed test, 30 seconds.", "the first key says the test has started", JSON.stringify(s.live));
+  await page.keyboard.type(w1.slice(1) + " ", { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.words === `Type: ${w2}. Next: ${w3}.`, "past the first word, the line names the second and third", JSON.stringify(s.words));
+  chk(s.live === w2, "and the second word is spoken", JSON.stringify(s.live));
+  await page.keyboard.type(w2[0] === "q" ? "z" : "q", { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === w2, "a mistake is not spoken at this level", JSON.stringify(s.live));
+  const speedQuiet = await page.evaluate(() => {
+    const v = document.querySelector('#tt-live [data-live="wpm"]');
+    for (let e = v; e; e = e.parentElement) { const a = e.getAttribute && e.getAttribute("aria-live"); if (a && a !== "off") return false; }
+    return true;
+  });
+  chk(speedQuiet, "the live speed is in no spoken region");
+
+  console.log("\nG. \"Each word, and every mistake\"");
+  await open("/practice/?mode=time&duration=30", "words-errors");
+  const gText = await surfaceText();
+  const g1 = words(gText)[0];
+  await page.keyboard.type(g1[0], { delay: 40 });
+  const wrong = g1[1] === "q" ? "z" : "q";
+  await page.keyboard.type(wrong, { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === `Mistake. Expected ${g1[1]}.`, "a wrong key is spoken with the key that was wanted", JSON.stringify(s.live));
+
+  console.log("\nH. \"Nothing while you type\", then the result");
+  await open("/practice/?mode=words&words=10", "results");
+  const hText = await surfaceText();
+  await page.keyboard.type(hText.slice(0, 1), { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === "Started. Word count test, 10 words.", "the start is still said", JSON.stringify(s.live));
+  const firstSpace = hText.indexOf(" ");
+  await page.keyboard.type(hText.slice(1, firstSpace + 2), { delay: 60 });
+  await settle();
+  s = await sr();
+  chk(s.live === "Started. Word count test, 10 words.", "the next word is not spoken", JSON.stringify(s.live));
+  chk(s.words.startsWith(`Type: ${words(hText)[1]}.`), "though the description still moves", JSON.stringify(s.words));
+  await page.keyboard.type(hText.slice(firstSpace + 2), { delay: 110 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  await liveMatches(/^Test finished: /);
+  await until(() => document.activeElement && document.activeElement.tagName === "H2");
+  s = await sr();
+  chk(/^Test finished: \d+\.\d\d words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
+  const focus = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, cls: a && a.className, text: a && a.textContent.trim() }; });
+  chk(focus.tag === "H2" && /results__heading/.test(focus.cls), "the results card's heading takes focus", `${focus.tag} ${focus.text}`);
+
+  console.log("\nI. a run too short to count");
+  await open("/practice/?mode=time&duration=30", "words");
+  await page.keyboard.type((await surfaceText()).slice(0, 3), { delay: 60 });
+  await page.keyboard.press("Escape");
+  await liveMatches(/^Test ended\./);
+  s = await sr();
+  chk(s.live === "Test ended. Too short to count, so it was not saved.", "says it was too short and not saved", JSON.stringify(s.live));
+
+  console.log("\nJ. a Spanish list is marked as Spanish");
+  await open("/practice/?mode=time&duration=30&lang=es-1k", "words");
+  const langs = await page.evaluate(() => ({ text: document.getElementById("tt-text").getAttribute("lang") }));
+  s = await sr();
+  chk(langs.text === "es", "the text carries lang=\"es\"", langs.text);
+  chk(s.wordsLang.length === 2 && s.wordsLang.every((l) => l === "es"), "and so do the two words in the description", s.wordsLang.join(","));
+  await open("/practice/?mode=time&duration=30", "words");
+  const enLang = await page.evaluate(() => document.getElementById("tt-text").getAttribute("lang"));
+  s = await sr();
+  chk(enLang === null && s.wordsLang.length === 0, "an English list adds no lang of its own", String(enLang));
+
+  console.log("\nK. a lesson says its keys and their fingers");
+  await open("/practice/?lesson=1", "words");
+  s = await sr();
+  const lessonHead = await page.evaluate(() => ({ h1: document.getElementById("tt-heading").textContent, title: document.title }));
+  chk(s.ids[0] === "tt-lesson-header", "the input is described first by the lesson's header", s.ids.join(" "));
+  chk(/^Lesson \d+: /.test(lessonHead.h1) && lessonHead.title.startsWith(lessonHead.h1), "the heading and title name the lesson", `${lessonHead.h1} / ${lessonHead.title}`);
+  chk(/\b(left|right) (index|middle|ring|pinky) finger\b/.test(s.described), "the description names the fingers for the lesson's keys", s.described.slice(0, 200));
+  chk(/Type: \S+\./.test(s.described), "and then the word to type", s.described.slice(-80));
+
+  console.log("\nL. the prompts are in the page");
+  await open("/practice/?mode=time&duration=30", "words");
+  await page.keyboard.type((await surfaceText()).slice(0, 4), { delay: 60 });
+  await page.keyboard.press("Tab");
+  await until(() => /^Press Enter/.test((document.querySelector("#tt-stage .tt-restart-prompt") || {}).textContent || ""));
+  const armed = await page.evaluate(() => {
+    const p = document.querySelector("#tt-stage .tt-restart-prompt");
+    const st = document.getElementById("tt-stage");
+    const pseudo = [getComputedStyle(st, "::before").content, getComputedStyle(st, "::after").content];
+    return { text: p ? p.textContent : null, role: p && p.getAttribute("role"), shown: p ? getComputedStyle(p).display !== "none" : false, pseudo };
+  });
+  chk(armed.text === "Press Enter to restart, Tab to leave, or any other key to carry on." && armed.role === "status" && armed.shown, "Tab during a run shows the restart prompt as text in a status line", JSON.stringify(armed.text));
+  chk(armed.pseudo.every((c) => c === "none" || c === "normal" || c === '""'), "the stage draws no prompt of its own", armed.pseudo.join(" "));
+  await page.keyboard.press("x");
+  await until(() => (document.querySelector("#tt-stage .tt-restart-prompt") || {}).textContent === "");
+  const disarmed = await page.evaluate(() => document.querySelector("#tt-stage .tt-restart-prompt").textContent);
+  chk(disarmed === "", "another key clears it", JSON.stringify(disarmed));
+  await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await engineReady(page);
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await until(() => { const p = document.querySelector("#tt-stage .tt-focus-prompt"); return !!p && getComputedStyle(p).display !== "none" && p.textContent.trim() !== ""; });
+  const unfocused = await page.evaluate(() => {
+    const p = document.querySelector("#tt-stage .tt-focus-prompt");
+    return p ? { visible: getComputedStyle(p).display !== "none" ? p.textContent.trim() : "" } : null;
+  });
+  chk(unfocused && unfocused.visible === "Click or press a key to start", "out of focus, the stage says how to start, in text", unfocused && unfocused.visible);
+
+  console.log("\nM. the home page's test");
+  await page.goto(B + "/", { waitUntil: "load" });
+  await setLevel("words");
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
+  await page.click("#tt-stage");
+  await settle();
+  const homeText = await surfaceText();
+  const [h1w, h2w] = words(homeText);
+  s = await sr();
+  chk(s.ids.includes(s.wordsId) && s.words === `Type: ${h1w}. Next: ${h2w}.`, "the input is described by the first word and the next", JSON.stringify(s.words));
+  await page.keyboard.type(h1w + " ", { delay: 50 });
+  await until((w) => (document.querySelector("#tt-stage .tt-sr-live") || {}).textContent === w, h2w);
+  s = await sr();
+  chk(s.live === h2w, "the second word is spoken as you reach it", JSON.stringify(s.live));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
+  await liveMatches(/^Test (finished|ended)/);
+  s = await sr();
+  chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
+  const again = await page.$("#tt-results .results__actions .btn--primary");
+  chk(!!again, "the card has a button for the next test");
+  if (again) {
+    await again.click();
+    await until((old) => { const t = [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""); const w = (document.querySelector("#tt-stage .tt-sr-words") || {}).textContent || ""; return t && t !== old && w.startsWith("Type: " + t.split(" ")[0] + "."); }, homeText);
+    const t2 = await surfaceText();
+    s = await sr();
+    chk(t2 !== homeText && s.words === `Type: ${words(t2)[0]}. Next: ${words(t2)[1]}.`, "the next test is described before its first key", JSON.stringify(s.words));
+  }
+
+  console.log("\nN. Test rules, as a screen reader meets it");
+  {
+    await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    await engineReady(page);
+    /* The rules are a row of Options (plans/quiet.md, S5): a button that
+       says whether its panel is open, and names the word list. */
+    const options = page.getByRole("button", { name: /^Options/ });
+    chk(await options.count() === 1 && await options.getAttribute("aria-expanded") === "false", "Options is a button that says its panel is closed");
+    await options.click();
+    chk(await options.getAttribute("aria-expanded") === "true" && await page.getByRole("switch", { name: "Punctuation" }).count() === 1 && await page.getByRole("switch", { name: "Numbers" }).count() === 1 && await page.getByRole("combobox", { name: "Word list" }).count() === 1,
+      "open, it says so, and holds two named switches and the named word list");
+    const button = page.getByRole("button", { name: "Test rules: standard" });
+    chk(await button.count() === 1 && await button.getAttribute("aria-haspopup") === "dialog", "the rules row is named for what it shows, and says it opens a dialog");
+    await button.click();
+    const dialog = page.getByRole("dialog", { name: "Test rules" });
+    chk(await dialog.count() === 1 && await dialog.isVisible(), "the dialog it opens is named Test rules");
+    const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
+    chk(/^No assists, at Normal difficulty\.$/.test(desc.replace(/\s+/g, " ").trim()), "and is described by the level in force", desc.trim());
+    /* The five levels are one named group of radios (plans/quiet.md,
+       S7); the rules behind them are in Settings, which Customize opens. */
+    chk(await dialog.getByRole("group", { name: "Level", exact: true }).count() === 1, "the levels are one named group");
+    const named = [];
+    for (const name of ["Standard", /^Assisted/, "Strict", "Expert", "Master"]) named.push([String(name), await dialog.getByRole("radio", { name }).count()]);
+    chk(named.every(([, n]) => n === 1), "each of the five levels reads its own name", JSON.stringify(named.filter(([, n]) => n !== 1)));
+    chk(await dialog.getByRole("radio", { name: "Standard" }).isChecked() && await dialog.getByRole("radio", { name: /^Assisted/ }).isDisabled(), "Standard is the one chosen, and Assisted cannot be chosen with no assist on");
+    const custom = dialog.getByRole("link", { name: "Customize" });
+    chk(await custom.count() === 1 && (await custom.getAttribute("href")) === "/settings/#typing-test", "Customize is a link to Typing test in Settings");
+    const wired = await page.evaluate(() => [...document.querySelectorAll("#tt-rules-dialog [aria-describedby]")].length);
+    chk(wired === 0, "no control in it is described by a hint: the hints are in the guide", wired);
+    chk(await dialog.getByRole("button", { name: "Close" }).count() === 1, "and Close is a named button");
+    await page.keyboard.press("Escape");
+  }
+
+  console.log("\nO. Level and measured speed, as a screen reader meets them");
+  {
+    const t = Math.floor(Date.now() / 60000);
+    const skill = { tracks: { "qwerty|keyboard": { pace: [1000, 10, 0, 300000, 1000, t], keys: {}, bg: {}, runs: [5, 80, t], at: t, lang: "en", cur: { x: 7400, w: 61.2, l: 13, p: [6120, 600, 280, 400], at: t } } }, days: {}, peak: 13 };
+    await page.goto(B + "/stats/#level", { waitUntil: "domcontentloaded" });
+    await page.evaluate(async (sk) => {
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((x) => { x.lifetime = { ...(x.lifetime || {}), sessions: 1 }; x.sessions = [{ id: "s_sr", at: new Date().toISOString(), mode: "time", wpm: 61, acc: 97, chars: 300, ms: 60000, layout: "qwerty" }]; x.skill = sk; return x; });
+    }, skill);
+    await page.reload({ waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
+    const h = page.getByRole("heading", { name: "Level and measured speed", level: 3 });   // a part of the Progress report since 13 November 2026 (plans/quiet.md, T7)
+    chk(await h.count() === 1 && await h.getAttribute("tabindex") === "-1", "the section has a named heading that can take focus from the contents");
+    const sec = await page.evaluate(() => {
+      const root = document.getElementById("level");
+      const bars = [...root.querySelectorAll(".xp-meter")];
+      return { bars: bars.length, hidden: bars.every((b) => b.getAttribute("aria-hidden") === "true"), text: root.innerText.replace(/\s+/g, " ") };
+    });
+    chk(sec.bars === 1 && sec.hidden, "the level's bar is hidden from a screen reader", JSON.stringify(sec.bars));
+    chk(/Level 13 61\.20 wpm measured speed on everyday English, mistakes included, on QWERTY \(US\)\. Level 13 is 60 up to 65 wpm; 3\.80 wpm to level 14\. Last measured/.test(sec.text), "and read in order, the sentences say what the bar shows", sec.text.slice(0, 200));
+    const { xpResultHtml } = await import(pathToFileURL(resolve(ROOT, "src/assets/js/stats/xp-view.js")).href);
+    const html = xpResultHtml({ track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: -60, level: 13, levelBefore: 13, wpm: 61.2, wpmBefore: 61.8, reason: "This run was 9% slower than your usual pace.", parts: [6120, 600, 280, 400] });
+    chk(/<span class="xp-meter" aria-hidden="true">/.test(html) && /Measured speed 61\.20 wpm, down 0\.60 wpm\.<\/span> <span class="results__xp-why">This run was 9% slower than your usual pace\.<\/span> <span class="results__xp-level">Level 13 on QWERTY \(US\): 60 up to 65 wpm\.<\/span>/.test(html),
+      "the results card's measured speed line is sentences, each ending in a full stop, and its bar is hidden", html.slice(0, 160));
+  }
+
+  console.log("\nP. the results card's editor");
+  {
+    await page.goto(B + "/settings/#results-card", { waitUntil: "load" });
+    await page.waitForSelector("#card-preview .results--preview .results__title", { timeout: 15000 });
+    const ed = await page.evaluate(() => {
+      const named = (el) => {
+        const ids = (el.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
+        return ids.length ? ids.map((id) => document.getElementById(id).textContent).join(" ").replace(/\s+/g, " ").trim() : (el.getAttribute("aria-label") || "");
+      };
+      const rows = [...document.querySelectorAll("#card-parts > .card-part")];
+      const preview = document.getElementById("card-preview");
+      return {
+        list: document.getElementById("card-parts").tagName,
+        listName: named(document.getElementById("card-parts")),
+        switches: rows.map((r) => named(r.querySelector("input[type=checkbox]"))),
+        arrows: rows.map((r) => [...r.querySelectorAll(".card-part__btn")].map((b) => b.getAttribute("aria-label")).join(" / ")),
+        grips: rows.every((r) => r.querySelector(".card-part__grip").getAttribute("aria-hidden") === "true"),
+        previewHidden: preview.getAttribute("aria-hidden") === "true" && preview.hasAttribute("inert"),
+        previewIds: preview.querySelectorAll("[id]").length,
+        status: document.getElementById("card-editor-status").getAttribute("role"),
+        heads: [1, 2, 3, 4].map((n) => document.querySelector(`label[for="pref-cardHead${n}"]`).textContent.replace(/\s+/g, " ").trim()),
+      };
+    });
+    chk(ed.list === "OL" && ed.listName === "Parts", "the parts are an ordered list named Parts", JSON.stringify([ed.list, ed.listName]));
+    chk(ed.switches.length === 8 && ed.switches.every((n) => / on the results card$/.test(n)), "each part's switch is named for the part on the results card", JSON.stringify(ed.switches.slice(0, 3)));
+    chk(ed.arrows.every((a) => /^Move .+ up \/ Move .+ down$/.test(a)) && ed.grips, "each part has two named arrows; the drag handle is hidden", JSON.stringify(ed.arrows.slice(0, 2)));
+    chk(ed.previewHidden && ed.previewIds === 0, "the preview is hidden from a screen reader, out of reach, and names nothing", JSON.stringify([ed.previewHidden, ed.previewIds]));
+    chk(ed.status === "status" && /^First number in the results card['’]s top row$/.test(ed.heads[0]), "moves are said in a status line; the top row's lists say where they are", JSON.stringify(ed.heads[0]));
+    await page.focus('#card-parts .card-part[data-part="raw"] [data-move="1"]');
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    const mv = await page.evaluate(() => ({ status: document.getElementById("card-editor-status").textContent, focus: document.activeElement.getAttribute("aria-label"), preset: document.getElementById("pref-resultsCard").value }));
+    chk(/^Raw speed, \d+ of 8(, hidden)?\.$/.test(mv.status) && mv.focus === "Move Raw speed down" && mv.preset === "custom", "Move Raw speed down: said in the status line, focus stays on the arrow, the layout is Custom", JSON.stringify(mv));
+    await open("/practice/?mode=words&words=10", "results");
+    const t = await surfaceText();
+    await page.keyboard.type(t, { delay: 90 });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+    /* The card's More is a menu button; its menu holds Share this test
+       (release 45: a word test is one a link can set up) and Edit this
+       card (plans/quiet.md, S8). Share is a button of its own beside Next
+       test, and More about this run opens Details (the board's card,
+       plans/apple-sitewide.md, phase 3). */
+    chk(await page.getByRole("button", { name: "Share", exact: true }).and(page.locator("#tt-results .results__actions > #tt-share")).count() === 1, "the card's Share is a button named Share, beside Next test");
+    const more = page.getByRole("button", { name: "More", exact: true }).and(page.locator("#tt-card-more"));
+    chk(await more.count() === 1 && await more.getAttribute("aria-haspopup") === "menu" && await more.getAttribute("aria-expanded") === "false", "the card's More is a button that says it opens a menu, closed");
+    await more.click();
+    const menu = page.getByRole("menu", { name: "More" }).and(page.locator("#tt-card-menu"));
+    const edit = menu.getByRole("menuitem", { name: "Edit this card" });
+    chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
+  }
+
+  console.log("\nQ. Your room, the flat picture");
+  /* Your room is put away while site.quarters.shown is false (December 20, 2026): its page is the small away page then, and the
+     room's own tests are skipped (check-quarters reads the away page). */
+  if (!QUARTERS_SHOWN) console.log("  (skipped: Your room is put away in this build)");
+  if (QUARTERS_SHOWN) {
+    /* a person with the Bungalow, a stove, a lantern, a mug, a shelf and a dog: the room has its ten places with spots, and the
+       outside its way in, three places and the next step's scaffolding */
+    await page.goto(B + "/privacy/", { waitUntil: "load" });
+    await page.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js"), ids = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:animal-dog"];
+      m.updateActive((x) => {
+        const at = new Date(Date.now() - 864e5).toISOString();
+        x.sessions = [{ id: "s1", at, mode: "time", wpm: 40, raw: 44, acc: 97, cons: 80, chars: 600, correctChars: 590, errors: 3, ms: 120000, layout: "qwerty" }];
+        x.lifetime = { sessions: 1 };
+        x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
+        x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+        return x;
+      });
+    });
+    await page.goto(B + "/you/room/", { waitUntil: "load" });
+    await page.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+    /* the way in, the status line and the information button */
+    const outside = await page.evaluate(() => {
+      const view = document.querySelector("[data-quarters-outside]"), svg = view.querySelector("svg.quarters-outside__svg");
+      const spots = [...view.querySelectorAll(".qspot")];
+      const heard = (b) => { const c = b.cloneNode(true); for (const h of c.querySelectorAll('[aria-hidden="true"]')) h.remove(); return c.textContent.trim(); };
+      const st = document.getElementById("quarters-status"), info = document.querySelector("a.info-btn[data-opens='quarters-help']");
+      return {
+        role: view.getAttribute("role"), name: view.getAttribute("aria-label"), img: !!svg && svg.getAttribute("role") === "img" && /^Your room from outside/.test(svg.getAttribute("aria-label") || ""),
+        spots: spots.length, names: spots.map(heard), buttons: spots.every((b) => b.tagName === "BUTTON"),
+        popups: spots.filter((b) => b.dataset.place || b.hasAttribute("data-quarters-scaffold")).every((b) => b.getAttribute("aria-haspopup") === "dialog"),
+        status: st && st.getAttribute("role"), live: st && st.getAttribute("aria-live"), statusHidden: !!st && st.classList.contains("visually-hidden"),
+        info: info && info.getAttribute("aria-label"), infoPopup: info && info.getAttribute("aria-haspopup"),
+      };
+    });
+    chk(outside.role === "group" && /^Outside the /.test(outside.name || "") && outside.img, "the outside is a group named \"Outside the ...\" holding one picture, an img with its words", JSON.stringify([outside.role, outside.name, outside.img]));
+    chk(outside.spots >= 5 && outside.buttons && outside.names.every((n) => n.length > 3) && outside.names.some((n) => /^Go inside the /.test(n)) && ["Door", "Roof", "Yard"].every((k) => outside.names.some((n) => n.startsWith(`${k}: `))), "the way in and each place outside is a real button with a name", JSON.stringify(outside.names));
+    chk(outside.popups && outside.names.some((n) => /^[A-Z][A-Za-z ]+: [\d,]+ of [\d,]+ coins, /.test(n)), "a place and the scaffolding say they open a dialog, and the scaffolding is read in words (a count short to the eye is said in full)", JSON.stringify(outside.names));
+    chk(outside.status === "status" && outside.live === "polite" && outside.statusHidden, "the page's own words (#quarters-status) are a polite live region for a screen reader, not shown");
+    chk(outside.info === "How your room works" && outside.infoPopup === "dialog", "the information button is named How your room works and says it opens a dialog", JSON.stringify([outside.info, outside.infoPopup]));
+    /* the door: Enter goes in, the focus on the room, and the room is a named group of buttons */
+    await page.focus("[data-quarters-in]");
+    await page.keyboard.press("Enter");
+    /* the door's move takes its own time: the outside is hidden when it ends, and the focus is on the room then */
+    await page.waitForSelector("[data-quarters-outside][hidden]", { state: "attached", timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(150);
+    const inside = await page.evaluate(() => {
+      const view = document.querySelector("[data-quarters-room]"), svg = view.querySelector("svg.quarters-room__svg"), spots = [...view.querySelectorAll(".qspot")];
+      return {
+        hash: location.hash, role: view.getAttribute("role"), name: view.getAttribute("aria-label"), focus: document.activeElement === view, hiddenOut: document.querySelector("[data-quarters-outside]").hidden,
+        img: !!svg && svg.getAttribute("role") === "img" && /^Your room, the Bungalow\./.test(svg.getAttribute("aria-label") || ""),
+        n: spots.length, named: spots.every((b) => b.tagName === "BUTTON" && /^[A-Z][^:]*: .+/.test(b.textContent.trim()) && b.getAttribute("aria-haspopup") === "dialog"),
+      };
+    });
+    chk(inside.hash === "#inside" && inside.focus && inside.hiddenOut && inside.role === "group" && /^Inside the /.test(inside.name || ""), "Enter on the way in goes inside, the address says #inside, the focus is on the room, a group named \"Inside the ...\", and the outside is hidden from a reader", JSON.stringify(inside));
+    chk(inside.img && inside.n === 10 && inside.named, "the room is one picture with its words, and each of its ten places is a named button that opens a dialog", JSON.stringify(inside));
+    /* a place: Enter opens its sheet, a dialog with a title, Escape closes it and the focus goes back to the button */
+    await page.focus('.qspot[data-place="desk"]');
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
+    const sheet = await page.evaluate(() => { const d = document.getElementById("quarters-sheet"), t = document.getElementById(d.getAttribute("aria-labelledby")); return { open: d.open, title: t ? t.textContent.trim() : "", labelled: !!t, radios: d.querySelectorAll('input[type="radio"]').length, legend: !!d.querySelector("legend") }; });
+    chk(sheet.open && sheet.labelled && sheet.title.length > 0 && sheet.radios > 1 && sheet.legend, "Enter on a place opens its choices: a dialog named by its title, radio choices in a fieldset with a legend", JSON.stringify(sheet));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    chk(await page.evaluate(() => !document.getElementById("quarters-sheet").open && document.activeElement && document.activeElement.dataset.place === "desk"), "Escape closes the choices and the focus goes back to the Desk button");
+    /* Escape in the room steps outside, the focus back on the way in */
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(700);
+    chk(await page.evaluate(() => !document.querySelector("[data-quarters-outside]").hidden && document.querySelector("[data-quarters-room]").hidden && document.activeElement && document.activeElement.matches("[data-quarters-in]")), "Escape in the room steps outside, the focus back on the way in");
+    /* Hide spots and List view say whether they are pressed */
+    const toggles = await page.evaluate(() => [...document.querySelectorAll("[data-quarters-spots-toggle], [data-quarters-listview]")].map((b) => ({ tag: b.tagName, name: b.textContent.trim(), pressed: b.getAttribute("aria-pressed") })));
+    chk(toggles.length === 2 && toggles.every((t) => t.tag === "BUTTON" && t.pressed === "false") && toggles.some((t) => t.name === "Hide spots") && toggles.some((t) => t.name === "List view"), "Hide spots and List view are buttons that say they are not pressed", JSON.stringify(toggles));
+    await page.locator("[data-quarters-listview]").click();
+    const list = await page.evaluate(() => ({ pressed: document.querySelector("[data-quarters-listview]").getAttribute("aria-pressed"), sceneHidden: document.querySelector("[data-quarters-scene]").hidden, rows: [...document.querySelectorAll("[data-quarters-places] button")].filter((b) => b.offsetParent && b.textContent.trim().length > 0 && b.getAttribute("aria-haspopup") === "dialog").length, headings: [...document.querySelectorAll("[data-quarters-list] h2")].filter((h) => h.offsetParent).length }));
+    chk(list.pressed === "true" && list.sceneHidden && list.rows >= 12 && list.headings >= 3, "List view, pressed, shows the twelve places (and a pet's row when there is a pet) as named buttons under headings, and the scene is out of the reader's way", JSON.stringify(list));
+    await page.locator("[data-quarters-listview]").click();
+    chk(await page.evaluate(() => !document.querySelector("[data-quarters-scene]").hidden), "List view, pressed again, brings the scene back");
+  }
+
+  /* R. Short counts (the declutter, December 9, 2026). The site writes
+     a count as "4/15". A screen reader would say "4 slash 15", so each
+     one is aria-hidden and has a twin, visually hidden, in full words
+     ("4 of 15 minutes", util/short-count.js). The page is scanned for
+     every visible text that is only a short count: each must sit in an
+     aria-hidden element whose parent holds a visually hidden twin with
+     "of" in it, whose numbers are the same. */
+  console.log("\nR. a short count has its words for a screen reader");
+  {
+    const rctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
+    const rp = await rctx.newPage();
+    const scan = () => rp.evaluate(() => {
+      const out = { found: 0, bare: [] };
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const t = n.nodeValue.trim();
+        const m = /^(\d[\d,]*)\/(\d[\d,]*)$/.exec(t);
+        const el = n.parentElement;
+        if (!m || !el || el.closest("script, style, template, [hidden], .visually-hidden") || !el.checkVisibility()) continue;
+        out.found++;
+        const hid = el.closest('[aria-hidden="true"]');
+        const twin = hid && hid.parentElement ? [...hid.parentElement.querySelectorAll(".visually-hidden")].map((x) => x.textContent) : [];
+        const said = twin.find((x) => new RegExp(`(^|[^\\d,])${m[1]} of ${m[2]}([^\\d,]|$)`).test(x));
+        if (!said) out.bare.push(`${t} in ${el.className || el.tagName}`);
+      }
+      return out;
+    });
+    let total = 0;
+    for (const path of ["/you/missions/", "/you/shop/", "/stats/#progress", "/you/room/", "/settings/after-a-run/"]) {
+      await rp.goto(B + path, { waitUntil: "load" });
+      await rp.waitForTimeout(1200);
+      const r = await scan();
+      total += r.found;
+      chk(r.bare.length === 0, `${path}: every visible short count has its words for a screen reader (${r.found} found)`, r.bare.slice(0, 4).join(" | "));
+    }
+    chk(total >= 3, "the scan finds short counts to judge (a count that vanished would pass for nothing)", total);
+    await rctx.close();
+  }
+
+  console.log("\nT. a text's own page, for a screen reader");
+  {
+    const tctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
+    const tp = await tctx.newPage();
+    await tp.goto(B + "/license/", { waitUntil: "load" });
+    await tp.evaluate(() => { localStorage.setItem("tt:custom-sample", JSON.stringify("dismissed")); });
+    const { seedTexts, openText } = await import("./lib/texts-pages.mjs");
+    const ps = (w) => Array.from({ length: 7 }, (_, i) => `${w} one two three ${i}.`);
+    await seedTexts(tp, [{ id: "c_sr", title: "Reader text", chapters: [{ title: "First", paragraphs: ps("A") }, { title: "Second", paragraphs: ps("B") }] }]);
+    await tp.evaluate(async () => {
+      const { updateActive } = await import("/assets/js/profiles.js");
+      const at = "2026-12-10T09:00:00.000Z";
+      updateActive((p) => { p.bookProgress = { ["custom:c_sr"]: { typed: Object.fromEntries([...Array.from({ length: 7 }, (_, i) => `0:p${i}`), "1:p0", "1:p1"].map((k) => [k, { wpm: 40, acc: 99, at }])), lastChapter: 0, lastPage: 0 } }; return p; });
+    });
+    await openText(tp, B, "c_sr");
+    const t = await tp.evaluate(() => ({
+      h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()),
+      mains: document.querySelectorAll("main").length,
+      more: { name: document.getElementById("tp-more").getAttribute("aria-label"), exp: document.getElementById("tp-more").getAttribute("aria-expanded"), ctl: document.getElementById("tp-more").getAttribute("aria-controls") },
+      sw: { role: document.getElementById("tp-lesson").getAttribute("role"), checked: document.getElementById("tp-lesson").getAttribute("aria-checked"), by: document.getElementById("tp-lesson").getAttribute("aria-describedby"), label: document.getElementById("tp-lesson").textContent.trim() },
+      swDesc: document.getElementById("tp-lesson-sub").textContent.trim(),
+      bars: [...document.querySelectorAll('[role="progressbar"]')].map((b) => ({ name: b.getAttribute("aria-label"), now: b.getAttribute("aria-valuenow"), text: b.getAttribute("aria-valuetext") })),
+      cards: [...document.querySelectorAll("#tp-typing .work-typing__card")].map((c) => ({ dt: c.querySelector("dt").textContent, tip: c.getAttribute("data-tip"), said: [...c.querySelectorAll(".visually-hidden")].map((x) => x.textContent).join(" ") })),
+      line: document.getElementById("tp-line").textContent.replace(/\s+/g, " ").trim(),
+      lineHidden: !!document.querySelector('#tp-line [aria-hidden="true"]'),
+      unnamedLinks: [...document.querySelectorAll("#tp-rows a")].filter((a) => !a.textContent.trim()).length,
+      check: document.querySelector("#tp-rows .tp-row__done")?.textContent.trim(),
+      checkSvgHidden: document.querySelector("#tp-rows .tp-row__done svg")?.getAttribute("aria-hidden"),
+      current: document.querySelectorAll('#tp-rows a[aria-current="true"]').length,
+    }));
+    chk(t.h1.length === 1 && t.h1[0] === "Reader text" && t.mains === 1, "T. one heading, the text's title, in one main", JSON.stringify(t.h1));
+    chk(t.more.name === "More" && t.more.exp === "false" && t.more.ctl === "tp-menu", "T. More is named, closed, and says what it controls", JSON.stringify(t.more));
+    chk(t.sw.role === "switch" && t.sw.checked === "false" && t.sw.by === "tp-lesson-sub" && /^Save as lesson/.test(t.sw.label) && /Lessons/.test(t.swDesc), "T. Save as lesson is a switch, off, described by its line", JSON.stringify(t.sw));
+    chk(t.bars.length >= 2 && t.bars.every((b) => b.name && b.now !== null && b.text), "T. every progress bar has a name, a value and its words", JSON.stringify(t.bars));
+    chk(t.cards.length === 4 && t.cards.every((c) => c.tip && c.said.includes(c.tip)), "T. each of the four numbers has its tooltip as words for a screen reader too", JSON.stringify(t.cards.map((c) => c.dt)));
+    chk(/Chapter (\d)\/2\1 of 2/.test(t.line) && t.lineHidden, "T. the place reads \"n of 2\" to a screen reader, and n/2 to the eye", t.line);
+    chk(t.unnamedLinks === 0, "T. every row of the contents is a named link");
+    chk(t.check === "Typed" && t.checkSvgHidden === "true", "T. a check says Typed, and its picture is hidden", JSON.stringify([t.check, t.checkSvgHidden]));
+    chk(t.current === 1, "T. one row is the current one (aria-current)");
+    await tctx.close();
+  }
+
+  chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));
+  await browser.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

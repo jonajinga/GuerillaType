@@ -1,0 +1,35 @@
+/* Messages kept on the site (release 46): You, then Messages
+   (src/you-messages.njk) and the owner's desk (src/desk.njk). The lists
+   are the grouped list (components/grouped-list.css); this holds a
+   thread's boxes and its answer box; the desk's own pieces are
+   pages/desk.css (release 77). */
+.msg-note{margin:0 0 var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
+.msg-row__title{display:block;overflow-wrap:anywhere}
+
+.msg-thread{display:grid;gap:var(--space-4)}
+.msg-thread[hidden]{display:none}
+.msg-thread__meta{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.msg-thread__entries{display:grid;gap:var(--space-3)}
+.msg-box{border:1px solid var(--rule-soft);border-radius:var(--radius);padding:var(--space-3) var(--space-4);display:grid;gap:var(--space-1)}
+.msg-box--reply{background:var(--bg-1);border-color:var(--bg-1)}
+.msg-box__label{margin:0;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.msg-box__text{margin:0 0 var(--space-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg-box__text:last-child{margin-bottom:0}
+
+.msg-thread__answer{display:grid;gap:var(--space-3)}
+.msg-thread__answer[hidden]{display:none}
+.msg-thread__answer .field{display:grid;gap:var(--space-1);margin:0}
+.msg-thread__answer label{font-weight:var(--fw-medium)}
+.msg-thread__answer textarea{width:100%;min-height:var(--tap-target);padding:.6rem .75rem;font:inherit;color:var(--fg-0);resize:vertical}
+.msg-thread__answer .btn{justify-self:start;min-width:9rem;min-height:var(--tap-target)}
+.msg-thread .glist__footnote{margin:0}
+.msg-thread .glist__footnote:empty{display:none}
+
+/* The title's way back and its buttons come and go with the view. */
+.messages-page .page-title [hidden]{display:none}
+
+/* The board (release 47): "Published as" in a sender's thread, and on
+   the desk the post made from a message. The desk's own pieces are
+   pages/desk.css (release 77). */
+.msg-published{margin:0}
+.msg-published a{display:inline-flex;align-items:center;min-height:var(--tap-target)}

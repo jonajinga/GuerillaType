@@ -1,0 +1,47 @@
+/* /lessons/: the stages, each a calm list (quotes.css), with the list
+   controls (list-controls.css). */
+.lessons-reading a{color:var(--fg-1)}
+
+
+/* Course or Training (release 24). The view not chosen is hidden; the
+   head's line sets html[data-learn] before paint, so nothing moves. */
+/* At the list column's left edge, under the title, as first and last lines' switch. */
+.learn-switch{margin:0 auto var(--space-4) max(0px, calc((100% - var(--col-list)) / 2))}
+.learn-training{max-width:var(--col-list);margin:0 auto}
+html:not([data-learn="training"]) [data-learn-view="training"],
+html[data-learn="training"] [data-learn-view="course"]{display:none}
+.learn-training__status{max-width:none}
+/* The Course on a layout in another script (release 32): one sentence
+   and Training's button in place of the lessons. */
+.course-latin{max-width:var(--col-list);margin:0 auto}
+html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){display:none}
+/* The status is one sentence of two to five lines, by the width; its
+   lines are kept before the script writes it, so the map under it does
+   not move. */
+.learn-training__status{min-height:3.4em;min-height:2lh;color:var(--fg-0)}
+@media (max-width:350px){.learn-training__status{min-height:5.1em;min-height:3lh}}
+.learn-training__actions{display:flex;flex-wrap:wrap;gap:.5rem;max-width:none}
+/* The keyboard map: the person's layout, each letter key with its state
+   and confidence. State is shown by more than color: a thick outline for
+   the focus letter, a number for an unlocked one, hatching for a locked
+   one. Its rows keep their room before the script fills them. */
+.train-map{display:grid;gap:4px;margin:var(--space-3) 0;min-height:calc(4 * 2.75rem + 12px);font-variant-numeric:tabular-nums}
+.train-map__row{display:flex;gap:4px}
+.train-key{position:relative;flex:0 0 auto;width:calc((100% - 13 * 4px) / 14);min-width:0;height:2.75rem;border:1px solid var(--rule);border-radius:var(--radius-sm);display:grid;place-items:center;align-content:center;background:var(--bg-0);overflow:hidden;font-family:var(--font-typing, var(--font-mono));color:var(--fg-0)}
+.train-key__ch{font-size:var(--fs-400);line-height:1}
+.train-key__pct{font-size:var(--fs-100);color:var(--fg-1);font-family:var(--font-sans)}
+.train-key__fill{position:absolute;left:0;right:0;bottom:0;height:calc(var(--conf, 0) * 100%);background:var(--accent);opacity:.18}
+.train-key--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--bg-2) 5px 7px)}
+.train-key--other{border-style:dashed;color:var(--fg-2)}
+.train-key--focus{border:3px solid var(--fg-0)}
+@media (max-width:600px){.train-key{height:2.25rem}.train-key__pct{display:none}.train-map{min-height:calc(4 * 2.25rem + 12px)}}
+
+
+/* Training's line (the owner, December 12, 2026): the count in bold over
+   a slim bar, and the focus letter drawn as its key on the map below. */
+.train-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.train-focus{display:inline-block;min-width:1.6em;padding:0 .35em;border:2px solid var(--fg-0);border-radius:var(--radius-sm);font-family:var(--font-mono);font-weight:var(--fw-medium);line-height:1.35;text-align:center;color:var(--fg-0)}
+.train-bar{display:block;max-width:26rem;height:4px;margin-top:var(--space-2);border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden}
+.train-bar::after{content:"";display:block;width:var(--p,0%);height:100%;border-radius:inherit;background:var(--fg-0)}
+.train-bar[data-met]::after{background:var(--good)}
+@media (forced-colors:active){.train-bar{background:Canvas;border:1px solid CanvasText}.train-bar::after,.train-bar[data-met]::after{background:CanvasText}}

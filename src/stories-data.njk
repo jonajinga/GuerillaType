@@ -1,0 +1,11 @@
+---
+permalink: /data/stories.json
+eleventyExcludeFromCollections: true
+---
+{#- The list of short stories for the site search (assets/js/search.js)
+    and Stats' Library report (stats/reports-paint.js): each story's
+    address part, title, author, year, paragraphs and words, never its text,
+    which is in /data/books/<slug>/ for the pages that type it. -#}
+{%- set rows = [] -%}
+{%- for s in stories -%}{%- set rows = (rows.push({ slug: s.slug, title: s.title, author: s.author, year: s.year, paras: s.paragraphCount, words: s.wordCount }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

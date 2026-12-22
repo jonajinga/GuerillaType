@@ -1,0 +1,8 @@
+---
+permalink: /data/library-list.json
+eleventyExcludeFromCollections: true
+---
+{#- Every book of the library, in the list's order, with its thumbnail's
+    cell, for the rows src/library.njk draws beyond the page's own
+    hundred (src/_data/coverSheets.js, libraryList). -#}
+{{ coverSheets.libraryList | dump | safe }}

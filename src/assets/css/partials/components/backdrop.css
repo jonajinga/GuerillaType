@@ -1,0 +1,92 @@
+/* The background picture (look.js, backdrop.js; plans/options.md,
+   section 10). Off unless chosen in Settings. The picture sits behind
+   everything, fixed to the screen, under a layer of the page color
+   whose opacity is the dimming. backdrop.js moves the text colors so
+   every word keeps its contrast over any picture at that dimming; with
+   no dimming (None) the text gets a thin edge instead, below. */
+.backdrop{
+  position:fixed;inset:0;z-index:var(--z-below);
+  overflow:hidden;pointer-events:none;
+  background:var(--bg-0);
+}
+.backdrop picture{display:contents}
+.backdrop__img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:0;
+}
+/* The picture's opacity (Settings, Opacity): the page color shows
+   through it, under the dimming layer. */
+.backdrop__img.is-loaded{opacity:var(--backdrop-opacity,1)}
+/* Laid in place before the first frame (base.njk): the picture is drawn
+   as it arrives, with no fade, as if it had always been there. */
+.backdrop[data-early] .backdrop__img{opacity:var(--backdrop-opacity,1);transition:none}
+/* Blurred, the picture is drawn a little larger, so its soft edges
+   stay off the screen. Brightness and saturation (backdrop.js sets
+   data-backdrop-filter when either is not 100 percent) go through the
+   same filter, before the blur. */
+html[data-backdrop-blur] .backdrop__img,
+html[data-backdrop-filter] .backdrop__img{filter:brightness(var(--backdrop-bright,1)) saturate(var(--backdrop-sat,1)) blur(var(--backdrop-blur,0px))}
+html[data-backdrop-blur] .backdrop__img{transform:scale(1.08)}
+.backdrop::after{
+  content:"";position:absolute;inset:0;
+  background:var(--bg-0);opacity:var(--backdrop-dim,.88);
+}
+/* The page is one paper (base.css); with a picture on, the paper is
+   the layer above it, so <body> lets it through. */
+html[data-backdrop] body{background:transparent}
+/* None: no layer, the picture at full strength (backdrop.js writes
+   data-backdrop-dim="0"). The text that sits right on the picture gets
+   a thin edge of the page color: three one-pixel shadows stacked into a
+   solid rim, two of two pixels, and a fainter one of four, so it reads
+   as an outline rather than a smudge (checked by eye on light and dark
+   themes, over Strawberry Thief and Cloud Study). Text inside
+   anything with its own fill (fields, buttons drawn as blocks, chips,
+   menus, dialogs, tooltips, cards, the settings boxes) is left alone.
+   High contrast mode draws its own colors and gets none. */
+html[data-backdrop-dim="0"]{
+  --backdrop-halo:0 0 1px var(--bg-0),0 0 1px var(--bg-0),0 0 1px var(--bg-0),0 0 2px var(--bg-0),0 0 2px var(--bg-0),0 0 4px color-mix(in srgb,var(--bg-0) 70%,transparent);
+}
+html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs){text-shadow:var(--backdrop-halo)}
+html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs) :is(input,select,textarea,.btn,.tag-chip,kbd,code,pre,mark,dialog,[role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"],.tippy-box,.toast,.settings-group,.settings-card,.results-card,.bg-card__name){text-shadow:none}
+@media (forced-colors:active){
+  html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs){text-shadow:none}
+}
+/* A short fade as the picture arrives, unless motion is to be kept
+   down, when it simply appears. */
+@media (prefers-reduced-motion:no-preference){
+  .backdrop__img{transition:opacity .4s ease}
+}
+/* High contrast mode draws its own colors; a picture under them only
+   gets in the way. On paper, no picture either. */
+@media (forced-colors:active){
+  .backdrop{display:none}
+}
+@media print{
+  .backdrop{display:none !important}
+}
+
+/* The fit (Settings > Background > Fit): cover by default; contain
+   shows the whole picture over the page color; stretch fills the
+   window out of proportion. */
+html[data-backdrop-fit="contain"] .backdrop__img{object-fit:contain}
+html[data-backdrop-fit="stretch"] .backdrop__img{object-fit:fill}
+
+/* Sticky bars over a background picture (the owner, 15 November 2026):
+   the reader's bar on the practice page, and the contents bar of a long
+   page below 1024 px, sat on the picture as a box the width of the
+   column, with a darker square for each button. Like the header, each
+   is now one surface the width of the window: the page's own color,
+   carried to both edges by a shadow clipped to the bar's height, so
+   nothing in the layout moves. */
+html[data-backdrop] .practice-page[data-reading] > .test-bar{
+  background:var(--bg-0);
+  box-shadow:0 0 0 100vmax var(--bg-0);
+  clip-path:inset(0 -100vmax);
+}
+@media (max-width:1023.98px){
+  html[data-backdrop] :is(.contents, .article-layout > .article-toc){
+    background:var(--bg-0);
+    box-shadow:0 0 0 100vmax var(--bg-0);
+    clip-path:inset(0 -100vmax);
+  }
+}

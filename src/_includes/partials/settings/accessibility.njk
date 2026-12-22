@@ -1,0 +1,53 @@
+{# ═══════════════════════════ Accessibility ═══════════════════════════ #}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="accessibility" aria-labelledby="accessibility-title">
+<header class="settings-section__head">
+  <h2 id="accessibility-title" tabindex="-1">{{ settingsCopy.title("accessibility") | safe }}</h2>
+</header>
+
+  {{ row.group("screen-reader") }}
+    {{ row.select("pref-readAloud") }}
+  {{ row.endgroup("screen-reader") }}
+
+  {#- Spoken words (a11y/speech.js; the owner's request of 9 November
+      2026). The level is saved by settings-boot.js; the voice, the
+      rate and the volume by settings-speech.js, which fills the voices
+      from the browser. -#}
+  {{ row.group("spoken-words") }}
+    {{ row.select("pref-speech", { selected: "off" }) }}
+    {{ row.select("pref-speechVoice", { selected: "", describedby: "pref-speechVoice-hint" }) }}
+    {# Which language the voices are for, or that the device has none. Filled by settings-speech.js. #}
+    <p class="settings-note" id="pref-speechVoice-hint"></p>
+    {{ row.range("pref-speechRate", { min: 50, max: 200, step: 10, value: 100, out: true }) }}
+    {{ row.range("pref-speechVolume", { min: 0, max: 100, step: 10, value: 100, out: true }) }}
+    <div class="settings__row glist__row" data-kind="custom">
+      <button type="button" class="btn btn--small" id="speech-sample" aria-describedby="speech-status">{% inlineSvg "volume-2" %}Hear a sample</button>
+    </div>
+    <p class="settings-note" id="speech-status" role="status"></p>
+  {{ row.endgroup("spoken-words") }}
+
+  {{ row.group("shortcuts") }}
+    {{ row.toggle("pref-singleKeyShortcutsOff") }}
+    {{ row.select("pref-commandList", { selected: "flat" }) }}
+    {{ row.toggle("pref-recentSearches", { checked: true }) }}
+  {{ row.endgroup("shortcuts") }}
+
+  {{ row.group("motion") }}
+    {{ row.toggle("pref-motion", { checked: true, describedby: "pref-motion-note" }) }}
+    {# Why the switch is off and still when the device asks for less motion:
+       never shown (no status sentence on screen), read by a screen reader
+       as the switch's description, and shown as its tooltip. Filled by
+       settings-boot.js. #}
+    <p id="pref-motion-note" hidden></p>
+  {{ row.endgroup("motion") }}
+
+  {#- Links, not copies: every setting lives in one place, and these
+      take you to it. -#}
+  {{ row.group("easier-to-read") }}
+    {{ row.opens("easier-typingFont", { label: settingsCopy.label("pref-typingFont", "plain"), href: "#pref-typingFont", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-fontSize", { label: settingsCopy.label("pref-fontSize", "plain"), href: "#pref-fontSize", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-maxLineWidth", { label: settingsCopy.label("pref-maxLineWidth", "plain"), href: "#pref-maxLineWidth", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-theme", { label: settingsCopy.title("theme"), href: "#theme", row: 'data-settings-link' }) }}
+    {{ row.opens("easier-smooth-caret", { label: settingsCopy.label("set-smooth-caret", "plain"), href: "#set-smooth-caret", row: 'data-settings-link' }) }}
+  {{ row.endgroup("easier-to-read") }}
+</section>

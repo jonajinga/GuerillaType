@@ -1,0 +1,24 @@
+---
+layout: layouts/base.njk
+title: "Not found"
+description: "There is no page at this address. The link may be old or mistyped."
+permalink: /404.html
+noindex: true
+---
+{#- One sentence and one button (plans/quiet.md, section 7, stream G).
+    The home page and the practice page are a press away in the header
+    and the bar, so the page offers only what a lost visitor needs. -#}
+{#- The Apple way (family G, 23 November 2026): the mascot, the title
+    large, one line and one button, as an empty state is (apple.empty);
+    the code stays, small and quiet, above the title. -#}
+<section class="notfound">
+  {% mascot "skeptical" %}
+  <header class="ap-head notfound__head">
+    <p class="notfound__code" aria-hidden="true">404</p>
+    <h1 class="notfound__title">There is no page at this address</h1>
+  </header>
+  <p class="notfound__text">The link may be old or mistyped.</p>
+  <div class="notfound__cta">
+    <a class="btn btn--primary btn--big" href="/search/">Search the site</a>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+---
+layout: layouts/base.njk
+title: "Games"
+description: "Typing games for when drills start to feel like chores: falling words, a race against a ghost, a boss battle, a storm of punctuation, asteroids to shoot down, nine holes of golf, cities to guard from the sky, and dispatches to decode. Each keeps your personal best."
+permalink: /games/
+pageSlug: games
+---
+{#- The games page the Apple way (plans/apple-sitewide.md, phase 7; the
+    board "The Apple Way, Site-Wide", artboards 7 and A2, approved by the
+    owner on 23 November 2026): every game as a tile with your best.
+    Until December 10, 2026 the newest game stood large at the top, with
+    a Play button of its own; the owner: "for games I don't want a huge
+    ciphers card anywhere", so it is a tile like the rest, in the games'
+    own order. A game's best is its highest score in any mode (a race's is
+    a speed), from this browser's profile; the modes stay links of their
+    own under each game, each with its best, so every link of the page
+    before stays. Why the games exist, and how each is played, is in the
+    guide, behind the information button. The games are src/_data/games.js,
+    shared with each game's page and the site map. With accounts, a signed-in person's place on the game's
+    boards this week shows on its tile, when there is one
+    (pages/games-places.js; plans/boards.md, "Game boards"). -#}
+{%- macro modes(g) -%}
+<ul class="game-modes" aria-label="{{ g.title }} modes">
+  {%- for m in g.modes %}
+  <li><a class="game-mode" href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}"><span class="game-mode__name">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="game-mode__best" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span></a></li>
+  {%- endfor %}
+</ul>
+{%- endmacro %}
+<div class="games-page">
+  <header class="page-title ap-title">
+    {#- With accounts the games are Compete's last group (the owner,
+        December 10, 2026), so Games is a page of Compete's and has its
+        way back there. Without accounts it is Play's own page, which the
+        bar's tab opens, and has none. -#}
+    {%- if site.accounts.enabled %}
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    {%- endif %}
+    <h1 class="page-title__heading">Games</h1>
+    <div class="page-title__actions">
+      <button type="button" class="btn btn--quiet games-page__random" id="games-random">{% inlineSvg "shuffle" %}Play a random game</button>
+      <a class="info-btn" href="/guide/games/" aria-label="About the games">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <div class="game-grid">
+    {%- for g in games %}
+    <section class="game-item game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
+      <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}" data-tip="{{ g.hook }}">{{ g.title }}</a></h2>
+      <p class="game-tile__best" data-game-top="{{ g.id }}" hidden></p>
+      {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ g.id }}" hidden></p>{% endif %}
+      {{ modes(g) }}
+    </section>
+    {%- endfor %}
+  </div>
+</div>
+
+<script type="module">
+import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+const p = getActive() || {};
+const byMode = ((p.gameStats || {}).byMode) || {};
+const unit = speedUnit(p);
+/* Each mode's best, and each game's: its highest in any mode. */
+const top = {};
+document.querySelectorAll("[data-game-best]").forEach((el) => {
+  const m = byMode[el.dataset.gameBest];
+  const best = m && Number(m.highScore);
+  if (!best) return;
+  const speed = el.hasAttribute("data-game-speed");
+  const text = speed ? speedText(best, unit) : best.toLocaleString();
+  el.textContent = "Best " + text;
+  const id = el.closest("[data-game-id]").dataset.gameId;
+  if (!top[id] || best > top[id].best) top[id] = { best, text: speed ? text : `${text} ${best === 1 ? "point" : "points"}` };
+});
+document.querySelectorAll("[data-game-top]").forEach((el) => {
+  const t = top[el.dataset.gameTop];
+  if (t) { el.textContent = `Your best: ${t.text}`; el.hidden = false; }
+});
+const cards = Array.from(document.querySelectorAll(".game-item"));
+const btn = document.getElementById("games-random");
+if (btn && cards.length) btn.addEventListener("click", () => { location.href = cards[Math.floor(Math.random() * cards.length)].dataset.gameUrl; });
+</script>
+{%- if site.accounts.enabled %}
+<script type="application/json" id="games-boards">{{ gameBoards | dump | safe }}</script>
+<script type="module" src="/assets/js/pages/games-places.js?v={{ cssVersion }}"></script>
+{%- endif %}

@@ -1,0 +1,35 @@
+{#- The one sheet for every thing (release 301, WQ4; plans/wave-quarters.md,
+    "The four places as one system" and D25). The Supply Depot, Your
+    cache, the Trading Post and Your quarters all open this sheet, and
+    nothing else, when a thing is pressed. It is filled by
+    social/item-sheet.js, which each page gives what is true there:
+
+      the thing large (inside a dashed ring while it is only tried on),
+      its name, its grade in words (a room has none), its price with the
+      coin drawing, a line on where it goes, its state ("You own this",
+      "Worn", "On your desk", "Not placed"), then at most two equal
+      buttons that fit the state, and under them plain links.
+
+    A box in the middle on a computer, a sheet from the bottom on a phone
+    (dialog.css, sheet.css). A page that needs a form inside the sheet (the
+    Trading Post's offer) puts it in data-item-extra. -#}
+<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state">
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head dialog__head">
+    <h2 class="sheet__title dialog__title" id="item-sheet-title" tabindex="-1" data-item-name>A thing</h2>
+    <button type="button" class="sheet__close dialog__close" aria-label="Close" data-item-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="sheet__body item-sheet__body">
+    <div class="item-sheet__pic" data-item-pic aria-hidden="true"></div>
+    <p class="item-sheet__meta" data-item-meta></p>
+    <p class="item-sheet__price" data-item-price></p>
+    <p class="item-sheet__where" data-item-where></p>
+    <p class="item-sheet__state" id="item-sheet-state" data-item-state></p>
+    <p class="item-sheet__line" id="item-sheet-line" data-item-line hidden></p>
+    <div class="item-sheet__extra" data-item-extra></div>
+    <div class="ap-pair ap-pair--wrap item-sheet__pair" data-item-buttons></div>
+    <div class="item-sheet__more" data-item-more hidden></div>
+    <p class="item-sheet__note" data-item-note hidden></p>
+  </div>
+  <template data-item-marks>{{ depotArt.coin(16, "GuerillaCoin") | safe }}</template>
+</dialog>

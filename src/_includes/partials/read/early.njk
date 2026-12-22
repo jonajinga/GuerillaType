@@ -1,0 +1,13 @@
+{# Zen reading (reader/reader.js), when it was left on in this browser:
+   set on <html> in the head, before the body is drawn, so the site's
+   header and the rest never show and then go. Read on a book's page
+   (&zen=1) opens in Zen too, and says so here for the same reason
+   (release 285). #}
+<script>{% minscript %}
+(function(){try{if(/[?&]zen=1(&|$)/.test(location.search)||localStorage.getItem("tt:reader-zen")==="1")document.documentElement.setAttribute("data-zen","");}catch(e){}})();
+{% endminscript %}</script>
+{# The background sound's button in the reader's bar (bg-sound-ui.js),
+   when a sound is chosen in this browser. #}
+<script>{% minscript %}
+(function(){try{if(localStorage.getItem("tt:bg"))document.documentElement.setAttribute("data-bg-sound","");}catch(e){}})();
+{% endminscript %}</script>

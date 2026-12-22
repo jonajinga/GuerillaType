@@ -1,0 +1,39 @@
+{# A shelf of covers, one of the Apple way's shared parts (pages/apple.css,
+   notes/apple-parts.md), first drawn for /library/ (plans/apple-sitewide.md, phase 5): a
+   title, See all to the page that lists the whole shelf, and a row of
+   covers that scrolls sideways inside itself. Imported:
+     {% import "partials/shelf.njk" as shelfUi %}
+     {% call shelfUi.row("library-shelf-horror", "Horror", "/shelves/horror/") %}...cards...{% endcall %}
+   Each card is the cover of an author's page (pages/authors-boot.js,
+   .author-book; quotes.css): the picture 2 by 3, the title under it in
+   italics for a book and in quotation marks for a part of one, and a
+   quiet line. The row is a list of links, one stop each for the
+   keyboard, and the focused one is scrolled into view. On a computer
+   with a mouse, two arrow buttons beside See all move the row a screen
+   at a time (pages/library-shelves.js); the keyboard and a touch screen
+   do not need them, so they are out of the tab order and hidden from
+   screen readers, which reach every card as a link. #}
+{% macro row(id, title, all, extra) %}
+<section class="shelf ap-shelf{% if extra and extra.cls %} {{ extra.cls }}{% endif %}" id="{{ id }}" aria-labelledby="{{ id }}-title"{% if extra and extra.hidden %} hidden{% endif %}>
+  <div class="shelf__head">
+    <h2 class="shelf__title{% if extra and extra.titleCls %} {{ extra.titleCls }}{% endif %}" id="{{ id }}-title">{{ title }}</h2>
+    <div class="shelf__tools">
+      <span class="shelf__arrows" data-shelf-arrows hidden>
+        <button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back" data-tip="Back">{% inlineSvg "chevron-left" %}</button>
+        <button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More" data-tip="More">{% inlineSvg "chevron-right" %}</button>
+      </span>
+      {%- if all %}<a class="shelf__all" href="{{ all }}" aria-describedby="{{ id }}-title">See all</a>{% endif %}
+    </div>
+  </div>
+  <ul class="shelf__row{% if extra and extra.listCls %} {{ extra.listCls }}{% endif %}"{% if extra and extra.listId %} id="{{ extra.listId }}"{% endif %} data-shelf-row data-calm-content>
+    {{- caller() if caller }}
+  </ul>
+</section>
+{% endmacro %}
+
+{#- One card: c = { id, kind, title, by, href, work, cover }, and `line`
+    the quiet line under the title (the author when not given), `cls`
+    and `attrs` for the list item. -#}
+{% macro card(c, line, cls, why) %}
+<li class="shelf__item{% if cls %} {{ cls }}{% endif %}" data-id="{{ c.id }}"><a class="author-book shelf__card" href="{{ c.href }}"><span class="author-book__cover" aria-hidden="true">{% if c.cover %}<img src="{{ c.cover }}" alt="" width="140" height="210" loading="lazy" decoding="async" onerror="this.remove()">{% else %}<span class="author-book__blank">{{ c.title }}</span>{% endif %}</span><span class="author-book__title shelf__name">{% if c.work %}<cite class="work">{{ c.title }}</cite>{% else %}<cite class="work work--part">“{{ c.title }}”</cite>{% endif %}</span>{% if line or c.by %}<span class="author-book__line shelf__line">{{ line or c.by }}</span>{% endif %}{% if why %}<span class="author-book__line shelf__line rec__why">{{ why }}</span>{% endif %}</a></li>
+{%- endmacro %}

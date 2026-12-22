@@ -1,0 +1,15 @@
+---
+permalink: /robots.txt
+eleventyExcludeFromCollections: true
+---
+{#- Every crawler is welcome: search engines, AI search and answer tools,
+    and the crawlers that gather text to train AI models (the owner,
+    December 16, 2026, reversing the block of October 31). Every page is
+    meant to be found and is in the sitemap (the owner, December 16,
+    2026: "I want all pages indexed and on the sitemap"); the few that
+    are not carry their own noindex, listed in scripts/check-seo.mjs.
+    Written as a template comment, so robots.txt holds the rules alone. -#}
+User-agent: *
+Allow: /
+
+Sitemap: {{ site.url }}/sitemap.xml

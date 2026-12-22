@@ -1,0 +1,78 @@
+---
+layout: layouts/base.njk
+title: "Facts"
+description: "Short facts about space, the body, animals, the earth, the oceans, science, numbers and words, each checked against a named source. Read one or type it."
+ogImage: "/og/facts.png"
+ogImageAlt: "Facts on GuerillaType: short checked facts to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Facts", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (facts.list.length | num) + " short facts, each checked against a named source.", info: { label: "About the facts", guide: "facts", tip: true } }) }}
+
+{# The facts (notes/facts.md; the owner's decisions of 8 November 2026).
+   No fact has a page of its own: each row opens it in the reader
+   (/read/?fact=<id>), where its source is linked, and Type opens it on
+   the practice page (?book=fact:<id>). One row per fact, in the HTML.
+   Above it the list controls every list page shares: a search over the
+   facts; the topic, the length and your marks; and a sort. #}
+{% import "partials/list-controls.njk" as lc %}
+{%- set TOPICS = [["space", "Space"], ["body", "The human body"], ["animals", "Animals"], ["plants", "Plants"], ["earth", "The earth and weather"], ["oceans", "Oceans"], ["physics", "Physics"], ["chemistry", "Chemistry"], ["numbers", "Numbers and mathematics"], ["language", "Language and words"], ["inventions", "Inventions"], ["geography", "Geography"]] %}
+{%- set topicOpts = [] %}{% for t in TOPICS %}{% if facts.topics[t[0]] %}{% set topicOpts = (topicOpts.push(t), topicOpts) %}{% endif %}{% endfor %}
+{% set cfg = { key: "facts", one: "fact", many: "facts", search: "Search the facts", placeholder: "Search facts", searchId: "facts-search", countId: "facts-count", total: facts.list.length,
+  filters: [
+    { key: "topic", label: "Topic", all: "Every topic", options: topicOpts },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Under 15 words"], ["medium", "15 to 24 words"], ["long", "25 words or more"]] },
+    { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "By topic", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "facts-random", label: "Random fact", tip: "Type one picked at random from the ones shown" } } %}
+{%- if facts.long.length %}
+{#- Short and Long: shown only once a batch of long facts has been signed off and built, so nothing here speaks of them before. -#}
+{{ apple.seg("Kind of fact", [["short", "Short"], ["long", "Long"]], "short", "facts-kind", { id: "facts-kind" }) }}
+<div id="facts-long" hidden>
+  <ul class="lib-list">
+    {%- for f in facts.long %}
+    <li class="lib-item lc-row short-row">
+      <div class="lib-item__main">
+        <a class="lib-item__title short-row__text" id="lf-{{ f.id }}" href="/practice/?book=fact:{{ f.id }}">{{ f.text | reading }}</a>
+        <p class="lib-item__line">{{ f.words }} words · Source: <a href="{{ f.source.url }}" rel="noopener">{{ f.source.title }}</a>, {{ f.source.publisher }}</p>
+      </div>
+      <a class="btn btn--small lib-item__type" href="/read/?fact={{ f.id }}" aria-describedby="lf-{{ f.id }}">Read</a>
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+<script type="module">
+  const seg = document.getElementById("facts-kind"), short = document.querySelector("[data-lc-results]"), bar = document.querySelector('[data-lc="facts"]'), long = document.getElementById("facts-long");
+  seg.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-facts-kind]");
+    if (!b) return;
+    const isLong = b.dataset.factsKind === "long";
+    seg.querySelectorAll("[data-facts-kind]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    long.hidden = !isLong; short.hidden = isLong; if (bar) bar.hidden = isLong;
+  });
+</script>
+{%- endif %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="facts-list">
+  {%- for f in facts.list %}
+  {%- set tname = "" %}{% for t in TOPICS %}{% if t[0] == f.topic %}{% set tname = t[1] %}{% endif %}{% endfor %}
+  <li class="lib-item lc-row short-row" data-id="{{ f.id }}" data-f-topic="{{ f.topic }}" data-f-length="{{ 'short' if f.words < 15 else ('medium' if f.words < 25 else 'long') }}" data-s-length="{{ f.words }}" data-more="{{ tname }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title short-row__text" id="ft-{{ f.id }}" href="/practice/?book=fact:{{ f.id }}">{{ f.text | reading }}</a>
+      <p class="lib-item__line">{{ tname }} · {{ f.words }} words</p>
+    </div>
+    <span class="library-row__progress" data-slug="fact:{{ f.id }}" data-total="1"></span>
+    <a class="btn btn--small lib-item__type" href="/read/?fact={{ f.id }}" aria-describedby="ft-{{ f.id }}">Read</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+<script type="module">
+  import { mountShortList } from "/assets/js/shorts/list.js?v={{ cssVersion }}";
+  mountShortList({ kind: "fact", key: "facts", randomId: "facts-random", readTip: "You read this fact in the reader", readIcon: '{% inlineSvg "book-open-check" %}', checkIcon: '{% inlineSvg "check" %}' });
+</script>

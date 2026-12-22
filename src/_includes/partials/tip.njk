@@ -1,0 +1,10 @@
+{#- A small information button whose words open as a tooltip (the
+    declutter, December 9, 2026): detail a person may want but never
+    needs to act, which used to stand on the page as a sentence. It opens
+    on hover, on focus and on a tap, and a screen reader reads it
+    (assets/js/tooltips.js). Use it where a section lost a sentence, and
+    never beside an information button that opens the guide on the same
+    heading. `text` is plain words; `label` names what it explains. -#}
+{% macro tip(text, label = "More about this") -%}
+<button type="button" class="info-btn info-btn--tip" aria-label="{{ label }}" data-tip="{{ text }}" data-tip-touch>{% inlineSvg "info" %}</button>
+{%- endmacro %}

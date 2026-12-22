@@ -1,0 +1,62 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Vote",
+  description: "A question of mine with fixed answers, one at a time. The results show as percentages, however few vote.",
+  pageSlug: "board-vote",
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/board/vote/" : false),
+  },
+}
+---
+{#- A vote with fixed answers (release 71; plans/social.md, section 6,
+    and plans/boards.md, "Release 71"), opened from the row at the top of
+    the board (71.1 A), with no menu row of its own. Built only with
+    accounts. The question and its answers are the owner's
+    (src/assets/js/votes/list.js), as the account service sends them
+    (GET /votes, with no cookie); pages/board-vote.js draws them.
+
+    Before you vote: the answers, and Vote, or Sign in to vote signed
+    out. After: the share of each answer, however few voted. Once closed, the result for
+    everyone until the next vote opens (71.4 A). The check beside your
+    answer is kept on this device only (71.3 A). -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="board-vote-page" data-fixed-vote data-messages-api="{{ site.accounts.api }}">
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/board/">{% inlineSvg "chevron-left" %}<span>Feedback</span></a>
+    <h1 class="page-title__heading" id="vote-title" tabindex="-1">Vote</h1>
+    <div class="page-title__actions"><a class="info-btn" href="/guide/the-feedback-board/" aria-label="How a vote works" aria-haspopup="dialog" data-opens="vote-help">{% inlineSvg "info" %}</a></div>
+  </header>
+  <p class="board-line" id="vote-lead" role="status"></p>
+
+  <form class="board-vote__form" id="vote-form" hidden>
+    <fieldset class="glist">
+      <legend class="visually-hidden" id="vote-legend">Answers</legend>
+      <div class="glist__group">
+        <div class="glist__rows" id="vote-answers"></div>
+      </div>
+    </fieldset>
+    <div class="board-acts">
+      <button type="submit" class="btn btn--primary" id="vote-cast">Vote</button>
+      <a class="btn btn--primary" id="vote-signin" href="/you/account/" hidden>Sign in to vote</a>
+    </div>
+    <p class="board-line" id="vote-say" role="alert"></p>
+  </form>
+
+  <div class="glist" id="vote-result" hidden>
+    <div class="glist__group">
+      <ul class="glist__rows" id="vote-shares" aria-labelledby="vote-title"></ul>
+    </div>
+  </div>
+
+  <p class="board-line" id="vote-none"></p>
+  <p class="board-line" id="vote-foot"></p>
+
+  {{ you.help("vote-help", "How a vote works", [
+    ["One at a time", "I write each question, and one vote is open at a time, at the top of Feedback. Its result stays there until the next vote opens."],
+    ["Voting", "With an account at least a day old, you can vote once on each question. You can't change or take back your vote."],
+    ["Results", "You see the results once you vote, and everyone sees them when the vote closes."],
+    ["Nobody's vote", "Nobody, me included, can look up how you voted. The site keeps that you voted apart from what you chose."]
+  ], "", "the-feedback-board") }}
+</div>
+<script type="module" src="/assets/js/pages/board-vote.js?v={{ cssVersion }}"></script>

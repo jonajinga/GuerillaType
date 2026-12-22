@@ -1,0 +1,80 @@
+{#- The three sheets behind a friend's buttons: More (Duel, Send a
+    phrase, Suggest something, Study partner, Block and Report), a new
+    duel, and the site's phrases. On People since release 39 and on
+    Friends since release 203, where Duel and More are on each friend.
+    pages/account-panel.js wires them on both pages: a row asks for one
+    by the events gt:friend-more and gt:friend-duel. -#}
+  {#- Behind a row's three dots. One dialog for every row: the script
+      writes whose it is before it opens. Report is the contact form,
+      the one way to reach me. -#}
+  <dialog class="dialog" id="friends-more" aria-labelledby="friends-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title person" id="friends-more-title"><span class="disc" data-person-disc aria-hidden="true"></span><span data-person-handle></span></h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          {#- Duel (release 35, R8): a friend only; the script shows it. -#}
+          <button type="button" class="glist__row" data-action="duel" hidden><span class="glist__label">Duel</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          {#- Send a phrase (release 39, F4): a friend only, above Block
+              and Report. It opens the phrases in a sheet of their own. -#}
+          <button type="button" class="glist__row" data-action="phrase" hidden><span class="glist__label">Send a phrase</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          {#- Suggest something (release 57, 57.4): a friend only. It opens
+              the Library, choosing for them: a press on a book sends it
+              (social/suggest.js). -#}
+          <button type="button" class="glist__row" data-action="suggest" hidden><span class="glist__label">Suggest something</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          {#- Study partner (release 39, F9): a friend only. Asks them, or
+              says yes when they asked, or ends it when they are yours. -#}
+          <button type="button" class="glist__row" data-action="partner" hidden><span class="glist__label">Study partner</span></button>
+          <button type="button" class="glist__row" data-action="block"><span class="glist__label">Block</span></button>
+          <a class="glist__row" href="/contact/?about=problem" data-action="report"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {#- A new duel (release 58): Duel in a friend's sheet opens this once
+      friends-more has closed. The friend, the Handicap switch, off to
+      begin with and shown only once the account service has answered
+      for it, Best of three (open duels, part two), off to begin with,
+      shown only once the service knows it, which turns the handicap
+      off, and Send duel. A plain duel is as it
+      was. -#}
+  <dialog class="dialog" id="duel-new" aria-labelledby="duel-new-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="duel-new-title">New duel</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <div class="glist__row"><span class="glist__label">Friend</span><span class="glist__value" id="duel-new-friend"></span></div>
+          <label class="glist__row" id="duel-new-handicap-row" hidden><span class="glist__label">Handicap</span><span class="switch"><input type="checkbox" id="duel-new-handicap"><span class="switch__track"></span></span></label>
+          <label class="glist__row" id="duel-new-best-row" hidden><span class="glist__label">Best of three</span><span class="switch"><input type="checkbox" id="duel-new-best"><span class="switch__track"></span></span></label>
+        </div>
+      </div>
+      <p class="glist__footnote" id="duel-new-best-note" hidden>Up to three duels, each on a fresh text. The first to win two rounds wins. Each round opens when the one before it is done.</p>
+      <p class="glist__footnote" id="duel-new-note" hidden>Each of you is scored against your own average. <a class="info-btn info-btn--hang" href="/guide/handicap-duels/" data-opens="duel-score-about" aria-haspopup="dialog" aria-label="About how a handicap duel is scored">{% inlineSvg "info" %}</a> <span id="duel-new-who"></span> must accept the handicap too.</p>
+      <button type="button" class="btn btn--primary duel-new__send" id="duel-new-send">Send duel</button>
+    </div>
+  </dialog>
+
+  {#- The site's phrases, one row each (release 39, F5). The script
+      writes whose sheet it is as it opens; friends-more closes first,
+      since one dialog never opens over another. -#}
+  <dialog class="dialog" id="friends-phrase" aria-labelledby="friends-phrase-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="friends-phrase-title">Send a phrase</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows" id="friends-phrases"></div>
+      </div>
+    </div>
+  </dialog>
+
+  {#- How a handicap duel is scored (release 296): the rule that was a
+      sentence under the Handicap switch, now behind its i button. -#}
+  {% infoSheet "duel-score-about", "How a handicap duel is scored", "handicap-duels" %}<p>Each of you is scored against your own average from your last 30 counted runs. The winner is the one who beats their own average by the larger share.</p>{% endinfoSheet %}

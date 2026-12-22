@@ -1,0 +1,171 @@
+---
+layout: layouts/base.njk
+title: "Today"
+description: "The day's picks, the same for everyone: something short, a quote, verse, prose, a speech, and the daily text. New at your own midnight."
+pageSlug: "today"
+permalink: "/today/"
+---
+{#- Today (plans/todays-picks.md; the owner, December 12, 2026; before
+    that, four fixed picks: release 27). The day's set: six picks, the
+    same for everyone on a date, shortest first. Five come from the
+    Library, each slot turning through its kinds by the day, and the
+    sixth is the daily text. The slots and their kinds are one table
+    (assets/js/today/set.js, here as `todaySet`), so the words that name
+    the set are made from it.
+
+    The day is the reader's own (decision 1): the date stands under the
+    title, written by the browser, in a line that keeps its room, and
+    the set is that date's.
+
+    The page is a grouped list (pages/section-page.css). Every row has
+    one shape: the kind's Lucide icon; the kind, on one line; the pick,
+    its title and author, which wraps where it must; its reason, one
+    short line; and at the row's end the typing time, which never
+    breaks. The length in words, and the sentence about the reader's
+    speed, are in the time's tooltip and read to a screen reader
+    (util/time-text.js, at 40 wpm or the person's recent speed:
+    util/time-fill.js).
+
+    assets/js/today.js fills the rows from /data/daily/<YYYY>-<MM>.json
+    (src/daily-data.njk). Until then, or with scripts off, a row names
+    its slot and opens a list of the Library. Each line keeps its room
+    from the first paint, so filling it moves nothing. The icons of
+    every kind wait in a <template>, since the kind of a slot is known
+    only when the day is.
+
+    The daily text (release 59) is the daily board's 50 words, built in
+    the browser from the date (engine/crowd.js), so it needs no account
+    and its row is a plain link. It keeps the board's day, which is UTC,
+    and its tooltip says so.
+
+    The picks and their reasons are rows of a catalog (plans/quiet.md,
+    "What counts as content"), so they are marked data-calm-content. -#}
+{%- import "partials/time.njk" as time -%}
+{%- import "partials/apple.njk" as apple -%}
+<div class="section-page today-page" id="today">
+  {{ apple.title("Today", { id: "today-title", back: "Library", backHref: "/menu/library/", lede: "The day's picks, shortest first: " + todaySet.sentence + ".", more: ["The same for everyone, and new each day at your own midnight. The daily text changes at midnight UTC.", "A pick that belongs to the date comes first, such as a speech given on this day.", time.basisText(timeDefaultWpm)], info: { label: "About Today", guide: "todays-picks", tip: true } }) }}
+  {#- The reader's date, "Saturday, December 12" (today.js); empty, with
+      its room kept, until the script writes it. -#}
+  <div class="today-page__head">
+    <p class="today-page__date" id="today-date"></p>
+    {#- How many of the day's picks are typed, "2/6" (today/marks.js),
+        written by the script from the open profile. -#}
+    <p class="today-page__count" id="today-count" hidden></p>
+  </div>
+  {#- A themed day (T6; src/_data/dailyPicks.js): an author's day, where
+      every slot that author can fill is theirs. One line says whose
+      day it is, "A day of Abraham Lincoln"; its tooltip, which a screen
+      reader hears with it, names the picks: "The quote, the prose, and
+      the speech are by Abraham Lincoln." It is the reason for the day's picks, as a row's
+      reason is for its pick, so it is content. Its room is kept on every
+      day, so a themed day moves nothing. -#}
+  <p class="today-page__theme" id="today-theme" data-calm-content></p>
+  {#- The week (T4): a ring for each of the last seven days, filled by the
+      share of that day's set typed, which opens that day
+      (/today/?day=<date>). It stands under the heading, and under the
+      author's-day line when there is one, above the picks, at every
+      width (the owner, December 13, 2026: "the progress circles should
+      be near the top under the heading or so"). No streak and no number
+      to lose: a day missed costs nothing. The rings are one group, and
+      the arrow keys move among them, so they are one stop for the Tab
+      key. Its room is kept before the script draws it. -#}
+  <div class="today-week" id="today-week" role="group" aria-label="The last seven days" data-calm-grid hidden></div>
+  {#- The one primary button (plans/todays-picks.md, "The page"): it opens
+      the first pick not yet typed. The script gives it its address and
+      shows it; its room is kept, so showing it moves nothing. With every
+      pick typed it stays hidden. -#}
+  {#- Share today (T4): a picture of the day's marks, made in the browser
+      (share/today-picture.js). Shown once a pick is typed; with all six
+      typed it is the primary button, in Start's place. -#}
+  <div class="today-page__body">
+  <p class="today-page__start"><a class="btn btn--primary" id="today-start" href="/today/" hidden>Start the next pick</a><button type="button" class="btn" id="today-share" aria-haspopup="dialog" hidden>Share today</button></p>
+  <div class="glist ap-rows today-page__list">
+    <div class="glist__group">
+      <ul class="glist__rows" aria-labelledby="today-title">
+        {%- for s in todaySet.slots %}
+        {%- set first = todaySet.kinds[s.kinds[0]] %}
+        {%- set daily = s.id == "daily" %}
+        <li>
+          <a class="glist__row today-pick" id="today-{{ s.id }}" href="{{ first.list }}"{% if daily %} data-tip="The daily text changes at midnight UTC."{% else %} data-today-slot="{{ s.id }}"{% endif %}>
+            <span class="glist__icon" data-today-icon>{% inlineSvg first.icon %}</span>
+            <span class="glist__label"><span class="today-pick__kind" data-today-kind>{{ s.label }}</span>
+              {%- if not daily %}
+              <span class="glist__sub today-page__line" data-today-pick data-calm-content></span>
+              <span class="glist__sub today-page__why" data-today-why data-calm-content></span>
+              {#- The length is heard, not seen (the declutter, December 9,
+                  2026), so it takes no room. -#}
+              <span class="glist__sub visually-hidden" data-today-length></span>
+              {%- endif %}</span>
+            {#- The typing time; on a typed row, the speed of its run. The
+                daily text has no time, so its value shows only once typed. -#}
+            <span class="glist__value today-page__time" data-today-time aria-hidden="true" hidden></span>
+            {#- Heard, not seen: "Typed at 61 wpm." on a typed row. -#}
+            <span class="visually-hidden" data-today-typed></span>
+            <span class="glist__chevron" data-today-go aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        {%- endfor %}
+
+      </ul>
+    </div>
+  </div>
+  {#- Beside the list on a wide screen (T4): how the next pick opens, in
+      the reading face. The row cannot hold it, and a phone has no
+      second column, so it shows on a wide screen only. -#}
+  <blockquote class="today-open" id="today-open" data-calm-content hidden></blockquote>
+  </div>
+  {#- With everyone (T5), under the day's picks, in the build with accounts only; the build
+      without them has no such group and no sentence about it. Today's
+      duel with its state (To type, Won, Lost, Tied, Nobody yet), the
+      daily board with the person's place on it, and the hardest word
+      today. The duel's and the board's values are written for a person
+      who is signed in (lb/compete-values.js; today/everyone.js); signed
+      out, those rows are plain links and neither is asked for.
+      Words everyone misses (release 53; engine/missed-words.js): the
+      hardest word of the day in the language of the person's word
+      list, plain text with nothing to press (the board's 53.2), hidden
+      until the account service answers; last, so its coming moves no
+      row above it. -#}
+  {%- if site.accounts.enabled %}
+  <div class="glist ap-rows today-everyone">
+    <section class="glist__group" aria-labelledby="today-everyone-title">
+      <h2 class="glist__title" id="today-everyone-title">With everyone</h2>
+      <ul class="glist__rows">
+        <li>
+          <a class="glist__row" id="today-duel" href="/d/">
+            <span class="glist__icon">{% inlineSvg "swords" %}</span>
+            <span class="glist__label">Today's duel</span>
+            <span class="glist__value" data-compete-value="daily-duel" hidden></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        <li>
+          <a class="glist__row" id="today-board" href="/leaderboards/?board=daily">
+            <span class="glist__icon">{% inlineSvg "trophy" %}</span>
+            <span class="glist__label">Daily board</span>
+            <span class="glist__value" data-compete-value hidden></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+        <li id="today-hardest" hidden>
+          <div class="glist__row">
+            <span class="glist__icon">{% inlineSvg "target" %}</span>
+            <span class="glist__label" data-hardest-label>Hardest word today</span>
+            <span class="glist__value" data-hardest-word data-calm-content></span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  {%- endif %}
+  {#- The icon of every kind, for the script to set on a row, and the
+      check that takes the chevron's place on a typed row. -#}
+  <template id="today-check">{% inlineSvg "check" %}</template>
+  <template id="today-icons">
+    {%- for id, k in todaySet.kinds %}<span data-kind="{{ id }}">{% inlineSvg k.icon %}</span>{% endfor -%}
+  </template>
+</div>
+<script type="module" src="/assets/js/today.js?v={{ cssVersion }}"></script>
+{%- if site.accounts.enabled %}
+<script type="module" src="/assets/js/lb/compete-values.js?v={{ cssVersion }}"></script>
+{%- endif %}

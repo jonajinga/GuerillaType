@@ -1,0 +1,128 @@
+{#- Who you are, at the top of the You section page (plans/quiet.md, the
+    profiles board; src/menu.njk includes this for You alone), in both
+    builds since release 41b (plans/boards.md, 41b.4).
+
+    Signed in: the disc with your picture, or the first letter of the
+    codename (P4), with your rank's patch, the codename after your rank
+    (the rank a link to the ranks page), and this browser's level and
+    streak, and under it the row for a study partner (release 39, F9).
+    Without an account (accounts off, or signed out): your picture, your
+    rank, your level and your streak, the rank in the codename's place;
+    with none of them the head is hidden. pages/you-head.js writes it, from this browser
+    alone, and loads no account module. The head's box is the big
+    disc's, so the words arrive without moving anything.
+
+    Signed out, with accounts, one quiet Sign in row follows the head,
+    above the groups; signing in is optional and locks nothing. Which shows
+    is the stylesheet's doing (components/social.css reads
+    html[data-signed-in], set before the first paint), so neither
+    flashes. -#}
+{#- Your picture (release 38, plans/boards.md, A5) is a row of the
+    Yours group since release 76 (src/_data/navigation.js; src/menu.njk
+    draws its disc, which pages/you-picture-row.js fills), no
+    longer a row of its own at the top. -#}
+{#- The picture is the way to change it (the owner's request of 15
+    November 2026, with release 41b): the disc is a link to the picture
+    page, named for a screen reader. -#}
+{#- The Apple way (family F, 23 November 2026; the board's F1 and F2,
+    plans/guerrilla-theme.md, item 15): your picture large, 120 px with
+    its rank's patch and any gear, then your codename, the line under
+    it, your rank, and two large numbers, speed and streak (the owner's
+    answer 5: accuracy stays on Stats). The speed is the average of the
+    last 30 days' counted runs, as Stats' first tile counts it; the
+    streak is today's. The numbers show once the profile has a run. -#}
+{%- import "partials/apple.njk" as apple %}
+<div class="you-head" data-you-head data-head-v="{{ youHeadVersion }}">
+  {#- A background and a nameplate from the Supply Depot (release 195),
+      drawn by pages/you-head.js while one is worn. -#}
+  <span class="you-head__bg" data-you-bg aria-hidden="true" hidden></span>
+  <a class="you-head__pic" href="/you/picture/" aria-label="Change your picture"><span class="disc disc--you" data-you-disc aria-hidden="true"></span></a>
+  <div class="you-head__text">
+    <p class="you-head__handle" data-you-handle></p>
+    <span class="you-head__plate" data-you-plate aria-hidden="true" hidden></span>
+    <p class="you-head__sub" data-you-sub hidden></p>
+  </div>
+  {#- The ribbons you wear (the board "Ribbons on You", decided December
+      9, 2026): up to twelve at wear size in rows of three, the whole
+      rack one link to the Ribbons section, where what is worn is chosen.
+      pages/you-head.js draws it (honors/you-rack.js), and it stays
+      hidden with none worn. The room it took last time (tt:you-rack,
+      rows 1 to 4) is held before the first paint by the line below the
+      head, so the coins under it do not move when it arrives. -#}
+  <a class="you-rack" href="/stats/#achievements-ribbons" data-you-rack hidden></a>
+  <span class="you-rack-room" data-you-rack-room aria-hidden="true" hidden></span>
+  {#- Your rank is the link before your codename (release 229; the
+      owner, November 30, 2026: "no need to duplicate the rank text
+      here"), and the next one's threshold is the speed tile's line. -#}
+  {#- Your coins and your service points (release 344; plans/service-mark-and-books.md):
+      the coin and its count, and the logbook and this week's points
+      beside it, on one line, centered under your picture and codename. The
+      coin opens the Pay book and the logbook the Service book (release
+      348).
+      The logbook's words are its accessible name and its tooltip ("5,400
+      service points this week, 9,050 all time"). The pair's room is held
+      with the numbers (data-runs), so it moves nothing. -#}
+  <div class="you-head__pair">
+    <p class="you-head__money"><a href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet><span class="you-head__coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-you-coins>0</span></a></p>
+    <p class="you-head__service" data-you-service-row><a href="/you/service/" data-you-service data-tip="Service points this week" data-tip-quiet aria-label="Service points this week"><span class="you-head__logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-you-service-n>0</span></a></p>
+  </div>
+  {% call apple.tiles({ cls: "you-tiles" }) %}
+    {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", '<span data-you-speed-sub>Last 30 days</span>') }}
+    {{ apple.tile("Streak", '<span class="ap-tile__pair"><span data-you-streak>0</span> <span class="ap-tile__unit" data-you-streak-unit>days</span></span>', "", "") }}
+  {% endcall %}
+</div>
+{#- Decided before the first paint (TODO.md, "The You head should not
+    jump"): signed out, with no picture on this browser or only the
+    default picture (you-early.njk marks html[data-you-key]), and an
+    empty head the last time
+    (tt:you-head, kept by pages/you-head.js), it starts hidden, so the
+    rows under it do not move up when the script arrives. A head that
+    last showed its two numbers ("2") holds their room the same way.
+    Since release 388 the head as last drawn (tt:you-head-kept, kept by
+    pages/you-head.js) is put back first, whole, for this profile and
+    this codename only, and since release 435 across releases: the copy
+    is tied to data-head-v, a hash of this file (eleventy.config.js,
+    youHeadVersion), not to the build, so only a change to the head's
+    own markup throws it away: your picture, its gear, the plate,
+    the background and the ribbons then paint with the words, not after
+    them, and nothing under them moves when the script draws them
+    again. A copy that holds anything but drawings and the site's own
+    links is not used. -#}
+<script>{% minscript %}
+(function () { try { var h = document.querySelector("[data-you-head]"), d = document.documentElement, ls = localStorage, k = d.getAttribute("data-you-key") || "", was = ls.getItem("tt:you-head"), K = null, a = "", hd = "", n; try { K = JSON.parse(ls.getItem("tt:you-head-kept") || "null"); a = JSON.parse(ls.getItem("tt:active-profile") || "null") || ""; } catch (e) {}
+{%- if site.accounts.enabled %} if (d.hasAttribute("data-signed-in")) { try { var s = JSON.parse(ls.getItem("tt:session.v1") || "null"); hd = s && s.user && typeof s.user.handle === "string" ? s.user.handle : ""; } catch (e) {} }{% endif %}
+if (h && K && K.v === h.getAttribute("data-head-v") && K.k === a + "|" + hd && typeof K.html === "string" && K.html.length < 400000 && !/<(?:script|iframe|object|embed|foreignObject|link|meta|base|form|input|textarea)\b|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*["'](?!#|\/(?!\/))/i.test(K.html)) { h.innerHTML = K.html; for (n in K.at) if (/^data-(?:who|runs|bg)$/.test(n)) h.setAttribute(n, String(K.at[n])); h.hidden = false; h.setAttribute("data-kept", ""); return; }
+if (h && was === "2") h.setAttribute("data-runs", ""); var rr = Number(localStorage.getItem("tt:you-rack")) || 0, room = h && h.querySelector("[data-you-rack-room]"); if (room && rr >= 1 && rr <= 4) { room.setAttribute("data-rows", String(rr)); room.hidden = false; } if (h && !document.documentElement.hasAttribute("data-signed-in") && (!k || /^p:m:head:original:[a-z]+$/.test(k)) && was !== "1" && was !== "2") h.hidden = true; } catch (e) {} })();
+{% endminscript %}</script>
+{#- With scripts off nothing writes the head, and an empty disc would be a
+    second, nameless way to the picture page above Your picture: it
+    stays hidden (check-menu-coverage, J). -#}
+<noscript><style>.you-head{display:none}</style></noscript>
+{% if site.accounts.enabled %}
+{#- Your study partner (release 39, F9), written by social/partner-line.js
+    once the account service has answered, and hidden with nobody to
+    name: since release 229 a row of its own under a small label, their
+    picture, rank and codename, and whether they typed today. -#}
+<div class="you-partner" id="you-partner" data-signed-in-only hidden></div>
+{#- Your season honors (release 270; plans/coins.md, C2): each top three
+    place on a ranked board at a season's close, as the account service
+    recorded it, written by pages/you-honors.js and hidden with none (or
+    with an account service from before release 270). You see your own
+    whether Show my season honors is on or off. -#}
+<section class="glist you-honors" id="you-honors" data-signed-in-only aria-labelledby="you-honors-h" hidden>
+  <div class="glist__group">
+    <h2 class="glist__title" id="you-honors-h">Season honors</h2>
+    <ul class="glist__rows" id="you-honors-list"></ul>
+    <p class="glist__footnote" id="you-honors-note" hidden></p>
+  </div>
+</section>
+<script type="module" src="/assets/js/pages/you-honors.js?v={{ cssVersion }}"></script>
+<div class="glist you-head-signin" data-signed-out-only>
+  <div class="glist__rows">
+    <a class="glist__row" href="/you/account/">
+      <span class="glist__label">Sign in</span>
+      <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+    </a>
+  </div>
+</div>
+{% endif %}

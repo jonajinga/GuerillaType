@@ -1,0 +1,139 @@
+{# The list on /poetry/, /idioms/, /parables/, /proverbs/, /riddles/,
+   /correspondence/, /myths/ and /recipes/ (proverbs and riddles since release 215,
+   the letters and the myths since release 262, recipes since 263; the owner's request of
+   1 November 2026: a calm list, not a table): one row per piece, in the
+   HTML. A row is the piece's title, linked to the practice page ready to
+   type (plans/quiet.md, section 7, answer 4), one quiet line under it
+   (an idiom's meaning, a parable's source, a poem's poet and year; a
+   poem's and a parable's line ends with its typing time, as the lists of
+   books, stories and speeches do, partials/time.njk: the owner's answer
+   of 14 November 2026, plans/boards.md), a space kept for its marks, and Read, which opens the piece's own page,
+   where saving and sharing are.
+
+   Above it, the list controls every list page shares
+   (partials/list-controls.njk; 8 November 2026): a search, the filters
+   that suit the kind (a poem's poet, a length), your marks, a sort and a
+   random pick. corpus-boot.js adds the marks and runs them.
+
+   Expects `lib`: { kind, search, label, random }. The way to suggest a
+   piece is in the guide (plans/quiet.md, section 7, answer 4). #}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/time.njk" as time %}
+{% if lib.kind == "poem" %}{% set items = poems %}{% set dir = "poetry" %}{% set noun = "poems" %}{% set one = "poem" %}
+{% elif lib.kind == "idiom" %}{% set items = idioms %}{% set dir = "idioms" %}{% set noun = "idioms" %}{% set one = "idiom" %}
+{% elif lib.kind == "proverb" %}{% set items = proverbs.items %}{% set dir = "proverbs" %}{% set noun = "proverbs" %}{% set one = "proverb" %}
+{% elif lib.kind == "riddle" %}{% set items = riddles.items %}{% set dir = "riddles" %}{% set noun = "riddles" %}{% set one = "riddle" %}
+{% elif lib.kind == "correspondence" %}{% set items = correspondence.items %}{% set dir = "correspondence" %}{% set noun = "letters" %}{% set one = "letter" %}
+{% elif lib.kind == "myth" %}{% set items = myths.items %}{% set dir = "myths" %}{% set noun = "myths" %}{% set one = "myth" %}
+{% elif lib.kind == "recipe" %}{% set items = recipes.items %}{% set dir = "recipes" %}{% set noun = "recipes" %}{% set one = "recipe" %}
+{% else %}{% set items = parables %}{% set dir = "parables" %}{% set noun = "parables" %}{% set one = "parable" %}{% endif %}
+{%- set filters = [] %}
+{%- if lib.kind == "poem" %}
+  {%- set poets = [] %}
+  {%- for p in items | sort(false, false, "author") %}{% if p.author and p.author not in poets %}{% set poets = (poets.push(p.author), poets) %}{% endif %}{% endfor %}
+  {%- set poetOpts = [] %}{% for a in poets %}{% set poetOpts = (poetOpts.push([a | slugify, a]), poetOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "by", label: "Poet", all: "Every poet", options: poetOpts }), filters) %}
+  {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Up to 14 lines"], ["medium", "15 to 40 lines"], ["long", "Over 40 lines"]] }), filters) %}
+{%- elif lib.kind == "parable" %}
+  {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Under 600 characters"], ["medium", "600 to 1,499 characters"], ["long", "1,500 characters or more"]] }), filters) %}
+{%- elif lib.kind == "proverb" %}
+  {#- Preston files each proverb under a word, A to Z: the filter is the
+      word's first letter, and the search reads the word itself. -#}
+  {%- set subjOpts = [] %}{% for c in proverbs.letters %}{% set subjOpts = (subjOpts.push([c, "Starting with " + (c | upper)]), subjOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "subject", label: "Subject", all: "Every subject", options: subjOpts }), filters) %}
+{%- elif lib.kind == "recipe" %}
+  {#- The book's chapters, in its order (release 263). -#}
+  {%- set chOpts = [] %}{% for c in recipes.chapters %}{% set chOpts = (chOpts.push([c.n | string, c.title]), chOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "chapter", label: "Chapter", all: "Every chapter", options: chOpts }), filters) %}
+{%- elif lib.kind == "riddle" %}
+  {%- set bookOpts = [] %}{% for b in riddles.sources %}{% set bookOpts = (bookOpts.push([b.key, b.title]), bookOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "book", label: "Book", all: "Every book", options: bookOpts }), filters) %}
+{%- elif lib.kind == "correspondence" %}
+  {#- The letters (release 262): by who wrote them, and their length in words. -#}
+  {%- set writerOpts = [] %}{% for w in correspondence.writers %}{% set writerOpts = (writerOpts.push([w | slugify, w]), writerOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "by", label: "Writer", all: "Every writer", options: writerOpts }), filters) %}
+  {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Under 150 words"], ["medium", "150 to 399 words"], ["long", "400 words or more"]] }), filters) %}
+{%- elif lib.kind == "myth" %}
+  {#- The myths (release 262), browsed by tradition as the parables are by length. -#}
+  {%- set tradOpts = [] %}{% for t in myths.traditions %}{% set tradOpts = (tradOpts.push([t.id, t.name]), tradOpts) %}{% endfor %}
+  {%- set filters = (filters.push({ key: "tradition", label: "Tradition", all: "Every tradition", options: tradOpts }), filters) %}
+  {#- Each myth is whole since release 392, from 100 words to a few thousand. -#}
+  {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Under 600 words"], ["medium", "600 to 1,499 words"], ["long", "1,500 words or more"]] }), filters) %}
+{%- endif %}
+{%- if lib.kind == "proverb" or lib.kind == "riddle" or lib.kind == "correspondence" or lib.kind == "myth" or lib.kind == "recipe" %}
+{%- set filters = (filters.push({ key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"]] }), filters) %}
+{%- else %}
+{%- set filters = (filters.push({ key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }), filters) %}
+{%- endif %}
+{%- set cfg = { key: lib.kind, one: one, many: noun, search: lib.label, placeholder: lib.label, searchId: "corpus-search", countId: "corpus-count", total: items.length,
+  filters: filters, sorts: [["", "Default order", 1], ["name", "Name, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
+  random: { id: "corpus-random", label: lib.random, tip: "Type one picked at random from the ones shown" } } %}
+{% call lc.bar(cfg) %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
+{#- A shelf of the fables' pictures, or one poem to start with; the
+    idioms go straight to their list (src/_data/kindFronts.js). -#}
+{%- set kfFilters = [] %}{% for fl in filters %}{% set kfFilters = (kfFilters.push(fl.key), kfFilters) %}{% endfor %}
+{% set kf = { key: cfg.key, filters: kfFilters, front: kindFronts[dir], all: "Every " + one } %}
+{% include "partials/kind-front.njk" %}
+
+{% if lib.kind == "riddle" %}<noscript><style>.riddle-answer[hidden]{display:block!important}.riddle-show{display:none!important}</style></noscript>{% endif %}
+<div class="lib-list-host lc-results" data-corpus-kind="{{ lib.kind }}" id="corpus-root" data-lc-results>
+  {{ lc.wait(cfg) }}
+  <div id="corpus-list">
+    {% import "partials/cover.njk" as covers %}
+    <ul class="lib-list{% if lib.kind == "parable" or lib.kind == "myth" %} lib-list--covers lib-list--art{% endif %}">
+      {%- for it in items %}
+      {%- if lib.kind == "idiom" %}{% set title = it.text %}{% set line = it.meaning %}{% set extra = (it.tags or []) | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
+      {%- elif lib.kind == "proverb" %}{% set title = it.text %}{% set line = (it.subject or "") | capitalize %}{% set extra = [it.subject or "", (it.gloss.word + " " + it.gloss.means) if it.gloss else ""] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
+      {%- elif lib.kind == "riddle" %}{% set title = it.text %}{% set line = it.book %}{% set extra = "" %}{% set len = it.text | length %}{% set lenKey = "" %}
+      {%- elif lib.kind == "recipe" %}{% set title = it.title %}{% set line = it.chapterTitle %}{% set extra = it.ingredients | join(" ") %}{% set len = it.length %}{% set lenKey = "" %}
+      {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "short" if len < 600 else ("medium" if len < 1500 else "long") %}
+      {%- elif lib.kind == "correspondence" %}{% set title = it.title %}{% set line = it.dateText %}{% set extra = [it.writer, it.recipient, it.year, it.edition.title if it.edition else ""] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "short" if it.words < 150 else ("medium" if it.words < 400 else "long") %}
+      {%- elif lib.kind == "myth" %}{% set title = it.title %}{% set line = it.traditionName %}{% set extra = [it.story, it.chapter, line] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "short" if it.words < 600 else ("medium" if it.words < 1500 else "long") %}
+      {%- else %}{% set title = it.title %}{% set line = (it.author or "") + ((" · " + it.year) if it.year else "") %}{% set extra = [it.source or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text.split("\n").length %}{% set lenKey = "short" if len <= 14 else ("medium" if len <= 40 else "long") %}
+      {%- endif %}
+      <li class="lib-item lc-row" data-id="{{ it.id }}"{% if it.changed %} data-changed="{{ it.changed }}"{% endif %}{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}{% if lenKey %} data-f-length="{{ lenKey }}"{% endif %}{% if lib.kind == "poem" %} data-f-by="{{ (it.author or "") | slugify }}"{% endif %}{% if lib.kind == "correspondence" %} data-f-by="{{ it.writer | slugify }}"{% endif %}{% if lib.kind == "myth" %} data-f-tradition="{{ it.tradition }}"{% endif %}{% if lib.kind == "proverb" %} data-f-subject="{{ (it.subject or "") | first | lower }}"{% endif %}{% if lib.kind == "riddle" %} data-f-book="{{ it.bookKey }}"{% endif %}{% if lib.kind == "recipe" %} data-f-chapter="{{ it.chapter }}"{% endif %} data-s-length="{{ len }}">
+        {%- if lib.kind == "parable" %}{{ covers.thumb(coverSheets.at("parables", it.id), true, "parable:" + it.id) }}{% endif %}
+        {#- A myth's picture, small (release 293): its thumbnail set to the size it is drawn so nothing moves; a myth without one keeps the space. -#}
+        {%- if lib.kind == "myth" %}{% if it.picture %}<img class="lib-item__cover lib-item__cover--art lib-item__pic{% if it.picture.kind == "print" %} lib-item__pic--mat{% endif %}" src="{{ it.picture.thumb }}" width="40" height="40" alt="{{ it.picture.alt }}" loading="lazy" decoding="async" data-cover="myth:{{ it.id }}">{% else %}<span class="lib-item__cover lib-item__cover--none lib-item__cover--art" aria-hidden="true"></span>{% endif %}{% endif %}
+        <div class="lib-item__main">
+          {#- A proverb and a riddle open by their id as the modes do (?pz=). -#}
+          <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else ('pz' if lib.kind in ['proverb', 'riddle', 'correspondence', 'myth', 'recipe'] else 'pid') }}={{ it.id }}&amp;from={{ lib.kind }}">{% if lib.kind == "riddle" %}{{ title | escape | replace("\n", "<br>") | safe }}{% else %}{{ title }}{% endif %}</a>
+          {%- if lib.kind == "idiom" %}{% if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
+          {%- elif lib.kind == "proverb" %}<p class="lib-item__line">{{ line }}{% if it.gloss %} · {{ it.gloss.word }}, meaning {{ it.gloss.means }}{% endif %}</p>
+          {%- elif lib.kind == "riddle" %}<p class="lib-item__line"><cite class="work">{{ line }}</cite></p>
+          {#- A recipe's chapter and its typing time (release 263). -#}
+          {%- elif lib.kind == "recipe" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
+          {#- A poem's or parable's line keeps to one line on a phone: the
+              poet and the typing time; the year and the source show on
+              wider screens and on the piece's own page (the owner's
+              answer of 14 November 2026). -#}
+          {#- A letter's line is its date and its typing time; a myth's,
+              its tradition and its typing time (release 262). -#}
+          {#- A letter's year, its full date in a tooltip and for a screen reader (the declutter, 9 December 2026). -#}
+          {%- elif lib.kind == "correspondence" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{% if it.year %}<span data-tip="{{ line }}" data-tip-touch data-tip-quiet><span aria-hidden="true">{{ it.year }}</span><span class="visually-hidden">{{ line }}</span></span>{% else %}{{ line }}{% endif %}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
+          {#- A myth's row has a picture beside it, so on a phone its line is the typing time alone, as a parable's is; the tradition shows on wider screens (release 293). -#}
+          {%- elif lib.kind == "myth" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
+          {%- elif lib.kind == "parable" %}<p class="lib-item__line lib-item__line--timed">{% if line %}<span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span>{% endif %}<span class="lib-item__when">{{ time.type(it.text | length) }}</span></p>
+          {%- else %}<p class="lib-item__line lib-item__line--timed">{% if it.author %}<span class="lib-item__by">{{ it.author }}{% if it.year %}<span class="lib-item__wide"> · {{ it.year }}</span>{% endif %}</span>{% endif %}<span class="lib-item__when">{% if it.author %}&nbsp;·&nbsp;{% endif %}{{ time.type(it.text | length) }}</span></p>{% endif %}
+        </div>
+        <span class="lib-item__marks"></span>
+        {#- A riddle's answer stays hidden until Show the answer
+            (corpus-boot.js), outside the row's main part, so the search
+            does not read it. Without a script it shows, and the button
+            does not (the style below). -#}
+        {%- if lib.kind == "riddle" %}
+        <div class="riddle-reveal"><button type="button" class="riddle-show" data-show-answer aria-expanded="false" aria-controls="answer-{{ it.id }}" aria-describedby="t-{{ it.id }}">Show the answer</button><p class="lib-item__line riddle-answer" id="answer-{{ it.id }}" hidden>{{ it.answer }}</p></div>
+        {%- endif %}
+        {#- A myth, a recipe and a letter have no page of their own: Read
+            opens them in the reader (release 281), as a song's does. -#}
+        {%- if lib.kind in ["correspondence", "myth", "recipe"] %}
+        <a class="btn btn--small lib-item__type" href="/read/?{{ lib.kind }}={{ it.id }}" aria-describedby="t-{{ it.id }}">Read</a>
+        {%- elif lib.kind not in ["proverb", "riddle"] %}
+        <a class="btn btn--small lib-item__type" href="/{{ dir }}/{{ it.id }}/" aria-describedby="t-{{ it.id }}">Read</a>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {{ lc.tail(cfg) }}
+</div>

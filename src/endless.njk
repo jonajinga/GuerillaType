@@ -1,0 +1,23 @@
+---
+layout: layouts/base.njk
+title: "Endless runs"
+description: "The endless runs are typed in the typing test now. This address sends you to the run you asked for."
+noindex: true
+---
+{# Endless runs moved into the typing test in release 182 (art/
+   more-modes/plan.md, decision 15): /endless/?seq=pi&rule=death is now
+   /practice/?mode=pi&rule=death, and the rest as sequences/seq-modes.js
+   writes them. This small page keeps the old addresses working: the
+   line of script sends the browser to the run's new address, with its
+   rule, and the link does the same where scripts are off. A rule in
+   _redirects cannot read the part after "?", so it is a page. With no
+   run named, it sends you to More modes. Out of the sitemap
+   (noindex). #}
+<div class="section-page endless-forward" id="endless-forward">
+  <header class="page-title ap-title">
+    <h1 class="page-title__heading">Endless runs</h1>
+    <p class="page-title__lede">Endless runs are typed in the typing test now.</p>
+  </header>
+  <p><a id="endless-forward-link" href="/modes/">Go to Every mode</a></p>
+</div>
+<script>(function(){try{var to={{ endless.forward | dump | safe }};var q=new URLSearchParams(location.search),s=q.get("seq");var u=s&&Object.prototype.hasOwnProperty.call(to,s)?to[s]:"/modes/";if(s&&u!=="/modes/"&&/^(death|sd|1)$/.test(q.get("rule")||""))u+="&rule=death";var a=document.getElementById("endless-forward-link");if(a){a.href=u;a.textContent=u==="/modes/"?"Go to More modes":"Go to the run";}location.replace(u);}catch(e){}})();</script>

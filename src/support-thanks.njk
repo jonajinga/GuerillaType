@@ -1,0 +1,27 @@
+---js
+{
+  layout: "layouts/article.njk",
+  title: "Thank you",
+  pageSlug: "support-thanks",
+  /* Built only while the switch in src/_data/support.js is on, and never
+     in the sitemap or the search. */
+  permalink: (data) => (data.support.on ? "/support/thanks/" : false),
+  eleventyComputed: {
+    title: (data) => (data.support.on ? data.support.words.THANKS.heading : "Thank you"),
+    description: (data) => (data.support.on ? data.support.words.THANKS.description : ""),
+  },
+}
+---
+{%- if support.on %}
+{%- set T = support.words.THANKS %}
+<link rel="stylesheet" href="/assets/support/page.css?v={{ cssVersion }}">
+<div class="gift-page" data-gift-thanks>
+  {%- for para in T.body %}
+  <p>{{ para }}</p>
+  {%- endfor %}
+  {%- if site.accounts.enabled %}
+  <p data-gift-synced hidden>{{ T.synced }}</p>
+  {%- endif %}
+  <p><a href="/">{{ T.back }}</a></p>
+</div>
+{%- endif %}

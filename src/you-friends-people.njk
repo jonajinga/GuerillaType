@@ -1,0 +1,134 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "People",
+  description: "The people you follow, the people who follow you, and the people you have blocked. Only you see these lists.",
+  pageSlug: "you-friends-people",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/friends/people/" : false),
+  },
+}
+---
+{#- People (M9; plans/quiet.md, the profiles board, P4 and P7), one
+    level below Friends since release 39 (plans/boards.md, F1): Friends
+    opens on the friends feed, and the three lists are here. A friend is
+    a follow returned. Three lists behind one segmented control; a
+    person is a row with a disc that holds the first letter of the
+    handle, the handle, and Following or Follow; Block and Report are
+    behind the three dots, away from Follow. A handle is found by typing
+    it exactly, or by following from a leaderboard row, a public profile
+    or a watched run: there is no search and no list of anybody's
+    handles to browse. The lists are asked for only signed in. Duel,
+    behind a friend's three dots, starts a duel (release 35, R8); Send a
+    phrase, just below it, sends one of the site's phrases (release 39,
+    F4). The ids are the ones the Friends page had, so an address such
+    as /settings/#friends-add still lands here (account-panel.js,
+    MOVED). Wired by pages/account-panel.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="people">
+  {{ you.title("People", "Friends", "/you/friends/", "people-help", "How following works", "friends") }}
+
+  {{ you.signedOut("Following someone needs an account, so the site knows who follows whom.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="glist__group" id="account-friends">
+      <div class="seg seg--full" role="group" aria-label="Which list">
+        <button type="button" class="seg__opt" id="friends-following-h" data-friends-tab="following" aria-pressed="true">Following <span class="friends__count" id="friends-following-count"></span></button>
+        <button type="button" class="seg__opt" id="friends-followers-h" data-friends-tab="followers" aria-pressed="false">Followers <span class="friends__count" id="friends-followers-count"></span></button>
+        <button type="button" class="seg__opt" id="friends-blocked-h" data-friends-tab="blocked" aria-pressed="false">Blocked <span class="friends__count" id="friends-blocked-count"></span></button>
+      </div>
+      <ul class="glist__rows friends__list" id="friends-following" data-friends-list="following" aria-labelledby="friends-following-h"></ul>
+      <ul class="glist__rows friends__list" id="friends-followers" data-friends-list="followers" aria-labelledby="friends-followers-h" hidden></ul>
+      <ul class="glist__rows friends__list" id="friends-blocked" data-friends-list="blocked" aria-labelledby="friends-blocked-h" hidden></ul>
+    </div>
+
+    <div class="glist__group">
+      <h2 class="glist__title"><label for="friends-add-handle">Add by codename</label></h2>
+      <form class="glist__rows" id="friends-add-form" novalidate>
+        <div class="glist__row you-field">
+          <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
+          <button type="submit" class="btn btn--small" id="friends-add">Add friend</button>
+        </div>
+      </form>
+      <p class="glist__footnote" id="friends-status" role="status" hidden></p>
+    </div>
+
+    {#- Finding friends (release 96; plans/sharing-friends-duels.md,
+        release 96; wired by pages/find-friends.js). An invite is a code
+        you hand out, as a link, a QR code or the code read aloud; whoever
+        opens it and presses Add friend becomes your friend. A friend's
+        code typed here opens the same page. -#}
+    <div class="glist__group" id="invite-box">
+      <h2 class="glist__title" id="invite-h">Invite a friend</h2>
+      <div class="glist__rows" id="invite-none">
+        <div class="glist__row">
+          <span class="glist__label">A link that adds you as a friend<span class="glist__sub">It lasts 7 days or 10 friends.</span></span>
+          <button type="button" class="btn btn--small btn--primary" id="invite-make" disabled>Make a link</button>
+        </div>
+      </div>
+      <div class="invite" id="invite-live" hidden>
+        <div class="invite__qr" id="invite-qr" role="img" aria-label="A QR code of your invite link"></div>
+        <p class="invite__code"><span class="invite__code-label">Your code</span> <strong id="invite-code"></strong></p>
+        <p class="glist__footnote invite__until" id="invite-until"></p>
+        <div class="invite__actions">
+          <button type="button" class="btn btn--primary" id="invite-share">Share the link</button>
+          <button type="button" class="btn" id="invite-copy">Copy the link</button>
+          <button type="button" class="btn" id="invite-cancel">Cancel this link</button>
+        </div>
+      </div>
+      <form class="glist__rows" id="invite-use-form" novalidate>
+        <div class="glist__row you-field">
+          <label class="visually-hidden" for="invite-use">A friend's code</label>
+          <input type="text" id="invite-use" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="A friend's code, such as ABCD-EFGH">
+          <button type="submit" class="btn btn--small" id="invite-use-go">Open</button>
+        </div>
+      </form>
+      <p class="glist__footnote" id="invite-status" role="status" hidden></p>
+    </div>
+
+    <div class="glist__group" id="met-box" hidden>
+      <h2 class="glist__title" id="met-h">People you have met</h2>
+      <ul class="glist__rows" id="met-list" aria-labelledby="met-h"></ul>
+      <p class="glist__footnote">From your duels, races, camps and the runs you raced in the last 30 days. Kept on this device.</p>
+    </div>
+
+    <div class="glist__group" id="known-box">
+      <h2 class="glist__title" id="known-h">People your friends know</h2>
+      <div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Suggest and be suggested<span class="glist__sub">Only to people who have this on too.</span></span><span class="switch"><input type="checkbox" id="known-on" checked disabled><span class="switch__track"></span></span></label>
+      </div>
+      <ul class="glist__rows" id="known-list" aria-labelledby="known-h" hidden></ul>
+    </div>
+
+    <div class="glist__group">
+      <div class="glist__rows">
+        <a class="glist__row" href="/d/">
+          <span class="glist__label">Make an open duel<span class="glist__sub">A link anyone can take, for 7 days.</span></span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+        <a class="glist__row" href="/leaderboards/">
+          <span class="glist__label">Find people on the leaderboards</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/friends/sheets.njk" %}
+
+  {{ you.help("people-help", "How following works", [
+    ["Friends", "People you follow who follow you back."],
+    ["Leaderboards", "The Friends filter shows you and your friends."],
+    ["Duels", "Behind a friend's three dots, Duel starts a duel on a fresh text. Best of three plays up to three rounds, and Rematch asks for another."],
+    ["Phrases", "Also behind the three dots: send one of the site's short phrases to their inbox."],
+    ["Study partner", "Also behind the three dots. When you both ask, each of you sees at the top of You whether the other typed today."],
+    ["Invites", "Make a link, and anyone who opens it and presses Add friend becomes your friend. It lasts 7 days or 10 friends, and Cancel this link ends it."],
+    ["People you have met", "People from your duels, races, and camps in the last 30 days, kept on this device only."],
+    ["People your friends know", "People who share a friend with you, with how many friends you share, never which. To stay out of others' suggestions, turn off People your friends know."],
+    ["Codenames", "Matched exactly, capitals included."],
+    ["Limit", "You can follow 100 people."]
+  ], "", "friends") }}
+<script type="module" src="/assets/js/pages/find-friends.js?v={{ cssVersion }}"></script>
+</div>

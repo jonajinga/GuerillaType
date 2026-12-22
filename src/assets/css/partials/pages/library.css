@@ -1,0 +1,253 @@
+/* A book's page, /library/<slug>/, and a story's, a speech's and a
+   play's (the list of books is in quotes.css, with the library's other
+   lists). The Apple way (plans/apple-sitewide.md, phase 1; the owner,
+   22 November 2026): on a computer the cover large at the left, and at
+   its right the title very large, the author and the year, the
+   description as prose, a thin line of how much is typed, and Continue
+   and Read, two buttons of one width; then the chapters as a quiet list
+   and the page. On a phone the same in one column, centered, with the
+   description last. One column for all of it, --col-book wide. */
+.book-header,.book-together,.book-chapters,.book-author{max-width:var(--col-book);margin-inline:auto}
+
+/* The way back ("Books", partials/nav/breadcrumbs.njk) stands at the
+   column's left edge, as plain words, over the cover. */
+body:has(.book-header) .breadcrumbs{justify-content:flex-start;width:100%;max-width:calc(var(--col-book) + 2 * var(--gutter))}
+body:has(.book-header) .breadcrumbs__link{margin-left:-.5rem;padding-inline:.5rem}
+body:has(.book-header) .breadcrumbs__link .icon{display:none}
+
+.book-header{
+  display:grid;grid-template-columns:minmax(0,17.5rem) minmax(0,1fr);align-items:start;
+  gap:0 clamp(2rem,5vw,4rem);margin-bottom:var(--space-8);
+}
+.book-header__text{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);min-width:0;padding-top:var(--space-1)}
+.book-header__title,.book-header__byline,.book-header__place{margin:0;max-width:none}
+.book-header__title{
+  font-family:var(--font-display);font-size:clamp(2.25rem,1.2rem + 2.6vw,3.5rem);font-weight:var(--fw-bold);
+  line-height:1.05;letter-spacing:-.02em;text-wrap:balance;
+}
+.book-header__kind{margin:0 0 calc(-1 * var(--space-2));max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.book-header__byline{font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-2)}
+/* The author's name is a control of its own: a full 44 px to press. */
+.book-header__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-2)}
+.book-header__byline a:hover{color:var(--fg-0)}
+/* How much is typed: a thin line, and where typing stopped under it. */
+.book-header__progress{display:flex;flex-direction:column;gap:var(--space-2);width:100%;max-width:32.5rem}
+.book-header__bar{display:block;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
+.book-header__bar > span{display:block;width:0;height:100%;border-radius:2px;background:var(--fg-0)}
+.book-header__place{min-height:1.4em;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* Continue and Read: two buttons of one width, side by side. */
+
+/* The cover is the button that opens the details; a text without one
+   has a plain card with its title in the cover's place. */
+.book-header__details{
+  position:relative;display:block;width:100%;aspect-ratio:2 / 3;margin:0;padding:0;
+  border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);cursor:pointer;
+  overflow:hidden;box-shadow:var(--shadow-1);
+}
+.book-header__details:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.book-header__cover-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.book-header__blank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-5);text-align:center;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;text-wrap:balance}
+.book-header__details:hover .book-header__blank{color:var(--fg-0)}
+
+/* A phone: one column, centered; the description after the buttons. */
+@media (max-width:767.98px){
+  .book-header{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-6);text-align:center}
+  .book-header__text{display:contents}
+  .book-header__details{width:150px;flex:none}
+  .book-header__blank{padding:var(--space-3);font-size:var(--fs-400)}
+  .book-header__title{font-size:var(--fs-700);line-height:1.1}
+  .book-header__byline{font-size:var(--fs-400)}
+  .book-header__progress,.book-header__go{max-width:none}
+  .book-header__progress{order:1}
+  .book-header__go{order:2}
+}
+
+/* The chapters: a quiet list, a row each, the one being read marked. */
+.book-chapters{margin-bottom:var(--space-8)}
+/* Folded until the person has a place in the book (book-chapters.js opens it
+   then): the head then holds what to do, and the list is one press away. */
+.book-chapters__sum{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);cursor:pointer;list-style:none}
+.book-chapters__sum::-webkit-details-marker{display:none}
+.book-chapters__sum:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.book-chapters__chev{display:inline-flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.book-chapters[open] > .book-chapters__sum .book-chapters__chev{transform:rotate(180deg)}
+.book-chapters__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+.book-chapters__list{max-width:47.5rem;margin:0;padding:0;list-style:none}
+/* A row is its link: the chapter's name, then "Reading" at the right
+   on the one being read (pages/book-chapters.js). The board draws a
+   hairline under each row; a book's page keeps the owner's rule of
+   1 November 2026, no rules and no boxes (check-content-style, L5), so
+   the rows are set apart by their height alone. */
+.book-chapters__list a{
+  display:flex;align-items:center;gap:var(--space-4);min-height:var(--tap-target);padding:.6rem 0;
+  color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.4;
+}
+.book-chapters__list a:hover{text-decoration:underline;text-underline-offset:3px}
+.book-chapters__list a > span{flex:none;margin-left:auto;font-size:var(--fs-200);color:var(--fg-2);text-decoration:none}
+@media (pointer:coarse){.book-chapters__list a{min-height:var(--tap-row)}}
+.book-chapters__all{
+  display:inline-flex;align-items:center;min-height:var(--tap-target);margin-top:var(--space-1);padding:0;
+  border:0;background:none;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;
+  text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px;
+}
+.book-chapters__all:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+
+/* The note on an author with no page of their own, under the text. */
+.book-author{padding-bottom:var(--space-8)}
+.book-author__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.book-author p{max-width:40rem;margin:0;font-size:var(--fs-300);line-height:1.6;color:var(--fg-1)}
+
+/* The description's dialog: its paragraphs in full, opened from the details. */
+@media (min-width:640px){.book-about{width:min(32rem,92vw)}}
+.book-about__body p{margin:0 0 var(--space-3);max-width:none}
+.book-about__credit{color:var(--fg-2);font-size:var(--fs-200)}
+/* A book typed together, the line under the head (release 39, F10;
+   social/together.js), in the column the head and the page share. */
+.book-together{margin-bottom:var(--space-4);color:var(--fg-1);font-size:var(--fs-200)}
+
+/* The details sheet: the cover and its credit beside the facts, then
+   Share and Reset progress as a grouped list. */
+@media (min-width:640px){.book-details{width:min(34rem,92vw)}}
+.book-details__about{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin-bottom:var(--space-2)}
+/* With a cover (release 464): the cover at the left and the facts beside
+   it, as tall as the cover, so the share typed sits level with its foot;
+   the picture's credit on one line under the pair, the full width, where
+   it was a narrow column under the cover; then the times. The figure is
+   only its picture and its caption here, each a cell of this grid. */
+.book-details__about--cover{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"cover facts" "credit credit" "times times";align-items:start}
+.book-details__cover{display:contents}
+.book-details__cover img{grid-area:cover;margin:0;width:96px;height:144px}
+.book-details__cover .item-cover__credit{grid-area:credit;max-width:none;margin:calc(-1 * var(--space-1)) 0 0;font-size:var(--fs-100);line-height:1.4}
+.book-details__about--cover .book-details__facts{grid-area:facts;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}
+.book-details__about--cover .book-details__progress{margin-top:auto}
+.book-details__about--cover .book-times{grid-area:times}
+/* Wide: the times beside the cover too, under the facts, and the cover
+   at the size a text's own page shows it, so the pair are of a height. */
+@media (min-width:640px){
+  .book-details__about--cover{grid-template-columns:120px minmax(0,1fr);grid-template-areas:"cover facts" "cover times" "credit credit";grid-template-rows:auto 1fr auto}
+  .book-details__cover img{width:120px;height:180px}
+  .book-details__about--cover .book-details__facts{align-self:start}
+  .book-details__about--cover .book-times{align-self:end}
+}
+.book-details__facts{min-width:0}
+.book-details__facts p{max-width:none}
+.book-details__byline{margin:0 0 var(--space-2);font-size:var(--fs-300);color:var(--fg-0)}
+.book-details__meta,.book-details__credit{margin:0 0 var(--space-1);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.book-details__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
+/* About this book: a plain text button, a full 44 px, beside the cover. */
+.book-details__about-btn{display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.book-details__about-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+/* How far it is typed: the share and the read mark at
+   the left, and the counts as two small figures at the right. */
+.book-details__progress{display:flex;flex-direction:column;gap:var(--space-1);width:100%;padding-top:var(--space-2)}
+.book-details__progress-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-4)}
+.book-details__progress-line p{margin:0}
+.book-details__figures{display:flex;flex-wrap:wrap;gap:0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.book-details__figure strong{font-weight:var(--fw-medium);color:var(--fg-1)}
+/* The times: a small table, Read and Type. */
+.book-times{margin:0}
+.book-times__table{width:100%;border-collapse:collapse;font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.book-times__table th,.book-times__table td{padding:2px var(--space-2) 2px 0;line-height:1.35;text-align:left;font-weight:var(--fw-regular);color:var(--fg-0);vertical-align:baseline;overflow-wrap:anywhere}
+.book-times__table thead th{font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+.book-times__table tbody th{color:var(--fg-2)}
+.book-times__table tr[hidden]{display:none}
+/* Popular passages: the title with its i button at the right. */
+.book-details__sechead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.book-details__sechead .glist__title{min-width:0}
+.book-details__popular .glist__label{white-space:normal;overflow-wrap:anywhere}
+/* The source, at the foot, with its i button hung in the line. */
+.book-details__credit{margin:var(--space-2) 0 var(--space-2)}
+.book-details__credit .info-btn--hang{margin-block:-14px;vertical-align:middle}
+/* The read mark, at the end of the line (engine/reading.js). */
+.book-details__read{color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap}
+.book-details__read[hidden]{display:none}
+.book-details__read > .icon{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:.2rem}
+/* 44 px to press, hung in the line so the line keeps its height. */
+.book-details__read-clear.btn--icon{margin:-12px 0 -12px .15rem;vertical-align:middle;color:var(--fg-2)}
+.book-details__read-clear.btn--icon .icon{width:15px;height:15px}
+.book-details__actions{list-style:none;margin:0;padding:0}
+/* Popular passages (release 74): above the actions, with accounts only. */
+.book-details__popular{margin:0 0 var(--space-4)}
+.book-details__popular[hidden]{display:none}
+
+/* The reader is a column of about 75 letters of the reading face. Its
+   paragraphs take that width, in rem, not the site's default of 68ch
+   for a paragraph: a ch is the width of the zero in whatever font is
+   drawing, narrower in the stand-in that shows first, so a page set in
+   ch rewrapped when the fonts arrived and moved everything under it. */
+.book-reader{max-width:var(--col-book);margin:0 auto;padding:0 0 var(--space-8)}
+.book-reader > *{max-width:36rem}
+/* A chapter chosen in the list above is shown here, under the header. */
+.book-reader__chapter-title{scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
+.book-reader p{max-width:none}
+
+/* The bar under the page: the chapter list at the column's left edge,
+   and the pager at its right. */
+.book-reader__nav{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3)}
+/* The chapter list shows the chosen title in full (release 244): as
+   wide as the title and no wider than the row, the pager dropping under
+   it when the two do not fit, and wrapping where the browser lets a
+   select's button be styled (forms.css). */
+.book-reader__chapter-select{flex:1 1 auto;min-width:0;max-width:100%;height:auto;white-space:normal;text-align:left}
+.book-reader__pager{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
+.book-reader__page{
+  min-width:7.5em;text-align:center;
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+
+/* The page. */
+.book-reader__page-content{font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.75;color:var(--fg-0)}
+.book-reader__chapter-title{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-semibold);color:var(--fg-0)}
+/* While a chapter's text is on its way, or did not come. */
+.book-reader__status{margin:0;padding:.5rem 0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-300)}
+.book-reader__status .btn{margin-left:var(--space-2);vertical-align:baseline}
+
+/* Each paragraph is a button that types it. A typed one is muted, with a
+   check in the margin and, on hover or focus, an eraser that takes the
+   mark off. The check sits outside the text's box, so marking a
+   paragraph does not rewrap it. */
+.book-reader__para-wrap{position:relative;display:flex;align-items:flex-start;gap:var(--space-1)}
+.book-reader__para{
+  flex:1 1 auto;min-width:0;margin:0 -.75rem var(--space-3);padding:.5rem .75rem;
+  border-radius:var(--radius);cursor:pointer;font-family:var(--font-reading);
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  /* A paragraph of verse or a speech in verse holds its lines with
+     "\n" (scripts/import-standard-ebooks.mjs); prose has none. */
+  white-space:pre-line;
+}
+.book-reader__para:hover{background:var(--bg-1)}
+.book-reader__para.is-typed{color:var(--fg-2)}
+.book-reader__tick{position:absolute;left:-1.25rem;top:.8rem;display:inline-flex;color:var(--fg-2)}
+.book-reader__tick .icon{width:16px;height:16px}
+.book-reader__para-reset.btn--icon{flex:none;width:36px;height:36px;min-height:36px;margin-top:.25rem;color:var(--fg-2);opacity:0;transition:opacity var(--t-fast) var(--ease)}
+.book-reader__para-reset.btn--icon .icon{width:16px;height:16px}
+.book-reader__para-wrap.is-typed:hover .book-reader__para-reset,
+.book-reader__para-wrap.is-typed:focus-within .book-reader__para-reset,
+.book-reader__para-reset:focus-visible{opacity:1}
+/* No hover on a touch screen: the eraser stays in sight. */
+@media (hover:none){.book-reader__para-wrap.is-typed .book-reader__para-reset{opacity:1}}
+/* Where there is a margin, the eraser sits in it, so a typed paragraph
+   keeps the width of the others. */
+@media (min-width:768px){.book-reader__para-reset.btn--icon{position:absolute;top:.25rem;right:-3rem;margin:0}}
+
+.book-reader__footer{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-5)}
+.book-reader__type{display:flex;align-items:center;gap:var(--space-2)}
+
+@media (max-width:600px){
+  .book-reader__type .btn:not(.btn--icon){flex:1 1 auto}
+  .book-reader__pager{flex:1 1 100%;justify-content:space-between}
+  .book-reader__chapter-select{flex-basis:100%}
+  .book-reader__para{padding-inline:.5rem;margin-inline:-.5rem}
+  .book-reader__tick{left:-.95rem}
+  .book-reader__tick .icon{width:14px;height:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .book-reader__para,.book-reader__para-reset.btn--icon{transition:none}
+}
+
+/* Where typing stopped part way into a paragraph (partials/book-reader.njk,
+   the owner's report of 22 November 2026): the part typed in the quiet
+   ink of a typed paragraph, and a short line in the accent at the spot. */
+.book-reader__done{color:var(--fg-2)}
+.book-reader__stop{display:inline-block;width:2px;height:1.1em;margin:0 1px;vertical-align:-.15em;border-radius:1px;background:var(--accent)}

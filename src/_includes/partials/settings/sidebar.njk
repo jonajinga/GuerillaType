@@ -1,0 +1,30 @@
+{#- The groups beside a group's page, on a computer (plans/apple-sitewide.md,
+    phase 6; the board "The Apple Way, Site-Wide", artboard 6, approved by
+    the owner on 23 November 2026): from 1024 px a group's page is a
+    sidebar of every group, each with its current value as the list on
+    /settings/ shows it, and the chosen group's settings beside it. A phone
+    and a tablet keep the list and its pages (release 130): this is not
+    shown under 1024 px, and the way back to the list is.
+
+    Find a setting at its top sends the words to /settings/, whose search
+    shows what matches (pages/settings-find.js reads ?q=). The values are
+    filled in by pages/settings-changed.js (mountSideList) from the
+    #settings-state the build writes into each group's page, as it does
+    into /settings/ (eleventy.config.js). No id here is a setting's, so
+    nothing in it is part of the group (scripts/lib/settings-pages.mjs
+    reads the pane alone). -#}
+<nav class="settings-side" id="settings-side" aria-label="Settings groups">
+  <form class="settings-search settings-side__find" action="/settings/" method="get" role="search">
+    <label for="settings-side-find" class="visually-hidden">Find a setting</label>
+    <div class="settings-search__box">
+      <span class="settings-search__icon">{% inlineSvg "search" %}</span>
+      <input type="search" name="q" id="settings-side-find" class="settings-search__input" placeholder="Find a setting" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+  </form>
+  <ul class="settings-side__list">
+    {%- for g in settingsGroups.groups %}
+    <li><a class="settings-side__row" href="{{ g.href }}" data-side-group="{{ g.id }}"{% if g.id == entry.id %} aria-current="page"{% endif %}><span class="settings-side__label">{{ settingsCopy.title(g.id) | safe }}</span>{% if g.value %}<span class="settings-side__value" data-start-for="{{ g.value }}"></span>{% endif %}</a></li>
+    {%- endfor %}
+  </ul>
+  <script type="application/json" id="settings-state">{}</script>
+</nav>

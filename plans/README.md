@@ -1,0 +1,67 @@
+# Plans
+
+One file for each larger effort, written before the work and kept as its record. A plan says what was decided and by whom, and `TODO.md` holds the work chosen from it. The status after each line is what the file itself says; where it does not say, it reads "see the plan".
+
+- [about.md](about.md): the About page and the home page's link to it. See the plan.
+- [accessibility.md](accessibility.md): keyboard, screen readers, low vision, motion and themes. See the plan.
+- [achievement-families.md](achievement-families.md): the eleven families of the achievements page. See the plan.
+- [achievements.md](achievements.md): one honest catalog of achievements. In work: phase 1 is on main, phase 2 has begun.
+- [adaptive-training.md](adaptive-training.md): a course that builds itself beside the scripted one. Waiting: only the letters mode is built.
+- [app.md](app.md): making the site feel like an app on a phone and a computer. See the plan.
+- [apple-sitewide.md](apple-sitewide.md): the owner's design rules for every page. See the plan.
+- [board.md](board.md): the board of ideas, messages, the roadmap and What's new. See the plan.
+- [boards.md](boards.md): the design boards for releases 30 to 40 and the owner's answers. Done.
+- [challenges-drills.md](challenges-drills.md): growing the challenges and drills from data. In work: phases 0 and 1 are done.
+- [coach.md](coach.md): the Coach, which turns stats into advice. In work: C2, C3 and C5 have shipped.
+- [coins.md](coins.md): GuerillaCoin from achievements, challenges and boards. Done in release 270.
+- [compare-sources.md](compare-sources.md): the sources behind the comparison pages. See the plan.
+- [compare.md](compare.md): the comparison pages and the About page's small table. See the plan.
+- [content-modes.md](content-modes.md): plans for growing what there is to type. See the plan.
+- [copy.md](copy.md): the voice and every word on the site. In work: phases 1 and 2 are done; `npm run voice -- --report` lists the rest.
+- [design-system.md](design-system.md): brand, tokens, components and a living style guide. See the plan.
+- [dialogue.md](dialogue.md): a page for dialogue and a "dialogue only" choice for books. See the plan.
+- [dictionary.md](dictionary.md): the whole dictionary, A to Z. Done: release 236.
+- [duels-and-live-races.md](duels-and-live-races.md): duels and live races. In work: releases 476 to 484 have shipped.
+- [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
+- [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
+- [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.
+- [icons.md](icons.md): one icon set, one meaning for each symbol. See the plan.
+- [keyboards.md](keyboards.md): a keyboard a person builds. See the plan.
+- [languages.md](languages.md): the site in other languages, and typing in them. In work: the first releases have shipped.
+- [leaderboards.md](leaderboards.md): growing the boards. See the plan.
+- [lessons.md](lessons.md): a course from the first key to steady typing. In work: phase 1 is done.
+- [menu-overhaul.md](menu-overhaul.md): the header, the bottom bar and the You menu. See the plan.
+- [menus.md](menus.md): menus that never scroll. In work: four answers shipped, Settings in short pages is to come.
+- [minimal-ui.md](minimal-ui.md): a quieter site, two clicks to anywhere. See the plan.
+- [missions.md](missions.md): missions widened. In work: release 270 is done, and the file ends with what is not.
+- [modes.md](modes.md): the new modes the owner chose on November 29, 2026. In work: some are built.
+- [motion.md](motion.md): smooth transitions and what draws them. Waiting: nothing is built.
+- [navigation.md](navigation.md): how a person moves around the site. See the plan.
+- [open-source.md](open-source.md): opening the project to everyone. In work: the plan lists each release and its state.
+- [options.md](options.md): the owner's decisions of November 1, 2026 on test settings. See the plan.
+- [quarters.md](quarters.md): Your quarters, the plan to ship it. See the plan.
+- [quiet.md](quiet.md): the quiet redesign and the standard every page meets. In work: its first phases shipped on November 14, 2026.
+- [race-and-replay-polish.md](race-and-replay-polish.md): twelve items for races, replays, boards and stats. See the plan.
+- [races-more.md](races-more.md): more live races and duels. See the plan.
+- [ranks-and-honors.md](ranks-and-honors.md): ranks, grades and honors. In work: phases 3 and 4 have shipped.
+- [rating-and-competition.md](rating-and-competition.md): the rating rebuilt and one meaning for each standing system. See the plan.
+- [search.md](search.md): smart options when someone opens search. See the plan.
+- [service-mark-and-books.md](service-mark-and-books.md): the service mark and its two books. Waiting: the file says nothing is built.
+- [sharing-friends-duels.md](sharing-friends-duels.md): share cards, finding friends and open duels, releases 91 to 99. See the plan.
+- [shop-items.md](shop-items.md): the Supply Depot's items, an audit and a standard. Waiting: the file says nothing is built on the site.
+- [social.md](social.md): social features without moderation, and where the mascot appears. See the plan.
+- [stats-and-profiles.md](stats-and-profiles.md): Stats, public profiles and site totals. See the plan.
+- [support.md](support.md): one gift link, once a year. See the plan.
+- [test-coins.md](test-coins.md): coins for testing, an owner's desk tool. See the plan.
+- [todays-picks.md](todays-picks.md): the Today page. See the plan.
+- [transcription.md](transcription.md): typing books from page scans. Waiting: held, an idea only.
+- [wave-quarters-words.md](wave-quarters-words.md): draft words for the Quarters wave and the keyboards. See the plan.
+- [wave-quarters.md](wave-quarters.md): the Quarters wave, cut into releases. See the plan.
+- [world-town.md](world-town.md): GuerillaTown, phases 3 to 6. Retired on December 11, 2026.
+- [world.md](world.md): the world around the quarters. Retired on December 11, 2026.
+- [wq10-build.md](wq10-build.md): how the new view inside Quarters is built. See the plan.
+- [wq10-phase3.md](wq10-phase3.md): the house for a person. See the plan.
+- [wq10-phase45.md](wq10-phase45.md): one grid, and the page behind `?iso=1`. See the plan.
+- [wq10-phase6.md](wq10-phase6.md): the keyboard and the pets in the house. See the plan.
+- [wq10-phase7-outside.md](wq10-phase7-outside.md): Field's outside in the new drawing. In work: phase 7b and several steps are done.
+- [your-texts.md](your-texts.md): Your texts, an audit and a plan. See the plan.

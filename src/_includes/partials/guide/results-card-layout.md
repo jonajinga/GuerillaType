@@ -1,0 +1,66 @@
+## Results card layout
+
+The results card's layout is what the card shows when a run ends, in what order, which numbers sit in its top row, and how its chart is drawn. You set it under [Layout](/settings/after-a-run/#pref-resultsCard) in Settings, After a run, with a preview of the card beside the controls.
+
+### Open the editor
+
+Press **Results card** in Settings, After a run. You can also press **Edit this card** in the **More** menu of a results card, and Settings opens over the card. The preview shows that run, or a sample run when no card is open. A change shows in the preview at once, and a card under the window follows it.
+
+### Choose a layout
+
+[**Layout**](/settings/after-a-run/#pref-resultsCard) starts from one of four.
+
+| Layout | Top row | Parts shown |
+| --- | --- | --- |
+| Minimal | Speed, accuracy | Personal best, speed, accuracy, actions |
+| Standard | Speed, accuracy, raw speed, time | Personal best, speed, accuracy, raw speed, time, actions, details |
+| Everything | Speed, accuracy, time, mistakes | Every part |
+| Custom | Your own | Your own |
+
+Standard is the first choice. Any change you make below turns the layout into Custom. Choosing another layout keeps your Custom one, and Custom brings it back.
+
+### The top row
+
+The top row holds up to four numbers, and the first is drawn large. [First number](/settings/after-a-run/#pref-cardHead1), [Second number](/settings/after-a-run/#pref-cardHead2), [Third number](/settings/after-a-run/#pref-cardHead3) and [Fourth number](/settings/after-a-run/#pref-cardHead4) each take None, Speed, Characters per minute (cpm), Accuracy, Raw speed, Consistency, Mistakes, Time or Measured speed. A number can fill one place only. Choosing it in a second place takes it out of the first, and a number you had hidden comes back.
+
+### The parts
+
+Each part has a switch that shows or hides it, and arrows, or a handle you drag, that move it. The order on the card follows the order in the editor.
+
+| Part | What it shows | In Standard |
+| --- | --- | --- |
+| [Speed](/settings/after-a-run/#pref-cardShow-speed) | Your speed, in the unit you chose under While you type. | Shown |
+| [Accuracy](/settings/after-a-run/#pref-cardShow-accuracy) | The share of keys you typed right the first time. | Shown |
+| [Raw speed](/settings/after-a-run/#pref-cardShow-raw) | Your speed counting every key, right or wrong. | Shown |
+| [Consistency](/settings/after-a-run/#pref-cardShow-consistency) | How steady your speed was from word to word. | Hidden |
+| [Time](/settings/after-a-run/#pref-cardShow-time) | How long you typed. | Shown |
+| [Personal best](/settings/after-a-run/#pref-cardShow-pb) | A line that says when the run set a new personal best. | Shown |
+| [Details](/settings/after-a-run/#pref-cardShow-details) | The characters, each word, the keys that slowed you down, tags, the replay and every other action. | Shown |
+| [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat and the rest. Hidden, <kbd>Enter</kbd> still starts the next test. | Shown |
+
+A number you hide is gone from the top row too.
+
+### The chart
+
+The chart shows your run second by second. [Speed line on the chart](/settings/after-a-run/#pref-cardChartSpeed) is your net speed so far. [Raw line on the chart](/settings/after-a-run/#pref-cardChartRaw) is the raw pace, with every key counted. [Mistakes on the chart](/settings/after-a-run/#pref-cardChartErrors) marks a cross on each second with a wrong key. All three are on at first.
+
+[**Chart smoothing**](/settings/after-a-run/#pref-cardChartSmooth) sets how much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven. Light is the first choice. [**Chart height**](/settings/after-a-run/#pref-cardChartHeight) is Short, Medium or Tall, and Medium is the first choice.
+
+### Show or hide the sections of More about this run
+
+**More about this run** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout shows the same sections. [The results card](/guide/the-results-card/) tells what each holds.
+
+| Section | Switch |
+| --- | --- |
+| Coaching | [Coaching](/settings/after-a-run/#pref-cardSection-coaching) |
+| Earned | [Earned](/settings/after-a-run/#pref-cardSection-earned) |
+| Missions | [Missions](/settings/after-a-run/#pref-cardSection-missions) |
+| Words | [Words](/settings/after-a-run/#pref-cardSection-words) |
+| Chart | [Chart](/settings/after-a-run/#pref-cardSection-chart) |
+| Keys | [Keys](/settings/after-a-run/#pref-cardSection-keys) |
+| Compared with you | [Compared with you](/settings/after-a-run/#pref-cardSection-compared) |
+| This run | [This run](/settings/after-a-run/#pref-cardSection-run) |
+
+### What it does not change
+
+The layout changes only what the card shows. Nothing measured, saved or shared changes, and the picture a shared run makes keeps its own layout.

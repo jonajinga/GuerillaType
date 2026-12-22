@@ -1,0 +1,117 @@
+---
+pagination:
+  data: wordlists
+  size: 1
+  alias: list
+  addAllPagesToCollections: true
+permalink: "/wordlists/{{ list.id }}/"
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{{ list.name }} word list"
+  description: "The {{ list.name }} word list: all {{ list.count | num }} words, to browse, or to type in a test on GuerillaType, the free typing site."
+---
+{# The page title block (components/page-title.css): the list's name,
+   the information button, one quiet line of its size and kind, and one
+   button. Where the words come from, their licence and what the list is
+   best for are in the About dialog the information button opens
+   (plans/quiet.md, section 7, stream C). #}
+<header class="page-title ap-title wordlist-detail__head">
+  <h1 class="page-title__heading">{{ list.name }}</h1>
+  <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
+  <div class="wordlist-detail__meta">
+    <p>{{ list.count | num }} words · {{ list.flavor }}</p>
+  </div>
+  <div class="wordlist-detail__actions">
+    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
+  </div>
+</header>
+
+{#- The information sheet (release 41a): the list's own words, and More
+    in the guide at Word lists, which tells of every list. -#}
+{% infoSheet "wordlist-about", "About " + list.name, "word-lists" %}
+  <div class="wordlist-detail__about">
+  {%- if list.summary %}
+  <p class="wordlist-detail__summary">{{ list.summary }}</p>
+  {%- endif %}
+  <p><span class="wordlist-detail__term">Best for:</span> {{ list.bestFor }}</p>
+  {# Attribution the licence asks for, on the page itself (in the
+     About dialog, which is in the HTML of the page): the authors
+     (Tatoeba's contributors), a link to the project and to the licence
+     deed, and a plain statement that this is a changed work. The repo
+     is private, so THIRD-PARTY-NOTICES.md alone would credit nobody a
+     visitor can see.
+     The deed link is rel="noopener", NOT rel="license": that keyword
+     declares the linked licence to cover the main content of THIS page,
+     which here is GuerillaType's own work (the derived list, the
+     summaries, every other card), and would tell any crawler the page is
+     CC BY. It is a credit for a third-party source, not this page's
+     licence. #}
+  {# Since 2026-11-02 a list may also come from wordfreq or FrequencyWords
+     (CC BY-SA 4.0), or, for the misspellings, from Wikipedia (CC BY-SA
+     4.0). ShareAlike asks for the same credit, the licence named and
+     linked, and the changed list shared under the same terms, which the
+     list's own file says too (lib/word-sources.js). #}
+  {% set src = list.source %}
+  {% if src %}<p class="wordlist-detail__source"><span class="wordlist-detail__term">Source:</span>
+  {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
+  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "webster" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765). GuerillaType kept the words that the library’s Standard Ebooks editions still print in lower case, so the dictionary’s 1913 spellings stay out, and those the word filter allows.
+  {%- elif src.type == "every" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765); the words of English 20k and 50k, ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>; and the words of English 1k to 10k, counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">tatoeba.org</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. GuerillaType joined them, keeping a headword, or a plural or other form of any of the words, only when the library’s Standard Ebooks editions print it in lower case, and took out the words the word filter blocks. This list is shared under {{ src.licence }}.
+  {%- elif src.type == "wikidata" %} the names these items carry in <a href="{{ src.homeUrl }}" rel="noopener">Wikidata</a>, by {{ src.attribution }}, read on {{ src.retrieved | readableDate }} and dedicated to the public domain under <a href="{{ src.licenceTextUrl }}" rel="noopener">CC0 1.0</a>. GuerillaType kept the names that pass its checks and put them in order.
+  {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
+  {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
+  {#- A themed list (plans/word-lists.md, the owner's decision of
+      December 21, 2026): it ships when the automatic checks pass, and a
+      reader who finds a wrong or missing word reports it here. The form
+      opens on Report a problem with this page filled in. -#}
+  {%- if list.report %}
+  <p class="wordlist-detail__report"><a href="/contact/?about=problem&amp;page=/wordlists/{{ list.id }}/">Report a word</a> that is wrong, missing or misspelled.</p>
+  {%- endif %}
+  </div>
+{% endinfoSheet %}
+
+{# The words, in plain columns, under a search held at the top of the
+   screen as the list scrolls. #}
+<section class="wordlist-detail" aria-label="The words">
+  <div class="wordlist-detail__bar">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Search the words</span>
+      <input type="search" id="wordlist-filter" placeholder="Search the words" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite"></p>
+  </div>
+  {#- A word longer than a column takes two or three, so no word is split
+      and the columns stay as narrow as they were. -#}
+  {%- set wide = (list.lang or "") in ["zh", "ja", "ko"] or (list.lang or "").startsWith("zh") %}
+  {%- set per = 1.1 if wide else 0.75 %}
+  <ul class="wordlist-detail__list" id="wordlist-words" translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
+    {% for w in list.words %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
+  </ul>
+</section>
+
+<script type="module">
+  import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
+  wireOpens();
+  const input = document.getElementById("wordlist-filter");
+  const list = document.getElementById("wordlist-words");
+  const count = document.getElementById("wordlist-count");
+  const total = list.children.length;
+  const fmt = (n) => n.toLocaleString("en-US");
+  let timer = null;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const li of list.children) {
+        const match = !q || li.textContent.toLowerCase().includes(q);
+        li.hidden = !match;
+        if (match) visible++;
+      }
+      count.textContent = q ? `${fmt(visible)} of ${fmt(total)} match` : "";
+    }, 60);
+  });
+</script>

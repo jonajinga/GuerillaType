@@ -1,0 +1,27 @@
+---
+layout: layouts/base.njk
+title: "Proverbs"
+description: "Old English proverbs from Thomas Preston's dictionary of 1880, each filed under its subject. Pick one and type it."
+---
+{#- The proverbs (release 215; the owner, 29 November 2026: "Proverbs
+    and riddles should have a library page as a list kind of like
+    idioms"), on the idioms' list (partials/corpus/list.njk): each row
+    types that proverb (?mode=proverb&pz=<id>), and Proverbs mode stays
+    on the mode bar for one at random. The explanation and the credit
+    are in the i box. -#}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Proverbs", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the proverbs", guide: "proverbs-mode", opens: "proverbs-about", tip: true } }) }}
+
+{% set lib = { kind: "proverb", search: "Search proverbs and subjects", label: "Search proverbs", random: "Random proverb" } %}
+{% include "partials/corpus/list.njk" %}
+
+{% set src = proverbs.source %}
+{% infoSheet "proverbs-about", "About the proverbs", "proverbs-mode" %}
+  <div class="corpus-about">
+    <p>{{ proverbs.items.length | num }} proverbs from Thomas Preston's <cite class="work">A Dictionary of English Proverbs and Proverbial Phrases</cite> (1880), each filed under its subject. Search by words or subject, or pick subjects in Filters. Where Preston explains an old word, the row gives its meaning.</p>
+    <p>Press a proverb to type it. A check marks one you typed to the end at 80% accuracy or better.</p>
+    {%- if src %}
+    <p>From <cite class="work">{{ src.title }}</cite>, by {{ src.by }}, {{ src.printed }}. {{ src.rights }} Typed from <a href="{{ src.url }}" rel="noopener">{{ src.host }}</a>.</p>
+    {%- endif %}
+  </div>
+{% endinfoSheet %}

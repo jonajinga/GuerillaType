@@ -1,0 +1,72 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "A typist's progress",
+  description: "A few typing stats someone chose to share with you. Read only.",
+  pageSlug: "progress-view",
+  noindex: true,
+  noThirdPartyScripts: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on: the snapshot is kept by the account
+     service, so a build without it has nothing to show, and
+     functions/p/[[code]].js answers every /p/ address there with the
+     site's 404, as functions/u/[[handle]].js does for /u/. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/p/" : false),
+  },
+}
+---
+{#- A private progress link, as a teacher, a parent or a friend sees it
+    (release 73; plans/boards.md, "Release 73, a private progress link").
+    The code is in the address, /p/<code>; pages/progress-view.js asks
+    the account service for the snapshot without a cookie and paints it.
+
+    No name at all (73.3 A): the page says "A typist's progress". It shows
+    speed, accuracy and days practiced, and the weakest keys (73.4 A), as
+    drawn, and when it was taken and when it ends. A link withdrawn, past
+    its end, or never made says that it has ended, as drawn.
+
+    No analytics (noThirdPartyScripts): the address is the code, and a
+    page view would carry it to the counting service. -#}
+<div class="you-page progress-view">
+  <p class="glist__footnote" id="pv-loading">Loading&hellip;</p>
+
+  <div id="pv-card" hidden>
+    <header class="page-title ap-title">
+      <h1 class="page-title__heading" tabindex="-1">A typist&rsquo;s progress</h1>
+    </header>
+    <div class="glist">
+      <p class="glist__footnote">Shared with you to read. Nothing here can be changed. This link ends on <span id="pv-ends"></span>.</p>
+      <section class="glist__group" aria-labelledby="pv-now-h">
+        <h2 class="glist__title" id="pv-now-h">Now</h2>
+        <ul class="glist__rows">
+          <li class="glist__row"><span class="glist__label">Speed</span><span class="glist__value" id="pv-wpm"></span></li>
+          <li class="glist__row"><span class="glist__label">Accuracy</span><span class="glist__value" id="pv-acc"></span></li>
+          <li class="glist__row"><span class="glist__label">Days practiced</span><span class="glist__value" id="pv-days"></span></li>
+        </ul>
+      </section>
+      <section class="glist__group" aria-labelledby="pv-keys-h">
+        <h2 class="glist__title" id="pv-keys-h">Weakest keys</h2>
+        <ul class="glist__rows" id="pv-keys"></ul>
+        <p class="glist__footnote" id="pv-keys-none" hidden>Too few key presses yet to name the weakest keys.</p>
+      </section>
+      <p class="glist__footnote">Taken on <span id="pv-taken"></span>. It holds no text and no keystrokes.</p>
+    </div>
+  </div>
+
+  <div id="pv-ended" hidden>
+    <header class="page-title ap-title">
+      <h1 class="page-title__heading" tabindex="-1" id="pv-ended-h">This link has ended</h1>
+    </header>
+    <div class="glist">
+      <p class="glist__footnote" id="pv-ended-why">The person who made it withdrew it, or it ran out. Ask them for a new one.</p>
+      <div class="glist__group">
+        <div class="glist__rows">
+          <a class="glist__row" href="/"><span class="glist__label">Go to GuerillaType</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

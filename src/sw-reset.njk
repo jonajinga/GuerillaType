@@ -1,0 +1,73 @@
+---
+layout: layouts/base.njk
+title: "Reset the stored site"
+description: "Clears this site's stored copies from your browser and reloads the home page. Use it if the site seems stuck on an old version."
+permalink: /sw-reset/
+pageSlug: sw-reset
+---
+{#- One sentence and one button (plans/quiet.md, section 7, stream G).
+    What the reset did shows under the button once it is pressed, and
+    the steps, in a programmer's words, sit one level down. -#}
+<section class="notfound">
+  <header class="ap-head notfound__head"><h1 class="notfound__title">Reset the stored site</h1></header>
+  <p class="notfound__text">If the site seems stuck on an old version, this clears the copy your browser keeps and opens the home page afresh; your profiles, settings, runs, and texts stay.</p>
+  <div class="notfound__cta">
+    <button type="button" class="btn btn--primary" id="sw-reset-go">Reset the stored site</button>
+  </div>
+  <div id="sw-reset-status" class="notfound__log" role="status"></div>
+  <details class="notfound__more">
+    <summary>What it does, step by step</summary>
+    <ul>
+      <li><code>navigator.serviceWorker.getRegistrations()</code>, and each one is unregistered.</li>
+      <li><code>caches.keys()</code>, and <code>caches.delete(name)</code> for every cache.</li>
+      <li><code>localStorage</code> is not touched.</li>
+      <li><code>location.replace("/")</code> opens the home page, which installs a fresh service worker.</li>
+    </ul>
+  </details>
+</section>
+
+<script>
+(function() {
+  const btn = document.getElementById("sw-reset-go");
+  const out = document.getElementById("sw-reset-status");
+  function log(line) { out.textContent += "\n" + line; }
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    out.textContent = "Resetting…";
+    let regsCleared = 0;
+    let cachesCleared = 0;
+    try {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        log("Found " + regs.length + " service worker registration" + (regs.length === 1 ? "" : "s") + ".");
+        for (const reg of regs) {
+          try { await reg.unregister(); regsCleared++; log("  unregistered " + (reg.scope || "(unknown scope)")); }
+          catch (e) { log("  FAILED to unregister: " + (e && e.message || e)); }
+        }
+      } else {
+        log("Service workers not supported in this browser. Skipped.");
+      }
+    } catch (e) {
+      log("Service worker step error: " + (e && e.message || e));
+    }
+    try {
+      if (typeof caches !== "undefined" && caches.keys) {
+        const keys = await caches.keys();
+        log("Found " + keys.length + " cache bucket" + (keys.length === 1 ? "" : "s") + ".");
+        for (const key of keys) {
+          try { await caches.delete(key); cachesCleared++; log("  deleted " + key); }
+          catch (e) { log("  FAILED to delete " + key + ": " + (e && e.message || e)); }
+        }
+      } else {
+        log("Cache API not supported. Skipped.");
+      }
+    } catch (e) {
+      log("Cache step error: " + (e && e.message || e));
+    }
+    log("");
+    log("Done. " + regsCleared + " worker(s) unregistered, " + cachesCleared + " cache(s) cleared.");
+    log("Opening the home page…");
+    setTimeout(() => { location.replace("/"); }, 1500);
+  });
+})();
+</script>

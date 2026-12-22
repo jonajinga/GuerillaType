@@ -1,0 +1,90 @@
+/* The information button (plans/quiet.md, decision 3; notes/components.md).
+
+   What it is for: fuller help. A control shows its name and its value,
+   a group may carry one footnote, and anything longer lives in the
+   guide. This button opens it: put one at the right of a group's title
+   or of a page's title row, always as a link to the guide's part, so it
+   works with scripts off. With scripts on it opens the information
+   sheet, below, on the page.
+
+     <a class="info-btn" href="/guide/test-behavior/" aria-label="About test rules">
+       {% inlineSvg "info" %}
+     </a>
+
+   The target is 44 by 44 px; the drawing is the 18 px Lucide "info" in
+   the muted ink. It always has an aria-label that names what it
+   explains. Beside a line of text it hangs outside the line with
+   .info-btn--hang, so a 20 px title row does not grow to 44 px. */
+.info-btn{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:var(--tap-target);height:var(--tap-target);min-height:var(--tap-target);margin:0;padding:0;
+  border:0;border-radius:var(--radius);background:transparent;color:var(--fg-2);
+  cursor:pointer;text-decoration:none;
+}
+.info-btn .icon{width:18px;height:18px}
+.info-btn:hover,.info-btn:focus-visible,.info-btn[aria-expanded="true"]{background:var(--bg-2);color:var(--fg-0)}
+.info-btn--hang{margin-block:-12px}
+
+/* The information sheet (release 41a, Help in place; plans/boards.md,
+   41a.1 and 41a.2). The button above is a link to its part of the guide,
+   so it goes there with scripts off; with them on it opens this sheet on
+   the page (util/opens.js): the dialog in the middle of the window, and
+   under 640 px the sheet from the bottom (components/sheet.css), with its
+   grip. The build writes one for each button from the opening paragraph
+   of that part of the built guide (scripts/lib/guide-sheets.mjs); a page
+   with words of its own writes one with {% infoSheet %}.
+
+     <dialog class="dialog info-sheet" id="x" data-guide="sound-settings" aria-labelledby="x-title">
+       <div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>
+       <div class="dialog__head info-sheet__head">
+         <h2 class="dialog__title info-sheet__title" id="x-title">Sound</h2>
+         <button type="button" class="dialog__close info-sheet__close" data-closes>(x)<span class="visually-hidden">Close</span></button>
+       </div>
+       <div class="dialog__body info-sheet__body">
+         <div class="info-sheet__text"><p>…</p></div>
+         <p class="info-sheet__more"><a class="info-sheet__link" href="/guide/settings/#sound-settings">More in the Field Manual</a></p>
+       </div>
+     </dialog>
+
+   The board's B1 (plans/boards.md, "The Apple way, family B"): the
+   title large, Close round beside it, as on every sheet, the words, and
+   More in the Field Manual as a plain link. Escape and a press outside
+   close it too. */
+/* Written as .info-sheet .x, so they hold over the dialog's own parts
+   (components/dialog.css comes after this file). */
+.info-sheet{width:min(30rem, 92vw)}
+.info-sheet .info-sheet__grip{display:none}
+.info-sheet .info-sheet__head{padding-top:var(--space-3)}
+.info-sheet .info-sheet__body{display:flex;flex-direction:column;gap:var(--space-3)}
+.info-sheet .info-sheet__text{font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
+.info-sheet .info-sheet__text p{margin:0;max-width:none}
+.info-sheet .info-sheet__text > * + *{margin-top:var(--space-3)}
+.info-sheet .info-sheet__more{flex:none;margin:0}
+.info-sheet .info-sheet__link{display:inline-flex;align-items:center;min-height:var(--tap-target);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
+.info-sheet .info-sheet__link:hover{text-decoration:underline;text-underline-offset:3px}
+/* The line that says what the page is, first in a sheet: a little larger
+   than the words under it, with room before them. */
+.info-sheet .info-sheet__text p.info-sheet__lede{margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-400);line-height:1.5;color:var(--fg-0);overflow-wrap:anywhere}
+/* A sheet's list of terms (the You pages' help, partials/you/macros.njk,
+   and any sheet with a <dl>): each term a small heading with its words
+   under it, stacked, a hairline between the items. It sits here, with the
+   sheet, so every page that has a sheet has it. */
+.info-sheet .you-help{margin:0;display:flex;flex-direction:column;gap:0;font-size:var(--fs-300);line-height:1.5;overflow-wrap:anywhere}
+.info-sheet .you-help > div{display:block;padding-block:var(--space-3);border-top:1px solid var(--border-soft)}
+.info-sheet .you-help > div[hidden]{display:none}
+.info-sheet .you-help > div:first-child{padding-top:0;border-top:0}
+.info-sheet .info-sheet__text p + .you-help{margin-top:var(--space-4)}
+.info-sheet .you-help > div:last-child{padding-bottom:0}
+.info-sheet .you-help dt{margin:0 0 var(--space-1);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.info-sheet .you-help dd{margin:0;color:var(--fg-2)}
+@media (max-width:639.98px){
+  .info-sheet .info-sheet__grip{display:block}
+  .info-sheet .info-sheet__head{padding-top:var(--space-2)}
+  .info-sheet .info-sheet__title{font-size:1.375rem}
+  .info-sheet .info-sheet__body{padding-bottom:var(--space-5)}
+}
+/* An i button that is hidden stays hidden (release 296: the sound credit's). */
+.info-btn[hidden]{display:none}
+/* A tooltip button in a sheet's title row sits beside Close, not in the
+   middle of the row (the declutter, December 9, 2026). */
+.dialog__head .info-btn--tip{margin-left:auto}

@@ -1,0 +1,41 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "An invite",
+  description: "A friend invites you to be friends on GuerillaType, a free, all-in-one typing site.",
+  pageSlug: "invite",
+  noindex: true,
+  noThirdPartyScripts: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on: an invite is the account service's,
+     and functions/f/[[code]].js answers every /f/ address with the
+     site's 404 in a build without them, as /p/ does. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/f/" : false),
+  },
+}
+---
+{#- A friend invite (release 96; plans/sharing-friends-duels.md, release
+    96). The code is in the address, /f/<code>; pages/invite-page.js asks
+    the account service whose it is and shows their handle and picture,
+    and one button, Add friend. Signed out, it asks you to sign in first.
+    No analytics (noThirdPartyScripts): the address is the code. -#}
+<div class="you-page invite-page">
+  <p class="glist__footnote" id="iv-loading">Loading&hellip;</p>
+  <div id="iv-card" hidden>
+    <header class="page-title ap-title">
+      <span class="disc disc--large" id="iv-disc" aria-hidden="true"></span>
+      <h1 class="page-title__heading" id="iv-title" tabindex="-1"></h1>
+      <p class="page-title__lede" id="iv-lede"></p>
+    </header>
+    <div class="invite-page__actions">
+      <button type="button" class="btn btn--primary" id="iv-add" hidden>Add friend</button>
+      <a class="btn btn--primary" id="iv-signin" href="/you/account/" hidden>Sign in to add them</a>
+      <a class="btn" id="iv-friends" href="/you/friends/people/" hidden>Your friends</a>
+    </div>
+    <p class="glist__footnote" id="iv-status" role="status"></p>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/invite-page.js?v={{ cssVersion }}"></script>

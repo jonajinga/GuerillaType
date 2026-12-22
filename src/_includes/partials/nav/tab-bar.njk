@@ -1,0 +1,51 @@
+{#- The bottom bar (plans/quiet.md, decisions 5 and 6, and N7; plans/
+    navigation.md, section 7): on phones in portrait, narrower than
+    768 px and at least 500 px tall, the section pages but You's:
+    Practice, then, with accounts, Compete, Library, Play and Learn
+    (the owner's order, release 188; before it Practice, Learn,
+    Library, Play and Compete: release
+    125, the owner's decisions of 22 November 2026: "You goes into the
+    menu", and "make the new button Play and the other button Compete").
+    You's links are in your picture's menu (partials/nav/picture-menu.njk).
+    The tabs share the width equally. Every tab is a plain link to its
+    section's page (/menu/practice/ and its siblings, src/menu.njk),
+    which lists every link of the section under its groups' titles. No
+    tab opens a sheet; your picture is in the header.
+
+    Plain links with aria-current, not ARIA tabs: these load pages. A
+    tab is aria-current="page" on its own section page and "true" on
+    every other page of its section (nav-current.js; nav.js corrects it
+    for the practice addresses whose query decides).
+
+    It steps aside, at once and with no slide, whenever a text field,
+    text area or select has focus, the visual viewport is under 80% of
+    the window (a phone keyboard), a run is in progress, the tap-to-type
+    keyboard is on, a dialog is open, or the page is printing. nav.js
+    keeps the reasons in data-hide; CSS hides the bar while any is set.
+
+    data-tabs is how many there are, so the columns are set from the
+    first paint: a bar painted while the page was still arriving had
+    three columns, then four, and every tab moved (check-combinations,
+    under load). -#}
+{%- set here = navigation.sectionOf(page.url) -%}
+<nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar data-tabs="{{ (navigation.barSections | length) + 1 }}">
+  {%- for s in navigation.barSections %}
+  <a class="tab-bar__tab" href="{{ s.page.href }}" data-tab="{{ s.id }}"
+     {% if here == s.id %}aria-current="{% if page.url == s.page.href %}page{% else %}true{% endif %}"{% endif %}>
+    <span class="tab-bar__icon">{% inlineSvg s.icon %}</span>
+    <span class="tab-bar__label">{{ s.label }}</span>
+  </a>
+  {%- endfor %}
+  {#- You, last (the owner's choice of December 10, 2026: direction B):
+      your picture, which opens your menu from the bar, where the thumb
+      is and where the menu rises. A button, not a link: it opens the
+      dialog #picture-menu (picture-menu.js), as the header's picture
+      does where the bar is not shown. The inbox's dot rides on it. -#}
+  <button type="button" class="tab-bar__tab tab-bar__you" id="you-tab" data-tab="you" data-you-tab
+          aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu"
+          {% if here == "you" %}aria-current="true"{% endif %}>
+    <span class="tab-bar__icon"><span class="you-icon">{% inlineSvg "circle-user" %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
+      {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}</span>
+    <span class="tab-bar__label">You</span>
+  </button>
+</nav>

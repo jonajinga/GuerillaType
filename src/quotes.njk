@@ -1,0 +1,109 @@
+---
+layout: layouts/base.njk
+pagination:
+  data: quotes
+  size: 150
+  alias: shelf
+  addAllPagesToCollections: true
+permalink: "{% if pagination.pageNumber == 0 %}/quotes/{% else %}/quotes/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  title: "{% if pagination.pageNumber == 0 %}Quotes{% else %}Quotes, page {{ pagination.pageNumber + 1 }}{% endif %}"
+  metaDescription: "{% if pagination.pageNumber > 0 %}Page {{ pagination.pageNumber + 1 }} of the quotes, from books, poems, plays, and speeches, to read or type.{% endif %}"
+  description: "Thousands of quotes from books, poems, plays and speeches published before {{ publicDomain.before }}. Search them, read one or type it, and keep collections of your favorites."
+ogImage: "/og/quotes.png"
+ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Quotes", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (quotes.length | num) + " quotes from books, poems, plays and speeches published before " ~ publicDomain.before ~ ".", info: { label: "About the quotes", guide: "quotes", tip: true } }) }}
+
+{# The quotes (notes/quotes.md; the owner's decisions of 8 November
+   2026, and plans/quiet.md, section 7, answer 4). No quote has a page of
+   its own: each row opens the quote on the practice page, ready to type,
+   by its id, and Read (beside it where a pointer rests on the row) opens
+   it in the reader (/read/?quote=<id>). One row per quote, in the HTML
+   so the list shows before any script runs: the quote, a quiet line with
+   its author, work and year, and a space kept for its marks. Above it
+   the list controls every list page shares (partials/list-controls.njk):
+   a search over the words, authors, works and years, and in the Filters
+   sheet the time, the author, where it was found, the length, your marks
+   and a sort. quotes-boot.js adds the marks, runs the filters and fills
+   a collection (?collect=<id>); the collections themselves are on their
+   own page under You (src/you-collections.njk).
+
+   The HTML holds this page's hundred and fifty quotes, so without
+   JavaScript the list is a hundred and fifty to a page with a pager
+   (every quote in one page's HTML was 3.7 MB; two hundred a page took
+   the first page past 300 KB in the build with accounts, December 5,
+   2026). With it, quotes-boot.js draws every other
+   quote from /data/quotes-list.json (src/quotes-list-data.njk), in the
+   same order and with the same words, as /library/ does, and the
+   controls run over all of them, 200 at a time. A page past the first
+   shows its own hundred and fifty and the pager until something is chosen. #}
+{% import "partials/list-controls.njk" as lc %}
+{%- set authorOpts = [] %}{% for a in quoteFacets.authors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
+{% set FROM = pagination.pageNumber * pagination.size %}
+{% set countText = (quotes.length | num) + " quotes" %}
+{% if pagination.pages.length > 1 %}{% set countText = countText + ", " + ((FROM + 1) | num) + " to " + ((FROM + shelf.length) | num) + " on this page" %}{% endif %}
+{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search words, authors, works and years", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length, countText: countText,
+  filters: [
+    { key: "era", label: "Published", all: "Any time", options: quoteFacets.eras },
+    { key: "by", label: "Author", all: "Every author", options: authorOpts },
+    { key: "from", label: "Found in", all: "Anywhere", options: quoteFacets.froms },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]].concat([["very-long", "Very long (passages)"]] if held.passages else []) },
+    { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Author, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "quote-random", label: "Random quote", tip: "Type a quote picked at random from the ones shown" },
+  summaryLink: { id: "quote-favorites", href: "/practice/?mode=quote&quote=favorites", label: "Type my favorites" } } %}
+{% call lc.bar(cfg) %}<a class="lib-summary__link" id="quotes-collections" href="/you/collections/">Your collections</a>
+  <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>{% endcall %}
+
+{#- A link to a quote taken off the site on 8 November 2026 lands here
+   (src/_redirects, scripts/apply-quote-removals.mjs) with ?gone=1, and
+   quotes-boot.js shows this line. #}
+<p class="lib-gone" id="quotes-gone" role="status" hidden>The quote that link opened is no longer on the site. Pick another from the list below.</p>
+
+{#- While a collection is being filled (/quotes/?collect=<id>, from Add
+    quotes on /you/collections/): which one, and Done, which goes back
+    to it. #}
+<div id="quotes-collection-bar" class="lib-collecting" hidden>
+  <p>Adding to <strong id="active-collection-name"></strong> <span id="active-collection-count" class="muted"></span></p>
+  <a class="btn btn--small btn--primary" id="quotes-clear-collection" href="/you/collections/">Done</a>
+</div>
+
+<div id="quotes-list" class="lib-list-host lc-results" data-lc-results>
+  {{ lc.wait(cfg) }}
+  <ul class="lib-list" id="quotes-rows" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
+    {%- for q in shelf %}
+    {#- The practice page's own lengths (engine/quotes.js, bucket). A
+        passage shows its opening; the reader has it whole. #}
+    {%- set n = q.text | length %}
+    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-era="{{ q.era }}" data-f-by="{{ q.author | slugify }}" data-f-from="{{ q.from }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else ('long' if n < 400 else 'very-long')) }}" data-s-length="{{ n }}"{% if q.y != null %} data-s-year="{{ q.y }}" data-s-newest="{{ q.y }}"{% endif %} data-more="{{ q.source or '' }}{% if q.year %} {{ q.year }}{% endif %}">
+      <div class="lib-item__main">
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote"{% if q.opening %} data-passage="{{ n }}"{% endif %}>{{ (q.opening or q.text) | verseInline }}</a>
+        <p class="lib-item__line">{{ q.author }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
+      </div>
+      <span class="lib-item__marks"></span>
+      <a class="btn btn--small lib-item__type" href="/read/?quote={{ q.id }}" aria-describedby="t-{{ q.id }}">Read</a>
+    </li>
+    {%- endfor %}
+  </ul>
+  {{ lc.tail(cfg) }}
+</div>
+
+{% if pagination.pages.length > 1 %}
+<nav class="lib-pager" id="quotes-pager" aria-label="Pages of the quotes">
+  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
+  <ol class="lib-pager__list">
+    {% for href in pagination.hrefs %}
+    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
+
+{# The list of every quote is asked for at once, before the page's
+   scripts arrive; pages/quotes-boot.js waits for it. #}
+<script>try{window.__quotesList=fetch("/data/quotes-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__quotesList.catch(function(){})}catch(e){}</script>

@@ -1,0 +1,27 @@
+{#- The list of Settings' groups, on /settings/ (release 128, plans/
+    menus.md, answer 3). Each row is a link to its group's page, with
+    the group's icon and name and, where it has one, its current value
+    at the right, before the chevron (data-start-for names the control,
+    or "theme", "profile" or "account"; pages/settings-changed.js fills
+    it in, and leaves out a value too long for the row rather than cut
+    it). Nothing is written under a name (the owner, November 22, 2026).
+    The groups are one list, with the same line between every two rows;
+    they are src/_data/settingsGroups.js.
+
+    Show only changed, beside the page's title (src/settings.njk), leaves
+    the groups that have a changed setting, and on a group's page the
+    changed settings; it holds while the tab is open. With nothing
+    changed, the sentence below says so in the list's place. The list keeps the id start-here, so a link to
+    it still lands. -#}
+<nav class="settings-groups" id="start-here" aria-label="Settings groups">
+  <div class="glist">
+    <div class="glist__group">
+      <ul class="glist__rows">
+        {%- for g in settingsGroups.groups %}
+        <li><a class="glist__row" href="{{ g.href }}" data-settings-group="{{ g.id }}"><span class="glist__icon">{% inlineSvg g.icon %}</span><span class="glist__label">{{ settingsCopy.title(g.id) | safe }}</span>{% if g.value %}<span class="glist__value" data-start-for="{{ g.value }}"></span>{% endif %}<span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+    <p class="settings-changed-none" id="settings-changed-none" hidden>Every setting is at its default. Turn off Show only changed to see every group.</p>
+  </div>
+</nav>

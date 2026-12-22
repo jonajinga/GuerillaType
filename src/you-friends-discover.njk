@@ -1,0 +1,57 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Discover",
+  description: "People you might type with, each with the reason they are suggested. Adding one sends a friend request.",
+  pageSlug: "you-friends-discover",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/friends/discover/" : false),
+  },
+}
+---
+{#- Discover (release 203; the owner's answers of 28 November 2026): people
+    you might type with, each with a picture, a codename, a rank and the
+    reason, and Add friend, which sends a friend request exactly as Add by
+    codename does: nobody becomes a friend without saying yes. The service
+    (GET /friends/discover, workers/api/src/social/discover.ts) gives the
+    people and the reason of each; "People you have met", kept on this
+    device (social/met.js), is used too. Never a blocked person, a friend
+    or a request waiting, nobody who turned off Show me in Discover, which
+    is on from the start and has its switch here and in Settings,
+    Privacy. On a computer a pop-up button filters by reason; on a phone
+    the sections suffice. Built only with accounts and wired by
+    pages/discover-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page you-page--wide" data-account-root data-you-page="friends-discover">
+  {{ you.title("Discover", "Friends", "/you/friends/", "discover-help", "How Discover works", "finding-people") }}
+
+  {{ you.signedOut("Discover needs an account, so the site knows who you are and who you have blocked.") }}
+
+  <div id="account-signed-in" class="glist" hidden>
+    <div class="dc-bar" id="dc-bar" hidden></div>
+    <div class="dc-sections" id="dc-sections" aria-busy="true"></div>
+    <p class="glist__footnote" id="dc-empty" hidden>Nobody to suggest yet. People from your duels, races and camps, and friends of your friends, show up here.</p>
+    <p class="glist__footnote" id="dc-status" role="status" hidden></p>
+
+    <div class="glist__group" id="dc-switch">
+      <div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Show me in Discover</span><span class="switch"><input type="checkbox" id="discover-on" checked disabled><span class="switch__track"></span></span></label>
+      </div>
+      <p class="glist__footnote" id="dc-switch-note">Discover shows you to other signed-in people with your codename, picture and rank, and the reason you are suggested. Turned off, you are not suggested to anyone, and you still see who is.</p>
+    </div>
+  </div>
+
+  {{ you.help("discover-help", "How Discover works", [
+    ["Discover", "People you might type with. Add friend sends a friend request, and nobody becomes a friend unless they say yes."],
+    ["Your friends know", "People who share a friend with you. It shows how many friends you share, never which."],
+    ["Met in duels and races", "People from your duels and races in the last 30 days."],
+    ["In your camps", "People in a camp with you."],
+    ["Near your speed", "People whose best ranked run this week is close to yours."],
+    ["Reading the same book", "People in a camp that is reading a book your camp is reading."],
+    ["Never shown", "People you blocked, people who blocked you, your friends, and anyone with a request waiting between you."],
+    ["Show me in Discover", "To keep others from seeing you here, turn off Show me in Discover. You still see suggestions."]
+  ], "", "finding-people") }}
+</div>

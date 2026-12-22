@@ -1,0 +1,14 @@
+---
+layout: layouts/base.njk
+title: "Fables and parables"
+description: "Public-domain parables and short fables. Pick one to type, or save it to your texts."
+ogImage: "/og/parables.png"
+ogImageAlt: "Parables on GuerillaType: fables and parables to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Fables and parables", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (parables.length | num) + " parables and fables in the public domain, to read or type.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the parables", guide: "parables", tip: true } }) }}
+
+{% set lib = { kind: "parable", search: "Search parables", label: "Search parables", random: "Random parable" } %}
+{% include "partials/corpus/list.njk" %}

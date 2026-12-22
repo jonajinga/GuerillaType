@@ -1,0 +1,38 @@
+---
+layout: layouts/base.njk
+title: "Search"
+description: "Search every page, setting, lesson, book, quote, poem, idiom, fable, and dictionary word on GuerillaType."
+---
+<header class="page-title ap-title">
+  <h1 class="page-title__heading">Search</h1>
+</header>
+
+{#- One field and, under it, the panel's own groups while the field is
+    empty (Continue, Start, Recent, Places) and the results grouped by
+    kind once something is typed (assets/js/search.js; plans/search.md;
+    the owner's decision of December 11, 2026 replaces the Quick links).
+    The field keeps to the top of the window while the results scroll. -#}
+<section class="search-page">
+  <div class="search-page__bar">
+    <label class="search-page__field">
+      {% inlineSvg "search" %}
+      <input
+        id="search-page-input"
+        type="search"
+        class="search-page__input"
+        placeholder="Search the site"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        aria-label="Search the site"
+      >
+    </label>
+  </div>
+
+  <p id="search-page-summary" class="search-page__summary" role="status"></p>
+
+  <div id="search-page-results" class="search-page__results"></div>
+</section>
+
+<script type="module" src="/assets/js/search.js?v={{ cssVersion }}"></script>

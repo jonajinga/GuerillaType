@@ -1,0 +1,6 @@
+{
+  "about": "Picks kept out of the day's deal on /today/ (plans/todays-picks.md, decision 6; the owner, December 12, 2026). Dealing is not filtering: a text listed here stays in the Library, unchanged, and is only never chosen for a day. Each entry is a kind and an id, as \"book:the-slug\" or \"quote:q-the-id\"; the kinds are those of src/assets/js/today/set.js. Empty to begin with.",
+  "ids": [
+    "rhyme:ones-all-zuzall-titterall-tann"
+  ]
+}

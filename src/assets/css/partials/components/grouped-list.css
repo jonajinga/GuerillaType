@@ -1,0 +1,146 @@
+/* The grouped list (plans/quiet.md, decisions 1, 3 and N3; notes/components.md).
+
+   What it is for: any short list of rows a person presses or sets: a
+   section page, the phone menu, a group of settings, the reports of
+   Stats. Use it wherever a page offers a handful of places to go or
+   values to change. Do not use it for a catalog (books, quotes,
+   lessons): those are the list rows of quotes.css.
+
+   The parts, outside in:
+
+     <div class="glist">                       one or more groups, spaced
+       <section class="glist__group">          a title, its rows, a footnote
+         <h2 class="glist__title">Sound</h2>   optional
+         <ul class="glist__rows">              the tinted, rounded surface
+           <li><a class="glist__row" href="/guide/">
+             <span class="glist__label">Guide</span>
+             <span class="glist__value">12 chapters</span>      optional
+             <span class="glist__chevron">{% inlineSvg "chevron-right" %}</span>
+           </a></li>
+           <li><label class="glist__row">
+             <span class="glist__label">Key sounds</span>
+             <span class="switch"><input type="checkbox"><span class="switch__track"></span></span>
+           </label></li>
+         </ul>
+         <p class="glist__footnote">One short line for the whole group.</p>
+       </section>
+     </div>
+
+   .glist__rows may be a <ul>, an <ol> or a <div>; a row may sit in an
+   <li> or straight inside it.
+
+   Rules of use:
+   - A row is 44 px tall at least, 48 px on a touch screen, and grows
+     with its words.
+   - A row that opens a page is an <a class="glist__row"> and ends in a
+     chevron (decision N3). A row that does something in place is a
+     <button class="glist__row">, with no chevron.
+   - A row that holds one control (a switch, a list) is a
+     <label class="glist__row">, so a press anywhere on it works the
+     control. Where the row cannot be a label, give the row
+     .glist__row--stretch and the control .glist__hit: the control's
+     target then covers the row.
+   - A row with two or more controls is a plain <div class="glist__row">,
+     and each control keeps its own 44 px target.
+   - The label is at the left. The value, in the muted ink, and then the
+     chevron or the control are at the right.
+   - A group has at most one footnote, under its rows (decision 3).
+
+   Further parts: .glist__icon (a Lucide icon before the label),
+   .glist__sub (a second, muted line inside the label), .glist__row--danger
+   (an action that deletes), .glist--inset (on a tinted sheet or panel),
+   .glist--plain (no tint: rows on the page's own paper, for a sidebar)
+   and [aria-current] on a row (the page or the section now shown). */
+.glist{display:flex;flex-direction:column;gap:var(--space-5);min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left}
+.glist__group{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:0;border:0}
+.glist__title{margin:0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
+.glist__rows{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.glist__rows > li{margin:0;padding:0}
+.glist__row{
+  position:relative;display:flex;align-items:center;gap:var(--space-3);
+  width:100%;min-width:0;min-height:var(--tap-target);margin:0;padding:6px var(--space-3) 6px var(--space-4);
+  border:0;border-radius:0;background:none;color:var(--fg-0);
+  font:inherit;font-weight:var(--fw-regular);letter-spacing:0;text-align:left;text-decoration:none;
+}
+@media (pointer:coarse){.glist__row{min-height:3rem}}
+/* The hairline between two rows starts where the labels start. */
+.glist__rows > :not(:first-child) > .glist__row::before,
+.glist__rows > .glist__row:not(:first-child)::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+a.glist__row,a.glist__row:visited,a.glist__row:hover{color:var(--fg-0);text-decoration:none}
+a.glist__row,button.glist__row,label.glist__row{cursor:pointer}
+@media (hover:hover){
+  a.glist__row:hover,button.glist__row:hover,label.glist__row:hover,.glist__row--stretch:hover{background:var(--bg-2)}
+}
+a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
+/* The ring sits inside the row, so the rounded surface does not cut it. */
+.glist__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.glist__row[aria-current]:not([aria-current="false"]){background:var(--bg-2);font-weight:var(--fw-semibold)}
+.glist__row[aria-disabled="true"],.glist__row:disabled{color:var(--fg-2);cursor:default;pointer-events:none}
+
+.glist__icon{flex:none;display:inline-flex;color:var(--fg-2)}
+.glist__icon .icon{width:20px;height:20px}
+/* A label keeps its words whole: it is never narrower than its longest
+   word, so a long value beside it wraps instead ("Team/s", the owner's
+   report of December 13, 2026). A word longer than the row still breaks. */
+.glist__label{flex:1 1 auto;min-width:auto;margin:0;font:inherit;color:inherit;overflow-wrap:break-word}
+/* A line under the name may break inside a long word, a title of your own included, so the row can still narrow; the name above it keeps its words whole (release 507). */
+.glist__sub{display:block;margin-top:2px;font-size:var(--fs-200);font-weight:var(--fw-regular);line-height:1.35;color:var(--fg-2);overflow-wrap:anywhere}
+.glist__value{flex:0 1 auto;min-width:0;max-width:62%;margin-left:auto;color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.glist__chevron{flex:none;display:inline-flex;margin-left:auto;color:var(--fg-2)}
+.glist__value + .glist__chevron{margin-left:calc(var(--space-2) - var(--space-3))}
+.glist__chevron .icon{width:18px;height:18px}
+[dir="rtl"] .glist__chevron .icon{transform:scaleX(-1)}
+/* A control at the right of a row keeps to the right edge. */
+.glist__row > .switch,.glist__row > .toggle,.glist__row > .seg,.glist__row > select,.glist__row > .btn{flex:none;margin-left:auto;margin-bottom:0}
+/* A question with two answers (release 284): the answers go under the
+   words where they do not fit beside them. */
+.glist__row--offer{flex-wrap:wrap}
+.glist__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);flex:none;margin-left:auto}
+/* A select shows its value in full (components/forms.css): where the
+   name and the value do not fit on one line, the select drops under
+   the name, at the right. */
+.glist__row:has(> select){flex-wrap:wrap}
+.glist__row > select{width:auto;max-width:100%;justify-content:flex-end}
+/* One control whose target is the whole row, where the row is not a label. */
+.glist__hit::after{content:"";position:absolute;inset:0}
+.glist__row--danger,.glist__row--danger .glist__label{color:var(--bad)}
+.glist__footnote{margin:0;padding:2px var(--space-4) 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+/* A link that is a footnote's whole line is a 44 px target. */
+.glist__footnote-link{display:inline-flex;align-items:center;min-height:44px}
+
+/* On a surface that is already tinted (a sheet, a panel) the rows take
+   the next tint down, so the list still reads as a list. */
+.glist--inset .glist__rows{background:var(--bg-2)}
+@media (hover:hover){
+  .glist--inset a.glist__row:hover,.glist--inset button.glist__row:hover,.glist--inset label.glist__row:hover{background:var(--bg-3)}
+}
+/* No tint: a sidebar's list on the page's own paper. Each row is rounded
+   by itself and there are no hairlines. */
+.glist--plain .glist__rows{background:none;border-radius:0;overflow:visible}
+.glist--plain .glist__row{border-radius:var(--radius);padding-inline:var(--space-3)}
+.glist--plain .glist__row::before{display:none}
+.glist--plain .glist__title{padding-inline:var(--space-3)}
+
+/* What the other person sees, as a short list (release 295): small and
+   plain under a note, run together with a middle dot between, wrapping
+   onto more lines rather than cutting. */
+.sees-list{margin:var(--space-2) 0 0;padding:0 var(--space-4);list-style:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
+.sees-list li{display:inline;margin:0;padding:0}
+.sees-list li+li::before{content:"\00b7";margin-inline:var(--space-2);color:var(--fg-2)}
+
+/* A few figures in a row, each a number over its label (release 296): the
+   Trading Post's limits. The label comes first in the markup so that a
+   screen reader says what the number is, and is drawn under it. */
+.figs{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);margin:var(--space-2) 0 0;padding:0 var(--space-4)}
+.figs>div{display:flex;flex-direction:column-reverse;max-width:11rem}
+.figs dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-medium);color:var(--fg-0);font-variant-numeric:tabular-nums;line-height:1.2}
+.figs dt{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.35;color:var(--fg-2)}
+
+/* Progress under way, as a slim bar along the foot of a row (the owner,
+   December 12, 2026): a mission's count, the week's sittings. It adds
+   no height, is for the eye only, and the figures beside it say the
+   same. Its width is --p. */
+.glist__bar{position:absolute;left:var(--space-4);right:var(--space-3);bottom:5px;height:3px;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 10%, transparent);overflow:hidden;pointer-events:none}
+.glist__bar::after{content:"";display:block;width:var(--p,0%);height:100%;border-radius:inherit;background:var(--fg-0)}
+.glist__bar[data-met]::after{background:var(--good)}
+@media (forced-colors:active){.glist__bar{background:Canvas;border:1px solid CanvasText;height:5px}.glist__bar::after,.glist__bar[data-met]::after{background:CanvasText}}

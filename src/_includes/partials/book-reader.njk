@@ -1,0 +1,992 @@
+{# The page of a library book, a short story, a speech or a play: a header, the
+   details sheet, the page itself, the bar under it that turns the page
+   and chooses the chapter, and the reader script. Shared by
+   library-detail.njk (books), story-detail.njk (short stories,
+   notes/short-stories.md) and speech-detail.njk (speeches,
+   notes/speeches.md) and play-detail.njk (plays, notes/plays.md);
+   `book` is the book, story, speech or play. A play, a scene of a longer
+   one or a short one whole, is set as a speech is, with its scenes in
+   place of a speech's parts. A speech is
+   set as a story is, with its parts in place of a story's sections, and
+   details of their own: who gave it, when, where and on what occasion. A
+   story is a book of one chapter, or of one per numbered section, so only
+   its details differ: its length in words, where it first appeared, the
+   edition it is typed from, and no chapter list when it has one
+   chapter. #}
+{# The page opens on the book, the Apple way (plans/apple-sitewide.md,
+   phase 1; the owner, 22 November 2026, after the board's drawings of a
+   book on a computer and on a phone): on a computer the cover large at
+   the left, and at its right the title, the author and the year, a thin
+   line of how much is typed with where typing stopped, and Type and
+   Read, two buttons of one width; then the chapters as a quiet list, and
+   the page at the reader's place. On a phone the same in one column. The
+   description is Standard Ebooks' own (CC0, src/_data/bookDescriptions.json,
+   written by scripts/fetch-se-descriptions.mjs) and is in the details
+   sheet: the head says what to do, not what the book is about. The note on the author
+   (src/_data/authorNotes.json) is on the author's page, which their name
+   links to, or at the foot of this one for an author with no page.
+   Everything else about the text is one press down, in the details
+   sheet the cover opens: the cover with its credit, translator and
+   source, the chapters and the size, how far it is typed, the times,
+   Share and Reset progress. #}
+{% import "partials/cover.njk" as covers %}
+{% import "partials/time.njk" as time %}
+{% set noun = "speech" if book.kind == "speech" else ("story" if book.kind == "story" else ("play" if book.kind == "play" else "book")) %}
+{% set oneOrParts = book.kind == "story" or book.kind == "speech" or book.kind == "play" %}
+{# The cover of the Standard Ebooks edition the text is typed from
+   (lib/covers.js); a story shows its collection's, and says so. #}
+{% set cv = book | cover %}
+{% set about = bookDescriptions[book.slug] if not book.kind else null %}
+{% set authorNote = authorNotes[book.author] %}
+{% set byline = book.author | authorLinks %}
+{#- The year beside the author: a book's publication year (bookYear), a
+    story's, a speech's or a play's own. -#}
+{% if book.kind == "speech" or book.kind == "play" or book.kind == "story" %}{% set shownYear = book.year %}{% else %}{% set shownYear = book | bookYear(bookMeta[book.slug]) %}{% endif %}
+<header class="book-header ap-head">
+  <button type="button" class="book-header__details{% if cv %} book-header__details--cover{% endif %}" id="book-details-open" data-opens="book-details" aria-haspopup="dialog" aria-label="Details" data-tip="Details">{% if cv %}{{ covers.small(cv) }}{% else %}<span class="book-header__blank" aria-hidden="true"><span>{{ book.title }}</span></span>{% endif %}</button>
+  <div class="book-header__text">
+    {#- The kind in small type over a story's, a speech's or a play's
+        title (the board's artboard C2); a book needs no word. -#}
+    {%- if oneOrParts %}
+    <p class="book-header__kind">{{ "Short story" if book.kind == "story" else ("Speech" if book.kind == "speech" else ("Scene" if book.scene else "Play")) }}</p>
+    {%- endif %}
+    <h1 class="book-header__title">{{ book.title }}</h1>
+    <p class="book-header__byline">{{ byline | safe }}{% if shownYear %}<span class="book-header__year">, {{ shownYear }}</span>{% endif %}</p>
+    {#- How far it is typed, and where typing stopped (the script below
+        writes both from the profile; the bar is empty and the line blank
+        until something is typed, and keeps its room, so the head keeps
+        its height). -#}
+    <div class="book-header__progress">
+      <div class="book-header__bar" id="book-bar" role="progressbar" aria-label="Typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="book-bar-fill"></span></div>
+      <p class="book-header__place" id="book-place"></p>
+    </div>
+    <div class="book-header__go ap-pair">
+      <button type="button" class="btn btn--primary" id="book-resume">Type</button>
+      {# The reader (/read/, src/read.njk), opened in Zen, the text alone
+         (the owner's request of 22 November 2026): a paragraph can still
+         be chosen and read alone there. #}
+      <a class="btn" id="book-read-link" href="/read/?book={{ book.slug }}&amp;zen=1">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+    </div>
+  </div>
+</header>
+{% if site.accounts.enabled %}
+{#- Typing it with a friend (release 39, F10): one line, written by
+    social/together.js once the account service has answered, and only
+    when a friend is typing this book with you. -#}
+<p class="book-together" id="book-together" data-book-together="{{ book.slug }}" data-signed-in-only hidden></p>
+{% endif %}
+
+{# The details: one sheet on a phone, a dialog on a computer
+   (components/dialog.css), opened by the button above (util/opens.js).
+   Set in clear groups (the owner, December 5, 2026): the head, how far
+   it is typed with its counts, the times as a small table, the popular
+   passages, the source at the foot, then Share and Reset progress.
+   Share and Reset progress close it before they open their own, since a
+   sheet never opens another. #}
+{%- set partWord = "scenes" if book.kind == "play" else "parts" %}
+{%- set nParts = book.chapterCount or book.chapters.length %}
+{%- set partNoun = "scene" if book.kind == "play" else ("chapter" if not oneOrParts else "part") %}
+{#- Where the text comes from, as one line, and why it may be here, which
+    waits behind the i button beside it. A speech names the edition and
+    why it may be published; a play is dated by its first release, and
+    its translator with the year of the translation (notes/plays.md); a
+    story names its edition; a book imported from Standard Ebooks
+    carries a source block (scripts/import-standard-ebooks.mjs): its
+    translators, the edition, and for a work taken out of one of their
+    collections, that collection's title. The rest are Project Gutenberg
+    texts, which need no more than their name. -#}
+{#- A link in the source line would be a second control beside the i
+    button, and the details hold to the calm ceiling of four in the first
+    screen: where the i box carries the rights, the edition's link is in
+    the box and the line is plain words. -#}
+{%- macro src(url, text, plain) %}{% if plain %}{{ text | safe }}{% else %}<a href="{{ url }}">{{ text | safe }}</a>{% endif %}{% endmacro %}
+{%- set sourceRights %}
+{%- if book.kind == "speech" -%}{{ book.rightsReason }}
+{%- elif book.kind == "play" -%}The edition was first released on {{ book.released | readableDate }}. Its makers dedicate it to the public domain.
+{%- elif book.kind == "story" -%}The story is in the public domain.
+{%- elif book.source and book.source.name == "Standard Ebooks" -%}Its makers dedicate the edition to the public domain.
+{%- endif %}
+{%- endset %}
+{%- set sourceUrl = book.sourceUrl if book.kind else (book.source.url if book.source and book.source.name == "Standard Ebooks" else "") %}
+{%- set hasRights = (sourceRights | trim) != "" %}
+{%- set sourceLine %}
+{%- if book.kind == "speech" -%}
+Text from {{ src(book.sourceUrl, book.source, hasRights) }}{% if book.extract %}, which gives part of the speech{% endif %}.{% if book.reported %} As reported by {{ book.reported }}.{% endif %}{% if book.translator %} Translated by {{ book.translator | authorLinks | safe }}.{% endif %}
+{%- elif book.kind == "play" -%}
+Text from the {{ src(book.sourceUrl, "Standard Ebooks edition", hasRights) }}{% if book.sourceTitle != book.play %} of {{ book.sourceTitle | workTitle | safe }}{% endif %}.{% if book.translator %} Translated by {{ book.translator | authorLinks | safe }} in {{ book.translated }}.{% endif %}
+{%- elif book.kind == "story" -%}
+Text from {{ src(book.sourceUrl, book.source, hasRights) }}{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}.
+{%- elif book.source and book.source.name == "Standard Ebooks" -%}
+Text from the {{ src(book.source.url, "Standard Ebooks edition", hasRights) }}{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}.{% if book.source.translators and book.source.translators.length %} Translated by {% for t in book.source.translators %}{{ t | authorLinks | safe }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+{%- else -%}
+Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
+{%- endif %}
+{%- endset %}
+
+<dialog class="dialog book-details" id="book-details" aria-labelledby="book-details-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="book-details-title">{{ book.title }}</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body book-details__body">
+    {#- The head: the cover, and beside it the author, the year and how far
+        it is typed; the picture's credit on one line under the pair. -#}
+    <div class="book-details__about{% if cv %} book-details__about--cover{% endif %}">
+    {{ covers.sheet(cv, ("on the cover of " + cv.work) if cv and (cv.work | lower) != (book.title | lower) else "") }}
+    <div class="book-details__facts">
+  {% if book.kind == "speech" %}
+  {# Who gave it and when, the place and the occasion, and its kind
+     (scripts/lib/speeches.json). #}
+  <p class="book-details__byline">{{ book.author | authorLinks | safe }} · {{ book.dateText }}</p>
+  {% if book.occasion %}<p class="book-details__meta">{{ book.occasion }}.</p>{% endif %}
+  <p class="book-details__meta">{% if book.place %}{{ book.place }} · {% endif %}{{ speechKinds[book.speechKind].one }}</p>
+  {% elif book.kind == "play" %}
+  {# Who wrote it and when, its kind, and the whole play in the library
+     when the library has it (scripts/lib/plays.json). #}
+  <p class="book-details__byline">{{ book.author | authorLinks | safe }} · {{ book.year }}</p>
+  <p class="book-details__meta">{{ playKinds[book.playKind].one }}</p>
+  {% if book.library and book.scene %}<p class="book-details__meta">From {{ book.libraryTitle | workTitle | safe }}, which is in the <a href="/library/{{ book.library }}/">library</a> whole.</p>{% elif book.library %}<p class="book-details__meta">Also in {{ book.libraryTitle | workTitle | safe }}, in the <a href="/library/{{ book.library }}/">library</a>.</p>{% endif %}
+  {% else %}
+  {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
+  <p class="book-details__byline">{{ book.author | authorLinks | safe }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
+  {% endif %}
+  {% if book.kind == "story" and book.firstPublished %}<p class="book-details__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
+  {%- if about %}
+  {#- The description is Standard Ebooks' own, in a window of its own: it is
+      read once, and in the sheet it would double the sheet's height. The
+      button sits beside the cover, in room the cover leaves. -#}
+  <button type="button" class="book-details__about-btn" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">About this {{ noun }}</button>
+  {%- endif %}
+    {#- How far it is typed, at the foot of the facts, level with the
+        cover's foot on a phone (release 464): the share typed (and the read
+        mark, engine/reading.js, [hidden] until the script below reads the
+        profile), and the counts as small figures beside it. -#}
+    <div class="book-details__progress">
+      <div class="book-details__progress-line">
+        <p class="book-details__meta book-details__typed"><strong id="book-progress">0%</strong> typed<span class="book-details__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-details__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ noun }} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
+        <p class="book-details__figures">
+          {%- if oneOrParts %}<span class="book-details__figure"><strong>{{ book.wordCount | num }}</strong> words</span>{% if nParts > 1 %}<span class="book-details__figure"><strong>{{ nParts | num }}</strong> {{ partWord }}</span>{% endif %}
+          {%- else %}<span class="book-details__figure"><strong>{{ book.chapterCount | num }}</strong> chapter{% if book.chapterCount != 1 %}s{% endif %}</span><span class="book-details__figure"><strong>{{ book.paragraphCount | num }}</strong> paragraphs</span>{% endif -%}
+        </p>
+      </div>
+    </div>
+    </div>
+    {#- How long it takes (partials/time.njk, util/time-fill.js): a row each
+        for the whole text, this chapter and this page, the Read and Type
+        columns at 40 wpm in the HTML, then at the person's recent speed,
+        and the time left from their place once they have started. The
+        chapter's and the page's follow the page (the script below). The
+        table is part of the head (release 464): beside the cover on a wide
+        screen, under it on a phone, where its cells would wrap. -#}
+    {%- set firstPages = book | bookFirstPageCount %}
+    {%- set fp = book | bookFirstPage | textSize %}
+    {%- set ch0 = book.chapters[0] %}
+    <div class="book-times">
+      <table class="book-times__table" id="book-times">
+        <caption class="visually-hidden">How long this {{ noun }} takes</caption>
+        <thead><tr><th scope="col"><span class="visually-hidden">Part of the {{ noun }}</span></th><th scope="col">Read</th><th scope="col">Type</th></tr></thead>
+        <tbody>
+          <tr id="book-time" data-time-row data-time-chars="{{ book.charCount }}" data-time-words="{{ book.wordCount }}"><th scope="row">{{ noun | capitalize }}</th><td data-time-cell="read">{{ book.wordCount | readCell }}</td><td data-time-cell="type">{{ book.charCount | typeCell }}</td></tr>
+          {%- if book.chapters.length > 1 %}
+          <tr id="book-time-chapter" data-time-row data-time-chars="{{ ch0.c }}" data-time-words="{{ ch0.w }}"><th scope="row">{{ partNoun | capitalize }}</th><td data-time-cell="read"></td><td data-time-cell="type"></td></tr>
+          {%- endif %}
+          <tr id="book-time-page" data-time-row data-time-chars="{{ fp.chars }}" data-time-words="{{ fp.words }}"{% if firstPages == 1 %} hidden{% endif %}><th scope="row">Page</th><td data-time-cell="read"></td><td data-time-cell="type"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+    {%- if site.accounts.enabled %}
+    {#- Popular passages (release 74; plans/boards.md, "Release 74"): the
+        three passages of this text that most devices highlighted or typed
+        to the end, each a test of that passage. Hidden until the account
+        service answers with one counted at least once
+        (pages/popular-passages.js); the build without accounts has none
+        of it (74.5 A). How they are counted is in the section's i box. -#}
+    <section class="glist__group book-details__popular" id="book-popular" aria-labelledby="book-popular-title" hidden>
+      <div class="book-details__sechead">
+        <h3 class="glist__title" id="book-popular-title">Popular passages</h3>
+        <a class="info-btn info-btn--hang" href="/guide/privacy-settings/" data-opens="book-popular-about" aria-haspopup="dialog" aria-label="About popular passages">{% inlineSvg "info" %}</a>
+      </div>
+      <ul class="glist__rows" id="book-popular-list"></ul>
+    </section>
+    {%- endif %}
+    {#- The source, at the foot, in quiet type: one line and the i button. -#}
+    <p class="book-details__credit">{{ sourceLine | trim | safe }}{% if sourceRights | trim %} <a class="info-btn info-btn--hang" href="/guide/authors-and-sources/" data-opens="book-source-about" aria-haspopup="dialog" aria-label="About where this text comes from">{% inlineSvg "info" %}</a>{% endif %}</p>
+    <ul class="glist__rows book-details__actions">
+      {# Wired by src/assets/js/share/share.js, which binds every
+         button[data-share] on every page. Data only here. #}
+      <li><button type="button" class="glist__row" id="book-share"
+        data-share
+        data-share-title="{{ book.title }} by {{ book.author }}"
+        data-share-text="Type your way through {{ book.title }} by {{ book.author }} on GuerillaType."
+        data-share-url="{{ site.url }}{{ page.url }}"
+        data-share-image="{{ site.url }}{% if book.kind == "speech" or book.kind == "play" %}{{ site.ogImage }}{% else %}/og/{% if book.kind == "story" %}stories{% else %}books{% endif %}.png{% endif %}"
+        data-share-kind="book"><span class="glist__icon">{% inlineSvg "share-2" %}</span><span class="glist__label">Share</span></button></li>
+      {%- if site.accounts.enabled and page.url.indexOf("/library/") == 0 %}
+      {#- Suggest to a friend (release 57): a book of the library, to a
+          friend's inbox. Signed in only; social/suggest.js closes these
+          details before its sheet opens. -#}
+      <li data-signed-in-only><button type="button" class="glist__row" id="book-suggest" data-suggest data-suggest-item='{"kind":"book","id":"{{ book.slug }}"}' data-suggest-name="{{ book.title }}"><span class="glist__icon">{% inlineSvg "hand-heart" %}</span><span class="glist__label">Suggest to a friend</span></button></li>
+      {%- endif %}
+      <li hidden><button type="button" class="glist__row glist__row--danger" id="book-reset"><span class="glist__icon">{% inlineSvg "eraser" %}</span><span class="glist__label">Reset progress</span></button></li>
+    </ul>
+  </div>
+</dialog>
+{%- if about %}
+{#- The description (Standard Ebooks' own, CC0), opened from the details so that
+    it opens over them, as the i boxes below do. -#}
+<dialog class="dialog book-about" id="book-about" aria-labelledby="book-about-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="book-about-title">{{ book.title }}</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body book-about__body">
+    {%- for para in about.paras %}
+    <p>{{ para | safe }}</p>
+    {%- endfor %}
+    <p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
+  </div>
+</dialog>
+{%- endif %}
+{#- The i boxes of the details, beside it so that they open over it
+    (components/info-button.css; the owner, December 5, 2026). -#}
+{%- if sourceRights | trim %}
+{% infoSheet "book-source-about", "About the source", "authors-and-sources" %}
+<p>{{ sourceRights | trim | safe }}</p>
+{%- if sourceUrl %}
+<p><a href="{{ sourceUrl }}">Open the edition</a></p>
+{%- endif %}
+{% endinfoSheet %}
+{%- endif %}
+{%- if site.accounts.enabled %}
+{% infoSheet "book-popular-about", "About popular passages", "privacy-settings" %}
+<p>Each passage counts the devices that highlighted it or typed it to the end, never who. A passage shows from its first count.</p>
+{% endinfoSheet %}
+{%- endif %}
+
+{#- The chapters, a quiet list under the head (plans/apple-sitewide.md,
+    phase 1): a press opens one on the page below. The first eight are
+    in the HTML; the script below moves the window to the chapter being
+    read, marks it "Reading", and All shows every one (a book of 900
+    chapters would carry 60 KB of them, over check-book-reader's
+    budget). A text in one part has none. -#}
+{%- if book.chapters.length > 1 %}
+{%- set chHead = "Scenes" if book.kind == "play" else ("Parts" if oneOrParts else "Chapters") %}
+<details class="book-chapters" id="book-chapters">
+  <summary class="book-chapters__sum"><h2 class="book-chapters__title" id="book-chapters-title">{{ chHead }}</h2><span class="book-chapters__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+  <ol class="book-chapters__list" id="book-chapters-list">
+    {%- for ch in book.chapters %}{% if loop.index0 < 8 %}
+    <li><a href="#ch={{ loop.index0 }}&amp;page=0" data-ch="{{ loop.index0 }}">{% if oneOrParts and ch.title %}{{ ch.title | reading }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</a></li>
+    {%- endif %}{% endfor %}
+  </ol>
+  {%- if book.chapters.length > 8 %}
+  <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
+  {%- endif %}
+</details>
+<script>{#- A book with a place kept shows its chapters open from the first paint:
+   opened later, by the script below, the list pushed the reading column down
+   the page (the alignment gate's shift on a book already begun). This reads
+   the saved place the same way, in a few lines, and nothing else. #}
+(function(){try{var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=Array.isArray(ps)&&(ps.find(function(x){return x&&x.id===id})||ps[0]);if(!p)return;var s="{{ book.slug }}",r=p.resume||{},k,go=false;for(k in r)if(k.indexOf("b:"+s+":")===0)go=true;var b=p.bookProgress&&p.bookProgress[s];if(b&&b.typed&&Object.keys(b.typed).length)go=true;if(go)document.getElementById("book-chapters").open=true}catch(e){}})();</script>
+{%- endif %}
+
+<div class="book-reader" data-book="{{ book.slug }}">
+  {# The first page is in the HTML, so it shows before any script runs
+     and search engines read it. The script paints the same paragraphs
+     over it, with their buttons, so nothing moves. A paragraph is a
+     button that types it alone. #}
+  <article class="book-reader__page-content" id="book-page-content" aria-live="polite">
+    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title | reading }}</h2>
+    {% for p in book | bookFirstPage %}
+    <div class="book-reader__para-wrap">
+      <p class="book-reader__para">{{ p.text | reading | escape | replace("\n", "<br>") | safe }}</p>
+    </div>
+    {% endfor %}
+  </article>
+
+  {# Under the page: type it, then choose the chapter or turn the page. #}
+  <footer class="book-reader__footer">
+    <div class="book-reader__type">
+      <button type="button" class="btn" id="book-type-page">Type this page</button>
+      <button type="button" class="btn btn--icon" id="book-reset-page" hidden aria-label="Reset this page" data-tip="Reset this page: take the typed mark off its paragraphs. The rest of the {{ noun }} keeps its marks.">{% inlineSvg "eraser" %}</button>
+    </div>
+    <nav class="book-reader__nav" aria-label="Chapters and pages">
+      <label class="visually-hidden" for="book-chapter-select">Chapter</label>
+      {# A story in one part has no list to choose from. The reader
+         script still reads the select, so it is hidden, not gone. #}
+      <select id="book-chapter-select" class="book-reader__chapter-select"{% if oneOrParts and book.chapters.length == 1 %} hidden{% endif %}>
+        {#- Only the first chapter is written here; the script adds the
+            rest from BOOK (pages/book-chapters.js, fillChapterSelect),
+            so a book of 929 chapters does not carry their names twice.
+            A story's parts are named by their own numerals ("IV"), so
+            the list does not number them a second time. #}
+        {%- set ch = book.chapters[0] %}
+        <option value="0">{% if oneOrParts and ch.title %}{{ ch.title | reading }}{% else %}1{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</option>
+      </select>
+      {%- set firstPages = book | bookFirstPageCount %}
+      <div class="book-reader__pager">
+        <button type="button" class="btn btn--icon" id="book-prev-page" aria-label="Previous page" data-tip="Previous page" disabled>{% inlineSvg "chevron-left" %}</button>
+        {#- "1/18" to see, "Page 1 of 18" for a screen reader (the card rules of 9 December 2026). -#}
+        <span class="book-reader__page"><span aria-hidden="true" id="book-page-short">1/{{ firstPages }}</span><span class="visually-hidden" id="book-page-label">Page 1 of {{ firstPages }}</span></span>
+        <button type="button" class="btn btn--icon" id="book-next-page" aria-label="Next page" data-tip="Next page"{% if book.chapters.length == 1 and firstPages == 1 %} disabled{% endif %}>{% inlineSvg "chevron-right" %}</button>
+      </div>
+    </nav>
+  </footer>
+  {# What a paragraph's button says beyond its own text, for a screen
+     reader: the text is the button's name, so the book can be read. #}
+  <p class="visually-hidden" id="book-para-to-type">Press Enter to type this paragraph.</p>
+  <p class="visually-hidden" id="book-para-typed">Typed. Press Enter to type it again.</p>
+</div>
+
+{% include "partials/work/your-typing.njk" %}
+
+{#- The note on the author (src/_data/authorNotes.json), as prose. An
+    author with a page of their own on /authors/ has it there, at the
+    head of the page their name above links to; one with no other text
+    here has it on this page, under the text. -#}
+{%- if authorNote and byline.indexOf("<a ") == -1 %}
+<section class="book-author" aria-labelledby="book-author-title">
+  <h2 class="book-author__title" id="book-author-title">{{ book.author }}</h2>
+  <p>{{ authorNote }}</p>
+</section>
+{%- endif %}
+
+{# Similar books, stories or speeches (scripts/lib/similar.mjs): picked
+   when the site is built, from what the site knows of each text (its
+   author, subjects, genre, years and length), never from what anyone
+   reads. Each row's tooltip says the reason that counted most. A cover opens
+   larger on a click (util/picture-viewer.js). #}
+{% if held.similar and book.similar and book.similar.length %}
+{%- set simList = "stories" if book.kind == "story" else ("" if book.kind == "speech" else "library") %}
+<section class="similar" aria-labelledby="similar-title">
+  <h2 class="similar__title" id="similar-title">Similar {{ "speeches" if book.kind == "speech" else ("stories" if book.kind == "story" else "books") }}</h2>
+  <ul class="lib-list similar__list{% if simList %} lib-list--covers{% endif %}">
+    {%- for o in book.similar %}
+    {%- set oy = o.pubYear if book.kind != "story" and book.kind != "speech" else o.year %}
+    <li class="lib-item similar__item">
+      {#- The cover itself, small and lazy, rather than a cell of a list's
+          sheet: six books from six pages of the library would fetch six
+          sheets of a hundred covers each. -#}
+      {%- if simList %}{% set ocv = o | cover %}{% if ocv %}<span class="lib-item__cover similar__cover" data-cover="{{ ("book:" if simList == "library" else "story:") + o.slug }}"><img src="{{ ocv.avif }}" alt="" width="32" height="48" loading="lazy" decoding="async"></span>{% else %}<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>{% endif %}{% endif %}
+      <div class="lib-item__main">
+        <a class="lib-item__title" href="{{ o.permalink }}">{{ o.title }}</a>
+        {#- The author and the year, the author left out when it is this
+            text's own; the reason it was picked is a tooltip, and words
+            for a screen reader (the card rules of 9 December 2026: it
+            was the same words on every row). -#}
+        {%- set oyText %}{% if oy %}{% if oy < 0 %}{{ -oy }} BC{% else %}{{ oy }}{% endif %}{% endif %}{% endset %}
+        <p class="lib-item__line"{% if o.why %} data-tip="{{ o.why }}" data-tip-touch data-tip-quiet{% endif %}>{% if o.author != book.author %}{{ o.author }}{% if oyText %} · {% endif %}{% endif %}{{ oyText }}{% if o.why %}<span class="visually-hidden">. {{ o.why }}</span>{% endif %}</p>
+      </div>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<script type="module">{% filter trimLines %}
+  import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
+  import { bookStructureSig, pageOf } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { bookPlace } from "/assets/js/engine/resume-spot.js?v={{ cssVersion }}";
+  import { chapterParas, placeInChapter } from "/assets/js/reader/doc.js?v={{ cssVersion }}";
+  import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
+  import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  {#- The book set for reading (plans/copy.md, Typography): the ellipsis
+     glyph here, "..." on the practice page, where it is three keys. #}
+  import { readingForm } from "/assets/js/util/typeset.js?v={{ cssVersion }}";
+  import { swipePages } from "/assets/js/util/page-swipe.js?v={{ cssVersion }}";
+  import { fillTimes } from "/assets/js/util/time-fill.js?v={{ cssVersion }}";
+  import { countWords } from "/assets/js/util/time-text.js?v={{ cssVersion }}";
+  import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
+  import { swipeToClose } from "/assets/js/util/sheet-swipe.js?v={{ cssVersion }}";
+  import { mountHead, fillChapterSelect } from "/assets/js/pages/book-chapters.js?v={{ cssVersion }}";
+
+  {#- Render a public-domain book for typing: chapter dropdown,
+     paginated paragraph view, click-to-type per paragraph, "type this
+     page" sequential CTA. State syncs to URL hash for shareable
+     deep-links and resume. Per-paragraph progress lives on the
+     active profile under bookProgress[slug].typed["ch:pid"]. #}
+
+  {#- The page holds each chapter's title and paragraph count, and the
+     text of the first chapter's opening pages (eleventy.config.js,
+     bookShellJson). The rest is fetched a part at a time, the first time
+     a reader goes past that. #}
+  const BOOK = {{ book | bookShellJson | safe }};
+  {#- Each chapter comes as [title, n, pages, c, w] (bookShellJson). #}
+  BOOK.chapters = BOOK.chapters.map(([title, n, pages, c, w]) => ({ title, n, pages, c, w }));
+  const CHAPTERS = BOOK.chapters;
+  {#- bookStructureSig reads a chapter's title and paragraph count only. #}
+  const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
+  const slug = BOOK.slug;
+  {#- The book by name for the typing test's way back (tt:book-first,
+     read by the early script in partials/practice/typing-shell.njk), so
+     a book opened from here is named from the test's first paint. Only
+     once something is saved: a visit stores nothing until then. #}
+  try {
+    if (localStorage.getItem("tt:profiles") && /^[a-z0-9-]+$/.test(slug)) {
+      const had = localStorage.getItem("tt:book-first");
+      const seen = JSON.parse(had || "[]") || [];
+      const prev = seen.find((x) => x && x.s === slug) || {};
+      const out = [{ ...prev, s: slug, n: BOOK.alone || BOOK.title, t: BOOK.title, a: BOOK.author }, ...seen.filter((x) => x && x.s !== slug)].slice(0, 30);
+      const json = JSON.stringify(out);
+      if (json !== had) localStorage.setItem("tt:book-first", json);
+    }
+  } catch {}
+
+  {#- The rest of the book comes as the practice page reads it
+     (scripts/lib/book-parts.mjs): the outline, /data/books/<slug>/index.json,
+     then the part that holds a chapter, a few chapters at a time. #}
+  const BASE = `/data/books/${encodeURIComponent(slug)}/`;
+  /* The reading data's address, as engine/data-url.js writes it
+     (src/_data/site.js, data). */
+  const DU = (p) => {{ site.data.origin | dump | safe }} + p + {{ ("?v=" + site.data.v if site.data.v else "") | dump | safe }};
+  const texts = [];
+  let index = null;
+  let indexLoading = null;
+  const partLoading = new Map();
+  let loadFailed = false;
+  let bookChanged = false;
+  const getJson = (u) => fetch(u, { cache: "default" }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  function loadIndex() {
+    if (index) return Promise.resolve(index);
+    if (!indexLoading) {
+      indexLoading = getJson(DU(BASE + "index.json")).then((x) => {
+        {#- A page and a book from different builds would put the marks on
+           the wrong paragraphs, so the reader says so and asks for a
+           reload rather than guess. #}
+        if (bookStructureSig(x.chapters.map((c) => ({ title: c.title, paragraphs: { length: c.n } }))) !== BOOK_SIG) { bookChanged = true; throw new Error("structure changed"); }
+        index = x;
+        return x;
+      }).catch((e) => { indexLoading = null; loadFailed = true; throw e; });
+    }
+    return indexLoading;
+  }
+  function loadChapter(chIx) {
+    if (texts[chIx]) return Promise.resolve(texts[chIx]);
+    return loadIndex().then((x) => {
+      const k = x.chapters[chIx] && x.chapters[chIx].part;
+      if (k == null) throw new Error("no such chapter");
+      if (!partLoading.has(k)) {
+        {#- A book in one part carries it in its outline (book-parts.mjs). #}
+        const got = k === 0 && x.text && Array.isArray(x.text.chapters) ? Promise.resolve(x.text) : getJson(DU(`${BASE}${k}.json`));
+        partLoading.set(k, got.then((part) => {
+          part.chapters.forEach((paras, i) => {
+            texts[part.first + i] = paras.map((t, n) => (typeof t === "string" ? { id: `p${n}`, text: t } : t));
+          });
+          loadFailed = false;
+        }).catch((e) => { partLoading.delete(k); loadFailed = true; throw e; }));
+      }
+      return partLoading.get(k).then(() => texts[chIx]);
+    });
+  }
+  {#- Start the fetch as soon as a reader shows they may need it. #}
+  const warm = (chIx) => { (chIx == null ? loadIndex() : loadChapter(chIx)).catch(() => {}); };
+
+  const profile = getActive();
+  let prog = (profile.bookProgress || {})[slug] || { typed: {}, lastChapter: 0, lastParagraphId: null };
+
+  {#- Progress is keyed "chapterIndex:paragraphId". If this book has been
+     re-split since those marks were saved, both halves of every key now
+     mean something else, and the page would cheerfully show paragraphs
+     as typed that were never typed. Wrong marks are worse than no
+     marks, so drop them and record the structure they belong to.
+     Progress saved before fingerprints existed carries no sig and
+     cannot be checked, so it is dropped once. #}
+  if (prog.sig !== BOOK_SIG) {
+    const had = Object.keys(prog.typed || {}).length;
+    prog = { typed: {}, lastChapter: 0, lastParagraphId: null, sig: BOOK_SIG };
+    if (had) {
+      updateActive((p) => {
+        p.bookProgress = p.bookProgress || {};
+        p.bookProgress[slug] = { typed: {}, lastChapter: 0, lastParagraphId: null, sig: BOOK_SIG };
+        return p;
+      });
+    }
+  }
+
+  const chSel = document.getElementById("book-chapter-select");
+  fillChapterSelect(chSel, CHAPTERS, {{ "true" if oneOrParts else "false" }});
+  const pageLabel = document.getElementById("book-page-label");
+  const pageShort = document.getElementById("book-page-short");
+  const content = document.getElementById("book-page-content");
+  const prevBtn = document.getElementById("book-prev-page");
+  const nextBtn = document.getElementById("book-next-page");
+  const typeBtn = document.getElementById("book-type-page");
+  const resetPageBtn = document.getElementById("book-reset-page");
+  const resumeBtn = document.getElementById("book-resume");
+  const resetBtn = document.getElementById("book-reset");
+  const progressEl = document.getElementById("book-progress");
+
+  let chapterIx = 0;
+  let pageIx = 0;
+  {#- Where typing stopped part way into a paragraph: { ch, para, char },
+     or null (showPlace, below). #}
+  let stopAt = null;
+  {#- Where Continue goes, as placeOf found it, or null. #}
+  let placeAt = null;
+
+  {#- A chapter's pages are cut by length; the outline says where each
+     starts (engine/book-structure.js, pageStarts). #}
+  function pagesIn(ch) {
+    return Math.max(1, (ch.pages || [0]).length);
+  }
+  function pageRange(ch, pIx) {
+    const starts = ch.pages || [0];
+    return [starts[pIx] || 0, pIx + 1 < starts.length ? starts[pIx + 1] : ch.n];
+  }
+  {#- The paragraphs of one page, or null while their text is not here. #}
+  function paragraphsForPage(chIx, pIx) {
+    const ch = CHAPTERS[chIx];
+    if (!ch) return [];
+    const [from, to] = pageRange(ch, pIx);
+    if (texts[chIx]) return texts[chIx].slice(from, to);
+    if (chIx === 0 && (to <= BOOK.first.length || BOOK.first.length >= ch.n)) {
+      return BOOK.first.slice(from, to).map((text, i) => ({ id: `p${from + i}`, text }));
+    }
+    return null;
+  }
+  function pageIsHere(chIx, pIx) { return paragraphsForPage(chIx, pIx) !== null; }
+  function isTyped(chIx, pid) {
+    return !!(prog.typed && prog.typed[`${chIx}:${pid}`]);
+  }
+  function totalProgress() {
+    const total = CHAPTERS.reduce((n, c) => n + c.n, 0);
+    const done = Object.keys(prog.typed || {}).length;
+    return total > 0 ? Math.round((done / total) * 100) : 0;
+  }
+
+  {#- The times (partials/time.njk, util/time-fill.js): the details' table
+     has a row for the whole text, with the time left from the typed marks
+     once some are typed and some are not, and one for the chapter and
+     one for the page, kept in step with the page. A chapter's untyped
+     share of its characters is the time left in it. #}
+  const timeHead = document.getElementById("book-time");
+  const timePage = document.getElementById("book-time-page");
+  const timeChap = document.getElementById("book-time-chapter");
+  function paintTimes(paras) {
+    if (timeHead) {
+      let left = 0, done = 0, total = 0;
+      CHAPTERS.forEach((c, i) => {
+        let typed = 0;
+        for (let k = 0; k < c.n; k++) if (isTyped(i, `p${k}`)) typed++;
+        done += typed; total += c.n;
+        if (c.n) left += (c.c || 0) * (1 - typed / c.n);
+      });
+      if (done > 0 && done < total) timeHead.setAttribute("data-time-left", String(Math.round(left)));
+      else timeHead.removeAttribute("data-time-left");
+    }
+    if (paras && timePage) {
+      timePage.setAttribute("data-time-chars", String(paras.reduce((n, p) => n + p.text.length, 0)));
+      timePage.setAttribute("data-time-words", String(paras.reduce((n, p) => n + countWords(p.text), 0)));
+      timePage.hidden = pagesIn(CHAPTERS[chapterIx]) < 2;
+    }
+    if (timeChap) {
+      const c = CHAPTERS[chapterIx] || {};
+      timeChap.setAttribute("data-time-chars", String(c.c || 0));
+      timeChap.setAttribute("data-time-words", String(c.w || 0));
+    }
+    fillTimes(document.getElementById("book-details"));
+  }
+
+  function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
+
+  function paint() {
+    const ch = CHAPTERS[chapterIx];
+    if (!ch) return;
+    const pages = pagesIn(ch);
+    if (pageIx >= pages) pageIx = pages - 1;
+    if (pageIx < 0) pageIx = 0;
+    pageLabel.textContent = `Page ${pageIx + 1} of ${pages}`;
+    if (pageShort) pageShort.textContent = `${pageIx + 1}/${pages}`;
+    prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
+    nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
+    progressEl.textContent = `${totalProgress()}%`;
+    /* Reset progress is there once there is something to reset (a new
+       visitor's sheet holds one control fewer). */
+    if (resetBtn) resetBtn.closest("li").hidden = !(Object.keys(prog.typed || {}).length > 0 || isRead(null, "book", slug));
+    paintHead();
+    paintTimes();
+    {#- A page painted while a dialog is open (its text arriving late)
+       leaves the address alone: the address is the dialog's then. #}
+    if (!dialogUp()) location.hash = `ch=${chapterIx}&page=${pageIx}`;
+
+    const paras = paragraphsForPage(chapterIx, pageIx);
+    if (!paras) {
+      if (resetPageBtn) resetPageBtn.hidden = true;
+      const want = `${chapterIx}:${pageIx}`;
+      const status = bookChanged
+        ? `<p class="book-reader__status">This book has changed since the page was opened. <button type="button" class="btn btn--small" data-book-reload>Reload the page</button></p>`
+        : loadFailed
+          ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
+          : `<p class="book-reader__status">Loading this chapter.</p>`;
+      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>${status}`;
+      const reload = content.querySelector("[data-book-reload]");
+      if (reload) reload.addEventListener("click", () => location.reload());
+      const retry = content.querySelector("[data-book-retry]");
+      if (retry) retry.addEventListener("click", () => { loadFailed = false; paint(); });
+      if (!loadFailed && !bookChanged) {
+        {#- Repaint when the text arrives, unless the reader has moved on. #}
+        loadChapter(chapterIx).then(() => { if (`${chapterIx}:${pageIx}` === want) paint(); })
+          .catch(() => { if (`${chapterIx}:${pageIx}` === want) paint(); });
+      }
+      return;
+    }
+    const first = pageRange(ch, pageIx)[0];
+    content.innerHTML = `
+      <h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>
+      ${paras.map((p, k) => {
+        const typed = isTyped(chapterIx, p.id);
+        {#- Where typing stopped, part way into this paragraph: the part
+           typed is set apart, and a line stands at the spot. #}
+        const stop = !typed && stopAt && stopAt.ch === chapterIx && stopAt.para === first + k && stopAt.char > 0 && stopAt.char < p.text.length ? stopAt.char : 0;
+        const body = stop
+          ? `<span class="book-reader__done">${escape(readingForm(p.text.slice(0, stop)))}</span><span class="book-reader__stop" id="book-stop"><span class="visually-hidden">You stopped here.</span></span>${escape(readingForm(p.text.slice(stop)))}`
+          : escape(readingForm(p.text));
+        return `
+        <div class="book-reader__para-wrap${typed ? " is-typed" : ""}${stop ? " is-stopped" : ""}">
+          ${typed ? `<span class="book-reader__tick" aria-hidden="true">${icon("check")}</span>` : ""}
+          <p class="book-reader__para${typed ? " is-typed" : ""}"
+             data-pid="${escape(p.id)}"
+             tabindex="0"
+             role="button"
+             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${body}</p>
+          ${typed ? `
+            <button type="button" class="btn btn--icon book-reader__para-reset"
+              data-pid-reset="${escape(p.id)}"
+              aria-label="Reset this paragraph"
+              data-tip="Reset this paragraph: take its typed mark off">${icon("eraser")}</button>` : ""}
+        </div>`;
+      }).join("")}
+    `;
+    paintTimes(paras);
+    content.querySelectorAll(".book-reader__para").forEach((el) => {
+      el.addEventListener("click", () => goType(el.dataset.pid));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goType(el.dataset.pid); }
+      });
+    });
+    content.querySelectorAll(".book-reader__para-reset").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const pid = el.dataset.pidReset;
+        resetParagraph(pid);
+      });
+    });
+    {#- Show the "Reset page" button only when at least one paragraph #}
+    {#- on the visible page has been typed -- otherwise it's a no-op. #}
+    if (resetPageBtn) {
+      const anyTyped = paras.some((p) => isTyped(chapterIx, p.id));
+      resetPageBtn.hidden = !anyTyped;
+    }
+  }
+
+  {#- The head's progress line and the chapters under it
+     (pages/book-chapters.js). A row opens its chapter on the page
+     below, and the keyboard and the eye go there. #}
+  const head = mountHead({ chapters: CHAPTERS, unit: "{{ 'scene' if book.kind == 'play' else ('part' if oneOrParts else 'chapter') }}", parts: {{ "true" if oneOrParts else "false" }}, warm,
+    pick: (ch) => {
+      chapterIx = ch; pageIx = 0; chSel.value = String(ch); paint();
+      const h = content.querySelector(".book-reader__chapter-title");
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: "start" }); }
+    } });
+  function paintHead() {
+    const pl = placeAt || bookPlace(getActive(), slug, BOOK_SIG);
+    const done = Object.keys(prog.typed || {}).length;
+    head(done, placeAt, pl && pl.ch < CHAPTERS.length ? pl.ch : null);
+    {#- Continue only once begun; before that, and after the last
+       paragraph, the button starts from the first page (the papercut
+       sweep: one name for one action). #}
+    const total = CHAPTERS.reduce((n, c) => n + c.n, 0);
+    resumeBtn.textContent = (pl || done > 0) && done < total ? "Continue" : "Type";
+  }
+
+  function goType(pid) {
+    {#- Single-paragraph navigation (used when a user clicks one #}
+    {#- paragraph specifically). #}
+    window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${chapterIx}&p=${encodeURIComponent(pid)}`;
+  }
+
+  function resetParagraph(pid) {
+    const key = `${chapterIx}:${pid}`;
+    if (!prog.typed || !prog.typed[key]) return;
+    updateActive((p) => {
+      if (p.bookProgress && p.bookProgress[slug] && p.bookProgress[slug].typed) {
+        delete p.bookProgress[slug].typed[key];
+      }
+      {#- So the paragraph stays un-marked on the person's other devices. #}
+      return markReset(p, `book:${slug}:${key}`);
+    });
+    if (prog.typed) delete prog.typed[key];
+    paint();
+  }
+
+  async function resetCurrentPage() {
+    const paras = paragraphsForPage(chapterIx, pageIx) || [];
+    const keys = paras
+      .map((p) => `${chapterIx}:${p.id}`)
+      .filter((k) => prog.typed && prog.typed[k]);
+    if (!keys.length) return;
+    const ok = await confirmModal({
+      title: "Reset this page?",
+      message: `This takes the typed mark off ${keys.length} paragraph${keys.length === 1 ? "" : "s"} on this page. The rest of the {{ noun }} keeps its marks.`,
+      confirmLabel: "Reset page",
+      danger: true,
+    });
+    if (!ok) return;
+    updateActive((p) => {
+      if (p.bookProgress && p.bookProgress[slug] && p.bookProgress[slug].typed) {
+        for (const k of keys) delete p.bookProgress[slug].typed[k];
+      }
+      for (const k of keys) markReset(p, `book:${slug}:${k}`);
+      return p;
+    });
+    for (const k of keys) delete prog.typed[k];
+    paint();
+  }
+
+  {#- The page shown, typed whole (practice-boot reads ?page=N and joins
+     its paragraphs). When the place where typing stopped is on this
+     page, the run starts at that very character, as Continue does
+     (the owner, December 7, 2026: Type this page was the one button
+     that did not). The place may have been kept for a paragraph typed
+     alone, which the page's own spot does not know, so the character
+     goes in the address (at=), which the practice page and its early
+     script both read. #}
+  async function typePage() {
+    const ch = chapterIx, pg = pageIx;
+    const base = `/practice/?book=${encodeURIComponent(slug)}&ch=${ch}&page=${pg}`;
+    let at = 0;
+    try {
+      const got = await placeOf();
+      if (got && !got.next && got.ch === ch && got.page === pg && got.at > 0) at = got.at;
+    } catch {}
+    window.location.href = at > 0 ? `${base}&at=${at}&back=1` : base;
+  }
+
+  /* Back to the top of the page: a glide, at once with reduced motion. */
+  const glide = () => (document.documentElement.getAttribute("data-motion") === "off" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth");
+  function nextPage() {
+    const ch = CHAPTERS[chapterIx];
+    if (pageIx < pagesIn(ch) - 1) { pageIx++; paint(); window.scrollTo({ top: 0, behavior: glide() }); return; }
+    if (chapterIx < CHAPTERS.length - 1) {
+      chapterIx++; pageIx = 0; chSel.value = String(chapterIx);
+      paint(); window.scrollTo({ top: 0, behavior: glide() });
+    }
+  }
+  function prevPage() {
+    if (pageIx > 0) { pageIx--; paint(); window.scrollTo({ top: 0, behavior: glide() }); return; }
+    if (chapterIx > 0) {
+      chapterIx--;
+      pageIx = pagesIn(CHAPTERS[chapterIx]) - 1;
+      chSel.value = String(chapterIx);
+      paint(); window.scrollTo({ top: 0, behavior: glide() });
+    }
+  }
+
+  chSel.addEventListener("change", () => {
+    chapterIx = parseInt(chSel.value, 10) || 0;
+    pageIx = 0;
+    paint();
+    window.scrollTo({ top: 0, behavior: glide() });
+  });
+  nextBtn.addEventListener("click", nextPage);
+  chSel.addEventListener("focus", () => warm());
+  chSel.addEventListener("pointerdown", () => warm());
+  {#- Warm the fetch when the next page is one the page does not hold. #}
+  nextBtn.addEventListener("pointerenter", () => {
+    const last = pageIx >= pagesIn(CHAPTERS[chapterIx]) - 1;
+    const c = last ? chapterIx + 1 : chapterIx;
+    if (c < CHAPTERS.length && !pageIsHere(c, last ? 0 : pageIx + 1)) warm(c);
+  });
+  prevBtn.addEventListener("click", prevPage);
+  typeBtn.addEventListener("click", typePage);
+  if (resetPageBtn) resetPageBtn.addEventListener("click", resetCurrentPage);
+  {#- Where typing stopped, as the practice page's address: the page, or
+     the paragraph when it was typed alone, so the run comes back to the
+     very character (engine/resume-spot.js keeps the spot, and the page
+     it opens reads it). Null when there is no place to go back to. #}
+  async function placeOf() {
+    const place = bookPlace(getActive(), slug, BOOK_SIG);
+    if (!place || place.ch >= CHAPTERS.length) return null;
+    try { await loadChapter(place.ch); } catch { return null; }
+    const list = texts[place.ch];
+    if (!list) return null;
+    const got = placeInChapter(place, chapterParas(list.map((p) => p.text), slug));
+    if (!got || (got.next && !CHAPTERS[got.ch])) return null;
+    return { ...got, list };
+  }
+  async function placeHref() {
+    const got = await placeOf();
+    if (!got) return null;
+    const base = `/practice/?book=${encodeURIComponent(slug)}`;
+    if (got.next) return `${base}&ch=${got.ch}&page=0`;
+    if (got.view === "para" && got.list[got.para]) return `${base}&ch=${got.ch}&p=${encodeURIComponent(got.list[got.para].id)}`;
+    return `${base}&ch=${got.ch}&page=${got.page}`;
+  }
+  resumeBtn.addEventListener("click", async () => {
+    const back = await placeHref();
+    if (back) { window.location.href = back; return; }
+    {#- No place kept: find the first un-typed paragraph and drop the #}
+    {#- user straight into a typing session for that page. If the book #}
+    {#- is finished, start a fresh pass from chapter 0 page 0. #}
+    let targetCh = 0, targetPage = 0;
+    let found = false;
+    for (let c = 0; c < CHAPTERS.length && !found; c++) {
+      for (let i = 0; i < CHAPTERS[c].n; i++) {
+        if (!isTyped(c, `p${i}`)) {
+          targetCh = c;
+          targetPage = pageOf(CHAPTERS[c].pages || [0], i);
+          found = true;
+          break;
+        }
+      }
+    }
+    window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${targetCh}&page=${targetPage}`;
+  });
+
+  {#- The details sheet (util/opens.js opens it and closes it). A swipe
+     down closes it on a touch screen. Share and Reset progress close it
+     first: the share sheet and the question then open alone, since a
+     sheet never opens another (plans/quiet.md, standard 6). Share's own
+     listener is on the document (share.js), so it runs after this one. #}
+  const details = document.getElementById("book-details");
+  wireOpens();
+  swipeToClose(details, () => details.close());
+  const closeDetails = () => { if (details.open) details.close(); };
+  document.getElementById("book-share").addEventListener("click", closeDetails);
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", async () => {
+      closeDetails();
+      const ok = await confirmModal({
+        title: "Reset your progress in this book?",
+        message: `This takes the typed mark off every paragraph of "${BOOK.title}". Your place in the reader and the read mark stay. It cannot be undone.`,
+        confirmLabel: "Reset progress",
+        danger: true,
+      });
+      if (!ok) return;
+      updateActive((p) => {
+        if (p.bookProgress && p.bookProgress[slug]) {
+          p.bookProgress[slug] = { typed: {}, lastChapter: 0, lastParagraphId: null };
+        }
+        {#- And the spot where a page was left (engine/resume-spot.js):
+           a reset that kept the cursor half way down a page would not
+           be one. #}
+        if (p.resume) for (const k of Object.keys(p.resume)) if (k.startsWith(`b:${slug}:`)) delete p.resume[k];
+        return markReset(p, `book:${slug}`);
+      });
+      {#- Wipe the in-memory copy so the next paint reflects the cleared state. #}
+      prog.typed = {};
+      stopAt = null;
+      placeAt = null;
+      prog.lastChapter = 0;
+      prog.lastParagraphId = null;
+      paint();
+    });
+  }
+
+  {#- Keyboard nav: ← / → flip pages. #}
+  {#- Not while Settings or Stats is open over the page (panels.js), or
+     any other dialog: an arrow key there belongs to the dialog, and a
+     page turned underneath would write its hash onto the dialog's
+     address. #}
+  function dialogUp() { return document.documentElement.hasAttribute("data-panel-open"); }
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (dialogUp() || (e.target && e.target.closest && e.target.closest("dialog"))) return;
+    if (e.key === "ArrowLeft") prevPage();
+    if (e.key === "ArrowRight") nextPage();
+  });
+
+  {#- The page opens where the address says, or else at the reader's
+     place: the page that holds the spot where typing stopped, or the
+     page after the last paragraph typed (the place Continue goes to).
+     Until that is known, the chapter last typed in. The page moves
+     there only if the reader has not turned it in the meantime. #}
+  function readHash() {
+    const m = location.hash.match(/ch=(\d+).*page=(\d+)/);
+    if (m) { chapterIx = parseInt(m[1], 10) || 0; pageIx = parseInt(m[2], 10) || 0; }
+    else if (prog.lastChapter != null && prog.lastChapter < CHAPTERS.length) {
+      chapterIx = prog.lastChapter;
+    }
+    chSel.value = String(chapterIx);
+    return !!m;
+  }
+  const fromAddress = readHash();
+  paint();
+  {#- Where typing stopped (the owner's report of 22 November 2026: back
+     on the book's page after typing part of a page, nothing showed it).
+     The page holding the spot opens, unless the address named one, and
+     the spot is marked on it (paint, above). Read again when the page is
+     shown from the browser's back and forward cache, where the script
+     does not run again. #}
+  function showPlace({ move }) {
+    if (!bookPlace(getActive(), slug, BOOK_SIG)) { if (stopAt || placeAt) { stopAt = null; placeAt = null; paint(); } return; }
+    const was = `${chapterIx}:${pageIx}`;
+    placeOf().then((got) => {
+      stopAt = got && !got.next ? { ch: got.ch, para: got.para, char: got.char } : null;
+      placeAt = got ? { ch: got.ch, page: got.next ? 0 : got.page, next: !!got.next } : null;
+      if (got && move && `${chapterIx}:${pageIx}` === was) {
+        chapterIx = got.ch;
+        pageIx = got.next ? 0 : got.page;
+        chSel.value = String(chapterIx);
+      }
+      paint();
+    }).catch(() => {});
+  }
+  showPlace({ move: !fromAddress });
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    prog = ((getActive().bookProgress || {})[slug]) || prog;
+    if (prog.sig !== BOOK_SIG) prog = { typed: {}, lastChapter: 0, lastParagraphId: null, sig: BOOK_SIG };
+    showPlace({ move: true });
+  });
+
+  {#- On a touch screen a swipe turns the page, left for the next and
+     right for the one before, as the arrow keys do (util/page-swipe.js). #}
+  const swiper = swipePages(document.querySelector(".book-reader"), {
+    can: (d) => !dialogUp() && !(d > 0 ? nextBtn.disabled : prevBtn.disabled),
+    go: (d) => (d > 0 ? nextPage() : prevPage()),
+    movers: () => [content],
+    zone: document.getElementById("main"),
+  });
+  swiper.hint();
+
+  {#- The read mark: the book read to the end of its last chapter in the
+     reader, apart from typed. Its eraser takes it off, and the place in
+     the reader with it. #}
+  const readMark = document.getElementById("book-read");
+  if (readMark && isRead(null, "book", slug)) readMark.hidden = false;
+  const readClear = document.getElementById("book-read-clear");
+  if (readClear) {
+    readClear.addEventListener("click", () => {
+      clearRead("book", slug);
+      readMark.hidden = true;
+      toast("The read mark is off.");
+      details.querySelector(".dialog__close").focus();
+    });
+  }
+  {#- Your typing: this profile's totals for this text, at the foot of
+     the page (pages/work-typing.js), shown once it has been typed. The
+     share typed is the head's, from the same marks. #}
+  import("/assets/js/pages/work-typing.js?v={{ cssVersion }}")
+    .then((m) => m.mountWorkTyping(document.getElementById("work-typing"), {
+      key: `book:${slug}`,
+      typed: Object.keys(prog.typed || {}).length,
+      total: CHAPTERS.reduce((n, c) => n + c.n, 0),
+      chapters: CHAPTERS.length,
+      noun: {{ ("scene" if book.kind == "play" else ("part" if oneOrParts else "chapter")) | dump | safe }},
+    }))
+    .catch(() => {});
+  {%- if site.accounts.enabled %}
+
+  {#- Popular passages (release 74): asked of the account service the
+     first time the details open, and drawn in them only when there is
+     one to show (pages/popular-passages.js). #}
+  import("/assets/js/pages/popular-passages.js?v={{ cssVersion }}")
+    .then((m) => m.mountPopular({ slug, details, loadChapter, chapters: CHAPTERS.length }))
+    .catch(() => {});
+  {%- endif %}
+{% endfilter %}</script>

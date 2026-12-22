@@ -1,0 +1,92 @@
+{#- The modifiers picker (plans/quiet.md, S6): one picker for the test's
+    modifiers, printed in two places and worked by one script
+    (assets/js/pages/mods-picker.js):
+
+      beside a test    partials/practice/shell/modifiers.njk, in the
+                       Modifiers dialog
+      in Settings      partials/settings/modifiers.njk, one level down
+                       from Typing test
+
+    Before the include, say which:
+
+      {% set modsWhere = "test" %}{% include "partials/mods-picker.njk" %}
+
+    "settings" gives every switch and choice the id Settings saves it by
+    (pref-mod-<id>, pref-modLetter) and marks each row as a settings
+    row, so the changed marker, Reset and the search of Settings reach
+    it. "test" gives each a form name, which the dialog reads.
+
+    A search field, the modifiers that are on as quiet rows, each with
+    Turn off, six groups that
+    open in place (closed by the script, so that with scripts off every
+    group stands open, and a row in a closed group is still on the page
+    for the changed markers of Settings), and names only: a modifier's one line (engine/
+    modifiers.js, `hint`) shows when its name is pressed or a keyboard
+    reaches its row, and a screen reader hears it as the switch's
+    description. A choice a modifier takes shows under it while it is
+    on. The groups, the names, the hints and the Motion group's warning
+    are the engine's data (src/_data/modifiers.js). -#}
+{%- set st = modsWhere == "settings" -%}
+{%- set p = "pref-mod" if st else "tt-mod" -%}
+{%- set hx = "h4" if st else "h3" -%}
+{%- macro opt(forId, name, attrs = "") -%}
+          <li class="mods__opt{% if st %} settings__row{% endif %}" data-opts-for="{{ forId }}" hidden>
+            <label class="mods__opt-name" for="{{ "pref-" if st else "tt-" }}{{ name }}">{{ settingsCopy.label("pref-" + name) | safe }}</label>
+            <select id="{{ "pref-" if st else "tt-" }}{{ name }}"{% if not st %} name="{{ name }}"{% endif %} data-mod-option="{{ name }}"{{ attrs | safe }}>{{ caller() if caller }}</select>
+          </li>
+{%- endmacro -%}
+<div class="mods" data-mods="{{ modsWhere }}">
+  <label class="mods__search">{% inlineSvg "search" %}<input type="search" id="{{ p }}-search" data-mods-search placeholder="Search modifiers" aria-label="Search modifiers" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+  {#- The modifiers that are on, as quiet rows (notes/apple-parts.md):
+      each its name and Turn off, one press that turns it off. Drawn by
+      the script; with none on, the group is gone. -#}
+  <section class="glist mods__on" data-mods-on aria-labelledby="{{ p }}-on-title" hidden>
+    <div class="glist__group">
+      <{{ hx }} class="glist__title" id="{{ p }}-on-title">On</{{ hx }}>
+      <ul class="glist__rows" data-mods-on-rows></ul>
+    </div>
+  </section>
+  <p class="mods__now" id="{{ "settings-mods-note" if st else "tt-mods-now" }}" data-mods-now role="status">No modifiers are on.</p>
+  <div class="mods__groups">
+    {%- for g in modifiers.groups %}
+    <section class="mods__group"{% if st %} id="modifiers-{{ g.kind }}"{% endif %} data-mods-group="{{ g.kind }}">
+      <{{ hx }} class="mods__head"><button type="button" class="mods__toggle" aria-expanded="false" aria-controls="{{ p }}s-{{ g.kind }}"><span class="mods__title">{{ g.title }}</span><span class="mods__count"><span data-mods-count>{{ g.items.length }}</span><span class="visually-hidden"> modifiers</span></span>{% inlineSvg "chevron-down" %}</button></{{ hx }}>
+      <div class="mods__panel" id="{{ p }}s-{{ g.kind }}">
+        <ul class="mods__rows">
+          {%- for m in g.items %}
+          <li class="mods__row{% if st %} settings__row{% endif %}" data-mod-row="{{ m.id }}" data-find="{{ (m.name + " " + m.hint) | lower }}"{% if not st %} data-mod="{{ m.id }}"{% endif %}>
+            <button type="button" class="mods__name" id="{{ p }}-{{ m.id }}-name" aria-expanded="false" aria-controls="{{ p }}-{{ m.id }}-hint">{{ m.name }}</button>
+            <label class="switch mods__switch"><input type="checkbox"{% if st %} id="pref-mod-{{ m.id }}" data-mod="{{ m.id }}"{% else %} name="{{ m.id }}"{% endif %} aria-labelledby="{{ p }}-{{ m.id }}-name" aria-describedby="{{ p }}-{{ m.id }}-hint"><span class="switch__track"></span></label>
+            <p class="mods__desc" id="{{ p }}-{{ m.id }}-hint" hidden>{{ m.hint }}</p>
+            {%- if not st %}
+            <p class="mods__idle mods-row__idle" hidden></p>
+            {%- endif %}
+          </li>
+          {%- if m.id == "hideAhead" %}
+          {% call opt("hideAhead", "modAhead") %}{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}{% endcall %}
+          {%- elif m.id == "readAhead" %}
+          {% call opt("readAhead", "modReadAhead") %}{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}{% endcall %}
+          {%- elif m.id == "noLetter" %}
+          {% call opt("noLetter", "modLetter") %}{% for l in modifiers.letters %}<option value="{{ l }}"{% if l == modifiers.defaults.modLetter %} selected{% endif %}>{{ l }}</option>{% endfor %}{% endcall %}
+          {%- elif m.id == "mixed" %}
+          {%- for n in modifiers.slots %}
+          {{ opt("mixed", "modList" + n, ' data-fill="lists"' + (" data-none" if n > 2 else "")) }}
+          {%- endfor %}
+          {%- elif m.id == "layouts" %}
+          {%- for n in modifiers.slots %}
+          {{ opt("layouts", "modLayout" + n, ' data-fill="layouts"' + (" data-none" if n > 2 else "")) }}
+          {%- endfor %}
+          {% call opt("layouts", "modLayoutEvery") %}{% for o in modifiers.every %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modLayoutEvery %} selected{% endif %}>{{ o.label }}</option>{% endfor %}{% endcall %}
+          {%- endif %}
+          {%- endfor %}
+        </ul>
+        {%- if g.footnote %}
+        <p class="mods__footnote">{{ g.footnote }}</p>
+        {%- endif %}
+      </div>
+    </section>
+    {%- endfor %}
+  </div>
+  <p class="mods__empty" data-mods-empty hidden>No modifier has that name. Try another word, or clear the search.</p>
+  <p class="mods__note">{{ modifiers.note }}</p>
+</div>

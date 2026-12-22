@@ -1,0 +1,42 @@
+{
+ "slug": "gaius-gracchus-fragments",
+ "kind": "speech",
+ "title": "Fragments",
+ "author": "Gaius Gracchus",
+ "year": "122 BC",
+ "yearNum": -122,
+ "dateText": "About 122 BC",
+ "place": "",
+ "occasion": "",
+ "speechKind": "oration",
+ "country": "Ancient Rome",
+ "era": "ancient",
+ "rights": "pre-1930",
+ "rightsReason": "Published in 1906, before 1930, in The World's Famous Orations, in the translation it names, which was published before then.",
+ "translator": "John Langhorne and William Langhorne",
+ "extract": true,
+ "source": "The World's Famous Orations, Volume 2: Rome (1906) (Wikisource)",
+ "sourceRef": "Wikisource, \"The World's Famous Orations/Volume 2/Fragments by Caius Gracchus\", revision 12838823",
+ "sourceUrl": "https://en.wikisource.org/w/index.php?title=The_World's_Famous_Orations%2FVolume_2%2FFragments_by_Caius_Gracchus&oldid=12838823",
+ "sourceName": "Wikisource",
+ "home": "/speeches/gaius-gracchus-fragments/",
+ "wordCount": 324,
+ "chapterCount": 1,
+ "paragraphCount": 2,
+ "charCount": 1740,
+ "chapters": [
+  {
+   "title": "",
+   "paragraphs": [
+    {
+     "id": "p0",
+     "text": "My life in the province was not planned to suit my ambition, but your interests. There was no gormandizing with me, no handsome slaves in waiting, and at my table your sons saw more seemliness than at headquarters. No man can say without lying that I ever took a farthing as a present or put anyone to expense. I was there two years; and if a single courtezan ever crossed my doors, or if proposals from me were ever made to anyone’s slave-pet, set me down for the vilest and most infamous of men. And if I was so scrupulous toward slaves, you may judge what my life must have been with your sons. And, citizens, here is the fruit of such a life. I left Rome with a full purse and have brought it back empty. Others took out their wine jars full of wine, and brought them back full of money."
+    },
+    {
+     "id": "p1",
+     "text": "Your forefathers declared war against Felisci, in order to revenge the cause of Genucius, one of their tribunes, to whom that people had given scurrilous language; and they thought capital punishment little enough for Caius Veturius, because he alone did not break way for a tribune, who was passing through the forum. But you suffered Tiberius to be despatched with bludgeons before your eyes, and his dead body to be dragged from the Capitol through the middle of the city in order to be thrown into the river. Such of his friends, too, as fell into their hands, were put to death without form of trial. Yet, by the custom of our country, if any person under a prosecution for a capital crime did not appear, an officer was sent to his door in the morning, to summon him by sound of trumpet, and the judges would never pass sentence before so public a citation. So tender were our ancestors in any matter where the life of a citizen was concerned."
+    }
+   ]
+  }
+ ]
+}

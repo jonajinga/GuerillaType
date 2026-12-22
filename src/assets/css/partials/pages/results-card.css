@@ -1,0 +1,835 @@
+/* The results card (plans/app.md, decisions 20 to 23 of 31 October
+   2026): one screen, details below. Drawn by renderResults() in
+   pages/practice-boot.js; /r/ (src/r.njk) uses the same classes for a
+   shared run, so the shared parts below serve both.
+
+   The look is the flat and quiet one (partials/look.css): a tinted
+   panel instead of a border, one small radius, sentence case, black and
+   white, colour only where it means something (a mistake, a challenge
+   missed or cleared). Motion is 150 ms and stops when the system asks
+   for less.
+
+   The first screen, at 360 by 640 and up (plans/quiet.md, S8; the
+   board's card, plans/apple-sitewide.md, phase 3): a short line of what
+   the run was, the speed very large, three numbers under it, the chart,
+   Next test and Share side by side and equal, a quiet row of the other
+   actions and More, and More about this run, which opens Details. The
+   practice page's card and the preview in Settings carry .results--run;
+   /r/ keeps the rules above it (the last section of this file). */
+
+/* ---- The card ---- */
+.results{
+  box-sizing:border-box;width:100%;margin:var(--space-3) auto var(--space-6);max-width:880px;padding:var(--space-5);
+  background:var(--bg-1);border:0;border-radius:var(--radius);box-shadow:none;
+  scroll-margin-top:calc(var(--header-h, 58px) + 80px);
+}
+@media (max-width:639.98px){
+  .results{padding:var(--space-3) var(--space-3) var(--space-2);margin:var(--space-2) auto var(--space-5);max-width:none}
+}
+.results__icon{flex:none;width:18px;height:18px}
+
+/* ---- What happened, in words ----
+   Only a run that failed, was too short, set no best or could not be
+   saved has words here; any other run's heading is for a screen reader
+   alone (.sr-only), and the numbers come first. */
+.results__intro{margin:0}
+.results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-4)}
+.results__heading{margin:0;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:-.011em;color:var(--fg-0)}
+/* The heading takes focus when the card appears, so a screen reader
+   starts there. It is not a control, so it draws no ring. */
+.results__heading:focus{outline:none}
+.results__sub{margin:.3rem 0 0;max-width:62ch;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.results__sub:first-child,.results__heading.sr-only + .results__sub{margin-top:0}
+/* A run the browser had no room to save: a tint, in the colour of a
+   mistake, and the text in the body colour for contrast. */
+.results__sub--warn{color:var(--fg-0);background:color-mix(in oklab, var(--bad) 10%, var(--bg-1));padding:.5rem .75rem;border-radius:var(--radius-sm)}
+@media (max-width:639.98px){
+  .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-3)}
+  .results__heading{font-size:var(--fs-500)}
+}
+
+/* ---- The numbers: speed large, accuracy and time beside it ----
+   One grid. On a wide screen: the speed, its personal best, then
+   accuracy and time at the far end, and the kind of test under them.
+   On a phone: the speed with accuracy and time beside it, then the
+   personal best, then the kind of test. */
+.results__head{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;
+  gap:var(--space-1) var(--space-4);margin:0 0 var(--space-4);
+}
+.results__title{grid-column:1;margin:0;font-family:var(--font-display);font-size:3rem;font-weight:var(--fw-semibold);line-height:.95;letter-spacing:-.03em;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (min-width:768px){.results__title{font-size:4rem}}
+@media (min-width:1024px){.results__title{font-size:4.5rem}}
+.results__title-num{display:inline}
+.results__title-unit{margin-left:.05em;font-size:var(--fs-500);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+/* A new personal best, said once, beside the speed. Its words alone, in
+   capitals (the owner, November 30, 2026): drawn by CSS, so the source
+   and a screen reader keep "New personal best" as words. */
+.results__pr{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .65rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.2;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  background:var(--bg-2);color:var(--fg-0);border-radius:var(--radius-pill);
+  animation:results-in var(--t-fast) var(--ease) both;
+}
+.results__head > .results__pr{grid-column:2;justify-self:start;align-self:center;margin-top:.4rem}
+.results__pr--lifetime{background:var(--fg-0);color:var(--bg-0)}
+/* What a new best beat, after it, and a test's best and usual in its
+   place (release 256): quiet words, not a badge. */
+.results__gain,.results__usual{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.results__gain{color:var(--fg-0);text-wrap:balance}
+.results__pr[hidden]{display:none}
+.results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
+.results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.results__value{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-semibold);line-height:1.05;letter-spacing:-.02em;color:var(--fg-0);font-variant-numeric:tabular-nums;white-space:nowrap}
+.results__label{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+/* A smaller line under a measure's name: the time typed today under the
+   run's time (release 91). The side's numbers then align at the top, so
+   accuracy and time still read along one line. */
+/* A line under a number: .results__today, the time typed today under
+   Time, which a sync brings up to date; .results__fixed, how many
+   mistakes were fixed, under Mistakes (release 256). */
+.results__today,.results__fixed{font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.3;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.results__side:has(.results__today,.results__fixed){align-items:flex-start}
+.results__meta{grid-column:1 / -1;margin:var(--space-1) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.results__progress{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal;font-variant-numeric:tabular-nums}
+.results__head > .results__progress{grid-column:1 / -1}
+/* On a phone the speed has the first line to itself, and accuracy and
+   time take the line under it, spread out, so the three never crowd one
+   another (the owner's screenshot of 22 November 2026). */
+@media (max-width:639.98px){
+  .results__head{grid-template-columns:minmax(0,1fr);gap:var(--space-1) var(--space-3);margin-bottom:var(--space-3)}
+  /* Alone on its line, the speed's tall figures need a line as tall as
+     they are, or they reach above the card's top under the header. */
+  .results__title{grid-column:1;grid-row:1;line-height:1.1}
+  .results__side{grid-column:1;grid-row:2;justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:var(--space-4);align-items:start}
+  .results__today,.results__fixed{white-space:normal}
+  .results__head > .results__pr{grid-column:1 / -1;grid-row:3;margin-top:0}
+  /* Each number on one line with its name ("100% accuracy"), the today
+     line under them, so the second line stays one line tall. */
+  .results__side .results__metric{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:.4rem;row-gap:0}
+  .results__side :is(.results__today,.results__fixed){flex-basis:100%}
+  .results__value{font-size:var(--fs-600)}
+  .results__meta{margin-top:0}
+}
+@media (max-width:400px){
+  .results__title{font-size:2.75rem}
+  .results__title-unit{font-size:var(--fs-400)}
+}
+@keyframes results-in{from{opacity:0}to{opacity:1}}
+/* The card arrives gently (the owner's request of 2 November 2026: it
+   "pops up fast and is jarring"): it fades in and rises a few pixels.
+   Its buttons stay dimmed while the card's guard holds (practice-boot.js,
+   cardGuarded) and wake when keys still being typed can no longer land
+   on them. */
+#tt-results:not([hidden]){animation:results-arrive var(--t-enter) var(--ease-spring) both}
+@keyframes results-arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#tt-results :is(.results__actions, .results__more){transition:opacity var(--t-enter) var(--ease)}
+#tt-results[data-guard] :is(.results__actions, .results__more){opacity:.45}
+#tt-results[data-guard] :is(a[href], button, summary, input, select, label, [role='button'], [role='tab']){pointer-events:none}
+
+/* ---- The parts, in the order the layout gives them ----
+   util/results-layout.js moves them and marks a hidden one data-off: it
+   stays on the card (Enter still presses the first action) and is drawn
+   nowhere. A part with nothing in it takes no room. */
+.results__parts > [data-off]{display:none!important}
+/* Numbers that are not in the top row, smaller, in a row at their place. */
+.results__numbers{margin:0 0 var(--space-4)}
+.results__numbers .results__value{font-size:var(--fs-600)}
+/* The personal best, when a part comes before it, on a line of its own. */
+/* The best and what it beat, side by side with a gap, as in the line
+   over the speed (release 275). */
+.results__pb{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-3)}
+/* A short figure in a row of More about this run (XP in Earned, Missed
+   words in Words), its words in its tooltip. One line at 390 px; it
+   wraps before it is ever cut. */
+.results__figure{display:inline-block;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere;cursor:help}
+.results__figure:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+/* The chart's height, when the layout asks for another. */
+.results[data-chart-height="short"] .results__chart .run-detail__chart{height:150px}
+.results[data-chart-height="tall"] .results__chart .run-detail__chart{height:320px}
+@media (max-width:639.98px){
+  .results__numbers{margin-bottom:var(--space-3)}
+  .results__numbers .results__value{font-size:var(--fs-500)}
+  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:120px}
+  .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:220px}
+}
+
+/* /r/ draws a shared run with its own four numbers in a row. */
+.results__meta-wrap{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
+.results__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);margin:0 0 var(--space-4)}
+@media (min-width:640px){.results__grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:639.98px){.results__meta-wrap{grid-column:1 / -1;align-items:flex-start}}
+
+/* A lesson's or a challenge's verdict, under the numbers. */
+.results__note{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+/* A teasing remark (Settings, off by default): a quiet line. */
+.results__tease{color:var(--fg-2);font-style:italic}
+/* The Assembly, once a day under the actions (the owner, 22 November
+   2026): one quiet line, no box. */
+.results__assembly{margin:var(--space-2) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);text-align:center}
+.results__assembly a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+/* Results in the console (Settings, off by default): the numbers, the
+   chart and the parts that show them are hidden; the actions stay. */
+.results[data-glarses] .results__head,
+.results[data-glarses] .results__chart,
+.results[data-glarses] #tt-quote-best,
+.results[data-glarses] .results__details{display:none !important}
+.results__challenge{
+  display:flex;align-items:center;gap:.45rem;margin:0 0 var(--space-3);padding:.5rem .75rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;
+  background:var(--bg-2);color:var(--fg-0);border:0;border-radius:var(--radius-sm);
+}
+.results__challenge--pass{background:color-mix(in oklab, var(--good) 12%, var(--bg-1));color:var(--fg-0)}
+.results__challenge--fail{background:color-mix(in oklab, var(--bad) 10%, var(--bg-1));color:var(--fg-0)}
+.results__challenge--pass .results__icon{color:var(--good)}
+.results__challenge--fail .results__icon{color:var(--bad)}
+.results__challenge .results__icon{width:16px;height:16px}
+
+/* ---- The chart: the run second by second (stats/run-detail.js),
+   drawn on the card itself, with no box of its own ---- */
+.results__chart{margin:0}
+.results__chart[hidden]{display:none}
+.results__chart .run-detail__figure{margin:0}
+.results__chart .run-detail__chart{height:220px;padding:0;border:0;background:transparent}
+/* The chart has the whole width of its section (Chart, in More about
+   this run), so its row has no title column. */
+.results__row.results__row--wide{grid-template-columns:minmax(0,1fr)}
+.results__chart .run-detail__legend{margin-top:.2rem}
+.results__words-chart{height:140px}
+.results__words-chart svg{width:100%;height:100%;display:block}
+@media (max-width:639.98px){
+  /* 120 px is the least the chart is drawn at (stats/run-detail.js), so
+     its tick text is shown at its own 12 px. */
+  .results__chart .run-detail__chart{height:170px}
+  .results__chart .results__words-chart{height:120px}
+  .results__chart .run-detail__legend{margin-top:0}
+}
+
+/* ---- Three actions, and More ---- */
+.results__actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0}
+.results__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  flex:0 1 auto;min-width:0;min-height:var(--tap-target);padding:.6rem 1.1rem;
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.2;text-align:center;white-space:normal;
+  border-radius:var(--radius);
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.results__btn-label{min-width:0}
+/* The key that presses the first action, shown where there is a
+   keyboard to press it with. */
+.results__key{
+  margin-left:.15rem;padding:.05rem .35rem;white-space:nowrap;
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-medium);line-height:1.3;
+  color:inherit;background:color-mix(in oklab, currentColor 18%, transparent);border:0;border-radius:4px;box-shadow:none;
+}
+@media (max-width:639.98px), (hover:none) and (pointer:coarse){.results__key{display:none}}
+/* More, at the far end, and its menu (the test bar's .more-menu), which
+   opens upward so that it is in view wherever the card ends. */
+.results__more-wrap{position:relative;margin-left:auto}
+.results .results__menu{top:auto;bottom:calc(100% + 4px)}
+/* On a phone too it stays on the card, above More and as wide as it:
+   the card arrives with an animation, and a box fixed to the screen
+   inside an animated one is placed by that box, under the tab bar. */
+@media (max-width:639.98px){
+  .results .results__menu{position:absolute;left:0;right:0;bottom:calc(100% + 4px);max-height:none;padding:4px;border-top:0;border-radius:var(--radius);animation:none}
+}
+/* On a phone the actions stack, the first one first. */
+@media (max-width:639.98px){
+  .results__actions{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  .results__more-wrap{margin-left:0;display:flex;flex-direction:column}
+}
+
+/* ---- Two disclosures: new achievements, and Details ---- */
+.results__achievements{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.results__achievements > summary,
+.results__details > summary{
+  display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.5rem .75rem;margin:0 calc(-1 * .75rem);
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-0);
+  text-transform:none;letter-spacing:normal;
+  list-style:none;cursor:pointer;border-radius:var(--radius);
+  transition:background var(--t-fast) var(--ease);
+}
+.results__achievements > summary::-webkit-details-marker,
+.results__details > summary::-webkit-details-marker{display:none}
+@media (hover:hover){
+  .results__achievements > summary:hover,
+  .results__details > summary:hover{background:var(--bg-2)}
+}
+.results__achievements > summary:focus-visible,
+.results__details > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__achievements > summary > .results__icon:last-child,
+.results__details > summary > .results__icon:last-child{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.results__achievements[open] > summary > .results__icon:last-child,
+.results__details[open] > summary > .results__icon:last-child{transform:rotate(180deg)}
+
+.results__details{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft);scroll-margin-top:calc(var(--header-h, 58px) + var(--space-3))}
+.results__achievements + .results__details{margin-top:0;padding-top:0;border-top:0}
+.results__details-body{display:grid;gap:0;padding:var(--space-2) 0 var(--space-3)}
+
+/* More about this run, in six sections (December 7, 2026): each a
+   disclosure of its own, its title an h3 in the summary. */
+.results__section[hidden]{display:none}
+.results__section + .results__section{border-top:1px solid var(--rule-soft)}
+.results__section > summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;padding:.25rem 0;list-style:none;cursor:pointer;border-radius:var(--radius)}
+.results__section > summary::-webkit-details-marker{display:none}
+.results__section > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__section-title{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-0);text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
+.results__section-title:focus{outline:none}
+.results__section-title:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__section > summary > .results__icon:last-child{flex:none;width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.results__section[open] > summary > .results__icon:last-child{transform:rotate(180deg)}
+.results__section-body{display:grid;gap:var(--space-4);padding:var(--space-2) 0 var(--space-3)}
+.results__section-body,.results__section-body .results__note{text-align:left}
+/* The Earned section's tallies (release 346; fx/tallies.js): the mark at
+   24 px, the new total, the gain at the end of the line, and under them
+   the level bar or the new achievements' names. */
+.results__row.results__tally{grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:.4rem var(--space-4)}
+.results__tally-mark{position:relative;display:inline-flex;width:24px;height:24px;line-height:0;overflow:hidden}
+.results__tally-mark svg{display:block;width:24px;height:24px}
+.results__tally-main{min-width:0;font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.3;color:var(--fg-0);border-radius:var(--radius-sm);text-decoration:none}
+.results__tally-main:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__tally-n,.results__tally-lead{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.results__tally-n{text-underline-offset:.25em}
+/* Only the total pointed at or focused is underlined (December 9, 2026), not every row at once. */
+.results__tally-main:is(:hover,:focus-visible) .results__tally-n{text-decoration:underline dotted var(--fg-2)}
+.results__tally-unit,.results__tally-sep{font-size:var(--fs-300);color:var(--fg-1)}
+.results__tally-gain{font-family:var(--font-sans);font-size:var(--fs-400);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.results__tally > :is(.results__tally-bar,.results__tally-names){grid-column:2 / -1}
+.results__achievement-name,.results__achievement-more{display:block}
+.results__ribbons{display:flex;flex-wrap:wrap;gap:2px var(--space-3)}
+.results__ribbon{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.results__ribbon .rib{flex:none;width:36px;height:auto}
+.results__ribbon .mini{flex:none;width:20px;height:auto}
+.results__tally-label{font-weight:var(--fw-semibold)}
+.results__achievement-more{width:max-content;color:var(--fg-1)}
+.results__tally-names{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+/* The Missions section (release 350): a row for each task the run moved,
+   its name and figures, a slim bar (done before in ink, this run's part
+   in the accent, the rest as track), "+N" as Earned writes a gain, a
+   "N to go" tag when it is close, and under the nearest done its one
+   finishing link. */
+.results__row.results__mission{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+.results__mission-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3)}
+/* A name never breaks inside a word, and the figures never break at
+   all (the owner, December 9, 2026: names on one line at 390 px). */
+.results__mission-name{min-width:min-content;font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.3;color:var(--fg-0);overflow-wrap:normal}
+.results__mission-figs{display:block;flex:none;white-space:nowrap;text-align:right;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.3;color:var(--fg-1);font-variant-numeric:tabular-nums}
+.results__mission-gain{margin-left:var(--space-2);font-size:var(--fs-400);color:var(--fg-1);white-space:nowrap}
+.results__mission-bar{display:flex;width:100%;height:6px;overflow:hidden;border-radius:3px;background:color-mix(in oklab, var(--fg-0) 12%, transparent)}
+.results__mission-bar > span{display:block;height:100%}
+.results__mission-bar-before{background:color-mix(in oklab, var(--fg-0) 45%, transparent)}
+.results__mission-bar-gain{background:var(--accent);min-width:4px}
+.results__mission-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.results__mission-tag{display:inline-flex;align-items:center;padding:.15rem .6rem;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;white-space:nowrap}
+.results__mission-finish{gap:var(--space-2)}
+.results__mission-finish svg{width:1em;height:1em;flex:none}
+.results__mission-foot{padding-top:var(--space-1)}
+.results__mission-foot a{display:inline-flex;align-items:center;min-height:var(--tap-target);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);text-decoration:underline;text-underline-offset:.2em;border-radius:var(--radius-sm)}
+.results__mission-foot a:hover{color:var(--fg-0)}
+.results__mission-foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .85) 50%,transparent 65%);opacity:0;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){.results__section > summary > .results__icon:last-child{transition:none}}
+
+/* Each part of Details: a title, and what it holds. */
+/* The title column holds the longest title, "Keys that slowed you down",
+   on one line (it wrapped at 768 px in 11rem). */
+.results__row{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:var(--space-2) var(--space-4);align-items:start}
+.results__row[hidden]{display:none}
+.results__row-title,
+.results .run-tags__label{
+  margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;
+  color:var(--fg-2);text-transform:none;letter-spacing:normal;
+}
+.results__row-body{min-width:0}
+@media (max-width:639.98px){
+  .results__row{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+}
+/* The weak-keys title is the one other label on the card with words
+   of its own; it reads exactly as the rest. */
+.results__weaklabel{font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
+.results__weakkeys{display:flex;flex-wrap:wrap;gap:.4rem}
+.results__weakkey{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-width:3.5rem;padding:.35rem .6rem;color:var(--fg-0);background:var(--bg-2);border:0;border-radius:var(--radius-sm)}
+/* Each key carries its own evidence (the owner's request of 1 November
+   2026): its average time in this run, and its misses when it had any. */
+.results__weakkey-key{font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.2}
+.results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.results__weakkey-miss{color:var(--bad)}
+.results__weakavg,.results__slowkb-note{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+/* The keys where you slowed or slipped, on a small keyboard (release 312;
+   viz/results-keyboard.js): warmer the more a key cost, dashed when it
+   was missed. Heat only, no lights. */
+.results__slowkb{display:block;width:100%;max-width:560px;height:auto;margin:.6rem 0 0}
+.results__slowkb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
+.results__slowkb-lbl{font-family:var(--font-mono);font-size:30px;fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.results__slowkb [data-heat] .results__slowkb-lbl{fill:var(--fg-0);font-weight:700}
+.results__slowkb [data-heat="1"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 16%, var(--bg-2))}
+.results__slowkb [data-heat="2"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 28%, var(--bg-2))}
+.results__slowkb [data-heat="3"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 40%, var(--bg-2))}
+.results__slowkb [data-heat] .results__slowkb-cap{stroke:color-mix(in oklab, var(--warn) 72%, var(--fg-0));stroke-width:2.5}
+.results__slowkb [data-slip] .results__slowkb-cap{stroke:var(--fg-0);stroke-width:3;stroke-dasharray:7 3}
+@media (forced-colors:active){
+  .results__slowkb-cap{fill:Canvas;stroke:CanvasText}
+  .results__slowkb [data-heat] .results__slowkb-cap{fill:Highlight}
+  .results__slowkb [data-heat] .results__slowkb-lbl{fill:HighlightText}
+}
+.results__metrics{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
+.results__details .results__value{font-size:var(--fs-500)}
+.results__details .run-detail__chars{margin:0}
+.results__details .results__words-chart{height:auto;max-width:640px;margin:0 0 var(--space-3)}
+.results__details .results__words-chart svg{height:auto}
+.results__details .results__xp{margin:0}
+/* Where the text came from (practice-boot.js, sourceCreditLines): the
+   word list's credit, quiet, in Details rather than under the text. */
+.results__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.9;color:var(--fg-2)}
+.results__nowrap{white-space:nowrap}
+.results__credit + .results__credit{margin-top:var(--space-2)}
+/* A link in the line: 24 px tall to press, with the line's own space around it. */
+.results__credit a{color:inherit;padding-block:4px}
+/* A short word in Each word is still 44 px wide. */
+.results .run-words__word{min-width:var(--tap-target);text-align:center}
+
+/* Tags for the run (marks-ui.js), laid out as a row of Details. */
+.results__row--tags:empty{display:none}
+.results .results__row--tags.run-tags{display:grid;margin:0}
+.results .results__row--tags > .run-tags__label{grid-column:1;padding-top:.45rem}
+.results .results__row--tags > .tag-chips,
+.results .results__row--tags > .run-tags__note{grid-column:2;margin:0}
+@media (max-width:639.98px){
+  .results .results__row--tags > .tag-chips,
+  .results .results__row--tags > .run-tags__note{grid-column:1}
+}
+.results .tag-chip{min-height:var(--tap-target);padding:.3rem .9rem;color:var(--fg-1);background:var(--bg-2);border:0;border-radius:var(--radius-pill)}
+.results .tag-chip:hover{background:var(--bg-3);color:var(--fg-0)}
+.results .tag-chip[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.results .quote-marks{margin:0}
+
+/* The replay of the run (share/replay.js), as on /r/, on the paper. */
+.results__replay .replay{margin:0;padding:var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-0)}
+.results__replay .replay__eyebrow{display:none}
+.results__replay .replay__head{justify-content:flex-start}
+.results__replay .replay__live{justify-content:flex-start}
+.results__replay .tt-stage{margin:var(--space-2) 0;padding:var(--space-2) 0;max-width:none}
+.results__replay .tt-stage .tt-text{filter:none}
+/* A typed text on the paper, and on /r/ (src/r.njk): the typing look,
+   no box, at a size that suits a card. */
+:is(.results__replay, #tt-shared) .tt-text--reader{max-width:none;margin:0;padding:0;border:0;font-family:var(--font-typing);font-size:var(--fs-400);line-height:1.6}
+.results__replay .live-stats{gap:var(--space-5);min-height:0}
+.results__replay .live-stats__metric{align-items:flex-start;padding-inline:0}
+.results__replay .live-stats__metric + .live-stats__metric::before{display:none}
+.results__replay .live-stats__value{font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fg-0);min-width:0;text-align:left}
+.results__replay .live-stats__label{margin-top:.2em;font-weight:var(--fw-medium);text-transform:none;letter-spacing:normal}
+.results__replay .replay__speed{min-width:var(--tap-target);min-height:var(--tap-target);border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans)}
+.results__replay .replay__speed[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.results__replay .replay__hint{color:var(--fg-2)}
+
+/* Every other action the card offers. */
+.results__more{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+/* 44 px tall (they were 36): the button itself is the target here, so
+   the small button's wider target is not needed. */
+.results__more-btn{min-height:var(--tap-target)}
+.results__more-btn::after{content:none}
+
+@media (prefers-reduced-motion: reduce){
+  .results__pr{animation:none}
+  #tt-results:not([hidden]){animation:results-in 160ms linear both}
+  #tt-results :is(.results__actions, .results__more){transition:none}
+  .results__btn,
+  .results__achievements > summary,
+  .results__details > summary,
+  .results__achievements > summary > .results__icon:last-child,
+  .results__details > summary > .results__icon:last-child{transition:none}
+}
+:root[data-motion="off"] .results__pr{animation:none}
+:root[data-motion="off"] #tt-results:not([hidden]){animation:results-in 160ms linear both}
+:root[data-motion="off"] #tt-results :is(.results__actions, .results__more){transition:none}
+:root[data-motion="off"] .results__btn,
+:root[data-motion="off"] .results__achievements > summary,
+:root[data-motion="off"] .results__details > summary,
+:root[data-motion="off"] .results__achievements > summary > .results__icon:last-child,
+:root[data-motion="off"] .results__details > summary > .results__icon:last-child{transition:none}
+
+/* ---- The board's card (plans/apple-sitewide.md, phase 3; 22 November
+   2026) ----
+   The practice page's card and its preview in Settings: one column,
+   centered. A short line says what the run was, with a new personal best
+   in it; the speed is very large with its unit beside it; three numbers
+   sit under it; the card's notes are quiet lines under them. Next test
+   and Share are the two main buttons, equal; Repeat, Practice my
+   mistakes, Next lesson and the like and More are a quiet row of words
+   under them; More about this run opens Details. The same on a phone,
+   in one column, every target 44 px. */
+.results--run{text-align:center}
+.results--run .results__intro{display:flex;flex-direction:column;align-items:center}
+.results--run .results__sub{margin-inline:auto}
+.results--run .results__head{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 0 var(--space-4)}
+.results--run .results__lead{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);
+}
+.results--run .results__lead > :is(.results__meta, .results__progress){margin:0}
+/* A new personal best, said once, in the line over the speed: words in
+   the ink, no pill and no picture. */
+.results--run .results__lead .results__pr{padding:0;background:transparent;color:var(--fg-0);border-radius:0;font-size:var(--fs-200)}
+/* The label has a line of its own, with what it beat under it, at every
+   width; both wrap rather than run past the card. */
+.results--run .results__lead--best{flex-direction:column;flex-wrap:nowrap;gap:.15rem;margin-bottom:var(--space-1)}
+.results--run .results__lead--best > *{max-width:100%;overflow-wrap:anywhere}
+.results--run .results__lead--best .results__pr{white-space:normal}
+/* A flex line, so the space between the number and its unit is not a
+   space of the number's size. The size follows the figure's length
+   (--len, util/results-layout.js), so a speed to two places in any
+   unit, "9,335.78 wph" included, fits a 320 px phone (release 257). */
+.results--run .results__title{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 .5rem;
+  margin:0;font-size:clamp(min(4rem, 144vw / var(--len, 6)), min(24vw, 12svh, 144vw / var(--len, 6)), 6.75rem);font-weight:var(--fw-bold);
+  line-height:1;letter-spacing:-.035em;
+}
+.results--run .results__title-unit{margin-left:0;font-size:max(var(--fs-400), .24em);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
+.results--run .results__side{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-content:center;
+  gap:var(--space-4) var(--space-6);margin:var(--space-3) 0 0;align-items:start;
+}
+.results--run .results__side .results__metric,
+.results--run .results__numbers .results__metric{flex-direction:column;align-items:center;gap:.2rem;min-width:5.5rem}
+.results--run .results__side .results__value{font-size:var(--fs-700)}
+.results--run .results__side :is(.results__today,.results__fixed){white-space:nowrap}
+.results--run .results__head > .results__meta{margin:var(--space-3) 0 0}
+.results--run .results__head > .results__meta + .results__meta{margin-top:var(--space-1)}
+/* The room for the one line that arrives after the card is drawn (the
+   rank, the crowd, the site's book): one line tall from the first paint,
+   so the card holds still when it comes. A longer line goes under
+   Compared with you instead (pages/practice-boot.js, addLate). */
+.results--run .results__late{position:relative;align-self:stretch;width:100%;margin:var(--space-3) 0 0;min-height:1lh;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-align:center}
+.results--run .results__late .results__meta{max-width:62ch;margin:0 auto;text-align:center}
+.results__late-probe{position:absolute;inset:0 0 auto 0;visibility:hidden}
+.results__late-probe .results__meta{margin:0}
+.results--run .results__numbers{justify-content:center}
+.results--run .results__pb{display:flex;justify-content:center}
+/* The card's notes: quiet lines under the numbers. */
+.results--run .results__note{max-width:62ch;margin-inline:auto;color:var(--fg-2)}
+/* Inside More about this run every row body starts at its left edge, as
+   the rows' titles do (December 8, 2026). */
+.results--run .results__section-body .results__note{max-width:none;margin-inline:0}
+/* The challenge or drill line sits centered under the earned tallies,
+   as every line on the card does (owner, December 12, 2026: "bad
+   formatting here too"); its width was capped with no margins, so it
+   hung to the left. */
+.results--run .results__challenge{display:flex;width:fit-content;max-width:100%;align-items:center;gap:.75rem;margin:var(--space-2) auto var(--space-4);padding:.6rem 1.1rem .6rem .65rem;border-radius:999px;text-align:left}
+.results--run .results__challenge--pass{background:color-mix(in oklab, var(--good) 14%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--good) 35%, transparent)}
+.results--run .results__challenge--fail{background:color-mix(in oklab, var(--bad) 12%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--bad) 32%, transparent)}
+.results__challenge-mark{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;color:#fff}
+.results__challenge--pass .results__challenge-mark{background:var(--good)}
+.results__challenge--fail .results__challenge-mark{background:var(--bad)}
+.results__challenge .results__challenge-mark .results__icon,.results__challenge-mark svg{width:1.1rem;height:1.1rem;color:#fff;stroke-width:3}
+.results__challenge-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.results__challenge-word{font-size:var(--fs-400);font-weight:var(--fw-bold);color:var(--fg-0);letter-spacing:-.01em}
+.results__challenge-name{font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.results--run .results__challenge{animation:gt-verdict-in var(--t-enter) var(--ease-spring) both}}
+:root[data-motion="off"] .results--run .results__challenge{animation:none}
+@keyframes gt-verdict-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (forced-colors:active){.results__challenge-mark{background:CanvasText;color:Canvas}}
+.results--run .results__break{justify-content:center}
+.results--run :is(.results__chart, .results__details-body, .results__letters){text-align:left}
+
+/* The actions: the two main buttons on the first line, equal; the rest
+   on the line under them, quiet words with no fill. The line between is
+   the row's ::before, ordered after the main two. */
+.results--run .results__actions{
+  position:relative;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:var(--space-2) var(--space-1);max-width:440px;margin:0 auto;
+}
+.results--run .results__actions::before{content:"";order:1;flex:0 0 100%;height:0}
+.results--run .results__actions > :is(.btn--primary, [data-main]){
+  order:0;flex:0 1 calc(50% - var(--space-1) / 2);min-height:48px;padding:.6rem 1rem;
+  font-size:var(--fs-400);font-weight:var(--fw-semibold);
+}
+.results--run .results__actions > :not(.btn--primary):not([data-main]){order:2}
+.results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+.results--run .results__more-toggle{
+  flex:0 0 auto;padding:.5rem .7rem;background:transparent;color:var(--fg-1);
+  font-size:var(--fs-200);font-weight:var(--fw-medium);
+}
+@media (hover:hover){
+  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]):hover,
+  .results--run .results__more-toggle:hover{background:var(--bg-2);color:var(--fg-0)}
+}
+.results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]) :is(.results__icon, .results__key),
+.results--run .results__more-toggle .results__icon{display:none}
+.results--run .results__more-wrap{margin-left:0}
+/* More about this run, and the new achievements: quiet words, centered;
+   opened, Details reads from the left under a hairline. */
+.results--run :is(.results__achievements, .results__details){margin:var(--space-1) 0 0;padding-top:0;border-top:0}
+.results--run :is(.results__achievements, .results__details) > summary{
+  justify-content:center;width:max-content;max-width:100%;margin:0 auto;padding:.5rem .75rem;
+  font-size:var(--fs-200);color:var(--fg-2);
+}
+.results--run :is(.results__achievements, .results__details) > summary:hover{color:var(--fg-0)}
+.results--run .results__details[open] > .results__details-body{margin-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+@media (max-width:639.98px){
+  .results--run .results__head{margin-bottom:var(--space-4)}
+  .results--run .results__lead{margin-bottom:var(--space-2)}
+  .results--run .results__title{font-size:clamp(min(3.25rem, 132vw / var(--len, 6)), min(22vw, 11svh, 132vw / var(--len, 6)), 5.5rem);line-height:1.05}
+  .results--run .results__side{width:100%;gap:var(--space-2);margin-top:var(--space-4)}
+  .results--run .results__side .results__metric{min-width:0}
+  .results--run .results__side .results__value{font-size:var(--fs-600)}
+  .results--run .results__side :is(.results__today,.results__fixed){white-space:normal}
+  .results--run .results__actions{max-width:none}
+  .results--run .results__actions > :is(.btn--primary, [data-main]){min-height:48px;padding:.5rem .6rem;white-space:nowrap}
+  /* Repeat, Practice my mistakes and More on one line at 360 px. */
+  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+  .results--run .results__more-toggle{padding:.5rem .45rem}
+  /* More's menu: as wide as the actions, over them. */
+  .results--run .results__more-wrap{position:static;display:block}
+}
+/* The smallest phones, 320 by 568 (release 213): Repeat, Practice my
+   mistakes and More stay on one line, in the smallest type; on a
+   screen under 600 px tall, below, the chart and the space around it
+   give a little more, so the card is one screen. */
+@media (max-width:359.98px){
+  .results--run .results__actions{gap:var(--space-2) 0}
+  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+  .results--run .results__more-toggle{padding:.5rem .35rem;font-size:var(--fs-100)}
+  /* A short word in a narrow face still leaves a 44 px target. */
+  .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+  .results--run .results__more-toggle{min-width:44px}
+}
+/* On a phone, Next test and Share are always on the screen (the owner,
+   23 November 2026: "On mobile devices next test and share should always
+   be visible on the screen without scrolling"): the actions hold to the
+   foot of the screen, over the tab bar where it shows, while the card
+   scrolls under them; where the card's own place comes, they sit in it. */
+@media (max-width:767.98px){
+  .results--run .results__actions{
+    position:sticky;bottom:0;z-index:2;
+    --edge:var(--space-5);
+    margin-inline:calc(-1 * var(--edge));padding:var(--space-2) var(--edge) calc(var(--space-2) + env(safe-area-inset-bottom));
+    background:var(--bg-1);
+    box-shadow:0 -1px 0 var(--rule-soft);
+  }
+}
+@media (max-width:767.98px) and (min-height:500px){
+  .results--run .results__actions{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom));padding-bottom:var(--space-2)}
+}
+@media (max-width:639.98px){
+  .results--run .results__actions{--edge:var(--space-3)}
+}
+/* The two main buttons keep their label to one line: a label longer
+   than its half of the row ends in an ellipsis rather than running out
+   of the button. */
+.results--run .results__actions > :is(.btn--primary, [data-main]){min-width:0;overflow:hidden}
+.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
+/* A ranked run's lines over the card are centered on the card's own
+   line, as every other line of it is. */
+.results--run .ranked-result{text-align:center;background:transparent;padding-inline:0}
+.results--run :is(.ranked-result__eyebrow, .ranked-result__verdict, .ranked-result__rating){margin-inline:auto}
+/* A duel's and a race's lines over the card too (pages/duel-run.js): the
+   score, the rounds, the friend row and its button, and the actions all
+   sit on the card's center line (the owner, 23 November 2026). */
+.results--run .ranked-result :is(.duel-series, .duel-details){text-align:center}
+.results--run .ranked-result .duel-series__rounds,.results--run .ranked-result .duel-details__list{display:inline-block;margin-inline:auto;padding-left:0;list-style-position:inside;text-align:center}
+.results--run .ranked-result__friend{justify-content:center;flex-wrap:wrap}
+.results--run .ranked-result__actions{justify-content:center}
+.results--run .ranked-result__earned{display:inline-flex;margin-inline:auto}
+.results--run .ranked-result__friend-note{text-align:center}
+/* The maker's run is sent (D1; pages/duel-run.js openShare): the duel's
+   link as text in a box that wraps, then Share and Copy link on one
+   line, each at least a tap target tall. */
+.duel-share{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0}
+.duel-share p{margin:0;max-width:100%}
+.duel-share__eyebrow{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.duel-share__until{color:var(--fg-1);line-height:1.5}
+.duel-share__link{box-sizing:border-box;width:100%;max-width:28rem;padding:.6rem .75rem;border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200);line-height:1.4;text-align:center;overflow-wrap:anywhere;word-break:break-all;user-select:all}
+.duel-share__actions{display:flex;flex-wrap:nowrap;justify-content:center;gap:var(--space-2);width:100%}
+.duel-share__actions .btn{flex:1 1 0;min-width:0;max-width:12rem;min-height:var(--tap-target);white-space:nowrap}
+.duel-share__status{min-height:1.5em;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
+/* Since release 186 the fullest card, a quote's Repeat on the day's first
+   card, fits 360 by 640 with More about this run in view
+   (check-results-card, K): the gaps closer, the words of why it set no
+   best a size smaller, and the speed at its 52 px least. */
+@media (max-width:639.98px) and (max-height:700px){
+  .results--run{padding-top:var(--space-2)}
+  .results--run .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-2)}
+  .results--run .results__intro .results__sub{font-size:var(--fs-150);line-height:1.4}
+  .results--run .results__head{margin-bottom:var(--space-1)}
+  .results--run .results__lead{margin-bottom:var(--space-1)}
+  .results--run .results__title{font-size:clamp(min(3.25rem, 132vw / var(--len, 6)), min(22vw, 8svh, 132vw / var(--len, 6)), 5.5rem)}
+  .results--run .results__side{margin-top:var(--space-2)}
+  .results--run .results__side .results__value{font-size:var(--fs-500)}
+  .results--run :is(.results__achievements, .results__details){margin-top:0}
+  .results--run .results__assembly{margin-top:var(--space-1)}
+  .results--run #tt-quote-best{margin-bottom:var(--space-1)}
+  .results--run .results__note{margin-bottom:var(--space-2)}
+  .results--run .results__actions{row-gap:6px}
+}
+/* Under 600 px tall (320 by 568, release 213): a little less again. */
+@media (max-width:639.98px) and (max-height:600px){
+  .results--run .results__side{margin-top:var(--space-1)}
+}
+
+/* Who typed it, and what the run earned (release 201; the owner's
+   approval of 28 November 2026). The person is the card's first line,
+   centered, on one line: picture, codename, rank, flag; the codename
+   takes the ellipsis when the line is too long. */
+/* The coin line, under the three numbers: the coin, "+50" and why. The
+   line is a pill in the quiet panel color; the coin turns on its
+   vertical axis (fx/coin-line.js), so the line gives it perspective. */
+/* An amount of coins in a sentence: the drawing, then the number. */
+
+/* Letter practice: what unlocked, the strip of letters, and a table of
+   each unlocked letter (practice-boot.js, lettersCardHtml). */
+.results__letters{margin:0 0 var(--space-3);padding:.65rem .8rem;background:var(--bg-1);border-radius:var(--radius-sm)}
+.results__letters-title{margin:0 0 .25rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.results__letters .results__note{margin-bottom:.5rem}
+.letter-strip--card{font-size:var(--fs-300)}
+.letter-strip--card .letter-strip__key{padding:.15rem .3rem;border:1px solid var(--rule-soft);border-radius:var(--radius-sm)}
+.letter-strip--card .letter-strip__key--focus{border-color:var(--accent)}
+.results__letters-more{margin-top:.5rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.results__letters-more > summary{cursor:pointer;color:var(--fg-2)}
+.letters-table{width:100%;max-width:28rem;margin:.4rem 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.letters-table th,.letters-table td{padding:.2rem .5rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-weight:normal}
+.letters-table thead th{color:var(--fg-2)}
+.letters-table tbody th{font-family:var(--font-typing);color:var(--fg-0)}
+.letters-table .r{text-align:right}
+.letters-table__focus th{color:var(--accent)}
+.letters-table__tag{font-family:var(--font-sans);font-size:max(.85em, var(--fs-100));color:var(--fg-2)}
+.results__letters-hint{margin:.25rem 0 0;color:var(--fg-2)}
+
+/* Break reminders (release 40; pages/break-screen.js). The row is one
+   note of the card with its button; the stretch screen takes the card's
+   place between runs. Its drawings are pictures in the theme's ink
+   (currentColor), never colored. */
+.results__break{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.results__break-open{min-height:44px}
+.break-screen{display:flex;flex-direction:column;gap:var(--space-4);outline:none}
+.break-screen__title{margin:0;font-family:var(--font-display);font-size:var(--fs-500);color:var(--fg-0)}
+.break-screen__list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
+.break-screen__item{display:flex;gap:var(--space-4);align-items:flex-start}
+.break-screen__picture{flex:none;width:64px;height:64px;color:var(--fg-0)}
+.break-screen__name{margin:0 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0)}
+.break-screen__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+.break-screen__done{align-self:flex-start;min-height:44px}
+/* The card's own parts while the stretch screen stands in its place:
+   several of them set their own display, which the hidden attribute
+   alone would not override. */
+#tt-results [data-break-hid]{display:none}
+/* What an account adds, once a week after a good run (release 106). */
+.account-invite{text-align:center;margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius)}
+.account-invite__head{display:flex;align-items:center;justify-content:center;gap:var(--space-1);margin:0 0 var(--space-1)}
+.account-invite__title{margin:0;font-size:var(--fs-400);color:var(--fg-0)}
+.account-invite__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.account-invite__actions .btn{min-height:44px}
+/* The personal best effect you wear (release 195; pages/practice-boot.js,
+   paintBestEffect): at the head's right side, behind its words, taking
+   no room. */
+.results__head{position:relative;isolation:isolate}
+.results__fx{will-change:transform;position:absolute;z-index:-1;inset-block-start:-1rem;inset-inline-end:0;width:min(240px,45%);pointer-events:none;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0)}
+.results__fx svg{width:100%;height:auto;overflow:visible}
+
+/* Letter practice's block (release 201; the owner's approval of 28
+   November 2026): one centered block like the rest of the card. Its
+   title, every letter of the alphabet in rows of equal length (the
+   column count comes from how many there are: --cols), and one short
+   line. The detail it used to hold is a row of More about this run. */
+
+/* Compared with you: this run against your recent runs of the same test.
+   A bar from the lowest to the highest of them, a tick at their average
+   and a dot where this run falls; the numbers at its ends and the
+   sentence above it say the same in words. */
+.results__compare + .results__compare{margin-top:var(--space-3)}
+.results__compare .results__note{margin:0 0 .35rem}
+.results__note--quiet{margin:var(--space-2) 0 0;color:var(--fg-2)}
+.results__range{display:flex;align-items:center;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-100,.75rem);line-height:1.3;color:var(--fg-2)}
+.results__range-end{flex:none;font-variant-numeric:tabular-nums}
+.results__range-bar{position:relative;flex:1 1 auto;min-width:0;height:20px}
+.results__range-bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--rule-soft)}
+.results__range-span{position:absolute;top:50%;height:6px;margin-top:-3px;left:calc(7px + (100% - 14px) * var(--from));width:calc((100% - 14px) * (var(--to) - var(--from)));min-width:2px;border-radius:3px;background:var(--bg-3, var(--bg-2))}
+.results__range-avg{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;left:calc(7px + (100% - 14px) * var(--at));background:var(--fg-2)}
+.results__range-now{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;left:calc(7px + (100% - 14px) * var(--at));border-radius:50%;background:var(--accent, var(--fg-0));box-shadow:0 0 0 2px var(--bg-1)}
+
+/* The duel sheet (social/duel-sheet.js, D1): the test it would be, and
+   the sentence a signed-out visitor reads. */
+.duel-sheet__test{margin:0 0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
+.duel-sheet__go{width:100%;min-height:var(--tap-target, 44px);margin-top:var(--space-1)}
+.duel-sheet__mark{min-width:18px;min-height:18px;color:var(--fg-0)}
+.duel-sheet__needs{margin:0 0 var(--space-3);line-height:1.5;color:var(--fg-1)}
+
+/* The quiet row, one kind of button (the owner, December 10, 2026: "these
+   buttons are different sizes and different alignment and one uses an
+   icon and the rest don't"). Repeat, Duel, Practice my mistakes, More and
+   their like are the same button: words only, one size, no border, in
+   two equal columns that line up under Next test and Share. An odd one
+   out takes the whole line, centered. */
+:is(#tt-results, .results--run) .results__actions > :not(.btn--primary):not([data-main]){flex:1 1 calc(50% - var(--space-2));min-width:0;margin:0}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap-target);padding:.15rem 2px;border:0;border-radius:var(--radius);background:none;box-shadow:none;font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.2;color:var(--fg-0);text-align:center;white-space:normal;overflow-wrap:anywhere}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]) svg,
+:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle svg{display:none}
+@media (hover:hover){:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]):hover,:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle:hover{background:var(--bg-2)}}
+/* The Coaching section (release 408; plans/coach.md, section 4): each
+   item a name, one figure and one press, all on one line. From 640 px
+   the three share a row; under it the name and the figure stack at the
+   left and the button sits at the right. Nothing is cut: a name too long
+   for its line wraps. */
+.coaching{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.coaching__item{display:grid;grid-template-columns:13rem minmax(0,1fr) auto;gap:var(--space-2) var(--space-4);align-items:center;padding:var(--space-2) 0}
+.coaching__item + .coaching__item{border-top:1px solid var(--rule-soft)}
+.coaching__name{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);text-align:left}
+.coaching__fig{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);font-variant-numeric:tabular-nums;text-align:left;overflow-wrap:anywhere}
+.coaching__fig strong{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.coaching__go{min-height:44px;white-space:nowrap}
+@media (max-width:640px){.coaching__item{grid-template-columns:minmax(0,1fr) auto}.coaching__name{grid-column:1}.coaching__fig{grid-column:1;grid-row:2}.coaching__go{grid-column:2;grid-row:1 / span 2}}
+
+/* The quiet lines under the numbers, a little finer (owner, December 12,
+   2026: "fancier/prettier yet still subtle"): your best and usual as two
+   soft chips with their figures in bold, and the board's share in bold
+   beside a rising line. */
+.results__usual{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.results__chip{display:inline-flex;align-items:baseline;gap:.35em;padding:.2em .7em;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 6%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 8%, transparent)}
+.results__chip-k{color:var(--fg-2)}
+.results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.results--run .results__rank{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.results__rank-mark{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:color-mix(in oklab, var(--good) 16%, transparent);color:var(--good)}
+.results__rank-mark svg{width:.95rem;height:.95rem}
+.results__rank-fig{color:var(--fg-0);font-weight:var(--fw-bold)}
+
+/* Release 470s (the owner, December 12, 2026): the gain on a new best,
+   a lesson's verdict and the lines that name a best, each a little
+   finer. The gain's figure is bold after a small rising line in the
+   good color, and the old best is quieter. */
+.results__gain-mark{display:inline-block;vertical-align:-.12em;margin-right:.3em;color:var(--good)}
+.results__gain-mark svg{display:block;width:1em;height:1em}
+.results__gain-fig{font-weight:var(--fw-bold);color:var(--fg-0)}
+.results__gain-old{color:var(--fg-2)}
+/* A lesson short of its rule: the badge's shape on a plain ground, with
+   a target, never the red of a missed challenge. */
+.results--run .results__challenge--aim{background:color-mix(in oklab, var(--fg-0) 5%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 12%, transparent)}
+.results__challenge--aim .results__challenge-mark{background:color-mix(in oklab, var(--fg-0) 12%, transparent);color:var(--fg-1)}
+.results__challenge--aim .results__challenge-mark svg{color:var(--fg-1);stroke-width:2}
+/* A lesson's badge holds sentences, so it is a rounded box, not a pill,
+   and its lines wrap. */
+.results--run #tt-lesson-advice.results__challenge{border-radius:var(--radius-lg, 1rem);padding-right:1rem}
+#tt-lesson-advice .results__challenge-word{font-size:var(--fs-300);overflow-wrap:anywhere}
+/* A best, named: the chip of the best and usual line, on soft gold when
+   the best is new. The chip may wrap; it is never cut. */
+.results__bestline{text-align:center}
+.results__chip--best{display:inline-block;max-width:100%;padding:.25em .85em;line-height:1.4;border-radius:.95em;text-wrap:balance}
+.results__chip--best.is-new{background:color-mix(in oklab, #c9a227 20%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, #c9a227 34%, transparent)}
+.results__chip--best .results__chip-v{white-space:nowrap}
+@media (forced-colors:active){.results__chip--best,.results__challenge--aim{forced-color-adjust:auto;outline:1px solid CanvasText}}
+/* A figure inside a sentence on the card, in bold. */
+.results__fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+/* Numbers and dates: the figure at the left in bold, its words at the
+   right, the two columns the same in every line. Both wrap. */
+.results__pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 .75rem;text-align:left}
+.results__pair-k{text-align:right;font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.results__pair-v{overflow-wrap:anywhere}
+
+/* ---- Results below (plans/race-and-replay-polish.md, S1) ----
+   With Move to the results off, one line at the foot of the window leads
+   to the card while it is out of view (util/results-pointer.js). It wraps
+   rather than cuts, and is a 44 px target. On a phone it sits above the
+   bottom tab bar (--pointer-lift, measured by the script). */
+.results-pointer{position:fixed;z-index:40;left:50%;bottom:calc(var(--pointer-lift, 0px) + var(--space-3) + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;min-height:44px;max-width:calc(100vw - 2 * var(--space-4));box-sizing:border-box;padding:.5rem 1.1rem;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);text-decoration:none;box-shadow:0 4px 16px color-mix(in oklab, #000 18%, transparent)}
+.results-pointer[hidden]{display:none}
+.results-pointer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

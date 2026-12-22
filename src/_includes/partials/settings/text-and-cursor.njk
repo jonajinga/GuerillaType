@@ -1,0 +1,152 @@
+{# ═══════════════════════════ Text and cursor ═══════════════════════════ #}
+{#- Rows of a name and a value (plans/quiet.md, decision 3), written
+    with the row macros (partials/settings/row.njk). It joins While you
+    type among the ten groups (S1). The font, the text's layout, how the
+    text looks and the rest of the cursor each sit one level down. Every
+    hint has left the page for the guide (partials/guide/settings.md,
+    Text and cursor). -#}
+{% import "partials/settings/row.njk" as row with context %}
+{#- A slider with the value now set beside its name and a button that
+    gives the choice back to the page (data-pref-auto; settings-boot.js). -#}
+{% macro slider(id, key, min, max, step, value) -%}
+      {% call row.custom(id, { row: "data-auto" }) %}
+        <output id="{{ id }}-out" class="field__out" for="{{ id }}"></output>
+        <input type="range" id="{{ id }}" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ value }}">
+        <button type="button" class="btn btn--small" data-pref-auto="{{ key }}">Automatic</button>
+      {% endcall %}
+{%- endmacro %}
+<section class="settings-section" id="text-and-cursor" aria-labelledby="text-and-cursor-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="text-and-cursor-title" tabindex="-1">{{ settingsCopy.title("text-and-cursor") | safe }}</h2>
+</header>
+
+  {#- A few words drawn with the practice page's own classes, so the
+      typing font, size, line width, cursor, whitespace mark and typo
+      display show here as they will there. settings-page.js keeps it
+      in step with the controls. Hidden from screen readers: it shows
+      nothing the controls do not already say. -#}
+  <div class="settings__group settings-group settings-preview-group" id="look-preview" data-contents-level="2">
+    <div class="settings-preview__head">
+      <h3 class="settings-group__title">{{ settingsCopy.title("look-preview") | safe }}</h3>
+      <button type="button" class="btn btn--small settings-preview__play" id="settings-preview-play">{% inlineSvg "play" %}Play</button>
+    </div>
+    <div class="settings-preview" id="settings-preview" aria-hidden="true">
+      <div class="settings-preview__text" id="settings-preview-text" data-typos="below"></div>
+    </div>
+  </div>
+
+  {{ row.group("typing-text") }}
+    {{ row.opens("font-open", { label: "Typing font", value: "typing-font-now", sub: "font-page" }) }}
+    {{ slider("pref-fontSize", "fontSize", 1.2, 3.2, 0.1, 1.8) }}
+    {{ slider("pref-maxLineWidth", "maxLineWidth", 40, 120, 5, 120) }}
+    {{ row.opens("text-layout-open", { label: "Text layout", sub: "text-layout-page" }) }}
+    {{ row.opens("text-look-open", { label: "How the text looks", sub: "text-look-page" }) }}
+  {{ row.endgroup("typing-text") }}
+
+  {# The cursor (util/cursor-look.js; notes/cursor-options.md). The shape
+     is profile.settings.caret; the rest are preferences. The practice
+     page draws them from the first paint (tt:first-test c, x, xc), and
+     the preview above shows them as they change. #}
+  {{ row.group("cursor") }}
+    {{ row.select("set-caret") }}
+    {{ row.toggle("set-smooth-caret") }}
+    {{ row.opens("cursor-more-open", { label: "Advanced", sub: "cursor-more" }) }}
+  {{ row.endgroup("cursor") }}
+
+  {#- ───────── one level down ───────── -#}
+  {{ row.subpage("font-page", "Typing font") }}
+    {{ row.group("typing-font") }}
+      {#- A box that narrows the list as you type (settings-text-layout.js):
+          {{ typingFonts.length - 1 }} fonts is a long list to scroll. #}
+      <div class="settings__row glist__row settings__row--block" data-kind="custom">
+        <input type="search" class="font-find" id="font-find" placeholder="Find a font or a kind" autocomplete="off" spellcheck="false" aria-label="Find a font" aria-controls="pref-typingFont" aria-describedby="font-find-count">
+        <span class="font-find__count" id="font-find-count" role="status"></span>
+      </div>
+      {# Generated from assets/js/engine/typing-fonts.js via
+         src/_data/typingFonts.js, under the groups of
+         src/_data/typingFontGroups.js. The script tags tell a typist in
+         a Cyrillic, Greek or Vietnamese list which families will
+         draw their letters. #}
+      {% call row.select("pref-typingFont") %}
+          {% for g in typingFontGroups %}
+          <optgroup label="{{ g.label }}">
+          {% for f in typingFonts %}{% if f.group == g.id %}
+          <option value="{{ f.id }}" data-find="{{ g.label }}{% if f.proportional %} proportional{% else %} monospace{% endif %}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
+          {% endif %}{% endfor %}
+          </optgroup>
+          {% endfor %}
+          <optgroup label="Your own">
+          <option value="file" data-find="your own file upload">{{ settingsCopy.choice("pref-typingFont", "file") | safe }}</option>
+          </optgroup>
+      {% endcall %}
+      {#- Your font file (own-font.js): kept in this browser, like your
+          background picture. #}
+      <div class="settings__row glist__row settings__row--block" data-kind="custom" id="own-font">
+        <span class="glist__label">Your font file</span>
+        <div class="own-font">
+          <div class="own-picture__actions">
+            <button type="button" class="btn btn--small" id="own-font-choose">Choose a font file</button>
+            <button type="button" class="btn btn--small" id="own-font-delete" hidden>Delete your font file</button>
+            <input type="file" id="own-font-file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" hidden>
+          </div>
+          <p class="own-font__status" id="own-font-status" role="status"></p>
+        </div>
+      </div>
+      {{ row.text("pref-typingFontLocal", { maxlength: 60, placeholder: "A font name", attrs: 'spellcheck="false"' }) }}
+    {{ row.endgroup("typing-font") }}
+  {{ row.endsubpage() }}
+
+  {# Text layout (look.js applyTextLayout; the owner's request of 9
+     November 2026): the text you type and the text you read in the
+     reader. Each is the page's own value until chosen. #}
+  {{ row.subpage("text-layout-page", "Text layout") }}
+    {{ row.group("text-layout", { row: 'data-keywords="typography justify justified indent indentation line height leading paragraph spacing letter spacing tracking"' }) }}
+      {{ row.toggle("pref-textJustify") }}
+      {{ row.select("pref-textIndent", { selected: "0" }) }}
+      {{ slider("pref-lineHeight", "lineHeight", 1.2, 2.4, 0.05, 1.55) }}
+      {{ slider("pref-paraGap", "paraGap", 0, 3, 0.25, 1) }}
+      {{ slider("pref-letterSpacing", "letterSpacing", -0.05, 0.25, 0.01, 0) }}
+    {{ row.endgroup("text-layout") }}
+  {{ row.endsubpage() }}
+
+  {# How the text looks (plans/options.md, section 1, group 3). Tokens
+     on the stage (util/text-look.js) that typing-surface.css reads; the
+     preview above shows them too. #}
+  {{ row.subpage("text-look-page", "How the text looks") }}
+    {{ row.group("text-look") }}
+      {{ row.toggle("pref-smoothLines") }}
+      {{ row.select("pref-highlightWord", { selected: "off" }) }}
+      {{ row.toggle("pref-flipColors") }}
+      {{ row.toggle("pref-colorfulWords") }}
+      {{ row.select("pref-typedEffect", { selected: "off" }) }}
+      {# engine/word-effects.js: what a word does once the space after it
+         is typed. Opacity and color only on the word; the moving effects
+         play on a copy over it. #}
+      {{ row.select("pref-wordEffect", { selected: "keep" }) }}
+      {# Play on: the effect on each word as it is finished, or on each
+         right letter as it is typed (24 November 2026). #}
+      {{ row.select("pref-wordEffectOn", { selected: "word" }) }}
+      {{ row.toggle("pref-showAllLines") }}
+      {{ row.select("pref-whitespaceMark", { selected: "none" }) }}
+    {{ row.endgroup("text-look") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("cursor-more", "Cursor") }}
+    {{ row.group("cursor-advanced") }}
+      {{ row.select("pref-cursorColor", { selected: "accent" }) }}
+      {% call row.custom("pref-cursorColorCustom", { row: 'id="pref-cursorColorCustom-row" hidden' }) %}
+        <span class="cursor-contrast" id="pref-cursorColorCustom-check" role="status"></span>
+        <input type="color" id="pref-cursorColorCustom" value="#e8590c" aria-describedby="pref-cursorColorCustom-check">
+      {% endcall %}
+      {{ row.select("pref-cursorBlink", { selected: "normal" }) }}
+      {{ row.select("pref-caretSmoothSpeed") }}
+      {{ row.select("pref-cursorThickness", { selected: "shape" }) }}
+      {{ row.select("pref-cursorHeight", { selected: "text" }) }}
+      {{ row.toggle("pref-cursorLetter") }}
+      {{ row.toggle("pref-cursorShowsErrors") }}
+      {{ row.toggle("pref-cursorTrail") }}
+      {{ row.range("pref-tapeMargin", { min: 10, max: 90, step: 5, value: 30, out: true }) }}
+      {{ row.select("pref-tapeBy", { selected: "letter" }) }}
+    {{ row.endgroup("cursor-advanced") }}
+  {{ row.endsubpage() }}
+</section>

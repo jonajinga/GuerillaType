@@ -1,0 +1,132 @@
+{# One set of list controls for every list page (the owner's request of
+   8 November 2026): /challenges/, /drills/, /lessons/, /wordlists/,
+   /quotes/, /poetry/, /idioms/, /parables/ and /stories/. A search, the
+   page's filters, a sort, a count worked out from the rows, and the way
+   to clear them. util/list-controls.js runs them; lib/mode-lists.js and
+   each page say what the filters and sorts are.
+
+   One line on top (plans/quiet.md, section 7, answer 4): the search,
+   Filters, and Random as an icon button. Filters opens the shared sheet
+   (components/sheet.css) at every width, which holds the sort, the
+   filters and whatever the page passes as `caller` (a footnote, Clear
+   all marks). A quiet count sits above the rows, with Clear filters
+   while a search or a filter is on. Every control
+   is 44 px tall at least. Without JavaScript the controls are hidden
+   and the list is the whole list.
+
+   `lc`: { key, one, many, search, placeholder, filters, sorts, total,
+   countId, countText, random: { id, label, tip }, page, summaryLink:
+   { id, href, label } } (filters and sorts as lib/mode-lists.js makes
+   them; summaryLink is a link beside the count that the page shows). #}
+{# The top of a list page (plans/quiet.md, decision 3; the page title
+   block, components/page-title.css): the title at the left edge of the
+   list's column and, where the guide has a section for the collection,
+   an information button that opens it. Fuller explanation lives there,
+   not above the list. `caller`, when given, is one short line under
+   the title.
+     {{ lc.head("Quotes", "quotes", "the quotes") }} #}
+{% macro head(title, guide, about, id, back, backHref) %}
+<header class="page-title ap-title lc-head">
+  {%- if back %}
+  <a class="page-title__back" href="{{ backHref }}">{% inlineSvg "chevron-left" %}<span>{{ back }}</span></a>
+  {%- endif %}
+  <h1 class="page-title__heading"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h1>
+  {%- if guide %}
+  <div class="page-title__actions"><a class="info-btn" href="{{ guide | guideHref }}" aria-label="About {{ about }}" data-tip="About {{ about }}">{% inlineSvg "info" %}</a></div>
+  {%- endif %}
+  {{- caller() if caller }}
+</header>
+{% endmacro %}
+
+{% macro bar(lc) %}
+<div class="lc" id="lc-{{ lc.key }}" data-lc="{{ lc.key }}" data-lc-one="{{ lc.one }}" data-lc-many="{{ lc.many }}"{% if lc.page %} data-lc-page="{{ lc.page }}"{% endif %}>
+  <noscript><style>.lc-bar,.lc-summary [data-lc-clear]{display:none !important}</style></noscript>
+  <div class="lib-tools lc-bar">
+    <div class="lib-tools__row lc-bar__row">
+      <label class="lib-search">
+        {% inlineSvg "search" %}
+        <span class="visually-hidden">{{ lc.search }}</span>
+        <input type="search" name="q" data-lc-q{% if lc.searchId %} id="{{ lc.searchId }}"{% endif %} placeholder="{{ lc.placeholder }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      </label>
+      <button type="button" class="btn lc-bar__open" data-lc-open aria-haspopup="dialog" aria-controls="lc-{{ lc.key }}-sheet">{% inlineSvg "sliders-horizontal" %}<span>{{ "Filters" if lc.filters.length else "Sort" }}</span><span class="lc-bar__badge" data-lc-badge hidden></span></button>
+      {%- if lc.random %}
+      <button type="button" class="btn lc-bar__random" id="{{ lc.random.id }}" aria-label="{{ lc.random.label }}" data-tip="{{ lc.random.tip }}">{% inlineSvg "shuffle" %}</button>
+      {%- endif %}
+    </div>
+  </div>
+  {#- Sort, the filters and anything else the page keeps one level down
+      (`caller`), in the shared sheet at every width. #}
+  <dialog class="sheet lc-sheet" id="lc-{{ lc.key }}-sheet" aria-labelledby="lc-{{ lc.key }}-sheet-title" data-lc-sheet>
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="lc-{{ lc.key }}-sheet-title" tabindex="-1">{{ "Filters" if lc.filters.length else "Sort" }}</h2>
+      <button type="button" class="sheet__close" aria-label="Close" data-lc-close>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body lc-sheet__body" data-lc-sheet-body>
+      <label class="lc-field lc-field--sort" data-lc-sort-field>
+        <span class="lc-field__label">Sort</span>
+        <select class="lib-select" data-lc-sort>
+          {%- for s in lc.sorts %}<option value="{{ s[0] }}" data-dir="{{ s[2] }}">{{ s[1] }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="lc-fields" data-lc-fields{% if not lc.filters.length %} hidden{% endif %}>
+        {%- for f in lc.filters %}
+        <label class="lc-field">
+          <span class="lc-field__label">{{ f.label }}</span>
+          <select class="lib-select" data-lc-filter="{{ f.key }}">
+            <option value="">{{ f.all }}</option>
+            {%- for o in f.options %}<option value="{{ o[0] }}">{{ o[1] }}</option>{% endfor %}
+          </select>
+        </label>
+        {%- endfor %}
+      </div>
+      {%- if caller %}
+      <div class="lc-sheet__more">{{ caller() }}</div>
+      {%- endif %}
+      {#- Pin this list (release 43): the list with these filters and
+          this sort, under You, then Pinned; never the search, which is
+          words you typed (engine/pins.js). Shown by pin-here.js. -#}
+      <button type="button" class="btn lc-pin pin-btn" data-pin-here data-pin-name="main h1" data-pin-also="[data-lc-filter]" aria-pressed="false" hidden>{% inlineSvg "pin" %}<span>Pin this list</span></button>
+    </div>
+    <div class="lc-sheet__foot">
+      <button type="button" class="btn" data-lc-clear>Clear filters</button>
+      <button type="button" class="btn btn--primary" data-lc-close data-lc-show>Show {{ lc.total | num }} {{ lc.many }}</button>
+    </div>
+  </dialog>
+  {#- The count, and a way to clear while a search or a filter is on. #}
+  <div class="lib-summary lc-summary" data-lc-summary>
+    <p class="lib-summary__count" id="{{ lc.countId or ('lc-' + lc.key + '-count') }}" data-lc-count>{{ lc.countText or ((lc.total | num) + " " + lc.many) }}</p>
+    <button type="button" class="lib-summary__link" data-lc-clear hidden>Clear filters</button>
+    {%- if lc.summaryLink %}
+    <a class="lib-summary__link" id="{{ lc.summaryLink.id }}" href="{{ lc.summaryLink.href }}" hidden>{{ lc.summaryLink.label }}</a>
+    {%- endif %}
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-lc-live></p>
+</div>
+{#- Its Pin is wired by main.js, which loads pin-here.js when a page has
+    one: a macro imported without context has no cssVersion, and a
+    script without its build's version outlives a deploy (check-upgrade E). -#}
+{% endmacro %}
+
+{# Right at the start of the box that holds the list. When the address or
+   this browser holds a search or a filter for this page, the list waits,
+   hidden, for the script to apply it, so it never shows whole and then
+   jumps. The box keeps a screen's height meanwhile, so nothing below
+   moves into view. If the script never comes, the list shows after four
+   seconds. #}
+{% macro wait(lc) %}
+<script>(function(s){try{var h=s.parentNode,k=/[?&](q|sort{% for f in lc.filters %}|{{ f.key }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:{{ lc.key }}")){h.setAttribute("data-lc-wait","");setTimeout(function(){h.removeAttribute("data-lc-wait")},4000)}}catch(e){}})(document.currentScript)</script>
+{% endmacro %}
+
+{# At the end of the box that holds the list: the flat list a sort other
+   than the page's own order fills, Show more, and the empty state. #}
+{% macro tail(lc, flat) %}
+{% if flat %}<ul class="lib-list lc-flat{% if lc.flatClass %} {{ lc.flatClass }}{% endif %}" data-lc-flat hidden></ul>{% endif %}
+<p class="lc-more" hidden><button type="button" class="btn" data-lc-more>Show more</button></p>
+{#- The empty state (apple.empty's part, the board's B5): one line, one
+    action. -#}
+<div class="ap-empty ap-empty--in lib-empty lc-empty" data-lc-empty hidden>
+  <p class="ap-empty__line" data-lc-empty-text>No {{ lc.many }} match.</p>
+  <button type="button" class="btn btn--primary btn--big" data-lc-clear>Clear filters</button>
+</div>
+{% endmacro %}

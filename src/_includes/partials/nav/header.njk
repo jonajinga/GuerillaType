@@ -1,0 +1,186 @@
+{#- The header (plans/navigation.md, sections 5 and 6; plans/quiet.md,
+    decisions 5 and N6).
+
+    From 768 px: the mark and the name, the section buttons (Practice,
+    then, with accounts, Compete, Library, Play and Learn: release 125,
+    in the owner's order since release 188; plain words since the Apple
+    way of 22 November 2026, with no arrow and no underline, the current
+    one in the full ink and semibold), then your picture at the right.
+    Each section button opens a panel of links on a click (the
+    disclosure pattern: a button that shows a list of links, not an
+    ARIA menu); with a mouse a section's opens when the pointer rests on
+    it, as Apple's do (the owner, 22 November 2026; nav.js).
+
+    Below 768 px: the mark and the name, and your picture at the right;
+    the sections are the bottom bar's tabs. On the pages with a typing
+    test, the test's controls take the middle of the row and the name
+    gives way to them.
+
+    Your picture opens your menu at every width (release 200, the
+    owner's design of November 28, 2026), with Settings and Sound, and
+    what is yours (partials/nav/picture-menu.njk). The Settings gear,
+    Sign in and the phone's Menu button left the header with it. From
+    768 px Search has a button of its own beside it again (release 371,
+    approved December 9, 2026 with every menu decision open); below, it
+    is the first thing in the menu.
+
+    The header never scrolls away, during a run or otherwise: letting it
+    go moved the page when a run began. From 768 px, on a page with a
+    typing test, it fades while a run goes, by opacity alone, so nothing
+    moves, and comes back on a mouse move, a focus or the run's end
+    (release 80; components/test-bar.css).
+
+    Every list comes from src/_data/navigation.js. The section a page
+    belongs to is worked out from its path here and corrected in the
+    browser for the practice addresses whose query decides
+    (assets/js/nav-current.js). -#}
+{%- set here = navigation.sectionOf(page.url) -%}
+{#- A section's panel. Since the owner's decision of 22 November 2026
+    ("navigation the Apple way", the design board in plans/boards.md),
+    a section of the header's row opens a panel as wide as the window,
+    under the header: first its main places in large type under a small
+    title (page.panel.lead), with one small link under them, then its
+    other groups side by side as columns, each title over its links in
+    small type. Plain text links: no boxes, no icons, no chevrons, a
+    change of color on hover. Every link is in view, one press to any
+    page. The order in the page is the order seen, so Tab and the arrow
+    keys go from the large places to the groups (nav.js). A group's
+    filled button of release 125 (Start typing, Next lesson) is the
+    first of the large places now.
+
+    You is not a section of this row: your picture, at the right, opens
+    a menu of its own (release 200, partials/nav/picture-menu.njk). -#}
+{%- import "partials/nav/menu-contents.njk" as mc with context -%}
+{%- macro panelRow(i, url, kind) -%}
+                  <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
+                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}{% if kind == "last" %}{% inlineSvg "chevron-right" %}{% endif %}</a>
+                    {%- if i.note == "assembly" %}<span class="section-panel__note">{{ site.assemblyShort }}</span>{% endif %}
+                  </li>
+{%- endmacro -%}
+{%- macro sectionPanel(s, url) -%}
+          {%- set pn = s.page.panel -%}
+          {%- set lead = pn.lead -%}
+          <div class="section-panel section-panel--{{ pn.groups.length if pn.groups else 1 }}{% if pn.blocks %} section-panel--cols{% endif %} section-panel--wide" id="section-panel-{{ s.id }}" data-section-panel hidden>
+            <div class="section-panel__inner">
+            {#- Release 188 (the owner, November 28, 2026: quieter menus): a
+                section of the row shows its two large places, a short list
+                of rows, and a last row to its page, which lists every link.
+                No titles, so each list is named by the section. -#}
+            {%- if pn.blocks %}
+            {#- The menus' contents (the owner, December 10, 2026): one
+                first step or quick choices, three small groups with an
+                icon to a row, and a last row to the rest
+                (partials/nav/menu-contents.njk, shared with the
+                section's page). -#}
+{{ mc.contents(s, "panel", url) }}
+            {%- else %}
+            {%- if lead %}
+            <div class="section-panel__lead">
+              <p class="section-panel__label" id="section-group-{{ s.id }}-{{ lead.id }}">{{ lead.label }}</p>
+              <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ lead.id }}">
+                {%- for i in lead.items %}
+{{ panelRow(i, url, "big") }}
+                {%- endfor %}
+                {%- if lead.under %}
+{{ panelRow(lead.under, url, "under") }}
+                {%- endif %}
+              </ul>
+            </div>
+            {%- endif %}
+            <div class="section-panel__groups">
+              {%- for g in pn.groups %}
+              <div class="section-panel__group">
+                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
+                <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
+                  {%- for i in g.items %}
+{{ panelRow(i, url, "small") }}
+                  {%- endfor %}
+                </ul>
+              </div>
+              {%- endfor %}
+            </div>
+            {%- endif %}
+            </div>
+          </div>
+{%- endmacro -%}
+<header class="site-header" id="site-header">
+  {#- data-test-page: as on the slot below, and here too, since the mark
+      and the name are drawn before the parser reaches the slot. -#}
+  <div class="site-header__inner"{% if page.url == "/" or page.url == "/practice/" %} data-test-page{% endif %}>
+    <a class="site-brand" href="/" aria-label="{{ site.title }} home">
+      <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="" width="32" height="32" loading="eager" decoding="async" data-brand-mark>
+      {# The light mark on a dark theme from the first frame. The head
+         holds this script until the theme's stylesheet has loaded, so
+         color-scheme is already the theme's. main.js keeps it in step
+         when the theme changes later (syncBrandMarkTheme). #}
+      <script>try{if(getComputedStyle(document.documentElement).colorScheme==="dark")document.currentScript.previousElementSibling.src="/assets/img/brand-mark-96-light.png"}catch(e){}</script>
+      {#- The owner's line under the name, from 768 px only (the owner's
+          look-round of 15 November 2026): quiet, in the muted ink at the
+          smallest size the site allows, and as tall with the name as the
+          mark is, so the header keeps its height. The link's name is its
+          aria-label, so a screen reader hears the link as before. -#}
+      <span class="site-brand__words"><span class="site-brand__name">{{ site.title }}</span><span class="site-brand__line" aria-hidden="true">Power to the typists</span></span>
+    </a>
+
+    {#- On a phone the typing test's controls sit here, in the header's own
+        row (the owner's request of 1 November 2026: save the room a bar of
+        its own took). partials/practice/typing-shell.njk moves its test bar
+        in below 768 px and back out above it; on every other page the slot
+        is empty. The two pages with a test say so here, so the tools the
+        bar replaces are hidden from the first paint, not after the bar
+        moves in (practice-shift). -#}
+    <div class="site-header__slot" id="header-slot"{% if page.url == "/" or page.url == "/practice/" %} data-test-slot{% endif %}></div>
+
+    <nav class="section-nav" aria-label="Primary" data-section-nav>
+      <ul class="section-nav__list">
+        {%- for s in navigation.sections %}{% if not s.tool %}
+        <li class="section-nav__item" data-section="{{ s.id }}">
+          <button type="button" class="section-nav__button" id="section-button-{{ s.id }}"
+                  aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
+                  {% if here == s.id %}aria-current="true"{% endif %}>
+            <span class="section-nav__label" data-text="{{ s.label }}">{{ s.label }}</span>
+          </button>
+{{ sectionPanel(s, page.url) }}
+        </li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </nav>
+
+    {#- Your picture, the header's only tool at every width (release 200,
+        the owner's design of November 28, 2026, "Your picture opens what
+        is yours"). Search, Settings, Sound, Sign in and the phone's Menu
+        button are in the menu it opens (partials/nav/picture-menu.njk,
+        picture-menu.js). It shows your picture, or your handle's first
+        letter, drawn before the first paint (you-early.njk,
+        social/you-button.js), and a generic picture before there is one.
+        The inbox's dot is on it (social/notice-dot.js). -#}
+    <div class="site-header__tools">
+      {#- Search is the whole site's, not what is yours, so it has a
+          button of its own (release 371 from 768 px). Since the header
+          and bar of December 10, 2026 (the owner's choice: direction B
+          in A's look; plans/menu-overhaul.md, section 12) it shows at
+          every width: from 768 px as a field with its key, and on a
+          phone as a button where your picture stood, your picture being
+          the bar's last tab there. The menu's own Search shows only
+          where this one does not (a phone on its side, where there is
+          no bar). A press opens the site search (layouts/base.njk,
+          [data-search-open]), as "/" does. The word and the key are
+          drawn, and the button's name is its aria-label. -#}
+      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}<span class="header-search__label" aria-hidden="true">Search</span><kbd class="header-search__key" aria-hidden="true">/</kbd></button>
+      {#- Ask the guide (partials/help/button.njk), in the build with
+          accounts: in the header's row since December 10, 2026, where it
+          covers nothing; floating at the bottom right, it sat over words
+          and controls as a page scrolled. The row holds Search, the guide
+          and You, in that order, at every width that shows each. Only
+          while it is shown (site.help.on; the owner put it away on
+          December 15, 2026). -#}
+      {% if site.help.on %}{% include "partials/help/button.njk" %}{% endif %}
+      <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
+              {% if here == "you" %}aria-current="true"{% endif %}>
+        <span class="you-icon" data-you-icon>{% if site.accounts.enabled %}<span class="header-signin__in">{% inlineSvg "circle-user" %}</span><span class="header-signin__on">{% inlineSvg "user-check" %}</span>{% else %}{% inlineSvg "circle-user" %}{% endif %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
+        {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}
+      </button>
+    </div>
+  </div>
+</header>

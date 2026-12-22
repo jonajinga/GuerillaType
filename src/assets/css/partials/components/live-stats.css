@@ -1,0 +1,110 @@
+.live-stats{
+  display:flex;justify-content:center;align-items:flex-end;gap:var(--space-6);
+  font-family:var(--font-sans);color:var(--fg-2);min-height:3.4em;
+}
+.live-stats__metric{
+  display:flex;flex-direction:column;align-items:center;line-height:1;
+  position:relative;padding-inline:var(--space-2);
+}
+.live-stats__metric + .live-stats__metric::before{
+  content:"";position:absolute;left:calc(-1 * var(--space-3));top:.4em;bottom:.4em;width:1px;background:var(--rule);
+}
+.live-stats__value{
+  font-size:var(--fs-700);color:var(--accent);font-variant-numeric:tabular-nums;
+  font-family:var(--font-display);font-weight:500;letter-spacing:-.02em;
+  font-feature-settings:"tnum";
+  /* tabular-nums equalizes DIGIT widths but not digit COUNT, so a wpm
+     climbing 9 -> 10 -> 100 still changes this box's width and nudges
+     its neighbours in the centred flex row. Reserve the widest realistic
+     reading ("100%") so the row is pinned for the whole test. */
+  min-width:4ch;
+  display:block;
+  text-align:center;
+}
+.live-stats__label{
+  font-size:var(--fs-200);color:var(--fg-2);font-weight:600;
+  margin-top:.5em;font-family:var(--font-sans);white-space:nowrap;text-transform:none;letter-spacing:normal}
+
+@media (max-width:639.98px){
+  .live-stats{gap:var(--space-4)}
+  .live-stats__value{font-size:var(--fs-600)}
+  .live-stats__metric + .live-stats__metric::before{display:none}
+}
+
+/* M7a readouts. Each metric is hidden by an attribute the practice
+   page sets at boot from the profile, so the row never changes shape
+   mid-run.
+   The burst metric is off by default, so it is hidden UNLESS the
+   attribute says "true". Hiding it only on "false" showed it from
+   first paint until practice-boot.js ran (a dynamic import from
+   main.js, so always after first paint) and then pulled the row in:
+   a layout shift on every load, for everyone who never asked for it.
+   !important so no layout rule for the row can bring one back. */
+/* Speed and accuracy are off unless turned on (decision 15 of 31
+   October 2026: while typing, only the timer or the words left), so
+   they too are hidden unless the attribute says "true". */
+.live-stats[data-show-wpm]:not([data-show-wpm="true"]) .live-stats__metric--wpm{display:none !important}
+.live-stats[data-show-acc]:not([data-show-acc="true"]) .live-stats__metric--acc{display:none !important}
+.live-stats:not([data-show-burst="true"]) .live-stats__metric--burst{display:none !important}
+body[data-timer-style="bar"] .live-stats__metric--time,
+body[data-timer-style="off"] .live-stats__metric--time{display:none !important}
+/* Flash the timer (Settings, 9 November 2026): during a run the time
+   and its bar hide, and show for a moment at each mark (practice-boot.js,
+   flashTheTimer). Hidden by visibility, so the line keeps its shape. */
+body[data-timer-flash="hide"] .live-stats__metric--time,
+body[data-timer-flash="hide"] .tt-progress{visibility:hidden !important}
+body[data-timer-style="text"] .tt-progress,
+body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
+.live-stats__metric:first-child::before{display:none}
+/* The recent average (Settings > Practice > Recent average): only when
+   chosen and when this mode has runs to average, decided before the
+   run starts, while the row is still hidden. */
+.live-stats:not([data-show-avg="true"]) .live-stats__metric--avg{display:none !important}
+
+/* Readout style (Settings > Practice; plans/options.md, section 1).
+   "text" is the row as it always was. Both other styles stay inside
+   the line above the text, whose height is fixed (test-bar.css), so a
+   style never moves the text.
+   bar: each number sits over a short bar. The time bar fills as the
+   test goes, the speed bar toward the best speed in this mode, and the
+   accuracy bar shows the percent (practice-boot.js sets --fill). One
+   transform per bar, so a frame's update touches no layout. */
+.live-stats__bar{display:none}
+.tt-live-row .live-stats[data-style="bar"]{align-items:center}
+.tt-live-row .live-stats[data-style="bar"] .live-stats__metric{flex-wrap:wrap;row-gap:.3rem;min-width:6rem}
+.tt-live-row .live-stats[data-style="bar"] .live-stats__value{font-size:var(--fs-300)}
+.tt-live-row .live-stats[data-style="bar"] .live-stats__bar{display:block;flex:0 0 100%;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
+.live-stats__bar-fill{display:block;width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--fill, 0))}
+/* corner: small numbers at the right end of the line, the top corner
+   of the text, beside the end button on a touch screen. In the row's
+   flow, like the other styles, so a row of them wraps rather than
+   running off the left of the screen. */
+.tt-live-row .live-stats[data-style="corner"]{justify-content:flex-end;column-gap:var(--space-3)}
+.tt-live-row .live-stats[data-style="corner"] .live-stats__value{font-size:var(--fs-200);color:var(--fg-1)}
+.tt-live-row .live-stats[data-style="corner"] .live-stats__label{font-size:.75rem}
+/* The script-coverage notice: a quiet line above the typing text,
+   occupying no space while hidden. It sits above the stage (see
+   practice/typing-shell.njk), not in the toolbar. */
+.tt-font-notice{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-3) auto 0;padding-inline:var(--space-3);max-width:680px}
+.tt-font-notice[hidden]{display:none}
+/* The timer and live numbers' color and strength (Settings > While you
+   type > Live numbers; util/number-look.js). The accent sets no color;
+   a strength is set only once the person has chosen one, 100 included,
+   which keeps it in place of the quiet half strength while typing
+   (pages/practice.css). Text and Faint color the numbers,
+   the readout bars and the timer bar; the small numbers of the corner
+   style, drawn in a text color because the accent can be hard to read
+   that small, take Text or Faint too. The strength fades the whole
+   row and the bar, and a high contrast mode shows them in full. */
+body[data-live-color="text"]{--live-ink:var(--fg-0)}
+body[data-live-color="faint"]{--live-ink:var(--fg-2)}
+body[data-live-color] #tt-live .live-stats__value{color:var(--live-ink)}
+body[data-live-color] :is(#tt-live .live-stats__bar-fill,.tt-progress__fill){background:var(--live-ink)}
+body[data-live-fade="100"]{--live-fade:1}
+body[data-live-fade="75"]{--live-fade:.75}
+body[data-live-fade="50"]{--live-fade:.5}
+body[data-live-fade="25"]{--live-fade:.25}
+body[data-live-fade] :is(#tt-live,.tt-progress){opacity:var(--live-fade,1)}
+@media (forced-colors:active){
+  body[data-live-fade] :is(#tt-live,.tt-progress){opacity:1}
+}

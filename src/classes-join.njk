@@ -1,0 +1,75 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Join a class",
+  description: "Join your teacher's class with its code. No account is needed, and you can leave at any time.",
+  pageSlug: "classes-join",
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/classes/join/" : false),
+  },
+}
+---
+{#- Join a class (release 75; plans/boards.md, "School features", S.3 A,
+    the board's third screen). No account: the code from the teacher,
+    what the teacher will see, then Join <the class's name>. Once joined,
+    this browser keeps a key for the open profile (social/class-place.js),
+    and the page shows the class, the pupil's name in it, the work set,
+    and Leave the class. Built only with accounts (the service is the
+    account service), and wired by pages/class-join-page.js; it is not an
+    account page, so nothing here asks anyone to sign in. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-you-page="classes-join">
+  {{ you.itemTitle("Join a class", "join-help", "How joining a class works", "classes") }}
+
+  <div class="glist" id="join-form-box">
+    <div class="glist__group">
+      <h2 class="glist__title"><label for="join-code">The code from your teacher</label></h2>
+      <form id="join-form" class="glist__rows" novalidate>
+        <div class="glist__row you-field">
+          <input type="text" id="join-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="QTR-4827" maxlength="12" required>
+          <button type="submit" class="btn btn--small" id="join-find">Find the class</button>
+        </div>
+      </form>
+      <div id="join-sees">
+        <p class="glist__footnote" id="join-sees-h">Your teacher sees:</p>
+        <ul class="sees-list" role="list" aria-labelledby="join-sees-h"><li>Lessons passed</li><li>Speed and accuracy</li><li>Minutes this week</li><li>Five weakest keys</li></ul>
+      </div>
+    </div>
+    <div class="glist__group" id="join-found" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="join-go"><span class="glist__label">Join</span></button>
+      </div>
+      <p class="glist__footnote">No account is needed. The site picks your name in the class, and you can leave at any time.</p>
+    </div>
+  </div>
+
+  <div class="glist" id="join-place" hidden>
+    <section class="glist__group" aria-labelledby="join-class-name">
+      <h2 class="glist__title" id="join-class-name"></h2>
+      <div class="glist__rows">
+        <div class="glist__row"><span class="glist__label">Your name in this class</span><span class="glist__value" id="join-me"></span></div>
+        <a class="glist__row" id="join-work" href="/practice/" hidden>
+          <span class="glist__label"><span id="join-work-what"></span><span class="glist__sub" id="join-work-state"></span></span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+      <p class="glist__footnote">Tell your teacher this name is you.</p>
+    </section>
+    <div class="glist__group">
+      <div class="glist__rows">
+        <button type="button" class="glist__row glist__row--danger" id="join-leave"><span class="glist__label">Leave the class</span></button>
+      </div>
+    </div>
+  </div>
+
+  <p class="glist__footnote" id="join-status" role="status" hidden></p>
+
+  {{ you.help("join-help", "How joining a class works", [
+    ["No account", "You need only the code. Your place in the class is kept with the profile you have open, and goes with it to your other devices when you are signed in."],
+    ["Your name", "The site picks it. Only you and your teacher see it."],
+    ["What your teacher sees", "Your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys, from this browser's profile. Nothing you type, and nobody else in the class."],
+    ["Work", "When your teacher sets work, it shows at the top of Practice until you have done it."],
+    ["Leaving", "You can leave at any time, and your numbers are deleted at once. If you clear this browser's data, ask your teacher to take your old name out."]
+  ], "", "classes") }}
+</div>

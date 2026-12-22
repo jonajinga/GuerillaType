@@ -1,0 +1,79 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Share my progress",
+  description: "A read-only link to a few of your stats, for a teacher, a parent, or a friend. It is off until you make it.",
+  pageSlug: "you-progress-link",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/progress-link/" : false),
+  },
+}
+---
+{#- A private progress link (release 73; plans/social.md, section 6, and
+    plans/boards.md, "Release 73, a private progress link"). Reached
+    from Share my progress, beside Print stats in Stats' list of reports;
+    no menu row. No account (73.2 A): the key that updates or withdraws
+    the link stays in this browser, one link for each profile (73.6 A).
+
+    Two states, as drawn: Make a link, with what they will see and how
+    long it lasts (30 days, 73.1 A); and Your link, with Copy link, the
+    day it ends, Update with my latest stats and Withdraw, which asks
+    once (73.5 A). Built only with accounts, since the link is kept by
+    the account service; wired by pages/progress-link-page.js. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-you-page="progress-link">
+  {{ you.title("Share my progress", "Stats", "/stats/", "progress-link-help", "How a progress link works", "progress-link") }}
+
+  <p class="you-notice" id="progress-status" role="status" hidden></p>
+
+  <div class="glist" id="progress-make">
+    <p class="glist__footnote">Make a link to show your stats to a teacher, a parent, or a friend. They can read it. They cannot change anything.</p>
+    <section class="glist__group" aria-labelledby="progress-see-h">
+      <h2 class="glist__title" id="progress-see-h">What they will see</h2>
+      <ul class="glist__rows">
+        <li class="glist__row"><span class="glist__label">Your weakest keys</span></li>
+        <li class="glist__row"><span class="glist__label">Your speed and accuracy</span></li>
+        <li class="glist__row"><span class="glist__label">Days you practiced</span></li>
+      </ul>
+      <p class="glist__footnote">They will not see anything you typed, your own texts, or your name.</p>
+    </section>
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li class="glist__row"><span class="glist__label">The link lasts</span><span class="glist__value">30 days</span></li>
+      </ul>
+    </div>
+    <div class="glist__group">
+      <button type="button" class="btn btn--primary btn--block" id="progress-make-btn" disabled>Make a link</button>
+    </div>
+  </div>
+
+  <div class="glist" id="progress-made" hidden>
+    <section class="glist__group" aria-labelledby="progress-link-h">
+      <h2 class="glist__title" id="progress-link-h">Your link</h2>
+      <ul class="glist__rows">
+        <li class="glist__row"><span class="glist__label progress-url" id="progress-url"></span></li>
+      </ul>
+    </section>
+    <div class="glist__group">
+      <button type="button" class="btn btn--primary btn--block" id="progress-copy">{% inlineSvg "copy" %}<span>Copy link</span></button>
+    </div>
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li class="glist__row"><span class="glist__label">Ends</span><span class="glist__value" id="progress-ends"></span></li>
+        <li><button type="button" class="glist__row" id="progress-update"><span class="glist__label">Update with my latest stats</span></button></li>
+        <li><button type="button" class="glist__row" id="progress-withdraw" aria-haspopup="dialog"><span class="glist__label">Withdraw</span></button></li>
+      </ul>
+      <p class="glist__footnote">Only people you give this link to can see it. It is never listed or searched. Withdraw works from this browser.</p>
+    </div>
+  </div>
+
+  {{ you.help("progress-link-help", "How a progress link works", [
+    ["What it shows", "Your five weakest keys, with the accuracy and speed of each; your speed and accuracy over your last 30 runs; and the days you practiced. Nothing you typed, none of your own texts, and not your name."],
+    ["Making it", "Make a link sends those numbers, and nothing else, to this site. Only someone with the link can open it."],
+    ["How long", "A link lasts 30 days. Update with my latest stats refreshes it and starts the 30 days again."],
+    ["Withdraw", "Withdraw deletes it at once. You can withdraw it from this browser, or from any device of your account if you made it signed in."],
+    ["One at a time", "Each profile has one link, which you can give to as many people as you like."]
+  ], none, "progress-link") }}
+</div>

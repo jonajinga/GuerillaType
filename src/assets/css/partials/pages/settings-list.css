@@ -1,0 +1,352 @@
+/* Settings as grouped lists (plans/quiet.md, phase 4: ten groups, a
+   sidebar and a detail on a computer). It rides in the "settings"
+   bundle after settings.css, so its rules win.
+
+   The row and the group are written by partials/settings/row.njk, whose
+   first comment shows the markup. They are the grouped list
+   (components/grouped-list.css) under the names scripts and gates
+   select: .settings__group is a .glist__group and .settings__row is a
+   .glist__row. This file undoes what settings.css gave the older row
+   and adds what is the page's own. */
+
+/* ---- A group: a title with its information button, the rows, a note ---- */
+.settings-group.glist__group{margin:0 0 var(--space-5);padding:0;background:none;border-radius:0}
+.settings-group__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:1.75rem;padding:0 2px 0 var(--space-4)}
+.settings-group__head .glist__title{margin:0;padding:0;font-size:var(--fs-200);line-height:1.4}
+.settings-group.glist__group > .glist__title{margin:0;font-size:var(--fs-200)}
+.settings-group__note a{color:inherit}
+
+/* ---- A row: the name at the left, the control at the right ---- */
+.settings__row.glist__row{
+  justify-content:flex-start;align-items:center;gap:var(--space-3);
+  padding:6px var(--space-3) 6px var(--space-4);border-top:0;
+}
+.settings__row.glist__row[hidden]{display:none}
+.settings__row.glist__row > .glist__label{flex:1 1 auto;min-width:0;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-regular);line-height:1.25;color:var(--fg-0)}
+.settings__row.glist__row > label.glist__label{cursor:pointer}
+/* A switch: the label around the checkbox reaches over the whole row. */
+.settings__row.glist__row > label.toggle{position:static;flex:none;margin-left:auto}
+.settings__row.glist__row > label.toggle input{left:auto;right:var(--space-3)}
+/* A row that opens the next level, or does something once: the button
+   or link is the name, and its target is the row. */
+.settings-open{
+  position:static;flex:1 1 auto;display:flex;align-items:center;min-width:0;min-height:0;margin:0;padding:0;
+  border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;
+}
+a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text-decoration:none}
+.settings-open:focus-visible{outline:none}
+.settings__row:has(> .settings-open:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.settings__row.glist__row > .glist__value{flex:0 1 auto;margin-left:auto;pointer-events:none}
+.settings__row.glist__row > .glist__chevron{margin-left:0;pointer-events:none}
+.settings__row.glist__row > .settings-open ~ .glist__chevron:nth-child(2){margin-left:auto}
+/* A list: the browser's own, drawn as the value at the right and the
+   site's chevron (components/forms.css), the value always in full. */
+.settings__row.glist__row > select{
+  flex:0 1 auto;width:auto;min-width:0;max-width:100%;min-height:var(--tap-target);margin:0 0 0 auto;
+  padding:0 .25rem 0 var(--space-2);border:0;border-radius:var(--radius-sm);
+  background-color:transparent;justify-content:flex-end;
+  color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-300);text-align:right;text-align-last:right;cursor:pointer;
+}
+.settings__row.glist__row > select:hover{color:var(--fg-0)}
+.settings__row.glist__row > input[type="number"],
+.settings__row.glist__row > input[type="text"]{
+  flex:0 1 auto;width:8rem;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto;padding:0 var(--space-2);
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-1);
+  font-family:var(--font-sans);font-size:var(--fs-300);text-align:right;
+}
+.settings__row.glist__row > input[type="text"]{width:12rem}
+.settings__row.glist__row > input[type="number"]:hover,
+.settings__row.glist__row > input[type="text"]:hover,
+.settings__row.glist__row > input[type="number"]:focus,
+.settings__row.glist__row > input[type="text"]:focus{background:var(--bg-2)}
+.settings__row.glist__row > input[type="range"]{flex:0 1 12rem;width:12rem;max-width:50%;min-height:var(--tap-target);margin:0 0 0 auto}
+.settings__row.glist__row > input[type="color"]{flex:none;width:var(--tap-target);height:var(--tap-target);min-height:var(--tap-target);margin:0 0 0 auto;padding:4px;border:0;background:none}
+.settings__row.glist__row > .btn,
+.settings__row.glist__row > .seg{flex:none;margin:0 0 0 auto}
+.settings__row.glist__row .field__out{margin-left:.4em;color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* What the caller of row.custom puts on a line of its own. */
+.settings__row--block.glist__row{flex-wrap:wrap}
+.settings__row--block.glist__row > .glist__label{flex:1 0 100%;padding-block:6px}
+.settings__row--block.glist__row > :not(.glist__label):not(.settings-reset){flex:1 1 100%;min-width:0;margin-left:0}
+
+/* Changed from its default: Reset beside it is the mark, which also
+   names the setting for a screen reader. No dot before the name (the
+   owner, December 9, 2026: it read as a stray bullet). */
+.settings__row.glist__row[data-changed]::before{content:none}
+.settings__row.glist__row[data-changed] > .glist__label,
+.settings__row.glist__row[data-changed] > .settings-open > .glist__label{padding-right:0}
+.settings__row.glist__row > .settings-reset{
+  position:relative;top:auto;right:auto;z-index:1;flex:none;order:9;height:30px;min-height:0;margin:0;padding:0 .75rem;
+  font-size:var(--fs-150);
+}
+.settings__row.glist__row > .settings-reset::after{content:"";position:absolute;inset:-7px 0}
+
+/* ---- One level down: a sub-page of a category ---- */
+.settings-sub__title{margin:var(--space-6) 0 var(--space-3);padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.settings-sub__title:focus{outline:none}
+
+/* A long name takes the row and its control drops under it, at the
+   right, as the board draws "Random theme after each run". */
+.settings__row.glist__row{flex-wrap:wrap}
+.settings__row.glist__row > select{min-width:4.75rem}
+.settings__row.glist__row > .glist__label{max-width:100%}
+/* A row with a list keeps the list at the right, on one line, whatever
+   the name's length: the name wraps beside it instead (the declutter,
+   December 9, 2026; Errors and Pace cursor style used to drop it under
+   the name). */
+/* The name never breaks inside a word (the owner, December 9, 2026:
+   "Layout" stood one letter to a line beside a long list): it is never
+   narrower than its longest word, and when even that and the list do
+   not fit on one line, the list and Reset drop under it, at the right. */
+.settings__row.glist__row:has(> select){flex-wrap:wrap}
+.settings__row.glist__row:has(> select) > select{flex:0 0 auto;max-width:100%}
+.settings__row.glist__row:has(> select) > .glist__label{flex:1 1 0;min-width:min-content;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.settings__row.glist__row:has(> select) > .settings-reset{margin-left:auto}
+.settings__row.glist__row:has(> select) > select + .settings-reset{margin-left:0}
+.settings__row.glist__row > .settings-match-note{flex:1 0 100%;margin:0 0 4px}
+/* A line a script fills (a credit, what a button did), inside the
+   list's surface under the row it belongs to. */
+.settings-note{margin:0;padding:2px var(--space-4) 8px;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
+.settings-note:empty,.settings-note[hidden]{display:none}
+.settings-note a{color:inherit}
+/* A row of buttons, or of a field and its button. */
+.settings__row.glist__row[data-kind="custom"]{gap:var(--space-2)}
+.settings__row.glist__row[data-kind="custom"] > .btn + .btn{margin-left:0}
+.settings__row.glist__row > input.sound-preview[type="text"]{flex:1 1 100%;width:auto;max-width:none;min-width:0;min-height:var(--tap-target);margin:0;padding-inline:0;text-align:left}
+.settings-url{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding-bottom:6px}
+.settings-url > input{flex:1 1 14rem;min-width:0;min-height:var(--tap-target);margin:0}
+.settings__row.glist__row .btn--small{--btn-small-h:34px}
+
+/* ════════ The pages: the list of groups, and a group's page ════════ */
+
+/* /settings/: the title, Find a setting, and the groups (release 128).
+   It is a menu page, and fits one phone screen, 390 by 844, in both
+   builds (plans/quiet.md, standard 11): a row is 44 px, Show only
+   changed sits beside the title, and the room under the list is small. */
+.settings-hub{max-width:42rem;margin-inline:auto}
+html[data-settings-forward] .settings-hub{visibility:hidden}
+.site-main:has(> .settings-hub){min-height:0;padding-bottom:var(--space-2)}
+.site-main:has(> .settings-hub) + .site-footer{margin-top:var(--space-3)}
+.settings-hub__head{margin-bottom:var(--space-2)}
+.settings-hub .settings-search{margin-bottom:var(--space-3)}
+.settings-search__box{position:relative}
+.settings-hub .settings-search .settings-search__input{width:100%;border:0;border-radius:var(--radius);background:var(--bg-1)}
+.settings-hub .settings-status:empty{display:none}
+.settings-hub .settings-status{margin:0 0 var(--space-3);padding:0 var(--space-4);color:var(--fg-2);font-size:var(--fs-200)}
+.settings-groups .glist,.settings-results.glist{gap:var(--space-2)}
+.settings-groups .glist{gap:var(--space-4)}
+.settings-groups .glist__row,.settings-results .glist__row{min-height:44px;padding-block:3px}
+.settings-results .glist__sub{margin-top:0;line-height:1.3}
+.settings-groups[hidden],.settings-results[hidden]{display:none}
+.settings-results .glist__label{min-width:0}
+/* The groups are one list, with the same line between every two rows
+   (the owner, November 22, 2026). A group's value sits at the right,
+   before the chevron, on one line: where it does not fit beside the
+   name, pages/settings-changed.js leaves it out rather than cut it. */
+.settings-groups .glist__label{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+.settings-groups .glist__value{flex:0 1 auto;max-width:none;min-width:0;text-overflow:clip}
+/* With Show only changed on, the line is between the rows that show:
+   none above the first of them. */
+.settings-groups .glist__rows > li > .glist__row::before{display:none}
+.settings-groups .glist__rows > li:not([hidden]) ~ li > .glist__row::before{display:block}
+.settings-groups .glist__value[hidden],.settings-groups .glist__rows > li[hidden],.settings-groups .glist__group[hidden]{display:none}
+/* Show only changed, remembered on: the groups wait until it is known
+   which have a change, so none shows and then goes. */
+html[data-settings-changed-wait] .settings-groups .glist__group:first-child{visibility:hidden}
+.settings-changed-none[hidden]{display:none}
+.settings-changed-none{margin:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4}
+/* Show only changed, at the right of the title: its name, then the switch,
+   one 44 px target. Under 360 px it takes a line of its own. */
+.settings-hub__head{align-items:center}
+.settings-changed{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.settings-changed .switch{min-height:0}
+@media (max-width:359.98px){
+  .settings-hub__head > .page-title__heading,.settings-hub__head > .page-title__actions{grid-column:1 / -1}
+  .settings-hub__head > .page-title__actions{justify-self:end}
+}
+
+/* A group's page: the way back, then its categories. */
+.settings-shell{display:block;min-width:0}
+.settings{max-width:42rem;margin-inline:auto}
+/* Show only changed, on: its row at the top, and every sub-page that
+   holds a changed setting in its category's place. */
+.settings-changed-bar{margin-bottom:var(--space-5)}
+.settings-changed-bar[hidden]{display:none}
+.settings-shell[data-ready][data-changed-only] [data-settings-sub]:not([data-settings-hidden]){display:block}
+
+/* A category: its heading is the group's title, or a second one under it. */
+.settings-section{margin-bottom:var(--space-6)}
+.settings-section__head{margin-bottom:var(--space-4);padding-inline:var(--space-4)}
+.settings-section__head h2{margin:0;font-family:var(--font-display);font-size:var(--fs-700);line-height:1.15;letter-spacing:-.015em}
+/* A category that shares another's page sits under it, smaller. */
+.settings-pane > .settings-section ~ .settings-section > .settings-section__head h2{font-size:var(--fs-500)}
+
+/* The back row: from a sub-page to its group, and from a group to the list. */
+.settings-back-row{min-height:0}
+.settings-back{
+  display:inline-flex;align-items:center;gap:2px;min-height:var(--tap-target);margin:0 0 var(--space-2) -7px;padding:0 var(--space-3) 0 0;
+  border:0;border-radius:var(--radius);background:none;color:var(--fg-1);text-decoration:none;
+  font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);cursor:pointer;
+}
+a.settings-back:visited{color:var(--fg-1)}
+.settings-back:hover{color:var(--fg-0)}
+.settings-back .icon{width:22px;height:22px}
+/* A group's page: the way back, then the group's name as the large
+   title (check-apple, T). The first category's own heading is the same
+   name, kept for a screen reader and as a link's landing place, so it
+   is hidden to the eye; while a sub-page is open its title is the
+   large one, and the group's steps aside. */
+.settings-group-head{row-gap:0;margin-bottom:var(--space-4)}
+.settings-group-head__title{padding-inline:var(--space-4)}
+/* The page's one i button (release 222), at the end of the title's line;
+   it steps aside with the title while a sub-page is open. */
+.settings-group-head__info{align-self:end;padding-inline-end:var(--space-2)}
+.settings-shell:has([data-sub-open]) .settings-group-head__info{display:none}
+/* Its window: the guide's words, then a line for each group, led by
+   the group's name. */
+.settings-about{margin:var(--space-3) 0 0;display:grid;gap:var(--space-3)}
+.settings-about__item dt{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.settings-about__item dd{margin:0}
+.settings-pane > .settings-section:first-child > .settings-section__head,
+.settings-shell:has([data-sub-open]) .settings-group-head__title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* With scripts on: a sub-page shows in its category's place when a row
+   opens it. */
+.settings-shell[data-ready] [data-settings-sub]:not([data-current]){display:none}
+.settings-shell[data-ready][data-pending] .settings-pane{display:none}
+.settings-shell[data-ready] .settings-pane[data-sub-open] > .settings-section:not([data-sub-holder]),
+.settings-shell[data-ready] .settings-section[data-sub-holder] > :not([data-settings-sub]){display:none}
+.settings-shell[data-ready] [data-settings-sub][data-current] > .settings-sub__title{margin-top:0;font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-semibold);line-height:1.15;letter-spacing:-.015em}
+
+/* In the dialog its own bar says Settings: the title is for a screen
+   reader, and Show only changed keeps its place at the right. */
+.gt-panel .settings-hub__head > .page-title__heading{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.gt-panel .settings-hub__head > .page-title__actions{grid-column:1 / -1;justify-self:end}
+
+/* ════════ The pickers and editors one level down ════════ */
+
+/* The picker is the page, so its grid needs no box of its own to scroll in. */
+.settings-sub .theme-grid__scroll{max-height:none;height:auto;overflow:visible;padding-right:0;border:0;content-visibility:visible}
+/* The pictures and the covers are thousands: their box keeps its own scroll. */
+.settings-sub .bg-grid__scroll{height:min(70vh,40rem);max-height:none;overflow-y:auto}
+.settings-sub .theme-grid,.settings-sub .bg-grid{padding:0;gap:var(--space-3)}
+.settings-sub .theme-grid__heading{position:static;background:none}
+.settings-sub .bg-grid__heading{background:var(--bg-0)}
+.settings-sub .theme-grid__tools,.settings-sub .bg-grid__tools{gap:var(--space-3)}
+.settings-sub .theme-grid input.theme-grid__search,.settings-sub .bg-grid input.bg-grid__search{flex:1 1 14rem;max-width:none;min-height:var(--tap-target);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
+.settings-sub .theme-card__star{min-width:var(--tap-target);min-height:var(--tap-target)}
+.own-picture{margin:var(--space-4) 0}
+.own-picture__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.own-picture .settings-note,.settings-sub > .settings-note{padding-inline:0}
+.settings-sub > .theme-builder{padding:0}
+
+/* The results card's editor. */
+.settings-group.card-editor{display:flex;flex-direction:column;gap:var(--space-2)}
+.card-editor .card-editor__preview{margin:0 0 var(--space-3);background:var(--bg-1)}
+.card-editor__controls{display:flex;flex-direction:column;gap:6px}
+.card-editor .card-editor__title.glist__title{margin:var(--space-4) 0 0;padding:0 var(--space-4);font-size:var(--fs-200);color:var(--fg-2)}
+.card-parts > .card-part.glist__row{flex-wrap:nowrap;background:var(--bg-1)}
+.card-parts > .card-part.glist__row > .card-part__text{font-weight:var(--fw-regular);line-height:1.25}
+.card-parts > .card-part.glist__row > .toggle{position:relative}
+.card-parts > .card-part.glist__row[data-changed]{padding-bottom:6px}
+.card-part__btn{min-width:var(--tap-target);min-height:var(--tap-target)}
+
+/* Result tags, the presets and the room left. */
+/* Result tags: a quiet row each, a check at the right when it is offered. */
+#tag-picker > .tag-row:not(:first-child)::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.tag-row__check{flex:none;display:inline-flex;margin-left:auto;color:var(--accent)}
+.tag-row__check .icon{width:20px;height:20px}
+.tag-row[aria-pressed="false"] > .tag-row__check{visibility:hidden}
+.glist__rows > .presets__list{margin:0;padding:0 var(--space-4)}
+.glist__rows > .presets__list:empty{display:none}
+.settings-note.settings-card__quota{margin:0;padding:var(--space-2) var(--space-4) var(--space-3);border:0}
+.hl-preview{margin:0;padding-block:6px}
+/* What settings.css gave every span of the older row. */
+.settings__row.glist__row > .glist__chevron{flex:none}
+.settings-section h2[tabindex="-1"]:focus-visible{outline:none}
+/* A status line goes with its row when a search hides the row. */
+[data-settings-hidden] + .settings-note{display:none}
+
+/* ---- Typing test, While you type, Text and cursor (their own rows) ---- */
+/* A slider with Automatic (text size, line width, the text's layout):
+   the name and the value now set on one line, the slider and the
+   button under them. */
+.settings__row.glist__row[data-auto]{display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:0 var(--space-3)}
+.settings__row.glist__row[data-auto] > .field__out{margin:0;text-align:right;color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.settings__row.glist__row[data-auto] > input[type="range"]{width:100%;max-width:none;margin:0}
+.settings__row.glist__row[data-auto] > .btn{margin:0}
+/* The kinds of practice difficulty and the minimums also apply to: a
+   switch each, under the row's name. */
+.settings__row--block .settings-checks__list{display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}
+.settings__row--block .settings-check{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);font-weight:var(--fw-regular)}
+.settings__row--block .settings-check + .settings-check{border-top:1px solid var(--sep)}
+.settings__row--block .settings-check__name{flex:1 1 auto;min-width:0}
+/* Finding a font, and a font file of your own. */
+.settings__row--block > .font-find{box-sizing:border-box;width:100%;max-width:none;height:var(--tap-target);margin:0;padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-0);font:inherit}
+.settings__row--block > .font-find__count{color:var(--fg-2);font-size:var(--fs-200)}
+.settings__row--block > .font-find__count:empty{display:none}
+.settings__row--block > .own-font{display:flex;flex-direction:column;gap:var(--space-1);padding-bottom:6px}
+.own-font__status{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.own-font__status:empty{display:none}
+/* A color of your own for the cursor: what the check says, then the color. */
+.settings__row.glist__row > .cursor-contrast{flex:0 1 auto;margin-left:auto;color:var(--fg-2);font-size:var(--fs-200);text-align:right}
+.settings__row.glist__row > .cursor-contrast + input[type="color"]{margin-left:0}
+.settings__row--block .settings-check .toggle{margin:0}
+/* The Settings list ends on one phone screen where the bar shows, as the
+   section pages do: the footer's links are the phone menu's More rows,
+   so the footer is left out here (the tour's row at the foot of the list,
+   the owner's, 22 November 2026, needs its room). */
+@media (max-width:767.98px) and (min-height:500px){
+  body:has(#start-here) .site-footer{display:none}
+}
+
+/* ════════ A group's page on a computer: the groups beside it ════════ */
+
+/* From 1024 px (plans/apple-sitewide.md, phase 6; the board, artboard 6):
+   a sidebar of the groups with their values at the left, the chosen
+   group at the right, in the wide column of a book's page, no wider
+   than the two together, so the pair is centered on the column's axis
+   (check-alignment, settings-group). The sidebar
+   stays in view as the group scrolls. Under 1024 px it is not shown,
+   and a group's page is as it was (release 130): the way back leads to
+   the list. On a computer the way back shows only on a sub-page, where
+   it leads to its group; the sidebar is the way to the others. */
+.settings-side{display:none}
+@media (min-width:1024px){
+  .settings-shell:has(> .settings-side){display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:var(--space-8);align-items:start;max-width:min(var(--col-book), calc(17.5rem + var(--space-8) + 42rem));margin-inline:auto}
+  .settings-shell > .settings-side{display:flex;flex-direction:column;gap:var(--space-3);position:sticky;top:calc(var(--header-h, 64px) + var(--space-4));padding-top:var(--space-1)}
+  .settings-shell:has(> .settings-side) > .settings{max-width:42rem;margin-inline:0}
+  .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-back-row{display:none}
+  .settings-shell:has(> .settings-side):not(:has([data-sub-open])) .settings-group-head__title{padding-top:var(--space-1)}
+}
+.settings-side .settings-search__input{width:100%;border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
+.settings-side__list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.settings-side__row,a.settings-side__row:visited{
+  display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:0 var(--space-3);
+  border-radius:var(--radius);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);text-decoration:none;
+}
+.settings-side__row:hover{background:var(--bg-1);color:var(--fg-0)}
+.settings-side__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.settings-side__label{flex:0 0 auto;white-space:nowrap}
+.settings-side__value{flex:0 1 auto;min-width:0;margin-left:auto;overflow:hidden;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-200)}
+.settings-side__value[hidden]{display:none}
+.settings-side__row[aria-current="page"],
+a.settings-side__row[aria-current="page"]:visited{background:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-medium)}
+.settings-side__row[aria-current="page"] .settings-side__value{color:color-mix(in srgb, var(--bg-0) 75%, var(--fg-0))}
+/* A picture's credit in Settings: one line with its i button (release 296). */
+.background-credit__line{margin:0;max-width:none}
+/* Your own tags (Settings, After a run, Result tags): a row each, its
+   words wrapping, and the field to write one. */
+.own-tag-row .glist__label{overflow-wrap:anywhere}
+.own-tag-row__remove{flex:none;margin-left:auto}
+.own-tags__add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.own-tags__input{flex:1 1 9rem;min-width:0;font:inherit;padding:.35rem .5rem;border:1px solid var(--border,var(--bg-2));border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0)}
+#own-tags[hidden]{display:none}
+/* Presets (Settings, Profile and data; release 518): a row each, the
+   name wrapping, Apply and Delete at the end; the name field below. */
+.setting-presets[hidden]{display:none}
+.setting-preset{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.setting-preset__name{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
+.setting-preset__acts{display:inline-flex;flex:none;gap:var(--space-1);margin-left:auto}
+.setting-presets__add{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.setting-presets__input{flex:1 1 9rem;min-width:0;font:inherit;padding:.35rem .5rem;border:1px solid var(--border,var(--bg-2));border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0)}

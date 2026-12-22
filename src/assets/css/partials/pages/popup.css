@@ -1,0 +1,24 @@
+/* The pop-up button (release 202; the owner's approval of November 28,
+   2026; notes/working-method.md, "Designs and the Apple rules"): the
+   choice of one of more than three, a name and a chevron that open a
+   list. It is a label over a real select, so the list is the browser's
+   own, and a keyboard and a screen reader use it as a select. The words
+   on the button are written by the script (lb/picker-ui.js); they stay
+   on one line where they fit and wrap where the line is short, never cut off
+   (CLAUDE.md).
+
+     <label class="pop"><span class="pop__text">60 seconds</span>{chevron-down}<select aria-label="Length">...</select></label>
+
+   A target of 44 px; the select covers the whole button, so a press
+   anywhere on it opens the list. It is a label, so it sets its own
+   margin: the form label's margin under it (components/forms.css) sat
+   the button, and its words, 3 px above the middle of a row (release
+   235). */
+.pop{position:relative;display:inline-flex;align-items:center;gap:4px;min-width:0;min-height:var(--tap-target);margin:0;padding:0 .75rem;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.1;white-space:nowrap;cursor:pointer}
+.pop[hidden]{display:none}
+.pop__text{min-width:0;overflow-wrap:anywhere}
+.pop > .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.pop > select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;appearance:none}
+@media (hover:hover){.pop:hover{background:var(--bg-3)}}
+.pop:has(> select:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:400px){.pop{padding:0 .6rem}}

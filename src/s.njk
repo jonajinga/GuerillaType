@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: "This link has expired"
+description: "A short link to a shared typing run that has expired, was deleted, or never existed."
+permalink: /s/
+pageSlug: short-link-missing
+noindex: true
+noThirdPartyScripts: true
+eleventyExcludeFromCollections: true
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+
+{#
+  The page for a short link (/s/<code>) that leads nowhere: unknown,
+  past its year, or deleted by the person who made it. functions/s/[code].js
+  answers such a code with this file and a 404; KV forgets an expired
+  run on its own, so the page cannot tell the three apart and says so.
+  A link that does exist never reaches this page: the Function sends
+  the browser to /r/ with the run.
+
+  Every sentence must be true whether or not the short-link store is
+  bound (CLAUDE.md): without it no short link exists, and this page is
+  only reached by typing /s/ by hand.
+#}
+
+{#- One sentence and one button (plans/quiet.md, section 7, stream G).
+    How long a short link lasts, and who can delete it, is on the
+    privacy page. -#}
+<section class="notfound">
+  <header class="ap-head notfound__head"><h1 class="notfound__title">This link has expired or never existed</h1></header>
+  <p class="notfound__text">Ask whoever sent it for a new link.</p>
+  <div class="notfound__cta">
+    <a class="btn btn--primary btn--big" href="/practice/">Start typing</a>
+  </div>
+</section>

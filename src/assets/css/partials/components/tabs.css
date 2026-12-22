@@ -1,0 +1,5 @@
+/* .tabs and .tabs__btn are the segmented control: components/segmented.css.
+
+   The mode bar of the typing test keeps two things here; the rest of it
+   is components/test-bar.css. */
+.mode-bar{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:flex-start;justify-content:center;color:var(--fg-2)}

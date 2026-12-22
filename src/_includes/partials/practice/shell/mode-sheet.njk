@@ -1,0 +1,52 @@
+  {# The phone sheet (decision 18; the board's B4, plans/boards.md, "The
+     Apple way, family B"): it rises from the bottom with its grip, the
+     title large and Close round, the modes and the lengths as segmented
+     switches under their names, the options as quiet rows, and Done.
+     Under 800 px of height it covers the screen and fits it, with
+     nothing to scroll (the owner's request of November 22, 2026;
+     pages/practice.css). The mode bar above moves in here while it is
+     open and back when it closes, so there is one set of controls. A
+     choice closes it, and so do Done, Escape, a swipe down and the
+     phone's back gesture. It is the shared sheet (components/sheet.css,
+     dialog.css): the classes sheet, sheet__grip, sheet__head,
+     sheet__title, sheet__close and sheet__body draw it; the mode-sheet
+     names stay beside them for the scripts, the gates and the phone's
+     full-screen rules of pages/practice.css.
+     Release 189 (the owner's report of November 28, 2026, "choosing does
+     nothing", and his approved Mode Picker Design): the Mode row opens a
+     page of its own inside the sheet, one column of buttons (not links)
+     grouped as src/_data/modePanel.js has them, with Test at its top
+     left to go back. The sheet's first page slides left and this page
+     slides in; practice-boot.js (openModePage, closeModePage) works it.
+     The panel under the row (shell/mode-pick.njk) is for a computer. #}
+  <dialog class="sheet mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
+    <div class="mode-sheet__pages">
+    <div class="mode-sheet__main" id="tt-mode-sheet-main">
+      <div class="sheet__grip mode-sheet__grip" aria-hidden="true"></div>
+      <div class="sheet__head mode-sheet__top">
+        <h2 class="sheet__title mode-sheet__title" id="tt-mode-sheet-title">Test</h2>
+        <button type="button" class="sheet__close mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
+      </div>
+      <div class="sheet__body mode-sheet__body" id="tt-mode-sheet-body"></div>
+      <div class="mode-sheet__foot"><button type="button" class="btn btn--primary mode-sheet__done" id="tt-mode-sheet-done">Done</button></div>
+    </div>
+    <section class="mode-sheet__page" id="tt-mode-page" role="group" aria-labelledby="tt-mode-page-title" inert>
+      <div class="mode-sheet__pagetop">
+        <button type="button" class="mode-sheet__back" id="tt-mode-page-back">{% inlineSvg "chevron-left" %}<span>Test</span></button>
+        <h2 class="mode-sheet__pagetitle" id="tt-mode-page-title">Mode</h2>
+      </div>
+      <div class="mode-sheet__list" id="tt-mode-page-list">
+        {%- for g in modePanel.groups %}
+        <section class="mode-list__group" aria-labelledby="tt-mode-page-{{ g.id }}">
+          <h3 class="mode-list__title" id="tt-mode-page-{{ g.id }}">{{ g.title }}</h3>
+          <ul class="mode-list__rows">
+            {%- for r in g.rows %}
+            <li><button type="button" class="mode-list__row" data-mode-row="{{ r.id }}" data-href="{{ r.href }}"><span class="mode-list__name">{{ r.name }}</span>{% inlineSvg "check" %}</button></li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {%- endfor %}
+      </div>
+    </section>
+    </div>
+  </dialog>

@@ -1,0 +1,90 @@
+---
+layout: layouts/base.njk
+title: "Dialogue"
+description: "The conversations in the library's novels and short stories, work by work and in order. Open a book or a story, read where each conversation begins, and type it."
+permalink: /dialogue/
+---
+{#- The dialogue page (release 267; plans/dialogue.md, DL2; the owner,
+    November 29, 2026: "a dialogue page to read through and choose
+    passages"). Every book and short story with an exchange of spoken
+    lines, in two folds, Books and Short stories, each by its title,
+    with the shared list controls (partials/list-controls.njk): a search
+    of titles and authors, the kind, and a sort. A row is the work's
+    title, its author and its count of exchanges, which the finder stores
+    (scripts/lib/dialogue.mjs, dialogueWorkList; the list comes from the
+    build through `dialogueWorks`, eleventy.config.js).
+
+    A work opens in this page (#w=<slug>), with no page of its own, to
+    keep the site's files for the texts: pages/dialogue-page.js reads its
+    exchanges from the file that holds them (/data/dialogue/<n>.json) and
+    their words from the work's own chapter files (/data/books/<slug>/),
+    a few at a time, and lists them in order under their chapters: each
+    its opening sentence, whole (engine/dialogue.js, openingSentence:
+    text is never cut off), its length, and Type, which opens it in the
+    typing test as Dialogue mode does (?mode=dialogue&did=<id>). The mode
+    stays on the mode bar; Random types one by its fair pick. -#}
+{% import "partials/apple.njk" as apple %}
+{% import "partials/list-controls.njk" as lc %}
+{% set W = dialogueWorks %}
+{% set groups = [{ key: "book", label: "Books", rows: W.books }, { key: "story", label: "Short stories", rows: W.stories }] %}
+{% set cfg = { key: "dialogue", one: "work", many: "works", search: "Search titles and authors", placeholder: "Search works", searchId: "dialogue-search", countId: "dialogue-count", total: W.list.length, page: W.list.length or 200,
+  filters: [{ key: "kind", label: "Kind", all: "Books and stories", options: [["book", "Books"], ["story", "Short stories"]] }],
+  sorts: [["", "Books, then stories", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["count-desc", "Most conversations first", -1], ["count", "Fewest conversations first", 1]],
+  random: { id: "dialogue-random", label: "Random passage", tip: "Type a passage of dialogue picked at random" } } %}
+<div class="dlg" id="dlg">
+{{ apple.title("Dialogue", { cls: "lc-head", id: "dlg-heading", back: "Library", backHref: "/menu/library/", info: { label: "About dialogue", guide: "dialogue-mode", opens: "dialogue-about", tip: true } }) }}
+
+<div class="dlg-all" id="dlg-all">
+{{ lc.bar(cfg) }}
+<div class="lc-results lc-results--folds" data-lc-results>
+{{ lc.wait(cfg) }}
+<div class="lc-groups" data-lc-groups>
+{%- for g in groups %}{% if g.rows.length %}
+<details class="lc-group lc-fold dlg-group" data-lc-group data-dlg-kind="{{ g.key }}">
+<summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="lc-group__title" id="dlg-group-{{ g.key }}">{{ g.label }}</h2><span class="lc-fold__count">{{ g.rows.length | num }} {{ "work" if g.rows.length == 1 else "works" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+<ul class="lib-list lc-list" aria-labelledby="dlg-group-{{ g.key }}">
+  {%- for w in g.rows %}
+  <li class="lib-item lc-row" data-id="{{ w.s }}" data-f-kind="{{ w.k }}" data-s-name="{{ w.sortTitle }}" data-s-author="{{ w.sortAuthor }}" data-s-count="{{ w.e }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="#w={{ w.s }}" data-dlg-work="{{ w.s }}">{{ w.t }}</a>
+      <p class="lib-item__line">{{ w.a }} · {{ w.e | num }} {{ "conversation" if w.e == 1 else "conversations" }}</p>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+</details>
+{%- endif %}{% endfor %}
+</div>
+{{ lc.tail(cfg, true) }}
+</div>
+</div>
+
+{#- One work's exchanges, drawn by the script when the address names the
+    work (#w=<slug>, and #w=<slug>&x=<c>.<p> for the exchange typed last,
+    the typing test's Back to dialogue). -#}
+<section class="dlg-work" id="dlg-work" aria-labelledby="dlg-work-title" hidden>
+  <p class="dlg-work__back"><a class="lib-summary__link" href="#" id="dlg-back">{% inlineSvg "chevron-left" %}<span>All works</span></a></p>
+  <h2 class="dlg-work__title" id="dlg-work-title" tabindex="-1"></h2>
+  <p class="lib-item__line dlg-work__line" id="dlg-work-line"></p>
+  <details class="dlg-chapters" id="dlg-chapters" hidden>
+    <summary class="dlg-chapters__sum">Chapters</summary>
+    <ol class="dlg-chapters__list" id="dlg-chapter-list"></ol>
+  </details>
+  <p class="dlg-more" id="dlg-before" hidden><button type="button" class="btn" id="dlg-prev">Show earlier conversations</button></p>
+  <div class="dlg-list" id="dlg-list"></div>
+  <p class="dlg-status" id="dlg-status" role="status"></p>
+  <p class="dlg-more" id="dlg-after" hidden><button type="button" class="btn" id="dlg-next">Show more</button></p>
+</section>
+{#- An address that names a work shows its view at once, so the list
+    never shows and then goes. -#}
+<script>(function(){try{if(/^#w=[a-z0-9-]/.test(location.hash)){document.getElementById("dlg-all").hidden=true;document.getElementById("dlg-work").hidden=false}}catch(e){}})()</script>
+<noscript><p class="dlg-noscript">A work's conversations open only with JavaScript on.</p></noscript>
+</div>
+
+{% infoSheet "dialogue-about", "About dialogue", "dialogue-mode" %}
+  <div class="corpus-about">
+    <p>Every conversation in {{ W.list.length | num }} of the library's novels and short stories, {{ W.exchanges | num }} in all. Find a work by its title or author, open it, and press Type beside a conversation.</p>
+    <p>A long conversation comes in parts, with Next part after each. No speaker is named, since a wrong name would be worse than none.</p>
+  </div>
+{% endinfoSheet %}
+<script type="module" src="/assets/js/pages/dialogue-page.js?v={{ cssVersion }}"></script>

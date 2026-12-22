@@ -1,0 +1,54 @@
+---
+layout: layouts/base.njk
+title: "Self-talk"
+eleventyComputed:
+  description: "Steadying, encouraging lines to say to yourself, from Marcus Aurelius, Epictetus, Emerson, James Allen and other writers published before {{ publicDomain.before }}. Read one or type it."
+ogImage: "/og/self-talk.png"
+ogImageAlt: "Self-talk on GuerillaType: encouraging lines from old books to type"
+---
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Self-talk", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (selfTalk.lines.length | num) + " lines to type, from writers of the past.", info: { label: "About self-talk", guide: "self-talk", tip: true } }) }}
+
+{# The self-talk lines (notes/self-talk.md; the owner's decisions of 8
+   November 2026). No line has a page of its own: each row opens it in the
+   reader (/read/?selftalk=<id>), and Type opens it on the practice page
+   (?book=selftalk:<id>), as a song is opened. One row per line, in the
+   HTML: the line, a quiet line with its writer and work, and whether you
+   have typed it. Above it the list controls every list page shares: a
+   search over the lines, writers and works; the writer, the theme, the
+   length and your marks; and a sort. #}
+{% import "partials/list-controls.njk" as lc %}
+{%- set THEMES = [["calm", "Calm"], ["courage", "Courage"], ["persistence", "Persistence"], ["focus", "Focus"], ["kindness", "Kindness"], ["growth", "Growth"]] %}
+{%- set writerOpts = [] %}{% for s in selfTalk.sources %}{% set writerOpts = (writerOpts.push([s.writer | slugify, s.writer]), writerOpts) %}{% endfor %}
+{% set cfg = { key: "self-talk", one: "line", many: "lines", search: "Search lines, writers and works", placeholder: "Search lines", searchId: "self-talk-search", countId: "self-talk-count", total: selfTalk.lines.length,
+  filters: [
+    { key: "by", label: "Writer", all: "Every writer", options: writerOpts },
+    { key: "theme", label: "Theme", all: "Every theme", options: THEMES },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Under 20 words"], ["medium", "20 to 39 words"], ["long", "40 words or more"]] },
+    { key: "status", label: "Your marks", all: "Typed or not", options: [["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Writer, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  random: { id: "self-talk-random", label: "Random line", tip: "Type one picked at random from the ones shown" } } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list" id="self-talk-list">
+  {%- for l in selfTalk.lines %}
+  <li class="lib-item lc-row short-row" data-id="{{ l.id }}" data-f-by="{{ l.writer | slugify }}" data-f-theme="{{ l.theme }}" data-f-length="{{ 'short' if l.words < 20 else ('medium' if l.words < 40 else 'long') }}" data-s-length="{{ l.words }}" data-more="{{ [l.work, l.chapter or '', l.translator or ''] | join(' ') }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title short-row__text" id="st-{{ l.id }}" href="/practice/?book=selftalk:{{ l.id }}">{{ l.text | reading }}</a>
+      <p class="lib-item__line">{{ l.writer }} · {{ l.work | workTitle | safe }}{% if l.chapter %} · {{ l.chapter }}{% endif %}</p>
+    </div>
+    <span class="library-row__progress" data-slug="selftalk:{{ l.id }}" data-total="1"></span>
+    <a class="btn btn--small lib-item__type" href="/read/?selftalk={{ l.id }}" aria-describedby="st-{{ l.id }}">Read</a>
+  </li>
+  {%- endfor %}
+</ul>
+{{ lc.tail(cfg) }}
+</div>
+
+<script type="module">
+  import { mountShortList } from "/assets/js/shorts/list.js?v={{ cssVersion }}";
+  mountShortList({ kind: "selftalk", key: "self-talk", randomId: "self-talk-random", readTip: "You read this line in the reader", readIcon: '{% inlineSvg "book-open-check" %}', checkIcon: '{% inlineSvg "check" %}' });
+</script>

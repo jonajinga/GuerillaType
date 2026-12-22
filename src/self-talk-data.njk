@@ -1,0 +1,10 @@
+---
+permalink: /data/self-talk.json
+eleventyExcludeFromCollections: true
+---
+{#- The self-talk lines for the site search (assets/js/search.js) and the
+    reader's Previous and Next: each line's id, writer, work and words, in
+    the list's order. -#}
+{%- set rows = [] -%}
+{%- for l in selfTalk.lines -%}{%- set rows = (rows.push({ id: l.id, writer: l.writer, work: l.work, text: l.text }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

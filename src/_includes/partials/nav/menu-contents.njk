@@ -1,0 +1,90 @@
+{#- A section's menu (the menus' contents, the owner, December 10, 2026;
+    plans/menu-overhaul.md, sections 13 and 14): what the header's panel
+    shows on a wide screen and what the section's page opens with on a
+    phone, from one macro and one set of data (navigation.js,
+    `page.panel`), so the two cannot drift.
+
+    In order, which is the order Tab and the arrow keys take:
+
+      the first step   one card, where the section gives one: today's
+                       mission with its count (Practice), today's picks
+                       (the Library), the next lesson (Learn);
+      quick choices    rows of small links under a title, each a test
+                       ready to type: a label, then its lengths. A press
+                       starts the test; Custom turns its row into a number
+                       field and a Start button (menu-custom.js, release
+                       411). With `join`, one quiet line for a
+                       visitor who is not signed in; nothing waits on it;
+      the groups       three at most, four rows at most, each row an icon
+                       and its words;
+      the last row     to the rest: Every mode, All games, or the
+                       section's Everything page; where the last row is
+                       not that page, a second row to it (release 436).
+
+    `where` is "panel" in the header and "page" on the section's page.
+    In the panel every link carries section-panel__link, which nav.js
+    reads for the arrow keys. A quick choice's name is its row's label
+    and its own words ("Time, 15 seconds"), since "15" alone says
+    nothing to a screen reader out of its row. -#}
+{%- macro contents(s, where, url) -%}
+{%- set pn = s.page.panel -%}
+{%- set link = " section-panel__link" if where == "panel" else "" -%}
+{%- set ns = "mc-" + where + "-" + s.id -%}
+{#- A title is a heading on the page and plain text in the header, which
+    holds no heading (check-keyboard-paths); either way it names its list. -#}
+{%- set h = "p" if where == "panel" else "h2" -%}
+<div class="mc mc--{{ where }}" data-menu-contents="{{ s.id }}">
+  {%- if pn.first or pn.quick %}
+  <div class="mc-first">
+    {%- if pn.first %}
+    <a class="mc-lead{{ link }}" href="{{ pn.first.href }}" data-menu-first="{{ pn.first.id }}"{% if pn.first.id == "next-lesson" %} data-next-lesson data-nav-item="next-lesson"{% endif %}{% if url == pn.first.href %} aria-current="page"{% endif %}>
+      <span class="mc-lead__icon" aria-hidden="true">{% inlineSvg pn.first.icon %}</span>
+      <span class="mc-lead__text"><span class="mc-lead__label section-panel__text">{{ pn.first.label }}</span>{% if pn.first.id == "mission" %}<span class="mc-lead__line" data-mission-count hidden></span>{% endif %}{% if pn.first.id == "today" %}<span class="mc-lead__line" data-today-count hidden></span>{% endif %}</span>
+      <span class="mc-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+    </a>
+    {%- endif %}
+    {%- if pn.quick %}
+    <section class="mc-start"{% if pn.quick.title %} aria-labelledby="{{ ns }}-start"{% else %} aria-label="Quick choices"{% endif %}>
+      {%- if pn.quick.title %}
+      <{{ h }} class="mc-start__title" id="{{ ns }}-start"><a class="mc-start__link{{ link }}" href="{{ pn.quick.href }}"{% if url == pn.quick.href %} aria-current="page"{% endif %}>{{ pn.quick.title }}{% inlineSvg "chevron-right" %}</a></{{ h }}>
+      {%- endif %}
+      {%- for r in pn.quick.rows %}
+      <div class="mc-choice" role="group" aria-labelledby="{{ ns }}-q{{ loop.index }}">
+        <span class="mc-choice__label" id="{{ ns }}-q{{ loop.index }}">{{ r.label }}</span>
+        <span class="mc-choice__picks">
+          {%- for c in r.chips %}
+          <a class="mc-pick{{ link }}" href="{{ c[1] }}"{% if c[2] %} data-unranked-href="{{ c[2] }}"{% endif %}{% if c[3] %} data-signed-in-only{% endif %}{% if "custom=duration" in c[1] %} data-custom="duration"{% elif "custom=words" in c[1] %} data-custom="words"{% endif %} aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
+          {%- endfor %}
+        </span>
+      </div>
+      {%- endfor %}
+      {%- if pn.quick.join %}
+      <a class="mc-join{{ link }}" href="/you/account/" data-signed-out-only>{% inlineSvg "log-in" %}<span>Sign in to get ranked</span></a>
+      {%- endif %}
+    </section>
+    {%- endif %}
+  </div>
+  {%- endif %}
+  <div class="mc-groups" data-groups="{{ pn.blocks.length }}">
+    {%- for g in pn.blocks %}
+    <section class="mc-group" aria-labelledby="{{ ns }}-g-{{ g.id }}">
+      <{{ h }} class="mc-group__title" id="{{ ns }}-g-{{ g.id }}">{{ g.label }}</{{ h }}>
+      <ul class="mc-rows" aria-labelledby="{{ ns }}-g-{{ g.id }}">
+        {%- for i in g.items %}
+        <li{% if i.signedIn %} data-signed-in-only{% endif %}{% if i.only == "group" %} data-group-only{% endif %}><a class="mc-row{{ link }}" href="{{ i.href }}"{% if url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="mc-row__label">{{ i.panelLabel or i.label }}</span></a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+  {#- The last row, and, where it is not the section's Everything page
+      itself (Practice's is Every mode), a second row to that page, so every
+      menu leads there (release 436). -#}
+  {%- if pn.more %}<div class="mc-foot">{% endif %}
+  <a class="mc-all{{ link }}" href="{{ pn.last.href }}"{% if url == pn.last.href %} aria-current="page"{% endif %}><span>{{ pn.last.label }}</span>{% inlineSvg "chevron-right" %}</a>
+  {%- if pn.more %}
+  <a class="mc-all{{ link }}" href="{{ pn.more.href }}"{% if url == pn.more.href %} aria-current="page"{% endif %}><span>{{ pn.more.label }}</span>{% inlineSvg "chevron-right" %}</a>
+  </div>
+  {%- endif %}
+</div>
+{%- endmacro -%}

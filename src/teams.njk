@@ -1,0 +1,85 @@
+---
+layout: layouts/base.njk
+title: "Teams"
+description: "Four teams by bandana color, scored each week on the typing of the members who typed. Only the scores are shown."
+pageSlug: teams
+hideBreadcrumbs: true
+hidePageHeader: true
+---
+{#- Teams by bandana color (release 65; plans/social.md, section 6, and
+    plans/boards.md, "Release 65, teams by bandana color"). Under
+    Compete: its back link goes there, and Compete's Together group has
+    its row since release 76 (M.3), with where your team stands written
+    beside it signed in (lb/compete-values.js); the guide links it. Built
+    only with accounts (teams.11tydata.js), asked for only signed in,
+    and wired by pages/teams-page.js.
+
+    - On no team: Choose a team, the four colors, each with its emblem
+      and its name (65.4 A), Join and Choose for me (65.1 A, as drawn).
+    - On a team: your team, the week's scores of all four, highest
+      first (65.3 A), last week's leaders, then Change team (once a
+      season) and Leave the team.
+    - Never a member list, a count of members or of typists: the
+      account service sends none.
+    - An account service from before release 65: the page says teams
+      are not ready, and shows nothing else. -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page" data-account-root data-you-page="teams">
+  {{ you.title("Teams", "You", "/menu/you/", "teams-help", "How teams work", "teams") }}
+
+  {{ you.signedOut("Teams are kept with accounts, so the site knows whose typing counts for which team.") }}
+
+  <div id="account-signed-in" class="glist" hidden aria-busy="true">
+    <p class="glist__footnote" id="teams-status" role="status" hidden></p>
+
+    <section class="glist__group" id="teams-mine" aria-labelledby="teams-mine-h" hidden>
+      <h2 class="glist__title" id="teams-mine-h">Your team</h2>
+      <ul class="glist__rows">
+        <li class="glist__row">
+          {%- for t in teamList %}<span class="team-mark" data-team="{{ t.id }}" hidden>{{ t.mine | safe }}</span>{% endfor -%}
+          <span class="glist__label" id="teams-mine-name"></span><span class="glist__value" id="teams-mine-picked" hidden>Chosen by the site</span>
+        </li>
+      </ul>
+    </section>
+
+    <fieldset class="glist__group" id="teams-choose" hidden>
+      <legend class="glist__title" id="teams-choose-h">Choose a team</legend>
+      <div class="glist__rows">
+        {%- for t in teamList %}
+        <label class="glist__row"><span class="team-mark">{{ t.pick | safe }}</span><span class="glist__label">{{ t.name }}</span><input type="radio" name="team" value="{{ t.id }}"></label>
+        {%- endfor %}
+      </div>
+      <p class="glist__footnote" id="teams-choose-note">Teams are bandana colors. Pick one, or let the site pick. You can change once a season. No one sees who is on a team, only each team's score.</p>
+    </fieldset>
+    <div class="teams-actions" id="teams-actions" hidden>
+      <button type="button" class="btn btn--primary" id="teams-join">Join a team</button>
+      <button type="button" class="btn" id="teams-any">Choose for me</button>
+      <button type="button" class="btn" id="teams-cancel" hidden>Cancel</button>
+    </div>
+
+    <section class="glist__group" id="teams-week" aria-labelledby="teams-week-h" hidden>
+      <h2 class="glist__title" id="teams-week-h">This week</h2>
+      <ol class="glist__rows" id="teams-table">
+        {%- for t in teamList %}
+        <li data-team="{{ t.id }}"><span class="glist__row"><span class="team-mark">{{ t.week | safe }}</span><span class="glist__label">{{ t.name }}<span class="glist__sub" data-yours hidden>Your team</span></span><span class="glist__value" data-score></span></span></li>
+        {%- endfor %}
+      </ol>
+      <p class="glist__footnote">Characters typed correctly, per member who typed. <span id="teams-last"></span></p>
+    </section>
+
+    <div class="glist__group" id="teams-manage" hidden>
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="teams-change"><span class="glist__label">Change team</span><span class="glist__value" id="teams-change-value"></span></button>
+        <button type="button" class="glist__row glist__row--danger" id="teams-leave"><span class="glist__label">Leave the team</span></button>
+      </div>
+      <p class="glist__footnote">You can change team once a season. Leaving takes your typing this week out of your team's score, and joining again counts as your change.</p>
+    </div>
+  </div>
+
+  {{ you.help("teams-help", "How teams work", [
+    ["Joining", "Pick a color, or press Choose for me to join one of the smallest teams. You need an account."],
+    ["The score", "Each week, from Monday at midnight UTC, a team scores the characters its members typed correctly in ranked runs, duels, and camp races, divided by how many typed. A score shows once 3 of a team's members have typed that week."],
+    ["What is shown", "Each team's score and place, and which team is yours. Nobody sees who is on a team."],
+    ["Changing", "You can change team once a season, which is a calendar quarter."]
+  ], "", "teams") }}
+</div>

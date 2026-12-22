@@ -1,0 +1,59 @@
+{# ═══════════════════════════ Privacy ═══════════════════════════ #}
+{#- Why there is no cookie banner (the owner's
+    decision of 9 November 2026): this site sets no tracking cookie, so
+    there is nothing to consent to; what it does count can be turned off
+    here, for this device (partials/analytics/umami.njk reads it). It
+    sits in the Profile and data group (plans/quiet.md, S1). -#}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="privacy" aria-labelledby="privacy-title" data-keywords="privacy cookies cookie consent tracking analytics umami counting">
+<header class="settings-section__head">
+  <h2 id="privacy-title" tabindex="-1">{{ settingsCopy.title("privacy") | safe }}</h2>
+</header>
+  {{ row.group("privacy-counting") }}
+    {#- Count my visits stops Umami's count, and, with accounts, this
+        device's runs in the site totals: it shows when either is in this build. -#}
+    {%- if site.umami.enabled or site.accounts.enabled %}
+    {{ row.toggle("pref-countVisits", { checked: true }) }}
+    {%- endif %}
+    {%- if site.accounts.enabled %}
+    {#- Count passages (release 74): this device's own answer, on unless
+        turned off (the owner, 23 November 2026; it was off until turned
+        on, 74.2 A), kept in tt:count-passages
+        (engine/popular-passages.js); it sends nothing while Count my
+        visits is off. Only in the build with accounts (74.5 A). -#}
+    {{ row.toggle("pref-countPassages", { checked: true }) }}
+    {%- endif %}
+    {%- if site.coach.askOn %}
+    {#- The coach's field (release 447): on unless turned off; the build
+        with accounts only, where the account service answers it, and only
+        while Ask the coach is asked for (site.coach.ask; put away on
+        December 15, 2026). -#}
+    {{ row.toggle("pref-askCoach", { checked: true }) }}
+    {%- endif %}
+    {{ row.opens("privacy-page-link", { label: "The privacy page", href: "/privacy/" }) }}
+  {#- Its note, "No tracking cookie...", was #privacy-kept under these
+      rows; since release 222 it is a line of the page's i box, and the
+      old id leads to this group (scripts/lib/anchors/settings-ids.json). -#}
+  {{ row.endgroup("privacy-counting") }}
+  {%- if site.accounts.enabled %}
+  {#- What shows you to other people (release 203): switches the
+      account service keeps, on from the start. Signed in only; the page
+      script reads and saves them (pages/privacy-switches.js). -#}
+  {{ row.group("privacy-people", { row: "data-signed-in-only" }) }}
+    {{ row.toggle("privacy-discover", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-open-listed", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-rematch-any", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-duel-record", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-daily-duel", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-standing-duel", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-live-watch", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-live-replay", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-live-names", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-online", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-challenge-any", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-live-open", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-daily-race", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-honors", { checked: true, attrs: "disabled" }) }}
+  {{ row.endgroup("privacy-people") }}
+  {%- endif %}
+</section>

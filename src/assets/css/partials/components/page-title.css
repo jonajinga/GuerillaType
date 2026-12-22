@@ -1,0 +1,31 @@
+/* The page title block (plans/quiet.md, decision 1; notes/components.md).
+
+   What it is for: the top of a section page (/menu/learn/) and of an
+   index page (a list of lessons, of books, of reports). One large title
+   at the left edge of the column, an optional line under it, and
+   optional actions at the right.
+
+     <header class="page-title">
+       <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>   optional
+       <h1 class="page-title__heading">Learn</h1>
+       <p class="page-title__lede">One short sentence, if the title needs it.</p>   optional
+       <div class="page-title__actions"> ... </div>                               optional
+     </header>
+
+   Use it once a page, as the first thing in <main>. A page of prose (the
+   guide, an article) and the typing test keep their own heads. The
+   older centered head, .page__head (layout.css), stays on the pages that
+   have not been rebuilt; a rebuilt page uses this one.
+
+   The way back is a 44 px target whose arrow hangs outside the column's
+   left edge, so its words start where the title starts. */
+.page-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-2) var(--space-4);max-width:var(--page-col, none);margin:0 auto var(--space-5);text-align:left}
+.page-title > *{grid-column:1 / -1;min-width:0}
+.page-title__heading{margin:0;max-width:none;font-family:var(--font-display);font-size:var(--fs-800);font-weight:var(--fw-semibold);line-height:1.05;letter-spacing:-.022em;text-wrap:balance}
+.page-title__lede{margin:0;max-width:40em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-2)}
+.page-title__back{justify-self:start;display:inline-flex;align-items:center;gap:2px;min-height:var(--tap-target);margin:0 0 0 -7px;padding:0 var(--space-2) 0 0;border-radius:var(--radius);color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);text-decoration:none}
+.page-title__back:hover{color:var(--fg-0)}
+.page-title__back .icon{width:22px;height:22px}
+/* With actions, the title keeps the left and the actions end the row. */
+.page-title:has(> .page-title__actions) > .page-title__heading{grid-column:1}
+.page-title__actions{grid-column:2;display:flex;align-items:center;gap:var(--space-2)}

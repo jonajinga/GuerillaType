@@ -1,0 +1,32 @@
+{#- Breadcrumbs: one quiet link back, on item pages only
+    (plans/navigation.md, section 12; the owner's request of 1 November).
+
+    The four menus on a computer and the bottom bar on a phone already
+    name every section and mark the one a page is in, and the logo goes
+    home, so a trail of Home, section and title said nothing new on the
+    pages the menus list. An item page (a book, a quote, a poem, an
+    idiom, a fable, a word list) is the one place a visitor can arrive
+    without a menu having named it, from a search engine or a shared
+    link, and there the way back to its collection earns a line. The
+    parent comes from src/_data/navigation.js, named as its menu link
+    is ("Books", "Word lists"); partials/head/jsonld.njk writes the same
+    trail as a BreadcrumbList for search engines. The page's own title
+    is its heading, so the link does not repeat it. -#}
+{#- A page may give its own trail, links from the top down, in its front
+    matter: crumbs: [{ label, href }, ...] (the guide's articles and topics,
+    plans/guide-wiki.md). The links wrap onto a second line rather than
+    cut; each is a 44 px target, as the one link below is. -#}
+{%- set parent = false if (hideBreadcrumbs or crumbs) else navigation.parentOf(page.url) -%}
+{%- if crumbs and not hideBreadcrumbs %}
+<nav class="breadcrumbs breadcrumbs--trail" aria-label="Breadcrumb">
+  <ol class="breadcrumbs__trail">
+    {%- for c in crumbs %}
+    <li><a class="breadcrumbs__link" href="{{ c.href }}"><span>{{ c.label }}</span></a></li>
+    {%- endfor %}
+  </ol>
+</nav>
+{%- elif parent %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a class="breadcrumbs__link" href="{{ parent.href }}">{% inlineSvg "chevron-left" %}<span>{{ parent.label }}</span></a>
+</nav>
+{%- endif %}

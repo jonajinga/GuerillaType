@@ -1,0 +1,242 @@
+{# The actions, the links to the pieces either side, and the client
+   wiring shared by the per-item pages (/idioms/<id>/, /parables/<id>/,
+   /poetry/<id>/; a quote has had no page of its own since 8 November
+   2026, notes/quotes.md).
+
+   Expects these variables, set by the including template:
+     ITEM      a dict: { kind, id, title, text, author, year, source,
+                         meaning, moral, moralSource, saveTitle }
+     typeHref  the practice deep link for this item
+     shareTitle, shareText   what the Share sheet offers
+
+   Type this and Read, two buttons of one width, and one More
+   (plans/quiet.md, section 7, answer 7; the owner's request of 22
+   November 2026). Read opens the text in the reader (/read/,
+   src/read.njk), in Zen. More holds Save to my texts, Share, Favorite and the rating, Add
+   to collection (release 44; collect-ui.js), and,
+   while there is a mark to take off, the rows that take it off. It looks
+   like the typing test's More (.more-menu, components/test-bar.css) and
+   is a disclosure, not a menu, since the rating is a group of radios
+   with keys of its own; the reader's More is built the same way
+   (util/menu-button.js). Every control is in the HTML, so nothing moves
+   when the script below arrives.
+
+   Favorite and the rating are wired by marks-ui.js, and kept apart from
+   a quote's (engine/social.js, itemFavoritesOf; the owner's answer of
+   14 November 2026).
+
+   The Share row carries ONLY data attributes: share.js wires every
+   button[data-share] on every page from main.js. #}
+{% set kindName = ITEM.kind %}
+<div class="corpus-page__actions">
+  {#- Type this and Read, side by side and as wide as each other, as on a
+      book's page (the owner's request of 22 November 2026); Read opens
+      the reader in Zen, the text alone, where a paragraph (a stanza) can
+      still be read alone. -#}
+  <div class="corpus-page__go ap-pair">
+    <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Start typing</a>
+    <a class="btn" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}&amp;zen=1" id="corpus-read-link">{% inlineSvg "book-open-text" %}<span>Read</span></a>
+  </div>
+  <div class="menu-anchor">
+    <button type="button" class="btn btn--icon" id="corpus-more" aria-expanded="false" aria-controls="corpus-more-menu" aria-label="More" data-tip="More">{% inlineSvg "ellipsis" %}</button>
+    <div class="more-menu" id="corpus-more-menu" role="group" aria-label="More" hidden>
+      <button type="button" class="more-menu__item" id="corpus-save">
+        <span class="more-menu__icon">{% inlineSvg "file-plus" %}</span><span class="more-menu__label">Save to my texts</span>
+      </button>
+      <button type="button" class="more-menu__item"
+        data-share
+        data-share-title="{{ shareTitle }}"
+        data-share-text="{{ shareText }}"
+        data-share-url="{{ site.url }}{{ page.url }}"
+        data-share-image="{{ site.url }}/og/{{ ITEM.kind }}s.png"
+        data-share-kind="{{ ITEM.kind }}">
+        <span class="more-menu__icon">{% inlineSvg "share-2" %}</span><span class="more-menu__label">Share</span>
+      </button>
+      {%- if site.accounts.enabled and ITEM.kind == "poem" %}
+      {#- Suggest to a friend (release 57): a poem, to a friend's inbox.
+          Signed in only (social/suggest.js). -#}
+      <button type="button" class="more-menu__item" id="corpus-suggest" data-signed-in-only data-suggest data-suggest-item='{"kind":"poem","id":"{{ ITEM.id }}"}'>
+        <span class="more-menu__icon">{% inlineSvg "hand-heart" %}</span><span class="more-menu__label">Suggest to a friend</span>
+      </button>
+      {%- endif %}
+      {#- Favorite stays open when pressed, so the stars under it can
+          follow; marks-ui.js says what each press did. -#}
+      <div class="quote-marks corpus-page__marks" id="corpus-marks">
+        <button type="button" class="more-menu__item more-menu__item--rule quote-marks__fav" data-quote-fav data-keep-open aria-pressed="false">
+          <span class="more-menu__icon">{% inlineSvg "heart" %}</span><span class="more-menu__label">Favorite</span>
+        </button>
+        <span class="quote-marks__stars" role="radiogroup" aria-label="Your rating of this {{ kindName }}">
+          {%- for n in [1, 2, 3, 4, 5] %}
+          <button type="button" class="quote-marks__star" role="radio" data-rate="{{ n }}" aria-checked="false" aria-label="{{ n }} {{ 'star' if n == 1 else 'stars' }}"{% if n != 1 %} tabindex="-1"{% endif %}>{% inlineSvg "star" %}</button>
+          {%- endfor %}
+        </span>
+      </div>
+      {#- Add to collection (release 44): closes More, then opens the
+          sheet of your collections (collect-ui.js). -#}
+      <button type="button" class="more-menu__item" id="corpus-collect">
+        <span class="more-menu__icon">{% inlineSvg "list-plus" %}</span><span class="more-menu__label">Add to collection</span>
+      </button>
+      {#- The marks' rows, shown only while the mark is on. -#}
+      <button type="button" class="more-menu__item more-menu__item--rule" id="corpus-clear" hidden>
+        <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Take the typed mark off</span>
+      </button>
+      <button type="button" class="more-menu__item" id="corpus-read-clear" hidden>
+        <span class="more-menu__icon">{% inlineSvg "eraser" %}</span><span class="more-menu__label">Take the read mark off</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+{#- Your typing comes straight after the buttons, and the pieces either
+    side after it, quietly (the Apple way, family C; the board's
+    artboard C2). -#}
+{% include "partials/work/your-typing.njk" %}
+
+{# Previous and next, as plain links, with the marks between them as a
+   quiet line: typed, and read (engine/reading.js). They are [hidden]
+   until the script reads this browser's profile; they sit in a cell of
+   their own, so showing them moves nothing either side. They are
+   cleared from More. #}
+<nav class="corpus-page__nav" aria-label="Other {{ kindName }}s">
+  <span class="corpus-page__prev">{% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}</span>
+  <div class="corpus-page__states">
+  <p class="corpus-page__done" id="corpus-done" hidden>{% inlineSvg "check" %}<span id="corpus-done-text">Typed</span></p>
+  <p class="corpus-page__done corpus-page__read" id="corpus-read" hidden>{% inlineSvg "book-open-check" %}<span>Read</span></p>
+  </div>
+  <span class="corpus-page__next">{% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}</span>
+</nav>
+
+
+<script type="module">
+  import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
+  import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+  import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { swipePages } from "/assets/js/util/page-swipe.js?v={{ cssVersion }}";
+  {% if ITEM.changed %}import { dropStaleMarks } from "/assets/js/engine/stale-marks.js?v={{ cssVersion }}";{% endif %}
+  import { menuButton } from "/assets/js/util/menu-button.js?v={{ cssVersion }}";
+  import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";
+
+  /* The item as JSON rather than data- attributes: a poem's text is
+     multi-line and the HTML minifier is free to collapse whitespace
+     inside an attribute value, which would quietly change what gets
+     saved and typed. */
+  const ITEM = {{ ITEM | dump | safe }};
+  menuButton(document.getElementById("corpus-more"), document.getElementById("corpus-more-menu"));
+  mountQuoteMarks(document.getElementById("corpus-marks"), ITEM.id, ITEM.kind);
+  /* Add to collection: the sheet's script comes with the first press. */
+  const collectRow = document.getElementById("corpus-collect");
+  collectRow.addEventListener("click", () => {
+    import("/assets/js/collect-ui.js?v={{ cssVersion }}")
+      .then((m) => m.openCollectSheet({ kind: ITEM.kind, id: ITEM.id }, document.getElementById("corpus-more")))
+      .catch(() => toast("This did not load. Check your connection, then try again.", "bad"));
+  });
+
+  /* The completion mark. corpusProgress[kind][id] is written by
+     practice-boot's handleFinish when a run reaches the end of the
+     text at >= 80% accuracy -- the same record the list pages read.
+     "Take the typed mark off" in More takes the mark off, here and (after
+     a sync) on the person's other devices, as the list pages' Clear all
+     marks does for every piece at once. */
+  /* A typed mark made before this text last changed does not mark it,
+     and goes quietly (engine/stale-marks.js). */
+  {% if ITEM.changed %}dropStaleMarks(ITEM.kind, (id) => (id === ITEM.id ? ITEM.changed : ""));{% endif %}
+  const done = (((getActive() || {}).corpusProgress || {})[ITEM.kind] || {})[ITEM.id];
+  const tick = document.getElementById("corpus-done");
+  const clear = document.getElementById("corpus-clear");
+  if (tick && done) {
+    tick.hidden = false;
+    if (clear) clear.hidden = false;
+    /* In the person's speed unit (util/speed-unit.js). */
+    if (Math.round(done.wpm || 0)) document.getElementById("corpus-done-text").textContent = `Typed · ${speedText(done.wpm, speedUnit())}`;
+  }
+  if (clear) {
+    clear.addEventListener("click", () => {
+      updateActive((p) => {
+        if (p.corpusProgress && p.corpusProgress[ITEM.kind]) delete p.corpusProgress[ITEM.kind][ITEM.id];
+        return markReset(p, `corpus:${ITEM.kind}:${ITEM.id}`);
+      });
+      tick.hidden = true;
+      clear.hidden = true;
+      toast("The typed mark is off.");
+      document.querySelector("[data-type-this]").focus();
+    });
+  }
+
+  /* Your typing: this profile's totals for this {{ kindName }}
+     (pages/work-typing.js), shown once it has been typed. */
+  import("/assets/js/pages/work-typing.js?v={{ cssVersion }}")
+    .then((m) => m.mountWorkTyping(document.getElementById("work-typing"), { key: `${ITEM.kind}:${ITEM.id}`, done: !!done }))
+    .catch(() => {});
+
+  /* The read mark (engine/reading.js): read in the reader to its end,
+     apart from typed. "Take the read mark off" in More takes it off, and
+     the place in the text with it, here and (after a sync) on the person's other
+     devices. */
+  const readMark = document.getElementById("corpus-read");
+  const readClear = document.getElementById("corpus-read-clear");
+  if (readMark && isRead(null, ITEM.kind, ITEM.id)) {
+    readMark.hidden = false;
+    if (readClear) readClear.hidden = false;
+  }
+  if (readClear) {
+    readClear.addEventListener("click", () => {
+      clearRead(ITEM.kind, ITEM.id);
+      readMark.hidden = true;
+      readClear.hidden = true;
+      toast("The read mark is off.");
+      /* The row was in More, which closes with the choice. */
+      document.getElementById("corpus-more").focus();
+    });
+  }
+
+  /* On a touch screen a swipe goes to the {{ kindName }} either side, as
+     Previous and Next below do: left for the next, right for the one
+     before (util/page-swipe.js). */
+  const pageEl = document.querySelector(".corpus-page");
+  const sideLink = (d) => document.querySelector(`.corpus-page__nav a[rel="${d > 0 ? "next" : "prev"}"]`);
+  const swiper = swipePages(pageEl, {
+    can: (d) => !!sideLink(d),
+    go: (d) => { location.assign(sideLink(d).href); return "leave"; },
+    movers: () => [...pageEl.children].filter((el) => !el.matches(".corpus-page__actions, .corpus-page__nav, script")),
+    zone: document.getElementById("main"),
+  });
+  swiper.hint();
+
+  /* Save to my texts. The meta shape is exactly the one
+     corpus-boot.js typeItem() builds, so a saved item renders the
+     same attribution header and records completion against the same
+     corpus id as one opened straight from the list page. */
+  const saveBtn = document.getElementById("corpus-save");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", async () => {
+      saveBtn.disabled = true;
+      try {
+        await saveText({
+          title: ITEM.saveTitle || ITEM.title || ITEM.id,
+          raw: ITEM.text,
+          meta: {
+            kind: ITEM.kind,
+            sourceId: ITEM.id,
+            title: ITEM.title || null,
+            author: ITEM.author || null,
+            year: ITEM.year || null,
+            source: ITEM.source || null,
+            sourceKind: ITEM.sourceKind || null,
+            credit: ITEM.credit || null,
+            sourceYear: ITEM.sourceYear || null,
+            meaning: ITEM.meaning || null,
+            moral: ITEM.moral || null,
+            moralSource: ITEM.moralSource || null,
+          },
+        });
+        toast(`Saved "${ITEM.saveTitle || ITEM.title || ITEM.id}" to your texts.`);
+      } catch (e) {
+        toast((e && e.message) || "That could not be saved to your texts. Try again.", "bad");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+  }
+</script>

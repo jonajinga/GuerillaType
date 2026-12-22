@@ -1,0 +1,23 @@
+{# Umami analytics — privacy-friendly, cookieless. Set site.umami.enabled = true and fill in src + websiteId in src/_data/site.js to enable. #}
+{% if site.umami.enabled %}
+{# data-exclude-search and data-exclude-hash are not decoration. The
+   stock tracker sends `url` with every pageview AND every event, and it
+   only drops the query string when data-exclude-search="true" and the
+   fragment when data-exclude-hash="true" (in its own code:
+   N && (e.search = ""), O && (e.hash = "")). Without them, a chapter of
+   an imported text -- /practice/?book=custom%3Ac_9f3a1b -- travelled on
+   every single event fired during that run, whatever we were careful to
+   leave out of the props. The fragment matters even more than the query:
+   a shared result keeps the typed text and the replay in the hash, on
+   the promise that no server ever sees it.
+
+   Nothing useful is lost. Our own events already carry mode, bookSlug,
+   lang and the rest as properties, which is where they belong. #}
+{#- Count my visits (Settings > Privacy, 9 November 2026): on unless
+    this device says "0" under tt:count-visits. The tag below is inert
+    (text/plain), and the line after it makes the real one from it only
+    when counting is on, so a device that turned it off never asks
+    Umami's server for anything, not even the script. -#}
+<script type="text/plain" id="gt-umami" data-src="{{ site.umami.src }}" data-website-id="{{ site.umami.websiteId }}" data-exclude-search="true" data-exclude-hash="true"></script>
+<script>(function(){try{if(localStorage.getItem("tt:count-visits")==="0")return;}catch(e){}var t=document.getElementById("gt-umami");if(!t)return;var s=document.createElement("script");s.defer=true;s.src=t.getAttribute("data-src");["data-website-id","data-exclude-search","data-exclude-hash"].forEach(function(a){s.setAttribute(a,t.getAttribute(a));});document.head.appendChild(s);})();</script>
+{% endif %}

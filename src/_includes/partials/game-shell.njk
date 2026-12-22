@@ -1,0 +1,107 @@
+{#- The game shell (notes/games-review.md): one start screen, one arena,
+    one pause menu and one end screen for every game, run by
+    assets/js/games/shell.js. The page sets `g`, the game's entry in
+    src/_data/games.js. `gameNotice`, when a page sets it, is a notice
+    shown on the start screen. -#}
+<div class="gx" id="gx" data-game="{{ g.id }}" data-state="start">
+  {#- The start screen of the quiet sweep (plans/quiet.md, section 7,
+      stream F): the page's title with an information button, as on the
+      setup pages (Dictation, Endurance), then the modes and Start (the
+      game's goal is the first line of the button's window since
+      release 379); the tab bar's Learn leads back to the games. Each
+      mode's tab carries its name and your personal best for it, so there
+      is no line for the mode and none for the best; how to play is in
+      the guide (partials/guide/games.md), behind the information button.
+      #gx-mode-line stays for the one thing a tab cannot say: why a mode
+      cannot start yet (Typing Race's Your best, before a win). -#}
+  <section class="gx-start" id="gx-start" aria-labelledby="gx-title">
+    <header class="page-title ap-title gx-start__head">
+      <a class="page-title__back" href="/games/">{% inlineSvg "chevron-left" %}<span>Games</span></a>
+      <h1 class="page-title__heading" id="gx-title">{{ g.title }}</h1>
+      <div class="page-title__actions">
+        {#- Pin (release 43): the game with the mode chosen, under You,
+            then Pinned. Shown by pin-here.js; pressed while pinned. -#}
+        <button type="button" class="btn btn--quiet btn--icon pin-btn" id="gx-pin" aria-pressed="false" aria-label="Pin {{ g.title }} with this mode" data-tip="Pin" data-pin-here data-pin-name="#gx-title" data-pin-also=".gx-mode[aria-pressed='true'] .gx-mode__label" hidden>{% inlineSvg "pin" %}</button>
+        <a class="info-btn" href="{{ g.title | slugify | guideHref }}" aria-label="How to play {{ g.title }}" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+      </div>
+    </header>
+    {#- The game's goal is the first line of its information window
+        (release 379; the owner, November 29, 2026). -#}
+    {% infoSheet "page-about", "How to play " + g.title, g.title | slugify %}<p class="info-sheet__lede">{{ g.goal }}</p>{% endinfoSheet %}
+    {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
+    <div class="gx-start__panel">
+      <div class="tabs gx-modes" role="group" aria-label="Mode">
+        {%- for m in g.modes %}
+        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best" data-gx-best></span></button>
+        {%- endfor %}
+      </div>
+      <p class="gx-start__line" id="gx-mode-line" role="status" hidden></p>
+      {#- Save results off (release 517): one plain line, so nobody forgets. -#}
+      <p class="gx-start__line" id="gx-save-off" hidden>Results are not being saved. <a href="/settings/after-a-run/#pref-saveResults">Save results</a> is off.</p>
+      {%- if g.words %}
+      {#- Which language the words are in, when it is not English or the
+          person's list could not serve this game (games/words.js). #}
+      <p class="gx-start__words" id="gx-words" hidden></p>
+      {%- endif %}
+      <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start">{% inlineSvg "play" %}Start</button>
+    </div>
+  </section>
+
+  <section class="gx-arena" id="gx-arena" aria-label="{{ g.title }}" hidden>
+    <div class="gx-hud">
+      <button type="button" class="btn btn--icon gx-hud__pause" id="game-pause" aria-label="Pause">{% inlineSvg "pause" %}</button>
+      <span class="gx-hud__mode" aria-hidden="true"></span>
+      <dl class="gx-stats" id="gx-stats"></dl>
+      <dl class="gx-hud__best"><dt>Best</dt><dd id="gx-hud-best">None yet</dd></dl>
+    </div>
+    <div class="gx-stage" id="gx-stage" aria-hidden="true" translate="no"></div>
+    <div class="gx-line" id="gx-line">
+      <div class="gx-typed" id="gx-typed" aria-hidden="true" translate="no"></div>
+      <input id="game-input" class="gx-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="Type here" aria-describedby="gx-hint">
+      <p class="gx-hint" id="gx-hint"></p>
+    </div>
+    <div class="gx-count" id="gx-count" aria-hidden="true" hidden></div>
+    <div class="gx-pause" id="gx-pause-menu" role="dialog" aria-modal="true" aria-labelledby="gx-paused" hidden>
+      <div class="gx-pause__card">
+        <h2 id="gx-paused">Paused</h2>
+        <p>The round waits for you. Resume counts down from three.</p>
+        <div class="gx-pause__actions">
+          <button type="button" class="btn btn--primary" id="gx-resume">{% inlineSvg "play" %}Resume</button>
+          <button type="button" class="btn" id="gx-restart">{% inlineSvg "rotate-ccw" %}Restart</button>
+          <button type="button" class="btn" id="gx-quit">{% inlineSvg "flag" %}End round</button>
+        </div>
+      </div>
+    </div>
+    <p class="visually-hidden" id="gx-live" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <section class="gx-end" id="gx-end" aria-labelledby="gx-end-title" hidden>
+    <h2 class="gx-end__title" id="gx-end-title">Round over</h2>
+    <p class="gx-end__score" id="gx-end-score"></p>
+    <dl class="gx-end__stats" id="gx-end-stats"></dl>
+    {#- A table of the round, for a game that has one (Typing Golf's scorecard). #}
+    <div class="gx-end__card" id="gx-end-card" hidden></div>
+    <p class="gx-end__best" id="gx-end-best"></p>
+    <p class="gx-end__note" id="gx-end-note" hidden></p>
+    <ul class="gx-end__ach" id="gx-end-ach" aria-label="Achievements earned" hidden></ul>
+    {#- One line for the achievements the history had already earned, added quietly. #}
+    <p class="gx-end__quiet" id="gx-end-quiet" hidden></p>
+    <div class="gx-end__actions">
+      <button type="button" class="btn btn--primary btn--big" id="gx-again">{% inlineSvg "rotate-ccw" %}Play again</button>
+      <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
+      <a class="btn btn--big btn--ghost" href="/games/">All games</a>
+    </div>
+    {%- if site.accounts.enabled %}
+    {#- The game board's line (plans/boards.md, "Game boards";
+        lb/game-post.js): where a signed-in person's round went, why it
+        was refused, or that posting is off, under the buttons so nothing
+        above it moves. -#}
+    <p class="gx-end__board" id="gx-end-board" role="status" hidden></p>
+    {%- endif %}
+  </section>
+</div>
+<script type="module" src="/assets/js/pin-here.js?v={{ cssVersion }}"></script>
+<script type="application/json" id="gx-data">{{ g | dump | safe }}</script>
+{%- if g.words %}
+<script type="application/json" id="gx-langs">{{ gameLangs | dump | safe }}</script>
+{%- endif %}

@@ -1,0 +1,13 @@
+{#- The giving note (plans/support.md, "The banner"): the empty region and
+    the script that fills and shows it, before the first paint, the way
+    the announcement does (partials/announcement.njk). No words and no
+    address here: they come from /assets/support/banner.js, which is
+    built only when giving is switched on (src/support-banner-js.njk).
+    The script is not async or deferred, so the note is drawn before the
+    page's first paint and nothing moves after it. Included only when
+    support.on and the page is not a typing page (layouts/base.njk). -#}
+<div class="announce gift-note" id="gift-note" role="region" hidden>
+  <p class="announce__text"><span aria-live="polite" data-gift-text></span> <a class="announce__link" href="/support/" data-gift-link="banner" data-gift-link-text></a></p>
+  <button type="button" class="announce__close" data-gift-close>{% inlineSvg "x" %}</button>
+</div>
+<script src="/assets/support/banner.js?v={{ cssVersion }}"></script>

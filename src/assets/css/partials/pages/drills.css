@@ -1,0 +1,18 @@
+/* /drills/: one calm list (quotes.css) with the list controls
+   (list-controls.css), and the way to suggest a drill (contribute.css). */
+.drill-row .lc-keys{max-width:20em}
+
+/* The drills of places on a touch screen (plans/challenges-drills.md,
+   decision 8): hidden from the first paint, with one line that says so,
+   unless Show them was pressed or a keyboard is switched on in Settings
+   (pages/drills-boot.js sets data-touch-show on <html>). The list's
+   count leaves them out the same way. */
+[data-touch-note]{display:none}
+@media (pointer:coarse) and (hover:none){
+  html:not([data-touch-show]) [data-touch-note]{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+  html:not([data-touch-show]) .drill-row:is([data-follows],[data-positional],[data-f-kind="numpad"]){display:none}
+}
+.lc-note--after{margin-top:var(--space-5);line-height:1.75}
+.lc-note--after a{white-space:nowrap}
+/* A link that stands alone is a control: a full 44 px to press. */
+.lc-note--solo a{display:inline-flex;align-items:center;min-height:var(--tap-target)}

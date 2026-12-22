@@ -1,0 +1,64 @@
+/* Run detail: the per-second chart, the character counts and the word
+   strip of a run (stats/run-detail.js). Shared by the practice page's
+   results card, which draws the chart on its first screen and the rest
+   in Details, and the /r/ replay page. The flat look: the chart sits on
+   the paper with no box, and the corners are the small radius. Everything is drawn in the
+   theme tokens, because the card has to read the same in every theme,
+   and the word tint is a color-mix of the accent so a theme with a
+   coloured accent gets a coloured strip without a rule of its own.
+   There are no transitions here, so reduced motion has nothing to
+   switch off. */
+.run-detail{margin-block:var(--space-4)}
+.run-detail[hidden]{display:none}
+.run-detail__chars{display:flex;flex-wrap:wrap;gap:.35em 1.1em;align-items:baseline;margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.run-detail__chars-label{text-transform:none;letter-spacing:normal;font-size:var(--fs-200);font-weight:600;color:var(--fg-2)}
+.run-detail__stat strong{font-family:var(--font-mono);font-weight:600;color:var(--fg-0)}
+.run-detail__stat--incorrect strong{color:var(--bad)}
+.run-detail__stat--extra strong,.run-detail__stat--missed strong{color:var(--warn)}
+/* The longest stretch without a mistake (S1), under the counts. */
+.run-detail__clean{margin:calc(-1 * var(--space-2)) 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.run-detail__clean strong{font-family:var(--font-mono);font-weight:600;color:var(--fg-0)}
+.run-detail__figure{margin:0 0 var(--space-3)}
+/* pan-y: a sideways drag on the chart reads the seconds under the
+   finger, and an up-or-down one still scrolls the page. Left at auto,
+   the browser took every drag for itself after two moves. */
+.run-detail__chart{position:relative;height:200px;border:0;border-radius:var(--radius);padding:var(--space-2);background:var(--bg-0);touch-action:pan-y}
+.run-detail__chart:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.run-detail__chart svg{width:100%;height:100%;display:block}
+.run-detail__readout{position:absolute;top:var(--space-2);right:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-0);background:var(--bg-0);padding:.15em .5em;border:0;border-radius:var(--radius-sm);box-shadow:var(--shadow-1);pointer-events:none}
+.run-detail__readout:empty{display:none}
+.run-chart__wpm{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.run-chart__raw{fill:none;stroke:var(--fg-2);stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.run-chart__err line{stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
+.run-chart__cursor{stroke:var(--fg-1);stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.run-chart__cursor[hidden]{display:none}
+.run-detail__legend{display:flex;gap:1.2em;margin-top:.4em;font-family:var(--font-sans);font-size:.75rem;text-transform:none;letter-spacing:normal;color:var(--fg-2)}
+.run-detail__key::before{content:"";display:inline-block;width:1.4em;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:.45em}
+.run-detail__key--raw::before{border-top:2px dashed var(--fg-2)}
+.run-detail__key--err::before{width:.6em;height:.6em;border:0;background:var(--bad);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+.run-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.3em .35em}
+/* A long word (a URL, a 45-letter word in a custom text) wraps inside
+   its chip instead of running past the card edge, where it was cut. */
+.run-words>li{max-width:100%;min-width:0}
+/* The tint mixes at most a quarter of the accent into the chip. At
+   45% the fastest words put body text under 4.5:1 in seven of the
+   bundled themes (Catppuccin fell to 3.2:1); at 25% the worst bundled
+   theme is about 5:1. */
+.run-words__word{font:inherit;font-family:var(--font-mono);font-size:var(--fs-200);line-height:1.4;padding:.05em .4em;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--fg-0);cursor:default;max-width:100%;overflow-wrap:anywhere;text-align:start;
+  background:color-mix(in oklab, var(--accent) calc(var(--t, 0) * 25%), var(--bg-2))}
+.run-words__word:hover,.run-words__word:focus-visible{border-color:var(--accent);outline:none}
+/* On a touch screen each word is a target a finger can hit: 44 px each
+   way (base.css gives the height), a short word included. */
+html[data-touch="true"] .run-words__word{min-width:44px;text-align:center}
+.run-words__word--err{text-decoration:underline wavy var(--bad);text-decoration-skip-ink:none;text-underline-offset:.15em}
+/* The word the run ended inside. Marked by its dashed border and a
+   quieter text colour rather than by fading the whole chip, which took
+   its text under 4.5:1 in nine themes. */
+.run-words__word--partial{border-style:dashed;border-color:var(--rule);color:var(--fg-1)}
+/* What the word under the pointer or the focus was: its speed, and
+   what was typed when it had an error. */
+.run-words__detail{margin:.5em 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);min-height:1.5em;overflow-wrap:anywhere}
+@media (max-width:639.98px){
+  .run-detail__chart{height:160px}
+  .run-detail__chars{gap:.3em .8em}
+}

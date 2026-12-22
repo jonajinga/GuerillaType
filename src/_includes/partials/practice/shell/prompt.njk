@@ -1,0 +1,47 @@
+    {#- The prompt above the area (release 183; art/more-modes/plan.md,
+        "What the engine needs", 1), one part of the shell with its
+        forms. The modes on /modes/ that hide their text (pages/
+        puzzle-run.js; release 114 on): the prompt in the text's place,
+        above it, a riddle's verse, Morse code, a problem. The input is
+        described by it, so a screen reader reads it. The attribute is
+        set from the first paint, so the room is kept. -#}
+    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^({{ puzzleModes.hiding | join("|") }})$/.test(m||""))document.documentElement.setAttribute("data-puzzle-hide","")})()</script>
+    <div class="tt-puzzle" id="tt-puzzle" hidden>
+      <p class="tt-puzzle__label" id="tt-puzzle-label"></p>
+      <div class="tt-puzzle__prompt" id="tt-puzzle-prompt" translate="no"></div>
+      <div class="tt-puzzle__acts">
+        <button type="button" class="btn btn--small" id="tt-puzzle-again" aria-keyshortcuts="Shift+Enter" hidden>Play it again</button>
+        <button type="button" class="btn btn--small" id="tt-puzzle-show" aria-keyshortcuts="Control+Enter Meta+Enter">Show the word</button>
+      </div>
+      <p class="tt-puzzle__status" id="tt-puzzle-status" role="status"></p>
+    </div>
+    {#- A quiz and Word chain (release 183; pages/quiz-mode.js): the live
+        numbers, then the prompt above the area in its forms (a question
+        with its label and the last answer under it; Say it again for
+        Spelling bee; the letter with the chain so far for Word chain;
+        the word the ladder is on, with the ladder so far, for Word ladder),
+        then the area, where the answers given stay as typed words and
+        the one being typed is judged when Space is pressed. The prompt
+        is shown to the eye and said in words to a screen reader, once
+        each, politely (#tt-quiz-said), and the box is described by it.
+        html[data-quiz] is set from the address before the first paint. -#}
+    <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^(capitals|elements|spelling|chain|ladder)$/.test(m||""))document.documentElement.setAttribute("data-quiz",m)})()</script>
+    <div class="tt-quiz" id="tt-quiz" hidden>
+      <p class="tt-endless__live tt-quiz__live" id="tt-quiz-live" aria-hidden="true"><span class="tt-endless__num" id="tt-quiz-n1">0</span> <span class="tt-endless__unit" id="tt-quiz-u1">right</span><span class="tt-endless__num tt-quiz__n2" id="tt-quiz-n2">0</span> <span class="tt-endless__unit" id="tt-quiz-u2">missed</span><span class="tt-endless__num tt-endless__time" id="tt-quiz-time">0:00</span></p>
+      <div class="tt-quiz__ask" id="tt-quiz-ask" aria-hidden="true">
+        <p class="tt-quiz__label" id="tt-quiz-label"></p>
+        <p class="tt-quiz__prompt" id="tt-quiz-prompt"></p>
+        <p class="tt-quiz__last" id="tt-quiz-last"></p>
+      </div>
+      <p class="visually-hidden" id="tt-quiz-said" aria-live="polite"></p>
+      <div class="tt-quiz__acts">
+        <button type="button" class="btn btn--small" id="tt-quiz-again" aria-keyshortcuts="Shift+Enter" hidden>{% inlineSvg "volume-2" %}<span>Say it again</span></button>
+      </div>
+      <div class="tt-endless__box tt-quiz__box" id="tt-quiz-box">
+        <label class="sr-only" for="tt-quiz-input" id="tt-quiz-input-label">Your answer</label>
+        <input class="tt-endless__input" id="tt-quiz-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="tt-quiz-said tt-quiz-status" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+        <div class="tt-quiz__area" id="tt-quiz-area" translate="no" aria-hidden="true"></div>
+      </div>
+      <p class="tt-endless__status" id="tt-quiz-status" role="status"></p>
+      <p class="tt-endless__keys tt-quiz__keys"><span class="tt-endless__keys-words" id="tt-quiz-keys"><kbd>Space</kbd> answers. <kbd>Esc</kbd> ends the run.</span> <button type="button" class="btn btn--small" id="tt-quiz-pass" aria-keyshortcuts="Control+Enter Meta+Enter">Pass</button> <button type="button" class="btn btn--small tt-endless__end" id="tt-quiz-end">End the run</button></p>
+    </div>

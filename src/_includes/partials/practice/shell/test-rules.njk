@@ -1,0 +1,54 @@
+  {# Test rules (the owner's decisions of 1 and 13 November 2026; plans/
+     quiet.md, S7): the level a test is judged at, as one choice, one
+     press from the test. A level is a name for the rules behind it
+     (engine/test-rules.js, ruleWord), so choosing one sets those rules
+     in the profile, the very fields Settings writes, and each rule has
+     one home: Typing test, in Settings, which Customize opens over the
+     test. Assisted can be chosen only while an assist is on: which
+     assist a person wants is theirs to say, in Settings. Opened from
+     the test bar (and the phone sheet) and from More; a change starts
+     the test again, with the same words when it had not begun. Every
+     control is a native one, so the arrow keys move among the levels
+     and Escape closes. The levels are engine/test-rules.js's own
+     (src/_data/ruleLevels.js). It is the shared dialog (components/
+     dialog.css, a sheet under 640 px): dialog, dialog__head,
+     dialog__title, dialog__close and dialog__body; the rules-dialog
+     names stay beside them for the scripts and the gates. #}
+  {% from "partials/tip.njk" import tip %}
+  <dialog class="dialog rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
+    <div class="dialog__head rules-dialog__top">
+      <h2 class="dialog__title rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      {{ tip("Each level keeps its own personal bests. Assisted needs an assist, which you turn on under Customize. Customize opens Settings, where each rule lives.", "More about test rules") }}
+      <button type="button" class="dialog__close rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="dialog__body rules-dialog__body glist" id="tt-rules-form" method="dialog" novalidate>
+      <fieldset class="glist__group rules-levels">
+        <legend class="visually-hidden">Level</legend>
+        <div class="glist__rows">
+          {%- for l in ruleLevels %}
+          <label class="glist__row rules-level" data-tip="{{ l.note }}" data-tip-quiet><span class="glist__label">{{ l.name }}{% if l.id == "assisted" %}<span class="visually-hidden" data-rules-assisted-note>: turn on an assist under Customize.</span>{% endif %}</span><input type="radio" name="level" value="{{ l.id }}"{% if l.id == "standard" %} checked{% endif %}{% if l.id == "assisted" %} disabled{% endif %}></label>
+          {%- endfor %}
+        </div>
+        <p class="glist__footnote visually-hidden" id="tt-rules-now" aria-live="polite"><span data-rules-note>{{ ruleLevels[0].note }}</span></p>
+      </fieldset>
+      {#- An endless run's rules (release 182; art/more-modes/plan.md,
+          decision 12): in place of the five levels, which are for a
+          test with a length, its two, named as its boards are named.
+          practice-boot.js shows one fieldset or the other, and puts a
+          change in the address (rule=death). -#}
+      <template id="tt-rules-endless-tpl">
+      <fieldset class="glist__group rules-levels rules-endless" id="tt-rules-endless">
+        <legend class="visually-hidden">Rules of an endless run</legend>
+        <div class="glist__rows">
+          <label class="glist__row rules-level"><span class="glist__label">{{ settingsCopy.label("pref-stopOnErrorMode") | safe }}<span class="glist__sub">A wrong key holds the cursor until you type the right one.</span></span><input type="radio" name="endless-rule" value="stop" checked></label>
+          <label class="glist__row rules-level"><span class="glist__label">Sudden death<span class="glist__sub">The first wrong key ends the run.</span></span><input type="radio" name="endless-rule" value="death"></label>
+        </div>
+      </fieldset>
+      </template>
+      <div class="glist__group" id="tt-rules-custom">
+        <div class="glist__rows">
+          <a class="glist__row" id="tt-rules-customize" href="/settings/#typing-test"><span class="glist__label">Customize</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+      </div>
+    </form>
+  </dialog>

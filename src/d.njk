@@ -1,0 +1,144 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Duels",
+  description: "Someone challenges you to type the same text, faster, on GuerillaType, a free, all-in-one typing site.",
+  pageSlug: "open-duel",
+  noThirdPartyScripts: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on, as /f/: functions/d/[[code]].js
+     answers every /d/ address with the site's 404 without them. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/d/" : false),
+  },
+}
+---
+{#- An open duel (release 97; plans/sharing-friends-duels.md, release
+    97). /d/ alone is Duels (release 417, D6): signed in, Today's duel (release 418, D7: one row), Waiting for
+    you, Your duels and Your record, each left out while it is empty,
+    then Open duels, the list anyone can take (release 203; the owner's
+    answers of 28 November 2026): newest first, each with its maker,
+    how long ago and the speed to beat, one line of controls (All, Near
+    my speed, Friends, and Any test), and a way to make one, New duel, which opens the Duel sheet (release 537). /d/<code> shows one: to its maker, its link, QR code and
+    everyone counted, and whether it is on the list; to anyone else, the link
+    goes straight to the text (release 404), and this page shows a duel
+    they have typed, an ended one, or an unknown code.
+    pages/open-duel-page.js. No analytics: the address is the code. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="you-page invite-page od-page" id="od-root">
+  <p class="glist__footnote" id="od-loading">Loading&hellip;</p>
+  <div id="od-list-view" hidden>
+    {% call apple.title("Duels", { back: "Compete", backHref: "/menu/compete/", id: "od-list-title", tabindex: true, info: { label: "How duels work", guide: "duels", opens: "od-help" } }) %}
+    <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="New duel" data-tip="New duel" hidden>{% inlineSvg "plus" %}</button>
+    <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>New duel</button>
+    {% endcall %}
+    {#- Signed out: what a duel is, in one line (release 566). -#}
+    <p class="page-title__lede od-lede-out" id="od-lede-out" hidden>Type the same text as someone else, and see who was faster.</p>
+    {#- Waiting for you first, and Today's duel as the last row of the same
+        group, since both are a text to type now (release 566; the duels
+        and race board). -#}
+    <div class="glist od-part" id="od-waiting-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-waiting-h">Waiting for you</h2>
+        <ul class="glist__rows plist" id="od-waiting" aria-labelledby="od-waiting-h"></ul>
+      </div>
+    </div>
+    {#- Today's duel (release 418, D7): one row, with no title of its own, since
+        its label says it; joined to Waiting for you when that shows. -#}
+    <div class="glist od-part od-daily-part" id="od-daily-box" hidden>
+      <div class="glist__group">
+        <ul class="glist__rows plist" id="od-daily" aria-label="Today's duel"></ul>
+      </div>
+    </div>
+    <div class="glist od-part" id="od-mine-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-mine-h">Your duels</h2>
+        <ul class="glist__rows plist" id="od-mine" aria-labelledby="od-mine-h"></ul>
+      </div>
+    </div>
+    {#- Your record: one row with the whole count, which opens the row for
+        each person in place (release 566). -#}
+    <div class="glist od-part" id="od-record-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-record-h">Your record</h2>
+        <div class="glist__rows od-record-rows">
+          <button type="button" class="glist__row od-record-all" id="od-record-all" aria-expanded="false" aria-controls="od-record"><span class="glist__label">Everyone you dueled</span><span class="glist__value" id="od-record-total"></span><span class="glist__chevron">{% inlineSvg "chevron-down" %}</span></button>
+          <ul class="plist od-record-list" id="od-record" aria-labelledby="od-record-h" hidden></ul>
+        </div>
+      </div>
+    </div>
+    {#- Online now (release 539): one row with how many, to the Race page's
+        whole list (release 566). social/online-now.js. -#}
+    <div class="glist od-part" id="od-online-host" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" id="od-online-row" href="/race/#race-online"><span class="glist__label">Online now</span><span class="glist__value" id="od-online-count"></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+      </div>
+    </div>
+    <h2 class="glist__title od-open-title" id="od-open-h">Open duels</h2>
+    <div class="od-bar" id="od-bar" hidden>
+      <div class="seg" role="group" aria-label="Show" id="od-seg" hidden>
+        <button type="button" class="seg__opt" data-od-show="all" aria-pressed="true">All</button>
+        <button type="button" class="seg__opt" data-od-show="near" aria-pressed="false"aria-label="Near my speed">Near me</button>
+        <button type="button" class="seg__opt" data-od-show="friends" aria-pressed="false">Friends</button>
+      </div>
+      <span id="od-test-pop"></span>
+    </div>
+    <ul class="glist__rows plist od-list" id="od-list" aria-labelledby="od-open-h" aria-busy="true"></ul>
+    <p class="glist__footnote" id="od-list-empty" hidden></p>
+    <div class="glist od-signin" id="od-list-signin" hidden>
+      <div class="glist__rows">
+        <a class="glist__row" href="/you/account/"><span class="glist__label">Sign in<span class="glist__sub">To make duels, be sent them, and keep your record.</span></span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
+      </div>
+    </div>
+  </div>
+  <div id="od-card" hidden>
+    <header class="page-title ap-title">
+      <span class="disc disc--large" id="od-disc" aria-hidden="true" hidden></span>
+      <h1 class="page-title__heading" id="od-title" tabindex="-1"></h1>
+      <p class="page-title__lede" id="od-lede"></p>
+      <p class="page-title__lede" id="od-from" hidden></p>
+    </header>
+    <div class="invite" id="od-share" hidden>
+      <div class="invite__qr" id="od-qr" role="img" aria-label="A QR code of the duel's link"></div>
+      <div class="invite__actions">
+        <button type="button" class="btn btn--primary" id="od-share-btn">Share the link</button>
+        <button type="button" class="btn" id="od-copy">Copy the link</button>
+      </div>
+    </div>
+    {#- Its maker may take it off the list and keep its link (release
+        203); List my open duels, on Settings under Privacy, takes them all
+        off. -#}
+    <div class="glist" id="od-listed-box" hidden>
+      <div class="glist__group"><div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">On the list of open duels</span><span class="switch"><input type="checkbox" id="od-listed" checked><span class="switch__track"></span></span></label>
+      </div><p class="glist__footnote" id="od-listed-note"></p></div>
+    </div>
+    <div class="invite-page__actions">
+      <button type="button" class="btn btn--primary" id="od-race-live" hidden>Race live</button>
+      <a class="btn btn--primary" id="od-join" href="/practice/" hidden>Join the race</a>
+      <a class="btn btn--primary" id="od-type" href="/practice/" hidden>Type</a>
+      <a class="btn" id="od-replay" href="/practice/" hidden>Watch the replay</a>
+    </div>
+    <div class="glist" id="od-passed-box" hidden>
+      <div class="glist__group"><div class="glist__rows">
+        <div class="glist__row"><span class="glist__label">Passed on</span><span class="glist__value" id="od-passed"></span></div>
+      </div></div>
+    </div>
+    <div class="glist" id="od-runs-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-runs-h">Who took it</h2>
+        <ul class="glist__rows" id="od-runs" aria-labelledby="od-runs-h"></ul>
+      </div>
+    </div>
+    <p class="glist__footnote" id="od-status" role="status"></p>
+  </div>
+</div>
+{% import "partials/you/macros.njk" as you %}
+{{ you.help("od-help", "How duels work", [
+  ["A duel", "You and someone else type the same text, not at the same time. The faster run wins."],
+  ["Open duels", "Type a text first, and anyone can take it for 7 days. To keep yours off the list, turn off List my open duels in Settings, under Privacy."],
+  ["Today's duel", "Once a day, you type the daily text against a run a little faster than yours. Let others duel my daily run, under Privacy, keeps your run from being chosen."],
+  ["Your record", "Your count against each person you dueled. Only the two of you see it. Keep my duel record, under Privacy, turns it off and deletes it."]
+], "", "duels") }}
+<script type="module" src="/assets/js/pages/open-duel-page.js?v={{ cssVersion }}"></script>

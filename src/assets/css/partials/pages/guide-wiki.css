@@ -1,0 +1,70 @@
+/* The guide as pages (plans/guide-wiki.md): the trail above an article,
+   the topics page, a topic's page, the A to Z, and the list at the foot
+   of an article. Rows are the site's own (components/grouped-list.css);
+   only what those pages add is here. Nothing moves, so nothing needs a
+   reduced-motion rule. Words wrap and are never cut. */
+
+/* The trail: links from the top down, separated by a small chevron,
+   centered under the header as the one link is. A link is a 44 px
+   target; the trail wraps onto a second line when it must. */
+.breadcrumbs__trail{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  list-style:none;margin:0;padding:0;
+}
+.breadcrumbs__trail > li{display:flex;align-items:center;margin:0;min-width:0}
+.breadcrumbs__trail > li + li::before{
+  content:"";flex:none;width:.4rem;height:.4rem;margin:0 .1rem;
+  border-right:1.5px solid var(--fg-2);border-top:1.5px solid var(--fg-2);
+  transform:rotate(45deg);opacity:.7;
+}
+.breadcrumbs__trail .breadcrumbs__link{padding:0 .5rem;line-height:1.25;min-width:44px;justify-content:center;text-align:center}
+
+/* One reading column, with no contents beside it (noToc). */
+.article-layout--plain{display:block;max-width:42rem}
+@media (min-width:1024px){
+  .article-layout.article-layout--plain{display:block}
+}
+
+.article-body .guide-lede{margin:0 0 var(--space-5);font-size:1.125rem;line-height:1.55;color:var(--fg-1)}
+.article-body .guide-group{
+  margin:var(--space-6) 0 var(--space-2);padding:0 var(--space-4);border:0;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
+  line-height:1.4;letter-spacing:0;color:var(--fg-2);
+}
+.article-body .guide-lede + .guide-group{margin-top:var(--space-5)}
+.article-body .guide-list{margin:0 0 var(--space-3)}
+.article-body .guide-topics{gap:var(--space-5)}
+
+/* Letters: each at least 44 by 44, wrapping. */
+.guide-letters{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 var(--space-4)}
+.article-body .guide-letters a{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;padding:0 .5rem;border-radius:var(--radius);
+  background:var(--bg-1);color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-weight:var(--fw-semibold);
+}
+.article-body .guide-letters a:hover{background:var(--bg-2)}
+.article-body .guide-letters a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.article-body .guide-group[id]{scroll-margin-top:calc(var(--header-h, 58px) + var(--space-4))}
+
+/* The way in, straight after an article's opening paragraph: the site's
+   grouped list, no wider than a short line of rows. */
+.article-body .guide-goto{max-width:26rem;margin:var(--space-4) 0 var(--space-5)}
+
+/* See also and More in this topic, after an article's words. */
+.article-body .guide-more{margin-top:var(--space-8)}
+.article-body .guide-more__title{
+  margin:0 0 var(--space-2);padding:0 var(--space-4);border:0;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
+  line-height:1.4;letter-spacing:0;color:var(--fg-2);
+}
+
+/* The front page's search results, where the topics were: under the tour
+   row, with the section's name kept whole in the row's value. */
+.article-body .guide-results{margin:var(--space-5) 0 0}
+.article-body .guide-results .guide-lede{margin:0 0 var(--space-3);font-family:var(--font-sans);padding:0 var(--space-4);font-size:var(--fs-300);color:var(--fg-2)}
+.article-body .guide-results .glist__value{min-width:min-content}
+
+/* A link alone in a table's cell (the build marks it, eleventy.config.js,
+   "cell-links"): a control of its own, so it is 44 px to press. */
+.article-body td .cell-link,.article-body th .cell-link{display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px}

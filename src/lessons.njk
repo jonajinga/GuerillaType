@@ -1,0 +1,204 @@
+---
+layout: layouts/base.njk
+title: "Lessons"
+description: "Lessons in teaching order, from the home row to numbers, symbols, reading, prose, and poetry. Nothing is locked."
+ogImage: "/og/lessons.png"
+ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing locked"
+---
+{#- The title and its i button (release 224; plans/quiet.md, "The quiet
+    pass", item 3). Its window holds the line for beginners that stood
+    under the title until then, and a line for each stage that has a
+    description, led by the stage's name; the stages below show their
+    names alone. -#}
+{% import "partials/list-controls.njk" as lc %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Lessons", { cls: "lc-head", back: "Learn", backHref: "/menu/learn/", info: { label: "About the lessons", guide: "lessons", opens: "lessons-about", tip: true } }) }}
+
+{# Two ways to learn (release 24; plans/adaptive-training.md, section 1):
+   the Course, the lessons below, and Training, which builds its lessons
+   from your own letters (engine/letters.js). The Course is shown first
+   (the owner's decision of 13 November 2026); the choice is kept in this
+   browser and in the address, and the line below puts it on before the
+   page paints, so nothing moves. #}
+<div class="tabs learn-switch" role="group" aria-label="Way to learn">
+  <button type="button" class="tabs__btn" data-learn="course" aria-pressed="true">Course</button>
+  <button type="button" class="tabs__btn" data-learn="training" aria-pressed="false">Training</button>
+</div>
+<script>(function(){try{var v=new URLSearchParams(location.search).get("view")||localStorage.getItem("tt:learn-view");if(v==="training"){document.documentElement.setAttribute("data-learn","training");}}catch(e){}})();</script>
+
+<section class="learn-training" data-learn-view="training" aria-labelledby="train-title">
+  <h2 id="train-title" class="visually-hidden">Training</h2>
+  <p class="learn-training__status" id="train-status" role="status"></p>
+  <div class="train-map" id="train-map" aria-hidden="true"></div>
+  <p class="learn-training__actions"><a class="btn btn--primary" id="train-start" href="/practice/?mode=letters">Start training</a></p>
+</section>
+<div data-learn-view="course">
+{# On a layout in another script (Arabic, Hebrew, Cyrillic, Greek), the
+   Course's lessons cannot be typed: one sentence, and Training as its
+   one button, in place of the list (release 32; the owner's answer of
+   14 November 2026; pages/learn-training.js, engine/letters.js
+   courseTypes). #}
+<div class="course-latin" id="course-latin" hidden>
+  <p id="course-latin-line">The course is for Latin keyboards, so use Training.</p>
+  <p><a class="btn btn--primary" href="/practice/?mode=letters">Start training</a></p>
+</div>
+
+{#- The front, the Apple way (plans/guerrilla-theme.md, item 13; the
+    board's D1, approved on 23 November 2026): one large card for the
+    next lesson, then the course itself, its stages folded below
+    (release 247, the owner's decision of November 30, 2026: the folds
+    are the course, with no separate path of stages above them). The
+    build writes the first lesson, true for a new visitor; the line after
+    the list reads this browser's passed lessons (lessonBests, as the
+    menu's Next lesson does in nav.js) and its lesson record, and writes
+    the next lesson, a lesson due for review, and each stage's progress
+    before the page is drawn, so nothing moves. -#}
+{%- set L = modeLists.lessons %}
+{%- set first = L.rows[0] %}
+<div class="learn-front">
+  <section class="next-hero" id="next-lesson" aria-labelledby="next-lesson-title">
+    <p class="next-hero__eyebrow" id="next-lesson-label"></p>
+    <h2 class="next-hero__title" id="next-lesson-title">{{ first.name }}</h2>
+    {#- "Lesson 1/501" to see; the words and the stage, which the fold
+        below names, for a screen reader (the card rules of 9 December 2026). -#}
+    <p class="next-hero__line" id="next-lesson-line"><span aria-hidden="true">Lesson 1/{{ L.rows.length | num }}</span><span class="visually-hidden">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</span></p>
+    <div class="next-hero__bar" aria-hidden="true"><span class="next-hero__fill" id="next-lesson-fill"></span></div>
+    <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Type</a>
+  </section>
+  <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills{% inlineSvg "chevron-right" %}</a></p>
+</div>
+<div class="learn-all-head">
+  <h2 class="learn-all" id="every-lesson">The course</h2>
+</div>
+
+{# The lessons in course order, stage by stage (src/_data/lessonStages.js,
+   engine/course.js), one row each: its number in the course, its name,
+   its keys and difficulty, your best, and Start. The list controls
+   (partials/list-controls.njk; the owner's request of 8 November 2026)
+   search, filter and sort them; any sort but course order lists them
+   without their stages, each row naming its stage.
+
+   Each stage is folded (release 224; plans/quiet.md, "The quiet pass",
+   item 3), as the Depot's shelves are (release 208): a <details> whose
+   row shows the stage's name and its count of lessons, and opens to its
+   lessons. The first stage is open as built, true for a new visitor;
+   the line after the list opens the stage of this browser's next lesson
+   instead (or the stage an address names, ?stage=s3), and writes each
+   stage's progress on its row, with a dot for the stage you are in,
+   before the page is drawn (release 247: the folds are the course, with
+   no path above them). A search or a filter opens every stage, so
+   what matches shows (pages/lessons-boot.js), and clearing it puts the
+   stages back as they were. The stages' descriptions are in the i box
+   (lessons-about, below). #}
+{% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length, page: L.rows.length } %}
+{{ lc.bar(cfg) }}
+<div class="lc-results lc-results--folds" data-lc-results>
+{{ lc.wait(cfg) }}
+<div class="lc-groups" data-lc-groups>
+{%- for g in L.groups %}
+<details class="lessons-stage lc-group lc-fold" data-lc-group data-stage-fold="{{ g.key }}"{% if loop.first %} open{% endif %}>
+  <summary class="lc-fold__sum"><span class="lc-fold__dot" aria-hidden="true"></span><span class="lc-fold__words"><h2 class="lc-group__title" id="stage-{{ g.key }}">{{ g.label }}</h2><span class="lc-fold__count" data-stage-value>{{ g.rows.length }} {{ "lesson" if g.rows.length == 1 else "lessons" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+  <ul class="lib-list lc-list" aria-labelledby="stage-{{ g.key }}">
+    {%- for r in g.rows %}
+    <li class="lib-item lc-row lc-row--start lesson-row" data-id="{{ r.id }}" data-lesson="{{ r.id }}" data-f-stage="{{ r.stage }}" data-f-text="{{ r.text }}" data-f-level="{{ r.level }}" data-s-difficulty="{{ r.level or 9 }}" data-s-newest="{{ r.added }}">
+      <div class="lib-item__main">
+        <span class="lib-item__title" id="l-{{ r.id }}">{{ r.name }}</span>
+        <p class="lc-meta">
+          {#- The lesson's place, its keys and level; whether its text is
+              fresh or set is a tooltip on the level (the card rules of
+              9 December 2026: three labels on every row were too many). -#}
+          <span class="lesson-row__num"><span aria-hidden="true">{{ r.num }}</span><span class="visually-hidden">Lesson {{ r.num }}</span></span>
+          {%- if r.author %}<span class="lesson-row__author">{{ r.author }}</span>{% endif %}
+          <span class="lc-row__stage">{{ r.stageLabel }}</span>
+          {%- if r.keys %}<span><span class="lc-keys" translate="no">{{ r.keys }}</span></span>{% endif %}
+          {%- set textKind = "Fresh text each time" if r.text == "fresh" else "A set passage" %}
+          {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}" data-tip="{{ textKind }}" data-tip-touch data-tip-quiet>{{ r.levelLabel }}<span class="visually-hidden">, {{ textKind | lower }}</span></span>{% else %}<span class="visually-hidden">{{ textKind }}</span>{% endif %}
+        </p>
+      </div>
+      <span class="lc-row__progress" data-lc-progress></span>
+      <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="l-{{ r.id }}">Type</a>
+    </li>
+    {%- endfor %}
+  </ul>
+</details>
+{%- endfor %}
+</div>
+<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }},d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var b=(p&&p.lessonBests)||{},rs=(p&&p.lessonResults)||[],n=0,any=0,nx=null,rv=null,ask=new URLSearchParams(location.search).get("stage");
+/* A lesson failed on an earlier day and not passed since comes back as
+   a review, offered before the next lesson (release 247): its newest
+   result is a miss, from before today. Read from the lesson record, so
+   nothing new is stored and it follows the record across devices. */
+var tz=function(t){var x=new Date(t);return x.getFullYear()*10000+(x.getMonth()+1)*100+x.getDate()},today=tz(Date.now()),last={};for(var k=0;k<rs.length;k++){var r=rs[k];if(r&&r.lessonId!=null&&r.at){var w=last[String(r.lessonId)];if(!w||String(r.at)>String(w.at))last[String(r.lessonId)]=r}}
+for(var s=0;s<C.length;s++){var st=C[s],ls=st[2],done=0,here=0;for(var j=0;j<ls.length;j++){n++;var lid=ls[j][0],lr=last[lid];if(b[lid]){done++;any=1}else{if(!nx){nx={id:lid,name:ls[j][1],num:n,s:s};here=1}if(!rv&&lr&&!lr.passed&&lr.at&&tz(lr.at)<today)rv={id:lid,name:ls[j][1],num:n,s:s}}}st.done=done;var fo=d.querySelector('[data-stage-fold="'+st[0]+'"]');if(!fo)continue;fo.setAttribute("data-state",done===ls.length?"done":here?"next":"todo");var v=fo.querySelector("[data-stage-value]");if(done===ls.length)v.textContent="Passed";else if(done)v.innerHTML='<span aria-hidden="true">'+done+"/"+ls.length+' passed</span><span class="visually-hidden">'+done+" of "+ls.length+" passed</span>"}
+var open=ask&&d.querySelector('[data-stage-fold="'+ask+'"]')?ask:nx?C[nx.s][0]:null;if(open){var fs=d.querySelectorAll("[data-stage-fold]");for(var q=0;q<fs.length;q++)fs[q].open=fs[q].getAttribute("data-stage-fold")===open}
+if(!any&&!rv)return;var a=g("next-lesson-go");if(rv){var R=C[rv.s];g("next-lesson-label").textContent="Review";g("next-lesson-title").textContent=rv.name;g("next-lesson-line").textContent="Lesson "+f(rv.num)+" of "+f(T)+". You missed it on an earlier day, so try it again first.";g("next-lesson-fill").style.width=Math.round(100*R.done/R[2].length)+"%";a.textContent="Review";a.href="/practice/?lesson="+rv.id;return}
+if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").textContent="Every lesson passed";g("next-lesson-line").textContent="You have passed all "+f(T)+" lessons. Training goes on from here.";g("next-lesson-fill").style.width="100%";a.textContent="Start training";a.href="/practice/?mode=letters";return}var S=C[nx.s];g("next-lesson-label").textContent="Next lesson";g("next-lesson-title").textContent=nx.name;var ln=g("next-lesson-line");ln.firstChild.textContent="Lesson "+f(nx.num)+"/"+f(T);ln.lastChild.textContent="Lesson "+f(nx.num)+" of "+f(T)+". "+S[1]+(S.done?", "+S.done+" of "+S[2].length+" passed.":".");g("next-lesson-fill").style.width=Math.round(100*S.done/S[2].length)+"%";a.href="/practice/?lesson="+nx.id}catch(e){}})()</script>
+{{ lc.tail(cfg, true) }}
+</div>
+
+{# User-pinned texts of your own. Hidden until at least one is pinned.
+   The list is drawn from this browser's storage. #}
+<section class="lessons-stage lc-group" id="user-lessons-stage" hidden>
+  <h2 class="lc-group__title">Your custom lessons</h2>
+  <ul class="lib-list lc-list" id="user-lessons-grid"></ul>
+</section>
+
+</div>
+
+{#- The i box (release 224), outside both views, since the title's
+    button opens it from either: the line for beginners, then a line for each
+    stage that has a description, led by its name (engine/course.js,
+    STAGES), so nothing the stages said is lost. -#}
+{% infoSheet "lessons-about", "About the lessons", "lessons" %}
+<p class="info-sheet__lede">New to touch typing? <a href="/guide/where-to-start/">Start with the guide</a>.</p>
+<dl class="lessons-about lc-about">
+  <div class="lessons-about__item lc-about__item"><dt>Training</dt><dd>Training builds each lesson from your own letters. You start with six, and a new one unlocks once your newest letter reaches your target speed and every letter your target accuracy. Set the targets and a lesson's length in <a href="/settings/#letters">Settings</a>. On the map, a thick outline marks your focus letter, which is in every word, and a hatched letter is still locked.</dd></div>
+  {%- for g in L.groups %}{% if g.desc %}
+  <div class="lessons-about__item lc-about__item"><dt>{{ g.label }}</dt><dd>{{ g.desc }}</dd></div>
+  {%- endif %}{% endfor %}
+</dl>
+{% endinfoSheet %}
+
+<script type="module" src="/assets/js/pages/learn-training.js?v={{ cssVersion }}"></script>
+<script type="module">
+  import { listLessonPinned, segCountOf, getChapters } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
+  import { getLessonBest, getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { typedShare } from "/assets/js/engine/resume-spot.js?v={{ cssVersion }}";
+  import { bookStructureSig, customBookSlug } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+  const stage = document.getElementById("user-lessons-stage");
+  const grid = document.getElementById("user-lessons-grid");
+  const pinned = listLessonPinned();
+  if (pinned.length) {
+    stage.hidden = false;
+    /* A text has one place, the reader's (release 486): its link goes to
+       where typing stopped, and its progress is the share typed, worked
+       out once its chapters are read back. */
+    grid.innerHTML = pinned.map((it) => {
+      const count = segCountOf(it);
+      /* Mastery, on the same footing as a curriculum lesson. Sessions
+         from a pinned text are recorded under "custom:<id>", so the
+         best-run key is the same shape lessons-boot.js reads. */
+      const best = getLessonBest(`custom:${it.id}`);
+      return `
+      <li class="lib-item lc-row lc-row--start">
+        <a class="lib-item__main lesson-row lc-row__link" href="/practice/?book=${encodeURIComponent(customBookSlug(it.id))}"${best ? ' data-mastered="true"' : ""}>
+          <span class="lib-item__title">${escape(it.title)}</span>
+          <span class="lc-meta"><span>${count} part${count === 1 ? "" : "s"}</span><span data-typed="${escape(it.id)}" hidden></span>${best ? `<span>best ${speedText(best.wpm, speedUnit())}</span>` : ""}</span>
+        </a>
+        <span class="btn btn--small lib-item__type" aria-hidden="true">Type</span>
+      </li>`;
+    }).join("");
+    pinned.forEach(async (it) => {
+      let chapters = [];
+      try { chapters = await getChapters(it.id); } catch {}
+      if (!chapters.length) return;
+      const sh = typedShare(getActive(), customBookSlug(it.id), chapters.map((c) => (c.paragraphs || []).length), bookStructureSig(chapters));
+      const el = grid.querySelector(`[data-typed="${CSS.escape(it.id)}"]`);
+      if (!el || !sh.done) return;
+      el.textContent = sh.done >= sh.total ? "finished" : `${Math.max(1, Math.min(99, sh.pct))}% typed`;
+      el.hidden = false;
+    });
+  }
+  function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
+</script>

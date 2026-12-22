@@ -1,0 +1,229 @@
+---
+pagination:
+  data: settingsGroups.pages
+  size: 1
+  addAllPagesToCollections: true
+  alias: entry
+permalink: "{{ entry.href }}"
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{% if entry.hub %}Settings{% else %}{{ settingsCopy.title(entry.id) | safe }} settings{% endif %}"
+  description: "{% if entry.hub %}Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress.{% else %}{{ entry.description }}{% endif %}"
+  # The head's description (the search audit, December 16, 2026): a group's
+  # own line is too short for a search result, so it is said with the page's
+  # name and the site's; the page itself keeps the short line.
+  metaDescription: "{% if not entry.hub %}{{ settingsCopy.title(entry.id) | safe }} settings on GuerillaType, the free typing site: {{ entry.description.charAt(0).toLowerCase() }}{{ entry.description.slice(1) }}{% endif %}"
+---
+{#- How these pages are built (release 128, plans/menus.md, answer 3;
+    before it, the one page of the quiet redesign, plans/quiet.md, S1,
+    S2 and decision 3, and notes/settings-redesign.md before that).
+
+    One template, paginated over settingsGroups.pages
+    (src/_data/settingsGroups.js): /settings/ first, then a page for
+    each group, /settings/<group>/.
+
+    /settings/ is the list of the groups, a row each with the group's
+    name and, where it has one, its current value, "Find a setting"
+    above them and "Show only changed" under them. The search reads /data/settings.json, written at the end of
+    the build from the group pages themselves (every setting's name,
+    and the words util/settings-copy.js and util/settings-meta.js keep
+    for it), and a match is a link to its group's page at the setting.
+    An old address, /settings/#<id>, is sent on to the page that holds
+    the id (the first script on the page).
+
+    A group's page holds its categories, each a file of its own in
+    _includes/partials/settings/, named for its section's id, a
+    <section class="settings-section"> with an h2; the first one's is the
+    group's title, and the page's h1, "<group> settings", is for a
+    screen reader. Three
+    categories share another's page (S1): Modifiers is in Typing test,
+    Text and cursor in While you type, and Privacy in Profile and data.
+    The parts are included below, each on a line of its own, so a gate
+    that reads this page as text (scripts/lib/page-source.mjs) reads
+    every part in place. A variable set inside a part stays in that part.
+
+    Inside a category every group and every row is written with the
+    macros of partials/settings/row.njk, whose first comment is how to
+    use them: a row is a name at the left and a control or a value at
+    the right, with nothing under it. Long pickers and settings few
+    people change sit one level down, on a sub-page of the category
+    (row.subpage), and nothing sits deeper.
+
+    Where a new setting goes:
+      - what a test is (rules, mistakes, assists)    Typing test
+      - a test's modifiers and their choices         Modifiers
+      - what the screen shows during a test          While you type
+      - the typing text's font and look, the cursor  Text and cursor
+      - what happens when a run ends                 After a run
+      - the site's colors and background picture     Look
+      - the reader, highlights and notes             Reading
+      - sounds and the buzz                          Sound
+      - the layout, the on-screen keyboard, devices  Keyboard
+      - screen readers, shortcuts                    Accessibility
+      - profiles, presets, backups, what is counted  Profile and data
+
+    Its words are not written here. Give it an entry in its category's
+    block of assets/js/util/settings-copy.js (its name, the choices of
+    its list, the guide's heading that explains it, and what the page
+    used to say under it, which Search still reads), and print its row
+    with row.toggle, row.select and the rest. check-settings-copy fails
+    a label or a choice written by hand, and a setting with no entry.
+    What it does is explained in the guide (partials/guide/settings.md),
+    once, and the page's information button, beside its large title,
+    opens the opening of that part of the guide (settingsCopy.about).
+
+    Then give it its default in DEFAULTS in
+    assets/js/util/settings-meta.js, so it gets a changed mark and a
+    Reset; check-settings-page fails until it has one. Extra search
+    words in KEYWORDS there are optional.
+
+    The pages' own script is settings-page.js (on /settings/ the search;
+    on a group's page its sub-pages, changed marks, links to a setting
+    and the preview); settings-boot.js saves every control. -#}
+{%- if entry.hub %}
+<div class="settings-hub" id="settings-shell" data-settings-hub>
+{#- An old address, /settings/#<id>: the page is hidden until the
+    script at its end has sent it on, or found the id here. And with Show
+    only changed on in this tab, the groups wait until it is known which
+    are changed (pages/settings-changed.js). -#}
+<script>if (location.hash.length > 1) document.documentElement.setAttribute("data-settings-forward", "");
+try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.documentElement.setAttribute("data-settings-changed-wait", ""); } catch (e) {}</script>
+<header class="page-title ap-title settings-hub__head">
+  <h1 class="page-title__heading">Settings</h1>
+  {#- Show only changed: on, the list keeps the groups with a changed
+      setting, and a group's page its changed settings
+      (pages/settings-changed.js). Beside the title, so the list still
+      fits one phone screen with accounts on. -#}
+  <div class="page-title__actions"><label class="settings-changed"><span class="settings-changed__label">Show only changed</span><span class="switch"><input type="checkbox" id="settings-changed-only" role="switch"><span class="switch__track"></span></span></label></div>
+</header>
+<div class="settings-search" role="search">
+  <label for="settings-search" class="visually-hidden">Find a setting</label>
+  <div class="settings-search__box">
+    <span class="settings-search__icon">{% inlineSvg "search" %}</span>
+    <input type="search" id="settings-search" class="settings-search__input" placeholder="Find a setting" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="settings-search-status" aria-controls="settings-results">
+    <kbd class="settings-search__key" id="settings-search-key" aria-hidden="true" hidden>/</kbd>
+    <button type="button" class="settings-search__clear" id="settings-search-clear" aria-label="Clear search" data-tip="Clear search" hidden>{% inlineSvg "x" %}</button>
+  </div>
+</div>
+<p class="settings-status" id="settings-search-status" role="status"></p>
+<div class="glist settings-results" id="settings-results" hidden>
+  <div class="glist__group"><ul class="glist__rows" id="settings-results-list" aria-label="Matching settings"></ul></div>
+</div>
+<div class="settings-empty" id="settings-empty" hidden>
+  <p class="settings-empty__text" id="settings-empty-text"></p>
+  <button type="button" class="btn btn--small" id="settings-empty-clear">Clear search</button>
+</div>
+{% include "partials/settings/start-here.njk" %}
+{#- What the list's values and Show only changed read, written at the
+    end of the build from the group pages (scripts/lib/settings-pages.mjs,
+    settingsState): each group's settings that have a default, and the
+    names of the choices a row's value shows. -#}
+<script type="application/json" id="settings-state">{}</script>
+<script type="application/json" id="settings-where">{"ids":{},"aliases":{},"groups":[]}</script>
+{#- An old address, /settings/#<id>: the page that holds that id now.
+    The map is every id of every group page, written into the script
+    below at the end of the build (eleventy.config.js, from the built
+    group pages); an id that left the page goes where its alias says.
+    It runs as soon as the map is read, before the page is drawn. -#}
+<script>
+(function () {
+  var q = location.search, h = location.hash;
+  {%- if site.accounts.enabled %}
+  /* The account service sends a failed sign-in back here, with the reason. */
+  var m = /[?&]auth_error=([^&#]*)/.exec(q);
+  if (m) { location.replace("/you/account/?auth_error=" + m[1]); return; }
+  {%- endif %}
+  var root = document.documentElement;
+  if (h.length < 2) return;
+  root.removeAttribute("data-settings-forward");
+  var id = "", w = null;
+  try { id = decodeURIComponent(h.slice(1)); w = JSON.parse(document.getElementById("settings-where").textContent); } catch (e) { return; }
+  var to = w.ids[id] || w.ids[w.aliases[id]] || w.ids[id.replace(/-hint$/, "")] || w.ids[id.replace(/-hint$/, "-name")];
+  if (!to) return;
+  root.setAttribute("data-settings-forward", "");
+  location.replace("/settings/" + to + "/" + (w.groups.indexOf(id) >= 0 ? "" : h) + q);
+})();
+</script>
+</div>
+{%- else %}
+<div class="settings-shell" id="settings-shell" data-settings-group="{{ entry.id }}">
+{#- Before the first paint, with scripts on: sub-pages hide until a row
+    opens one, and the group waits until settings-page.js has every
+    control showing the profile's values and the rows that hang on them
+    shown or hidden, so nothing moves as the page fills in. -#}
+<script>(function () { var s = document.getElementById("settings-shell"); s.setAttribute("data-ready", ""); s.setAttribute("data-pending", ""); })();</script>
+{% include "partials/settings/sidebar.njk" %}
+<div class="settings" id="settings-main">
+{#- The large title (check-apple, T; task/apple-still, 24 November
+    2026): the way back and the group's name, which the first
+    category's h2 showed before. That h2 stays, for a screen reader and
+    as the place a link to the category lands, and is hidden to the eye
+    (pages/settings-list.css), so the name shows once. While a sub-page
+    is open, its own title is the large one and this one steps aside. -#}
+<header class="page-title ap-title settings-group-head">
+<div class="settings-back-row">
+  <a class="settings-back" id="settings-back" href="/settings/">{% inlineSvg "chevron-left" %}<span id="settings-back-label">Settings</span></a>
+</div>
+<h1 class="page-title__heading settings-group-head__title" id="settings-group-title">{{ settingsCopy.title(entry.id) | safe }}<span class="visually-hidden"> settings</span></h1>
+{#- The page's one i button (release 222; plans/quiet.md, "The quiet
+    pass", item 1), in place of one on every titled group of rows. Its
+    window (below the pane) opens with the guide's words for the page,
+    then a line for each group that has more to say, led by the
+    group's name: the openings of the guide's other headings the groups
+    name, and the notes that stood under the rows, so nothing the page
+    said is lost. A note that is a warning, or sits on a sub-page,
+    stays under its rows (settings-copy.js, `beside`). -#}
+{%- set about = settingsCopy.about(entry.id) %}
+<div class="page-title__actions settings-group-head__info"><a class="info-btn" href="{{ about.guide | guideHref }}" aria-label="About {{ settingsCopy.title(entry.id) | striptags }}" aria-haspopup="dialog" data-opens="settings-about">{% inlineSvg "info" %}</a></div>
+</header>
+<p class="visually-hidden" id="settings-announce" role="status"></p>
+{#- Show only changed, turned on on the list, holds here too: this row
+    shows only while it is on, so it can be turned off on this page
+    (pages/settings-changed.js). -#}
+<div class="glist settings-changed-bar" id="settings-changed-bar" hidden>
+  <div class="glist__group">
+    <div class="glist__rows">
+      <label class="glist__row settings-changed"><span class="glist__label">Show only changed</span><span class="switch"><input type="checkbox" id="settings-changed-only" role="switch"><span class="switch__track"></span></span></label>
+    </div>
+  </div>
+  <p class="glist__footnote settings-changed-none" id="settings-changed-none" hidden>Every setting on this page is at its default. Turn off Show only changed to see them all.</p>
+</div>
+<div class="settings-pane" id="settings-pane-{{ entry.id }}" data-settings-pane="{{ entry.id }}" data-current>
+{%- if entry.id == "account" and site.accounts.enabled %}
+{% include "partials/settings/account.njk" %}
+{%- endif %}
+{%- if entry.id == "profile-and-data" %}
+{% include "partials/settings/profile-and-data.njk" %}
+{% include "partials/settings/privacy.njk" %}
+{%- endif %}
+{%- if entry.id == "typing-test" %}
+{% include "partials/settings/typing-test.njk" %}
+{% include "partials/settings/modifiers.njk" %}
+{%- endif %}
+{%- if entry.id == "while-you-type" %}
+{% include "partials/settings/while-you-type.njk" %}
+{% include "partials/settings/text-and-cursor.njk" %}
+{%- endif %}
+{%- if entry.id == "after-a-run" %}
+{% include "partials/settings/after-a-run.njk" %}
+{%- endif %}
+{%- if entry.id == "look" %}
+{% include "partials/settings/look.njk" %}
+{%- endif %}
+{%- if entry.id == "reading" %}
+{% include "partials/settings/reading.njk" %}
+{%- endif %}
+{%- if entry.id == "sound" %}
+{% include "partials/settings/sound.njk" %}
+{%- endif %}
+{%- if entry.id == "keyboard" %}
+{% include "partials/settings/keyboard.njk" %}
+{%- endif %}
+{%- if entry.id == "accessibility" %}
+{% include "partials/settings/accessibility.njk" %}
+{%- endif %}
+</div>
+{% infoSheet "settings-about", "About " ~ settingsCopy.title(entry.id), about.guide %}{{ about.html | safe }}{% endinfoSheet %}
+</div>
+</div>
+{%- endif %}

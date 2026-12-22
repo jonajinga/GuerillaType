@@ -1,0 +1,115 @@
+{
+  "slug": "macbeth-act-5-scene-5",
+  "kind": "play",
+  "title": "Macbeth, Act V, Scene V",
+  "play": "Macbeth",
+  "scene": "Act V, Scene V",
+  "author": "William Shakespeare",
+  "year": "1606",
+  "yearNum": 1606,
+  "playKind": "tragedy",
+  "translator": null,
+  "translated": null,
+  "library": "macbeth",
+  "sourceTitle": "Macbeth",
+  "sourceRef": "Standard Ebooks, william-shakespeare_macbeth, text/act-5.xhtml#scene-5-5, commit 7c46f20fda0c",
+  "sourceUrl": "https://standardebooks.org/ebooks/william-shakespeare/macbeth",
+  "sourceName": "Standard Ebooks",
+  "released": "2021-05-07",
+  "home": "/plays/macbeth-act-5-scene-5/",
+  "wordCount": 457,
+  "chapterCount": 1,
+  "paragraphCount": 18,
+  "charCount": 2456,
+  "speakers": [
+    "MACBETH",
+    "MESSENGER",
+    "SEYTON"
+  ],
+  "check": {
+    "sourceWords": 460,
+    "bookWords": 460,
+    "missingWords": 0,
+    "extraWords": 0,
+    "hash": "a55ad3ae439e03d9"
+  },
+  "chapters": [
+    {
+      "title": "",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "text": "Dunsinane. Within the castle."
+        },
+        {
+          "id": "p1",
+          "text": "[Enter Macbeth, Seyton, and Soldiers, with drum and colours.]"
+        },
+        {
+          "id": "p2",
+          "text": "MACBETH. Hang out our banners on the outward walls;\nThe cry is still “They come:” our castle’s strength\nWill laugh a siege to scorn: here let them lie\nTill famine and the ague eat them up:\nWere they not forced with those that should be ours,\nWe might have met them dareful, beard to beard,\nAnd beat them backward home. [A cry of women within.] What is that noise?"
+        },
+        {
+          "id": "p3",
+          "text": "SEYTON. It is the cry of women, my good lord. [Exit.]"
+        },
+        {
+          "id": "p4",
+          "text": "MACBETH. I have almost forgot the taste of fears:\nThe time has been, my senses would have cool’d\nTo hear a night-shriek; and my fell of hair\nWould at a dismal treatise rouse and stir\nAs life were in’t: I have supp’d full with horrors;\nDireness, familiar to my slaughterous thoughts,\nCannot once start me."
+        },
+        {
+          "id": "p5",
+          "text": "[Reenter Seyton.]"
+        },
+        {
+          "id": "p6",
+          "text": "Wherefore was that cry?"
+        },
+        {
+          "id": "p7",
+          "text": "SEYTON. The queen, my lord, is dead."
+        },
+        {
+          "id": "p8",
+          "text": "MACBETH. She should have died hereafter;\nThere would have been a time for such a word.\nTo-morrow, and to-morrow, and to-morrow,\nCreeps in this petty pace from day to day\nTo the last syllable of recorded time,\nAnd all our yesterdays have lighted fools\nThe way to dusty death. Out, out, brief candle!\nLife’s but a walking shadow, a poor player\nThat struts and frets his hour upon the stage\nAnd then is heard no more: it is a tale\nTold by an idiot, full of sound and fury,\nSignifying nothing."
+        },
+        {
+          "id": "p9",
+          "text": "[Enter a Messenger.]"
+        },
+        {
+          "id": "p10",
+          "text": "Thou comest to use thy tongue; thy story quickly."
+        },
+        {
+          "id": "p11",
+          "text": "MESSENGER. Gracious my lord,\nI should report that which I say I saw,\nBut know not how to do it."
+        },
+        {
+          "id": "p12",
+          "text": "MACBETH. Well, say, sir."
+        },
+        {
+          "id": "p13",
+          "text": "MESSENGER. As I did stand my watch upon the hill,\nI look’d toward Birnam, and anon, methought,\nThe wood began to move."
+        },
+        {
+          "id": "p14",
+          "text": "MACBETH. Liar and slave!"
+        },
+        {
+          "id": "p15",
+          "text": "MESSENGER. Let me endure your wrath, if’t be not so:\nWithin this three mile may you see it coming;\nI say, a moving grove."
+        },
+        {
+          "id": "p16",
+          "text": "MACBETH. If thou speak’st false,\nUpon the next tree shalt thou hang alive,\nTill famine cling thee: if thy speech be sooth,\nI care not if thou dost for me as much.\nI pull in resolution, and begin\nTo doubt the equivocation of the fiend\nThat lies like truth: “Fear not, till Birnam wood\nDo come to Dunsinane:” and now a wood"
+        },
+        {
+          "id": "p17",
+          "text": "Comes toward Dunsinane. Arm, arm, and out!\nIf this which he avouches does appear,\nThere is nor flying hence nor tarrying here.\nI gin to be aweary of the sun,\nAnd wish the estate o’ the world were now undone.\nRing the alarum-bell! Blow, wind! come, wrack!\nAt least we’ll die with harness on our back. [Exeunt.]"
+        }
+      ]
+    }
+  ]
+}

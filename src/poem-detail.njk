@@ -1,0 +1,55 @@
+---
+pagination:
+  data: poems
+  size: 1
+  alias: poem
+  addAllPagesToCollections: true
+permalink: "/poetry/{{ poem.id }}/"
+layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
+pageSlug: "poem-detail"
+eleventyComputed:
+  # See quote-detail.njk for why every one of these carries `| safe`.
+  title: "{{ poem.title | safe }} by {{ poem.author | safe }}"
+  description: "{{ poem.text | truncate(160) | safe }}"
+  metaTitle: "{{ poem | metaTitle('poem') | safe }}"
+  metaDescription: "{{ poem | metaDescription('poem') | safe }}"
+  # One card for every poem (release 218).
+  ogImage: "/og/poems.png"
+  ogImageAlt: "Poems on GuerillaType: poems in the public domain to type"
+---
+{% set ITEM = {
+  kind: "poem",
+  id: poem.id,
+  title: poem.title,
+  saveTitle: poem.title,
+  text: poem.text,
+  author: poem.author,
+  year: poem.year,
+  source: poem.source
+} %}
+{% set typeHref = "/practice/?mode=poem&pid=" + poem.id + "&from=poem" %}
+{% set shareTitle = poem.title + " by " + poem.author %}
+{# The share text is a one-line blurb: a poem's newlines would sit raw inside an HTML attribute. #}
+{% set shareText = poem.text | replace("\n", " ") | truncate(160) %}
+
+<article class="corpus-page corpus-page--poem" data-corpus-kind="poem" data-corpus-id="{{ poem.id }}">
+  <header class="corpus-page__head ap-head">
+    <h1 class="corpus-page__title">{{ poem.title }}</h1>
+    <p class="corpus-page__byline">{{ poem.author | authorLinks | safe }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source | workTitle | workLink(poem.source, poem.author, "poem:" + poem.id) | safe }}{% endif %}</p>
+  </header>
+
+  {# One <p> per source line, blank lines kept as stanza breaks. The
+     poem's shape is the poem; reflowing it into prose would lose it. #}
+  <div class="corpus-page__text corpus-page__text--poem">
+    {%- for line in poem.lines %}
+    {%- if line %}<p class="poem-line">{{ line | reading }}</p>
+    {%- else %}<p class="poem-line poem-line--break" aria-hidden="true">&nbsp;</p>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+
+  {% include "partials/corpus/detail-actions.njk" %}
+</article>

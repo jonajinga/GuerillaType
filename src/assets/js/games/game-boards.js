@@ -1,0 +1,94 @@
+/* The game boards (plans/boards.md, "Game boards"): one leaderboard for
+   each game and mode, kept by the account service
+   (workers/api/src/lb/games.ts). This is the one list, shared by the
+   service, the game shell (games/shell.js), the leaderboards hub and
+   the game board page, so they never disagree on which boards exist.
+
+   A game's board's id is its mode's key in src/_data/games.js (its
+   place in a profile's gameStats.byMode); Word chain's is "chain", and
+   Word ladder's "ladder".
+   Typing Race's Your best has no board: each person's ghost there is
+   their own.
+
+   How each is checked (game-check.js):
+     replay  Ciphers and Typing Golf. The round is drawn from the
+             ticket's seed and its keys are played again on the game's
+             own rules: the board shows the service's score.
+     race    Typing Race. The speed is worked out again from the keys'
+             times, and only a win over the mode's ghost counts.
+     bounds  The action games, whose rounds turn on where things fall
+             and when: the score must be one the keys could earn, at a
+             speed a person types, in the time the mode allows.
+     chain   Word chain, a mode on /modes/ (puzzles/chain.js), not a
+             game of src/_data/games.js: its first letter is drawn from
+             the ticket's seed and its keys are played again into words,
+             each judged against the same dictionary. The board shows
+             the service's count of words.
+     ladder  Word ladder's daily ladder (release 263; puzzles/ladder.js),
+             a mode of the typing test like Word chain: the day's ladder
+             is drawn again from the ticket's day and the keys played
+             again into steps, each judged against the same words. The
+             board's score is LADDER_TOP less the steps over the shortest
+             (`over`), shown as "the shortest" or "2 steps over"; of two
+             as short, the quicker is higher.
+
+   `windows` are the board's periods: this week and all time, and for
+   Ciphers' Daily today and all time. `timed` is a mode's length in ms.
+   `perKey` is the most a right key can earn, `bonus` what a round can
+   add on top (Boss Battle's win), `max` the most a round can score.
+   `unit` is what a score counts when it is not points ("word").
+   `over` marks a board whose score is LADDER_TOP less the steps over
+   the shortest, shown as steps over (lb/game-post.js scoreText).
+
+   Pure: no imports, nothing that touches a page. */
+
+const WEEK = ["week", "all"];
+const DAY = ["day", "all"];
+
+export const GAME_BOARDS = Object.freeze({
+  "ciphers-classic": { game: "ciphers", mode: "classic", check: "replay", windows: WEEK },
+  /* Sprint's 60 seconds stop while a decoded dispatch is shown, so the
+     round is longer than its clock: the replay holds it to its 60. */
+  "ciphers-sprint": { game: "ciphers", mode: "sprint", check: "replay", windows: WEEK },
+  "ciphers-daily": { game: "ciphers", mode: "daily", check: "replay", windows: DAY, daily: true },
+  "golf-short": { game: "golf", mode: "short", check: "replay", windows: WEEK },
+  "golf-long": { game: "golf", mode: "long", check: "replay", windows: WEEK },
+  "race-easy": { game: "race", mode: "easy", check: "race", windows: WEEK, ghost: 40, speed: true },
+  "race-medium": { game: "race", mode: "medium", check: "race", windows: WEEK, ghost: 60, speed: true },
+  "race-hard": { game: "race", mode: "hard", check: "race", windows: WEEK, ghost: 80, speed: true },
+  "race-pro": { game: "race", mode: "pro", check: "race", windows: WEEK, ghost: 100, speed: true },
+  "catch-classic": { game: "catch", mode: "classic", check: "bounds", windows: WEEK, perKey: 60 },
+  "catch-sprint": { game: "catch", mode: "sprint", check: "bounds", windows: WEEK, perKey: 60, timed: 60000 },
+  "catch-defuse": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45 },
+  "stars-classic": { game: "stars", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
+  "stars-sprint": { game: "stars", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 60000 },
+  "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: WEEK, perKey: 31 },
+  "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
+  "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
+  "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
+  "boss-hard": { game: "boss", mode: "hard", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
+  "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
+  "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
+  "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
+  /* Word chain (release quizzes): the longest chain, in words. */
+  "chain": { game: "chain", mode: "chain", check: "chain", windows: WEEK, unit: "word" },
+  /* Word ladder (release 263): today's ladder, once a day an account, as
+     Ciphers' Daily is; the fewest steps over the shortest, then the
+     quicker. */
+  "ladder": { game: "ladder", mode: "daily", check: "ladder", windows: DAY, daily: true, over: true },
+});
+
+export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));
+export const gameBoard = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(GAME_BOARDS, id) ? GAME_BOARDS[id] : null);
+/* The board of a game's mode, or null. */
+export const boardOfMode = (game, mode) => GAME_BOARD_IDS.find((id) => GAME_BOARDS[id].game === game && GAME_BOARDS[id].mode === mode) || null;
+/* The window a board opens on: today for Daily, else this week. */
+export const openWindow = (id) => ((gameBoard(id) || {}).daily ? "day" : "week");
+
+/* A ticket lasts three hours: a round's own time leaves out pauses,
+   and a long Classic round with a break or two still fits. */
+export const GAME_TICKET_MS = 3 * 60 * 60 * 1000;
+/* A round with fewer right keys than this is not kept (games/shell.js, MIN_KEYS). */
+export const GAME_MIN_KEYS = 10;
+
+export default { GAME_BOARDS, GAME_BOARD_IDS, gameBoard, boardOfMode, openWindow, GAME_TICKET_MS, GAME_MIN_KEYS };

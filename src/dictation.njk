@@ -1,0 +1,170 @@
+---
+layout: layouts/base.njk
+title: "Dictation"
+description: "Your device reads a quote or a list of words aloud, a part at a time, and you type what you hear. The text stays hidden until the end."
+---
+{# Dictation (plans/content-modes.md, section 3; release 26), as a setup
+   page of the quiet redesign (plans/quiet.md, decisions 2 and 3): the
+   page opens on its controls, a grouped list, and how dictation works
+   is told in the guide, behind the information button. The form opens
+   a quote or a word test with ?dictation=1 (pages/dictation-run.js);
+   the script below builds the address and says which voice will read.
+   One of your texts comes in by its text's page (Ways to type, release
+   502), with its id after the # (/dictation/#text-<id>), so no server
+   sees it: the Text row then names the text in place of the quotes and
+   the lists of words. There is no chooser of texts here. #}
+<div class="section-page dictation">
+  <header class="page-title ap-title">
+    <a class="page-title__back" href="/menu/practice/">{% inlineSvg "chevron-left" %}<span>Practice</span></a>
+    <h1 class="page-title__heading">Dictation</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/dictation/" aria-label="About dictation" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  {#- The page's line is the first words of its information window
+      (release 379; the owner, November 29, 2026). -#}
+  {% infoSheet "page-about", "About dictation", "dictation" %}<p class="info-sheet__lede">Your device reads the text aloud, and you type what you hear.</p>{% endinfoSheet %}
+
+  <form class="dictation__form" id="dictation-form">
+    <button type="submit" class="btn btn--primary btn--big btn--block" id="dictation-start">Start dictation</button>
+    <div class="glist">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <div class="glist__row" id="dictation-own" hidden>
+            <span class="glist__label">Your text<span class="glist__sub" id="dictation-own-title" dir="auto"></span></span>
+          </div>
+          <label class="glist__row" id="dictation-pick">
+            <span class="glist__label">Text</span>
+            <select name="text" id="dictation-text">
+              <option value="quote:short" selected>A short quote</option>
+              <option value="quote:medium">A medium quote</option>
+              <option value="quote:long">A long quote</option>
+              <option value="words:10">10 words</option>
+              <option value="words:25">25 words</option>
+              <option value="words:50">50 words</option>
+            </select>
+          </label>
+          <div class="glist__row" role="radiogroup" aria-labelledby="dictation-by-label">
+            <span class="glist__label" id="dictation-by-label">Read</span>
+            <span class="seg">
+              <label class="seg__opt"><input type="radio" name="by" value="sentence" checked><span>A sentence</span></label>
+              <label class="seg__opt"><input type="radio" name="by" value="words"><span>A few words</span></label>
+              <label class="seg__opt"><input type="radio" name="by" value="word"><span>One word</span></label>
+            </span>
+          </div>
+          <label class="glist__row">
+            <span class="glist__label">Type punctuation and capitals</span>
+            <span class="switch"><input type="checkbox" name="marks" value="1"><span class="switch__track"></span></span>
+          </label>
+        </div>
+        <p class="glist__footnote" id="dictation-own-note" role="status" hidden></p>
+      </div>
+      <section class="glist__group" aria-labelledby="dictation-voice-title">
+        <h2 class="glist__title" id="dictation-voice-title">Voice</h2>
+        <ul class="glist__rows">
+          <li><button type="button" class="glist__row" id="dictation-sample"><span class="glist__label">Hear the voice</span></button></li>
+          <li><a class="glist__row" href="/settings/#spoken-words"><span class="glist__label">Voice and speed</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        </ul>
+        <p class="glist__footnote dictation__voice" id="dictation-voice" role="status"></p>
+      </section>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { loadVoices, pickVoice, speechPrefs, synth, createSpeaker, guessLang, languageName } from "/assets/js/a11y/speech.js?v={{ cssVersion }}";
+  const form = document.getElementById("dictation-form");
+  const voiceLine = document.getElementById("dictation-voice");
+  const sample = document.getElementById("dictation-sample");
+  const start = document.getElementById("dictation-start");
+  const prefs = ((getActive() || {}).preferences) || {};
+  const sp = speechPrefs(prefs);
+  let speaker = null;
+  /* One of your texts, when the address names one (/dictation/#text-<id>):
+     { id, lang }. Null for a quote or a list of words. */
+  let own = null;
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const q = new URLSearchParams();
+    if (own) {
+      q.set("mode", "custom");
+      q.set("custom", own.id);
+      q.set("cm", "d");
+      q.set("dictation", "1");
+      if (f.get("by") === "word") q.set("by", "word");
+      else if (f.get("by") === "words") q.set("by", "words");
+    } else {
+      const [mode, size] = String(f.get("text")).split(":");
+      q.set("mode", mode);
+      q.set(mode === "quote" ? "quote" : "words", size);
+      q.set("dictation", "1");
+      if (f.get("by") === "word") q.set("by", "word");
+      else if (mode === "words" || f.get("by") === "words") q.set("by", "words");
+    }
+    if (f.get("marks") === "1") q.set("marks", "1");
+    location.href = "/practice/?" + q.toString();
+  });
+  sample.addEventListener("click", () => {
+    if (speaker) speaker.stop();
+    speaker = createSpeaker({ ...sp, level: "sentences", lang: "en" });
+    speaker.say("This is the voice that will read to you.");
+  });
+
+  /* The text named after the #, from this browser's own store. Says in a
+     sentence when it is gone or cannot be said, and then reads quotes. */
+  async function readOwn() {
+    const m = /^#text-(.+)$/.exec(location.hash || "");
+    if (!m) return;
+    let id = "";
+    try { id = decodeURIComponent(m[1]); } catch { return; }
+    const note = document.getElementById("dictation-own-note");
+    const say = (t) => { note.textContent = t; note.hidden = false; };
+    const gone = "That text is not in this browser, so dictation reads a quote. Your texts lists the ones that are.";
+    try {
+      const ct = await import("/assets/js/engine/custom-text.js?v={{ cssVersion }}");
+      let it = ct.getSaved(id);
+      if (!it) { try { await (await import("/assets/js/engine/texts-move.js?v={{ cssVersion }}")).recoverList(); } catch {} it = ct.getSaved(id); }
+      if (!it) { say(gone); return; }
+      const { kindOf, typedChapters } = await import("/assets/js/engine/text-kind.js?v={{ cssVersion }}");
+      const kind = kindOf(it);
+      if (kind === "code") { say("A voice cannot say code, so there is no dictation for this text. Dictation reads a quote."); return; }
+      const chapters = await ct.getChapters(id);
+      const { firstUntyped } = await import("/assets/js/engine/text-stats.js?v={{ cssVersion }}");
+      const { customBookSlug } = await import("/assets/js/engine/book-structure.js?v={{ cssVersion }}");
+      const { DICTATION_CHARS } = await import("/assets/js/engine/limits.js?v={{ cssVersion }}");
+      const bp = ((getActive() || {}).bookProgress || {})[customBookSlug(id)] || null;
+      const said = ct.dictationText(typedChapters(chapters, kind), firstUntyped(chapters, bp), kind, DICTATION_CHARS);
+      if (!said) { say("This text could not be read back from this browser's storage. Dictation reads a quote."); return; }
+      const lines = Array.isArray(said);
+      own = { id, lang: guessLang(lines ? said.join(" ") : said) || "en" };
+      document.getElementById("dictation-own-title").textContent = it.title;
+      document.getElementById("dictation-own").hidden = false;
+      const pick = document.getElementById("dictation-pick");
+      pick.hidden = true;
+      pick.querySelector("select").disabled = true;
+      say(lines ? "A few lines from a place you have not typed, a line at a time. Your place stays." : "A few sentences from a place you have not typed. Your place stays.");
+    } catch { say(gone); }
+  }
+
+  /* A new address after the # names another text: start the page again. */
+  window.addEventListener("hashchange", () => location.reload());
+  if (!synth()) {
+    voiceLine.textContent = "This browser cannot speak, so there is no dictation here.";
+    sample.disabled = true;
+    readOwn();
+  } else {
+    Promise.all([loadVoices(), readOwn()]).then(([all]) => {
+      const en = pickVoice(all, "en", sp.voices.en);
+      sample.disabled = !en;
+      const lang = own ? own.lang : "en";
+      const v = lang === "en" ? en : pickVoice(all, lang, sp.voices[lang]);
+      const name = languageName(lang);
+      if (v) voiceLine.textContent = `The ${name} voice on this device is ${v.name}.`;
+      else if (own) { voiceLine.textContent = `Your browser has no ${name} voice on this device, so it cannot read this text. Add one in your device's speech settings, then open this page again.`; start.disabled = true; }
+      else voiceLine.textContent = "Your browser has no English voice on this device, so it cannot read the quotes.";
+    });
+  }
+</script>

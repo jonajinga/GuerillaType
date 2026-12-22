@@ -1,0 +1,27 @@
+---
+layout: layouts/base.njk
+title: "Riddles"
+description: "Old riddles in rhyme and prose, from three books printed from 1846 to 1903, each with its answer hidden until you ask. Pick one and type its answer."
+---
+{#- The riddles (release 215; the owner, 29 November 2026: "Proverbs
+    and riddles should have a library page as a list kind of like
+    idioms"), on the idioms' list (partials/corpus/list.njk): each row
+    is a riddle, its answer hidden until Show the answer, and it types
+    that riddle (?mode=riddle&pz=<id>), where the answer is what is
+    typed. Riddles mode stays on the mode bar for one at random. The
+    explanation and the credits are in the i box. -#}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Riddles", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the riddles", guide: "riddles-mode", opens: "riddles-about", tip: true } }) }}
+
+{% set lib = { kind: "riddle", search: "Search the riddles", label: "Search riddles", random: "Random riddle" } %}
+{% include "partials/corpus/list.njk" %}
+
+{% infoSheet "riddles-about", "About the riddles", "riddles-mode" %}
+  <div class="corpus-about">
+    <p>{{ riddles.items.length | num }} riddles from old books. The answer stays hidden until you press Show the answer.</p>
+    <p>Press a riddle to type its answer as the book gives it, leaving off a first "a", "an", or "the". A check marks one you typed to the end at 80% accuracy or better.</p>
+    {%- for s in riddles.sources %}
+    <p>From <cite class="work">{{ s.title }}</cite>{% if s.by and s.by != "Anonymous" %}, by {{ s.by }}{% endif %}, {{ s.printed }}. {{ s.rights }} Typed from <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a>.</p>
+    {%- endfor %}
+  </div>
+{% endinfoSheet %}

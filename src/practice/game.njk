@@ -1,0 +1,12 @@
+---
+layout: layouts/base.njk
+permalink: /practice/game/
+title: "Catch the Word: a typing game"
+description: "Words fall from the top of the screen; type each one before it lands. Three modes: Classic, a 60-second Sprint, and Defuse."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-game
+gameId: catch
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/game-boot.js?v={{ cssVersion }}"></script>

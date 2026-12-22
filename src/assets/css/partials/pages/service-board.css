@@ -1,0 +1,95 @@
+/* /leaderboards/service/: Service, the effort board (src/leaderboards-
+   service.njk; assets/js/pages/service-board.js), in the owner's design
+   of December 2026: two columns from 1024 px (the board on the left, your
+   card and the rules on the right), one column below, in this order:
+   title, period, your card, the board, the rules.
+
+   The monochrome palette only. Your card is the dark one: the page's ink
+   for its ground and the page's paper for its type, so it turns over by
+   itself in the dark theme. Its quieter text is a mix of the two that
+   keeps 4.5 to 1 in both themes. The shared table is leaderboards.css's;
+   what is here is this page's layout and the card's own parts. */
+.svc.lb{--page-col:76rem;--svc-soft:color-mix(in srgb, var(--bg-0) 72%, var(--fg-0))}
+
+/* One column: the groups are siblings of one flex column, so each can be
+   put in order. Two columns from 1024 px. */
+.svc__grid{display:flex;flex-direction:column;gap:var(--space-5)}
+.svc__main,.svc__side{display:contents}
+.svc__head{order:1}
+.svc__mine{order:2}
+.svc__boardcol{order:3;min-width:0}
+.svc__rulescard{order:4}
+.svc__head .lb__title{margin-bottom:var(--space-2)}
+.svc__intro{margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+@media (min-width:1024px){
+  .svc__grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:2.5rem;align-items:start}
+  .svc__main,.svc__side{display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
+  .svc__head,.svc__mine,.svc__boardcol,.svc__rulescard{order:0}
+}
+
+/* The period: four across, each label on one line. */
+.svc__seg{margin:0}
+.svc__seg .seg__opt{min-width:0;padding-inline:.25rem;font-size:var(--fs-150);white-space:nowrap}
+@media (min-width:480px){.svc__seg .seg__opt{padding-inline:.85rem;font-size:var(--fs-200)}}
+
+/* The board and the rules: bordered, rounded cards. */
+.svc__card{border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0)}
+.svc .lb__status{margin:0}
+.svc .lb__status:not([hidden]){padding:var(--space-3) 0}
+.svc__table{margin:0}
+.svc .lb__table{margin:0}
+.svc__caption{padding:var(--space-3) var(--space-4);text-align:left;font-size:var(--fs-150);line-height:1.4;color:var(--fg-2);border-bottom:1px solid var(--sep);overflow-wrap:anywhere}
+.svc .lb__table th{padding:.55rem .5rem;border-bottom:1px solid var(--sep);background:var(--bg-2);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-1)}
+.svc .lb__table thead th:first-child{padding-left:var(--space-4);border-top-left-radius:0}
+.svc .lb__table thead th:last-child{padding-right:var(--space-4)}
+.svc .lb__table td{padding:0 .5rem}
+.svc .lb__table td:first-child{padding-left:var(--space-4)}
+.svc .lb__table td:last-child{padding-right:var(--space-4)}
+.svc .lb__table tbody tr:last-child td{border-bottom:0}
+.svc .lb__table .lb__rank,.svc .lb__table td.lb__rank{width:3.75rem;padding-left:var(--space-4)}
+.svc .lb__table td.lb__who{width:auto;white-space:normal;overflow-wrap:anywhere}
+.svc .lb__table th.lb__who{width:auto}
+.svc .lb__table td.lb__num,.svc .lb__table th.lb__num{text-align:right}
+.svc .lb__table td.lb__num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-150)}
+.svc .lb__table th.lb__num{white-space:normal}
+.svc .lb__table td.lb__wpm{font-size:var(--fs-200)}
+.svc .lb__table tr.is-me{background:var(--bg-1)}
+.svc .lb__table tr.is-me td{font-weight:var(--fw-semibold)}
+.svc .lb__table tr.is-me td:first-child{box-shadow:inset 3px 0 0 var(--fg-0)}
+.svc .lb__mark .logbook{width:18px;height:18px}
+.svc__empty{margin:0;padding:var(--space-4);max-width:none}
+
+/* Your card. */
+.svc__mine{padding:var(--space-5);border-radius:var(--radius);background:var(--fg-0);color:var(--bg-0)}
+.svc__label{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--svc-soft)}
+.svc__big{margin:var(--space-2) 0 var(--space-3);max-width:none;font-family:var(--font-mono);font-size:3.5rem;font-weight:var(--fw-bold);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--bg-0);overflow-wrap:anywhere}
+.svc__last{margin:0 0 var(--space-4);font-family:var(--font-mono);font-size:var(--fs-200);color:var(--bg-0)}
+.svc__rows{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-4);margin:0;padding:var(--space-3) 0;border-top:1px solid color-mix(in srgb, var(--bg-0) 25%, var(--fg-0));border-bottom:1px solid color-mix(in srgb, var(--bg-0) 25%, var(--fg-0))}
+.svc__rows dt{margin:0;color:var(--svc-soft)}
+.svc__rows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.svc__none{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--svc-soft)}
+.svc__place{margin:0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--svc-soft)}
+.svc__mine .tt-goal{align-items:stretch;gap:var(--space-2);margin:var(--space-4) 0 0;padding:0;background:none;font-size:var(--fs-200);text-align:left;color:var(--svc-soft)}
+.svc__mine .tt-goal[data-met] .tt-goal__text{color:var(--bg-0)}
+.svc__mine .tt-goal__bar{width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,var(--bg-0) calc(var(--goal-share,0) * 100%),color-mix(in srgb, var(--bg-0) 28%, var(--fg-0)) 0)}
+
+/* The rules. */
+.svc__rulescard{padding:var(--space-5)}
+.svc__title{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
+.svc__rules{margin:0;padding:0 0 0 1.25rem;list-style:disc;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+.svc__rules li{margin:0 0 var(--space-2);padding:0;max-width:none}
+.svc__rules li:last-child{margin-bottom:0}
+/* On a phone a codename keeps its line where it can: the cells sit
+   closer, and the time typed is set in the page's own face. */
+/* On a phone (owner, December 16, 2026): two columns of figures do not
+   fit beside a codename, so the time typed moves under the codename and
+   its column is not drawn. A
+   codename breaks only where it must, never in the middle while it fits. */
+.svc__sub{display:none}
+@media (max-width:599.98px){
+  .svc .lb__table td,.svc .lb__table th{padding-inline:.4rem}
+  .svc .lb__table td.lb__who{overflow-wrap:break-word;padding-block:.5rem}
+  .svc .lb__table tr > :nth-child(4){display:none}
+  .svc .lb__table tr > :nth-child(3){padding-right:var(--space-4)}
+  .svc__sub{display:block;margin-top:.15rem;font-size:var(--fs-150);font-weight:var(--fw-regular);color:var(--fg-2)}
+}

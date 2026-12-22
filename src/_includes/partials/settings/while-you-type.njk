@@ -1,0 +1,92 @@
+{# ═══════════════════════════ While you type ═══════════════════════════ #}
+{#- Rows of a name and a value (plans/quiet.md, decision 3), written
+    with the row macros (partials/settings/row.njk). Most-used first;
+    the rest of Live numbers and of Around the text sits one level
+    down. Every hint has left the page for the guide (partials/guide/
+    settings.md, While you type). -#}
+{% import "partials/settings/row.njk" as row with context %}
+<section class="settings-section" id="while-you-type" aria-labelledby="while-you-type-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="while-you-type-title" tabindex="-1">{{ settingsCopy.title("while-you-type") | safe }}</h2>
+</header>
+
+  {{ row.group("live-numbers") }}
+    {{ row.toggle("set-live-wpm") }}
+    {{ row.toggle("pref-showLiveAccuracy") }}
+    {{ row.select("pref-timerStyle") }}
+    {# Speed units (plans/options.md, section 4; util/speed-unit.js). #}
+    {{ row.select("pref-speedUnit", { selected: "wpm" }) }}
+    {{ row.opens("live-numbers-more-open", { label: "Advanced", sub: "live-numbers-more" }) }}
+  {{ row.endgroup("live-numbers") }}
+
+  {{ row.group("pace-cursor") }}
+    {{ row.select("pref-paceCaret") }}
+    {{ row.number("pref-paceCaretWpm", { min: 5, max: 300, step: 1, value: 60, speed: true, row: 'id="pref-paceCaretWpm-row"' }) }}
+    {# The tag a "best among runs with a tag" pace cursor measures. The
+       options are the result tags (engine/social.js TAGS), filled in by
+       settings-boot.js. #}
+    {% call row.select("pref-paceCaretTag", { row: 'id="pref-paceCaretTag-row" hidden' }) %}{% endcall %}
+    {{ row.select("pref-paceCaretStyle", { selected: "line" }) }}
+    {{ row.toggle("pref-paceRepeat") }}
+    {%- if site.accounts.enabled %}
+    {#- A crowd of ghosts (release 59): runs from today's daily board, so
+        only in a build with the account service. On until turned off. -#}
+    {{ row.toggle("pref-crowdGhosts", { checked: true }) }}
+    {%- endif %}
+  {{ row.endgroup("pace-cursor") }}
+
+  {#- Test bar (S9): one list where Hide UI and Hide the mode bar were
+      two switches. The two hidden boxes are those controls, kept under
+      their ids as aliases that hold the same two preferences; pages/
+      settings-typing.js sets them from the list (decision 2). -#}
+  {{ row.group("around-the-text") }}
+    <div class="settings__row glist__row" data-kind="select">
+      <label class="glist__label" for="pref-testBar">{{ settingsCopy.label("pref-testBar") | safe }}</label>
+      <select id="pref-testBar">
+        {{ settingsCopy.options("pref-testBar", "shown", 8) | safe }}
+      </select>
+      <input type="checkbox" id="pref-hideUI" data-alias-of="pref-testBar" hidden>
+      <input type="checkbox" id="pref-hideToolbar" data-alias-of="pref-testBar" hidden>
+    </div>
+    {{ row.toggle("pref-capsLockWarning") }}
+    {{ row.toggle("pref-autoScroll") }}
+    {{ row.opens("around-more-open", { label: "Advanced", sub: "around-more" }) }}
+  {{ row.endgroup("around-the-text") }}
+
+  {#- Break reminders (release 40; engine/breaks.js), off until chosen
+      (plans/boards.md, P4 and P5). -#}
+  {{ row.group("breaks") }}
+    {{ row.select("pref-breakReminder", { selected: "25" }) }}
+  {{ row.endgroup("breaks") }}
+
+  {#- ───────── one level down ───────── -#}
+  {{ row.subpage("live-numbers-more", "Live numbers") }}
+    {{ row.group("live-numbers-advanced") }}
+      {{ row.toggle("pref-showLiveBurst") }}
+      {{ row.select("pref-liveBurst", { selected: "seconds" }) }}
+      {{ row.select("pref-showAverage", { selected: "off" }) }}
+      {{ row.toggle("pref-timerFlash") }}
+      {# Readouts and basics (plans/options.md, section 1, group 1). #}
+      {{ row.select("pref-liveStyle", { selected: "text" }) }}
+      {# The timer and live numbers' color and strength (plans/options.md,
+         section 12, item 9; util/number-look.js). Kept in the first paint
+         (tt:first-test lc, lo). #}
+      {{ row.select("pref-liveColor", { selected: "accent" }) }}
+      {{ row.select("pref-liveFade", { selected: "100" }) }}
+      {{ row.select("pref-reportFrequency", { selected: "word" }) }}
+      {{ row.select("pref-fpsLimit", { selected: "0" }) }}
+    {{ row.endgroup("live-numbers-advanced") }}
+  {{ row.endsubpage() }}
+
+  {{ row.subpage("around-more", "Around the text") }}
+    {{ row.group("around-advanced") }}
+      {{ row.toggle("pref-focusWarning") }}
+      {# Release 221 (the owner, November 29, 2026): the words blurred
+         while the text lacks the keyboard, on by default; its token in
+         the stage's data-look (util/text-look.js, "sharp" when off). #}
+      {{ row.toggle("pref-focusBlur", { checked: true }) }}
+      {{ row.toggle("pref-showKeyTips", { checked: true }) }}
+      {{ row.toggle("pref-showTicker") }}
+    {{ row.endgroup("around-advanced") }}
+  {{ row.endsubpage() }}
+</section>

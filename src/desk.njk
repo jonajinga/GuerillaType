@@ -1,0 +1,673 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Desk",
+  description: "The owner's desk.",
+  pageSlug: "desk",
+  permalink: "/desk/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyImport: { collections: ["whatsNew"] },
+}
+---
+{#- The owner's desk (release 46; plans/boards.md, 46.5 A): the messages
+    sent from the contact page, and the board (release 47) with its votes
+    and asks (48) and my priorities (50). Never linked, never in the
+    sitemap, marked noindex. The page itself holds nothing: the account
+    service answers its questions only for the account in OWNER_ACCOUNT
+    (messages/routes.ts), and 404 to anyone else. Signed out, it offers
+    the account service's own sign-in, since the live site may be built
+    without accounts.
+
+    Designed again in release 77 (plans/boards.md, "Release 77, the desk
+    designed again", D.1 A to D.7 A and the owner's notes). On a computer,
+    three columns: the places (Messages, Board, Write a post, and since
+    release 109 Stats and release 126 Planner, each of which fills the
+    list's and the item's columns), the list,
+    and the open item; on a phone, one screen at a time
+    (data-screen="list" or "item"), with the places at the top of a
+    list, since the site's own tab bar holds the foot. The lists'
+    filters and sorts are segmented switches on one line, never wrapping
+    and never scrolling (.seg). A post's page is in titled
+    sections, The post, Your response, Priorities, Linked messages and
+    History, with four figures at its top and one Save in a bar at the
+    foot that says how many changes are unsaved. Each field's hint is on
+    its own line under it, tied by aria-describedby, and turns into the
+    error in place. Take it down is last in the post's ⋯ sheet, in red,
+    and asks for a typed word. Messages and posts can be archived.
+    Wired by pages/desk-page.js.
+
+    The Apple way, last of all (task/last, 24 November 2026; plans/
+    boards.md, "The Apple way, the last pages"): the large title
+    (apple.title), the places as quiet rows (a tinted group on a phone,
+    the plain sidebar on a computer), each list's filters and sort as
+    segmented switches (.seg, ap-seg), the figures of Stats and of a post
+    as tiles (ap-tiles), status words as plain words, and the shared
+    sheet (dialog) for Kind, More and Merge.
+
+    Release 190 (the owner approved the design on November 28, 2026): the
+    desk opens on Today, one list of what needs the owner (the unread
+    messages, the posts with votes and no response, the planner's items
+    due this week); Write a post is a button above the places; Stats takes
+    the full width, with a period switch, and shows how people use the
+    site and whether they come back. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="desk-page" data-desk data-screen="list" data-place="today" data-messages-api="{{ site.accounts.api }}">
+  {{ apple.title("Desk", { id: "desk-title", tabindex: true, cls: "desk-head" }) }}
+
+  {% if support.on %}
+  {#- The yearly campaign (plans/support.md): By the dates, Open or Closed.
+      Hidden until the account service says this is the owner. Only built
+      once giving is on; wired by assets/support/desk.js. -#}
+  <section class="desk-section" id="desk-campaign" aria-labelledby="desk-campaign-title" hidden>
+    <h2 class="desk-pane-title" id="desk-campaign-title">Campaign</h2>
+    <div class="seg ap-seg desk-seg" id="desk-campaign-state" role="group" aria-labelledby="desk-campaign-title">
+      <button type="button" class="seg__opt" data-state="auto" aria-pressed="true"><span>By the dates</span></button>
+      <button type="button" class="seg__opt" data-state="open" aria-pressed="false"><span>Open</span></button>
+      <button type="button" class="seg__opt" data-state="closed" aria-pressed="false"><span>Closed</span></button>
+    </div>
+    <p class="desk-line" id="desk-campaign-line" aria-live="polite"></p>
+  </section>
+  <script type="module" src="/assets/support/desk.js?v={{ cssVersion }}"></script>
+  {% endif %}
+
+  {#- Signed out: the account service's sign-in, back here after. -#}
+  <section class="desk-section desk-gate" id="desk-out" hidden>
+    <div class="glist">
+      <div class="glist__group">
+        <div class="glist__rows">
+          <a class="glist__row" data-desk-signin="google" href="#"><span class="glist__label">Sign in with Google</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          <a class="glist__row" data-desk-signin="github" href="#"><span class="glist__label">Sign in with GitHub</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {#- Signed in with another account: its number, for OWNER_ACCOUNT. -#}
+  <p class="desk-line desk-section desk-gate" id="desk-other" hidden></p>
+
+  <div class="desk-cols" id="desk-cols" hidden>
+    {#- Release 190 (the owner approved the design on 28 November 2026):
+        Write a post is a button at the top, not a place; the places are
+        Today, Messages, Board, Planner and Stats, each with its count
+        where the desk has one. A column on a computer; on a phone one
+        line, a button that names the place and opens the list. -#}
+    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["chat", "Chat", "#chat"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["testcoins", "Test coins", "#testcoins"], ["badges", "Badges", "#badges"], ["stats", "Stats", "#stats"]] %}
+    <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
+      <div class="desk-places__bar">
+        <a class="btn btn--primary desk-write" id="desk-write" href="#new">{% inlineSvg "plus" %}<span>Write a post</span></a>
+        <button type="button" class="btn desk-placepick" id="desk-placepick" aria-haspopup="dialog" data-opens="desk-places-sheet"><span class="desk-placepick__name" id="desk-placepick-name">Today</span><span class="desk-place__n" id="desk-placepick-n"></span><span class="desk-placepick__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></button>
+      </div>
+      <div class="glist ap-rows desk-places__list">
+        <ul class="glist__rows">
+          {%- for pl in places %}
+          <li><a class="glist__row desk-place" href="{{ pl[2] }}" data-place="{{ pl[0] }}"><span class="glist__label">{{ pl[1] }}</span><span class="glist__value desk-place__n" data-count="{{ pl[0] }}"></span></a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </nav>
+
+    <div class="desk-list-pane" id="desk-list-pane">
+      {#- Today (release 190): what needs me, in one list. -#}
+      <section class="desk-section" id="desk-today-view" aria-labelledby="desk-today-title" hidden>
+        <h2 class="desk-pane-title" id="desk-today-title">Needs you</h2>
+        <div class="desk-filters">
+          <div class="seg ap-seg desk-seg" id="desk-today-show" role="group" aria-label="Show">
+            {%- for t in [["all", "All"], ["messages", "Messages"], ["posts", "Posts"]] %}
+            <button type="button" class="seg__opt" data-show="{{ t[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ t[1] }}</span><span class="desk-seg__n" data-n></span></button>
+            {%- endfor %}
+          </div>
+        </div>
+        <ul class="desk-rows" id="desk-today-list" aria-labelledby="desk-today-title"></ul>
+        {#- Runs to review (release 246): runs too fast to show on a
+            board before I have looked. Shown only while one waits
+            (desk/review.js). -#}
+        <section class="desk-review" id="desk-review" aria-labelledby="desk-review-title" hidden>
+          <h3 class="desk-pane-title" id="desk-review-title">Runs to review</h3>
+          <ul class="desk-rows" id="desk-review-list" aria-labelledby="desk-review-title"></ul>
+        </section>
+        {#- Board runs people reported: Watch, Clear or Remove. Shown only
+            while one waits (desk/reports.js). -#}
+        <section class="desk-review" id="desk-reports" aria-labelledby="desk-reports-title" hidden>
+          <h3 class="desk-pane-title" id="desk-reports-title">Reported runs</h3>
+          <p class="desk-line">Clear keeps the run. Remove takes it off its board, and out of its typist's rating at the next Monday count.</p>
+          <ul class="desk-rows" id="desk-reports-list" aria-labelledby="desk-reports-title"></ul>
+        </section>
+      </section>
+
+      {#- The messages: a switch for the status, then Kind. -#}
+      <section class="desk-section" id="desk-list-view" aria-labelledby="desk-list-title" hidden>
+        <h2 class="desk-pane-title" id="desk-list-title">Messages</h2>
+        <div class="desk-filters">
+          <div class="seg ap-seg desk-seg" id="desk-status-chips" role="group" aria-label="Status">
+            {%- for s in [["open", "Open"], ["answered", "Answered"], ["closed", "Closed"], ["archived", "Archived"]] %}
+            <button type="button" class="seg__opt" data-status="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ s[1] }}</span><span class="desk-seg__n" data-n></span></button>
+            {%- endfor %}
+          </div>
+          <button type="button" class="btn desk-kind" id="desk-kind-open" aria-haspopup="dialog" data-opens="desk-filter">{% inlineSvg "sliders-horizontal" %}<span id="desk-kind-name">Every kind</span></button>
+        </div>
+        <p class="desk-line" id="desk-showing" aria-live="polite"></p>
+        <ul class="desk-rows" id="desk-list" aria-labelledby="desk-list-title"></ul>
+      </section>
+
+      {#- The board: which posts, then the sort (D.6 A). -#}
+      <section class="desk-section" id="desk-board-view" aria-labelledby="desk-board-title" hidden>
+        <h2 class="desk-pane-title" id="desk-board-title">Board <a class="desk-pane-title__link" href="/board/">Open the board</a></h2>
+        <div class="desk-filters">
+          <div class="seg ap-seg desk-seg" id="desk-board-show" role="group" aria-label="Which posts">
+            <button type="button" class="seg__opt" data-show="current" aria-pressed="true">Current</button>
+            <button type="button" class="seg__opt" data-show="archived" aria-pressed="false"><span>Archived</span><span class="desk-seg__n" data-n></span></button>
+          </div>
+        </div>
+        {#- Shown only when the account service sends the counts, so an
+            older one shows none. -#}
+        <div class="desk-filters" id="desk-board-sort-row" hidden>
+          <div class="seg ap-seg desk-seg" id="desk-board-sort" role="group" aria-label="Sort by">
+            {%- for s in [["new", "Newest"], ["votes", "Votes"], ["asks", "Asks"], ["age", "Age"], ["size", "Size"]] %}
+            <button type="button" class="seg__opt" data-sort="{{ s[0] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ s[1] }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <ul class="desk-rows" id="desk-board-list" aria-labelledby="desk-board-title"></ul>
+      </section>
+    </div>
+
+    {#- Stats (release 109, again in 190): how people use the site and
+        whether they stay, all from GET /desk/insights, which answers the
+        owner alone. The page holds no number of its own, and a section
+        with no figures from the service is not shown. -#}
+    <section class="desk-section desk-stats" id="desk-stats-view" aria-labelledby="desk-stats-title" hidden>
+      <div class="desk-stats__head">
+        <h2 class="desk-pane-title" id="desk-stats-title">Stats</h2>
+        <div class="seg ap-seg desk-seg desk-period" id="desk-stats-period" role="group" aria-label="Period">
+          {%- for t in [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["365", "Year"]] %}
+          <button type="button" class="seg__opt" data-days="{{ t[0] }}" aria-pressed="{{ 'true' if t[0] == '30' else 'false' }}">{{ t[1] }}</button>
+          {%- endfor %}
+        </div>
+      </div>
+      <p class="desk-line" id="desk-stats-at"></p>
+
+      <section class="desk-block" id="desk-s-accounts" aria-labelledby="desk-h-accounts">
+        <h3 class="desk-block__title" id="desk-h-accounts">Accounts</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-stats-figures">
+        </dl>
+        <h4 class="desk-sub" id="desk-h-joined">New accounts a day</h4>
+        <svg class="desk-bars" id="desk-joined-chart" role="img" aria-labelledby="desk-h-joined desk-joined-sum"></svg>
+        <p class="desk-note" id="desk-joined-sum"></p>
+      </section>
+
+      <section class="desk-block" id="desk-s-activity" aria-labelledby="desk-h-activity" hidden>
+        <h3 class="desk-block__title" id="desk-h-activity">Activity</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-activity-figures"></dl>
+        <p class="desk-note">An account is active when someone uses it signed in, it syncs, or it sends a ranked run.</p>
+        <div id="desk-activity-chart-block" hidden>
+          <h4 class="desk-sub" id="desk-h-active">Active each day and each week, 90 days</h4>
+          <svg class="desk-bars desk-lines" id="desk-active-chart" role="img" aria-labelledby="desk-h-active desk-active-sum"></svg>
+          <p class="desk-legend" aria-hidden="true"><span class="desk-legend__day">Each day</span><span class="desk-legend__week">Each week</span></p>
+          <p class="desk-note" id="desk-active-sum"></p>
+        </div>
+      </section>
+
+      <section class="desk-block" id="desk-s-back" aria-labelledby="desk-h-back" hidden>
+        <h3 class="desk-block__title" id="desk-h-back">Do they come back?</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-back-figures"></dl>
+        <p class="desk-note" id="desk-back-note"></p>
+        <div id="desk-cohort-block" hidden>
+          <h4 class="desk-sub" id="desk-h-cohort">Each week's new accounts, and the share active in each week after</h4>
+          <div class="desk-cohort-wrap" tabindex="0" role="region" aria-labelledby="desk-h-cohort">
+            <table class="desk-cohort" id="desk-cohort"></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="desk-block" id="desk-s-first" aria-labelledby="desk-h-first" hidden>
+        <h3 class="desk-block__title" id="desk-h-first">First week of a new account</h3>
+        <p class="desk-note" id="desk-first-note"></p>
+        <div class="desk-hbars" id="desk-first"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-features" aria-labelledby="desk-h-features" hidden>
+        <h3 class="desk-block__title" id="desk-h-features">Features used</h3>
+        <p class="desk-note" id="desk-features-note"></p>
+        <div class="desk-hbars" id="desk-features"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-signin" aria-labelledby="desk-h-signin" hidden>
+        <h3 class="desk-block__title" id="desk-h-signin">How people sign in</h3>
+        <p class="desk-note">The share of accounts. An account with more than one way counts in each.</p>
+        <div class="desk-hbars" id="desk-signin"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-off" aria-labelledby="desk-h-off" hidden>
+        <h3 class="desk-block__title" id="desk-h-off">Switches turned off</h3>
+        <p class="desk-note">Every switch starts on. The share of accounts that turned each off.</p>
+        <div class="desk-hbars" id="desk-off"></div>
+      </section>
+
+      <section class="desk-block" id="desk-s-competing" aria-labelledby="desk-h-competing" hidden>
+        <h3 class="desk-block__title" id="desk-h-competing">Competing</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-competing"></dl>
+        <p class="desk-note">Ranked runs are this week's and the four weeks before. Duels and open duels are the last 30 days. Leagues are the accounts in one now.</p>
+      </section>
+
+      <section class="desk-block" id="desk-s-together" aria-labelledby="desk-h-together" hidden>
+        <h3 class="desk-block__title" id="desk-h-together">Together</h3>
+        <dl class="ap-tiles desk-tiles" id="desk-together"></dl>
+        <p class="desk-note" id="desk-together-note"></p>
+      </section>
+
+      <section class="desk-block" id="desk-s-newest" aria-labelledby="desk-h-newest">
+        <h3 class="desk-block__title" id="desk-h-newest">Newest accounts</h3>
+        <ul class="desk-rows" id="desk-newest" aria-labelledby="desk-h-newest"></ul>
+      </section>
+    </section>
+
+    {#- Planner (release 126): a draft post for each day of the year, for
+        the community, a week at a time, from GET /desk/planner, which
+        answers the owner alone. The page holds no draft of its own. -#}
+    <section class="desk-section desk-planner" id="desk-planner-view" aria-labelledby="desk-planner-title" hidden>
+      <h2 class="desk-pane-title" id="desk-planner-title" tabindex="-1">Planner</h2>
+      <p class="desk-line" id="desk-plan-range" aria-live="polite"></p>
+      <div class="desk-plan-nav" role="group" aria-label="Week">
+        <a class="btn" id="desk-plan-prev" href="#planner">{% inlineSvg "chevron-left" %}<span>Previous</span></a>
+        <a class="btn" id="desk-plan-now" href="#planner">Today</a>
+        <a class="btn" id="desk-plan-next" href="#planner"><span>Next</span>{% inlineSvg "chevron-right" %}</a>
+      </div>
+      <ol class="desk-plan-days" id="desk-plan-days" aria-labelledby="desk-planner-title"></ol>
+    </section>
+
+    {#- Partner keyboards (release 307, WQ8): the keyboards made with
+        partners, from GET /desk/partner-keyboards, which answers the owner
+        alone. A definition is pasted as JSON and checked by the service
+        against art/keyboards/schema.json. The page holds none of its own. -#}
+    <section class="desk-section desk-keyboards" id="desk-keyboards-view" aria-labelledby="desk-keyboards-title" hidden>
+      <h2 class="desk-pane-title" id="desk-keyboards-title" tabindex="-1">Keyboards</h2>
+      <p class="desk-line" id="desk-kb-line" aria-live="polite"></p>
+      <ul class="desk-rows" id="desk-kb-list" aria-labelledby="desk-keyboards-title"></ul>
+      <form class="desk-post-form" id="desk-kb-form" novalidate>
+        <section class="desk-block" aria-labelledby="desk-h-kb">
+          <h3 class="desk-block__title" id="desk-h-kb">Add or edit a keyboard</h3>
+          <div class="desk-field">
+            <label for="desk-kb-def">Definition (JSON)</label>
+            <textarea id="desk-kb-def" rows="14" spellcheck="false" autocomplete="off" aria-describedby="desk-kb-hint"></textarea>
+            <p class="desk-hint" id="desk-kb-hint">Checked against the keyboard schema when you save. The price follows the grade: 50, 150 or 400.</p>
+          </div>
+          {#- The build (release K9): a voice, lights, an underglow, a profile
+              and legends, each chosen from the site's own lists, which the
+              page fills from the same lists the workbench uses. They write
+              into the definition above and read from it; the service checks
+              every value again. Nothing here is the partner's own. -#}
+          <fieldset class="desk-kb-build" id="desk-kb-build" aria-describedby="desk-kb-build-hint">
+            <legend>Its build</legend>
+            <p class="desk-hint" id="desk-kb-build-hint">Chosen from the site's own voices, lights and colors. With the keyboard on a person's desk, a build that leaves these unset plays them.</p>
+            <div class="desk-field"><label for="desk-kb-voice">Voice</label><select id="desk-kb-voice" data-kb-ctl="voice"></select></div>
+            <div class="desk-field"><label for="desk-kb-mode">Lights</label><select id="desk-kb-mode" data-kb-ctl="mode"></select></div>
+            <div class="desk-field"><label for="desk-kb-color">Light color</label><select id="desk-kb-color" data-kb-ctl="color"></select></div>
+            <div class="desk-field"><label for="desk-kb-color2">Second color (Wave)</label><select id="desk-kb-color2" data-kb-ctl="color2"></select></div>
+            <div class="desk-field"><label for="desk-kb-brightness">Brightness</label><select id="desk-kb-brightness" data-kb-ctl="brightness"></select></div>
+            <div class="desk-field"><label for="desk-kb-speed">Speed</label><select id="desk-kb-speed" data-kb-ctl="speed"></select></div>
+            <div class="desk-field"><label for="desk-kb-glow">Underglow</label><select id="desk-kb-glow" data-kb-ctl="glow"></select></div>
+            <div class="desk-field"><label for="desk-kb-profile">Profile</label><select id="desk-kb-profile" data-kb-ctl="profile"></select></div>
+            <div class="desk-field"><label for="desk-kb-lsize">Legend size</label><select id="desk-kb-lsize" data-kb-ctl="lsize"></select></div>
+            <div class="desk-field"><label for="desk-kb-lpos">Legend position</label><select id="desk-kb-lpos" data-kb-ctl="lpos"></select></div>
+            <div class="desk-field"><label class="desk-check"><input type="checkbox" id="desk-kb-shifted" data-kb-ctl="shifted"> <span>Show shift marks</span></label></div>
+          </fieldset>
+          <div class="desk-actions">
+            <button type="submit" class="btn btn--primary" id="desk-kb-save">Add keyboard</button>
+            <button type="button" class="btn" id="desk-kb-clear" hidden>Cancel edit</button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    {#- Chat (plans/live-help.md, L2): live chats with visitors, from
+        GET /desk/chat, which answers the owner alone. While this place is
+        shown and a handle is set, the owner is online to visitors. -#}
+    <section class="desk-section desk-chat" id="desk-chat-view" aria-labelledby="desk-chat-title" hidden>
+      <h2 class="desk-pane-title" id="desk-chat-title" tabindex="-1">Chat</h2>
+      <p class="desk-line" id="desk-chat-line" aria-live="polite"></p>
+      <form class="desk-chat__handle" id="desk-chat-handle-form" novalidate>
+        <div class="desk-field">
+          <label for="desk-chat-handle">Your handle in chat</label>
+          <input type="text" id="desk-chat-handle" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="desk-chat-handle-hint">
+          <p class="desk-hint" id="desk-chat-handle-hint">Shown to visitors beside a Founder mark. Do not use your own name.</p>
+        </div>
+        <div class="desk-actions">
+          <button type="submit" class="btn" id="desk-chat-handle-save">Save</button>
+          <button type="button" class="btn" id="desk-chat-presence" aria-pressed="false" hidden>Go online</button>
+        </div>
+      </form>
+      <ul class="desk-rows desk-chat__list" id="desk-chat-list" aria-labelledby="desk-chat-title"></ul>
+      <section class="desk-chat__open" id="desk-chat-open" aria-labelledby="desk-chat-open-title" hidden>
+        <h3 class="desk-block__title" id="desk-chat-open-title">Conversation</h3>
+        <ol class="desk-chat__thread" id="desk-chat-thread" aria-live="polite"></ol>
+        <div class="desk-field">
+          <label for="desk-chat-reply">Reply</label>
+          <textarea id="desk-chat-reply" rows="3" maxlength="1000" autocomplete="off"></textarea>
+        </div>
+        <div class="desk-actions">
+          <button type="button" class="btn btn--primary" id="desk-chat-send">Send</button>
+          <button type="button" class="btn" id="desk-chat-end">End</button>
+          <button type="button" class="btn" id="desk-chat-block">Block</button>
+        </div>
+      </section>
+      <section class="desk-chat__blocks" id="desk-chat-blocks" aria-labelledby="desk-chat-blocks-title" hidden>
+        <h3 class="desk-block__title" id="desk-chat-blocks-title">Blocked</h3>
+        <ul class="desk-rows" id="desk-chat-blocks-list"></ul>
+      </section>
+    </section>
+
+    {#- Coins for testing (plans/test-coins.md): GuerillaCoin granted to an
+        account of the owner's own, from GET /desk/test-coins, which answers
+        the owner alone. The account is chosen by its handle at run time;
+        the page holds none. -#}
+    <section class="desk-section desk-testcoins" id="desk-testcoins-view" aria-labelledby="desk-testcoins-title" hidden>
+      <h2 class="desk-pane-title" id="desk-testcoins-title" tabindex="-1">Test coins</h2>
+      <p class="desk-line" id="desk-tc-line" aria-live="polite"></p>
+      <ul class="desk-rows" id="desk-tc-list" aria-labelledby="desk-testcoins-title"></ul>
+      <form class="desk-post-form" id="desk-tc-form" novalidate>
+        <section class="desk-block" aria-labelledby="desk-h-tc">
+          <h3 class="desk-block__title" id="desk-h-tc">Give coins to an account</h3>
+          <div class="desk-field">
+            <label for="desk-tc-handle">Handle</label>
+            <input type="text" id="desk-tc-handle" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="desk-field">
+            <label for="desk-tc-coins">Coins</label>
+            <input type="number" id="desk-tc-coins" min="1" step="1" inputmode="numeric" aria-describedby="desk-tc-hint">
+            <p class="desk-hint" id="desk-tc-hint">A second gift adds to the first. Only that account sees them.</p>
+          </div>
+          <div class="desk-actions">
+            <button type="submit" class="btn btn--primary" id="desk-tc-save">Give coins</button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    {#- Badges the owner gives by hand (plans/open-source.md, question 7):
+        the Contributor badge, from GET /desk/badges, which answers the owner
+        alone. The account is chosen by its handle at run time; the page
+        holds none. -#}
+    <section class="desk-section desk-badges" id="desk-badges-view" aria-labelledby="desk-badges-title" hidden>
+      <h2 class="desk-pane-title" id="desk-badges-title" tabindex="-1">Badges</h2>
+      <p class="desk-line" id="desk-bd-line" aria-live="polite"></p>
+      <ul class="desk-rows" id="desk-bd-list" aria-labelledby="desk-badges-title"></ul>
+      <form class="desk-post-form" id="desk-bd-form" novalidate>
+        <section class="desk-block" aria-labelledby="desk-h-bd">
+          <h3 class="desk-block__title" id="desk-h-bd">Give the Contributor badge</h3>
+          <div class="desk-field">
+            <label for="desk-bd-handle">Handle</label>
+            <input type="text" id="desk-bd-handle" autocomplete="off" spellcheck="false" required aria-describedby="desk-bd-hint">
+            <p class="desk-hint" id="desk-bd-hint">For help with building the site. It shows on that person's public page, and goes with the account.</p>
+          </div>
+          <div class="desk-actions">
+            <button type="submit" class="btn btn--primary" id="desk-bd-save">Give badge</button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    <div class="desk-item-pane" id="desk-item-pane">
+      <p class="desk-empty" id="desk-empty">Choose an item from the list.</p>
+
+      <div class="desk-item-head" id="desk-item-head" hidden>
+        <a class="desk-back" id="desk-back" href="#">{% inlineSvg "chevron-left" %}<span>Today</span></a>
+        <div class="desk-item-head__row">
+          <h2 class="desk-item-title" id="desk-item-title" tabindex="-1"></h2>
+          <button type="button" class="btn btn--icon desk-more-btn" id="desk-more-open" aria-label="More" aria-haspopup="dialog" hidden>{% inlineSvg "ellipsis" %}</button>
+        </div>
+      </div>
+
+      {#- A message's thread. -#}
+      <section class="desk-section msg-thread" id="desk-thread" aria-labelledby="desk-item-title" hidden>
+        <p class="msg-thread__meta" id="desk-meta"></p>
+        {#- The board (release 47): the post made from it, or why there can be none. -#}
+        <p class="msg-published" id="desk-board-line" hidden></p>
+        <div class="msg-thread__entries" id="desk-entries"></div>
+        <form class="msg-thread__answer" id="desk-reply" novalidate hidden>
+          <div class="desk-field">
+            <label for="desk-reply-text">Your reply</label>
+            <textarea id="desk-reply-text" rows="5" maxlength="4000" required aria-describedby="desk-left"></textarea>
+            <p class="desk-hint" id="desk-left"></p>
+          </div>
+          <button type="submit" class="btn btn--primary">Send reply</button>
+        </form>
+        <div class="desk-actions" id="desk-thread-actions">
+          <a class="btn" id="desk-board-publish" href="#" hidden>Publish to board</a>
+          <button type="button" class="btn" id="desk-publish" hidden></button>
+          <button type="button" class="btn" id="desk-archive-btn">Archive</button>
+        </div>
+        <p class="desk-line" id="desk-publish-note" hidden></p>
+      </section>
+
+      {#- A post: published from a message, my own, or one to edit. -#}
+      <section class="desk-section desk-post" id="desk-post-view" aria-labelledby="desk-item-title" hidden>
+        <p class="desk-post-sub"><a id="desk-post-open" href="/board/" hidden>Open on the board</a> <span id="desk-post-from"></span></p>
+        {#- D.4 A: four figures, as tiles (shown when the service sends the counts). -#}
+        <dl class="ap-tiles desk-tiles" id="desk-figures" hidden>
+          <div class="ap-tile"><dt>Votes</dt><dd class="ap-tile__value" id="desk-fig-votes"></dd></div>
+          <div class="ap-tile"><dt>Asks</dt><dd class="ap-tile__value" id="desk-fig-asks"></dd></div>
+          <div class="ap-tile"><dt>Age</dt><dd class="ap-tile__value" id="desk-fig-age"></dd></div>
+          <div class="ap-tile"><dt>Estimate</dt><dd class="ap-tile__value" id="desk-fig-estimate"></dd></div>
+        </dl>
+        <form class="desk-post-form" id="desk-post-form" novalidate>
+          <section class="desk-block" aria-labelledby="desk-h-post">
+            <h3 class="desk-block__title" id="desk-h-post">The post</h3>
+            <div class="desk-field">
+              <label for="desk-post-board">Board</label>
+              <select id="desk-post-board" data-track="board">
+                {%- for id, name in boardLists.boards %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="desk-field">
+              <label for="desk-post-title">Title</label>
+              <input type="text" id="desk-post-title" maxlength="120" required data-track="title" aria-describedby="desk-post-title-hint">
+              <p class="desk-hint" id="desk-post-title-hint"></p>
+            </div>
+            <div class="desk-field">
+              <label for="desk-post-summary">Summary</label>
+              <textarea id="desk-post-summary" rows="4" maxlength="2000" required data-track="summary" aria-describedby="desk-post-summary-hint"></textarea>
+              <p class="desk-hint" id="desk-post-summary-hint"></p>
+            </div>
+            <label class="desk-check" id="desk-post-words-row" hidden><input type="checkbox" id="desk-post-words"><span>Use the sender's words. They ticked the box that allows it.</span></label>
+            <div class="desk-field">
+              <label for="desk-post-status">Status</label>
+              <select id="desk-post-status" data-track="status">
+                {%- for id, name in boardLists.statuses %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+              </select>
+            </div>
+            <fieldset class="desk-field" aria-describedby="desk-labels-hint">
+              <legend>Labels</legend>
+              <div class="desk-labels">
+                {%- for l in changeLabels.labels %}
+                <label class="desk-check"><input type="checkbox" name="desk-post-label" value="{{ l.id }}"><span>{{ l.name }}</span></label>
+                {%- endfor %}
+              </div>
+              <p class="desk-hint" id="desk-labels-hint" data-hint="At most four.">At most four.</p>
+            </fieldset>
+            <div class="desk-field" id="desk-post-changelog-row" hidden>
+              <label for="desk-post-changelog">Its entry in What's new</label>
+              <select id="desk-post-changelog" data-track="changelog" aria-describedby="desk-post-changelog-hint">
+                <option value="">Choose the entry</option>
+                {%- for e in collections.whatsNew %}<option value="{{ e.fileSlug }}">{{ e.data.title }}, {{ e.date | readableDate }}</option>{% endfor %}
+              </select>
+              <p class="desk-hint" id="desk-post-changelog-hint" data-hint="Live links to it.">Live links to it.</p>
+            </div>
+          </section>
+
+          <section class="desk-block" aria-labelledby="desk-h-response">
+            <h3 class="desk-block__title" id="desk-h-response">Your response</h3>
+            <div class="desk-field">
+              <label for="desk-post-response">Response</label>
+              <textarea id="desk-post-response" rows="4" maxlength="2000" data-track="response" aria-describedby="desk-post-response-hint"></textarea>
+              <p class="desk-hint" id="desk-post-response-hint" data-hint="Not planned needs one: it is the reason.">Not planned needs one: it is the reason.</p>
+            </div>
+            <div class="desk-field" id="desk-update-row" hidden>
+              <label for="desk-update-text">Add an update, dated today</label>
+              <textarea id="desk-update-text" rows="3" maxlength="2000" data-track="update" aria-describedby="desk-update-hint"></textarea>
+              <p class="desk-hint" id="desk-update-hint" data-hint="It goes out with Save, to the post's followers.">It goes out with Save, to the post's followers.</p>
+            </div>
+          </section>
+
+          {#- My priorities (release 50), shown only when the service sends them. -#}
+          <section class="desk-block" id="desk-plan" aria-labelledby="desk-h-plan" hidden>
+            <h3 class="desk-block__title" id="desk-h-plan">Priorities</h3>
+            <div class="desk-field">
+              <label for="desk-plan-estimate">Estimate</label>
+              <select id="desk-plan-estimate" data-track="estimate" aria-describedby="desk-plan-estimate-hint"></select>
+              <p class="desk-hint" id="desk-plan-estimate-hint" data-hint="Shows on the board and the roadmap.">Shows on the board and the roadmap.</p>
+            </div>
+            <div class="desk-field">
+              <label for="desk-plan-size">Size</label>
+              <select id="desk-plan-size" data-track="size" aria-describedby="desk-plan-size-hint">
+                <option value="">No size yet</option>
+                {%- for id, name in boardLists.sizes %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+              </select>
+              <p class="desk-hint" id="desk-plan-size-hint" data-hint="Only you see it.">Only you see it.</p>
+            </div>
+            <div class="desk-field">
+              <label for="desk-plan-notes">Private notes</label>
+              <textarea id="desk-plan-notes" rows="4" maxlength="4000" data-track="notes" aria-describedby="desk-plan-notes-hint"></textarea>
+              <p class="desk-hint" id="desk-plan-notes-hint" data-hint="Only you see them.">Only you see them.</p>
+            </div>
+          </section>
+
+          {#- Votes and asks (release 48), shown only when the service sends them. -#}
+          <section class="desk-block" id="desk-post-people" aria-labelledby="desk-h-asks" hidden>
+            <h3 class="desk-block__title" id="desk-h-asks">Linked messages</h3>
+            <ul class="desk-asks" id="desk-post-asks"></ul>
+            <div class="desk-field">
+              <label for="desk-ask-ref">Link a message that asks for it</label>
+              <div class="desk-inline">
+                <input type="text" id="desk-ask-ref" maxlength="12" autocomplete="off" spellcheck="false" aria-describedby="desk-ask-hint">
+                <button type="button" class="btn" id="desk-ask-add">Link</button>
+              </div>
+              <p class="desk-hint" id="desk-ask-hint" data-hint="Its reference, such as M-4821. It is linked with Save.">Its reference, such as M-4821. It is linked with Save.</p>
+            </div>
+          </section>
+
+          {#- Write a post (D.7 A): the board's card for it, as it is typed. -#}
+          <section class="desk-block" id="desk-preview" aria-labelledby="desk-h-preview" hidden>
+            <h3 class="desk-block__title" id="desk-h-preview">How it shows on the board</h3>
+            <div class="glist desk-preview-row">
+              <div class="glist__group">
+                <div class="glist__rows">
+                  <div class="glist__row" id="desk-card">
+                    <span class="glist__label"><span class="desk-card__title" id="desk-card-title"></span><span class="glist__sub" id="desk-card-sub"></span><span class="desk-card__summary" id="desk-card-summary"></span></span>
+                    <span class="glist__value" id="desk-card-status"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="desk-block" id="desk-history-block" aria-labelledby="desk-h-history" hidden>
+            <h3 class="desk-block__title" id="desk-h-history">History</h3>
+            <ol class="desk-history" id="desk-history"></ol>
+          </section>
+
+          {#- D.2 A: one Save, in a bar at the foot. -#}
+          <div class="desk-savebar" id="desk-savebar">
+            <p class="desk-savebar__line" id="desk-unsaved" aria-live="polite"></p>
+            <button type="button" class="btn" id="desk-discard">Discard</button>
+            <button type="submit" class="btn btn--primary" id="desk-post-save">Save</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <p class="desk-line desk-status" id="desk-status" role="status" tabindex="-1"></p>
+
+  {#- The places, on a phone (release 190). -#}
+  <dialog class="dialog" id="desk-places-sheet" aria-labelledby="desk-places-sheet-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-places-sheet-title">Places</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            {%- for pl in places %}
+            <a class="glist__row" href="{{ pl[2] }}" data-sheet-place="{{ pl[0] }}"><span class="glist__label">{{ pl[1] }}</span><span class="glist__value" data-count="{{ pl[0] }}"></span></a>
+            {%- endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="desk-filter" aria-labelledby="desk-filter-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-filter-title">Kind</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__group">
+          <div class="glist__rows">
+            {%- for t in [["all", "Every kind"], ["problem", "Problems"], ["idea", "Ideas"], ["test", "Test feedback"], ["type", "Something to type"], ["game", "Game ideas"], ["review", "Reviews"], ["thanks", "Thanks"], ["question", "Questions"], ["other", "Other messages"]] %}
+            <label class="glist__row"><span class="glist__label">{{ t[1] }}</span><input type="radio" name="desk-topic" value="{{ t[0] }}"{% if loop.first %} checked{% endif %}></label>
+            {%- endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {#- A message's ⋯ sheet. -#}
+  <dialog class="dialog" id="desk-more" aria-labelledby="desk-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-more-title">More</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="desk-close"><span class="glist__label">Close the thread</span></button>
+          <button type="button" class="glist__row" id="desk-archive"><span class="glist__label">Archive</span></button>
+          <button type="button" class="glist__row" id="desk-security"><span class="glist__label">Mark as about security or privacy</span></button>
+          <button type="button" class="glist__row glist__row--danger" id="desk-delete"><span class="glist__label">Delete</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  {#- A post's ⋯ sheet (D.5 A): Take it down last, in red. -#}
+  <dialog class="dialog" id="desk-post-more" aria-labelledby="desk-post-more-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-post-more-title">More</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <div class="glist glist--inset">
+        <div class="glist__rows">
+          <button type="button" class="glist__row" id="desk-post-archive"><span class="glist__label">Archive</span></button>
+          <button type="button" class="glist__row" id="desk-merge-open"><span class="glist__label">Merge into another post</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          <button type="button" class="glist__row glist__row--danger" id="desk-post-delete"><span class="glist__label">Take it down</span><span class="glist__icon" aria-hidden="true">{% inlineSvg "trash-2" %}</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="desk-merge" aria-labelledby="desk-merge-title">
+    <div class="dialog__head">
+      <h2 class="dialog__title" id="desk-merge-title">Merge into another post</h2>
+      <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="dialog__body">
+      <form class="desk-merge-form" id="desk-merge-form" novalidate>
+        <div class="desk-field">
+          <label for="desk-merge-into">Merge into</label>
+          <select id="desk-merge-into" required aria-describedby="desk-merge-hint"></select>
+          <p class="desk-hint" id="desk-merge-hint">Its votes and followers move there. It cannot be undone.</p>
+        </div>
+        <button type="submit" class="btn btn--primary">Merge</button>
+      </form>
+    </div>
+  </dialog>
+</div>
+<script type="module" src="/assets/js/pages/desk-page.js?v={{ cssVersion }}"></script>

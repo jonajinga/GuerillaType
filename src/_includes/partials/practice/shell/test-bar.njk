@@ -1,0 +1,430 @@
+  {# ── The test bar (plans/quiet.md, S5) ────────────────────────────
+     One line above the text: the Mode button, which names the test and
+     opens the list of every mode (release 193), the lengths for the mode with
+     a custom value, and one Options button that holds punctuation,
+     numbers, the word list, the rules, the modifiers, and what else
+     sets up a test (Auto-advance, Tape); then Pinned and recent (release
+     228), and Restart.
+     There is no More menu (release 80, plans/boards.md): what it held
+     went where it belongs. Every target is 44 px. The lengths are
+     radio groups whose arrow keys move inside them, so a keyboard
+     reaches each group with one Tab, all before the text.
+     practice-boot.js (the mode bar section) checks the current choice,
+     hides what a mode has no use for, and moves the whole mode bar
+     into the sheet on a phone, where Options is unfolded as two
+     grouped lists. The markup states the first test (decision 14: 30
+     seconds, timed); the inline script under the stage corrects it to
+     the remembered one before the first paint. #}
+  <div class="test-bar" id="tt-bar" data-practice-bar>
+    {# The way back to where the test came from: the lessons, the
+       drills, a book, your texts. Filled before the first paint by the
+       script under the bar, and by practice-boot.js (renderBackLink)
+       after each test; hidden when the test came from nowhere in
+       particular. #}
+    <a id="tt-back-link" class="tt-back-link" hidden>{% inlineSvg "chevron-left" %}<span class="tt-back-link__label"></span></a>
+    {#- The phone's mode label (release 80, H.1 and H.6): the test in
+        full, "Time · 30 s", never cut off with an ellipsis. Under 360 px,
+        when the whole label does not fit, the mode's name gives way and
+        the length stays ("120 s", "50 words"; a quote, a dialogue and
+        zen keep their names): the scripts that write it keep both in
+        data-full and data-short. For a test with no modes to choose (a
+        lesson, a book, a text of your own) it is the sliders alone, and
+        opens the sheet with Options in it. -#}
+    <button type="button" class="test-bar__summary" id="tt-mode-summary" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-mode-sheet">
+      <span class="test-bar__summary-icon" aria-hidden="true">{% inlineSvg "sliders-horizontal" %}</span>
+      <span class="test-bar__summary-text" id="tt-mode-summary-text" data-full="Time · 30 s" data-short="30 s">Time · 30 s</span>
+      {% inlineSvg "chevron-down" %}
+    </button>
+    <div class="test-bar__modes" id="tt-mode-slot">
+      <div class="mode-bar" id="tt-mode-bar" data-mode="time">
+{% include "partials/practice/shell/mode-pick.njk" %}
+        {#- Release 193: on a computer too, the Mode button above is the one
+            way to choose a test or a mode; the row of test buttons is gone
+            (the owner's answer A of November 28, 2026). Its panel lists the
+            tests, then More modes' groups (src/_data/modePanel.js). -#}
+
+        <div class="mode-bar__cluster" data-for="time">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-duration" data-group="duration">
+            <span class="mode-bar__label mode-bar__label--unit" id="tt-mb-duration">Seconds</span>
+            {% for n in [15, 30, 60, 120] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          {#- Release 516 (the owner, December 13 and 14, 2026): a time takes
+              hours and minutes as well as seconds, with no upper limit,
+              and 0 starts zen. The line
+              under the field says so while it has focus, and says what
+              went wrong for a value that cannot be read
+              (engine/custom-length.js). -#}
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="14" autocomplete="off" placeholder="Custom" aria-label="Custom length, 5 seconds or more" aria-describedby="tt-custom-line-duration" data-min="5">
+          <p class="mode-bar__custom-line" id="tt-custom-line-duration" data-for-custom="duration" hidden></p>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="words">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-words" data-group="words">
+            <span class="mode-bar__label mode-bar__label--unit" id="tt-mb-words">Words</span>
+            {% for n in [10, 25, 50, 100] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="14" autocomplete="off" placeholder="Custom" aria-label="Custom number of words, from 1 to 1,000" aria-describedby="tt-custom-line-words" data-min="1" data-max="1000">
+          <p class="mode-bar__custom-line" id="tt-custom-line-words" data-for-custom="words" hidden></p>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="quote">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quote" data-group="quote">
+            <span class="mode-bar__label" id="tt-mb-quote">Quote length</span>
+            {#- "very long" is a passage of 400 characters or more from a
+                book, a story or a speech on the site (engine/quotes.js,
+                bucket); "any" is any of the other three. -#}
+            {% for q in (["short", "medium", "long", "very-long", "any"] if held.passages else ["short", "medium", "long", "any"]) %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}">{{ q | replace("-", " ") | capitalize }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="dialogue">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-dialogue" data-group="dialogue">
+            <span class="mode-bar__label" id="tt-mb-dialogue">Dialogue length</span>
+            {#- By characters (engine/dialogue.js): short under 250, medium
+                under 500, long up to 900; "any" is any of the three. -#}
+            {% for g in ["short", "medium", "long", "any"] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if g == 'medium' else 'false' }}" tabindex="{{ '0' if g == 'medium' else '-1' }}" data-dialogue="{{ g }}">{{ g | capitalize }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="dictionary">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-dictionary" data-group="dictionary">
+            <span class="mode-bar__label" id="tt-mb-dictionary">Dictionary entry</span>
+            {#- Today's word, the same for everyone that day, then the
+                lengths, by the characters of the line typed
+                (engine/dictionary.js): short under 60, medium under 110,
+                long up to 260; "any" is any of the three. -#}
+            {% for g in ["today", "short", "medium", "long", "any"] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if g == 'medium' else 'false' }}" tabindex="{{ '0' if g == 'medium' else '-1' }}" data-dictionary="{{ g }}">{{ "Today" if g == "today" else (g | capitalize) }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        {#- An endless run's one choice (release 182): pi, e, the golden
+            ratio, the square root of 2 and the primes shown or from
+            memory; the alphabet and the phonetic alphabet forward or
+            backward. practice-boot.js names the two and hides the group
+            for a run with no choice. -#}
+        <div class="mode-bar__cluster" data-for="seq" id="tt-seq-choice">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-variant" data-group="variant">
+            <span class="mode-bar__label" id="tt-mb-variant">Shown or from memory</span>
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-variant="0">Shown</button>
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-variant="1">From memory</button>
+          </div>
+        </div>
+        {#- A quiz's choices (release 183; puzzles/quiz-modes.js): what it
+            asks (the picks of puzzles/quizzes.js), then its length, as
+            the tests' lengths are. practice-boot.js shows the quiz's own
+            group and checks the choice in force; Word chain has none. -#}
+        {%- for qz in quizPages %}{% if qz.picks.length %}
+        <div class="mode-bar__cluster" data-for="quiz" data-quiz="{{ qz.id }}" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quiz-{{ qz.id }}" data-group="quiz-pick">
+            <span class="mode-bar__label" id="tt-mb-quiz-{{ qz.id }}">{{ qz.pickLabel }}</span>
+            {%- for p in qz.picks %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-quiz-pick="{{ p.id }}">{{ p.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        {%- endif %}{% endfor %}
+        <div class="mode-bar__cluster" data-for="quiz" id="tt-quiz-lengths" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quiz-length" data-group="quiz-length">
+            <span class="mode-bar__label" id="tt-mb-quiz-length">Length</span>
+            {%- for l in quizPages[0].lengths %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-quiz-length="{{ l.id }}" aria-label="{{ l.label }}">{{ l.label | replace(" questions", "") | replace(" minutes", " min") | replace(" minute", " min") }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+
+        {#- Mental math and Morse code (release 184; puzzles/puzzle-bar.js,
+            art/more-modes/plan.md, decisions 6 and 14). Mental math: the
+            operations, as switches (one or more, and more than one are
+            mixed), then the seconds. Morse code: what the code is for, and
+            how it is shown or played. Each cluster is shown for its mode
+            (practice-boot.js, syncPuzzleBar); every choice rewrites the
+            address in place. The rest of each is under Options, below. -#}
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="math" hidden>
+          <div class="mode-bar__group" role="group" aria-labelledby="tt-mb-math-ops" data-group="math-ops">
+            <span class="mode-bar__label" id="tt-mb-math-ops">Operations</span>
+            {%- for o in puzzleBar.ops %}
+            <button type="button" class="mode-bar__opt" role="checkbox" aria-checked="false" tabindex="0" data-puzzle-opt data-math-op="{{ o.id }}" aria-label="{{ o.name }}" data-tip="{{ o.name }}">{{ o.mark }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="math" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-math-secs" data-group="math-secs">
+            <span class="mode-bar__label mode-bar__label--unit" id="tt-mb-math-secs">Seconds</span>
+            {%- for s in puzzleBar.seconds %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if s.id == 't60' else 'false' }}" tabindex="{{ '0' if s.id == 't60' else '-1' }}" data-puzzle-opt data-math-secs="{{ s.id }}" aria-label="{{ s.label }} seconds">{{ s.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="morse" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-morse-what" data-group="morse-what">
+            <span class="mode-bar__label" id="tt-mb-morse-what">Code for</span>
+            {%- for w in puzzleBar.morse.what %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-puzzle-opt data-morse-what="{{ w.id }}">{{ w.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="morse" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-morse-how" data-group="morse-how">
+            <span class="mode-bar__label" id="tt-mb-morse-how">Show or play</span>
+            {%- for h in puzzleBar.morse.how %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-puzzle-opt data-morse-how="{{ h.id }}">{{ h.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+
+        {#- Number pad (release 217; puzzles/numpad.js): the figures, then
+            the time; a length in figures is under Options. -#}
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="numpad" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-pad-figures" data-group="pad-figures">
+            <span class="mode-bar__label" id="tt-mb-pad-figures">Figures</span>
+            {%- for f in puzzleBar.numpad.figures %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if f.id == 'mixed' else 'false' }}" tabindex="{{ '0' if f.id == 'mixed' else '-1' }}" data-puzzle-opt data-pad-figures="{{ f.id }}" aria-label="{{ f.name }}">{{ f.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="mode-bar__cluster" data-for="puzzle" data-puzzle="numpad" hidden>
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-pad-time" data-group="pad-time">
+            <span class="mode-bar__label" id="tt-mb-pad-time">Time</span>
+            {%- for t in puzzleBar.numpad.times %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if t.id == 't60' else 'false' }}" tabindex="{{ '0' if t.id == 't60' else '-1' }}" data-puzzle-opt data-pad-time="{{ t.id }}" aria-label="{{ t.name }}">{{ t.label }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+
+        {# Options (S5): one button, which names the word list, and what
+           it holds: punctuation and numbers (two switches, for time and
+           words tests only; stored in profile.settings, as they always
+           were), the word list (one native select with a group per
+           kind, because the registry carries some sixty language lists;
+           a native select also brings type-ahead and the phone's own
+           picker), the rules, in one word (engine/test-rules.js), and
+           the modifiers (engine/modifiers.js). The last two open their
+           dialogs (test-rules.njk, modifiers.njk). On a computer the
+           panel drops down from the button; in the phone sheet the
+           button is gone and the panel is the sheet's lists. Since
+           release 80 (H.2) it also holds what sets up a test that the
+           More menu held: Auto-advance and Tape, switches in a group of
+           their own (Pin, the third, and the row of pins at the top went
+           to the Pinned and recent menu in release 228). For a test with no modes to choose
+           (data-mode is empty) the bar holds Options alone, with the
+           rules, the modifiers and those three. #}
+        <div class="mode-bar__group mode-bar__options" data-group="options" data-for="time words quote dialogue dictionary zen adaptive letters seq puzzle">
+          <button type="button" class="mode-bar__opt mode-bar__options-btn" id="tt-options" aria-expanded="false" aria-controls="tt-options-panel">{% inlineSvg "sliders-horizontal" %}<span>Options</span> <span class="mode-bar__options-value" id="tt-options-value" data-for="time words zen adaptive letters">English 1k</span><span class="mode-bar__options-value" id="tt-options-rule" data-for="seq">Stop on error</span><span class="mode-bar__options-value" id="tt-options-puzzle" data-for="puzzle"></span></button>
+          <div class="mode-bar__panel glist" id="tt-options-panel" role="group" aria-label="Options" hidden>
+            {#- Mental math's and Morse code's other choices (release 184;
+                decision 6): the size of the numbers, numbers below zero and
+                a length in problems, which takes the place of the seconds;
+                Morse code's speed. Each group is shown for its mode. -#}
+            <div class="glist__group" data-group="math-options" data-for="puzzle" data-puzzle="math" hidden>
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-math-size">Size of the numbers</span>
+                  <select id="tt-math-size" class="mode-bar__select" aria-labelledby="tt-mb-math-size">
+                    {%- for z in puzzleBar.sizes %}
+                    <option value="{{ z.id }}"{% if z.id == 2 %} selected{% endif %}>{{ z.name }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+                <button type="button" class="glist__row" id="tt-math-neg" role="switch" aria-checked="false" data-puzzle-opt><span class="glist__label">Numbers below zero</span><span class="switch__track" aria-hidden="true"></span></button>
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-math-count">Length in problems</span>
+                  <select id="tt-math-count" class="mode-bar__select" aria-labelledby="tt-mb-math-count">
+                    <option value="" selected>Use the seconds</option>
+                    {%- for n in puzzleBar.problems %}
+                    <option value="{{ n.id }}">{{ n.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="glist__group" data-group="morse-options" data-for="puzzle" data-puzzle="morse" hidden>
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-morse-speed">Speed of the sound</span>
+                  <select id="tt-morse-speed" class="mode-bar__select" aria-labelledby="tt-mb-morse-speed">
+                    {%- for v in puzzleBar.morse.speeds %}
+                    <option value="{{ v.id }}"{% if v.id == 10 %} selected{% endif %}>{{ v.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="glist__group" data-group="pad-options" data-for="puzzle" data-puzzle="numpad" hidden>
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick">
+                  <span class="glist__label" id="tt-mb-pad-count">Length in figures</span>
+                  <select id="tt-pad-count" class="mode-bar__select" aria-labelledby="tt-mb-pad-count">
+                    <option value="" selected>Use the time</option>
+                    {%- for n in puzzleBar.numpad.counts %}
+                    <option value="{{ n.id }}">{{ n.label }}</option>
+                    {%- endfor %}
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="glist__group" data-group="extras" data-for="time words">
+              <div class="glist__rows">
+                <button type="button" class="glist__row" id="tt-punct" role="switch" aria-checked="false"><span class="glist__label">Punctuation</span><span class="switch__track" aria-hidden="true"></span></button>
+                <button type="button" class="glist__row" id="tt-nums" role="switch" aria-checked="false"><span class="glist__label">Numbers</span><span class="switch__track" aria-hidden="true"></span></button>
+              </div>
+            </div>
+            <div class="glist__group" data-for="time words quote dialogue dictionary zen adaptive letters seq">
+              <div class="glist__rows">
+                <label class="glist__row mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive letters">
+                  <span class="glist__label" id="tt-mb-list">Word list</span>
+                  <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
+                    {#- Find a list (plans/word-lists.md, phase 2): the first
+                        option opens a search over every list
+                        (pages/wordlist-find.js), so the menu stays one
+                        control however many lists there are. Its empty
+                        value is never a list. -#}
+                    <option value="" data-find>Find a list</option>
+                    {% for g in wordlistGroups %}
+                    <optgroup label="{{ g }}">
+                      {% for w in wordlists %}{% if w.group == g %}
+                      <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}" data-credit-kind="{{ w.source.type }}"{% endif %}>{{ w.name }}</option>
+                      {% endif %}{% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                  </select>
+                </label>
+                <button type="button" class="glist__row mode-bar__rules" id="tt-rules" data-group="rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard"><span class="glist__label">Rules</span><span class="glist__value mode-bar__rules-word" id="tt-rules-word">standard</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+                {#- Ghost of your best (release 182): an endless run's
+                    pace cursor, where your best was at this moment of
+                    its run (pages/endless-mode.js). Under the rules, as
+                    decision 12 has it; on unless turned off. -#}
+                <button type="button" class="glist__row" id="tt-seq-ghost" role="switch" aria-checked="true" data-for="seq"><span class="glist__label">Ghost of your best</span><span class="switch__track" aria-hidden="true"></span></button>
+                <button type="button" class="glist__row mode-bar__mods" id="tt-mods" data-group="mods" data-for="time words quote dialogue dictionary zen adaptive" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none"><span class="glist__label">Modifiers</span><span class="mode-bar__mods-count" id="tt-mods-count" hidden></span><span class="glist__value mode-bar__mods-word" id="tt-mods-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+              </div>
+            </div>
+            {#- This test (release 80, H.2): switches for how this kind of
+                test goes, which the More menu held. Auto-advance
+                (practice-boot.js, syncAutoAdvanceButton) skips the card
+                for this kind of test; Tape (decision 16) shows the words
+                as one sliding line, never in a ranked run. Pin was the
+                third until release 228, when it moved to the Pinned and
+                recent menu beside Options. Each hides itself where it
+                has no use. -#}
+            <div class="glist__group mode-bar__setup" data-group="setup">
+              <div class="glist__rows">
+                <button type="button" class="glist__row" id="tt-autoadvance" role="switch" aria-checked="false" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()"><span class="glist__label">Auto-advance</span><span class="switch__track" aria-hidden="true"></span></button>
+                <button type="button" class="glist__row" id="tt-tape" role="switch" aria-checked="false" hidden><span class="glist__label">Tape</span><span class="switch__track" aria-hidden="true"></span></button>
+                {#- Tags and Save results (the owner, December 13, 2026;
+                    pages/practice-tags.js): the tags that go on every run
+                    until they are turned off, and the switch that keeps
+                    runs from being saved. Neither shows in a ranked run,
+                    a duel or a race. -#}
+                <button type="button" class="glist__row mode-bar__tags" id="tt-tags" aria-haspopup="dialog" aria-controls="tt-tags-dialog" aria-expanded="false"><span class="glist__label">Tags</span><span class="glist__value" id="tt-tags-word">none</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+                <button type="button" class="glist__row" id="tt-save" role="switch" aria-checked="true"><span class="glist__label">Save results</span><span class="switch__track" aria-hidden="true"></span></button>
+                {#- Below 400 px the header has no room for the pins
+                    button beside the mode's name, which it would cut
+                    short, so the menu opens from here (test-bar.css,
+                    pins-ui.js). -#}
+                <button type="button" class="glist__row mode-bar__pinned" id="tt-pinned-open" aria-haspopup="dialog" aria-controls="tt-pins-menu"><span class="glist__label">Pinned and recent</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {#- Pinned and recent (release 228; the owner's request of November
+        30, 2026): one icon button beside Options, and in a phone's header
+        beside the mode, that opens a menu of the pins and then Recent,
+        each a full-width row whose name wraps and is never cut off, with
+        Pin this setup and Share this setup at its foot. Until release 228
+        the pins were a row of chips at the top of Options, which scrolled
+        sideways. One dialog: from 1,024 px it drops down under the button
+        as Options' panel does (show()); below, where Options is in the
+        test's sheet, it is a sheet of its own (showModal()). pins-ui.js
+        (mountPracticePins) fills and works it. -#}
+    <div class="test-bar__pins" id="tt-pins-wrap">
+      <button type="button" class="test-bar__btn test-bar__pins-btn" id="tt-pins-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-pins-menu" aria-label="Pinned and recent" data-tip="Pinned and recent">{% inlineSvg "pin" %}</button>
+      <dialog class="sheet pins-menu" id="tt-pins-menu" aria-labelledby="tt-pins-title">
+        <div class="sheet__grip pins-menu__grip" aria-hidden="true"></div>
+        <div class="sheet__head pins-menu__head">
+          <h2 class="sheet__title pins-menu__title" id="tt-pins-title">Pinned and recent</h2>
+          <button type="button" class="sheet__close pins-menu__close" id="tt-pins-close" aria-label="Close">{% inlineSvg "x" %}</button>
+        </div>
+        <div class="sheet__body pins-menu__body">
+          <p class="pins-menu__empty" id="tt-pins-empty" hidden>Pin a setup to start it again in one press. The tests you start show here too, under Recent.</p>
+          <section class="glist__group pins-menu__group" id="tt-pins-pinned" aria-labelledby="tt-pins-pinned-title" hidden>
+            <h3 class="glist__title" id="tt-pins-pinned-title">Pinned</h3>
+            <ul class="glist__rows pins-menu__list" id="tt-pins-list"></ul>
+          </section>
+          <section class="glist__group pins-menu__group" id="tt-pins-recent" aria-labelledby="tt-pins-recent-title" hidden>
+            <h3 class="glist__title" id="tt-pins-recent-title">Recent</h3>
+            <ul class="glist__rows pins-menu__list" id="tt-recent-list"></ul>
+          </section>
+          <div class="glist__group pins-menu__group" id="tt-pins-this">
+            <div class="glist__rows">
+              <button type="button" class="glist__row" id="tt-pin" role="switch" aria-checked="false" hidden><span class="glist__label">Pin this setup</span><span class="switch__track" aria-hidden="true"></span></button>
+              <button type="button" class="glist__row" id="tt-share-setup" hidden><span class="glist__label">Share this setup</span><span class="glist__chevron">{% inlineSvg "share-2" %}</span></button>
+            </div>
+          </div>
+          <p class="pins-menu__all"><a href="/you/pinned/">All your pins</a></p>
+        </div>
+      </dialog>
+    </div>
+
+    <div class="test-bar__actions" role="group" aria-label="Test actions">
+      {#- Pause and End test, while a run is going, in a phone's header
+          (plans/options.md, section 11, item 3), where the mode button
+          gives way to them and to Restart (release 80, H.1). They go
+          again when the run ends (test-bar.css shows them; nothing else
+          in the row moves). On a computer the run's own line above the
+          text holds them instead (typing-shell.njk, .tt-live-acts;
+          release 80, H.3). They call what that line's buttons call:
+          window.ttPause, and the stop wiring every [data-tt-stop] gets
+          (practice-boot.js). Their tips say what they do and which keys
+          do the same. -#}
+      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" data-tt-pause onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="Pause"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test" aria-keyshortcuts="Escape" data-tip="End test">{% inlineSvg "square" %}</button></span>
+      {#- Read (the owner's request of 2 November 2026): for a text from
+          the library, the text to read in its place, from where the
+          cursor is; pressed again, typing goes on from there. A toggle
+          button, unavailable while a run is going (practice-boot.js,
+          the Read section). Shown only for a text from the library, by
+          html[data-read-text], which the head sets from the address
+          (early-data.njk) before anything is drawn, so it never arrives
+          late. -#}
+      {#- The actions of this kind of text (the owner's request of 8
+          November 2026: with the mode, not in More). Previous and Next
+          quote were here once (the owner took them out on 22 November 2026:
+          a quote test shows its text and nothing over it); Restart
+          paragraph, Skip sentence and Skip paragraph in a long text, a
+          book, a poem, a parable, an idiom or one of your texts
+          (html[data-long-text]). The head sets both from the address
+          before anything is drawn (early-data.njk) and practice-boot.js
+          keeps them right. Here, beside Restart, from 768 px; on a phone,
+          whose header has no room, the script under the bar moves the
+          group to a row of its own over the text (#tt-mode-row). -#}
+      <span class="test-bar__mode-acts" id="tt-mode-acts" role="group" aria-label="This text">
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-para-restart" data-long-text-action="restart-paragraph" aria-label="Restart paragraph" aria-keyshortcuts="Tab" data-tip="Restart paragraph">{% inlineSvg "undo-2" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-sentence" data-long-text-action="skip-sentence" aria-label="Skip sentence" aria-keyshortcuts="Shift+Enter" data-tip="Skip sentence">{% inlineSvg "step-forward" %}</button>
+      <button type="button" class="test-bar__btn test-bar__long" id="tt-skip-para" data-long-text-action="skip-paragraph" aria-label="Skip paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="Skip paragraph">{% inlineSvg "fast-forward" %}</button>
+      </span>
+      {#- A press before practice-boot.js listens (the head draws the text
+          and shows this button first) is kept, and Read opens once the
+          text is set up (release 460). Before, that press did nothing. -#}
+      <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="Read" onclick="window.ttReadReady || (window.ttReadAsked = true)">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
+      {#- Restart. On a phone only once typing begins (release 80, H.1):
+          before a run there is nothing to restart, and a new text is
+          one tap on the mode. -#}
+      <button type="button" class="test-bar__btn test-bar__restart" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="Restart">{% inlineSvg "rotate-ccw" %}</button>
+      {#- Sound was here, beside Restart, from release 80 (H.5) to release
+          200, when it moved into your picture's menu with everything the
+          sound icon held (partials/nav/picture-menu.njk, the Sound
+          window). The run's own line keeps its pair while a run goes
+          (typing-shell.njk, .tt-live-acts). -#}
+    </div>
+  </div>

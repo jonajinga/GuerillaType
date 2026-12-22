@@ -1,0 +1,124 @@
+/* Settings and Stats over the page (panels.js; the owner's request of
+   7 November 2026). A modal dialog the size of the screen: a bar with
+   the title and Close, and under it a box that scrolls, holding the
+   page itself in its own column (.site-main), with the page's own
+   stylesheet. The dialog has no fill of its own: the page underneath
+   is hidden while it is open, so the paper, or the background picture
+   under its dimming, shows through exactly as on the page itself. */
+.gt-panel{
+  position:fixed;inset:0;
+  width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;
+  background:transparent;color:var(--fg-0);
+  overflow:hidden;overscroll-behavior:contain;
+}
+.gt-panel[open]{display:flex;flex-direction:column}
+.gt-panel::backdrop{background:transparent}
+
+/* The page underneath: out of sight while the dialog is open, with
+   nothing in it moved or measured again (visibility, not display). Its
+   scrollbar goes too, and where it took room the room stays. */
+html[data-panel-open]{overflow:hidden}
+html[data-panel-gutter]{scrollbar-gutter:stable}
+html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){visibility:hidden}
+
+/* The bar's fill and hairline span the window; its title and Close sit
+   on the page column's edges (the owner, November 30, 2026: at 2000 px
+   they were at the window's edges, far outside the page). The inner row
+   is the column itself, as wide as .site-main below it and centered the
+   same way, and both the bar and the box that scrolls keep room for a
+   scrollbar on the right (none on a phone), so the two are centered in
+   the same width whether or not the page scrolls. */
+.gt-panel__bar{
+  flex:none;
+  padding:max(var(--space-2), env(safe-area-inset-top)) 0 var(--space-2);
+  overflow:hidden;scrollbar-gutter:stable;
+  background:var(--bg-0);
+  border-bottom:1px solid var(--rule-soft);
+}
+.gt-panel__bar-in{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  width:100%;max-width:var(--max-width);margin-inline:auto;
+  padding:0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+}
+.gt-panel__title{
+  margin:0;
+  font-family:var(--font-display, var(--font-body));font-size:var(--fs-500);font-weight:600;line-height:1.2;
+  color:var(--fg-0);
+}
+/* Focus rests on the title as the dialog opens, so a screen reader
+   starts at its name; it is not a control, and draws no ring. */
+.gt-panel__title:focus{outline:none}
+.gt-panel__close{
+  flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;min-height:44px;padding:0;
+  border:1px solid var(--rule);border-radius:var(--radius);
+  background:transparent;color:var(--fg-0);cursor:pointer;
+}
+.gt-panel__close .icon{width:20px;height:20px}
+.gt-panel__close:hover{background:var(--bg-1);border-color:var(--fg-1)}
+.gt-panel__close:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* The box that scrolls. Nothing covers its top (the bar is above it),
+   so what the page keeps clear of the header is nothing here:
+   --header-h is 0 inside it, which puts the contents' sidebar and its
+   bar at the top of the box. The scroll padding is the page's own
+   (pages/contents.css), less the header. */
+.gt-panel__scroll{
+  --header-h:0px;
+  flex:1;min-height:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;
+  -webkit-overflow-scrolling:touch;
+  scroll-padding-top:4.75rem;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+@media (min-width:1024px), (max-height:500px){
+  .gt-panel__scroll{scroll-padding-top:var(--space-4)}
+}
+.gt-panel .gt-panel__main.site-main{min-height:0;padding-top:var(--space-5)}
+/* The title is in the bar; the page's own heading stays for a screen
+   reader, so the dialog reads as the page does. */
+.gt-panel__main .page__head > h1{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* A head that holds only the heading (Settings) leaves no empty band. */
+.gt-panel__main .page__head:not(:has(> :not(h1))){margin:0;padding:0;border:0}
+.gt-panel .gt-panel__main.site-main:has(> .page__head:not(:has(> :not(h1)))){padding-top:var(--space-4)}
+.gt-panel__status{color:var(--fg-1);margin:var(--space-6) 0}
+
+/* A short fade in, unless motion is to be kept down. No slide. */
+@media (prefers-reduced-motion:no-preference){
+  .gt-panel[open]{animation:gt-panel-in var(--t-enter) var(--ease-spring)}
+}
+@keyframes gt-panel-in{from{opacity:0}}
+/* The fade out; the panel keeps its column while it fades. */
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.gt-panel{display:flex;flex-direction:column}
+    dialog.gt-panel:not([open]){display:none}
+  }
+}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.gt-panel{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.gt-panel:not([open]){opacity:0}
+    dialog.gt-panel::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.gt-panel:not([open])::backdrop{opacity:0}
+  }
+}
+
+
+/* High contrast mode: the bar keeps an edge of its own. */
+@media (forced-colors:active){
+  .gt-panel__bar{border-bottom-color:CanvasText}
+  .gt-panel__close{border-color:ButtonText}
+}
+
+/* Printed from the dialog (Print stats): the dialog's page, as the page
+   itself prints, and nothing of the page underneath. */
+@media print{
+  html[data-panel-open] body > :not(.gt-panel){display:none!important}
+  html[data-panel-open]{overflow:visible}
+  .gt-panel[open]{position:static;display:block;width:auto;height:auto;overflow:visible}
+  .gt-panel__bar{display:none}
+  .gt-panel__scroll{overflow:visible;padding:0}
+}

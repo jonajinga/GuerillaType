@@ -1,0 +1,24 @@
+---
+# One page per speech (src/_data/speeches.js). The page body is the
+# book page's, from the shared partial: a speech is typed like a book.
+# Speeches share one link-preview card, the site's own (the owner's
+# decision of 8 November 2026), so a speech adds one file, its page,
+# beside its outline at /data/books/<slug>/.
+pagination:
+  data: speeches
+  size: 1
+  alias: book
+  addAllPagesToCollections: true
+permalink: "/speeches/{{ book.slug }}/"
+layout: layouts/base.njk
+# A page for reading one text carries no news line (release 108; the
+# 200 KB budget of check-book-reader).
+noAnnounce: true
+eleventyComputed:
+  # `| safe` for the reason given in library-detail.njk.
+  title: "{{ book.title | safe }} ({{ book.year }}) by {{ book.author | safe }}"
+  description: "Type {{ book.title | safe }}, given by {{ book.author | safe }} in {{ book.year }}, a page at a time. The text is in the public domain, and your place in it is kept."
+  metaTitle: "{{ book | metaTitle('speech', speeches) | safe }}"
+  metaDescription: "{{ book | metaDescription('speech', speeches) | safe }}"
+---
+{% include "partials/book-reader.njk" %}

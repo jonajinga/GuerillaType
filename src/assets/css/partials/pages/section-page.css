@@ -1,0 +1,350 @@
+/* The section pages, /menu/practice/ and its four siblings
+   (plans/quiet.md, decisions 5 and 6, and N1 to N7; src/menu.njk).
+   Only the page's own layout is here: the title is the page title
+   block (components/page-title.css), and You's page draws its groups
+   and rows as the grouped list (components/grouped-list.css).
+
+   One centered column at every width: the whole screen on a phone, and
+   on a computer a column narrow enough that a row's label and its
+   chevron stay in one glance (You's), or wide enough for the large
+   places and the groups beside them (the bar's sections, below). */
+.section-page{--page-col:34rem;width:100%;max-width:var(--page-col);margin-inline:auto}
+/* Its rows are all in the page's HTML and keep their room while a
+   value arrives, so it needs no main area a screen tall to keep the
+   footer below the fold (layout.css), and the footer follows the list.
+   Since the Apple way every bar section's page fits one phone screen. */
+.site-main:has(> [data-section-page]){min-height:0}
+/* The bar's section pages, the Apple way (the owner's decision of 22
+   November 2026, the design board in plans/boards.md; src/menu.njk):
+   the section's main places in large type (26 px on a phone, 24 px
+   from 768 px, semibold) under a small muted title, one small link
+   under them, then the other groups in small type (14 px, semibold),
+   two columns on a phone, each under its small muted title. Plain text
+   links: no box, no chevron; a hover changes the ink alone. A large
+   place and a small link are each a 44 px target (plans/quiet.md: a
+   final page has no small control). On a phone all of it fits one
+   screen between the header and the bar, so the page's title is left
+   to screen readers there, as the bar already names the section. */
+.section-page--places{--page-col:34rem}
+@media (max-width:767.98px){
+  .site-main:has(> .section-page--places){padding-top:var(--space-4);padding-bottom:0}
+  .section-page--places > .page-title{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.places{display:flex;flex-direction:column;gap:var(--space-5)}
+.places__title{
+  margin:0 0 var(--space-1);max-width:none;
+  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-regular);line-height:1.4;letter-spacing:0;color:var(--fg-2);
+}
+.places__list{margin:0;padding:0;list-style:none}
+.places__item[hidden]{display:none}
+.places__link{
+  display:flex;align-items:center;gap:var(--space-2);min-height:2.75rem;
+  color:var(--fg-0);text-decoration:none;white-space:nowrap;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.2;
+  border-radius:var(--radius-sm);transition:color var(--t-fast) var(--ease);
+}
+.places__item--big > .places__link{font-size:1.625rem;letter-spacing:-.02em}
+.places__item--under{margin-top:var(--space-1)}
+.places__link:hover{color:var(--fg-2)}
+.places__link:focus-visible{outline-offset:2px}
+/* A value the browser writes beside a link (Compete's, and Teams on
+   Learn: lb/compete-values.js), muted and small, on the link's line. */
+.places__value{font-size:var(--fs-150);font-weight:var(--fw-regular);letter-spacing:0;color:var(--fg-2)}
+.places__value[hidden]{display:none}
+/* On a phone the groups sit in two columns on a grid of 11 px rows: a
+   title is two of them, a link four, and the space after a group two,
+   so a group of n links spans 4n + 4. Each group's column is the
+   data's `col` (src/_data/navigation.js), chosen so the two end level;
+   the grid fills each column from the top, and the page keeps the
+   data's order for reading and for the keyboard. */
+.places__groups{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-auto-rows:11px;grid-auto-flow:row dense;column-gap:var(--space-5)}
+.places__group{min-width:0}
+.places__group .places__title{margin:0;line-height:22px}
+/* In the two phone columns a link's value goes under its name, not
+   beside it, inside the same 44 px row: half a phone is too narrow for
+   "Weekly hour  Opens in 6 d 5 h" on one line, and text is never cut
+   (the owner, November 30, 2026). */
+@media (max-width:767.98px){
+  .places__group .places__link:has(> .places__value:not([hidden])){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;white-space:normal}
+  .places__group .places__value{line-height:1.15}
+}
+.places__group--c1{grid-column:1}
+.places__group--c2{grid-column:2}
+.places__group--n1{grid-row:span 8}
+.places__group--n2{grid-row:span 12}
+.places__group--n3{grid-row:span 16}
+.places__group--n4{grid-row:span 20}
+.places__group--n5{grid-row:span 24}
+.places__group--n6{grid-row:span 28}
+.places__group[hidden]{display:none}
+/* Where the bar shows, the footer's links are the phone menu's More
+   rows (decision 41), so these pages leave the footer out there and
+   end on one screen, with nothing to scroll (the board's phone). */
+@media (max-width:767.98px) and (min-height:500px){
+  body:has(.section-page--places) .site-footer{display:none}
+}
+/* The narrowest phones: one column, so no label wraps; the page
+   scrolls a little there. */
+@media (max-width:359.98px){
+  .places__groups{grid-template-columns:minmax(0, 1fr)}
+  .places__group--c2{grid-column:1}
+}
+/* From 768 px, as the header's panel: the large places at the left,
+   the groups beside them as columns. */
+@media (min-width:768px){
+  .section-page--places{--page-col:64rem}
+  .places{flex-direction:row;align-items:flex-start;gap:3rem}
+  .places__lead{flex:0 0 auto;min-width:15rem}
+  .places__item--big > .places__link{font-size:var(--fs-600);letter-spacing:-.015em}
+  .places__groups{display:block;flex:1 1 auto;min-width:0;columns:11rem 3;column-gap:3rem}
+  .places__group{break-inside:avoid;padding-bottom:var(--space-5)}
+  .places__group .places__title{margin:0 0 var(--space-1);line-height:1.4}
+}
+
+/* Today (src/today.njk; plans/todays-picks.md): every row of the day's
+   set has one shape. Its first line is the kind's icon, the kind, and
+   at its end the typing time; under it the pick, its title and author,
+   which wrap where they must; then its reason, one line. The pick and
+   the reason run the row's whole width, under the time, so a name has
+   room and a reason never wraps. The row is a grid, and the label's
+   own box is taken out (display:contents) so its lines are the grid's.
+
+   A row keeps its room before assets/js/today.js fills it, so filling
+   it moves nothing: the kind's line, two lines for the pick, and one
+   for the reason. A name of one line leaves its spare room under the
+   reason, not between the lines. A short text is named by its own
+   words, and the data deals only texts whose words fit two lines at
+   390 px (dailyPicks.js; check-today measures every one). The title of
+   a book is in italics (plans/copy.md). */
+.today-pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto auto 1fr;gap:0 var(--space-3);align-items:start;padding-top:10px;padding-bottom:10px}
+.today-pick[data-today-slot]{min-height:calc(20px + 1.5rem + 3 * 1.35 * var(--fs-200) + 4px)}
+/* On a wider screen a name is one line, so the row keeps one. */
+@media (min-width:40rem){.today-pick[data-today-slot]{min-height:calc(20px + 1.5rem + 2 * 1.35 * var(--fs-200) + 4px)}}
+.today-pick > .glist__icon{grid-column:1;grid-row:1;align-self:center}
+.today-pick > .glist__label{display:contents}
+.today-pick__kind{grid-column:2;grid-row:1;min-width:0;line-height:1.5}
+.today-pick > .today-page__time{grid-column:3;grid-row:1;margin-left:0;line-height:1.5}
+.today-pick > .glist__chevron{grid-column:4;grid-row:1 / -1;align-self:center}
+.today-pick .today-page__line{grid-column:2 / 4;grid-row:2;min-width:0;overflow-wrap:anywhere}
+.today-pick .today-page__why{grid-column:2 / 4;grid-row:3;min-width:0}
+.today-page__line cite{font-style:italic}
+/* A typed row (today/marks.js): a check where the chevron was, and the
+   speed of its run where the time was. The next pick to type carries a
+   rule at its left edge. */
+.today-pick[data-typed] > .glist__chevron{color:var(--fg-1)}
+.today-pick[data-next]{box-shadow:inset 3px 0 0 var(--fg-0)}
+/* The date and, at the right, the count of the set typed, "2/6". */
+.today-page__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:0 0 2px}
+/* A themed day's line (T6), under the date: its room is kept on every
+   day, one line, so a themed day moves nothing; a long name wraps. */
+.today-page__theme{min-height:1.4em;margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);overflow-wrap:anywhere}
+.today-page__head .today-page__date{margin:0}
+/* The day filling: a slim bar under the line, in the room the line's
+   margin already keeps, so nothing moves when it appears. */
+.today-page__head{position:relative}
+.today-page__head.is-begun::before,.today-page__head.is-begun::after{content:"";position:absolute;left:0;bottom:-7px;height:3px;border-radius:999px}
+.today-page__head.is-begun::before{right:0;background:color-mix(in oklab, var(--fg-0) 10%, transparent)}
+.today-page__head.is-begun::after{width:var(--p,0%);background:var(--fg-0)}
+.today-page__head.is-done::after{background:var(--good)}
+@media (forced-colors:active){.today-page__head.is-begun::before{background:Canvas;outline:1px solid CanvasText}.today-page__head.is-begun::after{background:CanvasText}}
+.today-page__count{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The button's room is kept before the script shows it. Share today
+   stands beside it once a pick is typed. */
+.today-page__start{display:flex;flex-wrap:wrap;gap:var(--space-2);min-height:var(--tap-target);margin:0 0 var(--space-4)}
+.today-page__start .btn{margin:0}
+.today-page__start .btn[hidden]{display:none}
+/* The week (T4): a ring for each of the last seven days, filled by the
+   share of that day's set typed. Each ring is a target of 44 px; the
+   day shown stands on a disc. Under the heading and above the picks at
+   every width (the owner, December 13, 2026), with its room kept before
+   the script draws it. */
+.today-week{display:flex;gap:var(--space-1);min-height:var(--tap-target);margin:0 0 var(--space-3)}
+.today-week[hidden]{display:flex;visibility:hidden}
+.today-week__day{display:inline-flex;align-items:center;justify-content:center;width:var(--tap-target);height:var(--tap-target);border-radius:50%;color:var(--fg-0)}
+.today-week__day:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.today-week__track{stroke:var(--sep)}
+.today-week__fill{stroke:currentColor}
+.today-week__day[aria-current]{background:var(--bg-2)}
+@media (hover:hover){.today-week__day:hover{background:var(--bg-2)}}
+/* With everyone (T5; accounts only): a group of its own under the day's
+   set and the week. */
+.today-everyone{margin-top:var(--space-6)}
+@media (min-width:64rem){.today-everyone{max-width:calc(100% - 19rem - var(--space-6))}}
+/* How the next pick opens, in the reading face: on a wide screen only,
+   where there is a second column for it. */
+.today-open{display:none}
+@media (min-width:64rem){
+  .today-page{--page-col:60rem}
+  .today-page__body{display:grid;grid-template-columns:minmax(0,1fr) 19rem;grid-template-rows:auto 1fr;column-gap:var(--space-6);align-items:start}
+  .today-page__list{grid-column:1;grid-row:1 / -1}
+  .today-page__start{grid-column:2;grid-row:2}
+  .today-open{display:block;grid-column:2;grid-row:1;margin:0 0 var(--space-4);padding:0;border:0;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.5;color:var(--fg-0);white-space:pre-line;overflow-wrap:anywhere}
+  .today-open[hidden]{display:none}
+}
+/* The typing time is one piece, "9 min": it keeps its own room beside a
+   line that wraps and never breaks (plans/todays-picks.md, fault 2). */
+.today-page__time{flex:none;max-width:none;white-space:nowrap}
+/* The reader's date under the title, its room kept before today.js
+   writes it. */
+.today-page__date{min-height:1.4em;margin:0 0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-2)}
+
+/* A shared collection (src/collections-shared.njk; release 44): the
+   site's name for the list under "A shared collection", Save and Type in
+   order, then its texts as rows that open each one. A plain line says
+   when the link holds nothing to show. */
+.shared-collection__kicker{margin:var(--space-4) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.shared-collection__kicker[hidden],.shared-collection__actions[hidden],.shared-collection__none[hidden]{display:none}
+.shared-collection__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-5)}
+.shared-collection__none{margin:0 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1)}
+.shared-collection #shared-status:empty{display:none}
+
+/* You's head, the Apple way (family F, 23 November 2026; the board's F1
+   and F2; partials/you/header.njk): your picture large and centered,
+   120 px with its rank's patch and any gear, your codename large under
+   it, the line and your rank, then two large numbers, speed and streak,
+   side by side. components/social.css draws the small head it was;
+   these win by the page's class. The numbers hold their room once the
+   head has shown them (data-runs, set before the first paint). */
+.section-page .you-head{flex-direction:column;align-items:center;gap:var(--space-2);margin:0 0 var(--space-6);text-align:center}
+.section-page .you-head__pic{border-radius:50%}
+.section-page .disc--you{width:120px;height:120px;font-size:3rem}
+.section-page .you-head__text{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
+/* The rank and codename on one line, never cut: the type scales with
+   the screen, down to a size that still holds "Field Commander
+   BrassKestrel482" at 320 px, and wraps between rank and codename only
+   if it must. */
+.section-page .you-head__handle{margin-top:var(--space-2);font-size:clamp(1.05rem, 5.4vw, var(--fs-600));font-weight:var(--fw-bold);letter-spacing:-.015em;line-height:1.2;overflow-wrap:normal;text-wrap:balance}
+/* The rank before the codename is the link to the ranks page (release
+   229), its insignia as tall as the letters, on their middle. */
+.section-page .you-head__handle .rank-tag svg{width:16px;height:16px;margin-right:.35em;vertical-align:-.2em}
+/* The rank has its own line above the codename (the owner, December 7,
+   2026): insignia and name in a smaller, lighter type, the codename below
+   at its own size. */
+.section-page .you-head__rank{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;line-height:1.4}
+.you-head__rank{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule);text-underline-offset:.18em}
+.you-head__rank:hover{text-decoration-color:currentColor}
+.section-page .you-tiles{display:none;width:100%;margin-top:var(--space-3);text-align:left}
+.section-page .you-head[data-runs] .you-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Your service points, a line under the numbers (release 323): shown
+   with them, its one line's room held, and a 44 px target. */
+.section-page .you-head__pair{display:none;flex-wrap:wrap;justify-content:center;align-self:stretch;gap:0 1.5rem}
+.section-page .you-head[data-runs] .you-head__pair{display:flex}
+.section-page .you-head__pair p,.section-page .you-head__pair a{display:flex;align-items:center;gap:var(--space-2);margin:0;min-height:44px;color:var(--fg-0);text-decoration:none;font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.section-page .you-head__pair a:hover span:last-child{text-decoration:underline;text-underline-offset:3px}
+.you-head__coin .coin,.you-head__logbook .logbook{display:block}
+/* The link under your rank to the ranks page (partials/you/rank.njk;
+   release 211), a 44 px target. */
+.section-page .rank-own__link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-200)}
+
+/* The ribbons you wear (partials/you/header.njk; honors/you-rack.js),
+   under the codename: 36 by 13.5 px each, three to a row with 2 px
+   between, a short last row centered, the whole rack one 44 px link.
+   Its room is held before the first paint by .you-rack-room, as tall
+   as the rows it last took. */
+.section-page .you-rack{display:flex;justify-content:center;align-items:center;min-height:44px;padding:6px 10px;border-radius:var(--radius);color:inherit;text-decoration:none}
+.section-page .you-rack[hidden]{display:none}
+.section-page .you-rack:hover{background:var(--bg-1)}
+.section-page .you-rack:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.you-rack__grid{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:112px}
+.you-rack__rib{display:block;line-height:0}
+.you-rack .rib{display:block;width:36px;height:auto;aspect-ratio:8/3}
+/* Dress: the miniature medals, 20 by 28, in one row in place of the
+   ribbons (honors/you-rack.js); one row fits the 44 px room. */
+.you-rack__grid--dress{width:auto;gap:4px}
+.you-rack__mini{display:block;line-height:0}
+.you-rack .mini{display:block;width:20px;height:auto;aspect-ratio:5/7}
+.section-page .you-rack-room{display:block;height:44px}
+.section-page .you-rack-room[data-rows="3"]{height:56.5px}
+.section-page .you-rack-room[data-rows="4"]{height:72px}
+.section-page .you-rack-room[hidden]{display:none}
+
+/* You's page from 1024 px (the section pages, second part;
+   plans/menu-overhaul.md, section 10): its groups stand in three
+   columns, each group kept whole, so the whole page is in view on a
+   computer, where one narrow column ran more than two screens. The
+   rows are the same rows, and the page's order is unchanged, so Tab
+   and a screen reader go group by group as before. What stands over
+   the groups (who you are, Sign in, honors) keeps the narrow column. */
+@media (min-width:1024px){
+  .section-page[data-section-page="you"]{--page-col:64rem}
+  .section-page[data-section-page="you"] > .glist.ap-rows{display:block;columns:3;column-gap:var(--space-5)}
+  .section-page[data-section-page="you"] > .glist.ap-rows > .glist__group{break-inside:avoid;margin-bottom:var(--space-5)}
+  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem;margin-inline:auto}
+}
+
+/* Continue, on the Library's page (the section pages, third part): one
+   row over the places, the book this browser has open. A 56 px target;
+   its title wraps and is never cut. */
+.section-continue{display:flex;align-items:center;gap:var(--space-3);min-height:56px;max-width:26rem;margin:0 0 var(--space-4);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
+.section-continue[hidden]{display:none}
+.section-continue:hover{background:var(--bg-2)}
+.section-continue .icon{flex:none;width:20px;height:20px;color:var(--fg-1)}
+.section-continue__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:1.3}
+.section-continue__kicker{font-size:var(--fs-100);color:var(--fg-2)}
+.section-continue__title{font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+@media (forced-colors:active){.section-continue{border:1px solid ButtonText}}
+
+/* Everything in a section (release 436; src/everything.njk and, for You,
+   src/menu.njk; the owner, December 11, 2026). The rows, the choices and
+   the group titles are the menus' own (.mc--page, navigation.css); here
+   is the page's layout: a find field, on a phone a line of group names
+   to jump by, then the groups, one column on a phone, two from 768 px
+   and three from 1100 px, each group kept whole in its column. A row's
+   count sits at its right in tabular figures; a name wraps before it
+   would be cut. */
+@media (min-width:768px){.section-page.ev{--page-col:64rem}}
+.ev-find{position:relative;display:flex;align-items:center;max-width:26rem;margin:0 0 var(--space-4)}
+.ev-find[hidden]{display:none}
+.ev-find > .icon{position:absolute;left:1rem;z-index:1;width:18px;height:18px;color:var(--fg-2);pointer-events:none}
+.ev-find .ev-find__field{width:100%;height:48px;padding:0 1rem 0 2.75rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:1rem}
+.ev-find .ev-find__field::placeholder{color:var(--fg-2)}
+.ev-jump[hidden]{display:none}
+.ev-jump__list{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--space-4);padding:0;list-style:none}
+.ev-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;border-radius:999px;border:1px solid var(--rule);color:var(--fg-1);font-size:.875rem;font-weight:var(--fw-medium);line-height:1.2;text-decoration:none}
+.ev-jump a:hover{color:var(--fg-0);background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.ev-none{margin:var(--space-4) 0;color:var(--fg-1)}
+.ev-none[hidden]{display:none}
+.ev .ev-groups{display:block}
+.ev .mc-group{margin:0 0 var(--space-5);break-inside:avoid;scroll-margin-top:5rem}
+.ev .mc-group[hidden],.ev .ev-choices[hidden],.ev .mc-choice[hidden],.ev .mc-rows > li[hidden]{display:none}
+.ev .mc-group__title{font-size:.875rem;color:var(--fg-1)}
+.ev .mc-row__value{flex:none;margin-left:auto;padding-left:.75rem;color:var(--fg-2);font-size:.875rem;font-weight:var(--fw-regular);font-variant-numeric:tabular-nums}
+.ev .mc-row__value[hidden]{display:none}
+.ev .mc--page .mc-row:has(.mc-row__value:not([hidden]))::after{margin-left:.6rem}
+.ev .mc-row .disc{flex:none;width:28px;height:28px;margin:0 -5px;font-size:.8rem}
+.ev-choices{margin-top:8px;padding:.35rem .4rem .5rem;border-radius:16px;background:var(--bg-1)}
+/* The hairline over a row is drawn from the second shown row on, so a
+   row hidden by the find field or by signing out leaves no line. */
+.ev .mc--page li + li .mc-row::before{content:none}
+.ev .mc--page li:not([hidden]) ~ li .mc-row::before{content:""}
+@media (min-width:768px){
+  .ev-jump{display:none}
+  .ev .ev-groups{columns:2;column-gap:var(--space-5)}
+  .ev .mc--page .mc-row{min-height:46px;font-size:.9375rem}
+}
+@media (min-width:1100px){.ev .ev-groups{columns:3}}
+@media (forced-colors:active){.ev-find .ev-find__field,.ev-jump a{border-color:ButtonText}}
+html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li .mc-row::before{content:none}
+/* You's page of everything keeps the grouped list's rows: the icon
+   before a row's name, and a row or a group the find field has hidden
+   leaves no room. */
+.section-page[data-section-page="you"] .glist__row > .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.section-page[data-section-page="you"] :is(.glist__group, .glist__rows > li)[hidden]{display:none}
+/* From 1024 px who you are stands in the middle of the page, and the
+   find field under it, in the middle too, just over the lists it
+   searches (the owner's request of December 13, 2026; it stood at the
+   right of the title's line, beside nothing it searched). */
+@media (min-width:1024px){
+  .section-page[data-section-page="you"] > .ev-find{margin-inline:auto}
+  /* With who you are shown, the page's title "You" says it twice, so on a
+     wide screen it is kept for screen readers only, and every group stays
+     in view at 1440 by 900 (check-menu-coverage, J). */
+  .section-page[data-section-page="you"]:has(> .you-head:not([hidden])) > .ap-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  /* Signed out, the Sign in row and the find field stand side by side
+     under the title, so every group stays in view at 1440 by 900
+     (check-menu-coverage, J). */
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-5);align-items:start}
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > *{grid-column:1 / -1}
+  html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
+}

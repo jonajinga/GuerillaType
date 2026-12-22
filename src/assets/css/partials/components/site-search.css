@@ -1,0 +1,181 @@
+/* Site search: the dialog and the /search/ page (assets/js/search.js;
+   plans/navigation.md, section 12). Quiet like the rest of the look: no
+   outlines and no key caps, one tinted fill for a field, a hairline
+   between the field and its results, and the highlighted result shown
+   by a fill. The field's focus is a 2 px line under it in ink, not a
+   ring around it. Nothing in it moves once it is open: the list has a
+   fixed height and scrolls inside it. The list is grouped (release S2,
+   plans/search.md): a group is a title and its rows, a row an icon, a
+   title and a line under it; from 768 px the empty panel is two
+   columns. Every title the site writes is on one line; a name wraps
+   onto another line and is never cut. */
+
+/* ── The dialog ─────────────────────────────────────────── */
+.site-search{
+  width:min(600px, calc(100vw - 32px));max-width:none;max-height:none;
+  margin:12vh auto auto;padding:0;border:0;border-radius:var(--radius);
+  background:var(--bg-0);color:var(--fg-0);
+  overflow:hidden;box-shadow:var(--shadow-2);
+}
+/* Scope flex layout to [open] so dialog.close() falls back to the UA's
+   `dialog:not([open]) { display: none }` rule and the dialog actually
+   disappears. */
+.site-search[open]{display:flex;flex-direction:column}
+.site-search::backdrop{background:rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:no-preference){
+  .site-search[open]{animation:site-search-in var(--t-enter) var(--ease-spring)}
+}
+@keyframes site-search-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* The fade out. The flex layout moves to the base rule and the closed state
+   ends at display:none, so a closing dialog keeps its column for the 130 ms. */
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.site-search{display:flex;flex-direction:column}
+    dialog.site-search:not([open]){display:none}
+  }
+}
+@supports (overlay:auto){
+  @media (prefers-reduced-motion:no-preference){
+    dialog.site-search{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.site-search:not([open]){opacity:0}
+    dialog.site-search::backdrop{transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete,overlay var(--t-exit) allow-discrete}
+    dialog.site-search:not([open])::backdrop{opacity:0}
+  }
+}
+
+.site-search__head{
+  display:flex;align-items:center;gap:.625rem;flex:0 0 auto;
+  height:56px;padding:0 .375rem 0 1rem;
+  box-shadow:inset 0 -1px 0 var(--rule-soft);
+}
+.site-search__head:has(.site-search__input:focus-visible){box-shadow:inset 0 -2px 0 var(--fg-0)}
+.site-search__head .icon{width:20px;height:20px;flex:0 0 auto;color:var(--fg-2)}
+/* The field is the whole row: no fill, no border, no ring (the line
+   under the row shows where focus is). 17 px, so a phone does not zoom
+   in on it. */
+.site-search__head .site-search__input{
+  flex:1 1 auto;min-width:0;width:auto;height:100%;min-height:44px;
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:none;
+  color:var(--fg-0);font-family:var(--font-sans);font-size:1.0625rem;
+}
+.site-search__head .site-search__input:focus,
+.site-search__head .site-search__input:focus-visible{border:0;outline:none;box-shadow:none}
+.site-search__input::placeholder{color:var(--fg-2);opacity:1}
+/* One way out of the dialog, its Close button: no clear button inside
+   the field beside it. */
+.site-search__input::-webkit-search-cancel-button{display:none}
+.site-search__close{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;height:44px;padding:0 .75rem;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-2);cursor:pointer;
+  font-family:var(--font-sans);font-size:.875rem;
+}
+.site-search__close:hover{background:var(--bg-1);color:var(--fg-0)}
+.site-search__panel{display:flex;flex-direction:column;height:min(480px, 66vh)}
+.site-search__panel[hidden]{display:none}
+.site-search__results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.25rem .375rem .5rem}
+.site-search__cols{display:block}
+.site-search__cols > div,
+.site-search__group{min-width:0}
+.site-search__group-title{margin:0;padding:.625rem .75rem .25rem;color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);line-height:1.3}
+.site-search__row{
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.75rem;
+  min-height:44px;padding:.3125rem .75rem;border-radius:var(--radius-sm);
+  color:inherit;text-decoration:none;cursor:pointer;
+}
+.site-search__row--two{min-height:52px}
+.site-search__row > .icon{flex:0 0 auto;width:20px;height:20px;color:var(--fg-2)}
+.site-search__row[aria-selected="true"]{background:var(--bg-2)}
+.site-search__text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.site-search__title,
+.site-search__sub{display:block;min-width:0;overflow-wrap:anywhere}
+.site-search__title{color:var(--fg-0);font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.3}
+.site-search__title b{font-weight:var(--fw-bold, 700)}
+.site-search__sub{color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem;line-height:1.3}
+/* A line still to come keeps its height. */
+.site-search__sub:empty::before{content:"\200b"}
+.site-search__none{margin:0;padding:.875rem 1.125rem .25rem;color:var(--fg-1);font-family:var(--font-sans);font-size:.9375rem;overflow-wrap:anywhere}
+.site-search__none[hidden]{display:none}
+.site-search__note{margin:0;padding:.625rem 1.125rem 0;color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem}
+.site-search__note[hidden]{display:none}
+.site-search__foot[hidden]{display:none}
+.site-search__foot{
+  flex:0 0 auto;display:flex;justify-content:flex-end;
+  padding:0 .375rem;box-shadow:inset 0 1px 0 var(--rule-soft);
+}
+.site-search__see-all{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 .75rem;border-radius:var(--radius);
+  color:var(--fg-1);text-decoration:none;font-family:var(--font-sans);font-size:.875rem;
+}
+.site-search__see-all:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
+/* Phones: the whole screen, the field where the header was, and the
+   list ending above the phone's keyboard (search.js sets --search-vh
+   from the visible part of the screen). */
+@media (max-width:767.98px){
+  .site-search{
+    inset:0 0 auto 0;width:100%;height:var(--search-vh, 100dvh);
+    margin:0;border-radius:0;box-shadow:none;
+  }
+  .site-search::backdrop{background:var(--bg-0)}
+  .site-search__head{padding:0 max(.25rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left))}
+  .site-search__panel{flex:1 1 auto;min-height:0;height:auto}
+  .site-search__row{min-height:48px}
+  .site-search__row--two{min-height:56px}
+}
+/* From 768 px: a wider dialog, and the empty panel in two columns,
+   Continue and Start on the left, Recent, Places and Settings on the right. */
+@media (min-width:768px){
+  .site-search{width:min(680px, calc(100vw - 32px))}
+  .site-search__cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:.375rem;align-items:start}
+}
+@media (hover:none){
+  .site-search__close:hover{background:transparent;color:var(--fg-2)}
+}
+@media (forced-colors:active){
+  .site-search{border:1px solid CanvasText}
+  .site-search__row[aria-selected="true"]{outline:2px solid Highlight;outline-offset:-2px}
+  .site-search__head:has(.site-search__input:focus-visible){border-bottom:2px solid Highlight}
+}
+
+
+/* ── In-page user-guide search ─────────────────────────── */
+.guide-search{
+  display:flex;align-items:center;gap:.6rem;
+  margin:0 0 var(--space-5);padding:.55rem .9rem;
+  background:transparent;border:1px solid var(--rule);border-radius:0;
+}
+.guide-search__icon{font-size:1.1rem;color:var(--fg-2)}
+.guide-search .guide-search__input{
+  flex:1;border:0;background:transparent;color:var(--fg-0);
+  font-size:var(--fs-300);font-family:var(--font-sans);padding:.25rem 0;min-width:0;
+  width:auto;min-height:44px;
+}
+.guide-search .guide-search__input:focus{border:0}
+.guide-search .guide-search__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Chromium paints ::-webkit-search-cancel-button in the system accent
+   (bright blue). Repaint it as an ink glyph so the only color in the
+   page stays the focus ring. */
+.search-page__input::-webkit-search-cancel-button,
+.guide-search__input::-webkit-search-cancel-button{
+  -webkit-appearance:none;appearance:none;
+  width:1em;height:1em;cursor:pointer;
+  background-color:var(--fg-2);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'><line x1='6' y1='6' x2='18' y2='18'/><line x1='18' y1='6' x2='6' y2='18'/></svg>") no-repeat center / contain;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'><line x1='6' y1='6' x2='18' y2='18'/><line x1='18' y1='6' x2='6' y2='18'/></svg>") no-repeat center / contain;
+}
+.search-page__input::-webkit-search-cancel-button:hover,
+.guide-search__input::-webkit-search-cancel-button:hover{background-color:var(--fg-0)}
+.guide-search__count{
+  color:var(--fg-2);font-family:var(--font-sans);font-size:.75rem;letter-spacing:.04em;
+  white-space:nowrap;
+}
+mark.guide-hit{
+  background:color-mix(in srgb, var(--focus) 22%, transparent);
+  color:inherit;border-radius:0;padding:0 .15em;
+}
+.article-toc__list a.is-dimmed{opacity:.35}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.guide-search{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}

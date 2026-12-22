@@ -1,0 +1,255 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Your room",
+  description: "A place of your own that grows in five steps as you practice, furnished with things you buy with GuerillaCoin.",
+  pageSlug: "you-quarters",
+  permalink: "/you/room/",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- Your quarters (plans/quarters.md, phase Q1; quarters board 1,
+    decisions 1 to 12, and board 2, approved November 28, 2026), in both
+    builds. Since QW1 (the owner, November 29, 2026: "the quarters needs
+    to be front and center and to get inside should be a click on the
+    door") the scene is the page: the outside first, full width, its door
+    a button that takes you in (#inside), and inside, a button over each
+    place of the room that opens its choices beside it. The next step
+    stands outside as scaffolding. List view shows the same choices as
+    plain lists. Worked out in this browser from the open profile
+    (engine/quarters.js); pages/quarters-page.js draws the scene with the
+    approved drawings' own code (assets/js/quarters/art) and places its
+    buttons from quarters/spots.js. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+{#- Put away on December 20, 2026 (site.quarters.shown, src/_data/site.js):
+    with it off the address answers with a title, one line and a link to
+    You, and none of the room's markup, scripts or styles
+    (src/you-quarters.11tydata.js, eleventy.config.js pageCssFor). -#}
+{% if not site.quarters.on %}
+<div class="you-page">
+  {{ apple.title("Your room", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true }) }}
+  <p class="lib-empty">Your room is away for a while as I rework it. Everything you own stays yours.</p>
+  {%- call apple.rows({ plain: true }) %}
+    {{ apple.row({ label: "Back to You", href: "/menu/you/" }) }}
+  {%- endcall %}
+</div>
+{% else %}
+<div class="you-page quarters-page" data-quarters>
+  {% call apple.title("Your room", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How your room works", guide: "guerillacoin", opens: "quarters-help" } }) -%}
+    <button type="button" class="btn btn--small quarters-listview" aria-pressed="false" data-quarters-listview>List view</button>
+  {%- endcall %}
+  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice" role="status" hidden></p>
+  <p class="visually-hidden" id="quarters-status" role="status" aria-live="polite"></p>
+
+  <div class="qscene" data-quarters-scene data-view="outside">
+    <div class="qscene__stage">
+      <div class="qscene__view qscene__view--outside qart" data-quarters-outside role="group" aria-label="Outside" tabindex="-1">
+        <div class="qscene__art" data-quarters-outside-art></div>
+        <div class="qscene__spots" data-quarters-outside-spots></div>
+      </div>
+      <div class="qscene__view qscene__view--inside qart" data-quarters-room role="group" aria-label="Inside" tabindex="-1" hidden>
+        <div class="qscene__art" data-quarters-art></div>
+        <div class="qscene__spots" data-quarters-spots></div>
+      </div>
+      {#- The note of what just happened, shown as the site's toast with the
+          scene; the words are said by #quarters-status above. -#}
+      <p class="toast qscene__toast" data-quarters-toast aria-hidden="true" hidden><svg class="icon toast__mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="toast__text"></span></p>
+    </div>
+    <div class="qscene__bar">
+      <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>
+      <p class="qscene__step" data-quarters-step>Your room</p>
+      <div class="qscene__tools" data-quarters-tools></div>
+      <button type="button" class="btn btn--small btn--icon qscene__spots-btn" aria-pressed="false" data-quarters-spots-toggle data-tip="Hide spots" data-tip-quiet>{% inlineSvg "eye-off" %}<span class="visually-hidden">Hide spots</span></button>
+    </div>
+  </div>
+
+  <div class="glist quarters-list" data-quarters-list hidden>
+    <section class="glist__group" aria-labelledby="quarters-next-h" data-quarters-next hidden>
+      <h2 class="glist__title" id="quarters-next-h" data-quarters-next-title>Next step</h2>
+      <ul class="glist__rows" data-quarters-needs></ul>
+    </section>
+
+    <section class="glist__group" aria-labelledby="quarters-places-h">
+      <h2 class="glist__title" id="quarters-places-h">In the room</h2>
+      <ul class="glist__rows" data-quarters-places></ul>
+    </section>
+
+    <section class="glist__group" aria-labelledby="quarters-outside-h" data-quarters-outside-rows hidden>
+      <h2 class="glist__title" id="quarters-outside-h">Outside</h2>
+      <ul class="glist__rows" data-quarters-outside-list></ul>
+    </section>
+
+    <section class="glist__group" aria-labelledby="quarters-path-h">
+      <h2 class="glist__title" id="quarters-path-h">The five steps</h2>
+      <ol class="glist__rows" data-quarters-path></ol>
+    </section>
+
+    <div class="glist__group">
+      <div class="glist__rows">
+        <a class="glist__row" href="/you/shop/#quarters">
+          <span class="glist__label">Shop</span>
+          <span class="glist__value" data-quarters-balance>Buy things</span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <noscript><p class="lib-empty">Your room needs JavaScript: it is worked out in your browser.</p></noscript>
+
+  {#- The next step, from its scaffolding: what it needs, and Build. -#}
+  <dialog class="sheet dialog quarters-sheet" id="quarters-next-sheet" aria-labelledby="quarters-next-sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-next-sheet-title" tabindex="-1">Next step</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="glist__group">
+        <ul class="glist__rows" data-quarters-needs-pop></ul>
+      </div>
+    </div>
+  </dialog>
+
+  {#- Choose what stands in a place, or the kind, or the step's style
+      (release 230): a grid of picture cards, what you own to choose with
+      one press, what you do not with its price or its achievement, which
+      opens the one sheet for every thing (partials/you/item-sheet.njk) with
+      the way to the Supply Depot. pages/quarters-page.js fills both. -#}
+  <dialog class="sheet dialog quarters-sheet qsheet" id="quarters-sheet" aria-labelledby="quarters-sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-sheet-title" tabindex="-1">Choose</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main" data-q-main>
+        <p class="qsheet__lead" data-quarters-sheet-lead></p>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden" data-quarters-sheet-legend>What stands here</legend>
+          <div class="qgrid" data-quarters-choices></div>
+        </fieldset>
+        <div class="qsheet__foot" data-quarters-sheet-foot></div>
+        <p class="qsheet__note" data-quarters-sheet-note role="status"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet dialog quarters-sheet qsheet" id="quarters-look" aria-labelledby="quarters-look-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-look-title" tabindex="-1">Kind</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main" data-q-main>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden" data-quarters-look-legend>How your room looks</legend>
+          <div class="qgrid qgrid--scene" data-quarters-look-choices></div>
+        </fieldset>
+        <p class="qsheet__note" data-quarters-look-note role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  {#- The Art place (release 253): the pictures first, under one row of
+      the Frame (which opens the frames) and Change the art; each picture
+      a check box. Filled by
+      pages/quarters-page.js (paintArt). -#}
+  <dialog class="sheet dialog quarters-sheet qsheet qsheet--art" id="quarters-art" aria-labelledby="quarters-art-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-art-title" tabindex="-1">Art</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main" data-q-main>
+        <p class="qsheet__lead" data-quarters-art-lead></p>
+        <div class="qart-bar">
+          <button type="button" class="qart-frame-btn" data-quarters-art-frame-open aria-haspopup="true"><span class="qart-frame-btn__swatch qart" data-quarters-art-frame-swatch aria-hidden="true"></span><span class="qart-frame-btn__words"><span class="qart-frame-btn__label">Frame</span><span class="qart-frame-btn__name" data-quarters-art-frame-name>Plain wood frame</span></span>{% inlineSvg "chevron-right" %}</button>
+          <label class="qart-every"><span class="qart-every__label">Change the art</span><select class="qart-every__select" data-quarters-art-every></select></label>
+        </div>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden">Pictures</legend>
+          <p class="qart-count" data-quarters-art-count></p>
+          <label class="qart-search"><span class="visually-hidden">Search the pictures</span><input type="search" class="qart-search__input" placeholder="Search by title or painter" autocomplete="off" data-quarters-art-search></label>
+          <p class="qart-none" data-quarters-art-none hidden>No picture matches that search.</p>
+          <div class="qart-gallery" data-quarters-art-gallery></div>
+        </fieldset>
+        <p class="qsheet__note" data-quarters-art-note role="status"></p>
+      </div>
+      {#- The frames, from the Frame button: release 230's cards, the
+          Depot's frames a link away. -#}
+      <div class="qframes" data-q-frames hidden>
+        <button type="button" class="btn btn--small qsheet__back" data-q-frames-back>{% inlineSvg "chevron-left" %}<span>Back</span></button>
+        <h3 class="qframes__title" tabindex="-1">Frame</h3>
+        <fieldset class="quarters-sheet__set">
+          <legend class="visually-hidden">Frame</legend>
+          <div class="qgrid" data-quarters-art-frames></div>
+        </fieldset>
+        <div class="qsheet__foot" data-quarters-art-shop></div>
+      </div>
+    </div>
+  </dialog>
+  {#- Your pet (release 308, WQ9): its name from the site's list, its
+      coat, its bed or home, its cloth and its collar, each chosen from a
+      list and kept as you choose. Filled by pages/quarters-page.js
+      (paintPet). -#}
+  <dialog class="sheet dialog quarters-sheet qsheet qsheet--pet" id="quarters-pet" aria-labelledby="quarters-pet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-pet-title" tabindex="-1">Your pet</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main">
+        <div class="qpet__pic qart" data-quarters-pet-pic role="img" aria-label="Your pet at home"></div>
+        <p class="qsheet__lead" data-quarters-pet-lead></p>
+        <div class="qpet__fields" data-quarters-pet-fields></div>
+        <div class="qsheet__foot" data-quarters-pet-foot></div>
+        <p class="qsheet__note" data-quarters-pet-note role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  {#- The first pet, free, chosen when the Hut is built (the owner's answer 3
+      of December 5, 2026), then its name from the list. -#}
+  <dialog class="sheet dialog quarters-sheet qsheet qsheet--pet" id="quarters-first" aria-labelledby="quarters-first-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="quarters-first-title" tabindex="-1">Choose your first pet</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body">
+      <div class="qsheet__main" data-first-pick>
+        <p class="qsheet__lead">It is yours to keep, free. You can add others later.</p>
+        <div class="qgrid" data-quarters-first-grid></div>
+      </div>
+      <div class="qsheet__main" data-first-name hidden>
+        <div class="qpet__pic qart" data-quarters-first-pic aria-hidden="true"></div>
+        <h3 class="qframes__title" data-quarters-first-title tabindex="-1">Name your pet</h3>
+        <label class="qpet__field"><span class="qpet__label">Name</span><select class="qart-every__select qpet__select" data-quarters-first-name></select></label>
+        <div class="qsheet__foot"><button type="button" class="btn btn--primary" data-quarters-first-choose>Choose</button></div>
+        <p class="qsheet__note" data-quarters-first-note role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  <template id="quarters-marks"><span data-mark="coin">{{ depotArt.coin(16) | safe }}</span></template>
+  {#- How your room works is said here only (release 258, the quiet pass,
+      plans/quiet.md): List view keeps no note of its own. -#}
+  {%- set quartersHelp = [
+    ["Your room", "A place of your own that grows in five steps. Nothing in it changes how the site works."],
+    ["The steps", "The Tent comes with your first run. Each later step takes coins and practice, as its scaffolding shows."],
+    ["Never lost", "A missed day never takes a step away, and coins are spent once, when you build."],
+    ["Spots", "Hide spots, under the picture, hides the dots over each place."],
+    ["Things", "The Shop sells things for each place at 50, 150 or 400 coins. Each place but Art holds one thing, and the desk holds a keyboard you own."],
+    ["Pets", "Build the Hut to choose a first pet, free. A pet sleeps at night and never needs feeding."],
+    ["Kinds", "Twelve more kinds are in the Shop, and two are earned. Changing kind keeps every step and every thing in place."],
+    ["Art", "From the Hut on, the place under your picture holds art you choose from the site's pictures."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your room reaches your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your room stays in this browser, with your profile."]]) %}{% endif %}
+  {{ you.help("quarters-help", "How your room works", quartersHelp, "quarters-about", "guerillacoin") }}
+</div>
+{% include "partials/you/item-sheet.njk" %}
+<script type="module" src="/assets/js/pages/quarters-page.js?v={{ cssVersion }}"></script>
+{% endif %}

@@ -1,0 +1,34 @@
+/* /wikipedia/ (src/wikipedia.njk, pages/wikipedia-boot.js): the search,
+   today's featured article, Recent articles. The rows are the library's
+   (quotes.css); this is the rest. Each block keeps its height while its
+   script fills it, so nothing below it moves. */
+.wiki-tools,.wiki-status,.wiki-block,.wiki-about{max-width:var(--col-list);margin-inline:auto}
+
+.wiki-status:empty{min-height:0}
+.wiki-block{margin-block:var(--space-6) 0}
+.wiki-block[hidden]{display:none}
+.wiki-block__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold, 600)}
+.wiki-row{grid-template-columns:minmax(0, 1fr) auto auto}
+.wiki-row__acts{display:inline-flex;align-items:center;gap:var(--space-2)}
+.wiki-row__delete.btn{min-height:34px;background:transparent;color:var(--fg-2)}
+.wiki-row__delete.btn:hover,.wiki-row__delete.btn:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+@media (pointer:coarse){.wiki-row__delete.btn{min-height:44px}}
+@media (max-width:520px){
+  .wiki-row{grid-template-columns:minmax(0, 1fr) auto}
+  .wiki-row .lib-item__marks{display:none}
+  .wiki-row__acts{flex-direction:column;align-items:stretch}
+}
+.wiki-featured{min-height:9.5rem;padding:var(--space-4) var(--space-5);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.wiki-featured :is(p,h3){max-width:none}
+.wiki-featured__wait{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.wiki-featured__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold, 600);line-height:1.3}
+.wiki-featured__title a{color:var(--fg-0);text-decoration:none}
+.wiki-featured__title a:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px}
+.wiki-featured__line{margin:.2rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.wiki-featured__extract{
+  margin:var(--space-3) 0 0;font-family:var(--font-reading);font-size:var(--fs-300);line-height:1.6;color:var(--fg-1);
+}
+.wiki-featured__acts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 0}
+.wiki-featured__acts .icon{width:18px;height:18px}
+.wiki-about{margin-block:var(--space-7) 0}
+.wiki-status .lib-summary__count a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}

@@ -1,0 +1,40 @@
+{# Live virtual keyboard. Hidden by default; shown when
+   `preferences.showVirtualKeyboard` is on. The SVG is built at boot
+   from the active layout in src/assets/js/viz/live-keyboard.js. #}
+<aside class="live-kb" id="tt-live-keyboard" hidden aria-label="On-screen keyboard">
+  <div class="live-kb__legend" aria-label="Which finger types each key">
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#c1413c 22%,var(--bg-2))"></span>L pinky</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#e58060 22%,var(--bg-2))"></span>L ring</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#e3b873 22%,var(--bg-2))"></span>L middle</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#b58900 22%,var(--bg-2))"></span>L index</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#859900 22%,var(--bg-2))"></span>R index</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#6ba9b3 22%,var(--bg-2))"></span>R middle</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#6c71c4 22%,var(--bg-2))"></span>R ring</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#d33682 22%,var(--bg-2))"></span>R pinky</span>
+    <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#b88930 22%,var(--bg-2))"></span>thumb</span>
+  </div>
+  <svg id="tt-live-keyboard-svg" class="live-kb__svg notranslate" translate="no" viewBox="0 0 720 220"></svg>
+  <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
+</aside>
+
+{# The hand guide (viz/hand-guide.js): two hands, the finger for the
+   next key lit and moving toward it. Shown in the lessons that teach
+   the keys, unless Settings > Keyboard > Hand guide says always or
+   never. The box has the drawing's shape from the start, so the first
+   paint (typing-shell.njk) can keep its room before the hands are
+   drawn in it. Hidden from screen readers: the lesson's header names
+   the keys and their fingers, and Spoken words can say each one. #}
+{#- Released in release 17 (src/_data/held.js): without the box, nothing
+    keeps room for it and nothing draws it. -#}
+{% if held.handGuide %}<div class="hands" id="tt-hands" hidden aria-hidden="true">
+  <svg id="tt-hands-svg" class="hands__svg notranslate" translate="no" viewBox="-30 -44 460 190" focusable="false"></svg>
+</div>{% endif %}
+
+{# Ticker — keystroke-by-keystroke pulse strip + per-keystroke WPM
+   ribbon. Hidden by default. The single explanatory tooltip lives
+   on the WPM ribbon so it doesn't conflict with per-cell timing
+   tooltips painted on the strip. #}
+<div class="live-ticker" id="tt-live-ticker" hidden aria-label="Recent keystrokes">
+  <div class="live-ticker__strip" id="tt-live-ticker-strip"></div>
+  <p class="live-ticker__wpm" id="tt-live-ticker-wpm" data-tip="Speed" data-speed-wpm="0">0 wpm</p>
+</div>

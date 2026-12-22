@@ -1,0 +1,67 @@
+/* Site totals (src/totals.njk, pages/totals-boot.js; plans/quiet.md,
+   decision 3). Figures and their names, with no paragraph: the title
+   block, the period's segmented control and the six figures' grouped
+   list are the shared components. Every number has its place before it
+   comes: each row holds a line, the bars a fixed height, and each list
+   of shares a few rows of room. */
+.totals{--page-col:44rem;max-width:var(--page-col);margin:0 auto;font-family:var(--font-sans)}
+.totals .page-title{margin-bottom:var(--space-2)}
+.totals__status{min-height:1.5em;margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+/* A quiet ticker (release 72): one line in a thin frame, as the board
+   drew it. It is set once and never animated, so reduced motion has
+   nothing to stop. */
+.totals__ticker{margin:calc(-1 * var(--space-2)) 0 var(--space-4);max-width:none;padding:var(--space-2) var(--space-3);border:1px solid var(--rule);border-radius:var(--radius);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);animation:none;transition:none}
+.totals__ticker[hidden]{display:none}
+.totals__range{margin-bottom:var(--space-2)}
+.totals__range .seg__opt{padding:0 .3rem}
+/* Two dates for a span of the reader's own, on one line with Show; on
+   a narrow screen each takes half the line and Show goes under them.
+   Each field and the button is a 44 px target. */
+.totals__span{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-4)}
+.totals__date{flex:1 1 9rem;min-width:0}
+.totals__date label{margin-bottom:.25rem}
+.totals__date input{width:100%;min-height:var(--tap-target, 44px);padding:.45rem .6rem;background:var(--bg-1);color:var(--fg-0);border:1px solid var(--rule);border-radius:var(--radius);font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.totals__date input[aria-invalid="true"]{border-color:var(--bad)}
+.totals__show{flex:0 0 auto;min-height:var(--tap-target, 44px)}
+@media (max-width:420px){.totals__show{flex:1 1 100%}}
+.totals__figures{margin:0}
+.totals__figures dt{margin:0;font-weight:inherit}
+.totals__figures dd{margin:0 0 0 auto}
+.totals__days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n, 30),1fr);gap:2px;align-items:end;height:7rem;border-bottom:1px solid var(--rule)}
+.totals__day{height:100%;display:flex;align-items:flex-end}
+.totals__day-bar{display:block;width:100%;height:calc(var(--h) * 100%);min-height:1px;background:var(--accent);border-radius:2px 2px 0 0}
+.totals__hist{grid-template-columns:repeat(var(--n, 16),1fr);gap:4px}
+.totals__hist[data-hist="acc"]{--n:11}
+.totals__axis{display:flex;justify-content:space-between;max-width:none;margin:0;padding:0 2px;font-size:var(--fs-200);color:var(--fg-2)}
+.totals__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--space-5)}
+/* Each list keeps room for its most rows: the top six and Other. */
+/* On the page's own paper, so the room kept for a short list does not
+   show as an empty card. */
+.totals .totals__shares{min-height:calc(7 * 2rem);padding:0 var(--space-4);border-radius:0;background:none;font-variant-numeric:tabular-nums}
+/* A row is as tall as its name needs, never a fixed height: a name that wraps
+   makes its own row taller instead of running into the next (December 9, 2026).
+   The bar and the percent have fixed columns, so they line up down the list. */
+.totals__share{display:grid;grid-template-columns:minmax(0,1fr) 3.5rem 4.5rem;align-items:center;column-gap:var(--space-2);min-height:2rem;padding:.25rem 0;font-size:var(--fs-200)}
+.totals__share-name{min-width:0;overflow-wrap:anywhere;color:var(--fg-0)}
+.totals__bar{display:block;height:.6rem;width:calc(var(--w) * 100%);min-width:2px;background:var(--accent);border-radius:2px}
+.totals__pct{text-align:right;white-space:nowrap;color:var(--fg-1)}
+.totals__empty{display:block;line-height:2rem;color:var(--fg-2)}
+.totals__figures .is-few{color:var(--fg-2)}
+@media (forced-colors:active){.totals__day-bar,.totals__bar{background:CanvasText}}
+
+/* From synced profiles (release 61): each list waits, hidden, until the
+   service has a row for it (.glist__group would show it). */
+.totals [data-profile-group][hidden]{display:none}
+.totals__pair{font-family:var(--font-mono)}
+
+/* The site's book (release 64; src/site-book.njk), a page of the same
+   kind: the title, one line, the whole book's progress as one bar and
+   its line, and two grouped lists. The bar's room is kept before the
+   answer comes. */
+.sbook__progress{margin:0 0 var(--space-5)}
+.sbook__bar{height:.6rem;border-radius:.3rem;background:var(--bg-2);overflow:hidden}
+.sbook__fill{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--accent)}
+.sbook__line{min-height:1.5em;margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sbook .glist__row[aria-current]{font-weight:inherit}
+.sbook__type{width:100%;justify-content:center;margin-top:var(--space-2)}
+@media (forced-colors:active){.sbook__bar{border:1px solid CanvasText}.sbook__fill{background:CanvasText}}

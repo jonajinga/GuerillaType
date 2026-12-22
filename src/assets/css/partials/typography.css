@@ -1,0 +1,83 @@
+/* Typography — the design. Keep it calm. EB Garamond for headings and
+   prose, Inter for labels and chrome. No ornament beyond the eyebrow. */
+
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:var(--fw-semibold);line-height:1.15;color:var(--fg-0);margin:0;font-feature-settings:"liga","kern"}
+
+h1{font-size:var(--fs-800);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;margin-bottom:var(--space-4)}
+h2{font-size:var(--fs-700);font-weight:var(--fw-semibold);letter-spacing:-.01em;margin-top:var(--space-7);margin-bottom:var(--space-3)}
+h3{font-size:var(--fs-600);font-weight:var(--fw-semibold);margin-top:var(--space-5);margin-bottom:var(--space-2)}
+h4{font-size:var(--fs-500);font-weight:var(--fw-semibold);margin-top:var(--space-4);margin-bottom:var(--space-2)}
+h5{font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+h6{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-1)}
+
+/* No top-margin when a heading immediately follows a header/section break. */
+.article-head h1, .page__head h1, .hero h1 { margin-top:0 }
+section > h2:first-child, article > h2:first-child { margin-top:0 }
+
+/* When a paragraph or list follows a heading, no extra top space. */
+h1 + p, h2 + p, h3 + p, h4 + p,
+h1 + ul, h2 + ul, h3 + ul, h4 + ul,
+h1 + ol, h2 + ol, h3 + ol, h4 + ol,
+h1 + table, h2 + table, h3 + table, h4 + table { margin-top:0 }
+
+.display{font-family:var(--font-display);font-size:var(--fs-display);line-height:1.05;letter-spacing:-.02em;font-weight:var(--fw-bold)}
+
+p{margin:0 0 1em 0;max-width:var(--content-width);line-height:1.7}
+p + p{margin-top:0}
+strong,b{font-weight:var(--fw-bold)}
+em,i{font-style:italic}
+small{font-size:.875em;color:var(--fg-2)}
+
+/* Lead paragraph */
+.lead{font-family:var(--font-body);font-size:var(--fs-500);line-height:1.55;color:var(--fg-1);font-weight:var(--fw-regular)}
+
+/* Eyebrow label — the one piece of ornament kept. Inter, uppercase,
+   tracked, muted. No leading dash, no colour. */
+.eyebrow,.section-label{display:inline-block;font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2);margin-bottom:var(--space-2);text-transform:none;letter-spacing:normal}
+
+code,kbd,pre,samp{font-family:var(--font-mono)}
+/* A little smaller than the words around them, and never under the
+   12 px floor (in a 14 px hint, .85em would be 11.9 px). */
+code{background:var(--bg-2);color:var(--fg-0);padding:.12em .35em;font-size:max(.9em, var(--fs-100));border-radius:0}
+kbd{background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;font-size:max(.85em, var(--fs-100));border-radius:0;color:var(--fg-0)}
+pre{background:var(--bg-2);padding:var(--space-4);overflow:auto;font-size:.9em;line-height:1.5;border:1px solid var(--rule-soft);border-radius:0;margin-block:var(--space-4)}
+pre code{background:transparent;padding:0;color:var(--fg-0)}
+
+/* Blockquote — single left rule in ink, upright type. Long italic
+   passages are hard to follow on a serif; the rule carries the signal. */
+blockquote{border-left:2px solid var(--fg-0);padding:.25em 0 .25em 1.25em;color:var(--fg-1);font-style:normal;margin:1.5em 0;font-family:var(--font-body);font-size:1.05em;line-height:1.6;max-width:var(--content-width)}
+blockquote p{margin-bottom:.5em}
+blockquote cite,blockquote footer{display:block;margin-top:.75em;font-style:normal;font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-medium);color:var(--fg-2);letter-spacing:.04em}
+blockquote cite::before{content:"— "}
+
+/* Pullquote — centred, larger, italic. */
+.pullquote{font-family:var(--font-body);font-style:italic;font-size:var(--fs-600);line-height:1.4;color:var(--fg-0);text-align:center;padding:var(--space-5) var(--space-4);max-width:42rem;margin:var(--space-7) auto;border:0}
+.pullquote cite{display:block;margin-top:var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);font-style:normal;color:var(--fg-2);letter-spacing:.05em}
+
+/* Editorial divider — hairline with a small uppercase mark in the middle. */
+.rule{display:flex;align-items:center;gap:.8rem;color:var(--rule-soft);margin:var(--space-7) 0 var(--space-5)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor}
+.rule__mark{font-family:var(--font-sans);color:var(--fg-2);font-size:.75rem;font-weight:var(--fw-semibold);white-space:nowrap;margin:0;line-height:inherit;text-transform:none;letter-spacing:normal}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+body{font-family:var(--font-body);font-size:var(--fs-300);line-height:1.6}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:var(--fw-semibold);letter-spacing:-.011em}
+h1{letter-spacing:-.022em}
+hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
+
+/* Sentence case at every width, as look.css set it (folded 1 November):
+   the rules above that say so sit inside media queries. */
+h6{text-transform:none;letter-spacing:normal}
+
+/* The title of a work (plans/copy.md, Typography): <cite> is italic by
+   default; a work that is part of something larger is set in quotation
+   marks instead. */
+cite.work--part{font-style:normal}
+
+/* A name or a work that leads to its page here (lib/authors.js,
+   util/work-links.js): the line's own color and a faint underline, so
+   a byline or a caption reads as it did; the underline and the accent
+   come up on hover, and the focus ring on a key press. */
+a.src-link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, currentColor 35%, transparent)}
+a.src-link:hover{color:var(--accent-deep);text-decoration-color:currentColor}

@@ -1,0 +1,985 @@
+{
+ "/": {
+  "fullTitle": "GuerillaType | The maximalist typing site, free for everyone",
+  "description": "Power to the typists: lessons, tests, books, and games, from timed words to Morse code, with no account needed."
+ },
+ "/404.html": {
+  "title": "Page not found",
+  "description": "There is no page at this address, so try the search or start again from the home page."
+ },
+ "/about/": {
+  "fullTitle": "What is GuerillaType? A free, all-in-one typing site",
+  "description": "GuerillaType is a free typing site with a free typing test, lessons, games, and real books to type, for anyone who wants to learn, compete, or play."
+ },
+ "/authors/": {
+  "title": "Authors",
+  "description": "Browse authors and type their books, stories, poems, speeches, songs, fables, and quotes, with search, filters, and sorting."
+ },
+ "/board/": {
+  "title": "Feedback",
+  "description": "Read the ideas, problems, and requests for things to type that I have published, each with its status and my response."
+ },
+ "/board/404.html": {
+  "title": "Post not found",
+  "description": "This post on Feedback, the board of ideas and problem reports, is not in this copy of the site."
+ },
+ "/board/vote/": {
+  "title": "Feedback vote",
+  "description": "Answer a question of mine with fixed answers, one at a time, and see the results as shares of the votes.",
+  "accounts": true
+ },
+ "/bracket/": {
+  "title": "Camp bracket",
+  "description": "Play an elimination bracket of duels inside a camp, where only the people in the camp see it.",
+  "accounts": true
+ },
+ "/camp-boss/": {
+  "title": "Camp boss",
+  "description": "Fight a boss together with your camp for a week, using ranked runs, duels, and races that only the camp sees.",
+  "accounts": true
+ },
+ "/camp-league/": {
+  "title": "Camp league",
+  "description": "See camps placed each week by their members' typing, divided by camp size, with no member named.",
+  "accounts": true
+ },
+ "/camps/": {
+  "title": "Camps",
+  "description": "Make a small camp of friends with its own banner, and see its week's time typed, runs, and best run.",
+  "accounts": true
+ },
+ "/camps/race/": {
+  "title": "Camp race",
+  "description": "Type one text of common words once, within a day, and compare speeds with the people in your camp.",
+  "accounts": true
+ },
+ "/camps/reading/": {
+  "title": "Reading together",
+  "description": "Type a book with your camp, one chapter a week, and see one another's progress.",
+  "accounts": true
+ },
+ "/challenges/": {
+  "title": "Challenges",
+  "description": "Take on goals for speed, accuracy, and stamina, in ladders of tiers, with a challenge for each day and each week."
+ },
+ "/changelog/": {
+  "title": "What's new",
+  "description": "Read every change to GuerillaType that you would notice, newest first, with filters and search."
+ },
+ "/classes/": {
+  "title": "Classes",
+  "description": "Teachers make a class and see pupils' progress; pupils join with a code and no account.",
+  "accounts": true
+ },
+ "/classes/class/": {
+  "title": "Your class",
+  "description": "See a class's code, set work for it, and check each pupil's lessons passed, speed, accuracy, minutes typed, and five weakest keys.",
+  "accounts": true
+ },
+ "/classes/join/": {
+  "title": "Join a class",
+  "description": "Join your teacher's class with its code, with no account needed, and leave it at any time.",
+  "accounts": true
+ },
+ "/collections/shared/": {
+  "title": "Shared collection",
+  "description": "A collection of quotes, poems, idioms and parables someone shared with you, to type in order or save."
+ },
+ "/contact-thanks/": {
+  "title": "Message sent",
+  "description": "Your message has reached me through the contact form on GuerillaType, and I thank you for writing."
+ },
+ "/contact/": {
+  "title": "Contact and feedback",
+  "description": "Report a problem, suggest an idea or something to type, leave a review, say thanks, or ask a question with one form that comes straight to me."
+ },
+ "/correspondence/": {
+  "title": "Famous letters to type",
+  "description": "Type famous public-domain letters, from Lincoln, Keats, Darwin, and Jane Austen among others, each one whole as it was written."
+ },
+ "/texts/": {
+  "title": "Your texts",
+  "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
+ },
+ "/texts/add/": {
+  "title": "Add a text",
+  "description": "Add a text of your own to type: paste it, or add a Word, EPUB, PDF, Markdown or plain-text file. It stays in this browser."
+ },
+ "/d/": {
+  "title": "Duels",
+  "description": "Your duels, your record, and the open duels anyone can take: type the same text as its maker and see who was faster.",
+  "accounts": true
+ },
+ "/dialogue/": {
+  "title": "Dialogue from books and stories",
+  "description": "Find the conversations in the library's novels and short stories, work by work and in order, and type any one of them."
+ },
+ "/dictation/": {
+  "title": "Dictation",
+  "description": "Your device reads a quote or a list of words aloud, a part at a time, and you type what you hear while the text stays hidden until the end."
+ },
+ "/dispatcher/": {
+  "title": "911 dispatcher",
+  "description": "Take a made-up emergency call and type the address, the callback number, and the details, scored as the national standards score a call."
+ },
+ "/drills/": {
+  "title": "Typing drills",
+  "description": "Short drills on one part of the keyboard, on your own layout: a key, a row, a hand, a finger, numbers, symbols, code, and letter pairs and common words."
+ },
+ "/endless/": {
+  "title": "Endless runs",
+  "description": "The endless runs are typed in the typing test now, and this address sends you to the run you asked for."
+ },
+ "/endurance/": {
+  "title": "Endurance typing",
+  "description": "Long typing runs, from a few minutes to a whole day or until you stop, with the speed and accuracy of every minute, saved as you go."
+ },
+ "/f/": {
+  "title": "Friend invite",
+  "description": "Someone invites you to be friends here, so sign in to add them and see your friends.",
+  "accounts": true
+ },
+ "/facts/": {
+  "title": "Short facts to type",
+  "description": "Short facts about space, the body, animals, the earth, the oceans, science, numbers, and words, each checked against a named source, to read or type."
+ },
+ "/families/": {
+  "title": "Family groups",
+  "description": "Make a family group for your household, or join one with a code, and only the person who made it sees each member's progress, never what they type.",
+  "accounts": true
+ },
+ "/families/family/": {
+  "title": "Manage a family",
+  "description": "See your family's code, goal, and set work, and each member's minutes, speed, and accuracy for the week, and close the family when you're done.",
+  "accounts": true
+ },
+ "/families/join/": {
+  "title": "Join a family",
+  "description": "Join a family with its code to share your weekly minutes, speed, and accuracy; a young child can join without an account.",
+  "accounts": true
+ },
+ "/first-lines/": {
+  "title": "First lines of books",
+  "description": "Read the first sentence of the books in the library, filter by genre or length, and type any of them."
+ },
+ "/games/": {
+  "title": "Typing games",
+  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, and ciphers; each mode keeps your personal best."
+ },
+ "/guide/": {
+  "title": "Guide",
+  "description": "Learn how to use GuerillaType: practice, lessons, drills, games, the library, stats, settings, privacy, and answers to common questions."
+ },
+ "/highlights/": {
+  "title": "Highlights and notes",
+  "description": "Find every passage you highlighted and every note you wrote, grouped by text, with search and export to Markdown or plain text."
+ },
+ "/idioms/": {
+  "title": "English idioms",
+  "description": "Browse English idioms with their meanings, search and filter them, and type any of them."
+ },
+ "/keyboard/": {
+  "title": "Workbench",
+  "description": "Build the on-screen keyboard under your typing text: its form, legends, switches, lights and parts. Kept as builds, and ready to type on."
+ },
+ "/last-lines/": {
+  "title": "Last lines of books",
+  "description": "Read the last sentence of the books in the library, filter by genre or length, and type any of them."
+ },
+ "/leaderboards/": {
+  "title": "Leaderboards",
+  "description": "See the leaders on every board: daily, weekly, and yearly texts, tests, quotes, code, time typed, and skill, with numbers measured by the server.",
+  "accounts": true
+ },
+ "/leaderboards/endless/": {
+  "title": "Endless run boards",
+  "description": "See who reached furthest in endless runs such as Pi, this week and of all time, with every run checked by the server.",
+  "accounts": true
+ },
+ "/leaderboards/flags/": {
+  "title": "Flags",
+  "description": "The flags people fly beside their codenames, with how many fly each and their average rating this season.",
+  "accounts": true
+ },
+ "/leaderboards/games/": {
+  "title": "Game boards",
+  "description": "Find the leaderboard for each game and mode, this week and of all time.",
+  "accounts": true
+ },
+ "/leagues/": {
+  "title": "Weekly leagues",
+  "description": "Join a weekly board of typists near your rating, in leagues from Lowland to Summit, where the top move up and the bottom move down.",
+  "accounts": true
+ },
+ "/lessons/": {
+  "title": "Typing lessons",
+  "description": "Work through lessons in stages, from the home row to numbers, symbols, and poetry, or train on your own letters, with nothing locked."
+ },
+ "/library/": {
+  "title": "Book library",
+  "description": "Browse public-domain books, filter by genre, era, or length, and type them a page at a time with your place kept."
+ },
+ "/library/a-strange-manuscript-found-in-a-copper-cylinder/": {
+  "title": "A Strange Manuscript by De Mille",
+  "description": "Type A Strange Manuscript Found in a Copper Cylinder by James De Mille, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/an-inquiry-into-the-accordancy-of-war-with-the-principles-of-christianity/": {
+  "title": "Inquiry into the Accordancy of War by Dymond",
+  "description": "Type An Inquiry Into the Accordancy of War with the Principles of Christianity by Jonathan Dymond, a paragraph at a time, with your place kept."
+ },
+ "/library/dictionary/": {
+  "title": "Dictionary of 1913",
+  "description": "Read Webster's Revised Unabridged Dictionary of 1913, from A to Z, keep favorite entries, and type any one of them."
+ },
+ "/library/encyclopedia/": {
+  "title": "The 1911 encyclopedia",
+  "description": "Read articles of the encyclopedia of 1911, from A to Z, and type an article's opening paragraph or the whole of it a section at a time."
+ },
+ "/library/how-to-tell-the-birds-from-the-flowers-and-other-woodcuts/": {
+  "title": "How to Tell the Birds from the Flowers",
+  "description": "Type How to Tell the Birds from the Flowers and Other Woodcuts by Robert Williams Wood, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/letters-written-during-a-short-residence-in-sweden-norway-and-denmark/": {
+  "title": "Letters from Sweden by Wollstonecraft",
+  "description": "Type Letters Written During a Short Residence in Sweden, Norway, and Denmark by Mary Wollstonecraft, a paragraph at a time, with your place kept."
+ },
+ "/library/our-baseball-club-and-how-it-won-the-championship/": {
+  "title": "Our Baseball Club by Brooks",
+  "description": "Type Our Baseball Club and How It Won the Championship by Noah Brooks, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/poems-on-various-subjects-religious-and-moral/": {
+  "title": "Poems on Various Subjects by Wheatley",
+  "description": "Type Poems on Various Subjects, Religious and Moral by Phillis Wheatley, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/scrambles-amongst-the-alps-in-the-years-1860-69/": {
+  "title": "Scrambles Amongst the Alps by Whymper",
+  "description": "Type Scrambles Amongst the Alps in the Years 1860–69 by Edward Whymper, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-autobiography-of-ma-ka-tai-me-she-kia-kiak-or-black-hawk/": {
+  "title": "Autobiography of Black Hawk",
+  "description": "Type The Autobiography of Ma-Ka-Tai-Me-She-Kia-Kiak, or Black Hawk by Black Hawk, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-experiences-of-loveday-brooke-lady-detective/": {
+  "title": "Loveday Brooke, Lady Detective by Pirkis",
+  "description": "Type The Experiences of Loveday Brooke, Lady Detective by Catherine Louisa Pirkis, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-extraordinary-adventures-of-arsene-lupin-gentleman-burglar/": {
+  "title": "Arsène Lupin, Gentleman-Burglar by Leblanc",
+  "description": "Type The Extraordinary Adventures of Arsène Lupin, Gentleman-Burglar by Maurice Leblanc, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-history-of-the-decline-and-fall-of-the-roman-empire/": {
+  "title": "Decline and Fall of Rome by Gibbon",
+  "description": "Type The History of the Decline and Fall of the Roman Empire by Edward Gibbon, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-interesting-narrative-of-the-life-of-olaudah-equiano/": {
+  "title": "Life of Olaudah Equiano",
+  "description": "Type The Interesting Narrative of the Life of Olaudah Equiano by Olaudah Equiano, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-lives-and-opinions-of-eminent-philosophers/": {
+  "title": "Lives of Eminent Philosophers by Laërtius",
+  "description": "Type The Lives and Opinions of Eminent Philosophers by Diogenes Laërtius, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-narrative-of-arthur-gordon-pym-of-nantucket/": {
+  "title": "Arthur Gordon Pym by Poe",
+  "description": "Type The Narrative of Arthur Gordon Pym of Nantucket by Edgar Allan Poe, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-private-memoirs-and-confessions-of-a-justified-sinner/": {
+  "title": "Confessions of a Justified Sinner by Hogg",
+  "description": "Type The Private Memoirs and Confessions of a Justified Sinner by James Hogg, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-protestant-ethic-and-the-spirit-of-capitalism/": {
+  "title": "The Protestant Ethic by Weber",
+  "description": "Type The Protestant Ethic and the Spirit of Capitalism by Max Weber, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/tristram-shandy/": {
+  "title": "Tristram Shandy by Sterne",
+  "description": "Type The Life and Opinions of Tristram Shandy, Gentleman by Laurence Sterne, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/wonderful-adventures-of-mrs-seacole-in-many-lands/": {
+  "title": "Mrs. Seacole's Adventures by Seacole",
+  "description": "Type Wonderful Adventures of Mrs. Seacole in Many Lands by Mary Seacole, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/license/": {
+  "title": "License and public domain",
+  "description": "See which parts of GuerillaType are dedicated to the public domain under CC0, and the licenses of the texts, word lists, sounds, and pictures it uses."
+ },
+ "/long-run/": {
+  "title": "A long run, minute by minute",
+  "description": "Read one long run in full: how your speed rose or fell, the keys that tired first, and the speed and accuracy of each minute."
+ },
+ "/menu/compete/": {
+  "title": "Compete menu",
+  "description": "Duels, leaderboards, ranked runs, your rating, weekly leagues, the weekly hour, and your rival.",
+  "accounts": true
+ },
+ "/menu/compete/all/": {
+  "title": "Everything in Compete",
+  "description": "Find everything to compete in, in one list: ranked runs, every leaderboard, your rating, weekly leagues, duels, the weekly hour, and the games.",
+  "accounts": true
+ },
+ "/menu/learn/": {
+  "title": "Learn to type",
+  "description": "Start your next lesson, or choose from all lessons, letter and adaptive practice, drills for each row, and five challenges."
+ },
+ "/menu/learn/all/": {
+  "title": "Everything in Learn",
+  "description": "Find everything to learn with in one list: your next lesson, the whole course, the coach, every drill and its languages, the challenges, and the guide."
+ },
+ "/menu/library/": {
+  "title": "Library menu",
+  "description": "Browse books, short stories, quotes, speeches, plays, poems, songs, word lists, the dictionary, and facts to read and type."
+ },
+ "/menu/library/all/": {
+  "title": "Everything in the Library",
+  "description": "Find everything in the Library in one list: today's picks, every shelf, books, stories, speeches, plays, quotes, poems, songs, and the dictionary."
+ },
+ "/menu/practice/": {
+  "title": "Practice menu",
+  "description": "Choose how to type a test: today's quote, your texts, dialogue, endurance, dictation, and modes from pi to Morse code."
+ },
+ "/menu/practice/all/": {
+  "title": "Everything in Practice",
+  "description": "Find every way to type a test in one list: the test and its lengths, your texts, dictation, endurance, every mode, and the settings a test reads."
+ },
+ "/menu/site/": {
+  "title": "Everything about the site",
+  "description": "Find everything about GuerillaType in one list: the guide, what is new, the roadmap, feedback, contact, reviews, and the legal pages."
+ },
+ "/menu/you/": {
+  "title": "Your stats and settings",
+  "description": "Find your stats, personal bests, achievements, ranks, pinned texts, collections, highlights and notes, and settings."
+ },
+ "/modes/": {
+  "title": "More typing modes",
+  "description": "Pick a short run with a twist: proverbs, riddles, Morse code, mental math, quizzes, pi, counting, sprints, a spelling bee, or a word chain."
+ },
+ "/modes/capitals/": {
+  "title": "Capitals",
+  "description": "Capitals is typed in the typing test now, and this address sends you there."
+ },
+ "/modes/elements/": {
+  "title": "Element symbols",
+  "description": "Element symbols is typed in the typing test now, and this address sends you there."
+ },
+ "/modes/spelling-bee/": {
+  "title": "Spelling bee",
+  "description": "Spelling bee is typed in the typing test now, and this address sends you there."
+ },
+ "/modes/word-chain/": {
+  "title": "Word chain",
+  "description": "Word chain is now part of the typing test, and this page sends you there."
+ },
+ "/most-improved/": {
+  "title": "Most improved this week",
+  "description": "See this week's largest gains over each typist's own recent speed, by test and language, so a beginner can top the board.",
+  "accounts": true
+ },
+ "/myths/": {
+  "title": "Myths from Bulfinch",
+  "description": "Type Greek, Roman, Norse, and Arthurian myths as Thomas Bulfinch told them, one myth for each test."
+ },
+ "/offline/": {
+  "title": "You're offline",
+  "description": "Pages you have opened before still work offline, and this page reloads by itself when your connection comes back."
+ },
+ "/p/": {
+  "title": "A typist's shared progress",
+  "description": "Read the speed, accuracy, days practiced, and weakest keys that a typist chose to share with you.",
+  "accounts": true
+ },
+ "/parables/": {
+  "title": "Parables and fables",
+  "description": "Read or type parables and fables in the public domain, and filter them by length or by what you have typed."
+ },
+ "/parables/p-aesop-pomegranate-the-apple-tree-and-the-bramble/": {
+  "title": "“Pomegranate, Apple-Tree, and Bramble”",
+  "description": "Read and type the parable “The Pomegranate, the Apple-Tree, and the Bramble” on GuerillaType."
+ },
+ "/plays/": {
+  "title": "Plays",
+  "description": "Type scenes from longer plays and short plays whole, a page at a time, and pick up where you left off."
+ },
+ "/plays/doctor-faustus-scene-16/": {
+  "title": "Doctor Faustus, Scene XVI by Marlowe",
+  "description": "Type The Tragical History of Doctor Faustus, Scene XVI by Christopher Marlowe, a public-domain play, a page at a time, with your place kept."
+ },
+ "/poetry/": {
+  "title": "Poetry",
+  "description": "Read or type public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Blake, and others, and filter them by poet or length."
+ },
+ "/poetry/p-shakespeare-sonnet-18/": {
+  "title": "“Sonnet 18” by Shakespeare",
+  "description": "Read and type the poem “Sonnet 18: Shall I compare thee to a summer’s day?” by William Shakespeare."
+ },
+ "/poetry/p-shakespeare-sonnet-29/": {
+  "title": "“Sonnet 29” by Shakespeare",
+  "description": "Read and type the poem “Sonnet 29: When in disgrace with fortune and men’s eyes” by William Shakespeare."
+ },
+ "/poetry/p-stevens-thirteen-blackbird-i/": {
+  "title": "“Thirteen Ways of Looking at a Blackbird”",
+  "description": "Read and type the poem “Thirteen Ways of Looking at a Blackbird (I-IV)” by Wallace Stevens."
+ },
+ "/poetry/po-gray-elegy/": {
+  "title": "“Elegy in a Country Churchyard” by Gray",
+  "description": "Read and type the poem “Elegy Written in a Country Churchyard (opening)” by Thomas Gray."
+ },
+ "/poetry/po-whitman-out-cradle/": {
+  "title": "“Out of the Cradle” by Whitman"
+ },
+ "/poetry/po-wordsworth-prelude/": {
+  "title": "“Tintern Abbey” by Wordsworth",
+  "description": "Read and type the poem “Lines Composed a Few Miles Above Tintern Abbey (excerpt)” by William Wordsworth."
+ },
+ "/practice/": {
+  "title": "Practice typing",
+  "description": "Choose a timed test, a set number of words, a quote, a poem, your own text, or adaptive practice, and start typing."
+ },
+ "/practice/boss/": {
+  "title": "Boss Battle typing game",
+  "description": "Defeat a series of bosses, each tougher than the last, by typing their words before they strike, on Normal or Hard."
+ },
+ "/practice/ciphers/": {
+  "title": "Ciphers typing game",
+  "description": "Decode a short sentence in cipher by typing its letters, in Classic, Sprint, or Daily mode."
+ },
+ "/practice/game/": {
+  "title": "Catch the Word typing game",
+  "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."
+ },
+ "/practice/race/": {
+  "title": "Typing Race against a ghost",
+  "description": "Race a ghost that types at a speed you choose, and finish the text before it does."
+ },
+ "/practice/skyline-guard/": {
+  "title": "Skyline Guard typing game",
+  "description": "Type the falling words to fire missiles and shoot them down before they reach your six cities, in Classic or Sprint mode."
+ },
+ "/practice/star-shooter/": {
+  "title": "Star Shooter typing game",
+  "description": "Type the words drifting in as asteroids to shoot them down before they reach your ship, in Classic, Sprint, or Survival mode."
+ },
+ "/practice/storm/": {
+  "title": "Punctuation Storm typing game",
+  "description": "Type falling fragments of punctuation exactly before they reach the gutter, in Mixed, Prose, or Code mode."
+ },
+ "/practice/typing-golf/": {
+  "title": "Typing Golf, nine short texts",
+  "description": "Type nine short texts in as few strokes as you can, on the short course or the long course."
+ },
+ "/privacy/": {
+  "title": "Privacy",
+  "description": "What GuerillaType keeps, where it keeps it, and what it counts, with no third-party trackers."
+ },
+ "/proverbs/": {
+  "title": "Proverbs to read and type",
+  "description": "Browse proverbs filed under their subjects, search and sort them, and pick one to type."
+ },
+ "/quotes/": {
+  "title": "Quotes from books, poems, and plays",
+  "description": "Search quotes from books, poems, plays, and speeches, then read one or type it."
+ },
+ "/r/": {
+  "title": "A shared typing result",
+  "description": "A typing result someone shared with you: their speed, accuracy, and consistency, with a link to type the same test."
+ },
+ "/ranked/": {
+  "title": "Ranked runs",
+  "description": "Start a ranked run with one button: the daily and weekly texts, the text of the year, or a timed test, word test, quote, or code.",
+  "accounts": true
+ },
+ "/ranks/": {
+  "title": "Ranks from Recruit to Legend",
+  "description": "See every rank, the level and speed where each begins, how your level is measured, and how far you are from the next rank."
+ },
+ "/rating/": {
+  "title": "Rating and tiers",
+  "description": "Your rating for the season, the sum of your best 250 runs weighted by place, and the ratings of those who chose to show theirs.",
+  "accounts": true
+ },
+ "/read/": {
+  "title": "Reader",
+  "description": "Read a quote, poem, parable, song, rhyme, fact, or library book as plain prose, and type it from any paragraph."
+ },
+ "/recipes/": {
+  "title": "Old recipes to type",
+  "description": "Type recipes from Fannie Merritt Farmer's cookbook, in its chapters, with their fractions and measures."
+ },
+ "/relay/": {
+  "title": "Camp relay",
+  "description": "Each member of a camp types one part of the same text, and the times add up, seen only by the camp.",
+  "accounts": true
+ },
+ "/reviews/": {
+  "title": "Reviews",
+  "description": "Read what typists say about GuerillaType, published with their permission, and leave a review of your own, as none have been posted yet."
+ },
+ "/rhymes/": {
+  "title": "Rhymes",
+  "description": "Read or type nursery rhymes, limericks, nonsense verse, counting-out rhymes, and riddles in verse, all printed before {pd.before}."
+ },
+ "/riddles/": {
+  "title": "Riddles",
+  "description": "Read old riddles in rhyme and prose from three books, each with its answer hidden until you ask, and type the one you pick."
+ },
+ "/roadmap/": {
+  "title": "Roadmap",
+  "description": "See what I plan to build, what I am building, and what went live lately."
+ },
+ "/s/": {
+  "title": "This link has expired",
+  "description": "A short link to a shared typing run that has expired, was deleted, or never existed."
+ },
+ "/search/": {
+  "title": "Search",
+  "description": "Search every page, setting, lesson, book, quote, poem, idiom, fable, and dictionary word on GuerillaType."
+ },
+ "/self-talk/": {
+  "title": "Self-talk lines",
+  "description": "Read or type steadying lines to say to yourself, from Marcus Aurelius, Epictetus, Emerson, and other writers published before {pd.before}."
+ },
+ "/settings/": {
+  "title": "Settings",
+  "description": "Choose how tests look, sound and behave, manage your profiles, and save or restore a copy of your progress."
+ },
+ "/shelves/": {
+  "title": "Library shelves",
+  "description": "Books, stories, speeches, songs, and poems gathered by theme, by length, and by period, each shelf a short list ready to type."
+ },
+ "/shelves/15-to-30-minutes/": {
+  "title": "Texts of 15 to 30 minutes",
+  "description": "Browse short stories and speeches that take about a quarter to a half hour to type, and pick one to read or type."
+ },
+ "/shelves/adventure/": {
+  "title": "Adventure books and stories",
+  "description": "Browse adventure books and short stories, from The Four Feathers to Kidnapped, and pick one to read or type."
+ },
+ "/shelves/ancient/": {
+  "title": "Ancient world texts",
+  "description": "Browse books and speeches from the ancient world, from Homer and Plato to Virgil, and pick one to read or type."
+ },
+ "/shelves/comedy/": {
+  "title": "Comedy and satire books",
+  "description": "Browse comic and satirical books and short stories, from Wodehouse to Jerome K. Jerome, and pick one to read or type."
+ },
+ "/shelves/horror/": {
+  "title": "Horror books and short stories",
+  "description": "Browse horror texts, from Dracula and Frankenstein to short stories by Machen and Lovecraft, and sort them by length or date to pick one to type."
+ },
+ "/shelves/mysteries/": {
+  "title": "Mystery books and short stories",
+  "description": "Browse mystery books and short stories by Agatha Christie, Dorothy L. Sayers, G. K. Chesterton, and others, and pick one to type."
+ },
+ "/shelves/science-fiction/": {
+  "title": "Science fiction books and short stories",
+  "description": "Browse science fiction texts, from H. G. Wells and Jules Verne to Andre Norton, and sort them by length or date to pick one to type."
+ },
+ "/shelves/sea/": {
+  "title": "Poems and songs of the sea",
+  "description": "Browse poems and songs of the sea, from Tennyson's Crossing the Bar to old naval ballads, and see how long each takes to type."
+ },
+ "/shelves/travel/": {
+  "title": "Travel books",
+  "description": "Browse travel books, from Mark Twain to Shackleton, and sort them by length or date to choose one to type."
+ },
+ "/shelves/under-15-minutes/": {
+  "title": "Short texts to type in under 15 minutes",
+  "description": "Browse short stories and speeches, from the Gettysburg Address to Grimm tales, each short enough to type in a quarter hour or less."
+ },
+ "/site-book/": {
+  "title": "This season's book",
+  "description": "See how far everyone has typed this season's book, Alice's Adventures in Wonderland, and type the chapter now open, with only totals counted, never names.",
+  "accounts": true
+ },
+ "/sitemap/": {
+  "title": "Sitemap",
+  "description": "Find every page and section on the site in one list, and expand or collapse the groups to look for what you need."
+ },
+ "/songs/": {
+  "title": "Songs",
+  "description": "Search songs published before {pd.before}, from ballads and sea shanties to Gilbert and Sullivan, and read one or type its words."
+ },
+ "/speeches/": {
+  "title": "Speeches",
+  "description": "Search speeches from every age, including inaugural addresses, orations, and sermons, and type one a page at a time."
+ },
+ "/speeches/address-to-congress-1989/": {
+  "title": "“Address to Congress” (1989) by Bush"
+ },
+ "/speeches/address-to-congress-1990-persian-gulf/": {
+  "title": "“Persian Gulf Crisis address” by Bush",
+  "description": "Type “Address to Congress on the Persian Gulf Crisis,” given by George H. W. Bush in 1990, a page at a time, with your place kept."
+ },
+ "/speeches/address-to-congress-1991-end-of-the-gulf-war/": {
+  "title": "“End of the Gulf War address” by Bush",
+  "description": "Type “Address to Congress on the End of the Gulf War,” given by George H. W. Bush in 1991, a page at a time, with your place kept."
+ },
+ "/speeches/address-to-congress-1993/": {
+  "title": "“Address to Congress” (1993) by Clinton"
+ },
+ "/speeches/address-to-congress-2001-02/": {
+  "title": "“Address to Congress” (February 2001) by Bush"
+ },
+ "/speeches/address-to-congress-2001-09/": {
+  "title": "“Address to Congress, 2001” by Bush",
+  "description": "Type “Address to a Joint Session of Congress and the American People,” given by George W. Bush in 2001, a page at a time, with your place kept."
+ },
+ "/speeches/address-to-congress-2009/": {
+  "title": "“Address to Congress” (2009) by Obama"
+ },
+ "/speeches/address-to-congress-2017/": {
+  "title": "“Address to Congress” (2017) by Trump"
+ },
+ "/speeches/address-to-congress-2021/": {
+  "title": "“Address to Congress” (2021) by Biden"
+ },
+ "/speeches/address-to-congress-2025/": {
+  "title": "“Address to Congress” (2025) by Trump"
+ },
+ "/speeches/alcibiades-in-support-of-the-athenian-expedition-to-sicily/": {
+  "title": "“Athenian Expedition to Sicily” by Alcibiades",
+  "description": "Type “In Support of the Athenian Expedition to Sicily,” given by Alcibiades in 414 BC, a page at a time, with your place kept."
+ },
+ "/speeches/burke-at-the-trial-of-warren-hastings/": {
+  "title": "“Trial of Warren Hastings” by Burke",
+  "description": "Type “At the Trial of Warren Hastings,” given by Edmund Burke in 1788, a page at a time, with your place kept."
+ },
+ "/speeches/caesar-on-the-punishment-of-the-catiline-conspirators-julius-caesar/": {
+  "title": "“On the Catiline conspirators” by Caesar",
+  "description": "Type “On the Punishment of the Catiline Conspirators (Julius Cæsar),” given by Julius Caesar in 63 BC, a page at a time, with your place kept."
+ },
+ "/speeches/campbell-bannerman-his-the-duma-is-dead-long-live-the-duma-speech/": {
+  "title": "“The Duma is dead” by Campbell-Bannerman",
+  "description": "Type “His \"The Duma is Dead: Long Live the Duma,\" Speech,” given by Henry Campbell-Bannerman in 1906, a page at a time, with your place kept."
+ },
+ "/speeches/cato-the-younger-on-the-punishment-of-the-catiline-conspirators/": {
+  "title": "“On the Catiline conspirators” by Cato",
+  "description": "Type “On the Punishment of the Catiline Conspirators,” given by Cato the Younger in 63 BC, a page at a time, with your place kept."
+ },
+ "/speeches/challenger-address/": {
+  "title": "“Challenger address” by Reagan",
+  "description": "Type “Address on the Explosion of the Space Shuttle Challenger,” given by Ronald Reagan in 1986, a page at a time, with your place kept."
+ },
+ "/speeches/columbia-address/": {
+  "title": "“Columbia address” by Bush",
+  "description": "Type “Address on the Loss of the Space Shuttle Columbia,” given by George W. Bush in 2003, a page at a time, with your place kept."
+ },
+ "/speeches/coolidge-declaration-of-independence/": {
+  "title": "“Inspiration of the Declaration” by Coolidge",
+  "description": "Type “The Inspiration of the Declaration of Independence,” given by Calvin Coolidge in 1926, a page at a time, with your place kept."
+ },
+ "/speeches/cromwell-at-the-opening-of-parliament-under-the-protectorate/": {
+  "title": "“Opening of Parliament” by Cromwell",
+  "description": "Type “At the Opening of Parliament Under the Protectorate,” given by Oliver Cromwell in 1654, a page at a time, with your place kept."
+ },
+ "/speeches/crummell-black-woman-of-the-south/": {
+  "title": "“The Black Woman of the South” by Crummell",
+  "description": "Type “The Black Woman of the South: Her Neglects and Her Needs,” given by Alexander Crummell in 1883, a page at a time, with your place kept."
+ },
+ "/speeches/douglass-freedmens-monument/": {
+  "title": "“Freedmen's Monument oration” by Douglass",
+  "description": "Type “Oration at the Unveiling of the Freedmen's Monument,” given by Frederick Douglass in 1876, a page at a time, with your place kept."
+ },
+ "/speeches/eliot-condition-of-england/": {
+  "title": "“On the Condition of England” by Eliot",
+  "description": "Type “On the Condition of England under the Duke of Buckingham,” given by Sir John Eliot in 1628, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1933-05-07/": {
+  "title": "Fireside chat on the New Deal, May 1933"
+ },
+ "/speeches/fireside-chat-1933-07-24/": {
+  "title": "Fireside chat on recovery, July 1933",
+  "description": "Type “Fireside Chat on the National Recovery Administration,” given by Franklin D. Roosevelt in 1933, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1934-06-28/": {
+  "title": "Fireside chat on Congress, June 1934",
+  "description": "Type “Fireside Chat: Reviewing the Achievements of the Seventy-third Congress,” given by Franklin D. Roosevelt in 1934, with your place kept."
+ },
+ "/speeches/fireside-chat-1934-09-30/": {
+  "title": "Fireside chat on security, September 1934",
+  "description": "Type “Fireside Chat on Moving Forward to Greater Freedom and Greater Security,” given by Franklin D. Roosevelt in 1934, with your place kept."
+ },
+ "/speeches/fireside-chat-1937-03-09/": {
+  "title": "Fireside chat on the judiciary, March 1937",
+  "description": "Type “Fireside Chat on the Reorganization of the Judiciary,” given by Franklin D. Roosevelt in 1937, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1937-10-12/": {
+  "title": "Fireside chat on legislation, October 1937",
+  "description": "Type “Fireside Chat on Legislation to Be Recommended to the Extraordinary Session of the Congress,” given in 1937, with your place kept."
+ },
+ "/speeches/fireside-chat-1941-09-11/": {
+  "title": "“Freedom of the Seas” by Roosevelt",
+  "description": "Type “Fireside Chat on Maintaining Freedom of the Seas,” given by Franklin D. Roosevelt in 1941, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1941-12-09/": {
+  "title": "“Declaration of War with Japan” by Roosevelt",
+  "description": "Type “Fireside Chat on the Declaration of War with Japan,” given by Franklin D. Roosevelt in 1941, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1942-04-28/": {
+  "title": "Fireside chat on the economy, April 1942"
+ },
+ "/speeches/fireside-chat-1943-12-24/": {
+  "title": "“Tehran and Cairo Conferences” by Roosevelt",
+  "description": "Type “Fireside Chat on the Tehran and Cairo Conferences,” given by Franklin D. Roosevelt in 1943, a page at a time, with your place kept."
+ },
+ "/speeches/fireside-chat-1944-06-23/": {
+  "title": "“Fifth War Loan Drive” by Roosevelt",
+  "description": "Type “Fireside Chat: Opening the Fifth War Loan Drive,” given by Franklin D. Roosevelt in 1944, a page at a time, with your place kept."
+ },
+ "/speeches/fox-bonapartes-overtures-of-peace/": {
+  "title": "“Bonaparte's Overtures of Peace” by Fox",
+  "description": "Type “On the Rejection of Bonaparte's Overtures of Peace,” given by Charles James Fox in 1800, a page at a time, with your place kept."
+ },
+ "/speeches/frederick-the-great-to-his-generals-before-the-battle-of-leuthen/": {
+  "title": "“Before the Battle of Leuthen” by Frederick"
+ },
+ "/speeches/harper-centennial-of-the-abolition-society/": {
+  "title": "“Abolition Society Centennial” by Harper",
+  "description": "Type “Centennial Anniversary of the Pennsylvania Abolition Society,” given by Frances Ellen Watkins Harper in 1875, a page at a time, with your place kept."
+ },
+ "/speeches/johnson-renunciation-speech/": {
+  "title": "“Renunciation Speech” by Johnson",
+  "description": "Type “Address on Vietnam and the Decision Not to Seek Reelection,” given by Lyndon B. Johnson in 1968, a page at a time, with your place kept."
+ },
+ "/speeches/kennedy-united-nations-1961/": {
+  "title": "“Address to the United Nations” by Kennedy",
+  "description": "Type “Address to the United Nations General Assembly,” given by John F. Kennedy in 1961, a page at a time, with your place kept."
+ },
+ "/speeches/mccune-smith-toussaint-louverture/": {
+  "title": "“Toussaint L'Ouverture” by McCune Smith",
+  "description": "Type “Toussaint L'Ouverture and the Haytian Revolutions,” given by James McCune Smith in 1841, a page at a time, with your place kept."
+ },
+ "/speeches/mirabeau-on-being-accused-of-treasonable-relations-to-the-court/": {
+  "title": "“Accused of Treason” by Mirabeau",
+  "description": "Type “On Being Accused of Treasonable Relations to the Court,” given by Honoré Gabriel Riqueti, Comte de Mirabeau in 1790, with your place kept."
+ },
+ "/speeches/national-day-of-prayer-and-remembrance/": {
+  "title": "“National Day of Prayer and Remembrance”",
+  "description": "Type “Remarks at the National Day of Prayer and Remembrance,” given by George W. Bush in 2001, a page at a time, with your place kept."
+ },
+ "/speeches/oklahoma-city-memorial/": {
+  "title": "“Oklahoma City Memorial Service” by Clinton"
+ },
+ "/speeches/parnell-on-the-forged-letter-printed-in-the-london-times/": {
+  "title": "“The Forged Letter” by Parnell",
+  "description": "Type “On the Forged Letter Printed in the London Times,” given by Charles Stewart Parnell in 1887, a page at a time, with your place kept."
+ },
+ "/speeches/pearl-harbor-address/": {
+  "title": "“Pearl Harbor Address” by Roosevelt",
+  "description": "Type “Address to Congress on the Attack on Pearl Harbor,” given by Franklin D. Roosevelt in 1941, a page at a time, with your place kept."
+ },
+ "/speeches/ransom-william-lloyd-garrison/": {
+  "title": "“William Lloyd Garrison” by Ransom"
+ },
+ "/speeches/reagan-westminster-address/": {
+  "title": "“Address to the British Parliament” by Reagan"
+ },
+ "/speeches/september-11-address-to-the-nation/": {
+  "title": "“September 11 Address to the Nation” by Bush",
+  "description": "Type “Address to the Nation on the September 11 Attacks,” given by George W. Bush in 2001, a page at a time, with your place kept."
+ },
+ "/speeches/sheridan-at-the-trial-of-warren-hastings/": {
+  "title": "“Trial of Warren Hastings” by Sheridan",
+  "description": "Type “At the Trial of Warren Hastings,” given by Richard Brinsley Sheridan in 1788, a page at a time, with your place kept."
+ },
+ "/speeches/sojourner-truth-akron/": {
+  "title": "“Women's Rights Convention speech” by Truth",
+  "description": "Type “Speech at the Women's Rights Convention in Akron,” given by Sojourner Truth in 1851, a page at a time, with your place kept."
+ },
+ "/speeches/stevenson-security-council/": {
+  "title": "“Cuban Missile Crisis speech” by Stevenson",
+  "description": "Type “Address to the United Nations Security Council on the Missiles in Cuba,” given by Adlai Stevenson in 1962, a page at a time, with your place kept."
+ },
+ "/speeches/the-evil-empire/": {
+  "title": "“Evil Empire speech” by Reagan",
+  "description": "Type “Address to the National Association of Evangelicals,” given by Ronald Reagan in 1983, a page at a time, with your place kept."
+ },
+ "/speeches/washington-robert-gould-shaw/": {
+  "title": "“Robert Gould Shaw address” by Washington",
+  "description": "Type “Address at the Unveiling of the Robert Gould Shaw Monument,” given by Booker T. Washington in 1897, a page at a time, with your place kept."
+ },
+ "/speeches/we-choose-to-go-to-the-moon/": {
+  "title": "“We choose to go to the moon” by Kennedy",
+  "description": "Type “Address at Rice University on the Nation's Space Effort,” given by John F. Kennedy in 1962, a page at a time, with your place kept."
+ },
+ "/stats/": {
+  "title": "Your typing stats",
+  "description": "See your speed over time, a calendar of the days you practiced, the keys that slow you down, and your achievements."
+ },
+ "/stories/": {
+  "title": "Short stories",
+  "description": "Public-domain short stories, each typed whole from a named edition, a page at a time, with your place in each kept."
+ },
+ "/stories/filboid-studge-the-story-of-a-mouse-that-helped/": {
+  "title": "“Filboid Studge” by Saki",
+  "description": "Type “Filboid Studge, the Story of a Mouse that Helped,” a public-domain short story by Saki, a page at a time, with your place kept."
+ },
+ "/stories/how-one-came-as-was-foretold-to-the-city-of-never/": {
+  "title": "“City of Never” by Dunsany",
+  "description": "Type “How One Came, as Was Foretold, to the City of Never,” a public-domain short story by Lord Dunsany, a page at a time, with your place kept."
+ },
+ "/stories/the-distressing-tale-of-thangobrind-the-jeweller/": {
+  "title": "“Thangobrind the Jeweller” by Dunsany",
+  "description": "Type “The Distressing Tale of Thangobrind the Jeweller,” a public-domain short story by Lord Dunsany, a page at a time, with your place kept."
+ },
+ "/stories/the-fortress-unvanquishable-save-for-sacnoth/": {
+  "title": "“The Fortress Unvanquishable” by Dunsany"
+ },
+ "/stories/the-injudicious-prayers-of-pombo-the-idolater/": {
+  "title": "“Prayers of Pombo the Idolater” by Dunsany"
+ },
+ "/stories/the-probable-adventure-of-the-three-literary-men/": {
+  "title": "“Three Literary Men” by Dunsany",
+  "description": "Type “The Probable Adventure of the Three Literary Men,” a public-domain short story by Lord Dunsany, a page at a time, with your place kept."
+ },
+ "/stories/the-story-of-the-youth-who-went-forth-to-learn-what-fear-was/": {
+  "title": "“Youth Who Went Forth to Learn Fear” by Grimm",
+  "description": "Type “The Story of the Youth Who Went Forth to Learn What Fear Was,” a public-domain short story by Brothers Grimm, a page at a time, with your place kept."
+ },
+ "/stories/the-wishing-table-the-gold-ass-and-the-cudgel-in-the-sack/": {
+  "title": "“The Wishing-Table” by Grimm",
+  "description": "Type “The Wishing-Table, the Gold-Ass, and the Cudgel in the Sack,” a public-domain short story by Brothers Grimm, a page at a time, with your place kept."
+ },
+ "/sw-reset/": {
+  "title": "Reset the stored site",
+  "description": "Clear the copy of the site your browser keeps and open the home page again, keeping your profiles, settings, runs, and texts."
+ },
+ "/teams/": {
+  "title": "Teams",
+  "description": "Choose one of four teams, named for bandana colors, and see each team's weekly score, based on the characters its members typed correctly.",
+  "accounts": true
+ },
+ "/terms/": {
+  "title": "Terms of use",
+  "description": "The terms of use for GuerillaType: what you get, what you agree to, and what the site asks of you."
+ },
+ "/thanks-wall/": {
+  "title": "Thanks wall",
+  "description": "Notes of thanks from typists, published only with their writers' permission, and a link to say thank you yourself."
+ },
+ "/today/": {
+  "title": "Today's picks to type",
+  "description": "Type today's picks, the same for everyone: something short, a quote, verse, prose, a speech, and the daily text. New at your own midnight."
+ },
+ "/tongue-twisters/": {
+  "title": "Tongue twisters",
+  "description": "Read or type tongue twisters, all printed long ago, and filter them by sound, length, or whether you have typed them."
+ },
+ "/totals/": {
+  "title": "Site stats",
+  "description": "See what everyone has typed here together, in runs, characters, keystrokes, and time, for a day, week, month, year, or all time.",
+  "accounts": true
+ },
+ "/u/": {
+  "title": "A public profile",
+  "description": "A typing profile its owner chose to make public, with best speeds, achievements, and leaderboard places.",
+  "accounts": true
+ },
+ "/weekly-hour/": {
+  "title": "Weekly hour",
+  "description": "Every Sunday for one hour, everyone types the same text, and the results appear when the hour closes.",
+  "accounts": true
+ },
+ "/why-contribute/": {
+  "title": "Why contribute",
+  "description": "Why GuerillaType is free for everyone, keeps your profile in your browser, and shows no ads."
+ },
+ "/wikipedia/": {
+  "title": "Wikipedia",
+  "description": "Search English Wikipedia, open today's featured article, or try a random one, then read and type it, with recent articles listed here."
+ },
+ "/wordlists/": {
+  "title": "Word lists",
+  "description": "Every word list on GuerillaType, including English by frequency, other languages, and code, to browse or practice on."
+ },
+ "/you/account/": {
+  "title": "Account",
+  "description": "Create an account or sign in to keep your progress the same on every device, or sign out, though everything on the site works without one.",
+  "accounts": true
+ },
+ "/you/account/passkeys/": {
+  "title": "Passkeys",
+  "description": "The passkeys on your GuerillaType account: add one on this device, or remove one you no longer use.",
+  "accounts": true
+ },
+ "/you/books/": {
+  "title": "Books together",
+  "description": "Books you type with a friend, with the chapter each of you has reached, seen only by the two of you.",
+  "accounts": true
+ },
+ "/you/items/": {
+  "title": "Your items",
+  "description": "See every item you bought in the Shop, wear it on your picture, and save outfits as kits."
+ },
+ "/you/collections/": {
+  "title": "Your collections",
+  "description": "Lists of quotes, poems, idioms, and parables you choose, typed in the order you set and shared by a link, kept in this browser."
+ },
+ "/you/shop/": {
+  "title": "Shop",
+  "description": "Spend the GuerillaCoin you earn on gear for your picture and keyboards, from country flags to rare and unique items."
+ },
+ "/you/friends/": {
+  "title": "Your friends",
+  "description": "See what your friends shared lately, add people by codename, and start a duel, send a phrase, or block someone from one list.",
+  "accounts": true
+ },
+ "/you/friends/discover/": {
+  "title": "Discover people to type with",
+  "description": "See people you might type with, each with the reason they are suggested, and send a friend request to the ones you pick.",
+  "accounts": true
+ },
+ "/you/friends/people/": {
+  "title": "People you follow",
+  "description": "Manage the people you follow, your followers, and the people you blocked, and make an invite link or an open duel.",
+  "accounts": true
+ },
+ "/you/inbox/": {
+  "title": "Inbox",
+  "description": "Read your notices, newest first: races, duels, runs from friends, reactions, and your weekly field report.",
+  "accounts": true
+ },
+ "/you/messages/": {
+  "title": "Messages",
+  "description": "Read the messages you sent to me and my replies, and write a new message."
+ },
+ "/you/missions/": {
+  "title": "Missions",
+  "description": "See today's mission, this week's campaign, and the missions for the week, month, and year, counted from what you type."
+ },
+ "/you/page/": {
+  "title": "Your public page",
+  "description": "Turn your public page on or off, and choose which stats, achievements, and favorites it shows.",
+  "accounts": true
+ },
+ "/you/pay/": {
+  "title": "Pay book",
+  "description": "See every GuerillaCoin you earned and spent, by day, with your balance after each, and download it as a CSV file."
+ },
+ "/you/picture/": {
+  "title": "Your picture",
+  "description": "Choose your picture: a gorilla or another ape with a face and a bandana, a background picture, or a book cover."
+ },
+ "/you/pinned/": {
+  "title": "Pinned tests and recent",
+  "description": "Open the tests, lessons, and books you pinned, in your order, and the last five things you started."
+ },
+ "/you/progress-link/": {
+  "title": "Share my progress",
+  "description": "Make a read-only link to your weakest keys, speed, and accuracy for a teacher, a parent, or a friend, and withdraw it any time.",
+  "accounts": true
+ },
+ "/you/rival/": {
+  "title": "Your rival",
+  "description": "Get paired each week with a typist near your speed, and see their speed and whether they practiced today.",
+  "accounts": true
+ },
+ "/you/service/": {
+  "title": "Service book",
+  "description": "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file."
+ },
+ "/you/trades/": {
+  "title": "Trades",
+  "description": "List your gear and trade it with other people, item for item or item for GuerillaCoin.",
+  "accounts": true
+ }
+}

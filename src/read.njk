@@ -1,0 +1,66 @@
+---
+layout: layouts/base.njk
+title: "Reader"
+description: "Read a quote, idiom, poem, parable, myth, recipe, letter, song, rhyme, tongue twister, self-talk line, fact or book from the library as plain prose, and type it from any paragraph."
+permalink: /read/
+pageSlug: read
+hideBreadcrumbs: true
+headScript: "partials/read/early.njk"
+---
+{# The reader (the owner's request of 2 November 2026): one page for
+   every kind of text in the library, opened from the text's own page
+   with its kind and id in the address (/read/?poem=<id>,
+   /read/?book=<slug>&ch=2, with &p=5&view=paragraph for one paragraph
+   alone), a Wikipedia article by its language and page id
+   (/read/?wiki=en:736), and a song, a rhyme or a tongue twister by its id
+   (/read/?song=<id>, ?rhyme=<id>, ?twister=<id>), a myth, a recipe or a letter by its id (/read/?myth=<id>, ?recipe=<id>, ?correspondence=<id>), and an article of the
+   1911 encyclopedia by its id (/read/?eb=<id>), which have no page of
+   their own. In the sitemap and open to search engines, as every page is
+   (the owner, December 16, 2026: "I want all pages indexed and on the
+   sitemap"), though it draws nothing without its address.
+
+   The frame is here; pages/read-boot.js fetches the text (an item from
+   its kind's file, a book a chapter at a time, as the practice page
+   does) and reader/reader.js draws it. The way back is filled from the
+   address before the first paint, so it does not arrive late. #}
+<div class="reader-page">
+  {#- The way back to the text's own page. Drawn like a breadcrumb's
+      link, but not one: only item pages have a breadcrumb
+      (partials/nav/breadcrumbs.njk, check-menu-coverage.mjs, I), and
+      this page is a view of the text, as the practice page is, whose
+      way back is a plain link too. -#}
+  <p class="reader-page__back">
+    <a class="breadcrumbs__link" id="reader-back" href="/library/">{% inlineSvg "chevron-left" %}<span id="reader-back-label">Library</span></a>
+  </p>
+  <script>{% minscript %}
+    (function(){
+      try{
+        var q = new URLSearchParams(location.search), a = document.getElementById("reader-back"), l = document.getElementById("reader-back-label");
+        var kinds = { quote: ["quotes", "the quote"], idiom: ["idioms", "the idiom"], parable: ["parables", "the parable"], poem: ["poetry", "the poem"] };
+        if (/^[a-z]{2,3}:\d{1,12}$/.test(q.get("wiki") || "")) { a.href = "/wikipedia/"; l.textContent = "Back to Wikipedia"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("song") || "")) { a.href = "/songs/"; l.textContent = "Back to songs"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("eb") || "")) { a.href = "/library/encyclopedia/" + (/^[a-z]/.test(q.get("eb")) ? q.get("eb")[0] + "/" : "") + "#" + q.get("eb"); l.textContent = "Back to the encyclopedia"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("selftalk") || "")) { a.href = "/self-talk/"; l.textContent = "Back to self-talk"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("fact") || "")) { a.href = "/facts/"; l.textContent = "Back to facts"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("rhyme") || "")) { a.href = "/rhymes/"; l.textContent = "Back to rhymes"; return; }
+        if (/^[a-z0-9-]{1,80}$/.test(q.get("twister") || "")) { a.href = "/tongue-twisters/"; l.textContent = "Back to tongue twisters"; return; }
+        /* A myth, a recipe or a letter: their own pages are the lists. */
+        var pd = { myth: ["myths", "myths"], recipe: ["recipes", "recipes"], correspondence: ["correspondence", "correspondence"] };
+        for (var j in pd) if (/^[a-z0-9-]{1,90}$/.test(q.get(j) || "")) { a.href = "/" + pd[j][0] + "/"; l.textContent = "Back to " + pd[j][1]; return; }
+        var slug = q.get("book");
+        if (slug && /^[a-z0-9-]{1,120}$/.test(slug)) { a.href = "/library/" + slug + "/"; l.textContent = "Back to the book"; return; }
+        /* A quote has no page of its own (notes/quotes.md): the way back is the list. */
+        if (/^[A-Za-z0-9._-]{1,120}$/.test(q.get("quote") || "")) { a.href = "/quotes/"; l.textContent = "Back to quotes"; window.__readWant = { kind: "quote", id: q.get("quote") }; return; }
+        for (var k in kinds) {
+          var id = q.get(k);
+          if (id && /^[A-Za-z0-9._-]{1,120}$/.test(id)) { a.href = "/" + kinds[k][0] + "/" + id + "/"; l.textContent = "Back to " + kinds[k][1]; window.__readWant = { kind: k, id: id }; return; }
+        }
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
+  <div class="reader-page__host" id="reader-host" aria-live="off">
+    <p class="reader__status" id="reader-status">Loading the text.</p>
+  </div>
+  <noscript><p class="reader__status">The reader needs JavaScript to draw the text. Each text's own page shows it in full: start from the <a href="/library/">library</a>.</p></noscript>
+</div>
+<script type="module" src="/assets/js/pages/read-boot.js?v={{ cssVersion }}"></script>

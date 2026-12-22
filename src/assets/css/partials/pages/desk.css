@@ -1,0 +1,284 @@
+/* The owner's desk, designed again (release 77; plans/boards.md, "Release
+   77, the desk designed again", D.1 A to D.7 A and the owner's notes;
+   src/desk.njk, pages/desk-page.js). A thread's boxes are messages.css.
+
+   D.1 A: on a computer (64rem and wider) three columns, the places, the
+   list and the open item, each list scrolling on its own; narrower, one
+   screen at a time by the root's data-screen, with the places as a row
+   at the top of a list, since the site's tab bar holds the foot.
+   D.7 A: the site's own 16 px text and rows at least 44 px tall. The
+   owner's note: chips are one line. Then (owner, 16 November 2026: "I
+   don't like the way those chips are presented"): a choice fills the
+   list's width in equal parts and never scrolls, and Kind is a row of
+   its own under it, as a selector.
+   The Apple way, last of all (24 November 2026): the places are quiet
+   rows, a tinted group on a phone and the plain sidebar on a computer;
+   the filters are segmented switches; the figures are tiles (ap-tiles,
+   pages/apple.css); a status is a plain word; and each section's title
+   is the grouped list's small title. */
+.desk-page{--desk-places:12rem;--desk-list:27rem;width:100%;font-size:var(--fs-300)}
+.desk-page [hidden]{display:none !important}
+.desk-head{margin-bottom:var(--space-4)}
+.desk-line{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-200)}
+.desk-line:empty{display:none}
+.desk-status{margin:var(--space-3) 0 0}
+.desk-gate{max-width:34rem}
+.desk-page .glist__row input{flex:none;width:20px;height:20px;margin:0 0 0 auto;accent-color:var(--fg-0)}
+
+.desk-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);min-width:0}
+.desk-list-pane,.desk-item-pane{min-width:0}
+
+/* The places (release 190): Write a post is a button above them; on a
+   computer they are quiet rows, on a phone one line that names the
+   place and opens the list. */
+.desk-places__bar{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.desk-write{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap;text-decoration:none}
+.desk-write svg{width:1.1rem;height:1.1rem;flex:none}
+.desk-placepick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);text-align:left;white-space:nowrap}
+.desk-placepick__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.desk-placepick__chev{flex:none;display:inline-flex}
+.desk-placepick__chev svg{width:1.1rem;height:1.1rem}
+.desk-places__list{display:none}
+.desk-places .glist__rows{list-style:none}
+.desk-place__n{font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;white-space:nowrap}
+.desk-place__n:empty,[data-count]:empty{display:none}
+#desk-places-sheet [data-count]{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.desk-places[aria-label] [aria-current=page]{font-weight:var(--fw-semibold)}
+
+/* A list's title, and its switches: one line, in equal parts. */
+.desk-pane-title{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);margin:var(--space-3) 0;font-size:var(--fs-500)}
+.desk-pane-title__link{font-size:var(--fs-200);font-weight:var(--fw-regular)}
+.desk-filters{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);min-width:0;margin:0 0 var(--space-3)}
+.desk-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:none;overflow:hidden}
+.desk-seg .seg__opt{min-width:0;justify-content:center;gap:.35rem;padding-inline:.4rem;white-space:nowrap}
+.desk-seg__n{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.desk-seg .seg__opt[aria-pressed=true] .desk-seg__n{color:inherit}
+.desk-seg__n:empty{display:none}
+.desk-kind{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);white-space:nowrap}
+.desk-kind::after{content:"";width:.45em;height:.45em;margin-left:.15rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-.15em) rotate(45deg)}
+
+/* A row: a leading figure or a dot, the title and a line under it, and
+   the status and age at the end. 44 px at the least. */
+.desk-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule-soft)}
+.desk-rows > li{border-bottom:1px solid var(--rule-soft)}
+.desk-rows__none{padding:var(--space-3) 0;color:var(--fg-2)}
+.desk-rows > li.desk-rows__none{border:0}
+.desk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-3);align-items:center;min-height:var(--tap-target);padding:var(--space-3) var(--space-2);color:var(--fg-0);text-decoration:none}
+.desk-row:hover{background:var(--bg-1)}
+.desk-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.desk-row[aria-current]{background:var(--bg-1);box-shadow:inset 3px 0 0 var(--fg-0)}
+.desk-row__dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--rule)}
+.desk-row--new .desk-row__dot{background:var(--fg-0);border-color:var(--fg-0)}
+.desk-row__lead{min-width:3.25rem;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;font-size:var(--fs-300);white-space:nowrap}
+.desk-row__main{display:grid;gap:2px;min-width:0}
+.desk-row__title,.desk-row__sub{min-width:0;overflow-wrap:anywhere}
+.desk-row--new .desk-row__title{font-weight:var(--fw-semibold)}
+.desk-row__sub{color:var(--fg-2);font-size:var(--fs-200)}
+.desk-row__end{display:flex;align-items:center;gap:var(--space-2)}
+.desk-row__age{color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* A status is a plain word, in the muted ink; Late in the red. */
+.desk-pill{color:var(--fg-2);font-size:var(--fs-200);white-space:nowrap}
+.desk-pill--late{color:var(--bad);font-weight:var(--fw-medium)}
+
+/* The open item. */
+.desk-empty{margin:var(--space-6) 0;color:var(--fg-2);text-align:center}
+.desk-item-head{margin:0 0 var(--space-4);display:grid;gap:var(--space-1)}
+.desk-back{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);justify-self:start;text-decoration:none}
+.desk-back svg{width:1.1rem;height:1.1rem}
+.desk-item-head__row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
+.desk-item-title{margin:0;font-size:var(--fs-600);overflow-wrap:anywhere}
+.desk-more-btn{flex:none;min-width:var(--tap-target);min-height:var(--tap-target)}
+.desk-actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.desk-actions .btn{min-height:var(--tap-target)}
+.msg-thread .desk-line{margin:0}
+
+/* A field: its label, the control, and its hint on a line of its own
+   (D.3 A), which turns into the error in place. */
+.desk-field{display:grid;gap:var(--space-1);margin:0;padding:0;border:0;min-width:0}
+.desk-field > label,.desk-field > legend{font-weight:var(--fw-medium);padding:0}
+.desk-field input[type=text],.desk-field textarea,.desk-field select{width:100%;min-height:var(--tap-target);padding:.6rem .75rem;font:inherit;font-size:var(--fs-300);color:var(--fg-0)}
+.desk-field textarea{resize:vertical}
+.desk-hint{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-hint:empty{display:none}
+.desk-hint--error{color:var(--bad);font-weight:var(--fw-medium)}
+.desk-field [aria-invalid=true]{border-color:var(--bad);outline:1px solid var(--bad)}
+.desk-check{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);font-weight:var(--fw-regular)}
+.desk-check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--fg-0)}
+.desk-labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:0 var(--space-3)}
+.desk-inline{display:flex;gap:var(--space-2)}
+.desk-inline input{flex:1 1 auto;min-width:0}
+.desk-inline .btn{flex:none;min-height:var(--tap-target)}
+.msg-thread__answer .desk-field textarea{min-height:6rem}
+
+/* A post's page: the line under the title, the four figures (D.4 A),
+   the titled sections (D.2 A), History, and the bar at the foot. */
+.desk-post{display:grid;gap:var(--space-4)}
+.desk-post-sub{margin:calc(var(--space-3) * -1) 0 0;color:var(--fg-2);font-size:var(--fs-200);display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);align-items:center}
+.desk-post-sub a{display:inline-flex;align-items:center;min-height:var(--tap-target);font-size:var(--fs-300)}
+.desk-post-sub span:empty{display:none}
+/* The figures: tiles (pages/apple.css), as many to a row as fit with
+   a word whole, so "December 2026" never breaks inside a word. */
+.desk-page .desk-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr))}
+.desk-tiles .ap-tile{padding:var(--space-3) var(--space-4)}
+/* Release 204: the tiles' labels at the footnote size, so "Days active a
+   week" and the rest stay whole on one line now captions are 15 px. */
+.desk-tiles .ap-tile dt{font-size:var(--fs-150)}
+.desk-tiles .ap-tile__value{font-size:clamp(1.25rem, .9rem + .7vw, 1.75rem);overflow-wrap:normal;word-break:normal}
+.desk-post-form{display:grid;gap:var(--space-5)}
+.desk-block{display:grid;gap:var(--space-4);min-width:0}
+.desk-block__title{margin:0;padding-top:var(--space-3);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.desk-asks{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.desk-ask{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target)}
+.desk-ask .btn{min-height:var(--tap-target)}
+.desk-history{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.desk-history li{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:var(--space-3)}
+.desk-history__at{color:var(--fg-2);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.desk-history__text{overflow-wrap:anywhere;white-space:pre-wrap}
+.desk-preview-row .board-row__title,.desk-card__title{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.desk-card__summary{display:block;color:var(--fg-2);font-size:var(--fs-200);overflow-wrap:anywhere}
+.desk-card__summary:empty{display:none}
+.desk-savebar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:var(--space-2);padding:var(--space-3) 0;border-top:1px solid var(--fg-0);background:var(--bg-0)}
+.desk-savebar__line{flex:1 1 auto;margin:0;color:var(--fg-2);font-size:var(--fs-200);min-width:0}
+.desk-savebar .btn{flex:none;min-height:var(--tap-target);min-width:6rem}
+.desk-merge-form{display:grid;gap:var(--space-4)}
+.desk-merge-form .btn{justify-self:start;min-height:var(--tap-target)}
+
+/* Stats (release 109): the four figures, new accounts a day as bars
+   in ink on paper (as the stats page's bar charts), the totals as a
+   list of figures, and the newest handles. It takes the place of the
+   list and the open item. */
+.desk-page[data-place=stats] .desk-list-pane,
+.desk-page[data-place=stats] .desk-item-pane{display:none}
+.desk-stats{display:grid;gap:var(--space-5);min-width:0;align-content:start}
+.desk-stats .desk-pane-title{margin:0}
+.desk-stats__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.desk-period{flex:1 1 18rem;width:auto;max-width:24rem}
+.desk-stats .desk-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr))}
+.desk-stats .ap-tile{padding:var(--space-3)}
+.desk-stats .ap-tile dt,.desk-stats .ap-tile dd.ap-tile__sub{overflow-wrap:anywhere}
+.desk-stats .ap-tile__value{overflow-wrap:normal}
+.desk-sub{margin:var(--space-2) 0 0;font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0)}
+.desk-stats .desk-line{margin:0}
+.desk-note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-note:empty{display:none}
+.desk-bars{display:block;width:100%;height:auto}
+.desk-bars__grid{stroke:var(--sep);stroke-width:1}
+.desk-bars__tick{fill:var(--fg-2);font-family:var(--font-sans);font-size:12px;font-variant-numeric:tabular-nums}
+.desk-bars__bar{fill:var(--fg-0)}
+.desk-bars__hit{fill:transparent}
+.desk-bars g:hover .desk-bars__hit{fill:var(--bg-1)}
+/* The active accounts a day and a week: two lines. */
+.desk-lines__day{stroke:var(--fg-0);stroke-width:1.75;fill:none;stroke-linejoin:round}
+.desk-lines__week{stroke:var(--fg-2);stroke-width:1.75;stroke-dasharray:5 4;fill:none;stroke-linejoin:round}
+.desk-lines__dot{fill:var(--bg-0);stroke:var(--fg-2);stroke-width:1.5}
+.desk-legend{display:flex;gap:var(--space-4);margin:0;color:var(--fg-2);font-size:var(--fs-200);white-space:nowrap}
+.desk-legend span{display:inline-flex;align-items:center;gap:var(--space-2)}
+.desk-legend span::before{content:"";width:1.4rem;border-top:2px solid var(--fg-0)}
+.desk-legend__week::before{border-top:2px dashed var(--fg-2) !important}
+/* Bars in a row: the name, the bar, the figure. The name and the figure
+   share a line over the bar on a phone. */
+.desk-hbars{display:grid;gap:var(--space-2)}
+.desk-hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name n" "track track";align-items:center;gap:2px var(--space-3);min-height:var(--tap-target);padding:var(--space-1) 0}
+.desk-hbar__name{grid-area:name;min-width:0;overflow-wrap:anywhere;color:var(--fg-0)}
+.desk-hbar__n{grid-area:n;font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold);white-space:nowrap}
+.desk-hbar__track{grid-area:track;display:block;height:8px;border-radius:4px;background:var(--bg-1);overflow:hidden}
+.desk-hbar__track i{display:block;height:100%;border-radius:4px;background:var(--fg-0)}
+/* The cohort table: each week's new accounts and the share active in each week after. */
+.desk-cohort-wrap{overflow-x:auto;max-width:100%;border-radius:var(--radius)}
+.desk-cohort-wrap:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.desk-cohort{border-collapse:separate;border-spacing:2px;font-size:var(--fs-200);font-variant-numeric:tabular-nums;width:100%;min-width:34rem}
+.desk-cohort th{font-weight:var(--fw-medium);color:var(--fg-2);text-align:right;white-space:nowrap;padding:var(--space-1) var(--space-2)}
+.desk-cohort th:first-child,.desk-cohort tbody th{text-align:left;color:var(--fg-0)}
+.desk-cohort td{text-align:right;padding:var(--space-2);min-width:3rem;min-height:var(--tap-target);border-radius:3px;color:var(--fg-0);white-space:nowrap}
+.desk-cohort__n{color:var(--fg-2) !important}
+.desk-person{display:grid;gap:2px;min-height:var(--tap-target);padding:var(--space-2) var(--space-2);align-content:center}
+.desk-person__handle{font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.desk-person__sub{color:var(--fg-2);font-size:var(--fs-200)}
+
+/* Planner (release 126): a week of draft posts, one day under another,
+   each with its theme, its title and post to edit, and its actions. It
+   takes the place of the list and the open item, as Stats does. */
+.desk-page[data-place=planner] .desk-list-pane,
+.desk-page[data-place=planner] .desk-item-pane{display:none}
+.desk-planner{display:grid;gap:var(--space-4);min-width:0;align-content:start}
+.desk-planner .desk-pane-title{margin-bottom:0}
+.desk-planner .desk-line{margin:0}
+.desk-plan-nav{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.desk-plan-nav .btn{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);min-width:var(--tap-target);text-decoration:none}
+.desk-plan-nav .btn svg{width:1.1rem;height:1.1rem}
+.desk-plan-nav .btn[aria-disabled=true]{opacity:.45;cursor:default}
+.desk-plan-days{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-5)}
+.desk-plan-day{display:grid;gap:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule-soft);min-width:0}
+.desk-plan-day__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2);margin:0;font-size:var(--fs-400)}
+.desk-plan-day__tags{display:flex;flex-wrap:wrap;gap:var(--space-2);font-weight:var(--fw-regular)}
+.desk-pill--today{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.desk-pill--posted{color:var(--fg-2)}
+.desk-plan-day textarea{min-height:12rem;line-height:1.5}
+.desk-plan-day .desk-actions .btn[hidden]{display:none}
+.desk-plan-day__status:empty{display:none}
+
+/* Under 64rem: one screen at a time. */
+@media (max-width:63.99rem){
+  .desk-page[data-screen=list] .desk-item-pane{display:none}
+  .desk-page[data-screen=item] .desk-list-pane,
+  .desk-page[data-screen=item] .desk-places,
+  .desk-page[data-screen=item] .desk-head{display:none}
+  .desk-history li{grid-template-columns:minmax(0,1fr);gap:0}
+}
+/* Clear of the site's tab bar on a phone. */
+@media (max-width:767.98px) and (min-height:500px){
+  .desk-savebar{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom))}
+}
+
+/* 64rem and wider: three columns, each list on its own scroll. */
+@media (min-width:64rem){
+  /* The desk alone may use a wider page than the site's 1120 px. */
+  body[data-page=desk] .site-main{max-width:min(1440px, 100%)}
+  .desk-cols{grid-template-columns:var(--desk-places) var(--desk-list) minmax(0,1fr);gap:0;align-items:start;border-top:1px solid var(--rule-soft)}
+  /* The plain sidebar (glist--plain's look, grouped-list.css). */
+  .desk-places{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));padding:var(--space-2) var(--space-3) 0 0}
+  .desk-places .glist__rows{background:none;border-radius:0;overflow:visible}
+  .desk-places .glist__row{border-radius:var(--radius);padding-inline:var(--space-3)}
+  .desk-places .glist__row::before{display:none}
+  .desk-list-pane{position:sticky;top:calc(var(--header-h, 58px) + var(--space-3));max-height:calc(100vh - var(--header-h, 58px) - var(--space-5));overflow-y:auto;overscroll-behavior:contain;padding:0 var(--space-3);border-left:1px solid var(--rule-soft);border-right:1px solid var(--rule-soft);scrollbar-width:thin}
+  .desk-item-pane{padding:var(--space-3) 0 0 var(--space-5)}
+  .desk-back{display:none}
+  .desk-placepick{display:none}
+  .desk-places__list{display:block}
+  .desk-write{width:100%}
+  .desk-places__bar{margin-bottom:var(--space-2)}
+  .desk-hbar{grid-template-columns:minmax(9rem,16rem) minmax(0,1fr) 3.5rem;grid-template-areas:"name track n";gap:var(--space-3)}
+  .desk-hbar__n{text-align:right}
+  .desk-stats{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft)}
+  .desk-planner{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft);max-width:60rem}
+  .desk-post-form{grid-template-columns:minmax(0,1fr)}
+}
+/* Partner keyboards (release 307): a row says what it is, and its two buttons wrap under it on a phone. */
+.desk-kb-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--rule)}
+.desk-kb-row__words{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+/* The partner keyboard's build (release K9): plain selects from the site's lists, two to a row where there is room. */
+.desk-kb-build{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--space-4);margin:0;padding:var(--space-4) 0 0;border:0;border-top:1px solid var(--rule);min-width:0}
+.desk-kb-build > legend{padding:0 var(--space-2) 0 0;font-weight:var(--fw-medium)}
+.desk-kb-build > .desk-hint{grid-column:1 / -1;margin:0}
+.desk-kb-build select:disabled{opacity:.55}
+/* Chat (plans/live-help.md, L2): the handle, the conversations, the open one. */
+.desk-chat{display:grid;gap:var(--space-4)}
+.desk-chat .desk-pane-title{margin-bottom:0}
+.desk-chat .desk-line{margin:0}
+.desk-chat__handle{display:grid;gap:var(--space-3);max-width:32rem}
+.desk-chat__row{display:flex;align-items:flex-start;gap:var(--space-3);width:100%;min-height:var(--tap-target);padding:var(--space-3) var(--space-2);border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
+.desk-chat__row:hover,.desk-chat__row.is-open{background:var(--bg-2)}
+.desk-chat__row.is-ended .desk-chat__first{color:var(--fg-2)}
+.desk-chat__first{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.desk-chat__ended{flex:none;color:var(--fg-2);font-size:var(--fs-200)}
+.desk-chat__dot{flex:none;width:.6rem;height:.6rem;margin-top:.5rem;border-radius:50%;background:var(--accent)}
+.desk-chat__dot[hidden]{display:none}
+.desk-chat__open{display:grid;gap:var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--rule)}
+.desk-chat__thread{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2);max-height:24rem;overflow-y:auto}
+.desk-chat__msg{display:flex}
+.desk-chat__msg--founder{justify-content:flex-end}
+.desk-chat__words{margin:0;max-width:85%;padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);overflow-wrap:anywhere;white-space:pre-wrap}
+.desk-chat__msg--founder .desk-chat__words{background:var(--accent);color:var(--bg-0)}
+.desk-chat__open textarea{width:100%;min-height:5rem;padding:.6rem .75rem;font:inherit;font-size:var(--fs-300);color:var(--fg-0);resize:vertical}
+.desk-chat__blocks{display:grid;gap:var(--space-2)}
+@media (prefers-reduced-motion:no-preference){.desk-chat__row{transition:background-color .15s}}

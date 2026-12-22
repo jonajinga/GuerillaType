@@ -1,0 +1,390 @@
+/* The breakpoints (plans/quiet.md, phase 2). A CSS custom property
+   cannot be read inside @media, and the build has no custom-media step
+   (a theme file and each page bundle are minified alone, and the dev
+   build is not minified at all), so the scale is kept by hand. A
+   responsive rule snaps to one of these stops:
+
+     360   bp-xs    the smallest phone
+     480   bp-sm    a large phone, upright
+     640   bp-md    a phone on its side, a very small tablet
+     768   bp-tab   a tablet, upright; the phone bar and the phone
+                    header end here
+     1024  bp-lg    a tablet on its side, a small laptop
+     1280  bp-xl    a wide desktop (--max-width and the type scale step)
+
+   How to write them, so no width is styled twice and none is missed:
+
+     from a stop up:    @media (min-width:768px)
+     below a stop:      @media (max-width:767.98px)
+
+   "Below" is the stop less .02 px, never the stop less 1 (a window can
+   be 767.5 px wide at a browser zoom) and never the stop itself (at
+   exactly 768 px both rules would hold). The four near-doubles were made
+   one on 13 November 2026: 479 and 480 became 479.98, 639 and 640 became
+   639.98, 767 and 768 became 767.98, 1023 and 1024 became 1023.98.
+
+   Still off the scale, each to be snapped when its page is rebuilt:
+   max-width 360 (which should be 359.98), 400, 520, 560, 600 and 899,
+   and min-width 720. No new rule may use them. Mobile-first; prefer
+   min-width on a layout of several columns.
+
+   A pointer, not a width, decides a touch size: @media (pointer:coarse)
+   for a taller row, @media (hover:hover) for a hover fill. */
+
+/* ── Visual identity ──────────────────────────────────────────────
+   Adopted from The Great Agnostic (thegreatagnostic.com) on
+   2026-10-01. Monochrome ink on near-neutral paper. No chromatic
+   accent: links underline, hover darkens to full black. EB Garamond
+   for prose and display, Inter for UI chrome, a monospace face only
+   on the typing surface and in code. Square corners everywhere;
+   borders, not fills, separate things; the page is one continuous
+   paper colour. Light is the default; dark mirrors it.
+
+   The token NAMES below are GuerillaType's originals (--bg-0..3,
+   --fg-0..3, --accent, --rule, --fs-200..800) because ~8,000 lines of
+   component CSS read them. Only the VALUES changed. The Great
+   Agnostic's own semantic names (--paper, --ink, --text, --border,
+   --focus, ...) are aliased underneath so new code can use either. */
+
+/* ── CLS-safe font fallbacks ─────────────────────────────────────
+   The fonts arrive after the first paint (base.njk adds their stylesheet
+   once the first frame is drawn). Until then text shows in one of these
+   local fonts, scaled so that its average character width matches the
+   web font's and given the web font's line metrics, so lines break in
+   the same places and nothing moves when the fonts swap in.
+
+   One face per platform's likely fallback, in the stacks below in that
+   order: a face whose local() font is missing is skipped. Georgia (Mac,
+   iOS, Windows), Times or Liberation Serif, Noto Serif (Android) and
+   DejaVu Serif (Linux) for EB Garamond; Segoe UI (Windows), Helvetica
+   Neue (Mac, iOS), Arial or Liberation Sans, Roboto (Android) and DejaVu
+   Sans (Linux) for Inter.
+
+   Computed on 31 October 2026 with next/font's method from Capsize's
+   published metrics (@capsizecss/metrics 4.4.0, MIT); the two DejaVu
+   faces from the fonts' own files, measured the same way.
+
+   Inter has a stand-in for each weight the site uses. With one regular
+   face, bold text was the browser's synthetic bold, about 3% narrower
+   than Inter Bold, and a bold phrase near the end of a line rewrapped
+   when Inter arrived: the your-texts and library pages moved by a line
+   on desktop (CLS 0.13 and 0.35). Medium uses the regular local font
+   scaled to Inter Medium; semibold and bold use the local bold. The
+   ratios were measured in Chromium against Inter, Liberation Sans
+   (Arial's widths) and DejaVu Sans; Segoe UI, Helvetica Neue and
+   Roboto are assumed to embolden as Arial does, which was not measured. The rough
+   pair these replace (Georgia at 100%) let a paragraph on the page for
+   your texts wrap to one more line than EB Garamond, and everything
+   below it jumped 30 px when the font arrived. */
+@font-face{font-family:"EB Garamond FB Georgia";src:local("Georgia");size-adjust:86.36%;ascent-override:116.60%;descent-override:34.51%;line-gap-override:0.00%}
+@font-face{font-family:"EB Garamond FB Times";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Times"),local("Liberation Serif");size-adjust:94.77%;ascent-override:106.26%;descent-override:31.44%;line-gap-override:0.00%}
+@font-face{font-family:"EB Garamond FB Noto";src:local("Noto Serif"),local("NotoSerif-Regular");size-adjust:80.04%;ascent-override:125.81%;descent-override:37.23%;line-gap-override:0.00%}
+@font-face{font-family:"EB Garamond FB DejaVu";src:local("DejaVu Serif"),local("DejaVuSerif");size-adjust:73.67%;ascent-override:136.68%;descent-override:40.45%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:100 450;src:local("Segoe UI"),local("SegoeUI");size-adjust:107.71%;ascent-override:89.94%;descent-override:22.39%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:500;src:local("Segoe UI"),local("SegoeUI");size-adjust:108.82%;ascent-override:89.02%;descent-override:22.17%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:600;src:local("Segoe UI Bold"),local("SegoeUI-Bold");size-adjust:102.90%;ascent-override:94.15%;descent-override:23.44%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:700 900;src:local("Segoe UI Bold"),local("SegoeUI-Bold");size-adjust:103.93%;ascent-override:93.21%;descent-override:23.21%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:100 450;src:local("Helvetica Neue"),local("HelveticaNeue");size-adjust:106.12%;ascent-override:91.29%;descent-override:22.73%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:500;src:local("Helvetica Neue"),local("HelveticaNeue");size-adjust:107.21%;ascent-override:90.36%;descent-override:22.50%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:600;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold");size-adjust:101.38%;ascent-override:95.56%;descent-override:23.79%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:700 900;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold");size-adjust:102.39%;ascent-override:94.61%;descent-override:23.56%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:100 450;src:local("Arial"),local("ArialMT"),local("Liberation Sans");size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:500;src:local("Arial"),local("ArialMT"),local("Liberation Sans");size-adjust:108.22%;ascent-override:89.51%;descent-override:22.29%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:600;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("LiberationSans-Bold");size-adjust:102.33%;ascent-override:94.67%;descent-override:23.57%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:700 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("LiberationSans-Bold");size-adjust:103.36%;ascent-override:93.73%;descent-override:23.34%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:100 450;src:local("Roboto"),local("Roboto-Regular");size-adjust:107.35%;ascent-override:90.24%;descent-override:22.47%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:500;src:local("Roboto"),local("Roboto-Regular");size-adjust:108.46%;ascent-override:89.32%;descent-override:22.24%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:600;src:local("Roboto Bold"),local("Roboto-Bold");size-adjust:102.55%;ascent-override:94.46%;descent-override:23.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:700 900;src:local("Roboto Bold"),local("Roboto-Bold");size-adjust:103.58%;ascent-override:93.53%;descent-override:23.29%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:100 450;src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:93.54%;ascent-override:103.57%;descent-override:25.79%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:500;src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:94.50%;ascent-override:102.51%;descent-override:25.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:600;src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold");size-adjust:84.76%;ascent-override:114.29%;descent-override:28.46%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:700 900;src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold");size-adjust:85.61%;ascent-override:113.16%;descent-override:28.17%;line-gap-override:0.00%}
+/* The typing text's fallbacks, scaled to JetBrains Mono's metrics
+   (advance .6em, ascent 1.02em, descent .3em) so nothing moves when
+   it arrives. A 398 px phone line holds 28 characters of JetBrains Mono
+   (396.8 px) but not of DejaVu Sans Mono (398.1 px), so with the plain
+   fallback a full line lost its last word for the 50 ms the cached font
+   took to load (check-onscreen-keyboard B, layout shift 0.02 to 0.05).
+   Menlo has DejaVu Sans Mono's metrics (both from Bitstream Vera);
+   Liberation Mono and Cousine have Courier New's. Advances from the
+   fonts' tables (1233, 1126 and 1229 of 2048), checked in Chromium. */
+@font-face{font-family:"JetBrains Mono FB DejaVu";src:local("DejaVu Sans Mono"),local("DejaVuSansMono"),local("Menlo"),local("Menlo-Regular");size-adjust:99.6594%;ascent-override:102.3486%;descent-override:30.1025%;line-gap-override:0.00%}
+@font-face{font-family:"JetBrains Mono FB Consolas";src:local("Consolas");size-adjust:109.1315%;ascent-override:93.4652%;descent-override:27.4898%;line-gap-override:0.00%}
+@font-face{font-family:"JetBrains Mono FB Courier";src:local("Liberation Mono"),local("LiberationMono"),local("Cousine"),local("Courier New"),local("CourierNewPSMT");size-adjust:99.9837%;ascent-override:102.0166%;descent-override:30.0049%;line-gap-override:0.00%}
+
+:root{
+  color-scheme: light;
+
+  --max-width: 1120px;
+  --content-width: 68ch;
+  --gutter: clamp(1rem, 2vw, 1.5rem);
+
+  /* ── Alignment (plans/design-system.md, "Alignment") ──
+     Every page is one column: --max-width wide at most, with --gutter
+     inside each side, so the column's edges are the content box of
+     .site-main. Everything starts on the column's left edge, and what
+     ends on the right ends on its right edge. A bar that spans the
+     window (the header, the footer) keeps its contents on the same
+     edges with --frame-pad, a percentage of the bar's own width. */
+  --frame-pad: max(var(--gutter), (100% - var(--max-width)) / 2 + var(--gutter));
+  /* The narrow column: a page that is one list, one form or one feed
+     (the library's lists, contact, search, announcements).
+     Its head and its hairline take the same width (layout.css). */
+  --col-list: 48rem;
+  /* The wide column of a book's page and an author's page (the Apple
+     way, plans/apple-sitewide.md, phase 1): a large cover beside the
+     title on a computer, the covers of an author's books in a row. */
+  --col-book: 64rem;
+  /* Boxed text: the box a book page, a poem or a quote is typed in,
+     and its inset (padding and border), where the text inside starts.
+     The lines that go with the box (the way back, the title, the
+     prompt, the caption) step in by the same inset, so they start
+     where the text starts (practice.css). Phones: below. */
+  --read-box: 780px;
+  --read-inset: calc(var(--space-7) + 1px);
+  /* A quiet control (a link or an icon button with no fill at rest)
+     lines up by its ink, not by its hit area: the hit area hangs
+     outside the edge. A Lucide chevron's stroke starts 9/24 of the
+     way into its 24-unit box. */
+  --ink-chevron: .375;
+
+  /* Paper / ink — LIGHT (default). Near-neutral newsprint, no cream.
+     Every text/background pair verified ≥4.5:1 (body) and ≥3:1 (UI). */
+  /* Black and white, flat (plans/app.md, decisions 3 and 4): white
+     paper, and surfaces told apart by a grey fill, not a border. */
+  --bg-0: #FFFFFF;       /* paper */
+  --bg-1: #F4F4F3;       /* panels and cards: a tint, not an outline */
+  --bg-2: #EBEBE9;       /* insets: code, kbd, key caps, buttons, toggle tracks */
+  --bg-3: #DEDEDB;       /* a deeper inset for pressed and hovered surfaces */
+  --fg-0: #111111;       /* ink, 18.9:1 on paper */
+  --fg-1: #333333;       /* soft ink, 12.6:1 */
+  /* Release 204 (the owner, November 28, 2026): the defaults are the
+     high-contrast look. Muted text is nearly the body color and the
+     hairlines show. */
+  --fg-2: #3A3A3F;       /* muted, 11:1 (AAA) */
+  --fg-3: #3A3A3F;       /* tertiary collapses onto muted: nothing renders fainter than AAA */
+  --rule: #5E5E63;       /* 6.3:1 on paper: a field's or control's boundary (WCAG 1.4.11) */
+  --rule-soft: #6B6B70;  /* dividers: a visible hairline */
+
+  /* Monochrome. The accent IS the ink. Hover goes to full black. */
+  --accent: #111111;
+  --accent-soft: #333333;
+  --accent-deep: #000000;
+  --secondary: #5A5A5A;
+  --secondary-soft: #333333;
+  /* Functional signals only. The typing surface must say "wrong key"
+     and the results card must say "personal best"; these are the one
+     place colour survives, and they stay muted. */
+  --good: #2E6B3F;
+  --bad: #B3261E;
+  --warn: #8A6A1F;
+  --focus: #1E6AE8;      /* blue focus ring, high contrast on monochrome UI */
+
+  --surface-0: var(--bg-0);
+  --surface-1: var(--bg-1);
+  --surface-2: var(--bg-2);
+  --on-surface: var(--fg-0);
+  --on-surface-mute: var(--fg-2);
+
+  /* The Great Agnostic's semantic names, aliased. */
+  --paper: var(--bg-0);
+  --paper-alt: var(--bg-1);
+  --surface: var(--bg-1);
+  --ink: var(--fg-0);
+  --ink-soft: var(--fg-1);
+  --ink-muted: var(--fg-2);
+  --bg: var(--bg-0);
+  --bg-alt: var(--bg-2);
+  --text: var(--fg-0);
+  --text-soft: var(--fg-1);
+  --text-muted: var(--fg-2);
+  --heading: var(--fg-0);
+  --link: var(--accent);
+  --link-hover: var(--accent-deep);
+  --border: var(--rule);
+  --border-soft: var(--rule-soft);
+
+  /* Typography. EB Garamond carries prose and display; Inter carries
+     the chrome. Mono is reserved for the typing surface and code. */
+  --font-serif: "EB Garamond GT", "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif;
+  /* Since 31 October 2026 (decision 5): the sans for the interface,
+     the body and the headings; the serif only where people read long
+     text (books, poems, parables), through --font-reading. */
+  --font-body: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-reading: var(--font-serif);
+  --font-sans: "Inter GT", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* The book face while typing (Settings > Reading > Font for books and
+     long texts: EB Garamond when typing; the owner's answer 9 of 14
+     November 2026): EB Garamond, but only where it can be there from the
+     first frame. A book page's lines are long and break where the words
+     fall, and no fallback, however well scaled, breaks a paragraph where
+     the real face does: when Inter swapped into the old reading box, a
+     word left a line's end and the rest of the paragraph moved (layout
+     shift 0.01 to 0.08). So the face never swaps. On a return visit, a
+     page the site's service worker controls, with the fonts already
+     fetched (base.njk sets data-fonts-cached), the text asks for "EB
+     Garamond GT Text", the regular face with font-display: optional
+     (written into global.css from fonts-site.css by eleventy.config.js):
+     used if it is ready before the text first draws, which a cached file
+     is, and otherwise never. On a first visit the text keeps the
+     size-matched fallback the whole time, and the page asks for no font
+     before it paints. */
+  --font-book: "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif;
+  --font-mono: "JetBrains Mono GT", "JetBrains Mono FB DejaVu", "JetBrains Mono FB Consolas", "JetBrains Mono FB Courier", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Typing surface font — selectable in settings via data-typing-font
+     on <html>. Defaults to JetBrains Mono. Each preset just rebinds
+     --font-typing. Surface CSS reads var(--font-typing). */
+  --font-typing: "JetBrains Mono GT", "JetBrains Mono FB DejaVu", "JetBrains Mono FB Consolas", "JetBrains Mono FB Courier", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Advance width of one character cell in the CURRENT typing font,
+     as a fraction of the em. Monospace fonts do not agree on this:
+     JetBrains Mono / Fira Code / IBM Plex Mono are .6em, Cascadia
+     Code is .586em (1200/2048 upm), Iosevka is a narrow .5em. The
+     block + underline carets are drawn as a character-cell-sized
+     rectangle, so they have to scale with the font or they sit a
+     visible fraction of a cell too wide. See typing-surface.css. */
+  --typing-advance: .6em;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Type scale — pure rem, no viewport units. Body is 18 px in the
+     serif; the smallest UI text is 14 px; "large text" (WCAG 1.4.3)
+     starts at 24 px. Display sizes step up by media query below. */
+  /* The floor (plans/quiet.md, standard 3): no text is drawn under
+     12 px. --fs-100 is the smallest size there is, for a chart's ticks,
+     a key cap's legend and a count beside a label; nothing may be set
+     smaller, in rem, px or em. --fs-150 is the small label between it
+     and the caption. */
+  /* Release 204 (the owner, November 28, 2026: "go with all Apple's
+     scale"): Apple's text styles. --fs-50 (caption 2, 11 px) is for a
+     chart's ticks, a legend and a count, never a sentence; nothing
+     that is read as a sentence is under 12 px (--fs-100). On iOS the
+     same sizes follow Text Size (pages/apple.css, for global.css's
+     budget). */
+  --fs-50: 0.6875rem;    /* 11 px — caption 2: ticks, legends, counts only */
+  --fs-100: 0.75rem;     /* 12 px — caption 1: the floor for any sentence */
+  --fs-150: 0.8125rem;   /* 13 px — footnote: small labels, a group's title */
+  --fs-200: 0.9375rem;   /* 15 px — subhead: captions, labels, fine print */
+  --fs-300: 1rem;        /* 16 px — callout: UI chrome */
+  --fs-400: 1.0625rem;   /* 17 px — body: reading text */
+  --fs-500: 1.25rem;     /* 20 px — title 3: lead, h4 */
+  --fs-600: 1.375rem;    /* 22 px — title 2: h3 */
+  --fs-700: 1.75rem;     /* 28 px — title 1: h2 */
+  --fs-800: 2.125rem;    /* 34 px — large title: h1 */
+  --fs-display: 2.875rem;/* 46 px — hero */
+  --fs-typing: clamp(1.4rem, 1.1rem + 1.4vw, 2.05rem);
+
+  /* Space */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+  --space-10: 4.5rem;
+  --space-12: 6.5rem;
+
+  /* Radius: one small radius (plans/minimal-ui.md, decision 29), 8 px
+     for buttons, fields, panels and cards, 6 px for small parts inside
+     them; switches and chips are pills. True circles (avatars,
+     swatches) use an explicit 50%. */
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* Borders + shadows — quiet */
+  --bw: 1px;
+  --shadow-1: 0 2px 8px rgba(20,15,10,.08);
+  --shadow-2: 0 8px 24px rgba(20,15,10,.10);
+  --shadow-paper: 0 1px 2px rgba(20,15,10,.06);
+
+  /* Motion (plans/motion.md): one spring for what opens, a short fade for
+     what closes. */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-elastic: cubic-bezier(.34, 1.56, .64, 1); /* pictures and games only */
+  --ease-exit: ease-out;
+  --ease-spring: cubic-bezier(.22, 1, .36, 1); /* the fallback where linear() is not known */
+  --t-fast: 150ms;   /* a state changing in place */
+  --t-enter: 350ms;  /* something arriving, on --ease-spring */
+  --t-exit: 130ms;   /* the same thing leaving: a plain fade */
+  --t-page: 180ms;   /* a page change (release to come) */
+  --move-near: 4px;
+  --move-far: 8px;
+
+  /* Targets (plans/quiet.md, standard 2): every control is at least
+     44 by 44 px, and a row on a touch screen is 48 px (--tap-row, used
+     under @media (pointer:coarse)). A link inside a sentence may be
+     24 px with clear space around it. */
+  --tap-target: 2.75rem;
+  --tap-row: 3rem;
+
+  /* The hairline between the rows of a grouped list: the theme's own
+     rule color, thinned. */
+  --sep: color-mix(in srgb, var(--rule) 30%, transparent);
+
+  /* Layers. One scale for everything stacked over the page; a z-index
+     that is not on it is local (0 to 3, inside one component, which
+     makes its own stacking context). A dialog or a sheet opened with
+     showModal() is in the browser's top layer, above all of these, and
+     needs none. Between two steps, write calc(var(--z-bar) - 1): the
+     step says what it sits just under or over. */
+  --z-below: -1;       /* the page's backdrop picture, behind everything */
+  --z-sticky: 5;       /* a bar that sticks under the header inside a page */
+  --z-sticky-top: 20;  /* the contents bar, over the page's other sticky bars */
+  --z-keyboard: 40;    /* the on-screen keyboard */
+  --z-bar: 45;         /* the phone's tab bar, and a game's fixed arena */
+  --z-header: 50;      /* the site header */
+  --z-cover: 55;       /* what covers the header: a game's arena while playing */
+  --z-popover: 60;     /* a menu or a panel that drops from a control */
+  --z-notice: 80;      /* a note pinned over the page: Resume, a swipe hint */
+  --z-toast: 90;       /* a toast, over every notice */
+  --z-skip: 100;       /* the skip link */
+}
+@supports (animation-timing-function:linear(0, 1)){
+  :root{--ease-spring:linear(0, 0.053, 0.176, 0.324, 0.474, 0.609, 0.723, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.012, 1.009, 1.007, 1.005, 1.004, 1.002, 1.001, 1.001, 1)}
+}
+
+/* Phones and tablets: the reading box's tighter inset. */
+@media (max-width:767.98px) {
+  :root { --read-inset: calc(var(--space-4) + 1px); }
+}
+
+/* Display sizes step up on wider screens by media query rather than
+   clamp()+vw, so any root font-size scaling stays proportional. */
+@media (min-width: 768px) {
+  :root {
+    --fs-700: 2rem;       /* 32 px */
+    --fs-800: 2.5rem;     /* 40 px */
+    --fs-display: 3.25rem;/* 52 px */
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --fs-700: 2.125rem;   /* 34 px */
+    --fs-800: 2.75rem;    /* 44 px */
+    --fs-display: 3.625rem;/* 58 px */
+  }
+}
+/* The book face while typing, on a return visit (--font-book). */
+:root[data-fonts-cached]{--font-book: "EB Garamond GT Text", "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif}
+
+/* Paper / ink -- DARK: generated at build from src/_data/themes.js and
+   spliced in right after this partial (see eleventy.config.js). Every
+   other theme is a file of its own, /assets/css/themes/<id>.css, loaded
+   only while it is in use. Light stays here as the :root default so a
+   page with no data-theme attribute still has every token. */
+[data-theme="light"]{ color-scheme: light; }
+
+/* ── Typing-font presets ─────────────────────────────────────────
+   Gone as of M7a. The font registry (assets/js/engine/typing-fonts.js)
+   holds every family with its measured advance width, and look.js
+   writes --font-typing and --typing-advance straight onto <html>
+   when a font is chosen, so there is nothing per family to keep in
+   step here. Iosevka is still self-hosted (fonts.css). */

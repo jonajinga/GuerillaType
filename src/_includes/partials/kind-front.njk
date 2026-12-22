@@ -1,0 +1,42 @@
+{#- The top of a kind's list in the Library, the Apple way
+    (plans/apple-sitewide.md, "Every page", family C; the board's
+    artboards C1 and C3), under the large title and the search: a shelf
+    of covers where the kind has pictures (partials/shelf.njk), or one
+    featured piece with Start typing and Read where it has none, then the
+    list's own heading. Both come from src/_data/kindFronts.js.
+
+    Set before the include:
+      kf = { key (the list's lc key), filters (the lc filter keys),
+             front (kindFronts[...]), all (the list's heading) }
+
+    While a search or a filter is on, the front steps aside and the list
+    is under the search, as on the Library's front: the script after it
+    decides before the page is drawn, and pages/kind-front.js keeps it so
+    as the list changes. -#}
+{%- set f = kf.front or {} %}
+<div class="kind-front{% if f.shelf %} kind-front--shelf{% elif f.feature %} kind-front--feature{% endif %}" id="kind-front">
+{%- if f.shelf %}
+{% import "partials/shelf.njk" as shelfUi %}
+{% call shelfUi.row("kind-shelf-" + f.shelf.id, f.shelf.name, f.shelf.all, { cls: "shelf--art" if f.shelf.art else "" }) %}
+  {%- for c in f.shelf.cards %}
+  {{ shelfUi.card(c) }}
+  {%- endfor %}
+{% endcall %}
+{%- elif f.feature %}
+{%- set ft = f.feature %}
+{% import "partials/apple.njk" as apple %}
+<section class="kind-feature" aria-labelledby="kind-feature-title">
+  <h2 class="kind-feature__title" id="kind-feature-title" data-calm-content><a href="{{ ft.href }}">{{ ft.title }}</a></h2>
+  <p class="kind-feature__by" data-calm-content>{{ ft.by }}</p>
+  {%- if ft.line %}
+  <p class="kind-feature__line" data-calm-content>{{ ft.line | reading }}</p>
+  {%- endif %}
+  {{ apple.pair({ label: "Start typing", href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
+</section>
+{%- endif %}
+{#- The list's heading is for a screen reader alone: the page's title and
+    its count already say it (the declutter, 9 December 2026). -#}
+<h2 class="kind-front__all visually-hidden" id="kind-all">{{ kf.all }}</h2>
+</div>
+<script>(function(f){try{var k=/[?&](q|sort{% for fl in kf.filters %}|{{ fl }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:{{ kf.key }}"))f.hidden=true}catch(e){}})(document.currentScript.previousElementSibling)</script>
+<script type="module" src="/assets/js/pages/kind-front.js?v={{ cssVersion }}"></script>

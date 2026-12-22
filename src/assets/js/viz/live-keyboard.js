@@ -1,0 +1,775 @@
+/* Live virtual keyboard. Renders an SVG of the active layout below the
+   typing surface and highlights the next-expected key in the accent
+   color. Below the keyboard, names the finger that should press it.
+
+   What it lights is a setting (Settings > Visual aids > What the
+   keyboard lights; plans/options.md, section 1): "next", the next key,
+   as it always did; "react", each key for a moment as it is pressed;
+   "static", nothing at all. Its size is a fraction of its full width,
+   in --kb-scale on the keyboard (live-aids.css).
+
+   Its shape, its labels and how many keys it draws are settings too
+   (the owner's request of 2 November 2026); viz/keyboard-geometry.js
+   says where every cap goes, from the same table layout emulation
+   types from. It shows on phones and tablets as well as computers,
+   scaled to the width of the screen.
+
+   THE FADING KEYBOARD, BLANK CAPS AND THE HIDDEN BOARD (release 312;
+   plans/keyboards.md, Teaching). Key labels may be "fading": each
+   letter keeps its legend until the person has learned the key (viz/
+   key-fade.js says which, read once when a run starts), and then its cap
+   is blank. A legend is shown at its usual contrast or not drawn, never
+   in a half tone. A key missed during the run gets its legend back for
+   the rest of it. "blank" has always drawn every cap without a legend.
+   Hide the keyboard while I type puts the whole keyboard out of sight
+   from the first key of a run, brings it back at a mistake, and puts it
+   away again at the first right key after two seconds with no mistake.
+   It fades, or is instant when motion is reduced or the keyboard is kept
+   still (live-aids.css), keeps its room so the text never moves, and
+   asks the flash guard before it shows.
+
+   A BUILD (release K3, "The workbench, free"; keyboards/build.js). The
+   keyboard is drawn from the active build: its form (the shape), where
+   a legend sits and whether Shift marks show (set when it is drawn),
+   how big a legend is, how a key feels as it goes down (a small press,
+   not a light), and which calm light it shows. setKeyboardBuild() puts
+   all of that on the keyboard's box at once; nothing but attributes and
+   custom properties change, so a keypress costs what it did. The press
+   is the only new per-key work: the keydown handler names the cap from a
+   table made when the keyboard was drawn and asks for one frame, and the
+   frame does the rest.
+
+   LIGHTS, ALL OF THEM (release K6; keyboards/lights.js). Ripple, Wave,
+   Breathing, Color cycle, Finger zones and Heat are a soft glow under and
+   around the caps, and the underglow an edge light behind the board. The
+   code that draws them loads only when a build uses one. CALM OR EFFECTS
+   (Settings, Keyboard): in Calm, while a run is going, a light that is not
+   calm rests on Steady, and comes back when the run ends; in Effects every
+   light plays. The workbench is never in a run, so it shows the light as
+   chosen. The keydown handler hands a key to the light and asks for a
+   frame, as it does for the press. */
+
+import { reducedMotion, onMotionChange } from "../util/motion.js";
+import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
+import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
+import { createFlashGuard } from "./flash-guard.js";
+import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
+
+const NS = "http://www.w3.org/2000/svg";
+
+let svg = null;
+let fingerEl = null;
+let currentLayout = "qwerty";
+let currentLook = { ...KB_LOOK_DEFAULTS };
+/* Where a legend sits on its cap, and whether a second, smaller mark
+   shows the Shift character (a build's choices; keyboards/build.js). */
+let legendAt = "center";
+let showShifted = false;
+/* The profile of the caps (release K5; keyboards/parts.js): "low" as they
+   have always been, "sculpted" (each row with a front wall of its own
+   height) or "round" (tall, with round tops). Only the drawing of a cap
+   changes: a wall under it, and the cap a little narrower. */
+let profile = "low";
+const WALL = { sculpted: [5, 4.4, 3.8, 3.2, 2.6, 2.6], round: [6, 6, 6, 6, 6, 6] };
+let mode = "next";
+let reactBound = false;
+let shiftBound = false;
+let shiftView = false;
+const MODES = ["next", "react", "static"];
+/* A mistake's marks last this long (release 304), and ask the flash
+   guard before they start (viz/flash-guard.js). */
+const MISS_MS = 400;
+const guard = createFlashGuard();
+/* The hidden board: "off" (the switch is off), "armed" (on, and the run
+   has not begun, so the keyboard shows), "hidden", and "shown" (a mistake
+   brought it back). A right key hears of it once, to see whether two
+   seconds have passed without a mistake; nothing else is read per key. */
+let veil = "off";
+let veilMissAt = 0;
+const CLEAN_MS = 2000;
+const BOARD = "__board";
+let fadeOn = false;
+const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
+
+/* WHAT IS LIT (release 304). A cap is lit while it carries a mark: the
+   next key, the key just pressed, a mistake's glow or its outline. Each
+   mark has a reason, and the flash guard (viz/flash-guard.js) hears of a
+   cap only when it goes from dark to lit and back, so two marks on one
+   cap are one flash, and a cap that would flash a fourth time in a
+   second is not lit: the key is held as it is. */
+const reasons = new WeakMap();   // cap -> the reasons it is lit
+const capId = (cap) => `${cap.dataset.key}|${cap.dataset.code || ""}|${cap.dataset.hand || ""}`;
+function litOn(cap, reason, cls) {
+  let set = reasons.get(cap);
+  if (!set) reasons.set(cap, (set = new Set()));
+  if (set.size === 0 && guard.start(capId(cap), performance.now()) === "refuse") return false;
+  set.add(reason);
+  cap.classList.add(cls);
+  return true;
+}
+function litOff(cap, reason, cls) {
+  cap.classList.remove(cls);
+  const set = reasons.get(cap);
+  if (set && set.delete(reason) && set.size === 0) guard.stop(capId(cap), performance.now());
+}
+
+/* How long a pressed key stays lit: 180 ms, and 120 for the Trail, which
+   then fades by a transition (live-aids.css). */
+let pressMs = 180;
+
+/* What the keyboard lights. Anything but "next" clears the next-key
+   mark and the finger line, which only make sense with it. */
+export function setKeyboardMode(m) {
+  mode = MODES.includes(m) ? m : "next";
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.dataset.mode = mode;
+  if (mode !== "next") {
+    if (svg) svg.querySelectorAll(".live-kb__key.is-next").forEach((k) => litOff(k, "next", "is-next"));
+    if (fingerEl) fingerEl.textContent = "";
+  }
+  if (mode === "react" && !reactBound) {
+    /* Capture phase, so a handler that stops the key cannot hide it. */
+    document.addEventListener("keydown", lightPressed, true);
+    reactBound = true;
+  }
+}
+
+/* The keyboard's width, from half to all of its full width. */
+export function setKeyboardSize(v) {
+  const n = Number(v);
+  const s = Number.isFinite(n) && n >= 0.5 && n < 1 ? Math.round(n * 100) / 100 : 1;
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  if (s === 1) host.style.removeProperty("--kb-scale");
+  else host.style.setProperty("--kb-scale", String(s));
+}
+
+/* Reduced motion on the keyboard (Settings > Keyboard > Reduce motion on
+   the keyboard; release 304). The page's own switch; a device that asks
+   for reduced motion gets the same through the stylesheet. With it a
+   mistake is a still mark and the next key does not pulse. */
+export function setKeyboardStill(on) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.toggleAttribute("data-still", !!on);
+  if (stillOn !== !!on) { stillOn = !!on; applyLights(); }
+}
+
+/* THE BUILD (release K3). `r` is keyboards/build.js resolveBuild(): the
+   light (a mode, a color and how much of it shows), the feel and the
+   depth of a press, and the size of a legend. The form, the legend's
+   place and the Shift marks are part of the drawing, so they come with
+   mountLiveKeyboard's look; the rest is put on the box here. */
+const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", ripple: "static", wave: "static", breathing: "static", cycle: "static", afterglow: "static", zones: "static", heat: "static", next: "next" };
+/* The build as last given, whether a run is going, Calm or Effects, the
+   site's switch for stillness, and the keys that run warm (Heat). */
+let buildR = null, runOn = false, calm = true, stillOn = false, heatMap = {};
+let reduceBound = false;
+const isStill = () => stillOn || reducedMotion();
+/* The light that shows now: in Calm, during a run, any light that is not
+   calm rests on Steady (plans/keyboards.md, Lights). */
+export const effectiveLight = (mode, running, isCalm) => (isCalm && running && !CALM_LIGHTS.includes(mode) ? "steady" : mode);
+
+export function setKeyboardBuild(r) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || !r) return;
+  const light = r.light;
+  buildR = r;
+  host.style.setProperty("--kb-light", LIGHT_CSS[light.color] || LIGHT_CSS.accent);
+  host.style.setProperty("--kb-glow", String(GLOW[light.brightness] || GLOW.medium));
+  host.dataset.legendSize = r.legend.size;
+  host.dataset.feel = r.feel;
+  const press = PRESS[r.feel] || PRESS.linear;
+  host.style.setProperty("--kb-travel", `${TRAVEL[r.depth] || TRAVEL.normal}px`);
+  host.style.setProperty("--kb-down", `${press.down}ms`);
+  host.style.setProperty("--kb-up", `${press.up}ms`);
+  host.style.setProperty("--kb-ease-down", press.easeDown);
+  host.style.setProperty("--kb-ease-up", press.easeUp);
+  applyLights();
+  if (!pressBound) {
+    /* Capture phase, like the lights, so a handler that stops the key
+       cannot hide it. */
+    document.addEventListener("keydown", pressDown, true);
+    document.addEventListener("keyup", pressUp, true);
+    window.addEventListener("blur", releaseAll);
+    pressBound = true;
+  }
+}
+
+/* Calm or Effects while a test runs (Settings, Keyboard), and the keys
+   that run warm for Heat, read once when a test starts. */
+export function setKeyboardEffects(effects) {
+  const next = !effects;
+  if (next === calm) return;
+  calm = next;
+  applyLights();
+}
+export function setKeyboardHeat(map) {
+  heatMap = map && typeof map === "object" ? map : {};
+  if (lights) lights.setHeat(heatMap);
+}
+
+/* Put the light that shows now on the box and, for the glow modes, hand it
+   to the glow code (keyboards/lights.js), loaded the first time it is
+   wanted. */
+let lights = null, lightsLoad = null, lightCfg = null, placedKeys = [], placedW = 1000;
+function applyLights() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || !buildR) return;
+  if (!reduceBound) { onMotionChange(applyLights); reduceBound = true; }
+  const r = buildR, set = r.light.mode, eff = effectiveLight(set, runOn, calm);
+  host.dataset.light = eff;
+  host.dataset.lightSet = set;
+  applyAlive();
+  pressMs = eff === "trail" ? 120 : 180;
+  setKeyboardMode(MODE_OF_LIGHT[eff] || "static");
+  const under = r.underglow || "";
+  const glow = GLOW_LIGHTS.includes(eff);
+  if (!glow && !under && !lights) { lightCfg = null; return; }
+  lightCfg = {
+    mode: glow ? eff : "off", color: r.light.color, color2: r.light.color2, brightness: r.light.brightness, speed: r.light.speed,
+    still: isStill(), under, underMode: !calm || !runOn ? (eff === "breathing" ? "breathing" : "steady") : "steady", heat: heatMap,
+  };
+  if (lights) lights.configure(lightCfg);
+  else if (!lightsLoad) {
+    lightsLoad = import("../keyboards/lights.js").then((m) => {
+      const h = document.getElementById("tt-live-keyboard");
+      if (!h || !svg) return;
+      lights = m.createLights({ host: h, svg });
+      lights.rebuild(placedKeys, placedW);
+      if (lightCfg) lights.configure(lightCfg);
+    }).catch(() => { lightsLoad = null; });
+  }
+}
+
+/* WHAT IS ALIVE (release K8; keyboards/alive.js). A Unique keyboard on the
+   desk of the person's quarters gives the keyboard one live element: lights
+   that follow the time of day, a carriage, or an edge light that beats with
+   the keys. The code that draws it loads the first time one is asked for. In
+   Calm, while a test is going, it holds one still frame, and with motion
+   reduced it holds one everywhere (the same rule as the lights). */
+let alive = null, aliveLoad = null, aliveKind = "";
+export function setKeyboardAlive(kind) {
+  aliveKind = typeof kind === "string" ? kind : "";
+  applyAlive();
+}
+function applyAlive() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  if (aliveKind) host.dataset.alive = aliveKind; else host.removeAttribute("data-alive");
+  if (!aliveKind && !alive) return;
+  const cfg = { kind: aliveKind, still: isStill(), rest: calm && runOn, under: !(buildR && buildR.underglow) };
+  if (alive) { alive.configure(cfg); return; }
+  if (aliveLoad) return;
+  aliveLoad = import("../keyboards/alive.js").then((m) => {
+    const h = document.getElementById("tt-live-keyboard");
+    if (!h || !svg) { aliveLoad = null; return; }
+    alive = m.createAlive({ host: h, svg });
+    alive.configure({ kind: aliveKind, still: isStill(), rest: calm && runOn, under: !(buildR && buildR.underglow) });
+  }).catch(() => { aliveLoad = null; });
+}
+
+/* THE PRESS. A key goes down while it is held and comes up when it is let
+   go (is-down; live-aids.css moves the cap, the legend and the bump by the
+   build's travel in the build's time, and not at all with reduced motion).
+   The handler finds the caps in a table made when the board was drawn and
+   asks for one frame; the class is put on in that frame. */
+let pressBound = false;
+let caps = new Map();          // event.code -> the caps that key presses
+let down = new Set();          // the caps held down now
+let toDown = [], toUp = [], pressFrame = 0;
+function pressDown(e) {
+  if (e.repeat || !svg || caps.size === 0) return;
+  const list = caps.get(e.code);
+  if (!list && !(alive && aliveKind === "carriage")) return;
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || host.hidden || notTheTests(e.target)) return;
+  /* A typewriter's carriage moves for a key the drawn board may not show (Backspace). */
+  if (!list) { alive.press(e.code); return; }
+  toDown.push(list);
+  if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
+  if (alive && aliveKind) alive.press(e.code);
+  if (lights && lightCfg && PRESS_LIGHTS.includes(lightCfg.mode)) lights.press(list);
+}
+function pressUp(e) {
+  const list = caps.get(e.code);
+  if (!list || !down.size) return;
+  toUp.push(list);
+  if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
+}
+function flushPress() {
+  pressFrame = 0;
+  const ups = toUp, downs = toDown;
+  toUp = []; toDown = [];
+  for (const list of ups) for (const cap of list) { cap.classList.remove("is-down"); down.delete(cap); }
+  for (const list of downs) for (const cap of list) { cap.classList.add("is-down"); down.add(cap); }
+}
+function releaseAll() {
+  for (const cap of down) cap.classList.remove("is-down");
+  down.clear(); toDown = []; toUp = [];
+}
+
+/* The keyboard on the person's desk, worn as colors (release 306, WQ7;
+   keyboards/skin.js): { id, vars } as the skin module keeps it, or null
+   for the plain keyboard. Only custom properties and one attribute on the
+   keyboard's box change, so no cap moves, nothing is drawn again, and the
+   marks, the bumps and the flash guard work as they did. */
+export function setKeyboardSkin(skin) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  for (const name of [...host.style]) if (name.startsWith("--kbs-")) host.style.removeProperty(name);
+  /* An artisan key rides with the skin (release K5), drawn on the cap and
+     not as colors. A skin of no colors (a profile or an artisan key on the
+     plain keyboard) sets no data-skin, so the plain colors stay. */
+  setKeyboardArtisan(skin && skin.artisan);
+  if (!skin || !skin.vars || !Object.keys(skin.vars).length) { host.removeAttribute("data-skin"); return; }
+  for (const [name, value] of Object.entries(skin.vars)) host.style.setProperty(name, value);
+  host.setAttribute("data-skin", skin.id);
+}
+
+/* The fading keyboard (release 312): the letters whose caps are blank,
+   from viz/key-fade.js, or null when the labels are not "fading". Only
+   the data-fade mark on each cap changes. */
+export function setKeyboardFade(blank) {
+  fadeOn = Array.isArray(blank);
+  if (!svg) return;
+  const gone = new Set(fadeOn ? blank : []);
+  svg.querySelectorAll(".live-kb__key--char").forEach((g) => {
+    const base = (g.dataset.base || "").toLowerCase();
+    if (gone.has(base)) g.setAttribute("data-fade", "blank");
+    else g.removeAttribute("data-fade");
+  });
+}
+
+/* The hidden board (release 312). Set when a test starts: the keyboard
+   shows until the first key. */
+export function setKeyboardHidden(on) {
+  runOn = false;
+  applyLights();
+  veil = on ? "armed" : "off";
+  veilMissAt = 0;
+  guard.stop(BOARD, performance.now());
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.removeAttribute("data-veil");
+}
+/* The first key of the run: out of sight. */
+export function beginKeyboardVeil() {
+  /* The run has begun: in Calm, a light that is not calm rests (in the
+     next frame, so the key itself pays nothing). */
+  if (!runOn) { runOn = true; if (buildR && effectiveLight(buildR.light.mode, true, calm) !== buildR.light.mode) requestAnimationFrame(applyLights); else if (aliveKind && calm) applyAlive(); }
+  if (veil === "armed") hideBoard();
+}
+/* The run is over: the keyboard shows again, as it is between runs. */
+export function endKeyboardVeil() {
+  if (runOn) { runOn = false; applyLights(); }
+  if (veil === "off") return;
+  veil = "armed";
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.removeAttribute("data-veil");
+}
+function hideBoard() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  veil = "hidden";
+  guard.stop(BOARD, performance.now());
+  host.setAttribute("data-veil", "hidden");
+}
+function showBoard() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  /* A fade from nothing is a flash: ask the guard, which holds the
+     board as it is if one more would be a fourth in a second. At the
+     most it is asked once every two seconds. */
+  if (guard.start(BOARD, performance.now()) === "refuse") return;
+  veil = "shown";
+  host.removeAttribute("data-veil");
+}
+
+/* A test that types from somewhere other than a field the page owns. */
+const notTheTests = (t) => t && t.id !== "tt-input" && !(t.dataset && t.dataset.kbTry !== undefined) && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""));
+
+/* React: the key just pressed, lit for a moment. By physical key
+   (event.code, which every cap carries as data-code), so it is the
+   cap under the finger, whatever the layout; the numpad, which has no
+   codes, and Enter go by the key's name. Keys typed into another field
+   (a search box, a dialog) are not the test's and light nothing. */
+function lightPressed(e) {
+  if (mode !== "react" || !svg) return;
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || host.hidden) return;
+  if (notTheTests(e.target)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  let keys = [];
+  if (e.code === "Space" || e.key === " ") keys = Array.from(svg.querySelectorAll('[data-key="_space"]'));
+  else if (e.key === "Enter") keys = Array.from(svg.querySelectorAll('[data-key="_enter"]'));
+  else if (e.key === "Backspace") keys = Array.from(svg.querySelectorAll('[data-key="_backspace"]'));
+  else if (e.key === "Shift") keys = Array.from(svg.querySelectorAll(e.code === "ShiftRight" ? '[data-key="_shift-r"]' : '[data-key="_shift-l"]'));
+  if (!keys.length && e.code) keys = Array.from(svg.querySelectorAll(`[data-code="${cssEscape(e.code)}"]`));
+  if (!keys.length && e.key && e.key.length === 1) keys = Array.from(svg.querySelectorAll(`[data-key="${cssEscape(e.key.toLowerCase())}"]`));
+  for (const key of keys) {
+    if (!key.classList.contains("is-pressed") && !litOn(key, "pressed", "is-pressed")) continue;
+    clearTimeout(key._pressTimer);
+    key._pressTimer = setTimeout(() => litOff(key, "pressed", "is-pressed"), pressMs);
+  }
+}
+
+/* THE SHOWCASE (release K7, the showcase). A key typed by a
+   recording on a public page, or in the workbench, goes down or comes up
+   as if a hand had pressed it: the same press, the same light, the same
+   guard. `ch` is the character, or "Backspace", "Enter" or " ". Nothing
+   here runs unless a page asks, and the typing page never does. */
+export function showKey(ch, isDown) {
+  if (!svg || typeof ch !== "string" || !ch) return;
+  const named = { Backspace: "Backspace", Enter: "Enter", "\n": "Enter", " ": "Space" };
+  const lay = getLayout(currentLayout);
+  let code = named[ch] || "", shifted = false;
+  if (!code) {
+    const cell = keyCellFor(ch, currentLayout);
+    code = (cell && cell.code) || "";
+    const k = code && lay && (lay.codes[code] || lay.extra[code]);
+    shifted = !!k && ch !== k.base && (ch === k.shift || (isLetter(ch) && ch !== ch.toLowerCase()));
+  }
+  if (!code) return;
+  const key = ch === "\n" ? "Enter" : ch;
+  const send = (e) => { if (isDown) { pressDown(e); lightPressed(e); } else pressUp(e); };
+  if (shifted) {
+    const first = svg.querySelector(`[data-code="${cssEscape(code)}"]`);
+    send({ key: "Shift", code: first && first.dataset.hand === "right" ? "ShiftLeft" : "ShiftRight", repeat: false, target: null });
+  }
+  send({ key, code, repeat: false, target: null });
+}
+
+/* "shift" labels: the caps show the Shift layer while Shift is held,
+   and a letter's capital while Caps Lock is on. */
+function watchShift(e) {
+  if (!svg || currentLook.labels !== "shift") return;
+  if (notTheTests(e.target)) return;
+  const shift = !!e.shiftKey;
+  const caps = !!(e.getModifierState && e.getModifierState("CapsLock"));
+  paintLabels(shift, caps);
+}
+function paintLabels(shift, caps) {
+  if (!svg) return;
+  const key = `${shift ? 1 : 0}${caps ? 1 : 0}`;
+  if (key === shiftView) return;
+  shiftView = key;
+  svg.querySelectorAll(".live-kb__key--char").forEach((g) => {
+    const t = g.querySelector(".live-kb__lbl");
+    if (!t) return;
+    const base = g.dataset.base || "", sh = g.dataset.shift || base;
+    t.textContent = shift || (caps && isLetter(base)) ? sh : base;
+  });
+}
+
+export function mountLiveKeyboard(layoutName = "qwerty", look) {
+  svg = document.getElementById("tt-live-keyboard-svg");
+  fingerEl = document.getElementById("tt-live-keyboard-finger");
+  if (!svg) return;
+  currentLayout = layoutName;
+  currentLook = keyboardLook({ keyboardShape: look && look.shape, keyboardLabels: look && look.labels, keyboardKeys: look && look.keys });
+  legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
+  showShifted = !!(look && look.shifted);
+  profile = look && (look.profile === "sculpted" || look.profile === "round") ? look.profile : "low";
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) {
+    host.dataset.profile = profile;
+    host.dataset.shape = currentLook.shape;
+    host.dataset.labels = currentLook.labels;
+    host.dataset.keys = currentLook.keys;
+  }
+  buildSvg(layoutName);
+  if (currentLook.labels === "shift" && !shiftBound) {
+    document.addEventListener("keydown", watchShift, true);
+    document.addEventListener("keyup", watchShift, true);
+    window.addEventListener("blur", () => paintLabels(false, false));
+    shiftBound = true;
+  }
+}
+
+export function showLiveKeyboard(visible) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.hidden = !visible;
+  if (visible) setTimeout(warmBoldLegends, 0);
+}
+
+/* A marked key's legend is bold (live-aids.css: is-next, is-pressed,
+   is-missed), and the bold of its face loads the first time a key is
+   marked. With React the first mark is a key typed, so the face loaded
+   in the middle of a run and that key took four milliseconds and more
+   (release 460). Asked for once the keyboard shows, before any key. */
+const warmedFaces = new Set();
+function warmBoldLegends() {
+  if (!svg || !document.fonts || typeof document.fonts.load !== "function") return;
+  for (const el of [svg.querySelector(".live-kb__lbl:not(.live-kb__lbl--mod)"), svg.querySelector(".live-kb__lbl--mod")]) {
+    if (!el) continue;
+    let fam = "";
+    try { fam = getComputedStyle(el).fontFamily; } catch {}
+    if (!fam || warmedFaces.has(fam)) continue;
+    warmedFaces.add(fam);
+    document.fonts.load(`700 16px ${fam}`, el.textContent || "a").catch(() => {});
+  }
+}
+
+/* The caps that type a character. Space and Enter have no printable
+   glyph, so their caps carry token ids instead of the raw character.
+   Found by physical key first. That lights the right cap for a shifted
+   character ("!" is the 1 key), for a capital whose lower case is not a
+   simple toLowerCase() (Turkish dotted capital I), and for an accented
+   letter the layout only reaches through its base letter. The data-key
+   lookup stays as the fallback and for the token caps (a split board
+   has a space bar for each thumb). */
+function capsFor(ch) {
+  const target = ch === " " ? "_space" : ch === "\n" ? "_enter" : ch.toLowerCase();
+  const cell = (ch === " " || ch === "\n") ? null : keyCellFor(ch, currentLayout);
+  let keys = cell && cell.code ? Array.from(svg.querySelectorAll(`[data-code="${cell.code}"]`)) : [];
+  if (!keys.length) keys = Array.from(svg.querySelectorAll(`[data-key="${cssEscape(target)}"]`));
+  return { keys, cell };
+}
+
+/* highlightChar(ch) — show the next expected key. Pass null to clear. */
+export function highlightChar(ch) {
+  /* A right key, two seconds after the last mistake: the board goes
+     back out of sight. */
+  if (veil === "shown" && performance.now() - veilMissAt >= CLEAN_MS) hideBoard();
+  if (!svg || mode !== "next") return;
+  /* The caps that should be lit, so that a cap that stays lit is left
+     as it is (a repeated letter does not flash), and the rest change. */
+  const want = new Set();
+  let cell = null;
+  if (ch) {
+    const found = capsFor(ch);
+    cell = found.cell;
+    for (const k of found.keys) want.add(k);
+    /* A character on the Shift layer lights the Shift key of the other
+       hand too, where Shift is drawn. */
+    if (cell && cell.code && found.keys.length) {
+      const lay = getLayout(currentLayout);
+      const k = lay && (lay.codes[cell.code] || lay.extra[cell.code]);
+      const shifted = k && ch !== k.base && (ch === k.shift || (isLetter(ch) && ch !== ch.toLowerCase()));
+      if (shifted) {
+        const shiftKey = svg.querySelector(found.keys[0].dataset.hand === "right" ? '[data-key="_shift-l"]' : '[data-key="_shift-r"]');
+        if (shiftKey) want.add(shiftKey);
+      }
+    }
+  }
+  svg.querySelectorAll(".live-kb__key.is-next").forEach((k) => { if (!want.has(k)) litOff(k, "next", "is-next"); });
+  for (const k of want) if (!k.classList.contains("is-next")) litOn(k, "next", "is-next");
+  if (!ch) {
+    if (fingerEl) fingerEl.textContent = "";
+    return;
+  }
+  if (fingerEl) {
+    const f = fingerForKey(ch, currentLayout);
+    fingerEl.textContent = f
+      ? `Use ${bucketLabel(f)} for ${ch === " " ? "space" : `“${ch}”`}`
+      : "";
+  }
+}
+
+/* MISTAKES ON THE KEYS (release 304). A wrong key shows where it went:
+   the key that should have been pressed glows warm (is-missed), the key
+   that was pressed is outlined (is-wrong) and shakes a little (is-shaking),
+   for 400 ms. By character, through the same lookup as the next key, so
+   the caps are the right ones on every layout. The typing engine calls
+   this from inside the key handler, so it does nothing there but ask for
+   a frame; the marks are put on in that frame. Each cap asks the flash
+   guard first (viz/flash-guard.js): a cap that would flash a fourth time
+   in a second is held as it is. Nothing is drawn in the "static" mode,
+   which lights nothing. With reduced motion (the device's, or the switch
+   in Settings) the same marks show and nothing moves (live-aids.css). */
+export function markMistake(pressed, expected) {
+  if (!svg || (mode === "static" && !fadeOn && veil === "off")) return;
+  requestAnimationFrame(() => {
+    /* The hidden board comes back, and a blank cap that was meant gets
+       its legend back for the rest of the run (release 312). */
+    if (veil !== "off") { veilMissAt = performance.now(); if (veil === "hidden") showBoard(); }
+    if (fadeOn && typeof expected === "string" && expected) {
+      for (const cap of capsFor(expected).keys) cap.removeAttribute("data-fade");
+    }
+    if (mode !== "static") showMistake(pressed, expected);
+  });
+}
+function showMistake(pressed, expected) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!svg || !host || host.hidden) return;
+  const want = typeof expected === "string" && expected ? capsFor(expected).keys : [];
+  const hit = typeof pressed === "string" && pressed && pressed !== expected ? capsFor(pressed).keys : [];
+  const mark = (cap, reason, cls, shake) => {
+    const fresh = !cap.classList.contains(cls);
+    if (fresh && !litOn(cap, reason, cls)) return;
+    if (fresh && shake) cap.classList.add("is-shaking");
+    clearTimeout(cap[`_${reason}Timer`]);
+    cap[`_${reason}Timer`] = setTimeout(() => { litOff(cap, reason, cls); cap.classList.remove("is-shaking"); }, MISS_MS);
+  };
+  for (const cap of want) mark(cap, "missed", "is-missed", !hit.length);
+  for (const cap of hit) mark(cap, "wrong", "is-wrong", true);
+}
+
+/* The label a cap prints, for the label style. */
+function capLabel(cap) {
+  if (cap.kind !== "char") return cap.label || "";
+  const style = currentLook.labels;
+  if (style === "blank") return "";
+  if (style === "upper" && isLetter(cap.base)) return cap.shift || cap.base;
+  return cap.base;
+}
+
+function buildSvg(layoutName) {
+  if (!svg) return;
+  svg.innerHTML = "";
+  guard.reset();
+  shiftView = false;
+  caps = new Map(); down = new Set(); toDown = []; toUp = [];
+  placedKeys = []; placedW = 1000;
+  svg.classList.toggle("live-kb__svg--numpad", layoutName === "numpad");
+  if (layoutName === "numpad") {
+    if (lights) lights.rebuild([], 1);
+    return buildNumpad();
+  }
+  const id = getLayout(layoutName) ? layoutName : "qwerty";
+  const { caps: drawn } = keyboardCaps(id, currentLook);
+  svg.setAttribute("viewBox", viewBoxFor(id, currentLook));
+  placedW = Number(String(viewBoxFor(id, currentLook)).split(/\s+/)[2]) || 1000;
+  /* The keys where the index fingers rest carry a small ridge, as on a
+     hardware keyboard (keyboard-geometry.js, homeBumps). */
+  const bumps = new Set(homeBumps(id));
+
+  for (const cap of drawn) {
+    const x = cap.x * PITCH_X;
+    const space = cap.kind === "space";
+    /* The space bar sits a little lower and shorter, as it always has. */
+    const y = cap.y * PITCH_Y + (space ? 6 : 0);
+    const w = cap.w * PITCH_X - GAP;
+    const h = space ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
+    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}`, "data-key": cap.id, "data-finger": cap.finger || "", "data-hand": cap.right ? "right" : "left" };
+    if (cap.code && cap.kind === "char") {
+      attrs["data-code"] = cap.code;
+      attrs["data-base"] = cap.base;
+      attrs["data-shift"] = cap.shift;
+    }
+    /* Alice turns each half inward (keyboard-geometry.js). */
+    if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
+    const g = el("g", attrs);
+    /* A sculpted or round cap stands on a wall: the cap is drawn a little
+       narrower and shorter, the wall under it, and its legend moves up to
+       stay in the middle of the top. The tall Enter keeps its shape. */
+    const wall = profile !== "low" && !cap.notch ? WALL[profile][Math.min(5, Math.max(0, Math.round(cap.y)))] : 0;
+    const side = wall ? (profile === "round" ? 5 : 2) : 0;
+    if (wall) g.appendChild(el("rect", { x, y, width: w, height: h, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__wall" }));
+    if (cap.notch) {
+      /* The tall ISO Enter: full width in the top row, narrower below. */
+      const nx = x + cap.notch * PITCH_X;
+      g.appendChild(el("path", { d: `M${x} ${y}H${x + w}V${y + h}H${nx}V${y + CELL_H}H${x}Z`, class: "live-kb__cap" }));
+    } else {
+      g.appendChild(wall
+        ? el("rect", { x: x + side, y, width: w - 2 * side, height: h - wall, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__cap" })
+        : el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
+    }
+    if (cap.code && bumps.has(cap.code)) {
+      g.setAttribute("data-home", "true");
+      g.appendChild(bump(x + w / 2, y));
+    }
+    const label = capLabel(cap);
+    if (label || cap.kind === "char") {
+      /* Where the legend sits: the middle, the top left corner, or the
+         front edge (a build's choice). A modifier's name keeps the
+         middle: it is a word. */
+      const here = cap.kind === "char" ? legendAt : "center";
+      const up = wall / 2;
+      const t = el("text", here === "top-left"
+        ? { x: x + 9 + side, y: y + 20 - up, "text-anchor": "start", class: "live-kb__lbl" }
+        : here === "front"
+          ? { x: x + w / 2, y: y + h - 14 - wall, "text-anchor": "middle", class: "live-kb__lbl" }
+          : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
+      t.textContent = label;
+      g.appendChild(t);
+    }
+    /* The Shift mark, small, in the other corner: only where it is a
+       different character that is not a capital. */
+    if (showShifted && cap.kind === "char" && cap.shift && cap.shift !== cap.base && !isLetter(cap.base) && currentLook.labels !== "blank") {
+      const m = el("text", { x: x + w - 8, y: y + 15, "text-anchor": "end", class: "live-kb__shifted" });
+      m.textContent = cap.shift;
+      g.appendChild(m);
+    }
+    placedKeys.push({ g, x, y, w, h, transform: attrs.transform || "", finger: cap.finger || "", ch: cap.kind === "char" && cap.base ? String(cap.base).toLowerCase() : "", id: capId(g) });
+    const codes = cap.code && cap.kind === "char" ? [cap.code] : cap.kind === "space" ? ["Space"] : cap.id === "_enter" ? ["Enter", "NumpadEnter"] : cap.id === "_backspace" ? ["Backspace"] : cap.id === "_shift-l" ? ["ShiftLeft"] : cap.id === "_shift-r" ? ["ShiftRight"] : [];
+    for (const c of codes) {
+      if (!caps.has(c)) caps.set(c, []);
+      caps.get(c).push(g);
+    }
+    svg.appendChild(g);
+  }
+  paintArtisan();
+  if (lights) lights.rebuild(placedKeys, placedW);
+  if (alive) alive.rebuild();
+}
+
+/* THE ARTISAN KEY (release K5; keyboards/parts.js). One key drawn from the
+   site's set takes the place of the legend on the Backquote key, the key in
+   Escape's place on this board. The art loads once, when a build wears one;
+   a board drawn again (another layout) gets it again. */
+let artisanShape = "", artisanMod = null;
+export function setKeyboardArtisan(shape) {
+  artisanShape = typeof shape === "string" ? shape : "";
+  if (!artisanShape || artisanMod) { paintArtisan(); return; }
+  import("../keyboards/art/qwerty.js").then((m) => { artisanMod = m; paintArtisan(); }).catch(() => {});
+}
+function paintArtisan() {
+  if (!svg) return;
+  svg.querySelectorAll(".live-kb__artisan").forEach((n) => n.remove());
+  svg.querySelectorAll(".live-kb__key[data-artisan]").forEach((n) => n.removeAttribute("data-artisan"));
+  if (!artisanShape || !artisanMod) return;
+  const key = svg.querySelector('[data-code="Backquote"]');
+  const cap = key && key.querySelector(".live-kb__cap");
+  if (!cap || cap.tagName.toLowerCase() !== "rect") return;
+  const x = +cap.getAttribute("x"), y = +cap.getAttribute("y"), w = +cap.getAttribute("width"), h = +cap.getAttribute("height");
+  const g = el("g", { class: "live-kb__artisan", "aria-hidden": "true" });
+  g.innerHTML = artisanMod.artisan(artisanShape, { x: x + w * 0.16, y: y + h * 0.1, w: w * 0.68, h: h * 0.7 }, { ink: "currentColor", paper: "var(--bg-2)" });
+  key.setAttribute("data-artisan", artisanShape);
+  key.appendChild(g);
+}
+
+/* The 10-key pad, drawn from the NUMPAD_KEYS geometry table so the
+   caps, the char inventory and the finger map all come from one source.
+   Every cap gets data-finger so the highlight styling can key off the
+   finger the same way the main-board keyboard does. There is no
+   spacebar on a numpad, so none is drawn. */
+function buildNumpad() {
+  const bumps = new Set(homeBumps("numpad"));
+  const cellW = 60, cellH = 52, gap = 6, pad = 12;
+  svg.setAttribute("viewBox", viewBoxFor("numpad"));
+
+  for (const k of NUMPAD_KEYS) {
+    const w = (k.w || 1) * (cellW + gap) - gap;
+    const h = (k.h || 1) * (cellH + gap) - gap;
+    const x = pad + k.col * (cellW + gap);
+    const y = pad + k.row * (cellH + gap);
+    const finger = fingerForKey(k.ch, "numpad");
+    const id = k.ch === "\n" ? "_enter" : k.ch;
+    const g = el("g", { class: "live-kb__key", "data-key": id, "data-finger": finger || "" });
+    g.appendChild(el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
+    const t = el("text", { x: x + w / 2, y: y + h / 2 + 7, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--big" });
+    t.textContent = k.label || k.ch;
+    g.appendChild(t);
+    if (bumps.has(k.ch)) {
+      g.setAttribute("data-home", "true");
+      g.appendChild(bump(x + w / 2, y));
+    }
+    svg.appendChild(g);
+  }
+}
+
+/* The home row ridge: a short bar near the top edge of the cap, above
+   the letter, where no letter's top or tail reaches it at any size. */
+function bump(cx, top) {
+  return el("rect", { x: cx - 8, y: top + 6, width: 16, height: 4, rx: 2, ry: 2, class: "live-kb__bump" });
+}
+
+function el(tag, attrs = {}) {
+  const e = document.createElementNS(NS, tag);
+  for (const k of Object.keys(attrs)) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+function cssEscape(s) {
+  return String(s).replace(/(["\\])/g, "\\$1");
+}

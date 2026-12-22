@@ -1,0 +1,75 @@
+---
+layout: layouts/base.njk
+title: "Rating"
+description: "Your rating for the season, the sum of your best 250 runs weighted by place, and the ratings of those who chose to show theirs."
+pageSlug: rating
+---
+{#
+  The rating (release 37; plans/boards.md, Q6 to Q10; rebuilt in release
+  574, plans/rating-and-competition.md, P1): Compete's Rating row opens
+  this page. Built only with accounts (rating.11tydata.js),
+  and painted by assets/js/pages/rating-boot.js from the account
+  service (GET /rating/me, GET /rating).
+
+  Signed in, the first group is your own rating, place and runs, seen by
+  you alone. The season's list holds only people who have Show my
+  rating on, on Your public page (Q10); it starts on since 23 November
+  2026. The rules are in the guide, behind
+  the information button.
+#}
+<div class="rating" data-rating>
+  <header class="page-title ap-title cp-title">
+    <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
+    <h1 class="page-title__heading" id="rating-title">Rating</h1>
+    <div class="page-title__actions">
+      <a class="info-btn" href="/guide/rating/" aria-label="How the rating works">{% inlineSvg "info" %}</a>
+    </div>
+  </header>
+  <div class="glist">
+    {#- The Apple way (family E): your rating first and large, your place
+        under it, the rest as rows. -#}
+    <div class="glist__group" id="rating-mine" hidden>
+      <section class="cp-hero rating-hero" aria-labelledby="rating-mine-h">
+        <h2 class="cp-hero__label" id="rating-mine-h">Your rating this season</h2>
+        <p class="cp-hero__big" id="rating-points"></p>
+        <p class="cp-hero__line" id="rating-place" hidden></p>
+      </section>
+      <ul class="glist__rows" id="rating-rows" aria-label="More about your rating">
+        <li><div class="glist__row"><span class="glist__label">Runs that count</span><span class="glist__value" id="rating-runs"></span></div></li>
+        <li>
+          <a class="glist__row" href="/you/page/">
+            <span class="glist__label">Show my rating</span>
+            <span class="glist__value" id="rating-shown"></span>
+            <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+          </a>
+        </li>
+      </ul>
+      {#- Your best runs (P3): every one is rated and was replayed by the
+          server, so Verified is said once, here, and each row's spoken
+          label adds ", verified". -#}
+      <div id="rating-best" hidden>
+        <h2 class="glist__title" id="rating-best-h">Your best runs</h2>
+        <ol class="glist__rows" id="rating-best-list" aria-labelledby="rating-best-h"></ol>
+      </div>
+      <p class="glist__footnote" id="rating-private">Only you see your rating while Show my rating is off.</p>
+    </div>
+
+    <div class="glist__group" id="rating-board">
+      {#- Release 580: This season and Last season, shown once a season
+          has closed (GET /rating answers previous). -#}
+      <div class="seg seg--full" id="rating-season" role="group" aria-label="Season" hidden>
+        <button type="button" class="seg__opt" data-season="now" aria-pressed="true">This season</button>
+        <button type="button" class="seg__opt" data-season="last" aria-pressed="false">Last season</button>
+      </div>
+      <h2 class="glist__title" id="rating-board-h">This season</h2>
+      <div class="lb-findname" id="rating-find"></div>
+      <ol class="glist__rows" id="rating-entries" aria-labelledby="rating-board-h"></ol>
+      <p class="glist__footnote" id="rating-status" role="status">Loading the season.</p>
+      <p class="glist__footnote">Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.</p>
+    </div>
+
+    <p class="glist__footnote" id="rating-signed-out" hidden><a href="/you/account/">Sign in</a> for a rating.</p>
+  </div>
+</div>
+
+<script type="module" src="/assets/js/pages/rating-boot.js?v={{ cssVersion }}"></script>
