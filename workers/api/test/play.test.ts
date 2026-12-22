@@ -290,7 +290,8 @@ describe("a Boss raid", () => {
     expect([f.A.last("st").s.over, f.A.last("room").state, f.A.last("room").seats[0].ready]).toEqual(["lost", "finished", false]);
     await f.A.say({ t: "start" });
     expect([f.A.last("room").round, f.A.last("room").state]).toEqual([2, "play"]);
-    await until(f.code, now() + 300_000);
+    /* One seat the game plays may carry it for minutes. */
+    for (let i = 0; i < 40 && f.A.last("room").state === "play"; i++) await until(f.code, now() + 30_000);
     expect(f.A.last("room").state).toBe("finished");
     await until(f.code, now() + CLEAR_AFTER_MS + 1000);
     expect([f.A.last("err").code, (await call("GET", `/play/room/${f.code}`)).status]).toEqual(["closed", 404]);
