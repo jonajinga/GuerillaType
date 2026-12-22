@@ -3,6 +3,7 @@
    the chosen style's are drawn at every size when it is built.
    node art/icons/extra.mjs  (writes extra.json) */
 import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { STYLES, Icon, capA } from "./draw.mjs";
 import { rect, circ, poly, round, star, bar, line, union, both, less, rim, grow } from "./kit.mjs";
 const W = (t) => (t.A ? 2.25 : t.C ? 1.75 : 1.6);
@@ -52,6 +53,8 @@ export const EXTRA = {
   down: (t) => t.ink(t.A ? poly([[3, 6], [12, 13.6], [21, 6], [21, 11.2], [12, 18.8], [3, 11.2]]) : t.B ? line("M4,8.5L12,16.5L20,8.5", 2.4, "butt", "round") : poly([[4.3, 7.4], [3.1, 8.6], [12, 18.3], [21.6, 9.4], [18.8, 6.6], [12, 14.4]])),
 };
 function t0(x, y, w, h) { return rect(x, y, w, h, 1); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const out = {};
 for (const st of STYLES) { out[st] = {}; for (const [id, f] of Object.entries(EXTRA)) { const t = new Icon(st, 24, false); f(t); out[st][id] = t.out(); } }
 writeFileSync(new URL("./extra.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
+}

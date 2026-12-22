@@ -105,3 +105,5 @@ export class Pen {
     return d;
   }
 }
+/* The same shape at another size, about a point: for a drawing cut out of a filled page. */
+export function resize(d, k, cx, cy, dx = 0, dy = 0) { const p = new CK.PathBuilder().addPath(toPath(d), [k, 0, cx - k * cx + dx, 0, k, cy - k * cy + dy, 0, 0, 1]).detach(); p.setFillType(CK.FillType.EvenOdd); return p; }

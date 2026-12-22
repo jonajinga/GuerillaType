@@ -4,13 +4,23 @@ Icons should do one job: let a person recognize a control or a state faster than
 
 ## Icons of our own, and the bottom bar as keys (December 22, 2026)
 
-The October plan below still stands until the owner chooses. If they choose a family of our own, it replaces that plan's decision 1, which said Lucide only and no drawing of our own. The October plan's table of meanings, its rule that an icon is never the only cue, and its app icons all stay.
+The October plan below still stands, but for one thing: the family of our own replaces that plan's decision 1, which said Lucide only and no drawing of our own. The October plan's table of meanings, its rule that an icon is never the only cue, and its app icons all stay.
 
-Boards drawn on December 22, 2026. Nothing here is built. The owner has not chosen yet.
+Boards drawn on December 22, 2026. Nothing here is built. The owner chose the Keycap style and bar 1 on the same day.
 
 The owner, December 22, 2026: "I'm wondering about replacing all icons with custom icons we build here just like we've done for our ribbons medals service xp rank icons etc. I feel this would look much better and allow for truly unique icons throughout the site and ensure each matches the links better". Then: "Yes forget my rule and show me design boards. I also wonder if a cool idea would be to shape the bottom mobile navbar buttons to be more key shaped?"
 
-The rule set aside for the boards is "Icons are Lucide only". It stands on the site until the owner chooses.
+The rule set aside for the boards is "Icons are Lucide only". It stands on the site until the first release of this plan changes it.
+
+### The whole family (third round)
+
+The owner, December 22, 2026, on the twelve, the bar of keys, and the four additions: "I approve everything and you can work on the res of the icons as well".
+
+- 241 icons: 163 places, which cover all 171 addresses in the inventory, and 78 signs. `art/icons/places.mjs` and `signs.mjs` draw them, and `family.mjs` writes `family.json`, which is the table of meanings: each icon's name, idea, addresses, search words, and drawings.
+- Two addresses share an icon only when they lead to one subject, as Proverbs to read and Proverbs to type do. Missions and Today's mission are one address and keep a drawing each, as the owner agreed.
+- `check-family.mjs` measures all of them. Its limits are looser than the twelve masters' and are written in `STANDARD.md`.
+- `family-screens.mjs` puts them into the built pages by address, and `family-board.mjs` writes the page the owner reviews them on.
+- Waiting on the owner: any of the 241 to redraw. Then the releases begin, in the order below.
 
 ### The twelve masters (second round)
 
@@ -21,7 +31,7 @@ The owner, December 22, 2026, on seven steps to make the family world class: "I 
 - `art/icons/STANDARD.md` is the draft standard, and `check-masters.mjs` measures the drawings against it.
 - Recommended for the first release: the filled form for someone who asks for more contrast, icons that step up a size with larger text, one table of meanings that the build checks, and a record of changes with aliases for names that go.
 - Recommended for later: large drawings of the same family for empty pages, and the installed app's shortcuts.
-- Waiting on the owner: a yes, another version, or a no for each of the twelve; the bar of keys; and the four parts above.
+- Approved by the owner on December 22, 2026: the twelve, the bar of keys with the lit key, and the four parts above.
 
 ### The recommendation
 
