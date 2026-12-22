@@ -1078,7 +1078,7 @@ if (B && built) {
           await o.p.click('#cache-part [data-part="keyboards"]');
           const sheetOf = async (id) => { await o.p.click(`[data-keyboard="${id}"]`); await o.p.waitForSelector("#item-sheet[open]"); const r = await look(`[data-keyboard="${id}"]`); await o.p.keyboard.press("Escape"); await o.p.waitForTimeout(100); return r; };
           const board = await sheetOf("keyboard-form-75"), caps = await sheetOf("keyboard-caps-olive");
-          chk(board.buttons.join() === "Use it" && caps.buttons.join() === "Fit it on the workbench /keyboard/", "a whole keyboard says Use it, and a part opens the workbench", JSON.stringify({ board, caps }));
+          chk(board.buttons.join() === "Use it" && caps.buttons.join() === "Fit it on the workbench /keyboard/#wb-part-keycaps", "a whole keyboard says Use it, and a part opens the workbench at its own row", JSON.stringify({ board, caps }));
         }
         await o.ctx.close();
       }
