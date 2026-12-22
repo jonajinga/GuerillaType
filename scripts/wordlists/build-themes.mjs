@@ -210,7 +210,7 @@ const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "
 /* British spellings to American ones: VarCon's words, as the site's own
    British spelling setting has them, and the medical roots. */
 const VARCON = new Map(Object.entries(JSON.parse(readFileSync(join(ROOT, "src/data/spelling/en-gb.json"), "utf8")).words).map(([us, gb]) => [gb, us]));
-const ROOTS = [[/oedem/, "edem"], [/oesoph/, "esoph"], [/oestr/, "estr"], [/haem/, "hem"], [/aemi/, "emi"], [/anaesth/, "anesth"], [/paed(?!er)/, "ped"], [/gynaec/, "gynec"], [/leucoc/, "leukoc"], [/leukaem/, "leukem"], [/rrhoea/, "rrhea"], [/tumour/, "tumor"], [/goitre/, "goiter"], [/colour/, "color"], [/labour/, "labor"], [/caec/, "cec"], [/faec/, "fec"], [/foet/, "fet"], [/manoeuvr/, "maneuver"], [/maneuvere$/, "maneuver"], [/sulph/, "sulf"], [/^aluminium$/, "aluminum"], [/algaemia/, "algemia"], [/^grey(ing)?$/, "gray$1"], [/humour$/, "humor"], [/orrhoe/, "orrhe"], [/smoulder/, "smolder"], [/behaviour/, "behavior"], [/^moustache$/, "mustache"], [/^hypocalcemia$/, "hypocalcemia"]];
+const ROOTS = [[/oedem/, "edem"], [/(?<![a-np-z])oesoph/, "esoph"], [/oestr/, "estr"], [/haem/, "hem"], [/aemi/, "emi"], [/anaesth/, "anesth"], [/paed(?!er)/, "ped"], [/gynaec/, "gynec"], [/leucoc/, "leukoc"], [/leukaem/, "leukem"], [/rrhoea/, "rrhea"], [/tumour/, "tumor"], [/goitre/, "goiter"], [/colour/, "color"], [/labour/, "labor"], [/caec/, "cec"], [/faec/, "fec"], [/foet/, "fet"], [/manoeuvr/, "maneuver"], [/maneuvere$/, "maneuver"], [/sulph/, "sulf"], [/^aluminium$/, "aluminum"], [/algaemia/, "algemia"], [/^grey(ing)?$/, "gray$1"], [/humour$/, "humor"], [/orrhoe/, "orrhe"], [/smoulder/, "smolder"], [/behaviour/, "behavior"], [/^moustache$/, "mustache"], [/^hypocalcemia$/, "hypocalcemia"]];
 const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of ROOTS) w = w.replace(a, b); return w; };
 /* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
 const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
@@ -458,9 +458,11 @@ export function entries(theme, snap, lang) {
   }
   /* Two spellings of one word are one entry once they are made even. */
   const once = new Set();
-  const mends = { ...(MEND[lang] || {})["*"], ...(MEND[lang] || {})[theme.slug] };
+  /* Found without regard to case, since a capital the rules give may move
+     when another entry goes. */
+  const mends = new Map([(MEND[lang] || {})["*"], (MEND[lang] || {})[theme.slug]].flatMap((m) => Object.entries(m || {})).map(([was, right]) => [was.toLocaleLowerCase(lang), right]));
   const mended = evenCase(out, theme, lang).flatMap((e) => {
-    const right = mends[e.word];
+    const right = mends.get(e.word.toLocaleLowerCase(lang));
     if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
     return right ? [{ ...e, word: right }] : [e];
   });
