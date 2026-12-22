@@ -1,6 +1,7 @@
 ---
+release: 694
 date: 2026-12-22
-order: 725
+order: 726
 title: "Breeds, spelled right in seven languages"
 labels: [typing-test, library]
 ---

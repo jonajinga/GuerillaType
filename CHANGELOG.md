@@ -24,13 +24,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
 - Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
 
-## Release (to be numbered): breeds, mended whole (2026-12-22)
-
-- The breed lists of dogs, cats, and horses in Spanish, French, Italian, Portuguese, Polish, Russian, and Dutch were read whole by proofreaders, about 4,460 entries (scripts/wordlists/mend). Most of the changes are capitals: the sources write "Percheron" and "percheron" as they please, and a breed is a common noun. A place or a person inside a name keeps its capital, and so does a Dutch adjective of place.
-- Left out: crosses, show classes, types of work, mongrels, and names built on a hurtful word for a people.
-- The horse breeds that release 690 held back are in again.
-- The builder follows a mend of a mend to its end, so a later reader's correction reaches a name an earlier one had changed (build-themes.mjs).
-
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
@@ -51,6 +44,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 694: breeds, mended whole (2026-12-22)
+
+- The breed lists of dogs, cats, and horses in Spanish, French, Italian, Portuguese, Polish, Russian, and Dutch were read whole by proofreaders, about 4,460 entries (scripts/wordlists/mend). Most of the changes are capitals: the sources write "Percheron" and "percheron" as they please, and a breed is a common noun. A place or a person inside a name keeps its capital, and so does a Dutch adjective of place.
+- Left out: crosses, show classes, types of work, mongrels, and names built on a hurtful word for a people.
+- The horse breeds that release 690 held back are in again.
+- The builder follows a mend of a mend to its end, so a later reader's correction reaches a name an earlier one had changed (build-themes.mjs).
+
+## Release 693: fifty long facts about plants (2026-12-22)
+
+- The batch plants-1, the first read and signed by the coordinating session (notes/long-facts/plants-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/plants-1.js behind a board of its own, fact-plants-1. No migration.
+- 2 short, 36 medium and 12 long. Its sources are pages of the National Park Service and of NASA.
+- On the Facts page the comma after a source's link could fall alone at the start of the next line. The icon after the link is taken out of the line there (apple.css), so the last word, the icon and the comma stay together.
+- The next batch, inventions-1, is in the repository unsigned and unbuilt: its first reading found two faults (notes/long-facts/inventions-1.md). notes/writing-long-facts.md is new, for whoever writes the next one.
 
 ## Release 692: the last word counts in consistency (2026-12-22)
 
