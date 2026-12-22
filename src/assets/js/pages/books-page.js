@@ -150,6 +150,25 @@ async function paintPay() {
   setFig("traded", book.summary.traded ? signed(book.summary.traded) : "0");
   showFull(book.entries.length > 0);
   drawPay();
+  paintSpendable();
+}
+/* Signed in, once the account keeps the coins and some are still on their
+   way (release 612b): the book counts all you earned, so a line under the
+   figures says how many can be spent now. */
+function paintSpendable() {
+  if (!document.querySelector('meta[name="gt-api"]')) return;
+  import("../social/trade-sync.js").then((m) => {
+    const purse = m.keptPurse(), coming = m.comingLine(purse);
+    const text = coming ? `You can spend ${fmt(purse.coins)} now. ${coming}` : "";
+    let el = root.querySelector("[data-pay-coming]");
+    if (text && !el) {
+      el = document.createElement("p");
+      el.className = "book-coming";
+      el.setAttribute("data-pay-coming", "");
+      root.querySelector(".book-tools").before(el);
+    }
+    if (el) { el.textContent = text; el.hidden = !text; }
+  }).catch(() => {});
 }
 const payShown = () => pay.entries.filter((e) => (pay.way === "all" || (pay.way === "in" ? e.coins > 0 : e.coins < 0)) && (!pay.kind || e.kind === pay.kind));
 function drawPay() {
@@ -313,5 +332,5 @@ if (root && (which === "pay" || which === "service")) {
      its own save is being made (updateActive fires gt:profiles-saved). */
   let busy = false;
   const again = () => { if (busy || ownSave) return; busy = true; setTimeout(() => { busy = false; paint(); }, 50); };
-  for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, again);
+  for (const ev of ["gt:profiles-saved", "gt:synced", "gt:purse", "storage"]) window.addEventListener(ev, again);
 }

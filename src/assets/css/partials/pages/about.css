@@ -78,11 +78,21 @@
 .cmp-table--short th,.cmp-table--short td{padding:var(--space-2) var(--space-1)}
 .cmp-table--short thead th,.cmp-table--short td{text-align:center;white-space:nowrap}
 .cmp-table--short tbody th{white-space:nowrap}
+/* Each mark stands in the middle of its column, level with the name. */
+.cmp-table--short tbody :is(th, td){vertical-align:middle}
+.cmp-table--short td .cmp-mark{display:flex;margin:0}
+.cmp-table--short td .cmp-mark .visually-hidden{margin:-1px}
 .cmp-table--short tbody th a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .cmp-mark{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:var(--fg-0)}
 .cmp-mark svg{width:18px;height:18px}
 .cmp-mark--no,.cmp-mark--unknown{color:var(--fg-2)}
 .cmp-mark--partly{font-size:var(--fs-150)}
+/* On a phone a name or a heading of two words wraps, so the table is
+   never wider than the page. */
+@media (max-width:479.98px){
+  .cmp-table--short thead th,.cmp-table--short tbody th{white-space:normal}
+  .cmp-table--short :is(thead th, .cmp-mark--partly){font-size:var(--fs-100)}
+}
 .cmp-key{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-4);margin-top:var(--space-3)!important;font-family:var(--font-sans);font-size:var(--fs-150)!important;color:var(--fg-2)!important}
 .cmp-key span{white-space:nowrap}
 @media (max-width:767.98px){

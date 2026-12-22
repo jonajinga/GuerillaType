@@ -42,8 +42,9 @@ export const HOLD_MS = HOLD_DAYS * 86400 * 1000;
    given at most IMPORT_START_COINS of the coins its browser counted, and
    IMPORT_DAY_COINS more each day it is old, until all have arrived.
    That is about four times what the calendar lets anyone earn in a day,
-   so a long history arrives within weeks, while an account made today
-   to hand its coins to another brings 1,000 at most. */
+   so a long history arrives within weeks. Since release 612b what is
+   earned after the import shares the same allowance (earnedPace), and an
+   imported item waits until the allowance reaches it (importHolds). */
 export const IMPORT_START_COINS = 1000;
 export const IMPORT_DAY_COINS = 250;
 export const AUDIENCES = Object.freeze(["everyone", "friends"]);
@@ -51,8 +52,9 @@ export const AUDIENCES = Object.freeze(["everyone", "friends"]);
    by everyone unless its trader chooses friends only. */
 export const DEFAULT_AUDIENCE = "everyone";
 /* The first day a mission or a supply drop may come from, for the one
-   import: no account's practice is older. */
-export const IMPORT_FROM = "2025-01-01";
+   import: the day before the site's first release (May 7, 2026), since a
+   person's own day may be behind UTC. No practice is older. */
+export const IMPORT_FROM = "2026-05-06";
 export const GRADES = Object.freeze(["standard", "rare", "unique", "revolutionary"]);
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -168,17 +170,18 @@ export function creditOf(kind, value, o = {}) {
 export const sinceImport = (importedAt) => dayBefore(String(importedAt).slice(0, 10));
 
 /* The one import (plans/boards.md, "The Trading Post"): what this
-   browser counted, as release 153 counts it, taken once and trusted
-   once. `bought` is each item held from a purchase (ids with { at });
+   browser counted, as release 153 counts it, taken once. `bought` is each item held from a purchase (ids with { at });
    `sold` each sale back ({ item, at }); `earned` the
    mission, campaign and achievement ids the ledger counts (counted now
    and banked);
    `drops` profile.depot.drops. The service keeps:
-     items    each item in the catalog sold in the Depot (Standard
-              grade), with when it was bought (no later
-              than now)
+     items    each item in the catalog sold in the Depot, with when it
+              was bought (no later than now), kept only while the credits
+              pay for it (below)
      credits  each mission and achievement id and drop that passes
-              creditOf from IMPORT_FROM, at the table's reward
+              creditOf from IMPORT_FROM, at the table's reward, and
+              that `counts` does not refuse: the service's own records
+              answer for the few it keeps (social/trading-post.ts)
      quarters each step and thing of your quarters bought (a "q:" id in
               bought, engine/quarters.js), at the price the browser
               counted for it: the quarters tables', as engine/depot.js
@@ -187,24 +190,37 @@ export const sinceImport = (importedAt) => dayBefore(String(importedAt).slice(0,
      spent    the Depot's price of each item kept, what each sale
               back lost, and the quarters'
      coins    the credits less what was spent, never below zero
-   so a browser can claim nothing the calendar and the catalog rule out,
-   and the coins carried over are the coins the device showed. */
-export function importPlan(body, nowMs = Date.now()) {
+   Purchases are taken in the order bought, gear and room things alike,
+   each only if the credits (and `extra`, coins for testing) still pay
+   for it after what the sales back lost; the rest are left out, and
+   `left` counts them. A browser's own ledger never lets anyone buy past
+   their balance, so what it counted pays for all of it, unless a part
+   was a race or a Service milestone the service never saw.
+   So a browser can claim nothing the calendar and the catalog rule out,
+   and the coins carried over are the coins the device showed.
+   @param {unknown} body
+   @param {number} [nowMs]
+   `has` names what the account holds already, for a late addition: it is
+   neither charged nor kept again.
+   @param {{ counts?: (ref: string) => boolean, extra?: number, has?: (id: string) => boolean }} [o] */
+export function importPlan(body, nowMs = Date.now(), o = {}) {
+  const { counts = () => true, extra = 0, has = () => false } = o;
   const b = obj(body);
   const nowIso = new Date(nowMs).toISOString();
-  const items = [], quarters = [];
+  const buys = [];
   for (const [id, r] of Object.entries(obj(b.bought)).slice(0, 500)) {
+    if (has(id)) continue;
     const qp = priceOfKey(id);
-    if (qp) { quarters.push({ id, price: qp }); continue; }
-    const it = itemById(id);
-    if (!it || !tradable(id) || !SOLD_GRADES.includes(it.grade)) continue;
+    const it = qp ? null : itemById(id);
+    if (!qp && (!it || !tradable(id) || !SOLD_GRADES.includes(it.grade))) continue;
     const at = typeof obj(r).at === "string" && Number.isFinite(Date.parse(r.at)) && r.at <= nowIso ? new Date(r.at).toISOString() : nowIso;
-    items.push({ id, at });
+    buys.push({ id, at, price: qp || PRICES[it.grade], room: !!qp });
   }
+  buys.sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
   const credits = new Map();
   for (const id of (Array.isArray(b.earned) ? b.earned : []).slice(0, 5000)) {
     const c = creditOf("mission", id, { nowMs });
-    if (c) credits.set(c.ref, c);
+    if (c && counts(c.ref)) credits.set(c.ref, c);
   }
   for (const [day, d] of Object.entries(obj(b.drops)).slice(0, 2000)) {
     const c = creditOf("drop", day, { nowMs, coins: obj(d).n });
@@ -221,13 +237,64 @@ export function importPlan(body, nowMs = Date.now()) {
     if (price == null) continue;
     lost += price - Math.floor(price * SELL_SHARE);
   }
-  const spent = items.reduce((a, x) => a + PRICES[itemById(x.id).grade], 0) + lost + quarters.reduce((a, q) => a + q.price, 0);
   const earned = [...credits.values()].reduce((a, c) => a + c.coins, 0);
-  return { items, quarters, credits: [...credits.values()], earned, spent, coins: Math.max(0, earned - spent) };
+  let budget = earned + Math.max(0, extra) - lost, spent = lost;
+  const kept = buys.filter((x) => {
+    if (x.price > budget) return false;
+    budget -= x.price;
+    spent += x.price;
+    return true;
+  });
+  const items = kept.filter((x) => !x.room).map(({ id, at }) => ({ id, at }));
+  const quarters = kept.filter((x) => x.room).map(({ id, price }) => ({ id, price }));
+  return { items, quarters, credits: [...credits.values()], earned, spent, coins: Math.max(0, earned - spent), kept, left: buys.length - kept.length };
 }
 
 /* How many of the imported coins an account `ageMs` old may hold. */
 export const importAllowance = (ageMs) => IMPORT_START_COINS + IMPORT_DAY_COINS * Math.max(0, Math.floor(Number(ageMs) / 86400000) || 0);
+
+/* When each imported item that can change hands may first be sold back
+   or traded (release 612b): its price is counted after the coins given at
+   the start and the items bought before it, and it waits for the day the
+   allowance reaches that sum. `from` is what was given, less any coins
+   for testing. Returns [{ item, due }] for those that wait; an account
+   old enough has none. */
+export function importHolds(kept, from, createdMs, nowMs = Date.now()) {
+  const out = [];
+  let sum = from;
+  for (const x of kept || []) {
+    if (!tradable(x.id)) continue;
+    sum += x.price;
+    const due = createdMs + Math.max(0, Math.ceil((sum - IMPORT_START_COINS) / IMPORT_DAY_COINS)) * 86400000;
+    if (due > nowMs) out.push({ item: x.id, due: new Date(due).toISOString() });
+  }
+  return out;
+}
+/* A late addition (POST /trade/add): the most profiles one account may
+   add, as many as it may sync, and the shape of a profile's id. */
+export const ADDITION_CAP = 50;
+export const PROFILE_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/* The refusal while one waits. */
+export const importWaitText = (due, nowMs = Date.now()) => {
+  const d = Math.max(1, daysUntil(due, nowMs));
+  return `That item came with your first count, and your account is still new. It can be sold back or traded in ${d} ${d === 1 ? "day" : "days"}.`;
+};
+
+/* How a credit earned after the import reaches the purse (release 612b):
+     "checked"  a Service milestone or a live race, which the service's
+                own records answer for: at once
+     "now"      a day's or a week's mission, a campaign or a drop, of
+                which the calendar allows few: at once, and counted in
+                the new account's allowance
+     "age"      an achievement, or a month's or a year's mission: as the
+                allowance has room, and the rest on later days, so none
+                is lost */
+export function earnedPace(ref) {
+  const k = String(ref).split(":")[0];
+  if (k === "service" || k === "race") return "checked";
+  return k === "daily" || k === "weekly" || k === "campaign" || k === "drop" ? "now" : "age";
+}
 
 /* Whole days until `due`, at least 1 while it is still ahead. */
 export function daysUntil(due, nowMs = Date.now()) {
@@ -238,6 +305,27 @@ export function daysUntil(due, nowMs = Date.now()) {
 export function arrivesText(due, nowMs = Date.now()) {
   const d = daysUntil(due, nowMs);
   return d ? `Arrives in ${d} ${d === 1 ? "day" : "days"}` : "";
+}
+
+/* Every coin still on its way to an account, from the service's view:
+   what a new account's days bring and what trades did, as { coins, due },
+   due the day the last arrives; null when there is none. */
+export function comingOf(view) {
+  const v = obj(view), all = [...(Array.isArray(v.arriving) ? v.arriving : []), ...(v.carried ? [v.carried] : [])]
+    .filter((x) => x && x.coins > 0 && Number.isFinite(Date.parse(x.due)));
+  if (!all.length) return null;
+  return { coins: all.reduce((a, x) => a + x.coins, 0), due: all.map((x) => x.due).sort().pop() };
+}
+/* The line under a balance (release 612b): "4,510 more coins are on the
+   way. The last arrive by January 9, 2027.", or, where there is room for
+   little, "4,510 more by January 9, 2027"; "" when none is, or once the
+   day has passed. */
+export function comingText(c, { short = false, nowMs = Date.now() } = {}) {
+  if (!c || !(c.coins > 0) || !(Date.parse(c.due) > nowMs)) return "";
+  /* No-break spaces, so the date stays whole on a narrow line. */
+  const day = new Date(c.due).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }).replace(/ /g, "\u00a0");
+  if (short) return `${n(c.coins)} more by ${day}`;
+  return c.coins === 1 ? `1 more coin is on the way. It arrives by ${day}.` : `${n(c.coins)} more coins are on the way. The last arrive by ${day}.`;
 }
 
 /* The words of a listing's sheet and a dispatch. */

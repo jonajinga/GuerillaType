@@ -26,6 +26,8 @@
         and the background picker's list (/data/cover-backgrounds.json)
         say the same as the pages; every sheet the pages name is built,
         of the size its cells need, and nothing is from another host;
+        and the shelves of the library, the stories and the plays show
+        the small copies of scripts/shelf-covers.mjs, one for each cover;
         and sampled cells of every sheet, compared pixel by pixel with
         the cover's own cell, draw the right cover.
      E. In a browser (BASE_URL): no layout shift on a book, story and
@@ -46,6 +48,7 @@ import { loadCovers, coverOf, keyOf, noCoverReason } from "../lib/covers.js";
 import { SHOWN, DENSITY, COLS, PER_SHEET } from "../lib/cover-sheets.js";
 import { coverChoice } from "../src/assets/js/engine/backgrounds.js";
 import { standardEbooksRights } from "./lib/cover-rights.mjs";
+import { shelfCovers, SHELF_PAGES, SMALL } from "./shelf-covers.mjs";
 import { PD_BEFORE } from "../src/assets/js/engine/public-domain.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -157,6 +160,19 @@ chk(badPar.length === 0, `every parable's picture in the record is a picture, of
 const withCover = (list) => list.filter((x) => coverOf(x, covers)).length;
 
 console.log("\nD. in the build");
+/* The shelves (scripts/shelf-covers.mjs): every cover a built shelf shows
+   has its small copy, and the page asks for that one. */
+if (fs.existsSync(site("library/index.html"))) {
+  const want = shelfCovers(SITE), dir = path.join(ROOT, "src/assets/img/shelf");
+  const have = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  const lacking = [...want].filter((f) => !have.includes(f)), idle = have.filter((f) => !want.has(f));
+  chk(want.size > 50 && !lacking.length && !idle.length, `every cover on a shelf (${want.size}) has a small copy, and no copy is idle (node scripts/shelf-covers.mjs)`, [...lacking, ...idle].slice(0, 6).join(" "));
+  const sizes = await Promise.all(have.map(async (f) => { const m = await sharp(path.join(dir, f)).metadata(); return [f, m.width, m.height, fs.statSync(path.join(dir, f)).size]; }));
+  const off = sizes.filter(([, w, h, n]) => w !== SMALL[0] || h !== SMALL[1] || n > 40 * 1024);
+  chk(!off.length, `each is ${SMALL.join(" by ")} and under 40 KB`, off.slice(0, 4).join(" "));
+  const large = SHELF_PAGES.flatMap((p) => [...fs.readFileSync(site(`${p}/index.html`), "utf8").matchAll(/author-book__cover[^>]*>\s*<img\b[^>]*\ssrc="?([^" >]+)/g)].map((m) => m[1])).filter((u) => !u.startsWith("/assets/img/shelf/"));
+  chk(!large.length, "no built shelf asks for a cover's large file", large.slice(0, 4).join(" "));
+}
 if (!fs.existsSync(site("index.html"))) {
   chk(false, "a build in _site/", "run npm run build first");
 } else {

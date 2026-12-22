@@ -1,6 +1,6 @@
 const sharp = require("sharp");
 const D = process.argv[2] || __dirname, K = 4;
-const SOURCE = require("path").resolve(__dirname, "../../src/assets/img/Guerilla Type Favicon.png");
+const SOURCE = require("path").resolve(__dirname, "source/first-picture.png");
 const EX = { left: 440, top: 100, width: 530, height: 560 };          // source region worked on
 const W = EX.width * K, H = EX.height * K;
 const tx = (sx) => (sx - EX.left) * K, ty = (sy) => (sy - EX.top) * K;

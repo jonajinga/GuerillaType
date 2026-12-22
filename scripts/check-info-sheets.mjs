@@ -358,7 +358,10 @@ if (B && pages.length) {
         await pressAll(p, url, vw.width);
         for (const v of views.filter((x) => x !== "summary")) {
           await p.goto(B + url + "#" + v, { waitUntil: "load" });
-          await p.waitForTimeout(250);
+          /* A part with nothing to show hides itself once its script has
+             read the runs. Asked sooner, the list below held a button
+             that was gone by the time it was pressed. */
+          await p.waitForTimeout(1200);
           await pressAll(p, url, vw.width, "#" + v);
         }
       } else if (!(await pressAll(p, url, vw.width))) {

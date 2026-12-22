@@ -202,7 +202,7 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(/wrap\(ICONS\.swords, "Race me", \{ attrs: `id="tt-duel" type="button" data-race-me=""` \}/.test(boot) && /const RACE_ME_GAIN = 1\.05;/.test(boot) && /meta\.newBest && Number\(meta\.prevBest\) > 0/.test(boot), "after a run over an earlier best or 5 percent over the recent average, signed in, the button reads Race me (release 548)");
   chk(/wrap\(ICONS\.swords, "Duel", \{ attrs: `id="tt-duel"/.test(boot) && /Challenge a friend, or anyone with a link, to the same length of test\./.test(boot), "the card's quiet row has Duel, with the swords");
   chk(/includes\(`id="tt-repeat"`\)[\s\S]{0,200}at \+ 1/.test(boot), "right after Repeat");
-  chk(/!r\.failed && !r\._notSaved && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");
+  chk(/const plainRun = !r\.failed && !r\._notSaved/.test(boot) && /const duelBase = plainRun && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");
   chk(!/tt-send-friend|send-run\.js|openSendRun/.test(boot) && !existsSync(join(ROOT, "src/assets/js/social/send-run.js")), "Send to a friend is gone from More");
   const sheet = read("src/assets/js/social/duel-sheet.js");
   chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /A duel needs an account, so the site knows who is who\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
@@ -269,8 +269,8 @@ console.log("\n## L. A finish that leads on (the source; release 405, D4)");
   const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
   chk(t.includes('describe("Pass it on (D4)"') && /the sweep keeps it for good/.test(t), "the Worker tests are there, the sweep's among them");
   const pl = existsSync(join(ROOT, "src/assets/js/social/place-list.js")) ? read("src/assets/js/social/place-list.js") : "";
-  chk(/export function placeList\(rows\)/.test(pl) && /icon\("trophy"\)/.test(pl) && /setAttribute\("aria-label", "Winner"\)/.test(pl) && /\$\{ordinal\(r\.place\)\}, \$\{r\.handle\}\$\{rated \? `, rating \$\{ratedText\}` : ""\}, \$\{speed\}, \$\{accText\(r\.acc\)\}/.test(pl) && /discNode\(/.test(pl) && /setCodename\(/.test(pl) && /speedText\(/.test(pl), "the place list: an ol of rows with the trophy, labeled in words (with the rating when it is shown), a picture, a whole codename and the speed in the person's unit");
-  chk(!/[Dd]uel|[Rr]ace|friend/.test(pl.replace(/\/\*[\s\S]*?\*\//, "")), "and has no duel's word in its code");
+  chk(/export function placeList\(rows\)/.test(pl) && /icon\("trophy"\)/.test(pl) && /setAttribute\("aria-label", "Winner"\)/.test(pl) && /\$\{r\.tied \? `Tied for \$\{placeWord\(r\.place\)\}` : placeWord\(r\.place\)\}\$\{r\.handle\}\$\{markWord\(r\)\}\$\{rated \? `, rating \$\{ratedText\}` : ""\}, \$\{speed\}, \$\{accText\(r\.acc\)\}/.test(pl) && /discNode\(/.test(pl) && /setCodename\(/.test(pl) && /speedText\(/.test(pl) && /placeWord = \(n\) => \(n > 0 \? `\$\{ordinal\(n\)\}, ` : ""\)/.test(pl), "the place list: an ol of rows with the trophy, labeled in words (with the rating when it is shown), a picture, a whole codename and the speed in the person's unit");
+  chk(!/[Dd]uel|[Rr]ace|friend/.test(pl.replace(/\/\*[\s\S]*?\*\//g, "").replace("util/racer-mark.js", "")), "and has no duel's word in its code");
   const css = read("src/assets/css/partials/pages/practice.css");
   chk(/\.place-list__row\{[^}]*min-height:var\(--tap-target, 44px\)/.test(css) && /\.place-list__figures\{[^}]*tabular-nums/.test(css) && /\.place-list__name\{[^}]*overflow-wrap:break-word/.test(css) && !/\.place-list[^{]*\{[^}]*(text-overflow|ellipsis)/.test(css), "its rows are 44 px tall at least, tabular, and a codename wraps; nothing is clipped");
   const run = read("src/assets/js/pages/duel-run.js");
@@ -330,7 +330,7 @@ console.log("\n## M. Duels, one page (the source; release 417, D6)");
     && /CREATE TABLE IF NOT EXISTS duel_run_logs[\s\S]*duel_id TEXT NOT NULL REFERENCES duels\(id\) ON DELETE CASCADE[\s\S]*user_id TEXT NOT NULL REFERENCES users\(id\) ON DELETE CASCADE[\s\S]*PRIMARY KEY \(duel_id, user_id\)/.test(sql2),
     "migration 0103 adds the duel a result came from, and a friends' duel's logs, deleted with the duel or either account", m2);
   chk(/src: "friend", ref: id/.test(ds) && /src: "open", ref: d\.code/.test(od) && /src: "live", ref: r\.code/.test(read("workers/api/src/live/room.ts"))
-    && /INSERT INTO duel_results \(a_id, b_id, a_wpm, b_wpm, kind, at, src, ref\)/.test(dr) && /SELECT a_wpm, b_wpm, kind, at, src, ref FROM duel_results/.test(dr) && /INSERT INTO duel_run_logs/.test(ds),
+    && /INSERT INTO duel_results \(a_id, b_id, a_wpm, b_wpm, kind, at, src, ref, outcome\)/.test(dr) && /SELECT a_wpm, b_wpm, kind, at, src, ref FROM duel_results/.test(dr) && /INSERT INTO duel_run_logs/.test(ds),
     "each kind of duel records which duel it was, the record returns it, and a friends' duel keeps both logs");
   chk(at('"/duels/:id/replay"') > 0 && at('"/duels/:id/replay"') < at('match(pathname, "/duels/:id/run")') && at('"/duels/open/:code/replay"') > 0 && at('"/duels/open/:code/replay"') < at('match(pathname, "/duels/:id")'),
     "the replay routes: /duels/:id/replay and /duels/open/:code/replay");
@@ -367,7 +367,7 @@ console.log("\n## P. The run just typed is the duel (the source; release 419, D5
   chk(/engine\/word-numbers\.js"/.test(od) && /engine\/word-numbers\.js"/.test(ds), "the Worker imports the shared module by relative path");
   const make = od.slice(od.indexOf("export async function make"), od.indexOf("/* The duel as `viewer`"));
   chk(/textOfNumbers\(raw\.words\)/.test(od) && /typedText\(raw\)/.test(make) && /"bad_words", "That run cannot be a duel\."/.test(od) && /checkedRun\(board, 0, raw\.log, badWords, text!, env\)/.test(make) && /made: true/.test(make), "make rebuilds the text from the numbers (400 bad_words), replays the log against it, and answers made: true");
-  chk(/maker_wpm, maker_acc, maker_at, created_at, ends_at, words\) VALUES/.test(make) && /kept\.wpm, kept\.acc/.test(make) && /INSERT INTO open_duel_logs \(code, log\)/.test(make), "and keeps the maker's numbers from the replay, the log, and the words");
+  chk(/maker_wpm, maker_acc, maker_ms, maker_at, created_at, ends_at, words\) VALUES/.test(make) && /kept\.wpm, kept\.acc, kept\.ms/.test(make) && /INSERT INTO open_duel_logs \(code, log\)/.test(make), "and keeps the maker's numbers from the replay, the log, and the words");
   chk(/checkedRun\(d\.board, d\.seed, body\.log, gone, targetOf\(d\), env\)/.test(od), "a challenger's replay is against the kept words");
   chk(/out\.text = kept/.test(od) && /seed: d\.seed, \.\.\.\(kept \? \{ text: kept \}/.test(od) && /ends_at, parent, words\) VALUES/.test(od) && /mine\.at, nowIso\(\), ends, d\.code, d\.words/.test(od), "view, ghost and pass carry the text, and pass copies it");
   chk(!/MAX_OPEN|too_many/.test(make), "no limit on how many open duels a person keeps (owner, December 16, 2026)");
@@ -416,7 +416,7 @@ console.log("\n## R. Duels on quotes (the source; release 476, D9)");
   chk(/const what = isQuote \? noun : `\$\{wordsOf\(board\)\} words`/.test(sheet), "for a quote the sheet names the quote and never says a number of words");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/const quoteDuelOk = duelBase && barMode\(\) === "quote" && !!resultQuoteId\(\)/.test(boot) && /if \(quoteDuelOk\) paintQuoteDuel\(r\)/.test(boot) && /m\.quoteDuelRun\(\{ id: quoteId, result: r, wpm: exactWpm\(r\), stopped: !!\(engine && engine\._stopped\), mask: prefsMask\(runPrefs\) \}\)/.test(boot), "the card of a quote with a board has Duel under every exclusion of a words test's, once the quote board's rule accepts the run");
-  chk(/duelBase = !r\.failed && !r\._notSaved/.test(boot) && /const duelOk = duelBase && \(barMode\(\) === "words" \|\| barMode\(\) === "time"\)/.test(boot) && /openDuelSheet\(\{ quote: quoteId, name, run, card: resultsEl \}\)/.test(boot), "one list of exclusions serves both, and the button opens the sheet with the quote");
+  chk(/plainRun = !r\.failed && !r\._notSaved/.test(boot) && /duelBase = plainRun && /.test(boot) && /const duelOk = duelBase && \(barMode\(\) === "words" \|\| barMode\(\) === "time"\)/.test(boot) && /openDuelSheet\(\{ quote: quoteId, name, run, card: resultsEl \}\)/.test(boot), "one list of exclusions serves both, and the button opens the sheet with the quote");
   const api = read("src/assets/js/net/inbox-api.js");
   chk(/runBody = \(r\) => \(r\.words \? \{ list: r\.list, words: r\.words, log: r\.log \} : \{ board: r\.board, log: r\.log \}\)/.test(api), "the site's calls send { board, log } for a quote");
   const page = read("src/assets/js/pages/open-duel-page.js"), run = read("src/assets/js/pages/duel-run.js"), ub = read("src/assets/js/pages/u-boot.js");
@@ -945,7 +945,7 @@ if (BASE && on) {
       await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
       await new Promise((r) => setTimeout(r, 500));
       const c = await card(page);
-      chk(c.rows.length === 2 && c.rows.every((r) => /^1st, /.test(r.label)) && c.rows.every((r) => r.trophy.length === 0) && c.verdict === "Dead even.", "a tie: both are first, there is no trophy, and it says Dead even.", JSON.stringify([c.rows.map((r) => r.label), c.verdict]));
+      chk(c.rows.length === 2 && c.rows.every((r) => /^Tied for 1st, /.test(r.label)) && c.rows.every((r) => r.trophy.length === 0) && c.verdict === "Dead even.", "a tie: both are first, there is no trophy, and it says Tied for 1st and Dead even.", JSON.stringify([c.rows.map((r) => r.label), c.verdict]));
       chk(c.notCounted === "Not counted, as you chose." && c.acts.length === 0, "a run not counted: one short line under the list, and neither Pass it on nor Rematch", JSON.stringify([c.notCounted, c.acts]));
       chk(v.passed === 0 && !v.rematch, "nothing is asked of the service", String(v.passed));
       await v.ctx.close();

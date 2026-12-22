@@ -46,16 +46,20 @@ console.log("\n## A. The steps");
   const bad = STEPS.filter((s) => !(typeof s.path === "string" && s.path.startsWith("/") && Array.isArray(s.targets) && s.targets.length && s.title && s.text));
   chk(!bad.length, "every step names its page, its target, a heading and its words", bad.map((s) => s.id).join());
   const sentences = (t) => t.split(/(?<=[.!?])\s+/).filter(Boolean).length;
-  const long = STEPS.filter((s) => s.title.length > 40 || sentences(s.text) > 3 || (s.thenText && sentences(s.thenText) > 3));
+  const long = STEPS.filter((s) => s.title.length > 40 || sentences(s.text) > 3 || (s.phoneText && sentences(s.phoneText) > 3) || (s.thenText && sentences(s.thenText) > 3));
   chk(!long.length, "each heading is short, and each card is at most three sentences", long.map((s) => s.id).join());
-  const dashes = STEPS.filter((s) => /[–—]/.test(s.title + s.text + (s.thenText || "")));
+  const dashes = STEPS.filter((s) => /[–—]/.test(s.title + s.text + (s.thenText || "") + (s.phoneText || "")));
+  /* A phone has no Tab, Esc or Ctrl, and starts with a tap. */
+  const keys = /\b(Tab|Enter|Esc|Ctrl)\b|press \//;
+  chk(STEPS.every((s) => !keys.test(s.phoneText || s.text)), "no step on a phone names a computer's key", STEPS.filter((s) => keys.test(s.phoneText || s.text)).map((s) => s.id).join());
+  chk(STEPS.filter((s) => s.types).every((s) => /^#tt-text$/.test(s.targets[0]) && /Tap the words/.test(s.phoneText || "")) && STEPS.filter((s) => s.types).length >= 2, "each step beside the text says to tap the words on a phone");
   chk(!dashes.length, "no em or en dash in the tour's words", dashes.map((s) => s.id).join());
   chk(STEPS.every((s) => s.id === "guide" || s.guide), "every step but the last links a section of the guide");
   chk(STEPS[STEPS.length - 1].id === "guide", "the guide is the last step");
   const off = stepsFor(false), on = stepsFor(true);
-  chk(off.length >= 10 && off.length <= 14 && on.length >= off.length && off.every((s) => !s.accounts) && on.some((s) => s.accounts), `about twelve steps: ${off.length} without accounts, ${on.length} with them`);
-  const need = ["test", "mode-bar", "results", "lessons", "library", "book", "stats", "settings", "games"];
-  chk(need.every((id) => ids.includes(id)) && ["account", "leaderboards"].every((id) => (STEPS.find((s) => s.id === id) || {}).accounts), "it shows the test, the mode bar, a run's results, the lessons, the library, a book, stats, settings and the games, and with accounts the account and the leaderboards");
+  chk(off.length >= 6 && off.length <= 8 && on.length <= 9 && on.length >= off.length && off.every((s) => !s.accounts) && on.some((s) => s.accounts), `about seven steps: ${off.length} without accounts, ${on.length} with them`);
+  const need = ["test", "mode-bar", "results", "lessons", "library", "stats"];
+  chk(need.every((id) => ids.includes(id)) && ["account"].every((id) => (STEPS.find((s) => s.id === id) || {}).accounts), "it shows the test, the mode bar, a run's results, the lessons, the library and stats, and with accounts an account");
   chk(onPage(STEPS[2], { pathname: "/practice/", search: "?mode=words&words=10" }) && !onPage(STEPS[2], { pathname: "/practice/", search: "?mode=time" }) && onPage(STEPS[0], { pathname: "/", search: "?tour" }), "a step is on its page by its path, and on the test by its mode too");
 }
 
@@ -178,6 +182,19 @@ if (B) {
       if (g.sideways > 0) bad.sideways.push(`${where}: ${g.sideways} px`);
       if (g.more !== (s.guide || "")) bad.more.push(`${where}: ${g.more}`);
 
+      if (g.text !== ((size.phone && s.phoneText) || s.text)) bad.card.push(`${where}: "${g.text}"`);
+      if (s.id === "test") {
+        /* A letter typed with the card in focus goes to the test, sharp
+           enough to read, and counts; Enter stays the card's. */
+        await ready(p).catch(() => {});
+        await p.focus("#tour-title");
+        const seen = await p.evaluate(() => ({ filter: getComputedStyle(document.getElementById("tt-text")).filter, target: window.__tt.target.slice(0, 5) }));
+        await p.keyboard.type(seen.target, { delay: 60 });
+        const got = await p.evaluate(() => ({ cursor: window.__tt.cursor, right: document.querySelectorAll("#tt-text .tt-char--correct").length, state: document.getElementById("tt-stage").dataset.state, focus: document.activeElement.id, card: !!document.getElementById("tour-card") }));
+        chk(seen.filter === "none" && got.cursor === 5 && got.right === 5 && got.state === "running" && got.focus === "tt-input" && got.card, `C. on the first step the words are sharp, and letters typed go to the test and count (${at})`, JSON.stringify({ ...seen, ...got }));
+        await p.evaluate(() => window.ttRestart && window.ttRestart());
+        await ready(p).catch(() => {});
+      }
       if (s.id === "results") {
         await p.focus("#tt-input");
         await ready(p).catch(() => {});
@@ -202,7 +219,7 @@ if (B) {
         const again = await cardOn(p, s.id).then(() => true, () => false);
         chk(again, `F. a reload picks up at the same step (${at})`);
       }
-      if (s.id === "book") {
+      if (s.id === "stats") {
         await p.click("#tour-leave");
         const gone = await cardGone(p);
         const st = await state(p);
@@ -213,7 +230,7 @@ if (B) {
         const resumed = await cardOn(p, s.id).then(() => true, () => false);
         chk(resumed && new URL(p.url()).pathname === new URL(s.path, B).pathname, `G. Take the tour picks up where it stopped (${at})`, p.url());
       }
-      if (s.id === "texts") {
+      if (s.id === list[list.length - 2].id) {
         await p.focus("#tour-title");
         await p.keyboard.press("Escape");
         const gone = await cardGone(p);

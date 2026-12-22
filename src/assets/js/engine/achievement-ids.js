@@ -96,6 +96,7 @@ export const ACHIEVEMENT_IDS = Object.freeze([
   "stars-combo-30", "stars-total-1000", "stars-all-modes", "stack-rows-3", "stack-rows-25", "stack-total-200",
   "stack-all-modes", "snake-words-10", "snake-words-50", "snake-total-500", "snake-all-modes", "golf-par-5",
   "golf-total-100", "golf-all-modes", "skyline-20", "skyline-80", "skyline-sprint-60", "skyline-combo-30",
-  "skyline-total-1000", "skyline-all-modes", "ciphers-sprint-4", "ciphers-total-50", "ciphers-all-modes",
+  "skyline-total-1000", "skyline-all-modes", "ciphers-sprint-4", "ciphers-total-50", "ciphers-all-modes", "fireworks-shells-4",
+  "fireworks-shells-12", "fireworks-all-modes", "fire-dawn", "fire-dawn-10", "fire-all-modes",
 ]);
 export const ACHIEVEMENT_ALIASES = Object.freeze({"time-day-early-bird":"early-bird","time-day-lunch":"lunch-break","time-day-night-owl":"night-owl"});

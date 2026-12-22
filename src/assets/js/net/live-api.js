@@ -64,7 +64,7 @@ export const makeLiveGroup = (code) => apiFetch("/live/race", { method: "POST", 
 /* POST /live/race/<code>/ask { to } -> { ok }: one inbox notice to a friend. */
 export const askLiveRace = (code, to) => apiFetch(`/live/race/${enc(code)}/ask`, { method: "POST", body: JSON.stringify({ to }) });
 /* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching, watch } */
-export const getLiveFacts = (code) => apiFetch(`/live/race/${enc(code)}`, { quiet: true, anonymous: true });
+export const getLiveFacts = (code, { mine = false } = {}) => apiFetch(`/live/race/${enc(code)}`, { quiet: true, anonymous: !mine });
 /* POST /live/race/<code>/run { log, g? } -> { ok, wpm, acc, ms }; `g` is a
    guest's token (L3), for a signed-out visit. */
 export const sendLiveRun = (code, log, g) => apiFetch(`/live/race/${enc(code)}/run`, { method: "POST", quiet: true, body: JSON.stringify(g ? { log, g } : { log }) });

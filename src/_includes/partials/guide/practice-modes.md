@@ -6,7 +6,7 @@ The typing test on the [home page](/) and on the [practice page](/practice/) is 
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "practice", "phone", "The typing test on a phone: a button at the top named Time · 30 s, lines of words to type, and a New here? button.", "The typing test on a phone." %}
+{% guideShot "practice", "phone", "The typing test on a phone: the line Tap to type, lines of words to type, and a New here? button.", "The typing test on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
 {% guideShot "practice", "computer", "The typing test on a computer: the mode bar with Time, the lengths 15, 30, 60 and 120 seconds, Custom, Options and a pin, then lines of words to type.", "The typing test on a computer." %}
@@ -35,6 +35,6 @@ The address follows your choice, with the word list, punctuation and numbers, so
 
 ### What the page does while you type
 
-On a computer, everything but the text fades while you type: the header, the bar, the footer, and the buttons in the line above the text. The time, or the words left, stays in that line at half strength, and nothing moves. Move the mouse, press `Tab` to reach the buttons, pause, or end the run, and everything comes back.
+On a computer, everything but the text fades while you type: the header, the bar, the footer, and the buttons in the line above the text. The time, or the words left, stays in that line, a little fainter, and nothing moves. Move the mouse, press `Tab` to reach the buttons, pause, or end the run, and everything comes back.
 
 Pause stops the clock until you press a key. End test shows your results, as `Esc` does. Restart starts again; [Restart keys](/guide/restart-keys/) lists the keys. A lesson, drill, book, text of your own{% if site.accounts.enabled %}, challenge or ranked run{% else %} or challenge{% endif %} has no mode choices, only Options and Restart.

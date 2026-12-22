@@ -1,3 +1,4 @@
+import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { cleanSummary } from "../src/profile/routes.js";
 import { anonHeaders, call, clearAll, signIn } from "./social-helpers.js";
@@ -33,16 +34,25 @@ describe("the ribbons part of a summary", () => {
   });
 });
 
+const onABoard = (id: string) => env.DB.prepare(
+  `INSERT INTO lb_entries (user_id, board, period, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES (?, 'time-60', 'all', 60, 60, 98, 80, 60000, ?, NULL, 1)`,
+).bind(id, new Date().toISOString()).run();
+
 describe("GET /ribbons/rarity", () => {
   it("counts each ribbon once for each public page that holds it, cached for an hour", async () => {
     const pages = [["speed", "games"], ["speed"], ["speed", "y2026", "speed"]];
     for (const h of pages) {
-      const { h: who } = await signIn();
+      const { h: who, u } = await signIn();
+      await onABoard(u.id);
       const r = await call("PUT", "/me/public", who, { profileId: PROFILE, summary: base({ o: "rarest", w: h.map((id) => [id, 1]), h }) });
       expect(r.status).toBe(200);
     }
+    /* A page of someone with no run on a board is not counted. */
+    const { h: none } = await signIn();
+    await call("PUT", "/me/public", none, { profileId: PROFILE, summary: base({ o: "rarest", w: [["games", 1]], h: ["games"] }) });
     /* A page without ribbons is not counted. */
-    const { h: plain } = await signIn();
+    const { h: plain, u: p } = await signIn();
+    await onABoard(p.id);
     await call("PUT", "/me/public", plain, { profileId: PROFILE, summary: base(undefined) });
     const res = await call("GET", "/ribbons/rarity", anonHeaders());
     expect(res.status).toBe(200);

@@ -1,0 +1,13 @@
+{
+  "opens": "the card before Lesson 1",
+  "page": "/practice/?lesson=81",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 2, "screens": 0.6, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 2, "screens": 0.5, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 2, "screens": 0.6, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 2, "screens": 0.5, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+  }
+}

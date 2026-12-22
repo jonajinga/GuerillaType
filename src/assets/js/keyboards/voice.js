@@ -9,12 +9,12 @@
                workbench decides it (keyboards/build.js, resolveBuild);
      case      plastic, wood, metal or acrylic: the material of the case the
                active build wears (a case the person owns, keyboards/
-               parts.js) and, where it wears none, of the keyboard on the
-               desk of the person's quarters; with neither, plain plastic.
+               parts.js) and, where it wears none, of its board; with
+               neither, plain plastic.
      tone      a voice the build wears (Deep, Quiet or Typewriter, bought in
                the Supply Depot and checked against what is owned), which
                takes the place of the feel's own voice; where the build
-               wears none, the voice of a partner keyboard on the desk
+               wears none, the voice of a partner keyboard that is its board
                (release K9; keyboards/desk-build.js), which plays with that
                keyboard without buying it; "" for the feel's.
 
@@ -24,7 +24,7 @@
 import { getActive } from "../profiles.js";
 import { CASES } from "../quarters/art/art-tokens.js";
 import { resolveBuild } from "./build.js";
-import { deskKeyboardId } from "./skin.js";
+import { boardIdOf } from "./skin.js";
 import { wornFor } from "./parts.js";
 import { keyboardInfo } from "./draw.js";
 import { knowDeskPartner } from "./desk-partner.js";
@@ -50,11 +50,11 @@ export function voiceOf(p = getActive(), build) {
     tone = worn.voice || (all.desk && all.desk.voice) || "";
     if (worn.case) material = caseKindOf({ case: { material: worn.case } });
     else {
-      const id = deskKeyboardId(p);
+      const id = boardIdOf(p, build);
       const info = id && keyboardInfo(id);
       if (info) material = caseKindOf(info.def);
     }
-  } catch { /* nothing worn, no desk keyboard */ }
+  } catch { /* nothing worn, no board */ }
   return { feel: resolveBuild(prefs, build).feel, material, tone };
 }
 

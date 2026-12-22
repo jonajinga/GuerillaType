@@ -1,0 +1,70 @@
+## Fireworks
+
+[Fireworks](/practice/fireworks/) puts a line of text under a night sky, and what you type lights it. It trains you to carry your speed across the gap between words, and to type each word cleanly. A show cannot be lost.
+
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "game-fireworks", "phone", "The Fireworks start screen on a phone: a Games link, the title with a pin button and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "game-fireworks", "computer", "The Fireworks start screen on a computer: a Games link, the title with a pin button and an information button, a line that says what to do, three mode tabs named Town square, Harbor, and Hill fair with Town square chosen, a control for the pace, and a wide Start button.", "The Fireworks start screen on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
+### What you do in Fireworks
+
+Type the line under the sky. A word typed with no wrong key launches a rocket on its last letter. The space after it may be typed or skipped. A longer word climbs higher and bursts wider. A word with a wrong key in it is a dud: a pale puff, and no more.
+
+### Hold a volley or set it off
+
+A rocket that bursts while the last one still hangs joins it, and the bursts together are a volley. They stay in the sky, and windows light in the town below. The fuse under the sky shows how long you have for the next word to join.
+
+A volley's points are held, not scored. Press <kbd>Enter</kbd>, or the **Set off** button, to set the volley off and score them, times a number that grows by 0.2 with each rocket, up to 3 at ten rockets. If the fuse runs out, or a wrong key comes first, you score a quarter of what you held and lose the rest. So waiting pays more and risks more.
+
+### How a Fireworks show begins and ends
+
+Choose a place and press **Start**. A show is three acts of plain sentences and a finale, about 90 seconds. The acts run by the clock, so a faster typist is given more to type. After the last line, what you still hold is scored as it stands. The finale is ten seconds in which every right key is a rocket. Pause, then **End round**, ends a show early.
+
+### How Fireworks is scored
+
+A letter in a clean word is worth 10 points. Clean words in a row light six fuses, and each fuse lit adds a quarter to what the next words are worth. The period at the end of a sentence fires a salute, larger when more of the sentence was clean. A dud puts the fuses out.
+
+### Pace in Fireworks
+
+The pace is the typing speed a show is made for. A harder pace burns the fuse faster, and pays more for each rocket that joins a volley in time. A rocket on its own and the finale pay the same at any pace from 20 up, so the pace that pays best is close to your own speed. It starts there, and you set it before the show. Finish a show at its pace or faster, over the time there was text to type, and the last screen offers the next pace.
+
+### The places of Fireworks
+
+| Place | What you type about |
+|---|---|
+{% for g in games %}{% if g.id == "fireworks" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
+{% endfor %}{% endif %}{% endfor %}
+
+### The twelve shells
+
+A shell is a burst with a shape of its own. Once earned it is yours for good, and it joins the bursts of your later shows.
+
+| Shell | What earns it |
+|---|---|
+| Double ring | A volley of 4 |
+| Willow | A volley of 8 |
+| Palm | An act with no duds |
+| Crown | Setting off at x2, which takes 5 rockets |
+| Comet | A volley of half the words an act holds at your pace, and never fewer than 10 |
+| Lantern | A show with no duds |
+| Cross | Setting off at x3, which takes 10 rockets |
+| Pinwheel | A finale with no wrong key |
+| Star | Three shows with no duds |
+| Flower | A show in each place |
+| Moon | A show at three paces |
+| Bell | Beating your best three shows running |
+
+The last screen shows which are yours, which are new, and the nearest one left. None of them asks for a day or a streak of days. **Watch it again**, beside them, plays the show's sky back in about 20 seconds without the text.
+
+### Fireworks with less motion, or by ear
+
+When your device asks for less motion, nothing flies: each word lights one still burst that fades. A screen reader reads each line as it comes up, each volley you set off, and each one you lose.
+
+### What Fireworks saves and counts
+
+Each place keeps your highest score in it as its personal best, and your shells are kept in your profile. The sentences are in English, whatever your word list. A kept show counts as [every game's round does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed.

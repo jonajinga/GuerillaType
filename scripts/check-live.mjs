@@ -162,7 +162,7 @@ console.log("\n## B. The messages (B12)");
   const fromBrowser = types(b12.slice(0, split)), fromRoom = types(b12.slice(split));
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
-  chk(fromRoom.length === 12 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's twelve types are B12's (ten, L5's watching, and release 552's wait), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
   const keysOf = (s) => Object.fromEntries([...s.matchAll(/^\| `([a-z]+)` \|\s*([^|]*?)\s*\|/gm)].filter((m) => m[1] !== "t").map((m) => [m[1], [...m[2].matchAll(/`([a-z]+)`/g)].map((k) => k[1])]));
   const planBrowser = keysOf(b12.slice(0, split));
   const shapes = mod.clientShapes();
@@ -250,8 +250,8 @@ console.log("\n## F. The words");
   const priv = read("src/privacy.md");
   const guide = guideText();
   const has = (text, bits) => bits.every((b) => text.includes(b));
-  chk(has(run, ['"Ready"', '"Not ready"', '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '"Did not finish"']), "the lobby's buttons and lines: Ready, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
-  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You finished ${ordinal(mine.place)} of ${S.result.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
+  chk(has(run, ['"Ready"', '"Not ready"', '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '`Did not finish${howFar(r.n)}`']), "the lobby's buttons and lines: Ready, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
+  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You ${(myRow || mine).tied ? \"tied for\" : \"finished\"} ${ordinal((myRow || mine).place)} of ${rows.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
   chk(has(run, ["The live race could not open", "Nothing has gone wrong."]) && /Type it now" : "Open the duel"/.test(run) && !run.includes("Live races need an account"), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; a signed-out visitor is no longer sent away to sign in");
   chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{liveCaps\(env\)\.guestRooms\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
   const say = read("src/assets/js/live/say.js");
@@ -265,7 +265,7 @@ console.log("\n## F. The words");
   chk(has(sheet, ['<span class="glist__label">Live</span>', "You race at the same time, on a fresh text.", "A recorded duel: you type it, and they type it when they like."]) && /getLiveStatus/.test(read("src/assets/js/net/live-api.js")), "the sheet's Live switch and its two lines");
   chk(/\$\{who\} asks you to race now\./.test(inbox) && /action\("Join", "join"/.test(inbox) && /case "live_duel": return `\$\{by\} asks you to race now\.`/.test(pushRules) && /live_duel: "duels"/.test(pushRules), "the inbox says \"<codename> asks you to race now\" with Join, and a push says the same, in Duels and races");
   chk(has(read("src/d.njk"), ['id="od-join"', "Join the race"]) && /show\("A live race is waiting"/.test(read("src/assets/js/pages/open-duel-page.js")), "/d/<code> has one action, Join the race, while a room is open");
-  chk(/\*\*Live duels\.\*\* When you and another signed-in person race a duel at the same time[^\n]*your place in the text is sent about twice a second to the others in the race and to anyone watching, with your codename and your picture\. The letters you type are not sent while you race\. When you finish, your keystroke log is sent once and replayed, as a duel's is\. The room forgets who was in it ten minutes after the race ends\. The results are kept\. Live is a switch on the Duel sheet, and it starts on/.test(priv), "the privacy page says what a live race sends, who sees it (the others in the race and anyone watching), that the room forgets in ten minutes, that the results are kept (since December 16, 2026), and that Live is a switch that starts on");
+  chk(/\*\*Live duels\.\*\* When you and another signed-in person race a duel at the same time[^\n]*your place in the text is sent about twice a second to the others in the race and to anyone watching, with your codename and your picture\. The letters you type are not sent while you race\. When you finish, your keystroke log is sent once and replayed, as a duel's is\. The room forgets who was in it ten minutes after the race ends\. The results are kept, with how long after Go each racer's first key reached the service\. Live is a switch on the Duel sheet, and it starts on/.test(priv), "the privacy page says what a live race sends, who sees it (the others in the race and anyone watching), that the room forgets in ten minutes, that the results are kept (since December 16, 2026), and that Live is a switch that starts on");
   const at = priv.indexOf("**Live duels.**");
   chk(at > priv.indexOf('<h2 id="site-totals">') && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "and it sits inside the accounts build's condition");
   chk(/It is the duel sheet's \*\*Live\*\* switch, and it starts on\./.test(guide) && /\*\*Type it now\*\*, which leaves the lobby and types the duel as a recording\./.test(guide) && /Turn \*\*Live\*\* off on the sheet, and any duel is a recorded one\./.test(guide), "the guide says what Live does, and that any duel can be a recorded one");
@@ -357,7 +357,7 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
   /* The player. */
   chk(has(rv, ['"Move through the race"', "aria-valuetext", '"Play"', '"Pause"', 'back = "Result"', "Back to the "]) && /clockWords\(t, total\)/.test(rvCode) && /\.type = "range"/.test(rvCode) && /SPEEDS = \[\{ value: "0\.5", label: "0\.5x" \}, \{ value: "1", label: "1x" \}, \{ value: "2", label: "2x" \}\]/.test(rvCode) && /popupButton\(\{ name: "Speed"/.test(rvCode), "the controls: Play or Pause, a range with a name and a value in words, the time, and a pop-up button for 0.5x, 1x and 2x");
   chk(/STEP_MS = 5000/.test(rvCode) && /e\.key === " "/.test(rvCode) && /ArrowRight/.test(rvCode) && /ArrowLeft/.test(rvCode) && /tg\.closest\("button, a"\)/.test(rvCode), "Space plays and pauses, the arrow keys step five seconds, and a button keeps its own Space");
-  chk(/clockLine\(t, total\)/.test(rvCode) && /`\$\{f\(now\)\} \/ \$\{f\(all\)\}`/.test(rpCode) && /`\$\{now\} \$\{now === 1 \? "second" : "seconds"\} of \$\{all\}`/.test(rpCode), "the time is written 0:09 / 0:17 and the bar's value 9 seconds of 17");
+  chk(/replayClock\(t, total, playing, end\)/.test(rvCode) && /`\$\{f\(now\)\} \/ \$\{f\(all\)\}`/.test(rpCode) && /`\$\{now\} \$\{now === 1 \? "second" : "seconds"\} of \$\{all\}`/.test(rpCode), "the time is written 0:09 / 0:17 and the bar's value 9 seconds of 17");
   chk(!/\b(fetch|WebSocket|localStorage|XMLHttpRequest)\b/.test(rvCode) && !/\b(fetch|WebSocket|localStorage|XMLHttpRequest)\b/.test(rpCode), "the replay reads no network: the page fetches it and hands it over");
   chk(/import\("\.\.\/share\/replay\.js"\)/.test(rpCode) && /new HeadlessRun\(/.test(rpCode) && /deliverEvent\(run, k\)/.test(rpCode) && !/new TypingEngine/.test(rpCode + rvCode), "each log is played through the site's own replay walker (share/replay.js HeadlessRun), and no second engine is written");
   chk(/createWatchRace\(/.test(rvCode) && /beginDriven\(text\)/.test(rvCode) && /beginDriven\(t\)/.test(wv) && /setCursor\(seat, chars, wrong\)/.test(wv) && /showRows\(rs\)/.test(wv), "the replay is the watching view, driven from outside");
@@ -377,11 +377,22 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
       chk(mid.map((r) => r.handle).join() === "A,B" && mid[0].place === 1 && end.map((r) => r.handle).join() === "A,B,C" && end.map((r) => r.place).join() === "1,2,3" && end.every((r) => r.final) && end[2].wpm === 40, "the list reorders as it runs, shows the cursors only, and ends on the result with every row, the result-only one included");
       const lead = plan2.standings([{ ...A, tl: tl([0, 400], [5, 10]), place: 2 }, { ...B, tl: tl([0, 100, 450], [5, 7, 10]), place: 1 }], 120, 450);
       chk(lead.map((r) => r.handle).join() === "B,A", "the order mid-run is who stands furthest, not the service's place");
+      const level = (n, at) => ({ ...A, n, handle: "L" + n, tl: tl(at, [1, 5, 10]) });
+      const zero = plan2.standings([level(1, [0, 300, 900]), level(2, [0, 200, 800])], 0, 900), led = plan2.standings([level(1, [0, 300, 900]), level(2, [0, 200, 800])], 210, 900);
+      chk(zero.every((r) => r.place === 0) && led.map((r) => `${r.handle}${r.place}`).join() === "L21,L12", "no racer has a place until someone leads", JSON.stringify([zero.map((r) => r.place), led.map((r) => r.place)]));
+      const P2 = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/places.js")).href);
+      const of = (list) => P2.placeRows(list.map(([ms, o = {}], k) => ({ k, ms, wpm: ms ? 6e6 / ms / 12 : 0, counted: true, ...o }))).map((r) => `${"abcd"[r.k]}${r.place}${r.tied ? "t" : ""}${r.won ? "w" : ""}`).join();
+      chk(of([[18701], [18700], [18700]]) === "b1t,c1t,a3" && of([[18701], [18700], [19000]]) === "b1w,a2,c3" && of([[18700], [18700], [18700], [18701]]) === "a1t,b1t,c1t,d4" && of([[18700], [0, { counted: false }]]) === "a1,b2" && of([[18700], [18700], [0, { counted: false }]]) === "a1t,b1t,c3", "racers are ordered by the service's time and share a place only at the exact same time; the next place is skipped, nobody wins a tie, and a run that did not count comes last");
+      chk(of([[18700, { wpm: 80 }], [0, { wpm: 80.004, rec: true }], [0, { wpm: 81, rec: true }]]) === "c1w,a2t,b2t" && P2.judgeTimes({ ms: 5 }, { ms: null }) === null && P2.judgeSpeeds({ wpm: 80.01 }, { wpm: 80 }) === "a", "a recording is placed by its speed and ties at the same speed to two decimals, and a run with no time is judged by no time");
+      chk(/return markTies\(list\.map/.test(run) && /return placeRows\(\[\.\.\.real, \.\.\.recs\]/.test(run) && !/< 0\.5/.test(run) && /placed\(rows\)\.map/.test(read("workers/api/src/live/room.ts")), "the room places the racers, the page shows the places it is sent, and Race now's recordings join by the same function");
+      chk(plan2.replayClock(9499, 17214, true) === "0:09.4 / 0:17.214" && plan2.replayClock(9499, 17214, false) === "0:09.499 / 0:17.214" && plan2.replayClock(17214, 17214, false, 17216) === "0:17.216 / 0:17.216" && plan2.endOf([{ tl: {}, ms: 900 }, { tl: {}, ms: 950 }, { tl: null, ms: 2000 }], 948) === 950, "the replay's clock shows tenths while it plays and the exact time at rest, and ends on the service's time for the slowest racer it plays");
+      const X = await import(pathToFileURL(join(ROOT, "src/assets/js/util/exact-time.js")).href);
+      chk(X.exactTime(6802) === "0:06.802" && X.exactTime(62145) === "1:02.145" && X.exactTime(0) === "0:00.000" && X.tenthTime(9999) === "0:09.9" && X.spokenTime(18214) === "18.214 seconds" && X.spokenTime(62145) === "1 minute 2.145 seconds" && X.spokenTime(120005) === "2 minutes 0.005 seconds" && X.gapTime(318) === "0.318 s", "an exact time is written 0:06.802, and said as seconds, never as zero colon");
       chk(plan2.clockLine(9400, 17000) === "0:09 / 0:17" && plan2.clockWords(9400, 17000) === "9 seconds of 17" && plan2.clockLine(17000, 17000) === "0:17 / 0:17" && plan2.clockWords(1000, 17000) === "1 second of 17" && plan2.clockLine(75000, 75000) === "1:15 / 1:15", "the time reads 0:09 / 0:17 and the bar's value reads 9 seconds of 17");
     }
   }
   /* The page. */
-  chk(has(run, ['"Watch the replay"', "getLiveReplay(S.code", '"This race is over"', "You can watch it again. The duel is still there, recorded.", '"replay") === "1"', "probeReplay(why)", "await replayPage()"]) && /quiet\.append\(rep, share, sayCtl\.el\)/.test(run) && /row\.append\(again, quiet\)/.test(run) && /if \(state === "finished" && S\.result\) acts\.append\(replayButton\(\)\)/.test(run), "the finish has Watch the replay for a racer and for a watcher, &replay=1 opens on it, and a closed room asks for it beside the recorded duel");
+  chk(has(run, ['"Watch the replay"', "getLiveReplay(S.code", '"This race is over"', "You can watch it again. The duel is still there, recorded.", '"replay") === "1"', "probeReplay(why)", "await replayPage()"]) && /row\.append\(again, replayButton\(\), share, moreButton\(/.test(run) && /if \(state === "finished" && S\.result\) acts\.append\(replayButton\(\)\)/.test(run), "the finish has Watch the replay for a racer and for a watcher, &replay=1 opens on it, and a closed room asks for it beside the recorded duel");
   chk(/replayRounds\(code\)/.test(read("src/assets/js/pages/open-duel-page.js")) && has(read("src/assets/js/pages/open-duel-page.js"), ['"Take the recorded duel"', "&replay=1", '"This race is over"']) && /id="od-replay"/.test(read("src/d.njk")), "/d/<code> offers Watch the replay and, where it can still be taken, the recorded duel, neither in the other's place");
   const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
   chk(/"privacy-live-replay": \{\s+label: "Let others replay my races"/.test(sc) && /id: "privacy-live-replay", read: \(m\) => m\.getLiveReplaySwitch, write: \(m\) => m\.setLiveReplaySwitch, api: "\.\.\/net\/live-api\.js"/.test(sw) && /row\.toggle\("privacy-live-replay", \{ checked: true, attrs: "disabled" \}\)/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Let others replay my races, wired to the service");
@@ -392,7 +403,7 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
   const at = priv.indexOf(sentence);
   chk(at > priv.indexOf("**Live duels.**") && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says it in B16's words, inside the accounts condition");
   chk(/Your run is kept under that codename, so the race can be watched again, and is tied to no account\./.test(priv), "and says a guest's run is kept so the race can be watched again");
-  chk(/## Watching a race again/.test(guide) && /When a live race has ended, \*\*Watch the replay\*\* plays it back\./.test(guide) && /0\.5x, 1x, or 2x/.test(guide) && /<kbd>Space<\/kbd> plays and pauses/.test(guide) && /Let others replay my races\]\(\/settings\/profile-and-data\/#privacy-live-replay\), in Settings under Privacy/.test(guide), "the guide has an article on watching again");
+  chk(/## Watching a race again/.test(guide) && /When a live race has ended, \*\*Replay\*\* plays it back in the result itself, under the list\./.test(guide) && /0\.5x, 1x, or 2x/.test(guide) && /<kbd>Space<\/kbd> plays and pauses/.test(guide) && /Let others replay my races\]\(\/settings\/profile-and-data\/#privacy-live-replay\), in Settings under Privacy/.test(guide), "the guide has an article on watching again");
   const cl7 = exists("src/changelog/release-483.md") ? read("src/changelog/release-483.md") : "";
   chk(/^release: 483$/m.test(cl7) && /^order: 511$/m.test(cl7) && /^accounts: true$/m.test(cl7) && /^- New: Watch the replay/m.test(cl7) && /^- New: Let others replay my races/m.test(cl7) && /## Release 483: Watch the replay/.test(read("CHANGELOG.md")), "What's new has release 483, about accounts alone, and CHANGELOG.md has Release 483");
   const words = [cl7, sentence, priv.slice(priv.indexOf("**Live duels.**"), priv.indexOf("**Today's duel.**")), guide.slice(guide.indexOf("**Watching a race again.**"), guide.indexOf("**Joining signed out.**")), rv.match(/"[^"\n]{12,}"/g)?.join(" ") || ""].join("\n");
@@ -404,6 +415,15 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
   const css = read("src/assets/css/partials/pages/practice.css");
   const cssBlock = css.slice(css.indexOf(".live-replay{"), css.indexOf(".tt-pace-caret__who{"));
   chk(/\.live-replay__controls\{display:flex;flex-wrap:wrap/.test(cssBlock) && !/text-overflow:ellipsis/.test(cssBlock) && /prefers-reduced-motion:reduce\)\{\s*\.live-watch--driven \.live-watch__cursor\{transition:none\}/.test(cssBlock) && /\[data-wrong="1"\]\{border-left-width:5px;border-left-style:dotted\}/.test(cssBlock), "the replay's controls wrap and nothing is cut, with no ellipsis; reduced motion has no glide; a mistake is told by a heavier dotted line");
+  /* The track (RR6). */
+  {
+    const T = read("src/assets/js/live/track.js"), scp = read("src/assets/js/util/settings-copy.js");
+    const fn = new Function(`${T.slice(T.indexOf("export const TRACK_CHOICES"), T.indexOf("const MARK")).replace(/export /g, "")}; return trackForm;`)();
+    chk(fn("lanes", 4, true) === "lanes" && fn("lanes", 5, true) === "strip" && fn("lanes", 2, false) === "strip" && fn("strip", 2, true) === "strip" && fn("off", 2, true) === "" && fn(undefined, 2, true) === "lanes" && fn("lanes", 1, true) === "", "the track: lanes for four or fewer on a wide screen, the strip otherwise, and none when it is off");
+    chk(/import\("\.\.\/live\/track\.js"\)/.test(run) && !/from "\.\.\/live\/track\.js"/.test(run) && !/style\.(left|width|top)/.test(T) && /translateX/.test(T) && /setAttribute\("aria-hidden", "true"\)/.test(T), "it loads with a race alone, moves by transform alone, and is hidden from a screen reader");
+    chk(/tr\.fin !== null && ms >= tr\.fin\) \{ trk\.finish\(t\.n, tr\.fin\)/.test(run) && /room - SHORT/.test(T), "a rival takes the flag only when the room has said they finished, and stands short of it until then");
+    chk(/"pref-raceTrack": \{\s+label: "Race track"[^}]*accountsOnly: true/.test(scp) && /raceTrack: "lanes"/.test(read("src/assets/js/profiles.js")), "Race track starts on Lanes, in the build with accounts");
+  }
   chk(!/tt-lr-replay[^"']*ellipsis/.test(run) && /\.js-replay-open/.test(run), "the replay's page ids keep the tt-lr prefix");
 }
 
@@ -508,10 +528,10 @@ console.log("\n## F4. A race as a video (release 484)");
   chk(/"live_names"/.test(read("workers/api/src/social/defaults.ts")) && /parts\[1\] === "names-switch" && m === "GET"/.test(rt) && /parts\[1\] === "names-switch" && m === "PUT"/.test(rt) && /setOptOut\(env, user\.id, "live_names", !body\.on\)/.test(rt) && /handle: named \? r\.handle : "A racer"/.test(rt) && /pic: named && r\.user_id/.test(rt) && /rank: named && r\.user_id/.test(rt), "Show my codename on others' result cards is an opt_outs row (live_names): off, the person's row in another's replay reads A racer, with no picture or rank, and they keep their own");
   chk(!readdirSync(join(ROOT, "workers/api/migrations")).some((f) => /live_names|names_switch/.test(f)), "no migration is made for it");
   chk(/"privacy-live-names": \{\s+label: "Show my codename on others' result cards"/.test(read("src/assets/js/util/settings-copy.js")) && /id: "privacy-live-names", read: \(m\) => m\.getLiveNamesSwitch, write: \(m\) => m\.setLiveNamesSwitch/.test(read("src/assets/js/pages/privacy-switches.js")) && /row\.toggle\("privacy-live-names", \{ checked: true, attrs: "disabled" \}\)/.test(read("src/_includes/partials/settings/privacy.njk")) && /getLiveNamesSwitch = \(\) => apiFetch\("\/live\/names-switch"/.test(read("src/assets/js/net/live-api.js")), "Settings, under Privacy, has Show my codename on others' result cards, wired to the service");
-  const vsent = "A replay can be drawn as a video, with Share, then Record the video, on the replay. The video is drawn on the device of the person who makes it, from the replay, and nothing is sent anywhere to make it.";
+  const vsent = "A replay can be drawn as a video, with Make a video, under More on a race's result, or with Share under a duel's replay. The video is drawn on the device of the person who makes it, from the replay, and nothing is sent anywhere to make it.";
   const vat = priv.indexOf(vsent);
   chk(vat > priv.indexOf("**Live duels.**") && vat < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")) && /Show my codename on others' result cards in Settings, under Privacy: your row then reads A racer in their replay and in their video\./.test(priv) && /Share without my name does the same for your own row\./.test(priv), "the privacy page says, inside the accounts condition, that the video is drawn on the device from the replay, whom it names, and how to keep out of it");
-  chk(/Under a replay, \*\*Share\*\* holds the race's link and \*\*Record the video\*\*, which draws the race as a video\./.test(guide) && /\*\*Wide\*\*, \*\*Square\*\*, or \*\*Story\*\*/.test(guide) && /Nothing is sent to make a video\./.test(guide) && /\*\*Cancel\*\* stops it/.test(guide) && /Show my codename on others' result cards\]\(\/settings\/profile-and-data\/#privacy-live-names\), in Settings under Privacy/.test(guide), "the guide has an article on the video");
+  chk(/\*\*Make a video\*\*, under \*\*More\*\* on a race's result, opens \*\*Record the video\*\*\. Under a duel's replay it is behind \*\*Share\*\*\./.test(guide) && /\*\*Wide\*\*, \*\*Square\*\*, or \*\*Story\*\*/.test(guide) && /Nothing is sent to make a video\./.test(guide) && /\*\*Cancel\*\* stops it/.test(guide) && /Show my codename on others' result cards\]\(\/settings\/profile-and-data\/#privacy-live-names\), in Settings under Privacy/.test(guide), "the guide has an article on the video");
   const cl8 = read("src/changelog/release-484.md");
   chk(/^release: 484$/m.test(cl8) && /^order: 512$/m.test(cl8) && /^accounts: true$/m.test(cl8) && /^- New: Make a video/m.test(cl8) && !/[–—]/.test(cl8) && /## Release 484: A race as a video/.test(read("CHANGELOG.md")), "What's new has release 484, about accounts alone, and CHANGELOG.md has Release 484");
   chk(/A race as a video \(A7, question 18\) is built as release 484/.test(plan) && /Left out: racers' pictures/.test(plan), "the plan says what the video built and what it left out");
@@ -536,7 +556,7 @@ console.log("\n## F3. Between races, an idle racer, and Follow (S5)");
   chk(msg.ERR_CODES.includes("idle") && msg.isServerMessage({ t: "err", code: "idle" }), "idle is one of the messages' named reasons");
   chk(run.includes('"You were moved to watching after 20 seconds without a key."') && /m\.code === "idle"/.test(run), "the page says in one line: You were moved to watching after 20 seconds without a key.");
   chk(!!bw && bw.betweenLine({ last: [{ n: 10, wpm: 68.2 }, { n: 25, wpm: 67 }, { n: 50, wpm: 66.1 }], today: 7 }, "wpm") === "Your last 10 races: 68.20 wpm. Last 25: 67.00. Last 50: 66.10. Today: 7 races.", "between races: the line names the last 10, 25 and 50 and today's count, the unit once, to the person's places");
-  chk(!!bw && bw.betweenLine({ last: [{ n: 4, wpm: 61 }], today: 2 }, "wpm") === "Your last 4 races: 61.00 wpm. Today: 2 races." && bw.betweenLine({ last: [{ n: 1, wpm: 61 }], today: 0 }, "wpm") === "Your last race: 61.00 wpm." && bw.betweenLine({ last: [], today: 0 }, "wpm") === "", "and leaves out what does not exist: no Last 25 or 50 under 25 races, no Today at none, and nothing at all with no race");
+  chk(!!bw && bw.betweenLine({ last: [{ n: 4, wpm: 61 }], today: 2 }, "wpm") === "Your last 4 races: 61.00 wpm. Today: 2 races." && bw.betweenLine({ last: [{ n: 1, wpm: 61 }], today: 0 }, "wpm") === "Your last race: 61.00 wpm." && bw.betweenLine({ last: [], today: 0 }, "wpm") === "" && bw.betweenLine({ last: [{ n: 1, wpm: 61 }], today: 1 }, "wpm", { finish: true }) === "Today: 1 race.", "and leaves out what does not exist: no Last 25 or 50 under 25 races, no Today at none, and nothing at all with no race");
   chk(/parts\[1\] === "mine"/.test(read("workers/api/src/live/routes.ts")) && /live_race_runs/.test(read("workers/api/src/live/mine.ts")), "GET /live/mine reads the races the service kept (live_race_runs), signed in only, and no migration is made for it");
   chk(!readdirSync(join(ROOT, "workers/api/migrations")).some((f) => /mine|between|idle/.test(f)), "no migration for between races or the idle rule");
   chk(/betweenOn\(\)/.test(run) && /\$\{P\}-between-finish/.test(run) && /\$\{P\}-between`/.test(run) && /!S\.guest && !S\.watchOnly && !!signedInHandle\(\)/.test(run), "the line stands on the Race now lobby and on the finish, for a signed-in person only");
@@ -796,6 +816,11 @@ async function browserHalf() {
     chk(s1.every((x) => x && x.who) && s1[0].t !== s2[0].t && s1[1].t !== s2[1].t, "each sees the other's cursor move, with the other's picture on it", JSON.stringify([s1, s2]));
     const mid = await pA.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((r) => r.getAttribute("aria-label")), you: document.querySelectorAll("#tt-lr-places [data-you]").length, barLeave: !!document.getElementById("tt-lr-leave-race") }));
     chk(mid.rows.length === 2 && mid.you === 1 && mid.barLeave && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)), "the place list has two rows, each in words, with Leave beside it", JSON.stringify(mid));
+    /* The track (RR6; live/track.js). */
+    const trackOf = (p) => p.evaluate(() => { const t = document.getElementById("tt-lr-track"); if (!t) return null; const l = t.querySelector(".race-track__line").getBoundingClientRect(); return { strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), h: Math.round(t.getBoundingClientRect().height), marks: [...t.querySelectorAll(".race-track__mark")].map((m) => ({ x: Math.round(m.getBoundingClientRect().left - l.left), in: m.getBoundingClientRect().right <= l.right + 1 })), figure: t.querySelector(".race-track__figure").textContent, above: t.getBoundingClientRect().bottom <= document.getElementById("tt-text").getBoundingClientRect().top + 1 }; });
+    const k1 = await trackOf(pA); await sleep(900); const k2 = await trackOf(pA);
+    chk(k1 && k1.strip && k1.hidden === "true" && k1.h <= 44 && k1.marks.length === 2 && k1.above && /^\d+ wpm$/.test(k1.figure), "on a phone the track is one strip above the text, with both marks and your speed, and a screen reader is spared it", JSON.stringify(k1));
+    chk(k2 && k1.marks.every((m, i) => k2.marks[i].x > m.x && m.in), "and each mark moves toward the flag", JSON.stringify([k1, k2]));
     chk((await fits(pA, "#tt-stage")).length === 0, "the race fits at 390 px with nothing cut off", (await fits(pA, "#tt-stage")).join(", "));
     await Promise.all([typingA, typingB]);
 
@@ -808,10 +833,16 @@ async function browserHalf() {
       won: document.querySelectorAll("#tt-lr-list [data-won] .place-list__trophy").length,
       verdict: document.getElementById("tt-lr-verdict").textContent, focus: document.activeElement && document.activeElement.id,
     }))));
-    chk(fin[0].list.length === 2 && JSON.stringify(fin[0].list) === JSON.stringify(fin[1].list) && fin[0].won === 1, "both pages end on the same list of two, with the trophy on the winner", JSON.stringify(fin));
+    /* Your own mark is the circle on your own page, so a row's label is the
+       same on both but for the mark. */
+    const unmarked = (l) => l.replace(/, (hollow )?(circle|square|triangle|diamond)(?=,)/, "");
+    chk(fin[0].list.length === 2 && fin.every((f) => f.list.every((l) => unmarked(l) !== l) && f.list[f.you].includes(", circle,")) && JSON.stringify(fin[0].list.map(unmarked)) === JSON.stringify(fin[1].list.map(unmarked)) && fin[0].won === 1, "both pages end on the same list of two, with the trophy on the winner", JSON.stringify(fin));
     chk(/^1st, /.test(fin[0].list[0]) && fin[0].you === 0 && fin[1].you === 1, "the faster typist, A, is first", JSON.stringify(fin.map((f) => f.you)));
     chk(runsA.length === 1 && runsB.length === 1 && Math.abs(parseFloat(fin[0].yourWpm) - runsA[0].wpm) < 0.6 && Math.abs(parseFloat(fin[1].yourWpm) - runsB[0].wpm) < 0.6, "each figure is the replay's, the one the service sent back", JSON.stringify([fin.map((f) => f.yourWpm), runsA, runsB]));
     chk(/^You finished 1st of 2\.$/.test(fin[0].verdict) && /^You finished 2nd of 2\.$/.test(fin[1].verdict), "the verdict is \"You finished 2nd of 2.\", the speed in the list under it (release 564)", JSON.stringify(fin.map((f) => f.verdict)));
+    const times = await Promise.all([pA, pB].map((p) => p.$$eval("#tt-lr-list .place-list__row", (rs) => rs.map((r) => ({ time: (r.querySelector(".place-list__time") || {}).textContent, label: r.getAttribute("aria-label") })))));
+    const asTime = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+    chk(JSON.stringify(times[0].map((x) => [x.time, unmarked(x.label)])) === JSON.stringify(times[1].map((x) => [x.time, unmarked(x.label)])) && times[0][0].time === asTime(runsA[0].ms) && times[0][1].time === asTime(runsB[0].ms) && times[0].every((r) => /, [\d.]+%, (\d+ minutes? )?\d+\.\d{3} seconds/.test(r.label)), "each row has the service's own time to the thousandth, the same on both pages, and says it in seconds", JSON.stringify([times[0], runsA[0].ms, runsB[0].ms]));
     chk(fin.every((f) => f.focus === "tt-lr-again"), "Race again has focus", JSON.stringify(fin.map((f) => f.focus)));
     chk((await pA.evaluate(() => window.__said)).some((x) => /^You finished 1st of 2\./.test(x)), "the live region says it");
     chk((await fits(pB, "#tt-lr-result")).length === 0, "the finish fits at 390 px, a codename wrapping rather than cut", (await fits(pB, "#tt-lr-result")).join(", "));
@@ -826,26 +857,37 @@ async function browserHalf() {
         folded: res.classList.contains("is-live-folded") && !shown(res.querySelector(".results__head")) && !shown(document.getElementById("tt-share")),
         row: row && row.textContent.replace(/\s+/g, " ").trim(), expanded: row && row.getAttribute("aria-expanded"),
         heights: rows.map((r) => Math.round(r.getBoundingClientRect().height)),
-        beside: rows.every((r) => { const d = r.querySelector(".place-list__disc").getBoundingClientRect(), n = [...r.querySelectorAll(".place-list__name")].find((x) => x.checkVisibility()).getBoundingClientRect(), f = r.querySelector(".place-list__figures").getBoundingClientRect(); return n.left >= d.right - 1 && n.top < d.bottom && f.top < d.bottom && f.bottom > d.top; }), you: (rows[0].querySelector(".place-list__you") || {}).textContent,
-        more: !!document.getElementById("tt-lr-more-1") && !rows[0].querySelector(".place-list__more"),
+        beside: rows.every((r) => { const d = r.querySelector(".place-list__disc").getBoundingClientRect(), n = [...r.querySelectorAll(".place-list__name")].find((x) => x.checkVisibility()).getBoundingClientRect(), f = r.querySelector(".place-list__wpm").getBoundingClientRect(); return n.left >= d.right - 1 && n.top < d.bottom && f.top < d.bottom && f.bottom > d.top; }), you: (rows[0].querySelector(".place-list__you") || {}).textContent,
+        more: !!document.getElementById("tt-lr-more") && !document.querySelector("#tt-lr-list button"),
         primaries: document.querySelectorAll("#tt-lr-result .btn--primary").length,
-        quiet: [...document.querySelectorAll("#tt-lr-actions .live-actions__quiet > :not([hidden])")].map((b) => (b.querySelector(".live-say__btn") || b).textContent.replace(/\s+/g, " ").trim()),
-        widths: [...document.querySelectorAll("#tt-lr-actions .live-actions__quiet > :not([hidden])")].map((b) => Math.round(b.getBoundingClientRect().width)),
+        buttons: [...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => b.textContent.trim() || b.getAttribute("aria-label")),
+        tops: new Set([...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => Math.round(b.getBoundingClientRect().top))).size,
+        sizes: [...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => { const r = b.getBoundingClientRect(); return Math.round(Math.min(r.width, r.height)); }),
         list: parseFloat((document.querySelector("#tt-lr-list [data-you] .place-list__wpm") || {}).textContent),
       };
     });
-    chk(q.folded && /^Your run\s*10 words/.test(q.row || "") && q.expanded === "false", "the run's own card is folded into one row, Your run, with its test and time", JSON.stringify(q));
-    chk(q.beside && q.heights[0] <= 60 && q.you === "You" && q.more, "each racer is one row at 390 px, the picture beside the name and the speed on its line (a long codename may wrap, never cut); your own row reads You, and the other's row opens their sheet", JSON.stringify(q));
-    chk(q.primaries === 1 && JSON.stringify(q.quiet) === JSON.stringify(["Replay", "Share", "Say"]) && Math.max(...q.widths) - Math.min(...q.widths) <= 2, "one filled button; Replay, Share and Say are quiet and of one width", JSON.stringify(q));
+    chk(q.folded && q.row === "Your run" && q.expanded === "false", "the run's own card is folded, and Your run is one row, its figures inside it", JSON.stringify(q));
+    chk(q.beside && q.heights[0] <= 80 && q.you === "You" && q.more, "each racer is one row of two lines at 390 px, the picture beside the name and the speed on its line, the accuracy and the time under them (a long codename may wrap, never cut); your own row reads You, and the rows are not controls: More holds what concerns a racer", JSON.stringify(q));
+    chk(q.primaries === 1 && JSON.stringify(q.buttons) === JSON.stringify(["Race again", "Replay", "More"]) && q.tops === 1 && Math.min(...q.sizes) >= 44, "one row of buttons at 390 px, each 44 px or more: Race again, the only filled one, then Replay and More", JSON.stringify(q));
     await pA.click("#tt-lr-your-run");
+    await pA.click("#tt-lr-run-card");
     const open1 = await pA.evaluate(() => ({ expanded: document.getElementById("tt-lr-your-run").getAttribute("aria-expanded"), card: parseFloat((document.querySelector('#tt-results [data-measure="speed"] .results__title-num, #tt-results [data-measure="speed"] .results__value') || {}).textContent), shown: document.querySelector("#tt-results .results__head").checkVisibility() }));
-    chk(open1.expanded === "true" && open1.shown && open1.card === q.list, "Your run opens the card, and the card's speed is the list's: one speed for the run", JSON.stringify([open1, q.list]));
+    chk(open1.expanded === "true" && open1.shown && open1.card === q.list, "Your run opens in place, More about this run opens the card, and the card's speed is the list's: one speed for the run", JSON.stringify([open1, q.list]));
+    await pA.click("#tt-lr-run-card");
     await pA.click("#tt-lr-your-run");
-    await pA.click("#tt-lr-more-1");
+    await pA.click("#tt-lr-more");
+    await pA.waitForSelector("#tt-lr-more-sheet[open]", { timeout: 10000 });
+    const msheet = await pA.evaluate(() => [...document.querySelectorAll("#tt-lr-more-sheet :is(.glist__row, .live-say__btn)")].filter((x) => x.checkVisibility()).map((x) => ({ t: x.textContent.replace(/\s+/g, " ").trim(), h: Math.round(x.getBoundingClientRect().height) })));
+    chk(msheet.length === 4 && msheet[0].t === "Share" && msheet[1].t === "Make a video" && msheet[2].t === "Say" && msheet[3].t.startsWith(b.handle) && msheet.every((x) => x.h >= 44), "More holds Share, Make a video, Say, and a row for each other racer", JSON.stringify(msheet));
+    await pA.click("#tt-lr-more-sheet-racer-0");
     await pA.waitForSelector("#tt-lr-racer[open]", { timeout: 10000 });
     const rsheet = await pA.evaluate(() => ({ title: document.getElementById("tt-lr-racer-title").textContent.replace(/\s+/g, " ").trim(), rows: [...document.querySelectorAll("#tt-lr-racer .glist__row")].map((r) => r.textContent.replace(/\s+/g, " ").trim()) }));
     chk(rsheet.title.endsWith(b.handle) && rsheet.rows.includes("Their page") && rsheet.rows.includes("Show their phrases"), "the other racer's sheet names them and holds their page and Show their phrases", JSON.stringify(rsheet));
     await pA.keyboard.press("Escape");
+    await pA.waitForSelector("#tt-lr-chart", { timeout: 20000 });
+    /* From the top: opening the run's card had scrolled the page, and the
+       measure's first screen is the one a racer lands on. */
+    await pA.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await holdServiceCeiling(pA, "live-finish", chk, { url: "/practice/?live=<code>, the finish" });
 
     console.log("  Race again");
@@ -983,29 +1025,40 @@ async function browserHalf() {
     const finG = await pG.evaluate(() => ({
       list: [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")),
       verdict: document.getElementById("tt-lr-verdict").textContent, wpm: (document.querySelector("#tt-lr-list [data-you] .place-list__wpm") || {}).textContent,
-      say: !!document.getElementById("tt-lr-phrase") && document.getElementById("tt-lr-actions").contains(document.getElementById("tt-lr-phrase")),
+      more: !!document.querySelector("#tt-lr-actions #tt-lr-more"),
     }));
     chk(finG.list.length === 2 && finG.list[1].includes(guest.handle) && /^You finished 2nd of 2\.$/.test(finG.verdict), "the guest races to the end and is listed from the replay", JSON.stringify(finG));
     chk(runsG.length === 1 && Math.abs(parseFloat(finG.wpm) - runsG[0].wpm) < 0.6, "the guest's figure is the replay's", JSON.stringify([finG.wpm, runsG]));
-    chk(finG.say, "at the finish Say is there again, beside Race again");
+    chk(finG.more, "at the finish More stands beside Race again");
+    const openMore = async (p) => { await p.click("#tt-lr-more"); await p.waitForSelector("#tt-lr-more-sheet[open]", { timeout: 8000 }); };
+    await openMore(pG);
+    chk(await pG.evaluate(() => !!document.querySelector("#tt-lr-more-sheet #tt-lr-phrase")), "and Say is there again, in More");
+    await pG.keyboard.press("Escape");
     await sleep(1500);
     chk(await pB.evaluate(() => !document.querySelector("[id^=tt-lr-add-friend]")) && await pG.evaluate(() => !document.querySelector("[id^=tt-lr-add-friend]")), "there is no Add friend for a guest, or from one");
     chk(JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body) === recBefore, "a race with a guest adds nothing to a duel record");
 
     console.log("  Say and muting, at the finish");
     /* Since release 564 the mute is Show their phrases, in that racer's sheet. */
-    await pG.click("#tt-lr-more-0");
+    await openMore(pG);
+    await pG.click("#tt-lr-more-sheet-racer-0");
     await pG.waitForSelector("#tt-lr-racer[open] #tt-lr-mute-0", { timeout: 8000 });
     chk(await pG.evaluate(() => document.getElementById("tt-lr-mute-0").checked) === false, "the guest's mute is still on at the finish: Show their phrases is off in the racer's sheet");
     await pG.click("label:has(#tt-lr-mute-0)");
     chk(await pG.evaluate(() => document.getElementById("tt-lr-mute-0").checked) === true, "and is turned off again");
     await pG.keyboard.press("Escape");
     /* The dialog's close event, which returns focus, comes a task later. */
-    await pG.waitForFunction(() => !document.getElementById("tt-lr-racer") && document.activeElement && document.activeElement.id === "tt-lr-more-0", null, { timeout: 2000 }).catch(() => {});
-    chk(await pG.evaluate(() => !document.getElementById("tt-lr-racer") && document.activeElement && document.activeElement.id === "tt-lr-more-0"), "the sheet closes on Escape and focus goes back to the row");
+    await pG.waitForFunction(() => !document.getElementById("tt-lr-racer") && document.activeElement && document.activeElement.id === "tt-lr-more", null, { timeout: 2000 }).catch(() => {});
+    chk(await pG.evaluate(() => !document.getElementById("tt-lr-racer") && document.activeElement && document.activeElement.id === "tt-lr-more"), "the sheet closes on Escape and focus goes back to More");
+    await openMore(pB);
     await pB.waitForFunction(() => !document.getElementById("tt-lr-phrase").hasAttribute("aria-disabled"), null, { timeout: 8000 });
+    await pB.setViewportSize({ width: 1440, height: 900 });
     await pB.click("#tt-lr-phrase");
+    const lastSay = await pB.evaluate(() => { const l = document.getElementById("tt-lr-phrase-menu").lastElementChild; l.scrollIntoView({ block: "nearest" }); const r = l.getBoundingClientRect(); return { in: r.top >= 0 && r.bottom <= innerHeight, hit: l.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)) }; });
+    chk(lastSay.in && lastSay.hit, "on a computer every phrase in More can be reached", JSON.stringify(lastSay));
+    await pB.setViewportSize({ width: 390, height: 844 });
     await pB.click("#tt-lr-phrase-k0");
+    chk(await pB.waitForFunction(() => !document.getElementById("tt-lr-more-sheet"), null, { timeout: 3000 }).then(() => true, () => false), "a phrase chosen closes More");
     await pG.waitForSelector('#tt-lr-list [data-n="0"] .live-said', { timeout: 10000 });
     /* The sentence is written a moment after the row is drawn. */
     await pG.waitForFunction((t) => window.__said.some((x) => x.endsWith(t)), ": Nice run.", { timeout: 5000 }).catch(() => {});
@@ -1155,8 +1208,16 @@ async function browserHalf() {
       const rv = (p, f) => p.evaluate(f);
       const want = await places(pK, "#tt-lr-list");
       chk(want.length === 2, "the race's result has two rows to compare the replay with", JSON.stringify(want));
-      chk(await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-open"); return !!b && (b.getAttribute("aria-label") || b.textContent.trim()) === "Watch the replay" && b.textContent.trim() === "Replay" && !!b.closest("#tt-lr-actions .live-actions__quiet") && document.querySelectorAll("#tt-lr-actions .btn--primary").length === 1; }), "the finish has Replay (Watch the replay to a screen reader) among the quiet buttons, under Race again, the only filled one (release 564)");
+      chk(await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-open"); return !!b && (b.getAttribute("aria-label") || b.textContent.trim()) === "Watch the replay" && b.textContent.trim() === "Replay" && b.getAttribute("aria-expanded") === "false" && !!b.closest("#tt-lr-actions") && document.querySelectorAll("#tt-lr-actions .btn--primary").length === 1; }), "the finish has Replay (Watch the replay to a screen reader) beside Race again, the only filled one");
       await shot(pK, "finish");
+      /* RR5b: where the race was won, and each racer's start. */
+      await pK.waitForSelector("#tt-lr-won", { timeout: 20000 }).catch(() => {});
+      await pK.setViewportSize({ width: 1440, height: 900 });
+      await pK.waitForFunction(() => [...document.querySelectorAll("#tt-lr-list .place-list__start")].every((x) => x.textContent), null, { timeout: 10000 }).catch(() => {});
+      const won = await pK.evaluate(() => ({ line: (document.getElementById("tt-lr-won") || {}).textContent || "", play: (document.getElementById("tt-lr-won-play") || {}).textContent || "", starts: [...document.querySelectorAll("#tt-lr-list .place-list__start")].map((x) => [x.textContent, x.checkVisibility()]), labels: [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")), head: [...document.querySelectorAll("#tt-lr-list .place-head span")].map((x) => x.textContent).join("|") }));
+      await pK.setViewportSize({ width: 390, height: 844 });
+      chk(/^(You|[A-Z]\w+\d+) led from (the first word|word \d+, \S+)\.( Your mistake on \S+ cost \d+\.\d{3} s\.)?$/.test(won.line) && ["", "Play from there", "Watch the finish"].includes(won.play), "the result says who led and from which word", JSON.stringify(won));
+      chk(won.head === "|Racer|Speed|Accuracy|Time|Start" && won.starts.length === 2 && won.starts.every(([t, v]) => /^\d+\.\d s$/.test(t) && v) && won.labels.every((l) => /, started \d+\.\d seconds after Go$/.test(l)) && !(await pK.evaluate(() => document.querySelector("#tt-lr-list .place-list__start").checkVisibility())), "from 768 px the list has each racer's start to a tenth, said in the row's label, and on a phone it is in Your run", JSON.stringify(won));
       await pK.click("#tt-lr-replay-open");
       await pK.waitForSelector("#tt-lr-replay-play", { timeout: 40000 });
       await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2 && document.getElementById("tt-lr-replay").dataset.state === "paused", null, { timeout: 30000 });
@@ -1166,25 +1227,40 @@ async function browserHalf() {
           text: [...document.querySelectorAll("#tt-lr-replay-race-text .live-watch__ch")].map((x) => x.textContent).join(""),
           play: play.textContent.trim(), barName: bar.getAttribute("aria-label"), barType: bar.type, valuetext: bar.getAttribute("aria-valuetext"), time: document.getElementById("tt-lr-replay-time").textContent,
           speed: document.getElementById("tt-lr-replay-speed").getAttribute("aria-label"), pics: document.querySelectorAll("#tt-lr-replay .live-watch__cursor .tt-pace-caret__who").length,
-          rounds: !!document.getElementById("tt-lr-replay-round-1"), close: !!document.getElementById("tt-lr-replay-close"), rows: document.querySelectorAll("#tt-lr-replay-race-places .place-list__row").length,
+          rounds: !!document.getElementById("tt-lr-replay-round-1"), close: document.getElementById("tt-lr-replay-open").textContent.trim() === "Close replay" && document.getElementById("tt-lr-replay-open").getAttribute("aria-expanded") === "true", rows: document.querySelectorAll("#tt-lr-replay-race-places .place-list__row").length,
           focus: document.activeElement && document.activeElement.id, region: !!document.getElementById("tt-lr-say"),
         };
       });
       chk(r0.text.replace(/\s+/g, " ").trim() === textA, "the replay draws the race's own text", JSON.stringify([r0.text, textA]));
-      chk(r0.play === "Play" && r0.barName === "Move through the race" && r0.barType === "range" && /^0 seconds of \d+$/.test(r0.valuetext) && /^0:00 \/ \d+:\d\d$/.test(r0.time) && r0.speed === "Speed: 1x", "the controls are named: Play, a bar with a value in words, the time as 0:00 / 0:17, and a speed button", JSON.stringify(r0));
-      chk(r0.pics === 2 && !r0.rounds && r0.close && r0.focus === "tt-lr-replay-play", "both cursors carry a picture, a race of one round has no round buttons, and Play has focus", JSON.stringify(r0));
-      /* Release 565: one heading, the way back, the controls in the bar's
-         place on a phone, two columns on a computer. */
+      chk(r0.play === "Play" && r0.barName === "Move through the race" && r0.barType === "range" && /^0 seconds of \d+$/.test(r0.valuetext) && /^0:00\.000 \/ \d+:\d\d\.\d{3}$/.test(r0.time) && r0.speed === "Speed: 1x", "the controls are named: Play, a bar with a value in words, the time as 0:00.000 / 0:17.214, and a speed button", JSON.stringify(r0));
+      chk(r0.pics === 2 && !r0.rounds && r0.close && r0.focus === "tt-lr-replay-play", "both cursors carry a picture, a race of one round has no round buttons, the button now reads Close replay, and Play has focus", JSON.stringify(r0));
+      /* Race results, RR5a: the replay opens in the finish itself, with no
+         heading of its own and no way back to need; the controls stand under
+         the text, and the tab bar keeps its place. */
       const r565 = await pK.evaluate(() => {
         const vis = (e) => !!e && e.checkVisibility();
         const heads = [...document.querySelectorAll("#tt-lr h1, #tt-lr h2, #tt-lr h3, #tt-lr-result h2, #tt-lr-result h3")].filter((x) => vis(x) && x.textContent.trim() === "The replay").length;
-        const back = document.getElementById("tt-lr-replay-close");
+        const list = document.getElementById("tt-lr-list"), order = [list, document.getElementById("tt-lr-actions"), document.getElementById("tt-lr-replay")];
         const ctl = document.getElementById("tt-lr-replay-controls").getBoundingClientRect();
         const bar = document.getElementById("tab-bar");
-        return { heads, back: back && back.textContent.trim(), finishHidden: !vis(document.getElementById("tt-lr-actions")), fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position, bottom: Math.round(innerHeight - ctl.bottom), bar: !!bar && !vis(bar) };
+        return { heads, inPlace: order.every(vis) && order.every((e, k) => !k || e.getBoundingClientRect().top >= order[k - 1].getBoundingClientRect().bottom - 1), fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position, under: ctl.top >= document.getElementById("tt-lr-replay-race-text").getBoundingClientRect().bottom - 1, bar: !!bar && vis(bar) };
       });
-      chk(r565.heads === 1 && r565.back === "Result" && r565.finishHidden, "the replay has one heading and the way back, Result, and stands in the finish's place (release 565)", JSON.stringify(r565));
-      chk(r565.fixed === "fixed" && r565.bottom >= 0 && r565.bottom <= 40 && r565.bar, "on a phone its controls take the tab bar's place, on screen, and the bar steps aside", JSON.stringify(r565));
+      chk(r565.heads === 0 && r565.inPlace, "the replay opens in the finish: the list, the buttons, then the replay, with no heading of its own", JSON.stringify(r565));
+      chk(r565.fixed === "static" && r565.under && r565.bar, "on a phone its controls stand under the text, and the tab bar keeps its place", JSON.stringify(r565));
+      const over = await pK.evaluate(async () => {
+        const ctl = document.getElementById("tt-lr-replay-controls"), rows = [...document.querySelectorAll("#tt-lr-list .place-list__row")];
+        const y0 = scrollY; let hit = 0;
+        for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 40) {
+          scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => requestAnimationFrame(r));
+          const c = ctl.getBoundingClientRect();
+          if (rows.some((r) => { const b = r.getBoundingClientRect(); return b.top < c.bottom - 1 && b.bottom > c.top + 1; })) hit++;
+        }
+        scrollTo({ top: y0, behavior: "instant" });
+        return { rows: rows.length, hit };
+      });
+      chk(over.rows === 2 && over.hit === 0, "and wherever the page is scrolled they never cover a racer's row", JSON.stringify(over));
+      const start = await pK.evaluate(() => [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => ({ place: r.querySelector(".place-list__place").textContent, medal: r.querySelector(".place-list__place").hasAttribute("data-medal"), label: r.getAttribute("aria-label") })));
+      chk(start.length === 2 && start.every((r) => r.place === "" && !r.medal && !/^\d/.test(r.label)), "before it plays nobody leads, so no row has a place or a medal", JSON.stringify(start));
       await pK.setViewportSize({ width: 1440, height: 900 });
       await pK.waitForTimeout(300);
       /* The owner, December 20, 2026: in the page's column the text was
@@ -1198,9 +1274,10 @@ async function browserHalf() {
         return { side, left: getComputedStyle(document.getElementById("tt-lr-replay-race-text")).textAlign, roomy: root.width >= 736, textW: Math.round(t.width), rootW: Math.round(root.width), timeWhole: time.scrollWidth <= time.clientWidth + 1 && tr.right <= cr.right + 1 && tr.left >= cr.left - 1, fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position };
       });
       await pK.setViewportSize({ width: 390, height: 844 });
-      chk(cols.left === "left" && !cols.side && cols.rootW >= 500 && cols.textW >= cols.rootW - 2 && cols.timeWhole && cols.fixed !== "fixed", "on a computer the replay is one column: the place list under the text, the text the replay's full width and set from the left, the time whole, and the controls under it", JSON.stringify(cols));
+      chk(cols.left === "left" && !cols.side && cols.rootW >= 500 && cols.textW >= cols.rootW - 2 && cols.timeWhole && cols.fixed !== "fixed", "on a computer the replay is one column: the text the replay's full width and set from the left, the time whole, and the controls under it", JSON.stringify(cols));
+      await pK.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await holdServiceCeiling(pK, "live-replay", chk, { url: "/practice/?live=<code>, the replay on the finish" });
-      chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"); return !!l && l.hidden; }), "while the replay is open, the finish's result list steps aside, so the race shows once (release 563)");
+      chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"), r = document.getElementById("tt-lr-replay-race-places").getBoundingClientRect(); return !!l && l.checkVisibility() && r.width <= 1 && r.height <= 1; }), "while the replay is open the result's list stays, and the replay's own standings are for a screen reader alone, so the race shows once");
       chk((await fits(pK, "#tt-lr-replay-controls")).length === 0 && (await fits(pK, "#tt-lr-replay-hint")).length === 0, "at 390 px the controls wrap and nothing is cut off", (await fits(pK, "#tt-lr-replay-controls")).concat(await fits(pK, "#tt-lr-replay-hint")).join(", "));
       /* Play, then Pause: the clock stops. */
       const T = (p) => p.evaluate(() => Number(document.getElementById("tt-lr-replay").dataset.t));
@@ -1209,7 +1286,7 @@ async function browserHalf() {
       chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Pause" && document.getElementById("tt-lr-replay").dataset.state === "playing"), "Play becomes Pause while it runs");
       await shot(pK, "replay-playing");
       const mid = await rv(pK, () => ({ rows: [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => r.getAttribute("aria-label")), time: document.getElementById("tt-lr-replay-time").textContent, bar: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext") }));
-      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)) && /^0:0[1-9] \/ /.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
+      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)) && /^0:0[1-9]\.\d \/ \d:\d\d\.\d{3}$/.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
       await pK.click("#tt-lr-replay-play");
       const p1 = await T(pK);
       await sleep(800);
@@ -1217,11 +1294,11 @@ async function browserHalf() {
       chk(p1 === p2 && p1 > 1000 && await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Play" && document.getElementById("tt-lr-replay").dataset.state === "paused"), "Pause holds the clock where it was", JSON.stringify([p1, p2]));
       /* The bar. */
       await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
-      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-time").textContent.startsWith("0:00 / ") && /^0 seconds of \d+$/.test(document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"))), "moving the bar to the start reads 0:00");
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-time").textContent.startsWith("0:00.000 / ") && /^0 seconds of \d+$/.test(document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"))), "moving the bar to the start reads 0:00.000");
       await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = String(Math.round(Number(b.max) / 2)); b.dispatchEvent(new Event("input", { bubbles: true })); });
       const half = await rv(pK, () => ({ v: Number(document.getElementById("tt-lr-replay-bar").value), max: Number(document.getElementById("tt-lr-replay-bar").max), text: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"), time: document.getElementById("tt-lr-replay-time").textContent }));
       const secs = Math.floor(half.v / 1000), all = Math.ceil(half.max / 1000);
-      chk(half.text === `${secs} ${secs === 1 ? "second" : "seconds"} of ${all}` && half.time === `0:${String(secs).padStart(2, "0")} / 0:${String(all).padStart(2, "0")}`, "halfway the bar says it in words and the time says it in figures", JSON.stringify(half));
+      chk(half.text === `${secs} ${secs === 1 ? "second" : "seconds"} of ${all}` && half.time === `0:${(half.v / 1000).toFixed(3).padStart(6, "0")} / 0:${(half.max / 1000).toFixed(3).padStart(6, "0")}`, "halfway the bar says it in words and the time says it in figures", JSON.stringify(half));
       /* Space and the arrow keys. */
       await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
       await pK.focus("#tt-lr-replay-bar");
@@ -1268,10 +1345,10 @@ async function browserHalf() {
       await pK.click("#tt-lr-replay-play");
       chk((await fits(pK, "#tt-lr-replay-race-places")).length === 0 && (await fits(pK, "#tt-lr-replay-controls")).length === 0, "the finished replay fits at 390 px", (await fits(pK, "#tt-lr-replay-race-places")).join(", "));
       /* Closing it. */
-      await pK.click("#tt-lr-replay-close");
-      await pK.waitForFunction(() => { const l = document.getElementById("tt-lr-list"); return !!l && !l.hidden; }, null, { timeout: 5000 }).catch(() => {});
-      chk(await pK.evaluate(() => { const l = document.getElementById("tt-lr-list"); return !!l && !l.hidden; }), "closed, the replay gives the result list back");
-      chk(await pK.evaluate(() => !document.getElementById("tt-lr-replay") && document.getElementById("tt-lr-replay-open") && !document.getElementById("tt-lr-replay-open").hidden && document.activeElement.id === "tt-lr-replay-open"), "Close the replay puts it away and returns focus to Watch the replay");
+      await pK.click("#tt-lr-replay-open");
+      await pK.waitForFunction(() => !document.getElementById("tt-lr-replay"), null, { timeout: 5000 }).catch(() => {});
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-list").checkVisibility() && document.getElementById("tt-lr-replay-open").textContent.trim() === "Replay"), "closed, the result stands as it was, and the button reads Replay again");
+      chk(await pK.evaluate(() => !document.getElementById("tt-lr-replay") && document.getElementById("tt-lr-replay-open") && !document.getElementById("tt-lr-replay-open").hidden && document.activeElement.id === "tt-lr-replay-open"), "Close replay puts it away and keeps focus on the button");
 
       /* Reduced motion: B's context asks for it, and the cursors step. */
       await pB.click("#tt-lr-replay-open");
@@ -1290,11 +1367,13 @@ async function browserHalf() {
          video button, beside Race this, until it is pressed. */
       const folded = await pK.evaluate(() => {
         const box = document.getElementById("tt-lr-replay-video"), op = document.getElementById("tt-lr-replay-video-open");
-        return { boxHidden: box.hidden, state: box.dataset.video, open: op ? op.textContent.trim() : "", openHidden: op ? op.hidden : null, expanded: op ? op.getAttribute("aria-expanded") : null, row: !!(op && op.closest(".live-replay__race")), icon: !!(op && op.querySelector("svg.icon--share-2")) };
+        return { boxHidden: box.hidden, state: box.dataset.video, second: !!op };
       });
       if (folded.state !== "unavailable") {
-        chk(folded.boxHidden && folded.open === "Share" && !folded.openHidden && folded.expanded === "false" && folded.row && folded.icon, "the link and the video's choices are folded behind Share, among the replay's quiet buttons (release 565)", JSON.stringify(folded));
-        await pK.click("#tt-lr-replay-video-open");
+        chk(folded.boxHidden && !folded.second, "the video's choices are folded, and the replay adds no button of its own for them", JSON.stringify(folded));
+        await pK.click("#tt-lr-more");
+        await pK.waitForSelector("#tt-lr-more-sheet[open]", { timeout: 10000 });
+        await pK.click("#tt-lr-video");
         await pK.waitForFunction(() => !document.getElementById("tt-lr-replay-video").hidden, null, { timeout: 5000 });
       }
       const v0 = await pK.evaluate(() => {
@@ -1306,7 +1385,7 @@ async function browserHalf() {
           note: document.getElementById("tt-lr-replay-video-note").textContent,
         };
       });
-      chk(!v0.hidden && v0.group === "group:Video of the race" && v0.make === "Record the video" && v0.icon, "pressed, it opens the video's choices and Record the video, with the share sheet's icon, in a group with a name", JSON.stringify(v0));
+      chk(!v0.hidden && v0.group === "group:Video of the race" && v0.make === "Record the video" && v0.icon, "Make a video, in More, opens the video's choices and Record the video, with the share sheet's icon, in a group with a name", JSON.stringify(v0));
       if (v0.state === "unavailable") {
         chk(/^This browser (cannot record video|has no video format it can record in), so it cannot make one of this race\. The link still works\.$/.test(v0.note) && v0.makeHidden === true, "this browser cannot record, so the page gives the run's sentence for a race, where the button would be", v0.note);
       } else {
@@ -1349,18 +1428,22 @@ async function browserHalf() {
         await pK.evaluate(() => document.getElementById("tt-lr-replay-video-unnamed").click());
         await pK.evaluate(() => { window.__vobs.disconnect(); });
       }
-      await pK.click("#tt-lr-replay-close");
-      await pB.click("#tt-lr-replay-close");
+      await pK.click("#tt-lr-replay-open");
+      await pB.click("#tt-lr-replay-open");
 
       /* The link opens on the replay: signed out, with the room still there. */
       const ctxR = await newCtx();
       const pR = await ctxR.newPage();
       watchErrors("R", pR);
       await pR.goto(`${BASE}/practice/?live=${w2.code}&replay=1`, { waitUntil: "load" });
-      await pR.waitForSelector("#tt-lr-replay-play", { timeout: 40000 });
-      await pR.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 30000 });
-      const lnk = await pR.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, duel: (document.getElementById("tt-lr-replay-duel") || {}).getAttribute ? document.getElementById("tt-lr-replay-duel").getAttribute("href") : "", once: !document.getElementById("tt-lr-recorded") || !document.getElementById("tt-lr-recorded").checkVisibility(), heads: [...document.querySelectorAll("#tt-lr h2, #tt-lr h3")].filter((x) => x.checkVisibility() && x.textContent.trim() === "The replay").length, stage: document.getElementById("tt-stage").hidden, kept: sessionStorage.length }));
-      chk(lnk.title === "The replay" && lnk.heads === 1 && lnk.duel === `/d/${w2.code}` && lnk.once && lnk.stage && lnk.kept === 0, "the race's link with &replay=1 opens on the replay, under one heading, with The duel among its buttons, for a visitor with no account, who is given no codename (release 565)", JSON.stringify(lnk));
+      await pR.waitForSelector("#tt-lr-chart", { timeout: 40000 });
+      await pR.click("#tt-lr-more");
+      await pR.waitForSelector("#tt-lr-more-sheet[open]", { timeout: 10000 });
+      const lnk = await pR.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, duel: (document.getElementById("tt-lr-duel") || { getAttribute: () => "" }).getAttribute("href"), rows: [...document.querySelectorAll("#tt-lr-list .place-list__row")].map((r) => r.getAttribute("aria-label")), buttons: [...document.querySelectorAll("#tt-lr-actions > *")].filter((x) => x.checkVisibility()).map((x) => x.textContent.trim() || x.getAttribute("aria-label")), heads: document.querySelectorAll("#tt-lr h2").length, stage: document.getElementById("tt-stage").hidden, kept: sessionStorage.length }));
+      chk(/^\S+ won\.$/.test(lnk.title) && lnk.heads === 1 && lnk.rows.length === 2 && lnk.rows.every((r) => /, [\d.]+ seconds, started \d+\.\d seconds after Go$/.test(r)) && lnk.duel === `/d/${w2.code}` && JSON.stringify(lnk.buttons) === JSON.stringify(["Replay", "More"]) && lnk.stage && lnk.kept === 0, "the race's link with &replay=1 opens on the same results page, who won and each exact time, with the recorded duel in More, for a visitor with no account, who is given no codename", JSON.stringify(lnk));
+      await pR.keyboard.press("Escape");
+      await pR.click("#tt-lr-replay-open");
+      await pR.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2 && document.getElementById("tt-lr-replay").dataset.state === "paused", null, { timeout: 30000 });
       await pR.keyboard.press("Space");
       await pR.waitForFunction(() => document.getElementById("tt-lr-replay").dataset.state === "playing", null, { timeout: 5000 });
       chk(true, "and Space plays it from anywhere on the page");
@@ -1381,7 +1464,9 @@ async function browserHalf() {
         await pD.goto(`${BASE}/practice/?live=${gone.code}`, { waitUntil: "load" });
         await pD.waitForSelector("#tt-lr:not([hidden]) #tt-lr-replay-open", { timeout: 40000 });
         const door = await pD.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, buttons: [...document.querySelectorAll("#tt-lr .ranked-panel__actions .btn")].map((x) => x.textContent.trim()), rec: document.getElementById("tt-lr-recorded").getAttribute("href") }));
-        chk(door.title === "This race is over" && door.buttons.join("|") === "Watch the replay|Open the duel" && door.rec === `/d/${gone.code}`, "a race whose room is gone offers the replay and the recorded duel together", JSON.stringify(door));
+        chk(door.title === "This race is over" && door.buttons.join("|") === "See the race|Open the duel" && door.rec === `/d/${gone.code}`, "a race whose room is gone offers the race and the recorded duel together", JSON.stringify(door));
+        await pD.click("#tt-lr-replay-open");
+        await pD.waitForSelector("#tt-lr-chart", { timeout: 40000 });
         await pD.click("#tt-lr-replay-open");
         await pD.waitForFunction(() => document.querySelectorAll("#tt-lr-replay .live-watch__cursor").length === 2, null, { timeout: 40000 });
         chk((await fits(pD, "#tt-lr")).length === 0, "which opens the replay, and fits at 390 px", (await fits(pD, "#tt-lr")).join(", "));
@@ -1520,7 +1605,7 @@ async function browserHalf() {
       return { all: all.length, shown: seen.length, who: seen.every((c) => !!c.querySelector(".tt-pace-caret__who")), size: (seen[0] && seen[0].querySelector(".tt-pace-caret__who") || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width };
     });
     const c3 = await Promise.all(trio.map(carets));
-    chk(c3[0].all === 2 && c3[0].shown === 2 && c3[0].who && Math.round(c3[0].size) === 16, "on a computer both other cursors are drawn, each with its 16 px picture", JSON.stringify(c3[0]));
+    chk(c3[0].all === 2 && c3[0].shown === 2 && c3[0].who && Math.round(c3[0].size) === 14, "on a computer both other cursors are drawn, each under its racer's 14 px mark", JSON.stringify(c3[0]));
     chk(c3[1].all === 2 && c3[1].shown === 2, "on a phone, the one between the others sees the one just ahead and the one just behind", JSON.stringify(c3[1]));
     chk(c3[2].all === 2 && c3[2].shown === 1 && c3[2].who, "on a phone, the last sees only the cursor just ahead, not the leader's", JSON.stringify(c3[2]));
     const list3 = await Promise.all(trio.map((p) => p.evaluate(() => {
@@ -1542,7 +1627,8 @@ async function browserHalf() {
       won: document.querySelectorAll("#tt-lr-list [data-won] .place-list__trophy").length,
       verdict: document.getElementById("tt-lr-verdict").textContent,
     }))));
-    chk(fin3.every((f) => f.list.length === 3 && JSON.stringify(f.list) === JSON.stringify(fin3[0].list) && f.won === 1), "all three pages end on the same list of three, with the trophy on the winner", JSON.stringify(fin3));
+    const unmarked3 = (l) => l.replace(/, (hollow )?(circle|square|triangle|diamond)(?=,)/, "");
+    chk(fin3.every((f) => f.list.length === 3 && JSON.stringify(f.list.map(unmarked3)) === JSON.stringify(fin3[0].list.map(unmarked3)) && f.won === 1), "all three pages end on the same list of three, with the trophy on the winner", JSON.stringify(fin3));
     chk(fin3.map((f) => f.you).join() === "0,1,2" && /^1st, /.test(fin3[0].list[0]) && /^3rd, /.test(fin3[0].list[2]), "placed by speed: the maker, then the first friend, then the second", JSON.stringify(fin3.map((f) => f.you)));
     const lastRun = (r) => r[r.length - 1];
     chk(runsM.length === 1 && runsH.length === 1 && Math.abs(parseFloat(fin3[0].yourWpm) - lastRun(runsM).wpm) < 0.6 && Math.abs(parseFloat(fin3[2].yourWpm) - lastRun(runsH).wpm) < 0.6, "each figure is the replay's, the one the service sent back", JSON.stringify([fin3.map((f) => f.yourWpm), runsM, runsH]));
@@ -1656,9 +1742,12 @@ async function browserHalf() {
       chk(list.length >= 1 && list.every((r) => r.watch === "Watch" && /^\/practice\/\?live=[A-Z0-9]{4}-[A-Z0-9]{4}&replay=1$/.test(r.href) && r.pics >= 2 && /^\S.*?( · [\d.]+ wpm)?$/.test(r.sub) && !/The winner typed/.test(r.sub) && /, [A-Z][a-z]+ \d{1,2}$/.test(r.name)), "Races to watch lists the races above, each with its test and day, its racers, the winner's speed and Watch", JSON.stringify(list.slice(0, 2)));
       chk((await fits(pP, "#race-recent")).length === 0, "Races to watch fits at 390 px", (await fits(pP, "#race-recent")).join(", "));
       await pP.goto(BASE + list[0].href, { waitUntil: "load" });
-      await pP.waitForSelector("#tt-lr-replay-race-this", { timeout: 30000 });
-      chk(!(await pP.$("#tt-lr-replay-again")), "a person who did not race it is not offered Race again with these people");
-      await pP.click("#tt-lr-replay-race-this");
+      await pP.waitForSelector("#tt-lr-race-this", { timeout: 30000 });
+      await pP.click("#tt-lr-more");
+      await pP.waitForSelector("#tt-lr-more-sheet[open]", { timeout: 10000 });
+      chk(!(await pP.$("#tt-lr-race-with")), "a person who did not race it is not offered Race again with these people");
+      await pP.keyboard.press("Escape");
+      await pP.click("#tt-lr-race-this");
       await pP.waitForURL((u) => /[?&]live=/.test(String(u)) && !/replay=1/.test(String(u)), { timeout: 20000 });
       await pP.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
       const lob = await pP.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, recs: document.querySelectorAll("#tt-lr-seats [data-rec]").length }));
@@ -1692,8 +1781,8 @@ async function browserHalf() {
           const over = !!(m && f) && m.getBoundingClientRect().right > f.getBoundingClientRect().left + 1 && m.getBoundingClientRect().bottom > f.getBoundingClientRect().top && m.getBoundingClientRect().top < f.getBoundingClientRect().bottom;
           return { lines, over };
         });
-        const quiet = [...document.querySelectorAll("#tt-lr-actions .live-actions__quiet > :not([hidden])")].map((b) => Math.round(b.getBoundingClientRect().height));
-        return { rows, quiet, html: document.querySelector("#tt-lr-actions .live-actions__quiet").outerHTML.slice(0, 1500) };
+        const quiet = [...document.querySelectorAll("#tt-lr-actions > :not(.live-actions__main)")].filter((b) => b.checkVisibility()).map((b) => Math.round(b.getBoundingClientRect().height));
+        return { rows, quiet };
       });
       chk(look.rows.every((r) => r.lines === 1 && !r.over) && look.quiet.length > 0 && look.quiet.every((h) => h <= 64), "at 390 px a recording's codename is whole on its line, the Recording mark clears the speed, and the quiet buttons keep their height", JSON.stringify(look));
       await ctxP.close();

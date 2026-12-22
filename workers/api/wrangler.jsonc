@@ -67,9 +67,9 @@
     "CHAT_DAILY_SIGNED_OUT": "40",
     // Live races (plans/duels-and-live-races.md, B17; src/live/). "0" keeps
     // every /live/ route answering as an unknown route and opens no room;
-    // "1" opens them. The three counts are a day's rooms for each account,
-    // races typed for each account, and rooms a signed-out browser may
-    // join (B11); move them here, without a release.
+    // "1" opens them. LIVE_GUEST_DAILY is the rooms a signed-out browser
+    // may join in a day (B11); move it here, without a release. The other
+    // two are unused: races have no daily limit since December 16, 2026.
     "LIVE_ON": "1",
     "LIVE_ROOMS_DAILY": "30",
     "LIVE_RACES_DAILY": "100",
@@ -77,7 +77,7 @@
     // Asks to race someone who is not a friend, a day for one account
     // (release 539, src/live/online.ts).
     "CHALLENGE_DAILY": "20",
-    // Race now presses a day for one account (release 540, src/live/now.ts).
+    // Unused, as the two above: Race now has no daily limit.
     "RACE_NOW_DAILY": "50",
     // IndexNow (src/indexnow.ts): each hour, the addresses the site's
     // last deploys changed go to IndexNow, at most INDEXNOW_DAILY a UTC
