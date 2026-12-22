@@ -217,6 +217,8 @@
 .results__who-line{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);min-width:0;max-width:100%;white-space:nowrap}
 .results__who-plate{flex:0 1 240px;min-width:0;max-width:100%;line-height:0;color:var(--fg-0)}
 .results__who-plate svg{display:block;width:100%;height:auto}
+/* A flag on its pole hangs 18 px clear of the picture's left edge (.disc__pole): counted here, so the line is centered with it. */
+.results__who-line:has(> .disc[data-pole]){padding-left:18px}
 .results__who-pic{flex:none;width:32px;height:32px;font-size:var(--fs-200)}
 .results__who-name{flex:0 1 auto;min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
 .results__who-rank{flex:none;display:inline-flex;align-items:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
