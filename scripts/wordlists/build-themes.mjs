@@ -148,6 +148,73 @@ const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|oper
 /* The first half of a two-word place: "New Zealand", "Central American". */
 const HALVES = new Set(["new", "central", "north", "south", "east", "west", "papua", "san", "santa", "saint", "costa", "puerto", "la", "el", "los", "sierra", "rio", "great", "lord", "sri"]);
 const ALSO_SMALL = new Set(["grey", "western", "owlet", "caracara", "imperial", "cinereous", "lappet", "turkey", "merlin", "gyrfalcon", "secretarybird", "bateleur"]);
+/* Terms of medicine that are no one's name, found with a false capital
+   when the lists were read (release 615), and whole entries written in
+   title case. English only; they win over the rules below. */
+const SMALL_TERMS = new Set(`
+  acrodynia acrogeria adducted adenoma agalactia agger akinete alacrima amazia amiodarone amphistomiasis
+  amyoplasia anetoderma angiomatoid angor anisomastia annulate anosodiaphoria anotia aortoiliac apolipoprotein
+  arrhinia auxospore azygos bili bionator bipennate blepharo-cheilo-odontic bowenoid bronchoscopic bruit
+  camptocormia captopril caput cardiogeriatrics catlin chandelier chloroquine chyloderma claustrum comedone
+  coracoid cordis cranio-corpography craniotabes cribriforme cryoextraction cryomassage denticulate diploë
+  drawer dystelephalangy ebullism endoscopically epignathus epipterygoid excimer falciform fascia fimbria
+  flurona fundiform ghost gigantiform glabella goblet gonion guidepost helicotrema hemihypertrophy
+  hemoglobinopathy hemolacria heterophile hindgut histoid hydrodissection hyperchlorhydria hyperlocomotion
+  hypopyon ideophrenia ignipuncture iliopsoas indeterminate infraglenoid infrahyoid interspinales
+  intertransversarii intertransverse intrapulmonary jackstone keratoglobus kuru labile laminaria latrodectism
+  leishmanin leptoid leukedema levocardia lift livedoid lomilomi lymphatic macrocephaly-capillary
+  menometrorrhagia mesomark metacarpalia microcoria microfracture microneedles microspherophakia milium
+  morcellator myodisc myrtiformis necropsy neuromusculoskeletal nonstress obex odonto-onycho-dermal
+  onychoatrophy opisthion opisthocranion opsismodysplasia oscillopsia ossa overdenture pachygyria pagetoid
+  palilalia paradidymis paraganglion peau phlegmasia phocomelia photophthalmia pilon pisohamate platybasia
+  pole polydendrocytes polymenorrhagia polymetatarsia porta portopulmonary poxviridae precapillary predentary
+  princeps probang pseudo-goiter pseudopelade pseudosubarachnoid quadriga retiform rhinovirus risus salicylate
+  sardonicus secretin secretin-cholecystokinin serrefine sessile sestamibi sinus slump spica
+  spondyloenchondrodysplasia sternopericardiac strabismus subserosa syngnathia taenia taktil taurodontism
+  tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
+  wristbrace zygoma`.split(/\s+/).filter(Boolean));
+const AS_WRITTEN = {
+  "Emergency Bandage": "emergency bandage",
+  "Surgical Stapler": "surgical stapler",
+  "Middle Ear Implant": "middle ear implant",
+  "Zygoma Implant": "zygoma implant",
+  "Digital Hearing Aid": "digital hearing aid",
+  "Throat Cancer": "throat cancer",
+  "Pratt Test": "Pratt test",
+  "Holly Leaf sign": "holly leaf sign",
+  "Sinus Lift": "sinus lift",
+  "Maylard Incision": "Maylard incision",
+  "Modified Gibson Incision": "modified Gibson incision",
+  "Parallel Walk Test": "parallel walk test",
+  "Esalen Massage": "Esalen massage",
+  "Harvard Step Test": "Harvard step test",
+  "Facial Autologous Muscular Injection": "facial autologous muscular injection",
+  "Bronchoscopic Lung Volume Reduction": "bronchoscopic lung volume reduction",
+  "Surround Optical Fiber Immunoassay": "surround optical fiber immunoassay",
+  "Emergency Preservation and Resuscitation": "emergency preservation and resuscitation",
+  "Heidelberg Retinal Tomography": "Heidelberg retinal tomography",
+  "Brunner Syndrome": "Brunner syndrome",
+  "Handigodu Syndrome": "Handigodu syndrome",
+  "Upshaw Schulman Syndrome": "Upshaw-Schulman syndrome",
+  "Bainbridge Ropers Syndrome": "Bainbridge-Ropers syndrome",
+  "Highlander Syndrome": "Highlander syndrome",
+  "Warfarin Embryopathy": "warfarin embryopathy",
+  "Lymphatic Malformation": "lymphatic malformation",
+  "Green Tobacco Sickness": "green tobacco sickness",
+  "Meningococcal Group B disease": "meningococcal group B disease",
+  "Musicians' Medicine": "musicians' medicine",
+  "Neuromusculoskeletal Medicine": "neuromusculoskeletal medicine",
+  "Migraine Disability Assessment Test": "migraine disability assessment test",
+  "Taylor Spatial Frame": "Taylor spatial frame",
+  "Goldmann Applanation Tonometer": "Goldmann applanation tonometer",
+  "Quad Helix": "quad helix",
+  "Patient Specific Talus Spacer": "patient-specific talus spacer",
+  "Morgan Lens": "Morgan lens",
+  "Fakir's Crutch": "fakir's crutch",
+  "Cribriforme Fascia": "cribriform fascia",
+  "Debakey forceps": "DeBakey forceps",
+  "Japanese Meridian Therapy": "Japanese meridian therapy"
+};
 const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50k.json"), "utf8")).words);
 export function evenCase(out, theme, lang) {
   if (!(theme.terms || theme.common) || lang === "de") return out;
@@ -158,6 +225,7 @@ export function evenCase(out, theme, lang) {
   if (lang === "en" && theme.terms) {
     const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
     const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
+    const settled = (w) => AS_WRITTEN[w] || w.split(" ").map((x) => (SMALL_TERMS.has(x.toLowerCase()) ? x.toLowerCase() : x)).join(" ");
     return out.map((e) => {
       const src = e.word.split(/([ -])/);
       /* A capital before another name is a name's ("Grey Turner's sign"),
@@ -168,7 +236,7 @@ export function evenCase(out, theme, lang) {
       if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
       for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();
       if (parts.length > 2 && /^[a-z]$/.test(parts.at(-1)) && parts.at(-2) === " ") parts[parts.length - 1] = parts.at(-1).toUpperCase();
-      return { ...e, word: parts.join("") };
+      return { ...e, word: settled(parts.join("")) };
     });
   }
   if (lang === "en" && theme.common) {

@@ -10,7 +10,7 @@
      "dropped": {
       "a digit": 351,
       "a mark": 226,
-      "held": 151,
+      "held": 161,
       "a number": 82,
       "not of the theme": 247,
       "too long": 554,
@@ -18,16 +18,16 @@
       "an acronym alone": 11,
       "a duplicate": 8,
       "another script": 1,
-      "past the maximum": 1119
+      "past the maximum": 1109
      },
      "shipped": true
     },
     "ar-diseases": {
-     "count": 3760,
+     "count": 3757,
      "floor": 100,
      "dropped": {
       "a digit": 48,
-      "held": 89,
+      "held": 92,
       "too long": 415,
       "another script": 24,
       "not of the theme": 131,
@@ -62,7 +62,7 @@
      "floor": 100,
      "dropped": {
       "a digit": 258,
-      "held": 127,
+      "held": 129,
       "too long": 1025,
       "a number": 51,
       "a mark": 29,
@@ -73,17 +73,17 @@
       "a duplicate": 7,
       "another script": 3,
       "no label": 570,
-      "past the maximum": 420
+      "past the maximum": 418
      },
      "shipped": true
     },
     "de-diseases": {
-     "count": 3506,
+     "count": 3504,
      "floor": 100,
      "dropped": {
       "a digit": 113,
       "an acronym alone": 19,
-      "held": 86,
+      "held": 88,
       "the English name": 115,
       "a duplicate": 22,
       "a mark": 19,
@@ -135,11 +135,11 @@
      "shipped": true
     },
     "pl-diseases": {
-     "count": 2333,
+     "count": 2332,
      "floor": 100,
      "dropped": {
       "a digit": 34,
-      "held": 57,
+      "held": 58,
       "too long": 136,
       "an acronym alone": 10,
       "a number": 14,
@@ -153,11 +153,11 @@
      "shipped": true
     },
     "pt-diseases": {
-     "count": 3540,
+     "count": 3539,
      "floor": 100,
      "dropped": {
       "a digit": 268,
-      "held": 78,
+      "held": 79,
       "too long": 780,
       "the English name": 32,
       "a number": 70,
@@ -188,11 +188,11 @@
      "shipped": true
     },
     "es-diseases": {
-     "count": 3224,
+     "count": 3223,
      "floor": 100,
      "dropped": {
       "a digit": 53,
-      "held": 89,
+      "held": 90,
       "the English name": 48,
       "too long": 307,
       "a number": 38,
@@ -206,12 +206,12 @@
      "shipped": true
     },
     "tr-diseases": {
-     "count": 1527,
+     "count": 1525,
      "floor": 100,
      "dropped": {
       "a digit": 22,
       "a mark": 20,
-      "held": 35,
+      "held": 37,
       "too long": 16,
       "a number": 15,
       "no label": 6047,
@@ -232,7 +232,7 @@
      "sameAsEnglish": 0
     },
     "es": {
-     "labels": 2920,
+     "labels": 2921,
      "of": 5000,
      "sharedName": 3,
      "sameAsEnglish": 184
@@ -244,16 +244,16 @@
      "sameAsEnglish": 89
     },
     "fr": {
-     "labels": 4341,
+     "labels": 4348,
      "of": 5000,
      "sharedName": 1,
-     "sameAsEnglish": 43
+     "sameAsEnglish": 42
     },
     "de": {
      "labels": 3036,
      "of": 5000,
      "sharedName": 1,
-     "sameAsEnglish": 6
+     "sameAsEnglish": 5
     },
     "it": {
      "labels": 2413,
@@ -262,22 +262,22 @@
      "sameAsEnglish": 108
     },
     "nl": {
-     "labels": 1716,
+     "labels": 1719,
      "of": 5000,
      "sharedName": 8,
-     "sameAsEnglish": 193
+     "sameAsEnglish": 194
     },
     "pl": {
-     "labels": 2181,
+     "labels": 2180,
      "of": 5000,
      "sharedName": 3,
      "sameAsEnglish": 24
     },
     "tr": {
-     "labels": 1448,
+     "labels": 1447,
      "of": 5000,
      "sharedName": 10,
-     "sameAsEnglish": 14
+     "sameAsEnglish": 13
     },
     "id": {
      "labels": 1086,
@@ -286,13 +286,13 @@
      "sameAsEnglish": 32
     },
     "ru": {
-     "labels": 2112,
+     "labels": 2113,
      "of": 5000,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 3537,
+     "labels": 3534,
      "of": 5000,
      "sharedName": 0,
      "sameAsEnglish": 0
