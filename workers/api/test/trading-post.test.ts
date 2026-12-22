@@ -257,6 +257,22 @@ describe("a fair trade", () => {
     expect(text).not.toContain(a.u.handle);
   });
 
+  it("a trader changes the price of a listing, within the limit; nobody else can, and the old price no longer takes it", async () => {
+    const { a, b } = await traders();
+    const lid = (await (await listIt(a, "frame-rope", { coins: 40 })).json<any>()).mine[0].id;
+    const price = (w: Who, want: unknown) => call("POST", `/trade/listings/${lid}/price`, w.h, { want });
+    expect((await price(b, { coins: 5 })).status).toBe(404);
+    expect((await price(a, { coins: 101 })).status).toBe(400);
+    expect((await price(a, { item: "neck-tags" })).status).toBe(400);
+    const v = await (await price(a, { coins: 60 })).json<any>();
+    expect(v.mine[0].want).toEqual({ coins: 60 });
+    /* A press on the price it had becomes an offer, and trades nothing. */
+    const r = await (await offer(b, lid, { coins: 40 })).json<any>();
+    expect([!!r.offered, r.traded]).toEqual([true, undefined]);
+    await expect(runSwap(env, { listingId: lid, offerId: null, expect: null, a: a.u.id, x: "frame-rope", b: b.u.id, y: null, n: 40 })).rejects.toMatchObject({ code: "changed" });
+    expect(await holdings(a)).toContain("frame-rope");
+  });
+
   it("a trade moves at most twice the Shop's price in coins, however it is made", async () => {
     const { a, b } = await traders();
     const over = async (r: Response) => { const j = await r.json<any>(); return [r.status, j.error, j.message]; };

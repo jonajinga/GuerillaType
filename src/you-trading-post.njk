@@ -128,9 +128,9 @@
   </template>
 
   {#- A listing, and an offer, open the one sheet for every thing
-      (partials/you/item-sheet.njk): Take it and Offer, Take it and
-      Decline, Offer alone, or Withdraw alone. These two forms stand in
-      it when an offer or a counter is made (pages/trading-post-page.js
+      (partials/you/item-sheet.njk): its buttons fit what can be
+      done. These forms stand in
+      it when an offer, a counter or a new price is made (pages/trading-post-page.js
       moves them in and puts them back). -#}
   <div hidden data-trading-forms>
     <form class="trading-form" id="trading-offer-form" hidden>
@@ -160,6 +160,14 @@
       <p class="trading-form__note" data-cap-line hidden></p>
       <p class="trading-form__error" role="alert" data-form-error hidden></p>
       <button type="submit" class="btn btn--primary btn--block">Send the counter</button>
+    </form>
+    <form class="trading-form" id="trading-price-form" hidden>
+      <div class="glist glist--inset"><div class="glist__rows">
+        <label class="glist__row"><span class="glist__label">Coins</span><input type="number" id="trading-price-coins" name="trading-price-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric"></label>
+      </div></div>
+      <p class="trading-form__note" data-cap-line></p>
+      <p class="trading-form__error" role="alert" data-form-error hidden></p>
+      <button type="submit" class="btn btn--primary btn--block">Save the price</button>
     </form>
   </div>
   {% include "partials/you/item-sheet.njk" %}

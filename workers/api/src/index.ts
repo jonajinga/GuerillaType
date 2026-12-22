@@ -510,6 +510,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/trade/sell") return tradingPost.sell(request, env, ctx);
   if (m === "GET" && pathname === "/trade/listings") return tradingPost.listed(request, env);
   if (m === "POST" && pathname === "/trade/listings") return tradingPost.list(request, env, ctx);
+  const tradePrice = match(pathname, "/trade/listings/:id/price");
+  if (m === "POST" && tradePrice) return tradingPost.reprice(request, env, ctx, tradePrice.id!);
   const tradeWithdraw = match(pathname, "/trade/listings/:id/withdraw");
   if (tradeWithdraw && m === "POST") return tradingPost.withdraw(request, env, ctx, tradeWithdraw.id!);
   const tradeOffer = match(pathname, "/trade/listings/:id/offer");

@@ -226,7 +226,7 @@ console.log("\n## B. The account service");
   chk(existsSync(join(ROOT, "workers/api/test/trading-post.test.ts")), "the service's tests are there");
   /* The coins a trade brings reach the purse in the swap's one batch. */
   chk(!/trade_arrivals/.test(swap) && !/INSERT INTO trade_arrivals/.test(src) && /UPDATE trade_purses SET coins = coins \+ \?/.test(swap) && !/trade_arrivals WHERE[^`]*due <=/.test(src), "a trade's coins reach the purse in the trade itself, and what waited from older trades is given whatever day it was due");
-  chk(/if \(s\.n\) underCap\(s\.x/.test(swap) && (src.match(/underCap\((item|l\.item), (want|give|ask)\)/g) || []).length === 3, "the limit on coins is checked when a thing is listed, offered for, countered and traded");
+  chk(/if \(s\.n\) underCap\(s\.x/.test(swap) && (src.match(/underCap\((item|l\.item), (want|give|ask)\)/g) || []).length === 4, "the limit on coins is checked when a thing is listed, priced again, offered for, countered and traded");
   chk(/const age = await ageOf\(env, user\.id, nowMs\);/.test(src) && /Math\.min\(plan\.coins, importAllowance\(age\)\)/.test(src) && /await settle\(env, user\.id\)/.test(src), "the import is capped by the account's age, and what is due arrives before every route");
   /* Release 612b. */
   const hm = existsSync(join(ROOT, "workers/api/migrations/0111_import_holds.sql")) ? read("workers/api/migrations/0111_import_holds.sql").replace(/--.*$/gm, "") : "";
@@ -246,10 +246,10 @@ console.log("\n## C. The site's source");
   const page = read("src/you-trading-post.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trades\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Trades"/.test(page) && /\{% include "partials\/you\/item-sheet\.njk" %\}/.test(page) && /apple\.sheet\("trading-new"/.test(page) && !/trading-confirm/.test(page) && /apple\.seg\("Yours"/.test(page) && /id="account-signed-out"/.test(page),
-    "the shared parts: the large title, the one sheet for every thing, which asks before a trade too, the new-listing sheet, Yours in three parts, and Sign in");
+    "the shared parts: the large title, the one sheet for every thing, the new-listing sheet, Yours in three parts, and Sign in");
   /* The page: the coins change hands with the items, and what is on the way is a new account's own. */
-  chk(/the items and the coins change hands at once\. A trade can bring up to twice the Shop price in coins\./.test(page) && (page.match(/data-cap-line/g) || []).length === 3 && !/days later/.test(page) && /data-trading-coming/.test(page) && /comingText\(comingOf\(box\)\)/.test(read("src/assets/js/panels/trading-post.js")),
-    "the page says a trade's coins come at once, has a place for the limit in each of its three forms, and says what is on the way beside the coins");
+  chk(/the items and the coins change hands at once\. A trade can bring up to twice the Shop price in coins\./.test(page) && (page.match(/data-cap-line/g) || []).length === 4 && !/days later/.test(page) && /data-trading-coming/.test(page) && /comingText\(comingOf\(box\)\)/.test(read("src/assets/js/panels/trading-post.js")),
+    "the page says a trade's coins come at once, has a place for the limit in each of its four forms, and says what is on the way beside the coins");
   chk(/value="everyone" checked/.test(page) && /value="friends"/.test(page), "a new listing is for Everyone unless Friends only is chosen");
   chk(/data-you-page="trading-post"/.test(page) && /trading-post-page\.js/.test(read("src/assets/js/pages/you-boot.js")) && /"you-trading-post": \(\) => import\("\.\/pages\/you-boot\.js"/.test(read("src/assets/js/main.js")), "mounted as the You pages are");
   const sec = read("src/_includes/partials/guide/trading-post.md");
@@ -406,7 +406,6 @@ if (B && built && API) {
   const txt = async (p, sel) => ((await p.textContent(sel).catch(() => "")) || "").replace(/\s+/g, " ").trim();
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false }); };
-  const facts = (p) => p.$$eval("#item-sheet [data-item-facts] > div", (ds) => ds.map((d) => `${d.querySelector("dt").textContent}: ${d.querySelector("dd").textContent.replace(/\s+/g, " ").trim()}`));
   const part = async (p, name) => { await p.click(`[data-yours="${name}"]`); };
   /* Rows of 44 px or more, no text cut off, nothing wider than the window. */
   const layout = (p) => p.evaluate(() => {
@@ -457,26 +456,28 @@ if (B && built && API) {
     /* Measured once the sheet has finished opening: mid-animation its
        buttons are drawn a little smaller than they are. */
     await p.waitForFunction(() => { const d = document.querySelector("#item-sheet"); return !!d && d.getAnimations({ subtree: true }).every((a) => a.playState !== "running" && a.playState !== "pending"); }, null, { timeout: 5000 }).catch(() => {});
-    const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector("[data-item-price] svg.coin"), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()) }; });
+    const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), ledger: [...d.querySelectorAll("[data-item-ledger]:not([hidden]) .ledger__row")].map((r) => `${r.querySelector("dt").textContent}:${r.querySelector("dd").textContent.trim()}`).join("|"), coin: !!d.querySelector("[data-item-ledger] svg.coin"), about: [...d.querySelectorAll("[data-item-about] p")].map((x) => x.textContent), info: !d.querySelector("[data-item-info]").hidden, by: t("[data-item-by]"), swap: d.querySelectorAll(".item-sheet__swap > span > svg").length + d.querySelectorAll(".item-sheet__swap > svg").length, state: t("[data-item-state]"), line: t("[data-item-line]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()) }; });
     if (width === 390 && theme === "light") {
       const sh = await sheetNow();
-      chk(sh.name === "Field cap" && sh.meta === "Standard" && sh.price === "Wants 40 coins" && sh.coin && /^Goes on your head\./.test(sh.where) && (await txt(p, "[data-item-band]")) === "Shop price 50. Sells back for 25." && (await txt(p, "[data-item-by]")) === "Listed by BrassKestrel482" && (await p.getAttribute("[data-item-by] a", "href")) === "/u/BrassKestrel482", "a listing opens the one sheet: the item, its grade, what is wanted, where it goes, the Shop price and what it sells back for, and the way to the trader's page", JSON.stringify(sh));
-      chk(JSON.stringify(sh.buttons) === '["Take it for 40","Offer something else"]' && !sh.links.length, "Take it for 40, and Offer something else", JSON.stringify(sh));
+      chk(sh.name === "Field cap" && sh.meta === "" && !sh.price && sh.ledger === `Wants:40|You have:${state.coins.toLocaleString("en-US")}|Left after:${(state.coins - 40).toLocaleString("en-US")}` && sh.coin && sh.info && sh.about[0] === "Standard. Goes on your head." && sh.about[1] === "Shop price 50. Sells back for 25." && sh.by === "BrassKestrel482" && (await p.getAttribute("[data-item-by] a", "href")) === "/u/BrassKestrel482", "a listing opens the one sheet: the item, a ledger of what is wanted, your coins and what is left after, the way to the trader's page, and behind the i its grade, where it goes, the Shop price and what it sells back for", JSON.stringify(sh));
+      chk(JSON.stringify(sh.buttons) === '["Trade","Make an offer","Try on"]' && sh.line === "This cannot be undone.", "Trade, Make an offer and Try on, and that a trade cannot be undone", JSON.stringify(sh));
     }
     const sheetSmall = (await layout(p)).small;
     chk(!sheetSmall.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify(sheetSmall));
     await shot(p, `trading-listing-${width}-${theme}`);
     if (width === 390 && theme === "light") {
+      await p.click("[data-item-info]");
+      const told = await p.evaluate(() => { const a = document.querySelector("[data-item-about]"); return { seen: !!a.offsetParent, exp: document.querySelector("[data-item-info]").getAttribute("aria-expanded"), one: document.querySelectorAll("dialog[open]").length }; });
+      chk(told.seen && told.exp === "true" && told.one === 1, "the i shows the rest in the same sheet", JSON.stringify(told));
+      await shot(p, "trading-about-390-light");
+      await p.click("#item-sheet [data-act='try']");
+      await p.waitForSelector("#item-sheet .item-sheet__pic--try svg", { timeout: 5000 }).catch(() => {});
+      const on = await sheetNow();
+      chk(on.state === "Trying on" && on.buttons.includes("Take it off") && !asked.some((a) => /offer/.test(a)), "Try on puts it on you in the sheet, and sends nothing", JSON.stringify(on));
+      await p.click("#item-sheet [data-act='untry']");
       await p.click("#item-sheet [data-act='take']");
-      const f = await facts(p);
-      chk((await txt(p, "[data-item-state]")) === "Make this trade?" && f.length === 3 && f[0] === "You give: 40 coins" && f[1] === "You get: Field cap, Standard" && /^From: .+ BrassKestrel482$/.test(f[2]) && (await txt(p, "[data-item-line]")) === `Your coins after: ${(state.coins - 40).toLocaleString("en-US")}.` && (await p.$$("dialog[open]")).length === 1, "Take it asks once more in the same sheet: both sides, and your coins after", JSON.stringify(f));
-      await shot(p, "trading-ask-390-light");
-      await p.click("#item-sheet [data-act='back']");
-      chk((await txt(p, "[data-item-buttons]")).startsWith("Take it for 40"), "Go back is to the listing, and nothing was sent");
-      await p.click("#item-sheet [data-act='take']");
-      await p.click("#item-sheet [data-act='yes']");
       await p.waitForTimeout(500);
-      chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "and then sends the listing's own terms", asked.slice(-2).join(" | "));
+      chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "Trade sends the listing's own terms", asked.slice(-2).join(" | "));
       chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your items.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
       chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your items shows it", JSON.stringify(owned));
@@ -511,8 +512,8 @@ if (B && built && API) {
     await p.waitForSelector("#item-sheet[open]");
     if (width === 390 && theme === "light") {
       const of = await sheetNow();
-      chk(/^.+ MossyHeron107 offers Olive drab bandana for your Dog tags\.$/.test(of.line), "an offer to you says who offers what for which item, in the same sheet", of.line);
-      chk(JSON.stringify(of.buttons) === '["Take it","Decline"]' && JSON.stringify(of.links) === '["Counter"]' && of.state === "An offer to you", "Take it and Decline as the two buttons, and Counter as a plain link under them", JSON.stringify(of));
+      chk(of.name === "An offer for your Dog tags" && /MossyHeron107$/.test(of.by) && of.price === "They offer the olive drab bandana" && of.swap === 3 && of.line === "This cannot be undone.", "an offer to you shows both things and says who offers what, in the same sheet", JSON.stringify(of));
+      chk(JSON.stringify(of.buttons) === '["Accept","Ask for more","No thanks","Try on"]', "Accept, Ask for more, No thanks and Try on, two to a row", JSON.stringify(of));
     }
     await shot(p, `trading-offer-${width}-${theme}`);
     if (width === 390 && theme === "light") {
@@ -650,8 +651,8 @@ if (B && built && API) {
     await p.click('[data-listing="L5eeeeeeeeeeeeee"]');
     await p.waitForSelector("#item-sheet[open]");
     await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
-    const sh = await p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), where: t("[data-item-where]"), state: t("[data-item-state]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length }; });
-    chk(sh.name === "Brass rail shelf" && sh.meta === "Rare" && sh.price === "Wants 80 coins" && sh.where === "For the trophy shelf place." && JSON.stringify(sh.buttons) === '["Take it for 80","Offer something else"]' && sh.svg === 1, "a quarters thing's listing opens the one sheet: its name, grade, price, where it goes, and its drawing", JSON.stringify(sh));
+    const sh = await p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), ledger: [...d.querySelectorAll("[data-item-ledger]:not([hidden]) .ledger__row")].map((r) => `${r.querySelector("dt").textContent}:${r.querySelector("dd").textContent.trim()}`).join("|"), about: [...d.querySelectorAll("[data-item-about] p")].map((x) => x.textContent), info: !d.querySelector("[data-item-info]").hidden, state: t("[data-item-state]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length }; });
+    chk(sh.name === "Brass rail shelf" && /^Wants:80\|You have:/.test(sh.ledger) && sh.about[0] === "Rare. For the trophy shelf place." && JSON.stringify(sh.buttons) === '["Trade","Make an offer"]' && sh.svg === 1, "a quarters thing's listing opens the one sheet: its name, grade, price, where it goes, and its drawing", JSON.stringify(sh));
     await ctx.close();
   }
   /* Release 612b: signed in, the Shop learns who keeps the coins before

@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (one-card): the one card (2026-12-22)
+
+- The owner's answer to the drawings of gifts: "We need less explanatory text on these types of cards, use i modals when necessary", and plain underlined text made into buttons. The one sheet for every thing now holds the name, the picture, the grade, the price with the coins left after or still to go, one short line before a press that cannot be undone, and its buttons, two to a row, each with a Lucide icon. Where a thing goes, how it came, and the Shop's price are behind an i beside Close, in the same sheet.
+- The Shop, Your items and Trades all use it. In Trades one press trades, as Buy does, in place of a second question; an offer shows both things; Try on works on a listing; and a listing's price can be changed (POST /trade/listings/:id/price), where it had to be taken down and listed again. A press on a price that has just changed becomes an offer and trades nothing.
+
 ## Release TBA (long-facts-inventions): fifty long facts about inventions (2026-12-23)
 
 - The batch inventions-1 is built into src/data/long-facts/ and frozen in engine/ranked-facts/inventions-1.js behind a board of its own, fact-inventions-1. No migration.

@@ -440,7 +440,8 @@ export async function runSwap(env: Env, s: Swap, nowMs = Date.now(), asker = s.b
     db.prepare(
       `INSERT INTO trade_log (id, listing_id, offer_id, a_id, a_item, b_id, b_item, b_coins, at, ok)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, (
-         (SELECT COUNT(*) FROM trade_listings WHERE id = ?2 AND user_id = ?4 AND item = ?5 AND closed_at IS NULL)
+         (SELECT COUNT(*) FROM trade_listings WHERE id = ?2 AND user_id = ?4 AND item = ?5 AND closed_at IS NULL
+            AND (?3 IS NOT NULL OR (want_item IS ?7 AND want_coins IS ?8)))
          * (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?4 AND item = ?5)
          * (1 - (SELECT COUNT(*) FROM trade_holdings WHERE user_id = ?6 AND item = ?5))
          * (SELECT COUNT(*) FROM trade_purses WHERE user_id = ?4)
@@ -998,6 +999,25 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     }
     if (!made.meta.changes) throw new HttpError(409, "cap", `You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`);
     return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/listings/:id/price { want: { coins } } -> the view. The
+   trader asks another amount for what they listed. Offers waiting stay
+   as they are: each names its own terms. */
+export async function reprice(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    const l = await listingOf(env, id);
+    if (!l || l.user_id !== user.id || l.closed_at) throw noListing();
+    refuseRoom(env, l.item, l.want_item);
+    const body = await readJsonObject(request, 1024, "Too much to ask.");
+    const want = cleanTerms(body.want) as Terms | null;
+    if (!want || !("coins" in want)) throw new HttpError(400, "bad_want", `Ask for an amount of GuerillaCoin from 1 to ${MAX_COINS}.`);
+    underCap(l.item, want);
+    const done = await env.DB.prepare(`UPDATE trade_listings SET want_item = NULL, want_coins = ? WHERE id = ? AND user_id = ? AND closed_at IS NULL`).bind(want.coins, id, user.id).run();
+    if (!done.meta.changes) throw noListing();
+    return json(await view(env, user.id), request, env);
   });
 }
 

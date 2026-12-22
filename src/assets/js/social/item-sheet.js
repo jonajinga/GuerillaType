@@ -4,14 +4,14 @@
    Trading Post and Your quarters open this sheet and no other when a
    thing is pressed (partials/you/item-sheet.njk).
 
-   What it shows, top to bottom: the thing large; its name (the sheet's
-   title); its grade in words (a room has none); its price with the coin
-   drawing; a line on where it goes; its state ("You own this", "Worn",
-   "On your desk", "Not placed"); at most two equal buttons that fit the
-   state; and under them plain links (Sell back, List on the Trading
-   Post). Paired buttons may wrap to two lines; text is never cut off. A
-   thing for sale says the coins you have and what is left after, or how
-   many more it takes.
+   What it shows, top to bottom: its name (the sheet's title), with the
+   i beside Close; the thing large; its grade in a word; its price with
+   the coin drawing, and the coins left after or still to go; its state;
+   one short line, only for what must be known before the press; and its
+   buttons, two to a row, each with its icon (the main one first, across
+   the row when their number is odd). Buttons may wrap to two lines; text
+   is never cut off. What explains (where it goes, how it came, what the
+   Shop asks) is behind the i (the owner, December 22, 2026).
 
    This file has two layers.
 
@@ -31,12 +31,13 @@
                        Your cache.
 
    A spec: { name, pic (html, or a function giving a promise of it),
-   wide (a scene, not a square), ring (dashed: only tried on), grade,
-   price (coins), priceText (words instead of coins), where, state, line,
-   ledger (its rows over the buttons, social/ledger.js buyRows),
-   note, buttons [{ label, act, href }], links [{ label, act, href } or
-   { text }], rows [{ label, href }] (in place of links, a list of places
-   to go), extra (an element the page keeps its form in), focus (a
+   wide (a scene, not a square), swap (two things side by side), ring (dashed: only tried on), grade, by
+   ({ name, href }: whose it is), lead (a word before the price), price
+   (coins), priceText (words instead of coins),
+   state, line, about [lines behind the i], buttons [{ label, act, href,
+   icon, on }], ledger (its rows over the buttons, social/ledger.js
+   buyRows), rows [{ label, href }] (places to go, on a sheet that is
+   only read), extra (an element the page keeps its form in), focus (a
    selector inside the sheet), onAct(act), onClose() }. */
 
 import { previewLabel, playPreview, stopPreview, SOUND_OFF } from "./try-preview.js";
@@ -52,9 +53,15 @@ import { icon } from "../util/icons.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
-/* Your coins before and after a purchase, or how many more it takes: the
-   sheet says it before the press (gear here, keyboards in panels/
-   depot-keyboards.js). */
+/* The icon beside each button's words: by what it does, or where it goes. */
+const ICONS = {
+  buy: "shopping-bag", try: "eye", preview: "play", keepon: "check", unkeep: "x", untry: "x", missions: "target",
+  wear: "shirt", wearnow: "shirt", off: "x", use: "check", place: "check", away: "x", hide: "eye-off",
+  sell: "undo-2", sold: "undo-2", keep: "x", done: "check", close: "x",
+  take: "arrow-left-right", offer: "hand-coins", accept: "check", counter: "hand-coins", decline: "x", withdraw: "undo-2",
+};
+const PLACES = [["/you/trades/", "store"], ["/you/missions/", "target"], ["/you/shop/", "shopping-bag"], ["/you/items/", "package"], ["/you/room/", "house"], ["/stats/", "trophy"], ["/keyboard/", "keyboard"], ["/settings/sound/", "volume-2"]];
+const iconOf = (b) => b.icon || ICONS[b.act] || (PLACES.find(([h]) => (b.href || "").startsWith(h)) || [])[1] || "chevron-right";
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and "));
@@ -92,6 +99,10 @@ const WHERE = {
    gear's own sheet (the Trading Post). */
 export const whereOfGear = (it) => (it.slot === "keyboard" && it.group !== "boards" && !it.partner ? "A part for your keyboard. You fit it on the workbench." : WHERE[it.slot] || "");
 
+/* The button that shows a thing before it is yours: on you, or what it
+   does when a picture cannot wear it. Null for one with nothing to show. */
+export const tryButton = (id) => { const it = itemById(id); if (!it) return null; if (IN_PICTURE.has(it.slot)) return { label: "Try on", act: "try" }; const l = previewLabel(id); return l ? { label: l, act: "preview" } : null; };
+
 const cores = new WeakMap();
 /* The sheet itself, or null on a page without it. One for the page. */
 export function sheetCore() {
@@ -99,9 +110,9 @@ export function sheetCore() {
   if (!dlg) return null;
   if (cores.has(dlg)) return cores.get(dlg);
   const $ = (sel) => dlg.querySelector(sel);
-  const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), where = $("[data-item-where]"), stateEl = $("[data-item-state]");
-  const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), more = $("[data-item-more]"), note = $("[data-item-note]");
-  const marks = $("[data-item-marks]"), band = $("[data-item-band]"), by = $("[data-item-by]"), facts = $("[data-item-facts]"), ledger = $("[data-item-ledger]");
+  const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), stateEl = $("[data-item-state]");
+  const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), rows = dlg.querySelector("[data-item-rows]"), info = $("[data-item-info]"), about = $("[data-item-about]");
+  const marks = $("[data-item-marks]"), icons = $("[data-item-icons]"), by = $("[data-item-by]"), ledger = $("[data-item-ledger]");
   let spec = null, opener = null, ticket = 0, copies = 0, shown = null;
 
   const coin = () => {
@@ -110,6 +121,10 @@ export function sheetCore() {
     const id = `is${++copies}`;
     return el.outerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
   };
+  const icon = (name) => { const el = icons && icons.content.querySelector(`[data-icon="${name}"]`); return el ? el.innerHTML : ""; };
+  /* The i: what explains the thing, shown over the picture's place and
+     put away by the same press. */
+  const tell = (on) => { about.hidden = !on; info.setAttribute("aria-expanded", String(on)); };
   const text = (el, v) => { el.textContent = v || ""; el.hidden = !v; };
   const parkExtra = () => { for (const k of [...extraBox.children]) (k._home || document.body).append(k); };
 
@@ -119,6 +134,7 @@ export function sheetCore() {
     pic.classList.remove("item-sheet__pic--wide");
     pic.classList.toggle("item-sheet__pic--try", !!s.ring);
     pic.classList.toggle("item-sheet__pic--scene", !!s.wide);
+    pic.classList.toggle("item-sheet__pic--swap", !!s.swap);
     /* The thing just bought lands in the sheet, once. The drawing already
        there stays until the next is ready, so the sheet never jumps. */
     if (s.name !== shown) pic.innerHTML = "";
@@ -136,36 +152,33 @@ export function sheetCore() {
     parkExtra();
     title.textContent = spec.name || "";
     text(meta, spec.grade);
-    if (spec.price != null) { priceEl.innerHTML = `${spec.lead ? `<span>${htmlEscape(spec.lead)}</span> ` : ""}${coin()}<span>${n(spec.price)}${spec.lead ? (spec.price === 1 ? " coin" : " coins") : ""}</span>`; priceEl.hidden = false; }
-    else if (spec.priceText) { priceEl.textContent = spec.priceText; priceEl.hidden = false; }
+    if (spec.price != null) { priceEl.innerHTML = `${spec.lead ? `<span>${htmlEscape(spec.lead)}</span> ` : ""}${coin()}<b>${n(spec.price)}</b>`; priceEl.hidden = false; }
+    else if (spec.priceText) { priceEl.innerHTML = `<b>${htmlEscape(spec.priceText)}</b>`; priceEl.hidden = false; }
     else { priceEl.innerHTML = ""; priceEl.hidden = true; }
-    text(where, spec.where);
     text(stateEl, spec.state);
-    /* In Trades: what the Shop asks, whose listing it is, and both sides
-       of a trade about to be made. */
-    text(band, spec.band);
-    by.innerHTML = spec.by ? `Listed by <a href="${htmlEscape(spec.by.href)}">${htmlEscape(spec.by.name)}</a>` : "";
+    /* In Trades: whose it is, and the way to their page. */
+    by.innerHTML = spec.by ? `<a href="${htmlEscape(spec.by.href)}"><span>${htmlEscape(spec.by.name)}</span>${icon("chevron-right")}</a>` : "";
     by.hidden = !spec.by;
-    facts.innerHTML = (spec.facts || []).map(([k, t]) => `<div><dt>${htmlEscape(k)}</dt><dd>${t && t.coins ? `${coin()}<span>${n(t.coins)} ${t.coins === 1 ? "coin" : "coins"}</span>` : `<span>${htmlEscape(t)}</span>`}</dd></div>`).join("");
-    facts.hidden = !(spec.facts || []).length;
+    const told = (spec.about || []).filter(Boolean);
+    about.innerHTML = told.map((t) => `<p>${htmlEscape(t)}</p>`).join("");
+    info.hidden = !told.length;
+    tell(false);
     text(lineEl, spec.line);
     ledger.innerHTML = ledgerHtml(spec.ledger || [], coin);
     ledger.hidden = !(spec.ledger || []).length;
-    text(note, spec.note);
     if (spec.extra) { if (!spec.extra._home) spec.extra._home = spec.extra.parentNode; extraBox.append(spec.extra); spec.extra.hidden = false; }
     extraBox.hidden = !spec.extra;
-    const bs = (spec.buttons || []).slice(0, 2);
+    const bs = spec.buttons || [];
     btns.innerHTML = bs.map((b, i) => {
-      const cls = `btn${i === 0 ? " btn--primary" : ""}`;
-      return b.href ? `<a class="${cls}" href="${htmlEscape(b.href)}"${b.act ? ` data-act="${htmlEscape(b.act)}"` : ""}><span>${htmlEscape(b.label)}</span></a>`
-        : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"><span>${htmlEscape(b.label)}</span></button>`;
+      const cls = `btn${i === 0 ? " btn--primary" : ""}`, inner = `${icon(iconOf(b))}<span>${htmlEscape(b.label)}</span>`;
+      return b.href ? `<a class="${cls}" href="${htmlEscape(b.href)}"${b.act ? ` data-act="${htmlEscape(b.act)}"` : ""}>${inner}</a>`
+        : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"${b.on == null ? "" : ` aria-pressed="${!!b.on}"`}>${inner}</button>`;
     }).join("");
     btns.hidden = !bs.length;
-    const ls = spec.links || [], rows = spec.rows || [];
-    more.innerHTML = rows.length ? `<ul class="glist__rows item-sheet__rows">${rows.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("")}</ul>` : ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
-      : l.href ? `<a class="item-sheet__link" href="${htmlEscape(l.href)}">${htmlEscape(l.label)}</a>`
-      : `<button type="button" class="item-sheet__link" data-act="${htmlEscape(l.act)}">${htmlEscape(l.label)}</button>`)).join("");
-    more.hidden = !ls.length && !rows.length;
+    btns.classList.toggle("act-grid--odd", bs.length % 2 === 1);
+    const to = spec.rows || [];
+    rows.innerHTML = to.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("");
+    rows.hidden = !to.length;
     drawPic(spec);
     if (!dlg.open) {
       const a = document.activeElement;
@@ -193,7 +206,7 @@ export function sheetCore() {
     let said = "";
     try { said = await playPreview(id, pic, o); } catch { said = "That could not be shown. Try again."; }
     if (t !== ticket || spec !== s) return;
-    if (said === SOUND_OFF) { show({ ...s, line: said, links: [{ label: "Sound settings", href: "/settings/sound/#pref-soundTheme" }], focus: "[data-act=preview]" }); return; }
+    if (said === SOUND_OFF) { show({ ...s, line: said, buttons: [...(s.buttons || []), { label: "Sound settings", href: "/settings/sound/#pref-soundTheme" }], focus: "[data-act=preview]" }); return; }
     if (said) text(lineEl, said);
   }
   dlg.addEventListener("close", () => {
@@ -210,13 +223,14 @@ export function sheetCore() {
   dlg.addEventListener("click", async (e) => {
     if (e.target === dlg) { close(); return; }
     if (e.target.closest("[data-item-close]")) { close(); return; }
+    if (e.target.closest("[data-item-info]")) { tell(about.hidden); return; }
     const b = e.target.closest("[data-act]");
     if (!b || !spec) return;
     const act = b.dataset.act;
     if (act === "close" || act === "done") { close(); return; }
     if (spec.onAct) await spec.onAct(act, b);
   });
-  const core = { show, close, play, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
+  const core = { show, close, play, icon, el: dlg, get open() { return dlg.open; }, get spec() { return spec; }, set: (patch) => { if (spec) show({ ...spec, ...patch }); } };
   cores.set(dlg, core);
   return core;
 }
@@ -234,7 +248,7 @@ export function mountItemSheet(o) {
   const gradeOf = (it) => [GRADE_NAMES[it.grade], it.season ? `${SEASON_NAMES[it.season]} only` : ""].filter(Boolean).join(", ");
   const alone = (it) => () => o.art(it.id, { size: 160, seed: "is" });
   const base = (it, over) => ({
-    name: itemName(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", where: WHERE[it.slot] || "",
+    name: itemName(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", about: [WHERE[it.slot]],
     pic: alone(it), onAct: (act) => act_(act), onClose: () => { cur = null; if (o.onClose) o.onClose(); },
     ...over,
   });
@@ -256,28 +270,27 @@ export function mountItemSheet(o) {
     const r = kept ? { worn: stage.worn(), replaced: [] } : tryOn(stage ? stage.worn() : myWorn(p), id, stage ? [...ownedIds(p), ...stage.ids()] : ownedIds(p));
     const price = priceOf(it), bal = o.balanceNow();
     const instead = trying ? r.replaced.map((x) => yourItem(itemById(x))) : [];
-    const parts = [];
-    if (instead.length) parts.push(`In place of ${list(instead)}.`);
-    const buttons = [];
+    const about = [WHERE[it.slot]], buttons = [];
+    if (instead.length) about.push(`In place of ${list(instead)}.`);
     const shows = previewLabel(id);
     if (wearable && !trying) buttons.push({ label: "Try on", act: "try" });
     else if (kept) buttons.push({ label: "Take it off", act: "unkeep" });
     else if (trying && stage) buttons.push({ label: "Keep it on", act: "keepon" });
     else if (shows) buttons.push({ label: shows, act: "preview" });
-    const over = { state: trying ? "Trying on" : "" };
+    const over = { state: trying ? "Trying on" : "", line: "" };
     if (!forSale(it, new Date())) {
-      parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
-      over.price = null; over.priceText = "";
+      if (FEATS[id]) about.push("Earned, never sold."); else over.line = "Not on sale today.";
+      if (!FEATS[id]) { over.price = null; over.priceText = ""; }
     } else {
       over.price = null; over.ledger = buyRows(price, bal);
-      if (bal < price && o.comingNow && o.comingNow()) parts.push(o.comingNow());
+      if (bal < price && o.comingNow && o.comingNow()) over.line = o.comingNow();
       buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: "Buy", act: "buy" });
     }
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
+    if (trying) about.push(stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.");
     core.show(base(it, {
-      ...over, line: parts.join(" "), buttons,
+      ...over, about, buttons,
       ring: trying, pic: trying ? () => o.picture(r.worn, { size: 200, seed: "is" }) : alone(it),
-      note: trying ? (stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.") : "",
       focus: trying && stage ? "[data-item-buttons] .btn:last-child" : ready || trying ? "[data-act=buy]" : "",
     }));
   }
@@ -292,22 +305,23 @@ export function mountItemSheet(o) {
     const on = worn.includes(id);
     const s = mySellable(id);
     /* A thing listed in Trades is promised to whoever takes it: it is not
-       sold back, nor listed twice, while the listing stands. */
-    const isListed = ACCOUNTS && listedHere(id);
-    const links = [];
-    /* What was earned is never listed. */
-    if (s.ok && !isListed) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (isListed) links.push({ label: "See your listing", href: "/you/trades/" });
-    else if (ACCOUNTS && tradable(id) && (s.ok || s.reason === "cooldown")) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+       sold back, nor listed twice, while the listing stands. What was
+       earned is never listed. */
+    const listed = ACCOUNTS && listedHere(id);
+    const buttons = [on ? { label: isUsed(it) ? "Stop using it" : "Take it off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }];
+    if (s.ok && !listed) buttons.push({ label: `Sell for ${n(s.coins)}`, act: "sell" });
+    if (listed) buttons.push({ label: "See your listing", href: "/you/trades/" });
+    else if (ACCOUNTS && tradable(id) && (s.ok || s.reason === "cooldown")) buttons.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    let note = "";
+    if (listed) note = "Take the listing down to sell it back.";
+    else if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     /* What it would take the place of, said before the press. */
     const instead = on ? [] : tryOn(worn, id, ownedIds(p)).replaced.map((x) => yourItem(itemById(x)));
-    let note = "";
-    if (isListed) note = "Withdraw the listing to sell it back.";
-    else if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
-      state: isListed ? "Listed in Trades" : on ? (isUsed(it) ? "In use" : "Worn") : instead.length ? `Takes the place of ${list(instead)}.` : "You own this", line: said || cameHow(p, it), note,
+      price: null, priceText: "", state: listed ? "Listed in Trades" : on ? (isUsed(it) ? "In use" : "Worn") : "",
+      line: said || (instead.length ? `Takes the place of ${list(instead)}.` : ""), about: [WHERE[it.slot], cameHow(p, it), note],
       pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),
-      buttons: [on ? { label: isUsed(it) ? "Stop using it" : "Take off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }], links,
+      buttons,
     }));
   }
   function cameHow(p, it) {
@@ -329,9 +343,9 @@ export function mountItemSheet(o) {
     cur = { id: cur.id, mode: "sell" };
     const again = forSale(it, new Date()) ? `Buying it again costs ${n(priceOf(it))}.` : it.season ? `It is sold again ${SEASON_WHEN[it.season]}.` : "";
     core.show(base(it, {
-      state: "Sell it back?", price: null, priceText: "",
-      line: [`Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin?`, whereItIs(it), again].filter(Boolean).join(" "),
-      buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
+      state: "Sell it back?", price: s.coins, priceText: "", line: [whereItIs(it), again].filter(Boolean).join(" "),
+      about: ["It leaves your items and your picture."],
+      buttons: [{ label: "Sell it", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
     }));
   }
 
@@ -341,7 +355,7 @@ export function mountItemSheet(o) {
     const kits = myKits().filter((k) => k.worn.includes(it.id)).map((k) => k.name);
     const inKits = kits.length ? `it is in the ${kits.length === 1 ? "kit" : "kits"} ${list(kits)}` : "";
     const using = on ? `You are ${isUsed(it) ? "using" : "wearing"} it` : "";
-    return using && inKits ? `${using}, and ${inKits}.` : using || inKits ? `${cap(using || inKits)}.` : "It leaves your items.";
+    return using && inKits ? `${using}, and ${inKits}.` : using || inKits ? `${cap(using || inKits)}.` : "";
   }
   function takeOff(id) {
     const it = itemById(id);
@@ -369,7 +383,7 @@ export function mountItemSheet(o) {
       if (ok && o.say) o.say(text);
       core.show(base(it, {
         state: ok ? (isUsed(it) ? "In use" : "Worn") : "Bought", price: null, priceText: "", line: text, pic: () => afterPic(it),
-        buttons: [ok ? { label: "Done", act: "done" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }], links: [{ label: "Your items", href: `/you/items/#${it.id}` }], focus: "[data-act=done]",
+        buttons: [ok ? { label: "Done", act: "done" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }, { label: "Your items", href: `/you/items/#${it.id}` }], focus: "[data-act=done]",
       }));
       if (o.onChange) o.onChange();
       return;
@@ -397,8 +411,8 @@ export function mountItemSheet(o) {
         cur = { id: it.id, mode: "after" };
         const off = tryOn(myWorn(), it.id, ownedIds(getActive())).replaced.map((x) => yourItem(itemById(x)));
         core.show(base(it, {
-          state: `Bought. You have ${n(o.balanceNow())} coins.`, price: null, priceText: "", pic: () => afterPic(it),
-          line: `It is in Your items. ${isUsed(it) ? "Use" : "Wear"} it now${off.length ? `, in place of ${list(off)},` : ""} or leave it for later.`,
+          state: "Bought", lead: "You have", price: o.balanceNow(), priceText: "", pic: () => afterPic(it),
+          line: off.length ? `In place of ${list(off)}.` : "", about: ["It is in Your items. Wear or use it now, or leave it for later."],
           buttons: [{ label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }, { label: "Done", act: "done" }], focus: "[data-act=wearnow]",
         }));
         if (o.onChange) o.onChange();
