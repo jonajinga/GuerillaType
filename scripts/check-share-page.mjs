@@ -332,6 +332,10 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        no imports; scripts/check-speed-units holds it to its twin in
        src/assets/js/util/. */
     "lib/og/speed-figure.js",
+    /* The themed word lists' names on a link preview's chip: labels.js
+       reads them. Plain ESM with no imports, written by
+       scripts/wordlists/build-themes.mjs. */
+    "lib/og/theme-labels.js",
     "src/assets/js/share/codec.js",
     "src/assets/js/engine/layout-registry.js",
     /* The Wikipedia relay (functions/wikipedia-api/): no imports of its
@@ -435,7 +439,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry, the Wikipedia relay, the people-online count or the search for agents, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,theme-labels,r-meta,u-meta,short-run,s-meta,link-meta,picture,characters,rank-art,speed-figure}.js, the share codec, the layout registry, the Wikipedia relay, the people-online count or the search for agents, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that
