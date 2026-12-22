@@ -152,7 +152,7 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
   const bad = [];
   for (const c of catalog.filter((x) => x.lang === "en" && x.family === "medicine")) {
     const words = JSON.parse(read(`src/data/words/${c.id}.json`));
-    for (const w of words) if (/^[\p{Lu}-]{2,}$/u.test(w) || /\p{Lu}\p{Ll}{2,}\p{Lu}\p{Ll}/u.test(w) || /^.$/u.test(w) || w.split(" ").length > 4 || /tumour|anaesth|haem(?!iss)|oedema|oesoph|leukaem/i.test(w)) bad.push(`${c.id}: ${w}`);
+    for (const w of words) if (/^[\p{Lu}-]{2,}$/u.test(w) || /\p{Lu}\p{Ll}{2,}\p{Lu}\p{Ll}/u.test(w) || /^.$/u.test(w) || w.split(" ").length > 4 || /tumour|anaesth|haem(?!iss|ophilus)|oedema|(?<![a-np-z])oesoph|leukaem/i.test(w)) bad.push(`${c.id}: ${w}`);
   }
   chk(bad.length === 0, "no medical entry is an acronym alone, a brand's run-together name, a single letter, more than four words or a British spelling", `${bad.length}: ${few(bad, 12)}`);
 }
@@ -160,7 +160,7 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
 {
   /* No medical list names self-harm, or reads as an instruction to it
      (December 22, 2026: two procedures did). In all twelve languages. */
-  const HARM = /suicid|suïcid|selbstmord|selbsttöt|selbstverletz|selbstverstümm|zelfmoord|zelfdoding|zelfverminking|zelfbeschadig|bunuh diri|melukai diri|menyakiti diri|intihar|kendine zarar|kendini yarala|samobój|samookalecz|samouszkodz|самоуб|самоповрежд|самокалеч|суицид|انتحار|إيذاء النفس|إيذاء الذات|تشويه الذات|\bself-?(?:harm|injur|mutilat|enucleat|surger|cut|castrat|amputat|immolat|poison|strangl|asphyx|starv)|\bauto-?(?:mutila|automutil|les[ãioó]|lésion|agres|enucle|castra|amputa|cannibal|canibal|cirug|chirurg|asfi|asphyx)|enucleat|énucléat|enucleaci|enucleaz|enukleat|harakiri|seppuku|euthan|eutan|эвтан|القتل الرحيم|\bhanging\b|strangulation|drowning|overdose|sobredosis|surdose|überdosis|overdosis|alcohol enema|^masochi[sz]\w*$/iu;
+  const HARM = /suicid|suïcid|selbstmord|selbsttöt|selbstverletz|selbstverstümm|zelfmoord|zelfdoding|zelfverminking|zelfbeschadig|bunuh diri|melukai diri|menyakiti diri|intihar|kendine zarar|kendini yarala|samobój|samookalecz|samouszkodz|самоуб|самоповрежд|самокалеч|суицид|انتحار|إيذاء النفس|إيذاء الذات|تشويه الذات|\bself-?(?:harm|injur|mutilat|enucleat|surger|cut|castrat|amputat|immolat|poison|strangl|asphyx|starv)|\bauto-?(?:mutila|automutil|les[ãioó]|lésion|agres|enucle|castra|amputa|cannibal|canibal|cirug|chirurg|asfi|asphyx)|enucleat|énucléat|enucleaci|enucleaz|enukleat|harakiri|seppuku|euthan|eutan|эвтан|القتل الرحيم|\bhanging\b|strangulation|drowning|overdose|sobredosis|surdose|überdosis|overdosis|alcohol enema|ferjol|ferżol|factitious|facti[ct]i[aeo]|m[uü]n[ck]h+ausen|^masochi[sz]\w*$/iu;
   const found = catalog.filter((c) => c.family === "medicine").flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => HARM.test(w)).map((w) => `${c.id}: ${w}`));
   chk(found.length === 0, "no medical list names self-harm or an instruction to it", few(found, 40));
   /* A mend that no longer meets its entry mends nothing. */
