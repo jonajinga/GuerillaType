@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release RR6: the race track (number to come) (2026-12-22)
+
+- `live/track.js`, loaded when a live race starts: lanes for four racers or fewer from 640 px, one strip otherwise. Marks move by transform, only when they moved half a pixel; the width is read when it changes, never in a frame; with reduced motion they step twice a second. Hidden from screen readers, whose place list is as it was.
+- A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
+- Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
+- While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
+
 ## Release 646: the start, and where the race was won (2026-12-22)
 
 - Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
