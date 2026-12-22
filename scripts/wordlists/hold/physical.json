@@ -1267,6 +1267,21 @@
    "id": "Q114895364",
    "label": "SPINA-GBeta",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q2111",
+   "label": "speed of light in vacuum",
+   "why": "a constant, not a unit"
+  },
+  {
+   "id": "Q2115969",
+   "label": "reduced Planck constant",
+   "why": "a constant, not a unit"
+  },
+  {
+   "id": "Q4817337",
+   "label": "unified atomic mass constant",
+   "why": "a constant, not a unit"
   }
  ],
  "physics-quantities": [

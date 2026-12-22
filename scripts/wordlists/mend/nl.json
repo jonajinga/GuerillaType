@@ -1218,16 +1218,52 @@
   "verslavingstudie": "verslavingsstudie"
  },
  "theorems": {
-  "japanse stelling": "Japanse stelling"
+  "japanse stelling": "Japanse stelling",
+  "chinese reststelling": "Chinese reststelling",
+  "japanse stelling voor koordenvierhoeken": "Japanse stelling voor koordenvierhoeken"
  },
  "math-terms": {
   "kendalls tau": "Kendalls tau"
  },
  "landforms": {
   "belki": "",
-  "dome": "koepel"
+  "dome": "koepel",
+  "grondverzet": "",
+  "heilige berg": "",
+  "antarctisch zee-ijs": "Antarctisch zee-ijs"
  },
  "shapes": {
   "verhoogde sphenocorona": "verhoogde sfenocorona"
+ },
+ "dyes-pigments": {
+  "saksisch blauw": "Saksisch blauw",
+  "egyptisch blauw": "Egyptisch blauw",
+  "keulse aarde": "Keulse aarde"
+ },
+ "physics-quantities": {
+  "absorbance": "absorbantie",
+  "equivalente Luchtsnelheid": "equivalente luchtsnelheid",
+  "getal van Peclet": "getal van Péclet"
+ },
+ "rocks": {
+  "istrische kalksteen": "Istrische kalksteen",
+  "knotenschiefer": "",
+  "parisch marmer": "Parisch marmer",
+  "proconnesisch marmer": "Proconnesisch marmer",
+  "pentelisch marmer": "Pentelisch marmer",
+  "numidisch marmer": "Numidisch marmer",
+  "obernkirchener zandsteen": "Obernkirchener zandsteen",
+  "udelfanger zandsteen": "Udelfanger zandsteen",
+  "ibbenbürener zandsteen": "Ibbenbürener zandsteen",
+  "doornikse steen": "Doornikse steen",
+  "lediaanse steen": "Lediaanse steen",
+  "romeinse travertijn": "Romeinse travertijn",
+  "ettringer tufsteen": "Ettringer tufsteen"
+ },
+ "weather": {
+  "gota fria": "gota fría",
+  "atlantische orkaan": "Atlantische orkaan",
+  "atlantische Niña": "Atlantische Niña",
+  "arctische zeerook": "Arctische zeerook"
  }
 }

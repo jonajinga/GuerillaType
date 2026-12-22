@@ -27,13 +27,18 @@
   "Wasserschierling": ""
  },
  "theorems": {
-  "Satz von Erdös-Ko-Rado": "Satz von Erdős-Ko-Rado"
+  "Satz von Erdös-Ko-Rado": "Satz von Erdős-Ko-Rado",
+  "vandermonde Identität": "vandermondesche Identität",
+  "simplizialer Approximationsatz": "simplizialer Approximationssatz"
  },
  "spacecraft": {
   "Relativistische Rakete": "relativistische Rakete"
  },
  "dyes-pigments": {
-  "ockerfarben": "Ocker"
+  "ockerfarben": "Ocker",
+  "Lackmusflechte": "",
+  "kasseler Braun": "Kasseler Braun",
+  "kasseler Gelb": "Kasseler Gelb"
  },
  "geologic-time": {
   "Kapitalozän": ""
@@ -41,5 +46,24 @@
  "physics-quantities": {
   "Planck-Konstante": "",
   "Boltzmann-Konstante": ""
+ },
+ "math-terms": {
+  "vandermonde Identität": "vandermondesche Identität",
+  "basler Problem": "Basler Problem"
+ },
+ "shapes": {
+  "diagionalenhalbierendes Viereck": "diagonalenhalbierendes Viereck"
+ },
+ "landforms": {
+  "Inlet": "",
+  "heiliger Berg": ""
+ },
+ "alloys": {
+  "Wellblech": "",
+  "damaszener Stahl": "Damaszener Stahl",
+  "leonische Waren": ""
+ },
+ "rocks": {
+  "braunschweiger Rogenstein": "Braunschweiger Rogenstein"
  }
 }

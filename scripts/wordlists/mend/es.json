@@ -1128,7 +1128,8 @@
   "süßwassersee": "lago de agua dulce",
   "lago de la grieta": "lago de rift",
   "Kame": "kame",
-  "dorsal centro-oceánica": "dorsal centrooceánica"
+  "dorsal centro-oceánica": "dorsal centrooceánica",
+  "valleuse": ""
  },
  "weather": {
   "cumulonimbus": "cumulonimbo",
@@ -1184,7 +1185,8 @@
   "epidemiología de la Supervivencia": "epidemiología de la supervivencia",
   "language and Culture Studies": "estudios de lengua y cultura",
   "profesión Académica digital": "",
-  "caracteriología": "caracterología"
+  "caracteriología": "caracterología",
+  "geomitografía": ""
  },
  "lab-equipment": {
   "mortero y dornillo": "mortero y mano",
@@ -1257,7 +1259,9 @@
   "capacidad secretora del tiroides": "",
   "slice": "",
   "rpeak": "",
-  "caballos de fuerza nominal": "caballo de fuerza nominal"
+  "caballos de fuerza nominal": "caballo de fuerza nominal",
+  "constante de masa atómica": "",
+  "cucha": ""
  },
  "physics-quantities": {
   "producto interno bruto": "",
@@ -1340,7 +1344,9 @@
   "longitud de onda electromagnético": "longitud de onda electromagnética",
   "número de Goertler": "número de Görtler",
   "temperatura de transición superconductor": "temperatura de transición superconductora",
-  "coeficiente de elevación": "coeficiente de sustentación"
+  "coeficiente de elevación": "coeficiente de sustentación",
+  "isótopo trazador": "",
+  "constante de masa atómica": ""
  },
  "shapes": {
   "función de Weierstrass": "",
@@ -1383,7 +1389,8 @@
   "teorema de Kerin-Rutman": "teorema de Krein-Rutman",
   "Q-identidad de Vandermonde": "q-identidad de Vandermonde",
   "índice de Sundbärg": "",
-  "teorema Bapat-Beg": "teorema de Bapat-Beg"
+  "teorema Bapat-Beg": "teorema de Bapat-Beg",
+  "teorema de Hellman-Feynman": "teorema de Hellmann-Feynman"
  },
  "math-terms": {
   "polinomi de Hermite": "polinomio de Hermite",

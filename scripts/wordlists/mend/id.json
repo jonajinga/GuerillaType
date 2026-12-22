@@ -888,7 +888,8 @@
   "spadaite": "spadait",
   "kerusit": "serusit",
   "kovalit": "kovelit",
-  "aingriyat": ""
+  "aingriyat": "",
+  "malasit": "malakit"
  },
  "rocks": {
   "batusabak": "batu sabak",
@@ -966,7 +967,8 @@
   "cybernetyka ekonomiczna": "sibernetika ekonomi",
   "sekuestrasi karbon": "",
   "cuaca luar angkasa": "",
-  "mammologi": "mamalogi"
+  "mammologi": "mamalogi",
+  "ilmu kuater": "ilmu Kuarter"
  },
  "units": {
   "Kelvin": "kelvin",
@@ -981,7 +983,9 @@
   "persentase": "persen",
   "uji kekerasan Vickers": "",
   "slice": "",
-  "pinch": "jumput"
+  "pinch": "jumput",
+  "atmosfer": "",
+  "arşın": ""
  },
  "physics-quantities": {
   "produk domestik bruto": "",
@@ -1015,7 +1019,9 @@
   "total dissolved solid": "total padatan terlarut",
   "open circuit potentials": "potensial rangkaian terbuka",
   "latitude galactique": "lintang galaksi",
-  "rentang hidup maksimal": ""
+  "rentang hidup maksimal": "",
+  "atmosfer": "",
+  "laju lelap": "laju penurunan suhu"
  },
  "theorems": {
   "teorema super posisi": "teorema superposisi",

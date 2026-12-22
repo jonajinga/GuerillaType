@@ -297,11 +297,19 @@
  },
  "minerals": {
   "ferrocarpholite": "ferrocarfolite",
-  "ferripyrophyllite": "ferripirofillite"
+  "ferripyrophyllite": "ferripirofillite",
+  "hydrotungstite": "idrotungstite",
+  "sphaerobismoite": "sferobismoite",
+  "phosphovanadylite-Ca": "fosfovanadilite-Ca",
+  "heterogenite": "eterogenite",
+  "fosfohedyphane": "fosfoedifane",
+  "alumohydrocalcite": "alumoidrocalcite",
+  "hydrohalite": "idroalite"
  },
  "rocks": {
   "basaltoid": "basaltoide",
-  "pietra Piasentina": "pietra piasentina"
+  "pietra Piasentina": "pietra piasentina",
+  "Plateau basaltico": "plateau basaltico"
  },
  "lab-equipment": {
   "spatola da cucina": ""
@@ -311,5 +319,11 @@
  },
  "units": {
   "InHg": ""
+ },
+ "branches-of-science": {
+  "sviluppo nell'energetica": ""
+ },
+ "spacecraft": {
+  "stazione Spaziale Internazionale": "Stazione Spaziale Internazionale"
  }
 }

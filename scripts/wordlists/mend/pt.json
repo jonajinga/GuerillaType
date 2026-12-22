@@ -422,5 +422,19 @@
  },
  "theorems": {
   "integral Gaussiana": "integral gaussiana"
+ },
+ "math-terms": {
+  "máquinas de Turing Simétricas": "máquinas de Turing simétricas",
+  "retrato": "",
+  "link de Hopf": "enlace de Hopf"
+ },
+ "physics-quantities": {
+  "redundante": ""
+ },
+ "minerals": {
+  "yanomamit": "yanomamite"
+ },
+ "branches-of-science": {
+  "cultura científica": ""
  }
 }

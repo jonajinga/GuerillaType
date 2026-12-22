@@ -9812,6 +9812,81 @@
    "id": "Q108626680",
    "label": "ballastière",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q13691",
+   "label": "artificial island",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q34023",
+   "label": "tumulus",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q505963",
+   "label": "artificial dwelling hill",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q662806",
+   "label": "dike",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q750176",
+   "label": "chinampa",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q755017",
+   "label": "tell",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q819511",
+   "label": "spoil tip",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q985843",
+   "label": "artificial reef",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q1584134",
+   "label": "mound",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q1595289",
+   "label": "sacred mountain",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q3215290",
+   "label": "artificial lake",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q10460934",
+   "label": "artificial hill",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q11880367",
+   "label": "earthworks",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q12053053",
+   "label": "artificial waterfall",
+   "why": "made by people, not by the earth"
+  },
+  {
+   "id": "Q12529452",
+   "label": "human-made landform",
+   "why": "made by people, not by the earth"
   }
  ],
  "weather": [

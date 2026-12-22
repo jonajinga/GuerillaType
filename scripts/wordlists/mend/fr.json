@@ -424,5 +424,22 @@
  "units": {
   "vinchon": "",
   "retty": ""
+ },
+ "spacecraft": {
+  "Maneuverable reentry vehicle": "véhicule de rentrée manœuvrable",
+  "Dépôt de propergols": "dépôt de propergols"
+ },
+ "landforms": {
+  "terrassement": ""
+ },
+ "dyes-pigments": {
+  "Delta-Carotène": "delta-carotène",
+  "kermes": "kermès"
+ },
+ "lab-equipment": {
+  "pipette à vin": ""
+ },
+ "alloys": {
+  "matériau pour ressort": ""
  }
 }
