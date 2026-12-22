@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 635: the coins on the results card match the Shop's (2026-12-22)
+
+- The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
+- A note beside both price lists: before a price is raised, the import must charge what was paid.
+
 ## Release 634: the games' shared faults (2026-12-22)
 
 - The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.

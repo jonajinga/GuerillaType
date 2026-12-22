@@ -629,6 +629,28 @@ if (B && built && API) {
     chk(!(await p.$("[data-depot-coming]")), `${width}: with none on the way there is no line`);
     await ctx.close();
   }
+  /* The results card's coin row: the account's balance, with what the run
+     earned, and what waits said as on the way. */
+  {
+    const { ctx, p } = await open({ url: "/privacy/" });
+    const row = await p.evaluate(async () => {
+      const k = await import("/assets/js/social/purse-kept.js"), t = await import("/assets/js/fx/tallies.js");
+      const out = [];
+      const show = (e) => { const d = document.createElement("div"); d.innerHTML = t.talliesHtml({ coins: { ...e, reasons: [] } }); return `${d.querySelector(".results__tally-n").textContent}|${d.querySelector(".results__tally-gain").textContent}`; };
+      k.keepPurse(1000);
+      out.push(show(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }, { id: "ach:x", coins: 10 }])));
+      k.keepPurse(1000, { coins: 500, due: new Date(Date.now() + 9e8).toISOString() });
+      out.push(show(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }, { id: "ach:x", coins: 20 }])));
+      out.push(show(k.earnedHere([{ id: "ach:y", coins: 10 }])));
+      const p2 = k.keptPurse();
+      out.push(`${p2.coins}|${p2.coming.coins}`);
+      k.forgetPurse();
+      out.push(String(k.earnedHere([{ id: "daily:2026-12-01", coins: 10 }])));
+      return out;
+    });
+    chk(JSON.stringify(row) === '["1,020|+20","1,010|+10, +20 on the way","1,010|+10 on the way","1010|530","null"]', "the results card's coin row counts from the account's balance, and says what arrives later", JSON.stringify(row));
+    await ctx.close();
+  }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else if (B && built && !API) {

@@ -484,6 +484,10 @@ import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
+/* Read only once an account's purse has been seen in this browser, so
+   nobody else loads it. */
+let purseKept = null;
+try { if (localStorage.getItem("tt:trade-purse")) import("../social/purse-kept.js").then((m) => { purseKept = m; }).catch(() => {}); } catch { /* storage off */ }
 import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines, runRibbons } from "../engine/achievement-tiers.js";
@@ -5038,6 +5042,13 @@ function handleFinish(result) {
       result._coins = coinsEarned(purseBefore, purseAfter);
       /* The balance either side of the run, for the card's Earned section. */
       result._purse = { before: purseBefore.balance, after: purseAfter.balance };
+      /* Once the account service keeps the coins, the balance is its own
+         (social/purse-kept.js), with what this run earned. */
+      if (purseKept) {
+        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
+        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
+        result._purse = purseKept.earnedHere(got) || result._purse;
+      }
       /* Bank what this run completed (engine/depot.js, banked), so a
          mission done today stays done when a later run changes what it
          was counted from (a personal best beaten again, say). */
@@ -7165,7 +7176,7 @@ function renderResults(r) {
   /* The achievements held, as Stats counts them, once for the run. */
   if (r._achTotal === undefined) { try { r._achTotal = earnedOk && earned.length && achievementsCount ? achievementsCount(getActive()) : null; } catch { r._achTotal = null; } }
   const tallies = earnedOk ? talliesHtml({
-    coins: r._purse ? { before: r._purse.before, after: r._purse.after, reasons: coinReasons } : null,
+    coins: r._purse ? { before: r._purse.before, after: r._purse.after, later: r._purse.later || 0, reasons: coinReasons } : null,
     xp: xpUp ? {
       speed: sp(xpMeta.wpm), gain: xpMove.text, tip: xpTallyTip(xpMeta, unitNow),
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
