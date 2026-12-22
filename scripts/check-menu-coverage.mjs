@@ -980,7 +980,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     if (!p) { if (s.id !== "play") bad.held.push(`${s.id} has no Everything page`); continue; }
     const pn = s.page.panel || {};
     const menus = [...s.page.links.map((i) => i.href), ...(pn.blocks || []).flatMap((b) => b.items.map((i) => i.href)), ...(pn.first ? [pn.first.href] : []), ...(pn.quick ? pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])) : [])];
-    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h));
+    /* Everything in Compete names Games once, and no game (December 22,
+       2026): a game its menu names is held by Games, which that row opens. */
+    const games = s.id === "compete" && p.links.includes("/games/") ? s.groups.find((g) => g.id === "games").items.map((i) => i.href) : [];
+    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h) && !games.includes(h));
     if (lost.length) bad.held.push(`${s.id}: ${lost.join(" ")}`);
   }
   chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages and the ${evPages.length - 1} other Everything pages has one h1: the section's name, or the page's own ("Everything in the Library")`, bad.h1.slice(0, 3).join(" | "));
