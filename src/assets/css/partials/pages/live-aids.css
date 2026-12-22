@@ -250,7 +250,7 @@
    only. Fn is a drawn key; with the layer shown the number row's first
    eight keys swap their legends for the second ones, which say what the
    key does. The knob is a slider on a 75 percent board. */
-.live-kb__fnlbl{font-family:var(--font-sans);font-size:16px;font-weight:600;fill:var(--fg-0);dominant-baseline:central;pointer-events:none;opacity:0}
+.live-kb__fnlbl{font-family:var(--font-sans);font-size:max(16px, var(--kb-min,0px));font-weight:600;fill:var(--fg-0);dominant-baseline:central;pointer-events:none;opacity:0}
 .live-kb[data-skin] .live-kb__fnlbl{fill:var(--kbs-ink)}
 .live-kb[data-fn="on"] .live-kb__fnlbl{opacity:1}
 .live-kb[data-fn="on"] [data-fn-action] .live-kb__lbl,
@@ -261,7 +261,6 @@
 @media (max-width:639.98px){
   .live-kb__fnlbl,.live-kb[data-fn="on"] .live-kb__fnlbl{opacity:0}
   .live-kb[data-fn="on"] [data-fn-action] .live-kb__lbl,.live-kb[data-fn="on"] [data-fn-action] .live-kb__shifted{opacity:1}
-  .wb-stage .live-kb .live-kb__fn .live-kb__lbl--mod{font-size:36px}
 }
 .live-kb__knob{position:absolute;top:var(--space-2);right:var(--space-3);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;touch-action:none;cursor:grab}
 .live-kb__knob:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

@@ -1,10 +1,10 @@
 ## The workbench
 
-The workbench is one page for how your on-screen keyboard looks and feels: its board, its legends, its switches, its lights and its parts. You keep your choices as builds, and you can type on the keyboard to try it.
+The workbench is one page for how your on-screen keyboard looks and feels: its board, its case and keycaps, its legends, its lights, its voice and its feel. You keep your choices as builds, and you can type on the keyboard to try it.
 
 ### Opening it
 
-Open [the workbench](/keyboard/) from **Build your keyboard** in [Settings](/settings/keyboard/){% if site.quarters.on %}, or from the Keyboard place on your desk{% else %}{% endif %}. The keyboard sits large at the top with one line under it to type on. **Type on it** takes you to the typing test, and **Save a picture** keeps the keyboard as a picture file.
+Open [the workbench](/keyboard/) from **Build your keyboard** in [Settings](/settings/keyboard/){% if site.quarters.on %}, or from the Keyboard place on your desk{% else %}{% endif %}. The keyboard stays in view while you change it, with one line under it to type on. On a phone it is held at the top as you scroll; on a computer it stands beside the choices. **Type on it** takes you to the typing test.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -17,20 +17,42 @@ Open [the workbench](/keyboard/) from **Build your keyboard** in [Settings](/set
 
 ### Builds
 
-A build is a named set of choices. You keep up to {{ keyboardsGuide.buildsMax }}, and you type on one of them. The build's name is a button: press it to see your builds, to start a **New build**, or to delete one. A whole keyboard you buy arrives as a build of its own. A build's name comes from a list of {{ keyboardsGuide.buildNames }}, never typed. **Undo** takes back your last change. Deleting a build is for good, and your other builds stay as they are.
+A build is a named set of choices. You keep up to {{ keyboardsGuide.buildsMax }}, and you type on one of them. The build's name is a button that opens your builds. Press one to work on it, or do one of these with the build you are on:
+
+- **New build** copies it, under the next name.
+- **Rename** gives it another name from a list of {{ keyboardsGuide.buildNames }}. A name is never typed.
+- **Start over** makes it the plain keyboard again and keeps its name. **Undo** brings it back.
+- **Save a picture** keeps the keyboard as a picture file, with its name.
+- **Delete** asks first, since a deleted build is gone for good. Your other builds, and everything you own, stay as they are.
+
+A whole keyboard you buy arrives as a build of its own. **Undo** takes back your last change.
 
 The keyboard under your typing text is drawn from your active build. **Show it under my typing text** turns that on or off. **Play my best run** types your fastest finished run out on the keyboard, with its lights and, when Sound is on, its sound. It shows once this browser holds the keystrokes of a run.
 
 ### What a build chooses
 
-The first four rows hold the board and the free choices, which every build can use:
+Each row opens to its choices, shown as pictures:
 
-- **Board**: what the build is made on, the plain keyboard or a whole keyboard you own. **Shape**, under it, is how the keys are set out.
+- **Board**: the plain keyboard or a whole keyboard. **Shape**, under it, sets out the keys of the plain one.
+- **Case** and **Keycaps**: their colors, and how the keycaps are shaped.
 - **Legends**: where the letters sit on each key, how big they are, and whether Shift marks show.
-- **Switches**: how a key goes down, {{ keyboardsGuide.feels }}, and how deep, {{ keyboardsGuide.depths }}.
+- **Single keys**: an artisan key on Escape.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
+- **Voice**: how the keys sound. **Hear it** plays a few keys in that voice, with Sound on or off.
+- **Extras**: a cable, a wrist rest and a mat. They show here{% if site.accounts.enabled %}, on your public page{% endif %} and in a saved picture, never under your typing text.
+- **Feel**: how a key goes down, {{ keyboardsGuide.feels }}, and how deep, {{ keyboardsGuide.depths }}.
 
-Under **Parts**, a build can also wear {{ keyboardsGuide.partNames }}. Each is a choice among the site's own, which are free, and the parts you own from the [Shop](/guide/supply-depot/). A part you do not own is listed with its grade, its price and a link to the Shop, and cannot be chosen until it is yours. If you sell a part, your builds go back to the site's own until you have it again.
+What is the site's own is free, and what you own from the [Shop](/guide/supply-depot/) is marked **Yours**. If you sell a part, your builds go back to the site's own until you have it again.
+
+### Trying before you buy
+
+Anything else shows its price, or how it is earned, and you can still try it. Press it, and it goes on the keyboard, where you can type on it and hear it. A line under the keyboard says what you are trying and what it costs. **Buy for** takes the coins and puts it on your build. **Put back** ends the trial. If you do not have enough coins, the line says how many more you need, and **Earn coins** shows how to get them.
+
+A trial is seen only on this page. It is not saved, no one else sees it, and it does not go with you to a test.
+
+### Hearing it
+
+The keyboard sounds when Sound is on. While Sound is off, a switch under the keyboard turns it on. **Hear it in your tests too**, under Voice, gives your tests the sound of this keyboard.
 
 ### Which choice wins
 

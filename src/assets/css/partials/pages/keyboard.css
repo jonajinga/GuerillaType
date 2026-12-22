@@ -1,45 +1,112 @@
-/* The workbench (release K3, "The workbench, free"; src/keyboard.njk,
-   pages/keyboard-page.js; plans/keyboards.md, "The Apple way"). The
-   keyboard is the live keyboard's own drawing (live-aids.css), large,
-   with one line under it to type on; then the build's name, one button
-   and the parts as quiet rows that open in place. One column at every
-   width, 36 rem on a computer and the screen on a phone; nothing scrolls
-   sideways and no word is cut off. */
-.workbench{--page-col:52rem;width:100%;max-width:var(--page-col);margin-inline:auto;display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
-.wb-stage{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
-/* The preview takes the live keyboard's frame, without its top margin. */
+/* The workbench (rebuilt December 2026; src/keyboard.njk, pages/
+   keyboard-page.js; plans/keyboards.md, "The workbench"). The keyboard is the
+   live keyboard's own drawing (live-aids.css) and stays in view while it is
+   changed: held under the header on a phone, in a column of its own on a
+   computer. Nothing scrolls sideways and no word is cut off. */
+.workbench{--page-col:67rem;width:100%;max-width:var(--page-col);margin-inline:auto;display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
+.wb-bench{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start;min-width:0}
+/* On a phone the side is not a box, so what is held stays held past its end. */
+.wb-side{display:contents}
+.workbench > .ap-title{width:100%;margin-bottom:0}
+.wb-hold,.wb-tools,.wb-rows{min-width:0}
+.wb-hold{position:sticky;top:var(--header-h,56px);z-index:4;display:flex;flex-direction:column;gap:var(--space-2);padding-block:var(--space-2);background:var(--bg-0)}
+.wb-tools{display:flex;flex-direction:column;gap:var(--space-3)}
+.wb-rows{display:flex;flex-direction:column;gap:var(--space-4)}
+@media (min-width:960px){
+  .wb-bench{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-6)}
+  .wb-side{display:flex;flex-direction:column;gap:var(--space-3);position:sticky;top:calc(var(--header-h,56px) + var(--space-3));min-width:0}
+  .wb-hold{position:static;padding-block:0;gap:var(--space-3)}
+}
+/* A screen too low to hold the keyboard and a row together lets it scroll. */
+@media (max-height:480px){.wb-hold,.wb-side{position:static}}
 .wb-board.live-kb{margin-top:0;max-width:100%}
 .wb-board .live-kb__finger{display:none}
+.wb-board .live-kb__svg{max-height:46vh}
 
 /* The line to type on. The field is laid over it and takes the keys; its
    focus ring is the line's. */
-.wb-try{position:relative;min-width:0;border-radius:var(--radius);background:var(--bg-1);padding:var(--space-3) var(--space-4)}
+.wb-line{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.wb-line .live-kb__knob{position:static;flex:none}
+/* On a phone the volume is the slider in Settings, Sound (and keys 5 and 6 with Fn), so the line keeps its room. */
+@media (max-width:639.98px){.wb-line .live-kb__knob{display:none}}
+.wb-try{position:relative;flex:1 1 auto;min-width:0;border-radius:var(--radius);background:var(--bg-1);padding:var(--space-2) var(--space-3)}
 .wb-try:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.wb-try__line{margin:0;font-family:var(--font-mono);font-size:var(--fs-400);line-height:1.5;color:var(--fg-2);overflow-wrap:anywhere;min-height:1.5em}
+.wb-try__line{margin:0;font-family:var(--font-mono);font-size:clamp(.8rem, 3.35vw, 1rem);line-height:1.5;color:var(--fg-2);overflow-wrap:anywhere;min-height:1.5em}
 .wb-try__line,.wb-typed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0}
 .wb-try__line .is-done{color:var(--fg-0)}
 .wb-try__line .is-cur{color:var(--fg-0);background:color-mix(in oklab, var(--accent) 22%, transparent);border-radius:2px}
 .wb-try__input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;opacity:0;cursor:text;font-size:16px}
 
-/* The build's name, a pop-up button (a name and a chevron), and Undo. */
-.wb-build{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
-.wb-build__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-width:0}
-.wb-name{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);max-width:100%;padding:0 var(--space-2);border:0;border-radius:var(--radius);background:transparent;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;text-align:left;cursor:pointer}
-.wb-name:hover{background:var(--bg-1)}
-.wb-name__text{min-width:0;overflow-wrap:anywhere}
-.wb-name .icon{width:1.1rem;height:1.1rem;flex:none;color:var(--fg-2)}
-.wb-undo{min-height:var(--tap-target);padding:0 var(--space-2);border:0;background:transparent;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* What is being tried, and its two buttons. */
+.wb-trying{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
+.wb-trying[hidden]{display:none}
+.wb-trying__line{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.35;color:var(--fg-1);overflow-wrap:anywhere}
+.wb-trying__line b{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.wb-trying__pair{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--space-2)}
+.wb-trying__pair .btn{justify-content:center;min-height:var(--tap-target)}
+.wb-trying__pair .btn[hidden]{display:none}
+
+/* Sound off, said in one line with its switch. */
+.wb-sound{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.35;color:var(--fg-0);cursor:pointer}
+.wb-sound[hidden]{display:none}
+
+/* The build's name, a pop-up button, Undo, and Type on it: one line. */
+.wb-build{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.wb-name{display:inline-flex;align-items:center;gap:var(--space-1);min-height:var(--tap-target);max-width:100%;padding:0 var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.2;text-align:left;cursor:pointer;min-width:0}
+.wb-name:hover{background:var(--bg-2)}
+.wb-name__text{min-width:0;font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.wb-name .icon{width:1rem;height:1rem;flex:none;color:var(--fg-2)}
+.wb-undo{min-height:var(--tap-target);margin-left:auto;padding:0 var(--space-2);border:0;background:transparent;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .wb-undo[hidden]{display:none}
 .wb-undo:hover{color:var(--fg-0)}
-.wb-type{max-width:none}
-.wb-type{grid-template-columns:1fr 1fr}
-@media (max-width:420px){.wb-type{grid-template-columns:1fr}}
+.wb-type{flex:none;min-height:var(--tap-target);justify-content:center;white-space:nowrap}
+.wb-undo[hidden] + .wb-type{margin-left:auto}
 /* What a played run has typed so far (release K7). */
 .wb-typed{margin:0;font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
-/* The line is read aloud and shows only an error; its room is kept, so an
-   error does not move the controls under it. */
-.wb-statusroom{min-height:1.25em}
+/* The line is read aloud and shows only an error. */
 .wb-status{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+
+/* THE CHOICES are pictures: two in a row on a phone, three beside the
+   keyboard, four where the picture is a light. */
+.wb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,100%),1fr));gap:var(--space-2);margin:0;padding:0;list-style:none}
+.wb-grid--four{grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr))}
+.wb-grid > li{display:flex;min-width:0}
+.wb-pic{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:var(--tap-target);padding:var(--space-2);border:2px solid transparent;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:center;cursor:pointer}
+.wb-pic:hover{background:var(--bg-3)}
+.wb-pic[aria-pressed="true"]{border-color:var(--fg-0)}
+.wb-pic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wb-pic__art{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-bottom:2px}
+.wb-pic__name{overflow-wrap:anywhere;hyphens:auto}
+.wb-pic__state{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;color:var(--fg-2);font-size:var(--fs-200)}
+.wb-pic__coin{display:inline-flex;line-height:0}
+.wb-portrait{width:44px;height:44px}
+.wb-none{width:26px;height:26px;border:2px dashed var(--fg-3,var(--rule));border-radius:6px}
+.wb-mini{display:block;width:100%;max-width:9rem;height:auto;max-height:64px}
+.wb-mini--light{max-width:6.5rem}
+/* The plain keyboard's own colors, whatever the build wears. */
+.wb-mini--plain{--kbs-case:initial;--kbs-edge:initial;--kbs-a:initial;--kbs-m:initial;--kbs-x:initial;--kbs-s:initial;--kbs-a-ink:initial;--kbs-m-ink:initial;--kbs-x-ink:initial}
+.wb-mini__case{fill:var(--kbs-case,var(--bg-0));stroke:var(--kbs-edge,var(--fg-3,var(--rule)));stroke-width:1.5}
+.wb-mini__a{fill:var(--kbs-a,var(--fg-3,var(--bg-3)))}
+.wb-mini__m{fill:var(--kbs-m,var(--fg-3,var(--bg-3)))}
+.wb-mini__x{fill:var(--kbs-x,var(--fg-3,var(--bg-3)))}
+.wb-mini__s{fill:var(--kbs-s,var(--fg-3,var(--bg-3)))}
+.wb-mini__a-ink{fill:var(--kbs-a-ink,var(--bg-0))}
+.wb-mini__m-ink{fill:var(--kbs-m-ink,var(--bg-0))}
+.wb-mini__x-ink{fill:var(--kbs-x-ink,var(--bg-0))}
+.wb-mini__key{fill:var(--bg-0);stroke:var(--fg-3,var(--rule));stroke-width:1}
+.wb-mini__key.is-next{stroke:var(--fg-0);stroke-width:2.5}
+
+/* Voices: a row each, with Hear it at its right. */
+.wb-voices{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-2)}
+.wb-voice{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2);min-width:0}
+.wb-voice + .wb-voice{border-top:1px solid var(--sep)}
+.wb-voice__pick{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;flex:1 1 auto;min-width:0;min-height:var(--tap-target);padding:var(--space-1) var(--space-2);border:2px solid transparent;border-radius:var(--radius);background:transparent;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.25;text-align:left;cursor:pointer}
+.wb-voice__pick .wb-pic__art{display:none}
+.wb-voice__pick[aria-pressed="true"]{border-color:var(--fg-0)}
+.wb-voice__pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wb-hear{flex:none;min-height:var(--tap-target);gap:var(--space-2)}
+.wb-ico{display:inline-flex}
+.wb-ico .icon{width:18px;height:18px}
 
 /* The parts: a row opens in place to its choices. */
 .wb-parts .glist__rows,.wb-show .glist__rows{overflow:visible}
@@ -55,10 +122,6 @@
 .wb-field__name{margin:0;padding:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .wb-choices{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
 .wb-choices > li + li > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep)}
-.wb-choice{width:100%;border:0;background:transparent;color:var(--fg-0);font:inherit;text-align:left}
-.wb-choice .glist__check{display:inline-flex;width:1.25rem;height:1.25rem;flex:none;visibility:hidden}
-.wb-choice .glist__check .icon{width:1.25rem;height:1.25rem}
-.wb-choice[aria-pressed="true"] .glist__check{visibility:visible}
 .wb-fn-strip{overflow-wrap:anywhere}
 .wb-note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 
@@ -69,26 +132,19 @@
 .wb-swatch[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--fg-0)}
 .wb-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* The builds sheet. */
-.wb-builds__list{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
+/* The builds sheet: the builds, what can be done with the one being made, and,
+   in the same place, the names or the question before a delete. */
+.wb-builds__list,.wb-builds__acts{margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
+.wb-builds__acts{margin-top:var(--space-3)}
 .wb-builds .glist__footnote{margin:var(--space-2) 0 0;padding:0 var(--space-2)}
-.wb-builds__new{width:100%;margin-top:var(--space-3);justify-content:center;min-height:48px}
-.wb-builds__new .icon{width:18px;height:18px}
-.wb-build-row{display:flex;align-items:stretch;min-width:0}
-.wb-build-row > .glist__row{flex:1 1 auto;min-width:0;background:transparent;border:0;font:inherit;color:var(--fg-0);text-align:left}
-.wb-build-row .wb-delete{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--tap-target);min-height:var(--tap-target);padding:0;border:0;background:transparent;color:var(--fg-2);cursor:pointer}
-.wb-build-row .wb-delete:hover{color:var(--fg-0);background:var(--bg-3)}
-.wb-build-row .wb-delete .icon{width:1.1rem;height:1.1rem}
-.wb-build-row + .wb-build-row{border-top:1px solid var(--sep)}
-
-/* Parts you do not own (release K5): a row that is a link to the Supply
-   Depot, with the grade and the price at its right. It is a link, so it
-   cannot be chosen here, and it is quieter than a choice. */
-.wb-choices .wb-unowned{color:var(--fg-2);text-decoration:none}
-.wb-choices .wb-unowned .glist__label{color:var(--fg-1)}
-.wb-choices .wb-unowned:hover{background:var(--bg-3)}
-.wb-choices .wb-unowned .glist__value{white-space:normal;text-align:right}
-.wb-part__sub{margin:0;padding:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.wb-builds .glist__footnote:empty{display:none}
+.wb-builds .glist__row{width:100%;border:0;background:transparent;color:var(--fg-0);font:inherit;text-align:left}
+.wb-builds .glist__row:disabled{color:var(--fg-2);cursor:default}
+.wb-builds :is(.wb-builds__list,.wb-builds__acts) > li + li{border-top:1px solid var(--sep)}
+.wb-builds .glist__check{display:inline-flex;width:1.25rem;height:1.25rem;flex:none}
+.wb-builds .glist__check .icon{width:1.25rem;height:1.25rem}
+.wb-builds__ask{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-0);outline:none}
+.wb-builds__back{width:100%;margin-top:var(--space-3);justify-content:center;min-height:var(--tap-target)}
 
 @media (prefers-reduced-motion:reduce){
   .wb-part > summary .glist__chevron{transition:none}
@@ -96,10 +152,4 @@
 @media (forced-colors:active){
   .wb-swatch[aria-pressed="true"]{outline:2px solid Highlight}
   .wb-swatch__dot{forced-color-adjust:none}
-}
-
-/* The workbench draws the board narrower than Practice does, so the
-   word on the space bar needs more units to stay 12 px or more. */
-@media (min-width:640px){
-  .wb-stage .live-kb .live-kb__lbl--mod{font-size:17px}
 }

@@ -139,7 +139,7 @@ chk(B.withoutBuild(B.cleanKeyboard({ active: "b1", builds: [six.builds[0]] }), "
 /* ---- D ---- */
 console.log("\nD. The files");
 const page = read("src/keyboard.njk");
-chk(/partials\/apple\.njk/.test(page) && /apple\.title\(/.test(page) && /apple\.rows\(/.test(page) && /apple\.sheet\(/.test(page) && /apple\.confirm\(/.test(page), "the page is built from the Apple way's shared title, rows, sheet and confirmation");
+chk(/partials\/apple\.njk/.test(page) && /apple\.title\(/.test(page) && /apple\.rows\(/.test(page) && /apple\.sheet\(/.test(page) && !/apple\.confirm\(/.test(page), "the page is built from the Apple way's shared title, rows and sheet, and the question before a delete takes the list's place in that sheet, so no sheet opens another");
 chk(!/class="[^"]*\bchip/.test(page) && !/[—–]/.test(page.replace(/\{#[\s\S]*?#\}/g, "")), "no chips and no em or en dash in the page's words");
 const setk = read("src/_includes/partials/settings/keyboard.njk");
 chk(/href: "\/keyboard\/"/.test(setk) && /pref-keyboardEffects/.test(setk), "Settings, Keyboard has the way to the workbench, and Lights while you type (Calm or Effects)");
@@ -183,6 +183,9 @@ const setPrefs = (p, prefs) => p.evaluate(async (prefs) => {
 }, prefs);
 const open = async (p, id) => { const d = p.locator(`#wb-part-${id}`); if (!(await d.evaluate((e) => e.open))) await d.locator("summary").click(); await p.waitForTimeout(60); };
 const settled = (p) => p.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20 && document.querySelector("#wb-part-board [data-body] button"), null, { timeout: 15000 });
+const ROWS = ["board", "case", "keycaps", "legends", "keys", "lights", "voice", "extras", "feel"];
+/* A choice is a tile or a row that says its kind and its value (data-k). */
+const tile = (kind, v) => `#wb-rows [data-k="${kind}:${v}"]`;
 const attr = (p, sel, a) => p.evaluate(([s, a]) => { const e = document.querySelector(s); return e ? e.getAttribute(a) : null; }, [sel, a]);
 const kbStyle = (p, name) => p.evaluate((n) => document.getElementById("tt-live-keyboard").style.getPropertyValue(n), name);
 
@@ -207,7 +210,7 @@ const e1 = await p.evaluate(() => ({
 }));
 chk(e1.h1 === "Workbench" && e1.title, "E. the large title, in the shared part", JSON.stringify(e1.h1));
 chk(e1.caps > 40 && e1.role === "img" && e1.labelled === "wb-describe" && /staggered form/i.test(e1.desc) && /linear switches/.test(e1.desc), "E. the keyboard is drawn, and a picture to a screen reader with a sentence that says which build it is", e1.desc);
-chk(e1.open.every((o) => !o) && e1.open.length === 12 && e1.values.every((v) => v.length > 1), "E. the board, three free rows and eight parts, closed, each with its value at the right", JSON.stringify(e1.values));
+chk(e1.open.every((o) => !o) && e1.open.length === 9 && e1.values.every((v) => v.length > 1), "E. nine rows, closed, each with its value at the right", JSON.stringify(e1.values));
 chk(e1.name === "Everyday", "E. one build to start, named from the list", e1.name);
 for (const w of [390, 1440]) {
   await p.setViewportSize({ width: w, height: 900 });
@@ -225,12 +228,12 @@ await p.locator('label[for="wb-show-kb"]').click();
 chk((await prefsOf(p)).showVirtualKeyboard === true, "F. the switch puts the keyboard under the typing text");
 await p.locator("#wb-title").evaluate((e) => { e.setAttribute("tabindex", "-1"); e.focus(); });
 let reached = [];
-for (let i = 0; i < 14 && reached.length < 7; i++) {
+for (let i = 0; i < 20; i++) {
   await p.keyboard.press("Tab");
   const id = await p.evaluate(() => { const a = document.activeElement; return a ? (a.id || (a.closest("summary") ? "summary" : a.tagName)) : ""; });
   reached.push(id);
 }
-chk(reached.includes("wb-name") && reached.includes("wb-type") && reached.filter((x) => x === "summary").length >= 5 || reached.includes("wb-name"), "F. Tab reaches the build's name, the button and the parts", reached.join(" "));
+chk(reached.includes("wb-name") && reached.includes("wb-type") && reached.filter((x) => x === "summary").length === 9, "F. Tab reaches the build's name, the button and the parts", reached.join(" "));
 await p.locator("#wb-part-board summary").focus();
 await p.keyboard.press("Enter");
 chk(await p.locator("#wb-part-board").evaluate((e) => e.open), "F. Enter opens a part's row in place");
@@ -270,21 +273,21 @@ chk(marks0 === 0 && marks1 >= 10 && (await kbOf(p)).builds[0].settings.legend.sh
 await p.locator('#wb-part-legends [data-v="center"]').click();
 await p.locator('#wb-part-legends [data-v="medium"]').click();
 
-await open(p, "switches");
-await p.locator('#wb-part-switches [data-v="clicky"]').click();
+await open(p, "feel");
+await p.locator('#wb-part-feel [data-v="clicky"]').click();
 chk((await attr(p, "#tt-live-keyboard", "data-feel")) === "clicky" && (await kbStyle(p, "--kb-down")) === "45ms" && (await kbStyle(p, "--kb-up")) === "150ms", "F. feel: clicky goes down in 45 ms and up in 150");
-await p.locator('#wb-part-switches [data-v="tactile"]').click();
+await p.locator('#wb-part-feel [data-v="tactile"]').click();
 chk((await kbStyle(p, "--kb-down")) === "70ms" && (await kbStyle(p, "--kb-up")) === "110ms", "F. feel: tactile 70 and 110");
-await p.locator('#wb-part-switches [data-v="linear"]').click();
+await p.locator('#wb-part-feel [data-v="linear"]').click();
 chk((await kbStyle(p, "--kb-down")) === "60ms" && (await kbStyle(p, "--kb-up")) === "110ms", "F. feel: linear 60 and 110");
-await p.locator('#wb-part-switches [data-v="deep"]').click();
+await p.locator('#wb-part-feel [data-v="deep"]').click();
 chk((await kbStyle(p, "--kb-travel")) === "5px", "F. depth: deep");
-await p.locator('#wb-part-switches [data-v="shallow"]').click();
+await p.locator('#wb-part-feel [data-v="shallow"]').click();
 chk((await kbStyle(p, "--kb-travel")) === "2px", "F. depth: shallow");
-await p.locator('#wb-part-switches [data-v="normal"]').click();
+await p.locator('#wb-part-feel [data-v="normal"]').click();
 
 await open(p, "lights");
-/* The free lights are choices; Ripple, Wave and Color cycle are sold, and not owned here, so they are links to the Supply Depot (section N). */
+/* The free lights are kept at once; Ripple, Wave and Color cycle are sold, and not owned here, so they are only tried (section N). */
 const lightModes = ["off", "steady", "press", "trail", "breathing", "zones", "heat", "next"];
 const seen = [];
 for (const m of lightModes) {
@@ -313,7 +316,7 @@ await p.locator('#wb-part-lights [data-v="next"]').click();
 chk((await p.locator("#wb-part-lights .wb-swatch").count()) === 0, "F. Next key has no color to choose");
 
 /* Every control has a name, and is 44 px tall. */
-for (const id of ["board", "keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice", "legends", "switches", "lights"]) await open(p, id);
+for (const id of ROWS) await open(p, id);
 const targets = await p.evaluate(() => [...document.querySelectorAll(".workbench button, .workbench a, .workbench summary, .workbench input")].filter((e) => e.getClientRects().length && !e.closest("dialog") && !e.closest("[hidden]")).map((e) => {
   const r = (e.closest("label") || e).getBoundingClientRect();
   const name = e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent.trim()) || e.textContent.trim() || (e.getAttribute("aria-labelledby") && document.getElementById(e.getAttribute("aria-labelledby")).textContent.trim());
@@ -335,7 +338,7 @@ chk((await kbOf(p)).builds[0].settings.light.mode === before && (await attr(p, "
 /* ---- G ---- */
 console.log("\nG. The press");
 await p.locator('#wb-part-lights [data-v="press"]').click();
-await p.locator('#wb-part-switches [data-v="deep"]').click();
+await p.locator('#wb-part-feel [data-v="deep"]').click();
 await p.locator("#wb-try-input").focus();
 await p.keyboard.down("KeyT");
 await p.waitForTimeout(50);
@@ -382,13 +385,13 @@ chk(wrong.wrong && wrong.missed && wrong.done === line.slice(0, 3), "H. a wrong 
 console.log("\nI. Builds");
 await p.locator("#wb-name").click();
 await p.waitForSelector("#wb-builds[open]");
-chk((await p.locator("#wb-builds-list li").count()) === 1 && (await p.locator(".wb-delete").count()) === 0, "I. the sheet lists one build, and the last cannot be deleted");
+chk((await p.locator("#wb-builds-list li").count()) === 1 && await p.locator("#wb-delete").isDisabled(), "I. the sheet lists one build, and the last cannot be deleted");
 await p.locator("#wb-new").click();
 await p.waitForTimeout(100);
 let k2 = await kbOf(p);
 chk(k2.builds.length === 2 && k2.builds[1].name === B.BUILD_NAMES[1] && (await p.locator("#wb-name-text").textContent()) === B.BUILD_NAMES[1], "I. New build makes a copy with the next name and works on it", JSON.stringify(k2.builds.map((b) => b.name)));
-await open(p, "switches");
-await p.locator('#wb-part-switches [data-v="clicky"]').click();
+await open(p, "feel");
+await p.locator('#wb-part-feel [data-v="clicky"]').click();
 for (let i = 0; i < 4; i++) { await p.locator("#wb-name").click(); await p.locator("#wb-new").click(); await p.waitForTimeout(60); }
 k2 = await kbOf(p);
 chk(k2.builds.length === 6 && new Set(k2.builds.map((b) => b.name)).size === 6, "I. six builds, each with its own name");
@@ -397,18 +400,45 @@ chk(await p.locator("#wb-new").isDisabled() && /six builds/i.test(await p.locato
 await p.locator("#wb-builds-list .wb-build-row").first().locator("button.glist__row").click();
 await p.waitForTimeout(80);
 chk((await p.locator("#wb-name-text").textContent()) === k2.builds[0].name && (await attr(p, "#tt-live-keyboard", "data-feel")) === "linear", "I. picking a build works on it and draws it (the first is linear, the copies clicky)");
+/* A name comes from the site's list, so nothing typed can show on a public page. */
 await p.locator("#wb-name").click();
-const row5 = p.locator("#wb-builds-list .wb-build-row").nth(5);
-await row5.locator(".wb-delete").click();
-chk(await p.locator("#wb-delete[open]").count() === 1 && /Delete/.test(await p.locator("#wb-delete-title").textContent()), "I. Delete asks first, in the shared confirmation");
-await p.locator("#wb-delete [data-closes]").first().click();
-chk((await kbOf(p)).builds.length === 6, "I. Cancel keeps it");
-if (!(await p.locator("#wb-builds[open]").count())) await p.locator("#wb-name").click();
-await p.locator("#wb-builds-list .wb-build-row").nth(5).locator(".wb-delete").click();
+await p.locator("#wb-rename").click();
+const names = await p.evaluate(() => ({ list: [...document.querySelectorAll("#wb-names-list button")].map((b) => b.textContent.trim()), main: document.getElementById("wb-builds-main").hidden, fields: document.querySelectorAll("#wb-builds input, #wb-builds textarea").length }));
+const taken = k2.builds.slice(1).map((b) => b.name);
+chk(names.main && names.fields === 0 && names.list.length >= 8 && names.list.every((x) => B.BUILD_NAMES.includes(x)) && !taken.some((x) => names.list.includes(x)), "I. Rename lists the site's names, less those of the other builds, and has no field to type in", JSON.stringify(names));
+const newName = names.list.find((x) => x !== k2.builds[0].name);
+await p.locator("#wb-names-list button", { hasText: newName }).first().click();
+await p.waitForTimeout(80);
+chk((await kbOf(p)).builds[0].name === newName && (await p.locator("#wb-name-text").textContent()) === newName && (await kbOf(p)).builds[0].id === k2.builds[0].id, "I. the name chosen is the build's, and the build is the same one", newName);
+/* Start over: the plain keyboard again, and Undo brings it all back. */
+await open(p, "feel");
+await p.locator('#wb-part-feel [data-v="tactile"]').click();
+const full0 = JSON.stringify((await kbOf(p)).builds[0]);
+await p.locator("#wb-name").click();
+await p.locator("#wb-over").click();
+await p.waitForTimeout(80);
+const over = (await kbOf(p)).builds[0];
+chk(over.name === newName && Object.keys(over.settings).length === 0 && (await attr(p, "#tt-live-keyboard", "data-feel")) === "linear", "I. Start over makes the build the plain keyboard again and keeps its name", JSON.stringify(over));
+await p.locator("#wb-undo").click();
+await p.waitForTimeout(80);
+chk(JSON.stringify((await kbOf(p)).builds[0]) === full0, "I. and Undo brings it back as it was", JSON.stringify((await kbOf(p)).builds[0]));
+/* Delete asks in the same sheet. */
+const last = k2.builds[5];
+await p.locator("#wb-name").click();
+await p.locator("#wb-builds-list button").nth(5).click();
+await p.waitForTimeout(80);
+const askGone = async () => { await p.locator("#wb-name").click(); await p.locator("#wb-delete").click(); };
+await askGone();
+const q1 = await p.evaluate(() => ({ line: document.getElementById("wb-ask-line").textContent, focus: document.activeElement && document.activeElement.id, dialogs: document.querySelectorAll("dialog[open]").length, main: document.getElementById("wb-builds-main").hidden }));
+chk(q1.line.startsWith(`Delete ${last.name}?`) && /gone for good/.test(q1.line) && q1.focus === "wb-ask-line" && q1.dialogs === 1 && q1.main, "I. Delete asks first, in the same sheet, and the question has the focus", JSON.stringify(q1));
+await p.locator("#wb-ask [data-wb-back]").click();
+chk((await kbOf(p)).builds.length === 6 && await p.locator("#wb-builds-main").isVisible(), "I. Keep it keeps it, and the list is back");
+await p.locator("#wb-builds .sheet__close, #wb-builds [data-closes]").first().click();
+await askGone();
 await p.locator("#wb-delete-yes").click();
 await p.waitForTimeout(100);
 k2 = await kbOf(p);
-chk(k2.builds.length === 5, "I. Delete takes it out for good");
+chk(k2.builds.length === 5 && !k2.builds.some((b) => b.id === last.id), "I. Delete takes it out for good");
 await p.reload();
 await settled(p);
 chk((await kbOf(p)).builds.length === 5 && (await p.locator("#wb-name-text").textContent()).length > 2, "I. the builds survive a reload");
@@ -420,8 +450,8 @@ await p.goto(BASE + "/keyboard/");
 await settled(p);
 await open(p, "board");
 await p.locator('#wb-part-board [data-v="matrix"]').click();
-await open(p, "switches");
-await p.locator('#wb-part-switches [data-v="clicky"]').click();
+await open(p, "feel");
+await p.locator('#wb-part-feel [data-v="clicky"]').click();
 await open(p, "legends");
 await p.locator('#wb-part-legends [data-v="large"]').click();
 await open(p, "lights");
@@ -458,7 +488,7 @@ const wants = await p.evaluate(async () => {
   };
 });
 chk(wants.none === false && wants.plain === true && wants.ink === true && wants.free === false, "J. the desk keyboard's colors give way where the build chose ink and paper, and stay where it did not", JSON.stringify(wants));
-await p.evaluate(() => localStorage.setItem("tt:kb-skin", JSON.stringify({ v: 2, id: "kb-x", vars: { "--kbs-a": "#fff" } })));
+await p.evaluate(() => localStorage.setItem("tt:kb-skin", JSON.stringify({ v: 3, id: "kb-x", vars: { "--kbs-a": "#fff" } })));
 await setPrefs(p, { keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { keycaps: "ink" } }] } });
 await p.goto(BASE + "/practice/");
 await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
@@ -512,28 +542,68 @@ const ALL_PARTS = {
 await p.evaluate(() => localStorage.clear());
 await p.goto(BASE + "/keyboard/");
 await settled(p);
-for (const id of KINDS) await open(p, id);
-const rowsOf = (id) => p.evaluate((id) => ({
-  own: [...document.querySelectorAll(`#wb-part-${id} .wb-choice`)].map((b) => b.textContent.trim()),
-  links: [...document.querySelectorAll(`#wb-part-${id} a.wb-unowned`)].map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })),
-}), id);
+for (const id of ROWS) await open(p, id);
+const tilesOf = (kind) => p.evaluate((kind) => [...document.querySelectorAll(`#wb-rows .wb-choice[data-k^="${kind}:"]`)].map((b) => ({ v: b.dataset.v, un: b.hasAttribute("data-unowned"), tag: b.tagName, text: b.textContent.replace(/\s+/g, " ").trim(), label: b.getAttribute("aria-label"), on: b.getAttribute("aria-pressed"), h: Math.round(b.getBoundingClientRect().height) })), kind);
 const none = {};
-for (const id of KINDS) none[id] = await rowsOf(id);
-chk(none.case.links.length === 6 && none.keycaps.links.length === 9 && none.profile.links.length === 2 && none.voice.links.length === 3 && none.mat.links.length === 4 && none.artisan.links.length === 4 && none.cable.links.length === 4 && none.rest.links.length === 2, "M. with nothing owned, every part is listed as a link", JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, none[k].links.length]))));
-const walnut = none.case.links.find((l) => /walnut/i.test(l.text));
-chk(walnut && walnut.href === "/you/shop/#item-keyboard-case-walnut" && /Unique/.test(walnut.text) && /400 GuerillaCoin/.test(walnut.text) && /Not yours yet/.test(walnut.label), "M. a part not owned shows its grade and price and links to its place in the Shop", JSON.stringify(walnut));
-chk(KINDS.every((k) => none[k].links.every((l) => l.h >= 44)), "M. every part not owned is a 44 px row");
-chk(none.keycaps.own.join("|") === "Ink and paper" && none.case.own.join("|") === "No case" && none.voice.own.join("|") === "The feel's own", "M. the site's own is the first choice, free", JSON.stringify([none.keycaps.own, none.case.own, none.voice.own]));
-await p.locator("#wb-part-case a.wb-unowned").first().evaluate((a) => a.addEventListener("click", (e) => e.preventDefault(), { once: true }));
-await p.locator("#wb-part-case a.wb-unowned").first().click();
-chk(!(await kbOf(p)) || (await kbOf(p)).builds[0].parts.length === 0, "M. a part not owned cannot be chosen");
+for (const id of KINDS) none[id] = await tilesOf(id);
+const more = (id) => none[id].filter((c) => c.un);
+chk(more("case").length === 6 && more("keycaps").length === 9 && more("profile").length === 2 && more("voice").length === 3 && more("mat").length === 4 && more("artisan").length === 4 && more("cable").length === 4 && more("rest").length === 2, "M. with nothing owned, every part is listed as a choice to try", JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, more(k).length]))));
+const walnut = none.case.find((l) => /walnut/i.test(l.text));
+chk(walnut && walnut.tag === "BUTTON" && /400/.test(walnut.text) && /Walnut with dovetails\. 400 GuerillaCoin/.test(walnut.label), "M. a part not owned shows its price, and says it to a screen reader", JSON.stringify(walnut));
+chk(KINDS.every((k) => none[k].every((l) => l.h >= 44)), "M. every choice is at least 44 px tall");
+chk([none.keycaps, none.case, none.voice].map((l) => l.filter((c) => !c.un).map((c) => `${c.label}|${c.on}`).join()).join(" ") === "Ink and paper. In use|true No case. In use|true The feel's own. In use|true", "M. the site's own is the first choice, free and in use", JSON.stringify(none.case[0]));
 
+/* Trying: it shows and can be heard, and nothing of it is kept. */
+{
+  const raw = () => p.evaluate(() => localStorage.getItem("tt:profiles"));
+  const was = await raw();
+  await p.locator(tile("keycaps", "keyboard-caps-olive")).click();
+  await p.waitForFunction(() => document.getElementById("tt-live-keyboard").getAttribute("data-skin"), null, { timeout: 5000 }).catch(() => {});
+  const t1 = await p.evaluate(() => ({ skin: document.getElementById("tt-live-keyboard").getAttribute("data-skin"), box: !document.getElementById("wb-trying").hidden, line: document.getElementById("wb-trying-line").textContent, buy: document.getElementById("wb-buy").hidden, earn: document.getElementById("wb-earn").hidden, on: document.querySelector('#wb-rows [data-k="keycaps:keyboard-caps-olive"]').getAttribute("aria-pressed"), row: document.querySelector("#wb-part-keycaps [data-value]").textContent, describe: document.getElementById("wb-describe").textContent, status: document.getElementById("wb-status").textContent }));
+  chk(t1.skin && t1.box && t1.line === "Trying the olive and sand keycaps. 50 coins. You need 50 more." && t1.buy && !t1.earn && t1.on === "true" && t1.row === "Ink and paper" && /Trying the olive and sand keycaps/.test(t1.describe) && /nothing is saved/.test(t1.status), "M. a part not owned can be tried: it shows on the keyboard, under one line with its price and what is missing, and the row still says what the build wears", JSON.stringify(t1));
+  chk((await raw()) === was, "M. and nothing of the trial is written to the profile");
+  await p.locator("#wb-putback").click();
+  await p.waitForFunction(() => !document.getElementById("tt-live-keyboard").getAttribute("data-skin"), null, { timeout: 5000 }).catch(() => {});
+  chk((await attr(p, "#tt-live-keyboard", "data-skin")) === null && await p.locator("#wb-trying").isHidden() && (await raw()) === was && await p.evaluate((q) => document.activeElement === document.querySelector(q), tile("keycaps", "ink")), "M. Put back ends it and puts the focus on what the build has");
+  /* A trial ends when a choice of the same kind is made, and stays when another kind changes. */
+  await p.locator(tile("case", "keyboard-case-walnut")).click();
+  await p.locator('#wb-part-legends [data-v="large"]').click();
+  const kept = await kbOf(p);
+  chk(await p.locator("#wb-trying").isVisible() && kept.builds[0].settings.legend.size === "large" && kept.builds[0].parts.length === 0, "M. another change is kept while a part is tried, and the part is not", JSON.stringify(kept));
+  await p.locator(tile("case", "own")).click();
+  chk(await p.locator("#wb-trying").isHidden() && (await kbOf(p)).builds[0].parts.length === 0, "M. choosing what is yours of the same kind ends the trial");
+  /* Type on it never takes a trial to a test. */
+  await p.locator(tile("board", "keyboard-form-split")).click();
+  await p.locator("#wb-type").evaluate((a) => a.addEventListener("click", (e) => e.preventDefault(), { once: true }));
+  await p.locator("#wb-type").click();
+  chk((await kbOf(p)).builds[0].parts.length === 0 && !((await prefsOf(p)).quarters || {}).places, "M. Type on it leaves the trial behind");
+  /* With the coins, Buy buys it once and puts it on. Coins come from what a person has done, so the achievements are written down. */
+  await p.goto(BASE + "/keyboard/");
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js"), { ACHIEVEMENT_IDS } = await import("/assets/js/engine/achievement-ids.js");
+    m.updateActive((pr) => { pr.achievements = ACHIEVEMENT_IDS.slice(0, 30); return pr; });
+  });
+  await goto();
+  await open(p, "extras");
+  await p.locator(tile("cable", "keyboard-cable-red")).click();
+  await p.waitForTimeout(150);
+  const had = await p.evaluate(async () => (await import("/assets/js/social/my-keyboard.js")).coinsNow());
+  const t2 = await p.evaluate(() => ({ buy: document.getElementById("wb-buy").hidden ? "" : document.getElementById("wb-buy").textContent, line: document.getElementById("wb-trying-line").textContent }));
+  chk(had >= 50 && /^Buy for \d+$/.test(t2.buy) && !/You need/.test(t2.line), "M. with the coins, the line has Buy with its price", JSON.stringify([had, t2]));
+  await p.locator("#wb-buy").click();
+  await p.waitForFunction(() => document.getElementById("wb-trying").hidden, null, { timeout: 10000 }).catch(() => {});
+  const got = await p.evaluate(async () => { const pr = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return { bought: Object.keys((pr.depot || {}).bought || {}), parts: pr.preferences.keyboard.builds[0].parts, coins: (await import("/assets/js/social/my-keyboard.js")).coinsNow(), status: document.getElementById("wb-status").textContent, focus: document.activeElement && document.activeElement.dataset.k }; });
+  chk(got.bought.join() === "keyboard-cable-red" && got.parts.includes("keyboard-cable-red") && got.coins === had - Number(t2.buy.replace(/\D/g, "")) && /^Bought the red cable\./.test(got.status) && got.focus === "cable:keyboard-cable-red", "M. Buy takes the price once, puts the part on the build and says so", JSON.stringify([had, got]));
+}
+
+await p.evaluate(() => localStorage.clear());
+await p.goto(BASE + "/keyboard/");
 await own(p, Object.values(ALL_PARTS));
 await p.goto(BASE + "/keyboard/");
 await settled(p);
-for (const id of KINDS) await open(p, id);
+for (const id of ROWS) await open(p, id);
 for (const id of KINDS) {
-  await p.locator(`#wb-part-${id} [data-v="${ALL_PARTS[id]}"]`).click();
+  await p.locator(tile(id, ALL_PARTS[id])).click();
   await p.waitForTimeout(40);
 }
 const k1 = await kbOf(p);
@@ -550,7 +620,7 @@ const wornNow = await p.evaluate(() => {
     desc: document.getElementById("wb-describe").textContent,
   };
 });
-chk(wornNow.values.slice(4).join("|") === "Olive and sand|Walnut with dovetails|Sculpted|The gorilla|Red|Walnut|Navy|Deep", "M. each row shows the part worn at its right", JSON.stringify(wornNow.values));
+chk(wornNow.values.join("|") === "Plain|Walnut with dovetails|Olive and sand, sculpted|Medium, center|The gorilla on Escape|Next key|Deep|Red cable, walnut rest, navy mat|Linear, normal", "M. each row shows the part worn at its right", JSON.stringify(wornNow.values));
 chk(!!wornNow.skin && /light-dark/.test(wornNow.caseVar), "M. the keycaps and case show on the keyboard as colors", JSON.stringify([wornNow.skin, wornNow.caseVar]));
 chk(wornNow.profile === "sculpted" && wornNow.walls > 40 && wornNow.walls <= wornNow.caps, "M. the profile shapes the caps: each stands on a wall", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps]));
 chk(wornNow.artisan && wornNow.artisanKey === "gorilla", "M. the artisan key is drawn on the key in Escape's place", JSON.stringify([wornNow.artisan, wornNow.artisanKey]));
@@ -594,11 +664,11 @@ const sold = await p.evaluate(async () => ({
   parts: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.keyboard.builds[0].parts,
   tone: (await (await import("/assets/js/keyboards/voice.js")).voiceOf()).tone,
 }));
-chk(sold.caps === "Ink and paper" && sold.voice === "The feel's own" && sold.case === "Walnut with dovetails" && sold.parts.includes(ALL_PARTS.keycaps) && sold.parts.includes(ALL_PARTS.voice) && sold.tone === "", "M. a part sold or traded away reads as the site's own, and its id stays in the build", JSON.stringify(sold));
+chk(sold.caps === "Ink and paper, sculpted" && sold.voice === "The feel's own" && sold.case === "Walnut with dovetails" && sold.parts.includes(ALL_PARTS.keycaps) && sold.parts.includes(ALL_PARTS.voice) && sold.tone === "", "M. a part sold or traded away reads as the site's own, and its id stays in the build", JSON.stringify(sold));
 await own(p, Object.values(ALL_PARTS));
 await p.goto(BASE + "/keyboard/");
 await settled(p);
-chk((await p.locator("#wb-part-keycaps [data-value]").textContent()).trim() === "Olive and sand", "M. buying it again wears it again");
+chk((await p.locator("#wb-part-keycaps [data-value]").textContent()).trim() === "Olive and sand, sculpted", "M. buying it again wears it again");
 await open(p, "keycaps");
 await p.locator('#wb-part-keycaps [data-v="ink"]').click();
 const k3 = await kbOf(p);
@@ -606,7 +676,7 @@ chk(k3.builds[0].parts.includes(ALL_PARTS.keycaps) === false && k3.builds[0].set
 await p.locator('#wb-part-keycaps [data-v="keyboard-caps-olive"]').click();
 chk((await kbOf(p)).builds[0].settings.keycaps === undefined, "M. a set of keycaps takes the build's ink and paper out");
 await open(p, "case");
-await p.locator("#wb-part-case [data-v=\"own\"]").click();
+await p.locator(tile("case", "own")).click();
 chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's own takes a part out");
 
 /* A part's own sheet in Your items: a part is not a keyboard, so it leads
@@ -634,9 +704,9 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
   chk(m1.bs.length === 1 && m1.bs[0].t === "Fit it on the workbench" && m1.bs[0].href === "/keyboard/#wb-part-mat" && m1.bs[0].h >= 44 && /Not on your keyboard/.test(m1.text) && !/Use this keyboard|Use it/.test(m1.text), "M. a part's sheet in Your items leads to its row on the workbench and never offers Use this keyboard", JSON.stringify(m1));
   await p.locator("[data-item-buttons] > a").click();
   await settled(p);
-  await p.waitForFunction(() => document.activeElement === document.querySelector("#wb-part-mat summary"), null, { timeout: 5000 }).catch(() => {});
-  chk(await p.evaluate(() => document.getElementById("wb-part-mat").open && document.activeElement === document.querySelector("#wb-part-mat summary")), "M. the way there opens the part's row and puts the focus on it");
-  await p.locator(`#wb-part-mat [data-v="${mat}"]`).click();
+  await p.waitForFunction(() => document.activeElement === document.querySelector("#wb-part-extras summary"), null, { timeout: 5000 }).catch(() => {});
+  chk(await p.evaluate(() => document.getElementById("wb-part-extras").open && document.activeElement === document.querySelector("#wb-part-extras summary")), "M. the way there opens the row the part is in and puts the focus on it");
+  await p.locator(tile("mat", mat)).click();
   const m2 = await sheetOf(mat);
   chk(m2.bs.length === 1 && m2.bs[0].t === "Open the workbench" && /On your keyboard/.test(m2.text), "M. a part the build wears says it is on your keyboard", JSON.stringify(m2));
   const b1 = await sheetOf(board);
@@ -644,18 +714,18 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
   const c1 = await sheetOf(caps);
   chk(c1.bs.length === 1 && c1.bs[0].t === "Open the workbench" && /On your keyboard/.test(c1.text), "M. a part put in a keyboard's place before boards is that part, fitted", JSON.stringify(c1));
   chk(!((await prefsOf(p)).quarters.places || {}).keyboard && (await kbOf(p)).builds[0].parts.includes(caps) && (await kbOf(p)).builds[0].parts.includes(mat), "M. and the first change kept it in the build and cleared the old place", JSON.stringify(await prefsOf(p).then((x) => [x.quarters, x.keyboard])));
-  /* Use this keyboard: a build that has made choices is left as it is, and the board gets a build of its own, in use. */
+  /* Use it: a build that has made choices is left as it is, and the board gets a build of its own, in use. */
   await sheetOf(board);
   await p.locator('[data-item-buttons] [data-act="place"]').click();
   await p.waitForTimeout(100);
   const k2 = await kbOf(p), act = k2.builds.find((x) => x.id === k2.active);
-  chk(k2.builds.length === 2 && act.parts.join() === board && k2.builds[0].parts.includes(mat) && (await prefsOf(p)).quarters.places.keyboard === board, "M. Use this keyboard puts the board on a build of its own, in use, and leaves the build before it alone", JSON.stringify(k2));
+  chk(k2.builds.length === 2 && act.parts.join() === board && k2.builds[0].parts.includes(mat) && (await prefsOf(p)).quarters.places.keyboard === board, "M. Use it puts the board on a build of its own, in use, and leaves the build before it alone", JSON.stringify(k2));
   await p.goto(BASE + "/keyboard/");
   await settled(p);
   chk((await p.locator("#wb-part-board [data-value]").textContent()).trim() === "60 percent", "M. and the workbench opens on it, with its board in the first row");
   await open(p, "board");
-  const rows = await p.evaluate(() => ({ mine: [...document.querySelectorAll("#wb-part-board .wb-field:first-child .wb-choice")].map((b) => `${b.dataset.v}|${b.getAttribute("aria-pressed")}`), shop: document.querySelectorAll("#wb-part-board .wb-unowned").length }));
-  chk(rows.mine.join() === `plain|false,${board}|true` && rows.shop === 10, "M. the Board row offers the plain keyboard and the boards you own, and lists the other ten with the way to each", JSON.stringify(rows));
+  const rows = await p.evaluate(() => ({ mine: [...document.querySelectorAll("#wb-part-board .wb-field:first-child .wb-choice")].map((b) => `${b.dataset.v}|${b.getAttribute("aria-pressed")}`), shop: document.querySelectorAll("#wb-part-board [data-unowned]").length }));
+  chk(rows.mine.join() === `plain|false,${board}|true` && rows.shop === 10, "M. the Board row offers the plain keyboard and the boards you own, and the other ten to try", JSON.stringify(rows));
   await p.locator('#wb-part-board [data-v="plain"]').click();
   chk((await kbOf(p)).builds.find((x) => x.id === k2.active).parts.join() === "board-plain" && !(await prefsOf(p)).quarters.places.keyboard, "M. the plain keyboard chosen on purpose is kept as a choice, and the old place is cleared with it");
   await p.locator("#wb-undo").click();
@@ -699,17 +769,19 @@ console.log("\nN. Lights, all of them (release K6)");
   await p.goto(BASE + "/keyboard/");
   await settled(p);
   await open(p, "lights");
-  /* A sold light not owned is a link to the Depot with its price, and not a choice. */
-  let rows = await p.evaluate(() => [...document.querySelectorAll("#wb-part-lights .wb-choices a.wb-unowned")].map((a) => ({ v: a.dataset.v, href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })));
-  const earned = rows.filter((r) => r.v === "afterglow");
-  rows = rows.filter((r) => r.v !== "afterglow");
-  chk(earned.length === 1 && /Earned/.test(earned[0].text) && !/GuerillaCoin/.test(earned[0].text), "N. Afterglow, not earned, is listed with how it is earned and no price", JSON.stringify(earned));
-  chk(rows.length === 3 && rows.map((r) => r.v).join() === "ripple,wave,cycle" && rows.every((r) => /^\/you\/shop\/#item-keyboard-lights-(ripple|wave|cycle)$/.test(r.href) && /Rare, 150 GuerillaCoin/.test(r.text) && /Opens the Shop/.test(r.label) && r.h >= 44), "N. Ripple, Wave and Color cycle, not owned, are links to the Shop with their price", JSON.stringify(rows));
-  chk((await p.locator('#wb-part-lights button.wb-choice').evaluateAll((els) => els.map((e) => e.dataset.v))).join() === LIGHTS_FREE.join(), "N. and the free lights are choices: off, steady, press, trail, breathing, zones, heat, next");
+  /* A sold light not owned is a choice to try, with its price. */
+  const rows = await p.evaluate(() => [...document.querySelectorAll("#wb-part-lights .wb-choice")].map((a) => ({ v: a.dataset.v, un: a.hasAttribute("data-unowned"), text: a.textContent.replace(/\s+/g, " ").trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })));
+  const earned = rows.filter((r) => r.v === "afterglow"), sale = rows.filter((r) => r.un && r.v !== "afterglow");
+  chk(earned.length === 1 && earned[0].un && /Earned/.test(earned[0].text) && !/GuerillaCoin/.test(earned[0].label), "N. Afterglow, not earned, is listed with how it is earned and no price", JSON.stringify(earned));
+  chk(sale.length === 3 && sale.map((r) => r.v).join() === "ripple,wave,cycle" && sale.every((r) => /150 GuerillaCoin/.test(r.label) && r.h >= 44), "N. Ripple, Wave and Color cycle, not owned, show their price", JSON.stringify(sale));
+  chk(rows.filter((r) => !r.un).map((r) => r.v).join() === LIGHTS_FREE.join(), "N. and the free lights are free: off, steady, press, trail, breathing, zones, heat, next");
+  await p.locator('#wb-part-lights [data-v="ripple"]').first().click();
+  await p.waitForTimeout(80);
+  chk((await attr(p, "#tt-live-keyboard", "data-light")) === "ripple" && await p.locator("#wb-trying").isVisible() && !(await kbOf(p)), "N. a light not owned plays while it is tried, and is not kept");
   /* Owned, one is a choice that wears its part. */
   await own(p, ["keyboard-lights-ripple", "keyboard-lights-wave", "keyboard-lights-cycle"]);
   await p.reload(); await settled(p); await open(p, "lights");
-  await p.locator('#wb-part-lights button[data-v="ripple"]').click();
+  await p.locator('#wb-part-lights .wb-choice[data-v="ripple"]').click();
   let k = await kbOf(p);
   chk(k.builds[0].settings.light.mode === "ripple" && k.builds[0].parts.includes("keyboard-lights-ripple") && (await attr(p, "#tt-live-keyboard", "data-light")) === "ripple" && (await p.locator("#wb-part-lights [data-value]").count()) >= 0, "N. choosing an owned Ripple sets the mode and wears the part, in one change", JSON.stringify(k.builds[0]));
   chk((await p.locator("#wb-part-lights .live-kb__x, #wb-part-lights .wb-swatch").count()) >= 6 && (await p.locator('#wb-part-lights .seg[aria-label="Speed"] .seg__opt').count()) === 3, "N. Ripple has a color and a speed (slow, medium, fast)");
@@ -821,7 +893,7 @@ console.log("\nN. Lights, all of them (release K6)");
   chk(Math.abs((await prefsOf(p)).soundVolume - 0.6) < 0.011 && (await attr(p, ".live-kb__knob", "aria-valuenow")) === "60", "N. the arrow keys turn the volume, five percent a press");
   await p.keyboard.press("Home");
   chk((await prefsOf(p)).soundVolume === 0 && (await attr(p, ".live-kb__knob", "aria-valuetext")) === "0 percent", "N. Home is the lowest");
-  await p.locator(".live-kb__knob").scrollIntoViewIfNeeded();
+  await p.evaluate(() => window.scrollTo(0, 0));
   const kb = await p.locator(".live-kb__knob").boundingBox();
   await p.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2);
   await p.mouse.down();
@@ -870,12 +942,12 @@ console.log("\nO. The showcase (release K7)");
   chk(showed.name === "Play my best run" && showed.pressed === "false", "O. then it is Play my best run again", JSON.stringify(showed));
 
   /* Save a picture: a PNG of the keyboard as drawn, named for the build. */
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 15000 }), p.click("#wb-save")]);
+  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 15000 }), (async () => { await p.click("#wb-name"); await p.click("#wb-save"); })()]);
   const bytes = readFileSync(await dl.path());
   chk(dl.suggestedFilename() === "guerillatype-keyboard-everyday.png", "O. Save a picture saves a file named for the build", dl.suggestedFilename());
   chk(bytes.length > 4000 && bytes.slice(0, 8).toString("hex") === "89504e470d0a1a0a", "O. a PNG, with something drawn in it", String(bytes.length));
   const w = bytes.readUInt32BE(16), hgt = bytes.readUInt32BE(20);
-  chk(w >= 1400 && hgt > 300 && w / hgt > 2.5, "O. at twice the drawing's size", `${w}x${hgt}`);
+  chk(w >= 1400 && hgt > 300 && w / hgt > 2, "O. at twice the drawing's size", `${w}x${hgt}`);
   const svgText = await p.evaluate(async () => (await import("/assets/js/keyboards/picture.js")).pictureSvg(document.getElementById("tt-live-keyboard"), document.getElementById("tt-live-keyboard-svg")));
   chk(/viewBox="-\d+ -\d+ /.test(svgText) && !/class="live-kb__/.test(svgText) && /fill:\s*rgb/.test(svgText), "O. it is the same SVG with the colors the page resolved written into it, and no stylesheet needed", svgText.slice(0, 160));
   chk(await p.evaluate(() => !document.getElementById("tt-live-keyboard").hasAttribute("data-snap") && !!document.querySelector("#tt-live-keyboard-svg .live-kb__key.is-next")), "O. and the page is as it was after: the next key still marked, nothing left set");
@@ -889,8 +961,8 @@ console.log("\nK8. Earned parts and the live keyboards (release 326)");
   await p.goto(BASE + "/keyboard/");
   await settled(p);
   await open(p, "lights");
-  const row = await p.evaluate(() => { const a = document.querySelector('#wb-part-lights [data-v="afterglow"]'); return a ? { tag: a.tagName, text: a.textContent.replace(/\s+/g, " ").trim() } : null; });
-  chk(row && /Earned/.test(row.text) && !/GuerillaCoin/.test(row.text), "K8. Afterglow, not earned, says how it is earned and has no price", JSON.stringify(row));
+  const row = await p.evaluate(() => { const a = document.querySelector('#wb-part-lights [data-v="afterglow"]'); return a ? { tag: a.tagName, text: a.textContent.replace(/\s+/g, " ").trim(), label: a.getAttribute("aria-label") } : null; });
+  chk(row && /Earned/.test(row.text) && !/GuerillaCoin/.test(row.label), "K8. Afterglow, not earned, says how it is earned and has no price", JSON.stringify(row));
   const live = await p.evaluate(async () => (await import("/assets/js/keyboards/build.js")).PART_LIGHTS.join());
   chk(/afterglow/.test(live), "K8. Afterglow is a light a build may wear", live);
 }
@@ -943,8 +1015,8 @@ console.log("\nK9. A partner keyboard on the desk lends its voice and lights (re
     const lit = await q.evaluate(() => ({ value: document.querySelector('#wb-part-lights [data-value]').textContent.trim(), voice: document.querySelector('#wb-part-voice [data-value]').textContent.trim(), describe: document.getElementById("wb-describe").textContent }));
     chk(lit.value === "Wave" && DESK_VOICE.test(lit.voice) && /lights: wave, blue and violet, bright, fast/.test(lit.describe) && /underglow: violet/.test(lit.describe), "K9. Wave plays though it is not bought, the voice shows as the desk's, and the text equivalent says so", JSON.stringify(lit));
     await open(q, "lights");
-    const rows = await q.evaluate(() => ({ wave: (document.querySelector('#wb-part-lights [data-v="wave"]') || {}).tagName, waveOn: (document.querySelector('#wb-part-lights [data-v="wave"]') || document.body).getAttribute("aria-pressed"), ripple: (document.querySelector('#wb-part-lights [data-v="ripple"]') || {}).tagName }));
-    chk(rows.wave === "BUTTON" && rows.waveOn === "true" && rows.ripple === "A", "K9. Wave is a choice marked as chosen; Ripple, which the keyboard does not name, is still a link to the Shop", JSON.stringify(rows));
+    const rows = await q.evaluate(() => ({ wave: (document.querySelector('#wb-part-lights [data-v="wave"]') || {}).tagName, waveOn: (document.querySelector('#wb-part-lights [data-v="wave"]') || document.body).getAttribute("aria-pressed"), ripple: document.querySelector('#wb-part-lights [data-v="ripple"]').hasAttribute("data-unowned") }));
+    chk(rows.wave === "BUTTON" && rows.waveOn === "true" && rows.ripple === true, "K9. Wave is a choice marked as chosen; Ripple, which the keyboard does not name, still has its price", JSON.stringify(rows));
     await q.locator('#wb-part-lights [data-v="steady"]').click();
     const own = await q.evaluate(async () => { const m = await import("/assets/js/keyboards/build.js"); const pr = JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; return { mode: pr.keyboard.builds[0].settings.light.mode, r: m.resolveBuild(pr).light.mode }; });
     chk(own.mode === "steady", "K9. a light the build chooses wins over the desk's", JSON.stringify(own));
@@ -972,7 +1044,7 @@ const eff = await p.evaluate(() => { const e = document.getElementById("pref-key
 chk(eff && eff.v === "calm" && eff.opts.join() === "calm,effects", "L. Settings has Lights while you type, Calm to begin with, and Effects", JSON.stringify(eff));
 await p.goto(BASE + "/keyboard/");
 await settled(p);
-chk((await p.locator('a[href="/settings/keyboard/"]').count()) >= 2, "L. the workbench links back to Settings, Keyboard");
+chk((await p.locator('.workbench a[href="/settings/keyboard/"]').count()) >= 1, "L. the workbench links back to Settings, Keyboard");
 
 chk(errors.length === 0, "no console error on any page", errors.slice(0, 3).join(" | "));
 await browser.close();

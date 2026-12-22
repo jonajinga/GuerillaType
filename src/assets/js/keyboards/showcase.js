@@ -101,14 +101,15 @@ export async function readySound(volume) {
   s.setSoundPrefs({ theme: "keyboard", volume: volume > 0 ? volume : 0.5, release: true, haptics: false, errorAlone: false });
   return s;
 }
-/* A few keys, as a sample. Resolves when they are done. */
-export async function sample(pub, volume) {
-  const s = await readySound(volume), heard = heardOf(pub);
-  const word = "keyboard";
+/* A few keys, as a sample. Resolves when they are done, or when `going` says
+   that another has taken its place. */
+export const sample = (pub, volume) => sampleHeard(heardOf(pub), volume);
+export async function sampleHeard(heard, volume, word = "keyboard", going = () => true) {
+  const s = await readySound(volume);
   return new Promise((done) => {
     let i = 0;
     const next = () => {
-      if (i >= word.length) { done(); return; }
+      if (i >= word.length || !going()) { done(); return; }
       const ch = word[i++];
       s.previewKeyboardKey(ch, heard);
       showKey(ch, true);
