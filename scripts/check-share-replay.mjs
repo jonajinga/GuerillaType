@@ -39,8 +39,8 @@
         the viewer's own, saved with the viewer's numbers and keys and
         never the sharer's, with no request off this site meanwhile. It
         sets no personal best, because its text came from a link.
-     L. A timed run that reached ten words replays those ten and no
-        word past them, before and after Play, on the results card and on
+     L. A timed run that reached ten words replays those ten, the next,
+        and no word past it, before and after Play, on the results card and on
         /r/ (where the words at rest are hidden for the replay), and
         still plays every event to its clock and matches.
 
@@ -1168,8 +1168,8 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     };
   });
   const viewer = done.st.result;
-  chk(!!viewer && viewer.keylog === TARGET.length && viewer.accuracy === 100,
-    "K. the finished run is the viewer's: their keys, one per character, and their accuracy",
+  chk(!!viewer && viewer.keylog === TARGET.length + 1 && viewer.accuracy === 100,
+    "K. the finished run is the viewer's: their keys, one per character after the mark for the rule, and their accuracy",
     JSON.stringify(viewer));
   chk(Math.abs(viewer.wpm - Number(QUERY.get("wpm"))) > 10, "K. at a speed nobody could mistake for the sharer's",
     `${viewer.wpm} vs ${QUERY.get("wpm")}`);
@@ -1283,7 +1283,9 @@ console.log("\nL. a timed run replays only the words it reached");
    eight that were. A 15-second test, then: nine words and the start of
    a tenth, then the keyboard left alone until the clock runs out. Every
    replay of it (the results card's, and /r/'s before Play and after)
-   holds those ten words and nothing past them, the words at rest on /r/
+   holds those ten words, the one after them, which the rule that lines up
+   at each space may read back (replay.js reachedText), and nothing past
+   that; the words at rest on /r/
    step aside for the replay, and the replay still plays every event to the
    clock and still matches. */
 {
@@ -1317,7 +1319,7 @@ console.log("\nL. a timed run replays only the words it reached");
   for (const ch of typed) await page.keyboard.type(ch, { delay: 70 });
   await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t + 20000 }),
     "L. the timed run ended on its clock");
-  const reached = drawn.slice(0, 10);
+  const reached = drawn.slice(0, 11);
 
   /* The results card's replay, in the This run section of Details
      (December 8, 2026: it was under Compared with you). */
@@ -1326,7 +1328,7 @@ console.log("\nL. a timed run replays only the words it reached");
     "L. the results card's replay mounted");
   const cardWords = wordsOf(await surfaceText(page, "#tt-results-replay [data-replay-surface]"));
   chk(JSON.stringify(cardWords) === JSON.stringify(reached),
-    "L. the results card's replay holds the ten words reached and none past them",
+    "L. the results card's replay holds the ten words reached, the next, and none past it",
     `${cardWords.length} words, last "${cardWords[cardWords.length - 1] || ""}"`);
 
   await waitOr((t) => page.waitForFunction(() => {

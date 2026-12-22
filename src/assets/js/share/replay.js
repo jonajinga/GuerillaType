@@ -469,7 +469,8 @@ export function reachTimes({ entries, text, prefs, model }) {
    of the run (a backspace does not pull it back), through the end of
    the word at that place. A word typed partly shows whole. A cursor
    that stood on a space, or at the start of a word, has the next word
-   whole as its place to stand. A run that reached its text's end (a
+   whole as its place to stand. A run that lines up at each space shows
+   one word more (reachedText says why). A run that reached its text's end (a
    words test or a quote typed through) keeps every character.
 
    Why the run is unchanged by it. The cut is always past the furthest

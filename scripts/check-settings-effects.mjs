@@ -428,6 +428,8 @@ await category("Typing test", async () => {
   await assist("Forgive errors", "pref-forgiveErrors", "p.forgiveErrors", "abc de", ["b"], (e) => e.cursor === 2 && e.errors === 1);
   /* Space skips words was the fifth until every test did what it did. */
   {
+    await openSettings();
+    await settle();
     await setPrefs({ spaceSkipsWords: true });
     await openPractice();
     const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
