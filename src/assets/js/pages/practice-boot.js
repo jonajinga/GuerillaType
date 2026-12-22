@@ -43,7 +43,7 @@ import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
-import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
+import { fingerForKey, keyCellFor, layoutTitle } from "../engine/layouts.js";
 import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
 import { exactTime } from "../util/exact-time.js";
@@ -3250,7 +3250,7 @@ async function buildText() {
       if (lay !== "numpad") {
         const missing = untypeable(text, lay, keyCellFor);
         if (missing.length) {
-          const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+          const name = layoutName(lay);
           state._drillNote = `This drill types ${missing.length === 1 ? "a character" : "characters"} the ${name} layout does not have (${missing.slice(0, 8).join(" ")}). Choose another drill, or another layout in Settings.`;
           toast(state._drillNote);
         }
@@ -3266,7 +3266,7 @@ async function buildText() {
       if (lay === "numpad") lay = "qwerty";
       if (!positionalChars(drill.id, lay).length) {
         /* A one-handed layout puts no keys under the other hand. */
-        const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+        const name = layoutName(lay);
         state._drillNote = `The ${name} layout puts no keys under this drill's fingers, so this is its home row. Choose another drill, or another layout in Settings.`;
         toast(state._drillNote);
         return positionalText("home-row", lay, await drillWords(lay));
@@ -3280,7 +3280,7 @@ async function buildText() {
       if (lay !== "numpad") {
         const missing = untypeable(drill.words.join(""), lay, keyCellFor);
         if (missing.length) {
-          const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+          const name = layoutName(lay);
           state._drillNote = `This drill types ${missing.length === 1 ? "a character" : "characters"} the ${name} layout does not have (${missing.slice(0, 8).join(" ")}). Choose another drill, or another layout in Settings.`;
           toast(state._drillNote);
         }
@@ -5187,6 +5187,8 @@ function handleFinish(result) {
   if (state.mode === "letters" && !result._notSaved) {
     try { result._letters = saveLettersRun(); } catch (err) { console.warn("[letters]", err); }
   }
+  /* A run typed on a step of the bridge: its letters into the record of the crossing. */
+  if (!result._notSaved && String(state.layout).includes("~")) { const typed = runPresses; import("./bridge-run.js").then((m) => m.noteBridgeRun(typed, state.layout)).catch(() => {}); }
   // Challenge: evaluate goal and update bests.
   let challengesForDate = null;
   if (activeChallenge) {
@@ -8629,7 +8631,8 @@ function layoutInputOptions() {
     out.emulateKey = createEmulator({ getLayoutId: () => runLayout(), isEnabled: () => true }).translate;
     return out;
   }
-  if (fresh.layoutEmulate) {
+  /* A step of the bridge (engine/bridge.js) is on no computer, so it is always translated. */
+  if (fresh.layoutEmulate || layoutId.includes("~")) {
     out.emulateKey = createEmulator({ getLayoutId: () => layoutId, isEnabled: () => true }).translate;
     return out;
   }
@@ -8733,7 +8736,7 @@ function restartRefused(why) {
    Once a run, each new run takes the next layout in the list. */
 let cycle = null;
 let cycleRuns = 0;
-const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
+const layoutName = layoutTitle;
 function runLayout() { return (cycle && cycle.layout) || state.layout || "qwerty"; }
 /* Opposite-hand Shift (typing-engine.js): the hand a letter is typed
    with, "L" or "R", from the finger map of the layout being typed now

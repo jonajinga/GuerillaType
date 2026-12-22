@@ -22,7 +22,7 @@ import { writePreference, writeSetting } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard, keyboardChange, seekKeyboard } from "../viz/live-keyboard.js";
-import { LAYOUT_LIST, LAYOUT_FAMILIES } from "../engine/layouts.js";
+import { LAYOUT_LIST, LAYOUT_FAMILIES, layoutTitle } from "../engine/layouts.js";
 import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob } from "../keyboards/fn-layer.js";
 import { JOBS, JOB_GROUPS, KNOBS, MAX_JOBS, keyJobsOf, withKeyJobs, actsAlone, canHold, isKey, keyTitle, jobsText, cleanKeyJobs } from "../keyboards/jobs.js";
@@ -238,13 +238,15 @@ function boardChoices() {
 /* The layout is a person's, not a build's: this is the choice Settings,
    Keyboard layout keeps, shown here because here the keys can be seen to go
    to their new places (viz/morph.js). */
-const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
+const layoutName = layoutTitle;
 function layoutField() {
   const sel = h("select", { id: "wb-layout", class: "wb-select" });
   for (const fam of LAYOUT_FAMILIES) {
     const list = LAYOUT_LIST.filter((l) => l.family === fam && l.id !== "numpad");
     if (list.length) sel.append(h("optgroup", { label: fam }, list.map((l) => h("option", { value: l.id, text: l.name }))));
   }
+  /* A step of the bridge is not in the list, so it is shown by its own name. */
+  if (![...sel.options].some((o) => o.value === layoutNow())) sel.prepend(h("option", { value: layoutNow(), text: layoutTitle(layoutNow()) }));
   sel.value = layoutNow();
   sel.addEventListener("change", () => {
     if (!writeSetting("layout", sel.value)) { say("This browser has no room left, so that change was not kept.", true); sel.value = layoutNow(); return; }
@@ -253,7 +255,7 @@ function layoutField() {
     const c = keyboardChange();
     say(`Layout: ${layoutName(sel.value)}.${c && c.layout ? ` ${movedWords(c)}` : ""}`);
   });
-  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-layout", text: "Layout you type on" }), sel);
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-layout", text: "Layout you type on" }), sel, h("a", { class: "wb-note wb-link", id: "wb-bridge", href: "/lessons/layout/", text: "Learn a new one a few letters at a time" }));
 }
 const movedWords = (c) => (c.moved ? `${n(c.moved)} ${c.moved === 1 ? "key" : "keys"} moved, and ${n(c.stayed)} stayed.` : c.stayed ? "Every key stayed." : "Every key is new.");
 /* After a change, what moved, and a slider back and forth through it. */

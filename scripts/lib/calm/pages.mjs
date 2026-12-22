@@ -232,6 +232,8 @@ export const PAGES = [
   /* The workbench (release K3): the keyboard, a line to type on, the
      build's name, one button and the parts' rows closed. */
   { slug: "keyboard", url: "/keyboard/", builds: BOTH },
+  /* The bridge to another layout, before one is begun. */
+  { slug: "lessons-layout", url: "/lessons/layout/", builds: BOTH },
   { slug: "you-cache", url: "/you/items/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */

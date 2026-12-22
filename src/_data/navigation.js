@@ -672,6 +672,8 @@ const sections = [
           { label: "Letter practice", href: "/practice/?mode=letters", panel: "Weak spots", at: 3, icon: "type", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", panel: "Weak spots", at: 2, icon: "brain", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Training", href: "/lessons/?view=training", panel: "Lessons", at: 2, icon: "dumbbell", keywords: "training adaptive letters unlock focus letter target speed accuracy" },
+          /* The bridge (plans/keyboards-free.md, release 5): another layout, a few letters at a time. */
+          { label: "Change your layout", href: "/lessons/layout/", keywords: "learn dvorak colemak workman new keyboard layout switch change step by step few keys at a time bridge" },
         ],
       },
       {

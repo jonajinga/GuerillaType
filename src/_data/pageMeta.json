@@ -215,6 +215,10 @@
   "title": "Typing lessons",
   "description": "Work through lessons in stages, from the home row to numbers, symbols, and poetry, or train on your own letters, with nothing locked."
  },
+ "/lessons/layout/": {
+  "title": "Change your keyboard layout",
+  "description": "Move from QWERTY to Dvorak, Colemak, or another layout two or three letters at a time, and keep typing at every step."
+ },
  "/library/": {
   "title": "Book library",
   "description": "Browse public-domain books, filter by genre, era, or length, and type them a page at a time with your place kept."

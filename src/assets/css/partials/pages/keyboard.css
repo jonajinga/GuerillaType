@@ -126,6 +126,7 @@
 /* The jobs of the keys, and the layout: lists and buttons as wide as a hand needs. */
 .wb-select{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0}
 .wb-range{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0;accent-color:var(--accent)}
+.wb-link{display:inline-flex;align-items:center;min-height:var(--tap-target);align-self:flex-start}
 .wb-listen{align-self:flex-start;min-height:var(--tap-target)}
 .wb-pair{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 #wb-part-keys [data-body]>p:empty{display:none}
@@ -159,3 +160,19 @@
   .wb-swatch[aria-pressed="true"]{outline:2px solid Highlight}
   .wb-swatch__dot{forced-color-adjust:none}
 }
+
+/* Change your layout (src/bridge.njk): the keyboard, the letters that moved,
+   and two buttons. */
+.bridge{--page-col:46rem;display:flex;flex-direction:column;gap:var(--space-4);width:100%;max-width:var(--page-col);margin-inline:auto;min-width:0}
+.bridge>.ap-title{width:100%}
+.br-line{margin:0;min-height:1.5em}
+.br-room{display:flex;flex-direction:column;gap:var(--space-4)}
+.br-field{display:flex;flex-direction:column;gap:var(--space-1);min-width:0}
+.br-field label{font-weight:var(--fw-semibold);font-size:var(--fs-200);color:var(--fg-2)}
+.br-select,.br-field input[type=range]{width:100%;min-height:var(--tap-target);margin:0}
+.br-field input[type=range]{accent-color:var(--accent)}
+.br-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--space-3)}
+.br-main{min-height:var(--tap-target);justify-content:center}
+.br-small{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.br-small .btn{min-height:var(--tap-target)}
+.br-bar{width:100%;height:.5rem;accent-color:var(--accent)}

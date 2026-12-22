@@ -292,7 +292,11 @@ export async function mountSettings({ signal } = {}) {
       // profile to English 1k with a note, and this shows what it will use.
       if (setLang.value !== p.settings.language) setLang.value = "en-1k";
     }
-    if (setLayout) setLayout.value = p.settings.layout;
+    if (setLayout) {
+      /* A step of the bridge is a layout no list holds: shown by its own name. */
+      if (String(p.settings.layout).includes("~") && ![...setLayout.options].some((o) => o.value === p.settings.layout)) { setLayout.prepend(new Option("A step to a new layout", p.settings.layout)); }
+      setLayout.value = p.settings.layout;
+    }
     if (setCaret) { depotCursorGroup(p); setCaret.value = cursorChoice(p); }
     /* The same choice as Stop on error, Letter (profiles.js testConfig). */
     if (setFreedom) setFreedom.checked = testConfig(p).stopOnError !== "letter";

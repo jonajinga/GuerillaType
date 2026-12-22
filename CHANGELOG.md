@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (layout bridge): another layout, a few letters at a time (2026-12-22)
+
+- New page, /lessons/layout/ (src/bridge.njk). engine/bridge.js puts two layouts side by side as rings of letters and takes them apart two letters at a time, the rarest of each ring waiting, so at most three move in a step and a letter that is home stays home. 2,854 pairs of layouts can be crossed, in 16 steps at most.
+- A step is a layout with an address, "qwerty~dvorak~3", from which engine/layouts.js makes it anywhere. It is in no list, it is always translated from the physical key, and a run typed on it is marked with it.
+- The crossing is kept in preferences.bridge (engine/bridge-progress.js). A letter is ready after 20 presses, 95 in 100 right, and no more than a third slower than the person's own letters that stayed. The practice page adds a run's presses when it ends.
+- New gate: layout-bridge.
+
 ## Release TBA (keyboard morph): letters that travel, and keys with jobs (2026-12-22)
 
 - A keyboard drawn again in another layout or form moves there (viz/morph.js): each letter keeps its cap and goes to its new place, a key that is gone shrinks away, and the case takes its new shape. viz/live-keyboard.js draws the true keyboard at once and the morph moves what is drawn from where it stood, so nothing on the page is ever false. It runs wherever the keyboard shows, never in a run, while a page is being put together, or with less motion.
