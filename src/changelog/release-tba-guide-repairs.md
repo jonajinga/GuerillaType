@@ -1,7 +1,7 @@
 ---
-release: tba
+release: tba-guide-repairs
 date: 2026-12-22
-order: tba
+order: 9062
 title: "The guide, put right"
 labels: [help, library]
 ---
