@@ -18,6 +18,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release tba: the games page, one link for each game (2026-12-22)
+
+The owner's choice of December 22, 2026, of two drawings.
+
+- /games/: each tile is one link with the game's picture, name and best. The modes are the tabs of the game's own first screen, where they always stood. With a link for every mode, ten games made 48 controls on a computer's first screen; now there are 19, and 60 words at 390 px where there were 101.
+- The search has an entry for each mode after a game's first ("Ciphers, Sprint"), since only this page linked to them. The site map lists the games, as before.
+- Everything in Compete names Games once and no game, so it does not grow with every game. Its Find field still answers to each game's name.
+- Signed in, your place on a game's boards is words on the tile, not a link of its own.
+- The ceilings of both pages are lowered to what they now measure.
+
 ## Release tba: Keep the Fire (2026-12-22)
 
 G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
