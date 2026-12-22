@@ -26,16 +26,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A game may now decline to start a round (`api.instead` in games/shell.js): the start screen comes back with another mode chosen and the reason said.
 - The planner's drafts say Guard where they said Skyline Guard, and no longer state how many games there are.
 
-## Release (to be numbered): Catch the Word gains Guard, and a pace (2026-12-22)
-
-- plans/games.md, G7. The rules of Catch the Word are now games/catch-rules.js, one round for its seven forms, with no page in it, so the balance gate and check-guard play what the page plays. games/catch.js draws it.
-- Guard is Skyline Guard's whole game as a fourth mode, over six towers, not the five of the plan, so that every old best can still be reached (the reason is in the plan). It is drawn as Catch the Word is, with no canvas and no launcher. The keys, boards and achievements are the ones it had (skyline-sprint for 2 minutes, skyline-classic for Endless), and a day's rounds are still counted in g_skyline, so a mission begun on the old page is finished here.
-- /practice/skyline-guard/ and its guide article redirect for good. There are nine games, and check-guard has a check for each thing carried over: the address, the bests, the boards, the achievements, and the missions.
-- Classic and Defuse take a pace and last 90 seconds, on keys and boards of their own (catch-classic-90, catch-defuse-90). As they were, they are Endless, on the keys they had (catch-classic, catch-defuse). The balance gate plays both at four paces, Classic with a phone's room too.
-- Sprint brings the next word when one is caught, no sooner than a quarter of a second after the last. It scored the same at 40, 70 and 110 wpm, since words came on the clock; the scripted typist now scores 1,904, 3,109 and 3,904. It keeps its key and its board, so scores there will run higher than they did.
-- Which length opens is asked of each mode by itself: a person with a best in Guard's Endless and none in Classic finds Guard on Endless and Classic on 90 seconds. A length chosen by hand holds for the whole game, as before.
-- Every way to catch asks for the four modes, and Every mode of every game counts a mode of two lengths once. Whoever has earned either keeps it. The six achievements of Skyline Guard are listed under Catch the Word.
-
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
@@ -57,10 +47,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 676: Catch the Word gains Guard, and a pace (2026-12-22)
+
+- plans/games.md, G7. The rules of Catch the Word are now games/catch-rules.js, one round for its seven forms, with no page in it, so the balance gate and check-guard play what the page plays. games/catch.js draws it.
+- Guard is Skyline Guard's whole game as a fourth mode, over six towers, not the five of the plan, so that every old best can still be reached (the reason is in the plan). It is drawn as Catch the Word is, with no canvas and no launcher. The keys, boards and achievements are the ones it had (skyline-sprint for 2 minutes, skyline-classic for Endless), and a day's rounds are still counted in g_skyline, so a mission begun on the old page is finished here.
+- /practice/skyline-guard/ and its guide article redirect for good. There are nine games, and check-guard has a check for each thing carried over: the address, the bests, the boards, the achievements, and the missions.
+- Classic and Defuse take a pace and last 90 seconds, on keys and boards of their own (catch-classic-90, catch-defuse-90). As they were, they are Endless, on the keys they had (catch-classic, catch-defuse). The balance gate plays both at four paces, Classic with a phone's room too.
+- Sprint brings the next word when one is caught, no sooner than a quarter of a second after the last. It scored the same at 40, 70 and 110 wpm, since words came on the clock; the scripted typist now scores 1,904, 3,109 and 3,904. It keeps its key and its board, so scores there will run higher than they did.
+- Which length opens is asked of each mode by itself: a person with a best in Guard's Endless and none in Classic finds Guard on Endless and Classic on 90 seconds. A length chosen by hand holds for the whole game, as before.
+- Every way to catch asks for the four modes, and Every mode of every game counts a mode of two lengths once. Whoever has earned either keeps it. The six achievements of Skyline Guard are listed under Catch the Word.
+
 ## Release 675: Race now, before the daily race (2026-12-22)
 
 - The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
 - The live gate can fail on this in those ten minutes alone, and one run did fail as this fault would make it. A Worker test holds the clock in the lobby's ten minutes.
+- Wait longer is gone from the daily race's lobby, where one person could put the start off for everyone by a minute. The room is made with `onHour`, says so in its facts, and refuses a wait in words (409 on_the_hour), whatever the page's age.
 
 ## Release 674: fifty long facts about the sea (2026-12-22)
 

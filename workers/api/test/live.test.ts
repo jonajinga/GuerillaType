@@ -388,6 +388,26 @@ describe("542: the daily race", () => {
     expect(start.board).toBe("daily");
   });
 
+  it("starts at its hour for everyone: Wait longer is refused in words, and nothing moves", async () => {
+    const a = await signIn(), b = await signIn();
+    t = F(16, 58);
+    const code = (await call("GET", "/live/daily", { h: a.h })).body.code as string;
+    const A = (await seated(code, a)).s;
+    expect((await call("GET", `/live/race/${code}`)).body).toMatchObject({ startsAt: F(17), onHour: true });
+    const r = await call("POST", `/live/now/${code}/wait`, { h: a.h, body: {} });
+    expect([r.status, r.body.error]).toEqual([409, "on_the_hour"]);
+    expect(r.body.message).toMatch(/same moment for everyone/);
+    expect((await call("GET", `/live/race/${code}`)).body.startsAt).toBe(F(17));
+    expect((await call("GET", "/live/open", { h: b.h })).body.races.map((x: any) => x.code)).not.toContain(code);
+    t = F(17);
+    expect(await runDurableObjectAlarm(room(code))).toBe(true);
+    await A.next("start");
+    expect(A.seen.some((m) => m.t === "wait")).toBe(false);
+    /* A Race now may still wait, and says nothing of an hour. */
+    const mine = (await call("POST", "/live/now", { h: b.h, body: { wpm: 60 } })).body.code as string;
+    expect("onHour" in (await call("GET", `/live/race/${mine}`)).body).toBe(false);
+  });
+
   /* The daily lobby stands open for ten minutes with a row of race_now, so
      Race now once took it for a race about to start. */
   it("is never where Race now seats anyone: that starts within ten seconds, against the recordings that fit", async () => {

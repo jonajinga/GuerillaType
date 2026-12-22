@@ -163,6 +163,11 @@ console.log("\n## B. The messages (B12)");
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
   chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  /* The daily race starts at its hour for everyone, so its lobby has no
+     Wait longer, and its room refuses one. The hour is ten minutes a day,
+     so the browser part cannot count on it: the Worker's test holds the
+     clock there, and this holds the page to what the room says. */
+  chk(/if \(!S\.rn\.past && !S\.rn\.onHour && S\.rn\.more !== false && !S\.guest\) \{/.test(read("src/assets/js/pages/live-run.js")) && /S\.rn\.onHour = facts\.onHour === true;/.test(read("src/assets/js/pages/live-run.js")) && /if \(r\.onHour\) return \{ ok: false, onHour: true \};/.test(read("workers/api/src/live/room.ts")), "the daily race's lobby offers no Wait longer, and its room refuses one");
   /* A visitor's race speaks as a room does, so its recordings are drawn
      dressed too: `look` comes before the seats (RR7 with release 657). */
   {
