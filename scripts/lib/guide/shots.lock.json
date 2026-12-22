@@ -3823,12 +3823,12 @@
     "file": "game-boss-computer-dark.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 14466,
-    "sha": "7ca6d3adf31472c16d3c6ff17ffa5a11bb14e440bbb8ad794c91e32c99ffb81a",
+    "bytes": 13924,
+    "sha": "729e54b81d05dfc6c0ce97ebf776d2034d9f2608d19bef6090db218ce8c1bc48",
     "fp": {
       "off": {
-        "hash": "b932a15a31c3b4503f18dc4767f6efa30fcbcc4a02d84c2796484ab14d218643",
-        "n": 39,
+        "hash": "bcc57055d2716f618ad5fdc5abba15659f6c0a8bde60b03b642ecbf8d6c96d7d",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3841,8 +3841,8 @@
         ]
       },
       "on": {
-        "hash": "b932a15a31c3b4503f18dc4767f6efa30fcbcc4a02d84c2796484ab14d218643",
-        "n": 39,
+        "hash": "bcc57055d2716f618ad5fdc5abba15659f6c0a8bde60b03b642ecbf8d6c96d7d",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3860,12 +3860,12 @@
     "file": "game-boss-computer-light.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 15132,
-    "sha": "dce4407b403c1153e78207cf1e3bfc1b778cd5d603a095d8ca77d9b410d95cc7",
+    "bytes": 14610,
+    "sha": "7fc05c65a4fa60961e112f738a49d765a13e758dce3f65b5f278279a3d9301a6",
     "fp": {
       "off": {
-        "hash": "b916623100fdc0e2e331102b837c5a91c7c884f679d9d9ac2fe7529c6eef4c62",
-        "n": 39,
+        "hash": "1fbc677fa009e7f21f550472cc5428950148aba2a578ab0d8b56ab1d282af9a3",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3878,8 +3878,8 @@
         ]
       },
       "on": {
-        "hash": "b916623100fdc0e2e331102b837c5a91c7c884f679d9d9ac2fe7529c6eef4c62",
-        "n": 39,
+        "hash": "1fbc677fa009e7f21f550472cc5428950148aba2a578ab0d8b56ab1d282af9a3",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3897,12 +3897,12 @@
     "file": "game-boss-phone-dark.webp",
     "width": 716,
     "height": 700,
-    "bytes": 13076,
-    "sha": "0ca7a137acc19ae1c7133876beac7f10e940c87eafc5698aa22dbde08175300a",
+    "bytes": 12634,
+    "sha": "e6182661f91e7a1dbd2c2989c527c62abaabc673553372081af42554e107d20f",
     "fp": {
       "off": {
-        "hash": "dc9a207b788734a31b1ee05d3bd01643ef66098e573d60125679436214321867",
-        "n": 39,
+        "hash": "c1750ed299feb2e1ba455858e7febb8deee7e44e5630144c80ecd20feda97f93",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3915,8 +3915,8 @@
         ]
       },
       "on": {
-        "hash": "dc9a207b788734a31b1ee05d3bd01643ef66098e573d60125679436214321867",
-        "n": 39,
+        "hash": "c1750ed299feb2e1ba455858e7febb8deee7e44e5630144c80ecd20feda97f93",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3934,12 +3934,12 @@
     "file": "game-boss-phone-light.webp",
     "width": 716,
     "height": 700,
-    "bytes": 13610,
-    "sha": "9973c2254d11fb2de56b0bfa78a4bd8b8e86ff90c33022ecaed2ab0e6921e454",
+    "bytes": 13136,
+    "sha": "d2a1718da686909e7014083c2460fdd26b1dd48fb213cd3f52ce9f40cc823cd2",
     "fp": {
       "off": {
-        "hash": "1b09a7d7d6335c6f595ed7b809436b371e61b96af10356c6be2f835169d6d30c",
-        "n": 39,
+        "hash": "83545a436e0be5ed93abf68416ba31349c26111430f49657b5597ad47125efcd",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -3952,8 +3952,8 @@
         ]
       },
       "on": {
-        "hash": "1b09a7d7d6335c6f595ed7b809436b371e61b96af10356c6be2f835169d6d30c",
-        "n": 39,
+        "hash": "83545a436e0be5ed93abf68416ba31349c26111430f49657b5597ad47125efcd",
+        "n": 33,
         "texts": [
           "40 wpm",
           "Battle",
@@ -4895,17 +4895,18 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 41220,
-    "sha": "267a060a4559674c8b780f79d84c90aa1677c05d706a77eb685dce8aee710c61",
+    "bytes": 41978,
+    "sha": "c0cde565b080eadfe9c801596d7ddd0753b1fc893bd2edce3e7e2edea61c17fa",
     "fp": {
       "off": {
-        "hash": "7cac58518d1c89bff24fdd4acb8ad41e454f522405f3b83c25632d17b381727f",
+        "hash": "f286915569f53c002de76a81b38c0e182dd8f6d4105e99195fa1b41d30461356",
         "n": 124,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -4914,10 +4915,9 @@
           "Daily",
           "Defuse",
           "Games",
-          "Hard",
           "Long course",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -4932,13 +4932,14 @@
         ]
       },
       "on": {
-        "hash": "4a63fc86a884ca445f8fb4c43ed880eb911bc9d4a7d9c8571a0e40ec1c1f73e5",
+        "hash": "ac8ae10eed41881781b513ce5d4080899e13eae1aff0054b8b960cc9a4edd8bc",
         "n": 123,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -4947,10 +4948,9 @@
           "Compete",
           "Defuse",
           "Games",
-          "Hard",
           "Long course",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -4968,24 +4968,25 @@
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 38638,
-    "onSha": "37aaaebca6c5f5670d6da01eb8b022ea36c38287041059bce262ed859f30d009"
+    "onBytes": 39400,
+    "onSha": "75c49b04b5c5633901a3d2b35461919a9e46eb79f54836b0508ae6599f419f2b"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 42224,
-    "sha": "f8671a7383968bc05090c613e6cbb5d0d77ccf1aaa1893de29dca57e98e252fc",
+    "bytes": 43014,
+    "sha": "568cfd10228f8648041cc9e1071e1d53e0c78c5dc9dddce9afc734692125dd65",
     "fp": {
       "off": {
-        "hash": "b7a6d93275e0e978c234a6a629c11ed48ed49e424cabb210bb67a797896272e2",
+        "hash": "9a4328538164a9f3a29117bb3cdbeb5b098c7e5e897f7410e7ce67912f6f46fd",
         "n": 124,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -4994,10 +4995,9 @@
           "Daily",
           "Defuse",
           "Games",
-          "Hard",
           "Long course",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -5012,13 +5012,14 @@
         ]
       },
       "on": {
-        "hash": "247c68c9dadf4383fd112bfe8e3bada4b76d8e32fcf9e44f7d5dafe853b5cecb",
+        "hash": "c9e4e40e32717786f9f5f6bd9d023a2c9674d5726b9a2a1e2197adee1be00927",
         "n": 123,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5027,10 +5028,9 @@
           "Compete",
           "Defuse",
           "Games",
-          "Hard",
           "Long course",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -5048,33 +5048,33 @@
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 39680,
-    "onSha": "afff4ddc51a583f3a00ffdad42e20ec1d25d2c18094bdf3cf29a522d7f032cce"
+    "onBytes": 40452,
+    "onSha": "d398426ac74b6e4d220be4ebaa42f7f83b7b1974d4b7b813350e75b22e031973"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24008,
-    "sha": "b7d93e7935acd0fc4bee46fc78e82a466ec422f4433d9d9f89beb58b9a5eb8f9",
+    "bytes": 24766,
+    "sha": "7e36414bcbfad8cc25327e19aced68907f1fc86e0dff9488f35f3457745f21f2",
     "fp": {
       "off": {
-        "hash": "528ab186b8782b7b03dc0479723725035fc24ca382dc2b9e01be8a54ab194313",
+        "hash": "e66580040b000220b4bbe9913f8d596bbfdc3af296cbd46a9ef9b38c3bfa4369",
         "n": 76,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Classic",
           "Code",
           "Defuse",
           "Games",
-          "Hard",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -5084,13 +5084,14 @@
         ]
       },
       "on": {
-        "hash": "16c6c1c16be4caf407e60d2a87f45e63ab9251ff47aa78c53699861194232597",
+        "hash": "c36a846b987f9777d777055a2fdb977b5355d4c434f704a43cf38d7c5eb39daf",
         "n": 79,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Classic",
@@ -5098,9 +5099,8 @@
           "Compete",
           "Defuse",
           "Games",
-          "Hard",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -5113,33 +5113,33 @@
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 25038,
-    "onSha": "0f29f37e21f3b74b9e89fa0d1aebe8b21ab85aaf23e93c6b98f1e856f992a324"
+    "onBytes": 25792,
+    "onSha": "25f6b16f5b5df39555b67cdddf43036cab6dbf3dfab54a14f60c1062d72fbb6c"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24784,
-    "sha": "d52bdaf35465aa466cb29eae4fa2c588bdf2e02550ee78bcaf6bd4e4bbf3a555",
+    "bytes": 25552,
+    "sha": "0ae295159ba8cad6362d96683580d4e0ab94a1c4f4e3f2a764a8f352db462191",
     "fp": {
       "off": {
-        "hash": "d9d694be296d61cb3a39ba0f48940cad23e8461316dd36454f8426b17dd980b0",
+        "hash": "48ecf1b680af311128ccfcadcf97a80d025c3055b32c2619683eab9ca4d208ed",
         "n": 76,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Classic",
           "Code",
           "Defuse",
           "Games",
-          "Hard",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -5149,13 +5149,14 @@
         ]
       },
       "on": {
-        "hash": "82b835d3688ca568ca9f22f2d8db8039c3dda5b54b7e832c0048bd4744807e21",
+        "hash": "94238bdd41435b3992c9cde7b0715d8e0798e03516e7765353b068a31b14a4a2",
         "n": 79,
         "texts": [
           "100 wpm",
           "40 wpm",
           "60 wpm",
           "80 wpm",
+          "Battle",
           "Boss Battle",
           "Catch the Word",
           "Classic",
@@ -5163,9 +5164,8 @@
           "Compete",
           "Defuse",
           "Games",
-          "Hard",
           "Mixed",
-          "Normal",
+          "One at a time",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
@@ -5178,8 +5178,8 @@
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 25806,
-    "onSha": "d9327aa103aaf510d14964b9b917e33f878888b19ea53bd2464aeca36c2a11b3"
+    "onBytes": 26494,
+    "onSha": "8610e2f40d5b2fbeac63da69bc7785b913a7127c4b54bfe6a4e1452853a1845f"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
