@@ -1296,6 +1296,9 @@ if (B && built) {
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
     chk(order, "the link sits under the row's bar");
+    /* The fuller card: Missions is the one section such a run adds. */
+    const secs = await p.evaluate(() => [...document.querySelectorAll("#tt-results-details .results__section-title")].filter((e) => e.closest("details").getClientRects().length).map((e) => e.textContent.trim()));
+    chk(secs.join() === "Earned,Missions,Words,Chart,This run", "Missions stands between Earned and Words, and no other section is new", secs.join());
     /* Opening and closing the section is remembered, as the other sections are (release 342). */
     await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; document.getElementById("results-sec-missions").open = true; });
     await p.waitForTimeout(200);
