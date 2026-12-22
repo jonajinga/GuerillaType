@@ -50,7 +50,8 @@ async function linkWhenPublic(label, by, checked) {
     const rk = (await checked) && Number.isInteger(p.rankNo) ? p.rankNo : null;
     setCodename(a, by, rk);
     label.replaceChildren(a);
-    if (rk) fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk, undefined, { patch: false });
+    /* Drawn again with what they wear, which only the service can say. */
+    fillDisc(label.closest("#tt-shared-by")?.querySelector("[data-person-disc]"), by, p.pic === "owner" ? "owner" : (label.dataset.pic || ""), rk, undefined, { patch: false });
   } catch { /* no page, or no answer: the handle stays as text */ }
 }
 

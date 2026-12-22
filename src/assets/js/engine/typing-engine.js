@@ -817,6 +817,12 @@ export class TypingEngine {
       if (next !== "-" && !isDash(next)) return;
     }
     this._dashAt = -1;
+    /* A keyless character was just passed, and the key that came is that
+       very character: this keyboard has it after all (a pound sign on a
+       British keyboard set to US in Settings). Set aside like the second
+       hyphen, so the key after it is not marked wrong. */
+    if (this.autoSkip && this.cursor > 0 && ch !== this.targetArr[this.cursor] && ch === this.targetArr[this.cursor - 1]
+      && this.autoSkip(ch) && (this.typed[this.cursor - 1] || {}).skipped) return;
     if (this.splitAt && !this._split && this._pastSplit(ts)) {
       this._split = { correctChars: this.creditedChars(), ok: this.correctKeys, auto: this.autoCorrect, keys: this.totalKeystrokes, ms: ts - this.startTs };
     }
@@ -1648,12 +1654,24 @@ export class TypingEngine {
     return count;
   }
 
-  /* Pass the keyless characters at the cursor (opts.autoSkip). */
+  /* Pass the keyless characters at the cursor (opts.autoSkip). A phrase
+     in another script goes whole, with the spaces and commas between its
+     words: a line of Greek leaves nothing to type but them. */
   _passKeyless() {
     if (!this.autoSkip || this.finished) return 0;
-    let n = 0;
-    while (this.cursor + n < this.targetArr.length && this.autoSkip(this.targetArr[this.cursor + n])) n++;
-    return n ? this.skip(n, "keyless") : 0;
+    const t = this.targetArr, len = t.length;
+    const letter = (i) => i < len && this.autoSkip(t[i]) && /\p{L}|\p{M}/u.test(t[i]);
+    let i = this.cursor;
+    for (;;) {
+      const from = i;
+      while (i < len && this.autoSkip(t[i])) i++;
+      if (i === from || !letter(i - 1)) break;
+      let j = i;
+      while (j < len && !/[\p{L}\p{N}]/u.test(t[j])) j++;
+      if (j === i || !letter(j)) break;
+      i = j;
+    }
+    return i > this.cursor ? this.skip(i - this.cursor, "keyless") : 0;
   }
 
   /* One of the three actions of a long text, by its name, from a key

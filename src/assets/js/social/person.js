@@ -21,7 +21,9 @@ import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
 import { patchNode, rankFor, flagFor } from "./rank-tag.js";
 import { poleNode, pairSoon } from "./name-flags.js";
 import { gearRoom } from "../og/gear-reach.js";
-import { flagCode } from "../og/flags.js";
+import { flagCode, flagItemId } from "../og/flags.js";
+import { wornBy, myCodename } from "./worn.js";
+import { shownPicture, PICTURE_EVENT } from "./my-picture.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -79,7 +81,10 @@ const PATCH_ROOM = [0, 0, 0.1, 0.08]; /* .disc__patch: left -8%, bottom -10% */
 const ROOM_HOST = ".you-head__pic, .pm-card__pic";
 const roomOf = new WeakMap();
 const sides = ["t", "r", "b", "l"];
-const resized = typeof ResizeObserver === "function" ? new ResizeObserver((rows) => { for (const r of rows) placeRoom(r.target); }) : null;
+/* Every disc is measured before any is given its room, so a list of fifty
+   costs one layout and not fifty. The observer calls once for a disc it
+   starts to watch, before that disc is first painted. */
+const resized = typeof ResizeObserver === "function" ? new ResizeObserver((rows) => { for (const give of rows.map((r) => measureRoom(r.target))) if (give) give(); }) : null;
 const hostOf = (el) => (el.parentElement && el.parentElement.matches(ROOM_HOST) && el.parentElement.children.length === 1 ? el.parentElement : el);
 function clearRoom(el) {
   roomOf.delete(el);
@@ -90,15 +95,17 @@ function clearRoom(el) {
     for (const k of sides) n.style.removeProperty(`--room-${k}`);
   }
 }
-function placeRoom(el) {
+const placeRoom = (el) => { const give = measureRoom(el); if (give) give(); };
+/* What the disc needs, measured now; the function it returns writes it. */
+function measureRoom(el) {
   const worn = roomOf.get(el);
-  if (!worn) return;
+  if (!worn) return null;
   const box = el.getBoundingClientRect();
   const w = box.width;
-  if (!w) return;
-  const svg = el.querySelector(":scope > svg[data-outfit]");
-  /* Drawn large or small as dress() drew it; until then, as it will. */
-  const large = svg ? svg.dataset.outfit === "wide" : w >= LARGE;
+  if (!w) return null;
+  /* A picture under LARGE_PX keeps its column in a list: its gear leans
+     into the space around it, and only a frame takes room. */
+  const large = w >= LARGE;
   const gear = gearRoom(worn, large);
   const patch = el.querySelector(":scope > .disc__patch");
   const shown = patch && getComputedStyle(patch).display !== "none";
@@ -110,18 +117,19 @@ function placeRoom(el) {
     room[0] = Math.max(room[0], Math.ceil(box.top - r.top));
     room[3] = Math.max(room[3], Math.ceil(box.left - r.left) + 2);
   }
-  const host = hostOf(el);
-  if (room.every((x) => !x)) {
-    for (const n of [el, host]) { n.removeAttribute("data-gear-room"); for (const k of sides) n.style.removeProperty(`--room-${k}`); }
-    return;
-  }
-  host.setAttribute("data-gear-room", "");
-  sides.forEach((k, i) => host.style.setProperty(`--room-${k}`, `${room[i]}px`));
+  return () => {
+    const host = hostOf(el);
+    if (room.every((x) => !x)) {
+      for (const n of [el, host]) { n.removeAttribute("data-gear-room"); for (const k of sides) n.style.removeProperty(`--room-${k}`); }
+      return;
+    }
+    host.setAttribute("data-gear-room", "");
+    sides.forEach((k, i) => host.style.setProperty(`--room-${k}`, `${room[i]}px`));
+  };
 }
 function giveRoom(el, worn) {
   roomOf.set(el, worn);
-  placeRoom(el);
-  if (resized) resized.observe(el);
+  if (resized) { resized.unobserve(el); resized.observe(el); } else placeRoom(el);
 }
 
 const tone = (handle) => {
@@ -160,13 +168,40 @@ export async function backgroundPictureCss(id) {
    or nothing for the letter. `rankNo`, from the account service beside
    the codename (social/rank-tag.js), adds the rank's patch. */
 let stamps = 0;
-/* `worn`, for your own picture only: the Supply Depot items it wears
-   (social/my-outfit.js), drawn over the mark's head by lib/og/outfit.js,
-   which is loaded only when something is worn. The disc's size decides
-   what shows: gear that breaks the circle only from 96 px up. */
-export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = false } = {}) {
+/* Your own discs on this page follow your picture and what you wear: after
+   a new picture, Wear, Take off, a sale, a trade or a sync, here or in
+   another tab, each is drawn again once, when what it shows has changed. */
+const followed = new Map();
+const wornKey = (handle) => `${shownPicture()}|${wornBy(handle).join(",")}|${flagFor(handle) || ""}`;
+let watching = false;
+function follow(el, handle, pic, rankNo, opts) {
+  if (!handle || String(handle) !== myCodename()) { followed.delete(el); return; }
+  followed.set(el, { handle, pic, rankNo, opts, key: wornKey(handle) });
+  if (watching || typeof window === "undefined") return;
+  watching = true;
+  let due = 0;
+  const again = () => {
+    due = 0;
+    for (const [d, f] of [...followed]) {
+      if (!d.isConnected) { followed.delete(d); continue; }
+      if (wornKey(f.handle) !== f.key) fillDisc(d, f.handle, f.pic, f.rankNo, undefined, f.opts);
+    }
+  };
+  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, () => { due ||= setTimeout(again, 60); });
+}
+/* `worn`: what the picture wears. Left out, it is what the person of this
+   codename wears (social/worn.js): your own from this browser, anybody
+   else's as the account service sent it. Your own picture is this
+   browser's too, whatever an answer says of it: the service may not have
+   it yet, or keeps it from others, and you see the one the header shows.
+   A page passes a list only for
+   your own picture where it may show with no codename (signed out).
+   Drawn over the mark's head by lib/og/outfit.js, loaded only when
+   something is worn, whole at every size. */
+export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = false, proven = false } = {}) {
   if (!el) return;
-  rankNo = rankFor(handle, rankNo);
+  if (worn === undefined) { worn = wornBy(handle); if (handle && String(handle) === myCodename()) pic = shownPicture(); follow(el, handle, pic, rankNo, { patch, hold, proven }); } else followed.delete(el);
+  rankNo = rankFor(handle, rankNo, { proven });
   if (patch) patchOff.delete(el); else patchOff.set(el, true);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
@@ -178,6 +213,9 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
      the gear: no drawing of it, no room kept for it. Where none is (the
      Depot's and Quarters' previews), the flag stays in the gear. */
   if (cc && Array.isArray(worn)) worn = worn.filter((id) => !flagCode(id));
+  /* A disc too small for a pole beside it (apple.css hides it) flies the
+     flag in the picture, so a person's flag shows at every size. */
+  if (cc && el.matches(".disc--small, .tt-pace-caret__who")) worn = [...(Array.isArray(worn) ? worn : []), flagItemId(cc)];
   /* What this disc will show, written on it once drawn (data-held). With
      `hold` (You's head, release 388), a disc that already shows this very
      picture, as You's head kept it for the first paint
@@ -243,21 +281,39 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
   });
 }
 
+/* Dressing a disc waits its turn: those waiting are measured together,
+   then drawn a few at a time, so a long list never holds the page. */
+const SLICE = 4;
+const waiting = [];
+let turning = false;
+function turn() {
+  const now = waiting.splice(0, SLICE);
+  const widths = now.map(({ el }) => Math.round(el.getBoundingClientRect().width) || 64);
+  now.forEach(({ go }, i) => go(widths[i]));
+  /* Then the room each needs, measured together too, before the next few. */
+  Promise.resolve().then(() => { for (const give of now.map(({ el }) => measureRoom(el))) if (give) give(); });
+  if (waiting.length) setTimeout(turn, 0); else turning = false;
+}
+const myTurn = (el) => new Promise((go) => {
+  waiting.push({ el, go });
+  if (!turning) { turning = true; setTimeout(turn, 0); }
+});
+
 async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
   try {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
-    const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
+    const { loadDepotItems, outfitSvgLoaded } = await import("../og/outfit-lazy.js");
+    /* A newer fill may begin while this one waits: the older drawing must
+       not take its place. */
+    await loadDepotItems(worn);
     if (el.dataset.picStamp !== stamp) return;
-    const px = Math.round(el.getBoundingClientRect().width) || 64;
-    const svg = await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
-    /* Its items' drawings load while it waits, and a newer fill may have
-       begun by now: the older drawing must not take its place. */
+    const px = await myTurn(el);
     if (el.dataset.picStamp !== stamp) return;
+    const svg = outfitSvgLoaded({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
     if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") { delete el.dataset.held; plain(); } return; }
     el.innerHTML = svg;
     el.dataset.pic = "outfit";
     addPatch(el, rankNo);
-    placeRoom(el);
     el.dataset.held = heldKey;
   } catch {
     /* the plain picture stays, or takes the kept one's place */
@@ -277,10 +333,10 @@ export function setDiscPatch(el, on) {
 
 /* A new disc. It says nothing to a screen reader: the handle beside it
    does. `patch: false` where the caller writes the rank beside it. */
-export function discNode(handle, extra = "", pic, rankNo, { patch = true } = {}) {
+export function discNode(handle, extra = "", pic, rankNo, { patch = true, proven = false } = {}) {
   const s = document.createElement("span");
   s.className = "disc" + (extra ? " " + extra : "");
   s.setAttribute("aria-hidden", "true");
-  fillDisc(s, handle, pic, rankNo, undefined, { patch });
+  fillDisc(s, handle, pic, rankNo, undefined, { patch, proven });
   return s;
 }

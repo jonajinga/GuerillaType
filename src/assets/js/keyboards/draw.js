@@ -32,6 +32,8 @@ const BY = new Map(KEYBOARDS.map((k) => [k.id, k]));
    only once the account service has told the page of it. */
 export const isKeyboardId = (id) => BY.has(id) || isPartnerKeyboard(id);
 export const keyboardInfo = (id) => BY.get(id) || partnerItem(id);
+/* A board's name without "Keyboard," before it: "75 percent". */
+export const boardName = (it) => { const t = String((it && it.name) || "").replace(/^Keyboard,\s*/, ""); return t.charAt(0).toUpperCase() + t.slice(1); };
 /* The desk of a person who has made a build and put no keyboard of the Depot
    on it (release K7): the site's own board, in ink and paper, wearing the
    build's parts. */

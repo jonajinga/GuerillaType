@@ -293,7 +293,7 @@ export function openQuarters(e, ctx, said = "") {
     if (act !== "buy" || !ctx.buy) return;
     busy = true;
     let r;
-    try { r = await ctx.buy(e); } finally { busy = false; }
+    try { r = await ctx.buy(e, { waiting: (t) => core.set({ line: t, focus: "[data-act=buy]" }) }); } finally { busy = false; }
     if (r.ok) {
       /* A kind bought is lived in at once, every step kept. */
       if (e.what === "kind") chooseKind(e.id);
@@ -364,7 +364,9 @@ export function mountQuarters(ctx) {
     }
   }
 
-  const buy = async (e) => {
+  const buy = async (e, o = {}) => {
+    const no = ctx.knowPurse ? await ctx.knowPurse(o.waiting) : null;
+    if (no) return no;
     if (ctx.purse()) return (await ctx.loadSync()).buyQuartersHere(PREFIX + e.key);
     return e.what === "thing" || e.what === "home" ? buyQuartersThing(e.key) : e.what === "frame" ? buyQuartersFrame(e.key) : buyQuartersLook(e.key);
   };

@@ -150,6 +150,8 @@ The keyboard item schema (art/keyboards/schema.json) gains, all optional so ever
 
 A person's builds live in `preferences.keyboard`: `{ active, builds: [{ id, name, parts, settings }] }`, where `parts` are item ids the person owns and `settings` are the free choices. It syncs by the existing rule (each part of the preferences, last writer wins), and a part that is sold or traded away falls back to the site's own in that build. The public snapshot carries the active build only, well under 1 KB.
 
+One keyboard (December 22, 2026): the board, a whole keyboard, is a part of the build like any other, an id in `parts`, and `board-plain` there means the plain keyboard was chosen on purpose. Before this it was kept apart, in `quarters.places.keyboard`. That place is still written, with the board of the build in use, for pages and devices not yet updated, and a choice made there later is followed. The rule is `settledKeyboard` in keyboards/parts.js; every change goes through social/my-keyboard.js.
+
 The teaching switches, Calm or Effects, and the flash and motion settings live beside today's keyboard settings, not in a build, because they belong to the person rather than to a keyboard.
 
 ## Speed

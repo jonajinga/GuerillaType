@@ -3,7 +3,7 @@
    engine/modifiers.js; notes/modifiers.md).
 
    Node half (always):
-     A. The list: the owner's eight, layout cycling and mixed languages
+     A. The list: the owner's eight, layout cycling
         among them, each with a name and a hint in the house voice; the
         notes map every one of the 48 modifier ideas considered.
      B. Each modifier that changes the words does what it says.
@@ -30,7 +30,9 @@
         link's page types under them.
      M. Reduced motion: what fades goes at once.
      N. Layout cycling changes the emulation and the drawn keyboard.
-     O. Mixed languages draw from every chosen list.
+     O. Mixed languages, the modifier a mix of word lists took the place
+        of (check-list-mix.mjs): an old address opens as the mix, and the
+        run takes on no modifier.
      P. The dialog: opened from the bar and from More, a switch saves,
         a clash turns the other off and says so, a change starts the test
         again under it and puts it in the address; the bar stays on one
@@ -84,7 +86,7 @@ console.log("\nA. the list");
   const ids = M.MODIFIER_IDS;
   const eight = ["backward", "randomCaps", "morePunct", "moreNumbers", "fade", "hideAhead", "oneWord", "mirror"];
   chk(eight.every((id) => ids.includes(id)), "the owner's first eight are there", eight.filter((id) => !ids.includes(id)).join(", "));
-  chk(ids.includes("layouts") && ids.includes("mixed"), "layout cycling and mixed languages are there");
+  chk(ids.includes("layouts") && !ids.includes("mixed"), "layout cycling is there, and mixed languages gave way to a mix of lists");
   chk(ids.length >= 16 && new Set(ids).size === ids.length, `${ids.length} modifiers, each once`);
   const bad = M.MODIFIERS.filter((m) => !m.name || !m.hint || !/^[A-Z]/.test(m.name) || /[–—]/.test(m.name + m.hint + m.label) || /\bsession\b|caret/i.test(m.hint) || !/\.$/.test(m.hint));
   chk(!bad.length, "each has a name and a one-sentence hint, no dashes, no 'session' or 'caret'", bad.map((m) => m.id).join(", "));
@@ -135,8 +137,9 @@ console.log("\nB. the words");
   const noE = M.withoutLetter(en, "e");
   chk(noE.length > 200 && noE.every((w) => !/[eéèêë]/i.test(w)), `a letter held back: ${noE.length} words of English 1k without e`);
   chk(M.withoutLetter(["café", "cat", "tea"], "e").join(" ") === "cat", "holding back e holds back é");
-  const mixed = M.drawMixed(12, [{ id: "a", words: ["a1", "a2"] }, { id: "b", words: ["b1"] }, { id: "c", words: ["c1", "c2"] }], rng);
-  chk(["a", "b", "c"].every((id) => mixed.from.filter((x) => x === id).length === 4), "mixed: every list gives its share, round by round", mixed.words.join(" "));
+  const three = [{ id: "a", words: ["a1", "a2"] }, { id: "b", words: ["b1"] }, { id: "c", words: ["c1", "c2"] }];
+  const mixed = M.modWords(12, [], { pools: three, rng }), often = M.modWords(12, ["commonFirst"], { pools: three, rng });
+  chk([mixed, often].every((m) => ["a", "b", "c"].every((id) => m.from.filter((x) => x === id).length === 4)), "a mix of lists: every list gives its share, round by round, with common words more often too", mixed.words.join(" "));
   chk(M.reverseWord("été") === "été", "backward keeps a letter and its accent together");
   chk(M.capitalFirst("\"hello") === "\"Hello" && M.capitalFirst("ßa") === "ßa", "a capital comes after a leading mark, and only where one letter has one");
   chk(M.memorySeconds(25) === 15 && M.memorySeconds(1) === 4 && M.memorySeconds(200) === 20, "memory shows the words from 4 to 20 seconds, by their number");
@@ -174,8 +177,8 @@ console.log("\nD. combinations");
   chk(t.on.includes("oneWord") && !t.on.includes("hideAhead") && t.off.join() === "hideAhead" && t.on.includes("fade"), "turning one on turns off the one it clashes with, and only that", JSON.stringify(t));
   chk(M.clashText("oneWord", ["hideAhead", "readAhead"]) === "One word at a time and Next words hidden and Read ahead cannot be on together, so Next words hidden and Read ahead are now off." || /cannot be on together, so .* now off\./.test(M.clashText("oneWord", ["hideAhead"])), "and the page says so", M.clashText("oneWord", ["hideAhead"]));
   chk(M.cleanOn(["shrinking", "growing", "memory", "readAhead"]).join() === "growing,readAhead", "a synced profile with both of a pair on keeps the first in the list's order");
-  chk(M.cleanOn(["backward", "randomCaps", "capitals", "morePunct", "moreNumbers", "madeUp", "noLetter", "mixed", "fade", "mirror", "upsideDown", "layouts", "hideAhead"]).length === 13, "the rest combine freely");
-  const s = M.makeSet(["backward", "fade", "memory", "layouts", "mixed"], { layouts: ["qwerty"], lists: ["en-1k", "es-1k"] });
+  chk(M.cleanOn(["backward", "randomCaps", "capitals", "morePunct", "moreNumbers", "madeUp", "noLetter", "fade", "mirror", "upsideDown", "layouts", "hideAhead"]).length === 12, "the rest combine freely");
+  const s = M.makeSet(["backward", "fade", "memory", "layouts"], { layouts: ["qwerty"] });
   chk(M.activeIds(s, "quote").join() === "fade,memory", "a quote keeps its words, so only the view applies", M.activeIds(s, "quote").join());
   chk(!M.activeIds(s, "time").includes("memory") && M.activeIds(s, "words").includes("memory") && M.activeIds(s, "dialogue").includes("memory") && M.activeIds(s, "dictionary").includes("memory"), "memory works on word, quote, dialogue and dictionary tests only");
   chk(!M.activeIds(s, "words").includes("layouts") && M.idleReason("layouts", "words", s) === "Choose two layouts or more.", "layout cycling needs two layouts, and says so");
@@ -196,13 +199,14 @@ console.log("\nD. combinations");
 /* ── E ── */
 console.log("\nE. the code");
 {
-  const s = M.makeSet(["backward", "hideAhead", "noLetter", "mixed", "layouts", "readAhead"], { ahead: 2, letter: "q", lists: ["en-1k", "es-1k"], layouts: ["qwerty", "colemak-dh"], every: 5, hidden: 3 });
+  const s = M.makeSet(["backward", "hideAhead", "noLetter", "layouts", "readAhead"], { ahead: 2, letter: "q", layouts: ["qwerty", "colemak-dh"], every: 5, hidden: 3 });
   const code = M.encodeMods(s);
   const back = M.decodeMods(code);
   chk(/^[A-Za-z0-9._-]+$/.test(code) && new URLSearchParams({ mods: code }).toString() === `mods=${code}`, "only characters an address keeps as they are", code);
-  chk(JSON.stringify(back.on) === JSON.stringify(s.on) && back.ahead === 2 && back.letter === "q" && back.layouts.join() === "qwerty,colemak-dh" && back.every === 5 && back.lists.join() === "en-1k,es-1k", "a round trip keeps every choice");
+  chk(JSON.stringify(back.on) === JSON.stringify(s.on) && back.ahead === 2 && back.letter === "q" && back.layouts.join() === "qwerty,colemak-dh" && back.every === 5, "a round trip keeps every choice");
   chk(M.decodeMods("nothing.here") === null && M.decodeMods("mirror.bogus").on.join() === "mirror", "unknown parts are dropped");
   chk(M.noteForCode("backward.mirror") === "with backward, mirrored" && M.noteForCode("noLetter_e") === "with no e", "a run's note: \"with backward, mirrored\"");
+  chk(M.mixedLists("mirror.mixed_es-1k_en-1k") === "mix.en-1k.es-1k" && M.mixedLists("mirror") === "" && M.decodeMods("mirror.mixed_es-1k_en-1k").on.join() === "mirror" && M.noteForCode("mirror.mixed_es-1k_en-1k") === "with mirrored, mixed languages", "a run or an address from before release 616 still says it mixed languages, and which lists");
   chk(M.decodeMods("layouts_qwerty_zzz-not_10", { layouts: new Set(["qwerty", "dvorak"]) }).layouts.join() === "qwerty", "an unknown layout never reaches the engine");
 }
 
@@ -228,12 +232,12 @@ console.log("\nG. defaults");
   const prof = read("src/assets/js/profiles.js");
   const d = M.OPTION_DEFAULTS;
   const lit = (k, v) => prof.includes(`${k}: ${JSON.stringify(v).replace(/,/g, ", ")},`);
-  chk(lit("modLayouts", d.modLayouts) && lit("modLists", d.modLists) && lit("modLayoutEvery", d.modLayoutEvery) && lit("modAhead", d.modAhead) && lit("modReadAhead", d.modReadAhead) && lit("modLetter", d.modLetter) && /modifiers: \{\},/.test(prof), "a new profile holds the engine's defaults, and no modifier on");
+  chk(lit("modLayouts", d.modLayouts) && lit("modLayoutEvery", d.modLayoutEvery) && lit("modAhead", d.modAhead) && lit("modReadAhead", d.modReadAhead) && lit("modLetter", d.modLetter) && /modifiers: \{\},/.test(prof), "a new profile holds the engine's defaults, and no modifier on");
   const sp = read("src/assets/js/util/settings-meta.js");
   const defs = sp.slice(sp.indexOf("const DEFAULTS = {"), sp.indexOf("};", sp.indexOf("const DEFAULTS = {")));
   chk(M.MODIFIER_IDS.every((id) => defs.includes(`"pref-mod-${id}": false,`)), "Settings has a default for every switch");
-  const slot = (k, i) => `"pref-${k}${i + 1}": "${(k === "modList" ? d.modLists : d.modLayouts)[i] || ""}"`;
-  chk([0, 1, 2, 3].every((i) => defs.includes(slot("modList", i)) && defs.includes(slot("modLayout", i))) && defs.includes(`"pref-modLayoutEvery": "${d.modLayoutEvery}"`) && defs.includes(`"pref-modLetter": "${d.modLetter}"`), "and for every choice, the engine's");
+  const slot = (i) => `"pref-modLayout${i + 1}": "${d.modLayouts[i] || ""}"`;
+  chk([0, 1, 2, 3].every((i) => defs.includes(slot(i))) && defs.includes(`"pref-modLayoutEvery": "${d.modLayoutEvery}"`) && defs.includes(`"pref-modLetter": "${d.modLetter}"`), "and for every choice, the engine's");
   /* One picker (partials/mods-picker.njk) for Settings and the dialog,
      drawn from the one list; each of the two includes it. */
   const picker = read("src/_includes/partials/mods-picker.njk");
@@ -371,7 +375,7 @@ try {
       reason: (document.getElementById("tt-no-best") || {}).dataset?.reason,
       text: (document.getElementById("tt-no-best") || {}).textContent,
       setup: document.getElementById("tt-results").textContent.match(/10 words[^\n]*?with backward, mirrored/),
-      pb: /New personal best/.test(document.getElementById("tt-results").textContent),
+      pb: /New personal best|Your first result/.test(document.getElementById("tt-results").textContent),
     }));
     const words = t.split(" ");
     chk(words.every((w) => en.includes([...w].reverse().join(""))), "the run typed English 1k backward", words.slice(0, 4).join(" "));
@@ -497,7 +501,7 @@ try {
   }
 
   /* ── O ── */
-  console.log("\nO. mixed languages");
+  console.log("\nO. an old address of mixed languages");
   {
     const { ctx, p } = await open("/practice/?mode=words&words=60&mods=mixed_en-1k_es-1k_fr-1k");
     await ready(p);
@@ -505,6 +509,8 @@ try {
     const only = (a, ...others) => t.filter((w) => a.includes(w) && others.every((o) => !o.includes(w))).length;
     const counts = { en: only(en, es, fr), es: only(es, en, fr), fr: only(fr, en, es) };
     chk(counts.en >= 5 && counts.es >= 5 && counts.fr >= 5, "words from every chosen list", JSON.stringify(counts));
+    const as = await p.evaluate(() => ({ list: document.getElementById("tt-wordlist").value, wand: document.getElementById("tt-mods").textContent }));
+    chk(as.list === "mix.en-1k.es-1k.fr-1k" && !/1/.test(as.wand), "it opens as the mix of those lists, with no modifier on", JSON.stringify(as));
     chk(!(await p.evaluate(() => document.getElementById("tt-text").hasAttribute("lang"))), "a mixed text is not marked as one language");
     await ctx.close();
   }
@@ -619,9 +625,9 @@ try {
     const s = await p.evaluate(() => ({
       mirror: document.getElementById("pref-mod-mirror").checked, back: document.getElementById("pref-mod-backward").checked,
       changed: document.getElementById("pref-mod-mirror").closest(".settings__row").hasAttribute("data-changed"),
-      lay: document.getElementById("pref-modLayout2").value, list3: document.getElementById("pref-modList3").value,
+      lay: document.getElementById("pref-modLayout2").value,
     }));
-    chk(s.mirror && !s.back && s.changed && s.lay === "dvorak" && s.list3 === "fr-1k", "the switches and choices show the profile, and a changed one is marked", JSON.stringify(s));
+    chk(s.mirror && !s.back && s.changed && s.lay === "dvorak", "the switches and choices show the profile, and a changed one is marked", JSON.stringify(s));
     await p.evaluate(() => document.getElementById("pref-mod-hideAhead").closest(".settings__row").scrollIntoView());
     await p.click("#pref-mod-hideAhead + .switch__track", { timeout: 2000 }).catch(async () => { await p.evaluate(() => document.getElementById("pref-mod-hideAhead").click()); });
     await p.evaluate(() => { const b = document.getElementById("pref-mod-oneWord"); b.click(); });

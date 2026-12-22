@@ -222,7 +222,7 @@ const I = await import("../art/keyboards/items.mjs");
   chk(fresh("profile").length === 2 && fresh("profile").every((k) => k.grade === "rare") && price(fresh("profile")) && ["sculpted", "round"].every((p) => fresh("profile").some((k) => k.def.profile === p)), "profiles: Sculpted and Round, Rare, 150 (Low is the free default)");
   chk(fresh("voice").length === 3 && fresh("voice").every((k) => k.grade === "rare") && price(fresh("voice")) && ["deep", "quiet", "typewriter"].every((v) => fresh("voice").some((k) => k.def.voice === v)), "voices: Deep, Quiet and Typewriter, Rare, 150");
   chk(fresh("lights").length === 3 && fresh("lights").every((k) => k.grade === "rare") && price(fresh("lights")) && ["ripple", "wave", "cycle"].every((m) => fresh("lights").some((k) => k.def.lights.mode === m && k.id === `keyboard-lights-${m}`)) && JSON.stringify(B.SOLD_LIGHTS) === '["ripple","wave","cycle"]', "lights: Ripple, Wave and Color cycle, Rare, 150, and the three the build treats as sold");
-  chk(fresh("mat").length === 4 && fresh("mat").every((k) => k.grade === "standard") && price(fresh("mat")), "desk mats: four, Standard, 50");
+  chk(fresh("mat").length === 4 && fresh("mat").every((k) => k.grade === "standard") && price(fresh("mat")), "mats: four, Standard, 50");
   chk(KEYBOARDS.filter((k) => ["profiles", "voices", "mats", "lights"].includes(k.group) && k.grade !== "revolutionary").every((k) => D.refundOf(D.itemById(k.id)) === D.priceOf(D.itemById(k.id)) / 2), "each new part sells back at half");
   const mats = fresh("mat").map((k) => KIT.MATS[k.def.mat]);
   const lowOnBoth = mats.every((m) => ["#FFFFFF", "#111111"].every((g) => contrast(m.color, g) >= 1.2));
@@ -261,7 +261,7 @@ const I = await import("../art/keyboards/items.mjs");
   const glows = ["ripple", "wave", "cycle"].map((m) => V.depotCard({ ...plainDef, lights: { mode: m } }, { th: "light", width: 140 }));
   chk(new Set(glows).size === 3, "the three lights have three different glows");
   const deskMat = V.desk({ ...plainDef, mat: "navy" }, { th: "light", roomPx: 800 }).svg;
-  chk(/#2F4A78/i.test(deskMat) && !/#2F4A78/i.test(V.desk({ ...plainDef }, { th: "light", roomPx: 800 }).svg), "a desk mat lies under the board on the desk");
+  chk(/#2F4A78/i.test(deskMat) && !/#2F4A78/i.test(V.desk({ ...plainDef }, { th: "light", roomPx: 800 }).svg), "a mat lies under the board on the desk");
 }
 
 const P0 = await import("../src/assets/js/keyboards/parts.js");
@@ -345,10 +345,12 @@ const P0 = await import("../src/assets/js/keyboards/parts.js");
   PK.setPartnerKeyboards([{ ...basecamp, case: { ...basecamp.case, glow: "green" }, legend: { font: "Inter 600", size: "large", position: "front", shifted: true }, lights: { mode: "wave", color: "blue", color2: "violet", brightness: "dim", speed: "slow" } }]);
   const id = basecamp.id;
   const prof = (over = {}, owns = true) => ({ preferences: { quarters: { places: { keyboard: id } }, ...over }, depot: { bought: owns ? { [id]: { at: "2026-11-01T00:00:00Z", price: 150 } } : {} } });
-  const lent = DB.deskBuildOf(prof());
-  chk(lent && lent.id === id && lent.voice === "deep" && lent.lights.mode === "wave" && lent.lights.color === "blue" && lent.lights.color2 === "violet" && lent.lights.brightness === "dim" && lent.lights.speed === "slow" && lent.underglow === "green" && lent.legend.size === "large" && lent.legend.shifted === true, "a partner keyboard on the desk lends its voice, lights, underglow and legends", JSON.stringify(lent));
-  chk(DB.deskBuildOf(prof({}, false)) === null && DB.deskBuildOf({ preferences: {} }) === null && DB.deskBuildOf(prof({ plainKeyboard: true })) === null, "it lends nothing when the person does not own it, has it off the desk, or uses the plain keyboard");
-  chk(DB.deskBuildOf({ preferences: { quarters: { places: { keyboard: "keyboard-alive-daylight" } } }, depot: { bought: { "keyboard-alive-daylight": { at: "2026-11-01T00:00:00Z", price: 400 } } } }) === null, "a keyboard of the site's own lends no voice or lights");
+  /* the board of the active build, read through from the old place (section J) */
+  const lentOf = (p) => P0.wornFor(p).desk;
+  const lent = lentOf(prof());
+  chk(lent && lent.id === id && lent.voice === "deep" && lent.lights.mode === "wave" && lent.lights.color === "blue" && lent.lights.color2 === "violet" && lent.lights.brightness === "dim" && lent.lights.speed === "slow" && lent.underglow === "green" && lent.legend.size === "large" && lent.legend.shifted === true, "a partner keyboard lends the build it is the board of its voice, lights, underglow and legends", JSON.stringify(lent));
+  chk(lentOf(prof({}, false)) === null && lentOf({ preferences: {} }) === null && lentOf(prof({ plainKeyboard: true })) === null, "it lends nothing when the person does not own it, has another board, or uses the plain keyboard");
+  chk(lentOf({ preferences: { quarters: { places: { keyboard: "keyboard-alive-daylight" } } }, depot: { bought: { "keyboard-alive-daylight": { at: "2026-11-01T00:00:00Z", price: 400 } } } }) === null, "a keyboard of the site's own lends no voice or lights");
   const worn = (values = {}, ids = {}) => ({ values, ids, desk: lent });
   const unset = { id: "b1", name: "Everyday", parts: [], settings: {} };
   const rb = (build, w) => B.resolveBuild({}, build, w);
@@ -374,6 +376,74 @@ const P0 = await import("../src/assets/js/keyboards/parts.js");
   /* the lights follow every rule they already follow */
   chk(!B.CALM_LIGHTS.includes("wave") && !B.CALM_LIGHTS.includes("ripple") && !B.CALM_LIGHTS.includes("cycle"), "a partner's light rests in Calm during a run, as Wave, Ripple and Color cycle do");
   PK.setPartnerKeyboards([]);
+}
+
+/* ---- J. one keyboard: the board is part of a build (December 2026) ----
+   The step from the old record, one keyboard in use for every build, kept in
+   the room's record, to a board in each build. Nothing a person owns or built
+   may be lost, whichever page or device they open next. */
+{
+  const P = P0;
+  const B = await import("../src/assets/js/keyboards/build.js");
+  const PB = await import("../src/assets/js/keyboards/public-build.js");
+  const M = await import("../src/assets/js/sync/merge.js");
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), copy = (v) => JSON.parse(JSON.stringify(v));
+  const board = "keyboard-form-75", other = "keyboard-form-split", caps = "keyboard-caps-olive", walnut = "keyboard-case-walnut", mat = "keyboard-mat-navy";
+  const bought = Object.fromEntries([board, other, caps, walnut, mat].map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }]));
+  const T = (n) => `2026-12-${String(n).padStart(2, "0")}T00:00:00.000Z`;
+  const two = () => ({ active: "b2", builds: [{ id: "b1", name: "Everyday", parts: [caps], settings: { form: "split", feel: "clicky" } }, { id: "b2", name: "Corner desk", parts: [walnut], settings: { keycaps: "ink", light: { mode: "steady" } } }] });
+  const person = (keyboard, place, at = {}) => ({ preferences: { ...(keyboard ? { keyboard } : {}), quarters: { kind: "field", places: { shelf: "shelf-bamboo", ...(place ? { keyboard: place } : {}) } } }, preferencesAt: at, depot: { bought } });
+  const strip = (k) => k.builds.map((b) => ({ ...b, parts: b.parts.filter((x) => P.boardIn({ parts: [x] }) === undefined) }));
+
+  const none = P.settledKeyboard(person(null, null));
+  chk(none === null && P.settledKeyboard({}) === null && P.settledKeyboard(null) === null, "someone with no builds and no keyboard in use has nothing to settle");
+  const only = P.settledKeyboard(person(null, board));
+  chk(only && only.builds.length === 1 && P.boardIn(only.builds[0]) === board && P.wornFor(person(null, board)).ids.board === board, "a keyboard in use with no builds is the board of the one build");
+  const p2 = person(two(), board), frozen = JSON.stringify(p2), s1 = P.settledKeyboard(p2);
+  chk(s1.active === "b2" && s1.builds.every((b) => P.boardIn(b) === board) && same(strip(s1), two().builds), "the keyboard in use becomes the board of every build, and each build keeps its name, its parts, its choices and its place", JSON.stringify(s1));
+  chk(JSON.stringify(p2) === frozen, "the step itself writes nothing and stamps nothing, so a page that has only looked can never win over builds made on another device");
+  const kept = copy(p2); kept.preferences.keyboard = s1; P.mirrorBoard(kept.preferences);
+  chk(same(P.settledKeyboard(kept), s1) && same(P.settledKeyboard({ ...kept, preferences: { ...kept.preferences, keyboard: P.settledKeyboard(kept) } }), s1), "run twice, or on what it gave, it gives the same");
+  chk(kept.preferences.quarters.places.keyboard === board && kept.preferences.quarters.places.shelf === "shelf-bamboo" && kept.preferences.quarters.kind === "field", "the rest of the room's record is untouched");
+  chk(s1.builds[1].name === "Corner desk" && !B.BUILD_NAMES.includes("Corner desk") && B.isBuildName("Corner desk") && B.isBuildName("Back porch") && !B.isBuildName("My board"), "a build whose name is no longer offered keeps it");
+
+  /* a part that was put where a keyboard goes, while parts offered it */
+  const mis = P.settledKeyboard(person(two(), mat));
+  chk(mis.builds.every((b) => b.parts.includes(mat) && P.boardIn(b) === undefined), "a part put in the keyboard's place is that part, fitted");
+  const misCaps = P.settledKeyboard(person(two(), "keyboard-caps-navy"));
+  chk(same(misCaps.builds, two().builds), "and not where the build has one of its kind, or chose ink and paper");
+
+  /* a board not owned any more */
+  const poor = { ...person(P.withBoard(two(), "b2", other), null), depot: { bought: {} } };
+  chk(P.wornFor(poor).ids.board === undefined && P.boardIn(P.settledKeyboard(poor).builds[1]) === other && P.wornFor({ ...poor, depot: { bought } }).ids.board === other, "a board sold or traded away reads as the plain one, and its id stays, so having it again brings it back");
+
+  /* an old tab, or a device not yet updated, open at the same time: it knows builds and the place, not boards */
+  const now = copy(kept); now.preferences.keyboard = P.withBoard(s1, "b2", other); P.mirrorBoard(now.preferences);
+  now.preferencesAt = { "keyboard.builds": T(10), "keyboard.active": T(10), "quarters.places.keyboard": T(10) };
+  chk(now.preferences.quarters.places.keyboard === other, "a board chosen here is copied to the old place, so an old page shows the same keyboard");
+  const oldLight = copy(now); oldLight.preferences.keyboard = B.withSetting(oldLight.preferences.keyboard, "b2", { light: { mode: "trail" } }); oldLight.preferencesAt["keyboard.builds"] = T(11);
+  chk(P.wornFor(oldLight).ids.board === other && P.settledKeyboard(oldLight).builds[0].parts.includes(board), "an old page that changes a build's light keeps every board, as it keeps any id it does not know");
+  const oldPick = copy(now); oldPick.preferences.quarters.places.keyboard = board; oldPick.preferencesAt["quarters.places.keyboard"] = T(12);
+  const op = P.settledKeyboard(oldPick);
+  chk(P.boardIn(op.builds[1]) === board && P.boardIn(op.builds[0]) === board && op.builds.length === 2 && same(strip(op), two().builds), "an old page that then chooses another keyboard is followed, on the build in use alone");
+  const oldStop = copy(now); delete oldStop.preferences.quarters.places.keyboard; oldStop.preferencesAt["quarters.places.keyboard"] = T(12);
+  chk(P.boardIn(P.settledKeyboard(oldStop).builds[1]) === "" && P.boardIn(P.settledKeyboard(oldStop).builds[0]) === board, "one that stops using it is followed too");
+  const stale = copy(now); stale.preferences.quarters.places.keyboard = board; stale.preferencesAt["quarters.places.keyboard"] = T(9);
+  chk(P.boardIn(P.settledKeyboard(stale).builds[1]) === other, "an older choice in the old place does not undo a newer board");
+
+  /* two devices: one updated and only looking, one with builds made since */
+  const lookAt = person(null, board, { "quarters.places.keyboard": T(5) }), made = person(two(), board, { "keyboard.builds": T(6), "keyboard.active": T(6), "quarters.places.keyboard": T(5) });
+  P.settledKeyboard(lookAt);
+  const fold = M.lwwFields(copy(lookAt.preferences), copy(made.preferences), lookAt.preferencesAt, made.preferencesAt, [], ["quarters"]);
+  const met = { preferences: fold.values, preferencesAt: fold.ts, depot: { bought } };
+  chk(same(strip(P.settledKeyboard(met)), two().builds) && P.wornFor(met).ids.board === board, "after the two meet, the builds are the ones made, each on the board", JSON.stringify(met.preferences.keyboard || Object.keys(fold)));
+
+  /* what the public page is sent */
+  const pub = PB.publicBuildOf(P.settledKeyboard(p2), new Set(Object.keys(bought)), P.pieceOf);
+  chk(pub && pub.name === "Corner desk" && pub.parts.includes(board) && pub.parts.includes(walnut) && same(PB.cleanPublicBuild(pub, P.pieceOf), pub), "the public build carries its board among its parts", JSON.stringify(pub));
+  const onlyPub = PB.publicBuildOf(P.settledKeyboard(person(null, board)), new Set([board]), P.pieceOf);
+  chk(onlyPub && same(onlyPub.parts, [board]) && PB.publicBuildOf(P.settledKeyboard(person(null, null)), new Set(), P.pieceOf) === null, "someone with a keyboard and no builds shows it, and someone with neither shows none");
+  chk(PB.cleanPublicBuild({ name: "Everyday", settings: {}, parts: [board, other, caps] }, P.pieceOf).parts.join() === `${board},${caps}`, "one board to a build");
 }
 
 /* ---- I. the account service bundles no browser code (after release 327) ----

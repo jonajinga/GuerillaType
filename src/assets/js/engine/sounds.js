@@ -101,7 +101,7 @@ export const SOUND_THEMES = [
     clips: [[0.05, 0.16], [0.35, 0.073], [0.65, 0.16], [0.95, 0.083], [1.25, 0.16], [1.55, 0.16]],
     credit: { by: "bluszcz", site: "OpenGameArt", title: "Mechanical keyboard sound", url: "https://opengameart.org/content/mechanical-keyboard-sound",
       license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", changed: true } },
-  { id: "rec-office", name: "Office keyboard", note: "recorded, a slim Cherry board", kind: "recorded",
+  { id: "rec-office", name: "Office keyboard", note: "recorded, a slim office board", kind: "recorded",
     file: "/assets/sounds/office-1.mp3", gain: 0.55, fallback: "click",
     clips: [[0.05, 0.119], [0.35, 0.16], [0.65, 0.081], [0.95, 0.16], [1.25, 0.16], [1.55, 0.093], [1.85, 0.074], [2.15, 0.093]],
     credit: { by: "unicaegames", site: "OpenGameArt", title: "Keyboard Soundpack #1", url: "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",

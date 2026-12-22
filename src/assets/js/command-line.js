@@ -685,7 +685,11 @@ function tokenScore(e, toks) {
     if (!best) return { score: 0, value: false };
     sum += best;
   }
-  return { score: toks.length ? 60 + sum : 0, value };
+  /* Between two names that hold every word asked for, the one with less
+     besides comes first: "block cursor" is the cursor, then the pace
+     cursor. Under a tenth of a point a word, so it only settles a tie. */
+  const besides = [...e.nameW].filter((w) => !toks.some((t) => w.startsWith(t))).length;
+  return { score: toks.length ? 60 + sum - Math.min(9, besides) * 0.05 : 0, value };
 }
 function phraseScore(e, q, exactOnly = false) {
   let best = 0;

@@ -13,7 +13,7 @@ A drawing passes when all of these hold:
 3. **It is right in both themes.** Not inverted: drawn for each (section 6). Contrast of every part against both grounds is measured.
 4. **It fits.** An item fits every head it can be worn on, in every expression; a slot never fights another slot.
 5. **It is clean.** No stray points, no hairline gaps, no overlaps that alias, whole-pixel alignment of straight edges at the sizes they are shown, the fewest points that hold the curve.
-6. **It is original.** Drawn fresh for the site; no trace of another drawing, logo or stock art. The master mark is redrawn as new paths of its own existing design for this reason (E6), keeping the design exactly.
+6. **It is original.** Drawn fresh for the site; no trace of another drawing, logo or stock art. The master mark is redrawn as new paths of its own existing design for this reason (E6), keeping the design exactly. That design began as a machine-made picture, which was then drawn over (`design/brand/source/first-picture.png`).
 7. **It has character.** A face that looks like someone; an object that looks like it was made, worn and used. This is the owner's eye, not a measure: key pieces come with two or three variants.
 
 ## 2. Construction

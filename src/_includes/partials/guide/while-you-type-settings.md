@@ -4,7 +4,7 @@ These settings change what the screen shows while you type, besides the text: th
 
 ### What shows above the text
 
-The first rows are on the group's page. The rest are under **Advanced** in **Live numbers**, one level down. Every speed here uses your speed unit.
+The first rows are on the group's page. The rest are under **Advanced** in **Live numbers** and in **Around the text**, one level down. Every speed here uses your speed unit.
 
 | Setting | What it does | Choices |
 |---|---|---|
@@ -18,7 +18,7 @@ The first rows are on the group's page. The rest are under **Advanced** in **Liv
 | **[Flash the timer](/settings/while-you-type/#pref-timerFlash)** | Hides the timer during a run and shows it for a moment at each mark: every 15 seconds of a timed test, every 10 words of a word test, and every quarter of any other text. | On or off. Starts off. |
 | **[Readout style](/settings/while-you-type/#pref-liveStyle)** | How the numbers are drawn. Text puts labels beside them, Bar puts each over a short bar (the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent), and Corner puts small numbers at the right end of the line above the text. On a narrow screen with several on, the numbers take two or three lines. | Text; Bar; Corner. Starts at Text. |
 | **[Timer and live numbers color](/settings/while-you-type/#pref-liveColor)** | The color of the numbers, their bars and the timer bar: the theme's accent, the text color, or its faint color. | Accent; Text; Faint. Starts at Accent. |
-| **[Timer and live numbers strength](/settings/while-you-type/#pref-liveFade)** | How strongly they show. Until you choose a strength, they go to half strength while you type, and come back in full when you pause or the run ends. A high contrast mode always shows them in full. At 50% and 25% they are hard to read on some themes. In the Corner style the small numbers use the text color in place of the accent, which can be hard to read that small. | 100%; 75%; 50%; 25% |
+| **[Timer and live numbers strength](/settings/while-you-type/#pref-liveFade)** | How strongly they show. Until you choose a strength, they go to 75% while you type, and come back in full when you pause or the run ends. A high contrast mode always shows them in full. At 50% and 25% they are hard to read on some themes. In the Corner style the small numbers use the text color in place of the accent, which can be hard to read that small. | 100%; 75%; 50%; 25% |
 | **[Update speed and accuracy every](/settings/while-you-type/#pref-reportFrequency)** | How often the speed and accuracy update. Page waits for the end of a run, and so does Line on the tape. The time keeps counting either way. | Word; Line; Page. Starts at Word. |
 | **[Frame rate](/settings/while-you-type/#pref-fpsLimit)** | Draws the live numbers, the timer bar and the pace cursor at most this often, for an old or busy computer. It is kept on this device. | As the screen draws; At most 60 a second; At most 30 a second; At most 15 a second. Starts at As the screen draws. |
 
@@ -35,6 +35,8 @@ The pace cursor is fainter than yours and moves at a speed you pick. It is never
 | **[Race your last try on Repeat](/settings/while-you-type/#pref-paceRepeat)** | When you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. | On or off. Starts off. |
 {%- if site.accounts.enabled %}
 | **[Ghosts on the daily text](/settings/while-you-type/#pref-crowdGhosts)** | On the daily text, the same 50 words for everyone today, up to four thin, faint cursors race with you, with no account needed. Each is a run already sent to today's daily board, near your recent speed on word tests, and none has a name. Each moves as its typist did, and with reduced motion it steps a word at a time. With no such run, or when the board cannot be reached, there is none. | On or off. Starts on. |{% endif %}
+{%- if site.accounts.enabled %}
+| **[Race track](/settings/while-you-type/#pref-raceTrack)** | In a live race, a track above the text shows how far each racer is from the flag. **Lanes** gives each racer a line, with their codename and speed so far; on a small screen, or with more than four racers, it is the strip. **Strip** puts every racer's mark on one line. The cursors in the text stay in every choice. | Lanes; Strip; Off. Starts at Lanes. |{% endif %}
 
 ### The bar and the page
 

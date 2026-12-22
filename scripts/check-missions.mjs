@@ -532,7 +532,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
   /* The words. */
   {
     const words = flat.flatMap((t) => [M.taskText(t), M.taskLong(t)]);
-    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskLong({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskLong({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles" && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer 3 riddles",
+    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskLong({ t: "gameKinds", n: gameIds.length }) === `Play all ${["eight", "nine", "ten"][gameIds.length - 8] || gameIds.length} games` && M.taskLong({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles" && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer 3 riddles",
       "every new task has words, with no dash; a count of games is counted", words.filter((w) => !w || DASH.test(w)).join(" | "));
     chk(flat.filter((t) => t.t !== "days" && t.t !== "dailies" && t.t !== "campaigns").every((t) => M.taskHref(t)), "every task done somewhere links there");
   }
@@ -1176,7 +1176,7 @@ if (B && built) {
         else if (o.t === "kinds") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: ["quote", "lesson", "poem", "book", "idiom"][k] }));
         /* Release 223's kinds. */
         else if (o.t === "game") { bucket.games = (bucket.games || 0) + o.n; bucket.gameMs = (bucket.gameMs || 0) + o.n * 30000; bucket.gameChars = (bucket.gameChars || 0) + o.n * 100; bucket[`g_${o.game}`] = o.n; }
-        else if (o.t === "gameKinds") ["catch", "race", "boss", "storm", "stars", "golf", "skyline", "ciphers"].slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
+        else if (o.t === "gameKinds") Object.keys(M.GAMES).slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
         else if (o.t === "dict") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ dict: "s" }));
         else if (o.t === "code") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ lang: "code-js" }));
         else if (o.t === "weak") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: "adaptive" }));
@@ -1296,6 +1296,9 @@ if (B && built) {
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
     chk(order, "the link sits under the row's bar");
+    /* The fuller card: Missions is the one section such a run adds. */
+    const secs = await p.evaluate(() => [...document.querySelectorAll("#tt-results-details .results__section-title")].filter((e) => e.closest("details").getClientRects().length).map((e) => e.textContent.trim()));
+    chk(secs.join() === "Earned,Missions,Words,Chart,This run", "Missions stands between Earned and Words, and no other section is new", secs.join());
     /* Opening and closing the section is remembered, as the other sections are (release 342). */
     await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; document.getElementById("results-sec-missions").open = true; });
     await p.waitForTimeout(200);
@@ -1482,7 +1485,9 @@ if (B && built) {
 
   chk(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   await browser.close();
-} else if (!B) console.log("\n(no BASE_URL: the browser checks E to G are skipped)");
+}
+const skipped = B && built ? "" : `SKIPPED: the browser checks, E to G, ${B ? "since there is no _site here: build the site first" : "since BASE_URL is not set"}`;
 
-console.log(`\n${fails ? `${fails} FAILED` : "all passed"}`);
+console.log(`\n${fails ? `${fails} FAILED` : skipped ? "all that ran passed" : "all passed"}`);
+if (skipped) console.log(skipped);
 process.exit(fails ? 1 : 0);

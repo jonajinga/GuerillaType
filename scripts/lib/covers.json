@@ -20913,34 +20913,6 @@
     "cell": 6032
    }
   },
-  "h-beam-piper_uller-uprising": {
-   "v": 1,
-   "source": "Standard Ebooks",
-   "work": "Uller Uprising",
-   "edition": "https://standardebooks.org/ebooks/h-beam-piper/uller-uprising",
-   "repository": "https://github.com/standardebooks/h-beam-piper_uller-uprising",
-   "commit": "e95885e4dbfafc14316afd5a131aa1eec3795b2e",
-   "file": "https://github.com/standardebooks/h-beam-piper_uller-uprising/blob/e95885e4dbfafc14316afd5a131aa1eec3795b2e/images/cover.jpg",
-   "original": "1400x2100",
-   "picture": {
-    "title": "Speed",
-    "form": "painting",
-    "year": "1914",
-    "artist": "Jules Schmalzigaug"
-   },
-   "credit": "The cover page is adapted from Speed, a painting completed in 1914 by Jules Schmalzigaug.",
-   "license": "Adapted for the Standard Ebooks cover from Jules Schmalzigaug's painting of 1914. The cover is dedicated to the public domain, and the painting is in the public domain in the United States.",
-   "alt": "Speed, a painting by Jules Schmalzigaug",
-   "avif": "/assets/img/covers/h-beam-piper_uller-uprising-1.avif",
-   "cell": "scripts/lib/cover-cells/h-beam-piper_uller-uprising-1.webp",
-   "width": 1000,
-   "height": 1500,
-   "tone": "dark",
-   "bytes": {
-    "avif": 49878,
-    "cell": 6858
-   }
-  },
   "h-c-bailey_call-mr-fortune": {
    "v": 1,
    "source": "Standard Ebooks",

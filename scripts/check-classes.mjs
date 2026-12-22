@@ -179,7 +179,7 @@ console.log("\n## C. The site");
   chk(acct.indexOf('id="signin-age"') > 0 && acct.indexOf('id="signin-age"') < acct.indexOf('id="signin-google"') && acct.includes("Before you make an account: are you 13 or older?")
     && acct.includes("Yes, I am 13 or older") && acct.includes("I keep only your answer, never your birth date."), "the age question comes before the ways to sign in (S.1 A)");
   /* Release 295: Account's notes are one clause each, and what they dropped is in the i box. */
-  chk(acct.includes('id="post-runs-note">Off: runs are not sent and do not count.</p>') && acct.includes("Without an account, your progress stays in this browser, and a class code still works.") && acct.includes("There is no password, and your name here is a generated codename.")
+  chk(acct.includes('id="post-runs-note">Off: runs are not sent and do not count.</p>') && acct.includes("Without an account, your progress stays in this browser, and a class code still works.") && acct.includes("Free, with no password and a codename made for you.") && acct.includes("Your public page, with your codename and results, starts on; turn it off under You, Your public page.")
     && /entries already on a board stay until you remove them/.test(acct.slice(acct.indexOf('you.help("account-help"'))), "Account's notes are one clause each, and the i box keeps that entries on a board stay");
   const css = read("src/assets/css/partials/pages/profile.css");
   chk(/\.glist__group\.signin-under,\.glist__group\.signin-ways\{display:none\}/.test(css) && /html\[data-age13="yes"\] \.signin-ways\{display:flex\}/.test(css), "and the ways show only after Yes");

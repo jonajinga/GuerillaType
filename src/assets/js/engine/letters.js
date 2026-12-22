@@ -86,6 +86,7 @@
    A record is the person's own and is never sent anywhere but to their
    own devices through sync. */
 
+import { oneOfMix } from "./list-mix.js";
 import { isBlocked } from "./wordfilter.js";
 import { keyCellFor, getLayout } from "./layouts.js";
 import { LAYOUT_LANG, LANG_SCRIPT } from "./layout-langs.js";
@@ -196,7 +197,9 @@ export function trainingLayout(layout) {
    English 1k (fellBack). A language in a script the layout does not
    type gives way to the layout's own language and its 1k list
    (switched): Arabic on the Arabic layout, Russian on Russian. */
-export function trainingList(listId, layout) {
+export function trainingList(asked, layout) {
+  /* A mix (engine/list-mix.js): its first list in a language. */
+  const listId = oneOfMix(asked, letterLanguage);
   const own = letterLanguage(listId);
   const lang = own || "en";
   const list = own ? listId : "en-1k";

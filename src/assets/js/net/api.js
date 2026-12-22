@@ -14,6 +14,7 @@
    sibling of the site's own host, which is what lets a first-party
    SameSite cookie carry the session. Locally it is a `wrangler dev` port. */
 import { noteFlags } from "../social/name-flags.js";
+import { noteWorn } from "../social/worn.js";
 import { noteServerDate } from "../util/clock.js";
 
 function base() {
@@ -88,7 +89,7 @@ export async function apiFetch(path, init = {}) {
   const res = await request(path, init, { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers || {}) });
   if (res.status === 204) return null;
   const body = await res.json();
-  try { noteFlags(body); } catch { /* the answer stands without them */ }
+  try { noteFlags(body); noteWorn(body); } catch { /* the answer stands without them */ }
   return body;
 }
 
@@ -133,6 +134,11 @@ export const putMyPicture = (pic) =>
    social/picture-account.js with the picture, quietly. */
 export const putMyFlag = (flag) =>
   apiFetch("/me/flag", { method: "PUT", quiet: true, body: JSON.stringify({ flag }) });
+/* What the account's picture wears (workers/api/src/social/worn.ts): item
+   ids, or an empty list for nothing or with Show what I wear off. Sent
+   by social/picture-account.js with the picture, quietly. */
+export const putMyWorn = (worn) =>
+  apiFetch("/me/worn", { method: "PUT", quiet: true, body: JSON.stringify({ worn }) });
 /* A profile's facts for the totals from synced profiles (release 61;
    workers/api/src/totals/people.ts), sent and deleted quietly by
    social/profile-facts.js, as the publisher's calls are. */

@@ -1,6 +1,6 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
+Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and nothing on the site costs money. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
 
 ### How coins are earned
 
@@ -14,7 +14,7 @@ Now and then after a good run, a crate on the results card holds some coins, at 
 
 ### How your coins are worked out
 
-Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps. The [Pay book](/guide/the-pay-book/) lists every entry, by day, with your balance after each.{% if site.accounts.enabled %} Signed in, your coins reach your other devices with your profile. Once you have opened [Trades](/guide/trading-post/), the account service keeps your coins and checks each one.{% endif %}
+Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps. The [Pay book](/guide/the-pay-book/) lists every entry, by day, with your balance after each.{% if site.accounts.enabled %} Signed in, your coins reach your other devices with your profile. Soon after your profile first syncs, as [Trades](/guide/trading-post/) tells, the account service keeps your coins and checks each one.{% endif %}
 
 ### Where a coin goes
 
