@@ -1485,7 +1485,9 @@ if (B && built) {
 
   chk(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   await browser.close();
-} else if (!B) console.log("\n(no BASE_URL: the browser checks E to G are skipped)");
+}
+const skipped = B && built ? "" : `SKIPPED: the browser checks, E to G, ${B ? "since there is no _site here: build the site first" : "since BASE_URL is not set"}`;
 
-console.log(`\n${fails ? `${fails} FAILED` : "all passed"}`);
+console.log(`\n${fails ? `${fails} FAILED` : skipped ? "all that ran passed" : "all passed"}`);
+if (skipped) console.log(skipped);
 process.exit(fails ? 1 : 0);
