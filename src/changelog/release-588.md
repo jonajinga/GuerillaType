@@ -1,7 +1,7 @@
 ---
-release: 587
-date: 2026-12-21
-order: 615
+release: 588
+date: 2026-12-22
+order: 616
 title: "Your room, put away for a while"
 labels: [profiles]
 ---

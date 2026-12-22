@@ -1826,8 +1826,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-21T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-583' AND title = 'Watch your duels again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Your room, put away for a while', 'Your room is put away for a while as I rework it. Everything you own for it, pets included, stays yours and comes back with it. The Shop and your items show your picture''s gear and keyboards. Keyboards still skin the keyboard under your typing text and show on your profile, and they have their own row under Gear on the You menu. Your public page shows your trophies as a plain row, so nothing you earned is lost.', 'live', '["profiles"]', NULL, NULL, 'release-587', 0, NULL, NULL, '2026-12-21T12:00:00.000Z', '2026-12-21T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-587' AND title = 'Your room, put away for a while');
+  SELECT 'ideas', 'Your room, put away for a while', 'Your room is put away for a while as I rework it. Everything you own for it, pets included, stays yours and comes back with it. The Shop and your items show your picture''s gear and keyboards. Keyboards still skin the keyboard under your typing text and show on your profile, and they have their own row under Gear on the You menu. Your public page shows your trophies as a plain row, so nothing you earned is lost.', 'live', '["profiles"]', NULL, NULL, 'release-588', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-588' AND title = 'Your room, put away for a while');
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-21T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-587' AND title = 'Your room, put away for a while' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-588' AND title = 'Your room, put away for a while' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
