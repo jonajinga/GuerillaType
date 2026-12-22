@@ -53,7 +53,7 @@ import { paceWeight } from "./pace.js";
 import { replayChain } from "../puzzles/chain.js";
 import { replayLadder, ladderOfDay, ladderScore, LADDER_TOP } from "../puzzles/ladder.js";
 import { replayCiphers, seeded } from "./ciphers-rules.js";
-import { replayGolf, course, HOLES } from "./golf-rules.js";
+import { replayGolf, course, HOLES, dailyCourse, dailyScore } from "./golf-rules.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
 import { timingFlags } from "../engine/verify.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -169,6 +169,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
   } else if (spec.check === "replay" && spec.game === "golf") {
     let holes;
     if (spec.mode === "short") holes = course(pools.golfShort || [], seeded(seed >>> 0));
+    else if (spec.mode === "daily") holes = dailyCourse(pools.golfShort || [], day);
     else {
       const ok = Array.isArray(texts) && texts.length === HOLES && new Set(texts).size === HOLES && texts.every((t) => golfOk(t, ...GOLF_LONG));
       if (!ok) { flags.push("bad_holes"); return out(0, 0, 0, ms); }
@@ -178,7 +179,9 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     flags.push(...rep.flags);
     rights = rep.rights; wrongs = rep.wrongs;
     if (c.score !== rep.points) flags.push("mismatch");
-    score = rep.points;
+    /* The daily course counts whole, by its strokes over par. */
+    if (spec.par && rep.holes !== HOLES) flags.push("not_finished");
+    score = spec.par ? dailyScore(rep.over) : rep.points;
   } else if (spec.check === "chain") {
     const rep = replayChain({ seed, events: events.map(([t, k]) => [t, k]), words: pools.chainWords || new Set() });
     flags.push(...rep.flags);

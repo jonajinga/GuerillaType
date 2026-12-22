@@ -21,6 +21,7 @@
    One preference, because the whole list is one choice (the set you
    keep), and sync merges preferences last-writer-wins per field. */
 
+import { mixName } from "../word-mixes.js";
 import { htmlEscape } from "../util/dom.js";
 import { localDayIso, fmtDuration } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
@@ -47,6 +48,8 @@ export const PRESETS_MAX = 8;
 /* `tag` (M9): one of the fixed result tags (engine/social.js), put on a
    run from its results card. A saved preset made before tags existed
    has no `tag` and reads as "any". */
+/* A run's word list by its id, as ever; a mix by its lists. */
+const listWords = (id) => mixName(id, { whole: true }) || id;
 const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false, tag: "" };
 
 const COLUMNS = [
@@ -393,7 +396,7 @@ export function mountHistory(root, sessions, opts = {}) {
   root.innerHTML = `
     <form class="history__filters" data-history-filters aria-label="Filter history">
       <label class="history__field"><span>Mode</span><select name="mode" data-filter="mode"><option value="">all</option>${modes.map((m) => `<option value="${htmlEscape(m)}">${htmlEscape(modeName(m))}</option>`).join("")}</select></label>
-      <label class="history__field"><span>List</span><select name="lang" data-filter="lang"><option value="">all</option>${langs.map((m) => `<option value="${htmlEscape(m)}">${htmlEscape(m)}</option>`).join("")}</select></label>
+      <label class="history__field"><span>List</span><select name="lang" data-filter="lang"><option value="">all</option>${langs.map((m) => `<option value="${htmlEscape(m)}">${htmlEscape(listWords(m))}</option>`).join("")}</select></label>
       <label class="history__field"><span>Length</span><select name="len" data-filter="len"><option value="">any</option>${lens.map((l) => `<option value="${htmlEscape(l)}">${htmlEscape(lenLabel(l))}</option>`).join("")}</select></label>
       <label class="history__field"><span>From</span><input type="date" name="from" data-filter="from"></label>
       <label class="history__field"><span>To</span><input type="date" name="to" data-filter="to"></label>
@@ -520,7 +523,7 @@ export function mountHistory(root, sessions, opts = {}) {
     return `<tr data-history-id="${htmlEscape(r.id)}" data-session-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
       <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
-      <td>${htmlEscape(r.lang)}</td>
+      <td>${htmlEscape(listWords(r.lang))}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${speedValue(runWpm(r, unit), unit)}${r.suspect ? ` <span title="flagged: over ${ruleText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
       <td class="r">${speedValue(runRaw(r, unit), unit)}</td>

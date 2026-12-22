@@ -75,10 +75,6 @@ The Modifiers page holds a switch for each modifier. A few modifiers take a choi
 | Setting | What it does | Told in |
 |---|---|---|
 | **[Letter held back](/settings/typing-test/#pref-modLetter)** | The letter whose words are left out. | [Word modifiers](/guide/word-modifiers/) |
-| **[Mixed languages, list 1](/settings/typing-test/#pref-modList1)** | The first word list of Mixed languages. | [Word modifiers](/guide/word-modifiers/) |
-| **[Mixed languages, list 2](/settings/typing-test/#pref-modList2)** | The second word list of Mixed languages. | [Word modifiers](/guide/word-modifiers/) |
-| **[Mixed languages, list 3](/settings/typing-test/#pref-modList3)** | The third word list of Mixed languages. | [Word modifiers](/guide/word-modifiers/) |
-| **[Mixed languages, list 4](/settings/typing-test/#pref-modList4)** | The fourth word list of Mixed languages. | [Word modifiers](/guide/word-modifiers/) |
 | **[Words shown ahead](/settings/typing-test/#pref-modAhead)** | How many words show ahead of the one you are on. | [View modifiers](/guide/view-modifiers/) |
 | **[Read ahead hides](/settings/typing-test/#pref-modReadAhead)** | How much Read ahead hides. | [View modifiers](/guide/view-modifiers/) |
 | **[Layout cycling, layout 1](/settings/typing-test/#pref-modLayout1)** | The first layout of Layout cycling. | [Layout modifiers](/guide/layout-modifiers/) |

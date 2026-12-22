@@ -17,7 +17,7 @@
      5. drop what the word filter blocks (engine/wordfilter.js, and the
         language's own set in wordfilter-langs.js) and what hold/ holds;
      6. keep the first of any two that differ only by case;
-     7. order by the theme's fixed order, or by sitelinks, most first;
+     7. even the capitals of words (evenCase), and order by the theme's fixed order, or by sitelinks, most first;
      8. keep at most `max`; write the list only if it is long enough
         (MIN, or for a closed set all of it in English and CLOSED_SHARE of
         it elsewhere).
@@ -36,7 +36,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
-import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
+import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, DEEP, TOP, LANGS, LANG_NAMES, MIN, CLOSED_MIN, CLOSED_SHARE, WIKIDATA_CODE } from "./themes.mjs";
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
@@ -56,6 +56,34 @@ export function loadSnapshot(slug) {
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
   .map((f) => JSON.parse(readFileSync(join(HERE, "hold", f), "utf8"))));
 
+/* A theme's Wikidata items with ITIS's common names joined to them, by the
+   species' scientific name: an ITIS name fills an item that has none of
+   its own in a language, and a species Wikidata's query did not return
+   follows the rest, in the order of its scientific name. */
+const joined = new Map();
+export function withItis(theme, snap) {
+  if (!theme.itis) return snap;
+  if (joined.has(theme.slug)) return joined.get(theme.slug);
+  const itis = loadSnapshot(`itis-${theme.slug}`);
+  if (itis.sha256 !== itemsHash(itis.items)) throw new Error(`itis-${theme.slug}: the snapshot's items do not match its sha256`);
+  const byTaxon = new Map(itis.items.map((i) => [i.taxon.toLowerCase(), i]));
+  const used = new Set();
+  const items = snap.items.map((it) => {
+    const more = it.taxon && byTaxon.get(it.taxon.toLowerCase());
+    if (!more) return it;
+    used.add(more.id);
+    const labels = { ...it.labels };
+    for (const [l, name] of Object.entries(more.labels)) if (!labels[l] || labels[l].toLowerCase() === it.taxon.toLowerCase()) labels[l] = name;
+    return { ...it, labels };
+  });
+  const rest = itis.items.filter((i) => !used.has(i.id)).sort((a, b) => (a.taxon < b.taxon ? -1 : 1)).map((i) => ({ ...i, sitelinks: 0 }));
+  const all = { ...snap, items: [...items, ...rest], itis };
+  joined.set(theme.slug, all);
+  return all;
+}
+const orderKey = (id) => (id.startsWith("ITIS") ? Infinity : Number(id.slice(1)));
+const byKnown = (a, b) => b.sitelinks - a.sitelinks || (orderKey(a.id) === orderKey(b.id) ? 0 : orderKey(a.id) - orderKey(b.id));
+
 /* Its file, from the repository's root. */
 export const snapshotPath = (slug) => `scripts/wordlists/snapshots/${slug}.json${existsSync(join(HERE, "snapshots", `${slug}.json`)) ? "" : ".gz"}`;
 
@@ -73,6 +101,11 @@ export function clean(label, lang, item, theme) {
      spelling and stay (plans/word-lists.md, section 5.6). */
   if (SCRIPT_OF[lang] === "Arab") s = s.replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
   if (theme.strip && theme.strip[lang]) s = s.replace(new RegExp(theme.strip[lang], "iu"), "");
+  /* The theme's own rule for what belongs in it, by the English name. */
+  const inEnglish = item.labels.en || item.labels.mul || "";
+  if (inEnglish && ((theme.keep && !theme.keep.test(inEnglish)) || [theme.drop].flat().some((d) => d && d.test(inEnglish)))) return { why: "not of the theme" };
+  /* An acronym alone ("MORB") is a code to a reader, not a name. */
+  if (theme.terms && /^[\p{Lu}-]{2,}$/u.test(s)) return { why: "an acronym alone" };
   const marks = theme.marks || "";
   const bare = [...s].filter((ch) => !marks.includes(ch)).join("");
   if (/\p{N}/u.test(s)) return { why: "a digit" };
@@ -95,15 +128,187 @@ export function clean(label, lang, item, theme) {
   return { word: s };
 }
 
+/* Wikidata begins one label with a capital and the next without, for no
+   reason of the language's ("Tulang" beside "tulang belakang"). Where a
+   theme's names are words (terms, common names), a first word loses its
+   capital when the same list also writes that word small, so a name keeps
+   its own ("Alzheimer"). German nouns keep theirs. English common names
+   come both ways too ("osprey", "Golden Eagle"), so there each word goes
+   small when English 50k, which holds no names, has it ("golden eagle",
+   "Egyptian vulture"), but for the few words that are also a place. */
+const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "mandarin", "guinea", "reunion", "ascension", "christmas", "easter", "canary", "solomon", "society"]);
+/* British spellings to American ones: VarCon's words, as the site's own
+   British spelling setting has them, and the medical roots. */
+const VARCON = new Map(Object.entries(JSON.parse(readFileSync(join(ROOT, "src/data/spelling/en-gb.json"), "utf8")).words).map(([us, gb]) => [gb, us]));
+const ROOTS = [[/oedem/, "edem"], [/oesoph/, "esoph"], [/oestr/, "estr"], [/haem/, "hem"], [/aemi/, "emi"], [/anaesth/, "anesth"], [/paed(?!er)/, "ped"], [/gynaec/, "gynec"], [/leucoc/, "leukoc"], [/leukaem/, "leukem"], [/rrhoea/, "rrhea"], [/tumour/, "tumor"], [/goitre/, "goiter"], [/colour/, "color"], [/labour/, "labor"], [/caec/, "cec"], [/faec/, "fec"], [/foet/, "fet"], [/manoeuvr/, "maneuver"], [/maneuvere$/, "maneuver"], [/sulph/, "sulf"], [/^aluminium$/, "aluminum"], [/algaemia/, "algemia"], [/^grey(ing)?$/, "gray$1"], [/humour$/, "humor"], [/orrhoe/, "orrhe"], [/smoulder/, "smolder"], [/behaviour/, "behavior"], [/^moustache$/, "mustache"], [/^hypocalcemia$/, "hypocalcemia"]];
+const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of ROOTS) w = w.replace(a, b); return w; };
+/* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
+const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
+const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
+/* The first half of a two-word place: "New Zealand", "Central American". */
+const HALVES = new Set(["new", "central", "north", "south", "east", "west", "papua", "san", "santa", "saint", "costa", "puerto", "la", "el", "los", "sierra", "rio", "great", "lord", "sri"]);
+const ALSO_SMALL = new Set(["grey", "western", "owlet", "caracara", "imperial", "cinereous", "lappet", "turkey", "merlin", "gyrfalcon", "secretarybird", "bateleur"]);
+/* Terms of medicine that are no one's name, found with a false capital
+   when the lists were read (release 615), and whole entries written in
+   title case. English only; they win over the rules below. */
+const SMALL_TERMS = new Set(`
+  acrodynia acrogeria adducted adenoma agalactia agger akinete alacrima amazia amiodarone amphistomiasis
+  amyoplasia anetoderma angiomatoid angor anisomastia annulate anosodiaphoria anotia aortoiliac apolipoprotein
+  arrhinia auxospore azygos bili bionator bipennate blepharo-cheilo-odontic bowenoid bronchoscopic bruit
+  camptocormia captopril caput cardiogeriatrics catlin chandelier chloroquine chyloderma claustrum comedone
+  coracoid cordis cranio-corpography craniotabes cribriforme cryoextraction cryomassage denticulate diploë
+  drawer dystelephalangy ebullism endoscopically epignathus epipterygoid excimer falciform fascia fimbria
+  flurona fundiform ghost gigantiform glabella goblet gonion guidepost helicotrema hemihypertrophy
+  hemoglobinopathy hemolacria heterophile hindgut histoid hydrodissection hyperchlorhydria hyperlocomotion
+  hypopyon ideophrenia ignipuncture iliopsoas indeterminate infraglenoid infrahyoid interspinales
+  intertransversarii intertransverse intrapulmonary jackstone keratoglobus kuru labile laminaria latrodectism
+  leishmanin leptoid leukedema levocardia lift livedoid lomilomi lymphatic macrocephaly-capillary
+  menometrorrhagia mesomark metacarpalia microcoria microfracture microneedles microspherophakia milium
+  morcellator myodisc myrtiformis necropsy neuromusculoskeletal nonstress obex odonto-onycho-dermal
+  onychoatrophy opisthion opisthocranion opsismodysplasia oscillopsia ossa overdenture pachygyria pagetoid
+  palilalia paradidymis paraganglion peau phlegmasia phocomelia photophthalmia pilon pisohamate platybasia
+  pole polydendrocytes polymenorrhagia polymetatarsia porta portopulmonary poxviridae precapillary predentary
+  princeps probang pseudo-goiter pseudopelade pseudosubarachnoid quadriga retiform rhinovirus risus salicylate
+  sardonicus secretin secretin-cholecystokinin serrefine sessile sestamibi sinus slump spica
+  spondyloenchondrodysplasia sternopericardiac strabismus subserosa syngnathia taenia taktil taurodontism
+  tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
+  wristbrace zygoma`.split(/\s+/).filter(Boolean));
+const AS_WRITTEN = {
+  "Kienbock's disease": "Kienböck's disease",
+  "peptidyl-asp metalloendopeptidase": "peptidyl-Asp metalloendopeptidase",
+  "Von Willebrand factor": "von Willebrand factor",
+  "Birt-Hogg-Dube syndrome": "Birt-Hogg-Dubé syndrome",
+  "Emergency Bandage": "emergency bandage",
+  "Surgical Stapler": "surgical stapler",
+  "Middle Ear Implant": "middle ear implant",
+  "Zygoma Implant": "zygoma implant",
+  "Digital Hearing Aid": "digital hearing aid",
+  "Throat Cancer": "throat cancer",
+  "Pratt Test": "Pratt test",
+  "Holly Leaf sign": "holly leaf sign",
+  "Sinus Lift": "sinus lift",
+  "Maylard Incision": "Maylard incision",
+  "Modified Gibson Incision": "modified Gibson incision",
+  "Parallel Walk Test": "parallel walk test",
+  "Esalen Massage": "Esalen massage",
+  "Harvard Step Test": "Harvard step test",
+  "Facial Autologous Muscular Injection": "facial autologous muscular injection",
+  "Bronchoscopic Lung Volume Reduction": "bronchoscopic lung volume reduction",
+  "Surround Optical Fiber Immunoassay": "surround optical fiber immunoassay",
+  "Emergency Preservation and Resuscitation": "emergency preservation and resuscitation",
+  "Heidelberg Retinal Tomography": "Heidelberg retinal tomography",
+  "Brunner Syndrome": "Brunner syndrome",
+  "Handigodu Syndrome": "Handigodu syndrome",
+  "Upshaw Schulman Syndrome": "Upshaw-Schulman syndrome",
+  "Bainbridge Ropers Syndrome": "Bainbridge-Ropers syndrome",
+  "Highlander Syndrome": "Highlander syndrome",
+  "Warfarin Embryopathy": "warfarin embryopathy",
+  "Lymphatic Malformation": "lymphatic malformation",
+  "Green Tobacco Sickness": "green tobacco sickness",
+  "Meningococcal Group B disease": "meningococcal group B disease",
+  "Musicians' Medicine": "musicians' medicine",
+  "Neuromusculoskeletal Medicine": "neuromusculoskeletal medicine",
+  "Migraine Disability Assessment Test": "migraine disability assessment test",
+  "Taylor Spatial Frame": "Taylor spatial frame",
+  "Goldmann Applanation Tonometer": "Goldmann applanation tonometer",
+  "Quad Helix": "quad helix",
+  "Patient Specific Talus Spacer": "patient-specific talus spacer",
+  "Morgan Lens": "Morgan lens",
+  "Fakir's Crutch": "fakir's crutch",
+  "Cribriforme Fascia": "cribriform fascia",
+  "Debakey forceps": "DeBakey forceps",
+  "Japanese Meridian Therapy": "Japanese meridian therapy"
+};
+const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50k.json"), "utf8")).words);
+/* The names in medicine's terms, small letters: a word the English lists
+   write with a capital once they are even ("Gilbert's syndrome"), or one
+   that follows "of" in a language that puts the name last ("síndrome de
+   Harboyan"). In every other language but German a term begins small
+   unless it begins with one of them. Wikidata begins most labels with a
+   capital in Spanish, Turkish or Russian, which none of them does. */
+let termNames = null;
+function namesInTerms() {
+  if (termNames) return termNames;
+  termNames = new Set();
+  for (const t of THEMES.filter((x) => x.terms)) {
+    const snap = loadSnapshot(t.slug);
+    for (const { word } of entries({ ...t, max: Infinity }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
+    for (const i of snap.items) for (const l of ["es", "fr", "it", "pt"]) for (const m of (i.labels[l] || "").matchAll(/ (?:de|di|du|da|do|von|van) (\p{Lu}\p{Ll}+)/gu)) termNames.add(m[1].toLowerCase());
+  }
+  /* Common words that some label writes large after "of". */
+  for (const w of "anemia edema test sulcus nevo doença syndrome post pre corpo costa disease arhinia celosomia blok kapur tissue la human hantavirus couvade resistência mesocardia camera pompe malate fruttosio ferro glucosio".split(" ")) termNames.delete(w);
+  return termNames;
+}
+/* German writes its nouns large and an adjective small, unless it is made
+   from a person's or a place's name ("Henlesche Schleife"). A first word
+   with an adjective's ending before a noun is one; these are not. */
+const DE_KEEP = new Set("aldolase carboxypeptidase computer culture dyschondrosteose exekutive foster germacren glutathiontransferase muskeldystrophie phospholipase platter proteinkinase reverse ribonukleasen sandifer stibophen tyrosinkinase upper achondrogenesie afrikanische amerikanische australische brasilianische boettcherische deutsche europäische japanische norwegische omsker pacchionische siamesische spanisches spanische südamerikanischen südamerikanische venezolanische".split(" "));
+const DE_NAMED = /[^i]sche[rsn]?$/;
+function germanFirst(word) {
+  const [first, next, ...rest] = word.split(" ");
+  const adjectives = /^\p{Ll}[\p{Ll}-]+(?:e|er|es|en)$/u.test(next || "") && rest.some((w) => /^\p{Lu}/u.test(w));
+  if (!next || !(adjectives || /^\p{Lu}/u.test(next)) || !/^\p{Lu}[\p{Ll}-]+(?:e|er|es|en)$/u.test(first)) return word;
+  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first)) return word;
+  return first[0].toLowerCase() + word.slice(1);
+}
+const beginsSmall = (word, lang) => {
+  const [first] = word.split(" "), parts = first.split("-");
+  if (!/^\p{Lu}\p{Ll}/u.test(first) || /\p{Lu}.*\p{Lu}/u.test(parts[0]) || parts.some((w) => /^\p{Lu}\p{Ll}+/u.test(w) && !/\p{Lu}$/u.test(w) && namesInTerms().has(w.toLowerCase().replace(/'\p{L}*$/u, "")))) return word;
+  return first[0].toLocaleLowerCase(lang) + word.slice(1);
+};
+export function evenCase(out, theme, lang) {
+  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word) }));
+  if (!(theme.terms || theme.common) || lang === "de") return out;
+  const small = new Set();
+  for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
+  /* English terms: American spelling, a word small unless it is a name,
+     and a letter after a name ("penicillin G") in capitals. */
+  if (lang === "en" && theme.terms) {
+    const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
+    const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
+    const settled = (whole, w = whole.replace(/^Von (?=\p{Lu})/u, "von ")) => AS_WRITTEN[w] || w.split(" ").map((x) => (SMALL_TERMS.has(x.toLowerCase()) ? x.toLowerCase() : x)).join(" ");
+    return out.map((e) => {
+      const src = e.word.split(/([ -])/);
+      /* A capital before another name is a name's ("Grey Turner's sign"),
+         and so is one before the word a discoverer's name goes with
+         ("Cushing reflex"), unless its ending says otherwise. */
+      const named = /^\p{Lu}\p{Ll}/u.test(src[2] || "") || (EPONYM.test(src[2] || "") && !small.has(src[0].toLowerCase()) && !TERM.test(src[0].toLowerCase()));
+      const parts = src.map((w, i) => (i === 0 && named && /^\p{Lu}/u.test(w) ? w : word(w)));
+      if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
+      for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();
+      if (parts.length > 2 && /^[a-z]$/.test(parts.at(-1)) && parts.at(-2) === " ") parts[parts.length - 1] = parts.at(-1).toUpperCase();
+      return { ...e, word: settled(parts.join("")) };
+    });
+  }
+  if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang) }));
+  if (lang === "en" && theme.common) {
+    const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || ALSO_SMALL.has(low) || small.has(low)) ? low : w; };
+    return out.map((e) => {
+      const parts = e.word.split(/([ -])/), done = parts.map(easy);
+      for (let i = 0; i < parts.length; i++) if (done[i] !== parts[i] && HALVES.has(done[i]) && parts[i + 1] === " " && done[i + 2] === parts[i + 2]) done[i] = parts[i];
+      return { ...e, word: done.join("") };
+    });
+  }
+  return out.map((e) => {
+    const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
+    if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
+    const rest = e.word.slice(first.length);
+    if (lang === "en" && /\p{Lu}/u.test(rest)) return e;
+    return { ...e, word: low + rest };
+  });
+}
+
 /* The ordered, deduplicated entries of one theme in one language, and
    what was dropped and why. */
 export function entries(theme, snap, lang) {
   const wd = WIKIDATA_CODE[lang] || lang;
   const items = [...snap.items].sort(theme.order === "fixed"
     ? (a, b) => a.n - b.n
-    : (a, b) => b.sitelinks - a.sitelinks || Number(a.id.slice(1)) - Number(b.id.slice(1)));
+    : byKnown);
   const seen = new Set(), out = [], dropped = {};
+  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => loadSnapshot(slug).items.map((i) => i.id)));
   for (const it of items) {
+    if (elsewhere.has(it.id)) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
     const r = clean(labelOf(it, wd), lang, it, theme);
     if (r.why) { dropped[r.why] = (dropped[r.why] || 0) + 1; continue; }
     const key = r.word.toLocaleLowerCase(lang);
@@ -111,8 +316,11 @@ export function entries(theme, snap, lang) {
     seen.add(key);
     out.push({ word: r.word, id: it.id });
   }
-  const kept = out.slice(0, theme.max);
-  if (out.length > kept.length) dropped["past the maximum"] = out.length - kept.length;
+  /* Two spellings of one word are one entry once they are made even. */
+  const once = new Set();
+  const even = evenCase(out, theme, lang).filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  const kept = even.slice(0, theme.max);
+  if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;
   return { kept, dropped };
 }
 
@@ -120,7 +328,7 @@ export function entries(theme, snap, lang) {
    first. A held item is held here too, unless the hold names a language. */
 export function scientificNames(theme, snap) {
   const held = new Set((HOLD[theme.slug] || []).filter((h) => !h.lang || h.lang === SCIENTIFIC.code).map((h) => h.id));
-  const items = [...snap.items].sort((a, b) => b.sitelinks - a.sitelinks || Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  const items = [...snap.items].sort(byKnown);
   const out = [], seen = new Set();
   for (const it of items) {
     const n = (it.taxon || "").normalize("NFC").trim();
@@ -156,8 +364,9 @@ export function floorOf(theme, lang) {
 export function build() {
   const files = {}, catalog = [], report = { themes: {} };
   for (const t of THEMES) {
-    const snap = loadSnapshot(t.slug);
-    if (snap.sha256 !== itemsHash(snap.items)) throw new Error(`${t.slug}: the snapshot's items do not match its sha256`);
+    const own = loadSnapshot(t.slug);
+    if (own.sha256 !== itemsHash(own.items)) throw new Error(`${t.slug}: the snapshot's items do not match its sha256`);
+    const snap = withItis(t, own);
     const r = { retrieved: snap.retrieved, items: snap.items.length, lists: {}, coverage: {} };
     const base = entries(t, snap, "en").kept;
     const byItem = new Map(snap.items.map((x) => [x.id, x]));
@@ -173,7 +382,7 @@ export function build() {
         id, theme: t.slug, family: t.family, lang, name: lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`,
         short: lang === "en" ? t.short : `${t.short} (${lang})`, about: t.about, count: words.length,
         closed: t.closed || null, order: t.order === "fixed" ? "fixed" : "sitelinks",
-        retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256,
+        retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256, ...(snap.itis ? { also: { type: "itis", retrieved: snap.itis.retrieved, released: snap.itis.released, snapshot: snapshotPath(`itis-${t.slug}`), sha256: snap.itis.sha256 } } : {}),
         facts: t.facts ? { has: factFor(t, snap, lang, kept), not: t.facts.not } : null,
       });
     }
@@ -186,7 +395,7 @@ export function build() {
         catalog.push({
           id, theme: t.slug, family: t.family, lang: SCIENTIFIC.code, name: `${t.name}, ${SCIENTIFIC.name.toLowerCase()}`,
           short: `${t.short} (Latin)`, about: t.about, count: words.length, closed: null, order: "sitelinks",
-          retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256, facts: null,
+          retrieved: snap.retrieved, snapshot: snapshotPath(t.slug), snapshotSha256: snap.sha256, ...(snap.itis ? { also: { type: "itis", retrieved: snap.itis.retrieved, released: snap.itis.released, snapshot: snapshotPath(`itis-${t.slug}`), sha256: snap.itis.sha256 } } : {}), facts: null,
         });
       }
     }
@@ -226,18 +435,20 @@ export function build() {
   for (const c of catalog) {
     if (c.id === SYMBOLS.id) { bySlug.set(c.id, { name: c.name, short: c.short, family: c.family, langs: [] }); continue; }
     const t = THEMES.find((x) => x.slug === c.theme);
-    const e = bySlug.get(c.theme) || { name: t.name, short: t.short, family: t.family, langs: [] };
+    const e = bySlug.get(c.theme) || { name: t.name, short: t.short, family: t.family, langs: [], deep: [] };
     e.langs.push(c.lang);
+    if (c.count > DEEP) e.deep.push(c.lang);
     bySlug.set(c.theme, e);
   }
   const table = (f) => [...bySlug].map(([slug, e]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(f(e))},`).join("\n");
-  files["src/assets/js/engine/theme-names.js"] = "/* Written by scripts/wordlists/build-themes.mjs. Do not edit by hand.\n   Each themed word list: its name, its family and the languages it comes\n   in (engine/themed-lists.js). */\n"
+  files["src/assets/js/engine/theme-names.js"] = "/* Written by scripts/wordlists/build-themes.mjs. Do not edit by hand.\n   Each themed word list: its name, its family and the languages it comes\n   in, then the languages whose list is deep enough to be offered by its\n   best known too (engine/themed-lists.js). */\n"
+    + `export const TOP = ${TOP};\n`
     + `export const FAMILIES = ${JSON.stringify(FAMILIES)};\n`
     + `export const LIST_LANGS = ${JSON.stringify({ ...LANG_NAMES, [SCIENTIFIC.code]: SCIENTIFIC.name })};\n`
-    + `export const THEMES = {\n${table((e) => [e.name, e.family, e.langs.join(" ")])}\n};\n`;
+    + `export const THEMES = {\n${table((e) => [e.name, e.family, e.langs.join(" "), ...(e.deep && e.deep.length ? [e.deep.join(" ")] : [])])}\n};\n`;
   files["lib/og/theme-labels.js"] = "/* Written by scripts/wordlists/build-themes.mjs: the name of each themed\n   word list on a link preview's chip, and the languages it comes in. Do\n   not edit by hand. */\n"
-    + `const SHORT = {\n${table((e) => [e.short, e.langs.join(" ")])}\n};\n`
-    + "export const THEME_LABELS = {};\nfor (const [slug, [short, langs]] of Object.entries(SHORT)) {\n  if (!langs) THEME_LABELS[slug] = short;\n  for (const l of langs ? langs.split(\" \") : []) THEME_LABELS[`${l}-${slug}`] = l === \"en\" ? short : `${short} (${l === \"sci\" ? \"Latin\" : l})`;\n}\n";
+    + `const SHORT = {\n${table((e) => [e.short, e.langs.join(" "), ...(e.deep && e.deep.length ? [e.deep.join(" ")] : [])])}\n};\n`
+    + "export const THEME_LABELS = {};\nfor (const [slug, [short, langs, deep = \"\"]] of Object.entries(SHORT)) {\n  if (!langs) THEME_LABELS[slug] = short;\n  for (const l of langs ? langs.split(\" \") : []) THEME_LABELS[`${l}-${slug}`] = l === \"en\" ? short : `${short} (${l === \"sci\" ? \"Latin\" : l})`;\n  for (const l of deep ? deep.split(\" \") : []) THEME_LABELS[`${l}-${slug}-top`] = THEME_LABELS[`${l}-${slug}`];\n}\n";
   /* The notices name every theme, between two marks. */
   const notices = readFileSync(join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
   if (!/<!-- themes -->/.test(notices)) throw new Error("THIRD-PARTY-NOTICES.md has lost its <!-- themes --> marks");

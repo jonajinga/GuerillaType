@@ -90,6 +90,11 @@ export const submitGameRound = ({ ticket, board, log, claimed, texts }) =>
 export const getGameBoard = (board, { window: win, anonymous } = {}) =>
   apiFetch(`/lb/games/${enc(board)}${win ? `?window=${enc(win)}` : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 
+/* GET /lb/games/golf-daily/camps -> { day, camps: [{ name, color,
+   members: [{ handle, me, over }] }] }: today's course in each of your
+   camps; `over` is null for a member with no card yet. */
+export const getGolfCamps = () => apiFetch("/lb/games/golf-daily/camps", { quiet: true });
+
 /* GET /lb/games/hub -> { now, version, boards: [{ board, period, total,
    leader: { rank, handle, score } | null, me? }] }: every game board at
    once, for the leaderboards hub and the games page. */

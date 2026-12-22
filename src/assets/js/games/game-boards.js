@@ -33,12 +33,20 @@
              as short, the quicker is higher.
 
    `windows` are the board's periods: this week and all time, and for
-   Ciphers' Daily today and all time. `timed` is a mode's length in ms.
+   the daily boards (Ciphers' Daily, Typing Golf's daily course, Word
+   ladder) today and all time. `timed` is a mode's length in ms.
    `perKey` is the most a right key can earn, `bonus` what a round can
    add on top (Boss Battle's win), `max` the most a round can score.
    `unit` is what a score counts when it is not points ("word").
    `over` marks a board whose score is LADDER_TOP less the steps over
    the shortest, shown as steps over (lb/game-post.js scoreText).
+
+   `closed` marks the board of a mode that is no longer played: the
+   service gives no ticket for it, the hub leaves it out, and its own
+   page still shows it.
+
+   `par` marks Typing Golf's daily course, whose score is DAILY_TOP less
+   the strokes over par (golf-rules.js), shown as "Even" or "+2".
 
    Pure: no imports, nothing that touches a page. */
 
@@ -51,6 +59,9 @@ export const GAME_BOARDS = Object.freeze({
   "ciphers-daily": { game: "ciphers", mode: "daily", check: "replay", windows: DAY, daily: true },
   "golf-short": { game: "golf", mode: "short", check: "replay", windows: WEEK },
   "golf-long": { game: "golf", mode: "long", check: "replay", windows: WEEK },
+  /* The daily course: one round a day an account, all nine holes, by
+     strokes over par (golf-rules.js, dailyScore). */
+  "golf-daily": { game: "golf", mode: "daily", check: "replay", windows: DAY, daily: true, par: true },
   "race-easy": { game: "race", mode: "easy", check: "race", windows: WEEK, ghost: 40, speed: true },
   "race-medium": { game: "race", mode: "medium", check: "race", windows: WEEK, ghost: 60, speed: true },
   "race-hard": { game: "race", mode: "hard", check: "race", windows: WEEK, ghost: 80, speed: true },
@@ -60,7 +71,9 @@ export const GAME_BOARDS = Object.freeze({
   "catch-defuse": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45 },
   "stars-classic": { game: "stars", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-sprint": { game: "stars", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 60000 },
-  "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: WEEK, perKey: 31 },
+  /* Closed: Survival gave way to Keep the Fire. No round starts on this
+     board now; the scores on it stay, and can be read, of all time. */
+  "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: ["all"], perKey: 31, closed: true },
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
@@ -88,8 +101,11 @@ export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));
 export const gameBoard = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(GAME_BOARDS, id) ? GAME_BOARDS[id] : null);
 /* The board of a game's mode, or null. */
 export const boardOfMode = (game, mode) => GAME_BOARD_IDS.find((id) => GAME_BOARDS[id].game === game && GAME_BOARDS[id].mode === mode) || null;
-/* The window a board opens on: today for Daily, else this week. */
-export const openWindow = (id) => ((gameBoard(id) || {}).daily ? "day" : "week");
+/* The window a board opens on: today for Daily, of all time for a closed
+   board, else this week. */
+export const openWindow = (id) => { const b = gameBoard(id) || {}; return b.daily ? "day" : b.closed ? "all" : "week"; };
+/* The boards still played. */
+export const OPEN_BOARD_IDS = Object.freeze(GAME_BOARD_IDS.filter((id) => !GAME_BOARDS[id].closed));
 
 /* A ticket lasts three hours: a round's own time leaves out pauses,
    and a long Classic round with a break or two still fits. */
@@ -97,4 +113,4 @@ export const GAME_TICKET_MS = 3 * 60 * 60 * 1000;
 /* A round with fewer right keys than this is not kept (games/shell.js, MIN_KEYS). */
 export const GAME_MIN_KEYS = 10;
 
-export default { GAME_BOARDS, GAME_BOARD_IDS, gameBoard, boardOfMode, openWindow, GAME_TICKET_MS, GAME_MIN_KEYS };
+export default { GAME_BOARDS, GAME_BOARD_IDS, OPEN_BOARD_IDS, gameBoard, boardOfMode, openWindow, GAME_TICKET_MS, GAME_MIN_KEYS };

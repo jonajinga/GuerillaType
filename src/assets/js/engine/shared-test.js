@@ -34,6 +34,7 @@
    script in partials/practice/typing-shell.njk reads a link by the same
    rules before the first paint; change both. */
 
+import { isMix, mixLists } from "./list-mix.js";
 import { cleanAddress, kindOfUrl } from "./pins.js";
 
 export const SHARED_PARAM = "shared";
@@ -52,7 +53,7 @@ const VALID = {
   duration: (v) => /^[1-9]\d{0,4}$/.test(v),
   words: (v) => /^[1-9]\d{0,4}$/.test(v),
   quote: (v) => SHARE_QUOTES.includes(v),
-  lang: (v) => SLUG.test(v),
+  lang: (v) => SLUG.test(v) || isMix(v),
   punctuation: (v) => v === "0" || v === "1",
   numbers: (v) => v === "0" || v === "1",
   mods: (v) => /^[A-Za-z0-9_.-]{1,300}$/.test(v),
@@ -66,7 +67,7 @@ export function namesOwnWords(q) {
   if (!q || typeof q.get !== "function") return false;
   if (q.has("custom") || /^custom:/i.test(q.get("book") || "")) return true;
   if (q.get("mode") === "custom") return true;
-  if (own(q.get("lang"))) return true;
+  if (mixLists(q.get("lang")).some(own)) return true;
   return (q.get("mods") || "").split(/[._]/).some(own);
 }
 
@@ -227,7 +228,7 @@ export function expandSetup(code) {
   if (mode === "time" || mode === "words") {
     if (parts.length < 2 || parts.length > 5 || !LENGTH.test(parts[1])) return null;
     q.set(mode === "time" ? "duration" : "words", parts[1]);
-    if (parts[2] != null && parts[2] !== "") { if (!SLUG.test(parts[2])) return null; q.set("lang", parts[2]); }
+    if (parts[2] != null && parts[2] !== "") { if (!VALID.lang(parts[2])) return null; q.set("lang", parts[2]); }
     const x = EXTRAS[parts[3] == null || parts[3] === "" ? "-" : parts[3]];
     if (!x) return null;
     q.set("punctuation", String(x[0]));
@@ -239,7 +240,7 @@ export function expandSetup(code) {
     if (!mods(parts[2])) return null;
   } else if (mode === "letters") {
     if (parts.length > 2) return null;
-    if (parts[1] != null && parts[1] !== "") { if (!SLUG.test(parts[1])) return null; q.set("lang", parts[1]); }
+    if (parts[1] != null && parts[1] !== "") { if (!VALID.lang(parts[1])) return null; q.set("lang", parts[1]); }
   } else return null;
   q.set(SHARED_PARAM, "1");
   return "/practice/?" + q.toString();

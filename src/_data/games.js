@@ -135,7 +135,6 @@ export default [
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
       { id: "sprint", key: "stars-sprint", label: "Sprint", line: "60 seconds and no lives. Shoot down as many as you can; one that reaches your ship breaks your combo." },
-      { id: "survival", key: "stars-survival", label: "Survival", line: "Three lives, asteroids that speed up faster, and two power-ups to help you last." },
     ],
     aliases: {},
     howto: [
@@ -143,7 +142,6 @@ export default [
       "Each right key fires a shot, and the last letter destroys the asteroid. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of an asteroid and pick another.",
       "A word of seven letters or more is a big asteroid. Destroyed, it usually splits into two smaller ones that each carry part of the word.",
       "Each asteroid scores 10 points a letter, times your combo: 1.5 from 5 in a row, 2 from 10, 3 from 20.",
-      "In Survival, every eighth asteroid destroyed brings a power-up with a dashed outline: <code>shield</code> takes the next hit for you, <code>slow</code> moves the asteroids at half speed for 6 seconds. Letting one pass costs nothing.",
       "Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last. Your missed words from tests come up too.",
     ],
   },
@@ -157,8 +155,9 @@ export default [
     hook: "Nine holes, each a proverb or a quote. Par is its length, and every Backspace is a stroke over.",
     why: "It trains you to type cleanly, since every mistake has to be taken back.",
     modes: [
-      { id: "short", key: "golf-short", label: "Short course", line: "Nine proverbs, from a dictionary of proverbs printed in 1880." },
-      { id: "long", key: "golf-long", label: "Long course", line: "Nine quotes from the site's list, each a line or two." },
+      { id: "short", key: "golf-short", label: "Short", line: "Nine proverbs, from a dictionary of proverbs printed in 1880." },
+      { id: "long", key: "golf-long", label: "Long", line: "Nine quotes from the site's list, each a line or two." },
+      { id: "daily", key: "golf-daily", label: "Daily", line: "Nine proverbs a day, the same for everyone, chosen by the date." },
     ],
     aliases: {},
     howto: [
@@ -167,6 +166,7 @@ export default [
       "A wrong key is typed in red and struck through, and nothing more types until <kbd>Backspace</kbd> takes it out. So each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again another.",
       "A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over, and none for more. Your score is the points of the round, so 27 is a perfect card.",
       "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
+      "The daily course changes at midnight UTC. Only the first round you finish on a device each day counts toward your best; play it again for practice.",
       "Curly quotes and apostrophes type with their plain keys.",
     ],
   },
@@ -196,10 +196,6 @@ export default [
   {
     id: "ciphers",
     title: "Ciphers",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. Ciphers took it from Skyline Guard
-       (plans/guerrilla-theme.md, item 9). */
-    newest: true,
     url: "/practice/ciphers/",
     icon: "key-round",
     rule: "Type the hidden sentence. A letter you find shows everywhere it stands.",
@@ -218,6 +214,64 @@ export default [
       "The key under the sentence lists the pairs found so far. Press <kbd>Enter</kbd> to show the hidden letter at the cursor, for no points, and <kbd>?</kbd> to hear the word at the cursor read aloud.",
       "A wrong key costs 5 points and nothing moves. Each right key scores 10 points, and each letter you decode yourself 25 more. In Classic and Daily a dispatch also scores up to 100 points for speed, 2 fewer for each second it takes.",
       "Daily's dispatch changes at midnight UTC. Only your first round of each day's dispatch on a device counts toward your best; play it again for practice.",
+    ],
+  },
+  {
+    id: "fireworks",
+    title: "Fireworks",
+    url: "/practice/fireworks/",
+    icon: "sparkles",
+    wins: true,
+    rule: "Each clean word launches a rocket. Set them off before the fuse runs out.",
+    goal: "Type the line. Each word with no wrong key launches a rocket.",
+    hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
+    why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
+    modes: [
+      { id: "square", key: "fireworks-square", label: "Town square", pace: true, line: "The square, the streets and the rooftops of a small town." },
+      { id: "harbor", key: "fireworks-harbor", label: "Harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
+      { id: "fair", key: "fireworks-fair", label: "Hill fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+    ],
+    aliases: {},
+    howto: [
+      "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
+      "A word typed with no wrong key launches a rocket on its last letter. The space after it may be typed or skipped.",
+      "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
+      "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
+      "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
+      "The finale is ten seconds in which every right key is a rocket.",
+      "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
+      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good.",
+    ],
+  },
+  {
+    id: "fire",
+    title: "Keep the Fire",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. Keep the Fire took it from Fireworks (plans/games.md). */
+    newest: true,
+    url: "/practice/keep-the-fire/",
+    icon: "flame",
+    words: true,
+    wins: true,
+    rule: "Type a creature's word before it reaches the fire. Last until dawn.",
+    goal: "Scatter the creatures before they reach the fire, and last until dawn.",
+    hook: "Creatures come out of a dark wood from every side. Type a word to scatter one, and keep the fire until dawn.",
+    why: "It trains you to choose the most urgent word, and to go on choosing for minutes at a time.",
+    modes: [
+      { id: "short", key: "fire-short", label: "Short night", pace: true, line: "Five waves, about four minutes. The Elder comes in the last." },
+      { id: "long", key: "fire-long", label: "Long night", pace: true, line: "Eight waves, about six and a half minutes. The Elder comes twice." },
+      { id: "calm", key: "fire-calm", label: "One at a time", line: "No clock. One creature comes, and waits for you. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "The fire has five logs. A creature that reaches it takes one, a boar takes two and the Elder three. With no logs left the fire is out.",
+      "The first letter you type picks the creature whose word starts with it, and the last letter scatters it. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "Moths are quick and carry short words, beetles are steady, and boars are slow. Gnats come in a bunch, each with one letter: type a letter and every gnat that carries it is gone.",
+      "Inside the ring of light a creature slows down. The word <code>flare</code>, in the corner, scatters everything in the light. You have one to start with.",
+      "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
+      "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
+      "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
     ],
   },
 ];

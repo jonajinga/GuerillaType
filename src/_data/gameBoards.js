@@ -6,14 +6,15 @@
    with a board of its own (release quizzes), and Word ladder, whose
    daily ladder has one (release 263).
 
-   [{ id, title, url, icon, boards: [{ board, mode, label, ghost?, daily?, only? }] }]
+   [{ id, title, url, icon, boards: [{ board, mode, label, ghost?, daily?, only?, closed? }] }]
 
+   `closed` marks the board of a mode no longer played.
    `only` marks a board that is its game's one, named by the game alone.
 
    A race's mode is named by its ghost's speed, which the page writes in
    the reader's unit (`ghost`); every other mode by its label. */
 import games from "./games.js";
-import { boardOfMode, gameBoard } from "../assets/js/games/game-boards.js";
+import { boardOfMode, gameBoard, GAME_BOARDS } from "../assets/js/games/game-boards.js";
 
 export default games
   .map((g) => ({
@@ -21,7 +22,10 @@ export default games
     boards: g.modes
       .map((m) => ({ m, board: boardOfMode(g.id, m.id) }))
       .filter((x) => x.board)
-      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.length ? { length: m.length } : {}), ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) })),
+      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.length ? { length: m.length } : {}), ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) }))
+      /* A closed board last: the mode is no longer played, its scores can be read. */
+      .concat(Object.keys(GAME_BOARDS).filter((id) => GAME_BOARDS[id].closed && GAME_BOARDS[id].game === g.id)
+        .map((id) => ({ board: id, mode: GAME_BOARDS[id].mode, label: GAME_BOARDS[id].mode[0].toUpperCase() + GAME_BOARDS[id].mode.slice(1), closed: true }))),
   }))
   .filter((g) => g.boards.length)
   .concat([{ id: "chain", title: "Word chain", url: "/modes/word-chain/", icon: "puzzle", boards: [{ board: "chain", mode: "chain", label: "Longest chain", only: true }] }])
