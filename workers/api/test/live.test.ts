@@ -745,6 +745,17 @@ describe("a duel", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(0);
   });
 
+  it("moves the service clock past a run that did not look typed, and not past any other it refuses", async () => {
+    const { a, b, A, code, board, start, text } = await startDuel();
+    const until = async (p: Person) => (await env.DB.prepare("SELECT until FROM service_clock WHERE user_id = ?").bind(p.u.id).first<{ until: number }>().catch(() => null))?.until ?? 0;
+    const even = runOf(text, board, 6, () => 100);
+    expect((await submit(code, a, even.log)).status).toBe(422);
+    expect((await A.next("err")).code).toBe("not_counted");
+    expect(await until(a)).toBeGreaterThan(0);
+    expect((await submit(code, b, runOf(rankedText(board, start.seed + 1), board, 2).log)).status).toBe(422);
+    expect(await until(b)).toBe(0);
+  });
+
   it("refuses a log that claims a shorter time than the room saw pass (B8)", async () => {
     const { a, b, A, B, code, board, start, text } = await startDuel();
     const fast = runOf(text, board, 4, (r) => 40 + Math.floor(r() * 40));

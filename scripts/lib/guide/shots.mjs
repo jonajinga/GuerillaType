@@ -44,7 +44,6 @@ export const SHOTS = [
   { name: "game-storm", url: "/practice/storm/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-stars", url: "/practice/star-shooter/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-golf", url: "/practice/typing-golf/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
-  { name: "game-skyline", url: "/practice/skyline-guard/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fire", url: "/practice/keep-the-fire/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fireworks", url: "/practice/fireworks/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },

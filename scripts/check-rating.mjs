@@ -138,7 +138,7 @@ console.log("\n## A. The worked numbers");
   ];
   chk(lines[0] === "+14 to your rating, your 12th best run." && lines[1] === "+66 to your rating, your best run."
     && lines[2] === "Your 260th best run. It adds less than a point to your rating."
-    && lines[3] === "Your rating keeps your earlier run of this text, which scored more." && lines[4] === "",
+    && lines[3] === "Your earlier run of this text scored more." && lines[4] === "",
     "the rated run's line: \"+14 to your rating, your 12th best run.\"", lines.join(" | "));
   chk(/ratingRunLine\(res\.rating\)/.test(read("src/assets/js/pages/ranked-run.js")), "the ranked run's card draws the line from the service's answer");
 }

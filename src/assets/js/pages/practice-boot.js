@@ -20,7 +20,7 @@ import { readOnce } from "../engine/text-once.js";
 import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
 import { zenBestLine } from "../engine/zen-bests.js";
 import { reportService, markRunPoints } from "../service-report.js";
-import { percentileExpected } from "../lb/percentile.js";
+import { percentileLikely } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
@@ -29,7 +29,7 @@ import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
 import { isQuizMode, hasLength, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
-import { normalChoices } from "../puzzles/math.js";
+import { normalChoices, choicesLine as mathChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
 import { keyMaps } from "../engine/keys-by.js";
@@ -87,7 +87,7 @@ import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, se
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
-import { slowKeyboardHtml } from "../viz/results-keyboard.js";
+import { slowKeyboardHtml, keyNumbers } from "../viz/results-keyboard.js";
 import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
@@ -136,8 +136,8 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks,
-  achievementById, achievementsCount, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
+  achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
 function loadLate() {
@@ -162,12 +162,12 @@ function loadLate() {
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
       ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
-      ({ mountRunTags, mountQuoteMarks } = marks);
+      ({ mountRunTags, mountQuoteMarks, mountCardFavorite } = marks);
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
       achievementsQuietHtml = ach.quietHtml;
       achievementsCount = (p) => ach.earnedCount(ach.ACHIEVEMENTS, p);
-      ({ wireResultShare, setRunCard } = link);
+      ({ wireResultShare, setRunCard, setRunAlso } = link);
       isOwnTextOf = link.isOwnText;
       ({ textHash } = replay);
       ({ saveRunReplay } = sess);
@@ -217,18 +217,6 @@ function loadWiki() {
   }
   return wikiLoading;
 }
-/* The Assembly's line on the card (see the card below): true once a
-   day, on the first card of the local day on this device. */
-const ASSEMBLY_DAY = "tt:assembly-day";
-function assemblyDue() {
-  try {
-    const today = dayKey();
-    if (localStorage.getItem(ASSEMBLY_DAY) === today) return false;
-    localStorage.setItem(ASSEMBLY_DAY, today);
-    return true;
-  } catch { return false; }
-}
-
 const isWiki = () => isWikiBookSlug(state.bookSlug);
 /* The article in the reader, at the chapter being typed. */
 const wikiReadUrl = (slug) => `/read/?wiki=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}&ch=${state.bookCh || 0}`;
@@ -473,7 +461,7 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml, slowestHtml } from "../util/results-card-view.js";
 /* A challenge's or a drill's verdict on the results card: a badge with
    its mark in a filled circle, the verdict in bold, and under it the
    challenge's name or what was missed (owner, December 12, 2026: "a
@@ -496,10 +484,14 @@ import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
-import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
+import { tipButton } from "../util/tip-button.js";
+import { trendHtml } from "../viz/trend-line.js";
+import { quietLines } from "../util/quiet-lines.js";
+import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
-import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
+import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -727,13 +719,12 @@ if (resultsEl && stage) {
    rather than at the next run. Only a card that has the line (a run
    saved) is touched. */
 window.addEventListener("gt:synced", () => {
-  const lines = resultsEl ? resultsEl.querySelectorAll(".results__today") : [];
-  if (!lines.length) return;
-  const text = typedTodayText();
-  if (!text) return;
-  for (const el of lines) el.textContent = text;
-  if (resultsEl._card && resultsEl._card.measures && resultsEl._card.measures.time) resultsEl._card.measures.time.sub = text;
+  const line = resultsEl && resultsEl.querySelector("#results-today");
+  const text = line ? typedTodayText() : "";
+  if (text) line.textContent = todayWords(text);
 });
+/* Under its own title, Today, the line needs no "today" of its own. */
+const todayWords = (text) => String(text).replace(/ today$/, "");
 wireBreakScreen(resultsEl);
 
 // Guard: if any required element is missing, the practice surface
@@ -3766,7 +3757,7 @@ function lettersCardHtml(out) {
   /* One block, centered like the rest of the card (release 201; the owner's
      approval of 28 November 2026): its title, every letter of the
      alphabet in rows of equal length, and one short line. What the
-     "Each letter" toggle held is a row of More about this run
+     "Each letter" toggle held is a row of Details
      (below), closed with it. */
   const cols = letterColumns(rows.length);
   const keep = out.added || (focus && focus.ch) || "";
@@ -4425,19 +4416,22 @@ function startEngine(target) {
     setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
     setKeyboardTaught(taughtKeys(prefs));
     setKeyboardHidden(prefs.keyboardHidden === true);
-    /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
+    /* The build's board, as colors (release 306; keyboards/skin.js); its form came with the look:
        the kept skin at once, or worked out and put on when its code has
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
     const wear = skinNow(freshProfile);
     setKeyboardSkin(wear);
     if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
-    /* What is alive in the keyboard on the desk, if it is a Unique one (release K8; keyboards/alive.js). */
+    /* What is alive in the board, if it is a Unique one (release K8; keyboards/alive.js). */
     setKeyboardAlive(aliveOf(freshProfile));
-    /* A partner keyboard on the desk (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when the desk holds a keyboard it does not know, and draws the lights, the colors and the sound again when it arrives. */
+    /* A partner keyboard as the board (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when a build names a board it does not know, and draws its form, the lights, the colors and the sound when it arrives. */
     knowDeskPartner(freshProfile).then((known) => {
       if (!known) return;
       const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs;
-      setKeyboardBuild(resolveBuild(pr, undefined, wornFor(again)));
+      const w = wornFor(again), lk = buildLook(pr, keyboardLook(pr), undefined, w), at = drawnLayout(pr, runLayout());
+      /* never in the middle of a run: the keys do not move under a person's hands */
+      if (lk.board !== look.board && !typingRun()) { mountLiveKeyboard(at, lk); rememberKeyboardBox(boxKey(at, lk)); }
+      setKeyboardBuild(resolveBuild(pr, undefined, w));
       skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {});
       setKeyboardAlive(aliveOf(again));
       refreshKeyboardVoice();
@@ -4714,7 +4708,8 @@ function handleFinish(result) {
      service's figure, so the run is heard and shown at one speed. */
   const reader = srReader;
   if (reader && ranked && ranked.holdFinish) ranked.holdFinish((own) => reader.finish(own ? { ...result, _wpmExact: own.wpm, accuracy: own.acc } : result));
-  else if (reader) reader.finish(result);
+  /* Said once the run is recorded, a moment on, so it can say a best. */
+  else if (reader) setTimeout(() => reader.finish(result, { newBest: !!(result._meta && result._meta.newBest) && !result.failed && !result._notSaved }), 0);
   result.lang = state.mode === "letters" ? lettersListId() : typedList();
   result.layout = state.layout;
   if (cycle) result.layout = cycle.first;
@@ -5725,7 +5720,9 @@ async function autoAdvance(result) {
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
   if (why) notes.push(why.slice(0, why.indexOf(".") + 1));
-  if (earned.length) notes.push(`★ ${earned.map((a) => inUnit(a.name, unitNow)).join(", ")}`);
+  /* A count, not the names: a first run earns thirty, and their names
+     covered a third of a phone. */
+  if (earned.length) notes.push(`${earned.length.toLocaleString("en-US")} ${earned.length === 1 ? "achievement" : "achievements"}`);
   if (notes.length) toast(notes.join(" · "));
   resultsEl.hidden = true;
   await boot();
@@ -6477,26 +6474,27 @@ function rememberResultDetails(open) {
   });
 }
 
-/* The sections of More about this run, in order (December 7, 2026; Missions joined them in release 350, after Earned).
-   Each is a <details>; whether it opens when the card is drawn is kept
-   per section in the preference resultSections ({ id: true|false }), except
-   Coaching, which starts closed each time and is not kept, and
-   a section can be hidden for good in Settings, After a run, Results card
-   (cardSections, the ids hidden). */
+/* The sections of Details, in order (December 7, 2026; seven of them
+   since December 22, 2026). Each is a <details>; whether it opens when
+   the card is drawn is kept per section in the preference resultSections
+   ({ id: true|false }), except Coaching, and a section can be hidden for
+   good in Settings, After a run, Results card (cardSections:
+   util/results-layout.js, hiddenParts). */
 /* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
-function sectionOpen(id) {
-  /* Coaching starts closed each time, like the rest, and its open state is
-     not kept (the owner, December 12, 2026; release 430 had it open). */
-  if (id === "coaching") return false;
+/* Under this accuracy a run is one that Coaching was made for. */
+const ROUGH_ACC = 90;
+function sectionOpen(id, r) {
+  /* Coaching is not kept (the owner, December 12, 2026; release 430 had it
+     open): it starts closed, and open after a rough run (December 22). */
+  if (id === "coaching") return !!r && !r.failed && Number(r.accuracy) < ROUGH_ACC;
   const v = resultPrefs().resultSections;
-  if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
-  return false;
+  if (!v || typeof v !== "object") return false;
+  if (typeof v[id] === "boolean") return v[id];
+  /* Missions was a section of its own until it joined Earned. */
+  return id === "earned" && v.missions === true;
 }
-function cardSectionHidden(id) {
-  const v = resultPrefs().cardSections;
-  return Array.isArray(v) && v.includes(id);
-}
+const cardSectionHidden = (id) => hiddenSections(resultPrefs()).includes(id);
 function rememberSection(id, open) {
   if (id === "coaching") return;
   if (sectionOpen(id) === !!open) return;
@@ -6628,8 +6626,7 @@ document.addEventListener("keydown", (e) => {
    accuracy and time beside it; the speed chart under them; and at most
    three actions: the next thing (Next test, or the next page, part
    or quote, on Enter), Repeat, and Practice my mistakes or Practice
-   slow words; then More, a menu that holds Share, Details and Edit
-   this card. A run that failed, was too short or could not be saved
+   slow words; then Details. A run that failed, was too short or could not be saved
    says so in a heading above the numbers; any other run has no words
    there (its heading is for a screen reader). New achievements
    are one line that opens to the ones this run earned. Everything
@@ -6814,6 +6811,10 @@ function countBreak(r) {
   r._breakDue = countRun(((getActive() || profile).preferences) || {}, r.ms);
 }
 
+/* What the four figures count, behind the i at the end of the setup line.
+   Raw is often far above the speed, and nothing on the card said why. */
+const FIGURES_TIP = "Speed counts whole words with no mistake left in them. Raw counts every key. Accuracy is the share of keys right the first time.";
+
 function renderResults(r) {
   /* The blank room the cursor's follow made below a long text goes with the text. */
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
@@ -6847,13 +6848,10 @@ function renderResults(r) {
      them), in capitals by CSS (results-card.css), so a screen reader
      reads words, not letters. */
   /* With it (release 256), what it beat: "2.47 wpm faster than your old
-     best, 68.00 wpm", the gain to the place the leaderboards show and the
-     old best as the card rounds a speed. Its own phrase in the line, with
-     no comma before it (release 275): the line is a flex row with a gap,
-     so a leading comma stood alone after the gap. A test that could set a best and did not says the best and
-     your usual instead, in the same place: "Your best here: 72. Usual:
-     64." (bestUsualLine). */
-  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
+     best, 68.00 wpm". A test that could set a best and did not says how
+     far it was from your usual, in the same place, under the speed
+     (util/results-verdict.js): one line, never two. */
+  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGain(r, meta) : null;
   /* Zen's own bests (release 520; engine/zen-bests.js), in the same
      place, worded for zen: a zen run is practice and sets no personal
      best. "Longest zen run: 42 minutes", each one it set. */
@@ -6862,7 +6860,7 @@ function renderResults(r) {
     ? `<span class="results__pr results__pr--lifetime">${firstResult(meta) ? "Your first result" : "New personal best"}</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
     : zenSet.length
     ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
-    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
+    : (() => { const v = r.failed || r._notSaved ? null : usualVerdict(r, meta); return v ? `<span class="results__usual" id="tt-verdict" data-side="${v.side}">${usualHtml(v)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
@@ -6891,18 +6889,10 @@ function renderResults(r) {
   /* The run's setup in words: "60 seconds · English 1k · punctuation",
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
-  /* Time typed today (release 91), once the run is saved and so
-     counted in it: under the time on the card, in every layout that
-     shows the time (release 346). It reads
-     the profile's day, which with accounts adds up every device in the
-     account (sync/merge.js, daily, a sum), so after a pull it counts
-     the desktop's typing on the phone too. */
-  const todayText = r.failed || r._notSaved ? "" : typedTodayText();
-
+  const cardLine = [cardLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
   /* ── The actions. ─────────────────────────────────────────────────
      `row` is the first screen: the next thing (Enter), Repeat, and a
-     third that depends on the test; More follows them, a menu with
-     Share, Details and Edit this card. `more` is the Details list:
+     third that depends on the test. `more` is the Details list:
      every other action the card has ever offered, so that none is lost.
      A button shows its name, so it has no tooltip (the tips these
      functions are given stay in the code as notes).
@@ -6914,10 +6904,11 @@ function renderResults(r) {
      point of failing it. */
   const wrap = (ico, label, attrs, tip, primary) => actionHtml(ico, label, attrs, primary);
   const moreBtn = (label, attrs) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""}>${label}</${attrs.tag || "a"}>`;
-  /* A row of the card's More menu. */
-  const menuItem = menuItemHtml;
+  /* Nor after a mode of its own (mental math, the number pad, a cipher):
+     its "words" are numbers and answers, not words to practice. */
+  const ownMode = !!(puzzle && puzzle.owns(state.mode));
   const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
-    && !state.customId && state.mode !== "custom" && !state._customLessonId;
+    && !state.customId && state.mode !== "custom" && !state._customLessonId && !ownMode;
   const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
   /* The first action names what comes next in the words of the test
      (the owner's request of 1 November 2026): another quote, idiom,
@@ -7007,7 +6998,7 @@ function renderResults(r) {
     const upNext = lessonStep();
     if (upNext) return upNext;
     if (state.lessonId) {
-      return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
+      return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh(r.lessonPassed ? "New words" : "Try again", "The same lesson again, with new words.");
     }
     if (state.drillId && r._drill && r._drill.done) return { icon: ICONS.next, label: "Next drill", tip: "Move on to the next drill in the list.", attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"`, cleared: true };
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
@@ -7099,7 +7090,7 @@ function renderResults(r) {
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
   const shareBtn = r.failed || r._saveOff ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-main data-share data-share-kind="result" data-share-surface="result"` }, "Share this run: a link, and a picture of it.");
-  /* Share this test (release 45, plans/boards.md): under Share, a link
+  /* Share this test (release 45, plans/boards.md): a link
      to the test as it is set up, not to the run (pages/test-link.js).
      For a test of your own text or word list it is there and says why
      it cannot; for anything a link cannot set up (a lesson, a book, a
@@ -7107,16 +7098,15 @@ function renderResults(r) {
   /* The daily text (release 59) is the same for everyone already: its
      own address is the link, and a test's link would carry other words. */
   const testOffer = state._dailyText || state._hourText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
-  const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
-  /* Suggest to a friend (release 57; on the card beside Share since
-     release 80, H.2): the test as it was set up, in a build with
+  /* In the Share sheet, under More ways to share (share/share.js,
+     setRunAlso); on a card with no Share, among Details' last buttons. */
+  if (testOffer && !shareBtn) more.push(moreBtn("Share this test", { tag: "button", attrs: `id="tt-share-test" type="button"` }));
+  /* Suggest to a friend (release 57), in the Share sheet too: the test as it was set up, in a build with
      accounts, signed in (data-signed-in-only), for a timed or a words
      test of one of the site's own lists (suggestTest). main.js opens
      its sheet (social/suggest.js). */
   let suggestItem = null;
   try { suggestItem = document.querySelector('meta[name="gt-api"]') ? suggestTest() : null; } catch {}
-  const suggestBtn = suggestItem
-    ? menuItem(ICONS.suggest, "Suggest to a friend", "button", `id="tt-suggest" type="button" aria-haspopup="dialog" data-signed-in-only data-suggest data-suggest-item="${htmlEscape(JSON.stringify(suggestItem))}"`) : "";
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
   /* A paged text left part way (Esc, or the time up): Continue goes back
      to the spot, which the run has just saved (handleFinish), not on to
@@ -7202,12 +7192,19 @@ function renderResults(r) {
          the slowest words instead. */
       if (missed.length) {
         row.push(wrap(ICONS.target, "Practice my mistakes", { attrs: `id="tt-practice-missed" type="button"` }, "A short run made of the words you hit a wrong key in."));
-        if (slow.length) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+        /* Practice slow words is beside the slowest words, in Words. With
+           that section hidden it is here. */
+        if (slow.length && cardSectionHidden("words")) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+      } else if (state.mode === "quote" && resultQuoteId()) {
+        /* A quote typed with no mistake: the thing to do is keep it. The
+           slowest words keep their button in Words. */
+        row.push(wrap("", "Add to favorites", { attrs: `id="tt-card-favorite" type="button"` }, "Keep this quote."));
+        if (slow.length && cardSectionHidden("words")) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }));
       } else if (slow.length) {
         row.push(wrap(ICONS.timer, "Practice slow words", { attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
       }
     }
-    if (plain || ranked) {
+    if ((plain || ranked) && state.mode !== "adaptive") {
       more.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
     }
     /* Drills from your own mistakes (release 260; engine/confusions.js):
@@ -7239,7 +7236,8 @@ function renderResults(r) {
      bracket, a relay, a lesson, a drill, a book, a text of your own,
      dictation, endurance, the daily or hourly text, or a short run made
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
-     pressed. */
+     pressed. It shows signed in (data-signed-in-only): signed out, it
+     led to a sheet that said only that a duel needs an account. */
   const plainRun = !r.failed && !r._notSaved
     && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !soloParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest()
@@ -7266,8 +7264,8 @@ function renderResults(r) {
        percent, the same button makes a link to this run at once. */
     const raceMe = raceMeOk(r, meta);
     afterRepeat(raceMe
-      ? wrap(ICONS.swords, "Race me", { attrs: `id="tt-duel" type="button" data-race-me=""` }, "Make a link anyone can race, with this run to beat.")
-      : wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
+      ? wrap(ICONS.swords, "Race me", { attrs: `id="tt-duel" type="button" data-race-me="" data-signed-in-only` }, "Make a link anyone can race, with this run to beat.")
+      : wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog" data-signed-in-only` }, "Challenge a friend, or anyone with a link, to the same length of test."));
   }
   /* A standing duel (release 477, D10): a personal best on a plain words test
      of 10, 25, 50 or 100 words, under every exclusion of the Duel button,
@@ -7279,16 +7277,14 @@ function renderResults(r) {
     standingSent.add(r);
     sendStanding({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) });
   }
-  /* More: Share this test, Suggest to a friend, and Edit this
-     card (which opens the card's layout in Settings, over the card:
-     util/results-layout.js, pages/settings-card.js). Details is More
-     about this run, under the buttons. The menu opens upward, over the
-     chart, so it is in view wherever the card ends. */
-  row.push(moreMenuHtml([shareTestBtn, suggestBtn]));
   more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
   // The feedback path, in every mode: a note to me, or a review.
   more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
   more.push(moreBtn("Leave a review", { attrs: `href="/contact/?about=review"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page."));
+
+  /* The card's own layout, in Settings, over the card
+     (util/results-layout.js, pages/settings-card.js). */
+  more.push(moreBtn("Edit this card", { attrs: `id="tt-card-edit" href="/settings/#results-card"` }));
 
   /* Details rows. Each is a title and its content; a row with nothing
      to show is left out. */
@@ -7312,16 +7308,9 @@ function renderResults(r) {
      it yet, so nothing turns it on. */
   const teasingOn = TEASING_RELEASED && cardPrefs.teasing === true && !(r.failed && r.failed.reason === "short");
   const glarsesOn = cardPrefs.glarses === true;
-  /* The Assembly (the owner, 22 November 2026: "positioned so people
-     actually use it"): one quiet line under the actions, on the first
-     card of the day on this device. The card shows only once a run is
-     over, so never during one. The choice is kept on the run, so the
-     card drawn again for the same run keeps it; with no storage the
-     line is left out, so it can never show more than once a day. */
-  if (r._assembly === undefined) r._assembly = assemblyDue();
   const lettersCard = r._letters ? lettersCardHtml(r._letters) : { block: "", detail: "" };
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
-  /* More about this run, in sections (December 7, 2026; the owner's
+  /* Details, in sections (December 7, 2026; the owner's
      decision): what the run earned, its words, its chart, its keys,
      what to compare it with, and the run itself. A section with no
      rows for this run is left out; each opens and closes on its own,
@@ -7353,22 +7342,26 @@ function renderResults(r) {
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints, since: r._withFirst ? "your first run" : "" } : null,
     honor: Number.isFinite(r._achTotal) && earned.length ? { since: r._withFirst ? "your first run" : "", before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow), ribbons: (() => { try { return runRibbons(earned.map((a) => a.id), getActive()); } catch { return []; } })() } : null,
   }) : "";
-  const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
-          const name = htmlEscape(keyLabel(k.ch));
-          /* Its numbers, in a few words (plans/quiet.md, decision 3);
-             the line under the keys gives the average of them all. */
-          const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
-          return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+  /* Keys to work on: the last row of Coaching. A keyboard with the keys
+     marked, each with its own numbers in a tooltip; a layout or a text the
+     board cannot draw gets the keys as a row of their own. */
+  const offParts = hiddenParts(resultPrefs());
+  const weakBoard = weak.length ? slowKeyboardHtml(weak, drawnLayout(prefs, runLayout())) : "";
+  const weakList = weakBoard ? "" : `<div class="results__weakkeys">${weak.map((k) => {
+    const name = htmlEscape(keyLabel(k.ch));
+    return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+  }).join("")}</div>`;
+  const weakTip = `${weakBoard ? "The warmer the key, the more it slowed you down. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.`;
+  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
      plan, when it is one of its steps. */
   let coachItems = [];
   try {
-    const rec = earnedOk && r._sessionId && resultPrefs().coachCard !== false
+    const rec = earnedOk && r._sessionId && !offParts.has("coaching")
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
-    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
+    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, words: !ownMode, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
   /* XP in Earned (the owner, December 12, 2026): a rise is its tally
      above; any other outcome is one row, a short figure with the words
@@ -7382,51 +7375,72 @@ function renderResults(r) {
     gain: xpSettled ? xpFigure.gain : "",
     label: xpSettled ? null : xpFigure.value,
     tip: xpFigure.tip,
+    why: xpFigure.why,
     bar: xpSettled && xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: levelPercent(xpMeta.level, xpMeta.wpm), to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
   }) : "";
+  /* A run that does not count has no chart, no words and no replay: six
+     keys have no shape, and the card says what happened and what to do. */
+  const counted = !r.failed;
+  const missions = earnedOk && !offParts.has("missions") && r._missionMoves && r._missionMoves.rows.length
+    ? `<div class="results__missions" id="results-missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })}</div>` : "";
+  /* The quiet lines under the figures. They stacked, and pushed the buttons
+     off a phone's first screen, so two show at most, the most important
+     first: the verdict of a lesson, a drill, or a challenge; a mission or
+     a goal met; a break that is due; then the rest. The line that says why
+     a run set no best is one of the two. Any other is in Details, under
+     This run (the owner, December 22, 2026). */
+  const saved = !r.failed && !r._notSaved;
+  const missionLine = (id, text, coins) => `<p class="results__note results__mission" id="${id}"><a class="results__row-link" href="/you/missions/"><span>${htmlEscape(text)}</span>${coins > 0 ? ` ${coinFigure(coins)}` : ""}${icon("chevron-right")}</a></p>`;
+  const quiet = quietLines([
+    [1, leftInNote ? `<p class="results__note" id="tt-left-in">${leftInNote}</p>` : ""],
+    [1, state.lessonId ? lessonVerdictHtml(r) : ""],
+    [1, r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""],
+    [1, r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""],
+    [5, quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""],
+    [2, riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""],
+    [goal && goal.met ? 3 : 7, goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""],
+    [3, r._missionLine && saved ? missionLine("tt-mission-note", r._missionLine, r._missionCoins) : ""],
+    [6, r._campaignDay && saved ? missionLine("tt-campaign-day", r._campaignDay, 0) : ""],
+    [4, breakRowHtml(r._breakDue)],
+    [5, shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""],
+    [5, skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""],
+  ], noBestLine ? 1 : 2);
   const sectionRows = {
-    coaching: coachItems.length ? [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>`] : [],
-    earned: [tallies, r._firstRun ? "" : xpRow, r._withFirst ? `<p class="results__note" id="tt-with-first">${htmlEscape(r._withFirst)}</p>` : ""],
-    /* Release 350: a row for each mission task this run moved, and
-       nothing at all (no section) when it moved none. */
-    missions: earnedOk && r._missionMoves && r._missionMoves.rows.length ? [missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })] : [],
-    words: [
-      detailRow("Mistakes", `
-          <div class="results__metrics">
-            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
-          </div>`, `id="results-errors-row" data-errors-row`),
-      lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
-      /* Missed words (the owner, December 12, 2026: "missed words
-         belongs in the word section"), filled once the run is measured;
-         the word rows under it mark each one in place. */
+    coaching: [coachItems.length ? `<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>` : "", weakRow],
+    /* What the run earned, then a row for each mission task it moved
+       (release 350), under a small title of their own. */
+    earned: [...(offParts.has("earned") ? [] : [tallies, r._firstRun ? "" : xpRow, r._withFirst ? `<p class="results__note" id="tt-with-first">${htmlEscape(r._withFirst)}</p>` : ""]), missions],
+    words: !counted ? [] : [
+      /* The answer first (the owner, December 22, 2026): the words that went
+         wrong and the slowest, by name, each with the run that practices
+         them; then the counts, and every word. Filled once the run is
+         measured (fillWords). */
       detailRow("Missed words", "", `id="results-missed-row" hidden`),
-      detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`),
+      detailRow("Slowest words", "", `id="results-slowest-row" hidden`),
+      detailRow("Characters", `<div class="results__chars"><p class="run-detail__chars" id="results-errors-row" data-errors-row><span class="run-detail__stat"><strong>${errs.toLocaleString("en-US")}</strong> ${errs === 1 ? "mistake" : "mistakes"}</span></p><div id="results-chars"></div></div>`, `id="results-chars-row"`),
+      lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
       detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
-          <div id="results-words"></div>`, `id="results-words-row"`),
+          <button type="button" class="btn btn--small results__more-btn" id="results-words-all" aria-expanded="false" aria-controls="results-words" hidden></button>
+          <div id="results-words"></div>`, `id="results-words-row"`, { tip: "The darker the word, the faster you typed it. A wavy line is a mistake left in, and a dotted line is one you fixed.", label: "What the marks mean" }),
     ],
-    chart: [
+    chart: !counted ? [] : [
       /* The run second by second, as wide as the section (the owner,
          December 8, 2026: the chart belongs in Chart, not on the card's
          face). Drawn once the section has a width (see chartWatch). */
       `<div class="results__row results__row--wide" id="results-chart-row"><div class="results__row-body"><div class="results__chart" id="results-speed"></div></div></div>`,
-      detailRow("Speed", `
-          <div class="results__metrics">
-            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
-          </div>`),
+      /* One quiet line of figures. The exact time (plans/race-results.md,
+         section 2) is left out of a timed test, whose time is its clock. */
+      `<div class="results__row results__row--wide" id="results-figures-row"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${cardSpeed(r.raw, r._rawExact)}</b></span> <span id="results-consistency">Consistency <b class="results__fig">${consistencyHtml(r.consistency, showDecimals(prefs))}</b></span> <span id="results-fastest" hidden></span>${state.mode !== "time" && Number(r.ms) > 0 ? ` <span>Exact time <b class="results__fig" id="results-exact-time">${exactTime(r.ms)}</b></span>` : ""}${tipButton("Consistency is how even your speed was from word to word. The fastest second counts every key in it, as raw speed does.", "What these figures mean")}</div></div>`,
     ],
-    keys: [weak.length ? weakRow : ""],
-    compared: comparedRows(r, meta, detailRow),
+    compared: [...comparedRows(r, meta, detailRow), todayRow(r, detailRow)],
+    replay: counted ? [`<div class="results__row results__row--wide" id="results-replay-row" hidden><div class="results__row-body"><div class="results__replay" id="tt-results-replay"></div></div></div>`] : [],
     run: [
-      detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`),
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
-      /* The run's time to the thousandth (plans/race-results.md, section 2);
-         a timed test's is its clock, and is left out. */
-      state.mode !== "time" && Number(r.ms) > 0 ? detailRow("Exact time", `<span class="results__value tabular" id="results-exact-time">${exactTime(r.ms)}</span>`) : "",
-      detailRow("More", `<div class="results__more">${more.join("")}</div>`),
+      quiet.rest ? detailRow("Notes", quiet.rest, `id="results-notes-row"`) : "",
+      detailRow("Also", `<div class="results__more">${more.join("")}</div>`),
     ],
   };
   const sectionsHtml = RESULT_SECTIONS.map(([id, title]) => {
@@ -7435,7 +7449,7 @@ function renderResults(r) {
        accounts: the lines that arrive after the card is drawn (the
        rank, the crowd) are added to it (toCompared). */
     if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
-    return sectionHtml({ id, title, rows, open: sectionOpen(id), hidden: cardSectionHidden(id) });
+    return sectionHtml({ id, title, rows, open: sectionOpen(id, r), hidden: cardSectionHidden(id) });
   }).join("");
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -7448,32 +7462,19 @@ function renderResults(r) {
       <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
       <h2 class="results__heading sr-only">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
-      <h2 class="results__heading sr-only">Here's how you did</h2>
-      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : ""}`}
+      <h2 class="results__heading sr-only">Here's how you did</h2>`}
     </header>
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
-    ${leftInNote ? `<p class="results__note" id="tt-left-in">${leftInNote}</p>` : ""}
-    ${quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""}
-    ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
-    ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
-    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
-    ${r._campaignDay && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-campaign-day"><a href="/you/missions/">${htmlEscape(r._campaignDay)}</a></p>` : ""}
-    ${breakRowHtml(r._breakDue)}
-    ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
-    ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
+    ${quiet.shown}
     ${lettersCard.block}
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? lessonVerdictHtml(r) : ""}
-    ${r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""}
-    ${r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""}
     ${partsHtml({
       actions: row,
-      afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">Feedback</a></p>` : ""}
-    ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}`,
+      afterActions: `${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}`,
       detailsOpen,
       sections: sectionsHtml,
     })}
@@ -7496,10 +7497,7 @@ function renderResults(r) {
         ? { value: "\u2013", valueHtml: consistencyHtml(null), tip: CONSISTENCY_NONE, label: "consistency" }
         : { value: `${shownConsistency(r.consistency, showDecimals(prefs))}%`, label: "consistency" },
       errors: { value: errs.toLocaleString("en-US"), label: errs === 1 ? "mistake" : "mistakes", sub: fixedText },
-      /* Under the time, smaller: time typed today (release 91), once
-         the run is saved and so counted in it; with accounts, on every
-         device in the account (release 248, see the listener below). */
-      time: { value: timeText, label: "time", sub: todayText },
+      time: { value: timeText, label: "time" },
       /* The card's number named "xp" in the settings is the measured speed. */
       xp: xpKnown ? { value: spv(xp.wpm), label: `${unitNow} measured speed`, tip: (() => { const ch = speedChange && speedChange(xp, unitNow); return !ch || ch.none ? "" : `${ch.up ? "Up" : "Down"} ${speedValue(Math.abs(ch.d), unitNow)} ${unitNow}`; })() } : null,
     },
@@ -7507,8 +7505,14 @@ function renderResults(r) {
     /* What the run was, in one short line over the speed, with the
        personal best beside it (util/results-layout.js, headHtml); the
        quiet lines under the numbers are added to metaHtml as they come. */
-    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>`,
+    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(cardLine)}</p>${r._puzzle ? "" : tipButton(FIGURES_TIP, "What the figures mean")}`,
     metaHtml: "",
+    /* Why the run set no best, under the figures: it explains the result
+       and does not hold it up. */
+    /* A run that does not count shows its figures small and gray, under
+       the sentence that says so. */
+    uncounted: !!r.failed || !!r.uncounted,
+    whyHtml: noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : "",
     late: lateDue(r),
     lateHtml: "",
   };
@@ -7528,7 +7532,9 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, with <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
+    /* One typing speed, on the line under the figures: raw would be a second. */
+    resultsEl._card.measures.raw = null;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -7543,8 +7549,9 @@ function renderResults(r) {
   /* The Earned section's tallies roll once, when it first shows. */
   rollWhenShown(resultsEl.querySelector("#tt-results-details"), resultsEl.querySelector("#results-sec-earned"));
   if (meta.newBest) paintBestEffect(r);
-  if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
-  else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
+  const place = rankedPlace(r);
+  if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped), place });
+  else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup(), place });
   paintPercentile(r);
   paintNotAlone(r);
   paintServiceLine(r);
@@ -7555,7 +7562,6 @@ function renderResults(r) {
     const b = document.getElementById(id);
     if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
   };
-  wireCardMenu();
   practice("tt-practice-missed", missed);
   practice("tt-practice-slow", slow);
   /* Duel: the same length of test, when a duel can be that long. */
@@ -7577,20 +7583,23 @@ function renderResults(r) {
      each draws from the profile and writes back through personal.js. */
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
   mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
+  mountCardFavorite(document.getElementById("tt-card-favorite"), resultQuoteId(), document.getElementById("tt-quote-marks"));
   /* The results-card Share button gets its three URLs from one call.
      Fire and forget: the short link is written synchronously inside,
      the fragment-bearing one a promise later. A failed run has no
      button, and wireResultShare(null) only clears the previous run's
      local card. */
   const shareTest = document.getElementById("tt-share-test");
-  /* Share this test (release 45): its sheet gives focus back to More as
-     it closes; a test of your own text opens none, and focus goes back
-     to More at once, since the menu that held the row has closed. */
-  if (shareTest) shareTest.addEventListener("click", () => {
-    const more = document.getElementById("tt-card-more");
-    shareThisTest(pinTarget(), more).then((ok) => { if (!ok && more && more.isConnected) more.focus({ preventScroll: true }); });
-  });
+  if (shareTest) shareTest.addEventListener("click", () => { shareThisTest(pinTarget(), shareTest); });
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs, setup: testLine });
+  /* The sheet of the run's Share also shares the test, and suggests it to
+     a friend: `refuse` is a test of your own text, which says why not. */
+  shareAlso = [
+    ...shareAlso,
+    testOffer ? { id: "tt-share-test", icon: ICONS.link, label: "Share this test", closes: testOffer === "refuse", pick: () => shareThisTest(pinTarget(), document.getElementById("tt-share")) } : null,
+    suggestItem ? { id: "tt-suggest", icon: ICONS.suggest, label: "Suggest to a friend", closes: true, attrs: { "aria-haspopup": "dialog", "data-signed-in-only": "", "data-suggest": "", "data-suggest-item": JSON.stringify(suggestItem) } } : null,
+  ].filter(Boolean);
+  if (setRunAlso) setRunAlso(shareAlso);
   if (glarsesOn) {
     resultsEl.dataset.glarses = "true";
     try {
@@ -7612,13 +7621,12 @@ function renderResults(r) {
   resultsEl.dataset.guard = "";
   cardArmed = false;
   resultsEl.hidden = false;
+  /* The room for the rank is kept only where its line will fit; a longer
+     one goes under Compared with you, and leaves no empty line behind. */
+  const roomFor = resultsEl._card.late && !(r._meta && r._meta.newBest) ? likelyRank(r) : "";
+  if (roomFor && !lateFits(rankLineHtml(roomFor))) { resultsEl._card.late = false; layoutCard(); }
   resultsShownAt = performance.now();
   if (restartKept()) setTimeout(() => window.ttRestart(), 0);
-  /* The card's numbers count up as it opens (the owner, 22 November
-     2026: "apply the anime.js count up across all games, results cards"):
-     the large speed, the numbers beside it and the row of measures. Not
-     with reduced motion; a screen reader hears the final values. */
-  countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
   /* The coin line plays, and a supply drop falls and opens, once, as
      the card first shows. */
   playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
@@ -7685,17 +7693,29 @@ function renderResults(r) {
     }
   }
   /* Missed words: how many of the run's words had a wrong key, as 4/15,
-     and each such word once, in the order typed, in the tooltip
-     (engine/metrics.js, analyseRun). */
-  const missedRow = document.getElementById("results-missed-row");
-  if (missedRow && detail && Array.isArray(detail.words) && detail.words.length) {
-    const seen = new Set();
-    const typed = detail.words.filter((w) => w && w.word);
-    const list = typed.filter((w) => w.errors > 0 && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
-    missedRow.querySelector(".results__row-body").innerHTML = missedCountHtml(list, typed.filter((w) => w.errors > 0).length, typed.length);
-    missedRow.hidden = false;
+     and each such word once, in the order typed (engine/metrics.js,
+     analyseRun); the figure's tooltip names them all. Then the slowest. */
+  const words = detail && Array.isArray(detail.words) ? detail.words.filter((w) => w && w.word) : [];
+  const fillRow = (id, html) => { const row = document.getElementById(id); if (row && html) { row.querySelector(".results__row-body").innerHTML = html; row.hidden = false; } };
+  if (words.length) {
+    const wrong = words.filter((w) => w.errors > 0), list = [...new Set(wrong.map((w) => w.word))];
+    fillRow("results-missed-row", wordsRowHtml({ lead: missedCountHtml(list, wrong.length, words.length), names: list.length ? namesHtml(list) : "", button: missed.length ? { id: "missed", label: "Practice my mistakes" } : null }));
     resultsEl._card.missed = list;
+    const slowest = words.length >= 4 ? slowestHtml(words, (v) => speedValue(v, unitNow, 0)) : "";
+    fillRow("results-slowest-row", slowest && wordsRowHtml({ names: slowest, button: slow.length ? { id: "slow", label: "Practice slow words" } : null }));
+    for (const b of resultsEl.querySelectorAll("[data-practice-words]")) b.addEventListener("click", () => startWordPractice(b.dataset.practiceWords === "slow" ? slow : missed));
+    /* Many words fold behind a button that says how many. */
+    const all = document.getElementById("results-words-all"), tiles = document.getElementById("results-words");
+    if (all && tiles && words.length > 50) {
+      all.textContent = `All ${words.length.toLocaleString("en-US")} words`;
+      all.hidden = false;
+      tiles.hidden = true;
+      all.addEventListener("click", () => { tiles.hidden = !tiles.hidden; all.setAttribute("aria-expanded", String(!tiles.hidden)); });
+    }
   }
+  const peak = detail && detail.series ? Math.max(0, ...detail.series.burst) : 0;
+  const fastest = document.getElementById("results-fastest");
+  if (fastest && peak > 0) { fastest.innerHTML = `Fastest second <b class="results__fig">${htmlEscape(spv(peak))}</b>`; fastest.hidden = false; }
   /* The run card (release 94; share/share.js setRunCard): the numbers
      the Share button's link holds, the speed second by second and the
      speed in the person's unit. The words go only for a text of your
@@ -7716,8 +7736,8 @@ function renderResults(r) {
   } catch (e) { console.warn("[results] run card", e); }
   const speedSlot = document.getElementById("results-speed");
   const perWordChart = document.querySelector("#tt-results .results__words-chart");
-  /* A run of a second or so has no shape to draw: the chart goes. */
-  if (detail && detail.series && detail.series.seconds < 2 && speedSlot) speedSlot.textContent = "";
+  /* A run under five seconds has no shape to draw: the chart goes. */
+  if (detail && detail.series && detail.series.seconds < 5 && speedSlot) speedSlot.textContent = "";
   if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
   if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
   syncChartRow();
@@ -7726,8 +7746,15 @@ function renderResults(r) {
      empty chart takes no room, so the personal best can sit by the
      speed. */
   layoutCard();
+  /* The card's numbers count up as it opens (the owner, 22 November
+     2026: "apply the anime.js count up across all games, results cards"):
+     the large speed, the numbers beside it and the row of measures. Not
+     with reduced motion; a screen reader hears the final values. After
+     the last layout, which draws the numbers afresh: started before it,
+     they counted on nodes that had left the page. */
+  countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"), { within: 400 });
   const charsRow = document.getElementById("results-chars-row");
-  if (charsRow) charsRow.hidden = !detail;
+  if (charsRow) charsRow.hidden = !detail && !errs;
   const wordsRow = document.getElementById("results-words-row");
   if (wordsRow) wordsRow.hidden = !wordsRow.querySelector(".results__words-chart, .run-words");
   /* The replay of the run just typed, through the same player /r/
@@ -7739,10 +7766,10 @@ function renderResults(r) {
   if (replayRow) replayRow.hidden = !canReplay;
   syncSections();
   const details = document.getElementById("tt-results-details");
-  const runSec = document.getElementById("results-sec-run");
+  const replaySec = document.getElementById("results-sec-replay");
   let replayAsked = false;
   const mountReplayHere = async () => {
-    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (runSec && !runSec.open)) return;
+    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (replaySec && !replaySec.open)) return;
     replayAsked = true;
     try {
       const { mountReplay } = await import("../share/replay.js");
@@ -7756,7 +7783,7 @@ function renderResults(r) {
         model: { mode: r.mode, dur: (r.mode === "time" || r.mode === "tape") ? r.duration : Math.round(secs), lang: r.lang },
         own: true,
       });
-    } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; }
+    } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; syncSections(); }
   };
   if (details) {
     details.addEventListener("toggle", () => {
@@ -7825,69 +7852,13 @@ function renderResults(r) {
     }, 700);
   }
   /* What an account adds, once a week after a good run, signed out (release 106). */
-  offerAccount(resultsEl, r);
+  offerAccount(resultsEl, r, { runs: Number(((getActive() || profile || {}).lifetime || {}).sessions) || 0 });
   /* Fireworks on any new personal best: the test's, an endurance length's
      or a mode's (fx/best-fireworks.js). */
   if (!r.failed && !r._notSaved && ((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best))) {
     celebrateBest({ prefs: ((getActive() || profile).preferences) || null }).catch(() => {});
   }
 }
-
-/* The card's More menu (S8): Share this test, Suggest to a friend
-   and Edit this card (Send to a friend left it in release 402, for
-   Duel); Share and More
-   about this run left it for the card itself in the board's card
-   (plans/apple-sitewide.md, phase 3). A menu button like the test
-   bar's More: Enter, Space or a press opens it on its first row, the
-   arrows, Home and End move, Escape closes it and returns to the
-   button, Tab or a press outside closes it, and a choice closes it. */
-function closeCardMenu(returnFocus) {
-  const menu = document.getElementById("tt-card-menu");
-  const btn = document.getElementById("tt-card-more");
-  if (!menu || menu.hidden) return;
-  menu.hidden = true;
-  if (btn) { btn.setAttribute("aria-expanded", "false"); if (returnFocus) btn.focus({ preventScroll: true }); }
-}
-function wireCardMenu() {
-  const menu = document.getElementById("tt-card-menu");
-  const btn = document.getElementById("tt-card-more");
-  if (!menu || !btn) return;
-  const items = () => [...menu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && el.getClientRects().length > 0);
-  const open = (last) => {
-    menu.hidden = false;
-    btn.setAttribute("aria-expanded", "true");
-    const list = items();
-    const to = last ? list[list.length - 1] : list[0];
-    if (to) to.focus({ preventScroll: true });
-  };
-  btn.addEventListener("click", () => { if (menu.hidden) open(false); else closeCardMenu(false); });
-  btn.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (menu.hidden) open(e.key === "ArrowUp"); }
-  });
-  menu.addEventListener("keydown", (e) => {
-    const list = items();
-    const i = list.indexOf(document.activeElement);
-    let j = null;
-    if (e.key === "ArrowDown") j = (i + 1) % list.length;
-    else if (e.key === "ArrowUp") j = (i - 1 + list.length) % list.length;
-    else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = list.length - 1;
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeCardMenu(true); return; }
-    else if (e.key === "Tab") { closeCardMenu(false); return; }
-    if (j == null) return;
-    e.preventDefault();
-    list[j].focus({ preventScroll: true });
-  });
-  menu.addEventListener("click", (e) => {
-    const item = e.target.closest(".more-menu__item");
-    if (!item) return;
-    closeCardMenu(false);
-  });
-}
-document.addEventListener("click", (e) => {
-  if (!e.target.closest || e.target.closest("#tt-card-menu, #tt-card-more")) return;
-  closeCardMenu(false);
-});
 
 /* Lay the card out as the profile asks (util/results-layout.js): when
    it is drawn, and again whenever the layout changes while it is on
@@ -7906,17 +7877,17 @@ function paintPercentile(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return;
   if (resultsEl.dataset.glarses === "true") return;
   const card = resultsEl._card;
-  if (!card) return;
+  /* A ranked run says its place, which answers the same question. */
+  if (!card || (ranked && ranked.board) || card.rankedVerdict) return;
   const run = percentileRun(r);
   import("../lb/percentile.js")
-    .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
+    .then((m) => m.percentileLine({ run, wpm: r.wpm, userId: myId() }))
     .then((line) => {
-      if (!line || resultsEl._card !== card || resultsEl.hidden) return;
+      if (!line || resultsEl._card !== card || card.rankedVerdict || resultsEl.hidden) return;
       /* The share in bold, beside a rising line (owner, December 12,
          2026: "fancier/prettier yet still subtle"); the words are
          unchanged. */
-      const lineHtml = htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>');
-      addLate(card, `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${lineHtml}</span></p>`, "percentile");
+      addLate(card, rankLineHtml(line), "percentile");
     })
     .catch(() => {});
 }
@@ -7926,12 +7897,45 @@ function paintPercentile(r) {
    keeps one line of room for them from its first paint, when one is
    due (`late`, util/results-layout.js); the first to arrive fills it,
    if it fits on one line, measured out of sight first. Any other goes
-   under Compared with you, in More about this run, which is below the
+   under Compared with you, in Details, which is below the
    first screen or closed. */
 function lateDue(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return false;
   if (resultsEl.dataset.glarses === "true") return false;
-  return !!(r._meta && r._meta.newBest) || percentileExpected({ board: ranked ? ranked.board : null, run: percentileRun(r) });
+  return !!(r._meta && r._meta.newBest) || (!(ranked && ranked.board) && !!likelyRank(r));
+}
+const myId = () => { const s = readSession(); return (s && s.user && s.user.id) || null; };
+const likelyRank = (r) => percentileLikely({ run: percentileRun(r), wpm: r.wpm, userId: myId() });
+const rankLineHtml = (line) => `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>')}</span></p>`;
+
+/* Where a ranked run's card puts its own (pages/ranked-run.js,
+   decorateResults): its place in the verdict's room under the speed, and
+   what it did to the rating under the figures, both live nodes the layout
+   keeps; its source in Details; and a choice in the Share sheet. */
+let shareAlso = [];
+function rankedPlace(r) {
+  const card = resultsEl._card;
+  shareAlso = [];
+  return {
+    put({ verdict, note, lead }) {
+      card.rankedVerdict = verdict;
+      card.rankedNote = note;
+      card.leadHtml = card.leadHtml.replace(/(id="tt-setup-line">)[^<]*/, (_, a) => a + htmlEscape(r.suspect ? `${lead} · flagged` : lead));
+      /* One verdict: the place, not how far the run was from your usual. */
+      const m = r._meta || {};
+      if (!m.newBest) { card.pbHtml = ""; card.late = false; card.lateHtml = ""; }
+      layoutCard();
+    },
+    source(html) {
+      const also = resultsEl.querySelector("#results-sec-run .results__more");
+      if (also) also.closest(".results__row").insertAdjacentHTML("beforebegin", detailRowHtml("Source", html, `id="results-source-row"`));
+    },
+    also(item) {
+      if (resultsEl._card !== card) return;
+      shareAlso = [item, ...shareAlso];
+      if (setRunAlso) setRunAlso(shareAlso);
+    },
+  };
 }
 function lateFits(html) {
   const slot = resultsEl.querySelector("[data-late]");
@@ -7987,7 +7991,7 @@ function toCompared(html, id) {
    coins". Nothing on any other run. The run's own points and the
    week's total ("+120 service points, 1,840 this week", or why it
    earned none; release 323, util/service-line.js) are the Service row
-   of More about this run, drawn with the card: the first screen holds
+   of Details, drawn with the card: the first screen holds
    no more lines (plans/quiet.md, S8; check-results-card, A, B, J, K). */
 function paintServiceLine(r) {
   if (!r || r.failed || r._notSaved) return;
@@ -8007,14 +8011,14 @@ function paintServiceLine(r) {
   layoutCard();
 }
 
-/* The sections of More about this run: each is left out of the page when
+/* The sections of Details: each is left out of the page when
    it has no rows, hidden when Settings says so, and gone from sight when
    every row in it is hidden (a replay a run has none of). The link in the
    earned line follows. */
 function syncSections() {
   const secs = [...resultsEl.querySelectorAll(".results__section")];
   for (const sec of secs) {
-    const rows = [...sec.querySelectorAll(":scope > .results__section-body > .results__row")];
+    const rows = [...sec.querySelectorAll(":scope > .results__section-body > :is(.results__row, .results__missions)")];
     const empty = !rows.some((row) => !row.hidden && !(row.id === "tt-run-tags" && !row.children.length));
     sec.hidden = empty || cardSectionHidden(sec.dataset.section);
   }
@@ -8104,11 +8108,9 @@ function paintQuoteDuel(r) {
     if (!run || resultsEl._card !== card || resultsEl.hidden || resultsEl.querySelector("#tt-duel")) return;
     const row = resultsEl.querySelector(".results__actions");
     if (!row) return;
-    const html = actionHtml(RESULT_ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, false);
+    const html = actionHtml(RESULT_ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog" data-signed-in-only` }, false);
     const at = row.querySelector("#tt-repeat");
-    const more = row.querySelector(".results__more-wrap");
     if (at) at.insertAdjacentHTML("afterend", html);
-    else if (more) more.insertAdjacentHTML("beforebegin", html);
     else row.insertAdjacentHTML("beforeend", html);
     const cm = state._customMeta || {};
     const name = cm.author ? `a quote by ${cm.author}` : "";
@@ -8151,7 +8153,7 @@ window.addEventListener("gt:results-card", layoutCard);
 window.ttCardPreview = () => {
   if (resultsEl.hidden || stage.dataset.state !== "done" || !resultsEl._card) return null;
   const c = resultsEl._card;
-  /* Its sections of More about this run, closed, as the preview's own
+  /* Its sections of Details, closed, as the preview's own
      (pages/settings-card.js takes their ids out). */
   const body = resultsEl.querySelector("#results-detail");
   let sectionsHtml = "";
@@ -8246,6 +8248,26 @@ function setupLinePlain(r) {
   return [what, rule].filter(Boolean).join(" · ");
 }
 
+/* The line over the speed: the same, and the name of the thing where it
+   has one (the owner, December 22, 2026): the book and the place in it,
+   who wrote the quote, the lesson, what the sums were. On the card alone:
+   what is shared keeps setupLineFor, so the name of a text of your own
+   goes nowhere. */
+function cardLineFor(r) {
+  const line = setupLineFor(r);
+  const meta = state._customMeta;
+  if (r._puzzle && r._puzzle.math) return `Mental math · ${mathChoices(r._puzzle.round.choices)}`;
+  if (activeChallenge || state._wordPractice || state._dailyText || state._hourText) return line;
+  if (state.lessonId != null && state._lesson && state._lesson.title) return `${line} · ${state._lesson.title}`;
+  if (state.bookSlug && state._book && state._book.title) {
+    const ch = state._book.chapters[state.bookCh || 0], many = state._book.chapters.length > 1;
+    const page = state.bookPage != null ? `page ${state.bookPage + 1}` : "";
+    return [state._book.title, [many ? (ch && ch.title && ch.title.length <= 24 ? ch.title : `chapter ${(state.bookCh || 0) + 1}`) : "", page].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  }
+  if ((r.mode === "quote" || (meta && meta.kind === "quote" && state.mode === "custom")) && meta && meta.author) return `${line} · ${meta.author}`;
+  return line;
+}
+
 /* The words of a finished run that are worth another go.
      missed  every word with at least one position in erroredCursors
              (a wrong key there at some point, corrected or not);
@@ -8302,17 +8324,17 @@ function practiceTextFrom(list) {
   return bag.join(" ");
 }
 
-/* The line in a personal best's place (release 256): what a new best beat,
-   "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
-   speed less the old best, the tenth the record keeps, rounded once as
-   every speed is (release 257). Empty for a first best. */
-/* That line drawn: the gain in bold after a small rising line, the old
-   best quieter (the owner, December 12, 2026: "fancier/prettier yet
-   still subtle"). The words are bestGainText's, unchanged. */
-function gainHtml(text) {
-  const m = /^(.+?) (faster) (than your old best, .+)$/.exec(String(text));
-  if (!m) return htmlEscape(text);
-  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(m[1])}</strong> ${m[2]} <span class="results__gain-old">${htmlEscape(m[3])}</span>`;
+/* The line under the speed, its words from util/results-verdict.js: the
+   figure in bold after a small line that rises or falls, the rest
+   quieter (the owner, December 12, 2026: "fancier/prettier yet still
+   subtle"). */
+function gainHtml(g) {
+  const old = g.rest.replace(/^faster /, "");
+  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(g.gap)}</strong> faster <span class="results__gain-old">${htmlEscape(old)}</span>`;
+}
+function usualHtml(v) {
+  return v.side === "about" ? htmlEscape(v.rest)
+    : `<span class="results__verdict-mark" aria-hidden="true">${icon(v.side === "over" ? "trending-up" : "trending-down")}</span><strong class="results__gain-fig">${htmlEscape(v.gap)}</strong> ${htmlEscape(v.rest)}`;
 }
 /* The first run of a setup beat nothing, so its badge does not call it a
    best: "Your first result". It is still the best to beat from then on. */
@@ -8333,17 +8355,11 @@ function leftInLine(r) {
    place Duel has: under 25 wpm or under 90% accuracy. */
 const LESSONS_WPM = 25, LESSONS_ACC = 90;
 const needsLessons = (r) => exactWpm(r) < LESSONS_WPM || Number(r.accuracy) < LESSONS_ACC;
-function bestGainText(r, meta) {
-  const prev = Number(meta.prevBest);
-  if (!(prev > 0)) return "";
-  const up = exactWpm(r) - prev;
-  if (!(up > 0)) return "";
-  return `${sp(up)} faster than your old best, ${sp(prev)}`;
-}
-/* A test that could set a best and did not: "Your best here: 72.
-   Usual: 64." The best is the setup's; usual is the median speed of
-   the last USUAL_RUNS counted runs of the same setup before this one,
-   once there are USUAL_MIN of them. */
+/* What a new best beat; null for a first best. */
+const bestGain = (r, meta) => gainOver(exactWpm(r), Number(meta.prevBest), unitNow);
+/* A test that could set a best and did not, against your usual: the
+   middle speed of the last USUAL_RUNS counted runs of the same setup
+   before this one, once there are USUAL_MIN of them. */
 const USUAL_RUNS = 10, USUAL_MIN = 3;
 /* Race me (release 548): signed in, a words test, and a run worth racing:
    a new personal best over an earlier one, or 5 percent over the average
@@ -8371,25 +8387,10 @@ function recentRunsOfTest(r, meta) {
   }
   return runs;
 }
-/* "Your best here: 72. Usual: 64." drawn as two soft chips, each
-   figure in bold; the words, colons and stops are all still there, the
-   stops and colons hidden from sight only (owner, December 12, 2026). */
-function usualHtml(text) {
-  return String(text).split(/(?<=\.)\s+/).map((part) => {
-    const m = /^(.*?)(:)\s*(.+?)(\.)$/.exec(part);
-    if (!m) return `<span class="results__chip">${htmlEscape(part)}</span>`;
-    return `<span class="results__chip"><span class="results__chip-k">${htmlEscape(m[1])}</span><span class="visually-hidden">:</span> <b class="results__chip-v">${htmlEscape(m[3])}</b><span class="visually-hidden">.</span></span>`;
-  }).join(" ");
-}
-function bestUsualLine(r, meta) {
-  const prev = Number(meta.prevBest);
-  if (!meta.bestKey || meta.newBest || !(prev > 0)) return "";
-  const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s, unitNow));
-  const best = `Your best here: ${spv(prev)}.`;
-  if (speeds.length < USUAL_MIN) return best;
-  const a = speeds.sort((x, y) => x - y), m = a.length >> 1;
-  const usual = a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-  return `${best} Usual: ${spv(usual)}.`;
+function usualVerdict(r, meta) {
+  if (!meta.bestKey || meta.noBest || meta.newBest) return null;
+  const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
+  return speeds.length < USUAL_MIN ? null : againstUsual(exactWpm(r), middleOf(speeds), unitNow);
 }
 
 /* Compared with you (December 8, 2026): this run against your own runs
@@ -8397,48 +8398,38 @@ function bestUsualLine(r, meta) {
    compare, and none for a run that failed or was not saved. The lines
    about other typists arrive later (addLate, toCompared). Returns the
    section's rows as markup, made with the card's own detailRow. */
+/* The time typed today, this run in it: the tests' time as Stats counts
+   it, on every device in the account. It was a line under the run's own
+   time on the card's face until December 22, 2026, where it was not about
+   the run. A sync brings it up to date (gt:synced, near the top). */
+function todayRow(r, detailRow) {
+  const text = r.failed || r._notSaved ? "" : typedTodayText();
+  return text ? detailRow("Today", `<p class="results__note" id="results-today">${htmlEscape(todayWords(text))}</p>`, `id="results-today-row"`) : "";
+}
 function comparedRows(r, meta, detailRow) {
   if (r.failed || r._notSaved) return [];
   const rows = [];
   const prev = Number(meta.prevBest);
-  if (meta.bestKey && prev > 0 && !meta.noBest) {
-    let line = "";
-    if (meta.newBest) line = bestGainText(r, meta);
-    else {
-      const gap = prev - exactWpm(r);
-      if (gap > 0) line = `${sp(gap)} under your best of ${spv(prev)}`;
-    }
-    if (line) rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
+  /* A new best is the line under the speed, gain and all: not said twice. */
+  if (meta.bestKey && !meta.newBest && !meta.noBest && prev > exactWpm(r)) {
+    const line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
+    rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
   }
   const recent = recentRunsOfTest(r, meta);
   if (recent.length >= USUAL_MIN) {
-    const decimals = showDecimals(resultPrefs());
+    /* The last runs of this test, oldest first, with this one at the end. */
     const speeds = recent.map((s) => runWpm(s, unitNow));
+    rows.push(detailRow("Speed", trendHtml({ before: speeds.slice().reverse(), now: exactWpm(r), usual: middleOf(speeds), say: spv, unit: unitNow }), `id="results-recent-row"`));
     const accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
-    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    const parts = [];
-    const bar = (what, vals, now, fmt) => {
-      const lo = Math.min(...vals, now), hi = Math.max(...vals, now);
-      const at = (v) => (hi > lo ? (v - lo) / (hi - lo) : 0.5).toFixed(4);
-      const avg = mean(vals);
-      const label = `${what} of your last ${vals.length} runs, from ${fmt(Math.min(...vals))} to ${fmt(Math.max(...vals))}, averaging ${fmt(avg)}. This run: ${fmt(now)}.`;
-      return `<span class="results__range"><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(lo))}</span><span class="results__range-bar" role="img" aria-label="${htmlEscape(label)}"><span class="results__range-span" style="--from:${at(Math.min(...vals))};--to:${at(Math.max(...vals))}"></span><span class="results__range-avg" style="--at:${at(avg)}"></span><span class="results__range-now" style="--at:${at(now)}"></span></span><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(hi))}</span></span>`;
-    };
-    {
-      const now = exactWpm(r), avg = mean(speeds), d = now - avg;
-      const flat = sp(Math.abs(d)) === sp(0);
-      const text = flat ? `Speed: level with your recent average of ${spv(avg)}.` : `Speed: ${sp(Math.abs(d))} ${d > 0 ? "above" : "below"} your recent average of ${spv(avg)}.`;
-      parts.push(`<div class="results__compare" id="tt-compare-speed"><p class="results__note">${htmlEscape(text)}</p>${bar("Speed", speeds, now, sp)}</div>`);
-    }
     if (accs.length >= USUAL_MIN) {
-      const now = Number(r.accuracy) || 0, avg = mean(accs), d = now - avg;
-      const shown = (v) => `${shownAccuracy(v, decimals)}%`;
+      const decimals = showDecimals(resultPrefs());
+      /* From the two figures as shown, so the reader's subtraction agrees. */
+      const usual = shownAccuracy(middleOf(accs), decimals);
+      const d = Number(shownAccuracy(r.accuracy, decimals)) - Number(usual);
       const gap = decimals ? Math.abs(d).toFixed(1) : String(Math.round(Math.abs(d)));
-      const flat = Number(gap) === 0;
-      const text = flat ? `Accuracy: level with your recent average of ${shown(avg)}.` : `Accuracy: ${gap} ${gap === "1" ? "point" : "points"} ${d > 0 ? "above" : "below"} your recent average of ${shown(avg)}.`;
-      parts.push(`<div class="results__compare" id="tt-compare-accuracy"><p class="results__note">${htmlEscape(text)}</p>${bar("Accuracy", accs, now, shown)}</div>`);
+      const text = Number(gap) === 0 ? `Level with your usual ${usual}%` : `${gap} ${Number(gap) === 1 ? "point" : "points"} ${d > 0 ? "over" : "under"} your usual ${usual}%`;
+      rows.push(detailRow("Accuracy", `<p class="results__note" id="tt-compare-accuracy">${htmlEscape(text)}</p>`, `id="results-accuracy-row"`));
     }
-    rows.push(detailRow("Recent average", `${parts.join("")}<p class="results__note results__note--quiet">Your last ${recent.length} runs of this test.</p>`, `id="results-recent-row"`));
   }
   return rows;
 }
@@ -8447,10 +8438,21 @@ function startWordPractice(list) {
   if (!list || !list.length) return;
   const text = practiceTextFrom(list);
   activeChallenge = null;
+  state._practiceFrom = state._practiceFrom || { mode: state.mode, words: state.words };
   state.mode = "words";
   state.words = text.split(" ").length;
   state._oneShotText = text;
   window.ttRestart();
+}
+/* The test a short run of your words was made from comes back after it:
+   its kind and its length are lent to the practice run, not given up. A
+   Repeat of the practice run is still that run. Called before any new
+   test, and before a choice in the test bar is applied to one. */
+function endWordPractice() {
+  const from = state._practiceFrom;
+  if (!from || state._oneShotText || state._repeatTarget != null) return;
+  state._practiceFrom = null;
+  Object.assign(state, from);
 }
 
 window.ttRepeat = () => {
@@ -8524,6 +8526,7 @@ function syncDecorButtons() {
 window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (key !== "punctuation" && key !== "numbers") return;
   if (!decorApplies()) return;
+  endWordPractice();
   const keep = viaKeyboard ? document.activeElement : null;
   /* From what the test shows, which may be the address's choice. The
      person's choice is stored, and the address's gives way to it. */
@@ -8954,7 +8957,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr)))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr), undefined, pr.showVirtualKeyboard ? wornFor(p) : undefined))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -9671,6 +9674,7 @@ function refuseRun() {
    mode, duration, words, quote or language. */
 async function applyChoice(change, { viaKeyboard = false } = {}) {
   flushStarted();
+  endWordPractice();
   setTextAside();
   const keep = viaKeyboard ? document.activeElement : null;
   // Whatever the page was showing, it is now a plain test.
@@ -10967,6 +10971,7 @@ function keepQuoteOnRestart() {
 
 window.ttRestart = (why) => {
   if (restartRefused(why)) return;
+  endWordPractice();
   /* Next on the card, after Previous text: the text that came after this
      one, before any new draw (textHist). */
   if (!why && stage.dataset.state === "done" && textHistOn() && textHist.sig === textHistSig() && textHist.pos < textHist.items.length - 1) {

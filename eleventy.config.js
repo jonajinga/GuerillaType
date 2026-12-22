@@ -443,7 +443,7 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|skyline-guard|ciphers|fireworks|keep-the-fire)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|ciphers|fireworks|keep-the-fire)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/games\/together\/$/, "together"],
   [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],

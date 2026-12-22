@@ -138,28 +138,28 @@ const ORDER = courseOrder(lessons.map((l) => l.id));
    2026) Play is the games alone, in both builds: every game, Typing
    Race too, then All games. */
 const GAME_WORDS = {
-  catch: "falling words game",
+  catch: "falling words game skyline guard towers cities defend waves defuse",
   race: "race ghost game",
   boss: "boss battle hp game",
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
-  skyline: "skyline guard cities missiles defend falling words launcher waves game",
   fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
-   2026; the board's "new defense game" is Skyline Guard). */
-const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
+   2026). The board's "new defense game" was Skyline Guard; Keep the
+   Fire has its place since that became a mode of Catch the Word. */
+const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, fire: 6 };
 /* Play's panel lists the games in two groups, each with its
    icon (the menus' contents, December 10, 2026): Arcade, the games of
    falling words and aim, and Race and puzzle. A game new to
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "building-2", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
-const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
+const ARCADE = ["catch", "stars", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...GAME_PLACE(g), icon: GAME_ICONS[g.id] || "gamepad-2", ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
@@ -372,7 +372,7 @@ const sections = [
           /* Weekly leagues (release 55). */
           { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
           /* The game boards (plans/boards.md, "Game boards"). */
-          { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
+          { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline guard catch the word high score" },
           /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
           { label: "Endless boards", href: "/leaderboards/endless/", keywords: "endless boards endless runs pi digits pi day e golden ratio square root count up primes roman numerals alphabet sprint sudden death leaderboard" },
         ],

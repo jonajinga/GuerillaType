@@ -12,7 +12,7 @@
    canvas as a PNG, a link that downloads it. No library, and nothing is
    sent anywhere. */
 
-const PROPS = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "opacity", "font-family", "font-size", "font-weight", "letter-spacing", "text-anchor", "dominant-baseline", "display", "visibility", "paint-order"];
+const PROPS = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "opacity", "font-family", "font-size", "font-weight", "letter-spacing", "text-anchor", "dominant-baseline", "display", "visibility", "paint-order", "stroke-linecap"];
 const MARKS = ".is-next,.is-pressed,.is-down,.is-missed,.is-wrong,.is-shaking,.is-lit";
 const NS = "http://www.w3.org/2000/svg";
 

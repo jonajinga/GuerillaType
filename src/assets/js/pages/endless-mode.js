@@ -36,6 +36,8 @@
    BOARD     Accounts builds, signed in: the run's board (lb/seq-post.js),
              unchanged. */
 
+import { shareModeTest } from "./test-link.js";
+import { RESULT_ICONS } from "../util/results-card-view.js";
 import { bestChipHtml } from "../util/best-chip.js";
 import {
   sequenceOf, createStream, createRun, replaySeq, readSeqLog, IDLE_MS, LOAD_AHEAD,
@@ -349,13 +351,16 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
       <p class="results__note" id="tt-seq-board" role="status" hidden></p>
       <div class="results__parts">
         <div class="results__actions" data-part="actions">
-          <button type="button" class="btn results__btn btn--primary" id="tt-seq-next" aria-label="Next test" aria-keyshortcuts="Enter"><span class="results__btn-label">Next test</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button>
+          <button type="button" class="btn results__btn btn--primary" id="tt-seq-next" aria-label="Try again" aria-keyshortcuts="Enter"><span class="results__btn-label">Try again</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button>
+          <button type="button" class="btn results__btn" id="tt-seq-share" data-main aria-label="Share this test">${RESULT_ICONS.share}<span class="results__btn-label">Share this test</span></button>
         </div>
       </div>`;
     el.area.hidden = true;
     resultsEl.hidden = false;
     stage.dataset.state = "done";
     resultsEl.querySelector("#tt-seq-next").addEventListener("click", () => arm());
+    /* The next run types the same thing, so the button says Try again. */
+    resultsEl.querySelector("#tt-seq-share").addEventListener("click", (e) => shareModeTest(setup, e.currentTarget));
     const h = resultsEl.querySelector("#tt-seq-title");
     if (h) h.focus({ preventScroll: true });
     if (best && prev) import("../fx/best-fireworks.js").then((fx) => fx.celebrateBest({ prefs: profile().preferences || null })).catch(() => {});
@@ -427,7 +432,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
       arm();
       return true;
     },
-    /* Start again with the same choices (Restart, Tab, Next test). */
+    /* Start again with the same choices (Restart, Tab, Try again). */
     restart() { if (active) arm(); },
     /* End the run where it stands (End test). */
     end() { if (active && !ended) finish("end"); },

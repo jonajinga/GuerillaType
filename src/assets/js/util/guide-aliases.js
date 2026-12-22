@@ -15,6 +15,9 @@ export const GUIDE_ALIASES = {
      article. Back, their own ids are on the page again and win. */
   "ask-the-guide": "ask-a-question",
   "talk-with-the-founder": "contact-and-suggestions",
+  /* December 22, 2026: Skyline Guard became Guard, a mode of Catch the
+     Word, whose article tells of it. */
+  "skyline-guard": "catch-the-word",
   "words": "words-mode",
   "letters": "letters-mode",
   "reading": "the-reader",

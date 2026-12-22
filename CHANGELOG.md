@@ -56,6 +56,124 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 689: every keyboard in its own form (2026-12-22)
+
+- A whole keyboard gave only its colors to the keyboard under the text, which kept the plain shape. viz/board-forms.js now sets out each form's keys once, for every layout, and the typing page, Stats, the workbench, the public page and the art (scripts/keyboards-art.mjs) all draw from it. The Shop's pictures are unchanged: 483 pairs of form and layout came out the same.
+- The case is drawn in the picture, so a split board has two. The next key on an ink-on-paper board is turned inside out, since its ring did not show there. No legend is under 12 px (`--kb-min`); a word its key cannot hold at that size is left off.
+- Under the typing text a screen under 640 px draws the board's typing keys alone. The first paint's box and the kept skin (version 3) follow the form, so nothing moves on load.
+- The cable, the wrist rest and the mat are part of the drawing on the workbench, the public page and in a saved picture, and never on the typing page.
+- check-keyboards draws every form in every layout.
+
+## Release 688: the place is the verdict (2026-12-22)
+
+- Release F of the results card's evaluation, last part: its ranked runs, faults R1 to R9.
+- ranked-run.js draws two live nodes, the verdict under the speed and the rating and exact time under the figures, and the card keeps room for both from its first paint (results-layout.js; practice-boot.js, rankedPlace). A qualifying run's card is drawn at once, since ranked-run.js is loaded while the run is typed.
+- See the board comes after Next run and Share in the document too. Type today's duel is beside it, asked for when the run's text comes.
+- A ranked card no longer says how much of the board the run beat. lb/percentile.js leaves the person's own entry out of the count (gt:lb-own), and a post drops the counts kept for its board. The room for that line is kept only where it will fit and only while the board may have people on it.
+- The Daily's second Share is a choice in the sheet of the first (setRunAlso). Its sheet has each icon beside its words.
+- An unrated board says "Posted to" where a rated one says "Verified on".
+- check-results-ranked is new. Changed with it: check-leaderboards, D; check-qualifying-runs, D; check-daily-result, C, G, and H; check-daily-duel, B; and check-rating's line for an earlier run of a text.
+
+## Release 687: the picture and its sheet (2026-12-22)
+
+- Release F of the results card's evaluation, third part. lib/og/run-card.js and card.js: a best is PERSONAL BEST whether pb is 1 or 2, and the day is "December 22, 2026".
+- share.js: Copy the image has Lucide's copy; the video's label counts percent beside its bar.
+- check-og-render holds the four.
+
+## Release 686: the settings that arrange the card (2026-12-22)
+
+- Release F of the results card's evaluation, second part. "earned" is a part (util/results-layout.js, PARTS), on in Standard and Everything and off in Minimal, drawn in the head or below it as the personal best is. A custom layout stored without it gets it over the buttons, where it stood.
+- Minimal keeps Details, closed. With the actions hidden, a touch screen keeps the first button (data-main-only): Enter was the only other way on.
+- The editor's preview is sticky on a phone of 640 px or more in height, at half size.
+- autoAdvance's toast counts the achievements. It listed every name, with a star, over a third of a phone.
+- check-results-layout is new. Changed with it: check-results-card, L; and check-results-settings, D, E, and F.
+
+## Release 685: every mode names itself and leads on (2026-12-22)
+
+- Release F of the results card's evaluation, first part. cardLineFor names the thing on the card alone; what is shared keeps setupLineFor, so the name of a text of your own goes nowhere.
+- util/quiet-lines.js: each quiet line has an importance, two show at most (one, beside the reason a run set no best), and the rest are a Notes row of This run. Verdicts of lessons, drills, and challenges come first, then a riddle's answer, a mission or a goal met, and a break that is due.
+- A mission's line is a row to press, with a chevron. Mental math loses its heading, its line of choices, and its raw speed. The endless runs and the quizzes share the page's address through the sheet of Share this test (test-link.js, shareModeTest); they have no Details, since nothing of theirs would stand in it.
+- The large figure is a little smaller at six characters on a phone (122vw over its length), so its unit stays on its line.
+- a11y/test-reader.js says the end once the run is recorded, so it can say a best.
+- check-results-modes is new. Changed with it: check-missions; check-mental-math; check-screen-reader; check-course; and check-sequences.
+
+## Release 684: the replay and the tags (2026-12-22)
+
+- Release E of the results card's evaluation, last of three. marks-ui.js, mountRunTags: a pop-up button (util/menu-button.js) in place of eight chips; its rows are button[data-tag][aria-pressed] with data-keep-open, so several can be chosen. The tab bar steps aside for the list on a phone.
+- share/replay.js, for the card's own replay (`own`): the live figures come after the controls and are hidden until the replay moves, and the sentence of shortcuts is behind an i with the tint's meaning. /r/ keeps both, since it draws no tooltips.
+- The replay's spoken names are its written ones: "Play this run", "0.5x speed", "Restart", and each mistake's own words and then "Go to this mistake".
+- icons.js has Lucide's tag.
+- check-results-details, G and H, are new. Changed with it: check-social, check-tags-saving, check-settings-effects, check-results-faults, B; check-share-replay, S; and check-results-card, E.
+
+## Release 683: Words and Chart answer first (2026-12-22)
+
+- Release E of the results card's evaluation, second of three. Words: missed words by name with Practice my mistakes, the three slowest with Practice slow words, the characters with the count of mistakes first, then every word, folded behind "All N words" over 50. Practice slow words is at the foot of the card only while the Words section is hidden.
+- Chart: one line of figures (raw, consistency, fastest second, exact time) in place of the Speed row; no chart under five seconds; at most eight time labels (MOST_TICKS); crossesOf gives one cross for five seconds over 30 seconds; the speed line leaves out the seconds before the first whole word. The page of a shared run draws the same chart.
+- .run-words__word--fixed is a dotted line in ink; a mistake left in keeps the wavy red one.
+- check-results-details, E and F, are new. Changed with it: check-results-card, A, E, and R; check-stats-additions; and check-engine-math.
+
+## Release 682: Details in the order of the questions (2026-12-22)
+
+- Release E of the results card's evaluation, first of three; the owner accepted questions 7 and 8. Seven sections: Coaching, Compared with you, Chart, Words, Replay, Earned, This run. Keys is the last row of Coaching, Missions the last part of Earned.
+- cardSections keeps the ids it always had (util/results-layout.js, SECTION_PARTS), so "keys" and "missions" stored by an older version hide those parts, and "run" hides the replay too unless the list was written since (the mark "sections:7"). coachCard false reads as "coaching" hidden, and is set true when the switch is turned on. A section's switch is on while any part of it shows. An older version on another device drops the mark and the replay, which it does not know.
+- resultSections: Missions left open opens Earned. Coaching is still not kept; it opens under 90% accuracy (ROUGH_ACC).
+- viz/trend-line.js takes the place of the two range bars. viz/results-keyboard.js: a marked cap takes focus and carries its numbers, so the row of key tiles is drawn only where there is no keyboard to draw.
+- pref-coachCard, pref-cardSection-keys, and pref-cardSection-missions lead to the switches that hold them (settings-page.js, ALIASES).
+- check-results-details is new. Changed with it: check-results-card, E, H, and Q; check-coach; check-missions; check-onscreen-keyboard; check-content-style; check-engine-math; check-share-replay; check-results-settings; check-results-faults; check-settings-pages; and the guide's map.
+
+## Release 681: Earned as one button (2026-12-22)
+
+- Release D of the results card's evaluation; the owner accepted questions 7 and 8. The earned line is a button with the word Earned, a ground, and a chevron, 44 px tall at every width (fx/coin-line.js).
+- The supply drop's stage kept 96 px of the card open after the drop was over. It now stands over the card on the Earned button, aims at the coin figure (--at), and is taken away when it is done; with reduced motion it is never drawn.
+- Tallies: the reason for the coins is on the row and not in a tooltip on a link that left the page at a tap; Pay book, Service book, "and N more", and See all missions are buttons. "coins" and "service points this week" name the units.
+- runLines counts how many tiers of a ladder a run climbed, so the lines and "and N more" add up to the gain. Skill steps carry runsLeft, from skill.js PROVISIONAL_KEYS.
+- Gates: check-depot, I; check-missions; and check-results-card, C and N, pinned the stage, the wordless line, and the service words, and changed with them.
+
+## Release 680: the first screen cleared (2026-12-22)
+
+- Release C of the results card's evaluation; the owner accepted questions 3, 5, 6, 10, 11, and 12. On the ten-word run the card falls from 39 words and 8 controls to 26 and 7 on a phone, counted with the releases after it, and from 48 and 12 to the same with accounts (scripts/lib/calm/ceilings/results-card.json).
+- "More about this run" is Details. The More menu is gone, and its ceiling page with it (results-more). Share this test and Suggest to a friend are at the end of the Share sheet's ways to share (share.js, setRunAlso), which costs no ceiling; the sheet turns to the test in place, so no sheet opens over another. A card with no Share has Share this test in Details. Edit this card, and a quote's See the board, are in Details' last row.
+- "Idea or problem? Feedback" is gone; Send feedback stays in Details. The time typed today is a row of Compared with you (todayRow), brought up to date by a sync as before.
+- A run that failed or was too short has small gray figures (data-uncounted), and no chart, words, or replay.
+- The account offer is a sibling of the card, waits for a second run, and goes with the card. Duel carries data-signed-in-only: signed out it led to a sheet that said a duel needs an account.
+- One i (util/tip-button.js) says what the figures count.
+- Gates: check-results-card, A, E, G, L, M, and N; check-shared-test; check-account-invite; check-screen-reader; check-practice-followups; check-results-guard; check-quiet-header; check-suggest-handicap; check-inbox; check-leaderboards; check-sync-e2e; and check-service pinned the menu, its name, or the line, and changed with it.
+
+## Release 679: the verdict under the speed (2026-12-22)
+
+- Release B of the results card's evaluation; the owner accepted questions 1 and 2. util/results-verdict.js makes one line, exactly one of: the new best and its gain, the gap to your usual, or "About your usual" within two percent. The two chips over the setup line are gone.
+- The gain and every gap are the difference of the two figures as shown, so the reader's own subtraction agrees. The gain used to be rounded from the unrounded figures.
+- Usual is the median of the last ten counted runs of the setup, from three on. A run that sets no best has no verdict; its reason moved from the intro to under the figures.
+- The part "pb" comes after "speed" in Standard and Everything, as it is drawn. A stored Custom order is read as before.
+- The newcomer's first result takes this place: it changes the words of the best's label, which this leaves where it was in renderResults (prBadge).
+- check-results-verdict holds the words in every unit, and the line's place, number, and ink at 390 and 1440 px. check-stats-additions and check-results-card, J and L, pinned the old line and place, and changed with it.
+
+## Release 678: the results card's faults (2026-12-22)
+
+- Release A of the results card's evaluation (December 22, 2026). check-results-faults types each run and failed before every mend.
+- startWordPractice lent the test's mode and length to the practice run and never took them back. They are kept in state._practiceFrom and come back in endWordPractice: before a new test, and before a choice in the bar. A Repeat of the practice run is still that run.
+- marks-ui.js drew every tag again on each press, so the focused one left the page and the next Enter was the card's own. The button changes in place. Turn saving on hands its focus to the line that takes its place.
+- No word practice after the modes of puzzle-run.js, and runCoaching takes `words: false` for them: only the week's plan may stand there. Practice weak keys is not offered on its own card.
+- "wpm lost" in Coaching is "wpm under raw": raw less speed is not what the replay calls the cost. "Usual" is the median in comparedRows too, where it was the mean.
+- The word strip takes the text's direction, a word in a sentence is isolated, and a keyboard that lacks most of the letters typed is not drawn, on the card or in the replay.
+- countUp ran on nodes that layoutCard had replaced. It starts after the last layout, and not at all when anime.js takes more than 400 ms. The ring is drawn on the card while its hidden heading holds the focus.
+- The chart's summary and the replay's end already gave the card's speed, since the clock keeps whole milliseconds (release 612c); two checks hold it.
+
+## Release 677: what a live race's run earns (2026-12-22)
+
+- The rule of 664 for live races, by the browser's own replay, before the run is saved (pages/live-run.js, judge): nobody waits. The service moves its clock past a run it refuses for the same reasons (live/routes.ts).
+- What is left as it was, and why: plans/duels-and-live-races.md, B19a.
+
+## Release 676: Catch the Word gains Guard, and a pace (2026-12-22)
+
+- plans/games.md, G7. The rules of Catch the Word are now games/catch-rules.js, one round for its seven forms, with no page in it, so the balance gate and check-guard play what the page plays. games/catch.js draws it.
+- Guard is Skyline Guard's whole game as a fourth mode, over six towers, not the five of the plan, so that every old best can still be reached (the reason is in the plan). It is drawn as Catch the Word is, with no canvas and no launcher. The keys, boards and achievements are the ones it had (skyline-sprint for 2 minutes, skyline-classic for Endless), and a day's rounds are still counted in g_skyline, so a mission begun on the old page is finished here.
+- /practice/skyline-guard/ and its guide article redirect for good. There are nine games, and check-guard has a check for each thing carried over: the address, the bests, the boards, the achievements, and the missions.
+- Classic and Defuse take a pace and last 90 seconds, on keys and boards of their own (catch-classic-90, catch-defuse-90). As they were, they are Endless, on the keys they had (catch-classic, catch-defuse). The balance gate plays both at four paces, Classic with a phone's room too.
+- Sprint brings the next word when one is caught, no sooner than a quarter of a second after the last. It scored the same at 40, 70 and 110 wpm, since words came on the clock; the scripted typist now scores 1,904, 3,109 and 3,904. It keeps its key and its board, so scores there will run higher than they did.
+- Which length opens is asked of each mode by itself: a person with a best in Guard's Endless and none in Classic finds Guard on Endless and Classic on 90 seconds. A length chosen by hand holds for the whole game, as before.
+- Every way to catch asks for the four modes, and Every mode of every game counts a mode of two lengths once. Whoever has earned either keeps it. The six achievements of Skyline Guard are listed under Catch the Word.
+
 ## Release 675: Race now, before the daily race (2026-12-22)
 
 - The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
@@ -139,6 +257,7 @@ G12 of plans/games.md.
 - Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
+
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
 - A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
@@ -298,6 +417,7 @@ G9 of plans/games.md.
 - A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
 - Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
 - While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
+
 ## Release 647: fifty long facts on the Earth (2026-12-22)
 
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
