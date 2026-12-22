@@ -35,10 +35,10 @@ Press **Play a sample**, or type in the box under the picker, to hear a sound be
 - [**Time warning**](/settings/sound/#pref-timeWarning) plays a soft double tick, once in a run, 5, 10 or 15 seconds before a timed test ends. It needs a key sound other than Off.
 - [**Buzz on a mistake**](/settings/sound/#pref-haptics) gives a short buzz when you press a wrong key, on a phone that can buzz, with the sound on or off. It starts off. With Your keyboard as the key sound, each key buzzes in a short pattern for its feel.
 
-### The sounds of the games
+{% if site.gameSounds %}### The sounds of the games
 
 [**Game sounds**](/settings/sound/#pref-gameSounds) are the games' own: a hit, a word destroyed, a life lost, a win. They start on, and [**Game volume**](/settings/sound/#pref-gameSoundVolume) sets how loud they are, 30% at first.
-
+{% endif %}
 ### Mute everything at once
 
 [**Mute all sounds**](/settings/sound/#pref-soundMuted) silences every sound at once and keeps your choices. The **Sound** switch in your menu does the same, and your picture's menu also has a **Sound** window with the key sound and its volume.

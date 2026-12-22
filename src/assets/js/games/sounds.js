@@ -29,12 +29,14 @@
    (npm run game-sounds) renders every sound of every game and holds it to
    its length and its loudness, so a new sound needs no check of its own.
 
-   WHEN NOTHING PLAYS. Game sounds are on unless Settings, Sound says
+   WHEN NOTHING PLAYS. While GAME_SOUNDS (games/sounds-on.js) is false,
+   ever. After that, game sounds are on unless Settings, Sound says
    otherwise (preferences.gameSounds), have a volume of their own
    (gameSoundVolume), and obey Mute all sounds. Nothing plays before the
    first key a person types in a round. A game calls api.sound without
    asking: the player keeps quiet by itself. */
 
+import { GAME_SOUNDS } from "./sounds-on.js";
 import { liveContext } from "../engine/audio-context.js";
 
 export const GAME_VOLUME = 0.3;
@@ -112,7 +114,7 @@ export function gameSoundPrefs(prefs) {
   const p = prefs || {};
   const v = p.gameSoundVolume;
   return {
-    on: p.gameSounds !== false && p.soundMuted !== true,
+    on: GAME_SOUNDS && p.gameSounds !== false && p.soundMuted !== true,
     volume: typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : GAME_VOLUME,
   };
 }

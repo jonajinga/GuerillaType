@@ -63,7 +63,7 @@ import { gameField, GAME_FIELDS } from "../engine/missions.js";
 import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, getSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { gamePlayer, GAME_VOLUME } from "./sounds.js";
-import { PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } from "./pace.js";
+import { PACE, HARD_PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } from "./pace.js";
 import { tipFor, strip } from "./end-lines.js";
 import { writePreference } from "../util/pref-write.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
@@ -816,6 +816,7 @@ export function runGame(game) {
           if (sum.won) m.wins = (m.wins || 0) + 1;
           /* The highest pace won (games/pace.js), beside the best. */
           if (sum.won && api.pace) m.topPace = Math.max(Number(m.topPace) || 0, api.pace);
+          if (sum.won && api.pace >= HARD_PACE) m.hardWins = (Number(m.hardWins) || 0) + 1;
           /* The best accuracy of a kept round, for Stats (stats/games-view.js). */
           if (keys) m.bestAcc = Math.max(Number(m.bestAcc) || 0, acc);
           m.rounds = (m.rounds || 0) + 1;

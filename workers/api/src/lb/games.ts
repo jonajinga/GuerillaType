@@ -180,7 +180,8 @@ async function rankOf(env: Env, board: string, period: string, score: number, ms
    `log` is the shell's record of the round (games/game-check.js).
    `texts` is Typing Golf's long course, its nine holes. Problems with
    the ticket or the account are HTTP errors; a round that was read and
-   refused is a 200 with accepted: false, since its ticket was spent. */
+   refused is a 200 with accepted: false, since its ticket was spent.
+   kept: true beside it is an honest round the board does not take. */
 export async function submit(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -211,6 +212,12 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     texts: (Array.isArray(body.texts) ? body.texts : null), wallMs: now - t.i, limits: judgeOf(env).game,
   });
   const computed = { score: v.score, ms: v.ms, acc: v.acc };
+  /* An honest Ciphers Sprint from a page opened before its clock changed
+     (games/game-check.js, offBoard): the person keeps it, as their best
+     is kept in their profile, and it stays off the board of 60-second
+     rounds. The reason is one the old page has words for.
+     REMOVE AFTER JANUARY 5, 2027. */
+  if (v.ok && v.offBoard) return json({ accepted: false, kept: true, reason: "overtime", flags: [], computed, board, period: periods[0] }, request, env);
   if (!v.ok) return json({ accepted: false, reason: v.reason, flags: v.flags, computed, board, period: periods[0] }, request, env);
 
   const at = new Date(now).toISOString();
