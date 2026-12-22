@@ -31,7 +31,11 @@
         another host;
      7. a picture of your own shows as its small soft copy (a data: URL
         of at most 4 KB) from the first frame, and the picture itself
-        fades in over it once the modules run.
+        fades in over it once the modules run;
+     8. the test's text, drawn by the page before the engine loads, adds
+        nothing to the page's height: at 390 and 1440 px the home page
+        does not scroll with the engine held back, and the text and its
+        stage stand where the engine then leaves them.
 
    Run it against each build; with accounts on (GT_ACCOUNTS=1) the
    account code loads too and must not undo any of it.
@@ -358,6 +362,30 @@ try {
       await p.close();
       await ctx.close();
     }
+  }
+
+  /* 8. The first drawing of the test's text. */
+  console.log("\n8. the test's text before the engine");
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const look = async (held) => {
+      const ctx = await browser.newContext({ viewport, hasTouch: viewport.width < 768, serviceWorkers: "block" });
+      const p = await ctx.newPage();
+      if (held) await p.route(/\/assets\/js\/pages\/practice-boot\.js/, (r) => r.abort());
+      await p.goto(BASE + "/", { waitUntil: "load" });
+      await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+      if (!held) await p.waitForFunction(() => window.__tt && window.__tt.renderer, null, { timeout: 15000 });
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(() => {
+        window.scrollTo(0, 240);
+        const box = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(","); };
+        return { engine: !!window.__tt, y: Math.round(scrollY), h: document.documentElement.scrollHeight, main: box("#main"), stage: box("#tt-stage"), text: box("#tt-text") };
+      });
+      await ctx.close();
+      return r;
+    };
+    const early = await look(true), late = await look(false);
+    chk(!early.engine && early.y === 0 && early.h === viewport.height, `${viewport.width} px: the page does not scroll before the engine loads`, early);
+    chk(late.engine && ["y", "h", "main", "stage", "text"].every((k) => early[k] === late[k]), `${viewport.width} px: the text and its stage stand where the engine leaves them`, { early, late });
   }
 } finally {
   await browser.close();
