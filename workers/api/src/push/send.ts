@@ -171,6 +171,32 @@ export async function pushStored(env: Env, q: { kind: string; ref: string; since
   }
 }
 
+/* Several people's notices at once, already in their inboxes: the same
+   rules as pushNotice, with one read of the devices and one batch of
+   their states, however many people there are (a Worker may make only so
+   many queries). `who` is the name each may see, or null. A device
+   whose state something else has just changed is left to that. Never
+   throws. */
+const SENDS_AT_ONCE = 40;
+export async function pushTogether(env: Env, notices: PushNotice[], who: string | null = null): Promise<void> {
+  if (!pushReady(env) || !notices.length) return;
+  try {
+    await ensurePushTable(env);
+    const rows = (await env.DB.prepare(`SELECT * FROM push_devices WHERE user_id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify([...new Set(notices.map((n) => n.user_id))])).all<DeviceRow>()).results ?? [];
+    const now = pushNet.now(), todo = notices.flatMap((n) => {
+      const group = groupOf(n.kind);
+      if (!group || (group === OWNER_GROUP.id && n.user_id !== env.OWNER_ACCOUNT)) return [];
+      return rows.filter((d) => d.user_id === n.user_id && kindsOf(d)[group]).map((d) => ({ n, d, r: (n.now ? decideNow : decide)({ now, state: { last: d.last_at, held: d.held }, quiet: quietOf(d), tz: d.tz, offset: d.tz_offset }) }));
+    });
+    if (!todo.length) return;
+    const done = await env.DB.batch(todo.map(({ d, r }) => env.DB.prepare(`UPDATE push_devices SET last_at = ?, held = ? WHERE endpoint = ? AND last_at = ? AND held = ?`).bind(r.state.last, r.state.held, d.endpoint, d.last_at, d.held)));
+    const out = todo.filter((t, i) => t.r.send && done[i]!.meta.changes).slice(0, SENDS_AT_ONCE);
+    await Promise.all(out.map(({ n, d, r }) => sendTo(env, d, payloadFor(n, { who, count: r.count }), now).catch((e) => console.error("[guerillatype-api] a notification was not sent", e))));
+  } catch (e) {
+    console.error("[guerillatype-api] notifications failed for notices written together", e);
+  }
+}
+
 /* Opening the inbox (POST /inbox/seen): what was held is seen, so no
    gathered notification follows it. Never throws. */
 export async function clearHeld(env: Env, userId: string): Promise<void> {

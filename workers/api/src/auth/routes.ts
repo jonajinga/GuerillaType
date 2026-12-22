@@ -1,5 +1,6 @@
 import { forgetRacer } from "../live/forget.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { leaveAll } from "../social/exchanges.js";
 import { authorizeUrl, exchangeCode, fetchProfile, isProviderName } from "./providers.js";
 import { clearCookie, mintSession, readSessionToken, requireUser, revokeAllForUser, revokeSession, sessionCookie } from "./session.js";
 import { clearStateCookie, mintState, verifyState } from "./state.js";
@@ -243,6 +244,10 @@ export async function logout(request: Request, env: Env): Promise<Response> {
 export async function deleteAccount(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
+
+  /* Out of every gift exchange first, so nobody is left without a present;
+     a failure here never keeps an account. */
+  await leaveAll(env, user.id).catch((e) => console.error("[guerillatype-api] could not leave an exchange before deleting an account", e));
 
   /* Every device's notifications go in the same batch (release 78); the
      table is made first, so a missing one cannot fail the deletion. */

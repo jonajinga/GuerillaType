@@ -45,11 +45,12 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const dayText = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const hoursText = (ms: number) => { const h = Math.max(1, Math.ceil(ms / 3_600_000)); return `${h} ${h === 1 ? "hour" : "hours"}`; };
 const no = (code: string, text: string, status = 409) => new HttpError(status, code, text);
-const giveable = (id: unknown): id is string => typeof id === "string" && !isQuartersId(id) && !!itemById(id) && priceOf(itemById(id)) != null && tradable(id);
+export const FRIEND_MS = FRIEND_DAYS * DAY;
+export const giveable = (id: unknown): id is string => typeof id === "string" && !isQuartersId(id) && !!itemById(id) && priceOf(itemById(id)) != null && tradable(id);
 
 /* The two are friends, neither blocks the other, for at least FRIEND_DAYS. */
 const TIES = (a: string, b: string) => `(SELECT COUNT(*) FROM follows f WHERE ((f.user_id = ${a} AND f.follows_id = ${b}) OR (f.user_id = ${b} AND f.follows_id = ${a}))`;
-const HAS = (who: string, item: string) => `(EXISTS (SELECT 1 FROM trade_holdings h WHERE h.user_id = ${who} AND h.item = ${item}) OR EXISTS (SELECT 1 FROM gifts g2 WHERE g2.to_id = ${who} AND g2.item = ${item} AND g2.held_at IS NULL))`;
+export const HAS = (who: string, item: string) => `(EXISTS (SELECT 1 FROM trade_holdings h WHERE h.user_id = ${who} AND h.item = ${item}) OR EXISTS (SELECT 1 FROM gifts g2 WHERE g2.to_id = ${who} AND g2.item = ${item} AND g2.held_at IS NULL))`;
 
 async function me(request: Request, env: Env, ctx: ExecutionContext, write: boolean) {
   if (write) assertTrustedOrigin(request, env);
@@ -58,15 +59,25 @@ async function me(request: Request, env: Env, ctx: ExecutionContext, write: bool
   return user;
 }
 
+/* A thing of yours is free to give while it is in no listing or offer. */
+export async function freeThing(env: Env, userId: string, item: string): Promise<void> {
+  const busy = await env.DB.prepare(`SELECT
+      EXISTS (SELECT 1 FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
+      EXISTS (SELECT 1 FROM trade_offers WHERE from_id = ?1 AND (give_item = ?2 OR counter_item = ?2) AND state IN ('open', 'countered')) AS offered`).bind(userId, item).first<{ listed: number; offered: number }>();
+  if (busy?.listed) throw no("listed", "It is listed in Trades. Take the listing down first.");
+  if (busy?.offered) throw no("offered", "It is in an open offer in Trades. Take the offer back first.");
+}
+
 /* GET /gifts/friends?item= -> { friends: [{ handle, pic, wished, why }] }
 
-   Everyone the asker may give to, those who wish for the thing first, and
+   Everyone the asker may give to (or, with no thing named, ask to a gift
+   exchange), those who wish for the thing first, and
    `why` when one cannot be given it now, so the page says so before the
    press. */
 export async function friends(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const user = await me(request, env, ctx, false);
   const item = new URL(request.url).searchParams.get("item") || "";
-  if (!giveable(item)) throw no("bad_item", "That thing cannot be given.", 400);
+  if (item && !giveable(item)) throw no("bad_item", "That thing cannot be given.", 400);
   const { results } = await env.DB.prepare(`SELECT u.id, u.handle, MAX(a.at, b.at) AS since,
         ${HAS("u.id", "?2")} AS has,
         EXISTS (SELECT 1 FROM inbox_prefs p WHERE p.user_id = u.id AND p.gifts = 0) AS off,
@@ -109,13 +120,7 @@ export async function give(request: Request, env: Env, ctx: ExecutionContext): P
   const price = shop ? (priceOf(it) as number) : 0;
   /* What the giver has: the coins, or the thing, free to go. */
   await giverReady(env, user.id, shop ? { coins: price } : { item }, nowMs);
-  if (!shop) {
-    const busy = await env.DB.prepare(`SELECT
-        EXISTS (SELECT 1 FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
-        EXISTS (SELECT 1 FROM trade_offers WHERE from_id = ?1 AND (give_item = ?2 OR counter_item = ?2) AND state IN ('open', 'countered')) AS offered`).bind(user.id, item).first<{ listed: number; offered: number }>();
-    if (busy?.listed) throw no("listed", "It is listed in Trades. Take the listing down first.");
-    if (busy?.offered) throw no("offered", "It is in an open offer in Trades. Take the offer back first.");
-  }
+  if (!shop) await freeThing(env, user.id, item);
   if (await env.DB.prepare(`SELECT 1 WHERE ${HAS("?1", "?2")}`).bind(to, item).first()) throw no("have_it", "They have one already.");
 
   /* The limits, each with when it lifts. */

@@ -469,6 +469,14 @@ export function noticeText(n, titles, names) {
       const thing = termsText({ item: g.item }) || "present";
       return [`${g.from || "A secret friend"} gave you ${g.item ? `the ${thing.replace(/^./, (c) => c.toLowerCase())}` : "a present"}.`, sub(noteText(g.note), day)];
     }
+    case "exchange": {
+      const what = d.name === "Secret Santa" ? "Secret Santa" : "gift exchange";
+      if (d.what === "invite") return [`${who} invites you to a ${what}.`, day];
+      if (d.what === "drawn") return [`The names are drawn for the ${what}. See who you have.`, day];
+      if (d.what === "moved") return [`The names changed in the ${what}. See who you have now.`, day];
+      if (d.what === "open") return [`The ${what} is open. See what you were given.`, day];
+      return [`The ${what} is off. What you set aside is back with you.`, day];
+    }
     case "gift_news":
       return [d.what === "guessed" ? `${from || "Someone"} guessed you sent the ${(termsText({ item: d.item }) || "present").replace(/^./, (c) => c.toLowerCase())}.` : `${from || "Someone"} says thank you for the ${(termsText({ item: d.item }) || "present").replace(/^./, (c) => c.toLowerCase())}.`, day];
     case "wish":
@@ -751,6 +759,8 @@ export function mountInbox() {
       const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
         ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "";
       box.append(action("Open", "open", { href: `/you/trades/${at}`, aria: "Open Trades" }));
+    } else if (n.kind === "exchange" && typeof n.exchange === "string" && n.data && n.data.what !== "off") {
+      box.append(action(n.data.what === "invite" ? "Answer" : "Open", "open", { href: `/you/exchange/#${encodeURIComponent(n.exchange)}`, aria: "Open the exchange" }));
     } else if (n.kind === "gift" && n.gift) {
       const shut = !n.gift.opened;
       box.append(action(shut ? "Open it" : "See it", "gift", { aria: shut ? "Open the present" : "See the present", onClick: async () => {

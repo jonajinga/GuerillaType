@@ -106,6 +106,12 @@ import type { Env } from "../env.js";
      the name is shown. Gifts have their own switch (0117), which stops
      the gift itself, so nothing arrives unannounced.
 
+   - a gift exchange (social/exchanges.ts): an invitation from a friend,
+     while it waits for an answer, and then word from the exchange itself,
+     which names nobody: the names are drawn, yours has changed, it is
+     off, or it has opened. The gifts switch keeps a person from being
+     invited at all.
+
    Every switch is the recipient's, on the Inbox page (R10). Race
    notices start on, because a notice reaches only its recipient and
    publishes nothing (the owner's exception of 14 November 2026); the
@@ -124,7 +130,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "wish", "gift", "gift_news", "exchange", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -146,7 +152,9 @@ export type Kind = typeof KINDS[number];
    you are in its group. Each is one notice, which comes back unread when
    a duel of the bracket, or a part of the relay, is yours to type. */
 export const ASK_KINDS = ["group_invite", "partner_ask", "book_ask"] as const;
-const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend', 'wish', 'gift')
+const STANDING = `(n.kind NOT IN ('group_invite', 'partner_ask', 'book_ask', 'group_race', 'message', 'board', 'bracket', 'relay', 'desk', 'friend_ask', 'owner_friend', 'wish', 'gift', 'exchange')
+  OR (n.kind = 'exchange' AND EXISTS (SELECT 1 FROM exchanges ex JOIN exchange_people ep ON ep.exchange_id = ex.id
+        WHERE ex.id = n.ref AND ep.user_id = n.user_id AND (n.data NOT LIKE '%"invite"%' OR (ep.joined = 0 AND ex.state = 'open'))))
   OR (n.kind = 'gift' AND EXISTS (SELECT 1 FROM gifts gi WHERE gi.id = n.ref AND gi.to_id = n.user_id))
   OR (n.kind = 'group_invite' AND EXISTS (SELECT 1 FROM group_members gm
         WHERE gm.group_id = n.ref AND gm.user_id = n.user_id AND gm.joined = 0))
@@ -400,6 +408,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* The Trading Post: the offer or listing it is about. */
     if (r.kind === "trade" || r.kind === "wish") out.trade = r.ref;
     /* A gift: what its receiver may see of it now. */
+    if (r.kind === "exchange") out.exchange = r.ref;
     if (r.kind === "gift") { const g = gifts.get(r.ref); if (!g) continue; out.gift = g; }
     if (r.kind === "duel") {
       const mineAt = r.a_id === user.id ? r.a_at : r.b_at;

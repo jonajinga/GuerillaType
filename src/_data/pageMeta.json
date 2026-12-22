@@ -945,6 +945,11 @@
   "description": "Manage the people you follow, your followers, and the people you blocked, and make an invite link or an open duel.",
   "accounts": true
  },
+ "/you/exchange/": {
+  "title": "Gift exchange",
+  "description": "Draw names with friends, give one present each, and open them all on the same day.",
+  "accounts": true
+ },
  "/you/inbox/": {
   "title": "Inbox",
   "description": "Read your notices, newest first: races, duels, reactions, and your weekly field report.",

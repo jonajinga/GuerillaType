@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (exchange): the gift exchange, Secret Santa in December (2026-12-22)
+
+- The second half of the owner's Secret Santa, approved as redrawn: one person invites 3 to 20 friends and sets the most to spend and the day; joining sets the coins aside; the service draws the names in one circle; each chooses from their person's wishlist, the Shop or their own things; and everything opens at once, with who gave what. It is called Gift exchange the rest of the year.
+- Someone who chooses nothing sends the first thing on their person's wishlist, or a thing from the Shop, from the coins they set aside. Someone who leaves closes the circle behind them. A block never leaves two people drawn for each other. Below three people it is off and everything goes back.
+- Migration 0121 must run before the Worker. The hourly sweep draws a day before and opens on the day; whoever looks first after noon UTC opens it too. Both may run at once, or stop half way, and each present is given once.
+
 ## Release TBA (gifts): gifts, and secret presents (2026-12-22)
 
 - The owner: "build a gifting feature where people can gift items", then "give gifts as a secret Santa kinda thing", approved as redrawn. Give to a friend on a thing you own, Buy for a friend in the Shop, and Give on a friend's wishlist; one plain question; a note from the site's list, never free text. The friend finds it in the inbox and in Your items at once.

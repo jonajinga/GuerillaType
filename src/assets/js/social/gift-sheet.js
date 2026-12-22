@@ -144,7 +144,7 @@ export async function showGift(core, gift, { changed = () => {} } = {}) {
   function paint(opening) {
     const it = itemById(g.item);
     if (!it) { core.set({ line: "This thing is no longer on the site." }); return; }
-    const from = g.from ? `From ${g.from}` : "From a secret friend";
+    const from = g.from ? `From ${g.from}` : g.secret ? "From a secret friend" : "From a friend";
     core.show({
       name: nameOf(it), pic: async () => presentHtml({ thing: await thingPic(g.item, 118)(), open: !opening }), wide: thingWide(g.item) && false,
       onPic: (host) => { if (opening) openPresent(host); },

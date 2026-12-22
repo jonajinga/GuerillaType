@@ -99,6 +99,7 @@ export const KIND_GROUP = Object.freeze({
   trade: "asks",
   /* A present from a friend, and word of one you gave. */
   gift: "asks",
+  exchange: "asks",
   gift_news: "asks",
   /* A thing on your wishlist is listed in Trades. */
   wish: "asks",
@@ -285,6 +286,16 @@ export function lineFor(n, who) {
     /* A gift's own notice never says from whom: it may be a secret. */
     case "gift": return "A friend gave you a present.";
     case "gift_news": return d.what === "guessed" ? `${by} guessed who sent the present.` : `${by} says thank you for your present.`;
+    /* A gift exchange: an invitation names its sender, and nothing after it
+       names anybody. */
+    case "exchange": {
+      const what = d.name === "Secret Santa" ? "Secret Santa" : "gift exchange";
+      if (d.what === "invite") return `${by} invites you to a ${what}.`;
+      if (d.what === "drawn") return `The names are drawn for the ${what}.`;
+      if (d.what === "moved") return `You have a new name in the ${what}.`;
+      if (d.what === "open") return `The ${what} is open.`;
+      return `The ${what} is off.`;
+    }
     case "wish": return "A thing on your wishlist is listed in Trades.";
     case "live_duel": return `${by} asks you to race now.`;
     case "daily_race": return "The daily race starts within the hour.";

@@ -1008,3 +1008,26 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .wish-tile__give .icon{width:20px;height:20px}
 .inbox__present{display:block;width:72px;height:72px;margin:var(--space-2) 0;line-height:0}
 .inbox__present svg,.inbox__present .kb-art{max-width:100%}
+/* A gift exchange (src/you-exchange.njk). */
+.exchange-hero{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-5) 0 var(--space-3);font-family:var(--font-sans);text-align:center}
+.exchange-hero p{margin:0}
+.exchange-name{margin:0;font-family:var(--font-sans);font-size:var(--fs-600);overflow-wrap:anywhere}
+.exchange-pic{display:block;width:170px;height:170px;line-height:0}
+.exchange-pic--open{margin-top:56px}
+.exchange-line{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--fg-1)}
+.exchange-line .icon{flex:none;width:18px;height:18px}
+.exchange-crew{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.exchange-page .disc--crew{width:56px;height:56px}
+.exchange-page .disc--person{width:150px;height:150px;font-size:3.5rem}
+.exchange-page .disc--row{flex:none;width:44px;height:44px}
+.exchange-group{margin-top:var(--space-4)}
+.exchange-group .glist__rows,.exchange-pick .glist__rows{list-style:none;margin:0;padding:0}
+.exchange-note{margin:var(--space-3) 0 0;font-family:var(--font-sans);text-align:center}
+.exchange-thing{flex:none;width:48px;height:48px;line-height:0;display:flex;align-items:center;justify-content:center;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.exchange-thing svg,.exchange-thing .kb-art{width:100%;height:auto}
+.exchange-pick .glist__row{min-height:56px}
+.exchange-pick .wish-row__price{flex:none;flex-wrap:nowrap}
+.gift-ask [data-opens]{min-height:44px;padding:0 var(--space-2);border:1px solid var(--rule);border-radius:8px;background:var(--bg-0);color:var(--fg-0);font:inherit}
+.exchange-step{display:inline-flex;flex:none;align-items:center;gap:var(--space-2);margin-left:auto}
+.exchange-step b{min-width:2.5rem;text-align:center;font-variant-numeric:tabular-nums}
+.gift-friend input[type="checkbox"]{flex:none;width:24px;height:24px;margin-left:auto;accent-color:var(--fg-0)}

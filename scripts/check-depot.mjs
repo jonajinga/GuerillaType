@@ -1273,7 +1273,7 @@ if (B && built) {
     const held = await p.evaluate(() => { const see = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }; return { bar: see(document.querySelector("[data-cache-bar-pic]")), stage: see(document.querySelector("[data-cache-preview]")), words: document.querySelector(".cache-bar__text").innerText.replace(/\s+/g, " ").trim(), sy: scrollY }; });
     chk(held.sy > 0 && (width === 1440 ? held.stage && !held.bar : held.bar && !held.stage && held.words === "Wearing 4 Gear 2 of 4"), width === 1440 ? "scrolled to the end, the picture is still in view" : "scrolled to the end, the slim bar holds the picture and how much it wears", JSON.stringify(held));
     await p.evaluate(() => scrollTo(0, 0));
-    chk(JSON.stringify(g1.foot) === JSON.stringify(["Wishlist /you/wishlist/ true", "Shop /you/shop/ true", ...(API ? ["Trades /you/trades/ true"] : [])]), "the foot leads to the Wishlist and the Shop, and with accounts to Trades, each with a chevron right", JSON.stringify(g1.foot));
+    chk(JSON.stringify(g1.foot) === JSON.stringify(["Wishlist /you/wishlist/ true", "Shop /you/shop/ true", ...(API ? ["Trades /you/trades/ true", "Gift exchange /you/exchange/ true"] : [])]), "the foot leads to the Wishlist and the Shop, and with accounts to Trades and a gift exchange, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
       /* The same picture everywhere, at once (December 22, 2026): the header's small one and the page's large one wear the same things, here and in another tab, after Wear, a sale and a trade, and the header's first paint has them with no script but its own. */

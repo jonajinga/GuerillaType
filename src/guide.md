@@ -198,6 +198,7 @@ crumbs:
 {% include "partials/guide/gear-you-earn.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/trading-post.md" %}
 {% include "partials/guide/gifts.md" %}
+{% include "partials/guide/gift-exchange.md" %}
 {% endif %}
 {% include "partials/guide/your-picture.md" %}
 {% include "partials/guide/characters-and-faces.md" %}

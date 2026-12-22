@@ -1,0 +1,40 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "Gift exchange",
+  description: "Draw names with friends, give one present each, and open them all on the same day.",
+  pageSlug: "you-exchange",
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/you/exchange/" : false),
+  },
+}
+---
+{#- A gift exchange among friends (the owner, December 22, 2026: "give
+    gifts as a secret Santa kinda thing"): Secret Santa in December, Gift
+    exchange the rest of the year, with accounts only. One page for all of
+    it; pages/exchange-page.js draws the exchange its address names, or
+    the ones you are in. Names are drawn and kept by the account service
+    (workers/api/src/social/exchanges.ts). -#}
+{% import "partials/you/macros.njk" as you %}
+<div class="you-page exchange-page" data-account-root data-exchange>
+  {{ you.title("Gift exchange", "Your items", "/you/items/", "exchange-help", "How a gift exchange works", "gift-exchange") }}
+  {{ you.signedOut("Presents pass between accounts, so an exchange needs one.", "/you/exchange/") }}
+  <div id="account-signed-in" hidden>
+    <p class="you-notice" id="exchange-status" role="status" hidden></p>
+    <div data-exchange-body data-calm-content></div>
+  </div>
+  <noscript><p class="lib-empty">A gift exchange needs JavaScript.</p></noscript>
+
+  {{ you.help("exchange-help", "How a gift exchange works", [
+    ["The draw", "One friend invites 3 to 20 others. The names are drawn once everyone has answered, so that each person gives to one other, and only the giver knows whom."],
+    ["Coins", "Joining sets the most to spend aside. What you do not spend comes back on the day."],
+    ["Your present", "Choose from their wishlist, the Shop, or your own things, and change it until the day."],
+    ["The day", "Every present opens at once, with who gave what."],
+    ["If someone chooses nothing", "The first thing on their person's wishlist goes out in its place, or a thing from the Shop, from the coins they set aside. Nobody is left without."],
+    ["If someone leaves", "Whoever had them has the person they had. With fewer than 3 people left it is off, and everything goes back."]
+  ], "exchange-about", "gift-exchange") }}
+</div>
+{% include "partials/you/item-sheet.njk" %}
+<script type="module" src="/assets/js/pages/exchange-page.js?v={{ cssVersion }}"></script>
