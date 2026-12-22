@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (settings-slow): Settings answers at once (2026-12-22)
+
+- On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
+- An Enter in Find a setting before /data/settings.json has come did nothing. It is kept, and the first match opens.
+- At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
+- check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
+
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.

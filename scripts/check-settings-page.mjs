@@ -40,6 +40,13 @@
      N. A visit, a search and a trip through the pages store nothing.
      O. The pickers: a search finds a theme by name, and a link to the
         grid opens it.
+     P. A slow connection, with the scripts held back: "/" is Find a
+        setting's before any script has come, and while the page's own is
+        still on its way; what is typed and an Enter are kept; with the
+        one-key shortcuts off "/" does nothing. And links to settings
+        reach their controls with each script late: a modifier in a
+        closed group, a group of them, and a setting that waits for
+        another, which leads to the one it waits for.
 
    The gate sees Settings as a visitor does (settingsAsBuilt, in
    lib/gate-browser.mjs).
@@ -147,6 +154,9 @@ const PHONE = { width: 390, height: 844 };
    nothing on the page says when the last has run), what they do has come
    to rest, and a link to a setting has put focus where it leads. */
 async function ready(p) {
+  /* The page's own sign that every control is wired (settings-page.js,
+     settings-find.js), so a slow connection is waited for, not failed. */
+  await p.waitForSelector("#settings-shell[data-mounted]", { state: "attached", timeout: 30000 }).catch(() => {});
   await p.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
   await settled(p);
   const id = await p.evaluate(() => location.hash.slice(1)).catch(() => "");
@@ -669,6 +679,75 @@ try {
     chk(await p.evaluate(() => !!document.activeElement.closest(".theme-card") && document.activeElement.getAttribute("aria-pressed") === "true"), "Tab from its search reaches the card in use", await p.evaluate(() => document.activeElement.className));
     const seg = await p.evaluate(() => [...document.querySelectorAll("#theme-grid [data-theme-filter]")].every((b) => b.getBoundingClientRect().height >= 44));
     chk(seg, "its filters are the segmented control, 44 px tall");
+    await ctx.close();
+  }
+
+  /* ── P. a slow connection ───────────────────────────────────────── */
+  console.log("\nP. a slow connection");
+  /* A page whose scripts matching `held` wait until go() is called. */
+  const slow = async (held, prefs = null) => {
+    const { ctx, p } = await open("/settings/", { prefs });
+    let go;
+    const gate = new Promise((r) => { go = r; });
+    await p.route(held, async (r) => { await gate; await r.continue().catch(() => {}); });
+    await p.goto(B + "/settings/", { waitUntil: "commit" });
+    await p.waitForSelector("#settings-search", { timeout: 15000 });
+    return { ctx, p, go };
+  };
+  const where = (p) => p.evaluate(() => ({ focus: document.activeElement.id, words: document.getElementById("settings-search").value, dialog: !!document.querySelector("dialog[open]") }));
+  for (const [held, when, wait] of [
+    [/\/assets\/js\/.*\.js/, "before any script has come", (p) => p.waitForLoadState("domcontentloaded").catch(() => {})],
+    [/\/pages\/settings-boot\.js/, "with the site's scripts here and the page's own still to come", (p) => p.waitForFunction(() => window.openSearch && !window.openSearch.take, null, { timeout: 15000 })],
+  ]) {
+    const { ctx, p, go } = await slow(held);
+    /* The first waits only for the page, whose scripts are held. */
+    await Promise.race([wait(p), p.waitForTimeout(when.startsWith("before") ? 1500 : 15000)]);
+    await p.keyboard.press("/");
+    await p.keyboard.type("vibration on mistakes");
+    const r = await where(p);
+    chk(r.focus === "settings-search" && r.words === "vibration on mistakes" && !r.dialog, `${when}, "/" puts focus in Find a setting, and what is typed is kept`, JSON.stringify(r));
+    await p.fill("#settings-search", "haptic");
+    await p.keyboard.press("Enter");
+    go();
+    await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 20000 }).catch(() => {});
+    await ready(p);
+    const e = await p.evaluate(() => ({ path: location.pathname, hash: location.hash, focus: document.activeElement.id }));
+    chk(e.path === "/settings/sound/" && e.hash === "#pref-haptics" && e.focus === "pref-haptics", "and Enter opens the first match once the settings have come", JSON.stringify(e));
+    await ctx.close();
+  }
+  {
+    const { ctx, p, go } = await slow(/\/assets\/js\/.*\.js/, { singleKeyShortcutsOff: true });
+    await p.waitForTimeout(500);
+    await p.keyboard.press("/");
+    const r = await p.evaluate(() => ({ focus: document.activeElement.id, hint: !document.getElementById("settings-search-key").hidden }));
+    chk(r.focus !== "settings-search" && !r.hint, "with the one-key shortcuts off \"/\" does nothing there, and the field shows no key", JSON.stringify(r));
+    go();
+    await ctx.close();
+  }
+  /* A link, with every script late: what it leads to is drawn, clear of
+     the header, and has focus. */
+  for (const [id, want, what] of [
+    ["pref-haptics", "pref-haptics", "a setting"],
+    ["pref-mod-backward", "pref-mod-backward", "a modifier in a closed group, which opens"],
+    ["pref-modLetter", "pref-mod-noLetter", "a modifier's choice while the modifier is off: the modifier"],
+    ["modifiers-listen", "", "a group of modifiers, which opens"],
+    ["pref-backgroundDim", "pref-background-open", "a picture's dimming with no picture: the Picture row"],
+    ["pref-paceCaretWpm", "pref-paceCaret", "the pace cursor's own speed while another pace is chosen: the pace cursor"],
+  ]) {
+    const ctx = await browser.newContext({ viewport: DESK, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(`P #${id}: ${String(e.message || e).slice(0, 160)}`));
+    await p.route(/\/assets\/js\/.*\.js/, async (r) => { await new Promise((go) => setTimeout(go, 150)); await r.continue().catch(() => {}); });
+    await p.goto(B + "/settings/#" + id, { waitUntil: "commit" });
+    await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 15000 }).catch(() => {});
+    await ready(p);
+    await p.waitForFunction(() => document.activeElement !== document.body, null, { timeout: 8000 }).catch(() => {});
+    await settle(p);
+    const r = await p.evaluate(() => {
+      const f = document.activeElement, b = f.getBoundingClientRect(), g = f.closest("[data-mods-group]");
+      return { focus: f.id, controls: f.getAttribute("aria-controls") || "", open: !g || g.hasAttribute("data-open"), drawn: f.getClientRects().length > 0, clear: b.bottom > document.querySelector(".site-header").getBoundingClientRect().bottom && b.top < innerHeight };
+    });
+    chk((want ? r.focus === want : r.controls === "pref-mods-listen") && r.open && r.drawn && r.clear, `a link to ${what}`, JSON.stringify(r));
     await ctx.close();
   }
 
