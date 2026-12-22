@@ -25,8 +25,14 @@
    this list: those books now read from their proofread editions
    (notes/standard-ebooks.md, scripts/sync-standard-ebooks.mjs). The
    nineteen left are books Standard Ebooks does not have; they still need
-   the ingest fixes. */
+   the ingest fixes.
+
+   In the small build (GT_SMALL=1, lib/small.js) every book outside its
+   sample is listed first, so it is held back the same way. lib/authors.js
+   reads the keys below as text, so it adds that sample itself. */
+import { outsideSample } from "../../lib/small.js";
 export default {
+  ...outsideSample(),
   "caesar-cleopatra": "Four entries for a play with a prologue and five acts, one of them 90% of the play; 302 underscores mark stage directions.",
   "descent-of-man": "Ten chapter titles are numbered off from their text, and three chapters are merged.",
   "faust": "The dedication and prologues are missing; 46 [Illustration] tags; 40 tiny entries split at speakers' names; the verse lines run together.",

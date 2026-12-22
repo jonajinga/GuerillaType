@@ -7,8 +7,10 @@
 
    A DEFAULT EXPORT ONLY (see quotes.js). */
 import { readEb1911, LETTERS } from "../../lib/eb1911.js";
+import { smallEb1911Dir } from "../../lib/small.js";
 
-const d = readEb1911();
+/* The small build reads its sample of the articles (lib/small.js). */
+const d = readEb1911(smallEb1911Dir() || undefined);
 /* A letter's page (library-encyclopedia-letter.njk) holds this many of
    its first rows in its HTML, about a screen, as the dictionary's page
    does; pages/encyclopedia-page.js draws the rest. */

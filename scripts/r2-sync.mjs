@@ -133,7 +133,7 @@ async function pool(items, n, fn) {
 }
 
 async function main() {
-  if (!fs.existsSync(DIR)) fail(`no folder ${path.relative(ROOT, DIR)}: build the site for production first (CF_PAGES=1 npx @11ty/eleventy)`);
+  if (!fs.existsSync(DIR)) fail(`no folder ${path.relative(ROOT, DIR)}: build the site for production first (GT_DATA_ORIGIN=https://data.guerillatype.com npx @11ty/eleventy)`);
   const files = manifestOf(DIR, MOVED_DIRS);
   if (!files.length) fail(`${path.relative(ROOT, DIR)} holds none of ${MOVED_DIRS.join(", ")}`);
   const version = versionOf(files);

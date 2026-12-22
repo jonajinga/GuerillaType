@@ -18,11 +18,12 @@ The site is static. [Eleventy 3](https://www.11ty.dev/) builds the pages from `s
 
 ## Run it
 
-You need Node.js 22 and npm.
+You need Node.js 22 and npm (`.nvmrc` names the version). Your first change, start to finish: [docs/start.md](docs/start.md).
 
 ```sh
 npm ci
 npm run dev          # the Eleventy dev server, with live reload
+GT_SMALL=1 npm run dev   # the same, with a sample of the books: much faster
 ```
 
 ## Build it
@@ -49,7 +50,7 @@ Then build, serve the build, and point a gate at it:
 
 ```sh
 OG_SKIP=1 npm run build
-python3 -m http.server 8765 -d _site
+npm run serve                  # at http://127.0.0.1:8765, in a second terminal
 BASE_URL=http://127.0.0.1:8765 npm run course
 ```
 
@@ -80,8 +81,10 @@ The account service has its own tests: `cd workers/api && npm ci && npm test`. S
 
 Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and keep to the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
+The site is built by AI coding sessions under the maintainer's direction, and the history shows it. You may use such tools too; you answer for every line you send. How decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
+
 ## License
 
 Everything GuerillaType made is dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (see [LICENSE](LICENSE)): the code, the site's own words, the name GuerillaType, the gorilla mascot, the avatars, the keyboards and every other picture drawn for the site. You may copy, change and use any of it for any purpose, without asking and without giving credit.
 
-The word lists, recordings, fonts and libraries that came from others keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and on the site's [license page](https://guerillatype.com/license/). The books, poems and other texts to type are in the public domain already.
+The word lists, recordings, fonts and libraries that came from others keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and on the site's [license page](https://guerillatype.com/license/). [LICENSES.md](LICENSES.md) says which folders hold them, and what the dedication means for the name and for patents. The books, poems and other texts to type are in the public domain already.
