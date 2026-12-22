@@ -149,7 +149,7 @@
 :root[data-motion="off"] .tt-text[data-mods~="wave"] .tt-char{animation:none !important;rotate:none;translate:none;scale:none}
 
 /* The note under the text that names the modifiers. */
-.tt-caption :is(.tt-mods-note, .tt-script-note){color:var(--fg-2)}
+.tt-caption .tt-mods-note{color:var(--fg-2)}
 
 /* ---- The control ----
    A row of Options in the test bar, which names the modifiers on
