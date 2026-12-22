@@ -143,6 +143,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A phone keyboard that names no key ("Unidentified") and only writes in the field lost what it wrote before the engine loaded; the early script takes those letters from the field now.
 - The shelves of the library, the stories and the plays show small copies of their covers, 270 by 405 (scripts/shelf-covers.mjs, src/assets/img/shelf/, the shelfCover filter), in place of files 1,000 px wide.
 - Gates: check-early-paint compares the early marks with the engine's; check-covers holds one small copy for each shelf cover.
+## Release (to be numbered): the games' shared faults (2026-12-22)
+
+- The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.
+- One speed for all eight games: right keys, five to a word, over the round's time. It was the letters of finished words after their first, over the time from a word's first key to its last, so waits were left out and a round with no word finished read 0. That figure is still worked out, and is held to the flag limit for Service; no card shows it.
+- Typing Race's score is its speed, so its card says it once, exact, with no Speed row. Its best and its board stay in whole wpm. A round as fast as the best to the whole wpm says it is level with it.
+- "New personal best", its gold chip and its fireworks need a best to beat or a round won. The score of a lost first round is still kept as the best to beat.
+- The end card's order is the score, the numbers, the best, the buttons, then the achievements and the table. On a phone Change mode and All games share a row.
+- Typing Race's cells are a whole number of pixels wide and its window a whole number of cells, so no letter is cut at either end.
+- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, and still judge a longer round from a page opened before the change by the old rule: the person keeps it, and it stays off the board. That part (oldClock) is to be removed after January 5, 2027. Scores already kept, on devices and on the board, are as they were.
+- check-games holds each of these (C, M and N), and check-ciphers holds Sprint's length.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 

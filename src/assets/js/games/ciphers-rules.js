@@ -217,11 +217,16 @@ export function spellKnown(word, key, known) {
    decoded, on the next frame; a mark outside that, or a key after the
    pause with no mark, is flagged.
 
+   oldClock: Sprint by its rule before December 22, 2026, when its 60
+   seconds stopped between two dispatches. For a page that was open when
+   the rule changed (game-check.js).
+   REMOVE AFTER JANUARY 5, 2027, with every other mention of oldClock.
+
    -> { points, decoded, found, wrongs, hints, rights, ms, flags } */
 export const MARK = "\u0001";
 export const MARK_SLACK_MS = 120;
 
-export function replayCiphers({ mode, seed, day, pool, events }) {
+export function replayCiphers({ mode, seed, day, pool, events, oldClock = false }) {
   const flags = [];
   const rand = seeded(seed >>> 0);
   const sprint = mode === "sprint", daily = mode === "daily";
@@ -248,6 +253,9 @@ export function replayCiphers({ mode, seed, day, pool, events }) {
   for (const [t, k] of events) {
     if (!(t >= last)) { flags.push("bad_log"); break; }
     last = t;
+    /* Sprint ends on the first frame at or past its 60 seconds, the
+       pauses between its dispatches counted. */
+    if (sprint && !oldClock && t > SPRINT_MS + 2) { flags.push("overtime"); break; }
     if (k === MARK) {
       if (!between || over || t < finishAt + NEXT_MS - 2 || t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
       start(t);
@@ -257,8 +265,7 @@ export function replayCiphers({ mode, seed, day, pool, events }) {
       if (!over && t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
       continue;
     }
-    /* Sprint ends on the first frame its 60 seconds are used. */
-    if (sprint && used + (t - startAt) > SPRINT_MS + 2) { flags.push("overtime"); break; }
+    if (sprint && oldClock && used + (t - startAt) > SPRINT_MS + 2) { flags.push("overtime"); break; }
     if (k === "\n") { if (b.hint()) hints++; continue; }
     if (k === "?" || k === "\b" || k === "\u007f") continue;
     const res = b.step(k);

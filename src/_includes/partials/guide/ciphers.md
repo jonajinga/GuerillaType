@@ -19,7 +19,7 @@ Type the sentence from its start, its letters and its spaces. Punctuation is pas
 
 ### How a round of Ciphers begins and ends
 
-Choose a mode and press **Start**. After the countdown the first dispatch appears. A dispatch is done on its last letter, and a short pause follows before the next one. Classic ends after the fifth dispatch, and Daily after its one. Sprint ends when its 60 seconds are used, and the clock runs only while you are on a dispatch, not in the pause between them. Pause, then **End round**, ends a round early.
+Choose a mode and press **Start**. After the countdown the first dispatch appears. A dispatch is done on its last letter, and a short pause follows before the next one. Classic ends after the fifth dispatch, and Daily after its one. Sprint ends 60 seconds after it begins, and the clock runs on through the pause between two dispatches. Pause, then **End round**, ends a round early.
 
 ### How Ciphers is scored
 
