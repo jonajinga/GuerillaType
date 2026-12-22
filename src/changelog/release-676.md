@@ -1,5 +1,5 @@
 ---
-release: tba
+release: 676
 date: 2026-12-22
 order: 708
 title: "Guard, in Catch the Word"
