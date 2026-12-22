@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 640
 date: 2026-12-22
-order: 0
+order: 672
 title: "Switching modes, once"
 labels: [typing-test]
 ---
