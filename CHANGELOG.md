@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 609: a badge for contributors (2026-12-22)
+
+- The owner's answer to question 7 of plans/open-source.md: a person who helps build the site gets a Contributor badge on their account, given by the owner from the desk to their generated handle. It marks help with the work, never a gift of money.
+- Migration 0108 adds given_badges (user, badge, given at, given by), removed with the account by ON DELETE CASCADE. GET, POST and DELETE /desk/badges, owner only, give and take back a badge by handle; only "contributor" is given by hand, and Early adopter stays worked out from the account's date. /me/badges and /u/:handle list it with its date; the public page names it. The desk gains a Badges place, on the pattern of Test coins. The privacy page says what the badge shows, inside What is stored, in the build with accounts. What's new: src/changelog/release-609.md, order 637, accounts only.
+- badges.test.ts covers give, list, take back, a refused non-owner, an unknown badge or handle, the profile, and the table emptied with the account.
+
 ## Release 608: the thresholds of suspicion become settings (2026-12-22)
 
 - No What's new entry: nothing changes until a setting is given another value. The account service reads each number that sets off suspicion in a ranked run or a game round from a JUDGE_ setting (workers/api/src/judge.ts), with today's value as the default when it is unset or not valid (plans/open-source.md, question 8). The judging stays public, and the rules a player must know stay in the code.
