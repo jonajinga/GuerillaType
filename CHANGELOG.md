@@ -45,6 +45,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 677: what a live race's run earns (2026-12-22)
+
+- The rule of 664 for live races, by the browser's own replay, before the run is saved (pages/live-run.js, judge): nobody waits. The service moves its clock past a run it refuses for the same reasons (live/routes.ts).
+- What is left as it was, and why: plans/duels-and-live-races.md, B19a.
+
+## Release 676: Catch the Word gains Guard, and a pace (2026-12-22)
+
+- plans/games.md, G7. The rules of Catch the Word are now games/catch-rules.js, one round for its seven forms, with no page in it, so the balance gate and check-guard play what the page plays. games/catch.js draws it.
+- Guard is Skyline Guard's whole game as a fourth mode, over six towers, not the five of the plan, so that every old best can still be reached (the reason is in the plan). It is drawn as Catch the Word is, with no canvas and no launcher. The keys, boards and achievements are the ones it had (skyline-sprint for 2 minutes, skyline-classic for Endless), and a day's rounds are still counted in g_skyline, so a mission begun on the old page is finished here.
+- /practice/skyline-guard/ and its guide article redirect for good. There are nine games, and check-guard has a check for each thing carried over: the address, the bests, the boards, the achievements, and the missions.
+- Classic and Defuse take a pace and last 90 seconds, on keys and boards of their own (catch-classic-90, catch-defuse-90). As they were, they are Endless, on the keys they had (catch-classic, catch-defuse). The balance gate plays both at four paces, Classic with a phone's room too.
+- Sprint brings the next word when one is caught, no sooner than a quarter of a second after the last. It scored the same at 40, 70 and 110 wpm, since words came on the clock; the scripted typist now scores 1,904, 3,109 and 3,904. It keeps its key and its board, so scores there will run higher than they did.
+- Which length opens is asked of each mode by itself: a person with a best in Guard's Endless and none in Classic finds Guard on Endless and Classic on 90 seconds. A length chosen by hand holds for the whole game, as before.
+- Every way to catch asks for the four modes, and Every mode of every game counts a mode of two lengths once. Whoever has earned either keeps it. The six achievements of Skyline Guard are listed under Catch the Word.
+
+## Release 675: Race now, before the daily race (2026-12-22)
+
+- The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
+- The live gate can fail on this in those ten minutes alone, and one run did fail as this fault would make it. A Worker test holds the clock in the lobby's ten minutes.
+- Wait longer is gone from the daily race's lobby, where one person could put the start off for everyone by a minute. The room is made with `onHour`, says so in its facts, and refuses a wait in words (409 on_the_hour), whatever the page's age.
+
 ## Release 674: fifty long facts about the sea (2026-12-22)
 
 - The batch oceans-1, approved by the owner on December 22, 2026 (notes/long-facts/oceans-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/oceans-1.js behind a board of its own, fact-oceans-1. No migration.
@@ -122,6 +143,7 @@ G12 of plans/games.md.
 - Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
+
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
 - A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
@@ -281,6 +303,7 @@ G9 of plans/games.md.
 - A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
 - Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
 - While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
+
 ## Release 647: fifty long facts on the Earth (2026-12-22)
 
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.

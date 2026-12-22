@@ -261,7 +261,7 @@ console.log("\nH. a run that is not a test earns no best and no speed badge");
 }
 
 console.log("\nI. every group holds two or more, and every id stays");
-const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS, RETIRED_GAME_KEYS, RETIRED_MODE_KEYS, offered } = await mod("src/assets/js/engine/achievements.js");
+const { ALL_ACHIEVEMENTS, catalogFor, GAME_KEYS, GUARD_KEYS, ALL_MODES, RETIRED_GAME_KEYS, RETIRED_MODE_KEYS, offered } = await mod("src/assets/js/engine/achievements.js");
 const SHIPPED = JSON.parse(readFileSync(resolve(ROOT, "scripts/lib/achievement-ids.json"), "utf8"));
 const NEW_IDS = new Set(SHIPPED["2026-11-22"]);
 {
@@ -419,6 +419,7 @@ console.log("\nJ. each new check does what its sentence says");
   const games = (byMode) => ({ gameStats: { rounds: 0, byMode } });
   both("games-every-game", P(games({ "catch-sprint": { rounds: 1 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, storm: { rounds: 1 }, "stars-classic": { rounds: 1 }, "golf-short": { rounds: 1 }, "skyline-sprint": { rounds: 1 }, "ciphers-daily": { rounds: 1 }, "fireworks-harbor": { rounds: 1 }, "fire-calm": { rounds: 1 } })), P(games({ "catch-sprint": { rounds: 3 }, "race-easy": { rounds: 1 }, "boss-hard": { rounds: 1 }, "storm-code": { rounds: 1 } })), "a round of each game");
   both("storm-all-modes", P(games({ storm: { rounds: 1 }, "storm-prose-90": { rounds: 1 }, "storm-code": { rounds: 1 }, "storm-numbers": { rounds: 1 } })), P(games({ storm: { rounds: 2 }, "storm-mixed-90": { rounds: 2 }, "storm-prose": { rounds: 1 }, "storm-code": { rounds: 1 } })), "all four modes of Punctuation Storm, in either length");
+  both("catch-all-modes", P(games({ "catch-classic": { rounds: 1 }, "catch-sprint": { rounds: 1 }, "catch-defuse-90": { rounds: 1 }, "skyline-classic": { rounds: 1 } })), P(games({ "catch-classic": { rounds: 1 }, "catch-classic-90": { rounds: 1 }, "catch-sprint": { rounds: 1 }, "catch-defuse": { rounds: 1 } })), "all four modes of Catch the Word, in either length, Guard with them");
   both("catch-defuse-30", P(games({ "catch-defuse": { rounds: 1, bestCount: 30 } })), P(games({ "catch-classic": { rounds: 1, bestCount: 90 }, "catch-defuse": { rounds: 1, bestCount: 29 } })), "thirty in Defuse, whatever Classic holds");
   both("race-wins-10", P(games({ "race-easy": { wins: 6 }, "race-pro": { wins: 4 } })), P(games({ "race-easy": { wins: 9, rounds: 30 } })), "ten wins across the ghosts");
   both("boss-three", P(games({ "boss-normal": { bestCount: 3 } })), P(games({ "boss-normal": { bestCount: 2 }, storm: { bestCount: 60 } })), "three bosses in one round");
@@ -434,8 +435,13 @@ console.log("\nJ. each new check does what its sentence says");
 console.log("\nK. the catalog agrees with what it counts");
 {
   const games = (await mod("src/_data/games.js")).default;
-  const fromData = Object.fromEntries(games.map((g) => [g.id, g.modes.map((m) => m.key)]));
+  const fromData = Object.fromEntries(games.map((g) => [g.id, g.modes.filter((m) => !m.counts).map((m) => m.key)]));
   chk(JSON.stringify(fromData) === JSON.stringify(GAME_KEYS), "the games' modes are those of src/_data/games.js", JSON.stringify(fromData));
+  /* Guard, Catch the Word's mode that was Skyline Guard, has achievements
+     of its own, so its keys are listed apart. */
+  const guard = games.flatMap((g) => g.modes.filter((m) => m.counts === "skyline").map((m) => m.key)).sort();
+  chk(guard.join() === [...GUARD_KEYS].sort().join(), "and Guard's are apart, with the keys they had as Skyline Guard's", guard.join());
+  chk(ALL_MODES.flat().length === new Set(ALL_MODES.flat()).size && ALL_MODES.flat().sort().join() === [...Object.values(GAME_KEYS).flat(), ...GUARD_KEYS].sort().join() && ALL_MODES.length === games.reduce((n, g) => n + g.modes.filter((m) => !m.endlessOf).length, 0), "every mode is counted once, a mode of two lengths as one", String(ALL_MODES.length));
   chk(games.every((g) => offered(ALL_ACHIEVEMENTS).filter((a) => a.group === g.title).length >= 2), "each game has its own group, named for it, of two or more", games.map((g) => g.title).join(", "));
   const { KINDS } = await mod("src/assets/js/puzzles/kinds.js");
   /* A mode marked badges: false (Number pad, release 217) has none of its own yet. */
@@ -1069,6 +1075,8 @@ if (!B) {
   chk(JSON.stringify(seen(both)) === JSON.stringify(seen(plain)) && M.indexProfile(both).sorted.length === 1, "nor to a mission", JSON.stringify([seen(both), seen(plain)]));
   chk(M.indexProfile(both, { all: true }).sorted.length === 2 && D.ledgerOf(marked).earnedTotal === 0 && D.dropFor(marked, marked.sessions[0], { newBest: true }) === null && D.dropFor(plain, plain.sessions[0], { newBest: true }) !== null, "it brings no coins and no drop, a report still counts it, and the day's drop waits for the next run");
   chk(marked.daily[day].sessions === 1 && marked.lifetime.chars === 500 && paidView(marked).daily[day].sessions === 1, "the profile itself is not changed, and the day still counts for the streak");
+  const RC = await import("../src/assets/js/engine/race-coins.js");
+  chk(RC.raceIdsEarned(of(run({ vs: "live" }))).size === 1 && RC.raceIdsEarned(of(run({ vs: "live", un: 1 }))).size === 0, "nor a live race's coins");
   chk(["bot", "bot_even", "copied", "too_quick"].every(uncounted) && ["accuracy", "short", "stopped", "settings", "posting_off", "ticket_expired", "mismatch", "speed", "offline", undefined].every((r) => !uncounted(r)), "only a run that was not typed, or not by this person, is marked");
 }
 

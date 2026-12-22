@@ -163,6 +163,11 @@ console.log("\n## B. The messages (B12)");
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
   chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  /* The daily race starts at its hour for everyone, so its lobby has no
+     Wait longer, and its room refuses one. The hour is ten minutes a day,
+     so the browser part cannot count on it: the Worker's test holds the
+     clock there, and this holds the page to what the room says. */
+  chk(/if \(!S\.rn\.past && !S\.rn\.onHour && S\.rn\.more !== false && !S\.guest\) \{/.test(read("src/assets/js/pages/live-run.js")) && /S\.rn\.onHour = facts\.onHour === true;/.test(read("src/assets/js/pages/live-run.js")) && /if \(r\.onHour\) return \{ ok: false, onHour: true \};/.test(read("workers/api/src/live/room.ts")), "the daily race's lobby offers no Wait longer, and its room refuses one");
   /* A visitor's race speaks as a room does, so its recordings are drawn
      dressed too: `look` comes before the seats (RR7 with release 657). */
   {
@@ -924,6 +929,31 @@ async function browserHalf() {
     console.log("  The record");
     const rec = await apiCall(pA, "GET", "/duels/record");
     chk(rec.status === 200 && rec.body.rows.some((r) => r.handle === b.handle && r.mine === 2), "two live duels are in A's duel record", JSON.stringify(rec.body));
+
+    console.log("  A run that is not counted");
+    {
+      const was3 = await pA.evaluate(() => Number(document.getElementById("tt-stage").dataset.liveStart));
+      const held = () => pA.evaluate(async () => {
+        const p = (await import("/assets/js/profiles.js")).getActive(), d = await import("/assets/js/engine/depot.js"), sv = await import("/assets/js/engine/service.js");
+        const s = p.sessions[0] || {};
+        return { id: s.id, un: s.un, vs: s.vs, wpm: s.wpm, life: p.lifetime.sessions, ach: (p.achievements || []).length, coins: d.ledgerOf(p).earnedTotal, svc: sv.totalsOf(p).all.pts };
+      });
+      const honest = await held();
+      await pA.click("#tt-lr-again");
+      await pB.waitForFunction(() => /wants to race again/.test(document.getElementById("tt-lr-again-note").textContent), null, { timeout: 10000 });
+      await pB.click("#tt-lr-again");
+      for (const p of [pA, pB]) await p.waitForFunction((n) => { const st = document.getElementById("tt-stage"); return st && !st.hidden && Number(st.dataset.liveStart) > n; }, was3, { timeout: 15000 });
+      for (const p of [pA, pB]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 15000 });
+      /* A's keys come as a clock would press them; B's as a hand does. */
+      const even = async () => { const t = await surface(pA); await pA.click(".tt-stage").catch(() => {}); await pA.keyboard.type(t, { delay: 100 }); };
+      await Promise.all([even(), typeIt(pB, 60, 220)]);
+      await pA.waitForFunction(() => /^Not sent/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 20000 }).catch(() => {});
+      await pA.waitForTimeout(600);
+      const now = await held(), said = await pA.evaluate(() => (document.getElementById("tt-lr-verdict") || {}).textContent);
+      chk(honest.un === undefined && honest.vs === "live" && now.un === 1 && now.vs === "live" && now.id !== honest.id && now.life === honest.life + 1 && now.wpm > 0, "it stays in the history and the totals, marked, and an honest race is not marked", JSON.stringify([honest, now]));
+      chk(now.ach === honest.ach && now.coins === honest.coins && now.svc === honest.svc, "it earns no achievements, coins or service points", JSON.stringify([honest, now]));
+      chk(said === "Not sent: the timing between keys did not look like a person typing. It earned nothing. The race goes on without you.", "and its card says so", said);
+    }
 
     console.log("  /d/<code>, and Type it now");
     const made = (await apiCall(pA, "POST", "/duels/open", { board: "words-10" })).body;

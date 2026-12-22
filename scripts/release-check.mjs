@@ -322,8 +322,8 @@ const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove"
   /* The Library's front (phase 5 of the Apple way): its parts are the
      menu's Library links, which differ by build. */
   "library-shelves",
-  /* Skyline Guard (release 127) is checked in both builds, as asked. */
-  "skyline-guard",
+  /* Guard, once Skyline Guard (release 127), is checked in both builds, as asked. */
+  "guard",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the

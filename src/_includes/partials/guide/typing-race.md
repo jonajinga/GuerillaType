@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-race", "phone", "The Typing Race start screen on a phone: a Games link, the title with a pin button and an information button, five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a phone." %}
+{% guideShot "game-race", "phone", "The Typing Race start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-race", "computer", "The Typing Race start screen on a computer: a Games link, the title with a pin button and an information button, five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a computer." %}
+{% guideShot "game-race", "computer", "The Typing Race start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

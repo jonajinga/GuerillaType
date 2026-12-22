@@ -389,9 +389,14 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
   const LIB = ["dictionary", "proverb", "riddle", "wikipedia", "numbers", "parable", "rhyme", "numpad"];
   chk(LIB.every((m) => modes.has(m)) && flat.some((t) => t.t === "dict") && flat.some((t) => t.t === "code"), "the library: the dictionary, proverbs, riddles, Wikipedia, dictation, numbers, code, fables, rhymes and the number pad", [...modes].join(", "));
   chk([...modes].every((m) => MODE_NAMES[m] || PUZZLES[m] || WHOLE_TEXT_MODES.has(m)), "every mode a task names is a mode a run records", [...modes].filter((m) => !(MODE_NAMES[m] || PUZZLES[m] || WHOLE_TEXT_MODES.has(m))).join(", "));
-  const gameIds = Object.keys(M.GAMES);
+  const gameIds = M.GAME_KINDS;
   chk(JSON.stringify(gameIds) === JSON.stringify(GAMES_DATA.map((g) => g.id)) && GAMES_DATA.every((g) => M.GAMES[g.id].name === g.title && M.GAMES[g.id].href === g.url),
     "the games one by one: each game of src/_data/games.js, by its name and its page", gameIds.join(", "));
+  /* Guard was a game, Skyline Guard, until December 22, 2026: missions
+     that name it go on, and count its rounds (check-guard plays one). */
+  const parts = Object.keys(M.GAMES).filter((g) => M.GAMES[g].of);
+  chk(parts.every((g) => { const m = GAMES_DATA.find((x) => x.id === M.GAMES[g].of).modes.filter((x) => x.counts === g); return m.length && M.GAMES[g].href === `${M.GAMES[M.GAMES[g].of].href}?mode=${m[0].id}`; }) && GAMES_DATA.flatMap((g) => g.modes).every((m) => !m.counts || parts.includes(m.counts)),
+    "a mode counted by itself is one of a game's, and its mission opens it", parts.join(", "));
   chk(gameIds.every((g) => flat.some((t) => t.t === "game" && t.game === g)), "every game has a mission of its own");
   chk(["weak", "lastacc", "pb"].every((k) => M.POOLS.daily.flat().some((t) => t.t === k) && M.POOLS.weekly.flat().some((t) => t.t === k)), "tasks against your own record, daily and weekly: weak keys, last week's accuracy, a personal best");
   chk(M.POOLS.monthly.concat(M.POOLS.annual).flat().every((t) => !["weak", "lastacc", "dict", "code", "mode"].includes(t.t)), "the month's and the year's never count from the runs list");
@@ -491,7 +496,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
   /* Each day's game rounds are kept and summed by sync. */
   {
     const shell = read("src/assets/js/games/shell.js");
-    chk(M.GAME_FIELDS.every((f) => ADDITIVE.daily.sum.includes(f) && ADDITIVE.daily.sparse.includes(f)) && /const gf = gameField\(game\.id\);\s*if \(GAME_FIELDS\.includes\(gf\)\) b\[gf\] = /.test(shell),
+    chk(M.GAME_FIELDS.every((f) => ADDITIVE.daily.sum.includes(f) && ADDITIVE.daily.sparse.includes(f)) && /const gf = gameField\(modeOf\(mode\)\.counts \|\| game\.id\);\s*if \(GAME_FIELDS\.includes\(gf\)\) b\[gf\] = /.test(shell),
       "a round of a game is counted for that game in the day's totals, and added up by sync, sparse");
   }
 
@@ -1176,7 +1181,7 @@ if (B && built) {
         else if (o.t === "kinds") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: ["quote", "lesson", "poem", "book", "idiom"][k] }));
         /* Release 223's kinds. */
         else if (o.t === "game") { bucket.games = (bucket.games || 0) + o.n; bucket.gameMs = (bucket.gameMs || 0) + o.n * 30000; bucket.gameChars = (bucket.gameChars || 0) + o.n * 100; bucket[`g_${o.game}`] = o.n; }
-        else if (o.t === "gameKinds") Object.keys(M.GAMES).slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
+        else if (o.t === "gameKinds") M.GAME_KINDS.slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
         else if (o.t === "dict") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ dict: "s" }));
         else if (o.t === "code") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ lang: "code-js" }));
         else if (o.t === "weak") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: "adaptive" }));

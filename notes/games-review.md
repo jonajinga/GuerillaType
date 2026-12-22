@@ -194,7 +194,7 @@ Asked for by the owner the day Word Stack and Word Snake were retired ("Build a 
 - **Scoring**: 10 points a letter times the combo (Catch the Word's tiers). The count kept for a best is the words shot down.
 - **Phone**: at most three words at once under 480 px (four under 900, five above), words at 18 px or more, each plate kept wholly on the stage.
 - **Drawing**: one canvas in the theme's ink and paper. anime.js moves only decoration (the launcher's turn, the missile, the burst, the glow over a city hit); the shell's fireworks mark a new best. With reduced motion none of it is drawn, anime.js is never loaded, and the words are drawn in twelve steps down their fall rather than gliding. Screen readers hear each new word, each city hit with the cities left, each wave, a bonus city and the end.
-- **Gate**: `scripts/check-skyline-guard.mjs`, run in both builds by release-check.
+- **Gate**: `scripts/check-guard.mjs` (`check-skyline-guard.mjs` until the game became a mode of Catch the Word on December 22, 2026), run in both builds by release-check.
 
 ### Ciphers (November 24, 2026)
 

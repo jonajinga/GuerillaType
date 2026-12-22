@@ -388,6 +388,47 @@ describe("542: the daily race", () => {
     expect(start.board).toBe("daily");
   });
 
+  it("starts at its hour for everyone: Wait longer is refused in words, and nothing moves", async () => {
+    const a = await signIn(), b = await signIn();
+    t = F(16, 58);
+    const code = (await call("GET", "/live/daily", { h: a.h })).body.code as string;
+    const A = (await seated(code, a)).s;
+    expect((await call("GET", `/live/race/${code}`)).body).toMatchObject({ startsAt: F(17), onHour: true });
+    const r = await call("POST", `/live/now/${code}/wait`, { h: a.h, body: {} });
+    expect([r.status, r.body.error]).toEqual([409, "on_the_hour"]);
+    expect(r.body.message).toMatch(/same moment for everyone/);
+    expect((await call("GET", `/live/race/${code}`)).body.startsAt).toBe(F(17));
+    expect((await call("GET", "/live/open", { h: b.h })).body.races.map((x: any) => x.code)).not.toContain(code);
+    t = F(17);
+    expect(await runDurableObjectAlarm(room(code))).toBe(true);
+    await A.next("start");
+    expect(A.seen.some((m) => m.t === "wait")).toBe(false);
+    /* A Race now may still wait, and says nothing of an hour. */
+    const mine = (await call("POST", "/live/now", { h: b.h, body: { wpm: 60 } })).body.code as string;
+    expect("onHour" in (await call("GET", `/live/race/${mine}`)).body).toBe(false);
+  });
+
+  /* The daily lobby stands open for ten minutes with a row of race_now, so
+     Race now once took it for a race about to start. */
+  it("is never where Race now seats anyone: that starts within ten seconds, against the recordings that fit", async () => {
+    const owner = await signIn(), a = await signIn(), b = await signIn();
+    const key = `u/${owner.u.id}/lb/words-50/d.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(rankedText("words-50", 1), "words-50", { seed: 3 }), { quantum: 1 }));
+    t = F(16, 52);
+    await putEntry(owner.u.id, "words-50", "2026-W51", 61, new Date(t).toISOString(), key);
+    const daily = (await call("GET", "/live/daily", { h: a.h })).body.code as string;
+    expect(typeof daily).toBe("string");
+    const now = await call("POST", "/live/now", { h: b.h, body: { wpm: 60 } });
+    expect([now.body.joined, now.body.startsAt]).toEqual([false, t + NOW_WAIT]);
+    expect(now.body.code).not.toBe(daily);
+    const recs = (await call("GET", `/live/now/${now.body.code}`, { h: b.h })).body;
+    expect([recs.board, recs.seed, recs.recs.map((r: any) => r.handle)]).toEqual(["words-50", 1, [owner.u.handle]]);
+    /* Somebody else's Race now is still joined, and the daily race stands. */
+    const second = await call("POST", "/live/now", { h: a.h, body: { wpm: 62 } });
+    expect([second.body.code, second.body.joined]).toEqual([now.body.code, true]);
+    expect((await call("GET", "/live/daily", { h: a.h })).body.code).toBe(daily);
+  });
+
   it("reminds at 16:00 UTC whoever raced live in the last two weeks, once, unless the switch is off", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const now = H(16, 17);
@@ -702,6 +743,17 @@ describe("a duel", () => {
     const res = await B.next("result");
     expect(res.list.map((r: any) => [r.place, r.state, r.wpm])).toEqual([[1, "not counted", 0], [2, "not counted", 0]]);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM live_race_runs").first<any>()).n).toBe(0);
+  });
+
+  it("moves the service clock past a run that did not look typed, and not past any other it refuses", async () => {
+    const { a, b, A, code, board, start, text } = await startDuel();
+    const until = async (p: Person) => (await env.DB.prepare("SELECT until FROM service_clock WHERE user_id = ?").bind(p.u.id).first<{ until: number }>().catch(() => null))?.until ?? 0;
+    const even = runOf(text, board, 6, () => 100);
+    expect((await submit(code, a, even.log)).status).toBe(422);
+    expect((await A.next("err")).code).toBe("not_counted");
+    expect(await until(a)).toBeGreaterThan(0);
+    expect((await submit(code, b, runOf(rankedText(board, start.seed + 1), board, 2).log)).status).toBe(422);
+    expect(await until(b)).toBe(0);
   });
 
   it("refuses a log that claims a shorter time than the room saw pass (B8)", async () => {
