@@ -715,6 +715,7 @@ G9 of plans/games.md.
 - Number 11 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop's picture is a stage: Keep it on leaves a thing on it, Trying on lists what is there with its price, and one button buys all of it, one purchase after another by the one road, so the account service checks each. What is tried lives in the open page alone.
 - social/try-preview.js shows what the other kinds do, each on a press in the thing's own sheet. Its code, the drawings and the sounds come only when asked for, and with less motion asked for nothing moves of itself.
 - On a phone the slim bar shows the outfit being tried and links back to the list.
+- What a purchase costs is a ledger (social/ledger.js), on the Trying on card and on the sheet that buys one thing: the price or the total, what you have, and what is left after or still to go. The sentence that said it is gone, and Buy no longer carries the price. Two buttons that do not fit side by side stand one over the other (the owner, December 22, 2026).
 
 ## Release TBA (long-goals): sets, and marks earned by use (2026-12-22)
 

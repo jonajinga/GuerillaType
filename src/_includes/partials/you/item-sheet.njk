@@ -14,7 +14,7 @@
     A box in the middle on a computer, a sheet from the bottom on a phone
     (dialog.css, sheet.css). A page that needs a form inside the sheet (the
     Trading Post's offer) puts it in data-item-extra. -#}
-<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state item-sheet-line">
+<dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state item-sheet-line item-sheet-ledger">
   <div class="sheet__grip" aria-hidden="true"></div>
   <div class="sheet__head dialog__head">
     <h2 class="sheet__title dialog__title" id="item-sheet-title" tabindex="-1" data-item-name>A thing</h2>
@@ -31,6 +31,7 @@
     <dl class="item-sheet__facts" data-item-facts hidden></dl>
     <p class="item-sheet__line" id="item-sheet-line" role="status" data-item-line hidden></p>
     <div class="item-sheet__extra" data-item-extra></div>
+    <dl class="ledger item-sheet__ledger" id="item-sheet-ledger" data-item-ledger hidden></dl>
     <div class="ap-pair ap-pair--wrap item-sheet__pair" data-item-buttons></div>
     <div class="item-sheet__more" data-item-more hidden></div>
     <p class="item-sheet__note" data-item-note hidden></p>

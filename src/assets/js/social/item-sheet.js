@@ -33,6 +33,7 @@
    A spec: { name, pic (html, or a function giving a promise of it),
    wide (a scene, not a square), ring (dashed: only tried on), grade,
    price (coins), priceText (words instead of coins), where, state, line,
+   ledger (its rows over the buttons, social/ledger.js buyRows),
    note, buttons [{ label, act, href }], links [{ label, act, href } or
    { text }], rows [{ label, href }] (in place of links, a list of places
    to go), extra (an element the page keeps its form in), focus (a
@@ -46,6 +47,7 @@ import { myWorn, myKits, mySellable, setWorn, toggleItem } from "./my-outfit.js"
 import { listedHere } from "./purse-kept.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { buyRows, ledgerHtml } from "./ledger.js";
 import { icon } from "../util/icons.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
@@ -53,7 +55,6 @@ const n = (v) => Number(v).toLocaleString("en-US");
 /* Your coins before and after a purchase, or how many more it takes: the
    sheet says it before the press (gear here, keyboards in panels/
    depot-keyboards.js). */
-export const balanceLine = (bal, price) => (bal >= price ? `You have ${n(bal)} coins. After this, ${n(bal - price)}.` : `You have ${n(bal)} coins. You need ${n(price - bal)} more.`);
 const lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
 const cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and "));
@@ -100,7 +101,7 @@ export function sheetCore() {
   const $ = (sel) => dlg.querySelector(sel);
   const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), where = $("[data-item-where]"), stateEl = $("[data-item-state]");
   const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), more = $("[data-item-more]"), note = $("[data-item-note]");
-  const marks = $("[data-item-marks]"), band = $("[data-item-band]"), by = $("[data-item-by]"), facts = $("[data-item-facts]");
+  const marks = $("[data-item-marks]"), band = $("[data-item-band]"), by = $("[data-item-by]"), facts = $("[data-item-facts]"), ledger = $("[data-item-ledger]");
   let spec = null, opener = null, ticket = 0, copies = 0;
 
   const coin = () => {
@@ -143,6 +144,8 @@ export function sheetCore() {
     facts.innerHTML = (spec.facts || []).map(([k, t]) => `<div><dt>${htmlEscape(k)}</dt><dd>${t && t.coins ? `${coin()}<span>${n(t.coins)} ${t.coins === 1 ? "coin" : "coins"}</span>` : `<span>${htmlEscape(t)}</span>`}</dd></div>`).join("");
     facts.hidden = !(spec.facts || []).length;
     text(lineEl, spec.line);
+    ledger.innerHTML = ledgerHtml(spec.ledger || [], coin);
+    ledger.hidden = !(spec.ledger || []).length;
     text(note, spec.note);
     if (spec.extra) { if (!spec.extra._home) spec.extra._home = spec.extra.parentNode; extraBox.append(spec.extra); spec.extra.hidden = false; }
     extraBox.hidden = !spec.extra;
@@ -153,7 +156,6 @@ export function sheetCore() {
         : `<button type="button" class="${cls}" data-act="${htmlEscape(b.act)}"><span>${htmlEscape(b.label)}</span></button>`;
     }).join("");
     btns.hidden = !bs.length;
-    btns.classList.toggle("item-sheet__pair--one", bs.length === 1);
     const ls = spec.links || [], rows = spec.rows || [];
     more.innerHTML = rows.length ? `<ul class="glist__rows item-sheet__rows">${rows.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("")}</ul>` : ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
       : l.href ? `<a class="item-sheet__link" href="${htmlEscape(l.href)}">${htmlEscape(l.label)}</a>`
@@ -262,9 +264,9 @@ export function mountItemSheet(o) {
       parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
       over.price = null; over.priceText = "";
     } else {
-      parts.push(balanceLine(bal, price));
+      over.price = null; over.ledger = buyRows(price, bal);
       if (bal < price && o.comingNow && o.comingNow()) parts.push(o.comingNow());
-      buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: `Buy for ${n(price)}`, act: "buy" });
+      buttons.unshift(bal < price ? { label: "Earn coins", act: "missions" } : { label: "Buy", act: "buy" });
     }
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
     core.show(base(it, {

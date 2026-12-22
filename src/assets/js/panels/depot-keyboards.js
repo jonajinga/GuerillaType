@@ -36,7 +36,8 @@ import { boardNow, useBoard, boardArrived } from "../social/my-keyboard.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { listedHere } from "../social/purse-kept.js";
-import { sheetCore, balanceLine } from "../social/item-sheet.js";
+import { sheetCore } from "../social/item-sheet.js";
+import { buyRows } from "../social/ledger.js";
 import { writePreference } from "../util/pref-write.js";
 import { sheetPic, isBoard } from "../keyboards/draw.js";
 import { partOf, wornFor } from "../keyboards/parts.js";
@@ -163,8 +164,9 @@ export function openKeyboard(e, ctx, said = "") {
     else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
     else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Shop", href: `/you/shop/#item-${e.key}` });
     else {
-      spec.line = balanceLine(balance, price);
-      spec.buttons.push(balance < price ? { label: "Earn coins", href: "/you/missions/" } : { label: `Buy for ${n(price)}`, act: "buy" });
+      spec.price = null;
+      spec.ledger = buyRows(price, balance);
+      spec.buttons.push(balance < price ? { label: "Earn coins", href: "/you/missions/" } : { label: "Buy", act: "buy" });
       if (previewLabel(e.id)) spec.buttons.push({ label: previewLabel(e.id), act: "preview" });
     }
   }
@@ -205,7 +207,7 @@ export function openKeyboard(e, ctx, said = "") {
       ctx.say(line);
       if (act === "use" || r.shown) {
         core.show({
-          ...spec, state: r.ok ? "In use" : spec.state, price: null, priceText: "", note: "", line, buttons: [{ label: "Done", act: "done" }],
+          ...spec, ledger: null, state: r.ok ? "In use" : spec.state, price: null, priceText: "", note: "", line, buttons: [{ label: "Done", act: "done" }],
           links: r.shown ? [{ label: "Hide it while I type", act: "hide" }] : [], focus: "[data-act=done]",
         });
       } else core.close();
@@ -229,7 +231,7 @@ export function openKeyboard(e, ctx, said = "") {
       ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();
       core.show({
-        ...spec, state: `Bought. You have ${n(ctx.balanceNow())} coins.`, price: null, priceText: "", note: "", links: [],
+        ...spec, ledger: null, state: `Bought. You have ${n(ctx.balanceNow())} coins.`, price: null, priceText: "", note: "", links: [],
         line: isBoard(e.id) ? "It is in Your items. Use it now or leave it for later." : "It is in Your items. Fit it to your keyboard on the workbench now or leave it for later.",
         buttons: [isBoard(e.id) ? { label: quartersShown() ? "Put on your desk" : "Use it", act: "use" } : { label: "Workbench", href: "/keyboard/" }, { label: "Done", act: "done" }], focus: "[data-item-buttons] .btn",
       });

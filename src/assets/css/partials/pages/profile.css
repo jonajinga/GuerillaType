@@ -367,16 +367,29 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-try:not([hidden]) ~ .you-notice{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .depot-try[hidden],.depot-bar__try[hidden]{display:none}
 .depot-try__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
-.depot-try__list{list-style:none;margin:var(--space-2) 0 0;padding:0}
-.depot-try__row{display:flex;align-items:center;gap:var(--space-2);min-height:44px;border-top:1px solid var(--rule-soft)}
-.depot-try__row:first-child{border-top:0}
-.depot-try__name{flex:1;min-width:0;overflow-wrap:anywhere}
-.depot-try__price{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.depot-try__title + .ledger{margin-top:var(--space-2)}
+.depot-try__row{min-height:44px}
+.depot-try__do{width:32px}
+/* Under figures that have a button to take the thing off, so the column
+   of figures runs straight. */
+.depot-try:has(.depot-try__off) .ledger--sum .ledger__row{padding-right:calc(32px + var(--space-2))}
 .depot-try__off{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:calc(var(--space-3) * -1);padding:0;border:0;background:none;color:var(--fg-1);cursor:pointer}
 .depot-try__off svg{width:18px;height:18px}
 .depot-try__off:hover{color:var(--fg-0)}
 .depot-try__off:focus-visible{outline:2px solid var(--focus);outline-offset:-4px;border-radius:var(--radius)}
-.depot-try__line{margin:var(--space-2) 0 var(--space-3);color:var(--fg-1);font-size:var(--fs-200)}
+.depot-try__line{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.depot-try__line[hidden]{display:none}
+.depot-try__pair{margin-top:var(--space-4)}
+/* The ledger over a Buy button (social/ledger.js). */
+.ledger{align-self:stretch;margin:0;font-family:var(--font-sans);text-align:left}
+.ledger[hidden]{display:none}
+.ledger__row{display:flex;align-items:center;gap:var(--space-2);min-height:32px;box-sizing:border-box}
+.ledger__row dt{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+.ledger__row dd{flex:none;display:inline-flex;align-items:center;gap:6px;margin:0;font-variant-numeric:tabular-nums}
+.ledger__row .coin{flex:none;width:16px;height:16px}
+.ledger__row--rule{margin-top:var(--space-1);padding-top:var(--space-1);border-top:1px solid var(--rule);min-height:calc(32px + var(--space-1) + 1px)}
+.ledger__row--last{font-weight:var(--fw-semibold)}
+.item-sheet__ledger{margin:var(--space-3) 0 0;padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 /* The slim bar on a phone (panels/depot.js wireBar). */
 .depot-bar{display:none}
 @media (max-width:767.98px){
@@ -451,7 +464,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__extra:empty{display:none}
 .item-sheet__pair{margin:var(--space-4) auto 0}
 .item-sheet__pair[hidden]{display:none}
-.item-sheet__pair--one{grid-template-columns:1fr}
 .item-sheet__more{display:flex;flex-direction:column;align-items:center;margin:var(--space-2) 0 0;color:var(--fg-1)}
 .item-sheet__more[hidden]{display:none}
 .item-sheet__rows{align-self:stretch;margin:var(--space-3) 0 0;padding:0;list-style:none;text-align:left}

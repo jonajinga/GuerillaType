@@ -32,7 +32,8 @@
 import { getActive } from "../profiles.js";
 import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById, tryOn } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-outfit.js";
-import { mountItemSheet, sellBackWhereKept, balanceLine } from "../social/item-sheet.js";
+import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
+import { buyRows, ledgerHtml } from "../social/ledger.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { portraitSvg } from "../util/shop-portrait.js";
@@ -489,7 +490,7 @@ const stage = {
 };
 const nameIn = (id) => { const it = itemById(id); return it.country ? flagOfText(it.country) : `the ${it.name.replace(/^./, (c) => c.toLowerCase())}`; };
 const listed = (xs) => (xs.length > 2 ? `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}` : xs.join(" and "));
-const allOf = (k) => (k === 1 ? "it" : k === 2 ? "both" : `all ${k}`);
+const allOf = (k) => (k === 2 ? "both" : `all ${k}`);
 function paintStage(bal) {
   const box = q("[data-depot-try]"), open = tried.length > 0 || !!done;
   q("[data-depot-me]").toggleAttribute("data-trying", tried.length > 0);
@@ -500,13 +501,16 @@ function paintStage(bal) {
   q("[data-try-title]").textContent = done ? "Bought" : "Trying on";
   q("[data-try-list]").innerHTML = (done ? done.ids : tried).map((id) => {
     const it = itemById(id), name = it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name;
-    return `<li class="depot-try__row"><span class="depot-try__name">${htmlEscape(name)}</span>${done ? "" : `<span class="depot-try__price">${mark("coin")}<span>${n(priceOf(it))}</span></span><button type="button" class="depot-try__off" data-try-off="${htmlEscape(id)}" aria-label="Take off ${htmlEscape(nameIn(id))}">${icon("x")}</button>`}</li>`;
+    return `<div class="ledger__row depot-try__row"><dt class="depot-try__name">${htmlEscape(name)}</dt>${done ? "" : `<dd>${mark("coin")}<span>${n(priceOf(it))}</span></dd><dd class="depot-try__do"><button type="button" class="depot-try__off" data-try-off="${htmlEscape(id)}" aria-label="Take off ${htmlEscape(nameIn(id))}">${icon("x")}</button></dd>`}</div>`;
   }).join("");
-  const total = tried.reduce((a, id) => a + priceOf(itemById(id)), 0);
-  q("[data-try-line]").textContent = [trouble, done ? done.line : balanceLine(bal, total)].filter(Boolean).join(" ");
+  const total = tried.reduce((a, id) => a + priceOf(itemById(id)), 0), coin = () => mark("coin");
+  /* What it comes to: a total for several, then what you have and what is left. */
+  q("[data-try-sum]").innerHTML = done ? ledgerHtml([{ label: "You have", coins: bal, last: true }], coin, { rule: done.ids.length > 0 }) : ledgerHtml(buyRows(total, bal, tried.length > 1 ? "Total" : ""), coin, { rule: true });
+  q("[data-try-line]").textContent = trouble;
+  q("[data-try-line]").hidden = !trouble;
   const k = done ? done.ids.length : tried.length;
   q("[data-try-buttons]").innerHTML = done ? (done.ids.length ? `<button type="button" class="btn btn--primary" data-try-act="wear">Wear ${k === 1 ? "it" : "them"}</button><button type="button" class="btn" data-try-act="done">Done</button>` : `<button type="button" class="btn" data-try-act="done">Done</button>`)
-    : `${total > bal ? `<a class="btn btn--primary" href="/you/missions/">Earn coins</a>` : `<button type="button" class="btn btn--primary" data-try-act="buy"${buying ? " disabled" : ""}>Buy ${allOf(k)} for ${n(total)}</button>`}<button type="button" class="btn" data-try-act="clear">Take ${k === 1 ? "it" : "them"} off</button>`;
+    : `${total > bal ? `<a class="btn btn--primary" href="/you/missions/">Earn coins</a>` : `<button type="button" class="btn btn--primary" data-try-act="buy"${buying ? " disabled" : ""}>Buy${k === 1 ? "" : ` ${allOf(k)}`}</button>`}<button type="button" class="btn" data-try-act="clear">Take ${k === 1 ? "it" : "them"} off</button>`;
 }
 /* Bought one after another by the one road, so a purchase that cannot be
    made stops the rest and spends nothing more. */
@@ -527,7 +531,7 @@ async function buyTried() {
   const bal = balanceNow();
   const why = bad ? ` ${cap(nameIn(bad.id))} was not bought${bad.r.reason === "short" ? ": there are not enough coins" : ""}.${bad.r.text ? ` ${bad.r.text}` : ""}` : "";
   trouble = why.trim();
-  if (got.length && !bad) done = { ids: got, line: `You have ${n(bal)} coins.` };
+  if (got.length && !bad) done = { ids: got };
   say(`${got.length ? `Bought ${listed(got.map(nameIn))}. You have ${n(bal)} coins.` : ""}${why}`.trim());
   paint();
   focusStage();

@@ -646,13 +646,13 @@ if (B && built) {
   /* Finish the purchase: the sheet is a box on a computer; a thing out of reach says how many more coins it takes; a whole keyboard bought is used from the same sheet, and the first one shows under the typing text, with one press to hide it; a part leads to the workbench; the Pay book leads to the Shop. */
   {
     const { ctx, p } = await open("/you/shop/#item-keyboard-form-60", { width: 1440, seedWith: { own: [], worn: [] } });
-    const sheet = () => p.evaluate(async () => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; }, r = d.getBoundingClientRect(); const { getActive } = await import("/assets/js/profiles.js"); return { box: r.width < 620 && r.top > 20 && r.bottom < innerHeight - 20 && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 12, state: t("[data-item-state]"), line: t("[data-item-line]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), under: getActive().preferences.showVirtualKeyboard === true }; });
+    const sheet = () => p.evaluate(async () => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; }, r = d.getBoundingClientRect(); const { getActive } = await import("/assets/js/profiles.js"); return { box: r.width < 620 && r.top > 20 && r.bottom < innerHeight - 20 && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 12, state: t("[data-item-state]"), line: t("[data-item-line]"), ledger: [...d.querySelectorAll("[data-item-ledger]:not([hidden]) .ledger__row")].map((r) => `${r.querySelector("dt").textContent}:${r.querySelector("dd").textContent.trim()}`), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), under: getActive().preferences.showVirtualKeyboard === true }; });
     const settle = () => p.waitForFunction(() => document.getElementById("item-sheet").getAnimations({ subtree: true }).every((a) => a.playState !== "running")).catch(() => {});
     await p.waitForSelector('[data-see-k="keyboard-form-60"]', { timeout: 10000 });
     await p.click('[data-see-k="keyboard-form-60"]');
     await p.waitForSelector("#item-sheet[open]"); await settle();
     const k0 = await sheet();
-    chk(k0.box && /^You have [\d,]+ coins\. After this, [\d,]+\.$/.test(k0.line) && /^Buy for \d+$/.test(k0.buttons.join()), "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
+    chk(k0.box && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(k0.ledger.join("|")) && k0.buttons.join() === "Buy", "on a computer the sheet is a box in the middle; a keyboard says the coins before and after", JSON.stringify(k0));
     await p.click("#item-sheet [data-act='buy']"); await p.waitForTimeout(400);
     const k1 = await sheet();
     chk(/^Bought\. You have [\d,]+ coins\.$/.test(k1.state) && JSON.stringify(k1.buttons) === '["Use it","Done"]' && !k1.under, "a whole keyboard bought offers Use it", JSON.stringify(k1));
@@ -676,7 +676,7 @@ if (B && built) {
     await p.waitForSelector('#item-frame-brass [data-try]', { timeout: 10000 });
     await p.click('#item-frame-brass [data-try]'); await p.waitForSelector("#item-sheet[open]");
     const s0 = await sheet();
-    chk(/^You have \d+ coins\. You need \d+ more\.$/.test(s0.line) && s0.buttons[0] === "Earn coins" && !s0.buttons.some((b) => /^Buy/.test(b)), "out of reach: how many more coins it takes, and Earn coins", JSON.stringify(s0));
+    chk(/^Price:\d+\|You have:\d+\|You need:\d+ more$/.test(s0.ledger.join("|")) && s0.buttons[0] === "Earn coins" && !s0.buttons.some((b) => /^Buy/.test(b)), "out of reach: how many more coins it takes, and Earn coins", JSON.stringify(s0));
     await ctx.close();
   }
   /* The fitting room: several things tried together, bought at once, worn at once; and what the other kinds do. */
@@ -688,21 +688,21 @@ if (B && built) {
     await p.reload({ waitUntil: "load" });
     await p.waitForSelector("#depot-sec-head [data-try]");
     const press = async (id) => { await p.evaluate((i) => { const f = document.getElementById("depot-find"); f.value = ""; f.dispatchEvent(new Event("input", { bubbles: true })); location.hash = ""; location.hash = `#item-${i}`; }, id); await p.waitForSelector(`#item-${id} [data-try], #item-${id} [data-see-k]`); await p.click(`#item-${id} button`); await p.waitForSelector("#item-sheet[open] [data-item-buttons] .btn"); };
-    const stageNow = () => p.evaluate(async () => { const t = (s) => { const e = document.querySelector(s); return e && !e.hidden && !e.closest("[hidden]") ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; const m = await import("/assets/js/social/my-outfit.js"); return { title: t("[data-try-title]"), rows: [...document.querySelectorAll(".depot-try__row .depot-try__name")].map((e) => e.textContent), line: t("[data-try-line]"), buttons: [...document.querySelectorAll("[data-depot-try]:not([hidden]) [data-try-buttons] .btn")].map((b) => b.textContent.trim()), ring: document.querySelector("[data-depot-me]").hasAttribute("data-trying"), chip: t("[data-depot-bar-try]"), worn: m.myWorn(), coins: m.myLedger().balance, small: [...document.querySelectorAll("[data-depot-try]:not([hidden]) button, [data-depot-try]:not([hidden]) a")].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length }; });
+    const stageNow = () => p.evaluate(async () => { const t = (s) => { const e = document.querySelector(s); return e && !e.hidden && !e.closest("[hidden]") ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; const m = await import("/assets/js/social/my-outfit.js"); return { title: t("[data-try-title]"), rows: [...document.querySelectorAll(".depot-try__row .depot-try__name")].map((e) => e.textContent), line: t("[data-try-line]"), sum: [...document.querySelectorAll("[data-try-sum] .ledger__row")].map((r) => `${r.querySelector("dt").textContent}:${r.querySelector("dd").textContent.trim()}`).join("|"), lines: [...document.querySelectorAll("[data-depot-try]:not([hidden]) [data-try-buttons] .btn")].map((b) => { const r = document.createRange(); r.selectNodeContents(b); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; }), rights: new Set([...document.querySelectorAll("[data-depot-try]:not([hidden]) .ledger__row dd:not(.depot-try__do) > span:last-child")].map((e) => Math.round(e.getBoundingClientRect().right))).size, buttons: [...document.querySelectorAll("[data-depot-try]:not([hidden]) [data-try-buttons] .btn")].map((b) => b.textContent.trim()), ring: document.querySelector("[data-depot-me]").hasAttribute("data-trying"), chip: t("[data-depot-bar-try]"), worn: m.myWorn(), coins: m.myLedger().balance, small: [...document.querySelectorAll("[data-depot-try]:not([hidden]) button, [data-depot-try]:not([hidden]) a")].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length }; });
     const buyable = (slot) => D.catalogNow(new Date()).filter((i) => i.slot === slot && i.grade === "standard" && !i.country && !i.season).map((i) => i.id);
     const [h1, h2] = buyable("head"), [neck] = buyable("neck");
     const keep = async (id) => { await press(id); await p.click("#item-sheet [data-act='try']"); await p.waitForSelector("#item-sheet [data-act='keepon']"); await p.click("#item-sheet [data-act='keepon']"); await p.waitForTimeout(150); };
     const nameOf = (id) => D.itemById(id).name;
     await keep(h1);
     const s1 = await stageNow();
-    chk(s1.title === "Trying on" && s1.rows.join() === nameOf(h1) && s1.buttons.join("|") === "Buy it for 50|Take it off" && s1.ring && s1.chip === "Trying on 1" && s1.worn.join() === "frame-rope" && !s1.small, "Keep it on leaves the thing on the stage, listed with its price, and what is worn does not change", JSON.stringify(s1));
+    chk(s1.title === "Trying on" && s1.rows.join() === nameOf(h1) && s1.buttons.join("|") === "Buy|Take it off" && s1.sum === `You have:${s1.coins.toLocaleString("en-US")}|Left after:${(s1.coins - 50).toLocaleString("en-US")}` && s1.ring && s1.chip === "Trying on 1" && s1.worn.join() === "frame-rope" && !s1.small, "Keep it on leaves the thing on the stage, listed with its price, and what is worn does not change", JSON.stringify(s1));
     await keep(h2); await keep(neck);
     const s2 = await stageNow();
-    chk(s2.rows.join() === [nameOf(h2), nameOf(neck)].join() && s2.buttons.join("|") === "Buy both for 100|Take them off" && new RegExp(`^You have ${s2.coins.toLocaleString("en-US")} coins\\. After this, ${(s2.coins - 100).toLocaleString("en-US")}\\.$`).test(s2.line), "a second hat takes the first one's place, and two things are bought together", JSON.stringify(s2));
+    chk(s2.rows.join() === [nameOf(h2), nameOf(neck)].join() && s2.buttons.join("|") === "Buy both|Take them off" && s2.sum === `Total:100|You have:${s2.coins.toLocaleString("en-US")}|Left after:${(s2.coins - 100).toLocaleString("en-US")}` && s2.rights === 1 && s2.lines.every((x) => x === 1) && !s2.line, "a second hat takes the first one's place, and two things are bought together: one ledger, its figures in one column, and each button on one line", JSON.stringify(s2));
     await shot(p, "depot-stage-390-light");
     await p.click("[data-try-act='buy']"); await p.waitForFunction(() => document.querySelector("[data-try-title]").textContent === "Bought", null, { timeout: 5000 }).catch(() => {});
     const s3 = await stageNow();
-    chk(s3.title === "Bought" && s3.coins === s2.coins - 100 && s3.buttons.join("|") === "Wear them|Done" && s3.worn.join() === "frame-rope" && !s3.ring, "both are bought, each once, and nothing is worn until Wear them", JSON.stringify(s3));
+    chk(s3.title === "Bought" && s3.coins === s2.coins - 100 && s3.buttons.join("|") === "Wear them|Done" && s3.sum === `You have:${s3.coins.toLocaleString("en-US")}` && s3.worn.join() === "frame-rope" && !s3.ring, "both are bought, each once, and nothing is worn until Wear them", JSON.stringify(s3));
     await p.click("[data-try-act='wear']"); await p.waitForTimeout(150);
     const s4 = await stageNow();
     chk([h2, neck, "frame-rope"].every((id) => s4.worn.includes(id)) && s4.worn.length === 3 && !s4.title, "Wear them puts both on, over what was worn", JSON.stringify(s4.worn));
@@ -1027,15 +1027,15 @@ if (B && built) {
         await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
         const sheetOf = () => p.evaluate(() => {
           const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; };
-          return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector('[data-item-price] svg.coin[role="img"][aria-label="GuerillaCoin"]'), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), ring: d.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), layers: document.querySelectorAll("dialog[open]").length, pic: !!d.querySelector("[data-item-pic] svg") };
+          return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector('[data-item-ledger] svg.coin[role="img"][aria-label="GuerillaCoin"]'), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), ledger: [...d.querySelectorAll("[data-item-ledger]:not([hidden]) .ledger__row")].map((r) => `${r.querySelector("dt").textContent}:${r.querySelector("dd").textContent.trim()}`), said: d.getAttribute("aria-describedby").split(" ").includes("item-sheet-ledger"), note: t("[data-item-note]"), ring: d.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), layers: document.querySelectorAll("dialog[open]").length, pic: !!d.querySelector("[data-item-pic] svg") };
         });
         const num = (s) => (s.match(/\d[\d,]*/g) || []).map((x) => Number(x.replace(/,/g, "")));
         const t0 = await sheetOf();
-        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && /^\d/.test(t0.price) && t0.coin && /^Frames your picture\./.test(t0.where) && t0.state === "" && !t0.ring && t0.pic && /^You have [\d,]+ coins\. After this, [\d,]+\.$/.test(t0.line) && num(t0.line)[0] - num(t0.line)[1] === num(t0.price)[0] && JSON.stringify(t0.buttons) === JSON.stringify([`Buy for ${t0.price}`, "Try on"]) && !t0.links.length && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, its price with the coin, where it goes, the coins you have and what is left after, Buy for its price and Try on", JSON.stringify(t0));
+        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && !t0.price && t0.coin && t0.said && /^Frames your picture\./.test(t0.where) && t0.state === "" && !t0.ring && t0.pic && !t0.line && /^Price:[\d,]+\|You have:[\d,]+\|Left after:[\d,]+$/.test(t0.ledger.join("|")) && num(t0.ledger[1])[0] - num(t0.ledger[0])[0] === num(t0.ledger[2])[0] && num(t0.ledger[0])[0] === D.priceOf(D.itemById(tryId)) && JSON.stringify(t0.buttons) === '["Buy","Try on"]' && !t0.links.length && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, where it goes, a ledger of its price, the coins you have and what is left after, Buy and Try on", JSON.stringify(t0));
         await p.click("#item-sheet [data-act='try']");
         await p.waitForTimeout(300);
         const t1 = await sheetOf();
-        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && /You have [\d,]+ coins\. After this, [\d,]+\./.test(t1.line) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === JSON.stringify([`Buy for ${t0.price}`, "Keep it on"]), "Try on puts it on you inside the dashed ring, says what it replaces and the coins before and after, and offers Buy and Keep it on", JSON.stringify(t1));
+        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && t1.ledger.join() === t0.ledger.join() && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === JSON.stringify(["Buy", "Keep it on"]), "Try on puts it on you inside the dashed ring, says what it replaces and the coins before and after, and offers Buy and Keep it on", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));
@@ -1047,8 +1047,8 @@ if (B && built) {
         await p.keyboard.press("Enter");
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
         await shot(p, "depot-try-390-light");
-        const buyText = await p.textContent("#item-sheet [data-act='buy']");
-        chk(buyText.trim() === `Buy for ${cost}`, "the sheet's Buy says its price", buyText);
+        const buyText = await p.textContent("#item-sheet [data-item-ledger] dd");
+        chk(buyText.trim() === cost.toLocaleString("en-US"), "the sheet says its price over Buy", buyText);
         await p.focus("#item-sheet [data-act='buy']");
         await p.keyboard.press("Enter");
         await p.waitForTimeout(300);
