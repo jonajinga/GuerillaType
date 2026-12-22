@@ -25,6 +25,9 @@
         <a class="info-btn" href="{{ g.title | slugify | guideHref }}" aria-label="How to play {{ g.title }}" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
       </div>
     </header>
+    {#- The rule line (the owner, December 22, 2026; plans/games.md,
+        section 9, rule 4): what a key does, in at most 14 words. -#}
+    <p class="gx-start__rule" id="gx-rule">{{ g.rule }}</p>
     {#- The game's goal is the first line of its information window
         (release 379; the owner, November 29, 2026). -#}
     {% infoSheet "page-about", "How to play " + g.title, g.title | slugify %}<p class="info-sheet__lede">{{ g.goal }}</p>{% endinfoSheet %}

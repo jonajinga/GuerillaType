@@ -10,6 +10,7 @@
    with nothing around them. Each mode's tab is its name over your best,
    the tabs in equal parts of the width, so five ghosts fit a phone. */
 .gx-notice{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
+.gx-start__rule{margin:0 0 var(--space-4);color:var(--fg-1);text-wrap:balance}
 .gx-start__panel{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-4)}
 .gx-modes{display:flex;width:100%}
 .gx-modes .gx-mode{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:var(--space-2) 2px;min-height:52px;white-space:normal;text-align:center}

@@ -3,7 +3,8 @@
    per game, with its modes; `key` is the mode's place in a profile's
    gameStats.byMode, where its personal best is kept. `aliases` sends an
    old ?mode= of a retired mode to the mode that took its place
-   (notes/games-review.md). The game's `why`, each mode's `line` and the
+   (notes/games-review.md). The game's `rule` is the one line under the
+   title of its start screen, at most 14 words: what a key does. Its `why`, each mode's `line` and the
    game's `howto` (HTML) are How to play, in the guide (partials/guide/games.md), which
    the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
@@ -18,6 +19,7 @@ export default [
     url: "/practice/game/",
     icon: "arrow-down-to-line",
     words: true,
+    rule: "Type a falling word before it lands. The first letter picks it.",
     goal: "Type the falling words before they reach the bottom.",
     hook: "Words fall from the top. Type each one before it lands.",
     why: "It trains you to react to a word you did not expect.",
@@ -43,6 +45,7 @@ export default [
     icon: "car",
     words: true,
     wins: true,
+    rule: "Type the text to the finish before the ghost does.",
     goal: "Type the text to the finish before the ghost does.",
     hook: "Race a ghost that types at a speed you choose.",
     why: "It trains you to hold a speed for a whole passage.",
@@ -68,6 +71,7 @@ export default [
     icon: "swords",
     words: true,
     wins: true,
+    rule: "Type each boss's word before its bar fills, or lose a heart.",
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each tougher than the last. Type their words before they strike.",
     why: "It trains you to stay accurate with a clock running.",
@@ -89,6 +93,7 @@ export default [
     title: "Punctuation Storm",
     url: "/practice/storm/",
     icon: "cloud-lightning",
+    rule: "Type each falling piece exactly, marks and spaces too.",
     goal: "Type the falling punctuation exactly before it reaches the gutter.",
     hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
     why: "It trains the punctuation keys.",
@@ -113,6 +118,7 @@ export default [
     url: "/practice/star-shooter/",
     icon: "rocket",
     words: true,
+    rule: "Type the word on an asteroid to destroy it before it reaches you.",
     goal: "Shoot down the asteroids before they reach your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
@@ -136,6 +142,7 @@ export default [
     title: "Typing Golf",
     url: "/practice/typing-golf/",
     icon: "flag",
+    rule: "Every key is a stroke. Par is a clean typing.",
     goal: "Type nine short texts in as few strokes as you can.",
     hook: "Nine holes, each a proverb or a quote. Par is its length, and every Backspace is a stroke over.",
     why: "It trains you to type cleanly, since every mistake has to be taken back.",
@@ -159,6 +166,7 @@ export default [
     url: "/practice/skyline-guard/",
     icon: "building-2",
     words: true,
+    rule: "Type a falling word before it lands on a city.",
     goal: "Shoot down the falling words before they reach the cities.",
     hook: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky.",
     why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
@@ -184,6 +192,7 @@ export default [
     newest: true,
     url: "/practice/ciphers/",
     icon: "key-round",
+    rule: "Type the hidden sentence. A letter you find shows everywhere it stands.",
     goal: "Type the plain letters to decode an intercepted dispatch.",
     hook: "A short sentence arrives in cipher. Type it, and each letter you find shows in every place it stands.",
     why: "It trains you to keep typing while you think, and to see a word from a few of its letters.",
