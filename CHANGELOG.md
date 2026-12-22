@@ -31,6 +31,12 @@ The rest of phase 2 of plans/word-lists.md.
 - The word filter had left eight sized lists short (en-20k 19,983, en-50k 49,896, fr-5k 4,991, es-5k 4,995, fi-5k and hu-5k 4,997, tl-5k 4,998, he-1k 999). Each is filled at its end: English with the next words of the wordfreq ranking that English, every word also holds, Hebrew with the next of its own ranking, the rest with common words chosen by hand. English 20k stays the head of English 50k, and Uncommon words loses the 56 that are now in it. The daily ladders keep drawing on English 20k as it was. check-word-lists fails any list whose name states a size it does not hold, counted after the filter.
 - Share was planned as a button. The page's quiet ceiling has no room for another control, and the address names the theme and its language, so it is left out. Favorite is in the list's information sheet for the same reason.
 
+## Release 610a: the Options menu under its button (2026-12-22)
+
+- From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
+- The rating's line on the results card had a width of 62ch and no auto margins, so it stood at the left. Verified is set on the baseline of its line, not its middle. The picture and nameplate count the flag's 18 px overhang, so the three are centered together.
+- check-mode-bar holds both: the panel inside the window and under its button, and the ranked lines on the card's axis.
+
 ## Release 611: a build that stays under the limit (2026-12-22)
 
 - Cloudflare Pages may stop a build at 20 minutes, and the deploy of 587a to 609 took 24 in its build stage. A change to the layout changes every page, so none is found in the minifier's cache (scripts/lib/html-min-cache.mjs), and some 4,700 pages were minified one after another in the main thread.
@@ -39,7 +45,9 @@ The rest of phase 2 of plans/word-lists.md.
 - The ids inside the drawings of the coin, the logbook and the medal were numbered across the whole build, so one new page changed the ids, and so the cached copy, of every page drawn after it. They now come from the page's own address (lib/drawing-ids.js).
 - Measured alone on a machine of four processors, as Pages builds it: with nothing cached, 412 seconds before and 199 after; with every page cached, 125. The most memory held is the same, 6.5 GB. All 17,496 files of the two builds are equal once the version stamp, the build's dates and the drawings' ids are set aside.
 - What is left is mostly the pages' own drawing, about a minute and a half; finding the dialogue takes 35 seconds here (98 on a slower machine) and is left as it is.
-- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules. No What's new entry: a visitor sees nothing new.
+- check-minify holds the workers to the plugin's own answer, a dead worker's page to being minified, and the ids to their rules.
+- check-info-sheets knew an article only by the guide's table of old addresses, so with accounts it called /race/'s link to the newer Live duels article dead. It now takes an article's own heading in the built guide too, and holds that an address the guide lacks still names nothing. release-check runs it in both builds.
+- No What's new entry: a visitor sees nothing new.
 
 ## Release 610: The Test sheet lines up again (2026-12-22)
 

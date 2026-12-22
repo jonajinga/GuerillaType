@@ -622,7 +622,7 @@
 /* A ranked run's lines over the card are centered on the card's own
    line, as every other line of it is. */
 .results--run .ranked-result{text-align:center;background:transparent;padding-inline:0}
-.results--run :is(.ranked-result__eyebrow, .ranked-result__verdict){margin-inline:auto}
+.results--run :is(.ranked-result__eyebrow, .ranked-result__verdict, .ranked-result__rating){margin-inline:auto}
 /* A duel's and a race's lines over the card too (pages/duel-run.js): the
    score, the rounds, the friend row and its button, and the actions all
    sit on the card's center line (the owner, 23 November 2026). */
