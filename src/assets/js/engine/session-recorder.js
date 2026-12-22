@@ -415,6 +415,8 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
   /* A live race or a duel (release 538): "live" or "duel", so Stats
      shows races and duels as kinds of their own. Only on a run of the
      ranked context, which is the only kind a race or a duel is. */
+  /* A ranked run that was not counted earns nothing (engine/paid.js). */
+  if (result.context === "ranked" && result.uncounted) entry.un = 1;
   if (result.context === "ranked" && (result.vs === "live" || result.vs === "duel")) entry.vs = result.vs;
 
   /* The time a run adds to the totals (release 311): its active time,
@@ -860,8 +862,9 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     // fire retroactively on unrelated sessions whenever they're newly
     // added to the catalog.
     /* Never for a suspect run; and what evaluate() hands back always
-       contains what the profile held before, so nothing is taken away. */
-    if (!entry.suspect) {
+       contains what the profile held before, so nothing is taken away.
+       Nor for a run that earns nothing (engine/paid.js). */
+    if (!entry.suspect && entry.un !== 1) {
       const ach = evaluateAchievements(p, judgedRun(entry, result), before);
       p.achievements = ach.unlocked;
       stampUnlocks(p, ach.added, now);

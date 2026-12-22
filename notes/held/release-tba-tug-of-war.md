@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-22
-order: 695
+order: 700
 title: "Tug of War"
 labels: [games]
 accounts: true

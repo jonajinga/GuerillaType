@@ -29,7 +29,7 @@ A run on a rated board that the server replayed and accepted shows **Verified**,
 
 ### What counts toward a board
 
-Speed counts only whole words typed right, with the space after each, as everywhere on the site: a word with a mistake left in, or one the time cut off, counts for nothing, and a mistake you fix before the end costs time and accuracy, not the word. A run needs 95% accuracy or better. A run is posted once. Your best run in a window is your entry there; a faster one replaces it.
+Speed counts only whole words typed right, with the space after each, as everywhere on the site: a word with a mistake left in, or one the time cut off, counts for nothing, and a mistake you fix before the end costs time and accuracy, not the word. A run needs 95% accuracy or better. A run is posted once. Your best run in a window is your entry there; a faster one replaces it. A run the server does not count, because it did not look typed by a person or was posted before, stays in your history and your stats, and earns nothing; its card says so.
 
 Until December 17, 2026, speed counted every right character on its own, so a word with a mistake left in still earned its right letters. Entries and personal bests from before then keep the speeds they had.
 

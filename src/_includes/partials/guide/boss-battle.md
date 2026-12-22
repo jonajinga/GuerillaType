@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a phone." %}
+{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button, a sound button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a computer." %}
+{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button, a sound button and an information button, a line that says how to play, two mode tabs named Battle and One at a time with Battle chosen, a Pace of 40 wpm with a minus and a plus, and a wide Start button.", "The Boss Battle start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

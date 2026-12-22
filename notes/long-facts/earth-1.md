@@ -2,6 +2,8 @@
 
 The owner read the sample of 20 (notes/long-facts-sample-earth-1.md) and approved the batch on December 22, 2026: "I approve it all." They named no fault.
 
+On the same day, before the batch had gone live, each fact was compared with its Wikipedia article as well as with its source. Where the two gave different figures, the figure was left out and a few words around it changed: 0005, 0006, 0030, 0035, 0038, 0040, 0041, 0042, 0043, 0044 and 0047. In the sample: 0005, 0030, 0038, 0041 and 0044. The sample file is left as the owner read it.
+
 Verdict on each of the 20: sound.
 
 - lf-earth-0023, Ice is a rock: sound.

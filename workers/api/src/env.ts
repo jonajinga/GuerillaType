@@ -188,6 +188,9 @@ export interface Env {
   LIVE_ROOMS_DAILY?: string;
   LIVE_RACES_DAILY?: string;
   LIVE_GUEST_DAILY?: string;
+  /* Races a visitor may start in a day across the site before each is asked
+     to pass the challenge first (live/guest-race.ts). */
+  GUEST_RACE_DAILY?: string;
   /* Asks to race someone who is not a friend, a day (release 539). */
   CHALLENGE_DAILY?: string;
   /* Race now presses a day (release 540). */

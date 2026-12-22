@@ -115,7 +115,7 @@
     "id": "lf-flight-0008",
     "topic": "flight",
     "band": "medium",
-    "text": "The X-15 was a rocket plane that flew from 1959 to 1968. It once reached 4,520 miles per hour, or Mach 6.7, and on another day it climbed to 354,200 feet. It did not take off by itself. A bomber carried it up to about 45,000 feet and let it go, its engine burned for a minute or two, and then the pilot glided down to land on a dry lake, since the plane came down on skids and could not be steered on the ground.",
+    "text": "The X-15 was a rocket plane that flew from 1959 to 1968. It once reached 4,520 miles per hour, or Mach 6.7, and on another day it climbed to the edge of space. It did not take off by itself. A bomber carried it up to about 45,000 feet and let it go, its engine burned for a minute or two, and then the pilot glided down to land on a dry lake, since the plane came down on skids and could not be steered on the ground.",
     "article": {
       "title": "North American X-15",
       "revision": "1391487802"
@@ -244,7 +244,7 @@
     "id": "lf-flight-0016",
     "topic": "flight",
     "band": "medium",
-    "text": "The X-29 looked as if its wings had been put on backward. They swept forward, toward the nose, which kept the air flowing smoothly over the tips when the plane was tilted steeply up, so that the pilot did not lose control. The shape was also so unsteady that a computer had to help fly the plane at every moment. The two that were built made 422 research flights from 1984 to 1992.",
+    "text": "The X-29 looked as if its wings had been put on backward. They swept forward, toward the nose, which kept the air flowing smoothly over the tips when the plane was tilted steeply up, so that the pilot did not lose control. The shape was also so unsteady that a computer had to help fly the plane at every moment. The two that were built made hundreds of research flights, beginning in 1984.",
     "article": {
       "title": "Grumman X-29",
       "revision": "1388907893"
@@ -452,7 +452,7 @@
     "id": "lf-flight-0029",
     "topic": "flight",
     "band": "medium",
-    "text": "In 1963, NASA tested a plane with no wings, which looked so much like a bathtub that people called it one. It had a plywood shell over a frame of steel tubes. For its first flights it was towed across a dry lake behind a Pontiac convertible, at up to 120 miles per hour. Once it had proved itself, a plane pulled it up to 12,000 feet and let it glide home.",
+    "text": "In 1963, NASA tested a plane with no wings, which looked so much like a bathtub that people called it one. It had a plywood shell over a frame of steel tubes. For its first flights it was towed across a dry lake behind a Pontiac convertible with a powerful engine. Once it had proved itself, a plane pulled it up to 12,000 feet and let it glide home.",
     "article": {
       "title": "NASA M2-F1",
       "revision": "1320822801"
@@ -532,7 +532,7 @@
     "id": "lf-flight-0034",
     "topic": "flight",
     "band": "medium",
-    "text": "NASA has two planes, called ER-2s, that fly high enough to study the air far above the weather. On November 19, 1998, one of them reached 68,700 feet, a record for a plane of its weight. They have worked over six continents. They have sampled the thin air high above summer storms, looked down on the bands of snow in winter ones, and tried out new instruments before the same kind were sent into space on satellites.",
+    "text": "NASA has two planes, called ER-2s, that fly high enough to study the air far above the weather. On November 19, 1998, one of them flew higher than any plane of its weight had done before. They have worked over six continents. They have sampled the thin air high above summer storms, looked down on the bands of snow in winter ones, and tried out new instruments before the same kind were sent into space on satellites.",
     "article": {
       "title": "Lockheed U-2",
       "revision": "1391164827"
@@ -676,7 +676,7 @@
     "id": "lf-flight-0043",
     "topic": "flight",
     "band": "short",
-    "text": "At the level of the sea, sound travels at about 768 miles per hour. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below Mach 1. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.",
+    "text": "Sound travels at a speed that depends on how warm the air is. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below Mach 1. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.",
     "article": {
       "title": "Sonic boom",
       "revision": "1392628241"

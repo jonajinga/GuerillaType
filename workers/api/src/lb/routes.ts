@@ -13,7 +13,8 @@ import { recordBossDamage } from "../social/shared-boss.js";
 import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
 import { deleteTimeSkill, recordSkill, recordTime } from "./time-skill.js";
-import { deleteService } from "./service.js";
+import { deleteService, passService } from "./service.js";
+import { uncounted } from "../../../../src/assets/js/engine/paid.js";
 import { activeMsOfLog } from "../../../../src/assets/js/engine/active-time.js";
 import { markReportsGone, writeReport, writeRunReport } from "./reports.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
@@ -188,8 +189,11 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const board = t.b;
   const spec = boardSpec(board)!;
   const period = periodFor(board, t.i)!;
-  const refuse = (reason: string, flags: string[] = [], computed: unknown = null) =>
-    json({ accepted: false, reason, flags, computed, board, period }, request, env);
+  const refuse = async (reason: string, flags: string[] = [], computed: unknown = null) => {
+    /* A run that earns nothing (engine/paid.js) brings no service points. */
+    if (uncounted(reason)) await passService(env, user.id, now);
+    return json({ accepted: false, reason, flags, computed, board, period }, request, env);
+  };
 
   if (body.prefs !== undefined && body.prefs !== 0) return refuse("settings");
 

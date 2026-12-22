@@ -11,6 +11,7 @@ import { STAGES, COURSE_STAGES, stageIds, RETIRED_LESSONS } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 import { quoteAuthor } from "./quote-authors.js";
 import { countsAsRun, fairSpeed, tallySum, tallyField } from "./run-counts.js";
+import { paidView } from "./paid.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 /* Runs completed, for the run-count tiers: the runs less those too
@@ -1620,7 +1621,9 @@ export function earnedCount(list, profile) {
    brought them back again (achievements survey, 2026-10-15).
    `added` is what is new in this pass, celebrated or not, so the caller
    can date it; `earned` is the part of it to celebrate. */
-export function evaluate(profile, currentSession, before = null) {
+export function evaluate(whole, currentSession, before = null) {
+  /* Without the runs that earn nothing (engine/paid.js). */
+  const profile = paidView(whole);
   const have = new Set((profile.achievements || []).filter((id) => typeof id === "string"));
   const unlockedSet = new Set(have);
   const addedSet = new Set();
@@ -1690,7 +1693,8 @@ export function evaluate(profile, currentSession, before = null) {
    just before a run or a round is saved and handed to evaluate() as
    `before`. Whatever is in it was earned by the history: by runs typed
    before the catalog grew, or by a pin made between two runs. */
-export function passing(profile) {
+export function passing(whole) {
+  const profile = paidView(whole);
   const have = new Set(((profile && profile.achievements) || []).filter((id) => typeof id === "string"));
   for (const [old, kept] of Object.entries(ALIASES)) if (have.has(old)) have.add(kept);
   const out = new Set();
