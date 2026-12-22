@@ -27,6 +27,10 @@ Each list gives the same share of the words, however long it is, so five thousan
 
 A mix is a setup of its own. The same lists keep the same [personal bests](/guide/personal-bests/), in whatever order you choose them, apart from those of each list. Ranked runs keep their own fixed words. When the lists are typed in two alphabets, such as Latin and Arabic letters, the bar says so, since you will change keyboards as you type.
 
+### Words in another language, or in code
+
+You can type words in French, German, Spanish, and many other languages, and words from a programming language, such as Python or JavaScript. Both are word lists, in the groups Other languages and Code and drills.
+
 ### The lists
 
 The site has {{ wordlistPages.length | num }} word lists, in four groups. A theme counts once, though it comes in several languages.
