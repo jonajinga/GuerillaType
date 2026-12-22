@@ -63,7 +63,7 @@
 .settings-section__head h2,
 .settings-section--account .settings-card__head h2{margin:0 0 .2rem;font-size:var(--fs-600);line-height:1.25}
 .settings-section__head h2:focus{outline:none}
-.settings-section__head h2:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.settings-section__head h2:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px}
 .settings-section__sub{margin:0;max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 
 /* ---- A group: one tinted box ---- */
@@ -121,7 +121,7 @@
 .settings-checks__list{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
 .settings-check{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0);cursor:pointer}
 .settings-check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--fg-0)}
-.settings-check input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.settings-check input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* The live value beside a range label ("2.2 rem"), and the button
    that hands the size or width back to the stylesheet. */
 .field__out{margin-left:.5em;font-weight:400;color:var(--fg-2)}
@@ -358,7 +358,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   font-family:var(--font-sans);font-size:var(--fs-300);min-height:44px;
 }
 .settings-card__select:focus{border-color:var(--fg-0)}
-.settings-card__select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.settings-card__select:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 
 .settings-card__actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:0}
 .settings-card__actions .btn{flex:0 0 auto}
@@ -497,7 +497,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   color:var(--fg-1);font:inherit;text-align:left;cursor:pointer;
 }
 .theme-card__pick:hover{border-color:var(--fg-2);color:var(--fg-0)}
-.theme-card__pick:focus-visible,.theme-card__star:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.theme-card__pick:focus-visible,.theme-card__star:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* The chosen theme: a heavier frame in the accent, a change of shape
    as well as of color, and aria-pressed for a screen reader. */
 .theme-card__pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);color:var(--fg-0)}
@@ -605,7 +605,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 }
 .card-part__btn .icon{width:18px;height:18px}
 .card-part__btn:hover:not(:disabled){background:var(--bg-2);color:var(--fg-0)}
-.card-part__btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card-part__btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .card-part__btn:disabled{opacity:.35;cursor:default}
 .card-parts > .card-part .toggle{margin-left:0}
 @media (prefers-reduced-motion: reduce){

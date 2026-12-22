@@ -18,7 +18,7 @@
   transition:background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
 }
 .tag-chip:hover{border-color:var(--fg-0);color:var(--fg-0)}
-.tag-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tag-chip:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .tag-chip[aria-pressed="true"]{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
 
 /* On the results card. */
@@ -45,7 +45,7 @@
 .quote-marks__star.is-lit{color:var(--accent)}
 .quote-marks__star.is-lit .icon{fill:currentColor}
 .quote-marks__star:hover{color:var(--fg-0)}
-.quote-marks__star:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.quote-marks__star:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .quote-marks .quote-marks__note{flex-basis:100%}
 /* The stars are 44 px each way everywhere (they were 36 px off a touch
    screen). On a touch screen Add to favorites is drawn 44 px tall too. */

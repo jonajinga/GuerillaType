@@ -35,7 +35,7 @@
 @media (hover:hover){
   .pins-menu__open:hover,.pins-menu__unpin:hover{background:var(--bg-2);color:var(--fg-0)}
 }
-.pins-menu__open:focus-visible,.pins-menu__unpin:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pins-menu__open:focus-visible,.pins-menu__unpin:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .pins-menu__all{margin:0;font-size:var(--fs-200)}
 .pins-menu__all a{display:inline-flex;align-items:center;min-height:var(--tap-target)}
 /* From 1,024 px: a panel under the button, on the paper with a shadow,

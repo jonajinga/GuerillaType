@@ -37,6 +37,7 @@
 import { icon } from "./util/icons.js";
 import { contentsOf } from "./contents.js";
 import { scrollerOf, addressHash } from "./util/scroller.js";
+import { afterClose } from "./util/close-after-fade.js";
 
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 /* A module that failed to arrive is kept as a failure by the browser
@@ -361,30 +362,42 @@ function holdIds() {
   }
 }
 function giveIdsBack() {
-  for (const [el, id] of held) if (!document.getElementById(id)) el.id = id;
+  /* A closing dialog still holds its copy of an id while it fades; the
+     page's element takes it back all the same (plans/motion-2.md, fault 11). */
+  for (const [el, id] of held) {
+    const has = document.getElementById(id);
+    if (!has || dialog.contains(has)) el.id = id;
+  }
   held = [];
 }
 
 /* ---------------- closing ---------------- */
 
-/* The markup goes, and what the module started ends. */
-function empty() {
-  if (!current) return;
+/* What the module started ends, and the page has its ids again. */
+function stop() {
   if (current.ac) current.ac.abort();
   const h = current.handle;
   current.handle = null;
   try { if (h && h.unmount) h.unmount(); } catch {}
-  main.replaceChildren();
   giveIdsBack();
+}
+/* The markup goes too. */
+function empty() {
+  if (!current) return;
+  stop();
+  main.replaceChildren();
 }
 
 export function closePanel({ fromHistory = false, already = false } = {}) {
   if (!current) return;
   const { kind, back } = current;
-  empty();
+  stop();
   current = null;
   delete dialog.dataset.ready;
   if (!already && dialog.open) dialog.close();
+  /* The markup stays until the panel has faded, or it fades as a blank
+     box; a panel opened again meanwhile is left alone (plans/motion-2.md, fault 11). */
+  afterClose(dialog, () => { if (!dialog.open) main.replaceChildren(); });
   const root = document.documentElement;
   root.removeAttribute("data-panel-open");
   root.removeAttribute("data-panel-gutter");

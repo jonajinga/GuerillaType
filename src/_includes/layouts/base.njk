@@ -109,6 +109,20 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 }catch(e){}})();
 </script>
 
+{# Pointer or keyboard, for the focus ring (partials/base.css). A page
+   starts as the last one left off, and a new visit as a pointer's: Tab, an
+   arrow, Home, End or a page key makes it the keyboard's, and a press of a
+   mouse, a pen or a finger gives it back. Letters, Enter, the space bar and
+   Escape change nothing, since a person who clicks and then types a test
+   has not begun to move about by keys. #}
+<script>
+(function(){var r=document.documentElement,K="gt:keys",on=false;try{on=sessionStorage.getItem(K)==="1"}catch(e){}
+var set=function(k){if(k===on&&k!==r.hasAttribute("data-pointer"))return;on=k;r.toggleAttribute("data-pointer",!k);try{k?sessionStorage.setItem(K,"1"):sessionStorage.removeItem(K)}catch(e){}};
+set(on);
+addEventListener("pointerdown",function(){set(false)},true);
+addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|End$)/.test(e.key))return;var t=e.target;if(e.key!=="Tab"&&t&&t.matches&&t.matches("textarea,[contenteditable],input:not([type=checkbox],[type=radio],[type=range])"))return;set(true)},true)})();
+</script>
+
 {# The rest of the look before the first frame (util/paint-mirror.js
    keeps the copy in tt:paint): the page color, for the moment before
    the stylesheet and for the phone's status bar; a theme built in

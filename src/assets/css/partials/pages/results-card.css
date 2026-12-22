@@ -41,7 +41,7 @@
 /* The heading is often one pixel, for a screen reader, so the card itself
    shows that the keyboard is on it. Not on a phone, where nobody Tabs. */
 @media (any-hover:hover){
-  #tt-results:has(> .results__intro > .results__heading:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+  #tt-results:has(> .results__intro > .results__heading:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 }
 .results__sub{margin:.3rem 0 0;max-width:62ch;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
 .results__sub:first-child,.results__heading.sr-only + .results__sub{margin-top:0}
@@ -146,7 +146,7 @@
    words in Words), its words in its tooltip. One line at 390 px; it
    wraps before it is ever cut. */
 .results__figure{display:inline-block;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere;cursor:help}
-.results__figure:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.results__figure:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 /* The chart's height, when the layout asks for another. */
 .results[data-chart-height="short"] .results__chart .run-detail__chart{height:150px}
 .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:320px}
@@ -244,7 +244,7 @@
   .results__details > summary:hover{background:var(--bg-2)}
 }
 .results__achievements > summary:focus-visible,
-.results__details > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__details > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .results__achievements > summary > .results__icon:last-child,
 .results__details > summary > .results__icon:last-child{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .results__achievements[open] > summary > .results__icon:last-child,
@@ -260,10 +260,10 @@
 .results__section + .results__section{border-top:1px solid var(--rule-soft)}
 .results__section > summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;padding:.25rem 0;list-style:none;cursor:pointer;border-radius:var(--radius)}
 .results__section > summary::-webkit-details-marker{display:none}
-.results__section > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__section > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .results__section-title{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.3;color:var(--fg-0);text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
 .results__section-title:focus{outline:none}
-.results__section-title:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__section-title:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .results__section > summary > .results__icon:last-child{flex:none;width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .results__section[open] > summary > .results__icon:last-child{transform:rotate(180deg)}
 .results__section-body{display:grid;gap:var(--space-4);padding:var(--space-2) 0 var(--space-3)}
@@ -275,7 +275,7 @@
 .results__tally-mark{position:relative;display:inline-flex;width:24px;height:24px;line-height:0;overflow:hidden}
 .results__tally-mark svg{display:block;width:24px;height:24px}
 .results__tally-main{min-width:0;font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.3;color:var(--fg-0);border-radius:var(--radius-sm);text-decoration:none}
-.results__tally-main:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__tally-main:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .results__tally-n,.results__tally-lead{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .results__tally-n{text-underline-offset:.25em}
 /* Only the total pointed at or focused is underlined (December 9, 2026), not every row at once. */
@@ -354,7 +354,7 @@
 .results__slowkb{display:block;width:100%;max-width:560px;height:auto;margin:0}
 /* A marked key shows its numbers when pointed at, tapped or focused. */
 .results__slowkb .results__weakkey{display:inline;padding:0;background:none;cursor:help;outline:none}
-.results__slowkb .results__weakkey:focus-visible .results__slowkb-cap{stroke:var(--focus);stroke-width:5;stroke-dasharray:none}
+.results__slowkb .results__weakkey:focus-visible .results__slowkb-cap{stroke:var(--ring,var(--focus));stroke-width:5;stroke-dasharray:none}
 .results__slowkb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
 .results__slowkb-lbl{font-family:var(--font-mono);font-size:30px;fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
 .results__slowkb [data-heat] .results__slowkb-lbl{fill:var(--fg-0);font-weight:700}
@@ -864,4 +864,4 @@
    bottom tab bar (--pointer-lift, measured by the script). */
 .results-pointer{position:fixed;z-index:40;left:50%;bottom:calc(var(--pointer-lift, 0px) + var(--space-3) + env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;min-height:44px;max-width:calc(100vw - 2 * var(--space-4));box-sizing:border-box;padding:.5rem 1.1rem;border-radius:999px;background:var(--fg-0);color:var(--bg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);text-decoration:none;box-shadow:0 4px 16px color-mix(in oklab, #000 18%, transparent)}
 .results-pointer[hidden]{display:none}
-.results-pointer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.results-pointer:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:3px}

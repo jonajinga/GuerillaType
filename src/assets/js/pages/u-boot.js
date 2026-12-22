@@ -285,7 +285,7 @@ async function paintBuild(s, sh, data) {
     pub = m.checked(raw);
     if (!pub) { sec.hidden = true; throw new Error("build"); }
     const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "qwerty";
-    const label = await m.drawBuild(pub, { layout: fav, keepStill: (await visitor()).still });
+    const label = await m.drawBuild(pub, { layout: fav, keepStill: (await visitor()).still, pic: typeof data.pic === "string" ? data.pic : "" });
     const what = m.madeOf(pub);
     $("u-build-what").textContent = what;
     $("u-build-what").hidden = !what;

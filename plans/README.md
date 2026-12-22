@@ -35,7 +35,8 @@ One file for each larger effort, written before the work and kept as its record.
 - [minimal-ui.md](minimal-ui.md): a quieter site, two clicks to anywhere. See the plan.
 - [missions.md](missions.md): missions widened. In work: release 270 is done, and the file ends with what is not.
 - [modes.md](modes.md): the new modes the owner chose on November 29, 2026. In work: some are built.
-- [motion.md](motion.md): smooth transitions and what draws them. Waiting: nothing is built.
+- [motion.md](motion.md): smooth transitions and what draws them. Shipped: the Motion switch (release 427), the tokens and closings (441), the page change (442).
+- [motion-2.md](motion-2.md): every motion filmed and judged, the one set of durations, sixteen plain faults mended, and the releases that remain.
 - [navigation.md](navigation.md): how a person moves around the site. See the plan.
 - [open-source.md](open-source.md): opening the project to everyone. In work: the plan lists each release and its state.
 - [options.md](options.md): the owner's decisions of November 1, 2026 on test settings. See the plan.

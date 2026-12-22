@@ -16,6 +16,7 @@
    offered it; the page that opens this checks that before it does. */
 
 import { icon } from "../util/icons.js";
+import { afterClose } from "../util/close-after-fade.js";
 import { errorText } from "../lb/boards.js";
 
 const REASONS = [
@@ -86,7 +87,7 @@ export function openReportRun({ kind, id, handle, say = () => {}, opener = docum
   d.querySelector("[data-closes]").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   d.addEventListener("close", () => {
-    d.remove();
+    afterClose(d, () => d.remove());
     try { if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true }); } catch { /* the page keeps its place */ }
   });
   document.body.append(d);

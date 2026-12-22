@@ -21,7 +21,7 @@
 /* A field and its button in one row. */
 .you-field{gap:var(--space-2);padding-block:5px}
 .you-field input{flex:1 1 auto;min-width:0;width:auto;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;box-shadow:none}
-.you-field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.you-field input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 .you-field input::placeholder{color:var(--fg-2)}
 .you-over{margin:0 0 2px}
 .you-handle{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
@@ -256,7 +256,7 @@ html[data-age13="no"] .signin-under{display:flex}
   color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;cursor:pointer;
 }
 @media (hover:hover){.inbox__head:hover{background:var(--bg-1)}}
-.inbox__head:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.inbox__head:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .inbox__mark{grid-column:1;grid-row:1;align-self:start;margin-top:6px;width:10px;height:10px;border-radius:50%;background:transparent}
 .inbox__row[data-new] .inbox__mark{background:var(--fg-0)}
 .inbox__line{display:contents}
@@ -336,7 +336,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
 .depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
 .depot-sec__sum::-webkit-details-marker{display:none}
-.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__sum:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
 .depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
 .depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
 .depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
@@ -475,7 +475,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-tools__find svg{flex:none;width:18px;height:18px}
 .cache-tools__pick{flex:1 1 0;min-width:0}
 .cache-tools input,.cache-tools select{flex:1 1 auto;min-width:0;width:100%;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:max(16px,var(--fs-300));box-shadow:none}
-.cache-tools label:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.cache-tools label:focus-within{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .cache-tools input:focus-visible,.cache-tools select:focus-visible{outline:none}
 .cache-tools__found{flex:1 1 100%;margin:0;padding:0 var(--space-4);font-size:var(--fs-200);color:var(--fg-1)}
 .cache-tools__found:empty{display:none}
@@ -771,7 +771,7 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .race-code .glist__title label{font:inherit;color:inherit}
 .race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
 .race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}
-.race-code__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-code__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .race-code .btn{flex:none;min-height:44px}
 #race-signin .od-signin-btn{margin-top:var(--space-2)}
 /* Online now (release 539; social/online-now.js): an ask to race that

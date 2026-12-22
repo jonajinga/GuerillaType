@@ -24,7 +24,7 @@ body:has(.bg-float:not([hidden])) .site-footer{padding-bottom:calc(44px + 2 * va
 .bg-float .icon{width:18px;height:18px}
 .bg-float:hover{color:var(--fg-0)}
 .bg-float[aria-pressed="true"],.bg-float[data-bg-offer]{color:var(--accent)}
-.bg-float:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.bg-float:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 @media (max-width:767.98px) and (min-height:500px){
   .bg-float{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom) + var(--space-3))}
 }

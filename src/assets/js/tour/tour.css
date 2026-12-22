@@ -19,7 +19,7 @@
 .tour-card__count{margin:0 0 .25rem;font-size:var(--fs-200);color:var(--fg-1)}
 .tour-card__title{margin:0 0 .35rem;font-size:1.0625rem;font-weight:var(--fw-semibold);line-height:1.3}
 .tour-card__title:focus{outline:none}
-.tour-card__title:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tour-card__title:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .tour-card__text{margin:0 0 .5rem}
 .tour-card__more{margin:0 0 var(--space-3);font-size:var(--fs-200)}
 .tour-card__more[hidden]{display:none}

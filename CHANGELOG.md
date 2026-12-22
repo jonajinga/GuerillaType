@@ -23,6 +23,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## The rooms open, with Releases 702 and 703 (2026-12-22)
+
+- PLAY_ON is "1", by the owner's yes. The site's build reads the same line, so Play together, its two guide articles and the links from Games, Camps, Stats and the privacy page come with it, in the build with accounts alone.
+- Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
+- docs/runbook.md says how to shut the rooms again.
+- Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
 ## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
 
@@ -33,13 +39,32 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A test or a quote that posts itself is still judged one place at a time until January 1, 2027. Where that changes its speed or accuracy, or keeps it off the board, the card says so in one line (lb/boards.js, ruleNote). From the day tickets name the rule, the line is never wanted again. Which board a test qualifies for does not ask whether it lines up (lb/qualifying.js). A quote run with a slip left in it is not offered as a duel.
 - Back on track and From the pit ask for a run at 80% to come back from (60% before): one slip no longer brings a run that low.
 
-## Release (to be numbered): Tug of War (2026-12-22)
+## Release 706: fifteen faults of motion (2026-12-22)
+
+- The evaluation of the site's motion (plans/motion-2.md) found sixteen plain faults; fifteen are mended here and one was withdrawn (the replay cursor's glide is meant). Changes of look, M2 and after, wait for the owner.
+- Sheets: a sheet swiped away reopened off the screen (util/sheet-swipe.js clears its own place now); the test sheet left in one frame; others were emptied before they had faded (util/close-after-fade.js, in eight places).
+- Less motion, by the device or the Motion switch: transitions are cut to 0 s and not .01 ms (a change of theme started about 3,000), ::backdrop is named, the pace cursor and the ghost step by the word, and three motions obey the switch that did not.
+- Speed: no blur behind a dialog; the games' strip changes its text in place; the tape and the page's follow go by time and not by frames.
+- Races and games: the countdown pops once for each digit, a rival's first place is no longer taken for a speed, fireworks end when the next run begins, and a paused boss is still.
+- Gates: motion waits for Settings to fill its switches after a reload; open-duels waits for the sheet's fade; leaderboards-hub pins the shared reducedMotion.
+
+## Release 705: no outline after a click (2026-12-22)
+
+- The owner's report: a blue outline stayed on a button or a link after a click. The styles used :focus-visible alone, and some browsers match it on whatever a script focuses, whatever the person used; about 460 places in the site's scripts move focus.
+- layouts/base.njk keeps data-pointer on the root: on from the start and after a pointerdown, off after Tab, an arrow, Home, End or a page key, and kept from page to page in sessionStorage (gt:keys). partials/base.css sets --ring to transparent under it, and every ring in the styles now takes var(--ring, its color). A field to write in keeps its ring. The outline stays in place, clear, so forced colors still paint it.
+- Gates: keyboard-paths has a part N; results-faults J reads the results card's ring as a person who moves by keyboard.
+
+## Release 704: a quote board's answer stays under the card's buttons (2026-12-22)
+
+- util/results-layout.js, arrangeCard: the answer (.results__quote-result, lb/quote-board.js) is put in after the buttons, and the next time the card was laid out it went to the end with whatever had no place of its own, below Details. It now follows the buttons, as the Assembly's line does. check-leaderboards already asks for it there, and failed or passed by which came first.
+
+## Release 703: Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
 - Measured against a typist at 50 wpm: 15 to 130 wpm win 40 to 54 percent alone and 35 to 51 in teams, and typing slowly on purpose wins at most 53. A match lasts about 140 seconds.
 - The rope's sides are turned for a person on the second side, whose own side is always on the left.
 
-## Release (to be numbered): Boss raid, and the room for games (2026-12-22)
+## Release 702: Boss raid, and the room for games (2026-12-22)
 
 - plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched here.
 - The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
@@ -48,9 +73,22 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 701: your picture on Escape (2026-12-22)
+
+- The artisan key of the gorilla was a head drawn small by dropping half its points, and read as a black shape. It is now the person's own picture (keyboards/face-key.js, lib/og/picture.js): the reader's own in the Shop, Your items, the workbench and under the text, and the other person's on their public page, from the picture id that page already has. With no picture, or a background for one, it is the site's own head.
+- Its id is unchanged, so whoever owns it keeps it. Its name is "Artisan key, your picture"; a public page says "their picture".
+- art/shop/keyboards.mjs draws the site's own head from lib/og/picture.js, for a page that gives no picture.
+
+## Release 700: the keyboard stays in view (2026-12-22)
+
+- src/keyboard.njk is laid out again: the keyboard and the line to type on are held in view, beside the rows on a computer and above them on a phone. Twelve rows are nine, and a row's choices are tiles drawn in the colors they would give (keyboards/swatches.js).
+- Trying: `trial`, in pages/keyboard-page.js, is laid over a copy of the profile for the drawing and the sound, and is never written. Buying goes by the Shop's own road (social/my-keyboard.js `buyForKeyboard`). A thing not owned was a link to the Shop, and is now a choice.
+- The sheet of builds renames, starts over, saves a picture and deletes, and asks its question in place, so no sheet opens another. A saved picture carries the build's name.
+- check-workbench follows the page and holds that a trial leaves the profile byte for byte as it was, that Buy takes the price once, and that Rename, Start over and Undo do what they say.
+
 ## Release 699: the release number on a line of its own (2026-12-22)
 
-- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall.
+- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall. Its line is paid for on a phone by the gap above the footer, from 104 to 72 px, and from 768 px by the room around the closing line, so no page's ceiling moves.
 - On a phone every group of the footer starts closed on every page. Until now the group of the page's own section stood open, written so by the build and, for an address with a query, by nav.js; both are gone.
 - components/bg-sound.css: while the sound's button floats in the corner, the footer keeps room under its last line, so the button rests on nothing.
 - Gates: changelog reads the plate on every page, and that no group of the footer is written open; menu-coverage opens and closes a group in a browser, on addresses with and without a query.

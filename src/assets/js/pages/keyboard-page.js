@@ -1,14 +1,21 @@
-/* The workbench (release K3, "The workbench, free"; src/keyboard.njk,
+/* The workbench (release K3, rebuilt December 2026; src/keyboard.njk,
    plans/keyboards.md, "The workbench"). Draws the keyboard from the build
-   being made, the parts' rows and the list of builds, and keeps every
-   change at once in preferences.keyboard (keyboards/build.js says what a
-   build holds and how it combines with Settings and its board).
+   being made, the nine rows and the sheet of builds, and keeps every change
+   at once in preferences.keyboard (social/my-keyboard.js; keyboards/build.js
+   and parts.js say what a build holds and how it combines with Settings).
 
    Nothing needs saving, and each change can be taken back with Undo, which
-   keeps the last twenty in this visit. A build is deleted only through
-   the confirmation, since that is gone for good. The line under the
-   keyboard is typed with real keys and shows the build at work: the next
-   key, a mistake, a press, the light. */
+   keeps the last twenty in this visit. A build is deleted only after a
+   question, asked in the same sheet, since that is gone for good. The line
+   under the keyboard is typed with real keys and shows the build at work.
+
+   TRYING. Any board, part, light or voice can be chosen, owned or not. One
+   that is not owned is a trial: `trial` holds it, for this page alone. It is
+   laid over the build for the drawing and the sound (viewer(), shownBuild())
+   and is never written to the profile, so it cannot be kept, sent, shown to
+   anyone or taken to a test. Buy buys it, by the same road as the Shop, and
+   puts it on the build; Put back ends it, and so does choosing something the
+   person has of the same kind, another build, or leaving the page. */
 
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
@@ -18,22 +25,24 @@ import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKey
 import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
 import { setSoundOn } from "../util/sound-switch.js";
-import { keyboardInfo } from "../keyboards/draw.js";
+import { keyboardInfo, fillKeyboards, isBoard } from "../keyboards/draw.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
-import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partsOfKind, wornFor, withPart, withBoard, ownedSet } from "../keyboards/parts.js";
-import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard } from "../social/my-keyboard.js";
+import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partOf, partsOfKind, wornFor, formOf, withPart, withBoard, ownedSet } from "../keyboards/parts.js";
+import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard, buyForKeyboard, coinsNow, readyCoins } from "../social/my-keyboard.js";
+import { stripPic, boardPic, lightPic, wearVars } from "../keyboards/swatches.js";
+import { soundMuted } from "../util/sound-switch.js";
 import { partnerItems } from "../engine/partner-keyboards.js";
 import { boardName } from "../keyboards/draw.js";
 import { stageFor, colorExtras } from "../keyboards/extras.js";
-import { skinOf, aliveOf } from "../keyboards/skin.js";
+import { skinOf, skinOfValues, aliveOf } from "../keyboards/skin.js";
 import { lentWords } from "../keyboards/desk-build.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import {
   FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX, SPEEDS, SOLD_LIGHTS, COLORED_LIGHTS, MOVING_LIGHTS,
   FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, SPEED_NAMES, LIGHT_CSS,
-  resolveBuild, buildLook, describeBuild, withSetting, withActive, withNewBuild, withoutBuild,
+  resolveBuild, buildLook, describeBuild, withSetting, withActive, withNewBuild, withoutBuild, withName, startedOver, namesFor,
 } from "../keyboards/build.js";
 
 const $ = (id) => document.getElementById(id);
@@ -42,6 +51,7 @@ const UNDO_MAX = 20;
 
 const root = document.querySelector("[data-workbench]");
 let editId = null;           // the build being made
+let trial = null;            // what is being tried and not owned: { kind, id }
 let undo = [];               // what to put back, newest last (social/my-keyboard.js keyboardMark)
 let boardId = "";            // the board of the build being made, or "" for the plain one
 let lent = null;             // what a partner keyboard, as the board, lends to the build (keyboards/desk-build.js)
@@ -58,6 +68,27 @@ const current = () => {
   const k = buildsNow();
   return k.builds.find((b) => b.id === editId) || k.builds.find((b) => b.id === k.active) || k.builds[0];
 };
+/* The person as the drawing and the sound should see them: with a trial, they
+   have it, and Use the plain keyboard does not hide it. A copy; nothing of it
+   is ever saved. */
+function viewer() {
+  const p = getActive() || {};
+  if (!trial) return p;
+  return { ...p, preferences: { ...(p.preferences || {}), plainKeyboard: false }, depot: { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}), [trial.id]: { at: new Date().toISOString(), price: 0 } } } };
+}
+/* The build being made, with the trial laid over it. */
+function shownBuild() {
+  const b = current();
+  if (!trial) return b;
+  let k = { active: b.id, builds: [b] };
+  if (trial.kind === "board") k = withSetting(withBoard(k, b.id, trial.id), b.id, { keycaps: null });
+  else k = withPart(k, b.id, trial.kind, trial.id);
+  if (trial.kind === "keycaps") k = withSetting(k, b.id, { keycaps: null });
+  if (trial.kind === "lights") k = withSetting(k, b.id, { light: { mode: partOf(trial.id).value } });
+  return k.builds[0];
+}
+const seen = () => wornFor(viewer(), shownBuild());
+const seenBuild = () => resolveBuild(viewer().preferences, shownBuild(), seen());
 const worn = () => wornFor(getActive(), current());
 /* The board and what it lends, read again at each redraw. */
 function readBoard() { const w = worn(); boardId = w.ids.board || ""; lent = w.desk; }
@@ -106,17 +137,7 @@ function set(patch, announce, extra) {
   refresh();
 }
 
-/* ---- the parts ---- */
-function choiceRows(list, value, names, onPick, label) {
-  const ul = h("ul", { class: "wb-choices" });
-  for (const v of list) {
-    const b = h("button", { type: "button", class: "glist__row wb-choice", "aria-pressed": v === value ? "true" : "false", "data-v": v },
-      h("span", { class: "glist__label", text: names[v] }), icon("check"));
-    b.addEventListener("click", () => onPick(v));
-    ul.append(h("li", {}, b));
-  }
-  return h("div", { class: "wb-field", role: "group", "aria-label": label }, h("p", { class: "wb-field__name", text: label, "aria-hidden": "true" }), ul);
-}
+/* ---- the rows ---- */
 function segField(list, value, names, onPick, label) {
   const seg = h("div", { class: "seg seg--full ap-seg", role: "group", "aria-label": label });
   for (const v of list) {
@@ -136,7 +157,7 @@ function swatches(value, onPick, label, ids = LIGHT_COLORS) {
     b.addEventListener("click", () => onPick(v));
     ul.append(h("li", {}, b));
   }
-  return h("div", { class: "wb-field", role: "group", "aria-label": label }, h("p", { class: "wb-field__name", text: label, "aria-hidden": "true" }), ul);
+  return h("div", { class: "wb-field", role: "group", "aria-label": label }, h("p", { class: "wb-field__name", text: `${label}: ${COLOR_NAMES[value]}`, "aria-hidden": "true" }), ul);
 }
 function switchRow(id, label, on, onChange) {
   const input = h("input", { type: "checkbox", id, "aria-labelledby": id + "-name" });
@@ -145,65 +166,62 @@ function switchRow(id, label, on, onChange) {
   return h("ul", { class: "wb-choices" }, h("li", {}, h("label", { class: "glist__row", for: id }, h("span", { class: "glist__label", id: id + "-name", text: label }), h("span", { class: "switch" }, input, h("span", { class: "switch__track" })))));
 }
 
-const PARTS = {
-  /* The board, the first row: the plain one and the whole keyboards the
-     person owns, then the ones they do not, each with its price. Under the
-     plain one is the shape of its keys, free, as it always was. */
-  board: {
-    value: (r) => (boardId ? boardShort(boardId) : r.form === "staggered" ? OWN_NAMES.board : FORM_NAMES[r.form]),
-    body: (r) => [
-      h("div", { class: "wb-field", role: "group", "aria-label": "Board" }, h("p", { class: "wb-field__name", text: "Board", "aria-hidden": "true" }), boardRows()),
-      /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
-      boardId ? null : choiceRows(FORMS, r.form, FORM_NAMES, (v) => set({ form: v }, `Shape: ${FORM_NAMES[v]}.`), "Shape"),
-    ],
-  },
-  legends: {
-    value: (r) => `${SIZE_NAMES[r.legend.size]}, ${POSITION_NAMES[r.legend.position].toLowerCase()}`,
-    body: (r) => [
-      segField(LEGEND_SIZES, r.legend.size, SIZE_NAMES, (v) => set({ legend: { size: v } }, `Legend size: ${SIZE_NAMES[v]}.`), "Size"),
-      segField(LEGEND_POSITIONS, r.legend.position, POSITION_NAMES, (v) => set({ legend: { position: v } }, `Legend position: ${POSITION_NAMES[v]}.`), "Position"),
-      switchRow("wb-shifted", "Shift marks", r.legend.shifted, (on) => set({ legend: { shifted: on } }, `Shift marks ${on ? "on" : "off"}.`)),
-    ],
-  },
-  switches: {
-    value: (r) => `${FEEL_NAMES[r.feel]}, ${DEPTH_NAMES[r.depth].toLowerCase()}`,
-    body: (r) => [
-      segField(FEELS, r.feel, FEEL_NAMES, (v) => set({ feel: v }, `Feel: ${FEEL_NAMES[v]}.`), "Feel"),
-      segField(DEPTHS, r.depth, DEPTH_NAMES, (v) => set({ depth: v }, `Depth: ${DEPTH_NAMES[v]}.`), "Depth"),
-    ],
-  },
-  lights: {
-    value: (r) => LIGHT_NAMES[r.light.mode],
-    body: (r) => {
-      const m = r.light.mode;
-      const glow = m !== "off" && m !== "next";
-      return [
-        lightRows(m),
-        COLORED_LIGHTS.includes(m) ? swatches(r.light.color, (v) => set({ light: { color: v } }, `Light color: ${COLOR_NAMES[v]}.`), m === "wave" ? "First color" : "Color") : null,
-        m === "wave" ? swatches(r.light.color2, (v) => set({ light: { color2: v } }, `Second color: ${COLOR_NAMES[v]}.`), "Second color") : null,
-        glow ? segField(BRIGHTNESS, r.light.brightness, BRIGHT_NAMES, (v) => set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`), "Brightness") : null,
-        MOVING_LIGHTS.includes(m) ? segField(SPEEDS, r.light.speed, SPEED_NAMES, (v) => set({ light: { speed: v } }, `Speed: ${SPEED_NAMES[v]}.`), "Speed") : null,
-        switchRow("wb-under", "Underglow", !!r.underglow, (on) => set({ underglow: on ? (r.underglow || "accent") : null }, `Underglow ${on ? "on" : "off"}.`)),
-        r.underglow ? swatches(r.underglow, (v) => set({ underglow: v }, `Underglow color: ${COLOR_NAMES[v]}.`), "Underglow color") : null,
-        switchRow("wb-fn", "Show the settings keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "Settings keys shown on the number row." : "Settings keys hidden."); }),
-      ];
-    },
-  },
+/* A CHOICE is a picture with its name and how it stands: Free, Yours, In use,
+   its price, or how it is earned. `c`: { v (its value or id), name, id (the
+   thing in the Shop, or none for the site's own), on, pic (a node), pick() }. */
+let coins = 0;
+/* The coin's drawing cuts itself with ids of its own, so each copy gets its own. */
+const coinMark = () => {
+  const s = h("span", { class: "wb-pic__coin", "aria-hidden": "true" }), src = $("wb-icons").content.querySelector('[data-icon="coin"]'), id = `wb${++coins}`;
+  if (src) s.innerHTML = src.innerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
+  return s;
 };
+const priceFor = (id) => { const it = itemById(id); return it ? priceOf(it) : null; };
+const isTrial = (id) => !!trial && trial.id === id;
+function standing(c) {
+  const price = c.id && !owned.has(c.id) ? priceFor(c.id) : null;
+  if (c.on && !(c.id && isTrial(c.id))) return { text: "In use" };
+  if (c.id && !owned.has(c.id)) return price ? { text: `${n(price)}`, coin: true, said: `${n(price)} GuerillaCoin`, trying: isTrial(c.id) } : { text: FEATS[c.id] ? FEATS[c.id].how : "Not on sale", trying: isTrial(c.id) };
+  return { text: c.id ? "Yours" : "Free" };
+}
+function choice(c, tag = "wb-pic") {
+  const st = standing(c), state = h("span", { class: "wb-pic__state" });
+  if (st.trying) state.append("Trying. ");
+  if (st.coin) state.append(coinMark());
+  state.append(st.text);
+  const b = h("button", { type: "button", class: `${tag} wb-choice`, "aria-pressed": c.on ? "true" : "false", "data-v": c.v, "data-k": `${c.kind || ""}:${c.v}`, "aria-label": `${c.name}. ${st.trying ? "Trying. " : ""}${st.said || st.text}` },
+    h("span", { class: "wb-pic__art", "aria-hidden": "true" }, c.pic || null), h("span", { class: "wb-pic__name", text: c.name }), state);
+  if (c.id && !owned.has(c.id)) b.dataset.unowned = "";
+  b.addEventListener("click", c.pick);
+  return b;
+}
+function grid(label, list, cols = "") {
+  const ul = h("ul", { class: `wb-grid${cols ? ` wb-grid--${cols}` : ""}` });
+  for (const c of list) ul.append(h("li", {}, choice(c)));
+  return h("div", { class: "wb-field", role: "group", "aria-label": label }, h("p", { class: "wb-field__name", text: label, "aria-hidden": "true" }), ul);
+}
+const portrait = (id) => h("span", { class: "kb-art wb-portrait", "data-kb": id, "data-kb-view": "portrait", "data-kb-width": "64" });
+const nothing = () => h("span", { class: "wb-none" });
 
+/* Choose a thing of a kind: what is the site's own or the person's is kept at
+   once; anything else is tried. `keep` does the keeping. */
+function choose(kind, id, name, keepIt) {
+  if (id && !owned.has(id)) { startTrial(kind, id); return; }
+  if (trial && trial.kind === kind) trial = null;
+  keepIt();
+}
+
+/* Boards. */
 const boardShort = (id) => boardName(itemById(id));
-function boardRows() {
-  const ul = h("ul", { class: "wb-choices" });
-  const row = (label, value, on, onPick) => {
-    const b = h("button", { type: "button", class: "glist__row wb-choice", "aria-pressed": on ? "true" : "false", "data-v": value }, h("span", { class: "glist__label", text: label }), icon("check"));
-    b.addEventListener("click", onPick);
-    ul.append(h("li", {}, b));
-  };
-  row(OWN_NAMES.board, "plain", !boardId, () => pickBoard(null));
-  const all = [...BOARDS, ...partnerItems()];
-  for (const b of all.filter((x) => owned.has(x.id))) row(boardName(b), b.id, boardId === b.id, () => pickBoard(b.id));
-  for (const b of BOARDS.filter((x) => !owned.has(x.id))) ul.append(unownedRow(b, boardName(b)));
-  return ul;
+function boardChoices() {
+  const now = trial && trial.kind === "board" ? trial.id : boardId;
+  const one = (it) => ({ kind: "board", v: it.id, id: it.id, name: boardName(it), on: now === it.id, pic: boardPic(formOf(it.id)), pick: () => choose("board", it.id, boardName(it), () => pickBoard(it.id)) });
+  const all = [...BOARDS, ...partnerItems()], mine = all.filter((x) => owned.has(x.id)), more = all.filter((x) => !owned.has(x.id) && (priceFor(x.id) || FEATS[x.id]));
+  const plain = { kind: "board", v: "plain", name: OWN_NAMES.board, on: !now, pic: boardPic("", resolved().form), pick: () => choose("board", null, "", () => pickBoard(null)) };
+  return [grid("Your boards", [plain, ...mine.map(one)]),
+    /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
+    boardId ? null : grid("Shape", FORMS.map((f) => ({ kind: "form", v: f, name: FORM_NAMES[f], on: resolved().form === f, pic: boardPic("", f), pick: () => set({ form: f }, `Shape: ${FORM_NAMES[f]}.`) }))),
+    more.length ? grid("More boards", more.map(one)) : null];
 }
 /* A board has its own colors, so choosing one puts aside the plain keyboard
    of Settings and the build's ink and paper, as choosing its keycaps does. */
@@ -216,57 +234,10 @@ function pickBoard(id) {
   say(`Board: ${(id ? boardShort(id) : OWN_NAMES.board).toLowerCase()}.`);
   refresh();
 }
-/* A thing not owned: its name, its grade and price or how it is earned, and the way to it in the Shop. */
-function unownedRow(p, name, v) {
-  const it = itemById(p.id), price = it ? priceOf(it) : null;
-  const words = price ? `${GRADE_NAMES[p.grade] || p.grade}, ${n(price)} GuerillaCoin` : FEATS[p.id] ? FEATS[p.id].how : GRADE_NAMES[p.grade] || p.grade;
-  return h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(p.id), "data-v": v || null, "aria-label": `${name}. Not yours yet. ${words}. Opens the Shop.` },
-    h("span", { class: "glist__label", text: name }), h("span", { class: "glist__value", text: words })));
-}
 
-/* The light modes: the free ones are choices; a sold one the person owns is
-   a choice that also wears its part; one they do not own is a link to the
-   Supply Depot with its price. A build keeps the id of a light it no longer
-   owns, so buying it back wears it again (keyboards/parts.js). */
-/* Where a part is in the Supply Depot: its card, or for a part that is earned and not on sale, its shelf (it waits under See all with how it is earned). */
-const depotHref = (id) => (FEATS[id] ? `/you/shop/#depot-sec-k-${(itemById(id) || {}).group}` : `/you/shop/#item-${id}`);
-const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
-/* The light a partner keyboard names plays with it, owned or not, while the build leaves its light unset. */
-const deskLight = (mode) => !!(lent && lent.lights && lent.lights.mode === mode && soldPart(mode));
-function chooseLight(mode, text) {
-  const b = current(), part = soldPart(mode);
-  /* Choosing the board's own light, which is not bought, hands the choice back to the board: the build leaves its light unset and follows it. */
-  const fromDesk = !!part && !owned.has(part.id) && deskLight(mode);
-  let next = withSetting(buildsNow(), b.id, { light: { mode: fromDesk ? null : mode } });
-  if (next) next = withPart(next, b.id, "lights", part && !fromDesk ? part.id : null);
-  if (!next) return;
-  if (!keep(next)) return;
-  say(text || `Lights: ${LIGHT_NAMES[mode]}.`);
-  refresh();
-}
-function lightRows(value) {
-  const ul = h("ul", { class: "wb-choices" });
-  for (const v of LIGHT_MODES) {
-    const part = soldPart(v);
-    if (part && !owned.has(part.id) && !deskLight(v)) {
-      ul.append(unownedRow(part, LIGHT_NAMES[v], v));
-      continue;
-    }
-    const b = h("button", { type: "button", class: "glist__row wb-choice", "aria-pressed": v === value ? "true" : "false", "data-v": v },
-      h("span", { class: "glist__label", text: LIGHT_NAMES[v] }), icon("check"));
-    b.addEventListener("click", () => chooseLight(v));
-    ul.append(h("li", {}, b));
-  }
-  return h("div", { class: "wb-field", role: "group", "aria-label": "Light" }, h("p", { class: "wb-field__name", text: "Light", "aria-hidden": "true" }), ul);
-}
-
-/* ---- parts (release K5; keyboards/parts.js) ----
-   Each part is a choice among the site's own, which is free, and the parts
-   the person owns. A part they do not own is listed with its grade, its
-   price and a link to its place in the Supply Depot, and cannot be chosen
-   here. Wearing one writes its id into the build's list and takes out the
-   other of its kind; the id is never taken out when a part is sold, since
-   a part not owned simply reads as the site's own. */
+/* Parts: each a choice among the site's own, which is free, and every part
+   the Shop has. A part the person sold reads as the site's own, with its id
+   kept in the build, so buying it again puts it back (keyboards/parts.js). */
 function wear(kind, id, text) {
   const b = current();
   let next = withPart(buildsNow(), b.id, kind, id);
@@ -282,38 +253,191 @@ function wear(kind, id, text) {
 }
 /* The keycaps a board came with. */
 const BOARD_CAPS = "The board's own";
-function partRows(kind, r) {
-  const w = worn().ids[kind] || "";
-  const ul = h("ul", { class: "wb-choices" });
-  const row = (label, value, on, onPick) => {
-    const b = h("button", { type: "button", class: "glist__row wb-choice", "aria-pressed": on ? "true" : "false", "data-v": value },
-      h("span", { class: "glist__label", text: label }), icon("check"));
-    b.addEventListener("click", onPick);
-    ul.append(h("li", {}, b));
-  };
+const nowOf = (kind) => (trial && trial.kind === kind ? trial.id : worn().ids[kind] || "");
+const ownCaps = (r) => !!boardId && r.keycaps !== "ink" && prefs().plainKeyboard !== true;
+function partChoices(kind, r, picOf) {
+  const now = nowOf(kind), out = [];
   if (kind === "keycaps") {
-    const own = !!boardId && r.keycaps !== "ink" && prefs().plainKeyboard !== true;
-    row("Ink and paper", "ink", !w && !own, () => wear("keycaps", "ink", "Keycaps: ink and paper."));
-    if (boardId) row(BOARD_CAPS, "board", !w && own, () => wear("keycaps", "board", "Keycaps: the board's own."));
-  } else row(OWN_NAMES[kind], "own", !w, () => wear(kind, null, `${PART_NAMES[kind]}: ${OWN_NAMES[kind].toLowerCase()}.`));
-  const items = partsOfKind(kind);
-  for (const p of items.filter((x) => owned.has(x.id))) row(short(p), p.id, w === p.id, () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`));
-  for (const p of items.filter((x) => !owned.has(x.id))) ul.append(unownedRow(p, short(p)));
-  return ul;
+    out.push({ kind, v: "ink", name: "Ink and paper", on: !now && !ownCaps(r), pic: picOf(null, "ink"), pick: () => choose(kind, null, "", () => wear(kind, "ink", "Keycaps: ink and paper.")) });
+    if (boardId) out.push({ kind, v: "board", name: BOARD_CAPS, on: !now && ownCaps(r), pic: picOf(null, "board"), pick: () => choose(kind, null, "", () => wear(kind, "board", "Keycaps: the board's own.")) });
+  } else out.push({ kind, v: "own", name: OWN_NAMES[kind], on: !now, pic: picOf(null), pick: () => choose(kind, null, "", () => wear(kind, null, `${PART_NAMES[kind]}: ${OWN_NAMES[kind].toLowerCase()}.`)) });
+  const all = partsOfKind(kind);
+  for (const p of [...all.filter((x) => owned.has(x.id)), ...all.filter((x) => !owned.has(x.id))]) out.push({ kind, v: p.id, id: p.id, name: short(p), on: now === p.id, pic: picOf(p), pick: () => choose(kind, p.id, short(p), () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`)) });
+  return out;
 }
-for (const kind of PART_KINDS) {
-  PARTS[kind] = {
-    value: (r) => {
-      const w = worn().ids[kind];
-      if (w) return short(partsOfKind(kind).find((p) => p.id === w));
-      if (kind === "keycaps") return boardId && r.keycaps !== "ink" && prefs().plainKeyboard !== true ? BOARD_CAPS : "Ink and paper";
-      if (kind === "voice" && lent && lent.voice) { const vp = partsOfKind("voice").find((x) => x.value === lent.voice); if (vp) return `${short(vp)}, from the board`; }
-      return OWN_NAMES[kind];
-    },
+/* A strip of three caps in a case, in the colors the choice would give. */
+function capsStrip(over) {
+  const v = seen().values, r = seenBuild(), pic = stripPic();
+  skinOfValues({ board: r.keycaps === "ink" && !v.keycaps ? "" : v.board, keycaps: v.keycaps, case: v.case, ...over }).then((rec) => { wearVars(pic, rec); pic.classList.toggle("wb-mini--plain", !rec || !Object.keys(rec.vars).length); }).catch(() => {});
+  return pic;
+}
+const valueOf = (kind) => { const w = worn().ids[kind]; return w ? short(partOf(w)) : OWN_NAMES[kind]; };
+const lowFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+
+const PARTS = {
+  board: { value: (r) => (boardId ? boardShort(boardId) : r.form === "staggered" ? OWN_NAMES.board : FORM_NAMES[r.form]), body: () => boardChoices() },
+  case: { value: () => valueOf("case"), body: (r) => [grid("Case", partChoices("case", r, (p) => capsStrip({ case: p ? p.value : "" })))] },
+  keycaps: {
+    value: (r) => (worn().ids.keycaps ? valueOf("keycaps") : ownCaps(r) ? BOARD_CAPS : "Ink and paper") + (worn().ids.profile ? `, ${lowFirst(valueOf("profile"))}` : ""),
     body: (r) => [
-      h("div", { class: "wb-field", role: "group", "aria-label": PART_NAMES[kind] }, h("p", { class: "wb-field__name", text: PART_NAMES[kind], "aria-hidden": "true" }), partRows(kind, r)),
+      grid("Colors", partChoices("keycaps", r, (p, own) => capsStrip(p ? { keycaps: p.value } : { keycaps: "", board: own === "board" ? boardId : "" }))),
+      grid("Profile", partChoices("profile", r, (p) => (p ? portrait(p.id) : nothing()))),
     ],
-  };
+  },
+  legends: {
+    value: (r) => `${SIZE_NAMES[r.legend.size]}, ${POSITION_NAMES[r.legend.position].toLowerCase()}`,
+    body: (r) => [
+      segField(LEGEND_SIZES, r.legend.size, SIZE_NAMES, (v) => set({ legend: { size: v } }, `Legend size: ${SIZE_NAMES[v]}.`), "Size"),
+      segField(LEGEND_POSITIONS, r.legend.position, POSITION_NAMES, (v) => set({ legend: { position: v } }, `Legend position: ${POSITION_NAMES[v]}.`), "Position"),
+      switchRow("wb-shifted", "Shift marks", r.legend.shifted, (on) => set({ legend: { shifted: on } }, `Shift marks ${on ? "on" : "off"}.`)),
+    ],
+  },
+  keys: {
+    value: () => (worn().ids.artisan ? `${valueOf("artisan")} on Escape` : "None"),
+    body: (r) => [grid("On Escape", partChoices("artisan", r, (p) => (p ? portrait(p.id) : nothing())))],
+  },
+  lights: {
+    value: (r) => LIGHT_NAMES[r.light.mode],
+    body: () => {
+      const r = seenBuild(), m = r.light.mode, glow = m !== "off" && m !== "next";
+      return [
+        grid("Light", LIGHT_MODES.map((v) => {
+          const part = soldPart(v), id = part && !deskLight(v) ? part.id : "";
+          return { kind: "lights", v, id, name: LIGHT_NAMES[v], on: v === m, pic: lightPic(v), pick: () => choose("lights", id, LIGHT_NAMES[v], () => chooseLight(v)) };
+        }), "four"),
+        COLORED_LIGHTS.includes(m) ? swatches(r.light.color, (v) => set({ light: { color: v } }, `Light color: ${COLOR_NAMES[v]}.`), m === "wave" ? "First color" : "Color") : null,
+        m === "wave" ? swatches(r.light.color2, (v) => set({ light: { color2: v } }, `Second color: ${COLOR_NAMES[v]}.`), "Second color") : null,
+        glow ? segField(BRIGHTNESS, r.light.brightness, BRIGHT_NAMES, (v) => set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`), "Brightness") : null,
+        MOVING_LIGHTS.includes(m) ? segField(SPEEDS, r.light.speed, SPEED_NAMES, (v) => set({ light: { speed: v } }, `Speed: ${SPEED_NAMES[v]}.`), "Speed") : null,
+        switchRow("wb-under", "Underglow", !!r.underglow, (on) => set({ underglow: on ? (r.underglow || "accent") : null }, `Underglow ${on ? "on" : "off"}.`)),
+        r.underglow ? swatches(r.underglow, (v) => set({ underglow: v }, `Underglow color: ${COLOR_NAMES[v]}.`), "Underglow color") : null,
+        switchRow("wb-fn", "Show the settings keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "Settings keys shown on the number row." : "Settings keys hidden."); }),
+      ];
+    },
+  },
+  voice: {
+    value: () => {
+      if (!worn().ids.voice && lent && lent.voice) { const vp = partsOfKind("voice").find((x) => x.value === lent.voice); if (vp) return `${short(vp)}, from the board`; }
+      return valueOf("voice");
+    },
+    body: (r) => {
+      const ul = h("ul", { class: "wb-voices" });
+      for (const c of partChoices("voice", r, () => null)) {
+        const hear = h("button", { type: "button", class: "btn wb-hear", "aria-label": `Hear ${c.name}`, "data-hear": c.v }, h("span", { text: "Hear it" }));
+        hear.prepend(iconOf("volume-2"));
+        hear.addEventListener("click", () => hearVoice(c.id ? partOf(c.id).value : (lent && lent.voice) || "", c.name));
+        ul.append(h("li", { class: "wb-voice" }, choice(c, "wb-voice__pick"), hear));
+      }
+      return [h("div", { class: "wb-field", role: "group", "aria-label": "Voice" }, h("p", { class: "wb-field__name", text: "Voice", "aria-hidden": "true" }), ul),
+        h("p", { class: "wb-note", text: "Hear it plays a few keys in that voice, with Sound on or off." }),
+        keysHeard() ? switchRow("wb-inTests", "Hear it in your tests too", prefs().soundTheme === "keyboard", soundInTests) : null];
+    },
+  },
+  extras: {
+    value: () => { const on = ["cable", "rest", "mat"].filter((k) => worn().ids[k]).map((k) => `${lowFirst(valueOf(k))} ${k}`); return on.length ? on.join(", ").replace(/^./, (c) => c.toUpperCase()) : "None"; },
+    body: (r) => [...["cable", "rest", "mat"].map((k) => grid(PART_NAMES[k], partChoices(k, r, (p) => (p ? portrait(p.id) : nothing())))),
+      h("p", { class: "wb-note", text: "Extras show here, on your public page, and in a saved picture. Under your typing text there is the keyboard alone." })],
+  },
+  feel: {
+    value: (r) => `${FEEL_NAMES[r.feel]}, ${DEPTH_NAMES[r.depth].toLowerCase()}`,
+    body: (r) => [
+      segField(FEELS, r.feel, FEEL_NAMES, (v) => set({ feel: v }, `Feel: ${FEEL_NAMES[v]}.`), "Feel"),
+      segField(DEPTHS, r.depth, DEPTH_NAMES, (v) => set({ depth: v }, `Depth: ${DEPTH_NAMES[v]}.`), "Depth"),
+    ],
+  },
+};
+const iconOf = (name) => { const s = h("span", { class: "wb-ico", "aria-hidden": "true" }), src = $("wb-icons").content.querySelector(`[data-icon="${name}"]`); if (src) s.innerHTML = src.innerHTML; return s; };
+
+const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
+/* The light a partner keyboard names plays with it, owned or not, while the build leaves its light unset. */
+const deskLight = (mode) => !!(lent && lent.lights && lent.lights.mode === mode && soldPart(mode));
+function chooseLight(mode, text) {
+  const b = current(), part = soldPart(mode);
+  /* Choosing the board's own light, which is not bought, hands the choice back to the board: the build leaves its light unset and follows it. */
+  const fromDesk = !!part && !owned.has(part.id) && deskLight(mode);
+  let next = withSetting(buildsNow(), b.id, { light: { mode: fromDesk ? null : mode } });
+  if (next) next = withPart(next, b.id, "lights", part && !fromDesk ? part.id : null);
+  if (!next || !keep(next)) return;
+  say(text || `Lights: ${LIGHT_NAMES[mode]}.`);
+  refresh();
+}
+
+/* ---- trying ---- */
+const nameOfThing = (id) => (isBoard(id) ? boardShort(id) : withKind(partOf(id)));
+/* "Case, walnut with dovetails" is "walnut case with dovetails". */
+const NOUN = { keycaps: "keycaps", case: "case", profile: "profile", cable: "cable", rest: "wrist rest", mat: "mat", voice: "voice", lights: "light" };
+function withKind(p) {
+  const t = p.name.replace(/^[^,]+,\s*/, ""), noun = NOUN[p.kind];
+  if (!noun) return t;
+  const i = t.indexOf(" with ");
+  return i > 0 ? `${t.slice(0, i)} ${noun}${t.slice(i)}` : `${t} ${noun}`;
+}
+const tryName = (id) => { const t = nameOfThing(id); return isBoard(id) && !/keyboard|board$/i.test(t) ? `the ${lowFirst(t)} board` : `the ${lowFirst(t).replace(/^(the|a) /, "")}`; };
+function startTrial(kind, id) {
+  trial = { kind, id };
+  say(`Trying ${tryName(id)}. It is not yours, and nothing is saved.`);
+  refresh();
+  if (kind === "voice") hearVoice(partOf(id).value);
+}
+function putBack(text) {
+  if (!trial) return;
+  trial = null;
+  say(text || "Put back. Your build is as it was.");
+  refresh();
+}
+function drawTrying() {
+  const box = $("wb-trying");
+  box.hidden = !trial;
+  if (!trial) return;
+  const price = priceFor(trial.id), feat = FEATS[trial.id], line = $("wb-trying-line"), buy = $("wb-buy"), earn = $("wb-earn");
+  const short$ = price ? price - coinsNow() : 0;
+  const name = tryName(trial.id);
+  line.replaceChildren(h("b", { text: `Trying ${name}.` }), ` ${price ? `${n(price)} coins.${short$ > 0 ? ` You need ${n(short$)} more.` : ""}` : feat ? `${feat.how}, never sold.` : "Not on sale today."}`);
+  buy.hidden = !price || short$ > 0;
+  buy.textContent = price ? `Buy for ${n(price)}` : "";
+  earn.hidden = !price || short$ <= 0;
+}
+let buying = false;
+async function buyTrial() {
+  if (!trial || buying) return;
+  const was = trial, name = tryName(was.id);
+  buying = true; $("wb-buy").disabled = true;
+  let r;
+  try { r = await buyForKeyboard(itemById(was.id)); } finally { buying = false; $("wb-buy").disabled = false; }
+  if (!r.ok) { say(r.reason === "short" ? "You do not have enough coins for that yet. Nothing was spent." : r.reason === "service" ? `${r.text} Nothing was spent.` : "This browser could not save that, so nothing was spent. Try again.", true); refresh(); return; }
+  owned = ownedSet(getActive());
+  if (trial === was) trial = null;
+  const b = current(), p = partOf(was.id);
+  if (was.kind === "board") pickBoard(was.id);
+  else if (was.kind === "lights") chooseLight(p.value);
+  else wear(was.kind, was.id, "");
+  say(`Bought ${name}. It is on ${b.name}. You have ${n(coinsNow())} coins.`);
+  const btn = document.querySelector(`#wb-rows [data-k="${was.kind}:${was.kind === "lights" ? p.value : was.id}"]`);
+  (btn || $("wb-name")).focus({ preventScroll: true });
+}
+
+/* A few keys in a voice, on the drawing and in the ear, with Sound on or off:
+   the press asked for it, and it changes nothing that is kept. */
+let hearing = 0;
+async function hearVoice(tone) {
+  const mine = ++hearing;
+  readCase();
+  try {
+    const m = await import("../keyboards/showcase.js");
+    await m.sampleHeard({ feel: seenBuild().feel, material: caseKind, tone }, volumeNow() || 0.5, "typing", () => mine === hearing);
+  } catch { say("The sound could not be played here.", true); }
+  if (mine === hearing) { syncSound(); highlightChar(LINE[pos] || null); }
+}
+/* The key sound of a person's tests: this keyboard's own, or Click. */
+function soundInTests(on) {
+  writePreference("soundTheme", on ? "keyboard" : "click");
+  syncSound();
+  say(on ? "Your tests sound like your keyboard." : "Your tests use the Click sound. Settings, Sound has the rest.");
+}
+function drawSoundLine() {
+  const on = keysHeard();
+  $("wb-sound-line").hidden = on;
+  $("wb-sound").checked = on;
 }
 
 /* One line, under the build's name, when a partner keyboard, as the board, lends
@@ -341,10 +465,11 @@ function drawParts() {
 function fillPart(d, part, r) {
   const body = d.querySelector("[data-body]");
   const had = document.activeElement && body.contains(document.activeElement) ? document.activeElement : null;
-  const key = had ? (had.dataset.v ? `[data-v="${had.dataset.v}"]` : had.id ? `#${had.id}` : "") : "";
+  const key = had ? (had.dataset.k ? `[data-k="${had.dataset.k}"]` : had.dataset.hear ? `[data-hear="${had.dataset.hear}"]` : had.dataset.v ? `[data-v="${had.dataset.v}"]` : had.id ? `#${had.id}` : "") : "";
   body.replaceChildren(...part.body(r).flat().filter(Boolean));
   d.dataset.drawn = "1"; delete d.dataset.stale;
-  if (key) { const again = body.querySelector(`${key}`); if (again) again.focus(); }
+  if (key) { const again = body.querySelector(`${key}`); if (again) again.focus({ preventScroll: true }); }
+  if (body.querySelector("[data-kb]")) fillKeyboards(body);
 }
 for (const d of root.querySelectorAll("details[data-part]")) {
   d.addEventListener("toggle", () => { if (d.open && d.dataset.stale === "1") fillPart(d, PARTS[d.dataset.part], resolved()); });
@@ -352,11 +477,11 @@ for (const d of root.querySelectorAll("details[data-part]")) {
 
 /* ---- the keyboard ---- */
 function drawKeyboard() {
-  const p = prefs(), r = resolved(), b = current();
+  const who = viewer(), p = who.preferences || {}, r = seenBuild(), b = shownBuild(), w = seen();
   const base = keyboardLook(p);
   /* Every legend shows here: the fading keyboard needs a run's learning.
      The number row always shows, since the settings keys live on it. */
-  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, worn()), stage: stageFor(worn().values), labels: base.labels === "fading" ? "lower" : base.labels };
+  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, w), stage: stageFor(w.values), labels: base.labels === "fading" ? "lower" : base.labels };
   const layout = drawnLayout(p, layoutNow());
   mountLiveKeyboard(layout, look);
   /* Heat reads the profile's key numbers once, as a run does. */
@@ -367,17 +492,16 @@ function drawKeyboard() {
   /* What the build wears as colors and as an artisan key: the build's parts
      over its board over the plain one (keyboards/skin.js). */
   const run = ++skinRun;
-  skinOf(getActive(), b).then((rec) => { if (run === skinRun) setKeyboardSkin(rec); }).catch(() => {});
+  skinOf(who, b).then((rec) => { if (run !== skinRun) return; setKeyboardSkin(rec); wearVars($("wb-rows"), rec); }).catch(() => {});
   /* What is alive in the board (release K8): it plays here between runs. */
-  setKeyboardAlive(aliveOf(getActive(), b));
-  colorExtras($("tt-live-keyboard"), worn().values);
+  setKeyboardAlive(aliveOf(who, b));
+  colorExtras($("tt-live-keyboard"), w.values);
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
   drawFn();
-  const wornNames = PART_KINDS.filter((k) => worn().ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partsOfKind(k).find((x) => x.id === worn().ids[k])).toLowerCase()}`);
-  if (boardId) wornNames.unshift(`board ${boardShort(boardId).toLowerCase()}`);
-  const text = describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: wornNames });
-  $("wb-describe").textContent = text;
+  const names = PART_KINDS.filter((k) => w.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partOf(w.ids[k])).toLowerCase()}`);
+  if (w.ids.board) names.unshift(`board ${boardShort(w.ids.board).toLowerCase()}`);
+  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: names })}${trial ? ` Trying ${tryName(trial.id)}.` : ""}`;
   const svg = $("tt-live-keyboard-svg");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-labelledby", "wb-describe");
@@ -391,7 +515,7 @@ const setVolume = (v) => { writePreference("soundVolume", clamp01(v), { quiet: t
 /* The light a person may use, in the list's order: the free ones and the sold ones they own. */
 const usableLights = () => LIGHT_MODES.filter((m) => { const part = soldPart(m); return !part || owned.has(part.id) || deskLight(m); });
 function doFn(i) {
-  const r = resolved(), a = FN_ACTIONS[i];
+  const r = seenBuild(), a = FN_ACTIONS[i];
   if (!a) return;
   if (i === 0 || i === 1) {
     const at = BRIGHTNESS.indexOf(r.light.brightness) + (i === 0 ? -1 : 1);
@@ -400,6 +524,7 @@ function doFn(i) {
   } else if (i === 2 || i === 3) {
     const list = usableLights(), at = list.indexOf(r.light.mode);
     const v = list[(Math.max(0, at) + (i === 2 ? list.length - 1 : 1)) % list.length];
+    if (trial && trial.kind === "lights") trial = null;
     chooseLight(v, `Lights: ${LIGHT_NAMES[v]}.`);
   } else if (i === 4 || i === 5) {
     const v = clamp01(volumeNow() + (i === 4 ? -0.1 : 0.1));
@@ -407,9 +532,9 @@ function doFn(i) {
     if (knob) knob.refresh();
     say(`Volume: ${Math.round(v * 100)} percent.`);
   } else if (i === 6) {
-    writePreference("soundMuted", true); syncSound(); say("Sound off.");
+    writePreference("soundMuted", true); syncSound(); drawSoundLine(); say("Sound off.");
   } else {
-    setSoundOn(true, { typing: true }).then(() => { syncSound(); say("Sound on."); });
+    turnSoundOn(true);
   }
 }
 function drawFn() {
@@ -428,14 +553,12 @@ function drawFn() {
     }, true);
   }
   fn.paint();
-  /* The knob belongs to a 75 percent board: it shows when the build has one. */
-  let has75 = false;
-  try { const info = boardId && keyboardInfo(boardId); has75 = !!(info && info.def && String(info.def.form) === "75"); } catch {}
+  /* The knob belongs to a 75 percent board: it is beside the line when the build has one. */
+  const has75 = seen().form === "75";
   if (has75) {
-    if (!knob) knob = mountKnob({ host, label: "Volume", get: volumeNow, set: (v) => { setVolume(v); say(`Volume: ${Math.round(v * 100)} percent.`); } });
+    if (!knob) knob = mountKnob({ host: $("wb-line-row"), label: "Volume", get: volumeNow, set: (v) => { setVolume(v); say(`Volume: ${Math.round(v * 100)} percent.`); } });
     knob.draw();
   } else if (knob) knob.remove();
-  host.toggleAttribute("data-knob", has75);
 }
 
 function drawLine() {
@@ -450,10 +573,18 @@ const heard = () => ({ feel: feelNow, material: caseKind, tone: toneNow });
 /* The case is the build's own where it wears one, else its board's;
    the voice is the one the build wears (release K5). */
 function readCase() {
-  if (voiceMod) { try { const v = voiceMod.voiceOf(getActive(), current()); caseKind = v.material; toneNow = v.tone; } catch { caseKind = "plastic"; toneNow = ""; } }
+  if (voiceMod) { try { const v = voiceMod.voiceOf(viewer(), shownBuild()); caseKind = v.material; toneNow = v.tone; } catch { caseKind = "plastic"; toneNow = ""; } }
 }
+/* Can the keys be heard here? The games' own sounds do not count. */
+function keysHeard() { const p = prefs(); return !soundMuted(p) && !!p.soundTheme && p.soundTheme !== "off"; }
 /* The page's sound settings, read again when something changed. */
 const syncSound = () => setSoundPrefs(soundPrefsOf(prefs()));
+/* Sound on from here: a person who has chosen no key sound hears this
+   keyboard's own, here and in their tests. */
+function turnSoundOn(on) {
+  if (on && (!prefs().soundTheme || prefs().soundTheme === "off")) writePreference("soundTheme", "keyboard", { quiet: true });
+  return setSoundOn(on, { typing: true }).then(() => { syncSound(); drawSoundLine(); drawParts(); say(on ? "Sound on." : "Sound off."); });
+}
 function wireSound() {
   syncSound();
   import("../keyboards/voice.js").then((m) => { voiceMod = m; readCase(); }).catch(() => {});
@@ -485,43 +616,53 @@ function wireTry() {
   $("wb-try").addEventListener("click", () => input.focus());
 }
 
-/* ---- the name, Undo, the list of builds ---- */
+/* ---- the name, Undo, the sheet of builds ---- */
 function drawName() {
   const b = current();
   $("wb-name-text").textContent = b.name;
-  $("wb-name").setAttribute("aria-label", `${b.name}. Your builds`);
+  $("wb-name").setAttribute("aria-label", `Build: ${b.name}. Your builds`);
   $("wb-undo").hidden = undo.length === 0;
 }
+const showPane = (id) => { for (const p of ["wb-builds-main", "wb-names", "wb-ask"]) $(p).hidden = p !== id; };
+const pickRow = (text, value, on, onPick) => {
+  const b = h("button", { type: "button", class: "glist__row", "aria-pressed": on ? "true" : "false" }, h("span", { class: "glist__label", text }), value ? h("span", { class: "glist__value", text: value }) : null, icon("check"));
+  b.querySelector(".glist__check").style.visibility = on ? "visible" : "hidden";
+  b.addEventListener("click", onPick);
+  return b;
+};
 function drawBuilds() {
-  const k = buildsNow();
-  const list = $("wb-builds-list");
-  list.replaceChildren();
-  for (const b of k.builds) {
-    const here = b.id === current().id;
-    const pick = h("button", { type: "button", class: "glist__row", "aria-pressed": here ? "true" : "false", "data-id": b.id },
-      h("span", { class: "glist__label", text: b.name }),
-      b.id === k.active ? h("span", { class: "glist__value", text: "In use" }) : null,
-      icon("check"));
-    pick.querySelector(".glist__check").style.visibility = here ? "visible" : "hidden";
-    pick.addEventListener("click", () => { editId = b.id; $("wb-builds").close(); refresh(); say(`Making ${b.name}.`); });
-    const row = h("li", { class: "wb-build-row" }, pick);
-    if (k.builds.length > 1) {
-      const del = h("button", { type: "button", class: "wb-delete", "aria-label": `Delete ${b.name}`, "data-id": b.id });
-      del.append(icon("trash-2"));
-      del.addEventListener("click", () => askDelete(b));
-      row.append(del);
-    }
-    list.append(row);
-  }
+  const k = buildsNow(), here = current();
+  $("wb-builds-list").replaceChildren(...k.builds.map((b) => {
+    const row = pickRow(b.name, b.id === k.active ? "In use" : "", b.id === here.id, () => { editId = b.id; trial = null; $("wb-builds").close(); refresh(); say(`Making ${b.name}.`); });
+    row.dataset.id = b.id;
+    return h("li", { class: "wb-build-row" }, row);
+  }));
   const full = k.builds.length >= BUILDS_MAX;
   $("wb-new").disabled = full;
+  $("wb-delete").disabled = k.builds.length < 2;
+  $("wb-rename").querySelector(".glist__label").textContent = `Rename ${here.name}`;
+  $("wb-over").querySelector(".glist__label").textContent = `Start ${here.name} over`;
+  $("wb-delete").querySelector(".glist__label").textContent = `Delete ${here.name}`;
   $("wb-builds-note").textContent = full ? "Six builds is the most. Delete one to add another." : "";
 }
-function askDelete(b) {
-  const dlg = $("wb-delete");
-  $("wb-delete-title").textContent = `Delete ${b.name}?`;
+/* A name is chosen from the site's list and never typed, so nothing typed can
+   show on a public page. */
+function askName() {
+  const b = current();
+  $("wb-names-ask").textContent = `A new name for ${b.name}`;
+  $("wb-names-list").replaceChildren(...namesFor(buildsNow(), b.id).map((name) => h("li", {}, pickRow(name, "", name === b.name, () => {
+    const next = withName(buildsNow(), b.id, name);
+    $("wb-builds").close();
+    if (name === b.name || !next || !keep(next)) return;
+    refresh(); say(`${b.name} is now ${name}.`);
+  }))));
+  showPane("wb-names"); $("wb-names-ask").focus();
+}
+function askDelete() {
+  const b = current();
+  $("wb-ask-line").textContent = `Delete ${b.name}? It is gone for good. Your other builds stay, and so does everything you own.`;
   $("wb-delete-yes").dataset.id = b.id;
-  dlg.showModal();
+  showPane("wb-ask"); $("wb-ask-line").focus();
 }
 
 /* ---- all of it ---- */
@@ -529,8 +670,8 @@ function refresh() {
   if (!current()) return;
   editId = current().id;
   owned = ownedSet(getActive());
-  readBoard(); readCase(); syncSound(); feelNow = resolved().feel;
-  drawKeyboard(); drawParts(); drawName(); drawBuilds();
+  readBoard(); readCase(); syncSound(); feelNow = seenBuild().feel;
+  drawKeyboard(); drawParts(); drawName(); drawBuilds(); drawTrying(); drawSoundLine();
   const on = $("wb-show-kb");
   if (on) on.checked = prefs().showVirtualKeyboard === true;
 }
@@ -540,16 +681,33 @@ function wire() {
     if (!undo.length) return;
     const was = undo[undo.length - 1];
     undo = undo.slice(0, -1);
+    trial = null;
     restoreKeyboard(was);
     patchKeyboardBox();
     say("Undone.");
     refresh();
   });
+  $("wb-buy").addEventListener("click", buyTrial);
+  $("wb-putback").addEventListener("click", () => { const t = trial; putBack(); const b = t && document.querySelector(`#wb-rows .wb-choice[data-k^="${t.kind}:"][aria-pressed="true"]`); (b || $("wb-name")).focus({ preventScroll: true }); });
+  $("wb-sound").addEventListener("change", (e) => turnSoundOn(e.target.checked));
+  for (const b of document.querySelectorAll("[data-wb-back]")) b.addEventListener("click", () => { showPane("wb-builds-main"); $("wb-rename").focus(); });
+  /* The sheet always opens on the builds. */
+  $("wb-builds").addEventListener("close", () => showPane("wb-builds-main"));
+  $("wb-rename").addEventListener("click", askName);
+  $("wb-delete").addEventListener("click", askDelete);
+  $("wb-over").addEventListener("click", () => {
+    const b = current(), next = startedOver(buildsNow(), b.id);
+    $("wb-builds").close();
+    trial = null;
+    if (!next || !keep(withBoard(next, b.id, null))) return;
+    refresh();
+    say(`${b.name} is the plain keyboard again. Undo brings it back as it was.`);
+  });
   $("wb-new").addEventListener("click", () => {
     const made = withNewBuild(buildsNow(), current().id);
     if (!made) return;
     if (!keep(made.kb)) return;
-    editId = made.id;
+    editId = made.id; trial = null;
     $("wb-builds").close();
     refresh();
     say(`Made ${current().name}, a copy of the build before it.`);
@@ -558,7 +716,8 @@ function wire() {
     const id = e.currentTarget.dataset.id;
     const gone = (buildsNow().builds.find((b) => b.id === id) || {}).name;
     const next = withoutBuild(buildsNow(), id);
-    $("wb-delete").close();
+    $("wb-builds").close();
+    trial = null;
     if (!next) return;
     if (!keep(next, { canUndo: false })) return;
     if (editId === id) editId = next.active;
@@ -569,6 +728,7 @@ function wire() {
      itself comes on if it was off, since a person who asks to type on it
      wants to see it. */
   $("wb-type").addEventListener("click", () => {
+    trial = null;
     const k = buildsNow();
     if (k.active !== current().id) keep(withActive(k, current().id), { canUndo: false });
     if (prefs().showVirtualKeyboard !== true) { writePreference("showVirtualKeyboard", true); patchKeyboardBox(); }
@@ -576,6 +736,9 @@ function wire() {
   /* Save a picture (release K7): the keyboard as it is drawn, as a PNG file. */
   $("wb-save").addEventListener("click", async () => {
     const b = current();
+    $("wb-builds").close();
+    /* a picture is of the build, not of something being tried */
+    if (trial) putBack();
     say("Making the picture…");
     try {
       await (await import("../keyboards/picture.js")).savePicture($("tt-live-keyboard"), $("tt-live-keyboard-svg"), b.name);
@@ -628,11 +791,14 @@ wire();
 drawLine();
 refresh();
 learnPartners();
+readyCoins().then((kept) => { if (kept && trial) drawTrying(); });
 
 /* A part's sheet in Your items leads here with the part's row in the address
    (#wb-part-mat): the row opens and comes into view. */
 function openFromHash() {
-  const id = location.hash.slice(1);
+  /* rows that were apart before, and are in another now */
+  const IN = { "wb-part-profile": "wb-part-keycaps", "wb-part-artisan": "wb-part-keys", "wb-part-cable": "wb-part-extras", "wb-part-rest": "wb-part-extras", "wb-part-mat": "wb-part-extras", "wb-part-form": "wb-part-board", "wb-part-switches": "wb-part-feel" };
+  const id = IN[location.hash.slice(1)] || location.hash.slice(1);
   const d = /^wb-part-[a-z]+$/.test(id) ? $(id) : null;
   if (!d || !root.contains(d)) return;
   d.open = true;

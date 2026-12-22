@@ -39,7 +39,7 @@ const TOKENS = "../quarters/art/art-tokens.js";
 /* [source under art/shop, file in the site, [[import as written, as it is in the site]]] */
 const SOURCES = [
   ["kit.mjs", "kit.js", [["../tokens.mjs", TOKENS]]],
-  ["keyboards.mjs", "keyboards.js", [["../tokens.mjs", TOKENS], ["../parts/geom.mjs", "../keyboards/art/geom.js"], ["../parts/mark-points.mjs", "../keyboards/art/mark-points.js"], ["./kit.mjs", "./kit.js"]]],
+  ["keyboards.mjs", "keyboards.js", [["../tokens.mjs", TOKENS], ["../../lib/og/picture.js", "../og/picture.js"], ["./kit.mjs", "./kit.js"]]],
   ["gear.mjs", "gear.js", [["./kit.mjs", "./kit.js"]]],
   ["typing.mjs", "typing.js", [["./kit.mjs", "./kit.js"]]],
   ["quarters-fit.mjs", "quarters-fit.js", []],
@@ -56,7 +56,7 @@ export function codeFiles() {
       if (!src.includes(`"${a}"`)) throw new Error(`shop-art: ${from} no longer imports ${a}`);
       src = src.split(`"${a}"`).join(`"${b}"`);
     }
-    const left = [...src.matchAll(/^import [^;]*from "([^"]+)";/gm)].map((m) => m[1]).filter((m) => !/^\.\/[a-z-]+\.js$|^\.\.\/(quarters|keyboards|pets)\/art\/[a-z-]+\.js$/.test(m));
+    const left = [...src.matchAll(/^import [^;]*from "([^"]+)";/gm)].map((m) => m[1]).filter((m) => !/^\.\/[a-z-]+\.js$|^\.\.\/og\/picture\.js$|^\.\.\/(quarters|keyboards|pets)\/art\/[a-z-]+\.js$/.test(m));
     if (left.length) throw new Error(`shop-art: ${from} still imports ${left.join(", ")}`);
     out[to] = HEAD(from) + strip(src);
   }

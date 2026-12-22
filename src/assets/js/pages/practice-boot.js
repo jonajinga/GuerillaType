@@ -8,8 +8,9 @@
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
 import { reducedMotion } from "../util/motion.js";
+import { afterClose } from "../util/close-after-fade.js";
 import { countUp } from "../fx/count-up.js";
-import { celebrateBest } from "../fx/best-fireworks.js";
+import { celebrateBest, stopFireworks } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
@@ -9929,6 +9930,7 @@ let sheetHistory = false;
 let sheetClosed = null;
 function openModeSheet() {
   if (!sheet || !modeBar || sheet.open) return;
+  dropSheetPicture();
   sheetBody.appendChild(modeBar);
   sheet.showModal();
   summaryBtn && summaryBtn.setAttribute("aria-expanded", "true");
@@ -10021,6 +10023,27 @@ function closeModePage(returnFocus = true, instant = false) {
 }
 /* Closes the sheet, and settles once the history entry it added is
    gone, so the address a choice writes lands on the page's own entry. */
+/* The sheet fades for a moment after it closes, and the bar goes back to
+   the page at once. A picture of the bar stands in the sheet for that
+   moment, with no ids and out of reach, so the sheet keeps its height and
+   its look while it fades (plans/motion-2.md, fault 4). */
+let sheetPicture = null;
+function dropSheetPicture() {
+  if (sheetPicture) { sheetPicture.remove(); sheetPicture = null; }
+}
+function leaveSheetPicture() {
+  dropSheetPicture();
+  if (reducedMotion() || !sheetBody || !modeBar) return;
+  const pic = modeBar.cloneNode(true);
+  pic.removeAttribute("id");
+  for (const el of pic.querySelectorAll("[id]")) el.removeAttribute("id");
+  for (const el of pic.querySelectorAll("[name]")) el.removeAttribute("name");
+  pic.setAttribute("aria-hidden", "true");
+  pic.inert = true;
+  sheetPicture = pic;
+  sheetBody.appendChild(pic);
+  afterClose(sheet, () => { if (sheetPicture === pic) dropSheetPicture(); });
+}
 function closeModeSheet() {
   if (!sheet || !sheet.open) return Promise.resolve();
   return new Promise((resolve) => { sheetClosed = resolve; sheet.close(); });
@@ -10028,7 +10051,7 @@ function closeModeSheet() {
 if (sheet) {
   sheet.addEventListener("close", () => {
     closeModePage(false, true);
-    if (modeSlot && modeBar && modeBar.parentNode !== modeSlot) modeSlot.appendChild(modeBar);
+    if (modeSlot && modeBar && modeBar.parentNode !== modeSlot) { leaveSheetPicture(); modeSlot.appendChild(modeBar); }
     summaryBtn && summaryBtn.setAttribute("aria-expanded", "false");
     const settle = () => { if (sheetClosed) { const done = sheetClosed; sheetClosed = null; done(); } };
     if (sheetHistory && history.state && history.state.ttSheet) {
@@ -10970,6 +10993,9 @@ function keepQuoteOnRestart() {
 
 window.ttRestart = (why) => {
   if (restartRefused(why)) return;
+  /* No burst from the last run over the words of this one
+     (plans/motion-2.md, fault 13). */
+  stopFireworks();
   endWordPractice();
   /* Next on the card, after Previous text: the text that came after this
      one, before any new draw (textHist). */

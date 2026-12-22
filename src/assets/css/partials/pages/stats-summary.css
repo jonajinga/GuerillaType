@@ -12,7 +12,7 @@
 .stats-view{position:relative;min-width:0}
 .stats-view[data-off]{position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;visibility:hidden}
 .stats-view :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
-.stats-view :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.stats-view :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px}
 .stats-view__head{margin-bottom:var(--space-4)}
 /* Your picture beside Your stats (23 November 2026): the header's own
    disc (navigation.css, .you-disc), 40 px, drawn before the first paint,
@@ -94,7 +94,7 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
 .stats-next[hidden]{display:none}
 .stats-next__row{display:flex;align-items:center;gap:var(--space-2);min-height:56px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);color:var(--fg-0);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
 .stats-next__row:hover{background:var(--bg-2);color:var(--fg-0)}
-.stats-next__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.stats-next__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .stats-next__label{flex:1 1 auto}
 .stats-next__keys{display:inline-flex;gap:6px}
 .stats-next__go{display:none}
@@ -195,7 +195,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .month__day[aria-current="date"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .month__day:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--fg-2)}
 .month__day[aria-pressed="true"]{outline:2px solid var(--fg-0);outline-offset:2px}
-.month__day:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.month__day:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .month__legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:var(--space-3) 0 0;max-width:none;font-size:var(--fs-150);color:var(--fg-2)}
 .month__swatch{width:14px;height:14px;border-radius:3px;background:var(--bg-2)}
 .contrib-detail .contrib__svg{max-width:100%;height:auto}
@@ -269,12 +269,12 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .kb-legend__swatch[data-status="untyped"]{background:var(--bg-2);border-style:dashed}
 /* A key takes focus (the arrow keys move it): its outline is its cap's. */
 .kb__keygroup{outline:none}
-.kb__keygroup:focus-visible .kb__key{stroke:var(--accent);stroke-width:3}
+.kb__keygroup:focus-visible .kb__key{stroke:var(--ring,var(--accent));stroke-width:3}
 /* The characters table, the keyboard's "Show as a table". */
 .kb-table{margin-top:var(--space-3)}
 .kb-table[open] summary{margin-bottom:var(--space-2)}
-.chart-table__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.slow-keys__row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chart-table__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
+.slow-keys__row:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:-2px}
 
 /* A personal best's own history (release 255). */
 .mode-best__history summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--tap-target);cursor:pointer;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium)}
@@ -329,7 +329,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-group{position:relative}
 .ach-group__row{display:flex;align-items:center;gap:var(--space-3);min-height:64px;padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);list-style:none;cursor:pointer}
 .ach-group__row::-webkit-details-marker{display:none}
-.ach-group__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.ach-group__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 @media (hover:hover){.ach-group__row:hover{background:var(--bg-2)}}
 .ach-group__name{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
 .ach-group__count{font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
@@ -373,13 +373,13 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .ach-fold{list-style:none;grid-column:1 / -1}
 .ach-fold__row{cursor:pointer;list-style:none;min-height:44px;gap:var(--space-3)}
 .ach-fold__row::-webkit-details-marker{display:none}
-.ach-fold__row:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.ach-fold__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 .ach-fold__box[open] > summary .icon{transform:rotate(180deg)}
 .ach-list--in{background:transparent}
 .lad-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:minmax(0,1fr)}
 .lad{background:var(--bg-0);border-radius:var(--radius);padding:var(--space-3) var(--space-4);font-family:var(--font-sans);display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .lad__head{cursor:default}
-.lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 .tiers{list-style:none;margin:0;padding:0;display:flex;gap:3px;align-items:flex-end}
 .tm--seg{flex:1 1 0;min-width:4px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
 .tm--seg.tm--on{background:var(--warn);box-shadow:none}
@@ -398,7 +398,7 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .sm i{display:block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
 .sm--on i{background:var(--warn);box-shadow:none}
 .sm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
-.sm:focus-visible{outline:2px solid var(--focus);outline-offset:0}
+.sm:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:0}
 @media (min-width:860px){
   .lad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ach-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

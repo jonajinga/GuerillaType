@@ -21,6 +21,8 @@
  * what tickLive uses for the live readouts, so the ghost and the WPM
  * number agree about how much time has passed, pauses included. */
 
+import { reducedMotion } from "../util/motion.js";
+
 /* Its shapes (Settings > Pace cursor style; util/cursor-look.js). */
 const SHAPES = ["thick", "block", "outline", "underline", "dot"];
 
@@ -84,6 +86,12 @@ export class PaceCaret {
     let i = Math.floor(chars);
     let frac = chars - i;
     if (i >= n) { i = n - 1; frac = 1; }
+    else if (reducedMotion()) {
+      /* With less motion nothing glides: the cursor stands at the start
+         of its word until it reaches the next one (plans/motion-2.md, fault 8). */
+      frac = 0;
+      while (i > 0 && e.targetArr[i - 1] !== " " && e.targetArr[i - 1] !== "\n") i--;
+    }
     // Skip the frame when the cache does not yet cover this character;
     // the renderer will measure on its own schedule.
     if (r._dirty || i >= r._posCount) return;
