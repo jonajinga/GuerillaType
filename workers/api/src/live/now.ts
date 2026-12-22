@@ -21,10 +21,10 @@ import type { Env } from "../env.js";
    keystroke log, and marked as a recording wherever it shows.
 
      POST /live/now { wpm? } -> { code, joined, startsAt }
-       Joins the waiting Race now nearest your figure, if one starts more
-       than a second and a half from now and has a seat; otherwise makes
-       one, which starts by itself WAIT_MS from now (live/room.ts, the
-       lobby alarm). Your figure (release 584, P5) is your season's
+       Joins the waiting Race now nearest your figure (never the daily
+       race), if one starts more than a second and a half from now and has
+       a seat; otherwise makes one, which starts by itself WAIT_MS from now
+       (live/room.ts, the lobby alarm). Your figure (release 584, P5) is your season's
        rating's per-run average: the rating divided by the sum of the
        place weights of the runs it counts (engine/rating.js
        perRunAverage), so a typist with few runs is not matched low. With
@@ -69,10 +69,13 @@ export const BOARDS = ["quote-short", "quote-medium", "quote-long", "weekly", "d
 const CREATE = `CREATE TABLE IF NOT EXISTS race_now (
   code TEXT PRIMARY KEY, board TEXT NOT NULL, seed INTEGER NOT NULL, wpm REAL,
   made_at TEXT NOT NULL, starts_at INTEGER NOT NULL, recs TEXT NOT NULL) WITHOUT ROWID`;
+/* Which room is a day's daily race (daily-race.ts). Read here too, since its
+   lobby is a row of race_now and must never be taken for a Race now. */
+const CREATE_DAILY = `CREATE TABLE IF NOT EXISTS race_daily (day TEXT PRIMARY KEY, code TEXT NOT NULL) WITHOUT ROWID`;
 let made = false;
 export async function ensureRaceNow(env: Env): Promise<void> {
   if (made) return;
-  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_race_now_starts ON race_now(starts_at)`)]);
+  await env.DB.batch([env.DB.prepare(CREATE), env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_race_now_starts ON race_now(starts_at)`), env.DB.prepare(CREATE_DAILY)]);
   made = true;
 }
 
@@ -155,9 +158,12 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
   const now = Date.now();
   const { fig: wpm, rated } = await figureOf(env, user.id, body.wpm, now);
 
-  /* A Race now still waiting, nearest your speed, with a seat free. */
+  /* A Race now still waiting, nearest your speed, with a seat free. Not a
+     race of a past race, which is one person's own, and not the daily
+     race, whose lobby opens ten minutes before it starts. */
   const waiting = await env.DB.prepare(
-    `SELECT code, wpm FROM race_now WHERE starts_at > ? AND NOT EXISTS (SELECT 1 FROM race_past p WHERE p.code = race_now.code) ORDER BY ABS(COALESCE(wpm, ?2) - ?2) LIMIT 5`,
+    `SELECT code, wpm FROM race_now WHERE starts_at > ? AND NOT EXISTS (SELECT 1 FROM race_past p WHERE p.code = race_now.code)
+        AND NOT EXISTS (SELECT 1 FROM race_daily y WHERE y.code = race_now.code) ORDER BY ABS(COALESCE(wpm, ?2) - ?2) LIMIT 5`,
   ).bind(now + JOIN_MARGIN_MS, wpm ?? 0).all<{ code: string; wpm: number | null }>();
   for (const w of waiting.results ?? []) {
     if (wpm !== null && w.wpm !== null && Math.abs(w.wpm - wpm) > bandOf(w.wpm, true)) continue;

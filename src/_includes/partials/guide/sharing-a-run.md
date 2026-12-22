@@ -33,6 +33,10 @@ So a long link never shows this site your words. Where you send the link is your
 
 A run of a public text, such as a word list, a quote or a lesson, may get a short link instead: guerillatype.com/s/ and ten letters and digits. To make it, Share sends this site the whole run, the part after the `#` included, and the site keeps it for a year so that the short link can open it. It holds no account and no address. **Delete this link**, in the share sheet or beside the run on the stats page, deletes it sooner. A run of one of your texts never gets one. A run of one of your texts keeps the long link, with its words after the `#`.
 
+### Whether a link shows the words you typed
+
+A link to your run shows the words you typed when it carries them, and whoever opens it can then watch the run typed again. A run of a public text shows that text. A run of one of your own texts shows your words, so do not share it if you would not publish them.
+
 ### Your own texts
 
 The words of one of your texts travel in the part of the link after the `#`. {% if site.accounts.enabled %}The site keeps no copy of your text that anyone else can open, so the link is the only thing carrying it to them{% else %}The site keeps no copy of your text, so the link is the only thing carrying it{% endif %}, and it is read back in the browser of whoever opens it. A run of your own text never gets a short link. The picture you save of the card is made on your device, and it includes your text. Anyone with the link can read the whole text, so do not share a text you would not publish.

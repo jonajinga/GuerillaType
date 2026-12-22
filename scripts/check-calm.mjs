@@ -129,6 +129,7 @@
           npm run calm -- --all            every offender, not the worst few
    The last run's numbers and offenders are kept in
    .cache/calm/<build>.json. */
+import { ROOMS_ON } from "./lib/rooms-switch.mjs";
 import { settled } from "./lib/settled.mjs";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { resolve, dirname, join, relative } from "node:path";
@@ -592,7 +593,9 @@ console.log("\nE. the whole site");
   chk(unfinished.length === 0, `a page marked final has no small control, no tiny text and nothing deeper than ${MAX_DEPTH} levels (${new Set(finals.map((t) => t.slug)).size} marked)`,
     unfinished.map((t) => `${t.label}: small ${t.m.small}, tiny ${t.m.tiny}${t.state ? `, depth ${t.m.depth}` : ""}`).join("; "));
   if (!ONLY) {
-    const known = new Set([...PAGES, ...STATES].map((p) => p.slug));
+    /* Play together keeps its ceilings while rooms are closed and the page
+       is not built (rooms-switch.mjs). */
+    const known = new Set([...PAGES, ...STATES, ...(ROOMS_ON ? [] : [{ slug: "together" }])].map((p) => p.slug));
     const stray = existsSync(CEILINGS) ? readdirSync(CEILINGS).filter((f) => f.endsWith(".json") && !known.has(f.slice(0, -5))) : [];
     chk(stray.length === 0, "every ceilings file belongs to a page that is measured", stray.join(", "));
   }
@@ -645,12 +648,12 @@ console.log("\nF. the menus");
      bar (Compete, All games, the game); the site's search reaches each
      in one step, and check-menu-coverage holds that each is on Games.
      They are exactly the items marked searchOnly, and exactly the games
-     of src/_data/games.js after the first two (without accounts, the two
+     of src/_data/games.js after the first two (without accounts, the one
      past the fourth row of a block of Play's menu); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   const viaGames = all.filter((i) => i.searchOnly);
-  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => ["fireworks", "fire"].includes(g.id)).map((g) => g.url);
+  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => g.id === "fireworks").map((g) => g.url);
   const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
   chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
     `the links search alone names in a menu are ${sixGames.length ? `the games the menu leaves to All games, which is two presses away at most (${sixGames.length})` : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));

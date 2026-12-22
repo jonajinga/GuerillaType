@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Inbox",
-  description: "Notices: races, duels, runs from friends, reactions, and your weekly field report. Only you see your inbox.",
+  description: "Notices: races, duels, reactions, and your weekly field report. Only you see your inbox.",
   pageSlug: "you-inbox",
   hideBreadcrumbs: true,
   hidePageHeader: true,
@@ -83,7 +83,6 @@
         <ul class="glist__rows">
           <li><label class="glist__row"><span class="glist__label">Race notices</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
           <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" checked disabled><span class="switch__track"></span></span></label></li>
-          <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" checked disabled><span class="switch__track"></span></span></label></li>
           <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" checked disabled><span class="switch__track"></span></span></label></li>
           {#- The field report (engine/field-report.js), on to begin with:
               written in this browser from your own runs, so the switch is

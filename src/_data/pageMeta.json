@@ -939,7 +939,7 @@
  },
  "/you/inbox/": {
   "title": "Inbox",
-  "description": "Read your notices, newest first: races, duels, runs from friends, reactions, and your weekly field report.",
+  "description": "Read your notices, newest first: races, duels, reactions, and your weekly field report.",
   "accounts": true
  },
  "/you/messages/": {

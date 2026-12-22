@@ -737,7 +737,7 @@ const sections = [
              so a notice is one press away (the owner, November 30, 2026:
              "so users will actually read the messages they get"). */
           ...(ACCOUNTS ? [
-            { label: "Inbox", href: "/you/inbox/", note: "inbox", signedIn: true, panel: "post", icon: "inbox", keywords: "field post inbox dispatches notices race notices reactions duels runs from friends beat my run welcome" },
+            { label: "Inbox", href: "/you/inbox/", note: "inbox", signedIn: true, panel: "post", icon: "inbox", keywords: "field post inbox dispatches notices race notices reactions duels beat my run welcome" },
           ] : []),
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no

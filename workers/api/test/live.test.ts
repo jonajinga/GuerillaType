@@ -388,6 +388,27 @@ describe("542: the daily race", () => {
     expect(start.board).toBe("daily");
   });
 
+  /* The daily lobby stands open for ten minutes with a row of race_now, so
+     Race now once took it for a race about to start. */
+  it("is never where Race now seats anyone: that starts within ten seconds, against the recordings that fit", async () => {
+    const owner = await signIn(), a = await signIn(), b = await signIn();
+    const key = `u/${owner.u.id}/lb/words-50/d.bin`;
+    await env.SYNC.put(key, encodeLog(typeRun(rankedText("words-50", 1), "words-50", { seed: 3 }), { quantum: 1 }));
+    t = F(16, 52);
+    await putEntry(owner.u.id, "words-50", "2026-W51", 61, new Date(t).toISOString(), key);
+    const daily = (await call("GET", "/live/daily", { h: a.h })).body.code as string;
+    expect(typeof daily).toBe("string");
+    const now = await call("POST", "/live/now", { h: b.h, body: { wpm: 60 } });
+    expect([now.body.joined, now.body.startsAt]).toEqual([false, t + NOW_WAIT]);
+    expect(now.body.code).not.toBe(daily);
+    const recs = (await call("GET", `/live/now/${now.body.code}`, { h: b.h })).body;
+    expect([recs.board, recs.seed, recs.recs.map((r: any) => r.handle)]).toEqual(["words-50", 1, [owner.u.handle]]);
+    /* Somebody else's Race now is still joined, and the daily race stands. */
+    const second = await call("POST", "/live/now", { h: a.h, body: { wpm: 62 } });
+    expect([second.body.code, second.body.joined]).toEqual([now.body.code, true]);
+    expect((await call("GET", "/live/daily", { h: a.h })).body.code).toBe(daily);
+  });
+
   it("reminds at 16:00 UTC whoever raced live in the last two weeks, once, unless the switch is off", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const now = H(16, 17);

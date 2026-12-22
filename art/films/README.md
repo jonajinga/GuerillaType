@@ -92,8 +92,9 @@ A stretch is given as a take, a start and an end. A time is seconds from the tak
 
 ## Held films
 
-Three films were made and held on December 22, 2026:
+Two films were made and held on December 22, 2026:
 
 - **A race, start to finish:** until a replay shows the right places before Play is pressed.
-- **Your first lesson:** until a passed lesson offers the next lesson first. Film it again then.
 - **In the public domain:** for the announcement.
+
+The first-lesson film was held too, and was made again the same day, once a passed lesson offered the next lesson first and the first lesson showed where the hands go.

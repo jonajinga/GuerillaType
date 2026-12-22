@@ -383,6 +383,8 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "play_ask":
+      return [`${who} asks you to play ${n.playGame === "tug" ? "Tug of War" : "Boss raid"} now.`, day];
     case "live_duel":
       /* A friend asks you to race now (release 479, L2): one fixed sentence. */
       return [`${who} asks you to race now.`, day];
@@ -635,6 +637,8 @@ export function mountInbox() {
       box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
     } else if (n.kind === "daily_race") {
       box.append(action("Open", "open", { href: "/race/#race-daily", aria: "Open the daily race" }));
+    } else if (n.kind === "play_ask" && typeof n.playRoom === "string" && LIVE_CODE.test(n.playRoom)) {
+      box.append(action("Join", "join", { href: `/games/together/?room=${encodeURIComponent(n.playRoom)}`, aria: n.from ? `Join ${n.from}'s room` : "Join the room" }));
     } else if (n.kind === "live_duel" && typeof n.liveDuel === "string" && LIVE_CODE.test(n.liveDuel)) {
       /* Join goes to the room's lobby, /practice/?live=<code>; a room that
          has closed since says so there and offers the recorded duel. */

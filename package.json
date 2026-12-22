@@ -224,6 +224,8 @@
     "games-words": "node scripts/check-games-words.mjs",
     "games-sky": "node scripts/check-games-sky.mjs",
     "games-more": "node scripts/check-games-more.mjs",
+    "together": "node scripts/check-together.mjs",
+    "rooms": "node scripts/check-rooms.mjs",
     "games-frames": "node scripts/check-games-frames.mjs",
     "css-split": "node scripts/check-css-split.mjs",
     "minify": "node scripts/check-minify.mjs",

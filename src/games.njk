@@ -45,6 +45,14 @@ pageSlug: games
       {%- if site.accounts.enabled %}<span class="game-item__place" data-game-place="{{ g.id }}" hidden></span>{% endif %}
     </a>
     {%- endfor %}
+    {#- Boss raid and Tug of War, on one page of their own. Listed once
+        friends can play there. -#}
+    {%- if site.accounts.enabled and site.playRooms %}
+    <a class="game-tile" href="/games/together/">
+      <span class="game-tile__icon" aria-hidden="true">{% inlineSvg "users" %}</span>
+      <span class="game-tile__title">Play together</span>
+    </a>
+    {%- endif %}
   </div>
 </div>
 
