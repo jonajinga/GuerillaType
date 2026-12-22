@@ -43,7 +43,7 @@ This page takes you from nothing to a pull request. It assumes you know Git and 
 
 5. **Say what a visitor would notice.** If a visitor would notice your change, write one or two lines for What's new in the pull request form, each starting `New:`, `Better:` or `Fixed:`. Do not add a file or a release number; the maintainer does that at merge.
 
-6. **Open the pull request.** Fill in its form, with the gates you ran and what they said. The maintainer runs the checks again before merging.
+6. **Open the pull request.** Fill in its form. The checks run by themselves.
 
 ## A lighter clone
 
