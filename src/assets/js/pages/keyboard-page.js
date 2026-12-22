@@ -36,8 +36,9 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partOf, partsOfKind, wornFor, formOf, withPart, withBoard, ownedSet } from "../keyboards/parts.js";
 import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard, buyForKeyboard, coinsNow, readyCoins } from "../social/my-keyboard.js";
-import { isFreeId } from "../viz/free-board.js";
-import { freeNow } from "../social/my-keyboard.js";
+import { isFreeId, readPlaces, writePlaces, lineOf, FREE_MAX } from "../viz/free-board.js";
+import { placesOf } from "../viz/board-forms.js";
+import { freeNow, saveFree, newFreeId } from "../social/my-keyboard.js";
 import { wearNow, cleanWear } from "../keyboards/wear.js";
 import { motionAllowed } from "../util/motion.js";
 import { mountFree } from "./keyboard-free.js";
@@ -342,19 +343,43 @@ function depthButton() {
   b.addEventListener("click", openDepth);
   return b;
 }
-async function openDepth() {
-  const svg = $("tt-live-keyboard-svg"), dlg = $("wb-depth"), who = viewer(), p = who.preferences || {}, w = seen(), base = keyboardLook(p);
+/* What the solid is made from: the keys, their colors, and the stuff of the case. */
+function solidNow() {
+  const svg = $("tt-live-keyboard-svg"), who = viewer(), p = who.preferences || {}, w = seen(), base = keyboardLook(p);
   const fill = (sel, dflt) => { const e = svg.querySelector(sel); return e ? getComputedStyle(e).fill : dflt; };
   const a = fill(".live-kb__key--char .live-kb__cap"), colors = { a, m: fill(".live-kb__key--mod .live-kb__cap", a), s: fill(".live-kb__key--space .live-kb__cap", a), x: fill('.live-kb__key[data-accent] .live-kb__cap, .live-kb__key[data-key="_enter"] .live-kb__cap', a), case: fill(".live-kb__case", "#888") };
   const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, shownBuild(), w), labels: "lower" };
   readCase();
+  return { layout: drawnLayout(p, layoutNow()), look, colors, material: caseKind, mat: w.values.mat ? getComputedStyle($("tt-live-keyboard")).getPropertyValue("--kb-mat").trim() || "#444" : "", ground: matchMedia("(prefers-color-scheme: dark)").matches || /dark/.test(getComputedStyle(document.documentElement).colorScheme.split(" ")[0]) ? 0.16 : 0.8 };
+}
+async function openDepth() {
+  const dlg = $("wb-depth"), solid = solidNow();
   dlg.showModal();
   let mod = null;
   try { mod = await import("../keyboards/depth.js"); } catch { /* said below */ }
   if (!dlg.open) return;
-  depth = mod && mod.mountDepth($("wb-depth-glass"), { layout: drawnLayout(p, layoutNow()), look, colors, material: caseKind, mat: w.values.mat ? getComputedStyle($("tt-live-keyboard")).getPropertyValue("--kb-mat").trim() || "#444" : "", ground: matchMedia("(prefers-color-scheme: dark)").matches || /dark/.test(getComputedStyle(document.documentElement).colorScheme.split(" ")[0]) ? 0.16 : 0.8 }, { still: !motionAllowed() });
+  depth = mod && mod.mountDepth($("wb-depth-glass"), solid, { still: !motionAllowed() });
   if (!depth) { dlg.close(); say("This browser cannot draw it in depth. The flat drawing shows every color.", true); return; }
   $("wb-depth-glass").focus({ preventScroll: true });
+}
+/* Make it real (pages/make-real.js): the keyboard's files, for paper, a printer
+   and a phone. */
+let real = null;
+async function openReal() {
+  $("wb-builds").close();
+  if (trial) putBack();
+  try { real = real || await import("./make-real.js").then((m) => { m.mountReal({ $, say, name: () => current().name, places: placesNow, solid: () => { const b = solidNow(); return { ...b, look: { ...b.look, keys: "full" } }; }, picture: () => ({ host: $("tt-live-keyboard"), svg: $("tt-live-keyboard-svg") }), take: takeBoard }); return m; }); } catch { say("That could not be opened. Check your connection and try again.", true); return; }
+  $("wb-real-note").textContent = "";
+  $("wb-real").showModal();
+}
+/* Where the keys of the board on the workbench stand. */
+function placesNow() { const f = seen().form; return (isFreeId(f) && readPlaces(lineOf(f))) || placesOf(f, drawnLayout(prefs(), layoutNow())); }
+/* A board from a file, worn at once and kept with the person's own. Says what went wrong, or nothing. */
+function takeBoard(places) {
+  const before = keyboardMark();
+  if (!saveFree(newFreeId(), writePlaces(places), current().id)) return Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one to open another.` : "That board has too few keys, too many, or keys far from the rest. A board has 10 to 120.";
+  undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); refresh();
+  return "";
 }
 $("wb-depth").addEventListener("close", () => { if (depth) depth.close(); depth = null; const old = $("wb-depth-glass"), fresh = old.cloneNode(false); old.replaceWith(fresh); });
 for (const b of document.querySelectorAll("[data-depth-view]")) b.addEventListener("click", () => depth && depth.view(...DEPTH_VIEWS[b.dataset.depthView]));
@@ -936,6 +961,7 @@ function wire() {
     if (k.active !== current().id) keep(withActive(k, current().id), { canUndo: false });
     if (prefs().showVirtualKeyboard !== true) { writePreference("showVirtualKeyboard", true); patchKeyboardBox(); }
   });
+  $("wb-real-go").addEventListener("click", openReal);
   /* Save a picture (release K7): the keyboard as it is drawn, as a PNG file. */
   $("wb-save").addEventListener("click", async () => {
     const b = current();

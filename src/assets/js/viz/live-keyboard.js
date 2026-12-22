@@ -629,20 +629,27 @@ function watchWidth() {
    small, up to what its cap holds; a word that would not fit its cap at 12 px
    is left off, and the key is known by its place, as on a small real board. */
 const MIN_PX = 12;
+/* A saved picture is larger than the page's own drawing, so its words are fitted
+   to the keys and not to the screen while `take` reads it, all in one turn, so
+   nothing on the page is seen to change. The workbench asks for it. */
+let fullSize = false;
+export function atFullSize(take) { fullSize = true; try { fitLegends(); return take(); } finally { fullSize = false; fitLegends(); } }
 function fitLegends() {
   const host = document.getElementById("tt-live-keyboard");
   if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { host.style.removeProperty("--kb-min"); host.removeAttribute("data-tight"); } return; }
   const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   if (!w.width || !w.height || !vb || !vb.width) return;
   /* the drawing keeps its shape, so the tighter of the two sides sets its size */
-  const min = Math.ceil((MIN_PX * 10) / Math.min(w.width / vb.width, w.height / vb.height)) / 10;
+  const min = fullSize ? MIN_PX : Math.ceil((MIN_PX * 10) / Math.min(w.width / vb.width, w.height / vb.height)) / 10;
   host.style.setProperty("--kb-min", `${min}px`);
   /* with letters this large for their caps there is no room for a second mark */
   host.toggleAttribute("data-tight", min > 24);
   const size = Math.max(14, min);
   for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
     const room = Number(t.dataset.room) || 0, need = t.textContent.length * size * 0.58;
-    t.toggleAttribute("data-off", need > room);
+    t.toggleAttribute("data-off", need > room && !fullSize);
+    /* In a picture a word too wide for its key is set smaller to fit it. */
+    if (fullSize && need > room && room > 0) t.style.fontSize = `${Math.floor((size * room * 10) / need) / 10}px`; else if (t.style.fontSize) t.style.removeProperty("font-size");
   }
 }
 

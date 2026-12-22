@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (make it real): your keyboard on paper, as a maker's files, and on your desk (2026-12-22)
+
+- keyboards/make.js turns the places of any board into the open JSON format for key positions and back, a plate in millimeters, sheets of paper at true size with a 100 mm rule, and closed solids for a 3D printer: a tray for the board and a keycap of each width. It is pure, and a board saved and opened again is the same board.
+- keyboards/phone-model.js makes the solid of keyboards/depth.js into a glTF file and a USDZ file, at true size, with no library. A browser that can open the second one on a table does.
+- keyboards/picture.js also makes a sticker: 10 inches wide at 300 dots to the inch, clear round the keyboard, with a white edge.
+- Every file is made in the browser. Nothing is sent. New gate: keyboard-real.
+
 ## Release TBA (wear and depth): a keyboard you can turn in the light, that ages as you use it (2026-12-22)
 
 - keyboards/depth.js draws the build in depth with WebGL 2 and no library, from the same keys, forms, and colors as the flat drawing: caps by their profile, wood, metal, and clear plastic, one lamp, and its shadow. Its code loads when its window opens, and it draws only while something moves.

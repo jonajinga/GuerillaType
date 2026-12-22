@@ -69,31 +69,34 @@ function solid(out, rings, color, mat, place, face) {
 const hex = (c) => { const d = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); d.fillStyle = "#888"; d.fillStyle = c || "#888"; d.fillRect(0, 0, 1, 1); return [...d.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => (x / 255) ** 1.12); };
 
 /* `b`: { layout, look, colors: { a, m, s, x, case }, material, mat: a color or "",
-   ground: 0 to 1 } in the page's own colors. */
-export function model(b) {
-  const got = capsOf(b.layout, b.look), st = stageOf(b.layout, { ...b.look, stage: {} }), box = st.box, cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2, out = [];
+   ground: 0 to 1 } in the page's own colors. `real` makes a key as deep as it is
+   wide, as a real one is, and says where each piece begins, for keyboards/
+   phone-model.js. */
+export function model(b, real = false) {
+  const PY = real ? PITCH_X : PITCH_Y, tall = PY / PITCH_Y, parts = [], part = (f) => { const from = out.length / 13; f(); parts.push({ from, to: out.length / 13 }); };
+  const got = capsOf(b.layout, b.look), st = stageOf(b.layout, { ...b.look, stage: {} }), box = st.box, cx = box[0] + box[2] / 2, cy = (box[1] + box[3] / 2) * tall, out = [];
   const texts = [...new Set(got.caps.map((c) => (c.kind === "char" ? c.base : c.label) || ""))].filter(Boolean), cols = 12, cell = 128, atlas = document.createElement("canvas");
   atlas.width = cols * cell; atlas.height = Math.max(1, Math.ceil(texts.length / cols)) * cell;
   const g = atlas.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, atlas.width, atlas.height); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
   const rows = Math.max(1, Math.ceil(texts.length / cols)), at = new Map(texts.map((t, i) => { const x = (i % cols) * cell + cell / 2, y = Math.floor(i / cols) * cell + cell / 2; g.font = `600 ${t.length > 1 ? Math.min(30, 150 / t.length) : 52}px Inter, system-ui, sans-serif`; g.fillText(t, x, y); return [t, i + 1]; }));
-  const spot = (x, y, turn, px, py) => { const a = (-(turn || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), X = x - cx, Y = cy - y, PX = (px || 0) - cx, PY = cy - (py || 0), mx = turn ? PX + (X - PX) * c - (Y - PY) * s : X, my = turn ? PY + (X - PX) * s + (Y - PY) * c : Y; return (u, v, z, dir) => [(dir ? 0 : mx) + u * c - v * s, (dir ? 0 : my) + u * s + v * c, z]; };
+  const spot = (x, y, turn, px, py) => { const a = (-(turn || 0) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), X = x - cx, Y = cy - y, PX = (px || 0) - cx, QY = cy - (py || 0) * tall, mx = turn ? PX + (X - PX) * c - (Y - QY) * s : X, my = turn ? QY + (X - PX) * s + (Y - QY) * c : Y; return (u, v, z, dir) => [(dir ? 0 : mx) + u * c - v * s, (dir ? 0 : my) + u * s + v * c, z]; };
   const kind = { plastic: 0, wood: 1, metal: 2, acrylic: 3 }[b.material] || 0, caseC = hex(b.colors.case);
   /* the desk, then the mat */
-  solid(out, [{ w: 6000, h: 6000, r: 2, z: -36, up: 0 }], [b.ground, b.ground, b.ground], 4, spot(cx, cy));
-  if (b.mat) solid(out, [{ w: box[2] + 220, h: box[3] + 170, r: 26, z: -36, up: 0 }, { w: box[2] + 220, h: box[3] + 170, r: 26, z: -31, up: 0.3 }, { w: box[2] + 214, h: box[3] + 164, r: 24, z: -29, up: 1 }], hex(b.mat), 5, spot(cx, cy));
-  const shell = (x, y, w, h, r, rot, px, py) => solid(out, [{ w: w - 6, h: h - 6, r, z: -28, up: 0 }, { w, h, r, z: -22, up: 0 }, { w, h, r, z: 6, up: 0 }, { w: w - 3, h: h - 3, r: r - 1, z: 10, up: 0.7 }, { w: w - 8, h: h - 8, r: r - 3, z: 11.5, up: 1 }], caseC, kind, spot(x + w / 2, y + h / 2, rot, px, py));
-  if (st.shells) for (const c of st.shells) { const P = 27; shell(c.x * PITCH_X - P, c.y * PITCH_Y - P, c.w * PITCH_X - GAP + 2 * P, c.h * PITCH_Y - GAP + 2 * P, 20, c.rot, c.px, c.py); }
-  else for (const c of st.cases) shell(c.x, c.y, c.w, c.h, 20);
+  if (!real) solid(out, [{ w: 6000, h: 6000, r: 2, z: -36, up: 0 }], [b.ground, b.ground, b.ground], 4, spot(cx, cy));
+  if (b.mat && !real) solid(out, [{ w: box[2] + 220, h: box[3] + 170, r: 26, z: -36, up: 0 }, { w: box[2] + 220, h: box[3] + 170, r: 26, z: -31, up: 0.3 }, { w: box[2] + 214, h: box[3] + 164, r: 24, z: -29, up: 1 }], hex(b.mat), 5, spot(cx, cy));
+  const shell = (x, y, w, h, r, rot, px, py) => part(() => solid(out, [{ w: w - 6, h: h - 6, r, z: -28, up: 0 }, { w, h, r, z: -22, up: 0 }, { w, h, r, z: 6, up: 0 }, { w: w - 3, h: h - 3, r: r - 1, z: 10, up: 0.7 }, { w: w - 8, h: h - 8, r: r - 3, z: 11.5, up: 1 }], caseC, kind, spot(x + w / 2, y + h / 2, rot, px, py)));
+  if (st.shells) for (const c of st.shells) { const P = 27; shell(c.x * PITCH_X - P, c.y * PY - P, c.w * PITCH_X - GAP + 2 * P, c.h * PY - GAP + 2 * P, 20, c.rot, c.px, c.py); }
+  else for (const c of st.cases) shell(c.x, c.y * tall, c.w, c.h * tall, 20);
   const prof = b.look.profile || "low";
   for (const c of got.caps) {
-    const space = c.kind === "space", whole = !!b.look.board, w = c.w * PITCH_X - GAP, h = space && !whole ? 50 : c.h * PITCH_Y - GAP, x = c.x * PITCH_X, y = c.y * PITCH_Y + (space && !whole ? 6 : 0), row = Math.max(0, Math.min(5, Math.round(c.y)));
+    const space = c.kind === "space", whole = !!b.look.board, w = c.w * PITCH_X - GAP, h = space && !whole ? 50 : c.h * PY - GAP, x = c.x * PITCH_X, y = c.y * PY + (space && !whole ? 6 : 0), row = Math.max(0, Math.min(5, Math.round(c.y)));
     const color = hex(c.kind === "char" ? b.colors.a : space ? b.colors.s : c.accent || c.id === "_enter" ? b.colors.x : c.pad ? b.colors.a : b.colors.m), round = c.round || b.look.round;
     const high = prof === "round" ? 33 : prof === "sculpted" ? 30 - Math.abs(row - 2.4) * 1.5 : 17, tilt = prof === "sculpted" ? (row - 2.4) * -0.05 : 0, inset = prof === "low" ? 7 : 15, r0 = round ? h / 2 : 7, r1 = round ? h / 2 : prof === "round" ? 17 : 8;
     const text = (c.kind === "char" ? c.base : c.label) || "", uv = at.get(text);
-    solid(out, [{ w, h, r: r0, z: 13, up: 0 }, { w: w - 1, h: h - 1, r: r0, z: 17, up: 0.08 }, { w: w - inset, h: h - inset, r: r1, z: 13 + high - 2.5, up: 0.2, tilt, dy: 1.5 }, { w: w - inset - 4, h: h - inset - 4, r: Math.max(2, r1 - 2), z: 13 + high, up: 0.9, tilt, dy: 1.5 }], color, 0, spot(x + w / 2, y + h / 2, c.rot, c.px, c.py),
-      { bend: prof === "round" ? 5 : prof === "sculpted" && !space ? -2.4 : 0, text: b.look.labels !== "blank" ? uv || 0 : 0 });
+    part(() => solid(out, [{ w, h, r: r0, z: 13, up: 0 }, { w: w - 1, h: h - 1, r: r0, z: 17, up: 0.08 }, { w: w - inset, h: h - inset, r: r1, z: 13 + high - 2.5, up: 0.2, tilt, dy: 1.5 }, { w: w - inset - 4, h: h - inset - 4, r: Math.max(2, r1 - 2), z: 13 + high, up: 0.9, tilt, dy: 1.5 }], color, 0, spot(x + w / 2, y + h / 2, c.rot, c.px, c.py),
+      { bend: prof === "round" ? 5 : prof === "sculpted" && !space ? -2.4 : 0, text: b.look.labels !== "blank" ? uv || 0 : 0 })); if (real) Object.assign(parts[parts.length - 1], { text: b.look.labels !== "blank" ? text : "", w, h });
   }
-  return { data: new Float32Array(out), atlas, size: Math.max(box[2], box[3] * 1.9), grid: [cols, rows] };
+  return { data: new Float32Array(out), atlas, size: Math.max(box[2], box[3] * 1.9), grid: [cols, rows], parts };
 }
 
 /* ---- the window ---- */

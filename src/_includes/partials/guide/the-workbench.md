@@ -23,6 +23,7 @@ A build is a named set of choices. You keep up to {{ keyboardsGuide.buildsMax }}
 - **Rename** gives it another name from a list of {{ keyboardsGuide.buildNames }}. A name is never typed.
 - **Start over** makes it the plain keyboard again and keeps its name. **Undo** brings it back.
 - **Save a picture** keeps the keyboard as a picture file, with its name.
+- **Make it real** gives you the keyboard as files: for paper, for a maker, and for your desk.
 - **Delete** asks first, since a deleted build is gone for good. Your other builds, and everything you own, stay as they are.
 
 A whole keyboard you buy arrives as a build of its own. **Undo** takes back your last change.
@@ -68,6 +69,16 @@ A trial is seen only on this page. It is not saved, no one else sees it, and it 
 **See it in the light**, under Case, shows your keyboard as a solid thing: the grain of the wood, the sheen of the metal, the shape of the caps, and its shadow. Drag to turn it, or use the arrow keys. It needs a browser that can draw in depth, as nearly all can.
 
 **Play its life** shows your keyboard as it was, from the first day you changed it to today. The button comes once it has changed on two days.
+
+### Making it real
+
+**Make it real**, in the list under your keyboard's name, makes these in your browser and saves them on your device:
+
+- **Print it at its true size** puts the keys on paper, so you can lay your hands on them before you build anything. Print at 100 percent, and check the line on the sheet with a ruler. A wide board takes two sheets.
+- **Save a 3D model** gives a file that 3D programs open. On an iPhone or an iPad it says **See it on your desk**, and stands the keyboard in front of you at its true size.
+- **Save a sticker** gives a picture 10 inches wide with a white edge and nothing behind it, ready for a printer.
+- **Save where the keys stand** gives a file in the format that keyboard layout editors share. **Open a file of key positions** reads one, and puts that board on the workbench as a board of your own.
+- **Save the plate for a cutter**, **Save the case for a 3D printer**, and **Save a keycap for a 3D printer** are in millimeters, for switches with a cross-shaped stem. The case is an open tray without screw holes. Print one keycap and try it before you make the rest.
 
 ### Caps that wear
 

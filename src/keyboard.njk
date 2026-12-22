@@ -104,6 +104,7 @@ hidePageHeader: true
         <li><button type="button" class="glist__row" id="wb-rename"><span class="glist__label">Rename</span></button></li>
         <li><button type="button" class="glist__row" id="wb-over"><span class="glist__label">Start over</span></button></li>
         <li><button type="button" class="glist__row" id="wb-save"><span class="glist__label">Save a picture</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-go"><span class="glist__label">Make it real</span></button></li>
         <li><button type="button" class="glist__row" id="wb-delete"><span class="glist__label">Delete</span></button></li>
       </ul>
     </div>
@@ -116,6 +117,30 @@ hidePageHeader: true
       <p class="wb-builds__ask" id="wb-ask-line" tabindex="-1"></p>
       <div class="ap-pair"><button type="button" class="btn" data-wb-back>Keep it</button><button type="button" class="btn btn--primary" id="wb-delete-yes">Delete</button></div>
     </div>
+  {% endcall %}
+
+  {#- The keyboard on paper, as a maker's files, and on a desk (pages/make-real.js). -#}
+  {% call apple.sheet("wb-real", "Make it real", { cls: "wb-real" }) %}
+    <p class="wb-note">Every file is made in this browser and saved on this device.</p>
+    <p class="wb-note" id="wb-real-note"></p>
+    <h3 class="wb-field__name">See it</h3>
+    <ul class="glist__rows">
+        <li><button type="button" class="glist__row" id="wb-real-paper"><span class="glist__label">Print it at its true size</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-model"><span class="glist__label" id="wb-real-model-name">Save a 3D model</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-sticker"><span class="glist__label">Save a sticker</span></button></li>
+    </ul>
+    <h3 class="wb-field__name">Build it</h3>
+    <ul class="glist__rows">
+        <li><button type="button" class="glist__row" id="wb-real-keys"><span class="glist__label">Save where the keys stand</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-open"><span class="glist__label">Open a file of key positions</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-plate"><span class="glist__label">Save the plate for a cutter</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-case"><span class="glist__label">Save the case for a 3D printer</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-real-cap"><span class="glist__label">Save a keycap for a 3D printer</span></button></li>
+    </ul>
+    <input type="file" id="wb-real-file" accept=".json,.txt,application/json" aria-label="A file of key positions" hidden>
+    <div class="wb-field"><label class="wb-field__name" for="wb-real-wide">Keycap width</label>
+      <select id="wb-real-wide" class="wb-select">{% for w in ["1", "1.25", "1.5", "1.75", "2", "2.25", "2.75", "6.25"] %}<option value="{{ w }}">{{ w }} {{ "key" if w == "1" else "keys" }}</option>{% endfor %}</select></div>
+    <p class="wb-note">The files fit switches with a cross-shaped stem, 19.05 mm apart. Print one keycap and try it before you make the rest.</p>
   {% endcall %}
 
   {#- The keyboard in depth (keyboards/depth.js). -#}

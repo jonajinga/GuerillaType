@@ -131,6 +131,12 @@
 .wb-depth__glass{display:block;width:100%;height:min(62vh,34rem);border-radius:var(--radius);touch-action:none;cursor:grab}
 .wb-depth__glass:focus-visible{outline:2px solid var(--ring, var(--accent));outline-offset:2px}
 .wb-depth .wb-note{margin-block:var(--space-3)}
+.wb-paper{position:fixed;inset:auto auto 0 0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+.wb-real h3{margin-block:var(--space-4) var(--space-2)}
+.wb-real .wb-field{margin-block-start:var(--space-4)}
+.wb-real .wb-note{margin-block:var(--space-2)}
+#wb-real-note:empty{display:none}
+#wb-real-note.is-bad{color:var(--bad)}
 /* The glass a hand is laid on, and a mark under each finger. */
 .hand-glass{position:relative;width:100%;height:min(60vh,30rem);margin-block:var(--space-3);border:2px dashed var(--fg-3,var(--rule));border-radius:var(--radius);touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
 .hand-dot{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--accent);opacity:.55}
