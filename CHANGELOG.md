@@ -21,7 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 613a: a post's title in its place (2026-12-22)
 
 - A post's page, and a vote's, is a grid, where the title's automatic margins shrank it to its words and centered it. It takes the whole column now (board.css).
-- The board's file of posts follows releases 614 and 617: Themed word lists names one page for each theme and its languages, the Planned post about more languages is now about more subjects, Word lists to type names favorites, and The release you are using is new: 283 posts, 277 of them Live.
+- The board's file of posts follows releases 614 and 617: Themed word lists names its languages, the Planned post about more languages is Live, a new one is about more subjects, Word lists to type names favorites, and The release you are using is new: 284 posts, 278 of them Live. The board already held the first file, so board-now-614.sql corrects the three posts there; board-now.sql applied again then adds only the two new ones.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 
