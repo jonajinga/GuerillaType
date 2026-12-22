@@ -82,6 +82,10 @@ export const GAME_BOARDS = Object.freeze({
 
 export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));
 export const gameBoard = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(GAME_BOARDS, id) ? GAME_BOARDS[id] : null);
+/* A board that was replaced, by the one its address leads to now. Its
+   entries stay in the database, and no round posts to it. */
+export const REPLACED_BOARDS = Object.freeze({ "boss-normal": "boss-battle", "boss-hard": "boss-battle" });
+export const currentBoard = (id) => (Object.prototype.hasOwnProperty.call(REPLACED_BOARDS, id) ? REPLACED_BOARDS[id] : id);
 /* The board of a game's mode, or null. */
 export const boardOfMode = (game, mode) => GAME_BOARD_IDS.find((id) => GAME_BOARDS[id].game === game && GAME_BOARDS[id].mode === mode) || null;
 /* The window a board opens on: today for Daily, else this week. */

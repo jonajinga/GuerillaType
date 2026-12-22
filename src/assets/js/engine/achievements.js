@@ -1110,8 +1110,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => raceWon(p, "race-pro"), requires: fromGame },
   { id: "game-boss-win", name: "Gauntlet", desc: "Defeat all five bosses in Boss Battle.", group: "Boss Battle",
     test: (p) => gameModes(p, /^boss-/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
-  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle on Hard.", group: "Boss Battle",
-    test: (p) => gameModes(p, /^boss-hard$/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
+  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle at pace 70 or higher.", group: "Boss Battle",
+    /* A win on Hard, before the pace took its place, is one too. */
+    test: (p) => gameSum(p, ["boss-hard"], "wins") > 0 || gameMax(p, ["boss-battle"], "topPace") >= 70, requires: fromGame },
   { id: "game-storm-30", name: "Storm chaser", desc: "Clear 30 fragments in one round of Punctuation Storm.", group: "Punctuation Storm",
     test: (p) => gameModes(p, /^storm/).some(([, m]) => (Number(m.bestCount) || 0) >= 30), requires: fromGame },
   /* Star Shooter (release 110): the pieces of a split asteroid count. */
