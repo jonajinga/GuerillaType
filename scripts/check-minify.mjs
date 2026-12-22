@@ -14,6 +14,12 @@
      C. With a build: every shipped script and stylesheet is already
         minified, so minifying it again saves almost nothing (an unminified file
         loses a tenth or more).
+     D. The pages' minifier (scripts/lib/html-min-cache.mjs): its worker
+        threads answer every page as the plugin itself does, and a page
+        whose worker dies is still minified.
+     E. The ids of a drawing (lib/drawing-ids.js): each copy its own, the
+        same however many pages were drawn before, no two pages alike;
+        and, with a build, no mark left where an id belongs.
 
    Node only. Usage: node scripts/check-minify.mjs */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
@@ -21,6 +27,9 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
 import * as lightningcss from "lightningcss";
+import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
+import { transformOf, minifierPool } from "./lib/html-min-cache.mjs";
+import { mark, drawingIds } from "../lib/drawing-ids.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let pass = 0, fail = 0;
@@ -95,6 +104,36 @@ if (!existsSync(join(site, "js"))) {
   }
   chk(sc > 5, "the shipped stylesheets are found", `${sc}`);
   chk(looseCss.length === 0, "every shipped stylesheet is minified", looseCss.slice(0, 8).join(", "));
+}
+
+console.log("D. the pages' minifier");
+{
+  const plain = transformOf(pluginTinyHtml);
+  const pages = Array.from({ length: 24 }, (_, i) => `<!doctype html><html><head><title>Page ${i}</title></head><body class="b a">\n  <p data-n="${i}">One   two</p><!-- gone -->\n  <input disabled="disabled">${"<p>Text </p>\n".repeat(i * 20)}</body></html>`);
+  const want = pages.map((p) => plain(p, "x.html"));
+  const pool = minifierPool(plain, 2);
+  const got = await Promise.all(pages.map((p) => pool.run(p, "x.html")));
+  pool.close();
+  chk(want[3].length < pages[3].length && got.every((g, i) => g === want[i]), "the workers answer every page as the plugin does", `${pages.length} pages`);
+  const dying = new URL(`data:text/javascript,${encodeURIComponent('import { parentPort } from "node:worker_threads"; parentPort.on("message", () => process.exit(1));')}`);
+  const poor = minifierPool(plain, 2, dying);
+  const saved = await Promise.all(pages.slice(0, 6).map((p) => poor.run(p, "x.html")));
+  poor.close();
+  chk(saved.every((g, i) => g === want[i]), "a page whose worker dies is still minified");
+}
+
+console.log("E. the drawings' ids");
+{
+  const page = (from) => `<i id="a-${mark("lb", from)}"></i><i href="#a-${mark("lb", from)}"></i><i id="a-${mark("lb", from + 1)}"></i><i id="b-${mark("pg", from)}"></i>`;
+  const one = drawingIds(page(1), "_site/a/index.html"), ids = [...one.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  chk(new Set(ids).size === 3 && one.includes(`href="#${ids[0]}"`), "each copy has its own, and what names it follows", ids.join(" "));
+  chk(drawingIds(page(4000), "_site/a/index.html") === one, "a page's ids do not hang on the pages drawn before it");
+  chk(drawingIds(page(1), "_site/b/index.html") !== one, "another page's ids are others");
+  const pagesDir = join(ROOT, "_site");
+  if (existsSync(pagesDir)) {
+    const left = [".html", ".json", ".md"].flatMap((x) => files(pagesDir, x)).filter((f) => /-(?:pg|lb|h)-n\d+n-/.test(readFileSync(f, "utf8")));
+    chk(left.length === 0, "no mark is left in the build", left.slice(0, 5).map((f) => rel(pagesDir, f)).join(", "));
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
