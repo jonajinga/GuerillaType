@@ -29,8 +29,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
-- The owner's decision (December 22, 2026). A link for every mode made 48 controls of ten games at 1440 px, over the page's ceiling of 40; one link for each game makes 19. A mode's best shows on the game's own start screen, and the search still finds each mode by its name.
-- Everything in Compete names Games once instead of every game, so it no longer grows with each new one; its Find field still answers to each game's name.
+The owner's choice of December 22, 2026, of two drawings.
+
+- /games/: each tile is one link with the game's picture, name and best. The modes are the tabs of the game's own first screen, where they always stood. With a link for every mode, ten games made 48 controls on a computer's first screen; now there are 19, and 60 words at 390 px where there were 101.
+- The search has an entry for each mode after a game's first ("Ciphers, Sprint"), since only this page linked to them. The site map lists the games, as before.
+- Everything in Compete names Games once and no game, so it does not grow with every game. Its Find field still answers to each game's name.
+- Signed in, your place on a game's boards is words on the tile, not a link of its own.
+- The ceilings of both pages are lowered to what they now measure.
 
 ## Release 659: Punctuation Storm, a fair first minute (2026-12-22)
 
