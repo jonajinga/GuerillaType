@@ -497,7 +497,15 @@ export function entries(theme, snap, lang) {
   /* Found without regard to case, since a capital the rules give may move
      when another entry goes. */
   const mends = new Map([(MEND[lang] || {})["*"], (MEND[lang] || {})[theme.slug]].flatMap((m) => Object.entries(m || {})).map(([was, right]) => [was.toLocaleLowerCase(lang), right]));
-  const mended = evenCase(out, theme, lang).flatMap((e) => {
+  /* A variety that keeps its English name keeps that name's capital
+     ("Topaz"), and a dinosaur is its genus alone. */
+  const inEnglish = theme.varieties && lang !== "en" ? new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])) : null;
+  const evened = evenCase(out, theme, lang).map((e) => {
+    if (theme.slug === "dinosaurs" && /^\p{Lu}\p{Ll}+ \p{Ll}{3,}$/u.test(e.word)) return { ...e, word: e.word.split(" ")[0] };
+    const name = inEnglish && inEnglish.get(e.id);
+    return name && /^\p{Lu}/u.test(name) && name.toLowerCase() === e.word.toLowerCase() ? { ...e, word: name } : e;
+  });
+  const mended = evened.flatMap((e) => {
     const right = mends.get(e.word.toLocaleLowerCase(lang));
     if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
     return right ? [{ ...e, word: right }] : [e];
