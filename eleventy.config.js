@@ -356,6 +356,11 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  /* A public page itself (/u/): the same, with the live keyboard's own
+     rules (live-aids.css) for the build it draws, without which every key
+     is solid black, and the room's two sheets only while the room is
+     shown (site.quarters.shown). */
+  public: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/live-aids.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", ...(siteData.quarters.on ? ["pages/quarters-art.css", "pages/quarters.css"] : [])],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -474,7 +479,7 @@ const PAGE_CSS_RULES = [
   [/^\/weekly-hour\/$/, "leaderboards"],
   // Weekly leagues (release 55): the boards' head and grouped lists.
   [/^\/leagues\/$/, "leaderboards"],
-  [/^\/u\/$/, "profile"],
+  [/^\/u\/$/, "public"],
   // A private progress link (release 73), as a teacher sees it.
   [/^\/p\/$/, "profile"],
   // A friend invite (release 96), with the You pages' rows.

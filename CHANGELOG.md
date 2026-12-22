@@ -18,6 +18,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA: a public page that looks right (2026-12-22)
+
+- The flag on a public page: its pole was drawn and then clipped, because social.css's .disc[data-pic] comes after apple.css's .disc[data-pole] in every page bundle. The pole's rule now wins by naming the class twice. Every picture drawn with a pole and no rank patch gains by it. A profile that comes inside the page, as it does on the live site, never told the page its flag; pages/u-boot.js reads it now.
+- The build on a public page was solid black: the profile bundle never carried the live keyboard's stylesheet. /u/ has a bundle of its own now, public, with live-aids.css, and with the room's two sheets only while the room is shown. The reader's own finger colors no longer tint somebody else's keyboard (main.js).
+- Best speed is never broken inside its number, and All best runs fits a phone: a label may take two lines, and Watch is its mark alone there, with its spoken name unchanged.
+- Your items: a cursor, an effect, a nameplate and a background are used, not worn (In use, Use it, Stop using it). A keyboard part no longer offers to be the whole keyboard; its button opens the workbench. A part chosen as the keyboard before this still says In use and can be put down. A kit's Wear stays on one line at 390 px.
+- A thing traded away leaves the stored outfit and the kits when the trade comes into the profile, as a thing sold back does (trade-sync.js). An id the browser only does not know of yet is kept, since it may come with the next sync.
+- check-public-profile reads colors now: each legend against its cap in both themes, the pole, the figures and the sheet. check-depot and check-trading-post hold the rest.
+
 ## Release 618: the faults the races plan found (2026-12-22)
 
 - plans/race-results.md comes in with the owner's answers of December 22: "Build as drawn", exact times as 0:06.802, a tie only at the exact same time, and visitors may race recordings. This is its first release, RR0.

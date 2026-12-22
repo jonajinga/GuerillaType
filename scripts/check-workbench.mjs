@@ -626,7 +626,7 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
     return r;
   };
   const m1 = await sheetOf(mat);
-  chk(m1.bs.length === 1 && m1.bs[0].t === "Fit it on the workbench" && m1.bs[0].href === "/keyboard/#wb-part-mat" && m1.bs[0].h >= 44 && /Not on your keyboard/.test(m1.text) && !/Use this keyboard/.test(m1.text), "M. a part's sheet in Your items leads to its row on the workbench and never offers Use this keyboard", JSON.stringify(m1));
+  chk(m1.bs.length === 1 && m1.bs[0].t === "Fit it on the workbench" && m1.bs[0].href === "/keyboard/#wb-part-mat" && m1.bs[0].h >= 44 && /Not on your keyboard/.test(m1.text) && !/Use this keyboard|Use it/.test(m1.text), "M. a part's sheet in Your items leads to its row on the workbench and never offers Use this keyboard", JSON.stringify(m1));
   await p.locator("[data-item-buttons] > a").click();
   await settled(p);
   await p.waitForFunction(() => document.activeElement === document.querySelector("#wb-part-mat summary"), null, { timeout: 5000 }).catch(() => {});
@@ -635,7 +635,7 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
   const m2 = await sheetOf(mat);
   chk(m2.bs.length === 1 && m2.bs[0].t === "Open the workbench" && /On your keyboard/.test(m2.text), "M. a part the build wears says it is on your keyboard", JSON.stringify(m2));
   const b1 = await sheetOf(board);
-  chk(b1.bs.length === 1 && (QUARTERS_SHOWN ? b1.bs[0].t === "Put on your desk" : b1.bs[0].t === "Use this keyboard"), "M. a whole keyboard still offers to be used", JSON.stringify(b1));
+  chk(b1.bs.length === 1 && (QUARTERS_SHOWN ? b1.bs[0].t === "Put on your desk" : b1.bs[0].t === "Use it"), "M. a whole keyboard still offers to be used", JSON.stringify(b1));
   const c1 = await sheetOf(caps);
   chk(c1.bs.length === 2 && c1.bs[1].t === (QUARTERS_SHOWN ? "Take off your desk" : "Stop using it"), "M. a part put in a keyboard's place before can be taken back out", JSON.stringify(c1));
   await p.locator('[data-item-buttons] [data-act="away"]').click();

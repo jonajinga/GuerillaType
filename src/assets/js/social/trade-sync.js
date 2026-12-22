@@ -26,7 +26,7 @@ import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purch
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
 import { comingOf, comingText, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { readSessionCache } from "../util/session-cache.js";
-import { OUTFIT_EVENT } from "./my-outfit.js";
+import { OUTFIT_EVENT, takeOffEverywhere } from "./my-outfit.js";
 
 const KEY = "tt:trade-purse";
 const uid = () => { const s = readSessionCache(); return (s && s.user && s.user.id) || null; };
@@ -87,6 +87,20 @@ export function earnable(here, view) {
   return [...missions, ...ach];
 }
 
+/* What a trade took away and is still in the stored outfit or a kit:
+   ids that went out in a trade and are not held now. The header, the You
+   tab and the test read the outfit as stored, so a thing traded away
+   leaves it, as a thing sold back does. An id this browser only does not
+   know of yet is left alone: it may arrive with the next sync. */
+function goneInTrades(p, dep) {
+  const prefs = (p && p.preferences) || {};
+  const stored = new Set([...(Array.isArray(prefs.outfit) ? prefs.outfit : []), ...(Array.isArray(prefs.kits) ? prefs.kits : []).flatMap((k) => (k && Array.isArray(k.worn) ? k.worn : []))]);
+  if (!stored.size) return [];
+  const out = new Set(Object.entries(dep.trades).map(([id, t]) => cleanTrade(id, t)).filter(Boolean).flatMap((c) => c.out));
+  const held = new Set(ownedIds({ ...p, depot: dep }));
+  return [...stored].filter((id) => out.has(id) && !held.has(id));
+}
+
 /* Each finished trade, and each item the service sold this account,
    into the profile. A purchase made on another device is in the
    service's list at once, before that device's profile has synced, so
@@ -110,7 +124,7 @@ export function fold(view) {
   const things = (view && Array.isArray(view.things)) ? view.things : [];
   const heldQ = heldKeys(p);
   const boughtQ = things.filter((t) => t && t.how === "buy" && typeof t.key === "string" && isSellableKey(t.key) && !heldQ.has(t.key));
-  if (!fresh.length && !bought.length && !builtHere.length && !boughtQ.length) return false;
+  if (!fresh.length && !bought.length && !builtHere.length && !boughtQ.length && !goneInTrades(p, dep0).length) return false;
   const saved = updateActive((q) => {
     const dep = depotOf(q);
     for (const [id, c] of fresh) dep.trades[id] = c;
@@ -118,6 +132,7 @@ export function fold(view) {
     for (const t of boughtQ) if (!heldKeys({ ...q, depot: dep }).has(t.key)) withKey(dep, t.key, typeof t.gotAt === "string" ? t.gotAt : new Date().toISOString(), sellPriceOfKey(t.key));
     for (const k of builtHere) if (!dep.bought[k.key]) dep.bought[k.key] = { at: typeof k.at === "string" ? k.at : new Date().toISOString(), price: priceOfKey(k.key) };
     q.depot = dep;
+    for (const id of goneInTrades(q, dep)) takeOffEverywhere(q, id);
     return q;
   });
   if (saved) { try { window.dispatchEvent(new CustomEvent(OUTFIT_EVENT)); } catch { /* no window */ } }

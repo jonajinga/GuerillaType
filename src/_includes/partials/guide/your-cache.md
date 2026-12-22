@@ -8,7 +8,7 @@ Each thing is a quiet row with its picture, its name and where it is at the righ
 
 ### How to wear gear and take it off
 
-For gear, **Wear** puts it on your picture and **Take off** takes it off, with Sell back{% if site.accounts.enabled %} and List in Trades{% endif %} under them. [Selling back](/guide/selling-back/) tells what a sale returns.
+For gear, **Wear** puts it on your picture and **Take off** takes it off, with Sell back{% if site.accounts.enabled %} and List in Trades{% endif %} under them. A cursor, an effect, a nameplate and a background have **Use it** and **Stop using it** in their place. [Selling back](/guide/selling-back/) tells what a sale returns.
 
 ### How many pieces you can wear
 
@@ -22,7 +22,7 @@ Gear that breaks the circle shows on large pictures; a frame, a bandana, face pa
 
 For a thing of your room, **Place in your room** puts it in its place, and a thing already placed has Move in your room and Put away, and a thing or frame you bought has Sell back{% if site.accounts.enabled %} and List in Trades{% endif %} under its buttons. A keyboard goes on the desk of your room, or comes off it, from its row; one keyboard sits on the desk at a time, and your gorilla keeps its own.{% else %}### Keyboards in your items
 
-A whole keyboard has **Use this keyboard** on its sheet, and **Stop using it** once it is the one in use. One is in use at a time, and your gorilla keeps its own. A part, such as a set of keycaps, has **Fit it on the workbench**, which opens [the workbench](/guide/the-workbench/) at that part.{% endif %}
+A whole keyboard has **Use it** on its sheet, and **Stop using it** once it is the one in use. One is in use at a time, and your gorilla keeps its own. A part, such as a set of keycaps, has **Fit it on the workbench**, which opens [the workbench](/guide/the-workbench/) at that part.{% endif %}
 
 ### Saving an outfit
 

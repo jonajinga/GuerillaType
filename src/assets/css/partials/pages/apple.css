@@ -265,7 +265,8 @@
    instead, and a large picture that wears the flag needs no pole. The
    flag after the codename beside it is then for a screen reader only.
    Here, in every page's bundle, since global.css is at its cap. */
-.disc[data-pole],.lb__disc[data-pole]{overflow:visible}
+/* Named twice, to win over social.css's .disc[data-pic], which comes later and clips a picture to its circle: a picture with a pole and no patch (a public page's) lost the flag to it. */
+.disc.disc[data-pole],.lb__disc.lb__disc[data-pole]{overflow:visible}
 .lb__disc[data-gear-room]{margin-left:calc(.75rem + var(--room-l,0))}
 .lb__disc--big[data-gear-room],.lb__disc--me[data-gear-room]{margin-left:var(--room-l,0)}
 /* The one rule for how far the pole stands from its picture (December 7,

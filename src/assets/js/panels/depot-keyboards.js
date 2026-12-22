@@ -120,7 +120,7 @@ export function openKeyboard(e, ctx, said = "") {
     const R = quartersShown();
     const part = partOf(e.id);
     if (part) spec.buttons.push({ label: st.fitted ? "Open the workbench" : "Fit it on the workbench", href: `/keyboard/#wb-part-${part.kind}` });
-    if (!part || (st.placed && !st.fitted)) spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use this keyboard", act: "place" });
+    if (!part || (st.placed && !st.fitted)) spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use it", act: "place" });
     spec.line = said || deskLine(p);
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {

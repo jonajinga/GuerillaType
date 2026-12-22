@@ -287,7 +287,9 @@ wireShareButtons();
      the last page's copy (util/paint-mirror.js) comes off. */
   if (saved && saved.tokens) paintCustomTheme(saved.tokens);
   else liftCustomTheme();
-  if (prefs.keyboardFingerColors) root.setAttribute("data-finger-colors", "true");
+  /* A public page draws somebody else's keyboard, in the colors they
+     gave it, so the reader's own finger colors stay off it. */
+  if (prefs.keyboardFingerColors && !document.getElementById("u-build")) root.setAttribute("data-finger-colors", "true");
 })();
 
 /* A picture chosen on another device is put on when the sync brings it,
