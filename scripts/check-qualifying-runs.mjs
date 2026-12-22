@@ -351,7 +351,7 @@ if (B && built && API) {
     const after = await p.evaluate(() => ({ state: (document.getElementById("tt-ranked-verdict") || { dataset: {} }).dataset.state, text: ((document.getElementById("tt-ranked-verdict") || {}).textContent || "").trim() }));
     chk(bodies.length === 1 && bodies[0].board === "time-15" && bodies[0].ticket === `t-${SEED}.sig` && bodies[0].prefs === 0 && typeof bodies[0].log === "string" && after.state === "posted",
       "the run posts itself on its ticket, with no press", JSON.stringify({ n: bodies.length, b: bodies[0] && bodies[0].board, t: bodies[0] && bodies[0].ticket, after }));
-    chk(after.text === "Posted to the 15-second board: 1st this week.", "the card says where it went, quietly", after.text);
+    chk(after.text === "Verified Posted to the 15-second board: 1st this week.", "the card says where it went, quietly, after Verified (rating P3)", after.text);
     await p.waitForTimeout(800);
     chk(bodies.length === 1, "and it is posted once");
     chk(ticketsAsked(asked) === 2, "a ticket was asked for the next test once this one's text was drawn, and no more", ticketsAsked(asked));
