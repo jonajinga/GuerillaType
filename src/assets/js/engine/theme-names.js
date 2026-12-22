@@ -45,7 +45,7 @@ export const THEMES = {
   "butterflies": ["Butterflies","nature","en sci","sci"],
   "dragonflies": ["Dragonflies and damselflies","nature","en nl de sci","sci"],
   "dinosaurs": ["Dinosaurs","nature","en ar nl fr de id it pl pt ru es tr","en nl fr de id it pl pt es tr"],
-  "horse-breeds": ["Horse and pony breeds","nature","en nl fr de it pl ru es"],
+  "horse-breeds": ["Horse and pony breeds","nature","en de"],
   "flowering-plants": ["Flowering plants","nature","en ar nl fr de id pl pt ru es tr sci","en ar nl fr de pl ru sci"],
   "trees": ["Trees","nature","en ar nl fr de pl ru tr sci","sci"],
   "conifers": ["Conifers","nature","en ar fr de pl ru sci","sci"],

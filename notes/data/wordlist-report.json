@@ -11551,39 +11551,6 @@
      },
      "shipped": true
     },
-    "ar-horse-breeds": {
-     "count": 74,
-     "floor": 100,
-     "dropped": {
-      "no label": 552,
-      "held": 1,
-      "a mark": 1,
-      "another script": 10
-     },
-     "shipped": false
-    },
-    "nl-horse-breeds": {
-     "count": 276,
-     "floor": 100,
-     "dropped": {
-      "no label": 354,
-      "held": 1,
-      "a mark": 1,
-      "left out by a reader": 6
-     },
-     "shipped": true
-    },
-    "fr-horse-breeds": {
-     "count": 622,
-     "floor": 100,
-     "dropped": {
-      "a hurtful word": 1,
-      "too long": 7,
-      "a duplicate": 2,
-      "no label": 6
-     },
-     "shipped": true
-    },
     "de-horse-breeds": {
      "count": 278,
      "floor": 100,
@@ -11594,82 +11561,6 @@
       "too long": 1
      },
      "shipped": true
-    },
-    "id-horse-breeds": {
-     "count": 28,
-     "floor": 100,
-     "dropped": {
-      "no label": 610
-     },
-     "shipped": false
-    },
-    "it-horse-breeds": {
-     "count": 140,
-     "floor": 100,
-     "dropped": {
-      "no label": 489,
-      "a hurtful word": 1,
-      "a mark": 2,
-      "a duplicate": 2,
-      "too long": 1,
-      "left out by a reader": 3
-     },
-     "shipped": true
-    },
-    "pl-horse-breeds": {
-     "count": 183,
-     "floor": 100,
-     "dropped": {
-      "no label": 442,
-      "a mark": 7,
-      "held": 1,
-      "a duplicate": 3,
-      "too long": 1,
-      "left out by a reader": 1
-     },
-     "shipped": true
-    },
-    "pt-horse-breeds": {
-     "count": 68,
-     "floor": 100,
-     "dropped": {
-      "no label": 564,
-      "a hurtful word": 1,
-      "a mark": 5
-     },
-     "shipped": false
-    },
-    "ru-horse-breeds": {
-     "count": 117,
-     "floor": 100,
-     "dropped": {
-      "a mark": 3,
-      "a duplicate": 1,
-      "held": 1,
-      "no label": 504,
-      "too long": 1,
-      "another script": 11
-     },
-     "shipped": true
-    },
-    "es-horse-breeds": {
-     "count": 133,
-     "floor": 100,
-     "dropped": {
-      "a mark": 3,
-      "no label": 499,
-      "held": 1,
-      "too long": 2
-     },
-     "shipped": true
-    },
-    "tr-horse-breeds": {
-     "count": 46,
-     "floor": 100,
-     "dropped": {
-      "no label": 592
-     },
-     "shipped": false
     }
    },
    "coverage": {

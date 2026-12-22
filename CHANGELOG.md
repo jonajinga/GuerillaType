@@ -40,7 +40,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 690: living things (2026-12-22)
 
-- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,181 English entries, 56,230 of them different, 288 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
+- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,181 English entries, 56,230 of them different, 282 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks. Horse breeds are in English and German alone until the other languages' capitals are mended.
 - A common-name list holds common names. Latin ones are dropped, not put in their place; they have lists of their own.
 - One rule for capitals in English: every word small but a name's (living-case.mjs, living-names.mjs, and proper-names.json, made from Wikidata's places and demonyms). In the other languages the first word is small unless it is a name (livingFirst); German keeps its large nouns.
 - A search in Find a list puts the list with more of a word first: "eagle" finds Birds of prey before Birds.
