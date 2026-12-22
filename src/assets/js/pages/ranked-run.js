@@ -335,8 +335,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   }
 
   /* The ranked settings, and the board's rule for accented letters
-     (ranked.js boardPlainLetters), which the replay on the server reads. */
-  const engineConfig = () => ({ ...RANKED_ENGINE, plainLetters: boardPlainLetters(board) });
+     (ranked.js boardPlainLetters), which the replay on the server reads;
+     and whether typing lines up at each space, which the run's ticket
+     says (engine/word-line.js). */
+  const engineConfig = () => ({ ...RANKED_ENGINE, lineUp: !!(ticket && ticket.lines), plainLetters: boardPlainLetters(board) });
 
   /* The results card of a ranked run (plans/boards.md, L10; "Runs post
      themselves", 23 November 2026): a line over the figures says what
@@ -353,7 +355,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     box.className = "ranked-result";
     box.id = "tt-ranked-result";
     box.setAttribute("aria-label", "Leaderboard");
-    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
+    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt, lines: !!ticket.lines }) : null;
     const verdictId = "tt-ranked-verdict";
     const eyebrow = `<p class="ranked-result__eyebrow"><span class="ranked-result__mark" aria-hidden="true">${icon("trophy")}</span>Ranked run · ${htmlEscape(boardName(board))}</p>`;
     if (!check) {

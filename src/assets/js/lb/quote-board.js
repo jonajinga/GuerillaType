@@ -144,11 +144,14 @@ export function armQuoteTicket(id) {
 }
 /* The newest ticket that was issued before a run of `ms` began and has
    not expired; it is spent, and a fresh one is asked for. */
-function takeQuoteTicket(id, ms) {
+function quoteTicketFor(id, ms) {
   const began = Date.now() - (Number(ms) || 0);
+  const ok = (tickets.get(id) || []).filter((t) => !t.pending && t.ticket && Date.parse(t.issuedAt) <= began && Date.parse(t.expiresAt) > Date.now());
+  return ok[ok.length - 1] || null;
+}
+function takeQuoteTicket(id, ms) {
   const list = tickets.get(id) || [];
-  const ok = list.filter((t) => !t.pending && t.ticket && Date.parse(t.issuedAt) <= began && Date.parse(t.expiresAt) > Date.now());
-  const t = ok[ok.length - 1] || null;
+  const t = quoteTicketFor(id, ms);
   if (t) tickets.set(id, list.filter((x) => x !== t));
   armQuoteTicket(id);
   return t;
@@ -223,7 +226,9 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
 
   const me = prefsMask === 0 ? await signedIn() : null;
   if (me === null || !isCurrent()) return;
-  const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped });
+  /* Read by the rule its ticket names (engine/word-line.js). */
+  const held = quoteTicketFor(quoteId, r.ms);
+  const check = preflight({ board: quoteId, text: rankedText(quoteId, 0), result: r, stopped, lines: !!(held && held.lines) });
   if (!check.ok) return;
   const on = await postingNow(me.id);
   if (!isCurrent() || actions.parentNode === null || resultsEl.querySelector("#tt-quote-verdict")) return;
@@ -276,7 +281,7 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   /* With no ticket (an account service from before release 246, which
      takes a quote's run without one, or none asked for in time), the
      run is sent as it was before; a service that needs one says so. */
-  const t = takeQuoteTicket(quoteId, r.ms);
+  const t = takeQuoteTicket(quoteId, r.ms) === held ? held : null;
   post(`${quoteId}:${check.log}`, { ...(t ? { ticket: t.ticket } : {}), log: check.log, claimed: check.claimed, board: quoteId, layout: r.layout }, say).then(say);
 }
 

@@ -206,7 +206,11 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
 
   const target = rankedText(board, t.s);
   const judge = judgeOf(env);
-  const v = verifyRun({ target, log: entries, board, limits: judge.verify });
+  /* The ticket named the rule the run was to be typed by, and the log says
+     which it was (share/codec.js, MARK_RULE). A run that lined up counts
+     only where the ticket offered that. One that did not is read one place
+     at a time, as it was typed: a page open since before the change. */
+  const v = verifyRun({ target, log: entries, board, lines: t.r === 1, limits: judge.verify });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
     /* verify gives null for fewer than two finished words, which no

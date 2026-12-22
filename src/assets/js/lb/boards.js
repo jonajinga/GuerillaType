@@ -309,19 +309,23 @@ export const TIME_SHORT_MS = 250;
 export const OVERTIME_MS = 1000;
 export const WORDS_MS_TOLERANCE = 1000;
 
-export function preflight({ board, text, result, stopped, expiresAt, now = Date.now() } = {}) {
+export function preflight({ board, text, result, stopped, expiresAt, lines = false, now = Date.now() } = {}) {
   const spec = boardSpec(board);
   const no = (reason, extra = {}) => ({ ok: false, reason, text: reasonText(reason), ...extra });
   if (!spec) return no("board");
   if (stopped) return no("stopped");
   const r = result || {};
-  /* A quote typed on the practice page lines up at each space; its board
-     does not yet, so the run is read for the board as the board reads
-     every run, one place at a time, and the board's figures are claimed. A
-     run whose slips were all put right reads the same by both. */
-  const marked = linesUp(r.keylog);
-  const keylog = withoutRule(r.keylog);
-  const v = verifyRun({ target: text, log: keylog, board });
+  /* `lines`: the ticket's word that runs line up at each space. Where it
+     does, a run typed with Strict matching is another test. Where it does
+     not (a ticket from before January 1, 2027, or a duel), a run typed on
+     the practice page is read for the board as the board reads every run,
+     one place at a time, and the board's figures are claimed; a run whose
+     slips were all put right reads the same by both. */
+  const lined = linesUp(r.keylog);
+  if (lines && !lined && Array.isArray(r.keylog) && r.keylog.length) return no("settings");
+  const marked = lined && !lines;
+  const keylog = lines ? r.keylog || [] : withoutRule(r.keylog);
+  const v = verifyRun({ target: text, log: keylog, board, lines });
   if (v.flags.length) {
     const first = v.flags.find((f) => f.startsWith("bot_")) ? "bot" : v.flags[0];
     return no(first, { flags: v.flags, computed: v });
@@ -484,7 +488,8 @@ export const RANKED_ENGINE = Object.freeze({
   confidenceMode: "off",
   lazyMode: RANKED_PREFS.lazyMode,
   strictSpace: RANKED_PREFS.strictSpace,
-  /* One place at a time, until the boards' own day (plans/slips.md, S5). */
+  /* One place at a time, unless the run's ticket says otherwise
+     (pages/ranked-run.js, engineConfig). */
   lineUp: false,
   spaceSkipsWords: RANKED_PREFS.spaceSkipsWords,
   forgiveErrors: RANKED_PREFS.forgiveErrors,

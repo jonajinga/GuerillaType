@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA (slips S5): ranked runs line up from January 1, 2027 (2026-12-22)
+
+- Ranked runs follow at 00:00 UTC on January 1, 2027, when the day, the month, the season and the year turn over together (the owner, December 22, 2026). It may be joined any time before: the date turns it on (`RANKED_LINES_FROM`, engine/ranked.js).
+- The ticket decides. From that moment the service names the rule in the ticket it signs and in its answer, the page types by it, and the replay reads the log by its own mark. A page open since before sends a log with no mark and is judged one place at a time, as it was typed. A marked log on a ticket that names no rule is refused.
+- The account service can move the moment without a release: `JUDGE_LINES_FROM`, a time in ms. Unset, as it is, the date in the code stands.
+- Every entry already on a board stands, and its replay plays by its own rule. Races and duels do not change.
+
 ## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
 
 - The owner's decision of December 22, 2026 (plans/slips.md). In tests and practice, lessons and letter practice included, typing lines up again at each space. `LINES_UP` in engine/word-line.js is on; false is the way back, and needs nothing else.
