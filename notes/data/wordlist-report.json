@@ -9710,7 +9710,7 @@
    "items": 9595,
    "lists": {
     "en-fish": {
-     "count": 9081,
+     "count": 9080,
      "floor": 100,
      "dropped": {
       "the Latin name": 169,
@@ -9723,7 +9723,7 @@
       "a digit": 1,
       "no label": 42,
       "a hurtful word": 1,
-      "left out by a reader": 43
+      "left out by a reader": 44
      },
      "shipped": true
     },
@@ -9880,74 +9880,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 9081,
-     "of": 9081,
+     "labels": 9080,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
      "labels": 2605,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 6
     },
     "pt": {
      "labels": 237,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "fr": {
      "labels": 942,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 2
     },
     "de": {
      "labels": 918,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 2
     },
     "it": {
      "labels": 31,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "nl": {
      "labels": 723,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 2
     },
     "pl": {
      "labels": 553,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 2
     },
     "tr": {
      "labels": 124,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 1,
      "sameAsEnglish": 0
     },
     "id": {
      "labels": 442,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 4
     },
     "ru": {
      "labels": 768,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
      "labels": 607,
-     "of": 9081,
+     "of": 9080,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -11746,7 +11746,7 @@
       "no label": 113,
       "a digit": 2,
       "left out by a reader": 50,
-      "past the maximum": 9812
+      "past the maximum": 9811
      },
      "shipped": true
     },

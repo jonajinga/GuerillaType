@@ -35,13 +35,13 @@ Errors in 200, reading after reading:
 
 | Language | Readings | How it was mended | What was wrong |
 |---|---|---|---|
-| English | 5, 7, 6, 6, 5, 0 | Every word used once, and every uncommon one used more often, was read in its place: 1,358 entries. Then two-word places and lost hyphens were searched for. | Place names in small letters, misspellings in the source databases, foreign words. |
-| Spanish | 7, 7, 5, 6, 1 | Read whole: 541 entries. | Stray capitals, missing accents, whole binomials among the dinosaurs. |
+| English | 5, 7, 6, 6, 5, 0, 4 | Every word used once, and every uncommon one used more often, was read in its place: 1,363 entries. Then two-word places and lost hyphens were searched for. | Place names in small letters, misspellings in the source databases, foreign words. |
+| Spanish | 7, 7, 5, 6, 1, 1 | Read whole: 541 entries. | Stray capitals, missing accents, whole binomials among the dinosaurs. |
 | Indonesian | 50, 7, 0 | Read whole: 573 entries. | People and places in small letters, English names. |
 | Turkish | 20, 9, 1 | Read whole: 340 entries. | The same. |
 | Arabic | 12, 10, 7, 4 | A search for Latin names spelled in Arabic letters, and for endings: 307 entries. | Those two. |
-| Dutch | 14, 6, 3, 5, 6, 3, 5 | By cause, then read whole: 591 entries. | Capitals, and compounds in two words. |
-| French | 3, 4, 5, 4, 5 | Read whole: 412 entries. | Capitals, prepared foods among the vegetables. |
+| Dutch | 14, 6, 3, 5, 6, 3, 5, 0 | By cause, then read whole: 591 entries. | Capitals, and compounds in two words. |
+| French | 3, 4, 5, 4, 5, 0 | Read whole: 412 entries. | Capitals, prepared foods among the vegetables. |
 | German | 5, 2 | By cause: compounds take their hyphen. | Compounds in two words. |
 | Italian | 6, 7, 0 | Read whole: 291 entries, and 273 dinosaurs cut to their genus. | Page titles left as they came: Latin, French, capitals. |
 | Russian, Portuguese, Polish | 4, 3, 0 | By cause. | Single labels. |
