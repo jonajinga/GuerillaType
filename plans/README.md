@@ -27,6 +27,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.
 - [icons.md](icons.md): one icon set, one meaning for each symbol. See the plan.
 - [keyboards.md](keyboards.md): a keyboard a person builds. See the plan.
+- [keyboards-free.md](keyboards-free.md): the keyboard that changes shape, runs the site, teaches a new layout a few keys at a time, and reaches the real one. Planned.
 - [languages.md](languages.md): the site in other languages, and typing in them. In work: the first releases have shipped.
 - [leaderboards.md](leaderboards.md): growing the boards. See the plan.
 - [lessons.md](lessons.md): a course from the first key to steady typing. In work: phase 1 is done.
