@@ -658,7 +658,11 @@ export async function add(request: Request, env: Env, ctx: ExecutionContext): Pr
     const own = new Set([...(holds!.results ?? []).map((r: any) => r.item), ...(rooms!.results ?? []).map((r: any) => r.key)]);
     const claimed = (Array.isArray(body.earned) ? body.earned : []).slice(0, 5000).filter((x): x is string => typeof x === "string" && !have.has(x));
     const refused = await onRecord(env, user.id, claimed);
-    const plan = importPlan(body, nowMs, { counts: (ref: string) => !refused.has(ref) && !have.has(ref), has: (id: string) => own.has(id) });
+    /* Sales back are left out: what they lost was taken at the first
+       count, or by the sale itself where the service made it, and this
+       body names them again. One made only on this profile's device is
+       forgiven with them, since nothing tells the two apart. */
+    const plan = importPlan({ ...body, sold: [] }, nowMs, { counts: (ref: string) => !refused.has(ref) && !have.has(ref), has: (id: string) => own.has(id) });
     const stmts: D1PreparedStatement[] = [
       env.DB.prepare(`INSERT INTO trade_additions (user_id, profile, coins, items, at) VALUES (?, ?, ?, ?, ?)`).bind(user.id, profile, plan.coins, plan.items.length, now),
       ...plan.credits.map((c: any) => env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, c.ref, c.coins, now)),
