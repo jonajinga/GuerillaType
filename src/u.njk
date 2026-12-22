@@ -149,20 +149,10 @@
         </figure>
       </section>
 {%- endif %}
-      {#- Your keyboard (release 303, WQ6; plans/keyboards.md): the keyboard
-          they put on their desk, on its stand, with Show my
-          keyboard on. Drawn by keyboards/draw.js, loaded only when the
-          part is there. -#}
-      <section class="glist__group" aria-labelledby="u-keyboard-h" data-u-part="keyboard" hidden>
-        <h2 class="glist__title" id="u-keyboard-h">Keyboard</h2>
-        <figure class="u-keyboard" role="img">
-          <div class="kb-art u-keyboard__art" id="u-keyboard-art"></div>
-          <figcaption class="u-keyboard__name" id="u-keyboard-name"></figcaption>
-        </figure>
-      </section>
-      {#- The build on the workbench (release K7, "The showcase"; plans/
-          keyboards.md): the active build as a still frame, with its name,
-          under Show my keyboard (on from the start). Its drawing loads
+      {#- Their keyboard (release K7, "The showcase"; plans/keyboards.md):
+          the build they type on, its board and its parts, as a still frame
+          with its name and what it is made of, under Show my keyboard (on
+          from the start). One section: a board is part of a build. Its drawing loads
           only when this part comes on screen or Play is pressed
           (keyboards/showcase.js). Play types the owner's best verified run
           on it, from the keystrokes the account service keeps for the
@@ -170,10 +160,10 @@
           off until a visitor turns it on. In the build without accounts
           there is no public page, so none of this is on it. -#}
       <section class="glist__group u-build" aria-labelledby="u-build-h" id="u-build" data-u-part="keyboard" hidden>
-        <h2 class="glist__title" id="u-build-h">Workbench</h2>
+        <h2 class="glist__title" id="u-build-h">Keyboard</h2>
         <figure class="u-build__fig" id="u-build-fig" role="img">
           <div class="live-kb u-build__board" id="tt-live-keyboard" hidden><svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 720 220" focusable="false"></svg></div>
-          <figcaption class="u-build__name" id="u-build-name"></figcaption>
+          <figcaption class="u-build__name"><span id="u-build-name"></span><span class="u-build__what" id="u-build-what" hidden></span></figcaption>
         </figure>
         <p class="u-build__typed" id="u-build-typed" aria-hidden="true" hidden></p>
         <ul class="glist__rows">
@@ -231,6 +221,8 @@
         </div>
         <dl class="glist__rows u-fav u-standing__rows" id="u-standing-rows">
           <div class="glist__row" id="u-rank-row" hidden><dt class="glist__label">Rank</dt><dd class="glist__value" id="u-rank-name"></dd></div>
+          {#- The rank ranked runs earned, with the Verified mark; the
+              rank by practice is beside the codename (release 612d). -#}
           <div class="glist__row" id="u-service-week-row" hidden><dt class="glist__label">Service this week</dt><dd class="glist__value" id="u-service-week">0</dd></div>
           <div class="glist__row" id="u-service-all-row" hidden><dt class="glist__label">Service all time</dt><dd class="glist__value" id="u-service-all">0</dd></div>
         </dl>

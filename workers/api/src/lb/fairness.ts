@@ -1,6 +1,7 @@
 import { HttpError } from "../http.js";
 import { sha256Hex } from "../crypto.js";
 import { boardSpec, periodEnd } from "../../../../src/assets/js/engine/ranked.js";
+import { withoutRule } from "../../../../src/assets/js/share/codec.js";
 import type { Env } from "../env.js";
 
 /* A board entry is a run its holder typed, and one typed run counts once
@@ -81,7 +82,11 @@ export interface Print { hash: string; ops: string; gaps: number[] }
 
 /* A log's fingerprints: of every key and gap (whole milliseconds, as a
    log at quantum 1 holds them), and of the keys alone. */
-export async function fingerprint(entries: [string, number][]): Promise<Print> {
+export async function fingerprint(log: [string, number][]): Promise<Print> {
+  /* The mark that says which rule a run was typed by is no key: a log is
+     the same log with it or without it, so an old one sent again with a
+     mark in front is still a copy. */
+  const entries = withoutRule(log) as [string, number][];
   const gaps = entries.map((e) => Math.round(Number(e[1]) || 0));
   const keys = entries.map((e) => String(e[0]));
   const [hash, ops] = await Promise.all([

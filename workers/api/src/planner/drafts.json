@@ -693,8 +693,8 @@
   "day": "2027-03-09",
   "theme": "tip",
   "title": "Mix two languages in one test",
-  "body": "Mixed languages takes each word from one of the word lists you choose, so a test can switch between English and Spanish, or between any of the site's languages, word by word.\n\nIt is a modifier for the words, in a test's Options.\n\nhttps://guerillatype.com/settings/typing-test/#modifiers\n\nWhich languages do you type, and which pair would you mix?",
-  "link": "/settings/typing-test/#modifiers"
+  "body": "Check up to ten word lists in Find a list, and a test takes its words from all of them in equal shares, so it can switch between English and Spanish, or between any of the site's languages, word by word.\n\nFind a list is the first choice in Word list, in a test's Options.\n\nhttps://guerillatype.com/settings/typing-test/#set-language\n\nWhich languages do you type, and which pair would you mix?",
+  "link": "/settings/typing-test/#set-language"
  },
  {
   "day": "2027-03-10",

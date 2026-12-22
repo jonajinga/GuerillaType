@@ -17,7 +17,7 @@
    every number here is the service's own. */
 
 import { boardName, isBoard, ordinal, resetText } from "../lb/boards.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { setCount } from "../util/count.js";
 import { gainText, mineView, failText } from "../lb/improved.js";
 import { boardFor, boardLang, boardTest, testHasLanguages } from "../engine/ranked.js";
@@ -122,7 +122,7 @@ function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   const me = signedIn() ? account.getAccount().user.handle : null;
   el.entries.replaceChildren(...entries.map((e) => {
-    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], gainText(e.gain));
+    const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], gainText(e.gain));
     li.dataset.handle = e.handle;
     if (me && e.handle === me) li.classList.add("is-me");
     return li;

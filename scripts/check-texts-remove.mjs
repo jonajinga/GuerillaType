@@ -49,6 +49,7 @@
 import { readFile } from "node:fs/promises";
 import { chromium } from "./lib/gate-browser.mjs";
 import { openTexts, openText, clearTexts, seedTexts, pressItem } from "./lib/texts-pages.mjs";
+import { readUntil } from "./lib/settled.mjs";
 import { REMOVED_KEEP_DAYS } from "../src/assets/js/engine/limits.js";
 
 const B = process.env.BASE_URL;
@@ -280,7 +281,10 @@ await p.click('#removed-c_third [data-action="delete-for-good"]');
 await p.waitForSelector("dialog[open]");
 await p.click("dialog[open] [data-ok]");
 await p.waitForSelector("#removed-empty", { timeout: 8000 });
-const after = { words: await wordsIn(p, T3.id), mine: await mine(p, T3.id) };
+/* The view is drawn before the delete has finished in both databases and
+   in the profile: read until it has. */
+const after = await readUntil(async () => ({ words: await wordsIn(p, T3.id), mine: await mine(p, T3.id) }),
+  (a) => a.words.neu === false && a.words.old === false && a.mine.place === null && a.mine.totals === null);
 eq(await removedIds(p), [], "F. it is not on the removed list");
 chk(!(await listIds(p)).includes("c_third"), "F. or on the list");
 eq([after.words.neu, after.words.old], [false, false], "F. its words are gone from both databases");

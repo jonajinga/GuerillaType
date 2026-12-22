@@ -1296,6 +1296,9 @@ if (B && built) {
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
     chk(order, "the link sits under the row's bar");
+    /* The fuller card: Missions is the one section such a run adds. */
+    const secs = await p.evaluate(() => [...document.querySelectorAll("#tt-results-details .results__section-title")].filter((e) => e.closest("details").getClientRects().length).map((e) => e.textContent.trim()));
+    chk(secs.join() === "Earned,Missions,Words,Chart,This run", "Missions stands between Earned and Words, and no other section is new", secs.join());
     /* Opening and closing the section is remembered, as the other sections are (release 342). */
     await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; document.getElementById("results-sec-missions").open = true; });
     await p.waitForTimeout(200);
@@ -1482,7 +1485,9 @@ if (B && built) {
 
   chk(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   await browser.close();
-} else if (!B) console.log("\n(no BASE_URL: the browser checks E to G are skipped)");
+}
+const skipped = B && built ? "" : `SKIPPED: the browser checks, E to G, ${B ? "since there is no _site here: build the site first" : "since BASE_URL is not set"}`;
 
-console.log(`\n${fails ? `${fails} FAILED` : "all passed"}`);
+console.log(`\n${fails ? `${fails} FAILED` : skipped ? "all that ran passed" : "all passed"}`);
+if (skipped) console.log(skipped);
 process.exit(fails ? 1 : 0);

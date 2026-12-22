@@ -42,6 +42,7 @@
    Run: node scripts/check-progress-math.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-progress-math.mjs */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -252,8 +253,7 @@ console.log("\n## L. Ten achievements against their tests");
   /* Chosen once with a fixed seed (243) and read by hand: each
      description says what its test asks. Listed, so the sample is the
      same for whoever reads it again. */
-  let seed = 243;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const rnd = mulberry32(243);
   const list = ALL_ACHIEVEMENTS.filter((a) => !a.retired);
   const picked = new Set();
   while (picked.size < 10) picked.add(list[Math.floor(rnd() * list.length)].id);

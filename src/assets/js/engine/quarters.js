@@ -45,6 +45,7 @@ const THINGS = Object.freeze([...BASE_THINGS, ...PET_THINGS, ...HOME_THINGS].map
 export { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME };
 export { PET_ANIMALS, PET_HOMES, PET_SOLIDS, PET_PRINTS, PET_COLLARS, PET_NAMES };
 export const PREFIX = "q:";
+/* Before raising one, read the note at engine/depot.js PRICES. */
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400 });
 /* Selling back (release 302, WQ5; the owner's answer 5 of December 5,
    2026): a bought thing or frame sells back for half its price, rounded
@@ -128,13 +129,18 @@ export const refundOfKey = (key) => { const p = sellPriceOfKey(key); return p ==
 const depOf = (profile) => obj(profile && profile.depot);
 const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
 const TRADE_ID = /^[A-Za-z0-9_-]{4,64}$/;
+/* What a purchase cost when it was made, as its record keeps it, or
+   today's price where none was kept (release 612b; engine/depot.js uses
+   the same). */
+export const paidOf = (r, fallback) => { const n = Math.round(Number(obj(r).price)); return n > 0 && n <= 1e6 ? n : fallback; };
+
 /* Each purchase of a sellable key: { key (its record), id, at, price }. */
 export function purchasesQ(profile) {
   const d = depOf(profile), out = [];
-  for (const [k, r] of Object.entries(obj(d.bought))) if (isSellableKey(k)) out.push({ key: k, id: k, at: atOf(r), price: sellPriceOfKey(k) });
+  for (const [k, r] of Object.entries(obj(d.bought))) if (isSellableKey(k)) out.push({ key: k, id: k, at: atOf(r), price: paidOf(r, sellPriceOfKey(k)) });
   for (const [k, r] of Object.entries(obj(d.buys))) {
     const id = obj(r).item;
-    if (typeof id === "string" && isSellableKey(id) && k === `${id}@${atOf(r)}`) out.push({ key: k, id, at: atOf(r), price: sellPriceOfKey(id) });
+    if (typeof id === "string" && isSellableKey(id) && k === `${id}@${atOf(r)}`) out.push({ key: k, id, at: atOf(r), price: paidOf(r, sellPriceOfKey(id)) });
   }
   return out;
 }
@@ -194,7 +200,7 @@ export function withKey(dep, key, at, price) {
    purchase of a thing sold back included. */
 export function spentOf(profile) {
   let n = 0;
-  for (const key of Object.keys(bought(profile))) { const p = priceOfKey(key); if (p) n += p; }
+  for (const [key, r] of Object.entries(bought(profile))) { const p = priceOfKey(key); if (p) n += paidOf(r, p); }
   for (const b of purchasesQ(profile)) if (b.key !== b.id) n += b.price;
   return n;
 }

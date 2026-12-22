@@ -36,3 +36,5 @@ Each row gives the lesson's number in the course, its name, its stage, and the k
 ### When the course cannot be typed
 
 The lessons are written in Latin letters. On a keyboard layout in another script, such as Arabic, Hebrew, Cyrillic, or Greek, the lessons page says "The course is for Latin keyboards, so use Training." and offers **Start training** in place of the list.
+
+The lessons teach the keys of QWERTY. On a Latin layout that puts a letter elsewhere, such as Dvorak, Colemak, or AZERTY, the page says "The course follows QWERTY. Training suits your layout." The lessons still open, but the keys and fingers they name are those of QWERTY. [Training](/guide/training/) follows the layout you chose.

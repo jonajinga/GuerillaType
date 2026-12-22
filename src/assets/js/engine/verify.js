@@ -43,7 +43,7 @@
    claimed. Those are the Worker's (workers/api/src/lb/routes.ts). */
 
 import { analyseRun, consistency as consistencyOf, DEADLINE_SLACK } from "./metrics.js";
-import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP } from "../share/codec.js";
+import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP, MARK_RULE, linesUp, withoutRule } from "../share/codec.js";
 import { boardSpec, boardPlainLetters, RANKED_PREFS } from "./ranked.js";
 import { FLAG_WPM } from "./limits.js";
 
@@ -217,11 +217,18 @@ export function maxEntriesFor(spec, target, limits) {
         lastKeyAt, flags }
    `chars` is keystrokes, as in the engine's result. `flags` is empty for
    a run that may go on the board.
+     lines   may the run be one that lines up at each space
+             (engine/word-line.js)? Its log says which rule it was typed
+             by (share/codec.js, MARK_RULE) and is always read by that
+             rule; but where the rule was not offered, such a log was not
+             typed on the page the ticket was given to, and is flagged
+             "rule". A race or a duel (`fix`) never lines up: it stops at
+             a mistake.
      limits  optional: a partial VERIFY_LIMITS that replaces those values
              (the account service passes the ones it keeps private,
              workers/api/src/judge.ts); the browser passes none. */
-/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean, limits?: Partial<Record<keyof typeof VERIFY_LIMITS, number>> }} [opts] */
-export function verifyRun({ target, log, board, fix = false, limits } = {}) {
+/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean, lines?: boolean, limits?: Partial<Record<keyof typeof VERIFY_LIMITS, number>> }} [opts] */
+export function verifyRun({ target, log, board, fix = false, lines = false, limits } = {}) {
   /* fix: a live race or a duel (lb/boards.js RACE_ENGINE), which ends only
      when every letter is right; a run that never got there is short. */
   const prefs = fix ? { ...RANKED_PREFS, fixToFinish: true } : RANKED_PREFS;
@@ -233,10 +240,15 @@ export function verifyRun({ target, log, board, fix = false, limits } = {}) {
     flags: [...flags, ...extra],
   });
   if (!spec) return zero(["board"]);
-  const entries = Array.isArray(log) ? log : [];
+  const marked = linesUp(log);
+  /* The mark is no key: nothing below counts it. */
+  const entries = withoutRule(log);
   if (!entries.length) return zero(["empty"]);
   if (entries.length > maxEntriesFor(spec, target, limits)) return zero(["too_long"]);
   if (!entries.every(wellFormed)) return zero(["bad_log"]);
+  /* The mark stands first or nowhere. */
+  if (entries.some((e) => e[0] === MARK_RULE)) return zero(["bad_log"]);
+  if (marked && (fix || !lines)) return zero(["rule"]);
   /* A skip (Skip sentence, Skip paragraph) belongs to a long text, never
      to a ranked run: a log that holds one did not come from a ranked
      test, and a skip would let a run reach the end of its text untyped. */
@@ -258,7 +270,7 @@ export function verifyRun({ target, log, board, fix = false, limits } = {}) {
      decides, never the caller, so the account service reads every run of
      a board by the same rule. */
   const plainLetters = boardPlainLetters(board);
-  const a = analyseRun(entries, text, { prefs, plainLetters, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
+  const a = analyseRun(entries, text, { prefs, plainLetters, lines: marked, ms: timed ? durationMs : 0, deadline: timed ? durationMs : 0 });
   /* Typing stops at a mistake in a race or a duel (the owner, December 19,
      2026): a key logged past one was not typed on the site. */
   if (fix && a.heldBroken) flags.push("held");
@@ -271,7 +283,7 @@ export function verifyRun({ target, log, board, fix = false, limits } = {}) {
        text, so that key is the last one in the log. If the log without
        its last entry had already reached the end, keys were typed after
        the run was over. */
-    else if (entries.length > 1 && (fix ? analyseRun(entries.slice(0, -1), text, { prefs, plainLetters }).done : analyseRun(entries.slice(0, -1), text, { prefs, plainLetters }).cursor >= length)) {
+    else if (entries.length > 1 && (fix ? analyseRun(entries.slice(0, -1), text, { prefs, plainLetters }).done : analyseRun(entries.slice(0, -1), text, { prefs, plainLetters, lines: marked }).cursor >= length)) {
       flags.push("overrun");
     }
   }
@@ -291,7 +303,7 @@ export function verifyRun({ target, log, board, fix = false, limits } = {}) {
     raw: a.raw,
     acc: a.accuracy,
     /* null with fewer than two finished words. */
-    consistency: consistencyOf(engineWordWpm(entries, text, timed ? durationMs : 0)),
+    consistency: consistencyOf(marked ? a.wordSpeeds : engineWordWpm(entries, text, timed ? durationMs : 0)),
     ms: a.ms,
     chars: a.totalKeys,
     /* The characters that stand credited at the end, what speed counts

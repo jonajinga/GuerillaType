@@ -1059,6 +1059,13 @@
     "pref-countVisits"
   ],
   "aliases": {
+    "pref-modList1": "set-language",
+    "pref-modList2": "set-language",
+    "pref-modList3": "set-language",
+    "pref-modList4": "set-language",
+    "pref-mod-mixed": "set-language",
+    "pref-mod-mixed-name": "set-language",
+    "pref-mod-mixed-hint": "set-language",
     "pref-askCoach": "privacy",
     "pref-askCoach-name": "privacy",
     "help-button": "look",

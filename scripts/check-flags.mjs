@@ -105,7 +105,7 @@ for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getF
 }
 chk(!offDays, "every country flag on sale on every day of 2026 and 2027");
 chk(flags.every((it) => T.tradable(it.id)), "every country flag trades in Trades like any Standard item");
-const plan = T.importPlan({ bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z" }, "flag-cc-zz": { at: "2026-11-20T00:00:00Z" } }, earned: [], drops: {} }, Date.parse("2026-11-24T12:00:00Z"));
+const plan = T.importPlan({ bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z" }, "flag-cc-zz": { at: "2026-11-20T00:00:00Z" } }, earned: ["weekly:2026-11-16"], drops: {} }, Date.parse("2026-11-24T12:00:00Z"));
 chk(plan && plan.items.some((x) => x.id === "flag-cc-fr") && !plan.items.some((x) => x.id === "flag-cc-zz"), "Trades' import takes a flag bought, and no flag of a code not on the list", JSON.stringify(plan && plan.items));
 
 /* ---------------------------------------------------------------- C */
@@ -157,7 +157,7 @@ console.log("\n## D. On the picture");
 const wear = (worn, size = 160) => outfitSvg({ cut: "head", face: "grin", band: "teal", worn, size });
 const big1 = wear(["flag-cc-jp", "head-cap"]);
 chk(big1.includes(`href="${flagSrc("jp")}"`) && /data-flag="jp"/.test(big1) && /data-outfit="wide"/.test(big1), "a country flag is worn as its own file, on a large picture");
-chk(!/data-flag/.test(wear(["flag-cc-jp"], 28)) && LARGE_PX === 96, "and left off a small one, as a camp flag is");
+chk(/data-flag="jp"/.test(wear(["flag-cc-jp"], 28)) && LARGE_PX === 96, "and on a small one, as every piece of gear is");
 chk(!/data-flag/.test(wear(["flag-cc-ZZ", "flag-cc-../x", "flag-cc-fra"])) && !D.cleanWorn(["flag-cc-zz"], ["flag-cc-zz"]).length, "an id not shaped as a flag's draws nothing, and what is worn is cleaned against the list first");
 chk(!/§/.test(big1) && /url\(#flagfold-/.test(big1), "its fold carries the picture's own seed");
 const owned = ["flag-cc-fr", "flag-cc-de", "flag-flag-green", "head-cap", "neck-tags", "back-strap-olive"];
@@ -352,6 +352,45 @@ if (B && built) {
      right"): at every size it shows, its box, flag included, lies left
      of the disc's, clear of the rank's patch, inside the room the disc
      takes at its left, at 390 and 1440 px, light and dark. */
+  /* What the picture wears is sent as the flag is, each by itself (December 22, 2026): a change of outfit alone sends PUT /me/worn and
+     nothing else, and Show what I wear, off, sends an empty list. */
+  if (ACC) {
+    const { ctx, p } = await open("/you/items/", { own: ["flag-cc-jp", "head-cap", "neck-tags", "cursor-pencil"], worn: ["flag-cc-jp", "head-cap"] });
+    const api = await p.evaluate(() => new URL(document.querySelector('meta[name="gt-api"]').content).origin);
+    const sent = [];
+    await p.route((u) => u.origin === api, async (route) => {
+      const q = route.request(), path = new URL(q.url()).pathname, h = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" };
+      if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers: h });
+      if (/^\/me\/(picture|flag|worn)$/.test(path)) { sent.push(`${path} ${q.postData()}`); return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: "{}" }); }
+      if (path === "/auth/me") return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: JSON.stringify({ user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() }) });
+      return route.fulfill({ status: 404, contentType: "application/json", headers: h, body: '{"error":"not_found","message":"Not here."}' });
+    });
+    await p.reload({ waitUntil: "load" });
+    const until = async (n) => { for (let t = 0; t < 80 && sent.length < n; t++) await p.waitForTimeout(100); await p.waitForTimeout(700); return sent.splice(0); };
+    const first = await until(3);
+    chk(first.length === 3 && first.includes('/me/flag {"flag":"jp"}') && first.includes('/me/worn {"worn":["head-cap"]}'), "signed in, the browser sends the picture, the flag, and what the picture wears", first.join(" | "));
+    const outfit = (fn) => p.evaluate(async (f) => { const u = performance.getEntriesByType("resource").map((e) => e.name).find((x) => /\/assets\/js\/social\/my-outfit\.js/.test(x)) || "/assets/js/social/my-outfit.js"; const m = await import(u); f === "wear" ? m.setWorn(["flag-cc-jp", "head-cap", "neck-tags", "cursor-pencil"]) : m.setShowWorn(false); }, fn);
+    await outfit("wear");
+    const second = await until(1);
+    chk(second.length === 1 && /^\/me\/worn \{"worn":\["head-cap","neck-tags"\]\}$/.test(second[0]), "a change of outfit alone sends what is worn, with no cursor and no flag in it, and nothing else", second.join(" | "));
+    await outfit("off");
+    const third = await until(1);
+    chk(third.length === 1 && third[0] === '/me/worn {"worn":[]}', "and Show what I wear, off, sends an empty list", third.join(" | "));
+    /* Your own picture beside your codename is the one the header shows, whatever an answer says of it, and it follows a new one. */
+    const own = await p.evaluate(async (me) => {
+      const at = (f) => import(performance.getEntriesByType("resource").map((e) => e.name).find((x) => x.includes(f)) || f);
+      const { discNode } = await at("/assets/js/social/person.js"), pics = await at("/assets/js/social/my-picture.js");
+      const rows = [discNode(me, "", null), discNode(me, "", "m:head:grin:red"), discNode("OtherPerson12", "", null)];
+      document.body.append(...rows);
+      const wait = () => new Promise((r) => setTimeout(r, 900)), look = () => rows.map((d) => d.dataset.held || d.textContent);
+      await wait(); const now = pics.shownPicture(), a = look();
+      pics.setMyPicture("m:head:calm:teal"); await wait();
+      return { now, a, b: look() };
+    }, ME);
+    chk(own.now && own.a[0].startsWith(own.now + "|") && own.a[1].startsWith(own.now + "|") && own.a[2] === "O" && own.b[0].startsWith("m:head:calm:teal|") && own.b[1] === own.b[0], "your own picture shows beside your codename when an answer has none or an old one, and follows a new one; nobody else's is guessed", JSON.stringify(own));
+    await ctx.close();
+  }
+
   if (ACC) {
     for (const theme of ["light", "dark"]) for (const width of [390, 1440]) {
       const { ctx, p } = await open("/you/items/", { width, theme, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });

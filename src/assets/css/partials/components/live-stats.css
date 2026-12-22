@@ -90,7 +90,7 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 /* The timer and live numbers' color and strength (Settings > While you
    type > Live numbers; util/number-look.js). The accent sets no color;
    a strength is set only once the person has chosen one, 100 included,
-   which keeps it in place of the quiet half strength while typing
+   which keeps it in place of the quieter strength while typing
    (pages/practice.css). Text and Faint color the numbers,
    the readout bars and the timer bar; the small numbers of the corner
    style, drawn in a text color because the accent can be hard to read

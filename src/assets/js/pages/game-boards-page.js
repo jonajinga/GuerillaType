@@ -15,7 +15,7 @@
    Every number is the service's own. */
 
 import { GAME_BOARDS, gameBoard } from "../games/game-boards.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { ordinal, scoreText } from "../lb/game-post.js";
 import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 import { wholeAccuracy } from "../util/number-look.js";
@@ -71,7 +71,7 @@ function paintControls() {
   el.heading.textContent = boardName(f);
   el.sub.textContent = WINDOW_NAMES[win];
   /* A game's first mode is its page with no mode in the address. */
-  el.play.href = f.g.url + (f.b.mode === f.g.boards[0].mode ? "" : `?mode=${encodeURIComponent(f.b.mode)}`);
+  el.play.href = f.g.url + (f.b.length ? `?mode=${encodeURIComponent(f.b.mode)}&length=${f.b.length}` : f.b.mode === f.g.boards[0].mode ? "" : `?mode=${encodeURIComponent(f.b.mode)}`);
   el.play.hidden = !!f.b.closed;
   el.how.textContent = f.b.closed ? `${modeName(f.b)} is no longer played. The scores on its board stay.` : HOW[GAME_BOARDS[board].check] || "";
   try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${win !== windows[0] ? `&window=${win}` : ""}`); } catch {}
@@ -96,7 +96,7 @@ function row(label, value) {
 
 /* A place on the board; yours is marked. */
 function place(e) {
-  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], scoreText(board, e.score));
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], scoreText(board, e.score));
   li.dataset.handle = e.handle;
   if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
   return li;

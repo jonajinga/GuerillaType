@@ -11,10 +11,9 @@
    union (sync/merge.js). Like your picture, neither is a setting: Reset
    leaves them (profiles.js KEEP_ON_RESET).
 
-   What you wear shows wherever this browser draws your own picture: the
-   You button, the head of You, the picture page, the Cache. No picture id
-   carries it in this release, so friends, a public page and a shared run
-   see your picture without it (plans/boards.md says why). */
+   What you wear shows wherever this browser draws your own picture, and,
+   with accounts, wherever anybody else sees it (social/worn.js). No
+   picture id carries it, so a shared run's link names no gear. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { cleanWorn, cleanKits, ownedIds, ledgerOf, bankInto, buy, toggleWorn, KITS_MAX, sellBack, sellable, withPurchase, depotOf, owns } from "../engine/depot.js";
@@ -52,6 +51,12 @@ export const codenameFlagOn = (profile) => {
 };
 export function setCodenameFlag(on) {
   return savePrefs(() => ({ codenameFlag: !!on }));
+}
+
+/* Show what I wear: whether others see your picture as you dressed it
+   (social/worn.js, showWornOn). On unless turned off. */
+export function setShowWorn(on) {
+  return savePrefs(() => ({ showWorn: !!on }));
 }
 
 export function setWorn(list) {
@@ -121,8 +126,8 @@ export function recordBought(id, price, now = new Date()) {
 }
 
 /* The item off your picture and out of every kit (each kit keeps the
-   rest), for a sale back. */
-function takeOffEverywhere(p, id) {
+   rest), for a sale back or a trade. */
+export function takeOffEverywhere(p, id) {
   const prefs = { ...(p.preferences || {}) };
   if (Array.isArray(prefs.outfit)) prefs.outfit = prefs.outfit.filter((x) => x !== id);
   if (Array.isArray(prefs.kits)) prefs.kits = prefs.kits.map((k) => (k && Array.isArray(k.worn) ? { ...k, worn: k.worn.filter((x) => x !== id) } : k));

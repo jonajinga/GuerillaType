@@ -30,7 +30,6 @@ export function syncModControls() {
   const value = {
     modAhead: set.ahead, modReadAhead: set.hidden, modLetter: set.letter, modLayoutEvery: set.every,
   };
-  slotValues(set.lists).forEach((v, i) => { value[`modList${i + 1}`] = v; });
   slotValues(set.layouts).forEach((v, i) => { value[`modLayout${i + 1}`] = v; });
   for (const sel of options()) {
     const v = value[sel.dataset.modOption];
@@ -73,7 +72,7 @@ function bind() {
     sel.addEventListener("change", () => {
       writeModOption(sel.dataset.modOption, sel.value);
       /* A slot left empty closes up: show the list as it was kept. */
-      if (/^mod(List|Layout)\d$/.test(sel.dataset.modOption)) syncModControls();
+      if (/^modLayout\d$/.test(sel.dataset.modOption)) syncModControls();
     });
   }
 }

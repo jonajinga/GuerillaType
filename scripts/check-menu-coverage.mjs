@@ -980,7 +980,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     if (!p) { if (s.id !== "play") bad.held.push(`${s.id} has no Everything page`); continue; }
     const pn = s.page.panel || {};
     const menus = [...s.page.links.map((i) => i.href), ...(pn.blocks || []).flatMap((b) => b.items.map((i) => i.href)), ...(pn.first ? [pn.first.href] : []), ...(pn.quick ? pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])) : [])];
-    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h));
+    /* Everything in Compete names Games once, and no game (December 22,
+       2026): a game its menu names is held by Games, which that row opens. */
+    const games = s.id === "compete" && p.links.includes("/games/") ? s.groups.find((g) => g.id === "games").items.map((i) => i.href) : [];
+    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h) && !games.includes(h));
     if (lost.length) bad.held.push(`${s.id}: ${lost.join(" ")}`);
   }
   chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages and the ${evPages.length - 1} other Everything pages has one h1: the section's name, or the page's own ("Everything in the Library")`, bad.h1.slice(0, 3).join(" | "));
@@ -1604,11 +1607,14 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
     const there = hrefsIn(html);
     /* A searchOnly item (a game Compete's page leaves to All games) is
        on Games, the page its group's last row opens, so no link is
-       left out: it is one press further. */
+       left out: it is one press further. Since December 22, 2026
+       Everything in Compete names Games once and no game, so that it does
+       not grow with every game: each of Compete's games is on Games. */
+    const viaGames = (s, g, i) => i.searchOnly || (s.id === "compete" && g.id === "games" && i.href !== "/games/");
     const onGames = hrefsIn(await readFile(join(ROOT, "games", "index.html"), "utf8"));
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
-      if (i.panelOnly ? !there.has(i.href) : i.searchOnly ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${i.searchOnly ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
+      if (i.panelOnly ? !there.has(i.href) : viaGames(sec, g, i) ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${viaGames(sec, g, i) ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
   chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's Everything page (/menu/<section>/all/; You's and Play's own page), or, a game with accounts, on Games, which that page opens`, missingFrom.slice(0, 4).join(" | "));
@@ -1729,7 +1735,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
-  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [];
+  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [], wrongBack = [];
   let items = 0, guidePages = 0;
   for (const u of pages) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
@@ -1740,8 +1746,13 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
     const named = panelItems.some((i) => i.href === u);
     /* A group's page of Settings (release 128) has its own way back,
        Settings at its top, and no breadcrumb (navigation.js, parentOf).
-       So do the pages under Your texts (release 487). */
-    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" ? { href: m[1], label: index.get(m[1]) } : null;
+       So do the pages under Your texts (release 487), and the vote's page
+       (release 633), whose one link back, over its title, is held here. */
+    if (u === "/board/vote/") {
+      const backs = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter((l) => /\bpage-title__back\b/.test(attr(l[1], "class") || ""));
+      if (!(backs.length === 1 && attr(backs[0][1], "href") === "/board/" && text(backs[0][2]) === index.get("/board/"))) wrongBack.push(`${u} ${backs.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
+    }
+    const parent = m && index.has(m[1]) && !named && m[1] !== "/settings/" && m[1] !== "/texts/" && u !== "/board/vote/" ? { href: m[1], label: index.get(m[1]) } : null;
     let ld = null;
     try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
     const graph = (ld && ld["@graph"]) || [];
@@ -1780,6 +1791,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   }
   chk(items > 1500 && pages.length > items, "I. the item pages and the rest were read (sanity)", `${items} item pages of ${pages.length}`);
   chk(wrongItem.length === 0, "I. every item page has one link back, to its collection, named as the menu names it", wrongItem.slice(0, 4).join(" | "));
+  chk(wrongBack.length === 0, "I. the vote's page has one link back over its title, to Feedback, named as the menu names it", wrongBack.join(" | "));
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));

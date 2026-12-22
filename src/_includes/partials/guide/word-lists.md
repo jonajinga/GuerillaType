@@ -8,6 +8,25 @@ Open **Options** in the test bar and choose a list in **Word list**. The first c
 
 The same choice is in [Settings, Typing test](/settings/typing-test/#set-language), under **Word list**.
 
+### Several lists at once
+
+In **Find a list**, the checkbox before a list's name adds that list to a mix, and you can check up to ten, of any kind and any language. A bar at the foot of the sheet says how many you have chosen. Press the count to see them and take one out, then press **Type these lists**. A press on a list's name still chooses that one list alone.
+
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "list-mix", "phone", "Find a list on a phone: the language menu and the search field, list names with a checkbox before each, Muscles and Bones checked, and a bar at the foot that reads 2 lists chosen, with Clear, Save as a mix, and Type these 2 lists.", "Two lists checked in Find a list, on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "list-mix", "computer", "Find a list on a computer: the language menu and the search field, list names with a checkbox before each, Muscles and Bones checked, and a bar at the foot that reads 2 lists chosen, with Clear, Save as a mix, and Type these 2 lists.", "Two lists checked in Find a list, on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
+Each list gives the same share of the words, however long it is, so five thousand diseases do not crowd out two hundred bones. A word in two of the lists comes up no more often than any other, and no word comes twice in a row. If one of the lists cannot be loaded, the test says so and uses the rest.
+
+**Save as a mix** keeps the lists under a name, at the top of **Find a list**. **Change** beside a saved mix lets you rename it, check other lists, delete it, or copy a link to it. The link holds the lists and not the name. A mix with a word list of your own cannot be shared.
+
+A mix is a setup of its own. The same lists keep the same [personal bests](/guide/personal-bests/), in whatever order you choose them, apart from those of each list. Ranked runs keep their own fixed words. When the lists are typed in two alphabets, such as Latin and Arabic letters, the bar says so, since you will change keyboards as you type.
+
 ### The lists
 
 The site has {{ wordlistPages.length | num }} word lists, in four groups. A theme counts once, though it comes in several languages.
@@ -44,7 +63,7 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 - **English 20k, 50k and advanced vocabulary:** rarer words still. The 20k and 50k are ranked across books, news, subtitles, Wikipedia, and the web. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
 - **Uncommon words, Long words and the field lists:** words from *Webster's Revised Unabridged Dictionary* (1913). Uncommon words are its words that are not in English 50k, such as *caitiff* and *stithy*; Long words have 10 letters or more; and each field list, from Zoology words to Architecture words, holds the words the dictionary marks with that field. Only words that books still print are kept, so the dictionary's old spellings stay out.
 - **English, every word:** the largest English list, mostly rare words: the words of the lists above and of the dictionary, up to 14 letters, with their plurals and other forms that books print. Its words are in alphabetical order, not by how common they are, and a test draws from all of them alike.
-- **Themes:** each holds the names of one theme, as Wikidata gives them: the chemical elements and their symbols, the constellations, dog breeds, birds of prey, musical instruments, sports and more. Most come in English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Indonesian and Arabic, which the test runs right to left. The best known names come first, and a closed set such as the 118 elements is there whole.
+- **Themes:** each holds the names of one theme, as Wikidata gives them: diseases, medicines and the parts of the body, the chemical elements and their symbols, the constellations, dog breeds, birds of prey, musical instruments, sports and more. Most come in English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Indonesian and Arabic, which the test runs right to left. The best known names come first, and a closed set such as the 118 elements is there whole.
 - **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found. Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right, and the cursor moves left.
 - **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
@@ -54,11 +73,15 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 - **Numbers:** focused drill on the digit row. Phone numbers, mixed integers, decimals.
 - **Collections:** pangrams, commonly misspelled words, Latin phrases, countries, capitals, and a Scrabble trainer.
 
+A list in another script, such as Arabic or Russian, needs a keyboard set to that language. Its page says so, and so does the line under the test while your layout is another. Set your device's keyboard, or choose the layout and turn on [Emulate this layout](/settings/keyboard/#pref-layoutEmulate).
+
 Quote, your-text, lesson, drill, and challenge modes ignore the word list: they use their own source.
 
 ### Themes in other languages
 
-A theme has one page. **Language**, under its name, puts the words of another language in place of the English ones, and **Practice this list** types them. Your choice is kept for the next theme and for **Find a list**. On the word lists page, choose a language under **Filters** and each theme opens in it. A theme is offered in a language when at least 100 of its names are known there, or most of a closed set. **Report a word**, behind the information button of a theme's page, tells me of one that is wrong or missing.
+A theme has one page. The language menu, under its name, puts the words of another language in place of the English ones, and **Practice this list** types them. Your choice is kept for the next theme and for **Find a list**. On the word lists page, choose a language under **Filters** and each theme opens in it. A theme is offered in a language when at least 100 of its names are known there, or most of a closed set. **Report a word**, under a theme's words, tells me of one that is wrong or missing.
+
+A theme's page shows its first 240 names, and **More** under them brings the rest. A theme with more than a thousand names, such as Diseases and disorders, opens on the 300 best known. The menu under its name chooses **All words**. In **Find a list** the two are listed apart.
 
 ### Your favorite lists
 

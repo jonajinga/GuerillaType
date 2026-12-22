@@ -25,7 +25,7 @@
 
 import { stepOf, kindOf, styleOf, placesOf, artOf, petOfThing, petLookOf, PREFIX, ART_PLACE } from "./quarters.js";
 import { itemById, ownedIds, countryWorn } from "./depot.js";
-import { partOf } from "../keyboards/parts.js";
+import { pieceOf, settledKeyboard, wornFor } from "../keyboards/parts.js";
 import { publicBuildOf } from "../keyboards/public-build.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
@@ -56,21 +56,20 @@ export function quartersPart(profile) {
   return out;
 }
 
-/* The keyboard on the desk (release 303, WQ6; plans/keyboards.md): the
-   id of a keyboard of the Depot that the profile owns and has put on the
-   desk of its quarters, or "". */
+/* The board of the active build: the id of a keyboard the profile owns, or
+   "". The build carries it too; it is sent on its own as well for a page
+   from before boards, which reads only this. */
 export function deskKeyboard(profile) {
-  const p = profile && typeof profile === "object" ? profile : {};
-  return placesOf(p, ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard"), countryWorn(p)).keyboard || "";
+  return wornFor(profile && typeof profile === "object" ? profile : {}).ids.board || "";
 }
 
 /* The active build, while Show my keyboard is on (release K7, "The
    showcase"): its name, its free choices and the ids of the parts it wears
-   and the person owns, well under 1 KB (keyboards/public-build.js). None
-   for a person who has made no build. */
+   and the person owns, its board among them, well under 1 KB (keyboards/
+   public-build.js). None for a person with no build and no board. */
 export function buildPart(profile) {
   const p = profile && typeof profile === "object" ? profile : {};
-  try { return publicBuildOf(p.preferences, new Set(ownedIds(p)), partOf); } catch { return null; }
+  try { return publicBuildOf(settledKeyboard(p), new Set(ownedIds(p)), pieceOf); } catch { return null; }
 }
 
 /* A summary with its quarters part, while the switch is on, and its

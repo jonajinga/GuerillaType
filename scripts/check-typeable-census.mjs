@@ -312,6 +312,20 @@ if (existsSync(BOOKS)) {
     }
   }
 }
+/* A bar is ASCII, so the census lets it by, but in a book it is nearly
+   always a scanner's slip for "I", for an exclamation mark, or for
+   nothing at all ("the actions of any other man? But | let him").
+   Two books use it as a sign of their own. */
+const BARS = new Set(["the-path-to-rome", "the-works-of-max-beerbohm"]);
+const { default: DRAFTS } = await import("../src/_data/bookDrafts.js");
+const barred = [];
+for (const f of existsSync(BOOKS) ? readdirSync(BOOKS) : []) {
+  const slug = f.replace(/\.json$/, "");
+  if (!f.endsWith(".json") || BARS.has(slug) || slug in DRAFTS) continue;
+  const s = everyString(readJson(BOOKS + "/" + f)).find((t) => t.includes("|"));
+  if (s) barred.push(`${slug}: ${s.slice(Math.max(0, s.indexOf("|") - 25), s.indexOf("|") + 25)}`);
+}
+chk(barred.length === 0, "no stray | stands in a book the site offers", barred.slice(0, 4).join(" / "));
 chk(bookCount > 200, "the book corpus was censused", `${bookCount} books, ${tier2.scanned.toLocaleString()} characters`);
 /* The speeches are typed in book mode too (src/_data/speeches.js). */
 const SPEECHES = R("src/data/speeches");

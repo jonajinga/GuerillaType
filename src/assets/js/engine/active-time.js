@@ -45,6 +45,9 @@ export const EVEN_MAX_GAP_MS = 10000;
 const PAUSE = String.fromCharCode(0x03);
 const END = String.fromCharCode(0x04);
 const NOT_A_KEY = new Set([PAUSE, END]);
+/* The mark of a run that lined up at each space: first in its log, and
+   no entry of time at all. */
+const RULE = String.fromCharCode(0x06);
 
 /* One gap, as it counts. */
 export const gapMs = (ms) => {
@@ -114,7 +117,7 @@ export function readLog(log, from = 0) {
   if (!first) clock.start(0);
   for (let i = Math.max(0, from | 0); i < list.length; i++) {
     const e = list[i];
-    if (!Array.isArray(e)) continue;
+    if (!Array.isArray(e) || e[0] === RULE) continue;
     const gap = Math.max(0, Number(e[1]) || 0);
     t += gap;
     if (NOT_A_KEY.has(e[0])) {
