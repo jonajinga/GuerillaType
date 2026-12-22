@@ -81,7 +81,9 @@ export const CLOSED_SHARE = 0.7; // another language keeps a closed set at 70 pe
 /* Each file of themes/ holds the themes of one part of the catalog, in
    the order a family lists them. Its held entries sit in hold/ under the
    same name. */
-export const THEMES = [...first, ...earthlife];
+/* Medicine ships by itself (release 615); the earth's themes, in the same
+   file, follow. */
+export const THEMES = [...earthlife.filter((t) => t.family === "medicine"), ...first];
 
 /* Element symbols: one list, the same in every language, made from the
    elements snapshot (its ?sym), in the order of their atomic numbers. */

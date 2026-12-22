@@ -19,7 +19,7 @@ eleventyComputed:
   <h1 class="page-title__heading">{{ list.name }}</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
-    <p><span id="wordlist-size">{{ (list.versions[0].top if list.versions and list.versions[0].top else list.count) | num }}</span> words · {{ list.flavor }}</p>
+    <p><span id="wordlist-size">{{ (list.versions[0].top if list.versions and list.versions[0].top else list.count) | num }}</span> words{% if not list.theme %} · {{ list.flavor }}{% endif %}</p>
   </div>
   <div class="wordlist-detail__actions">
     <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}{% if list.versions and list.versions[0].top %}-top{% endif %}">Practice this list</a>
@@ -89,7 +89,7 @@ eleventyComputed:
       reader who finds a wrong or missing word reports it here. The form
       opens on Report a problem with this page filled in. -#}
   {%- if list.report %}
-  <p class="wordlist-detail__report"><a id="wordlist-report" href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing or misspelled.</p>
+  <p class="wordlist-detail__report"><a id="wordlist-report" data-report href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing or misspelled.</p>
   {%- endif %}
   {#- Favorite (release 614), kept with the poems' (engine/social.js): it
       puts the list at the head of Find a list and of /wordlists/. Here,
@@ -105,9 +105,10 @@ eleventyComputed:
     <label class="lib-search">
       {% inlineSvg "search" %}
       <span class="visually-hidden">Search the words</span>
-      <input type="search" id="wordlist-filter" placeholder="Search the words" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input type="search" id="wordlist-filter" placeholder="Search words" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite"></p>
+    {%- if list.report %}<a class="wordlist-detail__none" id="wordlist-none" data-report href="/contact/?about=problem&amp;page={{ page.url }}" hidden>Report a missing word</a>{% endif %}
   </div>
   {#- A word longer than a column takes two or three, so no word is split
       and the columns stay as narrow as they were. -#}
@@ -116,6 +117,12 @@ eleventyComputed:
   <ul class="wordlist-detail__list" id="wordlist-words" translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
     {% for w in (list.words | head(list.versions[0].top) if list.versions and list.versions[0].top else list.words) %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
+  {#- In plain sight under a themed list's words (the owner, December 22,
+      2026), and beside a search that finds nothing (wordlist-page.js);
+      the information sheet has it too. -#}
+  {%- if list.report %}
+  <p class="wordlist-detail__foot"><a data-report href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a></p>
+  {%- endif %}
 </section>
 
 {%- if list.versions and (list.versions.length > 1 or list.versions[0].top) %}

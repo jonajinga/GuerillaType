@@ -46,6 +46,7 @@ export default [
   { title: "English, every word", url: "/wordlists/en-every/", section: "Library", keywords: "all words every word rare webster dictionary largest biggest list" },
   { title: "Uncommon words", url: "/wordlists/en-uncommon/", section: "Library", keywords: "rare words webster dictionary vocabulary" },
   { title: "Long words", url: "/wordlists/en-long/", section: "Library", keywords: "long words webster dictionary ten letters" },
+  { title: "Medical word lists", url: "/wordlists/#group-medicine-and-the-body", section: "Library", keywords: "medicine medical words terminology diseases anatomy medicines drugs symptoms procedures instruments bones muscles enzymes doctor nurse transcription" },
   { title: "My missed words", url: "/wordlists/missed/", section: "Library" },
   { title: "Code: JavaScript", url: "/wordlists/code-js/", section: "Library" },
   { title: "Code: Python", url: "/wordlists/code-py/", section: "Library" },

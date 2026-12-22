@@ -11,7 +11,7 @@
 .wordlist-sources__title{margin:0 0 var(--space-2);font-size:var(--fs-500)}
 .wordlist-yours{max-width:var(--col-list);margin:0 auto var(--space-5)}
 .wordlist-part[hidden]{display:none}
-.wordlist-part__title{margin:var(--space-4) 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.wordlist-part__title{scroll-margin-top:calc(var(--header-h, 58px) + var(--space-3));margin:var(--space-4) 0 var(--space-1);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .wordlist-yours[hidden]{display:none}
 .wordlist-group__note{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .wordlist-group__note a{color:var(--fg-1)}
@@ -24,6 +24,11 @@
    ch changes when the fonts arrive; quotes.css says more). */
 .wordlist-detail__meta p{margin:0;max-width:none}
 .wordlist-detail__actions{display:flex;gap:var(--space-2);margin-top:var(--space-2)}
+.wordlist-detail__foot{margin:var(--space-5) 0 0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-300)}
+.wordlist-detail__foot a,.wordlist-detail__none{display:inline-flex;align-items:center;min-height:44px}
+.wordlist-detail__none{flex:none;font-family:var(--font-sans);font-size:var(--fs-200)}
+.wordlist-detail__none[hidden]{display:none}
+.wordlist-detail__bar{flex-wrap:wrap}
 /* A theme's language: one row of its own, as wide as a short menu needs. */
 .wordlist-detail__lang{max-width:22rem;margin-top:var(--space-3);border-radius:var(--radius)}
 /* The About dialog: what the list is best for, its source and licence. */

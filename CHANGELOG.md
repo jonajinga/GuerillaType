@@ -18,6 +18,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 615: medicine and the body (2026-12-22)
+
+The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
+
+- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 18,099 English entries, 17,417 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
+- A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
+- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
+- English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a first word loses a capital that is only Wikidata's habit, when the same list writes it small elsewhere.
+- Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
+- /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
+- Report a word is under every themed list's words, beside an empty search, and in About as before.
+- The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
+
 ## Release 614: one page for each theme (2026-12-22)
 
 The rest of phase 2 of plans/word-lists.md.

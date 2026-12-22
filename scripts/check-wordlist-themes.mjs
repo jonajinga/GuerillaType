@@ -147,6 +147,16 @@ for (const c of catalog) {
   chk(bad.length === 0, `${c.id}: ${words.length} entries`, bad.join("; "));
 }
 
+console.log("\n## D2. The classes that made an entry wrong (two hundred of each medical list were read, December 22, 2026)");
+{
+  const bad = [];
+  for (const c of catalog.filter((x) => x.lang === "en" && x.family === "medicine")) {
+    const words = JSON.parse(read(`src/data/words/${c.id}.json`));
+    for (const w of words) if (/^[\p{Lu}-]{2,}$/u.test(w) || /\p{Lu}\p{Ll}{2,}\p{Lu}\p{Ll}/u.test(w) || /^.$/u.test(w) || w.split(" ").length > 4 || /tumour|anaesth|haem(?!iss)|oedema|oesoph|leukaem/i.test(w)) bad.push(`${c.id}: ${w}`);
+  }
+  chk(bad.length === 0, "no medical entry is an acronym alone, a brand's run-together name, a single letter, more than four words or a British spelling", `${bad.length}: ${few(bad, 12)}`);
+}
+
 console.log("\n## E. Facts");
 {
   const bad = [];
@@ -173,8 +183,8 @@ console.log("\n## F. One page for a theme, with its languages, and Report a word
   const wrong = catalog.filter((c) => { const t = themedList(c.id); return !t || t.name !== c.name || dirForList(c.id) !== (byId.get(c.id).dir || "ltr"); }).map((c) => c.id);
   chk(wrong.length === 0, "the browser names each themed list as the registry does, and runs it in its own direction", few(wrong));
   const tpl = read("src/wordlist-detail.njk");
-  chk(/list\.report/.test(tpl) && /id="wordlist-report" href="\/contact\/\?about=problem&amp;page=\{\{ page\.url \}\}">Report a word<\/a>/.test(tpl),
-    "the page links Report a word to the contact form, on Report a problem, with the page's address");
+  chk(/list\.report/.test(tpl) && (tpl.match(/data-report href="\/contact\/\?about=problem&amp;page=\{\{ page\.url \}\}"[^>]*>Report a (?:missing )?word<\/a>/g) || []).length === 3,
+    "the page links Report a word to the contact form in three places (under the words, beside a search that finds nothing, and in its About), on Report a problem, with the page's address");
   const missing = catalog.filter((c) => !(byId.get(c.id) || {}).report).map((c) => c.id);
   chk(missing.length === 0, "every themed list asks for that link", few(missing));
   const contact = read("src/contact.njk");

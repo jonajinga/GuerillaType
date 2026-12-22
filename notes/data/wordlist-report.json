@@ -1,5 +1,2809 @@
 {
  "themes": {
+  "diseases": {
+   "retrieved": "2026-12-22",
+   "items": 7772,
+   "lists": {
+    "en-diseases": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 351,
+      "a mark": 226,
+      "held": 151,
+      "a number": 82,
+      "not of the theme": 247,
+      "too long": 554,
+      "the word filter": 22,
+      "an acronym alone": 11,
+      "a duplicate": 8,
+      "another script": 1,
+      "past the maximum": 1119
+     },
+     "shipped": true
+    },
+    "ar-diseases": {
+     "count": 3760,
+     "floor": 100,
+     "dropped": {
+      "a digit": 48,
+      "held": 89,
+      "too long": 415,
+      "another script": 24,
+      "not of the theme": 131,
+      "a duplicate": 10,
+      "no label": 3275,
+      "the word filter": 1,
+      "a mark": 18,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "nl-diseases": {
+     "count": 1782,
+     "floor": 100,
+     "dropped": {
+      "a digit": 28,
+      "held": 56,
+      "an acronym alone": 9,
+      "the English name": 157,
+      "a number": 8,
+      "too long": 38,
+      "a mark": 24,
+      "not of the theme": 50,
+      "no label": 5604,
+      "a duplicate": 15,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-diseases": {
+     "count": 5000,
+     "floor": 100,
+     "dropped": {
+      "a digit": 258,
+      "held": 127,
+      "too long": 1025,
+      "a number": 51,
+      "a mark": 29,
+      "not of the theme": 230,
+      "the English name": 43,
+      "the word filter": 2,
+      "an acronym alone": 7,
+      "a duplicate": 7,
+      "another script": 3,
+      "no label": 570,
+      "past the maximum": 420
+     },
+     "shipped": true
+    },
+    "de-diseases": {
+     "count": 3506,
+     "floor": 100,
+     "dropped": {
+      "a digit": 113,
+      "an acronym alone": 19,
+      "held": 86,
+      "the English name": 115,
+      "a duplicate": 22,
+      "a mark": 19,
+      "a number": 22,
+      "too long": 113,
+      "not of the theme": 132,
+      "the word filter": 1,
+      "no label": 3616,
+      "another script": 8
+     },
+     "shipped": true
+    },
+    "id-diseases": {
+     "count": 1117,
+     "floor": 100,
+     "dropped": {
+      "a digit": 11,
+      "an acronym alone": 7,
+      "held": 34,
+      "the English name": 45,
+      "a duplicate": 8,
+      "too long": 12,
+      "a number": 8,
+      "no label": 6482,
+      "a mark": 12,
+      "not of the theme": 34,
+      "the word filter": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-diseases": {
+     "count": 2570,
+     "floor": 100,
+     "dropped": {
+      "a digit": 27,
+      "an acronym alone": 10,
+      "held": 73,
+      "too long": 153,
+      "a number": 20,
+      "the English name": 45,
+      "not of the theme": 63,
+      "no label": 4781,
+      "the word filter": 1,
+      "a mark": 7,
+      "a duplicate": 20,
+      "another script": 2
+     },
+     "shipped": true
+    },
+    "pl-diseases": {
+     "count": 2333,
+     "floor": 100,
+     "dropped": {
+      "a digit": 34,
+      "held": 57,
+      "too long": 136,
+      "an acronym alone": 10,
+      "a number": 14,
+      "no label": 5067,
+      "a mark": 13,
+      "a duplicate": 19,
+      "not of the theme": 67,
+      "the English name": 21,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "pt-diseases": {
+     "count": 3540,
+     "floor": 100,
+     "dropped": {
+      "a digit": 268,
+      "held": 78,
+      "too long": 780,
+      "the English name": 32,
+      "a number": 70,
+      "not of the theme": 188,
+      "no label": 2626,
+      "a duplicate": 20,
+      "a mark": 161,
+      "an acronym alone": 6,
+      "the word filter": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ru-diseases": {
+     "count": 2249,
+     "floor": 100,
+     "dropped": {
+      "a digit": 35,
+      "too long": 85,
+      "a mark": 92,
+      "held": 76,
+      "another script": 100,
+      "not of the theme": 65,
+      "no label": 5049,
+      "a duplicate": 16,
+      "an acronym alone": 5
+     },
+     "shipped": true
+    },
+    "es-diseases": {
+     "count": 3224,
+     "floor": 100,
+     "dropped": {
+      "a digit": 53,
+      "held": 89,
+      "the English name": 48,
+      "too long": 307,
+      "a number": 38,
+      "not of the theme": 105,
+      "a mark": 20,
+      "a duplicate": 11,
+      "no label": 3871,
+      "the word filter": 1,
+      "an acronym alone": 5
+     },
+     "shipped": true
+    },
+    "tr-diseases": {
+     "count": 1527,
+     "floor": 100,
+     "dropped": {
+      "a digit": 22,
+      "a mark": 20,
+      "held": 35,
+      "too long": 16,
+      "a number": 15,
+      "no label": 6047,
+      "not of the theme": 45,
+      "the English name": 23,
+      "an acronym alone": 7,
+      "a duplicate": 14,
+      "another script": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 5000,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 2920,
+     "of": 5000,
+     "sharedName": 3,
+     "sameAsEnglish": 184
+    },
+    "pt": {
+     "labels": 3061,
+     "of": 5000,
+     "sharedName": 4,
+     "sameAsEnglish": 89
+    },
+    "fr": {
+     "labels": 4341,
+     "of": 5000,
+     "sharedName": 1,
+     "sameAsEnglish": 43
+    },
+    "de": {
+     "labels": 3036,
+     "of": 5000,
+     "sharedName": 1,
+     "sameAsEnglish": 6
+    },
+    "it": {
+     "labels": 2413,
+     "of": 5000,
+     "sharedName": 3,
+     "sameAsEnglish": 108
+    },
+    "nl": {
+     "labels": 1716,
+     "of": 5000,
+     "sharedName": 8,
+     "sameAsEnglish": 193
+    },
+    "pl": {
+     "labels": 2181,
+     "of": 5000,
+     "sharedName": 3,
+     "sameAsEnglish": 24
+    },
+    "tr": {
+     "labels": 1448,
+     "of": 5000,
+     "sharedName": 10,
+     "sameAsEnglish": 14
+    },
+    "id": {
+     "labels": 1086,
+     "of": 5000,
+     "sharedName": 9,
+     "sameAsEnglish": 32
+    },
+    "ru": {
+     "labels": 2112,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 3537,
+     "of": 5000,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "medicines": {
+   "retrieved": "2026-12-22",
+   "items": 3167,
+   "lists": {
+    "en-medicines": {
+     "count": 2707,
+     "floor": 100,
+     "dropped": {
+      "held": 150,
+      "a digit": 79,
+      "an acronym alone": 1,
+      "a mark": 196,
+      "not of the theme": 27,
+      "another script": 4,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "ar-medicines": {
+     "count": 1904,
+     "floor": 100,
+     "dropped": {
+      "held": 125,
+      "a digit": 31,
+      "too long": 12,
+      "not of the theme": 12,
+      "a mark": 51,
+      "no label": 1024,
+      "another script": 5,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "nl-medicines": {
+     "count": 1507,
+     "floor": 100,
+     "dropped": {
+      "held": 119,
+      "a mark": 17,
+      "a digit": 32,
+      "not of the theme": 7,
+      "the English name": 36,
+      "no label": 1446,
+      "an acronym alone": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "fr-medicines": {
+     "count": 1997,
+     "floor": 100,
+     "dropped": {
+      "held": 128,
+      "a digit": 62,
+      "the English name": 25,
+      "too long": 13,
+      "a mark": 70,
+      "not of the theme": 11,
+      "another script": 1,
+      "an acronym alone": 2,
+      "no label": 857,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "de-medicines": {
+     "count": 1774,
+     "floor": 100,
+     "dropped": {
+      "held": 121,
+      "the English name": 18,
+      "a mark": 84,
+      "an acronym alone": 4,
+      "a digit": 53,
+      "not of the theme": 8,
+      "another script": 9,
+      "no label": 1094,
+      "too long": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-medicines": {
+     "count": 1255,
+     "floor": 100,
+     "dropped": {
+      "held": 100,
+      "the English name": 14,
+      "a mark": 10,
+      "an acronym alone": 1,
+      "a digit": 13,
+      "not of the theme": 5,
+      "no label": 1768,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "it-medicines": {
+     "count": 1644,
+     "floor": 100,
+     "dropped": {
+      "held": 115,
+      "the English name": 12,
+      "an acronym alone": 3,
+      "no label": 1346,
+      "a digit": 24,
+      "not of the theme": 9,
+      "another script": 4,
+      "too long": 3,
+      "a mark": 5,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "pl-medicines": {
+     "count": 1515,
+     "floor": 100,
+     "dropped": {
+      "held": 115,
+      "a digit": 25,
+      "a mark": 94,
+      "no label": 1392,
+      "not of the theme": 10,
+      "another script": 7,
+      "too long": 4,
+      "an acronym alone": 3,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "pt-medicines": {
+     "count": 2424,
+     "floor": 100,
+     "dropped": {
+      "held": 124,
+      "an acronym alone": 3,
+      "a digit": 24,
+      "not of the theme": 8,
+      "a mark": 19,
+      "too long": 7,
+      "no label": 552,
+      "the English name": 4,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "ru-medicines": {
+     "count": 1224,
+     "floor": 100,
+     "dropped": {
+      "held": 116,
+      "a mark": 34,
+      "another script": 53,
+      "an acronym alone": 3,
+      "a digit": 25,
+      "not of the theme": 9,
+      "no label": 1697,
+      "a duplicate": 2,
+      "too long": 4
+     },
+     "shipped": true
+    },
+    "es-medicines": {
+     "count": 1684,
+     "floor": 100,
+     "dropped": {
+      "held": 118,
+      "a digit": 27,
+      "the English name": 8,
+      "an acronym alone": 2,
+      "a mark": 37,
+      "not of the theme": 8,
+      "another script": 1,
+      "too long": 12,
+      "no label": 1268,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "tr-medicines": {
+     "count": 916,
+     "floor": 100,
+     "dropped": {
+      "held": 92,
+      "an acronym alone": 6,
+      "a mark": 29,
+      "no label": 2101,
+      "a digit": 9,
+      "not of the theme": 4,
+      "the English name": 7,
+      "too long": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 2707,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1604,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 133
+    },
+    "pt": {
+     "labels": 2345,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 313
+    },
+    "fr": {
+     "labels": 1951,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 778
+    },
+    "de": {
+     "labels": 1743,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 16
+    },
+    "it": {
+     "labels": 1556,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 185
+    },
+    "nl": {
+     "labels": 1430,
+     "of": 2707,
+     "sharedName": 1,
+     "sameAsEnglish": 807
+    },
+    "pl": {
+     "labels": 1492,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 152
+    },
+    "tr": {
+     "labels": 861,
+     "of": 2707,
+     "sharedName": 2,
+     "sameAsEnglish": 36
+    },
+    "id": {
+     "labels": 1195,
+     "of": 2707,
+     "sharedName": 1,
+     "sameAsEnglish": 46
+    },
+    "ru": {
+     "labels": 1162,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 1817,
+     "of": 2707,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "medical-procedures": {
+   "retrieved": "2026-12-22",
+   "items": 1897,
+   "lists": {
+    "en-medical-procedures": {
+     "count": 1079,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 711,
+      "held": 48,
+      "too long": 30,
+      "the word filter": 4,
+      "a mark": 15,
+      "a duplicate": 5,
+      "an acronym alone": 2,
+      "a digit": 3
+     },
+     "shipped": true
+    },
+    "ar-medical-procedures": {
+     "count": 596,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 318,
+      "held": 36,
+      "too long": 37,
+      "no label": 900,
+      "the word filter": 1,
+      "another script": 3,
+      "a mark": 5,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "nl-medical-procedures": {
+     "count": 266,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 163,
+      "the English name": 10,
+      "held": 21,
+      "a mark": 3,
+      "no label": 1427,
+      "too long": 4,
+      "a duplicate": 1,
+      "an acronym alone": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "fr-medical-procedures": {
+     "count": 607,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 397,
+      "held": 29,
+      "too long": 54,
+      "no label": 795,
+      "a mark": 6,
+      "a duplicate": 3,
+      "the English name": 6
+     },
+     "shipped": true
+    },
+    "de-medical-procedures": {
+     "count": 454,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 275,
+      "held": 24,
+      "no label": 1114,
+      "a mark": 6,
+      "a digit": 4,
+      "too long": 11,
+      "the English name": 5,
+      "an acronym alone": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-medical-procedures": {
+     "count": 143,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 97,
+      "held": 13,
+      "an acronym alone": 4,
+      "no label": 1623,
+      "a mark": 4,
+      "the English name": 9,
+      "a digit": 1,
+      "too long": 3
+     },
+     "shipped": true
+    },
+    "it-medical-procedures": {
+     "count": 344,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 179,
+      "held": 21,
+      "too long": 19,
+      "an acronym alone": 3,
+      "no label": 1327,
+      "a mark": 3,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pl-medical-procedures": {
+     "count": 317,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 148,
+      "too long": 9,
+      "held": 18,
+      "no label": 1395,
+      "an acronym alone": 3,
+      "a mark": 4,
+      "a duplicate": 2,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pt-medical-procedures": {
+     "count": 309,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 179,
+      "held": 23,
+      "too long": 15,
+      "no label": 1360,
+      "a mark": 1,
+      "an acronym alone": 6,
+      "the English name": 2,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "ru-medical-procedures": {
+     "count": 384,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 231,
+      "held": 27,
+      "a mark": 5,
+      "too long": 13,
+      "no label": 1223,
+      "an acronym alone": 2,
+      "another script": 9,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "es-medical-procedures": {
+     "count": 426,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 242,
+      "held": 28,
+      "too long": 28,
+      "an acronym alone": 4,
+      "no label": 1162,
+      "a mark": 4,
+      "the English name": 2,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "tr-medical-procedures": {
+     "count": 202,
+     "floor": 100,
+     "dropped": {
+      "not of the theme": 92,
+      "held": 14,
+      "no label": 1577,
+      "a mark": 3,
+      "too long": 5,
+      "an acronym alone": 1,
+      "the English name": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1079,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 421,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "pt": {
+     "labels": 306,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "fr": {
+     "labels": 601,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "de": {
+     "labels": 450,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 338,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "nl": {
+     "labels": 263,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "pl": {
+     "labels": 312,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "tr": {
+     "labels": 200,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 142,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 381,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 588,
+     "of": 1079,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "medical-instruments": {
+   "retrieved": "2026-12-22",
+   "items": 752,
+   "lists": {
+    "en-medical-instruments": {
+     "count": 480,
+     "floor": 100,
+     "dropped": {
+      "held": 205,
+      "a mark": 3,
+      "a digit": 13,
+      "the word filter": 6,
+      "not of the theme": 31,
+      "too long": 7,
+      "a duplicate": 6,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-medical-instruments": {
+     "count": 190,
+     "floor": 100,
+     "dropped": {
+      "held": 71,
+      "a mark": 5,
+      "no label": 460,
+      "a digit": 2,
+      "too long": 8,
+      "not of the theme": 7,
+      "another script": 8,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "nl-medical-instruments": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "held": 58,
+      "a duplicate": 2,
+      "no label": 537,
+      "a digit": 1,
+      "the English name": 13,
+      "too long": 1,
+      "not of the theme": 10,
+      "a mark": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "fr-medical-instruments": {
+     "count": 254,
+     "floor": 100,
+     "dropped": {
+      "held": 98,
+      "a digit": 4,
+      "the English name": 9,
+      "no label": 364,
+      "not of the theme": 10,
+      "a duplicate": 2,
+      "too long": 9,
+      "another script": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "de-medical-instruments": {
+     "count": 232,
+     "floor": 100,
+     "dropped": {
+      "held": 84,
+      "no label": 394,
+      "a mark": 6,
+      "a digit": 3,
+      "too long": 2,
+      "the English name": 10,
+      "not of the theme": 16,
+      "a duplicate": 4,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "id-medical-instruments": {
+     "count": 52,
+     "floor": 100,
+     "dropped": {
+      "held": 25,
+      "no label": 660,
+      "the English name": 8,
+      "a digit": 1,
+      "not of the theme": 4,
+      "a mark": 1,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    },
+    "it-medical-instruments": {
+     "count": 136,
+     "floor": 100,
+     "dropped": {
+      "held": 55,
+      "no label": 538,
+      "too long": 5,
+      "the English name": 8,
+      "a digit": 2,
+      "not of the theme": 3,
+      "an acronym alone": 2,
+      "a mark": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "pl-medical-instruments": {
+     "count": 126,
+     "floor": 100,
+     "dropped": {
+      "held": 54,
+      "no label": 549,
+      "a digit": 4,
+      "too long": 1,
+      "a duplicate": 3,
+      "the English name": 8,
+      "a mark": 2,
+      "not of the theme": 4,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "pt-medical-instruments": {
+     "count": 104,
+     "floor": 100,
+     "dropped": {
+      "a mark": 3,
+      "held": 52,
+      "no label": 572,
+      "a digit": 2,
+      "a duplicate": 2,
+      "not of the theme": 8,
+      "too long": 1,
+      "the English name": 7,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "ru-medical-instruments": {
+     "count": 212,
+     "floor": 100,
+     "dropped": {
+      "held": 74,
+      "no label": 420,
+      "a digit": 9,
+      "too long": 7,
+      "another script": 13,
+      "not of the theme": 11,
+      "a mark": 3,
+      "a duplicate": 2,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "es-medical-instruments": {
+     "count": 166,
+     "floor": 100,
+     "dropped": {
+      "held": 77,
+      "a mark": 6,
+      "too short": 1,
+      "no label": 471,
+      "a digit": 2,
+      "too long": 10,
+      "a duplicate": 2,
+      "the English name": 9,
+      "not of the theme": 6,
+      "the word filter": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "tr-medical-instruments": {
+     "count": 63,
+     "floor": 100,
+     "dropped": {
+      "held": 30,
+      "no label": 640,
+      "the English name": 7,
+      "not of the theme": 5,
+      "a mark": 1,
+      "a digit": 5,
+      "an acronym alone": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 480,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 166,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "pt": {
+     "labels": 105,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "fr": {
+     "labels": 254,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "de": {
+     "labels": 230,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "it": {
+     "labels": 137,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "nl": {
+     "labels": 128,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 13
+    },
+    "pl": {
+     "labels": 128,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "tr": {
+     "labels": 62,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 51,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 209,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 187,
+     "of": 480,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "symptoms": {
+   "retrieved": "2026-12-22",
+   "items": 1003,
+   "lists": {
+    "en-symptoms": {
+     "count": 848,
+     "floor": 100,
+     "dropped": {
+      "held": 117,
+      "not of the theme": 9,
+      "a digit": 1,
+      "too long": 11,
+      "a mark": 13,
+      "a duplicate": 2,
+      "the word filter": 2
+     },
+     "shipped": true
+    },
+    "ar-symptoms": {
+     "count": 593,
+     "floor": 100,
+     "dropped": {
+      "held": 60,
+      "too long": 9,
+      "a mark": 5,
+      "not of the theme": 8,
+      "no label": 326,
+      "a digit": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "nl-symptoms": {
+     "count": 240,
+     "floor": 100,
+     "dropped": {
+      "held": 31,
+      "the English name": 11,
+      "no label": 711,
+      "not of the theme": 5,
+      "too long": 2,
+      "a mark": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-symptoms": {
+     "count": 660,
+     "floor": 100,
+     "dropped": {
+      "held": 91,
+      "the English name": 4,
+      "no label": 210,
+      "not of the theme": 8,
+      "too long": 26,
+      "a duplicate": 1,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "de-symptoms": {
+     "count": 402,
+     "floor": 100,
+     "dropped": {
+      "held": 52,
+      "the English name": 8,
+      "no label": 529,
+      "not of the theme": 6,
+      "a mark": 4,
+      "another script": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-symptoms": {
+     "count": 160,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "the English name": 2,
+      "no label": 819,
+      "not of the theme": 2,
+      "a mark": 1,
+      "a digit": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "it-symptoms": {
+     "count": 327,
+     "floor": 100,
+     "dropped": {
+      "held": 33,
+      "the English name": 4,
+      "no label": 625,
+      "not of the theme": 5,
+      "too long": 4,
+      "a duplicate": 3,
+      "another script": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pl-symptoms": {
+     "count": 374,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "no label": 588,
+      "too long": 3,
+      "not of the theme": 4,
+      "a duplicate": 3,
+      "another script": 1,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "pt-symptoms": {
+     "count": 307,
+     "floor": 100,
+     "dropped": {
+      "held": 35,
+      "the English name": 5,
+      "no label": 647,
+      "a mark": 1,
+      "a duplicate": 2,
+      "too long": 4,
+      "not of the theme": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ru-symptoms": {
+     "count": 298,
+     "floor": 100,
+     "dropped": {
+      "held": 48,
+      "too long": 3,
+      "another script": 5,
+      "no label": 639,
+      "not of the theme": 5,
+      "a mark": 4,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-symptoms": {
+     "count": 434,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "too long": 9,
+      "no label": 496,
+      "not of the theme": 6,
+      "the English name": 2,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "tr-symptoms": {
+     "count": 176,
+     "floor": 100,
+     "dropped": {
+      "held": 23,
+      "no label": 794,
+      "the English name": 5,
+      "a mark": 1,
+      "not of the theme": 2,
+      "another script": 1,
+      "too long": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 848,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 433,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 25
+    },
+    "pt": {
+     "labels": 309,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "fr": {
+     "labels": 650,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "de": {
+     "labels": 398,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 329,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "nl": {
+     "labels": 239,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 30
+    },
+    "pl": {
+     "labels": 369,
+     "of": 848,
+     "sharedName": 1,
+     "sameAsEnglish": 6
+    },
+    "tr": {
+     "labels": 176,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "id": {
+     "labels": 160,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 296,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 582,
+     "of": 848,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "medical-specialties": {
+   "retrieved": "2026-12-22",
+   "items": 319,
+   "lists": {
+    "en-medical-specialties": {
+     "count": 280,
+     "floor": 100,
+     "dropped": {
+      "held": 34,
+      "too long": 3,
+      "a duplicate": 1,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "ar-medical-specialties": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "the word filter": 1,
+      "no label": 114,
+      "a mark": 1,
+      "too long": 4,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "nl-medical-specialties": {
+     "count": 117,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "no label": 183,
+      "the English name": 5,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-medical-specialties": {
+     "count": 218,
+     "floor": 100,
+     "dropped": {
+      "held": 24,
+      "too long": 6,
+      "a mark": 3,
+      "no label": 65,
+      "the word filter": 1,
+      "a duplicate": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "de-medical-specialties": {
+     "count": 178,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no label": 121,
+      "a mark": 1,
+      "too long": 1,
+      "a duplicate": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "id-medical-specialties": {
+     "count": 81,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "no label": 228,
+      "the English name": 2
+     },
+     "shipped": false
+    },
+    "it-medical-specialties": {
+     "count": 159,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no label": 142,
+      "a duplicate": 1,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "pl-medical-specialties": {
+     "count": 127,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no label": 178,
+      "too long": 1,
+      "a duplicate": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pt-medical-specialties": {
+     "count": 135,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "a mark": 1,
+      "no label": 162,
+      "too long": 3,
+      "an acronym alone": 1,
+      "the word filter": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "ru-medical-specialties": {
+     "count": 168,
+     "floor": 100,
+     "dropped": {
+      "held": 21,
+      "a duplicate": 3,
+      "no label": 123,
+      "too long": 2,
+      "a mark": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "es-medical-specialties": {
+     "count": 218,
+     "floor": 100,
+     "dropped": {
+      "held": 22,
+      "no label": 71,
+      "too long": 6,
+      "a duplicate": 1,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "tr-medical-specialties": {
+     "count": 114,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no label": 189,
+      "too long": 3,
+      "the English name": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 280,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 218,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 135,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 218,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 178,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 159,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "nl": {
+     "labels": 116,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 127,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 113,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 81,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 170,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 185,
+     "of": 280,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "anatomy": {
+   "retrieved": "2026-12-22",
+   "items": 4911,
+   "lists": {
+    "en-anatomy": {
+     "count": 4020,
+     "floor": 100,
+     "dropped": {
+      "held": 190,
+      "not of the theme": 80,
+      "the word filter": 45,
+      "a mark": 8,
+      "a number": 10,
+      "too long": 450,
+      "a digit": 98,
+      "a duplicate": 10
+     },
+     "shipped": true
+    },
+    "ar-anatomy": {
+     "count": 3116,
+     "floor": 100,
+     "dropped": {
+      "held": 211,
+      "not of the theme": 52,
+      "a duplicate": 9,
+      "another script": 10,
+      "the word filter": 2,
+      "no label": 1363,
+      "too long": 131,
+      "a mark": 7,
+      "a digit": 10
+     },
+     "shipped": true
+    },
+    "nl-anatomy": {
+     "count": 1409,
+     "floor": 100,
+     "dropped": {
+      "held": 105,
+      "not of the theme": 46,
+      "the word filter": 4,
+      "the English name": 115,
+      "no label": 3210,
+      "a number": 1,
+      "too long": 12,
+      "a duplicate": 2,
+      "a digit": 4,
+      "a mark": 3
+     },
+     "shipped": true
+    },
+    "fr-anatomy": {
+     "count": 3136,
+     "floor": 100,
+     "dropped": {
+      "held": 169,
+      "not of the theme": 61,
+      "the word filter": 10,
+      "too long": 519,
+      "a duplicate": 18,
+      "a number": 5,
+      "the English name": 34,
+      "no label": 947,
+      "a digit": 6,
+      "a mark": 5,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "de-anatomy": {
+     "count": 1891,
+     "floor": 100,
+     "dropped": {
+      "held": 123,
+      "not of the theme": 61,
+      "the word filter": 7,
+      "the English name": 78,
+      "no label": 2707,
+      "a number": 4,
+      "a duplicate": 8,
+      "too long": 18,
+      "an acronym alone": 3,
+      "a digit": 6,
+      "a mark": 5
+     },
+     "shipped": true
+    },
+    "id-anatomy": {
+     "count": 710,
+     "floor": 100,
+     "dropped": {
+      "held": 96,
+      "not of the theme": 22,
+      "a duplicate": 2,
+      "the English name": 32,
+      "no label": 4035,
+      "a number": 4,
+      "a mark": 7,
+      "a digit": 1,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "it-anatomy": {
+     "count": 1739,
+     "floor": 100,
+     "dropped": {
+      "held": 152,
+      "not of the theme": 51,
+      "the word filter": 11,
+      "a duplicate": 9,
+      "a number": 2,
+      "no label": 2817,
+      "the English name": 31,
+      "too long": 49,
+      "another script": 1,
+      "an acronym alone": 2,
+      "a digit": 46,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pl-anatomy": {
+     "count": 1685,
+     "floor": 100,
+     "dropped": {
+      "held": 116,
+      "not of the theme": 50,
+      "a duplicate": 10,
+      "no label": 3009,
+      "a number": 4,
+      "too long": 12,
+      "an acronym alone": 3,
+      "a digit": 3,
+      "a mark": 10,
+      "the English name": 9
+     },
+     "shipped": true
+    },
+    "pt-anatomy": {
+     "count": 1657,
+     "floor": 100,
+     "dropped": {
+      "held": 141,
+      "not of the theme": 49,
+      "the word filter": 12,
+      "a duplicate": 6,
+      "a number": 6,
+      "no label": 2946,
+      "too long": 64,
+      "the English name": 23,
+      "a mark": 3,
+      "a digit": 4
+     },
+     "shipped": true
+    },
+    "ru-anatomy": {
+     "count": 1609,
+     "floor": 100,
+     "dropped": {
+      "held": 141,
+      "not of the theme": 53,
+      "another script": 23,
+      "no label": 2987,
+      "a duplicate": 12,
+      "a mark": 31,
+      "too long": 37,
+      "a digit": 18
+     },
+     "shipped": true
+    },
+    "es-anatomy": {
+     "count": 2126,
+     "floor": 100,
+     "dropped": {
+      "held": 144,
+      "not of the theme": 56,
+      "the word filter": 9,
+      "a duplicate": 14,
+      "a number": 5,
+      "too long": 159,
+      "no label": 2323,
+      "the English name": 32,
+      "a digit": 33,
+      "a mark": 10
+     },
+     "shipped": true
+    },
+    "tr-anatomy": {
+     "count": 901,
+     "floor": 100,
+     "dropped": {
+      "held": 84,
+      "not of the theme": 28,
+      "a mark": 9,
+      "a duplicate": 8,
+      "no label": 3839,
+      "the English name": 32,
+      "a number": 2,
+      "another script": 1,
+      "too long": 7
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 4020,
+     "of": 4020,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 2091,
+     "of": 4020,
+     "sharedName": 3,
+     "sameAsEnglish": 38
+    },
+    "pt": {
+     "labels": 1630,
+     "of": 4020,
+     "sharedName": 4,
+     "sameAsEnglish": 17
+    },
+    "fr": {
+     "labels": 3031,
+     "of": 4020,
+     "sharedName": 1,
+     "sameAsEnglish": 109
+    },
+    "de": {
+     "labels": 1840,
+     "of": 4020,
+     "sharedName": 2,
+     "sameAsEnglish": 12
+    },
+    "it": {
+     "labels": 1709,
+     "of": 4020,
+     "sharedName": 3,
+     "sameAsEnglish": 29
+    },
+    "nl": {
+     "labels": 1384,
+     "of": 4020,
+     "sharedName": 4,
+     "sameAsEnglish": 101
+    },
+    "pl": {
+     "labels": 1650,
+     "of": 4020,
+     "sharedName": 3,
+     "sameAsEnglish": 8
+    },
+    "tr": {
+     "labels": 896,
+     "of": 4020,
+     "sharedName": 5,
+     "sameAsEnglish": 12
+    },
+    "id": {
+     "labels": 707,
+     "of": 4020,
+     "sharedName": 5,
+     "sameAsEnglish": 10
+    },
+    "ru": {
+     "labels": 1571,
+     "of": 4020,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 2958,
+     "of": 4020,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "muscles": {
+   "retrieved": "2026-12-22",
+   "items": 346,
+   "lists": {
+    "en-muscles": {
+     "count": 300,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "too long": 29,
+      "the word filter": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ar-muscles": {
+     "count": 219,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "no label": 100,
+      "too long": 19,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "nl-muscles": {
+     "count": 212,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 105,
+      "too long": 9,
+      "the English name": 14
+     },
+     "shipped": true
+    },
+    "fr-muscles": {
+     "count": 214,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "too long": 83,
+      "the English name": 1,
+      "no label": 41
+     },
+     "shipped": true
+    },
+    "de-muscles": {
+     "count": 229,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "the English name": 10,
+      "no label": 80,
+      "too long": 14,
+      "a duplicate": 1,
+      "a mark": 2,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "id-muscles": {
+     "count": 52,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "no label": 288,
+      "the English name": 3,
+      "too long": 2
+     },
+     "shipped": false
+    },
+    "it-muscles": {
+     "count": 199,
+     "floor": 100,
+     "dropped": {
+      "held": 3,
+      "too long": 33,
+      "no label": 107,
+      "a duplicate": 1,
+      "the English name": 3
+     },
+     "shipped": true
+    },
+    "pl-muscles": {
+     "count": 213,
+     "floor": 100,
+     "dropped": {
+      "held": 5,
+      "no label": 118,
+      "too long": 7,
+      "a duplicate": 1,
+      "a mark": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pt-muscles": {
+     "count": 177,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "too long": 39,
+      "no label": 121,
+      "a number": 1,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "ru-muscles": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "held": 4,
+      "no label": 123,
+      "a mark": 25,
+      "too long": 9,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "es-muscles": {
+     "count": 176,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "too long": 67,
+      "no label": 92,
+      "a duplicate": 2,
+      "the English name": 2
+     },
+     "shipped": true
+    },
+    "tr-muscles": {
+     "count": 44,
+     "floor": 100,
+     "dropped": {
+      "the English name": 3,
+      "held": 3,
+      "no label": 295,
+      "a duplicate": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 300,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 173,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 171,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 212,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 224,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 194,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 203,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 206,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 44,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 51,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 172,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 211,
+     "of": 300,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "bones": {
+   "retrieved": "2026-12-22",
+   "items": 234,
+   "lists": {
+    "en-bones": {
+     "count": 190,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "too long": 2,
+      "a digit": 22,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "ar-bones": {
+     "count": 109,
+     "floor": 100,
+     "dropped": {
+      "held": 4,
+      "no label": 118,
+      "another script": 1,
+      "a mark": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "nl-bones": {
+     "count": 106,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "the English name": 5,
+      "no label": 117
+     },
+     "shipped": true
+    },
+    "fr-bones": {
+     "count": 187,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "too long": 6,
+      "no label": 27,
+      "a duplicate": 1,
+      "the English name": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "de-bones": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no label": 81,
+      "the English name": 3,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "id-bones": {
+     "count": 67,
+     "floor": 100,
+     "dropped": {
+      "a mark": 2,
+      "no label": 161,
+      "held": 4
+     },
+     "shipped": false
+    },
+    "it-bones": {
+     "count": 109,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "held": 6,
+      "no label": 114,
+      "the English name": 1,
+      "a mark": 2
+     },
+     "shipped": true
+    },
+    "pl-bones": {
+     "count": 101,
+     "floor": 100,
+     "dropped": {
+      "held": 5,
+      "no label": 127,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "pt-bones": {
+     "count": 93,
+     "floor": 100,
+     "dropped": {
+      "no label": 135,
+      "held": 5,
+      "too long": 1
+     },
+     "shipped": false
+    },
+    "ru-bones": {
+     "count": 120,
+     "floor": 100,
+     "dropped": {
+      "held": 7,
+      "a duplicate": 2,
+      "no label": 105
+     },
+     "shipped": true
+    },
+    "es-bones": {
+     "count": 128,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 77,
+      "a duplicate": 1,
+      "a digit": 21,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "tr-bones": {
+     "count": 76,
+     "floor": 100,
+     "dropped": {
+      "no label": 149,
+      "another script": 1,
+      "held": 4,
+      "the English name": 1,
+      "a mark": 3
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 190,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 127,
+     "of": 190,
+     "sharedName": 1,
+     "sameAsEnglish": 5
+    },
+    "pt": {
+     "labels": 92,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "fr": {
+     "labels": 164,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 20
+    },
+    "de": {
+     "labels": 134,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 110,
+     "of": 190,
+     "sharedName": 1,
+     "sameAsEnglish": 5
+    },
+    "nl": {
+     "labels": 106,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "pl": {
+     "labels": 99,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "tr": {
+     "labels": 76,
+     "of": 190,
+     "sharedName": 1,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 67,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 120,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 108,
+     "of": 190,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "cell-types": {
+   "retrieved": "2026-12-22",
+   "items": 583,
+   "lists": {
+    "en-cell-types": {
+     "count": 517,
+     "floor": 100,
+     "dropped": {
+      "held": 27,
+      "a digit": 15,
+      "a mark": 3,
+      "too long": 12,
+      "an acronym alone": 4,
+      "the word filter": 2,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "ar-cell-types": {
+     "count": 298,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "too long": 13,
+      "no label": 247,
+      "a digit": 4,
+      "a mark": 4,
+      "another script": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "nl-cell-types": {
+     "count": 314,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "no label": 236,
+      "a digit": 8,
+      "the English name": 4,
+      "a duplicate": 2,
+      "an acronym alone": 1,
+      "too long": 2
+     },
+     "shipped": true
+    },
+    "fr-cell-types": {
+     "count": 247,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "no label": 303,
+      "too long": 10,
+      "a digit": 2,
+      "a duplicate": 1,
+      "an acronym alone": 5
+     },
+     "shipped": true
+    },
+    "de-cell-types": {
+     "count": 203,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "no label": 361,
+      "a digit": 2,
+      "an acronym alone": 5
+     },
+     "shipped": true
+    },
+    "id-cell-types": {
+     "count": 112,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "a digit": 1,
+      "no label": 458,
+      "the English name": 2,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "it-cell-types": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "held": 10,
+      "no label": 412,
+      "another script": 1,
+      "the English name": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "pl-cell-types": {
+     "count": 174,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "too long": 3,
+      "no label": 390,
+      "a mark": 2,
+      "another script": 1,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "pt-cell-types": {
+     "count": 236,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "a mark": 5,
+      "no label": 320,
+      "a digit": 2,
+      "too long": 4,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "ru-cell-types": {
+     "count": 212,
+     "floor": 100,
+     "dropped": {
+      "held": 15,
+      "another script": 9,
+      "no label": 341,
+      "a digit": 1,
+      "a duplicate": 1,
+      "a mark": 3,
+      "an acronym alone": 1
+     },
+     "shipped": true
+    },
+    "es-cell-types": {
+     "count": 234,
+     "floor": 100,
+     "dropped": {
+      "held": 13,
+      "a digit": 5,
+      "a mark": 4,
+      "too long": 11,
+      "no label": 313,
+      "an acronym alone": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "tr-cell-types": {
+     "count": 262,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no label": 302,
+      "a digit": 3,
+      "the English name": 2,
+      "an acronym alone": 1,
+      "too long": 1,
+      "a duplicate": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 517,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 233,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 232,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 246,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 26
+    },
+    "de": {
+     "labels": 201,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "it": {
+     "labels": 155,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "nl": {
+     "labels": 306,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 31
+    },
+    "pl": {
+     "labels": 173,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "tr": {
+     "labels": 258,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "id": {
+     "labels": 112,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 211,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 293,
+     "of": 517,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "enzymes": {
+   "retrieved": "2026-12-22",
+   "items": 5495,
+   "lists": {
+    "en-enzymes": {
+     "count": 2678,
+     "floor": 100,
+     "dropped": {
+      "held": 20,
+      "a mark": 523,
+      "a number": 99,
+      "a digit": 1942,
+      "too long": 207,
+      "not of the theme": 18,
+      "an acronym alone": 3,
+      "another script": 1,
+      "a duplicate": 4
+     },
+     "shipped": true
+    },
+    "ar-enzymes": {
+     "count": 239,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "a digit": 44,
+      "too long": 15,
+      "no label": 5157,
+      "another script": 22,
+      "a mark": 1,
+      "an acronym alone": 1,
+      "a duplicate": 3,
+      "not of the theme": 1
+     },
+     "shipped": true
+    },
+    "nl-enzymes": {
+     "count": 288,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "a number": 17,
+      "the English name": 544,
+      "no label": 3760,
+      "a digit": 711,
+      "too long": 42,
+      "a mark": 57,
+      "an acronym alone": 18,
+      "a duplicate": 36,
+      "not of the theme": 8
+     },
+     "shipped": true
+    },
+    "fr-enzymes": {
+     "count": 563,
+     "floor": 100,
+     "dropped": {
+      "held": 14,
+      "no label": 4643,
+      "too long": 17,
+      "a digit": 139,
+      "another script": 2,
+      "a number": 15,
+      "the English name": 43,
+      "an acronym alone": 7,
+      "a mark": 33,
+      "a duplicate": 16,
+      "not of the theme": 3
+     },
+     "shipped": true
+    },
+    "de-enzymes": {
+     "count": 594,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "another script": 22,
+      "a digit": 177,
+      "a number": 11,
+      "too long": 8,
+      "an acronym alone": 14,
+      "no label": 4626,
+      "the English name": 12,
+      "a mark": 12,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "id-enzymes": {
+     "count": 220,
+     "floor": 100,
+     "dropped": {
+      "held": 8,
+      "a mark": 16,
+      "no label": 5171,
+      "the English name": 8,
+      "a digit": 45,
+      "a number": 11,
+      "an acronym alone": 7,
+      "another script": 2,
+      "too long": 3,
+      "a duplicate": 4
+     },
+     "shipped": true
+    },
+    "it-enzymes": {
+     "count": 847,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "another script": 4,
+      "a mark": 140,
+      "a duplicate": 40,
+      "a digit": 648,
+      "a number": 17,
+      "too long": 61,
+      "no label": 3708,
+      "an acronym alone": 7,
+      "not of the theme": 10,
+      "the English name": 1
+     },
+     "shipped": true
+    },
+    "pl-enzymes": {
+     "count": 212,
+     "floor": 100,
+     "dropped": {
+      "held": 12,
+      "another script": 5,
+      "an acronym alone": 6,
+      "a digit": 36,
+      "a number": 14,
+      "no label": 5199,
+      "too long": 6,
+      "a mark": 2,
+      "the English name": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "pt-enzymes": {
+     "count": 274,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "the English name": 6,
+      "a digit": 45,
+      "no label": 5116,
+      "a number": 15,
+      "too long": 13,
+      "an acronym alone": 9,
+      "a mark": 5,
+      "another script": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "ru-enzymes": {
+     "count": 229,
+     "floor": 100,
+     "dropped": {
+      "held": 11,
+      "no label": 5119,
+      "another script": 55,
+      "a digit": 58,
+      "too long": 10,
+      "an acronym alone": 10,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "es-enzymes": {
+     "count": 459,
+     "floor": 100,
+     "dropped": {
+      "held": 16,
+      "a digit": 135,
+      "a number": 17,
+      "another script": 3,
+      "too long": 13,
+      "an acronym alone": 9,
+      "no label": 4799,
+      "a mark": 34,
+      "a duplicate": 10
+     },
+     "shipped": true
+    },
+    "tr-enzymes": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "held": 6,
+      "no label": 5398,
+      "a mark": 1,
+      "a digit": 4,
+      "an acronym alone": 4,
+      "a number": 2,
+      "the English name": 1,
+      "a duplicate": 1
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 2678,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 412,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "pt": {
+     "labels": 248,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 22
+    },
+    "fr": {
+     "labels": 487,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 39
+    },
+    "de": {
+     "labels": 480,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 28
+    },
+    "it": {
+     "labels": 795,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "nl": {
+     "labels": 184,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 45
+    },
+    "pl": {
+     "labels": 191,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 71,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "id": {
+     "labels": 200,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "ru": {
+     "labels": 204,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 205,
+     "of": 2678,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
   "elements": {
    "retrieved": "2026-12-21",
    "items": 118,
@@ -4647,4143 +7451,6 @@
     "ur": {
      "labels": 57,
      "of": 274,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "diseases": {
-   "retrieved": "2026-12-22",
-   "items": 7772,
-   "lists": {
-    "en-diseases": {
-     "count": 5000,
-     "floor": 100,
-     "dropped": {
-      "a digit": 351,
-      "a mark": 226,
-      "held": 145,
-      "a number": 82,
-      "not of the theme": 247,
-      "too long": 554,
-      "the word filter": 22,
-      "an acronym alone": 11,
-      "a duplicate": 8,
-      "another script": 1,
-      "past the maximum": 1125
-     },
-     "shipped": true
-    },
-    "ar-diseases": {
-     "count": 3763,
-     "floor": 100,
-     "dropped": {
-      "a digit": 48,
-      "held": 86,
-      "too long": 415,
-      "another script": 24,
-      "not of the theme": 131,
-      "a duplicate": 10,
-      "no label": 3275,
-      "the word filter": 1,
-      "a mark": 18,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "nl-diseases": {
-     "count": 1782,
-     "floor": 100,
-     "dropped": {
-      "a digit": 28,
-      "held": 56,
-      "an acronym alone": 9,
-      "the English name": 157,
-      "a number": 8,
-      "too long": 38,
-      "a mark": 24,
-      "not of the theme": 50,
-      "no label": 5604,
-      "a duplicate": 15,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "fr-diseases": {
-     "count": 5000,
-     "floor": 100,
-     "dropped": {
-      "a digit": 258,
-      "held": 122,
-      "too long": 1025,
-      "a number": 51,
-      "a mark": 29,
-      "not of the theme": 230,
-      "the English name": 43,
-      "the word filter": 2,
-      "an acronym alone": 7,
-      "a duplicate": 7,
-      "another script": 3,
-      "no label": 570,
-      "past the maximum": 425
-     },
-     "shipped": true
-    },
-    "de-diseases": {
-     "count": 3506,
-     "floor": 100,
-     "dropped": {
-      "a digit": 113,
-      "an acronym alone": 19,
-      "held": 86,
-      "the English name": 115,
-      "a duplicate": 22,
-      "a mark": 19,
-      "a number": 22,
-      "too long": 113,
-      "not of the theme": 132,
-      "the word filter": 1,
-      "no label": 3616,
-      "another script": 8
-     },
-     "shipped": true
-    },
-    "id-diseases": {
-     "count": 1117,
-     "floor": 100,
-     "dropped": {
-      "a digit": 11,
-      "an acronym alone": 7,
-      "held": 34,
-      "the English name": 45,
-      "a duplicate": 8,
-      "too long": 12,
-      "a number": 8,
-      "no label": 6482,
-      "a mark": 12,
-      "not of the theme": 34,
-      "the word filter": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "it-diseases": {
-     "count": 2571,
-     "floor": 100,
-     "dropped": {
-      "a digit": 27,
-      "an acronym alone": 10,
-      "held": 72,
-      "too long": 153,
-      "a number": 20,
-      "the English name": 45,
-      "not of the theme": 63,
-      "no label": 4781,
-      "the word filter": 1,
-      "a mark": 7,
-      "a duplicate": 20,
-      "another script": 2
-     },
-     "shipped": true
-    },
-    "pl-diseases": {
-     "count": 2333,
-     "floor": 100,
-     "dropped": {
-      "a digit": 34,
-      "held": 57,
-      "too long": 136,
-      "an acronym alone": 10,
-      "a number": 14,
-      "no label": 5067,
-      "a mark": 13,
-      "a duplicate": 19,
-      "not of the theme": 67,
-      "the English name": 21,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "pt-diseases": {
-     "count": 3542,
-     "floor": 100,
-     "dropped": {
-      "a digit": 268,
-      "held": 76,
-      "too long": 780,
-      "the English name": 32,
-      "a number": 70,
-      "not of the theme": 188,
-      "no label": 2626,
-      "a duplicate": 20,
-      "a mark": 161,
-      "an acronym alone": 6,
-      "the word filter": 2,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "ru-diseases": {
-     "count": 2253,
-     "floor": 100,
-     "dropped": {
-      "a digit": 35,
-      "too long": 85,
-      "a mark": 92,
-      "held": 72,
-      "another script": 100,
-      "not of the theme": 65,
-      "no label": 5049,
-      "a duplicate": 16,
-      "an acronym alone": 5
-     },
-     "shipped": true
-    },
-    "es-diseases": {
-     "count": 3226,
-     "floor": 100,
-     "dropped": {
-      "a digit": 53,
-      "held": 87,
-      "the English name": 48,
-      "too long": 307,
-      "a number": 38,
-      "not of the theme": 105,
-      "a mark": 20,
-      "a duplicate": 11,
-      "no label": 3871,
-      "the word filter": 1,
-      "an acronym alone": 5
-     },
-     "shipped": true
-    },
-    "tr-diseases": {
-     "count": 1527,
-     "floor": 100,
-     "dropped": {
-      "a digit": 22,
-      "a mark": 20,
-      "held": 35,
-      "too long": 16,
-      "a number": 15,
-      "no label": 6047,
-      "not of the theme": 45,
-      "the English name": 23,
-      "an acronym alone": 7,
-      "a duplicate": 14,
-      "another script": 1
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 5000,
-     "of": 5000,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 2922,
-     "of": 5000,
-     "sharedName": 3,
-     "sameAsEnglish": 184
-    },
-    "pt": {
-     "labels": 3061,
-     "of": 5000,
-     "sharedName": 4,
-     "sameAsEnglish": 89
-    },
-    "fr": {
-     "labels": 4342,
-     "of": 5000,
-     "sharedName": 1,
-     "sameAsEnglish": 43
-    },
-    "de": {
-     "labels": 3032,
-     "of": 5000,
-     "sharedName": 1,
-     "sameAsEnglish": 6
-    },
-    "it": {
-     "labels": 2414,
-     "of": 5000,
-     "sharedName": 3,
-     "sameAsEnglish": 108
-    },
-    "nl": {
-     "labels": 1716,
-     "of": 5000,
-     "sharedName": 8,
-     "sameAsEnglish": 193
-    },
-    "pl": {
-     "labels": 2181,
-     "of": 5000,
-     "sharedName": 3,
-     "sameAsEnglish": 24
-    },
-    "tr": {
-     "labels": 1448,
-     "of": 5000,
-     "sharedName": 10,
-     "sameAsEnglish": 14
-    },
-    "id": {
-     "labels": 1086,
-     "of": 5000,
-     "sharedName": 9,
-     "sameAsEnglish": 32
-    },
-    "ru": {
-     "labels": 2116,
-     "of": 5000,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 3540,
-     "of": 5000,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "medicines": {
-   "retrieved": "2026-12-22",
-   "items": 3167,
-   "lists": {
-    "en-medicines": {
-     "count": 2707,
-     "floor": 100,
-     "dropped": {
-      "held": 150,
-      "a digit": 79,
-      "an acronym alone": 1,
-      "a mark": 196,
-      "not of the theme": 27,
-      "another script": 4,
-      "too long": 3
-     },
-     "shipped": true
-    },
-    "ar-medicines": {
-     "count": 1904,
-     "floor": 100,
-     "dropped": {
-      "held": 125,
-      "a digit": 31,
-      "too long": 12,
-      "not of the theme": 12,
-      "a mark": 51,
-      "no label": 1024,
-      "another script": 5,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "nl-medicines": {
-     "count": 1507,
-     "floor": 100,
-     "dropped": {
-      "held": 119,
-      "a mark": 17,
-      "a digit": 32,
-      "not of the theme": 7,
-      "the English name": 36,
-      "no label": 1446,
-      "an acronym alone": 2,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "fr-medicines": {
-     "count": 1997,
-     "floor": 100,
-     "dropped": {
-      "held": 128,
-      "a digit": 62,
-      "the English name": 25,
-      "too long": 13,
-      "a mark": 70,
-      "not of the theme": 11,
-      "another script": 1,
-      "an acronym alone": 2,
-      "no label": 857,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "de-medicines": {
-     "count": 1774,
-     "floor": 100,
-     "dropped": {
-      "held": 121,
-      "the English name": 18,
-      "a mark": 84,
-      "an acronym alone": 4,
-      "a digit": 53,
-      "not of the theme": 8,
-      "another script": 9,
-      "no label": 1094,
-      "too long": 1,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "id-medicines": {
-     "count": 1255,
-     "floor": 100,
-     "dropped": {
-      "held": 100,
-      "the English name": 14,
-      "a mark": 10,
-      "an acronym alone": 1,
-      "a digit": 13,
-      "not of the theme": 5,
-      "no label": 1768,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "it-medicines": {
-     "count": 1644,
-     "floor": 100,
-     "dropped": {
-      "held": 115,
-      "the English name": 12,
-      "an acronym alone": 3,
-      "no label": 1346,
-      "a digit": 24,
-      "not of the theme": 9,
-      "another script": 4,
-      "too long": 3,
-      "a mark": 5,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "pl-medicines": {
-     "count": 1515,
-     "floor": 100,
-     "dropped": {
-      "held": 115,
-      "a digit": 25,
-      "a mark": 94,
-      "no label": 1392,
-      "not of the theme": 10,
-      "another script": 7,
-      "too long": 4,
-      "an acronym alone": 3,
-      "the English name": 2
-     },
-     "shipped": true
-    },
-    "pt-medicines": {
-     "count": 2424,
-     "floor": 100,
-     "dropped": {
-      "held": 124,
-      "an acronym alone": 3,
-      "a digit": 24,
-      "not of the theme": 8,
-      "a mark": 19,
-      "too long": 7,
-      "no label": 552,
-      "the English name": 4,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "ru-medicines": {
-     "count": 1224,
-     "floor": 100,
-     "dropped": {
-      "held": 116,
-      "a mark": 34,
-      "another script": 53,
-      "an acronym alone": 3,
-      "a digit": 25,
-      "not of the theme": 9,
-      "no label": 1697,
-      "a duplicate": 2,
-      "too long": 4
-     },
-     "shipped": true
-    },
-    "es-medicines": {
-     "count": 1684,
-     "floor": 100,
-     "dropped": {
-      "held": 118,
-      "a digit": 27,
-      "the English name": 8,
-      "an acronym alone": 2,
-      "a mark": 37,
-      "not of the theme": 8,
-      "another script": 1,
-      "too long": 12,
-      "no label": 1268,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "tr-medicines": {
-     "count": 916,
-     "floor": 100,
-     "dropped": {
-      "held": 92,
-      "an acronym alone": 6,
-      "a mark": 29,
-      "no label": 2101,
-      "a digit": 9,
-      "not of the theme": 4,
-      "the English name": 7,
-      "too long": 1,
-      "a duplicate": 2
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 2707,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 1604,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 133
-    },
-    "pt": {
-     "labels": 2345,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 313
-    },
-    "fr": {
-     "labels": 1951,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 778
-    },
-    "de": {
-     "labels": 1743,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 16
-    },
-    "it": {
-     "labels": 1556,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 185
-    },
-    "nl": {
-     "labels": 1430,
-     "of": 2707,
-     "sharedName": 1,
-     "sameAsEnglish": 807
-    },
-    "pl": {
-     "labels": 1492,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 152
-    },
-    "tr": {
-     "labels": 861,
-     "of": 2707,
-     "sharedName": 2,
-     "sameAsEnglish": 36
-    },
-    "id": {
-     "labels": 1195,
-     "of": 2707,
-     "sharedName": 1,
-     "sameAsEnglish": 46
-    },
-    "ru": {
-     "labels": 1162,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 1817,
-     "of": 2707,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "medical-procedures": {
-   "retrieved": "2026-12-22",
-   "items": 1897,
-   "lists": {
-    "en-medical-procedures": {
-     "count": 1088,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 711,
-      "held": 39,
-      "too long": 30,
-      "the word filter": 4,
-      "a mark": 15,
-      "a duplicate": 5,
-      "an acronym alone": 2,
-      "a digit": 3
-     },
-     "shipped": true
-    },
-    "ar-medical-procedures": {
-     "count": 600,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 318,
-      "held": 32,
-      "too long": 37,
-      "no label": 900,
-      "the word filter": 1,
-      "another script": 3,
-      "a mark": 5,
-      "a digit": 1
-     },
-     "shipped": true
-    },
-    "nl-medical-procedures": {
-     "count": 270,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 163,
-      "the English name": 10,
-      "held": 17,
-      "a mark": 3,
-      "no label": 1427,
-      "too long": 4,
-      "a duplicate": 1,
-      "an acronym alone": 1,
-      "a digit": 1
-     },
-     "shipped": true
-    },
-    "fr-medical-procedures": {
-     "count": 612,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 397,
-      "held": 24,
-      "too long": 54,
-      "no label": 795,
-      "a mark": 6,
-      "a duplicate": 3,
-      "the English name": 6
-     },
-     "shipped": true
-    },
-    "de-medical-procedures": {
-     "count": 460,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 275,
-      "held": 18,
-      "no label": 1114,
-      "a mark": 6,
-      "a digit": 4,
-      "too long": 11,
-      "the English name": 5,
-      "an acronym alone": 3,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "id-medical-procedures": {
-     "count": 145,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 97,
-      "held": 11,
-      "an acronym alone": 4,
-      "no label": 1623,
-      "a mark": 4,
-      "the English name": 9,
-      "a digit": 1,
-      "too long": 3
-     },
-     "shipped": true
-    },
-    "it-medical-procedures": {
-     "count": 349,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 179,
-      "held": 16,
-      "too long": 19,
-      "an acronym alone": 3,
-      "no label": 1327,
-      "a mark": 3,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "pl-medical-procedures": {
-     "count": 318,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 148,
-      "too long": 9,
-      "held": 17,
-      "no label": 1395,
-      "an acronym alone": 3,
-      "a mark": 4,
-      "a duplicate": 2,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "pt-medical-procedures": {
-     "count": 313,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 179,
-      "held": 19,
-      "too long": 15,
-      "no label": 1360,
-      "a mark": 1,
-      "an acronym alone": 6,
-      "the English name": 2,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "ru-medical-procedures": {
-     "count": 387,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 231,
-      "held": 24,
-      "a mark": 5,
-      "too long": 13,
-      "no label": 1223,
-      "an acronym alone": 2,
-      "another script": 9,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "es-medical-procedures": {
-     "count": 432,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 242,
-      "held": 22,
-      "too long": 28,
-      "an acronym alone": 4,
-      "no label": 1162,
-      "a mark": 4,
-      "the English name": 2,
-      "a digit": 1
-     },
-     "shipped": true
-    },
-    "tr-medical-procedures": {
-     "count": 203,
-     "floor": 100,
-     "dropped": {
-      "not of the theme": 92,
-      "held": 13,
-      "no label": 1577,
-      "a mark": 3,
-      "too long": 5,
-      "an acronym alone": 1,
-      "the English name": 3
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 1088,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 427,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 4
-    },
-    "pt": {
-     "labels": 310,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "fr": {
-     "labels": 606,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 17
-    },
-    "de": {
-     "labels": 456,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "it": {
-     "labels": 343,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 6
-    },
-    "nl": {
-     "labels": 267,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 9
-    },
-    "pl": {
-     "labels": 313,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "tr": {
-     "labels": 201,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "id": {
-     "labels": 144,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "ru": {
-     "labels": 384,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 592,
-     "of": 1088,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "medical-instruments": {
-   "retrieved": "2026-12-22",
-   "items": 752,
-   "lists": {
-    "en-medical-instruments": {
-     "count": 480,
-     "floor": 100,
-     "dropped": {
-      "held": 205,
-      "a mark": 3,
-      "a digit": 13,
-      "the word filter": 6,
-      "not of the theme": 31,
-      "too long": 7,
-      "a duplicate": 6,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "ar-medical-instruments": {
-     "count": 190,
-     "floor": 100,
-     "dropped": {
-      "held": 71,
-      "a mark": 5,
-      "no label": 460,
-      "a digit": 2,
-      "too long": 8,
-      "not of the theme": 7,
-      "another script": 8,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "nl-medical-instruments": {
-     "count": 128,
-     "floor": 100,
-     "dropped": {
-      "held": 58,
-      "a duplicate": 2,
-      "no label": 537,
-      "a digit": 1,
-      "the English name": 13,
-      "too long": 1,
-      "not of the theme": 10,
-      "a mark": 1,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "fr-medical-instruments": {
-     "count": 254,
-     "floor": 100,
-     "dropped": {
-      "held": 98,
-      "a digit": 4,
-      "the English name": 9,
-      "no label": 364,
-      "not of the theme": 10,
-      "a duplicate": 2,
-      "too long": 9,
-      "another script": 1,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "de-medical-instruments": {
-     "count": 232,
-     "floor": 100,
-     "dropped": {
-      "held": 84,
-      "no label": 394,
-      "a mark": 6,
-      "a digit": 3,
-      "too long": 2,
-      "the English name": 10,
-      "not of the theme": 16,
-      "a duplicate": 4,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "id-medical-instruments": {
-     "count": 52,
-     "floor": 100,
-     "dropped": {
-      "held": 25,
-      "no label": 660,
-      "the English name": 8,
-      "a digit": 1,
-      "not of the theme": 4,
-      "a mark": 1,
-      "an acronym alone": 1
-     },
-     "shipped": false
-    },
-    "it-medical-instruments": {
-     "count": 136,
-     "floor": 100,
-     "dropped": {
-      "held": 55,
-      "no label": 538,
-      "too long": 5,
-      "the English name": 8,
-      "a digit": 2,
-      "not of the theme": 3,
-      "an acronym alone": 2,
-      "a mark": 1,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "pl-medical-instruments": {
-     "count": 126,
-     "floor": 100,
-     "dropped": {
-      "held": 54,
-      "no label": 549,
-      "a digit": 4,
-      "too long": 1,
-      "a duplicate": 3,
-      "the English name": 8,
-      "a mark": 2,
-      "not of the theme": 4,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "pt-medical-instruments": {
-     "count": 104,
-     "floor": 100,
-     "dropped": {
-      "a mark": 3,
-      "held": 52,
-      "no label": 572,
-      "a digit": 2,
-      "a duplicate": 2,
-      "not of the theme": 8,
-      "too long": 1,
-      "the English name": 7,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "ru-medical-instruments": {
-     "count": 212,
-     "floor": 100,
-     "dropped": {
-      "held": 74,
-      "no label": 420,
-      "a digit": 9,
-      "too long": 7,
-      "another script": 13,
-      "not of the theme": 11,
-      "a mark": 3,
-      "a duplicate": 2,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "es-medical-instruments": {
-     "count": 166,
-     "floor": 100,
-     "dropped": {
-      "held": 77,
-      "a mark": 6,
-      "too short": 1,
-      "no label": 471,
-      "a digit": 2,
-      "too long": 10,
-      "a duplicate": 2,
-      "the English name": 9,
-      "not of the theme": 6,
-      "the word filter": 1,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "tr-medical-instruments": {
-     "count": 63,
-     "floor": 100,
-     "dropped": {
-      "held": 30,
-      "no label": 640,
-      "the English name": 7,
-      "not of the theme": 5,
-      "a mark": 1,
-      "a digit": 5,
-      "an acronym alone": 1
-     },
-     "shipped": false
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 480,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 166,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "pt": {
-     "labels": 105,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "fr": {
-     "labels": 254,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 17
-    },
-    "de": {
-     "labels": 230,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "it": {
-     "labels": 137,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 3
-    },
-    "nl": {
-     "labels": 128,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 13
-    },
-    "pl": {
-     "labels": 128,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "tr": {
-     "labels": 62,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "id": {
-     "labels": 51,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "ru": {
-     "labels": 209,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 187,
-     "of": 480,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "symptoms": {
-   "retrieved": "2026-12-22",
-   "items": 1003,
-   "lists": {
-    "en-symptoms": {
-     "count": 905,
-     "floor": 100,
-     "dropped": {
-      "held": 60,
-      "not of the theme": 9,
-      "a digit": 1,
-      "too long": 11,
-      "a mark": 13,
-      "a duplicate": 2,
-      "the word filter": 2
-     },
-     "shipped": true
-    },
-    "ar-symptoms": {
-     "count": 617,
-     "floor": 100,
-     "dropped": {
-      "held": 36,
-      "too long": 9,
-      "a mark": 5,
-      "not of the theme": 8,
-      "no label": 326,
-      "a digit": 1,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "nl-symptoms": {
-     "count": 253,
-     "floor": 100,
-     "dropped": {
-      "held": 18,
-      "the English name": 11,
-      "no label": 711,
-      "not of the theme": 5,
-      "too long": 2,
-      "a mark": 2,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "fr-symptoms": {
-     "count": 700,
-     "floor": 100,
-     "dropped": {
-      "held": 51,
-      "the English name": 4,
-      "no label": 210,
-      "not of the theme": 8,
-      "too long": 26,
-      "a duplicate": 1,
-      "a mark": 3
-     },
-     "shipped": true
-    },
-    "de-symptoms": {
-     "count": 423,
-     "floor": 100,
-     "dropped": {
-      "held": 30,
-      "the English name": 8,
-      "no label": 529,
-      "not of the theme": 6,
-      "a mark": 4,
-      "another script": 1,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "id-symptoms": {
-     "count": 163,
-     "floor": 100,
-     "dropped": {
-      "held": 14,
-      "the English name": 2,
-      "no label": 819,
-      "not of the theme": 2,
-      "a mark": 1,
-      "a digit": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "it-symptoms": {
-     "count": 341,
-     "floor": 100,
-     "dropped": {
-      "held": 19,
-      "the English name": 4,
-      "no label": 625,
-      "not of the theme": 5,
-      "too long": 4,
-      "a duplicate": 3,
-      "another script": 1,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "pl-symptoms": {
-     "count": 380,
-     "floor": 100,
-     "dropped": {
-      "held": 21,
-      "no label": 588,
-      "too long": 3,
-      "not of the theme": 4,
-      "a duplicate": 3,
-      "another script": 1,
-      "the English name": 3
-     },
-     "shipped": true
-    },
-    "pt-symptoms": {
-     "count": 317,
-     "floor": 100,
-     "dropped": {
-      "held": 25,
-      "the English name": 5,
-      "no label": 647,
-      "a mark": 1,
-      "a duplicate": 2,
-      "too long": 4,
-      "not of the theme": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "ru-symptoms": {
-     "count": 318,
-     "floor": 100,
-     "dropped": {
-      "held": 28,
-      "too long": 3,
-      "another script": 5,
-      "no label": 639,
-      "not of the theme": 5,
-      "a mark": 4,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "es-symptoms": {
-     "count": 455,
-     "floor": 100,
-     "dropped": {
-      "held": 32,
-      "too long": 9,
-      "no label": 496,
-      "not of the theme": 6,
-      "the English name": 2,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "tr-symptoms": {
-     "count": 183,
-     "floor": 100,
-     "dropped": {
-      "held": 16,
-      "no label": 794,
-      "the English name": 5,
-      "a mark": 1,
-      "not of the theme": 2,
-      "another script": 1,
-      "too long": 1
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 905,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 454,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 26
-    },
-    "pt": {
-     "labels": 319,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 11
-    },
-    "fr": {
-     "labels": 690,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 29
-    },
-    "de": {
-     "labels": 420,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "it": {
-     "labels": 343,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 16
-    },
-    "nl": {
-     "labels": 252,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 30
-    },
-    "pl": {
-     "labels": 375,
-     "of": 905,
-     "sharedName": 1,
-     "sameAsEnglish": 6
-    },
-    "tr": {
-     "labels": 183,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "id": {
-     "labels": 163,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 3
-    },
-    "ru": {
-     "labels": 316,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 606,
-     "of": 905,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "medical-specialties": {
-   "retrieved": "2026-12-22",
-   "items": 319,
-   "lists": {
-    "en-medical-specialties": {
-     "count": 280,
-     "floor": 100,
-     "dropped": {
-      "held": 34,
-      "too long": 3,
-      "a duplicate": 1,
-      "the word filter": 1
-     },
-     "shipped": true
-    },
-    "ar-medical-specialties": {
-     "count": 184,
-     "floor": 100,
-     "dropped": {
-      "held": 13,
-      "the word filter": 1,
-      "no label": 114,
-      "a mark": 1,
-      "too long": 4,
-      "a duplicate": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "nl-medical-specialties": {
-     "count": 117,
-     "floor": 100,
-     "dropped": {
-      "held": 13,
-      "no label": 183,
-      "the English name": 5,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "fr-medical-specialties": {
-     "count": 218,
-     "floor": 100,
-     "dropped": {
-      "held": 24,
-      "too long": 6,
-      "a mark": 3,
-      "no label": 65,
-      "the word filter": 1,
-      "a duplicate": 1,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "de-medical-specialties": {
-     "count": 178,
-     "floor": 100,
-     "dropped": {
-      "held": 16,
-      "no label": 121,
-      "a mark": 1,
-      "too long": 1,
-      "a duplicate": 1,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "id-medical-specialties": {
-     "count": 81,
-     "floor": 100,
-     "dropped": {
-      "held": 8,
-      "no label": 228,
-      "the English name": 2
-     },
-     "shipped": false
-    },
-    "it-medical-specialties": {
-     "count": 159,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "no label": 142,
-      "a duplicate": 1,
-      "the English name": 2
-     },
-     "shipped": true
-    },
-    "pl-medical-specialties": {
-     "count": 127,
-     "floor": 100,
-     "dropped": {
-      "held": 11,
-      "no label": 178,
-      "too long": 1,
-      "a duplicate": 1,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "pt-medical-specialties": {
-     "count": 135,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "a mark": 1,
-      "no label": 162,
-      "too long": 3,
-      "an acronym alone": 1,
-      "the word filter": 1,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "ru-medical-specialties": {
-     "count": 168,
-     "floor": 100,
-     "dropped": {
-      "held": 21,
-      "a duplicate": 3,
-      "no label": 123,
-      "too long": 2,
-      "a mark": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "es-medical-specialties": {
-     "count": 218,
-     "floor": 100,
-     "dropped": {
-      "held": 22,
-      "no label": 71,
-      "too long": 6,
-      "a duplicate": 1,
-      "the word filter": 1
-     },
-     "shipped": true
-    },
-    "tr-medical-specialties": {
-     "count": 114,
-     "floor": 100,
-     "dropped": {
-      "held": 11,
-      "no label": 189,
-      "too long": 3,
-      "the English name": 2
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 280,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 218,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "pt": {
-     "labels": 135,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "fr": {
-     "labels": 218,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "de": {
-     "labels": 178,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "it": {
-     "labels": 159,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "nl": {
-     "labels": 116,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "pl": {
-     "labels": 127,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "tr": {
-     "labels": 113,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "id": {
-     "labels": 81,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ru": {
-     "labels": 170,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 185,
-     "of": 280,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "anatomy": {
-   "retrieved": "2026-12-22",
-   "items": 4911,
-   "lists": {
-    "en-anatomy": {
-     "count": 4021,
-     "floor": 100,
-     "dropped": {
-      "held": 189,
-      "not of the theme": 80,
-      "the word filter": 45,
-      "a mark": 8,
-      "a number": 10,
-      "too long": 450,
-      "a digit": 98,
-      "a duplicate": 10
-     },
-     "shipped": true
-    },
-    "ar-anatomy": {
-     "count": 3117,
-     "floor": 100,
-     "dropped": {
-      "held": 210,
-      "not of the theme": 52,
-      "a duplicate": 9,
-      "another script": 10,
-      "the word filter": 2,
-      "no label": 1363,
-      "too long": 131,
-      "a mark": 7,
-      "a digit": 10
-     },
-     "shipped": true
-    },
-    "nl-anatomy": {
-     "count": 1410,
-     "floor": 100,
-     "dropped": {
-      "held": 104,
-      "not of the theme": 46,
-      "the word filter": 4,
-      "the English name": 115,
-      "no label": 3210,
-      "a number": 1,
-      "too long": 12,
-      "a duplicate": 2,
-      "a digit": 4,
-      "a mark": 3
-     },
-     "shipped": true
-    },
-    "fr-anatomy": {
-     "count": 3137,
-     "floor": 100,
-     "dropped": {
-      "held": 168,
-      "not of the theme": 61,
-      "the word filter": 10,
-      "too long": 519,
-      "a duplicate": 18,
-      "a number": 5,
-      "the English name": 34,
-      "no label": 947,
-      "a digit": 6,
-      "a mark": 5,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "de-anatomy": {
-     "count": 1892,
-     "floor": 100,
-     "dropped": {
-      "held": 122,
-      "not of the theme": 61,
-      "the word filter": 7,
-      "the English name": 78,
-      "no label": 2707,
-      "a number": 4,
-      "a duplicate": 8,
-      "too long": 18,
-      "an acronym alone": 3,
-      "a digit": 6,
-      "a mark": 5
-     },
-     "shipped": true
-    },
-    "id-anatomy": {
-     "count": 711,
-     "floor": 100,
-     "dropped": {
-      "held": 95,
-      "not of the theme": 22,
-      "a duplicate": 2,
-      "the English name": 32,
-      "no label": 4035,
-      "a number": 4,
-      "a mark": 7,
-      "a digit": 1,
-      "too long": 2
-     },
-     "shipped": true
-    },
-    "it-anatomy": {
-     "count": 1740,
-     "floor": 100,
-     "dropped": {
-      "held": 151,
-      "not of the theme": 51,
-      "the word filter": 11,
-      "a duplicate": 9,
-      "a number": 2,
-      "no label": 2817,
-      "the English name": 31,
-      "too long": 49,
-      "another script": 1,
-      "an acronym alone": 2,
-      "a digit": 46,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "pl-anatomy": {
-     "count": 1685,
-     "floor": 100,
-     "dropped": {
-      "held": 116,
-      "not of the theme": 50,
-      "a duplicate": 10,
-      "no label": 3009,
-      "a number": 4,
-      "too long": 12,
-      "an acronym alone": 3,
-      "a digit": 3,
-      "a mark": 10,
-      "the English name": 9
-     },
-     "shipped": true
-    },
-    "pt-anatomy": {
-     "count": 1658,
-     "floor": 100,
-     "dropped": {
-      "held": 140,
-      "not of the theme": 49,
-      "the word filter": 12,
-      "a duplicate": 6,
-      "a number": 6,
-      "no label": 2946,
-      "too long": 64,
-      "the English name": 23,
-      "a mark": 3,
-      "a digit": 4
-     },
-     "shipped": true
-    },
-    "ru-anatomy": {
-     "count": 1610,
-     "floor": 100,
-     "dropped": {
-      "held": 140,
-      "not of the theme": 53,
-      "another script": 23,
-      "no label": 2987,
-      "a duplicate": 12,
-      "a mark": 31,
-      "too long": 37,
-      "a digit": 18
-     },
-     "shipped": true
-    },
-    "es-anatomy": {
-     "count": 2126,
-     "floor": 100,
-     "dropped": {
-      "held": 144,
-      "not of the theme": 56,
-      "the word filter": 9,
-      "a duplicate": 14,
-      "a number": 5,
-      "too long": 159,
-      "no label": 2323,
-      "the English name": 32,
-      "a digit": 33,
-      "a mark": 10
-     },
-     "shipped": true
-    },
-    "tr-anatomy": {
-     "count": 901,
-     "floor": 100,
-     "dropped": {
-      "held": 84,
-      "not of the theme": 28,
-      "a mark": 9,
-      "a duplicate": 8,
-      "no label": 3839,
-      "the English name": 32,
-      "a number": 2,
-      "another script": 1,
-      "too long": 7
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 4021,
-     "of": 4021,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 2091,
-     "of": 4021,
-     "sharedName": 3,
-     "sameAsEnglish": 38
-    },
-    "pt": {
-     "labels": 1631,
-     "of": 4021,
-     "sharedName": 4,
-     "sameAsEnglish": 17
-    },
-    "fr": {
-     "labels": 3032,
-     "of": 4021,
-     "sharedName": 1,
-     "sameAsEnglish": 109
-    },
-    "de": {
-     "labels": 1841,
-     "of": 4021,
-     "sharedName": 2,
-     "sameAsEnglish": 12
-    },
-    "it": {
-     "labels": 1710,
-     "of": 4021,
-     "sharedName": 3,
-     "sameAsEnglish": 29
-    },
-    "nl": {
-     "labels": 1385,
-     "of": 4021,
-     "sharedName": 4,
-     "sameAsEnglish": 101
-    },
-    "pl": {
-     "labels": 1650,
-     "of": 4021,
-     "sharedName": 3,
-     "sameAsEnglish": 8
-    },
-    "tr": {
-     "labels": 896,
-     "of": 4021,
-     "sharedName": 5,
-     "sameAsEnglish": 12
-    },
-    "id": {
-     "labels": 708,
-     "of": 4021,
-     "sharedName": 5,
-     "sameAsEnglish": 10
-    },
-    "ru": {
-     "labels": 1572,
-     "of": 4021,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 2959,
-     "of": 4021,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "muscles": {
-   "retrieved": "2026-12-22",
-   "items": 346,
-   "lists": {
-    "en-muscles": {
-     "count": 300,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "too long": 29,
-      "the word filter": 1,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "ar-muscles": {
-     "count": 219,
-     "floor": 100,
-     "dropped": {
-      "held": 7,
-      "no label": 100,
-      "too long": 19,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "nl-muscles": {
-     "count": 212,
-     "floor": 100,
-     "dropped": {
-      "held": 6,
-      "no label": 105,
-      "too long": 9,
-      "the English name": 14
-     },
-     "shipped": true
-    },
-    "fr-muscles": {
-     "count": 214,
-     "floor": 100,
-     "dropped": {
-      "held": 7,
-      "too long": 83,
-      "the English name": 1,
-      "no label": 41
-     },
-     "shipped": true
-    },
-    "de-muscles": {
-     "count": 229,
-     "floor": 100,
-     "dropped": {
-      "held": 9,
-      "the English name": 10,
-      "no label": 80,
-      "too long": 14,
-      "a duplicate": 1,
-      "a mark": 2,
-      "the word filter": 1
-     },
-     "shipped": true
-    },
-    "id-muscles": {
-     "count": 52,
-     "floor": 100,
-     "dropped": {
-      "held": 1,
-      "no label": 288,
-      "the English name": 3,
-      "too long": 2
-     },
-     "shipped": false
-    },
-    "it-muscles": {
-     "count": 199,
-     "floor": 100,
-     "dropped": {
-      "held": 3,
-      "too long": 33,
-      "no label": 107,
-      "a duplicate": 1,
-      "the English name": 3
-     },
-     "shipped": true
-    },
-    "pl-muscles": {
-     "count": 213,
-     "floor": 100,
-     "dropped": {
-      "held": 5,
-      "no label": 118,
-      "too long": 7,
-      "a duplicate": 1,
-      "a mark": 1,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "pt-muscles": {
-     "count": 177,
-     "floor": 100,
-     "dropped": {
-      "held": 7,
-      "too long": 39,
-      "no label": 121,
-      "a number": 1,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "ru-muscles": {
-     "count": 184,
-     "floor": 100,
-     "dropped": {
-      "held": 4,
-      "no label": 123,
-      "a mark": 25,
-      "too long": 9,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "es-muscles": {
-     "count": 176,
-     "floor": 100,
-     "dropped": {
-      "held": 7,
-      "too long": 67,
-      "no label": 92,
-      "a duplicate": 2,
-      "the English name": 2
-     },
-     "shipped": true
-    },
-    "tr-muscles": {
-     "count": 44,
-     "floor": 100,
-     "dropped": {
-      "the English name": 3,
-      "held": 3,
-      "no label": 295,
-      "a duplicate": 1
-     },
-     "shipped": false
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 300,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 173,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "pt": {
-     "labels": 171,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "fr": {
-     "labels": 212,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "de": {
-     "labels": 224,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "it": {
-     "labels": 194,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "nl": {
-     "labels": 203,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "pl": {
-     "labels": 206,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "tr": {
-     "labels": 44,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "id": {
-     "labels": 51,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "ru": {
-     "labels": 172,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 211,
-     "of": 300,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "bones": {
-   "retrieved": "2026-12-22",
-   "items": 234,
-   "lists": {
-    "en-bones": {
-     "count": 190,
-     "floor": 100,
-     "dropped": {
-      "held": 18,
-      "too long": 2,
-      "a digit": 22,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "ar-bones": {
-     "count": 109,
-     "floor": 100,
-     "dropped": {
-      "held": 4,
-      "no label": 118,
-      "another script": 1,
-      "a mark": 1,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "nl-bones": {
-     "count": 106,
-     "floor": 100,
-     "dropped": {
-      "held": 6,
-      "the English name": 5,
-      "no label": 117
-     },
-     "shipped": true
-    },
-    "fr-bones": {
-     "count": 187,
-     "floor": 100,
-     "dropped": {
-      "held": 11,
-      "too long": 6,
-      "no label": 27,
-      "a duplicate": 1,
-      "the English name": 1,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "de-bones": {
-     "count": 134,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "no label": 81,
-      "the English name": 3,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "id-bones": {
-     "count": 67,
-     "floor": 100,
-     "dropped": {
-      "a mark": 2,
-      "no label": 161,
-      "held": 4
-     },
-     "shipped": false
-    },
-    "it-bones": {
-     "count": 109,
-     "floor": 100,
-     "dropped": {
-      "a duplicate": 2,
-      "held": 6,
-      "no label": 114,
-      "the English name": 1,
-      "a mark": 2
-     },
-     "shipped": true
-    },
-    "pl-bones": {
-     "count": 101,
-     "floor": 100,
-     "dropped": {
-      "held": 5,
-      "no label": 127,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "pt-bones": {
-     "count": 93,
-     "floor": 100,
-     "dropped": {
-      "no label": 135,
-      "held": 5,
-      "too long": 1
-     },
-     "shipped": false
-    },
-    "ru-bones": {
-     "count": 120,
-     "floor": 100,
-     "dropped": {
-      "held": 7,
-      "a duplicate": 2,
-      "no label": 105
-     },
-     "shipped": true
-    },
-    "es-bones": {
-     "count": 128,
-     "floor": 100,
-     "dropped": {
-      "held": 6,
-      "no label": 77,
-      "a duplicate": 1,
-      "a digit": 21,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "tr-bones": {
-     "count": 76,
-     "floor": 100,
-     "dropped": {
-      "no label": 149,
-      "another script": 1,
-      "held": 4,
-      "the English name": 1,
-      "a mark": 3
-     },
-     "shipped": false
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 190,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 127,
-     "of": 190,
-     "sharedName": 1,
-     "sameAsEnglish": 5
-    },
-    "pt": {
-     "labels": 92,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "fr": {
-     "labels": 164,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 20
-    },
-    "de": {
-     "labels": 134,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "it": {
-     "labels": 110,
-     "of": 190,
-     "sharedName": 1,
-     "sameAsEnglish": 5
-    },
-    "nl": {
-     "labels": 106,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 7
-    },
-    "pl": {
-     "labels": 99,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "tr": {
-     "labels": 76,
-     "of": 190,
-     "sharedName": 1,
-     "sameAsEnglish": 1
-    },
-    "id": {
-     "labels": 67,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ru": {
-     "labels": 120,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 108,
-     "of": 190,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "cell-types": {
-   "retrieved": "2026-12-22",
-   "items": 583,
-   "lists": {
-    "en-cell-types": {
-     "count": 517,
-     "floor": 100,
-     "dropped": {
-      "held": 27,
-      "a digit": 15,
-      "a mark": 3,
-      "too long": 12,
-      "an acronym alone": 4,
-      "the word filter": 2,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "ar-cell-types": {
-     "count": 298,
-     "floor": 100,
-     "dropped": {
-      "held": 14,
-      "too long": 13,
-      "no label": 247,
-      "a digit": 4,
-      "a mark": 4,
-      "another script": 1,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "nl-cell-types": {
-     "count": 314,
-     "floor": 100,
-     "dropped": {
-      "held": 16,
-      "no label": 236,
-      "a digit": 8,
-      "the English name": 4,
-      "a duplicate": 2,
-      "an acronym alone": 1,
-      "too long": 2
-     },
-     "shipped": true
-    },
-    "fr-cell-types": {
-     "count": 247,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "no label": 303,
-      "too long": 10,
-      "a digit": 2,
-      "a duplicate": 1,
-      "an acronym alone": 5
-     },
-     "shipped": true
-    },
-    "de-cell-types": {
-     "count": 203,
-     "floor": 100,
-     "dropped": {
-      "held": 12,
-      "no label": 361,
-      "a digit": 2,
-      "an acronym alone": 5
-     },
-     "shipped": true
-    },
-    "id-cell-types": {
-     "count": 112,
-     "floor": 100,
-     "dropped": {
-      "held": 9,
-      "a digit": 1,
-      "no label": 458,
-      "the English name": 2,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "it-cell-types": {
-     "count": 158,
-     "floor": 100,
-     "dropped": {
-      "held": 10,
-      "no label": 412,
-      "another script": 1,
-      "the English name": 1,
-      "a digit": 1
-     },
-     "shipped": true
-    },
-    "pl-cell-types": {
-     "count": 174,
-     "floor": 100,
-     "dropped": {
-      "held": 12,
-      "too long": 3,
-      "no label": 390,
-      "a mark": 2,
-      "another script": 1,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "pt-cell-types": {
-     "count": 236,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "a mark": 5,
-      "no label": 320,
-      "a digit": 2,
-      "too long": 4,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "ru-cell-types": {
-     "count": 212,
-     "floor": 100,
-     "dropped": {
-      "held": 15,
-      "another script": 9,
-      "no label": 341,
-      "a digit": 1,
-      "a duplicate": 1,
-      "a mark": 3,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "es-cell-types": {
-     "count": 234,
-     "floor": 100,
-     "dropped": {
-      "held": 13,
-      "a digit": 5,
-      "a mark": 4,
-      "too long": 11,
-      "no label": 313,
-      "an acronym alone": 2,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "tr-cell-types": {
-     "count": 262,
-     "floor": 100,
-     "dropped": {
-      "held": 11,
-      "no label": 302,
-      "a digit": 3,
-      "the English name": 2,
-      "an acronym alone": 1,
-      "too long": 1,
-      "a duplicate": 1
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 517,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 233,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "pt": {
-     "labels": 232,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "fr": {
-     "labels": 246,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 26
-    },
-    "de": {
-     "labels": 201,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 3
-    },
-    "it": {
-     "labels": 155,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 2
-    },
-    "nl": {
-     "labels": 306,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 31
-    },
-    "pl": {
-     "labels": 173,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 9
-    },
-    "tr": {
-     "labels": 258,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 8
-    },
-    "id": {
-     "labels": 112,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ru": {
-     "labels": 211,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 293,
-     "of": 517,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "enzymes": {
-   "retrieved": "2026-12-22",
-   "items": 5495,
-   "lists": {
-    "en-enzymes": {
-     "count": 2690,
-     "floor": 100,
-     "dropped": {
-      "held": 22,
-      "a mark": 525,
-      "a number": 99,
-      "a digit": 1944,
-      "too long": 207,
-      "an acronym alone": 3,
-      "another script": 1,
-      "a duplicate": 4
-     },
-     "shipped": true
-    },
-    "ar-enzymes": {
-     "count": 240,
-     "floor": 100,
-     "dropped": {
-      "held": 12,
-      "a digit": 44,
-      "too long": 15,
-      "no label": 5157,
-      "another script": 22,
-      "a mark": 1,
-      "an acronym alone": 1,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "nl-enzymes": {
-     "count": 289,
-     "floor": 100,
-     "dropped": {
-      "held": 14,
-      "a number": 17,
-      "the English name": 551,
-      "no label": 3760,
-      "a digit": 711,
-      "too long": 42,
-      "a mark": 57,
-      "an acronym alone": 18,
-      "a duplicate": 36
-     },
-     "shipped": true
-    },
-    "fr-enzymes": {
-     "count": 563,
-     "floor": 100,
-     "dropped": {
-      "held": 14,
-      "no label": 4643,
-      "too long": 17,
-      "a digit": 139,
-      "another script": 2,
-      "a number": 15,
-      "the English name": 46,
-      "an acronym alone": 7,
-      "a mark": 33,
-      "a duplicate": 16
-     },
-     "shipped": true
-    },
-    "de-enzymes": {
-     "count": 594,
-     "floor": 100,
-     "dropped": {
-      "held": 16,
-      "another script": 22,
-      "a digit": 177,
-      "a number": 11,
-      "too long": 8,
-      "an acronym alone": 14,
-      "no label": 4626,
-      "the English name": 12,
-      "a mark": 12,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "id-enzymes": {
-     "count": 220,
-     "floor": 100,
-     "dropped": {
-      "held": 8,
-      "a mark": 16,
-      "no label": 5171,
-      "the English name": 8,
-      "a digit": 45,
-      "a number": 11,
-      "an acronym alone": 7,
-      "another script": 2,
-      "too long": 3,
-      "a duplicate": 4
-     },
-     "shipped": true
-    },
-    "it-enzymes": {
-     "count": 856,
-     "floor": 100,
-     "dropped": {
-      "held": 12,
-      "another script": 4,
-      "a mark": 141,
-      "a duplicate": 40,
-      "a digit": 648,
-      "a number": 17,
-      "too long": 61,
-      "no label": 3708,
-      "an acronym alone": 7,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "pl-enzymes": {
-     "count": 212,
-     "floor": 100,
-     "dropped": {
-      "held": 12,
-      "another script": 5,
-      "an acronym alone": 6,
-      "a digit": 36,
-      "a number": 14,
-      "no label": 5199,
-      "too long": 6,
-      "a mark": 2,
-      "the English name": 1,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "pt-enzymes": {
-     "count": 274,
-     "floor": 100,
-     "dropped": {
-      "held": 9,
-      "the English name": 6,
-      "a digit": 45,
-      "no label": 5116,
-      "a number": 15,
-      "too long": 13,
-      "an acronym alone": 9,
-      "a mark": 5,
-      "another script": 1,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "ru-enzymes": {
-     "count": 229,
-     "floor": 100,
-     "dropped": {
-      "held": 11,
-      "no label": 5119,
-      "another script": 55,
-      "a digit": 58,
-      "too long": 10,
-      "an acronym alone": 10,
-      "a mark": 2,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "es-enzymes": {
-     "count": 459,
-     "floor": 100,
-     "dropped": {
-      "held": 16,
-      "a digit": 135,
-      "a number": 17,
-      "another script": 3,
-      "too long": 13,
-      "an acronym alone": 9,
-      "no label": 4799,
-      "a mark": 34,
-      "a duplicate": 10
-     },
-     "shipped": true
-    },
-    "tr-enzymes": {
-     "count": 78,
-     "floor": 100,
-     "dropped": {
-      "held": 6,
-      "no label": 5398,
-      "a mark": 1,
-      "a digit": 4,
-      "an acronym alone": 4,
-      "a number": 2,
-      "the English name": 1,
-      "a duplicate": 1
-     },
-     "shipped": false
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 2690,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 412,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "pt": {
-     "labels": 248,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 22
-    },
-    "fr": {
-     "labels": 487,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 39
-    },
-    "de": {
-     "labels": 480,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 28
-    },
-    "it": {
-     "labels": 804,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "nl": {
-     "labels": 184,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 45
-    },
-    "pl": {
-     "labels": 191,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "tr": {
-     "labels": 71,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "id": {
-     "labels": 200,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 11
-    },
-    "ru": {
-     "labels": 204,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 206,
-     "of": 2690,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "minerals": {
-   "retrieved": "2026-12-22",
-   "items": 6336,
-   "lists": {
-    "en-minerals": {
-     "count": 5732,
-     "floor": 100,
-     "dropped": {
-      "a mark": 558,
-      "a digit": 43,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "ar-minerals": {
-     "count": 415,
-     "floor": 100,
-     "dropped": {
-      "no label": 5914,
-      "another script": 5,
-      "a mark": 2
-     },
-     "shipped": true
-    },
-    "nl-minerals": {
-     "count": 739,
-     "floor": 100,
-     "dropped": {
-      "no label": 5581,
-      "the English name": 1,
-      "a mark": 13,
-      "another script": 2
-     },
-     "shipped": true
-    },
-    "fr-minerals": {
-     "count": 1353,
-     "floor": 100,
-     "dropped": {
-      "a mark": 28,
-      "no label": 4954,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "de-minerals": {
-     "count": 5660,
-     "floor": 100,
-     "dropped": {
-      "a mark": 575,
-      "a digit": 42,
-      "no label": 59
-     },
-     "shipped": true
-    },
-    "id-minerals": {
-     "count": 132,
-     "floor": 100,
-     "dropped": {
-      "no label": 6199,
-      "another script": 2,
-      "a mark": 3
-     },
-     "shipped": true
-    },
-    "it-minerals": {
-     "count": 4824,
-     "floor": 100,
-     "dropped": {
-      "a mark": 433,
-      "a digit": 33,
-      "no label": 1041,
-      "another script": 4,
-      "the English name": 1
-     },
-     "shipped": true
-    },
-    "pl-minerals": {
-     "count": 1266,
-     "floor": 100,
-     "dropped": {
-      "no label": 5047,
-      "a mark": 23
-     },
-     "shipped": true
-    },
-    "pt-minerals": {
-     "count": 354,
-     "floor": 100,
-     "dropped": {
-      "no label": 5967,
-      "a mark": 13,
-      "another script": 2
-     },
-     "shipped": true
-    },
-    "ru-minerals": {
-     "count": 796,
-     "floor": 100,
-     "dropped": {
-      "no label": 5528,
-      "another script": 5,
-      "a mark": 6,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "es-minerals": {
-     "count": 1328,
-     "floor": 100,
-     "dropped": {
-      "another script": 1,
-      "no label": 4978,
-      "a mark": 27,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "tr-minerals": {
-     "count": 1639,
-     "floor": 100,
-     "dropped": {
-      "no label": 4638,
-      "a mark": 57,
-      "a digit": 2
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 5732,
-     "of": 5732,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 1323,
-     "of": 5732,
-     "sharedName": 3,
-     "sameAsEnglish": 16
-    },
-    "pt": {
-     "labels": 353,
-     "of": 5732,
-     "sharedName": 3,
-     "sameAsEnglish": 71
-    },
-    "fr": {
-     "labels": 1345,
-     "of": 5732,
-     "sharedName": 1,
-     "sameAsEnglish": 371
-    },
-    "de": {
-     "labels": 5660,
-     "of": 5732,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "it": {
-     "labels": 4807,
-     "of": 5732,
-     "sharedName": 0,
-     "sameAsEnglish": 1780
-    },
-    "nl": {
-     "labels": 732,
-     "of": 5732,
-     "sharedName": 2,
-     "sameAsEnglish": 124
-    },
-    "pl": {
-     "labels": 1252,
-     "of": 5732,
-     "sharedName": 1,
-     "sameAsEnglish": 8
-    },
-    "tr": {
-     "labels": 1630,
-     "of": 5732,
-     "sharedName": 1,
-     "sameAsEnglish": 2
-    },
-    "id": {
-     "labels": 131,
-     "of": 5732,
-     "sharedName": 3,
-     "sameAsEnglish": 1
-    },
-    "ru": {
-     "labels": 780,
-     "of": 5732,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 407,
-     "of": 5732,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "rocks": {
-   "retrieved": "2026-12-22",
-   "items": 1426,
-   "lists": {
-    "en-rocks": {
-     "count": 1335,
-     "floor": 100,
-     "dropped": {
-      "held": 77,
-      "a duplicate": 8,
-      "a mark": 2,
-      "too long": 2,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    },
-    "ar-rocks": {
-     "count": 211,
-     "floor": 100,
-     "dropped": {
-      "held": 17,
-      "no label": 1170,
-      "another script": 20,
-      "a mark": 8
-     },
-     "shipped": true
-    },
-    "nl-rocks": {
-     "count": 371,
-     "floor": 100,
-     "dropped": {
-      "held": 38,
-      "the English name": 11,
-      "no label": 1000,
-      "a duplicate": 1,
-      "a mark": 4,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "fr-rocks": {
-     "count": 485,
-     "floor": 100,
-     "dropped": {
-      "held": 40,
-      "the English name": 9,
-      "no label": 879,
-      "a duplicate": 2,
-      "a mark": 4,
-      "too long": 4,
-      "an acronym alone": 2,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "de-rocks": {
-     "count": 626,
-     "floor": 100,
-     "dropped": {
-      "held": 39,
-      "a mark": 6,
-      "a duplicate": 5,
-      "no label": 729,
-      "the English name": 19,
-      "too long": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "id-rocks": {
-     "count": 154,
-     "floor": 100,
-     "dropped": {
-      "held": 8,
-      "no label": 1257,
-      "the English name": 4,
-      "a mark": 1,
-      "too long": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "it-rocks": {
-     "count": 320,
-     "floor": 100,
-     "dropped": {
-      "held": 22,
-      "a duplicate": 7,
-      "no label": 1063,
-      "the English name": 11,
-      "a mark": 1,
-      "too long": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "pl-rocks": {
-     "count": 378,
-     "floor": 100,
-     "dropped": {
-      "held": 28,
-      "the English name": 5,
-      "no label": 1008,
-      "a duplicate": 3,
-      "a mark": 2,
-      "a digit": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "pt-rocks": {
-     "count": 253,
-     "floor": 100,
-     "dropped": {
-      "held": 10,
-      "no label": 1152,
-      "too long": 1,
-      "the English name": 6,
-      "a duplicate": 2,
-      "a mark": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "ru-rocks": {
-     "count": 330,
-     "floor": 100,
-     "dropped": {
-      "held": 23,
-      "no label": 1045,
-      "a mark": 7,
-      "another script": 17,
-      "a duplicate": 3,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "es-rocks": {
-     "count": 345,
-     "floor": 100,
-     "dropped": {
-      "held": 29,
-      "an acronym alone": 1,
-      "no label": 1040,
-      "a duplicate": 1,
-      "the English name": 6,
-      "a mark": 1,
-      "too long": 2,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "tr-rocks": {
-     "count": 143,
-     "floor": 100,
-     "dropped": {
-      "held": 7,
-      "the English name": 5,
-      "no label": 1266,
-      "a mark": 1,
-      "a duplicate": 3,
-      "another script": 1
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 1335,
-     "of": 1335,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 345,
-     "of": 1335,
-     "sharedName": 8,
-     "sameAsEnglish": 15
-    },
-    "pt": {
-     "labels": 255,
-     "of": 1335,
-     "sharedName": 10,
-     "sameAsEnglish": 11
-    },
-    "fr": {
-     "labels": 484,
-     "of": 1335,
-     "sharedName": 7,
-     "sameAsEnglish": 95
-    },
-    "de": {
-     "labels": 628,
-     "of": 1335,
-     "sharedName": 10,
-     "sameAsEnglish": 23
-    },
-    "it": {
-     "labels": 323,
-     "of": 1335,
-     "sharedName": 8,
-     "sameAsEnglish": 43
-    },
-    "nl": {
-     "labels": 370,
-     "of": 1335,
-     "sharedName": 9,
-     "sameAsEnglish": 33
-    },
-    "pl": {
-     "labels": 381,
-     "of": 1335,
-     "sharedName": 9,
-     "sameAsEnglish": 1
-    },
-    "tr": {
-     "labels": 146,
-     "of": 1335,
-     "sharedName": 8,
-     "sameAsEnglish": 6
-    },
-    "id": {
-     "labels": 154,
-     "of": 1335,
-     "sharedName": 11,
-     "sameAsEnglish": 3
-    },
-    "ru": {
-     "labels": 330,
-     "of": 1335,
-     "sharedName": 1,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 211,
-     "of": 1335,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "landforms": {
-   "retrieved": "2026-12-22",
-   "items": 989,
-   "lists": {
-    "en-landforms": {
-     "count": 837,
-     "floor": 100,
-     "dropped": {
-      "held": 133,
-      "a duplicate": 10,
-      "too long": 5,
-      "a mark": 4
-     },
-     "shipped": true
-    },
-    "ar-landforms": {
-     "count": 350,
-     "floor": 100,
-     "dropped": {
-      "held": 49,
-      "a mark": 8,
-      "no label": 546,
-      "another script": 23,
-      "a duplicate": 9,
-      "too long": 4
-     },
-     "shipped": true
-    },
-    "nl-landforms": {
-     "count": 505,
-     "floor": 100,
-     "dropped": {
-      "held": 72,
-      "a duplicate": 9,
-      "no label": 377,
-      "the English name": 23,
-      "too long": 1,
-      "a mark": 2
-     },
-     "shipped": true
-    },
-    "fr-landforms": {
-     "count": 619,
-     "floor": 100,
-     "dropped": {
-      "held": 78,
-      "too long": 13,
-      "a mark": 4,
-      "the English name": 11,
-      "no label": 256,
-      "a duplicate": 8
-     },
-     "shipped": true
-    },
-    "de-landforms": {
-     "count": 596,
-     "floor": 100,
-     "dropped": {
-      "held": 89,
-      "no label": 264,
-      "a mark": 12,
-      "a duplicate": 8,
-      "the English name": 15,
-      "too long": 5
-     },
-     "shipped": true
-    },
-    "id-landforms": {
-     "count": 279,
-     "floor": 100,
-     "dropped": {
-      "held": 38,
-      "no label": 656,
-      "a mark": 8,
-      "the English name": 7,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "it-landforms": {
-     "count": 413,
-     "floor": 100,
-     "dropped": {
-      "held": 57,
-      "no label": 495,
-      "a duplicate": 9,
-      "too long": 4,
-      "the English name": 9,
-      "a mark": 2
-     },
-     "shipped": true
-    },
-    "pl-landforms": {
-     "count": 395,
-     "floor": 100,
-     "dropped": {
-      "held": 53,
-      "no label": 520,
-      "a mark": 11,
-      "a duplicate": 6,
-      "the English name": 4
-     },
-     "shipped": true
-    },
-    "pt-landforms": {
-     "count": 330,
-     "floor": 100,
-     "dropped": {
-      "held": 40,
-      "too long": 6,
-      "no label": 598,
-      "a mark": 8,
-      "a duplicate": 3,
-      "the English name": 4
-     },
-     "shipped": true
-    },
-    "ru-landforms": {
-     "count": 450,
-     "floor": 100,
-     "dropped": {
-      "held": 69,
-      "too long": 6,
-      "a duplicate": 25,
-      "no label": 419,
-      "another script": 7,
-      "a mark": 13
-     },
-     "shipped": true
-    },
-    "es-landforms": {
-     "count": 517,
-     "floor": 100,
-     "dropped": {
-      "held": 65,
-      "too long": 9,
-      "a duplicate": 4,
-      "no label": 383,
-      "a mark": 8,
-      "the English name": 3
-     },
-     "shipped": true
-    },
-    "tr-landforms": {
-     "count": 385,
-     "floor": 100,
-     "dropped": {
-      "held": 57,
-      "a duplicate": 14,
-      "no label": 515,
-      "a mark": 15,
-      "the English name": 3
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 837,
-     "of": 837,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 518,
-     "of": 837,
-     "sharedName": 8,
-     "sameAsEnglish": 65
-    },
-    "pt": {
-     "labels": 331,
-     "of": 837,
-     "sharedName": 14,
-     "sameAsEnglish": 36
-    },
-    "fr": {
-     "labels": 615,
-     "of": 837,
-     "sharedName": 1,
-     "sameAsEnglish": 130
-    },
-    "de": {
-     "labels": 593,
-     "of": 837,
-     "sharedName": 11,
-     "sameAsEnglish": 26
-    },
-    "it": {
-     "labels": 420,
-     "of": 837,
-     "sharedName": 7,
-     "sameAsEnglish": 72
-    },
-    "nl": {
-     "labels": 510,
-     "of": 837,
-     "sharedName": 9,
-     "sameAsEnglish": 121
-    },
-    "pl": {
-     "labels": 400,
-     "of": 837,
-     "sharedName": 14,
-     "sameAsEnglish": 13
-    },
-    "tr": {
-     "labels": 394,
-     "of": 837,
-     "sharedName": 12,
-     "sameAsEnglish": 55
-    },
-    "id": {
-     "labels": 278,
-     "of": 837,
-     "sharedName": 18,
-     "sameAsEnglish": 11
-    },
-    "ru": {
-     "labels": 467,
-     "of": 837,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 357,
-     "of": 837,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "weather": {
-   "retrieved": "2026-12-22",
-   "items": 630,
-   "lists": {
-    "en-weather": {
-     "count": 576,
-     "floor": 100,
-     "dropped": {
-      "held": 42,
-      "a mark": 1,
-      "too long": 4,
-      "a duplicate": 5,
-      "a digit": 2
-     },
-     "shipped": true
-    },
-    "ar-weather": {
-     "count": 196,
-     "floor": 100,
-     "dropped": {
-      "held": 9,
-      "a duplicate": 4,
-      "no label": 408,
-      "a mark": 4,
-      "another script": 6,
-      "too long": 3
-     },
-     "shipped": true
-    },
-    "nl-weather": {
-     "count": 231,
-     "floor": 100,
-     "dropped": {
-      "the English name": 42,
-      "held": 12,
-      "a duplicate": 4,
-      "no label": 339,
-      "too long": 1,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "fr-weather": {
-     "count": 335,
-     "floor": 100,
-     "dropped": {
-      "the English name": 37,
-      "held": 14,
-      "a mark": 2,
-      "no label": 232,
-      "too long": 10
-     },
-     "shipped": true
-    },
-    "de-weather": {
-     "count": 314,
-     "floor": 100,
-     "dropped": {
-      "the English name": 40,
-      "held": 20,
-      "an acronym alone": 1,
-      "no label": 245,
-      "a duplicate": 4,
-      "too long": 3,
-      "a digit": 1,
-      "a mark": 2
-     },
-     "shipped": true
-    },
-    "id-weather": {
-     "count": 123,
-     "floor": 100,
-     "dropped": {
-      "a mark": 5,
-      "held": 4,
-      "no label": 484,
-      "the English name": 9,
-      "a duplicate": 1,
-      "too long": 4
-     },
-     "shipped": true
-    },
-    "it-weather": {
-     "count": 240,
-     "floor": 100,
-     "dropped": {
-      "the English name": 39,
-      "held": 12,
-      "no label": 336,
-      "too long": 2,
-      "a digit": 1
-     },
-     "shipped": true
-    },
-    "pl-weather": {
-     "count": 225,
-     "floor": 100,
-     "dropped": {
-      "the English name": 22,
-      "held": 9,
-      "a mark": 2,
-      "no label": 370,
-      "a duplicate": 2
-     },
-     "shipped": true
-    },
-    "pt-weather": {
-     "count": 194,
-     "floor": 100,
-     "dropped": {
-      "the English name": 22,
-      "held": 4,
-      "no label": 398,
-      "a duplicate": 2,
-      "too long": 9,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "ru-weather": {
-     "count": 232,
-     "floor": 100,
-     "dropped": {
-      "held": 19,
-      "no label": 367,
-      "another script": 5,
-      "a mark": 1,
-      "a duplicate": 4,
-      "too long": 2
-     },
-     "shipped": true
-    },
-    "es-weather": {
-     "count": 254,
-     "floor": 100,
-     "dropped": {
-      "the English name": 16,
-      "held": 8,
-      "no label": 334,
-      "too long": 11,
-      "a mark": 4,
-      "a duplicate": 3
-     },
-     "shipped": true
-    },
-    "tr-weather": {
-     "count": 183,
-     "floor": 100,
-     "dropped": {
-      "the English name": 5,
-      "held": 6,
-      "no label": 432,
-      "a mark": 1,
-      "a duplicate": 3
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 576,
-     "of": 576,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 255,
-     "of": 576,
-     "sharedName": 0,
-     "sameAsEnglish": 28
-    },
-    "pt": {
-     "labels": 194,
-     "of": 576,
-     "sharedName": 1,
-     "sameAsEnglish": 30
-    },
-    "fr": {
-     "labels": 330,
-     "of": 576,
-     "sharedName": 0,
-     "sameAsEnglish": 78
-    },
-    "de": {
-     "labels": 313,
-     "of": 576,
-     "sharedName": 0,
-     "sameAsEnglish": 41
-    },
-    "it": {
-     "labels": 238,
-     "of": 576,
-     "sharedName": 1,
-     "sameAsEnglish": 42
-    },
-    "nl": {
-     "labels": 232,
-     "of": 576,
-     "sharedName": 1,
-     "sameAsEnglish": 64
-    },
-    "pl": {
-     "labels": 223,
-     "of": 576,
-     "sharedName": 3,
-     "sameAsEnglish": 26
-    },
-    "tr": {
-     "labels": 185,
-     "of": 576,
-     "sharedName": 2,
-     "sameAsEnglish": 11
-    },
-    "id": {
-     "labels": 124,
-     "of": 576,
-     "sharedName": 2,
-     "sameAsEnglish": 8
-    },
-    "ru": {
-     "labels": 233,
-     "of": 576,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 199,
-     "of": 576,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "geologic-time": {
-   "retrieved": "2026-12-22",
-   "items": 216,
-   "lists": {
-    "en-geologic-time": {
-     "count": 211,
-     "floor": 100,
-     "dropped": {
-      "a digit": 5
-     },
-     "shipped": true
-    },
-    "ar-geologic-time": {
-     "count": 181,
-     "floor": 100,
-     "dropped": {
-      "a digit": 6,
-      "no label": 28,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "nl-geologic-time": {
-     "count": 182,
-     "floor": 100,
-     "dropped": {
-      "a digit": 4,
-      "no label": 30
-     },
-     "shipped": true
-    },
-    "fr-geologic-time": {
-     "count": 189,
-     "floor": 100,
-     "dropped": {
-      "a mark": 1,
-      "a digit": 5,
-      "no label": 21
-     },
-     "shipped": true
-    },
-    "de-geologic-time": {
-     "count": 194,
-     "floor": 100,
-     "dropped": {
-      "no label": 17,
-      "a digit": 5
-     },
-     "shipped": true
-    },
-    "id-geologic-time": {
-     "count": 162,
-     "floor": 100,
-     "dropped": {
-      "a mark": 6,
-      "no label": 43,
-      "a digit": 5
-     },
-     "shipped": true
-    },
-    "it-geologic-time": {
-     "count": 168,
-     "floor": 100,
-     "dropped": {
-      "no label": 45,
-      "a mark": 2,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "pl-geologic-time": {
-     "count": 178,
-     "floor": 100,
-     "dropped": {
-      "no label": 32,
-      "a digit": 5,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "pt-geologic-time": {
-     "count": 167,
-     "floor": 100,
-     "dropped": {
-      "a mark": 3,
-      "no label": 44,
-      "a digit": 1,
-      "a duplicate": 1
-     },
-     "shipped": true
-    },
-    "ru-geologic-time": {
-     "count": 189,
-     "floor": 100,
-     "dropped": {
-      "no label": 22,
-      "a digit": 5
-     },
-     "shipped": true
-    },
-    "es-geologic-time": {
-     "count": 181,
-     "floor": 100,
-     "dropped": {
-      "a digit": 5,
-      "no label": 29,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "tr-geologic-time": {
-     "count": 83,
-     "floor": 100,
-     "dropped": {
-      "no label": 132,
-      "a digit": 1
-     },
-     "shipped": false
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 211,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 181,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 6
-    },
-    "pt": {
-     "labels": 168,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 4
-    },
-    "fr": {
-     "labels": 189,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 6
-    },
-    "de": {
-     "labels": 194,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 7
-    },
-    "it": {
-     "labels": 169,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 13
-    },
-    "nl": {
-     "labels": 182,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 5
-    },
-    "pl": {
-     "labels": 177,
-     "of": 211,
-     "sharedName": 2,
-     "sameAsEnglish": 1
-    },
-    "tr": {
-     "labels": 83,
-     "of": 211,
-     "sharedName": 1,
-     "sameAsEnglish": 4
-    },
-    "id": {
-     "labels": 162,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 7
-    },
-    "ru": {
-     "labels": 189,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 181,
-     "of": 211,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    }
-   }
-  },
-  "branches-of-science": {
-   "retrieved": "2026-12-22",
-   "items": 460,
-   "lists": {
-    "en-branches-of-science": {
-     "count": 415,
-     "floor": 100,
-     "dropped": {
-      "too long": 6,
-      "held": 34,
-      "a digit": 1,
-      "an acronym alone": 1,
-      "a mark": 3
-     },
-     "shipped": true
-    },
-    "ar-branches-of-science": {
-     "count": 215,
-     "floor": 100,
-     "dropped": {
-      "too long": 1,
-      "held": 11,
-      "a duplicate": 1,
-      "no label": 227,
-      "another script": 4,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "nl-branches-of-science": {
-     "count": 204,
-     "floor": 100,
-     "dropped": {
-      "too long": 1,
-      "the English name": 2,
-      "an acronym alone": 1,
-      "held": 13,
-      "no label": 238,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "fr-branches-of-science": {
-     "count": 254,
-     "floor": 100,
-     "dropped": {
-      "too long": 6,
-      "held": 15,
-      "no label": 178,
-      "the English name": 5,
-      "a mark": 2
-     },
-     "shipped": true
-    },
-    "de-branches-of-science": {
-     "count": 247,
-     "floor": 100,
-     "dropped": {
-      "the English name": 6,
-      "held": 15,
-      "no label": 190,
-      "a digit": 2
-     },
-     "shipped": true
-    },
-    "id-branches-of-science": {
-     "count": 131,
-     "floor": 100,
-     "dropped": {
-      "an acronym alone": 1,
-      "held": 6,
-      "no label": 317,
-      "a digit": 1,
-      "the English name": 4
-     },
-     "shipped": true
-    },
-    "it-branches-of-science": {
-     "count": 185,
-     "floor": 100,
-     "dropped": {
-      "an acronym alone": 1,
-      "held": 7,
-      "no label": 258,
-      "the English name": 6,
-      "a digit": 1,
-      "a mark": 1,
-      "another script": 1
-     },
-     "shipped": true
-    },
-    "pl-branches-of-science": {
-     "count": 174,
-     "floor": 100,
-     "dropped": {
-      "the English name": 4,
-      "an acronym alone": 1,
-      "held": 7,
-      "a duplicate": 1,
-      "no label": 271,
-      "a mark": 1,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "pt-branches-of-science": {
-     "count": 171,
-     "floor": 100,
-     "dropped": {
-      "an acronym alone": 1,
-      "held": 10,
-      "no label": 271,
-      "too long": 1,
-      "a mark": 1,
-      "the English name": 5
-     },
-     "shipped": true
-    },
-    "ru-branches-of-science": {
-     "count": 317,
-     "floor": 100,
-     "dropped": {
-      "an acronym alone": 1,
-      "held": 17,
-      "a duplicate": 1,
-      "another script": 3,
-      "no label": 118,
-      "a mark": 2,
-      "too long": 1
-     },
-     "shipped": true
-    },
-    "es-branches-of-science": {
-     "count": 236,
-     "floor": 100,
-     "dropped": {
-      "too long": 7,
-      "an acronym alone": 1,
-      "held": 14,
-      "the English name": 3,
-      "no label": 198,
-      "a mark": 1
-     },
-     "shipped": true
-    },
-    "tr-branches-of-science": {
-     "count": 163,
-     "floor": 100,
-     "dropped": {
-      "too long": 1,
-      "held": 7,
-      "no label": 283,
-      "a digit": 1,
-      "the English name": 4,
-      "an acronym alone": 1
-     },
-     "shipped": true
-    }
-   },
-   "coverage": {
-    "en": {
-     "labels": 415,
-     "of": 415,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "es": {
-     "labels": 234,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 0
-    },
-    "pt": {
-     "labels": 170,
-     "of": 415,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "fr": {
-     "labels": 253,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 2
-    },
-    "de": {
-     "labels": 246,
-     "of": 415,
-     "sharedName": 0,
-     "sameAsEnglish": 1
-    },
-    "it": {
-     "labels": 183,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 0
-    },
-    "nl": {
-     "labels": 203,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 1
-    },
-    "pl": {
-     "labels": 173,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 0
-    },
-    "tr": {
-     "labels": 163,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 0
-    },
-    "id": {
-     "labels": 131,
-     "of": 415,
-     "sharedName": 1,
-     "sameAsEnglish": 0
-    },
-    "ru": {
-     "labels": 315,
-     "of": 415,
-     "sharedName": 0,
-     "sameAsEnglish": 0
-    },
-    "ar": {
-     "labels": 215,
-     "of": 415,
      "sharedName": 0,
      "sameAsEnglish": 0
     }

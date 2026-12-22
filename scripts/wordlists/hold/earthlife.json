@@ -1264,6 +1264,36 @@
    "id": "Q671776",
    "label": "muteness",
    "why": "not a disease"
+  },
+  {
+   "id": "Q25091637",
+   "label": "Prostatorrhea",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q16636845",
+   "label": "infantile uterus",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q4669696",
+   "label": "absence of gluteal muscle",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q3048964",
+   "label": "antabuse effect",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q10302339",
+   "label": "health effects of pesticides",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q5532952",
+   "label": "genetics of obesity",
+   "why": "not a disease"
   }
  ],
  "medicines": [
@@ -2893,6 +2923,51 @@
    "id": "Q2671652",
    "label": "medical test",
    "why": "not a procedure"
+  },
+  {
+   "id": "Q646522",
+   "label": "prostate massage",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q25489458",
+   "label": "perineal massage",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q2621784",
+   "label": "menstrual extraction",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q3291045",
+   "label": "metoidioplasty",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q7835358",
+   "label": "transscrotal ultrasound",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q2121103",
+   "label": "fecal bacteriotherapy",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q7168582",
+   "label": "perineoplasty",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q126114420",
+   "label": "pubiotomy",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q6742920",
+   "label": "male chest reconstruction",
+   "why": "unfit for a classroom screen"
   }
  ],
  "medical-instruments": [
@@ -4411,6 +4486,291 @@
   {
    "id": "Q1737873",
    "label": "Ott test",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q1938763",
+   "label": "fecal vomiting",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q56245607",
+   "label": "raspberry jelly stool",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q1214063",
+   "label": "blood in stool",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q7303131",
+   "label": "rectal discharge",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q403648",
+   "label": "rectal tenesmus",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q2319686",
+   "label": "vesical tenesmus",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q3740640",
+   "label": "fecaluria",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q6857966",
+   "label": "milk-rejection sign",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q4088082",
+   "label": "blennorrhea",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q7261489",
+   "label": "purple urine bag syndrome",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q3232712",
+   "label": "impairment of continence",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q21120235",
+   "label": "urine discoloration",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q4143478",
+   "label": "hunched back",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q2348540",
+   "label": "buffalo neck",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q29642692",
+   "label": "narrow face",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q29019704",
+   "label": "abnormal facial shape",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q5138061",
+   "label": "coarse facial features",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q1140549",
+   "label": "abdominal obesity",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q7545938",
+   "label": "smoker's face",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q9162872",
+   "label": "schizophrenic autism",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q72423832",
+   "label": "autistic meltdown",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q120175339",
+   "label": "autistic shutdown",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q67135649",
+   "label": "autistic special interest",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q15780353",
+   "label": "stimming",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q2181165",
+   "label": "specific interests",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q2559613",
+   "label": "inappropriate social behavior",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q1778765",
+   "label": "social isolation",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q5428578",
+   "label": "facies",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q6869195",
+   "label": "minor physical anomaly",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q46999885",
+   "label": "clumsiness",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q3539327",
+   "label": "webbed neck",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q3360135",
+   "label": "pachyderma",
+   "why": "could hurt a reader"
+  },
+  {
+   "id": "Q110903596",
+   "label": "Mercedes Benz sign",
+   "why": "a business's name, or a character's"
+  },
+  {
+   "id": "Q124967729",
+   "label": "Honda sign",
+   "why": "a business's name, or a character's"
+  },
+  {
+   "id": "Q60790715",
+   "label": "Mickey Mouse sign",
+   "why": "a business's name, or a character's"
+  },
+  {
+   "id": "Q25409716",
+   "label": "Popeye sign",
+   "why": "a business's name, or a character's"
+  },
+  {
+   "id": "Q890049",
+   "label": "Body Condition Score",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q3513439",
+   "label": "clinical picture",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q11584701",
+   "label": "quick temper",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q10301920",
+   "label": "indecision",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q16515109",
+   "label": "discontent",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q69943710",
+   "label": "dependency",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q2290559",
+   "label": "not thirsty",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q4178170",
+   "label": "feeling hot",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q7368701",
+   "label": "rosette",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q7579180",
+   "label": "spooning",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q7918366",
+   "label": "vegetation",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q7564092",
+   "label": "souffle",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q4924780",
+   "label": "blanch",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q120329833",
+   "label": "multiplicity",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q25339534",
+   "label": "denudation",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q56036868",
+   "label": "pick symptom",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q135488659",
+   "label": "symptoms of monkeypox",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q4419854",
+   "label": "psychological pillow",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q1067560",
+   "label": "vital signs",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q7104929",
+   "label": "orthostatic vital signs",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q4419855",
+   "label": "collar of stokes",
    "why": "not a sign or a symptom"
   }
  ],
@@ -5961,6 +6321,11 @@
    "id": "Q512572",
    "label": "Pterion peor",
    "why": "misspelled, or not a part of the body"
+  },
+  {
+   "id": "Q2044369",
+   "label": "intergluteal cleft",
+   "why": "unfit for a classroom screen"
   }
  ],
  "muscles": [

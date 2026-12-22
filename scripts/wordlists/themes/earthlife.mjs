@@ -89,9 +89,9 @@ export default [
     facts: { has: { en: "neuron" }, not: "femur" },
   },
   {
-    slug: "enzymes", family: "science", name: "Enzymes", short: "Enzymes", about: "enzymes",
+    slug: "enzymes", family: "medicine", name: "Enzymes", short: "Enzymes", about: "enzymes",
     select: known("?i wdt:P591 ?ec ."),
-    max: 5000, terms: true, noNumerals: true,
+    max: 5000, terms: true, noNumerals: true, drop: /sperm|semen/i,
     lower: /^(?:Taq|Pfu)$/,
     facts: { has: { en: "pepsin" }, not: "neuron" },
   },

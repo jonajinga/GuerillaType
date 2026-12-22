@@ -70,6 +70,18 @@ if (root) {
     },
   });
 
+  /* An address that names a group or a family (/wordlists/#group-medicine-and-the-body)
+     opens its fold and goes to it. */
+  const toPart = () => {
+    const at = /^#group-[a-z-]+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    const fold = at && at.closest("details");
+    if (!fold) return;
+    fold.open = true;
+    at.scrollIntoView({ block: "start" });
+  };
+  toPart();
+  addEventListener("hashchange", toPart);
+
   /* Random list: one of the rows shown, on its page. */
   document.getElementById("wordlists-random").addEventListener("click", () => {
     if (!shown.length) return;

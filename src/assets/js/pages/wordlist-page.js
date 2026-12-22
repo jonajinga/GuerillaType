@@ -17,7 +17,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString("en-US");
 
 export function mountWordlistPage({ id }) {
-  const input = $("wordlist-filter"), list = $("wordlist-words"), count = $("wordlist-count");
+  const input = $("wordlist-filter"), list = $("wordlist-words"), count = $("wordlist-count"), none = $("wordlist-none");
   let now = id;
 
   /* The search over the words. */
@@ -31,6 +31,8 @@ export function mountWordlistPage({ id }) {
       li.hidden = !match;
       if (match) shown++;
     });
+    /* A word that is not here is the time to say so. */
+    if (none) none.hidden = !q || shown > 0;
     count.textContent = q ? `${fmt(shown)} of ${fmt(list.children.length)} match` : "";
   };
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(filter, 60); });
@@ -97,8 +99,7 @@ export function mountWordlistPage({ id }) {
     $("wordlist-size").textContent = fmt(words.length);
     $("wordlist-summary").textContent = v.summary;
     $("wordlist-practice").href = `/practice/?mode=words&words=25&lang=${encodeURIComponent(id)}`;
-    const report = $("wordlist-report");
-    if (report) report.href = `/contact/?about=problem&page=${encodeURIComponent(address)}`;
+    for (const a of document.querySelectorAll("a[data-report]")) a.href = `/contact/?about=problem&page=${encodeURIComponent(address)}`;
     try { history.replaceState(history.state, "", address + location.hash); } catch {}
     paintFav();
     return true;
