@@ -1,7 +1,7 @@
 ---
-release: tba-long-facts-history
+release: 670
 date: 2026-12-22
-order: 9007
+order: 702
 title: "Long facts about history"
 labels: [library, compete]
 ---

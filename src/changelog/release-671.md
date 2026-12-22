@@ -1,7 +1,7 @@
 ---
-release: tba-space-facts
+release: 671
 date: 2026-12-22
-order: 9008
+order: 703
 title: "Five facts about space, corrected"
 labels: [library]
 ---

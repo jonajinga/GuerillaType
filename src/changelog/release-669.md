@@ -1,7 +1,7 @@
 ---
-release: tba-long-facts-animals
+release: 669
 date: 2026-12-22
-order: 9006
+order: 701
 title: "Long facts about animals"
 labels: [library, compete]
 ---
