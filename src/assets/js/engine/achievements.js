@@ -265,7 +265,7 @@ const runIn = (from, to) => (s) => { const h = hourOfRun(s); return h >= 0 && (f
 export const GAME_KEYS = {
   catch: ["catch-classic", "catch-sprint", "catch-defuse"],
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
-  boss: ["boss-normal", "boss-hard"],
+  boss: ["boss-battle", "boss-calm"],
   storm: ["storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint", "stars-survival"],
   golf: ["golf-short", "golf-long"],
@@ -273,6 +273,12 @@ export const GAME_KEYS = {
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
 };
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
+/* Modes a game had before it was rebuilt. Their bests stay in a profile,
+   and their rounds and wins count toward the same achievements; no
+   achievement asks for one. */
+export const EARLIER_GAME_KEYS = { boss: ["boss-normal", "boss-hard"] };
+const keysOfGame = (id) => [...GAME_KEYS[id], ...(EARLIER_GAME_KEYS[id] || [])];
+const EVERY_GAME_KEY = [...ALL_GAME_KEYS, ...Object.values(EARLIER_GAME_KEYS).flat()];
 /* The modes of the games that were retired (Word Stack and Word Snake,
    release 127). Their bests stay in a profile as they were saved; their
    achievements stay in the catalog, marked `retired` (below). */
@@ -1437,11 +1443,11 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => runList(p).filter(duelRun).length >= 100, requires: duelRun },
 
   // Games
-  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 10, requires: fromGame },
-  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 50, requires: fromGame },
-  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 250, requires: fromGame },
+  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, EVERY_GAME_KEY, "rounds") >= 10, requires: fromGame },
+  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, EVERY_GAME_KEY, "rounds") >= 50, requires: fromGame },
+  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, EVERY_GAME_KEY, "rounds") >= 250, requires: fromGame },
   { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
-    test: (p) => Object.values(GAME_KEYS).every((keys) => gameSum(p, keys, "rounds") > 0), requires: fromGame },
+    test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, keysOfGame(id), "rounds") > 0), requires: fromGame },
   { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_GAME_KEYS.length} modes of the games.`, group: "Games",
     test: (p) => playedAll(p, ALL_GAME_KEYS), requires: fromGame },
   { id: "games-days-7", name: "A week of games", desc: "Play the games on 7 different days.", group: "Games", test: (p) => gameDays(p) >= 7, requires: fromGame },
@@ -1465,12 +1471,12 @@ export const ALL_ACHIEVEMENTS = [
   { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 50, requires: fromGame },
   { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "rounds") >= 25, requires: fromGame },
 
-  { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestCount") >= 1, requires: fromGame },
-  { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestCount") >= 3, requires: fromGame },
-  { id: "boss-wins-5", name: "Five gauntlets", desc: "Defeat all five bosses in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, GAME_KEYS.boss, "wins") >= 5, requires: fromGame },
+  { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 1, requires: fromGame },
+  { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 3, requires: fromGame },
+  { id: "boss-wins-5", name: "Five gauntlets", desc: "Defeat all five bosses in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, keysOfGame("boss"), "wins") >= 5, requires: fromGame },
   { id: "boss-hard-5", name: "Five hard gauntlets", desc: "Defeat all five bosses on Hard in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, ["boss-hard"], "wins") >= 5, requires: fromGame },
-  { id: "boss-combo-30", name: "Combo of 30", desc: "Reach a combo of 30 in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestStreak") >= 30, requires: fromGame },
-  { id: "boss-rounds-25", name: "Twenty-five battles", desc: "Finish 25 rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, GAME_KEYS.boss, "rounds") >= 25, requires: fromGame },
+  { id: "boss-combo-30", name: "Combo of 30", desc: "Reach a combo of 30 in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestStreak") >= 30, requires: fromGame },
+  { id: "boss-rounds-25", name: "Twenty-five battles", desc: "Finish 25 rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, keysOfGame("boss"), "rounds") >= 25, requires: fromGame },
 
   { id: "storm-15", name: "First squall", desc: "Clear 15 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 15, requires: fromGame },
   { id: "storm-60", name: "Storm rider", desc: "Clear 60 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 60, requires: fromGame },

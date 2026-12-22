@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release (to be numbered): Boss Battle rebuilt (2026-12-22)
+
+- plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
+- Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
+- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 15 to 33 percent of rounds, at the pace 62 to 88, at 1.15 of it 85 to 96. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
+- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the two before it take no more rounds. The service reads the same list, so it deploys with the site.
+- New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

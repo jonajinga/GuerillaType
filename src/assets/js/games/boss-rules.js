@@ -56,7 +56,7 @@ export const BOSSES = [
   { id: "typo", name: "The Typo", health: 110, rest: 7000, len: [3, 5], rule: "Every wrong key heals it." },
   { id: "slow", name: "The Slow Key", health: 125, rest: 7000, len: [5, 7], rule: "Do not pause. It strikes when the ring runs out.", calm: "It waits for you. Its words are longer." },
   { id: "shift", name: "The Stuck Shift", health: 120, rest: 6000, len: [4, 7], rule: "Its words have capitals. Type them as shown." },
-  { id: "back", name: "The Backspace", health: 125, rest: 6000, len: [5, 8], rule: "Its jaw eats your last two letters. Finish each word in one go.", calm: "A wrong key loses your last two letters." },
+  { id: "back", name: "The Backspace", health: 125, rest: 6000, len: [5, 8], rule: "Be quick, or its jaw eats two letters.", calm: "A wrong key loses your last two letters." },
   { id: "dead", name: "The Deadline", health: 0, rest: 5300, len: [2, 10], rule: "Finish the sentences before the bar fills.", calm: "Type the sentences to the end." },
 ];
 export const DEADLINE_KEYS_MS = 30000; // the sentences, typed at the pace
@@ -227,6 +227,8 @@ export function makeBattle({ pace, rand, word, guard, sentences, same = (a, b) =
     if (is("dead")) { s.place++; if (s.place >= s.lines[s.line].length) { s.place = 0; s.line++; } }
     if (spoiled) on("spoiled");
     const down = hurt(is("dead") && !lineWord(0) ? s.hp : points, counter);
+    /* With no clock, a stagger lasts for one word. */
+    if (calm) s.stagger = 0;
     if (!down) { deal(); if (calm && !s.wind && s.since >= CALM_WORDS) windUp(); }
   }
 

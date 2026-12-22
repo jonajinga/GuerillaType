@@ -65,8 +65,12 @@ export const GAME_BOARDS = Object.freeze({
   "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
-  "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
-  "boss-hard": { game: "boss", mode: "hard", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
+  /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a
+     board of its own and shares none with the modes before it. At the
+     highest pace, 130, a right key's hit is worth at most 60 and can
+     bring a counter's 650; a win adds the hearts and the time. One at a
+     time keeps a person's own best and has no board. */
+  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 260, bonus: 13300, max: 48000 },
   "storm": { game: "storm", mode: "mixed", check: "bounds", windows: WEEK, storm: true },
   "storm-prose": { game: "storm", mode: "prose", check: "bounds", windows: WEEK, storm: true },
   "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
