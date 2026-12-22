@@ -1893,6 +1893,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const who = await signedIn();
     if (who === null) { show("Live races are not available here", "Live races are not part of this version of the site.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
     if (!S.code) { show("This race is not open", "Its link is not one the site made.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
+    if (who && !(await import("../social/speaks-notice.js")).mayRun(panel, stage, { id: `${P}-title` })) { bar.hidden = true; places.hidden = true; if (hintEl) hintEl.textContent = ""; return null; }
     /* Signed in, Race now is the Race page's, with people in it. */
     if (solo && who) { location.replace("/race/"); return null; }
     if (solo && !S.solo) {

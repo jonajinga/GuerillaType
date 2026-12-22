@@ -34,6 +34,7 @@ import { KEY_ACTIVE, KEY_PROFILES, KEY_SHARE_UNNAMED } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { defaultPicture } from "../util/default-picture.js";
+import { speaksNot } from "../social/speaks.js";
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
@@ -47,6 +48,8 @@ export function signedInShareHandle() {
     if (!accounts()) return null;
     const s = readSessionCache();
     const user = s && s.user;
+    /* A run typed in a profile that does not speak for the account names nobody. */
+    if (speaksNot()) return null;
     return user && user.id && HANDLE_RE.test(String(user.handle || "")) ? user.handle : null;
   } catch {
     return null;

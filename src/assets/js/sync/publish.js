@@ -50,6 +50,7 @@ import { getMyPublic, putMyPublic, deleteMyPublic } from "../net/api.js";
 import { buildSummary } from "../engine/public-summary.js";
 import { withQuarters } from "../engine/quarters-public.js";
 import { readSession } from "../auth/session.js";
+import { speaks, speaksNot, SPEAKS_EVENT } from "../social/speaks.js";
 
 export function readPublic(accountId) {
   try {
@@ -98,6 +99,9 @@ export async function publishIfChanged(user, { force = false } = {}) {
   if (!s || !s.user || s.user.id !== user.id) return "off";
   const st = readPublic(user.id);
   if (!st || !st.on || !st.profileId) return "off";
+  /* The page's profile no longer speaks for the account: the page stays
+     as it was last published, and nothing new is sent. */
+  if (speaksNot(st.profileId)) return "off";
   const summary = await summaryToSend(st.profileId);
   if (!summary) return "missing";
   const json = JSON.stringify(summary);
@@ -180,6 +184,9 @@ async function startOnce(user, server) {
        nothing is published by default until it can. */
     if (!st || st.public || st.off || typeof st.off !== "boolean") { if (st) adoptServerState(user, st); return st; }
     const profileId = getActiveId();
+    /* Only a profile that speaks for the account starts its page; one not
+       settled yet is asked again when it is (SPEAKS_EVENT). */
+    if (speaks(profileId) !== "yes") return st;
     const summary = profileId ? await summaryToSend(profileId) : null;
     if (!summary) return st;
     const s = readSession();
@@ -206,11 +213,12 @@ function onSynced() {
   const who = current;
   timer = setTimeout(() => { timer = null; if (current === who) publishIfChanged(who); }, 1500);
 }
+function onSpeaks() { if (current) startPublisher(current); }
 export function startPublisher(user) {
   if (!user || !user.id) return;
   const first = !current;
   current = user;
-  if (first && typeof window !== "undefined") window.addEventListener("gt:synced", onSynced);
+  if (first && typeof window !== "undefined") { window.addEventListener("gt:synced", onSynced); window.addEventListener(SPEAKS_EVENT, onSpeaks); }
   // Catch up once now: a run recorded while no page was open to publish
   // it (or before this module was loaded) is noticed here. A person this
   // browser has no word on yet gets the page that starts on.
@@ -221,5 +229,5 @@ export function startPublisher(user) {
 export function stopPublisher() {
   current = null;
   if (timer) { clearTimeout(timer); timer = null; }
-  if (typeof window !== "undefined") window.removeEventListener("gt:synced", onSynced);
+  if (typeof window !== "undefined") { window.removeEventListener("gt:synced", onSynced); window.removeEventListener(SPEAKS_EVENT, onSpeaks); }
 }

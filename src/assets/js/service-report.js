@@ -16,7 +16,7 @@
    reports only the rest. */
 
 import { pointsOf, addTo, totalsOf, milestoneLine, milestonesOf, MILESTONE_COINS } from "./engine/service.js";
-import { updateActive } from "./profiles.js";
+import { updateActive, getActiveId } from "./profiles.js";
 import { serviceText } from "./util/service-line.js";
 import { todayIso, localHourKey } from "./util/format.js";
 
@@ -83,7 +83,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
      produce earns nothing and is not sent. */
   if (hasApi() && ms >= 1000 && b.why !== "timing") {
     const body = { ms, acc: Math.max(0, Math.min(100, Number(acc) || 0)), keys: Math.max(1, Math.round(Number(keys) || 0)), even: !!even, at: new Date().toISOString(), ...(run ? {} : { piece: true }) };
-    import("./net/service-api.js").then((m) => m.postService(body)).catch(() => {});
+    import("./net/service-api.js").then((m) => m.postService(body, profileId || getActiveId())).catch(() => {});
   }
   return { b, line: milestoneLine(before, after), text: counted ? serviceText(b, after) : null, coins: Math.max(0, milestonesOf(after) - milestonesOf(before)) * MILESTONE_COINS, week: counted ? after : null, all: counted ? all : null };
 }

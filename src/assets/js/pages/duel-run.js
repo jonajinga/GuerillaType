@@ -785,6 +785,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
     if (!who && !kind.anyone) { show(...kind.needAccount, `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
     signedOut = !who;
+    if (who && !(await import("../social/speaks-notice.js")).mayRun(panel, stage, { id: `${P}-title` })) return null;
     if (!kind.noId && !ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], backOf(null)); return null; }
     let d;
     try {

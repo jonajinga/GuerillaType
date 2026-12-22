@@ -31,6 +31,7 @@ import { ownFlag } from "./name-flags.js";
 import { ownWorn, showWornOn } from "./worn.js";
 import { flagCode } from "../og/flags.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { speaks, SPEAKS_EVENT } from "./speaks.js";
 
 let user = null;
 let timer = 0;
@@ -52,6 +53,8 @@ async function send() {
      have signed out, or signed somebody else in. */
   const s = readSessionCache();
   if (!s || !s.user || s.user.id !== user.id) return;
+  /* A profile that does not speak for the account leaves its picture as it is. */
+  if (speaks() !== "yes") return;
   const pic = myPicture();
   const was = lastSent();
   /* The country flag beside the codename (release flags; social/name-
@@ -107,6 +110,7 @@ export function startPictureSync(u) {
     window.addEventListener(PICTURE_EVENT, soon);
     window.addEventListener("gt:profiles-saved", soon);
     window.addEventListener("gt:synced", soon);
+    window.addEventListener(SPEAKS_EVENT, soon);
   }
   soon();
 }
@@ -117,4 +121,5 @@ export function stopPictureSync() {
   window.removeEventListener(PICTURE_EVENT, soon);
   window.removeEventListener("gt:profiles-saved", soon);
   window.removeEventListener("gt:synced", soon);
+  window.removeEventListener(SPEAKS_EVENT, soon);
 }

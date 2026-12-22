@@ -3,7 +3,8 @@
 
    Every call goes through apiFetch in net/api.js, the one place that
    knows the API origin and the credentials. Only pages and parts that
-   exist in builds with accounts import this, and only while somebody
+   exist in builds with accounts import { speaks } from "../social/speaks.js";
+import this, and only while somebody
    is signed in. Reads are `quiet`: a 401 from a page that was only
    looking must not sign anybody out.
 
@@ -16,8 +17,10 @@ const enc = encodeURIComponent;
 
 /* GET /inbox -> { notices, prefs, unseen } */
 export const getInbox = () => apiFetch("/inbox", { quiet: true });
-/* GET /inbox/count -> { unseen } */
-export const getNoticeCount = () => apiFetch("/inbox/count", { quiet: true });
+/* GET /inbox/count -> { unseen }. The question also says the account is
+   here now (workers/api/src/live/online.ts); with ?here=0, from a profile
+   that does not speak for it, it does not. */
+export const getNoticeCount = () => apiFetch(speaks() === "yes" ? "/inbox/count" : "/inbox/count?here=0", { quiet: true });
 /* POST /inbox/seen -> { ok } */
 export const markSeen = () => apiFetch("/inbox/seen", { method: "POST", quiet: true });
 /* DELETE /inbox/:id -> { ok } */

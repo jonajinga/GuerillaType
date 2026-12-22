@@ -20,6 +20,7 @@
    keep an account and a page view from ever being joined up is for the
    account code to emit no events at all. */
 
+import { speaks } from "../social/speaks.js";
 import { personCheck } from "../util/person-check.js";
 import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSync, loadPublisher } from "../account.js";
 import { getProfiles, getActiveId, getActive } from "../profiles.js";
@@ -431,6 +432,25 @@ mounted.add(card);
     if (input) input.focus();
     else if (syncStatus) syncStatus.focus();
   }
+  /* Which profiles speak for the account (social/speaks.js), with two or
+     more here. Rebuilt only when what it lists has changed, and focus
+     stays with the switch that was pressed. */
+  let speaksDrawn = "";
+  async function paintSpeaks() {
+    const box = $("#speaks"), ul = $("#speaks-profiles");
+    if (!box || !ul) return;
+    const m = await import("../social/speaks-notice.js");
+    const list = m.rows(), drawn = JSON.stringify(list);
+    if (drawn === speaksDrawn) return;
+    speaksDrawn = drawn;
+    const at = ul.contains(document.activeElement) && document.activeElement.closest("li").dataset.id;
+    ul.replaceChildren(...list.map((r) => m.switchRow(r)));
+    box.hidden = !list.length;
+    if (at) { const li = [...ul.children].find((x) => x.dataset.id === at); if (li) li.querySelector("input").focus(); }
+    if (list.length && location.hash === "#speaks" && !paintSpeaks.went) { paintSpeaks.went = true; box.scrollIntoView(); }
+  }
+  for (const ev of ["gt:profiles-saved", "gt:profile-deleted", "gt:profile-added", "gt:speaks", "gt:account"]) window.addEventListener(ev, () => paintSpeaks(), { signal });
+  paintSpeaks();
   window.addEventListener("gt:profiles-saved", () => paintProfiles(), { signal });
   window.addEventListener("gt:profile-deleted", () => paintProfiles(), { signal });
   window.addEventListener("gt:profile-added", () => paintProfiles(), { signal });
@@ -544,7 +564,7 @@ mounted.add(card);
     }
     const active = getActiveId();
     const shown = on ? pubServer.profileId : null;
-    pub.actions.hidden = !(on && shown !== active && profileName(active));
+    pub.actions.hidden = !(on && shown !== active && profileName(active) && speaks(active) !== "no");
     if (!pub.actions.hidden) pub.switchBtn.querySelector(".glist__label").textContent = `Show “${profileName(active)}” instead`;
     /* Before the service has answered, the parts stay as the line in
        you-page.njk left them, as the two rows above do. */

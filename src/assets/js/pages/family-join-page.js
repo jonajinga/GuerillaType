@@ -131,8 +131,11 @@ export function mountFamilyJoin() {
         const before = themeOf();
         const np = addProfile(name);
         /* A browser with no room keeps no new profile: the open one has the place. */
-        if (getProfiles().some((p) => p.id === np.id)) settleTheme(before);
-        else name = "";
+        if (getProfiles().some((p) => p.id === np.id)) {
+          settleTheme(before);
+          /* It is somebody else's: it does not speak for the account. */
+          if (uidNow()) (await import("../social/speaks-settle.js")).noteNew(np.id, false);
+        } else name = "";
       }
       keepPlace(r.key ? { family: r.family, member: r.member, key: r.key, name: r.name, me: r.me, goal: r.goal, work: r.work }
         : { family: r.family, account, name: r.name, me: r.me, goal: r.goal, work: r.work });

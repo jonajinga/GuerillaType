@@ -247,6 +247,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const who = await signedIn();
     if (who === null) { paintUnavailable(); return null; }
     if (!who) { paintSignedOut(); return null; }
+    if (!(await import("../social/speaks-notice.js")).mayRun(panel, stage, { id: "tt-ranked-title", plain: ordinaryUrl(spec) })) return null;
     if (spec.hour && !(await postingNow(userId))) { paintPostingOff(); return null; }
     for (let tries = 0; ; tries++) {
       if (tries) {
