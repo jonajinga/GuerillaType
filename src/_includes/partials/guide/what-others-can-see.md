@@ -19,6 +19,7 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 | Show my library | The books you typed in |
 {% if site.quarters.on %}| Show my room | Your room, with its trophy shelf and library shelf |
 {% endif %}| Show my keyboard | The build you type on, with its board and its parts |
+| Show what I wear | Your picture as you dressed it, and a list of what it wears. The same switch is in [your items](/guide/your-cache/) |
 | Show my service points | This week's and all time's service points |
 
 ### Verified, and recorded here

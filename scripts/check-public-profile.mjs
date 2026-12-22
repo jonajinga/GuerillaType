@@ -488,7 +488,7 @@ try {
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
   chk(/Your codename with your rank, the date your account was made, any badges, and your picture unless you chose No picture\./.test(st.text) && /Your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, and your current streak\./.test(st.text)
-    && st.text.includes("Your best speed and accuracy for timed and word-count tests, with any leaderboard runs the server replayed itself, how many runs you typed on each of the last 365 days, the books you typed in, your achievements with how many you have, and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
+    && st.text.includes("Your best speed and accuracy for timed and word-count tests, with any leaderboard runs the server replayed itself, how many runs you typed on each of the last 365 days, the books you typed in, your achievements with how many you have, and the ribbons you wear, your favorites, a list of what your picture wears, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
 
@@ -1392,6 +1392,30 @@ try {
     await p6.waitForSelector("#u-disc [data-gear]", { timeout: 15000 }).catch(() => {});
     const gear = await p6.evaluate(() => [...document.querySelectorAll("#u-disc [data-gear]")].map((g) => g.dataset.gear).sort().join());
     chk(gear === "face-round,head-cap", "a visitor sees the person's picture in what the service says it wears, and nothing else", gear);
+    /* The Wearing list: the same things by name, each opening the sheet to read, with the way to the Shop and Trades. */
+    const list = await p6.evaluate(() => [...document.querySelectorAll("#u-wearing:not([hidden]) li")].map((li) => [li.querySelector(".glist__label").textContent, li.querySelector(".glist__value").textContent, Math.round(li.getBoundingClientRect().height) >= 44]));
+    chk(list.length === 2 && list.every((r) => r[0] && /^(Standard|Rare|Unique)$/.test(r[1]) && r[2]), "Wearing lists the same two things, each with its name and grade", JSON.stringify(list));
+    await p6.click('#u-wearing [data-thing="head-cap"]');
+    await p6.waitForSelector("#item-sheet[open] .item-sheet__pic svg", { timeout: 15000 }).catch(() => {});
+    const sheet = await p6.evaluate(() => { const d = document.getElementById("item-sheet"); return { open: d.open, name: d.querySelector("#item-sheet-title").textContent, art: !!d.querySelector(".item-sheet__pic svg"), rows: [...d.querySelectorAll(".item-sheet__rows a")].map((x) => `${x.textContent} ${x.getAttribute("href")}`), acts: d.querySelectorAll("[data-act]").length, price: !d.querySelector("[data-item-price]").hidden }; });
+    chk(sheet.open && sheet.name === list[0][0] && sheet.art && sheet.rows.join() === "Shop /you/shop/#item-head-cap,Trades /you/trades/" && !sheet.acts && !sheet.price, "a thing opens its sheet to read: the thing, its grade, and rows to the Shop and Trades", JSON.stringify(sheet));
+    await p6.keyboard.press("Escape");
+    chk(await p6.evaluate(() => document.activeElement.dataset.thing === "head-cap"), "and Escape gives the focus back to its row");
+    await p6.unroute(`${B}/u/${handle}`);
+    const many = ["head-cap", "face-round", "neck-tags", "back-strap-olive", "frame-rope", "band-woodland"];
+    for (const [worn, want] of [[many, "4 of 6 and All 6"], [many.slice(0, 5), "5"], [[], ""]]) {
+      await p6.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: page6.replace(/"worn":\[[^\]]*\]/, `"worn":${JSON.stringify(worn)}`) }));
+      await p6.reload({ waitUntil: "load" });
+      await p6.waitForSelector("#u-card:not([hidden])");
+      if (worn.length) await p6.waitForSelector("#u-wearing:not([hidden])", { timeout: 15000 }).catch(() => {});
+      const got = await p6.evaluate(() => { const s = document.getElementById("u-wearing"); if (s.hidden) return ""; const all = s.querySelector("[data-wearing-all]"), rows = [...s.querySelectorAll("[data-thing]")], seen = rows.filter((r) => r.offsetParent).length; return all ? `${seen} of ${rows.length} and ${all.textContent.trim()}` : String(seen); });
+      chk(got === want, worn.length ? `${worn.length} things worn: ${want}` : "nothing worn, or the switch off: no Wearing section", got);
+      if (/All/.test(want)) {
+        await p6.click("[data-wearing-all]");
+        chk(await p6.evaluate(() => [...document.querySelectorAll("#u-wearing [data-thing]")].every((r) => r.offsetParent) && document.activeElement === document.querySelectorAll("#u-wearing [data-thing]")[4]), "All 6 shows the rest in place, with the focus on the first of them");
+      }
+      await p6.unroute(`${B}/u/${handle}`);
+    }
     await c6.close();
   }
 

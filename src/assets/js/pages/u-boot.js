@@ -197,6 +197,9 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
+  const worn = Array.isArray(data.worn) ? data.worn : [], wearing = $("u-wearing");
+  wearing.hidden = true;
+  if (worn.length || data.flagCc) import("../social/wearing.js").then((m) => m.paintWearing(wearing, { worn, flagCc: data.flagCc })).catch(() => { wearing.hidden = true; });
   paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
   /* Your room is put away while site.quarters.shown is false (December 20,
      2026): the room is not drawn and its script never loads, and the

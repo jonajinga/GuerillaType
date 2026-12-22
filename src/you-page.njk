@@ -145,6 +145,9 @@
         {#- Your keyboard (release 303, WQ6; plans/keyboards.md): the one on
             the desk, on its own card (and in the room, while Your room is shown). On from the start. -#}
         <li><label class="glist__row"><span class="glist__label">Show my keyboard</span><span class="switch"><input type="checkbox" data-pub-part="keyboard"><span class="switch__track"></span></span></label></li>
+        {#- Show what I wear: the one switch of Your items (social/
+            worn.js), here too, since the Wearing list is on this page. -#}
+        <li><label class="glist__row"><span class="glist__label">Show what I wear<span class="glist__sub">On your page, and wherever your picture shows</span></span><span class="switch"><input type="checkbox" data-page-wear checked><span class="switch__track"></span></span></label></li>
         {#- Your service points (release 323; engine/service.js), this
             week's and all time's, counted by the account service. On
             from the start. -#}
@@ -204,7 +207,7 @@
 
   {{ you.help("page-help", "What your page shows", [
     ["Always", "Your codename with your rank, the date your account was made, any badges, and your picture unless you chose No picture."],
-    ["Your choice", "Your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, and your current streak. Your best speed and accuracy for timed and word-count tests, with any leaderboard runs the server replayed itself, how many runs you typed on each of the last 365 days, the books you typed in, your achievements with how many you have, and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + ("your places on the leaderboards, and your room" if site.quarters.on else "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off."],
+    ["Your choice", "Your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, and your current streak. Your best speed and accuracy for timed and word-count tests, with any leaderboard runs the server replayed itself, how many runs you typed on each of the last 365 days, the books you typed in, your achievements with how many you have, and the ribbons you wear, your favorites, a list of what your picture wears, your best speed for each length from 1 minute to 1 hour, " + ("your places on the leaderboards, and your room" if site.quarters.on else "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off."],
     ["Rating", "Your rating and tier for the season, while Show my rating is on."],
     ["Season honors", "Each time you finished in the top three of a ranked board's season, while Show my season honors is on."],
     ["Starts on", "Your page starts on when you sign in, with every part on. Turn off Public page to delete it; it stays off, on every device, until you turn it on again."],

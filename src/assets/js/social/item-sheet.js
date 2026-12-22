@@ -32,7 +32,8 @@
    wide (a scene, not a square), ring (dashed: only tried on), grade,
    price (coins), priceText (words instead of coins), where, state, line,
    note, buttons [{ label, act, href }], links [{ label, act, href } or
-   { text }], extra (an element the page keeps its form in), focus (a
+   { text }], rows [{ label, href }] (in place of links, a list of places
+   to go), extra (an element the page keeps its form in), focus (a
    selector inside the sheet), onAct(act), onClose() }. */
 
 import { getActive } from "../profiles.js";
@@ -41,6 +42,7 @@ import { tradable } from "../engine/trading-post.js";
 import { myWorn, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { icon } from "../util/icons.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
@@ -50,6 +52,8 @@ const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, a
 const longDay = (iso) => { const d = new Date(iso); return Number.isFinite(+d) ? d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : ""; };
 /* An item in a sentence: "the Rope frame", "the flag of France". */
 export const theItem = (it) => (it.country ? flagOfText(it.country) : `the ${it.name}`);
+/* A thing's name as a title. */
+export const itemName = (it) => (it.country ? cap(flagOfText(it.country)) : it.name);
 const yourItem = (it) => (it.country ? flagOfText(it.country) : `your ${lower(it.name)}`);
 /* The kinds drawn in the picture; the rest are shown alone. */
 const IN_PICTURE = new Set(["head", "face", "neck", "back", "flag", "frame", "bandana", "look"]);
@@ -133,11 +137,11 @@ export function sheetCore() {
     }).join("");
     btns.hidden = !bs.length;
     btns.classList.toggle("item-sheet__pair--one", bs.length === 1);
-    const ls = spec.links || [];
-    more.innerHTML = ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
+    const ls = spec.links || [], rows = spec.rows || [];
+    more.innerHTML = rows.length ? `<ul class="glist__rows item-sheet__rows">${rows.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("")}</ul>` : ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
       : l.href ? `<a class="item-sheet__link" href="${htmlEscape(l.href)}">${htmlEscape(l.label)}</a>`
       : `<button type="button" class="item-sheet__link" data-act="${htmlEscape(l.act)}">${htmlEscape(l.label)}</button>`)).join("");
-    more.hidden = !ls.length;
+    more.hidden = !ls.length && !rows.length;
     drawPic(spec);
     if (!dlg.open) {
       const a = document.activeElement;
@@ -191,11 +195,10 @@ export function mountItemSheet(o) {
   if (!core) return null;
   const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
   let cur = null, busy = false;
-  const nameOf = (it) => (it.country ? cap(flagOfText(it.country)) : it.name);
   const gradeOf = (it) => [GRADE_NAMES[it.grade], it.season ? `${SEASON_NAMES[it.season]} only` : ""].filter(Boolean).join(", ");
   const alone = (it) => () => o.art(it.id, { size: 160, seed: "is" });
   const base = (it, over) => ({
-    name: nameOf(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", where: WHERE[it.slot] || "",
+    name: itemName(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", where: WHERE[it.slot] || "",
     pic: alone(it), onAct: (act) => act_(act), onClose: () => { cur = null; if (o.onClose) o.onClose(); },
     ...over,
   });

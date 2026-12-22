@@ -149,6 +149,13 @@
         </figure>
       </section>
 {%- endif %}
+      {#- Wearing: what the picture above wears, a row each (social/
+          wearing.js), as the account service lists it: only what the
+          account holds, and only while Show what I wear is on. -#}
+      <section class="glist__group" aria-labelledby="u-wearing-h" id="u-wearing" hidden>
+        <h2 class="glist__title" id="u-wearing-h">Wearing</h2>
+        <ul class="glist__rows" data-wearing></ul>
+      </section>
       {#- Their keyboard (release K7, "The showcase"; plans/keyboards.md):
           the build they type on, its board and its parts, as a still frame
           with its name and what it is made of, under Show my keyboard (on
@@ -313,6 +320,8 @@
         <div id="u-updated-row" hidden><dt>Published</dt><dd id="u-updated"></dd></div>
       </dl>
   {% endinfoSheet %}
+
+  {% include "partials/you/item-sheet.njk" %}
 
   <dialog class="dialog u-wide" id="u-all-bests" aria-labelledby="u-all-bests-title">
     <div class="dialog__head">

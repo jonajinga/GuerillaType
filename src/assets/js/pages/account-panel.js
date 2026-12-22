@@ -25,6 +25,7 @@ import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSyn
 import { getProfiles, getActiveId, getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { showOf, MAX_PINNED, MAX_FAV_MODS } from "../engine/public-summary.js";
+import { showWornOn } from "../social/worn.js";
 import { KEY_PUBLIC } from "../storage.js";
 import {
   beginLogin, logout as apiLogout, logoutAll as apiLogoutAll,
@@ -588,6 +589,8 @@ mounted.add(card);
     const pr = (getActive() || {}).preferences || {};
     const show = showOf(pr);
     for (const b of parts.querySelectorAll("[data-pub-part]")) b.checked = !!show[b.dataset.pubPart];
+    const wear = parts.querySelector("[data-page-wear]");
+    if (wear) wear.checked = showWornOn();
     $("#account-public-pins").hidden = !show.achievements;
     $("#account-public-favs").hidden = !show.favorites;
     const pins = Array.isArray(pr.publicPinned) ? pr.publicPinned : [];
@@ -603,7 +606,16 @@ mounted.add(card);
     if (pinsN) pinsN.textContent = partsFilled ? String(chosen("[data-pub-pin]")) : String(Math.min(pins.length, MAX_PINNED));
     if (favsN) { const n = chosen("[data-pub-fav]"); favsN.textContent = n ? `${n} chosen` : "None"; }
   }
-  async function saveParts() {
+  async function saveParts(e) {
+    /* Show what I wear is the profile's one switch (social/worn.js), sent
+       on its own (social/picture-account.js), not a part of the summary. */
+    const wear = e && e.target.closest && e.target.closest("[data-page-wear]");
+    if (wear) {
+      const { setShowWorn } = await import("../social/my-outfit.js");
+      if (!setShowWorn(wear.checked)) { wear.checked = !wear.checked; showError("Not saved: this browser has no room left for it."); return; }
+      pubSay(wear.checked ? "Others see your picture as you dressed it." : "Others see your picture without what you wear.");
+      return;
+    }
     const show = {};
     /* Show my room has no switch while Your room is put away
        (site.quarters.shown false; December 20, 2026): keep what the person

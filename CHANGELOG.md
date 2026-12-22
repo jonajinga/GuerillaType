@@ -23,6 +23,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA: what a person wears, by name (2026-12-22)
+
+- /u/ has a Wearing section over the keyboard (social/wearing.js): a row for each thing the account service lists beside the picture, with its drawing, name and grade; past five, four and "All 6". A press opens the shared item sheet to read, with rows to the Shop and Trades. An earned thing says how it is earned and has neither row.
+- The sheet takes `rows` (social/item-sheet.js), places to go drawn as a list, and itemName is shared.
+- Show what I wear is on Your public page too: the same preference as in Your items, sent the same way.
+- Gate: public-profile, G6.
+
 ## Release TBA: your public page keeps to its switches (2026-12-22)
 
 - A new part, "level" (engine/public-summary.js, SHOW_PARTS; profile/routes.ts): Show my level and streak covers the level, its measured speed and the streak. Off, the browser does not send them and the service drops them if they come. A page kept from before says nothing of the part, and shows them.
