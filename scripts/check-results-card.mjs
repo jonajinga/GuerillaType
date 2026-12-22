@@ -370,7 +370,7 @@ for (const size of [
     const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const exp = FMT.runLines(ids, "wpm");
     return { lines: exp.lines.map((l) => l.text), more: exp.more, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()), moreShown: (() => { const m = document.querySelector("#tt-achievements .results__achievement-more"); return m ? Number(m.firstChild.textContent.replace(/\D/g, "")) : 0; })() };
-  }, held1);
+  }, held1.filter((id) => id !== "first-session"));
   chk(JSON.stringify(shape.lines) === JSON.stringify(shape.shown) && shape.more === shape.moreShown, `C. ${size.name}: the lines are the highest tier of each ladder the run climbed and each single, in the families' order, and N counts what they leave out`, JSON.stringify(shape));
   /* Nothing wraps (320 px may wrap but never clips): open the section, measure, put it back. */
   const fit = await p.evaluate(() => {
