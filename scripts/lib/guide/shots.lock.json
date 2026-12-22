@@ -14773,12 +14773,12 @@
     "file": "workbench-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 27488,
-    "sha": "139305d885a3b029a53d9d42cf8ec823415b2b1d292e3f37607b790ebfeb452e",
+    "bytes": 25980,
+    "sha": "f5e646676b13d0d40e1038a0148560e7f0a9cad053b0384964354db56b37640b",
     "fp": {
       "off": {
-        "hash": "4bee0ff94a9bac619ba7a74be6e9762a65e890ace8ddb329bb200c4139caf973",
-        "n": 180,
+        "hash": "8dab51e5b6c8a9215578b13adfd7d70ceabe79e7ae65d9b2637a360acae80c0b",
+        "n": 185,
         "texts": [
           "'",
           ",",
@@ -14840,8 +14840,8 @@
         ]
       },
       "on": {
-        "hash": "94a39fe8d0bfbd07e0e4533aa373f4b51c2faea88a915889cb9e3c1db5f511f8",
-        "n": 180,
+        "hash": "9d2e8c9fed55817f78e8d7e12df2f885e623d09b5b94ac79a21f7f2cd9990f93",
+        "n": 185,
         "texts": [
           "'",
           ",",
@@ -14908,12 +14908,12 @@
     "file": "workbench-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 29034,
-    "sha": "ed4e94e25cc983cda8f4b01bed0d4190a6f3d768dc49210aacae1932ac376728",
+    "bytes": 27620,
+    "sha": "49a6a53d1d9006c1fa786cecc994bac4d4ea944a27b5748da1bc9c06d1fcb631",
     "fp": {
       "off": {
-        "hash": "6971c6f2620217cfb1b8a0f45d293bb374bd94b6d6f4401a4011c453bea4e1c3",
-        "n": 180,
+        "hash": "eff2839087b9e68c042d0a0c94e81caf6eae67b7df5c263c318c717c842793a1",
+        "n": 185,
         "texts": [
           "'",
           ",",
@@ -14975,8 +14975,8 @@
         ]
       },
       "on": {
-        "hash": "401260629db9a7a8b9567a757275bfeb1180e47a9bebb9c85fbb22907ef2f3bc",
-        "n": 180,
+        "hash": "5312fd6f259f89a7dd594e8ae388200d397e31ebe044e786197396c7ea2a50ad",
+        "n": 185,
         "texts": [
           "'",
           ",",
@@ -15043,12 +15043,12 @@
     "file": "workbench-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30228,
-    "sha": "220c9718e1be621e6b4865815192014b165b745735937b79afd8ceff4cb84c87",
+    "bytes": 29090,
+    "sha": "585f9ba088d0b0027ef6f32206faeed6aa153d2b538fbbf5672c3191190c5efb",
     "fp": {
       "off": {
-        "hash": "da8083f024cf15938777645740d170b785e1b9fc50bba176537f471fd63b7ab1",
-        "n": 242,
+        "hash": "3240f5568e3e8b62ec767f4ac750ed311d016240e570ea2c24f8daa3a687b8e5",
+        "n": 251,
         "texts": [
           "'",
           ",",
@@ -15062,6 +15062,7 @@
           "4",
           "5",
           "6",
+          "60 percent",
           "7",
           "8",
           "9",
@@ -15070,12 +15071,15 @@
           "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
+          "Feel",
           "Fn",
           "Large",
           "Legends",
+          "Lights",
           "Linear, normal",
           "Medium",
           "Medium, center",
+          "Next key",
           "P",
           "Plain",
           "Save a picture",
@@ -15105,16 +15109,12 @@
           "j",
           "k",
           "l",
-          "m",
-          "n",
-          "o",
-          "p",
-          "q"
+          "m"
         ]
       },
       "on": {
-        "hash": "0bb31a33703d2d95950a69c455b2dd5179eb108a16ae9dbe2b9c17559776da51",
-        "n": 242,
+        "hash": "8c8e4da92a897f8c8069f457b7ed20f1e993e7019989b92449a0192bb277eaa5",
+        "n": 251,
         "texts": [
           "'",
           ",",
@@ -15128,6 +15128,7 @@
           "4",
           "5",
           "6",
+          "60 percent",
           "7",
           "8",
           "9",
@@ -15136,12 +15137,15 @@
           "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
+          "Feel",
           "Fn",
           "Large",
           "Legends",
+          "Lights",
           "Linear, normal",
           "Medium",
           "Medium, center",
+          "Next key",
           "P",
           "Plain",
           "Save a picture",
@@ -15171,11 +15175,7 @@
           "j",
           "k",
           "l",
-          "m",
-          "n",
-          "o",
-          "p",
-          "q"
+          "m"
         ]
       }
     }
@@ -15184,12 +15184,12 @@
     "file": "workbench-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 31434,
-    "sha": "afea6d58b1e7e165de474b1bad64b23034c0dfc149bc8be133985de1d8c9f3ef",
+    "bytes": 30060,
+    "sha": "f7e5481c91caf0394d8e30b51bfe0b4226dbca2ff7c86316b82f9b6b0bf20e0d",
     "fp": {
       "off": {
-        "hash": "6c158a80def4cddd86f7a9ce961e9dde2dee85841800c71e3b26b2ff50ad1898",
-        "n": 242,
+        "hash": "2f514d7e1215d6a55419945134f2b07b01e865a250871b41c379d6a770b1b3d3",
+        "n": 251,
         "texts": [
           "'",
           ",",
@@ -15203,6 +15203,7 @@
           "4",
           "5",
           "6",
+          "60 percent",
           "7",
           "8",
           "9",
@@ -15211,12 +15212,15 @@
           "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
+          "Feel",
           "Fn",
           "Large",
           "Legends",
+          "Lights",
           "Linear, normal",
           "Medium",
           "Medium, center",
+          "Next key",
           "P",
           "Plain",
           "Save a picture",
@@ -15246,16 +15250,12 @@
           "j",
           "k",
           "l",
-          "m",
-          "n",
-          "o",
-          "p",
-          "q"
+          "m"
         ]
       },
       "on": {
-        "hash": "3f3664fb597d4f020cd65d1433ee7707e54f907a0b4c843d4dca10ba6dcd1235",
-        "n": 242,
+        "hash": "0e7b54f0b4ec9093620ffebee4d0bc7803e20af91da905e70deb9f3a25a30acc",
+        "n": 251,
         "texts": [
           "'",
           ",",
@@ -15269,6 +15269,7 @@
           "4",
           "5",
           "6",
+          "60 percent",
           "7",
           "8",
           "9",
@@ -15277,12 +15278,15 @@
           "Board",
           "Everyday",
           "Everyday: Staggered form; linear switche",
+          "Feel",
           "Fn",
           "Large",
           "Legends",
+          "Lights",
           "Linear, normal",
           "Medium",
           "Medium, center",
+          "Next key",
           "P",
           "Plain",
           "Save a picture",
@@ -15312,11 +15316,7 @@
           "j",
           "k",
           "l",
-          "m",
-          "n",
-          "o",
-          "p",
-          "q"
+          "m"
         ]
       }
     }
