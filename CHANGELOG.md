@@ -133,6 +133,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With accounts, /r/ says "Shared under the name X" and "This name has not been checked." It says X typed the run, with the rank the account service gives, only when the service keeps that run under that name. Watch on a public page names the board and period after the `#`, and the page compares the kept run's keys and text with the link's (GET /lb/:board/proof/:handle, as it was; no change to the Worker). The preview's title and description say shared under the name, not checked, and leave the rank out; the card drawn on demand says "shared as".
 - The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
 - check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
+## Release TBA (post-title): a post's title in its place (2026-12-22)
+
+- A post's page, and a vote's, is a grid, where the title's automatic margins shrank it to its words and centered it. It takes the whole column now (board.css). The vote's page had two links back to Feedback, the page's own and the breadcrumb: the breadcrumb is gone, as on a post's page.
+- The board's file of posts follows releases 614 and 617: Themed word lists names its languages, the Planned post about more languages is Live, a new one is about more subjects, Word lists to type names favorites, and The release you are using is new: 284 posts, 278 of them Live. The board already held the first file, so board-now-614.sql corrects the three posts there; board-now.sql applied again then adds only the two new ones.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 
