@@ -214,8 +214,8 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
 /* A room that starts by itself at `startsAt` on a fixed text, with its
    recordings: an open duel row to name it (unlisted, as a duel its maker
    has not typed), a race_now row, and the room. Shared with the daily
-   race (daily-race.ts). */
-export async function makeNowRoom(env: Env, makerId: string, pick: { board: string; seed: number; recs: Rec[] }, wpm: number | null, startsAt: number, seats: number, extra: D1PreparedStatement[] = [], codeOut?: (code: string) => D1PreparedStatement[]): Promise<string> {
+   race (daily-race.ts), whose start nobody can put off (`onHour`). */
+export async function makeNowRoom(env: Env, makerId: string, pick: { board: string; seed: number; recs: Rec[] }, wpm: number | null, startsAt: number, seats: number, extra: D1PreparedStatement[] = [], codeOut?: (code: string) => D1PreparedStatement[], onHour = false): Promise<string> {
   const now = Date.now();
   const watch = !(await optedOut(env, makerId, "live_watch"));
   const at = new Date(now).toISOString();
@@ -229,7 +229,7 @@ export async function makeNowRoom(env: Env, makerId: string, pick: { board: stri
           .bind(code, pick.board, pick.seed, wpm, at, startsAt, JSON.stringify(pick.recs)),
         ...extra, ...(codeOut ? codeOut(code) : []),
       ]);
-      await roomOf(env, code).open({ code, kind: "group", cap: seats, board: pick.board, maker: "u:" + makerId, watch, now: { seed: pick.seed, startsAt } });
+      await roomOf(env, code).open({ code, kind: "group", cap: seats, board: pick.board, maker: "u:" + makerId, watch, now: { seed: pick.seed, startsAt, ...(onHour ? { onHour } : {}) } });
       return code;
     } catch (e) {
       if (!/UNIQUE/i.test(String((e as Error)?.message || e))) throw e;
@@ -302,7 +302,8 @@ export async function recordings(request: Request, env: Env, ctx: ExecutionConte
 /* POST /live/now/<code>/wait (release 552): Wait longer. A person in a
    Race now lobby puts its start off by WAIT_STEP_MS, up to WAIT_MAX_MS past
    the start first set; while it waits it is listed under Open races, so
-   others can find it, and Race now seats people in it as before. */
+   others can find it, and Race now seats people in it as before. The
+   daily race is refused: it starts at its hour for everyone. */
 export const WAIT_STEP_MS = 20_000;
 export const WAIT_MAX_MS = 60_000;
 export async function waitLonger(request: Request, env: Env, ctx: ExecutionContext, rawCode: string): Promise<Response> {
@@ -315,6 +316,7 @@ export async function waitLonger(request: Request, env: Env, ctx: ExecutionConte
     WHERE n.code = ? AND NOT EXISTS (SELECT 1 FROM race_past p WHERE p.code = n.code)`).bind(code).first<{ code: string; maker_id: string }>();
   if (!row) throw new HttpError(404, "not_open", "This race is not open.");
   const r = await roomOf(env, code).wait("u:" + user.id, WAIT_STEP_MS, WAIT_MAX_MS);
+  if (r.onHour) throw new HttpError(409, "on_the_hour", "The daily race starts at the same moment for everyone, so it can't wait longer.");
   if (!r.ok || typeof r.startsAt !== "number") throw new HttpError(409, "not_open", "This race has started, or you are not in it.");
   await env.DB.prepare(`UPDATE race_now SET starts_at = ? WHERE code = ?`).bind(r.startsAt, code).run();
   const { ensureLiveOpen } = await import("./open-rooms.js");

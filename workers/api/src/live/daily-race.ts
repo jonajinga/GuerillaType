@@ -71,7 +71,7 @@ export async function dailyRace(request: Request, env: Env, ctx: ExecutionContex
     const pick = chooseText((cands.results ?? []).filter((c) => c.seed === seed), [], null, DAILY_RECS) ?? { board: "daily", seed, recs: [] };
     try {
       await makeNowRoom(env, s.user.id, { board: "daily", seed, recs: pick.recs }, null, at, DAILY_SEATS, [],
-        (code) => [env.DB.prepare(`INSERT INTO race_daily (day, code) VALUES (?, ?)`).bind(day, code)]);
+        (code) => [env.DB.prepare(`INSERT INTO race_daily (day, code) VALUES (?, ?)`).bind(day, code)], true);
     } catch { /* another person made it at the same moment */ }
     row = await env.DB.prepare(`SELECT code FROM race_daily WHERE day = ?`).bind(day).first<{ code: string }>();
   }

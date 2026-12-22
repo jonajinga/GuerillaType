@@ -42,6 +42,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
 - The live gate can fail on this in those ten minutes alone, and one run did fail as this fault would make it. A Worker test holds the clock in the lobby's ten minutes.
+- Wait longer is gone from the daily race's lobby, where one person could put the start off for everyone by a minute. The room is made with `onHour`, says so in its facts, and refuses a wait in words (409 on_the_hour), whatever the page's age.
 
 ## Release 674: fifty long facts about the sea (2026-12-22)
 
