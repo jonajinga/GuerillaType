@@ -26,7 +26,7 @@
      D. Show as a table: a row a lesson, with a header for each column
         and a row header for each lesson, the same figures.
      E. Titles wrap and are never cut; nothing is held in a tooltip.
-     F. No lessons: one line, no list and no table.
+     F. No lessons: the section stays out, before its script comes too.
      G. The old address, /stats/#lesson-trends-svg, opens Progress at
         the list.
 
@@ -203,6 +203,21 @@ await seed([]);
 g = await read();
 /* The quiet redesign (December 9, 2026): a report with no data says nothing and stays out, so there is no sentence to read. */
 chk(!g.rows.length && !g.boxShown && !g.tableShown && g.empty === "" && !g.secShown, "no lessons: no list, no table, no note, and the section stays out", JSON.stringify({ rows: g.rows.length, empty: g.empty, sec: g.secShown }));
+
+/* Before its script has come, too: it showed, then went (a button pressed in that moment was gone). */
+{
+  const held = [];
+  await p.route(/viz-lesson-trends\.js/, (r) => { held.push(r); });
+  await p.goto(B + "/stats/#progress", { waitUntil: "domcontentloaded" });
+  /* Stats is open already, so the address alone loads nothing. */
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => { const v = document.querySelector("#progress"); return v && v.getClientRects().length > 0; }, null, { timeout: 15000 }).catch(() => {});
+  for (let i = 0; i < 100 && !held.length; i++) await p.waitForTimeout(100);
+  const early = await read();
+  chk(held.length > 0 && !early.secShown, "and it does not show for a moment before its script has come", JSON.stringify({ held: held.length, sec: early.secShown }));
+  await p.unroute(/viz-lesson-trends\.js/);
+  for (const r of held) await r.continue().catch(() => {});
+}
 
 console.log("\n## G. The old address");
 await p.goto(B + "/stats/#lesson-trends-svg", { waitUntil: "domcontentloaded" });

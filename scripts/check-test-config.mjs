@@ -211,9 +211,9 @@ await open(WORDS, { stopOnError: "word" });
     const host = document.createElement("div"), textEl = document.createElement("div");
     host.appendChild(textEl); host.style.cssText = "position:absolute;left:-9999px"; document.body.appendChild(host);
     let clock = 1000;
-    const plain = new TypingEngine({ host, textEl, inputEl: null, capture: false, mode: "words", now: () => clock });
+    const plain = new TypingEngine({ host, textEl, inputEl: null, capture: false, mode: "words", now: () => clock, lineUp: c.linesUp(live.keylog) });
     plain.start(live.target);
-    for (const [op, dt] of live.keylog) {
+    for (const [op, dt] of c.withoutRule(live.keylog)) {
       clock += dt;
       if (op === c.MARK_BACKSPACE) plain.onBackspace(false);
       else if (op === c.MARK_WORD_BACKSPACE) plain.onBackspace(true);

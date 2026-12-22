@@ -5,10 +5,6 @@ import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { isPhrase } from "../../../../src/assets/js/social/phrases.js";
-import { checkRun } from "../../../../lib/og/short-run.js";
-import { validate } from "../../../../lib/og/validate.js";
-import * as codec from "../../../../src/assets/js/share/codec.js";
-import { WORD_LISTS } from "./word-lists.js";
 import { picturesFor } from "./pictures.js";
 import { noticeState } from "./group-races.js";
 import { bracketNotice } from "./bracket.js";
@@ -33,10 +29,9 @@ import type { Env } from "../env.js";
      nothing anybody wrote.
    - a reaction: a friend sends back one phrase of the site's list
      (social/phrases.js) on a race notice or a duel's result (R6).
-   - a run: a friend sends you one of their runs to beat (R9). Only a run
-     of a public text, by the rule short links use (lib/og/short-run.js),
-     and its words, when it carries words, all from the language's
-     frozen list.
+   - a run: a friend sent you one of their runs to beat (R9). Nothing
+     sends one now: the button left in release 402. The kind stays for
+     the notices still kept, and `runs` in the switches for older pages.
    - a duel: a friend asks you to type a fresh text the site picks; and a
      duel's result, once both have typed it (duels.ts). A handicap duel
      (release 58) asks you to accept the handicap first, and if you
@@ -117,7 +112,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race", "past_race"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -283,6 +278,11 @@ export const putLiveAsk = (env: Env, to: string, from: string, code: string) =>
     binds: [], quietMs: LIVE_ASK_MS, now: true,
   });
 
+/* A friend asks you to play together (play/routes.ts). One waits at a time
+   from each friend, and a second within two minutes is quiet. */
+export const putPlayAsk = (env: Env, to: string, from: string, code: string, game: string) =>
+  putAskInPlace(env, to, from, "play_ask", { game }, code, { waiting: `n.at >= ?`, binds: [new Date(Date.now() - 15 * 60_000).toISOString()], quietMs: LIVE_ASK_MS, now: true });
+
 /* A rematch waits while its duel is open and neither has typed it, nor
    answered its handicap. One that is waiting is never sent twice. */
 export const WAITING_REMATCH = `json_extract(n.data, '$.rematch') = 1 AND EXISTS (SELECT 1 FROM duels w WHERE w.id = n.ref
@@ -378,6 +378,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* A friend asks you to race now (release 479, live/routes.ts): the
        duel's code, which is the room's. */
     if (r.kind === "live_duel") out.liveDuel = r.ref;
+    if (r.kind === "play_ask") { out.playRoom = r.ref; out.playGame = data.game; }
     if (r.kind === "past_race") out.pastRace = r.ref;
     /* The Trading Post: the offer or listing it is about. */
     if (r.kind === "trade") out.trade = r.ref;
@@ -560,59 +561,5 @@ export async function phrase(request: Request, env: Env, ctx: ExecutionContext):
   if (!(await prefsOf(env, target)).reactions) throw switchedOff("phrases from friends");
   await spendSend(env, user.id);
   await putNotice(env, target, user.id, "phrase", { phrase: body.phrase });
-  return json({ ok: true }, request, env);
-}
-
-/* ---- a run sent to a friend ---- */
-
-/* The words a word-stream run may carry: those of its own list, one of
-   the site's 1,000-word lists (word-lists.ts), so a link cannot carry
-   words of the sender's own. Words are compared without punctuation,
-   digits and capitals, which the punctuation and numbers switches add.
-   A run on any other list is refused. */
-const WORD_SETS = new Map<string, Set<string>>();
-const bare = (w: string) => w.toLocaleLowerCase().replace(/[^\p{L}\p{M}'’-]/gu, "");
-function wordSet(lang: string): Set<string> | null {
-  if (WORD_SETS.has(lang)) return WORD_SETS.get(lang)!;
-  const raw: unknown = Object.prototype.hasOwnProperty.call(WORD_LISTS, lang) ? WORD_LISTS[lang] : null;
-  /* A list file is an array of words, or an object with its credits and
-     the words under `words`. */
-  const list = Array.isArray(raw) ? raw : raw && Array.isArray((raw as { words?: unknown }).words) ? (raw as { words: unknown[] }).words : null;
-  if (!list) return null;
-  const set = new Set(list.filter((w): w is string => typeof w === "string").map(bare));
-  WORD_SETS.set(lang, set);
-  return set;
-}
-
-export function wordsAllowed(lang: string | null, words: string): boolean {
-  const set = wordSet(lang || "en-1k");
-  if (!set) return false;
-  for (const raw of words.split(/\s+/)) {
-    const w = bare(raw);
-    if (w && !set.has(w)) return false;
-  }
-  return true;
-}
-
-/* POST /inbox/run { to, q, f } -> { ok }
-
-   "Send to a friend" from the results card's More (R9). `q` and `f` are
-   the run's link, split at the "#", as short links send it. */
-export async function sendRun(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  assertTrustedOrigin(request, env);
-  const { user } = await requireUser(request, env, ctx);
-  await limitUser(env, user.id);
-  const body = await readJsonObject(request, 12 * 1024, "That run is too long to send.");
-  const target = await friendTarget(env, user.id, body.to);
-  const checked = (await checkRun({ q: body.q, f: body.f }, codec)) as { ok: boolean; q?: string; f?: string };
-  const model = checked.ok && checked.q ? validate(checked.q) : null;
-  if (!checked.ok || !model || !checked.q || checked.f == null) throw new HttpError(400, "bad_run", "Only a run of the site's texts, or of a language's 1,000 most common words, can be sent.");
-  const words = new URLSearchParams(checked.f).get("t");
-  if (words != null && !wordsAllowed(model.lang, words)) {
-    throw new HttpError(400, "bad_run", "Only a run of the site's texts, or of a language's 1,000 most common words, can be sent.");
-  }
-  if (!(await prefsOf(env, target)).runs) throw switchedOff("runs from friends");
-  await spendSend(env, user.id);
-  await putNotice(env, target, user.id, "run", { q: checked.q, f: checked.f, wpm: model.wpm, mode: model.mode ?? null });
   return json({ ok: true }, request, env);
 }

@@ -4,7 +4,7 @@ The results card opens when a test or a run ends. It shows your speed and accura
 
 ### What the card shows
 
-At the top, a line names the run, such as "15 seconds · English 1k". The first time you type a test, the words **Your first result** show above it; when a later run beats your best, they are **New personal best**. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
+At the top, a line names the run, such as "15 seconds · English 1k". The first time you type a test, the words **Your first result** show above it; when a later run beats your best, they are **New personal best**. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, measured speed, service points, and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
 
 Your very first run shows the coins alone. The rest is yours at once, and the card of your second run shows it with its own.
 
@@ -29,7 +29,7 @@ The sections, in order:
 | Section | What it shows |
 | --- | --- |
 | **Coaching** | Your most missed key in the run, with a button to drill it. |
-| **Earned** | The coins, service points and achievements the run earned, and what each was for. |
+| **Earned** | The coins, measured speed, service points, and achievements the run earned, and what each was for. |
 | **Missions** | How far the run moved your missions. |
 | **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
 | **Chart** | Your speed through the run, with the raw line and the mistakes marked. |

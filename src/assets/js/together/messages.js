@@ -1,0 +1,92 @@
+/* The messages of a game room (plans/games.md, section 7): what a
+   browser may send, and what the room answers. Shared, unchanged, by the
+   account service (workers/api/src/play) and the page, as live/messages.js
+   is for the races. Pure: no page, no network.
+
+   Every message is JSON with a `t` and only the keys listed. Another key,
+   a wrong type or a number out of range is refused, so no message has a
+   field a person can write in: a phrase is a number in SAYS, and the one
+   string a browser sends is the seat's token, which the room made. */
+import { PACE } from "../games/pace.js";
+
+export const PROTOCOL = 1;
+export const MAX_SEATS = 8;
+export const GAMES = Object.freeze({
+  raid: { sizes: [2, 3, 4], seats: (size) => size, side: () => 0 },
+  tug: { sizes: [1, 2, 3, 4], seats: (size) => size * 2, side: (n, size) => (n < size ? 0 : 1) },
+});
+/* What a person can say in a room, by its place here. The order never
+   changes once released; a new one goes at the end. */
+export const SAYS = Object.freeze([
+  "Ready when you are.", "Good luck.", "Well hit.", "Guard.", "I am down.", "In step.", "That was close.", "Good game.", "Again?", "Thank you.",
+]);
+export const ERR_CODES = Object.freeze(["bad_message", "too_big", "rate", "too_many_bad", "not_open", "full", "closed", "taken_over", "lobby_timeout", "busy", "not_maker", "no_seat"]);
+
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const int = (lo, hi) => (v) => Number.isInteger(v) && v >= lo && v <= hi;
+const num = (lo, hi) => (v) => typeof v === "number" && v >= lo && v <= hi;
+const bool = (v) => v === true || v === false;
+const text = (n) => (v) => typeof v === "string" && v.length <= n;
+
+const CLIENT = {
+  hello: { v: (v) => v === PROTOCOL, seat: (v) => v === null || (typeof v === "string" && TOKEN_RE.test(v)), pace: int(PACE.min, PACE.max) },
+  sync: { c: num(0, 1e15) },
+  ready: { on: bool },
+  pace: { p: int(PACE.min, PACE.max) },
+  move: { n: int(0, MAX_SEATS - 1) },
+  start: {},
+  say: { k: int(0, SAYS.length - 1) },
+  away: { on: bool },
+  leave: {},
+  /* Boss raid: damage gathered, safe from a strike, a pause the Slow Key
+     punished, and a rally. */
+  hit: { b: int(0, 9), p: num(0, 1e5), h: int(0, 500) },
+  safe: { b: int(0, 9), n: int(0, 500), c: bool },
+  paused: { b: int(0, 9) },
+  rally: { b: int(0, 9), w: int(0, MAX_SEATS - 1) },
+  /* Tug of War: one heave. */
+  heave: { p: int(0, 9), h: int(0, 60), g: int(0, 2), k: int(0, 255), w: int(0, 1e6), ms: int(0, 1e6) },
+};
+/* The ones that play, and the game each belongs to. */
+export const PLAYS = Object.freeze({ hit: "raid", safe: "raid", paused: "raid", rally: "raid", heave: "tug" });
+
+const seatRow = (v) => exact(v, {
+  n: int(0, MAX_SEATS - 1), handle: text(40), pic: (x) => x === null || text(80)(x), rank: (x) => x === null || int(0, 99)(x),
+  guest: bool, ready: bool, here: bool, away: bool, pace: int(PACE.min, PACE.max),
+});
+const SERVER = {
+  room: {
+    game: (v) => Object.hasOwn(GAMES, v), size: int(1, 4), state: (v) => ["lobby", "play", "finished"].includes(v), maker: int(-1, MAX_SEATS - 1),
+    you: (v) => exact(v, { n: int(0, MAX_SEATS - 1), token: (x) => typeof x === "string" && TOKEN_RE.test(x) }),
+    seats: (v) => Array.isArray(v) && v.length <= MAX_SEATS && v.every(seatRow),
+    round: int(0, 1e6), seed: int(0, 4294967295), at: num(0, 1e15),
+    order: (v) => Array.isArray(v) && v.length <= 9 && v.every(int(0, 9)),
+  },
+  sync: { c: num(0, 1e15), s: num(0, 1e15) },
+  /* The game's own state, whole (raidState, tugState). */
+  st: { r: int(0, 1e6), s: (v) => !!v && typeof v === "object" && Number.isInteger(v.v) && Array.isArray(v.seats) && v.seats.length <= MAX_SEATS },
+  say: { n: int(0, MAX_SEATS - 1), k: int(0, SAYS.length - 1) },
+  err: { code: (v) => ERR_CODES.includes(v) },
+};
+
+function exact(obj, spec) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+  const keys = Object.keys(obj);
+  return keys.length === Object.keys(spec).length && keys.every((k) => Object.hasOwn(spec, k) && spec[k](obj[k]));
+}
+function fits(table, msg) {
+  if (!msg || typeof msg !== "object" || typeof msg.t !== "string" || !Object.hasOwn(table, msg.t)) return false;
+  const { t, ...rest } = msg;
+  return exact(rest, table[t]);
+}
+export const isClientMessage = (msg) => fits(CLIENT, msg);
+export const isServerMessage = (msg) => fits(SERVER, msg);
+/* A browser's message, as text: { ok, msg } or { ok: false, why }. */
+export function parseClient(raw, max = 256) {
+  if (new TextEncoder().encode(raw).length > max) return { ok: false, why: "too_big" };
+  let msg;
+  try { msg = JSON.parse(raw); } catch { return { ok: false, why: "bad_message" }; }
+  return isClientMessage(msg) ? { ok: true, msg } : { ok: false, why: "bad_message" };
+}
+export const CLIENT_TYPES = Object.freeze(Object.keys(CLIENT));
+export const SERVER_TYPES = Object.freeze(Object.keys(SERVER));

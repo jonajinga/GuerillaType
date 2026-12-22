@@ -1,0 +1,107 @@
+/* Boss Battle (games/boss.js, games/boss-art.js; plans/games.md, rule 2).
+   Five stage colors, one a boss, each 3 to 1 or better on both grounds;
+   the words, the bars and the cards stay ink and paper. */
+.gx-boss,.gx-typed--boss{--tint:#5f8a45;--shade:color-mix(in srgb, var(--tint) 70%, #000)}
+.gx-boss[data-boss="slow"],.gx-typed--boss[data-boss="slow"]{--tint:#4f7fae}
+.gx-boss[data-boss="shift"],.gx-typed--boss[data-boss="shift"]{--tint:#96609c}
+.gx-boss[data-boss="back"],.gx-typed--boss[data-boss="back"]{--tint:#c0602f}
+.gx-boss[data-boss="dead"],.gx-typed--boss[data-boss="dead"]{--tint:#a67c1e}
+
+.gx-boss{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);text-align:center;--gx-boss-fig:200px}
+.gx-boss__top{flex:0 0 auto;width:100%;max-width:40rem;padding-top:var(--space-2)}
+.gx-boss__name{margin:0 0 var(--space-1);font-weight:var(--fw-semibold);font-size:var(--fs-400)}
+.gx-boss__hp{position:relative;height:14px;border:2px solid var(--fg-0);border-radius:var(--radius-pill);overflow:hidden}
+.gx-boss__hpfill,.gx-boss__hplag{position:absolute;inset:0;transform-origin:left center;background:var(--tint)}
+.gx-boss__hplag{opacity:.4;transition:transform .5s ease-out .15s}
+.gx-boss__rule{margin:var(--space-1) 0 0;color:var(--fg-1)}
+.gx-boss__ring{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.gx-boss__fig{width:var(--gx-boss-fig);height:var(--gx-boss-fig);transform-origin:50% 94%;will-change:transform}
+
+.ba{display:block;width:100%;height:100%;overflow:visible;stroke-linejoin:round;stroke-linecap:round}
+.ba-tint{fill:var(--tint)}
+.ba-shade{fill:var(--shade)}
+.ba-ink,.ba-pupil{fill:var(--fg-0)}
+.ba-paper{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:6}
+.ba-edge,.ba-line{fill:none;stroke:var(--fg-0);stroke-width:6}
+.ba-thin{stroke-width:3.5}
+.ba-spiral{fill:none;stroke:var(--bg-0);stroke-width:7}
+.ba-tooth{fill:var(--bg-0);stroke:var(--fg-0);stroke-width:3.5}
+.ba-dazed{display:none}
+.ba-brow{transition:transform .15s ease-out}
+.ba-jaw{transform-origin:96px 112px}
+.ba-hand{transform-origin:100px 120px}
+
+/* The poses. Each is a still that reads alone; motion is added below. */
+.gx-boss__fig[data-pose="wind"]{transform:translateY(-3%) scale(1.06,1.08)}
+.gx-boss__fig[data-pose="wind"] .ba-brow{transform:translateY(7px)}
+.gx-boss__fig[data-pose="dazed"]{transform:rotate(-9deg)}
+.gx-boss__fig[data-pose="dazed"] .ba-open,.gx-boss__fig[data-pose="fall"] .ba-open{display:none}
+.gx-boss__fig[data-pose="dazed"] .ba-dazed,.gx-boss__fig[data-pose="fall"] .ba-dazed{display:inline}
+.gx-boss__fig[data-pose="reel"]{transform:rotate(12deg) translateX(5%)}
+.gx-boss__fig[data-pose="strike"]{transform:scale(1.14)}
+.gx-boss__fig[data-pose="heal"]{transform:scale(1.08)}
+.gx-boss__fig[data-pose="fall"]{transform:rotate(80deg) translateY(14%);opacity:.55}
+.gx:not([data-reduced]) .gx-boss__fig{transition:transform .16s ease-out}
+.gx:not([data-reduced]) .gx-boss__fig[data-pose="idle"]{animation:gx-boss-idle 2.4s ease-in-out infinite}
+.gx:not([data-reduced]) .gx-boss__fig[data-pose="arrive"]{animation:gx-boss-arrive .7s cubic-bezier(.2,1.3,.5,1)}
+.gx:not([data-reduced]) .gx-boss__fig[data-pose="wind"]{animation:gx-boss-wind .12s linear infinite alternate}
+.gx:not([data-reduced]) .gx-boss__fig[data-pose="hit"]{animation:gx-boss-hit .18s ease-out}
+.gx:not([data-reduced]) .gx-boss__fig[data-pose="strike"]{animation:gx-boss-strike .42s ease-out}
+.gx:not([data-reduced]) .gx-boss__fig[data-pose="fall"]{transition:transform .6s cubic-bezier(.5,0,.9,.6),opacity .9s ease-in}
+@keyframes gx-boss-idle{50%{transform:scale(1.015,.975)}}
+@keyframes gx-boss-arrive{from{transform:translateY(-40%);opacity:0}}
+@keyframes gx-boss-wind{from{transform:translate(-.6%,-3%) scale(1.06,1.08)}to{transform:translate(.6%,-3%) scale(1.06,1.08)}}
+@keyframes gx-boss-hit{40%{transform:translateX(3%) rotate(3deg) scale(.96)}}
+@keyframes gx-boss-strike{30%{transform:translateY(8%) scale(1.3)}}
+@keyframes gx-struck{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
+.gx-boss.is-struck{animation:gx-struck .4s ease-out}
+
+.gx-boss__shout{position:absolute;top:0;left:50%;transform:translateX(-50%);margin:0;padding:var(--space-1) var(--space-3);width:max-content;max-width:100%;background:var(--bg-0);border:2px solid var(--fg-0);border-radius:var(--radius);font-weight:var(--fw-semibold)}
+.gx-boss__shout[hidden]{display:none}
+.gx-boss__shout[data-kind="good"]{background:var(--fg-0);color:var(--bg-0)}
+.gx-boss__shout[data-kind="bad"]{border-color:var(--bad);color:var(--bad)}
+.gx-boss__pop{position:absolute;top:38%;font-weight:var(--fw-semibold);font-size:var(--fs-500);font-variant-numeric:tabular-nums;color:var(--fg-0);text-shadow:0 0 4px var(--bg-0),0 0 4px var(--bg-0),0 0 4px var(--bg-0);pointer-events:none;animation:gx-boss-pop .8s ease-out forwards}
+.gx-boss__pop.is-big{font-size:var(--fs-700)}
+@keyframes gx-boss-pop{to{transform:translateY(-60px);opacity:0}}
+
+/* The line: guard, word, next. */
+.gx-typed.gx-typed--boss{display:block;padding:var(--space-1) 0 0;border:0;border-radius:0;background:none;overflow:visible;white-space:normal}
+.gx-bl__strike{display:flex;align-items:center;gap:var(--space-2);height:22px;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.gx-bl__strike[hidden]{display:none}
+.gx-bl__label{flex:0 0 3rem}
+.gx-bl__bar{flex:1 1 auto;height:10px;border:1px solid var(--fg-0);border-radius:var(--radius-pill);overflow:hidden}
+.gx-bl__fill{display:block;height:100%;background:var(--fg-0);transform:scaleX(0);transform-origin:left center}
+.gx-typed--boss[data-wind] .gx-bl__label{color:var(--bad);font-weight:var(--fw-semibold)}
+.gx-typed--boss[data-wind] .gx-bl__fill{background:var(--bad)}
+.gx-typed--boss[data-wind] .gx-bl__bar{border-color:var(--bad)}
+.gx-bl__row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:clamp(8px, 2.2vw, 32px);height:clamp(76px, 12vh, 104px)}
+.gx-bl__side{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-2);min-width:0}
+.gx-bl__side--next{justify-content:flex-start;color:var(--fg-2)}
+.gx-bl__guard{display:flex;flex-direction:column;align-items:center;padding:2px 8px 6px;border:2px solid var(--fg-0);border-radius:var(--radius);background:var(--bg-0);white-space:pre;line-height:1.25}
+.gx-bl__guard[hidden]{display:none}
+.gx-bl__cap{font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-1)}
+.gx-bl__main{text-align:center}
+.gx-bl__word{margin:0;line-height:1.3;white-space:pre}
+.gx-typed--boss[data-guarding] .gx-bl__word{color:var(--fg-2)}
+.gx-bl__done{color:var(--fg-2)}
+.gx-bl__cur.is-on{box-shadow:inset 0 -3px 0 var(--fg-0)}
+.gx-line[data-bad] .gx-typed--boss{color:inherit;border:0}
+.gx-line[data-bad] .gx-bl__cur.is-on{color:var(--bad);box-shadow:inset 0 -3px 0 var(--bad)}
+.gx-bl__under{display:block;height:6px;margin-top:4px;border-radius:3px;background:transparent;overflow:hidden}
+.gx-bl__under[data-on]{background:color-mix(in srgb, var(--fg-0) 16%, transparent)}
+.gx-bl__left{display:block;height:100%;background:var(--tint);transform:scaleX(0);transform-origin:left center}
+.gx-bl__next{white-space:pre;overflow-wrap:normal}
+.gx-bl__patience{flex:0 0 24px;width:24px;height:24px;transform:rotate(-90deg);fill:none;stroke:var(--rule);stroke-width:5}
+.gx-bl__patience[hidden]{display:none}
+.gx-bl__pfill{stroke:var(--fg-0)}
+
+/* Little room: the rule goes once the fight is on, the row is lower. */
+.gx-arena[data-compact] .gx-boss__name{font-size:var(--fs-300)}
+.gx-arena[data-compact] .gx-bl__row{height:62px}
+.gx-arena[data-tiny] .gx-boss__rule{display:none}
+.gx-arena[data-tiny] .gx-bl__row{height:52px}
+
+/* Reduced motion: the poses change, and nothing moves. */
+.gx[data-reduced] :is(.gx-typed--boss *,.gx-boss__hplag,.ba-brow){transition:none!important}
+@media (prefers-reduced-motion:reduce){.gx-boss__fig,.gx-boss.is-struck,.gx-boss__pop{animation:none!important}}
+:root[data-motion="off"] .gx-boss__fig,:root[data-motion="off"] .gx-boss.is-struck{animation:none!important}

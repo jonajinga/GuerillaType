@@ -215,8 +215,11 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
         const n = Number.isInteger(c.count) ? c.count : -1;
         if (n < 0 || n > rights) flags.push("mismatch");
         most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)) * (spec.paced && num(c.pace) ? paceWeight(c.pace) : 1) + n);
-      } else most = spec.perKey * rights + (spec.bonus || 0);
-      if (spec.max != null) most = Math.min(most, spec.max);
+      } else {
+        const weight = spec.paced && num(c.pace) ? paceWeight(c.pace) : 1;
+        most = Math.ceil((spec.perKey * rights + (spec.bonus || 0)) * weight);
+        if (spec.max != null) most = Math.min(most, Math.ceil(spec.max * weight));
+      }
       if (c.score > most) flags.push("score_bound");
     }
   }

@@ -1,0 +1,858 @@
+{
+ "batch": "animals-1",
+ "facts": {
+  "lf-animals-0001": {
+   "text": "62f739edc451a389137250202f2e2ff325bd3afd87499406d2ac8105584735c8",
+   "revision": "1392357318",
+   "article": "629450dbe3cc15f5b5dab57c2243ae31f041332021519895265fc8c4da93975d",
+   "source": "856e0c807c834f6940f3914d0ac7c91cbd72360c55dfd0d30bcc98b054289dd1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "74",
+     "quote": "happen in crocodiles. Alligators have between 74 and 80 teeth in their mouth"
+    },
+    {
+     "in": "80",
+     "quote": "crocodiles. Alligators have between 74 and 80 teeth in their mouth at a"
+    }
+   ]
+  },
+  "lf-animals-0002": {
+   "text": "c9ce3de4bbb6810296659c6423ae0433520934d6415414b3ada49c583c194f1e",
+   "revision": "1392357318",
+   "article": "629450dbe3cc15f5b5dab57c2243ae31f041332021519895265fc8c4da93975d",
+   "source": "856e0c807c834f6940f3914d0ac7c91cbd72360c55dfd0d30bcc98b054289dd1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10",
+     "quote": "long, a length attained at about 10 to 12 years. Breeding takes place"
+    },
+    {
+     "in": "65",
+     "quote": "tunnels can be as long as 65 feet (20 m) and provide protection"
+    },
+    {
+     "in": "6",
+     "quote": "sexual maturity when they are about 6 feet (1.8 meters) long, a length"
+    },
+    {
+     "in": "8",
+     "quote": "hatches it measures about 6 to 8 inches (15 to 20 centimeters). Newly"
+    }
+   ]
+  },
+  "lf-animals-0003": {
+   "text": "9ab188d75ce9b9aacda262086fcbc5ba296ede8b3757ce7e18bf24173557f7a7",
+   "revision": "1392357318",
+   "article": "629450dbe3cc15f5b5dab57c2243ae31f041332021519895265fc8c4da93975d",
+   "source": "856e0c807c834f6940f3914d0ac7c91cbd72360c55dfd0d30bcc98b054289dd1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "65",
+     "quote": "tunnels can be as long as 65 feet (20 m) and provide protection"
+    }
+   ]
+  },
+  "lf-animals-0004": {
+   "text": "69a8d43ff6f4b06469919da4a154d226e30dbe40d08ceb9e7a1878a1ef8a97c0",
+   "revision": "1390421154",
+   "article": "a3d11fc808425b4036a89a2ded99c79ed62d8cdc7673da349098e07ff8a98173",
+   "source": "f7f5060b9308c19c4c4bf88f69f9f0222aa5f5c61d452c2455c2d198c1bcdbf9",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0005": {
+   "text": "7b35037e980345e17b01bd2f5b7c2278c5120cf108abfa7b4267f18819245f68",
+   "revision": "1389932614",
+   "article": "409c222029fff598aabd1a6e42fb8c6bad953e1dc6de767a302aa58fac41bc7c",
+   "source": "e2e4ccfd1f74b66076565609d9a7debf9281249b4940646cb1657b0b4ea2c715",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0006": {
+   "text": "a3da4526c65b85c947cc0d495acb21ac7512563b2ba08cbd5dbeb911de1d501b",
+   "revision": "1392621223",
+   "article": "26f8698dc8bf8253f5f1abf81113446ccca4b2ad6a2c8b8592dbed62c4a11dc2",
+   "source": "f7729c4e73fe239341d7c4bc6613cfd3afeccd36aa29ac086e94335241b65982",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "13",
+     "quote": "otters are the smallest of all 13 otter species and are native to"
+    },
+    {
+     "in": "10",
+     "quote": "13 otter species, weighing less than 10 pounds (4.5 kilograms) and measuring up"
+    }
+   ]
+  },
+  "lf-animals-0007": {
+   "text": "102a76330189e7d31bcae9338a09395ab173885ad1fe34d412ec150a570c423d",
+   "revision": "1390390356",
+   "article": "3b5122b3116b0cb050714d37a1add367d12d2f214bca8df207c9469fc655a18e",
+   "source": "313ba0506c9a0c38d37cd52012a52490d2dc1503c758f6d3691acac089a2b0b9",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1981",
+     "quote": "a small population was found in 1981. One of those ferrets, \"Willa\" died"
+    },
+    {
+     "in": "30",
+     "quote": "as “Willa” that lived more than 30 years ago. In December 2020, the"
+    },
+    {
+     "in": "2024",
+     "quote": "Red Cloud, which were born in 2024. Antonia, born in 2023, came from"
+    }
+   ]
+  },
+  "lf-animals-0008": {
+   "text": "b5dee069a2f071733ac7d4cf4fe48317b4cdf0872da51b06fb46c215c9d919f7",
+   "revision": "1391243137",
+   "article": "e52d5686528ce2277d4f28276e63dcf27bfefc8848bc5d29b05d2881bef46e1b",
+   "source": "7bd0e5240168cd711642a3da85f0dcc69ca5b0ca88bdfd938f25e42f0be8af03",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1982",
+     "quote": "remained outside of California and by 1982, the total population had dwindled to"
+    },
+    {
+     "in": "22",
+     "quote": "a long way since numbering just 22 in 1982. You Might Also Like"
+    },
+    {
+     "in": "1987",
+     "quote": "increased dramatically from 27 birds in 1987 to the 177 or so that"
+    },
+    {
+     "in": "two",
+     "quote": "normally be produced every year or two. Because of these factors, recruitment into"
+    }
+   ]
+  },
+  "lf-animals-0009": {
+   "text": "7b6bbac2bc3e986f46f4089b05ac8165c1192df3eeec3ba9e1ca9dd7ef34eafe",
+   "revision": "1391243137",
+   "article": "e52d5686528ce2277d4f28276e63dcf27bfefc8848bc5d29b05d2881bef46e1b",
+   "source": "8de60a482e47e9a8bae4dee0772712ffc8cf80edaffdad590bb208437cf127ba",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0010": {
+   "text": "0dc2880f8056182e46477cc30a55c8830beee0357c7c19ae5f5ffdf5ef044033",
+   "revision": "1387677650",
+   "article": "0eb8eb6608838c0eeb28ed1ad074d15a3f3eda48262c02a3ead9e0a06f69185d",
+   "source": "e7b6828a709dfe03fb600b9dbc8418f9c925051aee8281bf1159ec48742ca0d4",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "200",
+     "quote": "crocodile, encompassing an area less than 200 square miles (500 square kilometers). They"
+    }
+   ]
+  },
+  "lf-animals-0011": {
+   "text": "8170839d59780a9038dfaa902dbfbfdd928770608bf6fb6e2993b4b5c66f3a5e",
+   "revision": "1388466970",
+   "article": "096d538dd46d000a42bea6ebe917e980a761788dc1316330bc803a1fb9a363c3",
+   "source": "093d68a4375531586d46f51229c6ff96ef76107692b50b6b4eec87a9bb8e364f",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0012": {
+   "text": "c806c8d0b020f49720376c2a70b2723bc3fc2ce869d2853d0477f33c14ab2b33",
+   "revision": "1389722610",
+   "article": "7b2caae4bd259399d5d45b5534a4ad8b6a22687dff9b71d6eb2d74cc49ff7ee5",
+   "source": "9ca81d7d0dddff6354ad857abf280a90314f94e0bf168a9ac4bc4f2d4e6a7cd1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "80",
+     "quote": "diabolis ) live in the upper 80 feet of a deep water-filled cavern"
+    },
+    {
+     "in": "1972",
+     "quote": "back to April 6 th , 1972. Devils Hole pupfish ( Cyprinodon diabolis"
+    },
+    {
+     "in": "100",
+     "quote": "the cavern, starting at depths below 100 feet. Simultaneously, other scientists count fish"
+    },
+    {
+     "in": "2022",
+     "quote": "Devils Hole 2022 count - Death Valley National Park"
+    },
+    {
+     "in": "175",
+     "quote": "the world’s rarest fishes. Scientists counted 175 Devils Hole pupfish, which is the"
+    },
+    {
+     "in": "22",
+     "quote": "observed in a spring count in 22 years. This momentous count also marked"
+    },
+    {
+     "in": "35",
+     "quote": "years from the all-time low of 35 fish. Michael Schwemm, Senior Fish Biologist"
+    }
+   ]
+  },
+  "lf-animals-0013": {
+   "text": "0419927b815e89a4dab7ecc99adaf8cbbdc0ff06277e5d53c577bdc6a58b25a1",
+   "revision": "1389722610",
+   "article": "7b2caae4bd259399d5d45b5534a4ad8b6a22687dff9b71d6eb2d74cc49ff7ee5",
+   "source": "6689dad24921956f960e9498be1a4fd31743b5d79eec3ac379ea5eb1c6a97b4f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1968",
+     "quote": "in the Ash Meadows area; by 1968 the hydrograph had begun to register"
+    },
+    {
+     "in": "1976",
+     "quote": "the landmark Supreme Court decision of 1976 (Cappaert vs. U.S.). It recognized the"
+    }
+   ]
+  },
+  "lf-animals-0014": {
+   "text": "fbb2b68a5c6d004ef8e31b4be0113d43eaed6792f75b5d08a198a08b268a0a90",
+   "revision": "1390962123",
+   "article": "a54d7b6deef4afb4480ecf02d637558815ae5fb9d349fa32e1b74fb073d1261c",
+   "source": "933bd6edcd3772517f0563ddd5541518d5e60bb6df9b51a9a286177c9c6d530f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "five",
+     "quote": "carolinus is a remarkable sequence of five to eight distinct flashes, followed by"
+    },
+    {
+     "in": "eight",
+     "quote": "a remarkable sequence of five to eight distinct flashes, followed by an eight-second"
+    },
+    {
+     "in": "eight",
+     "quote": "a remarkable sequence of five to eight distinct flashes, followed by an eight-second"
+    }
+   ]
+  },
+  "lf-animals-0015": {
+   "text": "14fc72f5afa75ea4aa8305cad2c096a7de7067bb0586b7fbd9f548c761da208b",
+   "revision": "1392470697",
+   "article": "d7286783ba5d767fc9804a5609b575e755cf9fe7eb8339dbfcdffcc5cfd0f2e2",
+   "source": "7d942c3d9f38f69da2588d699fd16068411d478e6dc3a22817dd57da6838a3d1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "22",
+     "quote": "monsters can measure up to about 22 inches (56 centimeters) in total length."
+    },
+    {
+     "in": "1.5 miles",
+     "quote": "meals. Their top speed is only 1.5 miles per hour (2.4 kilometers per hour)."
+    },
+    {
+     "in": "Three",
+     "quote": "they need for a year in three or four large meals. Their top"
+    },
+    {
+     "in": "four",
+     "quote": "for a year in three or four large meals. Their top speed is"
+    }
+   ]
+  },
+  "lf-animals-0016": {
+   "text": "7d8e1ed0d9150f6d29013f4adf24ade811808a65bdec6023400f50119eccf450",
+   "revision": "1390936300",
+   "article": "b1a35597fb60b5c6d7194e2272750d587b955f87dae8b5549ff88d6e2dbd5f1f",
+   "source": "f2df5fec9d4227702d7878a43adbc53376f6c374bc8272372692c648a3085c63",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20 miles",
+     "quote": "can reach speeds of up to 20 miles per hour. They can fly for"
+    },
+    {
+     "in": "two",
+     "quote": "with four toes—two pointing forward and two pointing backward.This gives them a rather"
+    },
+    {
+     "in": "two",
+     "quote": "with four toes—two pointing forward and two pointing backward.This gives them a rather"
+    }
+   ]
+  },
+  "lf-animals-0017": {
+   "text": "d3be0d85c1a97ff96e738f91bc4b991ec0c426dc38ef3d411c3e49d1dcce2805",
+   "revision": "1390936300",
+   "article": "b1a35597fb60b5c6d7194e2272750d587b955f87dae8b5549ff88d6e2dbd5f1f",
+   "source": "f2df5fec9d4227702d7878a43adbc53376f6c374bc8272372692c648a3085c63",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "six",
+     "quote": "their cooing call.The call is usually six to eight \"coos\" long and descends"
+    },
+    {
+     "in": "eight",
+     "quote": "call.The call is usually six to eight \"coos\" long and descends in pitch"
+    }
+   ]
+  },
+  "lf-animals-0018": {
+   "text": "f35ea7ede6032d88e45db1e0f739b277ebfd66a4ad277a95111e2aea281327b0",
+   "revision": "1392633686",
+   "article": "753b9687c0aadf9620569cbf87e7de044ff6a3503853185c8f6abcdb7d6684cf",
+   "source": "4f2f658031234b1b48afbba1dd349dcb8eeeb61ebf29a131b7c4a8f4c9ec9804",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "5",
+     "quote": "The largest shark they found, a 5-meter female, was between 272 and 512"
+    },
+    {
+     "in": "272",
+     "quote": "found, a 5-meter female, was between 272 and 512 years old according to"
+    },
+    {
+     "in": "512",
+     "quote": "5-meter female, was between 272 and 512 years old according to their estimates."
+    }
+   ]
+  },
+  "lf-animals-0019": {
+   "text": "fced59c24bccbb2764e137fc4dd46b826cc549fd8e3ac2f4aa7b512c558cec6d",
+   "revision": "1361081937",
+   "article": "cc25fb9225d96cca8eaf1b579ebe8f777762839a6af55ecc29c6cabdb3b95d68",
+   "source": "d055122bab1c6b094021ad00bdec4e3d4a18273db3175839c3eb0373034114d7",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0020": {
+   "text": "0193c229f04ee4bbdab831a8f83110e57b5b3554b79719e0e3a06389481d8aa0",
+   "revision": "1390294832",
+   "article": "c24900d5ec5891ddf774fd37a5d10aa1b279fe5f8ad0d8768ef574ef591fc192",
+   "source": "c5b1d86af5a527cc91ab878e29bccaaba4c5cf9e10ba570b68278443cfa3f55c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "10",
+     "quote": "across the island and wiped out 10 of the 12 species of forest"
+    },
+    {
+     "in": "12",
+     "quote": "and wiped out 10 of the 12 species of forest birds, several of"
+    }
+   ]
+  },
+  "lf-animals-0021": {
+   "text": "9703f8a06e2d4e0eb345e87d677a4ed40eb54854aae8c78f9e954d6a67998a58",
+   "revision": "1390294832",
+   "article": "c24900d5ec5891ddf774fd37a5d10aa1b279fe5f8ad0d8768ef574ef591fc192",
+   "source": "c5b1d86af5a527cc91ab878e29bccaaba4c5cf9e10ba570b68278443cfa3f55c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1989",
+     "quote": "bird releases on Rota occurred from 1989 to 1990. Over the next couple"
+    },
+    {
+     "in": "2019",
+     "quote": "a comeback at the end of 2019 and is now classified as critically"
+    }
+   ]
+  },
+  "lf-animals-0022": {
+   "text": "35609e5dbac290250256f26131d173c3cf71f6a1785ea824c3321f268ef68c0b",
+   "revision": "1390419040",
+   "article": "ed66a3f136977590b2e35439cbb85174667375936031819be24364ae1e45d482",
+   "source": "203580c9ceec1efb6272eb6a3a6b1a113022094999d7ccaddb0111cf2232610a",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0023": {
+   "text": "56798cf54168f068f690cfccc333ad0844b6876154fabcbc4c21f30d934fe05a",
+   "revision": "1387347597",
+   "article": "807ec1ca88902c76bf5518f908d34df6c8fe759a02f4011445433701cc7ce3c2",
+   "source": "af64dae5de25fabcaa2cf01c91a480124126b6ee7ac9763eca9799087c8dae31",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "12",
+     "quote": "records recount the release of approximately 12 mountain goats to the Olympic Peninsula"
+    },
+    {
+     "in": "1983",
+     "quote": "population grew to over 1,000 individuals (1983 estimate) and goats expanded to colonize"
+    },
+    {
+     "in": "1,000",
+     "quote": "time, the population grew to over 1,000 individuals (1983 estimate) and goats expanded"
+    },
+    {
+     "in": "2018",
+     "quote": "aerial capture operations were conducted from 2018–2020, during which 325 goats were translocated"
+    },
+    {
+     "in": "2020",
+     "quote": "aerial capture operations were conducted from 2018–2020, during which 325 goats were translocated"
+    },
+    {
+     "in": "325",
+     "quote": "were conducted from 2018–2020, during which 325 goats were translocated by WDFW to"
+    }
+   ]
+  },
+  "lf-animals-0024": {
+   "text": "beb136744341b701ce1167f4f462da0a99bda9e41a08d436e93a9ab68753bd7d",
+   "revision": "1387347597",
+   "article": "807ec1ca88902c76bf5518f908d34df6c8fe759a02f4011445433701cc7ce3c2",
+   "source": "0ae67c55a81ed7733dd7cb03bdcb6d8a00e432737478a3e11422ec20b813bc3f",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "60",
+     "quote": "is a struggle. Mortality rates average 60-70 percent in the first year and"
+    },
+    {
+     "in": "70",
+     "quote": "is a struggle. Mortality rates average 60-70 percent in the first year and"
+    }
+   ]
+  },
+  "lf-animals-0025": {
+   "text": "cd9576af19b1c911cbe8d2a12fd7a5983bcd3bbae0e1547f5f39503ef806e7c8",
+   "revision": "1392604128",
+   "article": "7ec74df187e992b92faf0059d9977815b777c0c42653a1d637ec6bb09d2ab9fb",
+   "source": "20535bc235bfb65f40cbe3410e948cd98b94f74085101a8c6575b1955fbff2d5",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7",
+     "quote": "the Rattlesnake Formation and are between 7 and 7.3 million years old. Worldwide,"
+    },
+    {
+     "in": "7.3 million",
+     "quote": "Formation and are between 7 and 7.3 million years old. Worldwide, the earliest \"true\""
+    },
+    {
+     "in": "10",
+     "quote": "them today, comes from Germany, about 10 to 12 million years ago. These"
+    },
+    {
+     "in": "12 million",
+     "quote": "comes from Germany, about 10 to 12 million years ago. These beavers then spread"
+    }
+   ]
+  },
+  "lf-animals-0026": {
+   "text": "538557df807e7e62854cc719b7a81a5442f20f2cdaae21331797138d557eb28f",
+   "revision": "1387276746",
+   "article": "a5e09a921e5a7d91d5f9368fbb21d583a040b80b3db571360ce1ff2e031c42f3",
+   "source": "d33405eec82f6cbe601ff8f77b3acdcdef648b2983c5ba09d0b1724280172bca",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "30,000",
+     "quote": "Facts Porcupines are covered in about 30,000 quills. They cannot throw or shoot"
+    },
+    {
+     "in": "1",
+     "quote": "the skin at a rate of 1 mm an hour. Porcupines are more"
+    }
+   ]
+  },
+  "lf-animals-0027": {
+   "text": "a4e114a4c089114f6df1bdfeeed1abdc16ac48c2e4fad5add82e78cc915dff25",
+   "revision": "1390502692",
+   "article": "4775ba2bad14844eea5c763c398af63611ee1d70a0959e4c38fd115dc08be372",
+   "source": "767f3aef4256e118b6b3fe3dfcabd518384adeb98e8603c4c5a0b896a50cd9bf",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "40",
+     "quote": "highly muscular and comprises up to 40 percent of the otter's total body"
+    },
+    {
+     "in": "8 miles",
+     "quote": "through the water as fast as 8 miles (13 kilometers) per hour and can"
+    },
+    {
+     "in": "1.5 miles",
+     "quote": "that can be heard up to 1.5 miles (2.4 kilometers) across the water. River"
+    }
+   ]
+  },
+  "lf-animals-0028": {
+   "text": "1c3402d5b9b4e64478a8e1efb2bbaef64a88989c0a37b7a323ba7eb476474cb5",
+   "revision": "1386755168",
+   "article": "aa0b8a9f926efe6dc1775a3fc192c27d77cd5fe9dabaf03b4ffb39275e536830",
+   "source": "0b46131c984c4b8759589a1f4cbdfda6d6911768db17134f2190687cad3a8a91",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1969",
+     "quote": "Fees Contact Us African Oryx Between 1969 and 1977, 95 oryx were released"
+    },
+    {
+     "in": "1977",
+     "quote": "Us African Oryx Between 1969 and 1977, 95 oryx were released on White"
+    },
+    {
+     "in": "95",
+     "quote": "African Oryx Between 1969 and 1977, 95 oryx were released on White Sands"
+    },
+    {
+     "in": "1996",
+     "quote": "of White Sands National Park. In 1996, the NPS erected a 67-mile (108"
+    },
+    {
+     "in": "67 miles",
+     "quote": "In 1996, the NPS erected a 67-mile (108 km) boundary fence to prevent"
+    }
+   ]
+  },
+  "lf-animals-0029": {
+   "text": "4a63deb355ce630a79104096f2a20864b1f574011de1bbc330564e3cfad8ff05",
+   "revision": "1388533762",
+   "article": "35ddb137a5c745fd76889cc6c87da1833d06a83d73ed85ee7de7cdd9ef846d68",
+   "source": "91dd18009a359208085ac0537809b11c97f1f9d81a1a0ebf2e96ba8537b3115c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0030": {
+   "text": "81c638636b2b9af498ccf48d934b3fcd6956a65e2a1a6883ce7f687725919e18",
+   "revision": "1388533762",
+   "article": "35ddb137a5c745fd76889cc6c87da1833d06a83d73ed85ee7de7cdd9ef846d68",
+   "source": "91dd18009a359208085ac0537809b11c97f1f9d81a1a0ebf2e96ba8537b3115c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0031": {
+   "text": "1ae7c0f5456ebbfe57c68bf591f1790d4de9ea230938a48ee582dfc7b571d774",
+   "revision": "1390659013",
+   "article": "6bfdbe48c3113a16e13e998b8da27964826c4aa62e6c57734427e7a4cde6e860",
+   "source": "5418f4d633f41c27c4e37ef5ca3ac3c4235a15519e24e100919c811f2a6a4fe8",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "100",
+     "quote": "as much as 30 meters (about 100 feet). The tentacles contain stinging nematocysts,"
+    },
+    {
+     "in": "six",
+     "quote": "or pink and rises up to six inches above the water line. Image"
+    }
+   ]
+  },
+  "lf-animals-0032": {
+   "text": "23c9d71b7b4d8fcb38265faee98306c4a6cc08b58e61a60a121757fddacbb27b",
+   "revision": "1392390627",
+   "article": "05d30d3feab81ac90a1ccb307e3fcb9137fd21887ad83870a18c28a8a68fa2fd",
+   "source": "f2b57408a448e8f269b6cb08dfe383640531c6e9b2a7604fc8aa348225666ed3",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0033": {
+   "text": "00717624cc4669046d4a82b077c2ffbc11a39ecbfafc466a89ae399dbd27b850",
+   "revision": "1392700072",
+   "article": "0665629da14f452c3620d2c65829c03c295e5383fc31ffcdc89ab96fffc255a1",
+   "source": "84b837571634bd465c18e367df084202e4bcec36e32ad4b6cc6cffbf0f8f43d0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2019",
+     "quote": "Joly, K . .... and others. 2019. Longest terrestrial migrations and movements around"
+    },
+    {
+     "in": "745 miles",
+     "quote": "the round-trip distances exceeding 745 miles (1,200 km). Despite exhibiting the longest migrations in"
+    },
+    {
+     "in": "4,503 miles",
+     "quote": "of top terrestrial mover, having traveled 4,503 miles (7,247 km) in a year. To"
+    }
+   ]
+  },
+  "lf-animals-0034": {
+   "text": "f2d5d58df16c057b18894e5730e3842c96ccc5708624dd2aeb0c822ec807c2c9",
+   "revision": "1392700072",
+   "article": "0665629da14f452c3620d2c65829c03c295e5383fc31ffcdc89ab96fffc255a1",
+   "source": "9cd4b72562662b7e936ba5d50a787adeaa3e7beac937516093b510a7ceae9032",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "1892",
+     "quote": "by Reverend Doctor Sheldon Jackson in 1892. He thought he needed to provide"
+    }
+   ]
+  },
+  "lf-animals-0035": {
+   "text": "47a4c3197985ba1280fa6ce45e3bebf558c6b22d87aa1b316ca48abdb3bc4cf1",
+   "revision": "1391187791",
+   "article": "0d2814b05a350f71bc52ce22231747eb17526c44f954d4730f5aab45a952f412",
+   "source": "8b1c87f330a7c20e6531783809f653521485ae67727f6c4dbacc294ac9b6e5d1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2012",
+     "quote": "the most recent abundance estimate in 2012 was >8,000 sea otters, representing an"
+    },
+    {
+     "in": "8,000",
+     "quote": "recent abundance estimate in 2012 was >8,000 sea otters, representing an average annual"
+    }
+   ]
+  },
+  "lf-animals-0036": {
+   "text": "beffa23c3ebc5442d6218901e82bdc084951ffd19eced485d15197509cea5354",
+   "revision": "1390660817",
+   "article": "8477eea791d3792d88e564a77c6f4e6a36b972cd2484c733716efd679e2f32d8",
+   "source": "82aba2162fe37badf86a0bbeffbe6ef5a212907310df9d19c178acdd1a9da61e",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2",
+     "quote": "and return to fresh water after 2 to 3 years at sea, but"
+    },
+    {
+     "in": "3",
+     "quote": "to fresh water after 2 to 3 years at sea, but some return"
+    },
+    {
+     "in": "2,000",
+     "quote": "their tails, and deposit eggs (between 2,000 and 4,500) in the redds. Males"
+    },
+    {
+     "in": "4,500",
+     "quote": "and deposit eggs (between 2,000 and 4,500) in the redds. Males swim over"
+    }
+   ]
+  },
+  "lf-animals-0037": {
+   "text": "4847a1e9c6b48baf2560862b8ce0f8306eabb790e684405b94d1531ca2e2893f",
+   "revision": "1387278378",
+   "article": "656c95c360f09f57d7b6f6b1208770df6a119e840a8e8b798165da6d0675ad59",
+   "source": "35b39fd49f43caf11b4478e0636d48545e2a3eed76c963f7689bd2605cc5cf66",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "2018",
+     "quote": "start returning to the park. In 2018, scientists installed camera stations designed to"
+    },
+    {
+     "in": "2020",
+     "quote": "is RSS? Last updated: August 20, 2020 Park footer Contact Info Mailing Address:"
+    },
+    {
+     "in": "100",
+     "quote": "Rainier National Park After More Than 100 Years - Mount Rainier National Park"
+    },
+    {
+     "in": "two",
+     "quote": "first reproductive female wolverine and her two offspring (called kits) in Mount Rainier"
+    }
+   ]
+  },
+  "lf-animals-0038": {
+   "text": "ddf4000fa3912283f956759de6b61d19383a55b06e41f7f04ee923ce3152bcd3",
+   "revision": "1390147146",
+   "article": "2071e54b8395404a7f5be5e7e15f2d0802415d61f2e836bd0759273c87308d4d",
+   "source": "9ff6dd2e3674c34145e4b85e8af9fb9708689029034a4c0ec3f88df3d4497cc0",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0039": {
+   "text": "b36f7b07962e79b486c84094331df47ff9a6c2e81e85411a5bc6b5bca8719f0e",
+   "revision": "1390427804",
+   "article": "05e5b9a5fa85ea84105fb3ba9569cb86adbd252a1679ab3d231ffb40a1ee9342",
+   "source": "c830514cca38d1b52f151060e58cc8930a236c400557659d508cc28797bd98bd",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0040": {
+   "text": "544d2c1445233587c024289351bd4feccc159108b03cb45a531b80003a2290cd",
+   "revision": "1392419414",
+   "article": "875abbe8415025249d456ea081035d38efd273a31300c406dcb824c72836e03c",
+   "source": "0d7849541d6287019d252259080e643ae6aa990b3446747b17e92797e447ad3b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "20",
+     "quote": "their new shell. Lobsters molt about 20 to 25 times over a period"
+    },
+    {
+     "in": "25",
+     "quote": "shell. Lobsters molt about 20 to 25 times over a period of 5"
+    },
+    {
+     "in": "100",
+     "quote": "American lobsters may live to be 100 years old. They can weigh up"
+    }
+   ]
+  },
+  "lf-animals-0041": {
+   "text": "1bd9daae0a82b50912cf7ea2686cdfd9422e5f6dab43e9fe1b380b514f394035",
+   "revision": "1390409064",
+   "article": "f21b0019fce66b4d796ac2925b520ce65b03a5156c5539310b8a5d7c07e05d79",
+   "source": "e4ffe21c49432175ff82ad91fc8ad373e4d1a8b8f1c150efe11e4cbd1147b87c",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "60",
+     "quote": "old and they live up to 60 years. Atlantic sturgeon from the South"
+    },
+    {
+     "in": "1607",
+     "quote": "that saved the Jamestown settlers in 1607. Atlantic sturgeon were once found in"
+    },
+    {
+     "in": "five",
+     "quote": "reach adulthood. The Atlantic sturgeon has five rows of bony plates known as"
+    }
+   ]
+  },
+  "lf-animals-0042": {
+   "text": "4e8affa2c3f7d2a9c20aea6dd8ada8f8f3f28e97fe7a1a026915ae6270e35622",
+   "revision": "1390410398",
+   "article": "2fff0ae0b10842774a35bc52affbdd1ce9a827a7e32d522f1199a5af21374608",
+   "source": "dff222e987790a1dddf0a4a82e545e1460e68eec038f47b26eb608e83a26a8ba",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "16.5",
+     "quote": "The bow-shaped skull can be over 16.5 feet long—about a third of a"
+    },
+    {
+     "in": "8",
+     "quote": "skull allows them to break through 8-inch-thick sea ice. Some Alaska Native whalers"
+    },
+    {
+     "in": "2",
+     "quote": "have even reported whales surfacing through 2 feet of ice. Bowhead whales often"
+    },
+    {
+     "in": "17",
+     "quote": "The bowhead whale also has a 17- to 19-inch thick blubber layer—thicker than"
+    },
+    {
+     "in": "19",
+     "quote": "whale also has a 17- to 19-inch thick blubber layer—thicker than that of"
+    }
+   ]
+  },
+  "lf-animals-0043": {
+   "text": "2391b200a7cf52d4cc1308958c0130939b154dfbfbbf4b1e9eb53fb6ee6c57e7",
+   "revision": "1384755103",
+   "article": "bc44ace38c6219f2ec49527af36e88e2544938204d214d1e790b39764f14e4a9",
+   "source": "e93d3e2e07adb76a84e10f181171fd728a9fb0f49cec738cdfbb93d78c1c9b6c",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0044": {
+   "text": "a3a2ab0035918174cf43a7276b1c64f89ac7258285f4f18150d01b16a9bbd3c4",
+   "revision": "1390802492",
+   "article": "42015503df172aa20fc46f400d8c2af4c3bb9e5b9db54ee6420e5c10611e836d",
+   "source": "a37595fea0351b166be7b46d323d02ffad657696b6b518e9ba65e52a601781be",
+   "shared8": 0,
+   "numbers": []
+  },
+  "lf-animals-0045": {
+   "text": "ae1eb1d868a8128a1dc36b67cc0550acbf0974c17a505c242eccc426dbb029d6",
+   "revision": "1390424501",
+   "article": "3b76f32f4ea0cf085fb001f64d2d1a741a7fc3cdcd8e7859f6555fac4adbbeeb",
+   "source": "1fce0cb219bae77d443e1a13154647fbbb62bac8e0cf90de26d891c92eb1f3f1",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "the North Atlantic right whale includes two areas —a foraging area in the"
+    }
+   ]
+  },
+  "lf-animals-0046": {
+   "text": "5cecfda4ad466e473319cb0e0bb110c658faa169d471d75d38ac1bb997666a26",
+   "revision": "1389438096",
+   "article": "b9231c391694c2fb17d22e4b60f71772233f377fe05ae413adb2150255027884",
+   "source": "c9005525e5b2d7fc42b097300ad7b3645decf605b4bb0d28e8e76d6abb50eb8b",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "6",
+     "quote": "use to maintain breathing holes through 6 feet or more of ice. Ringed"
+    },
+    {
+     "in": "10",
+     "quote": "seal pup at birth is about 10 pounds. Behavior and Diet Ringed seals"
+    }
+   ]
+  },
+  "lf-animals-0047": {
+   "text": "3e671674b198bdaa451d5c7a7f4653bfdf1a5de51bd740106b81962219980fc3",
+   "revision": "1391466950",
+   "article": "95e6d9ecf59d3d4009c91200fae8c50c9fb97614d6776fe92774141fddfb88d4",
+   "source": "87fdc1cc1fb4ace2e6dd1e39aa405d76876bba00708280ac0d464ce7fe5a91e3",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "two",
+     "quote": "smalltooth sawfish during recreational fishing (PDF, 2 pages) Educating the Public Together with"
+    }
+   ]
+  },
+  "lf-animals-0048": {
+   "text": "ebef1f15dc385101c5cf23b76fb4f9d1e37b803077f261b95d6ff5b868d5ea1b",
+   "revision": "1391402379",
+   "article": "f1a1f4506816bc6e3ae8448788b0db467c536b5663dcecf2fdae1b4eec9dc603",
+   "source": "8dc5dec3b9d0b47fcdada75d5597f2efc8b54e71b73e3204fba37c0a12879e17",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "Two",
+     "quote": "crabs 10 total eyes, there are two large eyes located on both sides"
+    }
+   ]
+  },
+  "lf-animals-0049": {
+   "text": "0340ad305c8b1cfa6da285f2127781ba86c1143d366552b7a9f9d1ed143697c7",
+   "revision": "1390416067",
+   "article": "5656b876e84aae8aeecd46a0ccd61c13b8a187628da6fc05b111a2729286ef10",
+   "source": "023d6daa198921d0aa419dcd86c6011c0cc9d5cca0b7d2001793d4fce12a23b0",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "7,400",
+     "quote": "human settlement, or “middens,” date back 7,400 years. Abalone shells were also traded"
+    }
+   ]
+  },
+  "lf-animals-0050": {
+   "text": "48e1ed84a14c337ad4e8663bad4f13b267d899e7fe03dbd4c4260282484a753e",
+   "revision": "1390761197",
+   "article": "526f7c0c4b79475508d405234b8af24a872da2ae5f155d2550ff54f3203a1148",
+   "source": "b3c0083871d0704fd7eba30ee9bb136543223ea4593793cb69876e42ff442081",
+   "shared8": 0,
+   "numbers": [
+    {
+     "in": "5",
+     "quote": "animals. Appearance The vaquita is about 5 feet long and is one of"
+    },
+    {
+     "in": "1997",
+     "quote": "shrimp. The rate of decline between 1997 and 2008—derived from both visual and"
+    },
+    {
+     "in": "2008",
+     "quote": "rate of decline between 1997 and 2008—derived from both visual and acoustic monitoring—is"
+    },
+    {
+     "in": "2011",
+     "quote": "a large fish called totoaba around 2011 caused a catastrophic decline of vaquita"
+    }
+   ]
+  }
+ }
+}
