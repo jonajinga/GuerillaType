@@ -36,7 +36,7 @@ export default [
     slug: "cat-breeds", family: "nature", name: "Cat breeds", short: "Cat breeds", about: "cat breeds",
     select: "?i wdt:P31 wd:Q43577; wikibase:sitelinks ?s .",
     max: 300,
-    facts: { has: { en: "Siamese", es: "Siamés", de: "Siamkatze", fr: "Siamois" }, not: "Beagle" },
+    facts: { has: { en: "Siamese", es: "Siamés", de: "Siamkatze", fr: "siamois" }, not: "Beagle" },
   },
   {
     slug: "birds-of-prey", family: "nature", name: "Birds of prey", short: "Birds of prey", about: "birds of prey: eagles, hawks, falcons, owls and their kin",

@@ -111,7 +111,7 @@
 }
 /* Missed words (release 255): a real list of HTML rows in the box. */
 .missed-list{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
-.missed-d3__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.missed-d3__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 
 /* Session row layout. Each row: date + mode and length + wpm + acc + Share. */
 .session-row{
@@ -236,7 +236,7 @@ td .session-row__link{justify-content:flex-end}
 .game-stats__game + .game-stats__game{margin-top:var(--space-5)}
 .game-stats__title{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
 .game-stats__scroll{overflow-x:auto;background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);padding:.4rem}
-.game-stats__scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.game-stats__scroll:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 .game-stats__table td,.game-stats__table th{white-space:nowrap}
 .game-stats__table th.chart-table__num{text-align:right}
 .game-stats__table .game-stats__mode{font-size:var(--fs-200);font-weight:500;color:var(--fg-0);text-align:left;border-bottom:1px solid color-mix(in oklab, var(--rule) 40%, transparent)}

@@ -445,7 +445,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
 .tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.375rem;font-weight:var(--fw-bold);letter-spacing:-.015em}
 .tab-sheet__title:focus{outline:none}
-.tab-sheet__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.tab-sheet__title:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px;border-radius:2px}
 .tab-sheet__close{
   display:inline-flex;align-items:center;justify-content:center;
   width:44px;height:44px;border:0;border-radius:999px;
@@ -485,7 +485,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
 .pm-card__pic{display:block;width:44px;height:44px;border-radius:50%}
 .pm-card__pic .disc{width:100%;height:100%}
-.pm-card__pic:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:50%}
+.pm-card__pic:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:50%}
 .pm-card__text{min-width:0}
 /* Painted when the menu opens (picture-menu-card.js): until then the
    words wait, so a codename never follows a flash of Signed out. */
@@ -610,13 +610,13 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 /* ---- The footer: the site's directory (plans/apple-sitewide.md, phase 8) ----
    From 768 px, five columns of plain links in the page's column, each
    under its group's name, and one closing line under them. On a phone
-   each group is a row that opens in place, the page's own section's
-   group open (partials/footer/site-footer.njk, whose script sets
+   each group is a row that opens in place, every one closed until a
+   person opens it (partials/footer/site-footer.njk, whose script sets
    data-rows; without it every group stays open). Every link keeps a
    44 px tall target. */
 .site-footer{position:relative;
-  margin-top:var(--space-12);
-  padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-5) max(var(--gutter), env(safe-area-inset-left));
+  margin-top:var(--space-10);
+  padding:var(--space-2) max(var(--gutter), env(safe-area-inset-right)) var(--space-2) max(var(--gutter), env(safe-area-inset-left));
   border-top:1px solid var(--rule-soft);background:var(--bg-1);color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);text-align:left;
 }
@@ -632,7 +632,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__chevron{display:flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .site-footer__chevron .icon{width:18px;height:18px}
 .site-footer__toggle[aria-expanded="true"] .site-footer__chevron{transform:rotate(180deg)}
-.site-footer__toggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius-sm)}
+.site-footer__toggle:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius-sm)}
 .site-footer__name{display:none}
 /* Without the script, every group open and its name plain text. */
 .site-footer:not([data-rows]) .site-footer__toggle{display:none}
@@ -648,7 +648,14 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .site-footer__end{display:flex;flex-direction:column;gap:var(--space-1);padding-top:var(--space-4)}
 .site-footer__line{margin:0;max-width:none;line-height:1.5;color:var(--fg-2)}
-.site-footer__release{color:inherit;white-space:nowrap}
+/* The release, on its own line: a maker's plate, the word reversed out
+   of ink and the number beside it. The whole plate is the link. */
+.site-footer__stamp{margin:var(--space-1) 0 0;max-width:none;line-height:1}
+.site-footer__release{display:inline-flex;align-items:stretch;min-height:var(--tap-target);border:1px solid var(--fg-0);border-radius:var(--radius-sm);color:var(--fg-0);text-decoration:none}
+.site-footer__release > *{display:flex;align-items:center}
+.site-footer__release > span{padding:0 var(--space-3);border-radius:calc(var(--radius-sm) - 2px) 0 0 calc(var(--radius-sm) - 2px);background:var(--fg-0);color:var(--bg-0);font-size:var(--fs-100);font-weight:var(--fw-semibold);letter-spacing:.14em;text-transform:uppercase}
+.site-footer__release > b{padding:0 var(--space-4);font-size:var(--fs-500);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.site-footer__release:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* People online (assets/js/online.js), on the home page: under the
    closing line on a phone, and from 768 px at the right of its line.
    Its room is kept while it is empty, and it is only made visible when
@@ -656,7 +663,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__online{margin:0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
 .site-footer__online[data-count]{visibility:visible}
 @media (min-width:768px){
-  .site-footer{padding-top:var(--space-8);padding-bottom:var(--space-6)}
+  .site-footer{margin-top:var(--space-12);padding-top:var(--space-8);padding-bottom:var(--space-2)}
   .site-footer__groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-5)}
   .site-footer__group{border-bottom:0}
   .site-footer__title{font-size:var(--fs-200);margin-bottom:var(--space-1)}
@@ -665,8 +672,9 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .site-footer[data-rows] .site-footer__title:has(> [aria-expanded="false"]) + .site-footer__links{display:flex}
   .site-footer__links{padding:0}
   .site-footer__links a{font-size:var(--fs-200);line-height:1.3}
-  .site-footer__end{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--rule-soft)}
+  .site-footer__end{flex-flow:row wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-4);margin-top:var(--space-2);padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
   .site-footer__online{white-space:nowrap}
+  .site-footer__stamp{flex:1 0 100%;margin-top:0}
 }
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
@@ -691,7 +699,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .announce__link{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .announce__close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
 .announce__close:hover{background:var(--bg-1)}
-.announce__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.announce__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .announce__close svg{width:18px;height:18px}
 /* From 768 px (the owner, November 30, 2026: "On desktop the
    announcement should be centered"): the bar keeps to the page's column

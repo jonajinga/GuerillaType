@@ -911,7 +911,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (rem <= 0) { go(); return; }
     const n = rem <= 3000 ? Math.ceil(rem / 1000) : 0;
     const text = n ? String(n) : "";
-    if (overlay.textContent !== text) overlay.textContent = text;
+    if (overlay.textContent !== text) {
+      overlay.textContent = text;
+      /* The pop plays once for each digit, on the digit, as the games'
+         count does (plans/motion-2.md, fault 12). */
+      overlay.classList.remove("is-tick");
+      void overlay.offsetWidth;
+      overlay.classList.add("is-tick");
+    }
     stage.dataset.liveCount = String(Math.ceil(rem / 1000));
     S.ticker = setTimeout(tickCountdown, Math.max(30, Math.min(200, rem % 1000 || 200)));
   }
@@ -927,6 +934,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   }
 
   /* ---- the other cursor, on this run's own clock (B5) ---- */
+  /* Letters a millisecond: 40 wpm to begin with, and 300 wpm at most. */
+  const THEIR_START_RATE = 40 * 5 / 60000;
+  const THEIR_MAX_RATE = 300 * 5 / 60000;
   function theirChars(t, tr = track(themN())) {
     const a = tr.samples;
     const total = S.text.length;
@@ -938,8 +948,16 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (hi) return lo.i + (hi.i - lo.i) * ((t - lo.ms) / Math.max(1, hi.ms - lo.ms));
     if (tr.fin !== null) return total;
     const prev = k > 0 ? a[k - 1] : null;
-    const rate = prev && lo.ms > prev.ms ? (lo.i - prev.i) / (lo.ms - prev.ms) : lo.ms > 0 ? lo.i / lo.ms : 0;
-    return Math.min(total, lo.i + Math.max(0, rate) * Math.min(Math.max(0, t - lo.ms), COAST_MS));
+    /* The first place comes with the first key, a few milliseconds into
+       the run, and one letter over almost no time is a speed no person
+       types at: coasted on, it sent the other cursor across half the text
+       in the first second and back again (plans/motion-2.md, fault 14).
+       So one early sample is not divided by; the cursor starts at an
+       ordinary pace until a second sample says better, and no guess goes
+       faster than THEIR_MAX_RATE. */
+    const raw = prev && lo.ms > prev.ms ? (lo.i - prev.i) / (lo.ms - prev.ms) : lo.ms >= 1000 ? lo.i / lo.ms : THEIR_START_RATE;
+    const rate = Math.min(Math.max(0, raw), THEIR_MAX_RATE);
+    return Math.min(total, lo.i + rate * Math.min(Math.max(0, t - lo.ms), COAST_MS));
   }
   const theirWpm = (tr = track(themN())) => {
     const a = tr.samples;

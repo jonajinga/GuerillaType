@@ -44,7 +44,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
   border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);cursor:pointer;
   overflow:hidden;box-shadow:var(--shadow-1);
 }
-.book-header__details:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.book-header__details:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:3px}
 .book-header__cover-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .book-header__blank{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--space-5);text-align:center;font-family:var(--font-display);font-size:var(--fs-600);font-weight:var(--fw-semibold);line-height:1.2;text-wrap:balance}
 .book-header__details:hover .book-header__blank{color:var(--fg-0)}
@@ -68,7 +68,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
    then): the head then holds what to do, and the list is one press away. */
 .book-chapters__sum{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);cursor:pointer;list-style:none}
 .book-chapters__sum::-webkit-details-marker{display:none}
-.book-chapters__sum:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.book-chapters__sum:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 .book-chapters__chev{display:inline-flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
 .book-chapters[open] > .book-chapters__sum .book-chapters__chev{transform:rotate(180deg)}
 .book-chapters__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
@@ -91,7 +91,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
   border:0;background:none;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-300);cursor:pointer;
   text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:3px;
 }
-.book-chapters__all:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.book-chapters__all:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 
 /* The note on an author with no page of their own, under the text. */
 .book-author{padding-bottom:var(--space-8)}
@@ -137,7 +137,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-details__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
 /* About this book: a plain text button, a full 44 px, beside the cover. */
 .book-details__about-btn{display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.book-details__about-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.book-details__about-btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 /* How far it is typed: the share and the read mark at
    the left, and the counts as two small figures at the right. */
 .book-details__progress{display:flex;flex-direction:column;gap:var(--space-1);width:100%;padding-top:var(--space-2)}

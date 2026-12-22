@@ -469,6 +469,9 @@ async function partS(browser) {
     await p.reload({ waitUntil: "load" });
     const dcl = await p.evaluate(() => window.__dclMotion);
     await p.waitForSelector("#pref-motion", { state: "attached", timeout: 15000 }).catch(() => {});
+    /* Settings fills its switches in from a module of its own, which may
+       land just after load. */
+    await p.waitForFunction(() => !document.getElementById("pref-motion").checked, null, { timeout: 5000 }).catch(() => {});
     const s2 = await switchState(p);
     chk(dcl === "off" && !!s2 && !s2.checked && s2.attr === "off" && s2.stored === "off", "S. the reload keeps it off, and the attribute is there at DOMContentLoaded", JSON.stringify({ dcl, s2 }));
     await flip(p);

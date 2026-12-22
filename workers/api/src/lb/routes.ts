@@ -809,7 +809,18 @@ export async function report(request: Request, env: Env, ctx: ExecutionContext):
     if ((recent?.n ?? 0) >= REPORTS_PER_DAY) throw new HttpError(429, "rate_limited", "That is enough reports for today. Thank you.");
   };
   if (kind !== undefined && kind !== "board") {
-    if (kind !== "race" && kind !== "duel" && kind !== "open") throw new HttpError(400, "bad_kind", "Kind must be race, duel or open.");
+    /* A public page (/u/<codename>): it stands while it is on, and one
+       that is off or never was reads the same as no such page. */
+    if (kind === "page") {
+      const target = await userIdByHandle(env, handle);
+      const page = target && await env.DB.prepare(`SELECT 1 FROM public_profiles WHERE user_id = ?`).bind(target).first();
+      if (!target || !page) throw new HttpError(404, "not_found", "No such page.");
+      if (target === user.id) throw new HttpError(400, "self", "You cannot report your own page.");
+      await capped();
+      await writeRunReport(env, "page", "page", target, user.id, reason);
+      return json({ ok: true }, request, env);
+    }
+    if (kind !== "race" && kind !== "duel" && kind !== "open") throw new HttpError(400, "bad_kind", "Kind must be race, duel, open or page.");
     if (typeof id !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(id)) throw new HttpError(404, "not_found", "No such run.");
     const target = await userIdByHandle(env, handle);
     if (!target) throw new HttpError(404, "not_found", "No such run.");

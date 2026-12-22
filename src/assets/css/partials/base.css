@@ -33,7 +33,7 @@ a{color:var(--fg-0);text-decoration-thickness:1px;text-underline-offset:3px;tran
 a:hover{color:var(--accent-deep)}
 
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--fg-0);color:var(--bg-0);padding:.75rem 1.25rem;z-index:var(--z-skip);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
-.skip-link:focus{left:1rem;top:1rem;outline:2px solid var(--focus);outline-offset:2px}
+.skip-link:focus{left:1rem;top:1rem;outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 hr{border:0;border-top:1px solid var(--rule);margin:var(--space-7) 0}
 
 /* Selection: blue in light (matches the focus ring), a cream wash in
@@ -44,9 +44,18 @@ hr{border:0;border-top:1px solid var(--rule);margin:var(--space-7) 0}
 /* Universal focus-visible — a 2px blue ring with offset. Blue is the
    one chromatic colour in the UI, so it cannot be mistaken for a
    hover state on a monochrome page. */
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:0}
+:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:0}
 input:focus-visible, select:focus-visible, textarea:focus-visible,
-button:focus-visible, a:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:none}
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;box-shadow:none}
+
+/* The ring is for a person moving by keyboard. While the last thing used
+   was a mouse, a pen or a finger (data-pointer, layouts/base.njk), it is
+   clear, wherever a script then puts the focus: some browsers draw it on
+   whatever a script focuses. A field to write in keeps it, since there it
+   says where the words will go. Every ring takes var(--ring, its color).
+   Forced colors paint a clear outline, so there it always shows. */
+html[data-pointer]{--ring:transparent}
+html[data-pointer] :is(textarea,[contenteditable],input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="color"],[type="file"])){--ring:initial}
 
 /* Reduced motion (and the Motion switch) is handled in reset.css. */
 

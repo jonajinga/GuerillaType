@@ -111,7 +111,7 @@
 }
 .article-more[open] > summary::before{transform:rotate(45deg)}
 .article-more > summary:hover{color:var(--fg-1)}
-.article-more > summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.article-more > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .article-more > :not(summary):first-of-type{margin-top:var(--space-2)}
 .article-body ol{list-style:decimal}
 .article-body li{margin-bottom:.4em}
@@ -156,7 +156,7 @@
 .sitemap-section > summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
 .sitemap-section[open] > summary .icon{transform:rotate(180deg)}
 .sitemap-section > summary:hover{background:var(--bg-2)}
-.sitemap-section > summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.sitemap-section > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .sitemap-section > summary h2{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);letter-spacing:0;color:var(--fg-0)}
 .sitemap-section > h3{margin:0;padding:var(--space-4) var(--space-4) var(--space-1);border-top:1px solid var(--sep);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);letter-spacing:0;color:var(--fg-2)}
 .sitemap-section > ul{margin:0;padding:0;list-style:none}
@@ -167,7 +167,7 @@
 @media (pointer:coarse){.sitemap-section li{min-height:var(--tap-row)}}
 .sitemap-section li > a{color:var(--fg-0);font-size:var(--fs-300);text-decoration:none}
 .sitemap-section li > a::after{content:"";position:absolute;inset:0}
-.sitemap-section li:has(> a:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.sitemap-section li:has(> a:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .sitemap-section li > a:focus-visible{outline:none}
 @media (hover:hover){.sitemap-section li:hover{background:var(--bg-2)}}
 .article-head h1{margin-top:0;margin-bottom:var(--space-4)}

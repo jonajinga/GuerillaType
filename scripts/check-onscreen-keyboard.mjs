@@ -1161,8 +1161,11 @@ console.log("H. Fading, blank and hidden, in a browser");
     await ready(p);
     await p.click("#tt-stage").catch(() => {});
     const target = await p.evaluate(() => window.__tt.targetArr.join(""));
+    /* A slip is a wrong letter, never a letter in a space's place: that is
+       an extra letter (engine/word-line.js), and the run would go on past
+       this text. */
     let i = 0;
-    for (const ch of target) { await p.keyboard.type(i++ % 6 === 5 ? (ch === "q" ? "w" : "q") : ch, { delay: 3 }); }
+    for (const ch of target) { await p.keyboard.type(i++ % 6 === 5 && ch !== " " ? (ch === "q" ? "w" : "q") : ch, { delay: 3 }); }
     await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
     await p.evaluate(() => { for (const d of document.querySelectorAll("#tt-results details")) d.open = true; });
     await p.waitForTimeout(300);

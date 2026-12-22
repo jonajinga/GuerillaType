@@ -222,6 +222,9 @@ const um = await mod("lib/og/u-meta.js");
   chk(/^Level 4 on QWERTY \(US\) in Cyrillic · /.test(cyr.description) && /^Level 4 on Russian \(ЙЦУКЕН\) · /.test(cyrOwn.description) && !/Level/.test(odd.description), "a level in Cyrillic letters says so, unless the layout is a Cyrillic one; an unknown alphabet is no level", `${cyr.description} | ${cyrOwn.description}`);
   const strange = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "<b>evil</b>", input: "keyboard" } } }, {});
   chk(!/Level|evil/.test(strange.description), "a layout not on the site's list is no level at all", strange.description);
+  /* Every switch off (December 22, 2026): the preview says no number, and nothing about numbers. */
+  const quiet = um.uMeta({ ...sample, summary: { bests: {}, activity: {}, show: {} } }, {}), bare = um.uMeta({ ...sample, badges: [], summary: { bests: {}, activity: {}, show: {} } }, {});
+  chk(quiet.description === "Early adopter. A public typing profile on GuerillaType." && bare.description === "A public typing profile on GuerillaType.", "with every part turned off, the preview holds no number and speaks of none", `${quiet.description} | ${bare.description}`);
   chk(m.url === "https://example.test/u/AmberFox123" && m.image === "https://example.test/assets/img/og-default.png", "absolute url and image");
   const v = um.uMeta({ ...sample, verified: { "time-60": { wpm: 90.4 } } }, {});
   chk(/best 90\.40 wpm \(60 s, verified\)/.test(v.description), "a verified 60-second run is the headline, and says so", v.description);
@@ -342,8 +345,8 @@ console.log("\n## A1. The build a profile carries (release K7)");
 }
 
 console.log("\n## A0. Every part starts on (23 November 2026)");
-chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 10, "a profile that never chose shows every part", JSON.stringify(showOf({})));
-chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
+chk(Object.values(showOf({})).every((v) => v === true) && Object.keys(showOf({})).length === 11, "a profile that never chose shows every part", JSON.stringify(showOf({})));
+chk(JSON.stringify(showOf({ publicShow: { library: false } })) === JSON.stringify({ level: true, records: true, activity: true, library: false, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true }), "a part the person turned off stays off, and the rest are on", JSON.stringify(showOf({ publicShow: { library: false } })));
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -477,15 +480,15 @@ try {
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
   /* A profile that never chose a picture carries the default one, like a
      chosen picture (release 151, util/default-picture.js). */
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]' : '["achievements","activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["activity","bests","pic","quarters","show","skill","streakDays"]' : '["activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), none of the old XP, and no count of achievements while they are off", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its layout, its kind of input, its measured speed and the skill number the server still holds", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
-  chk(/your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && st.text.includes("Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
+  chk(/Your codename with your rank, the date your account was made, any badges, and your picture unless you chose No picture\./.test(st.text) && /Your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, and your current streak\./.test(st.text)
+    && st.text.includes("Your best speed and accuracy for timed and word-count tests, with any leaderboard runs the server replayed itself, how many runs you typed on each of the last 365 days, the books you typed in, your achievements with how many you have, and the ribbons you wear, your favorites, a list of what your picture wears, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
 
@@ -526,7 +529,7 @@ try {
   const pub = await pubRes.json();
   chk(pubRes.status === 200 && pub.handle === handle, "GET /u/<handle> answers", pubRes.status);
   chk(/max-age=60/.test(pubRes.headers.get("cache-control") || ""), "cached for a minute", pubRes.headers.get("cache-control"));
-  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, measured speed, streak and achievements are the profile's", JSON.stringify(pub.summary));
+  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}' && pub.summary.streakDays === 3 && !("achievements" in pub.summary), "the level with its layout, XP, measured speed and streak are the profile's, with no count of achievements while they are off", JSON.stringify(pub.summary));
   chk(!("xp" in pub.summary) && !("level" in pub.summary), "and the old XP and level are not there");
   /* A browser still on the old site publishes the old XP and level: the
      server keeps neither, so an old count never reaches the page. */
@@ -570,6 +573,17 @@ try {
     chk(JSON.stringify(off.verified) === "{}" && JSON.stringify(off.summary.bests) === "{}" && !/88\.5|\/proof\//.test(JSON.stringify({ ...off, ranks: null, placesOver: null })), "off, the page's answer has no best run of either kind, nor the address of one", JSON.stringify([off.verified, off.summary.bests]));
     const lb = await (await fetch(`${API}/lb/time-60`)).json();
     chk(JSON.stringify(lb).includes("88.5"), "and the leaderboard keeps the entry", JSON.stringify(lb).slice(0, 200));
+    /* Every part off (December 22, 2026): the answer holds no figure, and neither does the link's preview. */
+    const all = await page.evaluate(async (a) => {
+      const p = await import("/assets/js/sync/publish.js"), s = await import("/assets/js/auth/session.js");
+      const st = p.readPublic(s.readSession().user.id), sum = p.summaryFor(st.profileId);
+      sum.show = Object.fromEntries(Object.keys(sum.show).map((k) => [k, false]));
+      const r = await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId: st.profileId, summary: { ...sum, achievements: 3 } }) });
+      return r.status;
+    }, API);
+    const none = await (await fetch(`${API}/u/${handle}`)).json(), said = metaContent((await runFunction(`/u/${handle}`)).html, "property", "og:description") || "";
+    chk(all === 200 && JSON.stringify(Object.keys(none.summary).sort()) === '["activity","bests","pic","show"]' && !("ranks" in none) && !("service" in none), "with every part off, the answer holds no level, speed, streak, count, place or point", JSON.stringify(none.summary));
+    chk(/A public typing profile on GuerillaType\.$/.test(said) && !/\d/.test(said), "and the link's preview says no number", said);
     chk((await setRecords(true)) === 200, "and it is turned on again");
   }
 
@@ -614,12 +628,10 @@ try {
     return {
       handle: q("#u-handle").textContent,
       level: q('[data-u="level"]').textContent, xpRow: !!document.querySelector('[data-u="xp"]'),
-      streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').textContent,
+      streak: q('[data-u="streak"]').textContent, achievements: !q(".u-honors__ach").hidden, figs: [...document.querySelectorAll("#u-figures > div:not([hidden])")].map((d) => d.id.slice(6)).join(), tileSpeed: q("#u-perf-speed .u-perf__value").textContent, order: [...document.querySelectorAll(".u-body > section")].filter((x) => !x.hidden).map((x) => x.querySelector("h2").textContent).join(), owner: !q("#u-owner").hidden, empty: q("#u-empty").hidden ? "" : q("#u-empty").textContent,
       into: q('[data-u="into"]').textContent,
       selfLabel: q('[data-u="self-label"]').textContent,
       badges: [...document.querySelectorAll("#u-badges [data-badge]")].map((li) => li.textContent),
-      /* On the page itself: the verified runs only, and Sign in to add friends (release 83). */
-      short: [...document.querySelectorAll("#u-verified > li[data-key]")].map((li) => ({ key: li.dataset.key, speed: li.querySelector(".u-run__speed strong").textContent, watch: !!li.querySelector(".u-bests__watch") })),
       best: q('[data-u="best"]').textContent, bestVerified: !q('[data-u="best-verified"]').hidden,
       follow: (() => { const a = q("#u-follow-signin"); return { shown: !!a && a.offsetParent !== null, text: a && a.textContent.trim(), href: a && a.getAttribute("href"), button: !q("#u-follow").hidden }; })(),
       bars: document.querySelectorAll("#u-weeks .u-weeks__bar").length, barsOn: document.querySelectorAll("#u-weeks .u-weeks__bar:not([data-empty])").length,
@@ -634,15 +646,15 @@ try {
   });
   let v = await view();
   chk(v.handle === `Marksman ${handle}`, "the rank and the codename", v.handle);
-  chk(v.level === "13" && !v.xpRow && v.streak === "3" && v.achievements === "3", "level, streak and achievements, and no XP row", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
+  chk(v.level === "13" && !v.xpRow && v.streak === "3" && !v.achievements, "level and streak, no XP row, and no count of achievements while they are off", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
   /* Release 151: a profile that never chose shows the default picture,
      sent like a chosen one, where the handle's first letter used to be. */
   chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
   chk(v.follow.shown && v.follow.text === "Sign in to add friends" && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Sign in to add friends, a link to Sign in (P3; release 83)", JSON.stringify(v.follow));
-  chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "88.50", "the page lists the verified run, and only it", JSON.stringify(v.short));
+  chk(v.figs === "best,streak" && v.order === "Standing,Activity" && !v.owner && !v.empty, "the head has the two figures there are, with no rating and no zero, then Standing and Activity, and nothing that is empty", JSON.stringify([v.figs, v.order, v.owner, v.empty]));
   chk(v.best === "88.50" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
   chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);
-  chk(v.into === "on QWERTY (US), 61.20 wpm measured speed", "the layout the level is on, and the measured speed", v.into);
+  chk(v.into === "on QWERTY (US)" && v.tileSpeed === "61.20 wpm", "the layout the level is on, and the measured speed under Standing", `${v.into} ${v.tileSpeed}`);
   chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, measured speed, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
@@ -846,10 +858,13 @@ try {
   console.log("\n## G2. The parts the owner chooses (release 23)");
   await openSettings();
   await waitEnabled();
-  await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
+  await page.waitForSelector("#account-public-parts [data-page-only]:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === (QON ? '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}' : '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"keyboard":true,"service":true}'), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  const wantParts = { level: true, records: true, curve: false, ranks: false, service: true, keyboard: true, ...(QON ? { quarters: true } : {}), achievements: false, activity: true, library: false, favorites: false };
+  chk(JSON.stringify(partsAt) === JSON.stringify(wantParts), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my level and streak, Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  const groups = await page.evaluate(() => [...document.querySelectorAll("#account-public-parts > section")].map((x) => `${x.querySelector("h2").textContent}: ${x.querySelectorAll('input[type="checkbox"]').length}`).join(", "));
+  chk(groups === `Who you are: 2, How you type: 5, What you have: ${QON ? 3 : 2}, What you have done: 5`, "the switches are in four groups", groups);
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -889,14 +904,15 @@ try {
     room: !!document.querySelector("#u-quarters-art svg.quarters-room__svg"),
     roomLabel: (document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
     step: (document.getElementById("u-quarters-step") || { textContent: "" }).textContent,
-    trophyHead: document.getElementById("u-trophies-h").textContent,
+    trophyHead: (document.getElementById("u-trophies-h") || { textContent: "" }).textContent,
+    achRow: document.querySelector('[data-u="ach-count"]').textContent,
     shelfHead: document.getElementById("u-shelf-h").textContent,
     roomPart: !!document.getElementById("u-quarters-h") || !!document.querySelector('[data-u-part="quarters"]'),
     trophies: [...document.querySelectorAll("#u-trophy-list .u-badge__name")].map((x) => x.textContent),
-    trophiesShown: !document.getElementById("u-trophies").hidden,
+    trophiesShown: !(document.getElementById("u-trophies") || { hidden: true }).hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === (QON ? '{"quarters":true,"keyboard":false,"records":true,"standing":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}' : '{"keyboard":false,"records":true,"standing":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}'), "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(Object.keys(seen.parts).filter((k) => seen.parts[k]).sort()) === (QON ? '["achievements","favorites","quarters","records","standing"]' : '["achievements","favorites","records","standing"]'), "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* Service points (release 323): this week's and all time's, as the
      account service counted them, shown only with Show my service
      points on and a figure from the service. */
@@ -912,20 +928,21 @@ try {
       await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withService(service, on) }));
       await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
       await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
-      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-service-week").closest(".glist__row").hidden && !document.getElementById("u-service-all").closest(".glist__row").hidden, week: document.getElementById("u-service-week").textContent, all: document.getElementById("u-service-all").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
+      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-perf-service").hidden, week: document.querySelector("#u-perf-service .u-perf__value").textContent, all: document.querySelector("#u-perf-service .u-perf__line").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
       await pg.close();
       return out;
     };
     const onSvc = await look({ week: 1840, all: 52300 }, true);
-    chk(onSvc.shown && onSvc.week === "1,840 service points" && onSvc.all === "52,300 service points" && !onSvc.wide, "a visitor sees this week's and all time's service points with Show my service points on", JSON.stringify(onSvc));
+    chk(onSvc.shown && onSvc.week === "1,840" && onSvc.all === "52,300 points in all" && !onSvc.wide, "a visitor sees this week's and all time's service points with Show my service points on", JSON.stringify(onSvc));
     chk(!(await look({ week: 1840, all: 52300 }, false)).shown, "and none with it off, whatever the service sent");
     chk(!(await look(null, true)).shown, "and none from a service that sends none");
+    chk(!(await look({ week: 0, all: 0 }, true)).shown, "and none for a person with no points yet: no zeros");
   }
-  /* Standing, the Performance card (P2, plans/rating-and-competition.md):
-     the season's rating and what the account service counted with it,
-     beside the measured speed the browser published, only while the
-     service sends a rating. Each tile and each line is hidden when it has
-     nothing, and the whole card with them. */
+  /* The rating in the head, and Standing's tiles (P2, plans/rating-and-
+     competition.md; rearranged on December 22, 2026): the accuracy and
+     the place the account service counted with the rating, beside the
+     measured speed the browser published. Each is hidden when it has
+     nothing. What makes the rating is in All standing. */
   {
     const rating = { season: "2026-12", points: 2180, runs: 40, place: 4, of: 52, placeText: "top 8%", acc: 97.8,
       kinds: [{ id: "quotes", name: "Quotes", runs: 25, points: 1400 }, { id: "words", name: "Word lists", runs: 1, points: 780 }],
@@ -944,14 +961,14 @@ try {
       await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
       await pg.waitForTimeout(300);
       const out = await pg.evaluate(() => {
-        const tile = (id) => { const t = document.getElementById(id); return t.hidden ? null : { dt: t.querySelector("dt").textContent.trim(), icon: !!t.querySelector("dt svg"), value: t.querySelector(".u-perf__value").textContent, line: [...t.querySelectorAll(".u-perf__line")].filter((l) => !l.hidden).map((l) => l.textContent).join("") }; };
+        const tile = (id) => { const t = document.getElementById(id); return t.hidden ? null : { dt: t.querySelector("dt").textContent.trim(), icon: !!t.querySelector("dt svg"), value: t.querySelector(".u-perf__value").textContent, line: [...t.querySelectorAll(".u-perf__line")].filter((l) => !l.hidden).map((l) => l.textContent).join(" | ") }; };
         return {
-          card: !document.getElementById("u-perf").hidden,
-          h3: document.getElementById("u-perf-h").textContent,
-          tiles: Object.fromEntries(["rating", "speed", "acc", "place", "flag"].map((k) => [k, tile("u-perf-" + k)])),
+          rating: document.getElementById("u-fig-rating").hidden ? null : [...document.getElementById("u-fig-rating").children].map((c) => c.textContent.trim()).join(" "),
+          once: (document.body.textContent.match(/2,180/g) || []).length,
+          bestRun: document.getElementById("u-best-run").hidden ? "" : document.getElementById("u-best-run").textContent,
+          tiles: Object.fromEntries(["speed", "acc", "place"].map((k) => [k, tile("u-perf-" + k)])),
           kinds: [...document.querySelectorAll("#u-kinds .glist__row")].map((r) => r.textContent.replace(/\s+/g, " ").trim()),
-          note: document.getElementById("u-standing-note").textContent,
-          watch: !!document.querySelector("#u-perf-rating .u-perf__link"),
+          note: document.getElementById("u-kinds-part").hidden ? "" : document.querySelector("#u-kinds-part .glist__footnote").textContent,
           columns: new Set([...document.querySelectorAll(".u-perf__tile:not([hidden])")].map((t) => Math.round(t.getBoundingClientRect().left))).size,
           wide: document.documentElement.scrollWidth > innerWidth,
         };
@@ -960,32 +977,31 @@ try {
       return out;
     };
     const on = await look(rating, 62.4);
-    chk(on.card && on.h3 === "Performance, this season", "a visitor sees the Performance card, under its heading, while the service sends a rating", JSON.stringify(on.h3));
-    chk(on.tiles.rating && on.tiles.rating.value === "2,180" && on.tiles.rating.icon && /^Best run: 82.1 points, .+, December 14$/.test(on.tiles.rating.line), "the Rating tile: the points with a comma, and the best run beneath it", JSON.stringify(on.tiles.rating));
-    chk(on.tiles.speed && /^62\.4\d? wpm$/.test(on.tiles.speed.value) && on.tiles.speed.icon && /^Personal best: 81\.3\d? wpm, 60 seconds$/.test(on.tiles.speed.line), "the Measured speed tile, with the personal best from the records", JSON.stringify(on.tiles.speed));
+    chk(on.rating === "Rating 2,180 this season" && on.once === 1, "a visitor sees the rating in the head while the service sends one, and once on the page", JSON.stringify([on.rating, on.once]));
+    chk(/^Best run: 82.1 points, .+, December 14$/.test(on.bestRun), "All standing holds its best run", on.bestRun);
+    chk(on.tiles.speed && /^62\.4\d? wpm$/.test(on.tiles.speed.value) && on.tiles.speed.icon && on.tiles.speed.line === "On QWERTY (US)", "the Measured speed tile, with the layout it was measured on", JSON.stringify(on.tiles.speed));
     chk(on.tiles.acc && on.tiles.acc.value === "97.8%" && on.tiles.acc.line === "Over the 40 runs counted", "the Accuracy tile, over the runs counted", JSON.stringify(on.tiles.acc));
-    chk(on.tiles.place && on.tiles.place.value === "Top 8%" && on.tiles.place.line === "4th of 52 this season", "the Place tile: a percent, with the place beneath it", JSON.stringify(on.tiles.place));
-    chk(on.tiles.flag && on.tiles.flag.value === "3rd of 11" && on.tiles.flag.line === "Among people flying this flag" && !/country/i.test(JSON.stringify(on.tiles)), "the Place by flag tile counts flags, and never says country", JSON.stringify(on.tiles.flag));
+    chk(on.tiles.place && on.tiles.place.value === "Top 8%" && on.tiles.place.line === "4th of 52 this season | 3rd of 11 flying this flag" && !/country/i.test(JSON.stringify(on.tiles)), "the Place tile: a percent, the place beneath it, then the place among those flying the flag, and never the word country", JSON.stringify(on.tiles.place));
     chk(on.kinds.length === 2 && on.kinds[0] === "Quotes 25 runs counted 1,400" && on.kinds[1] === "Word lists 1 run counted 780", "What makes the rating: a row for each kind, in order", JSON.stringify(on.kinds));
-    chk(/The rating counts the season’s best 250 rated runs/.test(on.note) && /Measured speed and the personal best are as recorded/.test(on.note), "the footnote says a sentence for each part shown", on.note);
-    chk(!on.wide && on.columns >= 2, "the tiles sit side by side on a wide page, with no sideways scroll", JSON.stringify({ columns: on.columns, wide: on.wide }));
+    chk(/The rating counts the season’s best 250 rated runs/.test(on.note), "and a sentence on how it is counted", on.note);
+    chk(!on.wide && on.columns === 2, "the tiles sit two by two on a wide page, with no sideways scroll", JSON.stringify({ columns: on.columns, wide: on.wide }));
     const narrow = await look(rating, 62.4, 390);
-    chk(!narrow.wide && narrow.columns === 1, "and in one column at 390 px", JSON.stringify({ columns: narrow.columns, wide: narrow.wide }));
+    chk(!narrow.wide && narrow.columns === 2, "and two by two at 390 px", JSON.stringify({ columns: narrow.columns, wide: narrow.wide }));
     const bare = await look({ season: "2026-12", points: 900, runs: 1, place: 2, of: 5, placeText: "2nd of 5", kinds: [] }, 0);
-    chk(bare.tiles.rating && bare.tiles.rating.line === "" && !bare.tiles.speed && !bare.tiles.acc && !bare.tiles.flag && bare.tiles.place.value === "2nd of 5" && bare.tiles.place.line === "This season" && bare.kinds.length === 0, "with no best run, speed, accuracy or flag, those say nothing, and a place of 2nd of 5 says This season", JSON.stringify(bare.tiles));
+    chk(bare.rating === "Rating 900 this season" && bare.bestRun === "" && !bare.tiles.speed && !bare.tiles.acc && bare.tiles.place.value === "2nd of 5" && bare.tiles.place.line === "This season" && bare.kinds.length === 0, "with no best run, speed, accuracy or flag, those say nothing, and a place of 2nd of 5 says This season", JSON.stringify(bare));
     const none = await look(null, 62.4);
-    chk(!none.card, "and with no rating sent, no card", JSON.stringify(none.card));
+    chk(!none.rating && !none.tiles.acc && !none.tiles.place && none.tiles.speed && !none.note, "and with no rating sent, none of it, while the measured speed stays", JSON.stringify(none));
   }
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the
-     library shelf stays hidden with Show my library off. */
+     reading rows stay hidden with Show my reading off. */
   if (!QON) {
-    /* Your room is put away (site.quarters.shown; December 20, 2026): the page has no room section, and the trophies and the reading rows carry
-       their plain headings. The room's script is never asked for. */
-    chk(!seen.room && !seen.roomPart && seen.trophyHead === "Trophies" && seen.shelfHead === "Reading", "with Your room put away a visitor sees no room, and the headings Trophies and Reading in place of Trophy shelf and Library shelf", JSON.stringify({ room: seen.room, part: seen.roomPart, t: seen.trophyHead, s: seen.shelfHead }));
+    /* Your room is put away (site.quarters.shown; December 20, 2026): the page has no room section and no trophy shelf, and the reading rows have a
+       plain heading. The room's script is never asked for. */
+    chk(!seen.room && !seen.roomPart && !seen.trophyHead && seen.shelfHead === "Reading", "with Your room put away a visitor sees no room and no trophy shelf", JSON.stringify({ room: seen.room, part: seen.roomPart, t: seen.trophyHead, s: seen.shelfHead }));
     chk(!vRequests.some((u) => /\/quarters\//.test(u)), "and the page never asks for the room's code", vRequests.filter((u) => /\/quarters\//.test(u)).join(", "));
   }
-  if (QON) chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent" && seen.trophyHead === "Trophy shelf" && seen.shelfHead === "Library shelf", "a visitor sees the room at its step, under the figures, with the trophy shelf and the library shelf", JSON.stringify({ label: seen.roomLabel, step: seen.step, t: seen.trophyHead, s: seen.shelfHead }));
+  if (QON) chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent" && seen.trophyHead === "Trophy shelf", "a visitor sees the room at its step, with its trophy shelf", JSON.stringify({ label: seen.roomLabel, step: seen.step, t: seen.trophyHead, s: seen.shelfHead }));
   /* The quarters on a profile are the flat picture, as on Your quarters (the owner, December 11, 2026): the room is one
      picture, an img with the words of what stands in it, nothing in it to focus; no canvas, no walking, no house, no turn
      buttons. */
@@ -1040,13 +1056,15 @@ try {
     const pv = await v2.newPage({ viewport: { width: 390, height: 800 } });
     await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
     await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
-    await pv.waitForSelector("#u-verified > li[data-key]", { timeout: 15000 });
+    await pv.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+    await pv.click('[data-opens="u-all-standing"]');
+    await pv.waitForSelector("#u-bests tr[data-key]", { timeout: 15000 });
     const facts = await pv.evaluate(() => {
       const out = {};
-      for (const li of document.querySelectorAll("#u-verified > li[data-key]")) {
-        const f = li.querySelector(".u-run__facts");
+      for (const li of document.querySelectorAll('#u-bests tr[data-kind="verified"]')) {
+        const f = li.querySelector(".u-bests__facts");
         const cs = f && getComputedStyle(f);
-        out[li.dataset.key] = f ? { text: f.textContent, cut: f.scrollWidth > f.clientWidth + 1 || cs.textOverflow === "ellipsis" || cs.whiteSpace === "nowrap" || cs.overflow === "hidden", inside: f.getBoundingClientRect().right <= li.getBoundingClientRect().right + 1 } : null;
+        out[li.dataset.key] = f ? { text: f.textContent, cut: f.scrollWidth > f.clientWidth + 1 || cs.textOverflow === "ellipsis" || cs.whiteSpace === "nowrap" || cs.overflow === "hidden", inside: f.getBoundingClientRect().right <= f.closest("td").getBoundingClientRect().right + 1 } : null;
       }
       return { out, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
     });
@@ -1056,7 +1074,8 @@ try {
     chk(Object.values(facts.out).every((f) => !f || (!f.cut && f.inside)) && !facts.wide, "at 390 px the line wraps inside its row and is not cut off", JSON.stringify(facts));
     await pv.close();
   }
-  chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, (QON ? "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off" : "the trophies' first three, the pin first, with Show my achievements on, and no reading rows with Show my library off"), JSON.stringify(seen.trophies));
+  if (QON) chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0], "the trophy shelf's first three, the pin first, with Show my achievements on", JSON.stringify(seen.trophies));
+  chk(!seen.shelfShown && seen.achRow === "All 2 achievements", "no reading rows with Show my reading off, and one row for every achievement, with how many", JSON.stringify([seen.shelfShown, seen.achRow]));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */
   chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
@@ -1254,6 +1273,8 @@ try {
     return a + JSON.stringify(d).replace(/</g, "\\u003c") + c;
   });
   chk(patched !== fnB.html, "the page carries the profile for the visitor to read", "");
+  /* The keyboard is drawn when it comes near the screen, so go to it as a reader does. */
+  const toKeyboard = async (pg) => { await pg.waitForSelector("#u-build:not([hidden])", { timeout: 15000 }); await pg.evaluate(() => document.getElementById("u-build").scrollIntoView({ block: "center" })); };
   const kctx = await browser.newContext({ serviceWorkers: "block" });
   const kp = await kctx.newPage();
   const kErrors = [], kApi = [], kJs = [];
@@ -1268,6 +1289,7 @@ try {
   });
   await kp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
   await kp.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+  await toKeyboard(kp);
   await kp.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
   const built = await kp.evaluate(() => {
     const host = document.getElementById("tt-live-keyboard");
@@ -1296,6 +1318,7 @@ try {
       const body = olive ? flagged : flagged.replace('"parts":["keyboard-caps-olive"]', '"parts":[]');
       await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body }));
       await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await toKeyboard(pg);
       await pg.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
       await pg.waitForSelector("#u-disc .disc__pole svg", { timeout: 5000 }).catch(() => {});
       await pg.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
@@ -1308,7 +1331,7 @@ try {
         const pole = document.querySelector("#u-disc .disc__pole"), best = document.querySelector('[data-u="best"]');
         const range = document.createRange(); range.selectNodeContents(best);
         const tile = best.closest(".ap-tile").getBoundingClientRect(), num = range.getBoundingClientRect();
-        const dlg = document.getElementById("u-all-bests"); dlg.showModal();
+        const dlg = document.getElementById("u-all-standing"); dlg.showModal();
         const over = [dlg, ...dlg.querySelectorAll(".dialog__body")].map((e) => e.scrollWidth - e.clientWidth);
         const cut = [...dlg.querySelectorAll("th, td")].filter((c) => c.getClientRects().length && c.getBoundingClientRect().right > dlg.getBoundingClientRect().right + 0.5).length;
         return { keys: keys.length, worst: Math.round(worst * 10) / 10, cap: getComputedStyle(keys[0][0]).fill, clip: getComputedStyle(document.getElementById("u-disc")).overflowX, pole: !!pole && pole.getBoundingClientRect().width > 10, lines: range.getClientRects().length, best: best.textContent, inTile: num.right <= tile.right - 8, tints: document.documentElement.hasAttribute("data-finger-colors"), over: Math.max(...over), cut };
@@ -1323,7 +1346,7 @@ try {
       chk(r.pole && r.clip === "visible", `${where}: the flag flies on its pole beside the picture, not clipped to the circle`, JSON.stringify(r));
       chk(r.lines === 1 && r.inTile, `${where}: Best speed is on one line, inside its tile`, JSON.stringify(r));
       chk(!r.tints, `${where}: the reader's own finger colors stay off somebody else's keyboard`);
-      chk(r.over <= 0 && r.cut === 0, `${where}: All best runs fits its sheet, with no column cut off`, JSON.stringify(r));
+      chk(r.over <= 0 && r.cut === 0, `${where}: All standing fits its sheet, with no column cut off`, JSON.stringify(r));
     }
   }
   chk(/Evening/.test(built.label) && /tactile/.test(built.label), "a screen reader is told which keyboard it is", built.label);
@@ -1350,6 +1373,7 @@ try {
   const kp2 = await kctx2.newPage();
   await kp2.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: fnB.html }));
   await kp2.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await toKeyboard(kp2);
   await kp2.waitForSelector("#tt-live-keyboard-svg .live-kb__key", { timeout: 15000 });
   const noRun = await kp2.evaluate(() => ({ shown: !document.getElementById("u-build").hidden, play: !document.getElementById("u-build-play-row").hidden, sound: !document.getElementById("u-build-sound-row").hidden, hear: !document.getElementById("u-build-hear").closest("li").hidden }));
   chk(noRun.shown && !noRun.play && !noRun.sound && noRun.hear, "with no replay kept, the build shows and there is no Play and no sound switch", JSON.stringify(noRun));
@@ -1378,6 +1402,30 @@ try {
     await p6.waitForSelector("#u-disc [data-gear]", { timeout: 15000 }).catch(() => {});
     const gear = await p6.evaluate(() => [...document.querySelectorAll("#u-disc [data-gear]")].map((g) => g.dataset.gear).sort().join());
     chk(gear === "face-round,head-cap", "a visitor sees the person's picture in what the service says it wears, and nothing else", gear);
+    /* The Wearing list: the same things by name, each opening the sheet to read, with the way to the Shop and Trades. */
+    const list = await p6.evaluate(() => [...document.querySelectorAll("#u-wearing:not([hidden]) li")].map((li) => [li.querySelector(".glist__label").textContent, li.querySelector(".glist__value").textContent, Math.round(li.getBoundingClientRect().height) >= 44]));
+    chk(list.length === 2 && list.every((r) => r[0] && /^(Standard|Rare|Unique)$/.test(r[1]) && r[2]), "Wearing lists the same two things, each with its name and grade", JSON.stringify(list));
+    await p6.click('#u-wearing [data-thing="head-cap"]');
+    await p6.waitForSelector("#item-sheet[open] .item-sheet__pic svg", { timeout: 15000 }).catch(() => {});
+    const sheet = await p6.evaluate(() => { const d = document.getElementById("item-sheet"); return { open: d.open, name: d.querySelector("#item-sheet-title").textContent, art: !!d.querySelector(".item-sheet__pic svg"), rows: [...d.querySelectorAll(".item-sheet__rows a")].map((x) => `${x.textContent} ${x.getAttribute("href")}`), acts: d.querySelectorAll("[data-act]").length, price: !d.querySelector("[data-item-price]").hidden }; });
+    chk(sheet.open && sheet.name === list[0][0] && sheet.art && sheet.rows.join() === "Shop /you/shop/#item-head-cap,Trades /you/trades/" && !sheet.acts && !sheet.price, "a thing opens its sheet to read: the thing, its grade, and rows to the Shop and Trades", JSON.stringify(sheet));
+    await p6.keyboard.press("Escape");
+    chk(await p6.evaluate(() => document.activeElement.dataset.thing === "head-cap"), "and Escape gives the focus back to its row");
+    await p6.unroute(`${B}/u/${handle}`);
+    const many = ["head-cap", "face-round", "neck-tags", "back-strap-olive", "frame-rope", "band-woodland"];
+    for (const [worn, want] of [[many, "4 of 6 and All 6"], [many.slice(0, 5), "5"], [[], ""]]) {
+      await p6.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: page6.replace(/"worn":\[[^\]]*\]/, `"worn":${JSON.stringify(worn)}`) }));
+      await p6.reload({ waitUntil: "load" });
+      await p6.waitForSelector("#u-card:not([hidden])");
+      if (worn.length) await p6.waitForSelector("#u-wearing:not([hidden])", { timeout: 15000 }).catch(() => {});
+      const got = await p6.evaluate(() => { const s = document.getElementById("u-wearing"); if (s.hidden) return ""; const all = s.querySelector("[data-wearing-all]"), rows = [...s.querySelectorAll("[data-thing]")], seen = rows.filter((r) => r.offsetParent).length; return all ? `${seen} of ${rows.length} and ${all.textContent.trim()}` : String(seen); });
+      chk(got === want, worn.length ? `${worn.length} things worn: ${want}` : "nothing worn, or the switch off: no Wearing section", got);
+      if (/All/.test(want)) {
+        await p6.click("[data-wearing-all]");
+        chk(await p6.evaluate(() => [...document.querySelectorAll("#u-wearing [data-thing]")].every((r) => r.offsetParent) && document.activeElement === document.querySelectorAll("#u-wearing [data-thing]")[4]), "All 6 shows the rest in place, with the focus on the first of them");
+      }
+      await p6.unroute(`${B}/u/${handle}`);
+    }
     await c6.close();
   }
 

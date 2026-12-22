@@ -41,7 +41,7 @@
 .ch-daily__item .glist__label,.ch-daily__item .glist__sub,.ch-daily__link{display:block;overflow-wrap:anywhere}
 .ch-daily__link{min-height:1.25em;color:var(--fg-0);text-decoration:none}
 .ch-daily__link:focus-visible{outline:none}
-.ch-daily__item:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.ch-daily__item:has(.ch-daily__link:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .ch-daily__state .icon{width:1em;height:1em;vertical-align:-.125em;color:var(--good)}
 .ch-past{max-width:var(--col-list);margin:var(--space-5) auto 0}
 .ch-past__title{font-size:var(--fs-400);margin:0 0 var(--space-2)}
@@ -58,7 +58,7 @@
 .ch-today.ch-daily__item{position:relative;height:auto}
 .ch-today .ch-daily__link{display:-webkit-box;white-space:normal;text-overflow:clip;color:var(--card-ink);text-decoration:none}
 .ch-today .ch-daily__link::after{border-radius:22px}
-.ch-today:has(.ch-daily__link:focus-visible){outline:2px solid var(--focus);outline-offset:3px;border-radius:22px}
+.ch-today:has(.ch-daily__link:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:3px;border-radius:22px}
 /* The name and its state are written after the page is drawn, so
    their room is kept: two lines for the name on a phone, one from
    768 px, where the longest pick fits; one for the state. */

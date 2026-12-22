@@ -544,8 +544,8 @@ if (B) {
       await p.route(B + "/u/SimTypist-42/", (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
       await p.goto(B + "/u/SimTypist-42/", { waitUntil: "domcontentloaded" });
       await p.waitForFunction(() => { const e = document.querySelector('[data-u="level"]'); return e && e.textContent && !/^\s*1\s*$/.test(e.textContent) && document.getElementById("u-card") && !document.getElementById("u-card").hidden; }, null, { timeout: 15000 }).catch(() => {});
-      const u = await p.evaluate(() => ({ level: (document.querySelector('[data-u="level"]') || {}).textContent, into: (document.querySelector('[data-u="into"]') || {}).textContent, xp: (document.querySelector('[data-u="xp"]') || {}).textContent, xpRow: !!document.querySelector('[data-u="xp"]') }));
-      chk(u.level === fmt(mt.cur.l) && u.into === `on ${trackLabel(main)}, ${speedValue(mt.cur.w, "wpm")} wpm measured speed` && !u.xpRow, `${name}, the public profile: the same level, track and measured speed, and no XP row`, JSON.stringify(u));
+      const u = await p.evaluate(() => ({ level: (document.querySelector('[data-u="level"]') || {}).textContent, into: (document.querySelector('[data-u="into"]') || {}).textContent, speed: document.querySelector("#u-perf-speed .u-perf__value").textContent, xp: (document.querySelector('[data-u="xp"]') || {}).textContent, xpRow: !!document.querySelector('[data-u="xp"]') }));
+      chk(u.level === fmt(mt.cur.l) && u.into === `on ${trackLabel(main)}` && u.speed === `${speedValue(mt.cur.w, "wpm")} wpm` && !u.xpRow, `${name}, the public profile: the same level, track and measured speed, and no XP row`, JSON.stringify(u));
       await p.unroute(B + "/u/SimTypist-42/");
     }
   }

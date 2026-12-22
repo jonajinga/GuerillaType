@@ -319,3 +319,33 @@ describe("Remove on a duel run", () => {
     expect((await report(b, { kind: "duel", id, handle: a.u.handle, reason: "bot" })).status).toBe(404);
   });
 });
+
+describe("a reported public page", () => {
+  const page = (who: Who, on = true) => on
+    ? call("PUT", "/me/public", { h: who.h, body: { profileId: "11111111-2222-4333-8444-555555555555", summary: { streakDays: 1 } } })
+    : call("DELETE", "/me/public", { h: who.h });
+  it("is one report for each reporter, on the desk while the page is on, and Clear lets it stand", async () => {
+    const [a, b, c] = [await signIn(), await signIn(), await signIn()];
+    const send = (who: Who, reason = "bot", handle = a.u.handle) => report(who, { kind: "page", handle, reason });
+    expect((await send(b)).status).toBe(404); // no page yet reads as no page
+    await page(a);
+    expect((await send(b)).status).toBe(200);
+    expect((await send(b, "other")).status).toBe(200);
+    expect((await send(c, "impossible")).status).toBe(200);
+    expect((await send(a)).status).toBe(400);
+    expect((await send(b, "words of my own")).status).toBe(400);
+    expect((await send(b, "bot", "NoSuchPerson1")).status).toBe(404);
+    const rows = await desk();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "page", handle: a.u.handle, watch: `/u/${a.u.handle}`, reports: 2, reasons: { bot: 0, impossible: 1, other: 1 } });
+    expect((await call("GET", "/desk/count", { h: owner.h })).body.reports).toBe(1);
+    await page(a, false);
+    expect(await desk()).toHaveLength(0);
+    await page(a);
+    expect((await decide({ kind: "page", id: "page", handle: a.u.handle, action: "remove" })).status).toBe(400);
+    expect((await decide({ kind: "page", id: "page", handle: a.u.handle, action: "clear" })).status).toBe(200);
+    expect(await desk()).toHaveLength(0);
+    await send(c, "bot");
+    expect((await desk())[0]).toMatchObject({ reports: 1, reasons: { bot: 1 } });
+  });
+});

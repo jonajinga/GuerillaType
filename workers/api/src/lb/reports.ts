@@ -59,9 +59,10 @@ export async function markReportsGone(env: Env, userId: string, at = nowIso()): 
    so a run off the boards puts its kind in `board` ("race" or "duel")
    and its id in `period` (the race's id, or the duel's), which keeps one
    report for each reporter and run; run_kind and run_id say the same
-   plainly for the desk's queries. A second report by the same person on
+   plainly for the desk's queries. A public page is kind "page", and its
+   id is the word again: a person has one. A second report by the same person on
    the same run makes it anew and brings back a run the owner cleared. */
-export async function writeRunReport(env: Env, kind: "race" | "duel" | "open", id: string, userId: string, reporterId: string, reason: string): Promise<void> {
+export async function writeRunReport(env: Env, kind: "race" | "duel" | "open" | "page", id: string, userId: string, reporterId: string, reason: string): Promise<void> {
   await env.DB.prepare(
     `INSERT INTO lb_flags (board, period, user_id, reporter_id, reason, at, run_kind, run_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?1, ?2)
      ON CONFLICT (board, period, user_id, reporter_id) DO UPDATE SET reason = excluded.reason, at = excluded.at, entry_gone_at = NULL, cleared_at = NULL`,

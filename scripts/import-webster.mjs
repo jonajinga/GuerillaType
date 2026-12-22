@@ -417,7 +417,11 @@ export function buildFull(text, ctx) {
   /* The case a headword is written in: the source prints every headword
      in capitals, so a word the editions print with a capital more often
      than twice as often as without one is a name ("Abaddon"). */
+  /* The one edition that prints this word has it at the start of a
+     sentence alone, so the count takes a common noun for a name. */
+  const COMMON = new Set(["fluoride"]);
   const caseOf = (h) => h.replace(/\p{L}+/gu, (w) => {
+    if (COMMON.has(w)) return w;
     const lo = modern.get(w) || 0, up = capitals.get(w) || 0;
     return up > 0 && up > lo * 2 ? w[0].toUpperCase() + w.slice(1) : w;
   });

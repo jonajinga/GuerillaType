@@ -77,9 +77,9 @@ const ready = async (p) => {
 const textOf = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 /* Type the text on the page. `slips` places get a wrong key first, put
    right with Backspace; `left` places keep it. */
-async function type(p, { delay = 60, slips = [], left = [] } = {}) {
+async function type(p, { delay = 60, slips = [], left = [], click = true } = {}) {
   await ready(p);
-  await p.click(".tt-stage").catch(() => {});
+  if (click) await p.click(".tt-stage").catch(() => {});
   const t = await textOf(p);
   const arabic = /\p{Script=Arabic}/u.test(t);
   const wrongFor = (c) => (arabic ? (c === "ث" ? "ض" : "ث") : c === "x" ? "q" : "x");
@@ -342,10 +342,13 @@ const parts = {
   async J() {
     const p = await open();
     await p.goto(B + "/practice/?mode=words&words=10");
-    await type(p);
+    /* The ring is for a person who moves by keyboard (partials/base.css). */
+    await p.evaluate(() => sessionStorage.setItem("gt:keys", "1"));
+    await p.reload();
+    await type(p, { click: false });
     await card(p);
-    const ring = await p.evaluate(() => { const c = document.getElementById("tt-results"), s = getComputedStyle(c); return { in: c.contains(document.activeElement), w: parseFloat(s.outlineWidth), style: s.outlineStyle }; });
-    chk(ring.in && ring.style !== "none" && ring.w >= 2, "J. when the card opens after typing, a ring on it shows that the keyboard is there", JSON.stringify(ring));
+    const ring = await p.evaluate(() => { const c = document.getElementById("tt-results"), s = getComputedStyle(c); return { in: c.contains(document.activeElement), w: parseFloat(s.outlineWidth), style: s.outlineStyle, clear: /^(transparent|rgba\(.*, 0\))$/.test(s.outlineColor) }; });
+    chk(ring.in && !ring.clear && ring.style !== "none" && ring.w >= 2, "J. when the card opens after typing, a ring on it shows that the keyboard is there", JSON.stringify(ring));
     await p.keyboard.press("Tab");
     const off = await p.evaluate(() => getComputedStyle(document.getElementById("tt-results")).outlineStyle);
     chk(off === "none", "J. and the ring moves on with Tab", off);

@@ -88,7 +88,7 @@
 .gx-pace{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--space-2) var(--space-4)}
 .gx-pace__name{font-weight:var(--fw-medium)}
 .gx-pace__box{display:flex;justify-self:end;width:min(100%,16rem);border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1)}
-.gx-pace__box:focus-within{outline:2px solid var(--fg-0);outline-offset:2px}
+.gx-pace__box:focus-within{outline:2px solid var(--ring,var(--fg-0));outline-offset:2px}
 .gx-pace__step{flex:0 0 48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .gx-pace__step .icon{width:20px;height:20px}
 .gx-pace__step[data-end]{color:var(--fg-2);cursor:default}

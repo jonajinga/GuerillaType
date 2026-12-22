@@ -272,7 +272,10 @@ if (B && built && API) {
     chk(s && s.type && s.type.label === "Type chapter 2" && s.type.href === `/practice/?book=${BOOK}&ch=1`, "Type chapter 2, the week's chapter", JSON.stringify(s && s.type));
     chk(s && s.note === `Week 2: chapter 2. The next chapter opens ${dayText(addWeeks(monday, 1))}. Only members see this. When everyone finishes, the camp earns a mark.`, "the week's line, and that only members see it", s && s.note);
     chk(s && s.buttons.length === 0, "a member who did not make the group has nothing else to press", JSON.stringify(s && s.buttons));
-    chk(!asked.some((a) => a.method !== "GET"), "a profile that typed none of the book sends nothing", JSON.stringify(asked.filter((a) => a.method !== "GET")));
+    /* The picture a person wears is sent from any page; it
+       says nothing of the book. */
+    const sent = asked.filter((a) => a.method !== "GET" && a.path !== "/me/picture");
+    chk(sent.length === 0, "a profile that typed none of the book sends nothing of it", JSON.stringify(sent));
     await ctx.close();
   }
   {

@@ -227,8 +227,6 @@ function mount(root, signal) {
     sheet.addEventListener("cancel", () => { returnFocus = true; restore(); });
     sheet.addEventListener("close", () => {
       restore();
-      const inner = sheet.querySelector(".tab-sheet__inner");
-      if (inner) { inner.style.transform = ""; inner.style.transition = ""; }
       if (returnFocus && toggle.offsetParent !== null) toggle.focus({ preventScroll: true });
     });
     /* A tap on the dimmed page lands on the dialog itself, outside the

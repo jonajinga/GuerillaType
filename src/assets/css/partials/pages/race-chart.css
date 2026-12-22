@@ -21,7 +21,7 @@
 .race-chart__who{display:inline-flex;align-items:center;gap:.4rem;min-width:0;overflow-wrap:anywhere}
 .race-chart__fig{color:var(--fg-1);margin-left:auto;text-align:right}
 .race-chart__box{margin:var(--space-2) 0 0;border-radius:var(--radius);touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
-.race-chart__box:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-chart__box:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .race-chart__svg{display:block;width:100%;font-family:var(--font-sans);overflow:visible}
 .race-chart__tick{fill:var(--fg-2);font-size:12px;font-variant-numeric:tabular-nums}
 .race-chart__name{fill:var(--fg-0);font-size:12.5px}
@@ -39,7 +39,7 @@
 .race-chart__why{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
 .race-chart__table{overflow-x:auto;margin:var(--space-1) 0 0}
 .race-chart__table[hidden]{display:none}
-.race-chart__table:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-chart__table:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .race-chart__table table{border-collapse:collapse;width:100%;font-size:var(--fs-200);font-variant-numeric:tabular-nums}
 .race-chart__table caption{text-align:left;padding:0 0 var(--space-1);color:var(--fg-2)}
 .race-chart__table :is(th,td){padding:var(--space-1) var(--space-2);border-top:1px solid var(--sep);text-align:right;vertical-align:top;font-weight:var(--fw-regular, 400)}
