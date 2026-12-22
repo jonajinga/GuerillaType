@@ -143,6 +143,9 @@ async function type(p, n) {
 }
 /* What a switch did, from its moment on. */
 async function said(p, log, since) {
+  /* On a slow machine the page's script may still be on its way, with the
+     keys kept for it; it types them as it starts. */
+  await p.waitForFunction(() => window.__tt, null, { timeout: 30000 }).then(() => p.waitForTimeout(300)).catch(() => {});
   const end = await p.evaluate(() => ({ url: location.pathname + location.search, mode: window.__tt && window.__tt.mode, typed: window.__tt ? window.__tt.totalKeystrokes : 0 })).catch((e) => ({ error: String(e).slice(0, 120) }));
   await sleep(50);
   const l = log.filter((x) => x.t >= since).sort((a, b) => a.t - b.t);
