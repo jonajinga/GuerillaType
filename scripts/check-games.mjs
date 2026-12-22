@@ -529,7 +529,7 @@ if (gameOf("boss")) {
     const m = (await profile(p)).gameStats.byMode["boss-normal"];
     chk(s.pace === 50 && s.weight === 1.25 && c.stats.Pace === "50 wpm" && m.topPace === 50 && e.next === "Try 55 wpm", `P. ${view.name}: the round reads its pace, and a win keeps the highest and offers the next`, JSON.stringify({ pace: s.pace, weight: s.weight, stats: c.stats, top: m.topPace, next: e.next }));
     chk(e.bars >= 5 && e.marks === e.lost && /^Your speed through the round, [\d.]+ wpm at the slowest and [\d.]+ wpm at the fastest\./.test(e.strip), `P. ${view.name}: the card draws the round and says it`, JSON.stringify(e));
-    if (view.hasTouch) chk(c.buttons.every((x) => x.top >= 0 && x.bottom <= c.floor), "P. with the next pace offered, the buttons are still on a phone's first screen", JSON.stringify({ floor: c.floor, buttons: c.buttons }));
+    if (view.hasTouch) chk(c.buttons.every((x) => x.top >= 0 && x.bottom <= c.floor && x.right - x.left >= 120 && x.bottom - x.top <= 60), "P. with the next pace offered, the buttons are still on a phone's first screen", JSON.stringify({ floor: c.floor, buttons: c.buttons }));
     await press(p, "#gx-next", view.hasTouch);
     await waitState(p, "play");
     chk((await snap(p)).pace === 55 && (await at()).kept["boss-normal"] === 55, `P. ${view.name}: the offer starts a round at the next pace`);

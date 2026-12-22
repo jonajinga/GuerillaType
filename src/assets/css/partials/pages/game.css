@@ -176,7 +176,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-end{padding:var(--space-5) var(--space-4)}
   .gx-end__actions .btn{flex:1 1 0;padding-inline:var(--space-2);justify-content:center}
   .gx-end__actions #gx-again{flex-basis:100%}
-  .gx-end__actions:has(#gx-next:not([hidden])) #gx-again{flex-basis:50%}
+  /* With the next pace offered, two rows of two. */
+  .gx-end__actions:has(#gx-next:not([hidden])) .btn{flex:1 1 calc(50% - var(--space-2) / 2)}
+  .gx-end__actions:has(#gx-next:not([hidden])) #gx-again{flex-basis:calc(50% - var(--space-2) / 2)}
 }
 
 /* ── Catch the Word ─────────────────────────────────────────────── */
