@@ -18,7 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release RATING-P5: Races and duels count toward your rating (2026-12-21)
+## Release 593: Races and duels count toward your rating (2026-12-22)
 
 - Plans/rating-and-competition.md, P5, with the owner's answers of December 21, 2026. A replayed head-to-head run on a text a board rates is a rated run of kind Races and duels (engine/rating.js RATED_KINDS "races", raceKindOf), with the points of any run and no bonus for a win (Decision 7). The rows of one text count once by the best run, whether raced or typed on its board; a fresh text (50 words) is its own text each time. A guest is never rated.
 - Rated: live races and live duels (live/routes.ts, after the room counts the run), friends' duels, open duels (maker and counted taker; a run not counted is not rated), today's duel, group races (camp races) and bracket duels. Not rated: standing duels' takers and any duel made from a run's own words, which have a text no board owns; relays, whose parts are not head to head; races on 10, 25 or 100 words, which no board rates. In practice camp races and brackets are on 25 words, so they rate nothing today.

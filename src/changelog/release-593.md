@@ -1,7 +1,7 @@
 ---
-release: RATING-P5
-date: 2026-12-21
-order: RATING-P5-ORDER
+release: 593
+date: 2026-12-22
+order: 621
 title: "Races and duels count toward your rating"
 labels: [compete]
 accounts: true
