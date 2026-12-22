@@ -23,9 +23,6 @@
  *
  * What one release run does, and why it is faster than the old script:
  *
- *  0. The board's seeds of past releases are written again from the
- *     What's new entries (scripts/board-past-releases.mjs), so check-board
- *     finds them current; commit them when the run says they changed.
  *  1. Two builds at once. _site is the normal build WITH every link-preview
  *     card, drawn through a card cache (OG_CACHE=.cache/og-cards, see
  *     scripts/gen-og-images.mjs), so only cards whose inputs changed are
@@ -718,23 +715,6 @@ let failedEarly = null;
 try {
   for (const p of [PORT_OFF, PORT_ON, PORT_API]) {
     if (!(await portFree(p))) throw new Error(`port ${p} is taken. Free it, or pick other ports with --ports=A-B.`);
-  }
-
-  /* 0. The seeds of past releases (scripts/board-past-releases.mjs):
-     written from today's What's new entries before the builds and the
-     accounts copy, so check-board finds them current. They were stale
-     on almost every release until someone ran the script by hand. They
-     stay committed (the owner applies them by hand), so a run that
-     changes them says so. */
-  {
-    const seeds = ["workers/api/seeds/board-past-releases.sql", "workers/api/seeds/board-past-releases-accounts.sql"];
-    const before = seeds.map((f) => (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : ""));
-    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "board-past-releases.mjs")], { cwd: ROOT, encoding: "utf8" });
-    if (r.status !== 0) stamp(`seeds of past releases: NOT written, so board will fail: ${(r.stderr || r.stdout).trim().split("\n")[0]}`);
-    else {
-      const changed = seeds.filter((f, i) => readFileSync(join(ROOT, f), "utf8") !== before[i]);
-      stamp(changed.length ? `seeds of past releases: written again; commit ${changed.join(" and ")}` : "seeds of past releases: current");
-    }
   }
 
   /* 1. builds, side by side */

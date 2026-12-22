@@ -1424,7 +1424,10 @@ export default function (eleventyConfig) {
      published posts, cut to what the browser matches against, as JSON
      safe inside a script element (a post may be in a sender's words). */
   eleventyConfig.addFilter("boardSimilarIndex", (posts) => JSON.stringify(boardSimilarIndex(posts)).replace(/</g, "\\u003c"));
-  eleventyConfig.addFilter("boardEntryMap", (entries) => Object.fromEntries((entries || []).map((e) => [e.fileSlug, e.data.title])));
+  /* `only`: the names of the entries to keep; every one without it. */
+  eleventyConfig.addFilter("boardEntryMap", (entries, only) => Object.fromEntries((entries || [])
+    .filter((e) => !Array.isArray(only) || only.includes(e.fileSlug))
+    .map((e) => [e.fileSlug, e.data.title])));
   /* The roadmap (release 49): the build's copy in its three groups, as
      the page groups the latest (src/assets/js/board/roadmap.js). */
   eleventyConfig.addGlobalData("roadmapLists", ROADMAP_GROUPS);

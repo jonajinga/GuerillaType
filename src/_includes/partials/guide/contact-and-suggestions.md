@@ -7,7 +7,7 @@ The [contact page](/contact/) is one form for everything you want to tell me: a 
 Have an idea, or found a problem? Bring it to [Feedback](/board/): suggest an idea, report a problem, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} what I build next.
 
 - **Feedback:** [Feedback](/board/), first in the footer and a row under You, shows the ideas, problems and requests for things to type that I have published, each with its status and my response. [The feedback board](/guide/the-feedback-board/) says how to read it.
-- **Roadmap:** [the roadmap](/roadmap/) shows the posts I plan to build, those I am building, and those that went live in the last 60 days, each opening its post.
+- **Roadmap:** [the roadmap](/roadmap/) shows the posts I plan to build, those I am building, and the newest of those that went live in the last 60 days, each opening its post.
 
 ### What the form asks
 

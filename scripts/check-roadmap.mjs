@@ -87,6 +87,8 @@ const post = (n, status, daysAgo, extra = {}) => ({ n, board: "ideas", title: `P
   chk(ids(g.planned) === "5,11,4,3" && ids(g.building) === "6,7", "Planned and Building: counted votes first, then the newest", `${ids(g.planned)} | ${ids(g.building)}`);
   chk(ids(g.live) === "9,8", "Live lately: the last 60 days, newest live first, from the latest Live line", ids(g.live));
   chk(R.LIVE_DAYS === 60, "Live lately is the last 60 days");
+  const many = R.roadmapGroups(F.cleanPublicPosts(Array.from({ length: 40 }, (_, i) => post(100 + i, "live", 40 - i))), NOW).live;
+  chk(R.LIVE_SHOWN === 12 && many.length === 12 && many[0].n === 139 && many[11].n === 128, "and at most the 12 newest of them (release 613)", ids(many));
   const three = F.cleanPublicPost({ ...post(1, "planned", 1), votes: 3, followers: 4 });
   chk(R.countsText({ votes: 12, followers: 15 }) === "12 votes, 15 following" && R.countsText({ votes: 1, followers: 1 }) === "1 vote, 1 following"
     && R.countsText({ followers: 3 }) === "3 following" && R.countsText({ votes: null }) === "" && three.votes === 3 && three.followers === 4,
@@ -103,6 +105,7 @@ chk(/permalink:\s*"\/roadmap\/"/.test(tpl) && /boardPosts\.posts\s*\|\s*roadmapG
 chk(!/<(button|select|input|form)\b|lc\.bar|data-opens/.test(tpl), "no control: three short lists (49.1 A)");
 chk(!/noindex:\s*true/.test(tpl), "the page is public (owner's decision)");
 chk(!src("src/_redirects").split("\n").some((l) => /^\/roadmap\b/.test(l.trim())), "src/_redirects no longer sends /roadmap anywhere");
+chk(/href="\/board\/\?status=live"/.test(tpl), "Everything live, at the foot, opens the board's Live posts");
 chk(!/"\/roadmap\/"/.test((/const REMOVED = \[[\s\S]*?\];/.exec(src("scripts/check-menu-coverage.mjs")) || [""])[0]), "menu-coverage no longer counts /roadmap/ as removed");
 const nav = (await mod("src/_data/navigation.js")).default;
 chk(!nav.footer.some((i) => i.href === "/roadmap/"), "the footer does not link the roadmap (49.2 A)", nav.footer.map((i) => i.href).join(" "));
