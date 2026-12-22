@@ -35,10 +35,13 @@ import { RANKED_ENGINE } from "./boards.js";
 /* The settings a ranked run is typed with (lb/boards.js RANKED_ENGINE,
    over engine/ranked.js RANKED_PREFS): each must be the same, or the
    board's replay would judge the keys another way. A setting the page
-   leaves unsaid is the engine's default, which is the ranked one. */
+   leaves unsaid is the engine's default, which is the ranked one. Lining
+   up at a space (engine/word-line.js) is the one that may differ: the run
+   is read for the board by the board's rule, and the card says so where
+   that changes its figures (lb/boards.js, ruleNote). */
 export function engineMatches(cfg) {
   if (!cfg || typeof cfg !== "object") return false;
-  return Object.entries(RANKED_ENGINE).every(([k, v]) => cfg[k] === undefined || cfg[k] === v);
+  return Object.entries(RANKED_ENGINE).every(([k, v]) => k === "lineUp" || cfg[k] === undefined || cfg[k] === v);
 }
 
 /* The board a setup is exactly, or null. */

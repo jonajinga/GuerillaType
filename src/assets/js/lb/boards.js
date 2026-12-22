@@ -324,7 +324,10 @@ export function preflight({ board, text, result, stopped, expiresAt, now = Date.
   const v = verifyRun({ target: text, log: keylog, board });
   if (v.flags.length) {
     const first = v.flags.find((f) => f.startsWith("bot_")) ? "bot" : v.flags[0];
-    return no(first, { flags: v.flags, computed: v });
+    /* Would the board have taken it by the rule it was typed under? Then
+       only the rule stands between them, and the card says so. */
+    const byRule = marked && !verifyRun({ target: text, log: r.keylog, board, lines: true }).flags.length;
+    return no(first, { flags: v.flags, computed: v, ...(byRule ? { ruled: true } : {}) });
   }
   const claimed = {
     wpm: (marked ? v.wpm : Number(r.wpm)) || 0,
@@ -352,7 +355,19 @@ export function preflight({ board, text, result, stopped, expiresAt, now = Date.
     claimed,
     log: toBase64Url(encodeLog(keylog, { quantum: 1 })),
     computed: v,
+    /* The board's figures are not the card's. */
+    ...(marked && (Math.abs(v.wpm - (Number(r.wpm) || 0)) >= 0.05 || Math.abs(v.acc - (Number(r.accuracy) || 0)) >= 0.05) ? { ruled: true } : {}),
   };
+}
+
+/* The card's one line for a run the board reads by another rule than the
+   page did (`ruled`, above), or "". It can only be wanted until the boards
+   line up too: from then a ticket names the page's own rule. `speed` writes
+   a speed in the person's unit, `accuracy` a percent as the card shows it. */
+export function ruleNote(check, speed, accuracy) {
+  if (!check || !check.ruled) return "";
+  if (!check.ok) return "Not posted: until January 1, 2027, the boards compare each key with the text one place at a time, and a slip put this run's later keys out of place.";
+  return `The board reads this run as ${speed(check.claimed.wpm)} at ${accuracy(check.claimed.acc)}% accuracy. Until January 1, 2027, it compares each key with the text one place at a time.`;
 }
 
 /* ── A proof, as a /r/ link ────────────────────────────────────────
