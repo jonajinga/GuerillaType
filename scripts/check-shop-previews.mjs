@@ -33,6 +33,7 @@
    390 px alone. Without BASE_URL it says so and passes. */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -327,7 +328,8 @@ await Promise.all(combos.map(async ([theme, width]) => {
   const where = `${theme} ${width}`;
   const { ctx, p, errors } = await open(width, theme);
   chk(!errors.length, `A. ${where}: the Shop opens without an error`, errors.join(" | "));
-  for (const part of ["you", "keyboards", "quarters"]) {
+  /* site.quarters.shown (put away on December 20, 2026): the room's part is read only while it is in the page. */
+  for (const part of QUARTERS_SHOWN ? ["you", "keyboards", "quarters"] : ["you", "keyboards"]) {
     await openPart(p, part);
     const flat = await p.evaluate((part) => [...document.querySelectorAll(`[data-depot-panel="${part}"] .depot-later__item`)].filter((li) => !li.querySelector("button")).map((li) => li.textContent.trim().slice(0, 40)), part);
     if (!chk(!flat.length, `H. ${where}, ${part}: every thing under See all opens its sheet`, flat.join(", "))) for (const n of flat) fault(part, "no sheet");

@@ -1,0 +1,3877 @@
+{
+ "themes": {
+  "elements": {
+   "retrieved": "2026-12-21",
+   "items": 118,
+   "lists": {
+    "en-elements": {
+     "count": 118,
+     "floor": 118,
+     "dropped": {},
+     "shipped": true
+    },
+    "es-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "de-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "fr-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    },
+    "ar-elements": {
+     "count": 118,
+     "floor": 83,
+     "dropped": {},
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "pt": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 65
+    },
+    "de": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "nl": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 75
+    },
+    "pl": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "sv": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 59
+    },
+    "da": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 76
+    },
+    "no": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 71
+    },
+    "fi": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 51
+    },
+    "cs": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 58
+    },
+    "hu": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "ro": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 8
+    },
+    "tr": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "id": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 46
+    },
+    "tl": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 24
+    },
+    "vi": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "lt": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "lv": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "et": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 15
+    },
+    "sk": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 17
+    },
+    "hr": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "ca": {
+     "labels": 113,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "gl": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "eu": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "oc": {
+     "labels": 116,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 12
+    },
+    "is": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "nn": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 71
+    },
+    "az": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 23
+    },
+    "ms": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 47
+    },
+    "sw": {
+     "labels": 111,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "eo": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "la": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 88
+    },
+    "sl": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "sq": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bs": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 118,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 117,
+     "of": 118,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "constellations": {
+   "retrieved": "2026-12-21",
+   "items": 88,
+   "lists": {
+    "en-constellations": {
+     "count": 88,
+     "floor": 88,
+     "dropped": {},
+     "shipped": true
+    },
+    "es-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "de-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "fr-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    },
+    "ar-constellations": {
+     "count": 88,
+     "floor": 62,
+     "dropped": {},
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 65
+    },
+    "pt": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 85
+    },
+    "fr": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "de": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 7
+    },
+    "it": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "nl": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "pl": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "sv": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "da": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "no": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "fi": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "cs": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "hu": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ro": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "tr": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 86
+    },
+    "id": {
+     "labels": 86,
+     "of": 88,
+     "sharedName": 1,
+     "sameAsEnglish": 75
+    },
+    "tl": {
+     "labels": 24,
+     "of": 88,
+     "sharedName": 9,
+     "sameAsEnglish": 13
+    },
+    "vi": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "lt": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "lv": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "et": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "sk": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "hr": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ca": {
+     "labels": 87,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "gl": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 83
+    },
+    "eu": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 83
+    },
+    "oc": {
+     "labels": 50,
+     "of": 88,
+     "sharedName": 2,
+     "sameAsEnglish": 6
+    },
+    "is": {
+     "labels": 87,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "nn": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "az": {
+     "labels": 87,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ms": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "sw": {
+     "labels": 87,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "eo": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "la": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 85
+    },
+    "sl": {
+     "labels": 86,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "sq": {
+     "labels": 25,
+     "of": 88,
+     "sharedName": 9,
+     "sameAsEnglish": 2
+    },
+    "bs": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 88,
+     "of": 88,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "planets-moons": {
+   "retrieved": "2026-12-21",
+   "items": 341,
+   "lists": {
+    "en-planets-moons": {
+     "count": 204,
+     "floor": 100,
+     "dropped": {
+      "a digit": 131,
+      "a number": 3,
+      "another script": 1,
+      "too long": 1,
+      "no label": 1
+     },
+     "shipped": true
+    },
+    "es-planets-moons": {
+     "count": 191,
+     "floor": 100,
+     "dropped": {
+      "a digit": 78,
+      "another script": 1,
+      "a number": 4,
+      "no label": 67
+     },
+     "shipped": true
+    },
+    "de-planets-moons": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "a number": 1,
+      "a digit": 116,
+      "another script": 1,
+      "no label": 39
+     },
+     "shipped": true
+    },
+    "fr-planets-moons": {
+     "count": 194,
+     "floor": 100,
+     "dropped": {
+      "a digit": 56,
+      "another script": 1,
+      "a number": 7,
+      "no label": 83
+     },
+     "shipped": true
+    },
+    "ar-planets-moons": {
+     "count": 176,
+     "floor": 100,
+     "dropped": {
+      "a digit": 30,
+      "another script": 7,
+      "no label": 127,
+      "too long": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 204,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 190,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 90
+    },
+    "pt": {
+     "labels": 173,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 88
+    },
+    "fr": {
+     "labels": 193,
+     "of": 204,
+     "sharedName": 1,
+     "sameAsEnglish": 97
+    },
+    "de": {
+     "labels": 183,
+     "of": 204,
+     "sharedName": 1,
+     "sameAsEnglish": 174
+    },
+    "it": {
+     "labels": 178,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 81
+    },
+    "nl": {
+     "labels": 174,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 160
+    },
+    "pl": {
+     "labels": 180,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 116
+    },
+    "sv": {
+     "labels": 179,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 165
+    },
+    "da": {
+     "labels": 162,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 143
+    },
+    "no": {
+     "labels": 178,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 165
+    },
+    "fi": {
+     "labels": 177,
+     "of": 204,
+     "sharedName": 4,
+     "sameAsEnglish": 158
+    },
+    "cs": {
+     "labels": 173,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 160
+    },
+    "hu": {
+     "labels": 130,
+     "of": 204,
+     "sharedName": 5,
+     "sameAsEnglish": 95
+    },
+    "ro": {
+     "labels": 179,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 165
+    },
+    "tr": {
+     "labels": 156,
+     "of": 204,
+     "sharedName": 5,
+     "sameAsEnglish": 133
+    },
+    "id": {
+     "labels": 176,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 166
+    },
+    "tl": {
+     "labels": 161,
+     "of": 204,
+     "sharedName": 10,
+     "sameAsEnglish": 139
+    },
+    "vi": {
+     "labels": 158,
+     "of": 204,
+     "sharedName": 4,
+     "sameAsEnglish": 142
+    },
+    "lt": {
+     "labels": 139,
+     "of": 204,
+     "sharedName": 7,
+     "sameAsEnglish": 12
+    },
+    "lv": {
+     "labels": 138,
+     "of": 204,
+     "sharedName": 4,
+     "sameAsEnglish": 19
+    },
+    "et": {
+     "labels": 100,
+     "of": 204,
+     "sharedName": 7,
+     "sameAsEnglish": 82
+    },
+    "sk": {
+     "labels": 172,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 148
+    },
+    "hr": {
+     "labels": 171,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 68
+    },
+    "ca": {
+     "labels": 183,
+     "of": 204,
+     "sharedName": 1,
+     "sameAsEnglish": 87
+    },
+    "gl": {
+     "labels": 178,
+     "of": 204,
+     "sharedName": 1,
+     "sameAsEnglish": 102
+    },
+    "eu": {
+     "labels": 95,
+     "of": 204,
+     "sharedName": 6,
+     "sameAsEnglish": 40
+    },
+    "oc": {
+     "labels": 122,
+     "of": 204,
+     "sharedName": 4,
+     "sameAsEnglish": 94
+    },
+    "is": {
+     "labels": 43,
+     "of": 204,
+     "sharedName": 16,
+     "sameAsEnglish": 5
+    },
+    "nn": {
+     "labels": 173,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 146
+    },
+    "az": {
+     "labels": 71,
+     "of": 204,
+     "sharedName": 14,
+     "sameAsEnglish": 14
+    },
+    "ms": {
+     "labels": 51,
+     "of": 204,
+     "sharedName": 12,
+     "sameAsEnglish": 31
+    },
+    "sw": {
+     "labels": 31,
+     "of": 204,
+     "sharedName": 15,
+     "sameAsEnglish": 6
+    },
+    "eo": {
+     "labels": 174,
+     "of": 204,
+     "sharedName": 2,
+     "sameAsEnglish": 4
+    },
+    "la": {
+     "labels": 113,
+     "of": 204,
+     "sharedName": 6,
+     "sameAsEnglish": 92
+    },
+    "sl": {
+     "labels": 173,
+     "of": 204,
+     "sharedName": 3,
+     "sameAsEnglish": 47
+    },
+    "sq": {
+     "labels": 37,
+     "of": 204,
+     "sharedName": 12,
+     "sameAsEnglish": 12
+    },
+    "bs": {
+     "labels": 81,
+     "of": 204,
+     "sharedName": 11,
+     "sameAsEnglish": 28
+    },
+    "ru": {
+     "labels": 191,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 188,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 151,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 83,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 173,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 40,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 186,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 176,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 135,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 163,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 42,
+     "of": 204,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "dog-breeds": {
+   "retrieved": "2026-12-21",
+   "items": 893,
+   "lists": {
+    "en-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "too long": 11,
+      "the word filter": 2,
+      "no label": 83,
+      "a duplicate": 2,
+      "past the maximum": 387
+     },
+     "shipped": true
+    },
+    "es-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 43,
+      "no label": 361,
+      "a mark": 2,
+      "another script": 1,
+      "a duplicate": 1,
+      "past the maximum": 85
+     },
+     "shipped": true
+    },
+    "de-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 14,
+      "no label": 335,
+      "a mark": 7,
+      "another script": 4,
+      "a duplicate": 1,
+      "past the maximum": 132
+     },
+     "shipped": true
+    },
+    "fr-dog-breeds": {
+     "count": 400,
+     "floor": 100,
+     "dropped": {
+      "too long": 38,
+      "a mark": 5,
+      "no label": 382,
+      "a duplicate": 1,
+      "past the maximum": 67
+     },
+     "shipped": true
+    },
+    "ar-dog-breeds": {
+     "count": 97,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "no label": 779,
+      "another script": 9
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 400,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 350,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 53
+    },
+    "pt": {
+     "labels": 351,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 66
+    },
+    "fr": {
+     "labels": 359,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 96
+    },
+    "de": {
+     "labels": 383,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 168
+    },
+    "it": {
+     "labels": 327,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 110
+    },
+    "nl": {
+     "labels": 369,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 91
+    },
+    "pl": {
+     "labels": 347,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 60
+    },
+    "sv": {
+     "labels": 385,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 76
+    },
+    "da": {
+     "labels": 183,
+     "of": 400,
+     "sharedName": 3,
+     "sameAsEnglish": 45
+    },
+    "no": {
+     "labels": 310,
+     "of": 400,
+     "sharedName": 3,
+     "sameAsEnglish": 52
+    },
+    "fi": {
+     "labels": 397,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 5
+    },
+    "cs": {
+     "labels": 314,
+     "of": 400,
+     "sharedName": 1,
+     "sameAsEnglish": 37
+    },
+    "hu": {
+     "labels": 273,
+     "of": 400,
+     "sharedName": 1,
+     "sameAsEnglish": 19
+    },
+    "ro": {
+     "labels": 125,
+     "of": 400,
+     "sharedName": 3,
+     "sameAsEnglish": 45
+    },
+    "tr": {
+     "labels": 131,
+     "of": 400,
+     "sharedName": 2,
+     "sameAsEnglish": 36
+    },
+    "id": {
+     "labels": 119,
+     "of": 400,
+     "sharedName": 2,
+     "sameAsEnglish": 52
+    },
+    "tl": {
+     "labels": 14,
+     "of": 400,
+     "sharedName": 6,
+     "sameAsEnglish": 3
+    },
+    "vi": {
+     "labels": 295,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 63
+    },
+    "lt": {
+     "labels": 84,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 1
+    },
+    "lv": {
+     "labels": 44,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 1
+    },
+    "et": {
+     "labels": 236,
+     "of": 400,
+     "sharedName": 1,
+     "sameAsEnglish": 25
+    },
+    "sk": {
+     "labels": 105,
+     "of": 400,
+     "sharedName": 1,
+     "sameAsEnglish": 10
+    },
+    "hr": {
+     "labels": 47,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 3
+    },
+    "ca": {
+     "labels": 234,
+     "of": 400,
+     "sharedName": 1,
+     "sameAsEnglish": 58
+    },
+    "gl": {
+     "labels": 45,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 6
+    },
+    "eu": {
+     "labels": 79,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 16
+    },
+    "oc": {
+     "labels": 113,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 86
+    },
+    "is": {
+     "labels": 34,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 4
+    },
+    "nn": {
+     "labels": 62,
+     "of": 400,
+     "sharedName": 6,
+     "sameAsEnglish": 5
+    },
+    "az": {
+     "labels": 140,
+     "of": 400,
+     "sharedName": 4,
+     "sameAsEnglish": 10
+    },
+    "ms": {
+     "labels": 376,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "sw": {
+     "labels": 30,
+     "of": 400,
+     "sharedName": 7,
+     "sameAsEnglish": 8
+    },
+    "eo": {
+     "labels": 185,
+     "of": 400,
+     "sharedName": 3,
+     "sameAsEnglish": 4
+    },
+    "la": {
+     "labels": 19,
+     "of": 400,
+     "sharedName": 6,
+     "sameAsEnglish": 1
+    },
+    "sl": {
+     "labels": 101,
+     "of": 400,
+     "sharedName": 4,
+     "sameAsEnglish": 7
+    },
+    "sq": {
+     "labels": 19,
+     "of": 400,
+     "sharedName": 5,
+     "sameAsEnglish": 5
+    },
+    "bs": {
+     "labels": 32,
+     "of": 400,
+     "sharedName": 6,
+     "sameAsEnglish": 3
+    },
+    "ru": {
+     "labels": 383,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 205,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 180,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 183,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 54,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 21,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 73,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 88,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 135,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 175,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 11,
+     "of": 400,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "cat-breeds": {
+   "retrieved": "2026-12-21",
+   "items": 143,
+   "lists": {
+    "en-cat-breeds": {
+     "count": 134,
+     "floor": 100,
+     "dropped": {
+      "the word filter": 1,
+      "a mark": 1,
+      "a duplicate": 1,
+      "no label": 6
+     },
+     "shipped": true
+    },
+    "es-cat-breeds": {
+     "count": 91,
+     "floor": 100,
+     "dropped": {
+      "no label": 48,
+      "too long": 3,
+      "a mark": 1
+     },
+     "shipped": false
+    },
+    "de-cat-breeds": {
+     "count": 98,
+     "floor": 100,
+     "dropped": {
+      "no label": 45
+     },
+     "shipped": false
+    },
+    "fr-cat-breeds": {
+     "count": 106,
+     "floor": 100,
+     "dropped": {
+      "no label": 34,
+      "a mark": 2,
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-cat-breeds": {
+     "count": 83,
+     "floor": 100,
+     "dropped": {
+      "no label": 49,
+      "a mark": 1,
+      "too long": 1,
+      "another script": 9
+     },
+     "shipped": false
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 134,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 88,
+     "of": 134,
+     "sharedName": 11,
+     "sameAsEnglish": 22
+    },
+    "pt": {
+     "labels": 59,
+     "of": 134,
+     "sharedName": 15,
+     "sameAsEnglish": 11
+    },
+    "fr": {
+     "labels": 103,
+     "of": 134,
+     "sharedName": 8,
+     "sameAsEnglish": 36
+    },
+    "de": {
+     "labels": 95,
+     "of": 134,
+     "sharedName": 9,
+     "sameAsEnglish": 37
+    },
+    "it": {
+     "labels": 85,
+     "of": 134,
+     "sharedName": 10,
+     "sameAsEnglish": 33
+    },
+    "nl": {
+     "labels": 104,
+     "of": 134,
+     "sharedName": 1,
+     "sameAsEnglish": 50
+    },
+    "pl": {
+     "labels": 75,
+     "of": 134,
+     "sharedName": 10,
+     "sameAsEnglish": 13
+    },
+    "sv": {
+     "labels": 67,
+     "of": 134,
+     "sharedName": 12,
+     "sameAsEnglish": 19
+    },
+    "da": {
+     "labels": 35,
+     "of": 134,
+     "sharedName": 17,
+     "sameAsEnglish": 4
+    },
+    "no": {
+     "labels": 54,
+     "of": 134,
+     "sharedName": 15,
+     "sameAsEnglish": 10
+    },
+    "fi": {
+     "labels": 64,
+     "of": 134,
+     "sharedName": 13,
+     "sameAsEnglish": 13
+    },
+    "cs": {
+     "labels": 63,
+     "of": 134,
+     "sharedName": 11,
+     "sameAsEnglish": 10
+    },
+    "hu": {
+     "labels": 45,
+     "of": 134,
+     "sharedName": 16,
+     "sameAsEnglish": 2
+    },
+    "ro": {
+     "labels": 57,
+     "of": 134,
+     "sharedName": 18,
+     "sameAsEnglish": 16
+    },
+    "tr": {
+     "labels": 50,
+     "of": 134,
+     "sharedName": 16,
+     "sameAsEnglish": 11
+    },
+    "id": {
+     "labels": 118,
+     "of": 134,
+     "sharedName": 5,
+     "sameAsEnglish": 35
+    },
+    "tl": {
+     "labels": 31,
+     "of": 134,
+     "sharedName": 19,
+     "sameAsEnglish": 4
+    },
+    "vi": {
+     "labels": 78,
+     "of": 134,
+     "sharedName": 7,
+     "sameAsEnglish": 8
+    },
+    "lt": {
+     "labels": 58,
+     "of": 134,
+     "sharedName": 17,
+     "sameAsEnglish": 2
+    },
+    "lv": {
+     "labels": 26,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 0
+    },
+    "et": {
+     "labels": 47,
+     "of": 134,
+     "sharedName": 16,
+     "sameAsEnglish": 1
+    },
+    "sk": {
+     "labels": 44,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 9
+    },
+    "hr": {
+     "labels": 36,
+     "of": 134,
+     "sharedName": 19,
+     "sameAsEnglish": 4
+    },
+    "ca": {
+     "labels": 69,
+     "of": 134,
+     "sharedName": 13,
+     "sameAsEnglish": 17
+    },
+    "gl": {
+     "labels": 26,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 2
+    },
+    "eu": {
+     "labels": 23,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 0
+    },
+    "oc": {
+     "labels": 45,
+     "of": 134,
+     "sharedName": 15,
+     "sameAsEnglish": 25
+    },
+    "is": {
+     "labels": 24,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 0
+    },
+    "nn": {
+     "labels": 26,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 1
+    },
+    "az": {
+     "labels": 85,
+     "of": 134,
+     "sharedName": 8,
+     "sameAsEnglish": 6
+    },
+    "ms": {
+     "labels": 52,
+     "of": 134,
+     "sharedName": 11,
+     "sameAsEnglish": 4
+    },
+    "sw": {
+     "labels": 20,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 0
+    },
+    "eo": {
+     "labels": 71,
+     "of": 134,
+     "sharedName": 13,
+     "sameAsEnglish": 0
+    },
+    "la": {
+     "labels": 21,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 1
+    },
+    "sl": {
+     "labels": 29,
+     "of": 134,
+     "sharedName": 19,
+     "sameAsEnglish": 0
+    },
+    "sq": {
+     "labels": 19,
+     "of": 134,
+     "sharedName": 19,
+     "sameAsEnglish": 0
+    },
+    "bs": {
+     "labels": 21,
+     "of": 134,
+     "sharedName": 20,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 85,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 80,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 26,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 30,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 20,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 17,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 18,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 82,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 37,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 27,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 3,
+     "of": 134,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "birds-of-prey": {
+   "retrieved": "2026-12-21",
+   "items": 585,
+   "lists": {
+    "en-birds-of-prey": {
+     "count": 251,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 328,
+      "a duplicate": 5,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "es-birds-of-prey": {
+     "count": 232,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 348,
+      "a mark": 2,
+      "a duplicate": 3
+     },
+     "shipped": true
+    },
+    "de-birds-of-prey": {
+     "count": 219,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 365,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "fr-birds-of-prey": {
+     "count": 262,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 316,
+      "a duplicate": 6,
+      "a mark": 1
+     },
+     "shipped": true
+    },
+    "ar-birds-of-prey": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "another script": 345,
+      "a duplicate": 1,
+      "a mark": 1
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 251,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 202,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 197,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 233,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 192,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 17,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "nl": {
+     "labels": 233,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 6
+    },
+    "pl": {
+     "labels": 235,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sv": {
+     "labels": 244,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "da": {
+     "labels": 227,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 1
+    },
+    "no": {
+     "labels": 229,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "fi": {
+     "labels": 215,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "cs": {
+     "labels": 223,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "hu": {
+     "labels": 223,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "ro": {
+     "labels": 20,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 91,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 124,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 1
+    },
+    "tl": {
+     "labels": 12,
+     "of": 251,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "vi": {
+     "labels": 77,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "lt": {
+     "labels": 91,
+     "of": 251,
+     "sharedName": 2,
+     "sameAsEnglish": 0
+    },
+    "lv": {
+     "labels": 91,
+     "of": 251,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "et": {
+     "labels": 221,
+     "of": 251,
+     "sharedName": 2,
+     "sameAsEnglish": 0
+    },
+    "sk": {
+     "labels": 235,
+     "of": 251,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "hr": {
+     "labels": 41,
+     "of": 251,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "ca": {
+     "labels": 223,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "gl": {
+     "labels": 43,
+     "of": 251,
+     "sharedName": 2,
+     "sameAsEnglish": 0
+    },
+    "eu": {
+     "labels": 235,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "oc": {
+     "labels": 8,
+     "of": 251,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "is": {
+     "labels": 27,
+     "of": 251,
+     "sharedName": 4,
+     "sameAsEnglish": 0
+    },
+    "nn": {
+     "labels": 45,
+     "of": 251,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "az": {
+     "labels": 72,
+     "of": 251,
+     "sharedName": 2,
+     "sameAsEnglish": 0
+    },
+    "ms": {
+     "labels": 50,
+     "of": 251,
+     "sharedName": 2,
+     "sameAsEnglish": 0
+    },
+    "sw": {
+     "labels": 8,
+     "of": 251,
+     "sharedName": 4,
+     "sameAsEnglish": 0
+    },
+    "eo": {
+     "labels": 221,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "la": {
+     "labels": 6,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "sl": {
+     "labels": 48,
+     "of": 251,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "sq": {
+     "labels": 19,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bs": {
+     "labels": 7,
+     "of": 251,
+     "sharedName": 4,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 118,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 56,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 117,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 46,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 49,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 35,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 49,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 206,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 204,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 237,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 15,
+     "of": 251,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "instruments": {
+   "retrieved": "2026-12-21",
+   "items": 296,
+   "lists": {
+    "en-instruments": {
+     "count": 241,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "es-instruments": {
+     "count": 236,
+     "floor": 100,
+     "dropped": {
+      "held": 50,
+      "a duplicate": 1,
+      "too long": 3,
+      "no label": 4,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "de-instruments": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "a duplicate": 2,
+      "no label": 2,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "fr-instruments": {
+     "count": 239,
+     "floor": 100,
+     "dropped": {
+      "held": 53,
+      "a duplicate": 2,
+      "a digit": 2
+     },
+     "shipped": true
+    },
+    "ar-instruments": {
+     "count": 178,
+     "floor": 100,
+     "dropped": {
+      "held": 42,
+      "no label": 64,
+      "a duplicate": 3,
+      "another script": 7,
+      "a mark": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 241,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 237,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 53
+    },
+    "pt": {
+     "labels": 220,
+     "of": 241,
+     "sharedName": 1,
+     "sameAsEnglish": 60
+    },
+    "fr": {
+     "labels": 241,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 78
+    },
+    "de": {
+     "labels": 240,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "it": {
+     "labels": 238,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 74
+    },
+    "nl": {
+     "labels": 239,
+     "of": 241,
+     "sharedName": 1,
+     "sameAsEnglish": 82
+    },
+    "pl": {
+     "labels": 222,
+     "of": 241,
+     "sharedName": 1,
+     "sameAsEnglish": 39
+    },
+    "sv": {
+     "labels": 234,
+     "of": 241,
+     "sharedName": 1,
+     "sameAsEnglish": 93
+    },
+    "da": {
+     "labels": 176,
+     "of": 241,
+     "sharedName": 7,
+     "sameAsEnglish": 33
+    },
+    "no": {
+     "labels": 206,
+     "of": 241,
+     "sharedName": 4,
+     "sameAsEnglish": 65
+    },
+    "fi": {
+     "labels": 238,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 65
+    },
+    "cs": {
+     "labels": 203,
+     "of": 241,
+     "sharedName": 2,
+     "sameAsEnglish": 47
+    },
+    "hu": {
+     "labels": 187,
+     "of": 241,
+     "sharedName": 3,
+     "sameAsEnglish": 28
+    },
+    "ro": {
+     "labels": 133,
+     "of": 241,
+     "sharedName": 10,
+     "sameAsEnglish": 14
+    },
+    "tr": {
+     "labels": 182,
+     "of": 241,
+     "sharedName": 2,
+     "sameAsEnglish": 27
+    },
+    "id": {
+     "labels": 166,
+     "of": 241,
+     "sharedName": 4,
+     "sameAsEnglish": 20
+    },
+    "tl": {
+     "labels": 55,
+     "of": 241,
+     "sharedName": 15,
+     "sameAsEnglish": 1
+    },
+    "vi": {
+     "labels": 101,
+     "of": 241,
+     "sharedName": 13,
+     "sameAsEnglish": 16
+    },
+    "lt": {
+     "labels": 137,
+     "of": 241,
+     "sharedName": 4,
+     "sameAsEnglish": 7
+    },
+    "lv": {
+     "labels": 97,
+     "of": 241,
+     "sharedName": 11,
+     "sameAsEnglish": 6
+    },
+    "et": {
+     "labels": 157,
+     "of": 241,
+     "sharedName": 10,
+     "sameAsEnglish": 10
+    },
+    "sk": {
+     "labels": 109,
+     "of": 241,
+     "sharedName": 8,
+     "sameAsEnglish": 12
+    },
+    "hr": {
+     "labels": 111,
+     "of": 241,
+     "sharedName": 9,
+     "sameAsEnglish": 4
+    },
+    "ca": {
+     "labels": 228,
+     "of": 241,
+     "sharedName": 1,
+     "sameAsEnglish": 59
+    },
+    "gl": {
+     "labels": 144,
+     "of": 241,
+     "sharedName": 6,
+     "sameAsEnglish": 13
+    },
+    "eu": {
+     "labels": 167,
+     "of": 241,
+     "sharedName": 8,
+     "sameAsEnglish": 9
+    },
+    "oc": {
+     "labels": 92,
+     "of": 241,
+     "sharedName": 13,
+     "sameAsEnglish": 3
+    },
+    "is": {
+     "labels": 63,
+     "of": 241,
+     "sharedName": 13,
+     "sameAsEnglish": 1
+    },
+    "nn": {
+     "labels": 173,
+     "of": 241,
+     "sharedName": 9,
+     "sameAsEnglish": 37
+    },
+    "az": {
+     "labels": 141,
+     "of": 241,
+     "sharedName": 2,
+     "sameAsEnglish": 12
+    },
+    "ms": {
+     "labels": 108,
+     "of": 241,
+     "sharedName": 8,
+     "sameAsEnglish": 10
+    },
+    "sw": {
+     "labels": 33,
+     "of": 241,
+     "sharedName": 14,
+     "sameAsEnglish": 2
+    },
+    "eo": {
+     "labels": 212,
+     "of": 241,
+     "sharedName": 6,
+     "sameAsEnglish": 5
+    },
+    "la": {
+     "labels": 69,
+     "of": 241,
+     "sharedName": 14,
+     "sameAsEnglish": 2
+    },
+    "sl": {
+     "labels": 177,
+     "of": 241,
+     "sharedName": 4,
+     "sameAsEnglish": 25
+    },
+    "sq": {
+     "labels": 56,
+     "of": 241,
+     "sharedName": 12,
+     "sameAsEnglish": 1
+    },
+    "bs": {
+     "labels": 58,
+     "of": 241,
+     "sharedName": 12,
+     "sameAsEnglish": 2
+    },
+    "ru": {
+     "labels": 234,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 220,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 150,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 121,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 110,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 109,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 132,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 181,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 208,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 205,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 28,
+     "of": 241,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "programming-languages": {
+   "retrieved": "2026-12-21",
+   "items": 388,
+   "lists": {
+    "en-programming-languages": {
+     "count": 341,
+     "floor": 100,
+     "dropped": {
+      "held": 18,
+      "a mark": 15,
+      "a digit": 11,
+      "too long": 1,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "es-programming-languages": {
+     "count": 328,
+     "floor": 100,
+     "dropped": {
+      "too long": 2,
+      "held": 15,
+      "a mark": 15,
+      "a digit": 12,
+      "no label": 14,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "de-programming-languages": {
+     "count": 338,
+     "floor": 100,
+     "dropped": {
+      "held": 17,
+      "a mark": 14,
+      "a digit": 11,
+      "too long": 2,
+      "no label": 4,
+      "a duplicate": 1,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-programming-languages": {
+     "count": 334,
+     "floor": 100,
+     "dropped": {
+      "too long": 4,
+      "held": 16,
+      "a mark": 16,
+      "a digit": 10,
+      "a duplicate": 1,
+      "no label": 6,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-programming-languages": {
+     "count": 184,
+     "floor": 100,
+     "dropped": {
+      "held": 9,
+      "a mark": 21,
+      "a digit": 7,
+      "another script": 37,
+      "no label": 127,
+      "too long": 3
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 341,
+     "of": 341,
+     "sharedName": 8,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 326,
+     "of": 341,
+     "sharedName": 34,
+     "sameAsEnglish": 243
+    },
+    "pt": {
+     "labels": 324,
+     "of": 341,
+     "sharedName": 35,
+     "sameAsEnglish": 251
+    },
+    "fr": {
+     "labels": 332,
+     "of": 341,
+     "sharedName": 28,
+     "sameAsEnglish": 252
+    },
+    "de": {
+     "labels": 336,
+     "of": 341,
+     "sharedName": 35,
+     "sameAsEnglish": 252
+    },
+    "it": {
+     "labels": 318,
+     "of": 341,
+     "sharedName": 41,
+     "sameAsEnglish": 237
+    },
+    "nl": {
+     "labels": 323,
+     "of": 341,
+     "sharedName": 45,
+     "sameAsEnglish": 256
+    },
+    "pl": {
+     "labels": 258,
+     "of": 341,
+     "sharedName": 60,
+     "sameAsEnglish": 160
+    },
+    "sv": {
+     "labels": 291,
+     "of": 341,
+     "sharedName": 47,
+     "sameAsEnglish": 212
+    },
+    "da": {
+     "labels": 278,
+     "of": 341,
+     "sharedName": 51,
+     "sameAsEnglish": 208
+    },
+    "no": {
+     "labels": 203,
+     "of": 341,
+     "sharedName": 82,
+     "sameAsEnglish": 103
+    },
+    "fi": {
+     "labels": 284,
+     "of": 341,
+     "sharedName": 47,
+     "sameAsEnglish": 215
+    },
+    "cs": {
+     "labels": 224,
+     "of": 341,
+     "sharedName": 64,
+     "sameAsEnglish": 148
+    },
+    "hu": {
+     "labels": 173,
+     "of": 341,
+     "sharedName": 86,
+     "sameAsEnglish": 67
+    },
+    "ro": {
+     "labels": 277,
+     "of": 341,
+     "sharedName": 49,
+     "sameAsEnglish": 211
+    },
+    "tr": {
+     "labels": 183,
+     "of": 341,
+     "sharedName": 80,
+     "sameAsEnglish": 80
+    },
+    "id": {
+     "labels": 167,
+     "of": 341,
+     "sharedName": 95,
+     "sameAsEnglish": 56
+    },
+    "tl": {
+     "labels": 135,
+     "of": 341,
+     "sharedName": 133,
+     "sameAsEnglish": 2
+    },
+    "vi": {
+     "labels": 153,
+     "of": 341,
+     "sharedName": 97,
+     "sameAsEnglish": 48
+    },
+    "lt": {
+     "labels": 141,
+     "of": 341,
+     "sharedName": 123,
+     "sameAsEnglish": 14
+    },
+    "lv": {
+     "labels": 138,
+     "of": 341,
+     "sharedName": 119,
+     "sameAsEnglish": 15
+    },
+    "et": {
+     "labels": 152,
+     "of": 341,
+     "sharedName": 108,
+     "sameAsEnglish": 35
+    },
+    "sk": {
+     "labels": 168,
+     "of": 341,
+     "sharedName": 90,
+     "sameAsEnglish": 66
+    },
+    "hr": {
+     "labels": 145,
+     "of": 341,
+     "sharedName": 119,
+     "sameAsEnglish": 19
+    },
+    "ca": {
+     "labels": 296,
+     "of": 341,
+     "sharedName": 38,
+     "sameAsEnglish": 224
+    },
+    "gl": {
+     "labels": 158,
+     "of": 341,
+     "sharedName": 104,
+     "sameAsEnglish": 37
+    },
+    "eu": {
+     "labels": 155,
+     "of": 341,
+     "sharedName": 106,
+     "sameAsEnglish": 40
+    },
+    "oc": {
+     "labels": 143,
+     "of": 341,
+     "sharedName": 120,
+     "sameAsEnglish": 19
+    },
+    "is": {
+     "labels": 152,
+     "of": 341,
+     "sharedName": 125,
+     "sameAsEnglish": 21
+    },
+    "nn": {
+     "labels": 265,
+     "of": 341,
+     "sharedName": 54,
+     "sameAsEnglish": 197
+    },
+    "az": {
+     "labels": 155,
+     "of": 341,
+     "sharedName": 107,
+     "sameAsEnglish": 30
+    },
+    "ms": {
+     "labels": 162,
+     "of": 341,
+     "sharedName": 110,
+     "sameAsEnglish": 34
+    },
+    "sw": {
+     "labels": 136,
+     "of": 341,
+     "sharedName": 129,
+     "sameAsEnglish": 5
+    },
+    "eo": {
+     "labels": 172,
+     "of": 341,
+     "sharedName": 92,
+     "sameAsEnglish": 49
+    },
+    "la": {
+     "labels": 137,
+     "of": 341,
+     "sharedName": 124,
+     "sameAsEnglish": 9
+    },
+    "sl": {
+     "labels": 176,
+     "of": 341,
+     "sharedName": 89,
+     "sameAsEnglish": 76
+    },
+    "sq": {
+     "labels": 140,
+     "of": 341,
+     "sharedName": 124,
+     "sameAsEnglish": 11
+    },
+    "bs": {
+     "labels": 141,
+     "of": 341,
+     "sharedName": 122,
+     "sameAsEnglish": 8
+    },
+    "ru": {
+     "labels": 28,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 15,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 11,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 43,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 8,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 8,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 1,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 182,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 31,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 176,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 20,
+     "of": 341,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "gods": {
+   "retrieved": "2026-12-21",
+   "items": 437,
+   "lists": {
+    "en-gods": {
+     "count": 429,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "a mark": 1,
+      "a duplicate": 3,
+      "no label": 3
+     },
+     "shipped": true
+    },
+    "es-gods": {
+     "count": 353,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "a mark": 8,
+      "no label": 73,
+      "a duplicate": 1,
+      "the word filter": 1
+     },
+     "shipped": true
+    },
+    "de-gods": {
+     "count": 343,
+     "floor": 100,
+     "dropped": {
+      "no label": 87,
+      "held": 1,
+      "a mark": 3,
+      "a duplicate": 2,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "fr-gods": {
+     "count": 384,
+     "floor": 100,
+     "dropped": {
+      "held": 1,
+      "no label": 45,
+      "a mark": 2,
+      "a duplicate": 4,
+      "another script": 1
+     },
+     "shipped": true
+    },
+    "ar-gods": {
+     "count": 124,
+     "floor": 100,
+     "dropped": {
+      "a mark": 8,
+      "no label": 284,
+      "another script": 21
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 429,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 351,
+     "of": 429,
+     "sharedName": 4,
+     "sameAsEnglish": 162
+    },
+    "pt": {
+     "labels": 268,
+     "of": 429,
+     "sharedName": 7,
+     "sameAsEnglish": 112
+    },
+    "fr": {
+     "labels": 382,
+     "of": 429,
+     "sharedName": 2,
+     "sameAsEnglish": 188
+    },
+    "de": {
+     "labels": 340,
+     "of": 429,
+     "sharedName": 6,
+     "sameAsEnglish": 244
+    },
+    "it": {
+     "labels": 357,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 159
+    },
+    "nl": {
+     "labels": 313,
+     "of": 429,
+     "sharedName": 7,
+     "sameAsEnglish": 256
+    },
+    "pl": {
+     "labels": 253,
+     "of": 429,
+     "sharedName": 9,
+     "sameAsEnglish": 147
+    },
+    "sv": {
+     "labels": 212,
+     "of": 429,
+     "sharedName": 15,
+     "sameAsEnglish": 137
+    },
+    "da": {
+     "labels": 126,
+     "of": 429,
+     "sharedName": 22,
+     "sameAsEnglish": 71
+    },
+    "no": {
+     "labels": 170,
+     "of": 429,
+     "sharedName": 20,
+     "sameAsEnglish": 98
+    },
+    "fi": {
+     "labels": 152,
+     "of": 429,
+     "sharedName": 21,
+     "sameAsEnglish": 87
+    },
+    "cs": {
+     "labels": 196,
+     "of": 429,
+     "sharedName": 14,
+     "sameAsEnglish": 97
+    },
+    "hu": {
+     "labels": 164,
+     "of": 429,
+     "sharedName": 22,
+     "sameAsEnglish": 36
+    },
+    "ro": {
+     "labels": 153,
+     "of": 429,
+     "sharedName": 18,
+     "sameAsEnglish": 96
+    },
+    "tr": {
+     "labels": 334,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 274
+    },
+    "id": {
+     "labels": 132,
+     "of": 429,
+     "sharedName": 20,
+     "sameAsEnglish": 61
+    },
+    "tl": {
+     "labels": 77,
+     "of": 429,
+     "sharedName": 29,
+     "sameAsEnglish": 34
+    },
+    "vi": {
+     "labels": 108,
+     "of": 429,
+     "sharedName": 23,
+     "sameAsEnglish": 75
+    },
+    "lt": {
+     "labels": 199,
+     "of": 429,
+     "sharedName": 14,
+     "sameAsEnglish": 25
+    },
+    "lv": {
+     "labels": 79,
+     "of": 429,
+     "sharedName": 28,
+     "sameAsEnglish": 4
+    },
+    "et": {
+     "labels": 97,
+     "of": 429,
+     "sharedName": 25,
+     "sameAsEnglish": 54
+    },
+    "sk": {
+     "labels": 103,
+     "of": 429,
+     "sharedName": 25,
+     "sameAsEnglish": 38
+    },
+    "hr": {
+     "labels": 113,
+     "of": 429,
+     "sharedName": 26,
+     "sameAsEnglish": 27
+    },
+    "ca": {
+     "labels": 288,
+     "of": 429,
+     "sharedName": 6,
+     "sameAsEnglish": 122
+    },
+    "gl": {
+     "labels": 134,
+     "of": 429,
+     "sharedName": 20,
+     "sameAsEnglish": 51
+    },
+    "eu": {
+     "labels": 161,
+     "of": 429,
+     "sharedName": 15,
+     "sameAsEnglish": 72
+    },
+    "oc": {
+     "labels": 80,
+     "of": 429,
+     "sharedName": 31,
+     "sameAsEnglish": 17
+    },
+    "is": {
+     "labels": 71,
+     "of": 429,
+     "sharedName": 30,
+     "sameAsEnglish": 14
+    },
+    "nn": {
+     "labels": 95,
+     "of": 429,
+     "sharedName": 25,
+     "sameAsEnglish": 39
+    },
+    "az": {
+     "labels": 102,
+     "of": 429,
+     "sharedName": 22,
+     "sameAsEnglish": 24
+    },
+    "ms": {
+     "labels": 68,
+     "of": 429,
+     "sharedName": 30,
+     "sameAsEnglish": 32
+    },
+    "sw": {
+     "labels": 70,
+     "of": 429,
+     "sharedName": 32,
+     "sameAsEnglish": 24
+    },
+    "eo": {
+     "labels": 181,
+     "of": 429,
+     "sharedName": 18,
+     "sameAsEnglish": 19
+    },
+    "la": {
+     "labels": 225,
+     "of": 429,
+     "sharedName": 12,
+     "sameAsEnglish": 173
+    },
+    "sl": {
+     "labels": 166,
+     "of": 429,
+     "sharedName": 16,
+     "sameAsEnglish": 44
+    },
+    "sq": {
+     "labels": 71,
+     "of": 429,
+     "sharedName": 31,
+     "sameAsEnglish": 10
+    },
+    "bs": {
+     "labels": 91,
+     "of": 429,
+     "sharedName": 22,
+     "sameAsEnglish": 19
+    },
+    "ru": {
+     "labels": 299,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 246,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 145,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 152,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 103,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 99,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 241,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 124,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 182,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 154,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 32,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "languages": {
+   "retrieved": "2026-12-21",
+   "items": 429,
+   "lists": {
+    "en-languages": {
+     "count": 429,
+     "floor": 100,
+     "dropped": {},
+     "shipped": true
+    },
+    "es-languages": {
+     "count": 420,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "no label": 7
+     },
+     "shipped": true
+    },
+    "de-languages": {
+     "count": 426,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 1,
+      "no label": 2
+     },
+     "shipped": true
+    },
+    "fr-languages": {
+     "count": 428,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 1
+     },
+     "shipped": true
+    },
+    "ar-languages": {
+     "count": 384,
+     "floor": 100,
+     "dropped": {
+      "a mark": 1,
+      "no label": 42,
+      "another script": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 429,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 422,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 9
+    },
+    "pt": {
+     "labels": 422,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 10
+    },
+    "fr": {
+     "labels": 429,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 427,
+     "of": 429,
+     "sharedName": 2,
+     "sameAsEnglish": 129
+    },
+    "it": {
+     "labels": 422,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 3
+    },
+    "nl": {
+     "labels": 418,
+     "of": 429,
+     "sharedName": 2,
+     "sameAsEnglish": 141
+    },
+    "pl": {
+     "labels": 418,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 2
+    },
+    "sv": {
+     "labels": 412,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 13
+    },
+    "da": {
+     "labels": 281,
+     "of": 429,
+     "sharedName": 7,
+     "sameAsEnglish": 43
+    },
+    "no": {
+     "labels": 375,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 24
+    },
+    "fi": {
+     "labels": 419,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "cs": {
+     "labels": 380,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 10
+    },
+    "hu": {
+     "labels": 340,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "ro": {
+     "labels": 269,
+     "of": 429,
+     "sharedName": 5,
+     "sameAsEnglish": 5
+    },
+    "tr": {
+     "labels": 411,
+     "of": 429,
+     "sharedName": 2,
+     "sameAsEnglish": 54
+    },
+    "id": {
+     "labels": 385,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 62
+    },
+    "tl": {
+     "labels": 320,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 6
+    },
+    "vi": {
+     "labels": 391,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 7
+    },
+    "lt": {
+     "labels": 343,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 7
+    },
+    "lv": {
+     "labels": 308,
+     "of": 429,
+     "sharedName": 2,
+     "sameAsEnglish": 2
+    },
+    "et": {
+     "labels": 342,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "sk": {
+     "labels": 275,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 4
+    },
+    "hr": {
+     "labels": 344,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 5
+    },
+    "ca": {
+     "labels": 417,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "gl": {
+     "labels": 394,
+     "of": 429,
+     "sharedName": 4,
+     "sameAsEnglish": 4
+    },
+    "eu": {
+     "labels": 371,
+     "of": 429,
+     "sharedName": 1,
+     "sameAsEnglish": 23
+    },
+    "oc": {
+     "labels": 289,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 98
+    },
+    "is": {
+     "labels": 220,
+     "of": 429,
+     "sharedName": 9,
+     "sameAsEnglish": 13
+    },
+    "nn": {
+     "labels": 325,
+     "of": 429,
+     "sharedName": 5,
+     "sameAsEnglish": 40
+    },
+    "az": {
+     "labels": 293,
+     "of": 429,
+     "sharedName": 4,
+     "sameAsEnglish": 5
+    },
+    "ms": {
+     "labels": 258,
+     "of": 429,
+     "sharedName": 4,
+     "sameAsEnglish": 4
+    },
+    "sw": {
+     "labels": 270,
+     "of": 429,
+     "sharedName": 8,
+     "sameAsEnglish": 3
+    },
+    "eo": {
+     "labels": 412,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 9
+    },
+    "la": {
+     "labels": 301,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 2
+    },
+    "sl": {
+     "labels": 408,
+     "of": 429,
+     "sharedName": 3,
+     "sameAsEnglish": 0
+    },
+    "sq": {
+     "labels": 161,
+     "of": 429,
+     "sharedName": 11,
+     "sameAsEnglish": 2
+    },
+    "bs": {
+     "labels": 111,
+     "of": 429,
+     "sharedName": 14,
+     "sameAsEnglish": 4
+    },
+    "ru": {
+     "labels": 428,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 415,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 288,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 249,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 390,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 255,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 280,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 384,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 362,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 413,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 293,
+     "of": 429,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "sports": {
+   "retrieved": "2026-12-21",
+   "items": 276,
+   "lists": {
+    "en-sports": {
+     "count": 274,
+     "floor": 100,
+     "dropped": {
+      "the word filter": 1,
+      "a digit": 1
+     },
+     "shipped": true
+    },
+    "es-sports": {
+     "count": 250,
+     "floor": 100,
+     "dropped": {
+      "a digit": 6,
+      "a duplicate": 1,
+      "too long": 10,
+      "no label": 9
+     },
+     "shipped": true
+    },
+    "de-sports": {
+     "count": 261,
+     "floor": 100,
+     "dropped": {
+      "a digit": 3,
+      "no label": 9,
+      "a mark": 1,
+      "a duplicate": 2
+     },
+     "shipped": true
+    },
+    "fr-sports": {
+     "count": 268,
+     "floor": 100,
+     "dropped": {
+      "a duplicate": 2,
+      "a digit": 3,
+      "no label": 2,
+      "too long": 1
+     },
+     "shipped": true
+    },
+    "ar-sports": {
+     "count": 237,
+     "floor": 100,
+     "dropped": {
+      "no label": 31,
+      "a digit": 1,
+      "too long": 4,
+      "another script": 1,
+      "a mark": 2
+     },
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 274,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 250,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 53
+    },
+    "pt": {
+     "labels": 228,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 47
+    },
+    "fr": {
+     "labels": 269,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 77
+    },
+    "de": {
+     "labels": 262,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 11
+    },
+    "it": {
+     "labels": 249,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 73
+    },
+    "nl": {
+     "labels": 253,
+     "of": 274,
+     "sharedName": 1,
+     "sameAsEnglish": 69
+    },
+    "pl": {
+     "labels": 230,
+     "of": 274,
+     "sharedName": 2,
+     "sameAsEnglish": 53
+    },
+    "sv": {
+     "labels": 237,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 64
+    },
+    "da": {
+     "labels": 203,
+     "of": 274,
+     "sharedName": 2,
+     "sameAsEnglish": 67
+    },
+    "no": {
+     "labels": 222,
+     "of": 274,
+     "sharedName": 2,
+     "sameAsEnglish": 54
+    },
+    "fi": {
+     "labels": 235,
+     "of": 274,
+     "sharedName": 1,
+     "sameAsEnglish": 47
+    },
+    "cs": {
+     "labels": 228,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 50
+    },
+    "hu": {
+     "labels": 183,
+     "of": 274,
+     "sharedName": 3,
+     "sameAsEnglish": 26
+    },
+    "ro": {
+     "labels": 158,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 28
+    },
+    "tr": {
+     "labels": 219,
+     "of": 274,
+     "sharedName": 2,
+     "sameAsEnglish": 35
+    },
+    "id": {
+     "labels": 190,
+     "of": 274,
+     "sharedName": 1,
+     "sameAsEnglish": 20
+    },
+    "tl": {
+     "labels": 44,
+     "of": 274,
+     "sharedName": 7,
+     "sameAsEnglish": 3
+    },
+    "vi": {
+     "labels": 131,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 14
+    },
+    "lt": {
+     "labels": 150,
+     "of": 274,
+     "sharedName": 4,
+     "sameAsEnglish": 3
+    },
+    "lv": {
+     "labels": 138,
+     "of": 274,
+     "sharedName": 4,
+     "sameAsEnglish": 6
+    },
+    "et": {
+     "labels": 149,
+     "of": 274,
+     "sharedName": 4,
+     "sameAsEnglish": 14
+    },
+    "sk": {
+     "labels": 143,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 18
+    },
+    "hr": {
+     "labels": 142,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 10
+    },
+    "ca": {
+     "labels": 229,
+     "of": 274,
+     "sharedName": 1,
+     "sameAsEnglish": 42
+    },
+    "gl": {
+     "labels": 158,
+     "of": 274,
+     "sharedName": 4,
+     "sameAsEnglish": 14
+    },
+    "eu": {
+     "labels": 169,
+     "of": 274,
+     "sharedName": 3,
+     "sameAsEnglish": 13
+    },
+    "oc": {
+     "labels": 84,
+     "of": 274,
+     "sharedName": 6,
+     "sameAsEnglish": 2
+    },
+    "is": {
+     "labels": 90,
+     "of": 274,
+     "sharedName": 4,
+     "sameAsEnglish": 4
+    },
+    "nn": {
+     "labels": 112,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 27
+    },
+    "az": {
+     "labels": 116,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 7
+    },
+    "ms": {
+     "labels": 130,
+     "of": 274,
+     "sharedName": 5,
+     "sameAsEnglish": 11
+    },
+    "sw": {
+     "labels": 40,
+     "of": 274,
+     "sharedName": 8,
+     "sameAsEnglish": 3
+    },
+    "eo": {
+     "labels": 227,
+     "of": 274,
+     "sharedName": 2,
+     "sameAsEnglish": 6
+    },
+    "la": {
+     "labels": 69,
+     "of": 274,
+     "sharedName": 7,
+     "sameAsEnglish": 1
+    },
+    "sl": {
+     "labels": 210,
+     "of": 274,
+     "sharedName": 3,
+     "sameAsEnglish": 35
+    },
+    "sq": {
+     "labels": 59,
+     "of": 274,
+     "sharedName": 6,
+     "sameAsEnglish": 1
+    },
+    "bs": {
+     "labels": 72,
+     "of": 274,
+     "sharedName": 7,
+     "sameAsEnglish": 4
+    },
+    "ru": {
+     "labels": 253,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "uk": {
+     "labels": 220,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "bg": {
+     "labels": 130,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "sr": {
+     "labels": 163,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "mk": {
+     "labels": 142,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "be": {
+     "labels": 96,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "el": {
+     "labels": 151,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 236,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "he": {
+     "labels": 211,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fa": {
+     "labels": 217,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ur": {
+     "labels": 57,
+     "of": 274,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  }
+ }
+}

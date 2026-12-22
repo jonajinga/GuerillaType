@@ -8,7 +8,7 @@ Your public page is the one address where anyone can see what you chose to show:
 
 ### What it always shows
 
-It shows your level with the keyboard layout it is on, its XP, your current streak and how many achievements you have, with your codename, when you joined, any badges, and leaderboard runs the server replayed.
+It shows your level with the keyboard layout it is on and your measured speed, your current streak and how many achievements you have, with your codename, when you joined, any badges, and leaderboard runs the server replayed.
 
 ### Which profile it shows
 
@@ -20,11 +20,11 @@ The address is your codename. A new codename changes the address, and turning th
 
 ### Your keyboard and your best runs
 
-Show my keyboard shows the keyboard on your desk and the build you type on, as a picture under its name, and a visitor can press Hear it to play a few keys. With Show my best runs on too, Play types your fastest verified run out on your build, with its lights; it is silent unless the visitor turns Sound with Play on.
+Show my keyboard shows the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} and the build you type on, as a picture under its name, and a visitor can press Hear it to play a few keys. With Show my best runs on too, Play types your fastest verified run out on your build, with its lights; it is silent unless the visitor turns Sound with Play on.
 
 ### Rating and season honors
 
-Two parts have their own switches, apart from the page's. **Show my rating** puts your rating on the [Rating](/guide/rating/) page, and your rating and place on your public page. **Show my season honors** shows the top three places you held when a season closed. [Show my season honors](/settings/profile-and-data/#privacy-honors) is also in Settings, under Privacy. [Season honors](/guide/season-honors/) says how honors are given.
+Two parts have their own switches, apart from the page's. **Show my rating** puts your rating on the [Rating](/guide/rating/) page, beside your codename in races and duels, and on your public page in its Performance card. **Show my season honors** shows the top three places you held when a season closed. [Show my season honors](/settings/profile-and-data/#privacy-honors) is also in Settings, under Privacy. [Season honors](/guide/season-honors/) says how honors are given.
 
 ### Never on it
 

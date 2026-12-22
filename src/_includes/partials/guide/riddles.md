@@ -42,4 +42,4 @@ The Library menu's **Riddles** opens the [list of riddles](/riddles/). Each ridd
 
 ### What a riddle run counts for
 
-A riddle run is practice: saved, counted toward your stats, XP and streak, and kept as its own mode in your history. Riddles keeps a best of its own: your fastest run typed to its end with no word shown. See [Personal bests](/guide/personal-bests/) for your test bests, which are kept apart.
+A riddle run is practice: saved, counted toward your stats, measured speed, and streak, and kept as its own mode in your history. Riddles keeps a best of its own: your fastest run typed to its end with no word shown. See [Personal bests](/guide/personal-bests/) for your test bests, which are kept apart.

@@ -21,7 +21,7 @@ Standard is the first choice. Any change you make below turns the layout into Cu
 
 ### The top row
 
-The top row holds up to four numbers, and the first is drawn large. [First number](/settings/after-a-run/#pref-cardHead1), [Second number](/settings/after-a-run/#pref-cardHead2), [Third number](/settings/after-a-run/#pref-cardHead3) and [Fourth number](/settings/after-a-run/#pref-cardHead4) each take None, Speed, Characters per minute (cpm), Accuracy, Raw speed, Consistency, Mistakes, Time or XP. A number can fill one place only. Choosing it in a second place takes it out of the first, and a number you had hidden comes back.
+The top row holds up to four numbers, and the first is drawn large. [First number](/settings/after-a-run/#pref-cardHead1), [Second number](/settings/after-a-run/#pref-cardHead2), [Third number](/settings/after-a-run/#pref-cardHead3) and [Fourth number](/settings/after-a-run/#pref-cardHead4) each take None, Speed, Characters per minute (cpm), Accuracy, Raw speed, Consistency, Mistakes, Time or Measured speed. A number can fill one place only. Choosing it in a second place takes it out of the first, and a number you had hidden comes back.
 
 ### The parts
 

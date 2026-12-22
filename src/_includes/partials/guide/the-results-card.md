@@ -14,7 +14,7 @@ A run you end early shows the same card. One with fewer than 20 keystrokes, or u
 
 **Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
-**More** holds **Edit this card**, which opens the card's settings, and other actions such as **Previous quote** and **Practice weak keys**.
+**More** holds **Edit this card**, which opens the card's settings, and other actions such as **Practice weak keys**. When this tab has a text to go back to, **Previous text** sits after **Next** and types it again; **Shift + Enter** does the same.
 
 ### More about this run
 
@@ -32,6 +32,8 @@ The sections, in order:
 | **Keys** | The keys that slowed you down, on a keyboard. The warmer the key, the slower it was; a dashed edge means you missed it. |
 | **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your recent average once you have enough runs{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
 | **This run** | A replay you can play at 0.5x to 4x, tags for the run, and more actions. |
+
+The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.
 
 Tags are words such as "warm-up" or "tired" that you put on a run. See [Tags, pins and favorites](/guide/tags-pins-and-favorites/).
 

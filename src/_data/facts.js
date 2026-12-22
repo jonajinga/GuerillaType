@@ -12,10 +12,22 @@ import path from "node:path";
 
 const MANIFEST = path.resolve("scripts/lib/facts.json");
 const DIR = path.resolve("src/data/facts");
+const LONG_DIR = path.resolve("src/data/long-facts");
 const TOPICS = ["space", "body", "animals", "plants", "earth", "oceans", "physics", "chemistry", "numbers", "language", "inventions", "geography"];
 
+/* The long facts (plans/rating-and-competition.md, "Long facts"), built
+   by scripts/import-long-facts.mjs from the batches the owner has signed
+   off. None until the first is: /facts/ then shows nothing of them. */
+function loadLong() {
+  if (!fs.existsSync(LONG_DIR)) return [];
+  const recs = {};
+  for (const f of fs.readdirSync(LONG_DIR)) if (/^\d+\.json$/.test(f)) Object.assign(recs, JSON.parse(fs.readFileSync(path.join(LONG_DIR, f), "utf8")));
+  return Object.values(recs).sort((a, b) => (a.topic < b.topic ? -1 : a.topic > b.topic ? 1 : a.id < b.id ? -1 : 1));
+}
+
 function load() {
-  if (!fs.existsSync(MANIFEST) || !fs.existsSync(DIR)) return { list: [], sources: 0, topics: {} };
+  const long = loadLong();
+  if (!fs.existsSync(MANIFEST) || !fs.existsSync(DIR)) return { list: [], long, sources: 0, topics: {} };
   const recs = {};
   for (const f of fs.readdirSync(DIR)) if (/^\d+\.json$/.test(f)) Object.assign(recs, JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")));
   const M = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
@@ -24,7 +36,7 @@ function load() {
     .sort((a, b) => TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic) || order.get(a.id) - order.get(b.id));
   const topics = {};
   for (const f of list) topics[f.topic] = (topics[f.topic] || 0) + 1;
-  return { list, sources: M.sources.length, topics };
+  return { list, long, sources: M.sources.length, topics };
 }
 
 export default load();

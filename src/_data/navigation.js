@@ -125,6 +125,8 @@ import { sectionOf } from "../assets/js/nav-current.js";
 import { RANKS } from "../assets/js/engine/rank.js";
 
 const ACCOUNTS = site.accounts.enabled;
+/* Your room (site.quarters.shown; put away on December 20, 2026): its menu item is in only while it is on. */
+const QUARTERS = site.quarters.on;
 /* The words the site search knows the Assembly by, its old name among
    them (the owner, 22 November 2026). */
 const ASSEMBLY_WORDS = "feedback the assembly ideas and problems ideas problems board feature requests bugs suggestions suggest an idea report a problem vote votes planned building live things to type status";
@@ -363,7 +365,7 @@ const sections = [
           /* Most improved (release 54, 54.3 A). */
           { label: "Most improved", href: "/most-improved/", keywords: "most improved gain gains improvement progress weekly week beginner own speed average" },
           /* Weekly leagues (release 55). */
-          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your speed move up move down promotion bronze silver gold platinum diamond join" },
+          { label: "Weekly leagues", href: "/leagues/", panel: "Head to head", at: 3, icon: "flag", big: 4, keywords: "weekly leagues league week board near your rating move up move down promotion lowland foothill ridge highland summit join" },
           /* The game boards (plans/boards.md, "Game boards"). */
           { label: "Game boards", href: "/leaderboards/games/", keywords: "game boards games leaderboard leaderboards scores ciphers golf race boss storm star shooter skyline catch the word high score" },
           /* The endless runs' boards (plans/boards.md, "Endless runs"), with accounts, as Game boards is. Back in the menu since release 185: the owner, 24 November 2026, answer A4 (notes/decisions-2026-11-24.md), after release 183's gate had left it to a breadcrumb; Compete's Leaderboards group holds seven links for it. */
@@ -854,14 +856,20 @@ const sections = [
       {
         id: "gear",
         label: "Gear",
-        line: ACCOUNTS ? "Shop, your items, your room, and Trades" : "The Shop, your items, and your room",
+        /* Your room is put away while site.quarters.shown is false (December
+           20, 2026): the line and the item follow it, in both builds. */
+        line: QUARTERS ? (ACCOUNTS ? "Shop, your items, your room, and Trades" : "The Shop, your items, and your room") : (ACCOUNTS ? "Shop, keyboards, your items, and Trades" : "The Shop, keyboards, and your items"),
         items: [
           { label: "Shop", href: "/you/shop/", panel: "Gear", at: 2, icon: "store", keywords: "shop supply depot depot store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
           { label: "Your items", href: "/you/items/", panel: "Gear", at: 3, icon: "package", keywords: "your items cache your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
           /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
              place of your own that grows in five steps, furnished from the
              Supply Depot. */
-          { label: "Your room", href: "/you/room/", panel: "Gear", at: 1, icon: "house", keywords: "your room your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
+          ...(QUARTERS ? [{ label: "Your room", href: "/you/room/", panel: "Gear", at: 1, icon: "house", keywords: "your room your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" }] : []),
+          /* While the room is away, Keyboards takes its row and opens the
+             Shop at its Keyboards part, so Gear stands even beside
+             Progress (the coordinator's choice, December 21, 2026). */
+          ...(QUARTERS ? [] : [{ label: "Keyboards", href: "/you/shop/#keyboards", panel: "Gear", at: 1, icon: "keyboard", keywords: "keyboards keyboard boards builds switches keycaps legends form shop keyboard" }]),
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
           ...(ACCOUNTS ? [{ label: "Trades", href: "/you/trades/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trades trading post trade swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),

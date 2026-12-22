@@ -39,4 +39,4 @@ Nothing flashes more than three times a second, in Calm or in Effects. A light t
 
 ### Lights that come with a keyboard
 
-A keyboard on your desk can bring its own light. The daylight keyboard changes its edge light with the time of day on your own clock, and the rhythm keyboard beats with your keys. [Keyboards you own](/guide/keyboards-you-own/) lists them.
+A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} can bring its own light. The daylight keyboard changes its edge light with the time of day on your own clock, and the rhythm keyboard beats with your keys. [Keyboards you own](/guide/keyboards-you-own/) lists them.

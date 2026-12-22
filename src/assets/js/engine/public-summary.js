@@ -9,7 +9,7 @@
    This file decides what is in it, and it is the list the design gives
    and nothing more:
 
-     { skill: { level, xp, layout, input, script? }, streakDays,
+     { skill: { level, xp, layout, input, wpm?, script? }, streakDays,
        bests: { "time:60": { wpm, acc }, "words:50": ... },
        achievements: <a count>,
        activity: { "YYYY-MM-DD": <sessions that day> } }
@@ -158,6 +158,10 @@ export function buildSummary(profile, now = new Date()) {
   if (cur && cur.l >= 1) {
     const t = parseTrackId(tid);
     out.skill = { level: int(cur.l), xp: int(cur.x), layout: t.layout, input: t.input };
+    /* The measured speed (cur.w, to the tenth), which the profile's
+       Performance card shows. Left out when the track holds none. */
+    const w = Number(cur.w);
+    if (Number.isFinite(w) && w > 0) out.skill.wpm = w;
     /* The alphabet, only when it is not the Latin one: a level in
        Cyrillic is "Level 4 on QWERTY (US) in Cyrillic". */
     if (t.script !== "latn") out.skill.script = t.script;

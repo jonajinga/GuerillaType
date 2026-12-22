@@ -7,6 +7,7 @@ import { optedOut } from "./defaults.js";
 import { pictureFor } from "./pictures.js";
 import { duelFinished, tell } from "./shared.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import { recordTeamRun } from "./teams.js";
 import { recordTime } from "../lb/time-skill.js";
 import { activeMsOfLog } from "../../../../src/assets/js/engine/active-time.js";
@@ -73,6 +74,7 @@ interface DuelRow {
   handicap: number; a_avg: number | null; a_avg_replayed: number | null;
   b_avg: number | null; b_avg_replayed: number | null; b_ok: number | null;
   words: string | null;
+  removed_at?: string | null;
 }
 
 /* The text of a duel made from a run just typed (D5, migration 0090), or
@@ -233,7 +235,7 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
       `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(id, me, target, board, seed, now, endsAt, kept.text).run();
     /* The sender's run, recorded as a first run is (recordRun). */
-    await recordRun(env, id, me, "a", board, kept.run);
+    await recordRun(env, id, me, "a", board, kept.run, { seed, text: kept.text });
   } else if (handicap) {
     await env.DB.prepare(
       `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, handicap, a_avg, a_avg_replayed, b_avg, b_avg_replayed)
@@ -288,7 +290,8 @@ async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
 function view(d: DuelRow, me: string, other: string | null, pic: string | null = null) {
   const a = d.a_id === me;
   const mineAt = a ? d.a_at : d.b_at, theirsAt = a ? d.b_at : d.a_at;
-  const both = !!(mineAt && theirsAt);
+  /* A duel the owner removed after a report shows only your own run. */
+  const both = !!(mineAt && theirsAt) && !d.removed_at;
   return {
     id: d.id, board: d.board, seed: d.seed, endsAt: d.ends_at,
     /* A duel made from a run just typed (D5): the numbers its text is
@@ -373,7 +376,7 @@ type Checked = ReturnType<typeof checkedRun>;
 /* What recording a run does, for the one who typed it: the numbers the
    replay gave, once, then what a counted run adds. A run just typed and
    sent as a duel (D5) and a run typed on a duel's text both come here. */
-async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", board: string, c: Checked): Promise<void> {
+async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", board: string, c: Checked, rate: { seed: number; text: string | null }): Promise<void> {
   const { wpm, acc, ms, correctChars, entries } = c;
   const at = nowIso();
   const done = await env.DB.prepare(
@@ -390,6 +393,11 @@ async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", b
     /* A counted run: damage to the boss of each group this person is in
        (release 69, social/shared-boss.ts). */
     await recordBossDamage(env, userId, correctChars);
+    /* A rated run (P5; lb/rating.ts): this run was replayed above, on a
+       quote's board or 50 words, the texts a board rates. A duel typed
+       on a text made from the sender's own run has no board's text and
+       counts for nothing. */
+    if (!rate.text) await recordRatedRace(env, userId, { board, seed: rate.seed, wpm, acc, chars: correctChars, id: `duel:${id}` });
   }
 }
 
@@ -403,7 +411,7 @@ export async function replay(request: Request, env: Env, ctx: ExecutionContext, 
   await limitUser(env, user.id);
   const none = () => new HttpError(404, "no_replay", "There is no replay of this duel.");
   const d = await mine(env, user.id, id);
-  if (!d.a_at || !d.b_at || d.a_wpm == null || d.b_wpm == null) throw none();
+  if (!d.a_at || !d.b_at || d.a_wpm == null || d.b_wpm == null || d.removed_at) throw none();
   const other = await otherHandle(env, d, user.id);
   if (!other) throw none();
   await ensureRecord(env);
@@ -443,7 +451,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
   /* A duel made from a run just typed (D5) replays against its words. */
   const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), duelText(d) ?? undefined);
-  await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);
+  await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked, { seed: d.seed, text: duelText(d) });
   /* The log the replay accepted, so the two runs can be played back
      together (release 583, GET /duels/:id/replay). It never costs the run. */
   try {

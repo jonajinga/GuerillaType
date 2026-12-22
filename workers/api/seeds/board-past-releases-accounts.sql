@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 298 new posts, one feature each, oldest first.
+-- 311 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1825,3 +1825,81 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-21T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-583' AND title = 'Watch your duels again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your room, put away for a while', 'Your room is put away for a while as I rework it. Everything you own for it, pets included, stays yours and comes back with it. The Shop and your items show your picture''s gear and keyboards. Keyboards still skin the keyboard under your typing text and show on your profile, and they have their own row under Gear on the You menu. Your public page shows your trophies as a plain row, so nothing you earned is lost.', 'live', '["profiles"]', NULL, NULL, 'release-588', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-588' AND title = 'Your room, put away for a while');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-588' AND title = 'Your room, put away for a while' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your rating on your profile and beside your name', 'A public profile has a Performance card: the rating and best run, the measured speed, the accuracy, and the place this season. While you fly a flag beside your codename, the card shows your place among the people flying it. Races and duels show each person''s rating under their codename. Rank, rating, and service points sit together on a profile. Show my rating hides your rating everywhere.', 'live', '["compete","profiles"]', NULL, NULL, 'release-589', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-589' AND title = 'Your rating on your profile and beside your name');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-589' AND title = 'Your rating on your profile and beside your name' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Verified runs, and Report for races and duels', 'A rated run''s results card says Verified once the server has replayed it, and so do rated boards. You can report someone''s run in a race or a duel, as you can a run on a board, from their row''s sheet. The Rating page lists your best runs this season, with their points, each marked Verified.', 'live', '["compete"]', NULL, NULL, 'release-590', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-590' AND title = 'Verified runs, and Report for races and duels');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-590' AND title = 'Verified runs, and Report for races and duels' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Weekly leagues by rating, with new names', 'The weekly leagues are now Lowland, Foothill, Ridge, Highland, and Summit. Everyone keeps the league they were in. Each Monday''s boards are cut by rating, so your board holds people near your rating. A week''s score is your best rated run in points, so a hard text is no handicap.', 'live', '["compete"]', NULL, NULL, 'release-591', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-591' AND title = 'Weekly leagues by rating, with new names');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-591' AND title = 'Weekly leagues by rating, with new names' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Measured speed, not XP', 'XP is now called measured speed, what your level measures: "Level 13, 62.40 wpm". Nothing was lost. The results card''s Earned section shows how far a run moved it, up or down, such as "+0.40 wpm". In Settings, the card''s number once called XP has the new name too. Stats shows the level and its speed, without the sum of points beside them. The Skill board now ranks by measured speed, highest first, with your level beside it, so its order may shift. A public profile says the speed in its level line, and the XP row is gone.', 'live', '["stats","typing-test"]', NULL, NULL, 'release-592', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-592' AND title = 'Measured speed, not XP');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-592' AND title = 'Measured speed, not XP' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Races and duels count toward your rating', 'A live race or a duel on a quote or on 50 words now counts toward your rating, under Races and duels. It earns the points any run earns, and winning earns nothing more. Open duels and today''s duel count too, and the list at the finish says Verified. Race now matches you by your rating, so a typist with a few good runs is not matched low, and its recordings come from people near your rating. Race now always races a rated text: a quote, the Weekly challenge, the Daily, or a 50-word test. Race again keeps a quote. After an open duel you can report the maker''s run to me, and a run I remove leaves the rating too.', 'live', '["compete"]', NULL, NULL, 'release-593', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-593' AND title = 'Races and duels count toward your rating');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-593' AND title = 'Races and duels count toward your rating' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Rated dialogue', 'Dialogue from the library''s books can be typed as a ranked run, short, medium, or long, and counts toward your rating as Dialogue. The leaderboards have a board for each length of dialogue. Each of the 1,200 passages was read before it went on a board, and one unfit to set before every racer was left off. Every passage stays on the Dialogue page.', 'live', '["compete"]', NULL, NULL, 'release-594', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-594' AND title = 'Rated dialogue');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-594' AND title = 'Rated dialogue' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Rated songs', 'A verse of a song can be typed as a ranked run, and counts toward your rating as Songs. The leaderboards have a board for songs. Each of the 1,200 verses was read before it went on the board, and one unfit to set before every racer was left off. Every song stays on the Songs page. Notes from old printings no longer show as verses of their songs.', 'live', '["compete"]', NULL, NULL, 'release-595', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-595' AND title = 'Rated songs');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-595' AND title = 'Rated songs' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'After a run: stay put, a clean stretch, and your rating', 'Move to the results, in Settings under After a run, starts on. Turn it off and the page stays where it is when a run ends; while the results are out of view, a line at the foot of the window leads to them. A run''s details in Stats and a shared replay show the longest stretch you typed without a mistake. A ranked run''s card says what it added to your rating and where it stands among your runs, such as "+14 to your rating, your 12th best run."', 'live', '["typing-test","settings","stats","compete"]', NULL, NULL, 'release-596', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-596' AND title = 'After a run: stay put, a clean stretch, and your rating');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-596' AND title = 'After a run: stay put, a clean stretch, and your rating' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Find a name on a board, and the Flags board', 'Every board has a field, Find a codename. Type a whole codename, in any case, and the board shows that person''s place with the two above and the two below. Your place takes you to your own row. The Flags board, under Leaderboards in Everything in Compete, lists the flags people fly with their average rating. Open a flag to see who flies it. A flag says nothing about where a person lives, and only people who fly one appear; take it off and you leave the board at once. The rating list leaves out people you blocked, as every other board does.', 'live', '["compete","profiles"]', NULL, NULL, 'release-598', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-598' AND title = 'Find a name on a board, and the Flags board');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-598' AND title = 'Find a name on a board, and the Flags board' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Live races: your averages, idle racers, and Follow', 'Between live races, the lobby and the finish show your average over your last 10, 25, and 50 races, and how many you raced today. A racer who types nothing for 20 seconds is moved to watching, and is told why. Their run counts nowhere. Watching a live race, Follow picks the racer whose cursor the text follows and whose speed the line shows. It starts on the leader.', 'live', '["compete"]', NULL, NULL, 'release-600', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-600' AND title = 'Live races: your averages, idle racers, and Follow');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-600' AND title = 'Live races: your averages, idle racers, and Follow' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Best runs show their difficulty and length', 'On a public profile, a verified best run that counts toward the rating shows its text''s difficulty and length under its name, such as "Difficulty 1.04, 272 characters."', 'live', '["profiles","compete"]', NULL, NULL, 'release-601', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-601' AND title = 'Best runs show their difficulty and length');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-601' AND title = 'Best runs show their difficulty and length' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Long facts', 'The Facts page has Short and Long. A long fact is two to four sentences, and each names the source it was checked against. A long fact can be typed as a ranked run, and counts toward your rating as Long facts.', 'live', '["library","compete"]', NULL, NULL, 'release-604', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-604' AND title = 'Long facts');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-604' AND title = 'Long facts' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

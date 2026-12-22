@@ -1,5 +1,6 @@
 /* THANKS */
 Word lists: most word frequencies counted from sentences by the contributors of Tatoeba (https://tatoeba.org), licensed CC BY 2.0 FR (https://creativecommons.org/licenses/by/2.0/fr/). Some lists ranked by wordfreq by Robyn Speer (https://github.com/rspeer/wordfreq) or by Hermit Dave's FrequencyWords from OpenSubtitles.org subtitles (https://github.com/hermitdave/FrequencyWords), and the commonly misspelled words from Wikipedia, all licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); those lists are shared under the same license. GuerillaType counted, filtered and ranked the words; see /wordlists/ and /license/.
+Themed word lists: names from Wikidata (https://www.wikidata.org), dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 Workman layout: The Workman Keyboard Layout created by OJ Bucao. https://workmanlayout.org
 bépo layout: by the bépo project. https://bepo.fr
 Neo and Bone layouts: by the Neo project. https://neo-layout.org

@@ -273,9 +273,9 @@ export const LIST_SIZES = [["s", "Under 200 words"], ["m", "200 to 999 words"], 
 export function listSize(n) {
   return n < 200 ? "s" : n < 1000 ? "m" : n < 5000 ? "l" : "xl";
 }
-export const LIST_KINDS = [["language", "Words of a language"], ["code", "Code"], ["drill", "Drills and collections"]];
+export const LIST_KINDS = [["language", "Words of a language"], ["theme", "Themes"], ["code", "Code"], ["drill", "Drills and collections"]];
 export function listKind(l) {
-  return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : "language";
+  return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : l.theme ? "theme" : "language";
 }
 
 /* `lists` is src/_data/wordlists.js; `groups` the group order;

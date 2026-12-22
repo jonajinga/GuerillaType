@@ -24,7 +24,10 @@ const SYMBOLS = (() => {
 
 const shown = wordlists.filter((l) => !l.hidden);
 export default challengeCatalog({
-  language: shown.filter((l) => l.group === "English" || l.group === "Other languages").map((l) => ({ id: l.id, name: l.name })),
+  /* Not the themed lists (plans/word-lists.md, phase 1): a theme is a set
+     of names, not a language's words, and its challenges wait for the
+     families of phase 2. */
+  language: shown.filter((l) => (l.group === "English" || l.group === "Other languages") && !l.theme).map((l) => ({ id: l.id, name: l.name })),
   code: shown.filter((l) => l.group === "Code").map((l) => ({ id: l.id, name: l.name })),
   symbols: SYMBOLS,
 });

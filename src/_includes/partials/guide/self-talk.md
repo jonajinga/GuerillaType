@@ -17,7 +17,7 @@ Search the lines by their words, writer, or work. **Filters** keep one writer, o
 
 ### Type or read a self-talk line
 
-A line has no page of its own. Its text types it on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A run of a line is its own kind, Self-talk, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best.
+A line has no page of its own. Its text types it on the practice page, and **Read** opens it in the reader. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A run of a line is its own kind, Self-talk, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>Where the lines come from</summary>

@@ -17,3 +17,9 @@ The [dialogue page](/dialogue/), in the Practice and Library menus, lists every 
 **More about this run** on the results card, under This run, names the book or story, its author and its chapter, with a link that opens the reader at the passage, where it reads in its scene. **Next passage** brings another of the same length, and so does a restart.
 
 A dialogue test keeps a personal best for each length, by the length of the passage you typed. [Personal bests](/guide/personal-bests/) tells the rules.
+
+{% if site.accounts.enabled -%}
+### Typed as a ranked run
+
+A dialogue passage can also be typed as a ranked run, in three lengths. Choose Dialogue under Another run on [Ranked runs](/ranked/). The server picks the passage from a fixed set, so everyone on a board types from the same texts. Each run counts toward your [rating](/guide/rating/), as the kind Dialogue.
+{%- endif %}

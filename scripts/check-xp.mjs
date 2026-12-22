@@ -61,7 +61,7 @@ const { recordSession } = await mod("src/assets/js/engine/session-recorder.js");
 const { buildSummary, currentStreak, MAX_BESTS } = await mod("src/assets/js/engine/public-summary.js");
 const { setReferenceWords } = await mod("src/assets/js/engine/skill-ref.js");
 const K = await mod("src/assets/js/engine/skill.js");
-const { xpResultHtml, xpEarnedFigure } = await mod("src/assets/js/stats/xp-view.js");
+const { xpResultHtml, xpEarnedFigure, xpTallyTip, speedChange } = await mod("src/assets/js/stats/xp-view.js");
 const S = await mod("scripts/xp-model/sim.mjs");
 
 const words = S.words("en-1k");
@@ -168,27 +168,35 @@ console.log("\n## C. Tracks");
 /* ------------------------------------------------------------------ */
 console.log("\n## D. The card's line");
 {
-  const base = { track: "qwerty|keyboard", fed: true, skipped: null, provisional: false, xp: 7377, level: 12, levelBefore: 12, wpm: 57.2, parts: [5720, 600, 657, 400] };
-  const gain = xpResultHtml({ ...base, change: 178, reason: "Your right hand's top row was faster than usual in this run." });
-  const loss = xpResultHtml({ ...base, change: -127, reason: "" });
+  /* The card says the measured speed, not the sum (plans/rating-and-competition.md, P4): the speed
+     after the run, and how far it moved from the speed before, which the recorder keeps as wpmBefore. */
+  const base = { track: "qwerty|keyboard", fed: true, skipped: null, provisional: false, xp: 7377, level: 12, levelBefore: 12, wpm: 57.2, wpmBefore: 57.2, parts: [5720, 600, 657, 400] };
+  const moved = (d, o = {}) => ({ ...base, wpmBefore: Math.round((base.wpm - d) * 100) / 100, ...o });
+  const gain = xpResultHtml({ ...moved(1.8, { change: 178 }), reason: "Your right hand's top row was faster than usual in this run." }, "wpm");
+  const loss = xpResultHtml(moved(-1.3, { change: -127, reason: "" }), "wpm");
   const text = (h) => h.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
-  chk(text(gain) === "XP 7,377, up 178. Your right hand's top row was faster than usual in this run. Level 12 on QWERTY (US): 55 up to 60 wpm.", "a gain: the XP, the change, the reason and the level", text(gain));
-  chk(text(loss) === "XP 7,377, down 127. One run moves XP only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 up to 60 wpm.", "a loss is shown as a loss", text(loss));
-  chk(/New level\. Level 13 on QWERTY \(US\): 60 up to 65 wpm\./.test(text(xpResultHtml({ ...base, change: 90, level: 13 }))), "a new level says so");
-  chk(/Level 11 on QWERTY \(US\): 50 up to 55 wpm, down from level 12\./.test(text(xpResultHtml({ ...base, change: -90, level: 11 }))), "a lost level says so");
-  chk(/^XP 7,377, no change\./.test(text(xpResultHtml({ ...base, change: 0 }))) && /^XP 7,377\. Your first level\./.test(text(xpResultHtml({ ...base, change: null, levelBefore: 0 }))), "no change, and a first level, are said plainly");
-  chk(/on a touch screen/.test(text(xpResultHtml({ ...base, track: "qwerty|touch", change: 5 }))), "a touch screen's level says so");
-  chk(text(xpResultHtml({ ...base, skipped: "assisted", change: null })).startsWith("No change to XP. Runs with assists count toward your stats but not your level."), "a run that does not count says why");
-  chk(/^XP and level soon\. Your level on Dvorak shows after a few more runs of 30 seconds or more\.$/.test(text(xpResultHtml({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }))), "a new track says what it needs");
-  chk(/data-xp="7377" data-change="-127"/.test(loss) && /data-tip="5,720 for speed, 600 for keys, 657 for words, 400 for consistency\."/.test(loss), "the numbers are on the line for the page, and the parts in its tooltip");
-  chk(![gain, loss].join("").match(/[–—]/), "no dashes");
-  /* XP in the Earned section (the owner, December 12, 2026): a short
-     figure on one line, every word of the line above in its tooltip. */
-  const fig = (x) => xpEarnedFigure(x);
-  const fl = fig({ ...base, change: -127, reason: "" });
-  chk(fl.value === "7,377, down 127" && fl.tip === "XP 7,377, down 127. One run moves XP only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 up to 60 wpm. 5,720 for speed, 600 for keys, 657 for words, 400 for consistency.", "Earned's XP row: a loss as a short figure, its words in the tooltip", JSON.stringify(fl));
-  chk(fig({ ...base, skipped: "assisted", change: null }).value === "No change" && /^No change to XP\. Runs with assists count toward your stats but not your level\./.test(fig({ ...base, skipped: "assisted", change: null }).tip), "Earned's XP row: a run that does not count says why, in the tooltip");
-  chk(fig({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }).value === "Soon" && fig({ ...base, change: 0 }).value === "7,377, no change" && fig({ skipped: "none" }) === null, "Earned's XP row: a new track, no change, and nothing for a run recorded without its keys");
+  chk(text(gain) === "Measured speed 57.20 wpm, up 1.80 wpm. Your right hand's top row was faster than usual in this run. Level 12 on QWERTY (US): 55 up to 60 wpm.", "a gain: the measured speed, the change, the reason and the level", text(gain));
+  chk(text(loss) === "Measured speed 57.20 wpm, down 1.30 wpm. One run moves your measured speed only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 up to 60 wpm.", "a loss is shown as a loss", text(loss));
+  chk(/New level\. Level 13 on QWERTY \(US\): 60 up to 65 wpm\./.test(text(xpResultHtml({ ...moved(0.9, { change: 90 }), level: 13 }, "wpm"))), "a new level says so");
+  chk(/Level 11 on QWERTY \(US\): 50 up to 55 wpm, down from level 12\./.test(text(xpResultHtml({ ...moved(-0.9, { change: -90 }), level: 11 }, "wpm"))), "a lost level says so");
+  chk(/^Measured speed 57\.20 wpm, no change\./.test(text(xpResultHtml({ ...base, change: 0 }, "wpm"))) && /^Measured speed 57\.20 wpm\. Your first level\./.test(text(xpResultHtml({ ...base, wpmBefore: null, change: null, levelBefore: 0 }, "wpm"))), "no change, and a first level, are said plainly");
+  chk(/on a touch screen/.test(text(xpResultHtml({ ...moved(0.2, { change: 5 }), track: "qwerty|touch" }, "wpm"))), "a touch screen's level says so");
+  chk(text(xpResultHtml({ ...base, skipped: "assisted", change: null }, "wpm")).startsWith("No change to your measured speed. Runs with assists count toward your stats but not your level."), "a run that does not count says why");
+  chk(/^Level and measured speed soon\. Your level on Dvorak shows after a few more runs of 30 seconds or more\.$/.test(text(xpResultHtml({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }, "wpm"))), "a new track says what it needs");
+  chk(/data-xp="7377" data-change="-127"/.test(loss) && !/for keys|data-tip/.test(loss), "the numbers are on the line for the page, and the sum's four parts are not said");
+  chk(![gain, loss].join("").match(/[–—]/) && !/\bXP\b/.test([gain, loss].join("")), "no dashes, and the word XP is not on the card");
+  /* A reason is kept only when it agrees with the way the speed moved. */
+  chk(!/top row/.test(text(xpResultHtml({ ...moved(-0.6, { change: 40 }), reason: "Your right hand's top row was faster than usual in this run." }, "wpm"))), "a reason for a rise is not said beside a fall in the speed");
+  /* The measured speed in the Earned section (the owner, December 12, 2026): a short
+     figure on one line, the move beside it, every word of the line above in its tooltip. */
+  const fig = (x) => xpEarnedFigure(x, "wpm");
+  const fl = fig(moved(-1.3, { change: -127, reason: "" }));
+  chk(fl.value === "57.20 wpm" && fl.gain === "\u22121.30 wpm" && fl.tip === "Measured speed 57.20 wpm, down 1.30 wpm. One run moves your measured speed only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 up to 60 wpm.", "Earned's measured speed row: a loss as a short figure with a plain minus sign, its words in the tooltip", JSON.stringify(fl));
+  chk(fig({ ...base, skipped: "assisted", change: null }).value === "No change" && /^No change to your measured speed\. Runs with assists count toward your stats but not your level\./.test(fig({ ...base, skipped: "assisted", change: null }).tip), "Earned's measured speed row: a run that does not count says why, in the tooltip");
+  chk(fig({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }).value === "Soon" && fig({ ...base, change: 0 }).value === "57.20 wpm" && fig({ ...base, change: 0 }).gain === "No change" && fig({ skipped: "none" }) === null, "Earned's measured speed row: a new track, no change, and nothing for a run recorded without its keys");
+  /* The rise has its own tally: its tip says the speed before and after. */
+  const tip = xpTallyTip(moved(0.4, { change: 40 }), "wpm");
+  chk(tip === "Measured speed on QWERTY (US): 56.80 wpm before this run, 57.20 wpm now. Level 12 on QWERTY (US): 55 up to 60 wpm." && speedChange(moved(0.4), "wpm").text === "+0.40 wpm" && speedChange(moved(0.001), "wpm").text === "No change", "the rising tally says the speed before and after, and a move too small to show is no change", tip);
 }
 
 /* ------------------------------------------------------------------ */
@@ -237,7 +245,7 @@ console.log("\n## E. The public summary");
      a chosen picture (release 151, util/default-picture.js). */
   chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "pic", "show", "skill", "streakDays"]), "exactly the listed keys (with the parts shown, release 23, and the default picture, release 151): no old xp or level", Object.keys(s).join(","));
   chk(/^m:head:original:[a-z]+$/.test(s.pic), "the picture is the default one: the gorilla's head in a bandana from the profile's id", s.pic);
-  chk(same(s.skill, { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }), "the level, its XP, layout and kind of input, from the track used most lately", JSON.stringify(s.skill));
+  chk(same(s.skill, { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", wpm: 61.2 }), "the level, its measured speed (and the sum the server still holds with it), layout and kind of input, from the track used most lately", JSON.stringify(s.skill));
   const json = JSON.stringify(s);
   chk(!/secret|list name|1234/.test(json), "never the profile's name, a list name, or the old XP");
   const strings = [];

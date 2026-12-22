@@ -36,4 +36,4 @@ The {{ puzzleModes.counts.blank | num }} sentences are the quotes that are one s
 
 The card names the missing word and the quote's author. **Next sentence** brings another.
 
-The rules are your own. A run is practice: saved, counted toward your stats, XP and streak, and kept as its own mode in your history. Fill in the blank keeps a best of its own for each set of rules: your fastest run typed to its end with no word shown. [Personal bests](/guide/personal-bests/) tells how your test bests are kept, apart from it.
+The rules are your own. A run is practice: saved, counted toward your stats, measured speed, and streak, and kept as its own mode in your history. Fill in the blank keeps a best of its own for each set of rules: your fastest run typed to its end with no word shown. [Personal bests](/guide/personal-bests/) tells how your test bests are kept, apart from it.

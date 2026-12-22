@@ -40,10 +40,12 @@
 import { reducedMotion } from "../util/motion.js";
 import { TypingEngine } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
-import { speedUnit } from "../util/speed-unit.js";
+import { speedUnit, speedText } from "../util/speed-unit.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
-import { DEADLINE_SLACK } from "../engine/metrics.js";
+import { DEADLINE_SLACK, analyseRun, mistakeCosts } from "../engine/metrics.js";
+import { drawnLayout } from "../viz/keyboard-geometry.js";
+import { pressKeyboard } from "../viz/results-keyboard.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { shownAccuracy } from "../util/number-look.js";
 import { dirForList } from "../engine/text-direction.js";
@@ -59,6 +61,7 @@ export const SPEEDS = [0.5, 1, 2, 4];
    and is worth seeing; past a second and a half it reads as nothing
    happening and people leave. */
 export const PAUSE_CAP_MS = 1500;
+let replayIds = 0;
 
 /* What "matches the shared numbers" means: exactly what the shared card
    shows. The replay runs the same keys through the same engine, with a
@@ -128,6 +131,34 @@ const CSS = `
 .replay__verdict--match{color:var(--good,var(--accent))}
 .replay__verdict--differ{color:var(--fg-2)}
 .replay__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-3,var(--fg-2))}
+/* What each mistake cost (plans/race-and-replay-polish.md, S2): one
+   button a mistake, each 44 px tall at least, its words wrapping. */
+.replay__costs{margin-top:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.replay__costs-total{margin:0 0 var(--space-2);color:var(--fg-0)}
+.replay__costs-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.replay__cost{display:block;width:100%;min-height:44px;padding:var(--space-2) var(--space-3);font:inherit;text-align:left;background:var(--bg-2);color:var(--fg-0);border:1px solid transparent;border-radius:var(--radius-sm);cursor:pointer;overflow-wrap:anywhere}
+.replay__cost:hover,.replay__cost:focus-visible{border-color:var(--accent);outline:none}
+.replay__costs-more{margin-top:var(--space-2);min-height:44px}
+/* Speed colors: a letter typed right is tinted by its --t (0.08 to 1
+   against the fastest, as the run detail's word strip is), a quarter of
+   the accent at most, so every theme keeps its text readable. A wrong
+   letter keeps the engine's own color. */
+.replay__stage .tt-char--correct{background:color-mix(in oklab, var(--accent) calc(var(--t, 0) * 25%), transparent);border-radius:.15em}
+/* The run's keyboard: each cap warms by how often it has been pressed so
+   far, in four steps, so scrubbing back cools it. */
+.replay__kb{margin:var(--space-3) auto 0;max-width:560px}
+.replay__kb-svg{display:block;width:100%;height:auto}
+.replay__kb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
+.replay__kb-lbl{font-family:var(--font-mono);font-size:var(--kb-lbl,30px);fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.replay__kb [data-heat] .replay__kb-lbl{fill:var(--fg-0)}
+.replay__kb [data-heat="1"] .replay__kb-cap{fill:color-mix(in oklab, var(--accent) 14%, var(--bg-2))}
+.replay__kb [data-heat="2"] .replay__kb-cap{fill:color-mix(in oklab, var(--accent) 28%, var(--bg-2))}
+.replay__kb [data-heat="3"] .replay__kb-cap{fill:color-mix(in oklab, var(--accent) 42%, var(--bg-2))}
+.replay__kb [data-heat="4"] .replay__kb-cap{fill:color-mix(in oklab, var(--accent) 58%, var(--bg-2))}
+.replay__kb-cap{transition:fill .15s}
+.replay__kb[data-still] .replay__kb-cap{transition:none}
+@media (prefers-reduced-motion:reduce){.replay__kb-cap{transition:none}}
+@media (forced-colors:active){.replay__kb-cap{fill:Canvas;stroke:CanvasText}.replay__kb [data-heat] .replay__kb-cap{fill:Highlight}.replay__kb [data-heat] .replay__kb-lbl{fill:HighlightText}}
 /* The only thing in this panel that moves without being asked: the
    caret blink, which comes from the typing surface's own stylesheet.
    Somebody who has asked for less motion gets a still caret, and the
@@ -505,6 +536,7 @@ export class ReplayPlayer {
        the engine's elapsed time is the typist's elapsed time. */
     this.times = timesFor(this.events, this.model);
     this.duration = this.times.length ? this.times[this.times.length - 1] : 0;
+    this._analyse();
 
     this.clock = 0;
     this.idx = 0;
@@ -542,6 +574,61 @@ export class ReplayPlayer {
        even for the visitor who would have pressed Play, and under
        prefers-reduced-motion it is the wrong thing outright. */
     this._paint();
+  }
+
+  /* What the run says about itself, read once from its own log by the
+     same walk Stats and the Coach use (engine/metrics.js): what each
+     mistake cost, each letter's and each word's speed for the tint, and
+     which cap each key press lands on. Anything that fails leaves the
+     replay as it was, without these parts. */
+  _analyse() {
+    this.costs = null;
+    this.tint = { letters: [], words: [] };
+    this.capOf = [];
+    this.kb = null;
+    try {
+      const deadline = bellFor(this.model, this.duration, this.events.some((e) => e[0] === MARK_END));
+      const o = { prefs: this.prefs, mode: this.model.mode, locale: localeForList(this.model.lang), deadline, ms: deadline };
+      const run = analyseRun(this.events, this.fullText, { ...o, keepEvents: true });
+      /* A letter's speed is the time from the key before it; the last
+         right key at a place is the one that stands. */
+      const at = [];
+      let prev = null;
+      for (const ev of run.events) {
+        if (prev !== null && !ev.bs && ev.ok) at[ev.pos] = 1 / Math.max(25, ev.t - prev);
+        prev = ev.t;
+      }
+      const top = at.reduce((m, v) => (v > m ? v : m), 0);
+      if (top > 0) at.forEach((v, i) => { if (v) this.tint.letters[i] = Math.max(0.08, v / top); });
+      const best = run.words.reduce((m, w) => Math.max(m, w.burst || 0), 0);
+      if (best > 0) for (const w of run.words) {
+        if (!w.burst) continue;
+        const t = Math.max(0.08, w.burst / best);
+        for (let i = w.a; i < w.b; i++) this.tint.words[i] = t;
+      }
+      const c = mistakeCosts(this.events, this.fullText, o);
+      if (c.list.length) this.costs = c;
+    } catch { /* the replay plays without them */ }
+    try {
+      const me = getActive() || {};
+      const kb = pressKeyboard(drawnLayout(me.preferences, (me.settings && me.settings.layout) || "qwerty"));
+      if (kb) {
+        const byChar = new Map();
+        const capFor = (ch) => {
+          if (!byChar.has(ch)) {
+            const low = ch.toLowerCase();
+            byChar.set(ch, kb.caps.findIndex((c) => (c.kind === "space" ? ch === " " : c.kind === "char" && (c.base === ch || c.shift === ch || c.base === low))));
+          }
+          return byChar.get(ch);
+        };
+        const markers = [MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP];
+        this.capOf = this.events.map((e) => (markers.includes(e[0]) ? -1 : capFor(e[0])));
+        const counts = new Array(kb.caps.length).fill(0);
+        for (const c of this.capOf) if (c >= 0) counts[c]++;
+        this.kbTop = counts.reduce((m, n) => Math.max(m, n), 0);
+        if (this.kbTop > 0) this.kb = kb;
+      }
+    } catch { this.kb = null; }
   }
 
   // ---------------------------------------------------------- markup
@@ -606,6 +693,9 @@ export class ReplayPlayer {
     this.badge = wrap.querySelector("[data-replay-badge]");
     this.verdictEl = wrap.querySelector("[data-replay-verdict]");
     this.speedsEl = wrap.querySelector(".replay__speeds");
+    this._buildKeyboard(doc);
+    this._buildColors(doc);
+    this._buildCosts(doc);
 
     /* The toggle. One button, two jobs, and the aria-label says which
        job it is doing right now -- a screen reader that is told "Play"
@@ -652,6 +742,135 @@ export class ReplayPlayer {
        keyboard, and would fight the page it is embedded in. Here the
        shortcuts only fire when focus is already inside the player. */
     wrap.addEventListener("keydown", (e) => this._onKey(e));
+  }
+
+  /* The keyboard under the text, drawn by the results card's own caps
+     (viz/results-keyboard.js). It says nothing a screen reader needs: the
+     text above says what was typed. */
+  _buildKeyboard(doc) {
+    if (!this.kb) return;
+    const box = doc.createElement("div");
+    box.className = "replay__kb";
+    box.setAttribute("aria-hidden", "true");
+    if (this.reducedMotion) box.setAttribute("data-still", "");
+    box.innerHTML = this.kb.svg;
+    this.stage.after(box);
+    this.kbEl = box;
+    this.kbGroups = [...box.querySelectorAll("svg > g")];
+    /* The drawing scales with the width, and its letters with it; on a
+       phone they would fall under the site's 12 px. Size them to the
+       screen instead: 30 units, or more where 30 would read under 12.5 px. */
+    const svg = box.querySelector("svg");
+    const fit = () => {
+      const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+      const w = svg ? svg.getBoundingClientRect().width : 0;
+      if (!vb || !vb.width || !w) return;
+      box.style.setProperty("--kb-lbl", `${Math.max(30, 12.5 / (w / vb.width)).toFixed(1)}px`);
+    };
+    fit();
+    if (typeof ResizeObserver === "function" && svg) { this._kbFit = new ResizeObserver(fit); this._kbFit.observe(svg); }
+    this._kbIdx = -1;
+    this._kbLevels = [];
+  }
+
+  /* A letter's speed for a screen reader: one sentence on the surface,
+     read with it, rather than a name on every letter. */
+  _buildColors(doc) {
+    const has = this.tint.letters.some(Boolean) || this.tint.words.some(Boolean);
+    this.colorWords = false;
+    try { this.colorWords = ((getActive() || {}).preferences || {}).replayColors === "words"; } catch {}
+    if (!has) return;
+    const id = `tt-replay-colors-${++replayIds}`;
+    const note = doc.createElement("p");
+    note.id = id;
+    note.className = "visually-hidden";
+    note.textContent = this.colorWords
+      ? "Each word is tinted by how fast it was typed against the rest of the run: the stronger the tint, the faster."
+      : "Each letter is tinted by how fast it was typed against the rest of the run: the stronger the tint, the faster.";
+    this.stage.before(note);
+    this.surface.setAttribute("aria-describedby", id);
+  }
+
+  /* What each mistake cost, under the controls: one line, then a button
+     for each of the worst ten that jumps the replay to just before it. */
+  _buildCosts(doc) {
+    const c = this.costs;
+    if (!c) return;
+    const sec = doc.createElement("section");
+    sec.className = "replay__costs";
+    sec.setAttribute("aria-label", "What each mistake cost");
+    const total = doc.createElement("p");
+    total.className = "replay__costs-total";
+    total.textContent = `Mistakes cost you ${String(speedText(c.total, this.unit, 1)).replace(/ /g, "\u00a0")}.`;
+    const list = doc.createElement("ul");
+    list.className = "replay__costs-list";
+    const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
+    /* The three worst show; the rest wait behind
+       "Show all 7" (the coordinating session, December 21, 2026: the
+       page stays near the quiet standard). */
+    const shown = c.list;
+    shown.forEach((m, n) => {
+      const li = doc.createElement("li");
+      if (n >= 3) li.hidden = true;
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "replay__cost";
+      b.setAttribute("data-replay-cost", String(m.k));
+      /* A figure keeps its unit on its line: "3.2 wpm", never "3.2" above "wpm". */
+      const nb = (t) => String(t).replace(/ /g, "\u00a0");
+      b.textContent = `${m.word}: ${nb(secs(m.notice))} to notice, ${nb(secs(m.fix))} to fix, ${nb(speedText(m.cost, this.unit, 1))}.`;
+      /* Every replay control says what it does (check-share-replay, B). */
+      b.setAttribute("aria-label", `Go to your mistake in ${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}`);
+      b.addEventListener("click", () => { this.pause(); this.seek(m.k); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    list.id = `tt-replay-costs-${++replayIds}`;
+    sec.append(total, list);
+    if (shown.length > 3) {
+      const more = doc.createElement("button");
+      more.type = "button";
+      more.className = "btn replay__costs-more";
+      more.setAttribute("aria-expanded", "false");
+      more.setAttribute("aria-controls", list.id);
+      more.textContent = `Show all ${shown.length}`;
+      more.setAttribute("aria-label", `Show all ${shown.length} mistakes`);
+      more.addEventListener("click", () => {
+        list.querySelectorAll("li[hidden]").forEach((li) => { li.hidden = false; });
+        more.remove();
+        const first = list.children[3] && list.children[3].querySelector("button");
+        if (first) first.focus();
+      });
+      sec.append(more);
+    }
+    this.wrap.querySelector(".replay__controls").after(sec);
+  }
+
+  /* The tint is a property on each letter's own span, set again whenever
+     the renderer has drawn the text afresh (every seek does). */
+  _paintTint() {
+    const r = this.engine && this.engine.renderer;
+    if (!r || !r.chars || r.chars === this._tinted) return;
+    this._tinted = r.chars;
+    const t = this.colorWords ? this.tint.words : this.tint.letters;
+    r.chars.forEach((c, i) => { if (t[i] && !c.isSpace) c.el.style.setProperty("--t", t[i].toFixed(3)); });
+  }
+
+  /* Each cap's warmth: its presses up to now against the most pressed
+     key of the whole run, in four steps. Worked out from the first key
+     on every move, which is a few thousand additions at most. */
+  _paintKeys() {
+    if (!this.kb || this._kbIdx === this.idx) return;
+    this._kbIdx = this.idx;
+    const counts = new Array(this.kbGroups.length).fill(0);
+    for (let i = 0; i < this.idx && i < this.capOf.length; i++) if (this.capOf[i] >= 0) counts[this.capOf[i]]++;
+    counts.forEach((n, i) => {
+      const level = n ? Math.max(1, Math.min(4, Math.ceil((n / this.kbTop) * 4))) : 0;
+      if (this._kbLevels[i] === level) return;
+      this._kbLevels[i] = level;
+      if (level) this.kbGroups[i].setAttribute("data-heat", String(level));
+      else this.kbGroups[i].removeAttribute("data-heat");
+    });
   }
 
   _onKey(e) {
@@ -1004,6 +1223,8 @@ export class ReplayPlayer {
     if (this.scrub) this.scrub.setAttribute("aria-valuetext", `keystroke ${this.idx} of ${total}`);
     if (this.countEl) this.countEl.textContent = `${this.idx} / ${total}`;
     if (this.wrap) this.wrap.dataset.playing = this.playing ? "true" : "false";
+    this._paintTint();
+    this._paintKeys();
   }
 
   /* Everything the gate needs, and nothing that would let it cheat:
@@ -1049,6 +1270,7 @@ export class ReplayPlayer {
     this.destroyed = true;
     this.playing = false;
     if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+    if (this._kbFit) { try { this._kbFit.disconnect(); } catch {} this._kbFit = null; }
     if (this.button && this._onToggleClick) {
       this.button.removeEventListener("click", this._onToggleClick);
       this.button.__ttToggleBound = Math.max(0, (this.button.__ttToggleBound || 1) - 1);

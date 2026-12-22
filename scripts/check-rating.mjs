@@ -14,6 +14,20 @@
         rating trusts).
      C. The words: the guide, the privacy page and the Rating page say
         the same rules, and no word of a tier is left on them.
+     D. The rated dialogue pool (P6, engine/ranked-dialogue.js): 400
+        passages of each length, every character typeable, each id a
+        passage of its work and its text the work's own, the file frozen
+        (count, ends and checksum pinned), and none left out by the read.
+     E. The rated songs pool (P7, engine/ranked-songs.js): 400 stanzas
+        of each length, every character typeable, each id a verse of its
+        song and its text the song's own, none left out by the read, the
+        first id, the last id and the checksum pinned (the pool is not
+        frozen until the read is done).
+     F. The rated long facts batch (P8, engine/ranked-facts/space-1.js):
+        its facts are exactly the signed batch's, in order, as the site
+        builds them; every text typeable; the board rates as Long facts
+        and the seed picks the fact; the file pinned by its first id,
+        its last id and its checksum.
 
    Build (with _site): the page is built only with accounts.
 
@@ -24,15 +38,25 @@
      node scripts/check-rating.mjs
      BASE_URL=http://127.0.0.1:8765 node scripts/check-rating.mjs */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
-  lengthFactor, placeText, placeWeight, priorOf, ratingOf, runPoints,
+  lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, ratingRunLine, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
-import { boardPlainLetters, rankedText, useRankedQuotes } from "../src/assets/js/engine/ranked.js";
+import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes, useRankedFacts, useRankedSongs } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
+import DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
+import { dialoguePieces } from "../src/assets/js/engine/dialogue.js";
+import { typedOk } from "../src/assets/js/util/typeset.js";
+import { workExchanges } from "./lib/dialogue.mjs";
+import { readLeftOut } from "./lib/rated-dialogue-left-out.mjs";
+import SONGS from "../src/assets/js/engine/ranked-songs.js";
+import { readLeftOut as readSongsLeftOut } from "./lib/rated-songs-left-out.mjs";
+import FACTS from "../src/assets/js/engine/ranked-facts/space-1.js";
+import { batchNames, buildShards, signOff } from "./import-long-facts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -44,6 +68,9 @@ const chk = (ok, n, x = "") => {
 };
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 useRankedQuotes(QUOTES);
+useRankedDialogue(DIALOGUE);
+useRankedSongs(SONGS);
+useRankedFacts("space-1", FACTS);
 
 /* The sentence the Rating page shows to everyone (the plan, P1). */
 const RULE = "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.";
@@ -75,6 +102,13 @@ console.log("\n## A. The worked numbers");
 
   chk(placeWeight(1) === 1 && placeWeight(2) === 0.97 && placeWeight(10).toFixed(2) === "0.76" && placeWeight(60).toFixed(2) === "0.17" && placeWeight(100).toFixed(2) === "0.05",
     "the best run counts in full, the second 0.97, the tenth 0.76, the sixtieth 0.17, the hundredth 0.05");
+  /* The per-run average Race now matches by (P5): the rating over the weights of the runs it counts. */
+  let w10 = 0;
+  for (let n = 1; n <= 10; n++) w10 += placeWeight(n);
+  chk(perRunAverage(0, 10) === null && perRunAverage(500, 0) === null && perRunAverage(NaN, 3) === null && perRunAverage(500, 1) === 500,
+    "no rating or no runs has no per-run average; one run's is its points");
+  chk(Math.abs(perRunAverage(600, 10) - 600 / w10) < 1e-9 && Math.abs(perRunAverage(80 * (1 + 0.97 + 0.97 ** 2), 3) - 80) < 1e-9,
+    "the per-run average is the rating over the sum of the place weights, so a typist with few runs is not matched low");
   chk(placeWeight(152) > 0.01 && placeWeight(153) === 0.01 && placeWeight(250) === 0.01, "from the 153rd run on, each counts a hundredth");
   let sum = 0, ten = 0, fifty = 0, tail = 0;
   for (let n = 1; n <= 250; n++) { const w = placeWeight(n); sum += w; if (n <= 10) ten += w; if (n <= 50) fifty += w; if (n > 150) tail += w; }
@@ -92,6 +126,20 @@ console.log("\n## A. The worked numbers");
 
   chk(placeText(12, 19) === "12th of 19" && placeText(29, 29) === "29th of 29" && placeText(8, 100) === "top 8%" && placeText(1, 30) === "top 4%" && placeText(1, 5000) === "top 1%" && placeText(0, 10) === "",
     "the place: \"12th of 19\" under 30 people, then \"top 8%\", rounded up, top 1% at best");
+
+  /* The rated run's line on the results card (plans/race-and-replay-polish.md, S1). */
+  const lines = [
+    ratingRunLine({ added: 14, runPlace: 12, improved: true }),
+    ratingRunLine({ added: 66, runPlace: 1, improved: true }),
+    ratingRunLine({ added: 0, runPlace: 260, improved: true }),
+    ratingRunLine({ added: 0, runPlace: null, improved: false }),
+    ratingRunLine(null),
+  ];
+  chk(lines[0] === "+14 to your rating, your 12th best run." && lines[1] === "+66 to your rating, your best run."
+    && lines[2] === "Your 260th best run. It adds less than a point to your rating."
+    && lines[3] === "Your rating keeps your earlier run of this text, which scored more." && lines[4] === "",
+    "the rated run's line: \"+14 to your rating, your 12th best run.\"", lines.join(" | "));
+  chk(/ratingRunLine\(res\.rating\)/.test(read("src/assets/js/pages/ranked-run.js")), "the ranked run's card draws the line from the service's answer");
 }
 
 {
@@ -112,11 +160,21 @@ console.log("\n## A. The worked numbers");
 
 console.log("\n## B. The rated boards");
 {
-  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Tests,Punctuation and numbers,Code", "the kinds rated so far: Quotes and passages, Tests, Punctuation and numbers, and Code (release 579)", RATED_KINDS.map((k) => k.name).join());
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Dialogue,Long facts,Songs,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Dialogue, Long facts, Songs, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5; dialogue, P6; songs, P7; long facts, P8)", RATED_KINDS.map((k) => k.name).join());
+  chk(raceKindOf("words-50") === "races" && raceKindOf("daily") === "races" && raceKindOf("quote-short") === "races" && raceKindOf("q-anthony-failure") === "races" && raceKindOf("weekly") === "races"
+    && raceKindOf("words-10") === null && raceKindOf("words-25") === null && raceKindOf("words-100") === null && raceKindOf("") === null,
+    "a race or a duel is rated on the texts a board rates, as Races and duels, and on no other (P5)");
   const quotes = ["quote-short", "quote-medium", "quote-long", "year", "q-anthony-failure"];
   chk(quotes.every((b) => kindOf(b) === "quotes") && kindOf("weekly") === "tests", "the quote boards, a quote's own board and the year's text are quotes and passages; the Weekly is a test");
   const tests = ["time-15", "time-60", "words-50", "daily", "hour", "time-15-pl", "time-60-de", "words-50-ru", "daily-pl"];
   chk(tests.every((b) => kindOf(b) === "tests"), "15 seconds, 60 seconds, 50 words, the Daily and the weekly hour are tests, in every language", tests.filter((b) => kindOf(b) !== "tests").join());
+  const dlg = ["dialogue-short", "dialogue-medium", "dialogue-long"];
+  chk(dlg.every((b) => kindOf(b) === "dialogue" && isRatedBoard(b) && raceKindOf(b) === "races" && !isFreshBoard(b) && boardPlainLetters(b)), "the three dialogue boards are rated, each run of one a fixed text, as the kind Dialogue", dlg.filter((b) => kindOf(b) !== "dialogue").join());
+  chk(dlg.every((b, i) => rankedText(b, 7).length > 0 && rankedText(b, 7) === DIALOGUE[["short", "medium", "long"][i]][7 % 400].text), "a dialogue board's seed picks a passage of the pool, the seed modulo 400");
+  chk(kindOf("song") === "songs" && isRatedBoard("song") && raceKindOf("song") === "races" && !isFreshBoard("song") && boardPlainLetters("song"), "the song board is rated, each run of one a fixed text, as the kind Songs");
+  chk(rankedText("song", 7) === SONGS[7].text && rankedText("song", 1207) === SONGS[7].text, "the song board's seed picks a stanza of the pool, the seed modulo 1,200");
+  chk(kindOf("fact-space-1") === "longfacts" && isRatedBoard("fact-space-1") && raceKindOf("fact-space-1") === "races" && !isFreshBoard("fact-space-1") && boardPlainLetters("fact-space-1"), "a long facts board is rated, each run of one a fixed text, as the kind Long facts");
+  chk(rankedText("fact-space-1", 7) === FACTS[7].text && rankedText("fact-space-1", 57) === FACTS[7].text, "a long facts board's seed picks a fact of its batch, the seed modulo the batch's size");
   chk(kindOf("time-60-pn") === "pn" && kindOf("time-60-pn-pl") === "pn" && kindOf("code-js") === "code" && kindOf("code-sql") === "code", "punctuation and numbers, and each code list, are kinds of their own");
   const unrated = ["time-30", "time-120", "words-10", "words-25", "words-100", "time-600", "time-30-pl", "q-no-such-quote", ""];
   chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
@@ -150,8 +208,121 @@ console.log("\n## C. The words");
   const words = [guide, njk, read("src/assets/js/pages/rating-boot.js"), read("src/u.njk"), read("src/assets/js/pages/u-boot.js"), priv.match(/\*\*The rating\.\*\*[^\n]*/)?.[0] || ""];
   chk(words.every((w) => !/\btiers?\b/i.test(w.replace(/\{#[\s\S]*?#\}/g, "").replace(/\/\*[\s\S]*?\*\//g, ""))), "no word of a tier is left on the rating's pages");
   const boot = read("src/assets/js/pages/rating-boot.js");
+  chk(/id="rating-best-h"/.test(njk) && /verifiedMark\(\)/.test(boot) && /said\.textContent = ", verified"/.test(boot) && (boot.match(/verifiedMark\(\)/g) || []).length === 1,
+    "Your best runs says Verified once, at the head of the list, and each row's spoken label ends \", verified\" (P3)");
+  const lbBoot = read("src/assets/js/pages/leaderboards-boot.js");
+  chk(/isRatedBoard\(String\(b\)\.split\("~"\)\[0\]\)/.test(lbBoot) && /span\("visually-hidden", ", verified"\)/.test(lbBoot) && (lbBoot.match(/verifiedMark\(\{ link: false \}\)/g) || []).length === 1,
+    "a rated board's page says Verified once beside the heading, as words with no link, and each row's spoken label ends \", verified\" (P3)");
   chk(/whole\(d\.points\)/.test(boot) && /sentence\(d\.placeText\)/.test(boot) && /paintKinds\(d\.kinds\)/.test(boot), "the page draws the service's rating, place and kinds");
   chk(/permalink: on \? "\/rating\/" : false/.test(read("src/rating.11tydata.js")), "the page is built only with accounts");
+}
+
+console.log("\n## D. The rated dialogue pool");
+{
+  /* The pool is frozen once the owner's read is done (scripts/
+     build-ranked-dialogue.mjs, FROZEN). Until then these three change
+     with each read and are set again from the build's last line. */
+  const FIRST = "the-giants-heart.0.170", LAST = "michael-strogoff.29.69";
+  const SHA = "b4eb388b168f49dcac85e6c458a4b384e1f6f6148a34bbef9259a7d68778b831";
+  const bands = [["short", 0, 250], ["medium", 250, 500], ["long", 500, 901]];
+  const all = bands.flatMap(([b]) => DIALOGUE[b]);
+  chk(bands.every(([b]) => DIALOGUE[b].length === 400) && Object.keys(DIALOGUE).join() === "short,medium,long", "400 passages of each length: short, medium and long", bands.map(([b]) => DIALOGUE[b].length).join());
+  chk(bands.every(([b, lo, hi]) => DIALOGUE[b].every((e) => e.text.length >= lo && e.text.length < hi)), "each is of the length its list names: under 250, 250 to under 500, 500 to 900 characters",
+    bands.flatMap(([b, lo, hi]) => DIALOGUE[b].filter((e) => e.text.length < lo || e.text.length >= hi).map((e) => e.id)).slice(0, 3).join());
+  chk(all.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text) && !e.text.includes("\u2026")), "every character is typeable (typedOk, as the rated quotes), single spaces, no line break, no ellipsis glyph",
+    all.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
+  chk(new Set(all.map((e) => e.id)).size === 1200 && new Set(all.map((e) => e.text)).size === 1200, "no id and no text twice");
+  /* Each id is a passage of its own work, and its text the work's. */
+  const bySlug = new Map();
+  for (const e of all) bySlug.set(e.slug, [...(bySlug.get(e.slug) || []), e]);
+  const lost = [], moved = [];
+  for (const [slug, list] of bySlug) {
+    const file = ["books", "stories"].map((d) => join(ROOT, "src/data", d, `${slug}.json`)).find(existsSync);
+    if (!file) { lost.push(`${slug}: no work`); continue; }
+    const work = JSON.parse(readFileSync(file, "utf8"));
+    const have = new Set(workExchanges(work).exchanges.flatMap((x) => x.parts.map((pt) => `${slug}.${x.c}.${pt.p}${pt.k ? `:${pt.k}` : ""}`)));
+    for (const e of list) {
+      const m = /^(.+)\.(\d+)\.(\d+)(?::(\d+))?$/.exec(e.id);
+      if (!m || m[1] !== slug || !have.has(e.id)) { lost.push(e.id); continue; }
+      const paras = (work.chapters[Number(m[2])].paragraphs || []).map((p) => String(p.text || ""));
+      /* The paragraphs it spans are not stored; the text must begin the
+         paragraph its id names, or the piece of it (the first piece has
+         no ":k" in its id, engine/dialogue.js dialogueIdOf). */
+      const para = paras[Number(m[3])] || "";
+      const first = m[4] != null ? dialoguePieces(para)[Number(m[4])] : e.text.startsWith(para) ? para : dialoguePieces(para)[0];
+      if (!first || !e.text.startsWith(first) || e.title !== work.title || e.author !== work.author) moved.push(e.id);
+    }
+  }
+  chk(lost.length === 0, "every id is a passage of its book or story in the dialogue data", lost.slice(0, 3).join(", "));
+  chk(moved.length === 0, "every text is its work's own words, and its title and author are the work's", moved.slice(0, 3).join(", "));
+  const left = readLeftOut();
+  chk(!all.some((e) => left.has(e.id)), `none of the ${left.size} passages left out by the read is in the pool (notes/rated-dialogue-left-out.md)`, all.filter((e) => left.has(e.id)).map((e) => e.id).join(", "));
+  const sha = createHash("sha256").update(JSON.stringify(Object.fromEntries(bands.map(([b]) => [b, DIALOGUE[b]])))).digest("hex");
+  chk(DIALOGUE.short[0].id === FIRST && DIALOGUE.long[399].id === LAST && sha === SHA, "the file is the frozen pool: its first and last ids and its checksum are pinned", `${DIALOGUE.short[0].id} ${DIALOGUE.long[399].id} ${sha}`);
+}
+
+console.log("\n## E. The rated songs pool");
+{
+  /* The pool is frozen once the owner's read is done (scripts/
+     build-ranked-songs.mjs, FROZEN). Until then these three change
+     with each build and are set again from its last lines. */
+  const FIRST = "the-rose-of-england.0.9", LAST = "now-winter-nights-enlarge.0.0";
+  const SHA = "8fece65898d928f0aad46e54ffd0e3404a82710c739b138e5c4dc122e2216fc9";
+  /* The long band's floor is 290, not the 400 the owner decided: the
+     songs hold 97 distinct stanzas of 400 to 600 (build-ranked-songs.mjs). */
+  const bands = [["short", 120, 250], ["medium", 250, 290], ["long", 290, 601]];
+  chk(Array.isArray(SONGS) && SONGS.length === 1200, "1,200 stanzas in one list", String(SONGS.length));
+  chk(bands.every(([, lo, hi], i) => SONGS.slice(i * 400, i * 400 + 400).every((e) => e.text.length >= lo && e.text.length < hi)), "400 of each length in order: short 120 to under 250, medium 250 to under 290, long 290 to 600 characters",
+    SONGS.filter((e, i) => { const [, lo, hi] = bands[Math.floor(i / 400)]; return e.text.length < lo || e.text.length >= hi; }).slice(0, 3).map((e) => e.id).join());
+  chk(SONGS.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text) && !e.text.includes("\u2026")), "every character is typeable (typedOk), single spaces, no line break, no ellipsis glyph",
+    SONGS.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
+  chk(new Set(SONGS.map((e) => e.id)).size === 1200 && new Set(SONGS.map((e) => e.text)).size === 1200, "no id and no text twice");
+  /* Each id is a verse of its own song, and its text the song's. */
+  const songsById = new Map();
+  for (let n = 0; n < 16; n++) for (const s of Object.values(JSON.parse(read(`src/data/songs/${n}.json`)))) songsById.set(s.id, s);
+  const lostS = [], movedS = [];
+  for (const e of SONGS) {
+    const m = /^(.+)\.(\d+)\.(\d+)$/.exec(e.id);
+    const s = m && songsById.get(m[1]);
+    const p = s && s.chapters[Number(m[2])] && s.chapters[Number(m[2])].paragraphs[Number(m[3])];
+    if (!p || e.song !== m[1]) { lostS.push(e.id); continue; }
+    if (p.text.split("\n").join(" ") !== e.text || e.title !== s.title || e.writers !== s.writer || e.year !== s.year) movedS.push(e.id);
+  }
+  chk(lostS.length === 0, "every id is a verse of its song in the songs' data", lostS.slice(0, 3).join(", "));
+  chk(movedS.length === 0, "every text is its song's own words, and its title, writers and year are the song's", movedS.slice(0, 3).join(", "));
+  const leftS = readSongsLeftOut();
+  chk(!SONGS.some((e) => leftS.has(e.id)), `none of the ${leftS.size} stanzas left out by the read is in the pool (notes/rated-songs-left-out.md)`, SONGS.filter((e) => leftS.has(e.id)).map((e) => e.id).join(", "));
+  const shaS = createHash("sha256").update(JSON.stringify(SONGS)).digest("hex");
+  chk(SONGS[0].id === FIRST && SONGS[1199].id === LAST && shaS === SHA, "the file is the pool as built: its first and last ids and its checksum are pinned (frozen once the read is done)", `${SONGS[0].id} ${SONGS[1199].id} ${shaS}`);
+}
+
+console.log("\n## F. The rated long facts batch (space-1)");
+{
+  /* A batch is frozen once the owner has signed off its sample
+     (scripts/build-ranked-facts.mjs): its board replays stored proofs
+     against these texts, so the three pins below never move. */
+  const FIRST = "lf-space-0001", LAST = "lf-space-0050";
+  const SHA = "69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4";
+  chk(batchNames().includes("space-1") && signOff("space-1").ok, "the batch is the owner's signed one (notes/long-facts/space-1.md)");
+  /* The facts as the site builds them from the signed batch, in id order. */
+  const built = {};
+  for (const shard of buildShards(["space-1"])) Object.assign(built, shard);
+  const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
+  const strayedF = FACTS.filter((e, i) => {
+    const w = want[i];
+    return !w || e.id !== w.id || e.text !== w.text || e.topic !== w.topic || e.band !== w.band
+      || e.source.title !== w.source.title || e.source.publisher !== w.source.publisher || e.source.url !== w.source.url
+      || Object.keys(e).join() !== "id,topic,band,text,source" || Object.keys(e.source).join() !== "title,publisher,url";
+  }).map((e) => e.id);
+  chk(strayedF.length === 0, "the facts are exactly the signed batch's, in id order, each with its topic, band, text and source", strayedF.slice(0, 3).join());
+  chk(FACTS.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text)), "every character is typeable (typedOk), single spaces, no line break",
+    FACTS.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
+  chk(FACTS.every((e) => e.text.length >= 200 && e.text.length <= 550), "every fact is 200 to 550 characters", FACTS.filter((e) => e.text.length < 200 || e.text.length > 550).map((e) => e.id).join());
+  chk(new Set(FACTS.map((e) => e.id)).size === 50 && new Set(FACTS.map((e) => e.text)).size === 50, "no id and no text twice");
+  chk(/^https:\/\//.test(FACTS[0].source.url) && FACTS.every((e) => /^https:\/\/\S+$/.test(e.source.url) && e.source.title && e.source.publisher), "every fact names its source: a title, a publisher and an https address");
+  const shaF = createHash("sha256").update(JSON.stringify(FACTS)).digest("hex");
+  chk(FACTS[0].id === FIRST && FACTS[49].id === LAST && shaF === SHA, "the file is the frozen batch: its first and last ids and its checksum are pinned", `${FACTS[0].id} ${FACTS[49].id} ${shaF}`);
 }
 
 /* ================================================================ build */
@@ -183,7 +354,8 @@ if (B && built && API) {
     { rank: 1, handle: "BraveFinch", points: 2180, runs: 120 }, { rank: 3, handle: "QuietOtter", points: 1746, runs: 50 },
   ] };
   const ME = { season: "2026-Q4", current: true, points: 1746, runs: 50, full: 250, place: 3, of: 19, placeText: "3rd of 19", public: true,
-    kinds: [{ id: "quotes", name: "Quotes and passages", runs: 44, points: 1600 }, { id: "tests", name: "Tests", runs: 6, points: 146 }], best: [] };
+    kinds: [{ id: "quotes", name: "Quotes and passages", runs: 44, points: 1600 }, { id: "tests", name: "Tests", runs: 6, points: 146 }],
+    best: [{ board: "time-60", kind: "tests", points: 96.4, wpm: 81, at: "2026-12-01T10:00:00Z" }, { board: "words-50~dvorak", kind: "tests", points: 90.1, wpm: 76, at: "2026-12-02T10:00:00Z" }] };
 
   const asked = [];
   async function open({ signedIn = false, board = BOARD } = {}) {
@@ -226,6 +398,8 @@ if (B && built && API) {
     chk(mine[0] === "Runs that count = 50 of 250" && mine[1] === "Quotes and passages = 44 runs" && mine[2] === "Tests = 6 runs" && /^Show my rating = On/.test(mine[3] || ""),
       "your runs that count, a row for each kind, and Show my rating", JSON.stringify(mine));
     chk(!(await vis(p, "#rating-private")), "with the switch on, no line about it being off");
+    const best = await p.evaluate(() => ({ marks: document.querySelectorAll("#rating-best .ranked-result__verified").length, rows: [...document.querySelectorAll("#rating-best-list .glist__label")].map((l) => l.textContent) }));
+    chk(best.marks === 1 && best.rows.length === 2 && best.rows.every((t) => t.endsWith(", verified")), "Your best runs: Verified once at the head, \", verified\" spoken on each row", JSON.stringify(best));
     await ctx.close();
   }
   {

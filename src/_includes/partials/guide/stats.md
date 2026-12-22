@@ -58,7 +58,7 @@ Under the summary, the reports stand in three groups, and each row shows one fig
 
 ### The rest of Progress
 
-Progress also holds [Level and XP](/guide/xp-and-levels/), [Missions](/guide/missions/), [Service](/guide/service/), and these two.
+Progress also holds [Level and measured speed](/guide/xp-and-levels/), [Missions](/guide/missions/), [Service](/guide/service/), and these two.
 
 <h3 id="this-year-in-stats">This year</h3>
 

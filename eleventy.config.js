@@ -10,6 +10,7 @@ import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
 import bookMetaData from "./src/_data/bookMeta.js";
 import support from "./src/_data/support.js";
+import siteData from "./src/_data/site.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
 import { timeLine, scopedLine, typeTime, typeRowHtml, readCell, typeCell, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
@@ -356,6 +357,10 @@ const PAGE_BUNDLES = {
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
+  /* Your room's address while the room is put away (site.quarters.shown
+     false; December 20, 2026): a title, one line and a link, with none of
+     the room's styles. */
+  away: ["pages/apple.css", "pages/profile.css"],
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
@@ -488,6 +493,8 @@ const PAGE_CSS_RULES = [
   // The roadmap (release 49): the board's posts in three groups, drawn
   // as the board's rows.
   [/^\/roadmap\/$/, "board"],
+  /* Your room (src/you-quarters.njk): the room's styles only while it is shown. */
+  [/^\/you\/room\/$/, siteData.quarters.on ? "profile" : "away"],
   [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],

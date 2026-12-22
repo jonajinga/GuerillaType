@@ -241,9 +241,27 @@ const entryOf = (r: Row, rank: number) => ({
   pic: r.pub ? cleanPicture(r.pic) : null,
 });
 
+/* The rows around one person on a game board, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, as the
+   board draws them, with its ranks; the people the viewer blocked are left
+   out and the ranks stay. Null when the person has no entry. Game boards
+   have no switch to leave one off, as their own board has none. */
+export async function aroundUser(env: Env, boardId: string, period: string, userId: string, hide: Set<string>) {
+  await ensureGameTables(env);
+  const own = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`).bind(boardId, period, userId).first<Row>();
+  if (!own) return null;
+  const rank = await rankOf(env, boardId, period, own.score, own.ms, own.at);
+  const offset = Math.max(0, rank - 3);
+  const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ${ORDER} LIMIT ? OFFSET ?`)
+    .bind(boardId, period, rank - offset + 2, offset).all<Row>();
+  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
+  const entries = (results ?? []).map((r, i) => ({ r, rank: offset + i + 1 })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank: place }) => entryOf(r, place));
+  return { rank, entries, total: count?.n ?? entries.length };
+}
+
 /* The period a request names, by window: "week" (this week), "day"
    (today, Daily) or "all". The board's first window when none is named. */
-function periodParam(url: URL, board: string, nowMs: number): string {
+export function periodParam(url: URL, board: string, nowMs: number): string {
   const windows = GAME_BOARDS[board as keyof typeof GAME_BOARDS].windows as readonly string[];
   const w = url.searchParams.get("window") ?? windows[0]!;
   if (!windows.includes(w)) throw new HttpError(400, "bad_window", `This board's windows are ${windows.join(" and ")}.`);

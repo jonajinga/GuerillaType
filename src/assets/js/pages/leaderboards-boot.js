@@ -64,6 +64,7 @@ import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, 
 import { setCount } from "../util/count.js";
 import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
 import { mountFinder } from "../lb/finder.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 import { whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
@@ -73,6 +74,8 @@ import { speedUnit, speedValue, speedText, fillUnitLabels } from "../util/speed-
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { icon } from "../util/icons.js";
 import { shownAccuracy } from "../util/number-look.js";
+import { isRatedBoard } from "../engine/rating.js";
+import { verifiedMark } from "../lb/verified.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -244,6 +247,7 @@ let nearRows = null;        // the five places either side of yours, when yours 
 let last = null;            // the period before the one shown, as the server sent it
 let shown = null;           // the entry in the open sheet
 let skew = 0;               // the service's clock minus this device's, in ms
+let asked = null;           // the board, period and layout last asked for: Find a codename asks for the same
 let openFolds = new Set();  // the folded places opened on this board
 const hubs = new Map();     // GET /lb/hub by language: each board's count, first place and your place
 
@@ -332,7 +336,7 @@ function paintControls() {
   el.controls.hidden = false;
   /* The board's name, before its rows come: Change board sits beside
      it, so a choice can be made whether the board loads or not. */
-  if (!linkKind() && (!current || current.board !== board())) el.heading.textContent = boardName(board());
+  if (!linkKind() && (!current || current.board !== board())) { el.heading.textContent = boardName(board()); paintVerified(board()); }
   if (finder) finder.show();
   paintLink();
   paintYoursMark();
@@ -392,6 +396,7 @@ function paintLink() {
   el.linkA.href = one.href;
   el.linkName.textContent = linkName(one);
   el.heading.textContent = (kindById(kind) || {}).name || "Leaderboard";
+  paintVerified(null);
   picker.paint({ kind, test, quote: false, lang, link, win: "", periods: "none" });
   paintList();
 }
@@ -429,6 +434,7 @@ async function load() {
       layout: legacy ? undefined : layout || undefined,
       friends: signedIn() && friends,
     };
+    asked = { board: board(), period: opts.period, layout: opts.layout };
     const data = await lb.getBoard(board(), opts);
     if (mine !== seq) return;
     /* An older service answers a board it knows without `version`. */
@@ -555,6 +561,7 @@ function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   const closed = data.period !== "all" && data.period !== periodNow() && !(legacy && !data.resetsAt && spec().windowed);
   el.heading.textContent = boardName(data.board);
+  paintVerified(data.board);
   paintWindow(data);
   paintReset();
   const total = friends ? entries.length : Number(data.total) || entries.length;
@@ -610,6 +617,15 @@ function paintStand(data, closed) {
   el.standGap.hidden = !el.standGap.textContent;
   el.standGo.textContent = goalLabel(me);
   el.standGo.href = runHref(data.board);
+}
+
+/* Verified (rating plan, P3): on a rated board every row is a run the
+   server replayed, so the mark is drawn once beside the heading and each
+   row's spoken label ends ", verified". A layout board is its base's. */
+function ratedHere(b) { return !!b && isRatedBoard(String(b).split("~")[0]); }
+function paintVerified(b) {
+  el.heading.parentElement.querySelector(".ranked-result__verified")?.remove();
+  if (ratedHere(b)) el.heading.after(verifiedMark({ link: false }));
 }
 
 /* The board: the top ten, then the places far from yours folded into
@@ -793,6 +809,7 @@ function row(e, me, mine) {
   /* The name, the flag and "(you)" in one line that wraps (release
      250): each keeps its own room, so none is drawn over another. */
   const line = span("lb__who-line", "");
+  const said = ratedHere(current && current.board) ? span("visually-hidden", ", verified") : null;
   const open = document.createElement("button");
   open.type = "button";
   open.className = "lb__open";
@@ -807,6 +824,7 @@ function row(e, me, mine) {
   const r = rankByNo(rankFor(e.handle, e.rankNo));
   if (r) open.append(" ", span("lb__rk", r.name));
   line.appendChild(open);
+  if (said) line.appendChild(said);
   /* Yours is marked in words as well as by its color. */
   if (isMe) line.appendChild(span("lb__you", "(you)"));
   /* The place just above yours is the one to beat, and says so. */
@@ -1295,9 +1313,42 @@ function wire() {
   mountSearch({ lang: () => lang, onPick: chooseBoard });
 }
 
+/* Find a codename (lb/find-field.js): the place found and the two either
+   side, drawn with this page's own rows in a table of their own. */
+function mountFind() {
+  mountFindField({
+    host: $("lb-findname"),
+    watch: el.rows,
+    mine: () => el.rows.querySelector("tr.is-me"),
+    find: async (name) => {
+      const lb = await loadApi();
+      return lb.find(asked ? asked.board : board(), name, { period: asked && asked.period, layout: asked && asked.layout });
+    },
+    draw: (d, into) => {
+      const me = myHandle();
+      const table = document.createElement("table");
+      table.className = "lb__table lb-grid";
+      const cap = document.createElement("caption");
+      cap.className = "visually-hidden";
+      cap.textContent = "Found codename and the places around it";
+      const head = $("lb-table").querySelector("thead").cloneNode(true);
+      const body = document.createElement("tbody");
+      const rows = d.entries.map((e) => row(e, me, current && current.me ? current.me : null));
+      body.append(...rows);
+      table.append(cap, head, body);
+      const card = document.createElement("div");
+      card.className = "lb__card";
+      card.append(table);
+      into.append(card);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
+}
+
 let finder = null;
 async function boot() {
   finder = mountFinder();
+  mountFind();
   picker = mountPicker(pickerHandlers);
   wire();
   paintControls();

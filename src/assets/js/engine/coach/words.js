@@ -135,6 +135,20 @@ export function lateMistakes({ early, late, runs, speed = null, unit }) {
   };
 }
 
+/* Noticing a mistake takes longer than fixing it (polish S2); `notice` and
+   `fix` are the mean seconds a run, in ms here, and `cost` the mean speed
+   lost a run, in wpm. */
+export function noticeLate({ cost, notice, fix, runs, unit }) {
+  const secs = (ms) => `${(Math.round(ms / 100) / 10).toFixed(1)} s`;
+  return {
+    title: "You notice mistakes late",
+    sub: `They cost you ${rateText(cost, unit)} a run, and you take longer to see one than to fix it.`,
+    facts: [["Noticing, a run", secs(notice)], ["Fixing, a run", secs(fix)], ["Cost, a run", rateText(cost, unit)], ["Runs counted", String(runs)]],
+    go: "Start a 60-second test",
+    stats: "Mistakes in Stats",
+  };
+}
+
 /* Speed that falls over an ordinary test (C4); the figures are the means
    of the first and the last quarter of the runs counted. */
 export function fades({ first, last, runs, unit }) {

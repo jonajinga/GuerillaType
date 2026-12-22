@@ -528,3 +528,28 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .svc .lb__board{margin-top:var(--space-6)}
 .svc .lb__heading{margin-bottom:var(--space-2)}
 .svc>section.glist{margin-top:var(--space-6)}
+/* Verified, once beside a rated board's name (rating plan, P3). */
+.lb__boardhead .ranked-result__verified{flex:none}
+
+/* Find a codename (lb/find-field.js; plans/race-and-replay-polish.md, S3):
+   a label over a field, Find and Your place beside it, one line of words
+   under, and the rows found in a block of their own. Nothing is cut off:
+   the label and the words wrap. */
+.lb-findname{margin:0 0 var(--space-4)}
+.lb-findname[hidden]{display:none}
+.lb-find__form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-2)}
+.lb-find__field{display:flex;flex-direction:column;gap:.25rem;flex:1 1 14rem;min-width:0}
+.lb-find__label{font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+.lb-find__input{width:100%;min-height:44px}
+.lb-find__form .btn{min-height:44px;flex:0 0 auto}
+.lb-find__status{margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1);overflow-wrap:anywhere}
+.lb-find__status:empty{display:none}
+.lb-find__block{margin:var(--space-3) 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.lb-find__block[hidden]{display:none}
+.lb-find__body{align-self:stretch;min-width:0}
+/* The place found: the same mark as yours, without the sticky row. */
+.lb-find__block .lb-grid tr.is-me > *{position:static}
+.lb__table tr.is-found,.lb-find__block tr.is-found,.glist__rows li.is-found .glist__row,.glist__rows li.is-found:not(:has(.glist__row)){background:var(--bg-2)}
+.lb__table tr.is-found > :first-child,.glist__rows li.is-found .glist__row{box-shadow:inset 3px 0 0 var(--fg-0)}
+.lb__table tr.is-found > *{background:var(--bg-2)}
+.lb-find__block [tabindex="-1"]:focus-visible,.lb-findname ~ * [tabindex="-1"]:focus-visible,[tabindex="-1"].is-found:focus-visible,[tabindex="-1"].is-me:focus-visible{outline:2px solid var(--fg-0);outline-offset:-2px}

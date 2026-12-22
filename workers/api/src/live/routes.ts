@@ -15,10 +15,12 @@ import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
+import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
 import { KINDS } from "../../../../src/assets/js/live/messages.js";
 import type { Env } from "../env.js";
+import { mine } from "./mine.js";
 import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
 
 /* Live races: the routes (plans/duels-and-live-races.md, B13), all under
@@ -281,6 +283,11 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
     throw new HttpError(kept.code === "closed" ? 409 : 422, kept.code === "closed" ? "no_race" : "refused",
       kept.code === "closed" ? "There is no race to send that to. It may have ended." : "This run could not be counted. Type it again.");
   }
+  /* A counted run is a rated run (P5): replayed above, and kept by the
+     room. Only an account's, and only on a text a board rates. */
+  if (who.user && !who.guest) {
+    await recordRatedRace(env, who.user, { board: t.board, seed: t.seed, wpm: checked.wpm, acc: checked.acc, chars: checked.correctChars, id: t.raceId });
+  }
   return json({ ok: true, wpm: checked.wpm, acc: checked.acc, ms: checked.ms }, request, env, { headers: NO_STORE });
 }
 
@@ -410,7 +417,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   }
   if (!pick) throw notFound();
   const runs = ((await env.DB.prepare(
-    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL ORDER BY place`,
+    `SELECT user_id, guest_id, handle, place, wpm, acc, ms, log FROM live_race_runs WHERE race_id = ? AND place IS NOT NULL AND removed_at IS NULL ORDER BY place`,
   ).bind(pick.id).all<RunRow>()).results ?? []);
   const viewerId = who && who.user ? who.user : "";
   const racers: Record<string, unknown>[] = [];
@@ -525,6 +532,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "GET") return getRoomOpen(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "PUT") return setRoomOpen(request, env, ctx, parts[2]!);
   if (m === "GET" && parts.length === 2 && parts[1] === "open") return openRaces(request, env, ctx);
+  if (m === "GET" && parts.length === 2 && parts[1] === "mine") return mine(request, env, ctx);
   if (parts.length === 2 && parts[1] === "open-switch" && m === "GET") return getOpenSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "open-switch" && m === "PUT") return setOpenSwitch(request, env, ctx);
   return null;

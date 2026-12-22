@@ -21,7 +21,9 @@ export function duelRecording(source) {
   const end = start < 0 ? -1 : source.indexOf("\n}\n", start);
   const body = start < 0 || end < 0 ? "" : source.slice(start, end + 2);
   if (!body) problems.push("recordRun is not in duels.ts");
-  if (body && !/^async function recordRun\(env: Env, id: string, userId: string, col: "a" \| "b", board: string, c: Checked\)/.test(body)) problems.push("recordRun's signature changed");
+  /* Since the rating's P5, recordRun also takes the duel's seed and text,
+     so a run on a rated text is rated; its numbers still come from `c`. */
+  if (body && !/^async function recordRun\(env: Env, id: string, userId: string, col: "a" \| "b", board: string, c: Checked, rate: \{ seed: number; text: string \| null \}\)/.test(body)) problems.push("recordRun's signature changed");
   if (!/type Checked = ReturnType<typeof checkedRun>;/.test(source)) problems.push("Checked is not the replay's own type");
   if (body && !/const \{ wpm, acc, ms, correctChars, entries \} = c;/.test(body)) problems.push("recordRun does not take its numbers from the replay");
   const refused = body.indexOf('throw new HttpError(409, "typed"');
@@ -31,15 +33,15 @@ export function duelRecording(source) {
   const runAt = source.indexOf("export async function run(");
   const run = runAt < 0 ? "" : source.slice(runAt);
   const replay = run.indexOf("const checked = checkedRun(");
-  const call = run.indexOf('await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);');
+  const call = run.indexOf('await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked, { seed: d.seed, text: duelText(d) });');
   if (replay < 0 || call < 0 || call < replay) problems.push("run() does not record the Worker's replay");
 
   /* A duel made from a run just typed: the kept run is a replay too. */
   if (!/run: checkedRun\(/.test(source)) problems.push("a kept run is not a replay");
   const calls = source.match(/await recordRun\([^;]*\);/g) || [];
   const allowed = [
-    'await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);',
-    'await recordRun(env, id, me, "a", board, kept.run);',
+    'await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked, { seed: d.seed, text: duelText(d) });',
+    'await recordRun(env, id, me, "a", board, kept.run, { seed, text: kept.text });',
   ];
   for (const c of calls) if (!allowed.includes(c)) problems.push(`an unexpected call: ${c}`);
   if (!calls.length) problems.push("nothing calls recordRun");

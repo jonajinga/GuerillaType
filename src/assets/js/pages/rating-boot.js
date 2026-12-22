@@ -14,8 +14,10 @@
    The rules live in engine/rating.js, shared with the account service;
    every number here is the service's own. */
 
-import { ordinal } from "../lb/boards.js";
+import { ordinal, boardName } from "../lb/boards.js";
+import { verifiedMark } from "../lb/verified.js";
 import { codenameBits } from "../social/rank-tag.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const mine = $("rating-mine");
@@ -57,6 +59,40 @@ function paintKinds(kinds) {
   }
 }
 
+/* Your best runs, from GET /rating/me. Each is rated and was replayed by
+   the server, so Verified is drawn once at the head of the list and each
+   row's spoken label ends ", verified". */
+function paintBest(best) {
+  const box = $("rating-best");
+  const ol = $("rating-best-list");
+  if (!box || !ol) return;
+  const rows = (Array.isArray(best) ? best : []).filter((b) => b && typeof b.board === "string");
+  box.hidden = !rows.length;
+  const head = $("rating-best-h");
+  if (head) {
+    head.querySelector(".ranked-result__verified")?.remove();
+    if (rows.length) head.append(" ", verifiedMark());
+  }
+  ol.replaceChildren(...rows.map((b) => {
+    const li = document.createElement("li");
+    const row = document.createElement("div");
+    row.className = "glist__row";
+    const label = document.createElement("span");
+    label.className = "glist__label";
+    label.append(boardName(String(b.board).split("~")[0]));
+    const said = document.createElement("span");
+    said.className = "visually-hidden";
+    said.textContent = ", verified";
+    label.append(said);
+    const value = document.createElement("span");
+    value.className = "glist__value";
+    value.textContent = `${(Math.round(Number(b.points) * 10) / 10).toLocaleString("en-US")} points`;
+    row.append(label, value);
+    li.append(row);
+    return li;
+  }));
+}
+
 const handle = () => {
   const a = account && account.getAccount();
   return a && a.user ? a.user.handle : null;
@@ -84,10 +120,29 @@ async function paintMine(lb) {
   }
   set($("rating-runs"), `${whole(d.runs)} of ${whole(d.full)}`);
   paintKinds(d.kinds);
+  paintBest(d.best);
   set($("rating-shown"), d.public ? "On" : "Off");
   const priv = $("rating-private");
   if (priv) priv.hidden = !!d.public;
   if (mine) mine.hidden = false;
+}
+
+/* A place on the season's list: its rank and codename, and the points. */
+function boardRow(e) {
+  const li = document.createElement("li");
+  li.dataset.handle = e.handle;
+  if (handle() && e.handle === handle()) li.classList.add("is-me");
+  const row = document.createElement("div");
+  row.className = "glist__row";
+  const label = document.createElement("span");
+  label.className = "glist__label";
+  label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
+  const value = document.createElement("span");
+  value.className = "glist__value";
+  value.textContent = whole(e.points);
+  row.append(label, value);
+  li.append(row);
+  return li;
 }
 
 async function paintBoard(lb) {
@@ -102,20 +157,7 @@ async function paintBoard(lb) {
   const seg = $("rating-season");
   if (seg) seg.hidden = !previous;
   set($("rating-board-h"), season ? "Last season" : "This season");
-  list.replaceChildren(...d.entries.map((e) => {
-    const li = document.createElement("li");
-    const row = document.createElement("div");
-    row.className = "glist__row";
-    const label = document.createElement("span");
-    label.className = "glist__label";
-    label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
-    const value = document.createElement("span");
-    value.className = "glist__value";
-    value.textContent = whole(e.points);
-    row.append(label, value);
-    li.append(row);
-    return li;
-  }));
+  list.replaceChildren(...d.entries.map(boardRow));
   if (d.entries.length) {
     status.hidden = true;
   } else {
@@ -152,6 +194,21 @@ async function boot() {
       paintBoard(lb);
     });
   }
+  mountFindField({
+    host: $("rating-find"),
+    watch: list,
+    mine: () => list.querySelector(".is-me"),
+    find: (name) => lb.find("rating", name, { period: season || undefined }),
+    draw: (d, into) => {
+      const ol = document.createElement("ol");
+      ol.className = "glist__rows";
+      ol.setAttribute("aria-label", "Found codename and the places around it");
+      const rows = d.entries.map(boardRow);
+      ol.append(...rows);
+      into.append(ol);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
   paintMine(lb);
   paintBoard(lb);
 }

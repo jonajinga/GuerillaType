@@ -121,7 +121,7 @@ import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
-import { helpOn } from "./lib/help-switch.mjs";
+import { helpOn, QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 /* Whether Ask the guide is in this build (src/_data/site.js, help). */
 const GUIDE_BUILD = helpOn();
 
@@ -929,10 +929,12 @@ const pagesFile = searchData.pages;
   const syn = (from, to) => (searchData.synonyms || []).some((s) => s[0] === from && s[1] === to);
   chk(at("/you/shop/").title === "Shop" && /supply depot/.test(words(at("/you/shop/"))) && /\bdepot\b/.test(words(at("/you/shop/"))) && /\bstore\b/.test(words(at("/you/shop/"))), "O. Shop is found by Supply Depot, depot and store", words(at("/you/shop/")).slice(0, 80));
   chk(at("/you/items/").title === "Your items" && /your cache/.test(words(at("/you/items/"))) && /inventory/.test(words(at("/you/items/"))), "O. Your items is found by cache, your cache and inventory", words(at("/you/items/")).slice(0, 80));
-  chk(at("/you/room/").title === "Your room" && /your quarters/.test(words(at("/you/room/"))), "O. Your room is found by quarters and your quarters", words(at("/you/room/")).slice(0, 80));
+  /* Your room is in the search only while site.quarters.shown is on (put away on December 20, 2026). */
+  if (QUARTERS_SHOWN) chk(at("/you/room/").title === "Your room" && /your quarters/.test(words(at("/you/room/"))), "O. Your room is found by quarters and your quarters", words(at("/you/room/")).slice(0, 80));
+  else chk(!pagesFile.some((x) => x.url === "/you/room/" || /^your room$/i.test(x.title || "")) && !syn("quarters", "room") && !syn("your quarters", "your room"), "O. with Your room put away, the search lists no room and has no word for one");
   const tr = at("/you/trades/");
   chk(!tr.url || (tr.title === "Trades" && /trading post/.test(words(tr)) && /\btrade\b/.test(words(tr))), "O. Trades, where the build has it, is found by Trading Post and trade", words(tr).slice(0, 80));
-  chk(syn("supply depot", "shop") && syn("depot", "shop") && syn("store", "shop") && syn("cache", "items") && syn("your cache", "your items") && syn("inventory", "your items") && syn("quarters", "room") && syn("your quarters", "your room"), "O. the table of other words has the old names of Shop, Your items and Your room");
+  chk(syn("supply depot", "shop") && syn("depot", "shop") && syn("store", "shop") && syn("cache", "items") && syn("your cache", "your items") && syn("inventory", "your items") && (!QUARTERS_SHOWN || (syn("quarters", "room") && syn("your quarters", "your room"))), "O. the table of other words has the old names of Shop and Your items, and of Your room while it is shown");
   chk(pagesFile.every((x) => !/^\/you\/(depot|cache|quarters|trading-post)\//.test(x.url)), "O. no search entry opens an old address");
 }
 const lessonName = (id) => (pagesFile.find((x) => x.url === `/practice/?lesson=${id}` && /^(Lesson|Drill|Challenge)$/.test(x.sub || "")) || pagesFile.find((x) => x.url === `/practice/?lesson=${id}`) || {}).title;

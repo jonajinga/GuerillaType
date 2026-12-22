@@ -18,4 +18,4 @@ The words follow one house rule, in American English:
 
 ### What a numbers and dates run counts for
 
-A run is practice: it is saved, counted toward your stats, XP and streak like a poem or an idiom, and kept as its own mode in your history. It keeps a best of its own for each set of rules: the fastest run typed to its end with no word shown. The results card says when a run sets one.
+A run is practice: it is saved, counted toward your stats, measured speed, and streak like a poem or an idiom, and kept as its own mode in your history. It keeps a best of its own for each set of rules: the fastest run typed to its end with no word shown. The results card says when a run sets one.

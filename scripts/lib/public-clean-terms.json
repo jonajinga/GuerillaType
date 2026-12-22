@@ -120,11 +120,12 @@
       "src/data/**",
       "src/_data/bookDescriptions.json",
       "src/content/**",
-      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "src/assets/js/engine/ranked-quotes.js", "src/assets/js/engine/ranked-passages.js", "src/assets/vendor/**",
+      "src/assets/js/engine/ranked-words/**", "src/assets/js/engine/ranked-year-texts.js", "src/assets/js/engine/ranked-quotes.js", "src/assets/js/engine/ranked-dialogue.js", "src/assets/js/engine/ranked-songs.js", "src/assets/js/engine/ranked-passages.js", "src/assets/vendor/**",
       "src/assets/fonts/licenses/**",
       "**/package-lock.json",
       "scripts/fixtures/*lejournal*",
       "scripts/fixtures/wikipedia/**",
+      "scripts/wordlists/snapshots/**",
       "scripts/lib/covers.json",
       "scripts/lib/dialogue-sample.json",
       "scripts/lib/short-stories.json",
@@ -177,7 +178,7 @@
       "idioms/**",
       "wordlists/**",
       "wikipedia/**",
-      "assets/js/engine/ranked-words/**", "assets/js/engine/ranked-year-texts.js", "assets/js/engine/ranked-quotes.js", "assets/js/engine/ranked-passages.js", "assets/vendor/**",
+      "assets/js/engine/ranked-words/**", "assets/js/engine/ranked-year-texts.js", "assets/js/engine/ranked-quotes.js", "assets/js/engine/ranked-dialogue.js", "assets/js/engine/ranked-songs.js", "assets/js/engine/ranked-passages.js", "assets/vendor/**",
       "assets/fonts/licenses/**"
     ]
   }

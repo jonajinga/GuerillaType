@@ -438,7 +438,11 @@ try {
   chk(sub.best && Math.abs(sub.best.wpm - card.wpm) <= 1, "with the numbers on the card, within a word a minute", `${sub.best && sub.best.wpm} vs ${card.wpm}`);
   await pa.waitForFunction(() => document.getElementById("tt-ranked-verdict").dataset.accepted === "1", null, { timeout: 10000 });
   const verdict = await pa.textContent("#tt-ranked-verdict");
-  chk(verdict === "Posted to the 50-word board: 1st this week.", "the card says where it went", verdict);
+  chk(verdict === "Verified Posted to the 50-word board: 1st this week.", "the card says where it went, after Verified", verdict);
+  /* Verified (rating plan, P3): a rated board's accepted run, the badge
+     beside the word, linking to what the word means. */
+  const vmark = await pa.evaluate(() => { const m = document.querySelector("#tt-ranked-verdict .ranked-result__verified"); return m ? { href: m.getAttribute("href"), icon: !!m.querySelector("svg"), word: m.textContent.trim() } : null; });
+  chk(!!vmark && vmark.href === "/guide/how-ranking-works/#verified" && vmark.icon && vmark.word === "Verified", "the card marks the run Verified, the badge beside the word, linked to the guide", JSON.stringify(vmark));
   await pa.waitForTimeout(1000);
   chk(submitSeen === 1, "and it was sent once", String(submitSeen));
   const best50 = sub.best;
@@ -832,7 +836,7 @@ try {
     chk(qSub.accepted === true && qSub.rank === 1 && qSub.period === "all", "the server accepted it at rank 1, for all time", JSON.stringify(qSub).slice(0, 200));
     await pa.waitForFunction(() => { const v = document.getElementById("tt-quote-verdict"); return v && v.dataset.accepted === "1"; }, null, { timeout: 10000 }).catch(() => {});
     const qv = await pa.evaluate(() => { const v = document.getElementById("tt-quote-verdict") || { dataset: {} }; return { text: v.textContent || "", top: v.dataset.top || "", fx: !!document.querySelector(".tt-fireworks") }; });
-    chk(qv.text === "Posted to the quote's board: 1st of all time.", "the card's line says where it went", qv.text);
+    chk(qv.text === "Verified Posted to the quote's board: 1st of all time.", "the card's line says where it went, after Verified", qv.text);
     chk(qv.top === "1", "first place sets off the fireworks", JSON.stringify(qv));
     await pa.waitForTimeout(1500);
     chk(sent === 1, "the run was sent once", String(sent));

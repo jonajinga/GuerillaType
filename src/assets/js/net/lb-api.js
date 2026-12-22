@@ -47,6 +47,21 @@ export function getBoard(board, { period, friends, layout, near, anonymous } = {
   return apiFetch(`/lb/${enc(board)}${qs ? "?" + qs : ""}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
 }
 
+/* GET /lb/find?board=&period=&handle=&layout=&lang= -> { board, period,
+   handle, found, rank, entries, total }: one codename's place on a board
+   and the two places above and below it, each row as that board's own
+   read draws it (workers/api/src/lb/find.ts). `board` is a board's id
+   ("rating", "time-typed", "skill-fr", "service", "game:<id>",
+   "seq:<id>" or a test or quote board); `period` is its own. Quiet and
+   `anonymous` as getBoard is. */
+export function find(board, handle, { period, layout, lang, anonymous } = {}) {
+  const q = new URLSearchParams({ board, handle });
+  if (period) q.set("period", period);
+  if (layout) q.set("layout", layout);
+  if (lang) q.set("lang", lang);
+  return apiFetch(`/lb/find?${q.toString()}`, { quiet: true, ...(anonymous ? { anonymous: true } : {}) });
+}
+
 /* GET /lb/hub?lang= -> { lang, now, version, boards: [{ board, period,
    total, leader: { rank, handle, wpm } | null, me? }] }: every board of
    a language at once, for the leaderboards hub (release 81). Signed out
@@ -129,6 +144,12 @@ export const removeMyEntries = () => apiFetch("/lb/me", { method: "DELETE" });
 export const reportEntry = ({ board, period, handle, reason }) =>
   apiFetch("/lb/report", { method: "POST", body: JSON.stringify({ board, period, handle, reason }) });
 
+/* POST /lb/report for a run off the boards -> { ok }: kind "race" (id is
+   the race's id or its room's code) or "duel" (id is the duel's id), with
+   the codename of the person whose run it is. */
+export const reportRun = ({ kind, id, handle, reason }) =>
+  apiFetch("/lb/report", { method: "POST", body: JSON.stringify({ kind, id, handle, reason }) });
+
 /* POST /blocks/:handle -> { ok }. Hides their entries for you and ends
    any follow between you, both ways. */
 export const blockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "POST" });
@@ -143,6 +164,13 @@ export const getMyRating = (season) =>
    Only the people who turned on Show my rating are on it. */
 export const getRatingBoard = (season) =>
   apiFetch(`/rating${season ? `?season=${enc(season)}` : ""}`, { quiet: true });
+
+/* GET /rating/of?h=a&h=b (at most 12 codenames) -> { season, ratings: { [handle]: points } }.
+   Only the people who are shown: a person with Show my rating off, or
+   with no rated run this season, is not in `ratings`. Read by
+   social/ratings-of.js for the line under a codename in races and duels. */
+export const getRatingsOf = (handles) =>
+  apiFetch(`/rating/of?${(handles || []).map((h) => `h=${enc(h)}`).join("&")}`, { quiet: true });
 
 /* PUT /rating/public { on } -> { public }. The switch on Your public page. */
 export const setRatingPublic = (on) =>
@@ -190,7 +218,7 @@ export const setLeagues = (on) =>
    why? }: time typed in replayed runs, in the window running now.
    GET /lb/skill?lang=&layout= -> { board, lang, layout, entries: [{ rank,
    handle, xp, wpm, level, layout, public, pic }], total, now, version,
-   me?, mine? }: skill XP from replayed ranked runs. Each is public and
+   me?, mine? }: measured speed from replayed ranked runs, highest first (xp is the sum stored with it, not shown). Each is public and
    asked for without credentials signed out, as a board is. An account
    service from before release 88 answers 404 (no_board). */
 export const getTimeTyped = (period, { anonymous } = {}) =>

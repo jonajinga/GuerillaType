@@ -51,6 +51,7 @@ import * as S from "../src/assets/js/engine/service.js";
 import * as BK from "../src/assets/js/engine/books.js";
 import { withRunPoints } from "../src/assets/js/service-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -136,7 +137,15 @@ const rope = pb.entries.find((e) => e.key === "buy:frame-rope");
 chk(olive && olive.coins === -40 && olive.what === "Bought the Olive drab bandana" && olive.href === "/you/shop/#item-band-olive", "a purchase lists at its stored price and opens its item in the Shop", JSON.stringify(olive));
 chk(rope && rope.coins === -D.priceOf(D.itemById("frame-rope")), "a purchase with no stored price lists at the catalog's", JSON.stringify(rope));
 const step = pb.entries.find((e) => e.key === "buy:q:step-2");
+/* site.quarters.shown (put away on December 20, 2026): in node there is no page, so the room counts as shown; a stand-in page with no gt-quarters meta says it is away. */
 chk(step && step.coins === -250 && step.kind === "quarters" && step.what === "Built step 2 of your room" && step.href === "/you/room/", "a quarters step lists at its price and opens Your room", JSON.stringify(step));
+{
+  const had = globalThis.document;
+  globalThis.document = { querySelector: () => null };
+  let away;
+  try { away = BK.payBook(P, NOW).entries.find((e) => e.key === "buy:q:step-2"); } finally { if (had === undefined) delete globalThis.document; else globalThis.document = had; }
+  chk(away && away.coins === -250 && away.kind === "quarters" && away.what === "Built step 2 of your room" && away.href === "", "with the room put away, a past room purchase stays as a line at its price and links nowhere", JSON.stringify(away));
+}
 const t1 = pb.entries.find((e) => e.key === "trade:tr0001"), t2 = pb.entries.find((e) => e.key === "trade:tr0002");
 chk(t1 && t1.what === "Trade with QuietHeron042" && t1.sub === "Gave the Autumn leaves frame" && t1.href === "/you/trades/", "a trade names the other trader and what changed hands", JSON.stringify(t1));
 chk(t2 && t2.what === "Trade" && !pb.entries.some((e) => e.key === "trade:tr0003"), "an older trade reads Trade, and a trade that moved no coins is not listed");
@@ -302,7 +311,7 @@ if (B && built) {
       /* E. The Pay book */
       {
         const { ctx, p, errors } = await open("/you/pay/", { width, theme });
-        const got = await p.evaluate(async () => {
+        const got = await p.evaluate(async (QS) => {
           const d = await import("/assets/js/engine/depot.js");
           const m = await import("/assets/js/profiles.js");
           const l = d.ledgerOf(m.getActive(), new Date());
@@ -318,17 +327,20 @@ if (B && built) {
             hrefs: rows.map((r) => r.getAttribute("href") || ""),
             sr: sr ? sr.textContent : "",
             figHidden: rows.every((r) => r.querySelector(".book-row__fig").getAttribute("aria-hidden") === "true"),
-            structure: groups.length > 0 && groups.every((g) => g.querySelector(":scope > h2.glist__title") && g.querySelector(":scope > ul > li > a.book-row") && g.getAttribute("aria-labelledby") === g.querySelector("h2").id),
+            structure: groups.length > 0 && groups.every((g) => g.querySelector(":scope > h2.glist__title") && g.querySelector(QS ? ":scope > ul > li > a.book-row" : ":scope > ul > li > .book-row") && g.getAttribute("aria-labelledby") === g.querySelector("h2").id),
             heads: groups.map((g) => g.querySelector("h2").textContent),
             full: !document.querySelector("[data-book-full]").hidden && document.getElementById("pay-empty").hidden,
             h1: document.querySelector("h1").textContent.trim(),
           };
-        });
+        }, QUARTERS_SHOWN);
         const n = (v) => Math.abs(v).toLocaleString("en-US");
         chk(got.figs.balance === n(got.l.balance) && got.figs.earned === n(got.l.earned) && got.figs.spent === n(got.l.spent) && got.figs.traded === (got.l.traded ? `+${n(got.l.traded)}` : "0"), `Pay book (${at}): the four figures are ledgerOf's`, JSON.stringify(got.figs) + " " + JSON.stringify(got.l));
         chk(got.topBal === got.figs.balance, `Pay book (${at}): the newest row's balance after is the Balance figure`, `${got.topBal} vs ${got.figs.balance}`);
         chk(got.full && got.h1 === "Pay book" && got.n >= 8, `Pay book (${at}): the book shows, with its entries`, `${got.n} rows`);
-        chk(got.hrefs.every((h) => /^\/(you\/(missions|service|room|trades)\/|you\/shop\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements|#contribution))$/.test(h)), `Pay book (${at}): every row is a link to its source`, got.hrefs.filter((h) => !/^\/(you\/(missions|service|room|trades)\/|you\/shop\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements|#contribution))$/.test(h)).join(" "));
+        const LINKS = QUARTERS_SHOWN ? /^\/(you\/(missions|service|room|trades)\/|you\/shop\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements|#contribution))$/ : /^\/(you\/(missions|service|trades)\/|you\/shop\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements|#contribution))$/;
+        /* With the room put away, a past room purchase is a line with no link (one row in this profile). */
+        const plain = got.hrefs.filter((h) => !h).length;
+        chk(got.hrefs.filter((h) => h).every((h) => LINKS.test(h)) && (QUARTERS_SHOWN ? plain === 0 : plain === 1), `Pay book (${at}): every row is a link to its source${QUARTERS_SHOWN ? "" : ", except the past room purchase, a line that links nowhere, and no link leads to Your room"}`, got.hrefs.filter((h) => !LINKS.test(h)).join(" "));
         chk(got.structure && got.figHidden && /^, [\d,]+ coins? (earned|spent), balance [\d,]+ after$/.test(got.sr) && got.heads[0] === "Today" && got.heads[got.heads.length - 1] === "Earlier", `Pay book (${at}): for a screen reader, a heading for each day, a list of links, the figures in words`, `${got.sr} | ${got.heads.join(", ")}`);
         chk((await wide(p)) <= 0, `Pay book (${at}): no sideways scroll`);
         if (theme === "dark" && width === 390) await shot(p, "pay-390-dark");
@@ -341,6 +353,10 @@ if (B && built) {
           const inn = await p.evaluate(() => [...document.querySelectorAll("[data-book-list] .book-row__n")].map((e) => e.textContent));
           chk(inn.length > 0 && inn.every((t) => t.startsWith("+")), `Pay book (${at}): Earned shows only coins earned`);
           await p.click('.seg__opt[data-way="all"]');
+          const kindOpts = await p.evaluate(() => [...document.querySelectorAll("[data-book-kind] option")].map((o) => o.value));
+          chk(kindOpts.includes("quarters") === QUARTERS_SHOWN, `Pay book (${at}): the Room kind is in the filter only while the room is shown`, kindOpts.join(","));
+          const spentHelp = await p.evaluate(() => (document.getElementById("pay-about") || document.body).textContent);
+          chk(QUARTERS_SHOWN ? /Coins paid for gear in the Shop and for your room\./.test(spentHelp) : /Coins paid for things in the Shop\./.test(spentHelp) && !/for your room/.test(spentHelp), `Pay book (${at}): the Spent help line is true in this build`);
           await p.selectOption("[data-book-kind]", "depot");
           const dep = await p.evaluate(() => [...document.querySelectorAll("[data-book-list] .book-row")].map((r) => r.getAttribute("href")));
           chk(dep.length === 2 && dep.every((h) => h.startsWith("/you/shop/#item-")), `Pay book (${at}): a kind shows only its entries`, dep.join(" "));

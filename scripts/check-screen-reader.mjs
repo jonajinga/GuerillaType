@@ -33,10 +33,10 @@
         level it shows, the dialog is named, each group of choices is a
         named group, and every switch, choice and number reads its own
         name.
-     O. Level and XP (engine/skill.js): the stats section is a named
+     O. Level and measured speed (engine/skill.js): the stats section is a named
         heading that takes focus from the contents, its bars are hidden
         from a screen reader and the sentences beside them say the same,
-        and the results card's XP line reads as one sentence after
+        and the results card's measured speed line reads as one sentence after
         another, its bar hidden.
      P. The results card's editor (Settings > After a run > Results
         card, 8 November 2026): every part's switch and arrows are
@@ -65,6 +65,7 @@ import { pageSource } from "./lib/page-source.mjs";
 import { copyInPlace } from "./lib/settings-copy-source.mjs";
 import { settingsPagesHtml } from "./lib/settings-pages.mjs";
 import { engineReady } from "./lib/settled.mjs";
+import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
@@ -376,7 +377,7 @@ if (!B) {
     await page.keyboard.press("Escape");
   }
 
-  console.log("\nO. Level and XP, as a screen reader meets them");
+  console.log("\nO. Level and measured speed, as a screen reader meets them");
   {
     const t = Math.floor(Date.now() / 60000);
     const skill = { tracks: { "qwerty|keyboard": { pace: [1000, 10, 0, 300000, 1000, t], keys: {}, bg: {}, runs: [5, 80, t], at: t, lang: "en", cur: { x: 7400, w: 61.2, l: 13, p: [6120, 600, 280, 400], at: t } } }, days: {}, peak: 13 };
@@ -387,7 +388,7 @@ if (!B) {
     }, skill);
     await page.reload({ waitUntil: "load" });
     await page.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
-    const h = page.getByRole("heading", { name: "Level and XP", level: 3 });   // a part of the Progress report since 13 November 2026 (plans/quiet.md, T7)
+    const h = page.getByRole("heading", { name: "Level and measured speed", level: 3 });   // a part of the Progress report since 13 November 2026 (plans/quiet.md, T7)
     chk(await h.count() === 1 && await h.getAttribute("tabindex") === "-1", "the section has a named heading that can take focus from the contents");
     const sec = await page.evaluate(() => {
       const root = document.getElementById("level");
@@ -395,11 +396,11 @@ if (!B) {
       return { bars: bars.length, hidden: bars.every((b) => b.getAttribute("aria-hidden") === "true"), text: root.innerText.replace(/\s+/g, " ") };
     });
     chk(sec.bars === 1 && sec.hidden, "the level's bar is hidden from a screen reader", JSON.stringify(sec.bars));
-    chk(/Level 13 61\.20 wpm measured speed on everyday English, mistakes included, on QWERTY \(US\)\. Level 13 is 60 up to 65 wpm; 3\.80 wpm to level 14\. 7,400 XP:/.test(sec.text), "and read in order, the sentences say what the bar shows", sec.text.slice(0, 200));
+    chk(/Level 13 61\.20 wpm measured speed on everyday English, mistakes included, on QWERTY \(US\)\. Level 13 is 60 up to 65 wpm; 3\.80 wpm to level 14\. Last measured/.test(sec.text), "and read in order, the sentences say what the bar shows", sec.text.slice(0, 200));
     const { xpResultHtml } = await import(pathToFileURL(resolve(ROOT, "src/assets/js/stats/xp-view.js")).href);
-    const html = xpResultHtml({ track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: -60, level: 13, levelBefore: 13, wpm: 61.2, reason: "This run was 9% slower than your usual pace.", parts: [6120, 600, 280, 400] });
-    chk(/<span class="xp-meter" aria-hidden="true">/.test(html) && /XP 7,400, down 60\.<\/span> <span class="results__xp-why">This run was 9% slower than your usual pace\.<\/span> <span class="results__xp-level">Level 13 on QWERTY \(US\): 60 up to 65 wpm\.<\/span>/.test(html),
-      "the results card's XP line is sentences, each ending in a full stop, and its bar is hidden", html.slice(0, 160));
+    const html = xpResultHtml({ track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: -60, level: 13, levelBefore: 13, wpm: 61.2, wpmBefore: 61.8, reason: "This run was 9% slower than your usual pace.", parts: [6120, 600, 280, 400] });
+    chk(/<span class="xp-meter" aria-hidden="true">/.test(html) && /Measured speed 61\.20 wpm, down 0\.60 wpm\.<\/span> <span class="results__xp-why">This run was 9% slower than your usual pace\.<\/span> <span class="results__xp-level">Level 13 on QWERTY \(US\): 60 up to 65 wpm\.<\/span>/.test(html),
+      "the results card's measured speed line is sentences, each ending in a full stop, and its bar is hidden", html.slice(0, 160));
   }
 
   console.log("\nP. the results card's editor");
@@ -454,7 +455,10 @@ if (!B) {
   }
 
   console.log("\nQ. Your room, the flat picture");
-  {
+  /* Your room is put away while site.quarters.shown is false (December 20, 2026): its page is the small away page then, and the
+     room's own tests are skipped (check-quarters reads the away page). */
+  if (!QUARTERS_SHOWN) console.log("  (skipped: Your room is put away in this build)");
+  if (QUARTERS_SHOWN) {
     /* a person with the Bungalow, a stove, a lantern, a mug, a shelf and a dog: the room has its ten places with spots, and the
        outside its way in, three places and the next step's scaffolding */
     await page.goto(B + "/privacy/", { waitUntil: "load" });

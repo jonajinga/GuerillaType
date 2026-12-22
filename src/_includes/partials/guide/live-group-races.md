@@ -29,6 +29,7 @@ Beside each other racer's row, **Race** asks that person to race you now, on a n
 - A group race has two to eight seats.
 - It is for a words test of 10, 25, 50 or 100 words.
 - It adds nothing to your [duel record](/guide/duels/).
+- On 50 words, a signed-in racer's run that counts is rated, as a duel's is, and its row says **Verified**. A race of 10, 25 or 100 words is not rated.
 
 ### What a group race keeps
 

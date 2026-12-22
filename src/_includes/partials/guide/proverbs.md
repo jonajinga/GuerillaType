@@ -20,6 +20,6 @@ Preston gives no meanings, and the card says nothing about the proverb itself. T
 
 ### What a proverb run counts for
 
-The rules are your own, so a run is assisted only when an assist of yours is on. See [Assists](/guide/assists/). A proverb run is practice: it is saved, it counts toward your stats, XP and streak, and it is kept as its own mode in your history.
+The rules are your own, so a run is assisted only when an assist of yours is on. See [Assists](/guide/assists/). A proverb run is practice: it is saved, it counts toward your stats, measured speed, and streak, and it is kept as its own mode in your history.
 
 Proverbs keeps a best of its own for each set of rules: your fastest run typed to its end. A run with words shown sets none. It is kept apart from your test bests; [Personal bests](/guide/personal-bests/) tells how those are set.

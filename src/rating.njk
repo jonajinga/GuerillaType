@@ -44,6 +44,13 @@ pageSlug: rating
           </a>
         </li>
       </ul>
+      {#- Your best runs (P3): every one is rated and was replayed by the
+          server, so Verified is said once, here, and each row's spoken
+          label adds ", verified". -#}
+      <div id="rating-best" hidden>
+        <h2 class="glist__title" id="rating-best-h">Your best runs</h2>
+        <ol class="glist__rows" id="rating-best-list" aria-labelledby="rating-best-h"></ol>
+      </div>
       <p class="glist__footnote" id="rating-private">Only you see your rating while Show my rating is off.</p>
     </div>
 
@@ -55,6 +62,7 @@ pageSlug: rating
         <button type="button" class="seg__opt" data-season="last" aria-pressed="false">Last season</button>
       </div>
       <h2 class="glist__title" id="rating-board-h">This season</h2>
+      <div class="lb-findname" id="rating-find"></div>
       <ol class="glist__rows" id="rating-entries" aria-labelledby="rating-board-h"></ol>
       <p class="glist__footnote" id="rating-status" role="status">Loading the season.</p>
       <p class="glist__footnote">Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.</p>

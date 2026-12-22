@@ -86,6 +86,9 @@ function makeRuns(o, rnd, tag) {
        number of newest runs is the figure itself. */
     const q4 = over.q4 !== undefined ? over.q4 : o.q4;
     if (q4) run.q4 = q4.map((x) => Math.round(x + sign * mag));
+    /* What the fixed mistakes cost (polish S2): ms to notice, ms to fix, wpm. */
+    const mc = over.mc !== undefined ? over.mc : o.mc;
+    if (mc) run.mc = mc;
     if (o.touch) run.tch = 1;
     if (mode === "lesson" || mode === "quote") run.end = 1;
     if (over.sp) { run.sp = over.sp; run.duration = dur; }
@@ -140,7 +143,7 @@ function skillFor(o, layout) {
 
 /* ── One history ───────────────────────────────────────────────────── */
 
-const ALL = ["mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "fades", "hesitation", "unsteady", "plateau", "rising", "slipping", "short-runs", "few-days", "mode-gap", "fatigue", "review-due", "next-lesson", "welcome-back", "new-layout"];
+const ALL = ["mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "notice-late", "fades", "hesitation", "unsteady", "plateau", "rising", "slipping", "short-runs", "few-days", "mode-gap", "fatigue", "review-due", "next-lesson", "welcome-back", "new-layout"];
 export const everythingBut = (...ids) => ALL.filter((x) => !ids.includes(x));
 
 function build(name, spec, expect) {
@@ -215,6 +218,13 @@ export function makeHistories() {
     { kinds: ["improver", "bursts"], has: ["short-runs"], lacks: everythingBut("short-runs"), first: "short-runs" });
 
   add("late-mistakes", { ...CLEAN, late: 2.2 }, { kinds: ["improver"], has: ["late-mistakes"], lacks: everythingBut("late-mistakes"), first: "late-mistakes" });
+  /* Polish S2: noticing a mistake takes longer than fixing it. Twenty runs
+     that kept the cost fire it; nineteen do not; a history where fixing
+     takes longer does not. */
+  const NOTICE = [900, 400, 2.6];
+  add("notice-late", { ...CLEAN, mc: NOTICE }, { kinds: ["improver"], has: ["notice-late"], lacks: everythingBut("notice-late"), first: "notice-late" });
+  add("notice-few", { ...CLEAN, at: (i) => (i < 19 ? { mc: NOTICE } : null) }, { kinds: ["improver"], lacks: ALL, first: null });
+  add("notice-fixing", { ...CLEAN, mc: [300, 700, 2.6] }, { kinds: ["improver"], lacks: ALL, first: null });
   /* C4: the speed of each quarter. A speed that falls, a steady one, too
      few runs that know it, exactly eight, and a fall with late mistakes,
      which one finding speaks of. */
@@ -288,6 +298,9 @@ export const PLANS = {
   "quarters-steady": ["test-60", "quote"],
   "quarters-few": ["test-60", "quote"],
   "quarters-eight": ["test-60", "stamina"],
+  "notice-late": ["test-60", "quote"],
+  "notice-few": ["test-60", "quote"],
+  "notice-fixing": ["test-60", "quote"],
   "late-near": ["test-60", "quote"],
   "mix-ups": ["mix-ups", "test-60", "quote"],
   "mix-ups-near": ["test-60", "quote"],

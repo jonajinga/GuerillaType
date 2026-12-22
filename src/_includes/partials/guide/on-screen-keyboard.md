@@ -44,7 +44,7 @@ Nothing on the keyboard flashes more than three times a second, and a light that
 
 ### Your own keyboard's colors
 
-[**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard on your desk, if you have one, gives them its keycap and case colors, in the layout you type on. The key map takes the caps and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
+[**Use the plain keyboard**](/settings/keyboard/#pref-plainKeyboard) keeps the on-screen keyboard and the key map in Stats plain. Without it, the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, if you have one, gives them its keycap and case colors, in the layout you type on. The key map takes the caps and the case only, so its colors still mean what they did. See [Keyboards you own](/guide/keyboards-you-own/).
 
 **Build your keyboard** opens [the workbench](/guide/the-workbench/), one page for how the keyboard looks and feels: its form, its legends, how a key goes down, and its light. Your builds there also decide the keyboard's look under your text.
 

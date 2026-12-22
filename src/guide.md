@@ -196,12 +196,18 @@ crumbs:
 {% endif %}
 {% include "partials/guide/your-picture.md" %}
 {% include "partials/guide/characters-and-faces.md" %}
-{% include "partials/guide/your-quarters.md" %}
-{% include "partials/guide/building-the-next-step.md" %}
-{% include "partials/guide/arranging-a-room.md" %}
-{% include "partials/guide/kinds-and-styles.md" %}
-{% include "partials/guide/pets.md" %}
-{% include "partials/guide/quarters-art.md" %}
+{% if site.quarters.on %}{% include "partials/guide/your-quarters.md" %}
+{% endif %}
+{% if site.quarters.on %}{% include "partials/guide/building-the-next-step.md" %}
+{% endif %}
+{% if site.quarters.on %}{% include "partials/guide/arranging-a-room.md" %}
+{% endif %}
+{% if site.quarters.on %}{% include "partials/guide/kinds-and-styles.md" %}
+{% endif %}
+{% if site.quarters.on %}{% include "partials/guide/pets.md" %}
+{% endif %}
+{% if site.quarters.on %}{% include "partials/guide/quarters-art.md" %}
+{% endif %}
 {% include "partials/guide/keyboards-you-own.md" %}
 {% include "partials/guide/the-workbench.md" %}
 {% include "partials/guide/keyboard-lights.md" %}
@@ -359,13 +365,13 @@ crumbs:
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/invite-links.md" %}
 {% endif %}
+{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/what-friends-did.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/study-partners-and-rivals.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/books-together.md" %}
 {% endif %}
-{% guideRest %}
 {% if site.accounts.enabled %}{% include "partials/guide/camps.md" %}
 {% endif %}
 {% if site.accounts.enabled %}{% include "partials/guide/camp-races-brackets-and-relays.md" %}
@@ -389,10 +395,10 @@ crumbs:
 {% include "partials/guide/fullscreen.md" %}
 {% include "partials/guide/reduced-motion.md" %}
 {% include "partials/guide/high-contrast.md" %}
+{% guideRest %}
 {% include "partials/guide/search.md" %}
 {% include "partials/guide/the-command-line.md" %}
 {% include "partials/guide/keyboard-shortcuts.md" %}
-{% guideRest %}
 {% include "partials/guide/reader-keys.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
 {% include "partials/guide/the-feedback-board.md" %}
@@ -412,3 +418,4 @@ crumbs:
 {% include "partials/guide/the-site-will-not-load.md" %}
 {% include "partials/guide/no-room-left-in-this-browser.md" %}
 {% include "partials/guide/your-saved-profiles-could-not-be-read.md" %}
+{% guideRest %}

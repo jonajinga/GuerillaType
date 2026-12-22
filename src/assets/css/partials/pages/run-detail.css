@@ -15,6 +15,9 @@
 .run-detail__stat strong{font-family:var(--font-mono);font-weight:600;color:var(--fg-0)}
 .run-detail__stat--incorrect strong{color:var(--bad)}
 .run-detail__stat--extra strong,.run-detail__stat--missed strong{color:var(--warn)}
+/* The longest stretch without a mistake (S1), under the counts. */
+.run-detail__clean{margin:calc(-1 * var(--space-2)) 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.run-detail__clean strong{font-family:var(--font-mono);font-weight:600;color:var(--fg-0)}
 .run-detail__figure{margin:0 0 var(--space-3)}
 /* pan-y: a sideways drag on the chart reads the seconds under the
    finger, and an up-or-down one still scrolls the page. Left at auto,

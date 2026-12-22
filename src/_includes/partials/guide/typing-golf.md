@@ -47,4 +47,4 @@ Type on your keyboard. <kbd>Backspace</kbd> takes back one character for one str
 
 ### What Typing Golf saves and counts
 
-Each course keeps your highest score on it as its personal best. The texts are in English, whatever your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or XP, and it counts toward missions that ask for rounds of Typing Golf.
+Each course keeps your highest score on it as its personal best. The texts are in English, whatever your word list. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed, and it counts toward missions that ask for rounds of Typing Golf.

@@ -96,7 +96,8 @@ export function mountRunDetail(host, input) {
       <span class="run-detail__stat run-detail__stat--extra"><strong data-chars="extra">${run.chars.extra}</strong> extra</span>
       <span class="run-detail__stat run-detail__stat--missed"><strong data-chars="missed">${run.chars.missed}</strong> missed</span>
       ${fixedKeys > 0 ? `<span class="run-detail__stat run-detail__stat--fixed"><strong data-chars="fixed">${fixedKeys}</strong> fixed</span>` : ""}
-    </p>`;
+    </p>${slots || !(run.cleanStretch > 0) ? "" : `
+    <p class="run-detail__clean" data-run-clean>Longest stretch without a mistake: <strong>${run.cleanStretch}</strong> ${run.cleanStretch === 1 ? "character" : "characters"}.</p>`}`;
   const chartHtml = `
     <figure class="run-detail__figure" data-run-chart>
       <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed per second">

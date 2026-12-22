@@ -37,8 +37,8 @@
      I. The page's words: accuracy not "acc", run not "session", samples
         not "hits", Clear not Reset, "under a minute", the modes by name,
         and trend tooltips with no "--" or "@" (the audit's section 2).
-     J. Level and XP (engine/skill.js): the level, speed, XP and its
-        parts are the stored reading, said in words; mastery at the next
+     J. Level and measured speed (engine/skill.js): the level and the
+        speed are the stored reading, said in words; mastery at the next
         level's floor and the change in the last month are the numbers
         skill.js works out from the same table in Node; the other tracks
         are listed; the menu shows the track used most lately; and a
@@ -651,8 +651,8 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
   await blockD3(false);
 }
 
-/* ── J. Level and XP ──────────────────────────────────────────────── */
-console.log("\n## J. Level and XP: the stored reading, and mastery worked out from the same table");
+/* ── J. Level and measured speed ──────────────────────────────────────────────── */
+console.log("\n## J. Level and measured speed: the stored reading, and mastery worked out from the same table");
 {
   const K = await import("../src/assets/js/engine/skill.js");
   const S = await import("./xp-model/sim.mjs");
@@ -708,19 +708,19 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
   chk(K.daysSince(Math.floor(nowMs / 60000) - 60 * 24 * 2, PIN) === 2, "two days ago is two days ago, by the calendar");
   chk(v.level === String(t.cur.l), "the level is the stored one", `${v.level} vs ${t.cur.l}`);
   chk(v.line === `${t.cur.w.toFixed(2)} wpm measured speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} up to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 100) / 100).toFixed(2)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
-  chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
-  chk(t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, "the parts shown add up to the XP shown");
+  chk(v.sub === measured(t.cur.at), "when it was measured, and no sum of XP beside it", v.sub);
+  chk(!/\bXP\b/.test([v.line, v.sub, ...v.items].join(" ")), "the word XP is not on the section");
   chk(v.heads.includes(`At ${target} wpm, the floor of level ${t.cur.l + 1}:`), "mastery is said at the next level's floor", v.heads.join(" | "));
   chk(v.items.includes(`In English 1k, ${Math.round(lm.share * 100)}% of the words are mastered (${fmt(lm.mastered)} of ${fmt(lm.of)}).`), "word list mastery at the next level's floor, as skill.js counts it", v.items.join(" | "));
   const k = km.kinds;
   const named = k.letters.keys.length ? ` (${k.letters.keys.length === 1 ? k.letters.keys[0] : k.letters.keys.slice(0, -1).join(", ") + " and " + k.letters.keys.at(-1)})` : "";
   chk(v.items.some((x) => x.startsWith(`Solid keys: ${k.letters.solid} of ${k.letters.of} letters${named}, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind and by name, as skill.js counts them", v.items.join(" | "));
-  chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.40 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
+  chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.40 wpm measured speed. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
   chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
   v.menu = await menuLine();
   chk(v.menu.level === t.cur.l, "the head of You shows the level of the track used most lately", JSON.stringify(v.menu));
   const guideText = (await (await fetch(B + GUIDE_ALL)).text()).replace(/<[^>]+>/g, " ").replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, " ");
-  chk(/^About levels and XP$/.test(v.how) && /Every word list/.test(guideText) && /Spaces between words count/.test(guideText) && /start lower again when you reach it/.test(guideText) && /Time away changes nothing/.test(guideText), "the page says little and links to the guide, which says how it works: every list counts, spaces count, and why the counts start lower after a new level");
+  chk(/^About levels and measured speed$/.test(v.how) && /Every word list/.test(guideText) && /Spaces between words count/.test(guideText) && /start lower again when you reach it/.test(guideText) && /Time away changes nothing/.test(guideText), "the page says little and links to the guide, which says how it works: every list counts, spaces count, and why the counts start lower after a new level");
   chk(v.contents === "progress", "the section is inside Progress (plans/quiet.md, T7)", v.contents);
   chk(![v.line, v.sub, v.how, ...v.items].join(" ").match(/[\u2013\u2014]|\bsessions?\b/), "no dashes, and run not session");
 

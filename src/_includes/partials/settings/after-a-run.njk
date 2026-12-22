@@ -25,6 +25,10 @@
   {#- The results card's layout opens one level down (plans/quiet.md,
       phase 4), from this row. -#}
   {{ row.group("after-a-run-card") }}
+    {#- Move to the results (plans/race-and-replay-polish.md, S1): on, the
+        page scrolls to the card when a run ends, as it always has; off,
+        it stays where it is (practice-boot.js, placeCard). -#}
+    {{ row.toggle("pref-resultsJump", { checked: true }) }}
     {{ row.opens("results-card-open", { label: settingsCopy.title("results-card"), sub: "results-card-page", value: "results-card-value" }) }}
   {{ row.endgroup("after-a-run-card") }}
 
@@ -66,6 +70,9 @@
     {{ row.toggle("pref-bestFireworks") }}
     {# Coaching on the results card (release 408, plans/coach.md): on. #}
     {{ row.toggle("pref-coachCard") }}
+    {# Replay speed colors (plans/race-and-replay-polish.md, S2): the
+       replay tints each letter by its speed, or each whole word. #}
+    {{ row.select("pref-replayColors", { selected: "letters" }) }}
   {{ row.endgroup("results-numbers") }}
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9

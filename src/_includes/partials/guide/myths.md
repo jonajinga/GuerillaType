@@ -22,4 +22,4 @@ Most myths have a picture from the public domain. It shows when you read one, an
 
 Myths is a long text, as a poem is. Its test bar has no Mode button, but it has a way back to the list, Options, Pin, **Restart paragraph**, **Skip sentence**, **Skip paragraph**, **Read** and Restart. Read works on the practice page as it does for a poem.
 
-A myth run is practice: saved, counted toward your stats, XP and streak, and kept as its own mode in your history. Myths keeps a best of its own for each set of rules: your fastest run typed to its end. [Personal bests](/guide/personal-bests/) tells how test bests are kept, apart from it.
+A myth run is practice: saved, counted toward your stats, measured speed, and streak, and kept as its own mode in your history. Myths keeps a best of its own for each set of rules: your fastest run typed to its end. [Personal bests](/guide/personal-bests/) tells how test bests are kept, apart from it.

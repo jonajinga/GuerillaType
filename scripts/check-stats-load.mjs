@@ -211,7 +211,7 @@ for (const [label, path] of [
   ["Stats' own module", "/assets/js/pages/stats-boot.js"],
   ["a chart's module", "/assets/js/stats/viz-trend-d3.js"],
   ["the history table's module", "/assets/js/stats/history.js"],
-  ["the Level and XP part", "/assets/js/stats/skill-view.js"],
+  ["the Level and measured speed part", "/assets/js/stats/skill-view.js"],
   ["D3", "/assets/vendor/d3-7.9.0/d3.js"],
 ]) {
   for (const how of ["dialog", "page"]) {

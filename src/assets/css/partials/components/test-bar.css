@@ -745,3 +745,14 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 
 /* No scroll chaining from a More menu to the page. */
 .more-menu{overscroll-behavior:contain}
+
+/* Find a list (plans/word-lists.md, phase 2; pages/wordlist-find.js):
+   the shared dialog holding a search field, one line under it, and the
+   lists found as rows of the shared grouped list. A name wraps, never
+   cut; its size stays beside it. */
+.wordlist-find .dialog__body { display: grid; gap: var(--space-3, 12px); }
+.wordlist-find__search { width: 100%; }
+.wordlist-find__note { margin: 0; color: var(--text-muted); font-size: var(--fs-300, 0.9375rem); }
+.wordlist-find__row { width: 100%; text-align: start; }
+.wordlist-find__row .glist__label { white-space: normal; overflow-wrap: anywhere; }
+.wordlist-find__row .glist__value { flex: none; }

@@ -128,6 +128,13 @@
           <h3 class="desk-pane-title" id="desk-review-title">Runs to review</h3>
           <ul class="desk-rows" id="desk-review-list" aria-labelledby="desk-review-title"></ul>
         </section>
+        {#- Board runs people reported: Watch, Clear or Remove. Shown only
+            while one waits (desk/reports.js). -#}
+        <section class="desk-review" id="desk-reports" aria-labelledby="desk-reports-title" hidden>
+          <h3 class="desk-pane-title" id="desk-reports-title">Reported runs</h3>
+          <p class="desk-line">Clear keeps the run. Remove takes it off its board, and out of its typist's rating at the next Monday count.</p>
+          <ul class="desk-rows" id="desk-reports-list" aria-labelledby="desk-reports-title"></ul>
+        </section>
       </section>
 
       {#- The messages: a switch for the status, then Kind. -#}

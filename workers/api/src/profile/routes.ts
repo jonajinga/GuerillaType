@@ -64,6 +64,8 @@ export interface Skill {
   /* The alphabet, when it is not the Latin one (src/assets/js/engine/
      skill-summary.js, SCRIPTS). Absent for a Latin level. */
   script?: "cyrl" | "grek";
+  /* The measured speed the person's browser publishes (engine/skill.js, curOf's `w`), in wpm. */
+  wpm?: number;
 }
 
 export interface Summary {
@@ -150,6 +152,11 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
       && (k.input === "keyboard" || k.input === "touch") && (k.script === undefined || k.script === "cyrl" || k.script === "grek")) {
       out.skill = { level, xp, layout: k.layout, input: k.input };
       if (k.script === "cyrl" || k.script === "grek") out.skill.script = k.script;
+      /* A speed past 400 wpm is not one a hand can type, so it is
+         refused rather than clamped. */
+      if (typeof k.wpm === "number" && Number.isFinite(k.wpm) && k.wpm > 0 && k.wpm <= 400) {
+        out.skill.wpm = Math.round(k.wpm * 10) / 10;
+      }
     }
   }
 
@@ -384,11 +391,29 @@ export async function verifiedFor(env: Env, userId: string, handle: string) {
         WHERE user_id = ? AND board = 'daily' ORDER BY wpm DESC, at LIMIT 1`,
     ).bind(userId),
   ]);
+  /* A best run's difficulty and length (plans/race-and-replay-polish.md,
+     S6) come from the rating's kept run that is that same run: the same
+     board, the same speed, posted within a minute of it. A board holds many
+     texts, and the rating keeps one run a text a season, so the board's
+     best may have no kept run, or a kept run of another text; then it
+     shows neither, rather than another run's numbers. */
+  const rated: { board: string; wpm: number; at: string; d: number; chars: number }[] = [];
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT board, wpm, at, d, chars FROM rating_runs WHERE user_id = ?`,
+    ).bind(userId).all<{ board: string; wpm: number; at: string; d: number; chars: number }>();
+    rated.push(...(results ?? []));
+  } catch { /* no rating table yet: the runs show without them */ }
+  const sameRun = (r: { board: string; wpm: number; at: string }) => rated.find((k) =>
+    k.board === r.board && Math.abs(k.wpm - r.wpm) < 0.005 && Math.abs(Date.parse(k.at) - Date.parse(r.at)) <= 60_000);
   const out: Record<string, unknown> = {};
   for (const r of [...(all?.results ?? []), ...(daily?.results ?? [])]) {
+    const k = sameRun(r);
     out[r.board] = {
       period: r.period, wpm: r.wpm, raw: r.raw, acc: r.acc, consistency: r.consistency, ms: r.ms, at: r.at,
       proof: r.proof_key ? proofPath(r.board, r.period, handle) : null,
+      ...(k && k.d > 0 ? { difficulty: Math.round(k.d * 100) / 100 } : {}),
+      ...(k && k.chars > 0 ? { chars: k.chars } : {}),
     };
   }
   return out;
@@ -409,6 +434,9 @@ export async function publicService(env: Env, userId: string, nowMs: number): Pr
 }
 
 /* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal?, service? }
+
+   summary.skill may carry the measured speed, `wpm`, and rating (release
+   P2) carries the season's kinds, acc, best run and the place by flag.
 
    Public, cached for a minute. 404 when the handle is unknown or its
    owner has not turned a public profile on: the two are deliberately

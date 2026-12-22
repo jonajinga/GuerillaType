@@ -58,12 +58,13 @@
   {#- The switch (release 301, WQ4; Keyboards from release 303, WQ6):
       You, Keyboards or Quarters, the one shown kept for the visit and
       named by a link's address. -#}
-  {{ apple.seg("Part of the Shop", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Room"]], "you", "part", { id: "depot-part", cls: "depot-part" }) }}
+  {#- site.quarters.shown: the Room part is put away on December 20, 2026, so the switch has two parts. -#}
+  {{ apple.seg("Part of the Shop", ([["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Room"]] if site.quarters.on else [["you", "You"], ["keyboards", "Keyboards"]]), "you", "part", { id: "depot-part", cls: "depot-part" }) }}
   <div class="depot-panel" data-depot-panel="you">
     <div class="depot-catalog" data-depot-catalog></div>
   </div>
   {#- Whole keyboards, in the shelves of the gear's own look
-      (pages/depot-keyboards.js). One sits on the desk of your quarters. -#}
+      (pages/depot-keyboards.js). -#}
   <div class="depot-panel" id="keyboards" data-depot-panel="keyboards" hidden>
     <div class="depot-catalog" data-depot-keyboards></div>
     {#- The door to the workbench (plans/wave-quarters.md, D25 item 1). -#}
@@ -81,9 +82,9 @@
       29, 2026): the kinds, the styles and the things of each place, in
       shelves of the gear's own look (pages/depot-quarters.js). Build
       stays in Your quarters, since a step needs practice too. -#}
-  <div class="depot-panel" id="quarters" data-depot-panel="quarters" hidden>
+  {% if site.quarters.on %}<div class="depot-panel" id="quarters" data-depot-panel="quarters" hidden>
     <div class="depot-catalog" data-depot-quarters></div>
-  </div>
+  </div>{% endif %}
   {#- Rows to other pages, after the shelves (a row that goes to another
       page has a chevron right), so the first screen stays quiet. -#}
   <div class="glist depot-rows depot-foot">
@@ -92,11 +93,11 @@
         <span class="glist__label">Your items</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
-      <a class="glist__row" href="/you/room/">
+      {% if site.quarters.on %}<a class="glist__row" href="/you/room/">
         <span class="glist__label">Your room</span>
         <span class="glist__value">Place what you buy</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
-      </a>
+      </a>{% endif %}
     </div>
   </div>
   </div>
@@ -133,12 +134,12 @@
   {% include "partials/you/item-sheet.njk" %}
 
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture and your room, and nothing they buy changes how the site works."],
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture" ~ (" and your room" if site.quarters.on else " and keyboards") ~ ", and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10. Each counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
     ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],
     ["Selling back", "Sell back what you bought for half its price, rounded down. Kinds, styles, and anything earned can't be sold back."],
-    ["Keyboards", "A keyboard stays in your items, and one at a time sits on the desk in your room."],
+    ["Keyboards", "A keyboard stays in your items, and one at a time" ~ (" sits on the desk in your room" if site.quarters.on else " dresses the keyboard under your typing text") ~ "."],
     ["Country flags", "Every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live."]
   ] %}
   {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item in Trades."], ["Trades", "Once you open Trades, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}

@@ -1,0 +1,34 @@
+---
+layout: layouts/base.njk
+title: "Flags"
+description: "The flags people fly beside their codenames, with how many fly each and their average rating this season."
+pageSlug: flags-board
+---
+{#
+  The Flags board (owner, December 20, 2026; plans/race-and-replay-
+  polish.md, S3). Built only with accounts (leaderboards-flags.11tydata.js),
+  and painted by assets/js/pages/flags-board.js from the account service
+  (GET /lb/flags, GET /lb/flags/:cc).
+
+  A list of flags, each with its name, the people flying it and their
+  average rating; a flag opens the people flying it, by rating. The
+  address ?flag=cc opens one. Labeled as flags, never as countries.
+#}
+<div class="lb lbg" id="flags">
+  <header class="page-title ap-title lb__title">
+    <h1 class="page-title__heading">Flags</h1>
+  </header>
+
+  <div class="glist">
+    <div class="glist__group">
+      <p class="glist__footnote">A flag is an item anyone may fly from the Shop. It says nothing about where a person lives.</p>
+      <p class="glist__footnote">Only people who fly a flag with Show my flag beside my codename on, and who have a rating this season, appear.</p>
+    </div>
+    <div class="glist__group">
+      <h2 class="glist__title" id="flags-h">This season</h2>
+      <p class="glist__footnote" id="flags-status" role="status">Loading the flags.</p>
+      <ul class="glist__rows" id="flags-list" aria-labelledby="flags-h" hidden></ul>
+    </div>
+  </div>
+</div>
+<script type="module" src="/assets/js/pages/flags-board.js?v={{ cssVersion }}"></script>

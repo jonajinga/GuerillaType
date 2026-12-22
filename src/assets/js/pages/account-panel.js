@@ -604,6 +604,10 @@ mounted.add(card);
   }
   async function saveParts() {
     const show = {};
+    /* Show my room has no switch while Your room is put away
+       (site.quarters.shown false; December 20, 2026): keep what the person
+       chose, so it is there when the room comes back. */
+    if (!parts.querySelector('[data-pub-part="quarters"]')) show.quarters = showOf((getActive() || {}).preferences || {}).quarters;
     for (const b of parts.querySelectorAll("[data-pub-part]")) show[b.dataset.pubPart] = b.checked;
     const pins = [...new Set([...card.querySelectorAll("[data-pub-pin]")].map((s) => s.value).filter(Boolean))].slice(0, MAX_PINNED);
     const fav = {};

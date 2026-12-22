@@ -1,10 +1,10 @@
 <h2 id="your-cache">Your items</h2>
 
-[Your items](/you/items/) holds everything you own from the Shop, and it is where you wear gear and place things. It has the same switch and groups as the Shop: You, Keyboards, and Room.
+[Your items](/you/items/) holds everything you own from the Shop, and it is where you wear gear and {% if site.quarters.on %}place things{% else %}choose your keyboard{% endif %}. It has the same switch and groups as the Shop: {% if site.quarters.on %}You, Keyboards, and Room{% else %}You and Keyboards{% endif %}.
 
 ### What a row shows
 
-Each thing is a quiet row with its picture, its name and where it is at the right: Worn, On your desk, Not placed. Press a row to open its sheet. The top of the page shows your picture with what it wears, and a count such as "Gear 0 of 4". Gear is worn on a character's head, so with no character chosen the page sends you to [Your picture](/you/picture/).
+Each thing is a quiet row with its picture, its name and where it is at the right: {% if site.quarters.on %}Worn, On your desk, Not placed{% else %}Worn or In use{% endif %}. Press a row to open its sheet. The top of the page shows your picture with what it wears, and a count such as "Gear 0 of 4". Gear is worn on a character's head, so with no character chosen the page sends you to [Your picture](/you/picture/).
 
 ### How to wear gear and take it off
 
@@ -18,9 +18,11 @@ You can wear four pieces of gear at once, such as a hat, face paint, dog tags an
 
 Gear that breaks the circle shows on large pictures; a frame, a bandana, face paint and the face-and-body details show even on the small picture in the header.
 
-### Things for your room and keyboards
+{% if site.quarters.on %}### Things for your room and keyboards
 
-For a thing of your room, **Place in your room** puts it in its place, and a thing already placed has Move in your room and Put away, and a thing or frame you bought has Sell back{% if site.accounts.enabled %} and List in Trades{% endif %} under its buttons. A keyboard goes on the desk of your room, or comes off it, from its row; one keyboard sits on the desk at a time, and your gorilla keeps its own.
+For a thing of your room, **Place in your room** puts it in its place, and a thing already placed has Move in your room and Put away, and a thing or frame you bought has Sell back{% if site.accounts.enabled %} and List in Trades{% endif %} under its buttons. A keyboard goes on the desk of your room, or comes off it, from its row; one keyboard sits on the desk at a time, and your gorilla keeps its own.{% else %}### Keyboards in your items
+
+A keyboard you own has **Use this keyboard** on its sheet, and **Stop using it** once it is the one in use. One keyboard is in use at a time, and your gorilla keeps its own.{% endif %}
 
 ### Saving an outfit
 
@@ -28,4 +30,4 @@ Save what you wear as a kit to put it on again with one press. [Kits](/guide/kit
 
 ### Who sees what you wear
 
-Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins, your gear and your room reach your other devices with your profile. Others see the small flag beside your codename while it is on. Friends, your public page and the runs you share show your picture without its gear for now.{% else %} The runs you share show your picture without its gear for now.{% endif %}
+Only you, wherever this browser draws your own picture.{% if site.accounts.enabled %} Signed in, your coins, your gear{% if site.quarters.on %} and your room{% else %}, and your keyboards{% endif %} reach your other devices with your profile. Others see the small flag beside your codename while it is on. Friends, your public page and the runs you share show your picture without its gear for now.{% else %} The runs you share show your picture without its gear for now.{% endif %}
