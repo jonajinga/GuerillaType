@@ -5038,26 +5038,6 @@ function handleFinish(result) {
       if (drop && updateActive((p) => { const w = withDrop(p, drop); if (w) p.depot = w.depot; return p; })) result._drop = drop;
     }
   } catch { result._drop = null; }
-  result._coins = null;
-  try {
-    if (!result.failed && purseBefore) {
-      const purseAfter = ledgerOf(getActive());
-      result._coins = coinsEarned(purseBefore, purseAfter);
-      /* The balance either side of the run, for the card's Earned section. */
-      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
-      /* Once the account service keeps the coins, the balance is its own
-         (social/purse-kept.js), with what this run earned. */
-      if (purseKept) {
-        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
-        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
-        result._purse = purseKept.earnedHere(got) || result._purse;
-      }
-      /* Bank what this run completed (engine/depot.js, banked), so a
-         mission done today stays done when a later run changes what it
-         was counted from (a personal best beaten again, say). */
-      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
-    }
-  } catch { result._coins = null; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
      credentials, unless Count my visits is off or the browser asks not
      to be tracked. A run flagged as faster than a person types is not
@@ -5202,6 +5182,29 @@ function handleFinish(result) {
       earnedIds = [...new Set([...earnedIds, ...more])];
     } catch (e) { console.warn("[achievements] recheck", e); }
   }
+  /* The coins the run brought, counted last: a challenge's, a drill's and
+     a lesson's best, and the achievements they earn, are in the profile
+     only now (scripts/check-depot.mjs, K). */
+  result._coins = null;
+  try {
+    if (!result.failed && purseBefore) {
+      const purseAfter = ledgerOf(getActive());
+      result._coins = coinsEarned(purseBefore, purseAfter);
+      /* The balance either side of the run, for the card's Earned section. */
+      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
+      /* Once the account service keeps the coins, the balance is its own
+         (social/purse-kept.js), with what this run earned. */
+      if (purseKept) {
+        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
+        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
+        result._purse = purseKept.earnedHere(got) || result._purse;
+      }
+      /* Bank what this run completed (engine/depot.js, banked), so a
+         mission done today stays done when a later run changes what it
+         was counted from (a personal best beaten again, say). */
+      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
+    }
+  } catch { result._coins = null; }
   // Pass freshly-earned achievements through to the results card so
   // they render INSIDE the modal instead of as drifting toasts.
   result._earnedAchievements = earnedIds

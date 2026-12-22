@@ -29,6 +29,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
 - check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
 - LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
+## Release TBA (lesson-coins): the results card counts every coin a lesson brings (2026-12-22)
+
+- pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
+- check-depot, K: a lesson passed, signed out, signed in, and with a kept balance; the card's coins are the ledger's growth.
 
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
