@@ -38,6 +38,9 @@
                 `common`, a label of two words or more that is the
                 English one unchanged is dropped from another language:
                 it is almost always a gap filled with English.
+     keep, drop patterns the English name must match, or must not, for the
+                item to stand in any language: what makes a name a
+                procedure, and the classes that never do.
      itis       the clades, by scientific name, whose common names ITIS
                 adds (fetch-itis.mjs); needs ?taxon.
      scientific true where the taxa's Latin names make a list of their

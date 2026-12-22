@@ -101,6 +101,11 @@ export function clean(label, lang, item, theme) {
      spelling and stay (plans/word-lists.md, section 5.6). */
   if (SCRIPT_OF[lang] === "Arab") s = s.replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
   if (theme.strip && theme.strip[lang]) s = s.replace(new RegExp(theme.strip[lang], "iu"), "");
+  /* The theme's own rule for what belongs in it, by the English name. */
+  const inEnglish = item.labels.en || item.labels.mul || "";
+  if (inEnglish && ((theme.keep && !theme.keep.test(inEnglish)) || [theme.drop].flat().some((d) => d && d.test(inEnglish)))) return { why: "not of the theme" };
+  /* An acronym alone ("MORB") is a code to a reader, not a name. */
+  if (theme.terms && /^[\p{Lu}-]{2,}$/u.test(s)) return { why: "an acronym alone" };
   const marks = theme.marks || "";
   const bare = [...s].filter((ch) => !marks.includes(ch)).join("");
   if (/\p{N}/u.test(s)) return { why: "a digit" };
@@ -132,6 +137,14 @@ export function clean(label, lang, item, theme) {
    small when English 50k, which holds no names, has it ("golden eagle",
    "Egyptian vulture"), but for the few words that are also a place. */
 const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "mandarin", "guinea", "reunion", "ascension", "christmas", "easter", "canary", "solomon", "society"]);
+/* British spellings to American ones: VarCon's words, as the site's own
+   British spelling setting has them, and the medical roots. */
+const VARCON = new Map(Object.entries(JSON.parse(readFileSync(join(ROOT, "src/data/spelling/en-gb.json"), "utf8")).words).map(([us, gb]) => [gb, us]));
+const ROOTS = [[/oedem/, "edem"], [/oesoph/, "esoph"], [/oestr/, "estr"], [/haem/, "hem"], [/aemi/, "emi"], [/anaesth/, "anesth"], [/paed(?!er)/, "ped"], [/gynaec/, "gynec"], [/leucoc/, "leukoc"], [/leukaem/, "leukem"], [/rrhoea/, "rrhea"], [/tumour/, "tumor"], [/goitre/, "goiter"], [/colour/, "color"], [/labour/, "labor"], [/caec/, "cec"], [/faec/, "fec"], [/foet/, "fet"], [/manoeuvr/, "maneuver"], [/maneuvere$/, "maneuver"], [/sulph/, "sulf"], [/^aluminium$/, "aluminum"], [/algaemia/, "algemia"], [/^grey(ing)?$/, "gray$1"], [/humour$/, "humor"], [/orrhoe/, "orrhe"], [/smoulder/, "smolder"], [/behaviour/, "behavior"], [/^moustache$/, "mustache"], [/^hypocalcemia$/, "hypocalcemia"]];
+const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of ROOTS) w = w.replace(a, b); return w; };
+/* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
+const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
+const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
 /* The first half of a two-word place: "New Zealand", "Central American". */
 const HALVES = new Set(["new", "central", "north", "south", "east", "west", "papua", "san", "santa", "saint", "costa", "puerto", "la", "el", "los", "sierra", "rio", "great", "lord", "sri"]);
 const ALSO_SMALL = new Set(["grey", "western", "owlet", "caracara", "imperial", "cinereous", "lappet", "turkey", "merlin", "gyrfalcon", "secretarybird", "bateleur"]);
@@ -140,6 +153,24 @@ export function evenCase(out, theme, lang) {
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
+  /* English terms: American spelling, a word small unless it is a name,
+     and a letter after a name ("penicillin G") in capitals. */
+  if (lang === "en" && theme.terms) {
+    const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
+    const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
+    return out.map((e) => {
+      const src = e.word.split(/([ -])/);
+      /* A capital before another name is a name's ("Grey Turner's sign"),
+         and so is one before the word a discoverer's name goes with
+         ("Cushing reflex"), unless its ending says otherwise. */
+      const named = /^\p{Lu}\p{Ll}/u.test(src[2] || "") || (EPONYM.test(src[2] || "") && !small.has(src[0].toLowerCase()) && !TERM.test(src[0].toLowerCase()));
+      const parts = src.map((w, i) => (i === 0 && named && /^\p{Lu}/u.test(w) ? w : word(w)));
+      if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
+      for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();
+      if (parts.length > 2 && /^[a-z]$/.test(parts.at(-1)) && parts.at(-2) === " ") parts[parts.length - 1] = parts.at(-1).toUpperCase();
+      return { ...e, word: parts.join("") };
+    });
+  }
   if (lang === "en" && theme.common) {
     const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || ALSO_SMALL.has(low) || small.has(low)) ? low : w; };
     return out.map((e) => {
@@ -173,8 +204,11 @@ export function entries(theme, snap, lang) {
     seen.add(key);
     out.push({ word: r.word, id: it.id });
   }
-  const kept = evenCase(out, theme, lang).slice(0, theme.max);
-  if (out.length > kept.length) dropped["past the maximum"] = out.length - kept.length;
+  /* Two spellings of one word are one entry once they are made even. */
+  const once = new Set();
+  const even = evenCase(out, theme, lang).filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  const kept = even.slice(0, theme.max);
+  if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;
   return { kept, dropped };
 }
 

@@ -1214,6 +1214,56 @@
    "id": "Q3381802",
    "label": "Pthirus pubis infestation",
    "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q1227139",
+   "label": "diphallia",
+   "why": "not a disease, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q604261",
+   "label": "oncovirus",
+   "why": "not a disease, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q181391",
+   "label": "bald head",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q2933021",
+   "label": "health effects of caffeine",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q1875169",
+   "label": "fashionable disease",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q139298233",
+   "label": "Antibiomania",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q1597484",
+   "label": "ear mite",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q1496114",
+   "label": "overload disease",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q794002",
+   "label": "Azoor",
+   "why": "not a disease"
+  },
+  {
+   "id": "Q671776",
+   "label": "muteness",
+   "why": "not a disease"
   }
  ],
  "medicines": [
@@ -1901,6 +1951,136 @@
    "id": "Q2102184",
    "label": "Bioallethrin",
    "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q98270627",
+   "label": "Gam-COVID-Vac",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q97154233",
+   "label": "CoronaVac",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q2643555",
+   "label": "Gardasil",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q106350062",
+   "label": "Corbevax",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q1353540",
+   "label": "Pandemrix",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q2575335",
+   "label": "Cervarix",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q305143",
+   "label": "Hemopure",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q2034113",
+   "label": "Actrapid",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q4359344",
+   "label": "Perftoran",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q4832831",
+   "label": "Azor",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q5731795",
+   "label": "Hepatyrix",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q7240593",
+   "label": "Preotact",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q4202214",
+   "label": "Influvac",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q4206658",
+   "label": "Kabiven",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q4454517",
+   "label": "Tempalgin",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q29006371",
+   "label": "Privigen",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q29006428",
+   "label": "Respreeza",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q29006606",
+   "label": "Trulicity",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q57266522",
+   "label": "Hizentra",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q7226111",
+   "label": "Poly ICLC",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q4205884",
+   "label": "Iodinolum",
+   "why": "a brand's name"
+  },
+  {
+   "id": "Q416108",
+   "label": "paraoxon",
+   "why": "not a medicine"
+  },
+  {
+   "id": "Q5277313",
+   "label": "dimethyl carbate",
+   "why": "not a medicine"
+  },
+  {
+   "id": "Q74832966",
+   "label": "silver compound",
+   "why": "not a medicine"
+  },
+  {
+   "id": "Q84810530",
+   "label": "medical air",
+   "why": "not a medicine"
+  },
+  {
+   "id": "Q1047468",
+   "label": "chlorobutanol",
+   "why": "not a medicine"
   }
  ],
  "medical-procedures": [
@@ -2613,6 +2793,106 @@
    "id": "Q9062587",
    "label": "tertiary prevention",
    "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q6051708",
+   "label": "OraQuick",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q2009487",
+   "label": "MammaPrint",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q3044046",
+   "label": "Essure",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q4033171",
+   "label": "AbioCor",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q22909160",
+   "label": "Impella",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q1952146",
+   "label": "Mulesing",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q5564947",
+   "label": "Gishiri cutting",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q7487629",
+   "label": "Shampoo",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q6545647",
+   "label": "Lift irrigation",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q14625662",
+   "label": "Hypoalgesic effect of swearing",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q1009870",
+   "label": "Bunte Reihe",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q7453252",
+   "label": "Sereny test",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q5465535",
+   "label": "Food testing strips",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q6746702",
+   "label": "management of depression",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q124540095",
+   "label": "rehabilitation hospital",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q1777274",
+   "label": "age determination by skeleton",
+   "why": "a brand's name, or not a procedure"
+  },
+  {
+   "id": "Q11834229",
+   "label": "reperfusion",
+   "why": "not a procedure"
+  },
+  {
+   "id": "Q7598386",
+   "label": "standard treatment",
+   "why": "not a procedure"
+  },
+  {
+   "id": "Q12883451",
+   "label": "pH indicator paper",
+   "why": "not a procedure"
+  },
+  {
+   "id": "Q2671652",
+   "label": "medical test",
+   "why": "not a procedure"
   }
  ],
  "medical-instruments": [
@@ -3525,6 +3805,286 @@
    "id": "Q3817820",
    "label": "Megallium",
    "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q966781",
+   "label": "iBOT",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q15059441",
+   "label": "Argus retinal prosthesis",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q568569",
+   "label": "Combitube",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q1915526",
+   "label": "AutoPulse",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q1161859",
+   "label": "Wittmann Patch",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q125857508",
+   "label": "Premia Spine TOPS System",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7002939",
+   "label": "Neuticles",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7315892",
+   "label": "Respimat",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7831062",
+   "label": "Trabectome",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q15816375",
+   "label": "Goastok",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q16000057",
+   "label": "Braigo",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q30314435",
+   "label": "Chest drainage management",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q110269867",
+   "label": "LUCAS device",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q2164993",
+   "label": "Roma birth wheel",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q5874982",
+   "label": "Hobcart",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q3071803",
+   "label": "Biomesh",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q25345926",
+   "label": "Quell",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q9335686",
+   "label": "Seton",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q17011641",
+   "label": "Airtraq",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q17126074",
+   "label": "Melafind",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q120644333",
+   "label": "Tonopen",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7845430",
+   "label": "Tronado Machine",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q5458908",
+   "label": "Flex-Foot Cheetah",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q5520160",
+   "label": "Gamgee Tissue",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q6947832",
+   "label": "Mynx vascular closure device",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7250702",
+   "label": "Prosorba column",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q5045942",
+   "label": "Carpuject",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q116457197",
+   "label": "Cancer Diagnostic Probe",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q122495014",
+   "label": "Substance-based medical device",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q110639968",
+   "label": "Custom-made medical device",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q17152357",
+   "label": "N-localizer",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q97183349",
+   "label": "E-vent",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q478946",
+   "label": "Wartenberg wheel",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q96375405",
+   "label": "Conformer",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q534453",
+   "label": "Elizabethan collar",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q17000122",
+   "label": "Heidelberg test",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7165171",
+   "label": "Penthrox inhaler",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7233264",
+   "label": "Positive displacement meter",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q7333808",
+   "label": "Rigid gas permeable",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q2557259",
+   "label": "microchip implant",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q16001686",
+   "label": "fitness tracker",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q1529372",
+   "label": "baby walker",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q85810184",
+   "label": "Toric Marker",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q85816181",
+   "label": "Word catheter",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q5147614",
+   "label": "collyrium",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q3315673",
+   "label": "levonorgestrel-releasing implant",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q3884992",
+   "label": "Orbitoclast",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q6534436",
+   "label": "Leucotome",
+   "why": "a brand's name, or not an instrument"
+  },
+  {
+   "id": "Q773903",
+   "label": "atrioventricular valve",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q1798853",
+   "label": "semi-lunar valve",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q2182681",
+   "label": "ultrashape",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q3689282",
+   "label": "automatic exposure control",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q12032101",
+   "label": "Cyber-implant",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q42297149",
+   "label": "coronary catheterization",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q3060250",
+   "label": "zinc oxide eugenol",
+   "why": "not an instrument"
+  },
+  {
+   "id": "Q2278297",
+   "label": "artificial womb",
+   "why": "not an instrument"
   }
  ],
  "symptoms": [
@@ -3787,6 +4347,71 @@
    "id": "Q3030775",
    "label": "distraction",
    "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q1137870",
+   "label": "Courvoisier's law",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q16679262",
+   "label": "human body temperature",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q3324066",
+   "label": "moria",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q1642611",
+   "label": "negativism",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q15840325",
+   "label": "crown-to-root ratio",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q3731285",
+   "label": "euthyroid",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q129909264",
+   "label": "Charlotte King Effect",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q10786647",
+   "label": "alveolar fluid",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q11182974",
+   "label": "subjective symptom",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q10681722",
+   "label": "stress symptom",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q7911552",
+   "label": "valgus stress test",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q618708",
+   "label": "Apley grind test",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q1737873",
+   "label": "Ott test",
+   "why": "not a sign or a symptom"
   }
  ],
  "medical-specialties": [
@@ -3919,6 +4544,56 @@
    "id": "Q134547402",
    "label": "AI Dentistry",
    "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q6139313",
+   "label": "tauro-traumatology",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q1458711",
+   "label": "harm reduction",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q124744973",
+   "label": "drug harm reduction",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q4279953",
+   "label": "mammology",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q1573194",
+   "label": "rhythmology",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q56298537",
+   "label": "minimally invasive strabismus surgery",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q1933330",
+   "label": "medical geology",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q4531629",
+   "label": "emetology",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q25504439",
+   "label": "vitaminology",
+   "why": "not a specialty of medicine"
+  },
+  {
+   "id": "Q3510806",
+   "label": "symptomatology",
+   "why": "not a specialty of medicine"
   }
  ],
  "anatomy": [
@@ -5266,6 +5941,26 @@
    "id": "Q23852",
    "label": "human body",
    "why": "not a part of the human body"
+  },
+  {
+   "id": "Q17057138",
+   "label": "iliac tubrcle",
+   "why": "misspelled, or not a part of the body"
+  },
+  {
+   "id": "Q423163",
+   "label": "major histocompatibility complex",
+   "why": "misspelled, or not a part of the body"
+  },
+  {
+   "id": "Q7234269",
+   "label": "posterolateral fasiculus",
+   "why": "misspelled, or not a part of the body"
+  },
+  {
+   "id": "Q512572",
+   "label": "Pterion peor",
+   "why": "misspelled, or not a part of the body"
   }
  ],
  "muscles": [

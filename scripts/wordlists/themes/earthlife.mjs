@@ -18,12 +18,14 @@ export default [
     slug: "diseases", family: "medicine", name: "Diseases and disorders", short: "Diseases", about: "diseases and disorders",
     select: known("?i wdt:P31 wd:Q112193867 ."),
     max: 5000, terms: true, noNumerals: true,
+    drop: /oncovirus|diphall|genit|sexual|vagin|vulv|peni|testic|scrot|\bAB variant$|amyloid$|- $/i,
     facts: { has: { en: "malaria" }, not: "stethoscope" },
   },
   {
     slug: "medicines", family: "medicine", name: "Medicines by generic name", short: "Medicines", about: "medicines by their generic names",
     select: known(`?i wdt:P267 ?atc . FILTER(STRLEN(?atc) = 7) FILTER NOT EXISTS { ?i wdt:P267 ?no . FILTER(REGEX(?no, "${NOT_MEDICINES}")) }`, 0),
     max: 5000, terms: true,
+    drop: /compound|medical air|of different|poison|[a-z][A-Z]|\b[A-Z]{5,}\b/, lower: /^(?:Ringer|Japanese|Von|Saccharomyces|Polygala|Japan)/,
     facts: { has: { en: "ibuprofen" }, not: "heroin" },
   },
   {
@@ -33,18 +35,22 @@ export default [
        diseases, by way of therapies), and every kind of surgery. */
     select: [known("?i wdt:P31|wdt:P279|(wdt:P279/wdt:P279) wd:Q796194 ."), known("?i wdt:P279+ wd:Q40821 ."), known("?i wdt:P31|wdt:P279|(wdt:P279/wdt:P279) wd:Q2671652 .")],
     max: 5000, terms: true, noNumerals: true,
+    keep: /(?:tomy|stomy|plasty|pexy|scopy|graphy|gram|metry|desis|centesis|tripsy|rrhaphy|lysis|section|therapy|therapies|surgery|autopsy|necropsy|biopsy|operation|procedure|procedures|incision|repair|test|tests|testing|examination|imaging|scan|screening|tomography|elastography|ultrasound|ultrasonography|an(?:a)?esthesia|analgesia|catheterization|cannulation|bypass|resection|dissection|graft|grafting|reconstruction|replacement|fixation|fusion|lavage|irrigation|drainage|injection|infusion|transfusion|puncture|ablation|embolization|maneuver|manoeuvre|technique|massage|dialysis|dialfiltration|filtration|apheresis|pheresis|intubation|extubation|ventilation|resuscitation|sedation|suture|suturing|excision|extraction|closure|stenting|auscultation|palpation|percussion|monitoring|culture|smear|count|treatment|rehabilitation|defibrillation|cardioversion|cauterization|electrocautery|coagulation|curettage|dilation|dilatation|implantation|removal|traction|transplantation|transplant|amputation|circumflex|enema|vaccination|immunization|inoculation|LASIK|aid|debridement|cholecystectomy|enucleation|evisceration|liposuction|abrasion|dermabrasion|osteosynthesis|phoresis|scintigraphy|spirometry|oximetry|oxygenation|stimulation|angioplasty|pulpectomy|extraction|instillation|urinalysis|trepanning|lithotomy|shunt|flap|PET-CT|PET-MRI|hypothermia|cupping|acupuncture|brachytherapy|anastomosis|decompression|augmentation|lift|reduction|banding|ligation|sclerotherapy|assay|electrophoresis)$/i,
+    drop: [/management of|treatments? (?:of|for)|therap(?:y|ies) for|diagnosis of|\bin ancient|inventory|questionnaire|recreational|canine|equine|animal|veterinary|spaying|neutering|intersex|genit|vagin|vulv|penile|penis|phall|labia|hymen|clitor|nymph|sex|gender|circumcis|castrat|vasectomy|feminiz|masculiniz|termination|abortion|fertili|insemin|contracep|steriliz|breast implant|psychic|solitary|prison|young blood|autism|homeopath|crystal|honey|fur massage|laughter|meditation|spiritual|cinema|martial|internet|forgiveness|cadaveric|coronavirus|drug test|aptitude|judgement|objective test|clock test|electroconvulsive|lobotomy|frog|Provenance|coffee|blind massage|graphotherapy|online therapy|smell training|video game/i, /[a-z][A-Z]|\b[A-Z]{4,}\b|\bin [A-Z]/],
     facts: { has: { en: "biopsy" }, not: "malaria" },
   },
   {
     slug: "medical-instruments", family: "medicine", name: "Medical instruments and devices", short: "Medical tools", about: "medical instruments and devices",
     select: [known("?i wdt:P279+ wd:Q6554101 ."), known("?i wdt:P31/wdt:P279* wd:Q1074814 .")],
     max: 3000, terms: true,
+    drop: /[a-z][A-Z]|veterinary|dental gold|management|stitch|levonorgestrel|intrauterine device|\b[A-Z]{3,}\b(?! hearing)/,
     facts: { has: { en: "stethoscope" }, not: "malaria" },
   },
   {
     slug: "symptoms", family: "medicine", name: "Symptoms and signs", short: "Symptoms", about: "symptoms and medical signs",
     select: known("VALUES ?c { wd:Q169872 wd:Q1441305 wd:Q1807452 } ?i wdt:P31|wdt:P279 ?c ."),
     max: 2000, terms: true, noNumerals: true,
+    drop: /\blaw$|triad of|victimization|cognitive triad|maneuver$|body temperature|secretion|saltiness|catheter/i,
     facts: { has: { en: "fatigue" }, not: "stethoscope" },
   },
   {
@@ -61,6 +67,7 @@ export default [
     select: ["?i wdt:P1323 ?ta .", "?i wdt:P7173 ?ta2 .", "?i wdt:P1402 ?fma ."]
       .map((b) => known(`${b} FILTER NOT EXISTS { ?i wdt:P231 ?cas } FILTER NOT EXISTS { ?i wdt:P274 ?formula }`)),
     max: 10000, terms: true, noNumerals: true,
+    drop: /hormone|integrins|dynein|calmodulin|receptor$|protein|lipid|steroid|phosphatidyl|glyco|galacto|gangliosid|sulfat|nucleotide|purines|valines|chemokine|lymphokine|calsequestrin|fodrin|actinin|connexins|tenascin|neurophysin|rhodopsin|macromolecule|biogenic amine|troponin|transudate|supination|pronation|flexion|protraction|retraction|Carnegie|^apical$|^ball$|circulation$|genit|cooltooth/i,
     facts: { has: { en: "femur" }, not: "stethoscope" },
   },
   {
@@ -85,6 +92,7 @@ export default [
     slug: "enzymes", family: "science", name: "Enzymes", short: "Enzymes", about: "enzymes",
     select: known("?i wdt:P591 ?ec ."),
     max: 5000, terms: true, noNumerals: true,
+    lower: /^(?:Taq|Pfu)$/,
     facts: { has: { en: "pepsin" }, not: "neuron" },
   },
   {
