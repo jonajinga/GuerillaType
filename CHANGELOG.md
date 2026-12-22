@@ -18,9 +18,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release 613a: a post's title in its place (2026-12-22)
+## Release TBA (post-title): a post's title in its place (2026-12-22)
 
-- A post's page, and a vote's, is a grid, where the title's automatic margins shrank it to its words and centered it. It takes the whole column now (board.css).
+- A post's page, and a vote's, is a grid, where the title's automatic margins shrank it to its words and centered it. It takes the whole column now (board.css). The vote's page had two links back to Feedback, the page's own and the breadcrumb: the breadcrumb is gone, as on a post's page.
 - The board's file of posts follows releases 614 and 617: Themed word lists names its languages, the Planned post about more languages is Live, a new one is about more subjects, Word lists to type names favorites, and The release you are using is new: 284 posts, 278 of them Live. The board already held the first file, so board-now-614.sql corrects the three posts there; board-now.sql applied again then adds only the two new ones.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
