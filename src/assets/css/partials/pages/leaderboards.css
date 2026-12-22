@@ -57,6 +57,17 @@
 .lb__medal--1{background:var(--warn)}
 .lb__medal--2{background:var(--fg-2)}
 .lb__medal--3{background:color-mix(in oklab, var(--warn) 45%, var(--bad))}
+/* A place in a grouped list of people (Rating, Most improved, the weekly
+   leagues; lb/place-cell.js): the number in a column of its own, the
+   medals above for the first three, and your own row marked as the main
+   boards mark it. */
+.place{display:flex;align-items:center;gap:var(--space-3)}
+.place__n{flex:none;display:inline-grid;place-items:center;min-width:1.5rem;margin:0;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.place__n::before{content:attr(data-n)}
+.place__n.lb__medal{margin:0;color:var(--bg-0)}
+.place__who{min-width:0}
+.glist__row:has(> .place) > .glist__value{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.glist__rows > li.is-me:has(.place) > .glist__row{background:var(--bg-3);box-shadow:inset 4px 0 0 var(--fg-0);font-weight:var(--fw-semibold)}
 /* A person, until pictures exist: the handle's first letter (P4). */
 .lb__disc{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-left:.75rem;border-radius:50%;background:var(--bg-3);color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1;vertical-align:middle}
 .lb__table td.lb__who{width:32%;overflow-wrap:anywhere}

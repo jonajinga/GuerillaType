@@ -126,6 +126,38 @@ const PARTS = {
       await done();
     }
   },
+
+  /* Number 1: a place on a board of people. */
+  async places() {
+    if (!ACCOUNTS) return;
+    const NAMES = ["BraveFinch", "CalmHeron", "SwiftWren", ME, "KeenLynx"];
+    const people = NAMES.map((handle, i) => ({ rank: i + 1, handle, rankNo: 3, points: 2400 - i * 41, gain: 50 - i * 5 }));
+    for (const [url, path, list] of [["/rating/", "/rating", "#rating-entries"], ["/most-improved/", "/lb/improved", "#mi-entries"]]) for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) {
+      const { p, done } = await open(url, { width, scheme, answers: { [path]: { season: "2026-Q4", current: true, previous: null, board: "time-60", total: 5, entries: people }, "/rating/me": { points: 2277, runs: 50, full: 250, placeText: "4th of 5", kinds: [], best: [], public: true } } });
+      if (!(await seen(p, `${list} li`))) { chk(false, `${url} ${width} px, ${scheme}: the list is drawn`); await done(); continue; }
+      const r = await p.$$eval(`${list} li`, (els) => els.map((li) => { const n = li.querySelector(".place__n"), w = li.querySelector(".place__who"); return { text: li.querySelector(".glist__label").textContent.replace(/\s+/g, " ").trim(), drawn: getComputedStyle(n, "::before").content, medal: n.classList.contains("lb__medal"), hidden: n.getAttribute("aria-hidden"), left: Math.round(w.getBoundingClientRect().left), me: getComputedStyle(li.firstElementChild).boxShadow !== "none" }; }));
+      chk(r.every((x, i) => x.text.startsWith(["1st ", "2nd ", "3rd ", "4th ", "5th "][i]) && x.drawn === `"${i + 1}"` && x.hidden === "true"), `${url} ${width} px, ${scheme}: each place is a number to see and "1st" to hear`, r);
+      chk(new Set(r.map((x) => x.left)).size === 1, `${url} ${width} px, ${scheme}: the names start on one line`, r.map((x) => x.left));
+      chk(r.map((x) => x.medal).join() === "true,true,true,false,false" && r.map((x) => x.me).join() === "false,false,false,true,false", `${url} ${width} px, ${scheme}: medals for the first three, and your own row marked`, r);
+      await done();
+    }
+  },
+
+  /* Number 3: words that do something and stand alone are the button. */
+  async buttons() {
+    for (const [url, sel, heavy] of [["/riddles/", ".riddle-show"], ["/library/pinocchio/", "#book-chapters-all"], ["/authors/?a=charles-dickens", ".author-works__more"], ["/about/", ".about-place__go > a"], ["/ranks/", ".ranks-you__none a"], ["/you/service/", ".svc-table > summary", true]]) {
+      for (const width of [390, 1440]) {
+        const { p, done } = await open(url, { width, heavy: !!heavy });
+        if (url === "/ranks/") await p.evaluate(() => { const n = document.querySelector("[data-ranks-none]"); for (let e = n; e; e = e.parentElement) e.hidden = false; });
+        await p.evaluate((q) => { for (let e = document.querySelector(q)?.closest("details"); e; e = e.parentElement.closest("details")) if (!e.querySelector(`:scope > summary:is(${q})`)) e.open = true; }, sel);
+        const there = await seen(p, sel);
+        const s = there ? await p.$$eval(sel, (els) => els.filter((e) => e.getClientRects().length).slice(0, 8).map((e) => { const c = getComputedStyle(e); return { btn: e.classList.contains("btn"), line: c.textDecorationLine, bg: c.backgroundColor }; })) : [];
+        const l = await lines(p, `${sel}`);
+        chk(there && s.length && s.every((x) => x.btn && x.line === "none" && !/, 0\)$/.test(x.bg)) && l.every((n) => n === 1), `${url} ${width} px: ${sel} is a button on one line`, { s: s[0], l: l.slice(0, 4) });
+        await done();
+      }
+    }
+  },
 };
 
 for (const [name, part] of Object.entries(PARTS)) {
