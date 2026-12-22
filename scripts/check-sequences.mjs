@@ -331,7 +331,8 @@ if (B && built) {
   const lines = await p.evaluate(() => { const ls = [...document.querySelectorAll("#tt-endless-lines .tt-endless__line")]; return { n: ls.length, at: ls.findIndex((l) => l.querySelector("#tt-endless-cursor")), typed: ls[0] && ls[0].classList.contains("is-typed") }; });
   chk(lines.at === 1 && lines.typed && lines.n === 3, "the text scrolls a line at a time: the cursor's line is the second, the line above it typed, the line below to come", JSON.stringify(lines));
   await p.keyboard.press("End");
-  const card = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, items: (document.getElementById("tt-seq-items") || {}).textContent, errs: (document.querySelector('#tt-seq-card [data-measure="errors"] .results__value') || {}).textContent, area: document.getElementById("tt-endless").hidden }));
+  const card = await p.evaluate(() => ({ shown: !document.getElementById("tt-results").hidden, items: (document.getElementById("tt-seq-items") || {}).textContent, errs: (document.querySelector('#tt-seq-card [data-measure="errors"] .results__value') || {}).textContent, buttons: [...document.querySelectorAll("#tt-results .results__btn-label")].map((e) => e.textContent).join(), area: document.getElementById("tt-endless").hidden }));
+  chk(card.buttons === "Try again,Share this test", "the same digits come again, so the first button says Try again, and the test can be shared", card.buttons);
   chk(card.shown && card.items === "160" && card.errs === "1" && card.area, "End ends the run, and the test's card has its digits as the headline and its corrections", JSON.stringify(card));
   /* The card's guard (pages/practice-boot.js, GUARD_QUIET_MS) holds a key
      that comes within 450 ms of the one before, so a person still typing
@@ -341,7 +342,7 @@ if (B && built) {
   await p.waitForTimeout(600);
   await p.keyboard.press("Enter");
   await ready();
-  chk(await p.evaluate(() => document.getElementById("tt-results").hidden && document.getElementById("tt-endless-items").textContent === "0"), "Next test, on Enter, starts the run again");
+  chk(await p.evaluate(() => document.getElementById("tt-results").hidden && document.getElementById("tt-endless-items").textContent === "0"), "Try again, on Enter, starts the run again");
 
   await p.goto(`${B}/practice/?mode=count&rule=death`);
   await ready();

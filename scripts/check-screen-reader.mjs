@@ -253,7 +253,7 @@ if (!B) {
   await liveMatches(/^Test finished: /);
   await until(() => document.activeElement && document.activeElement.tagName === "H2");
   s = await sr();
-  chk(/^Test finished: \d+\.\d\d words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
+  chk(/^Test finished: \d+\.\d\d words per minute, \d+\.\d percent accuracy\.( New personal best\.)?$/.test(s.live || "") && s.live.includes(await page.$eval('#tt-results [data-measure="accuracy"] .results__value', (e) => e.textContent.replace("%", " percent"))) && /New personal best/.test(s.live) === !!(await page.$("#tt-results .results__pr")), "the end says the speed and the accuracy as the card shows them, and a best when there is one", JSON.stringify(s.live));
   const focus = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, cls: a && a.className, text: a && a.textContent.trim() }; });
   chk(focus.tag === "H2" && /results__heading/.test(focus.cls), "the results card's heading takes focus", `${focus.tag} ${focus.text}`);
 
@@ -333,7 +333,7 @@ if (!B) {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await liveMatches(/^Test (finished|ended)/);
   s = await sr();
-  chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
+  chk(/^Test (finished: \d+ words per minute, \d+(\.\d)? percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
   const again = await page.$("#tt-results .results__actions .btn--primary");
   chk(!!again, "the card has a button for the next test");
   if (again) {

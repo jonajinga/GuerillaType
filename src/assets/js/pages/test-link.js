@@ -63,6 +63,15 @@ export async function shareThisTest(target, opener, { heading = "Share this test
   return true;
 }
 
+/* The modes with a screen of their own (the endless runs and the quizzes):
+   the page's address is the test, choices and all, and holds nothing about
+   the person or the run. */
+export async function shareModeTest(label, opener) {
+  const url = new URL(location.pathname + location.search, location.origin).href;
+  const open = window.ttOpenShareSheet || (await import("../share/share.js")).openShareSheet;
+  open({ title: "A typing test", text: shareTextFor(label), fullUrl: url, shortUrl: url, kind: "test", surface: "result", heading: "Share this test", opener });
+}
+
 /* ---- a test link, opened ---- */
 
 let used = false;

@@ -220,7 +220,7 @@ if (!B) {
     const miss = await page.evaluate(() => ((document.getElementById("tt-lesson-advice") || {}).textContent || "").trim());
     chk(new RegExp(`^Accuracy was [\\d.]+%\\. Slow down until it reaches ${R9.acc}%\\.$`).test(miss), "a run under the accuracy says so and asks to slow down", miss);
     const a = await actions();
-    chk(["Repeat", "New words"].includes(a[0].label) && a[0].enter && a.some((b) => b.label === "Repeat") && a.some((b) => b.label === "Next lesson"), "a lesson not passed is offered again first, and Next lesson is still there", JSON.stringify(a));
+    chk(["Repeat", "Try again"].includes(a[0].label) && a[0].enter && a.some((b) => b.label === "Repeat") && a.some((b) => b.label === "Next lesson"), "a lesson not passed is offered again first, and Next lesson is still there", JSON.stringify(a));
     /* Enter on a pass opens the next lesson; a lesson that sets its text
        has no New words; every fifth lesson's first button is Review. */
     const f1 = order[0];

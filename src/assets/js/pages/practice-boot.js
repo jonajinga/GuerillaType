@@ -29,7 +29,7 @@ import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
 import { isQuizMode, hasLength, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
-import { normalChoices } from "../puzzles/math.js";
+import { normalChoices, choicesLine as mathChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
 import { isSeqMode, choicesFromParams as seqChoicesFromParams, seqOfMode, modeOfSeq, variantOf, variantWords, pillText, seqAddress } from "../sequences/seq-modes.js";
 import { keyMaps } from "../engine/keys-by.js";
@@ -134,7 +134,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
   achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -160,7 +160,7 @@ function loadLate() {
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
       ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
-      ({ mountRunTags, mountQuoteMarks } = marks);
+      ({ mountRunTags, mountQuoteMarks, mountCardFavorite } = marks);
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
       achievementsQuietHtml = ach.quietHtml;
@@ -485,6 +485,7 @@ import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
 import { trendHtml } from "../viz/trend-line.js";
+import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
@@ -4611,7 +4612,8 @@ function handleFinish(result) {
      service's figure, so the run is heard and shown at one speed. */
   const reader = srReader;
   if (reader && ranked && ranked.holdFinish) ranked.holdFinish((own) => reader.finish(own ? { ...result, _wpmExact: own.wpm, accuracy: own.acc } : result));
-  else if (reader) reader.finish(result);
+  /* Said once the run is recorded, a moment on, so it can say a best. */
+  else if (reader) setTimeout(() => reader.finish(result, { newBest: !!(result._meta && result._meta.newBest) && !result.failed && !result._notSaved }), 0);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
   if (cycle) result.layout = cycle.first;
@@ -6726,6 +6728,7 @@ function renderResults(r) {
   /* The run's setup in words: "60 seconds · English 1k · punctuation",
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
+  const cardLine = [cardLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
   /* ── The actions. ─────────────────────────────────────────────────
      `row` is the first screen: the next thing (Enter), Repeat, and a
      third that depends on the test. `more` is the Details list:
@@ -6834,7 +6837,7 @@ function renderResults(r) {
     const upNext = lessonStep();
     if (upNext) return upNext;
     if (state.lessonId) {
-      return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
+      return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh(r.lessonPassed ? "New words" : "Try again", "The same lesson again, with new words.");
     }
     if (state.drillId && r._drill && r._drill.done) return { icon: ICONS.next, label: "Next drill", tip: "Move on to the next drill in the list.", attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"`, cleared: true };
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
@@ -7031,6 +7034,11 @@ function renderResults(r) {
         /* Practice slow words is beside the slowest words, in Words. With
            that section hidden it is here. */
         if (slow.length && cardSectionHidden("words")) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+      } else if (state.mode === "quote" && resultQuoteId()) {
+        /* A quote typed with no mistake: the thing to do is keep it. The
+           slowest words keep their button in Words. */
+        row.push(wrap("", "Add to favorites", { attrs: `id="tt-card-favorite" type="button"` }, "Keep this quote."));
+        if (slow.length && cardSectionHidden("words")) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }));
       } else if (slow.length) {
         row.push(wrap(ICONS.timer, "Practice slow words", { attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
       }
@@ -7204,6 +7212,27 @@ function renderResults(r) {
   const counted = !r.failed;
   const missions = earnedOk && !offParts.has("missions") && r._missionMoves && r._missionMoves.rows.length
     ? `<div class="results__missions" id="results-missions"><h4 class="results__row-title">Missions</h4>${missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })}</div>` : "";
+  /* The quiet lines under the figures. They stacked, and pushed the buttons
+     off a phone's first screen, so two show at most, the most important
+     first: the verdict of a lesson, a drill, or a challenge; a mission or
+     a goal met; a break that is due; then the rest. The line that says why
+     a run set no best is one of the two. Any other is in Details, under
+     This run (the owner, December 22, 2026). */
+  const saved = !r.failed && !r._notSaved;
+  const missionLine = (id, text, coins) => `<p class="results__note results__mission" id="${id}"><a class="results__row-link" href="/you/missions/"><span>${htmlEscape(text)}</span>${coins > 0 ? ` ${coinFigure(coins)}` : ""}${icon("chevron-right")}</a></p>`;
+  const quiet = quietLines([
+    [1, state.lessonId ? lessonVerdictHtml(r) : ""],
+    [1, r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""],
+    [1, r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""],
+    [5, quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""],
+    [2, riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""],
+    [goal && goal.met ? 3 : 7, goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""],
+    [3, r._missionLine && saved ? missionLine("tt-mission-note", r._missionLine, r._missionCoins) : ""],
+    [6, r._campaignDay && saved ? missionLine("tt-campaign-day", r._campaignDay, 0) : ""],
+    [4, breakRowHtml(r._breakDue)],
+    [5, shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""],
+    [5, skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""],
+  ], noBestLine ? 1 : 2);
   const sectionRows = {
     coaching: [coachItems.length ? `<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(coachItems)}</div></div>` : "", weakRow],
     /* What the run earned, then a row for each mission task it moved
@@ -7238,6 +7267,7 @@ function renderResults(r) {
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
+      quiet.rest ? detailRow("Notes", quiet.rest, `id="results-notes-row"`) : "",
       detailRow("Also", `<div class="results__more">${more.join("")}</div>`),
     ],
   };
@@ -7265,21 +7295,11 @@ function renderResults(r) {
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
     ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
-    ${quoteBestLine ? `<p class="results__note results__bestline" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${bestChipHtml(quoteBestLine)}</p>` : ""}
-    ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
-    ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
-    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
-    ${r._campaignDay && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-campaign-day"><a href="/you/missions/">${htmlEscape(r._campaignDay)}</a></p>` : ""}
-    ${breakRowHtml(r._breakDue)}
-    ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
-    ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
+    ${quiet.shown}
     ${lettersCard.block}
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
     ${r._dictation ? dictation.cardHtml(r._dictation) : ""}
     ${r._puzzle ? puzzle.cardHtml(r._puzzle) : ""}
-    ${state.lessonId ? lessonVerdictHtml(r) : ""}
-    ${r._drill ? verdictHtml(r._drill.done, r._drill.done ? "Drill done" : "Drill not done yet", r._drill.done ? "" : (r._drill.reasons || []).join("; ")) : ""}
-    ${r._challenge ? verdictHtml(r._challenge.passed, r._challenge.passed ? "Challenge cleared" : "Challenge missed", r._challenge.passed ? r._challenge.name : inUnit((r._challenge.reasons || []).join("; "), unitNow)) : ""}
     ${partsHtml({
       actions: row,
       afterActions: `${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}`,
@@ -7313,7 +7333,7 @@ function renderResults(r) {
     /* What the run was, in one short line over the speed, with the
        personal best beside it (util/results-layout.js, headHtml); the
        quiet lines under the numbers are added to metaHtml as they come. */
-    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${r._puzzle ? "" : tipButton(FIGURES_TIP, "What the figures mean")}`,
+    leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(cardLine)}</p>${r._puzzle ? "" : tipButton(FIGURES_TIP, "What the figures mean")}`,
     metaHtml: "",
     /* Why the run set no best, under the figures: it explains the result
        and does not hold it up. */
@@ -7340,7 +7360,9 @@ function renderResults(r) {
     const share = mathRun.answered ? Math.round((mathRun.right / mathRun.answered) * 100) : 0;
     resultsEl._card.measures.speed = { value: cardNumber(mathRun.ppm), label: "problems a minute" };
     resultsEl._card.measures.accuracy = { value: `${share}%`, label: "answers right" };
-    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, with <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
+    /* One typing speed, on the line under the figures: raw would be a second. */
+    resultsEl._card.measures.raw = null;
+    resultsEl._card.metaHtml = `<p class="results__meta" id="tt-math-typing">Typed at <b class="results__fig">${htmlEscape(cardSpeed(r.wpm, r._wpmExact))} ${htmlEscape(unitNow)}</b>, <b class="results__fig">${htmlEscape(shownAccuracy(r.accuracy, showDecimals(prefs)))}%</b> of keys right.</p>`;
   }
   /* Who typed it, and what the run added to the purse (the card's first
      line, and the line under its numbers); both are nodes that
@@ -7388,6 +7410,7 @@ function renderResults(r) {
      each draws from the profile and writes back through personal.js. */
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
   mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
+  mountCardFavorite(document.getElementById("tt-card-favorite"), resultQuoteId(), document.getElementById("tt-quote-marks"));
   /* The results-card Share button gets its three URLs from one call.
      Fire and forget: the short link is written synchronously inside,
      the fragment-bearing one a promise later. A failed run has no
@@ -8010,6 +8033,26 @@ function setupLinePlain(r) {
   } else if (state.mode === "idiom" || state.mode === "poem" || state.mode === "parable") what = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
   else what = "Practice";
   return [what, rule].filter(Boolean).join(" · ");
+}
+
+/* The line over the speed: the same, and the name of the thing where it
+   has one (the owner, December 22, 2026): the book and the place in it,
+   who wrote the quote, the lesson, what the sums were. On the card alone:
+   what is shared keeps setupLineFor, so the name of a text of your own
+   goes nowhere. */
+function cardLineFor(r) {
+  const line = setupLineFor(r);
+  const meta = state._customMeta;
+  if (r._puzzle && r._puzzle.math) return `Mental math · ${mathChoices(r._puzzle.round.choices)}`;
+  if (activeChallenge || state._wordPractice || state._dailyText || state._hourText) return line;
+  if (state.lessonId != null && state._lesson && state._lesson.title) return `${line} · ${state._lesson.title}`;
+  if (state.bookSlug && state._book && state._book.title) {
+    const ch = state._book.chapters[state.bookCh || 0], many = state._book.chapters.length > 1;
+    const page = state.bookPage != null ? `page ${state.bookPage + 1}` : "";
+    return [state._book.title, [many ? (ch && ch.title && ch.title.length <= 24 ? ch.title : `chapter ${(state.bookCh || 0) + 1}`) : "", page].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  }
+  if ((r.mode === "quote" || (meta && meta.kind === "quote" && state.mode === "custom")) && meta && meta.author) return `${line} · ${meta.author}`;
+  return line;
 }
 
 /* The words of a finished run that are worth another go.

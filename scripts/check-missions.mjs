@@ -1213,17 +1213,17 @@ if (B && built) {
       const note = await p.evaluate(() => {
         const el = document.getElementById("tt-mission-note");
         if (!el) return null;
-        const a = el.querySelector("a"), lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
+        const a = el.querySelector("a");
         const img = el.querySelector('.results__coins svg[role="img"]');
-        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: Math.round(el.getBoundingClientRect().height / lh), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
+        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: (() => { const s = a && a.querySelector("span"), rg = document.createRange(); if (!s) return 9; rg.selectNodeContents(s); return new Set([...rg.getClientRects()].map((x) => Math.round(x.top))).size; })(), row: a ? Math.round(a.getBoundingClientRect().height) : 0, chevron: !!(a && a.querySelector(".icon")), whole: !!a && a.contains(img), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
       });
       /* Release 223 (M1, item 6): beside the line, the coins it earns,
          the drawing and the number, from the rewards table. */
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
-        `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
+      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1 && note.row >= 44 && note.chevron && note.whole,
+        `the card (task ${t.t} ${n}): one line, the whole of it a row to press that leads to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {
         const el = document.getElementById("tt-coins");

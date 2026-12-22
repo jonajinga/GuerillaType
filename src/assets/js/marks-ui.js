@@ -226,3 +226,21 @@ export function mountQuoteMarks(el, quoteId, kind = "quote") {
   }
   paint();
 }
+
+/* Add to favorites on the first screen of a quote's card, after a run with
+   no mistake: the same favorite as the one in This quote, so a press on
+   either is drawn on both. */
+export function mountCardFavorite(btn, quoteId, marks) {
+  if (!btn || !isQuoteId(quoteId)) return;
+  const label = btn.querySelector(".results__btn-label");
+  const other = marks && marks.querySelector("[data-quote-fav]");
+  const paint = () => {
+    const on = isFavorite(getActive(), quoteId);
+    btn.setAttribute("aria-pressed", String(on));
+    label.textContent = on ? "Favorite" : "Add to favorites";
+    btn.setAttribute("aria-label", label.textContent);
+  };
+  btn.addEventListener("click", () => { if (other) other.click(); else setFavorite(quoteId, !isFavorite(getActive(), quoteId)); paint(); });
+  if (other) other.addEventListener("click", () => setTimeout(paint, 0));
+  paint();
+}

@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-modes): every mode names itself and leads on (2026-12-22)
+
+- Release F of the results card's evaluation, first part. cardLineFor names the thing on the card alone; what is shared keeps setupLineFor, so the name of a text of your own goes nowhere.
+- util/quiet-lines.js: each quiet line has an importance, two show at most (one, beside the reason a run set no best), and the rest are a Notes row of This run. Verdicts of lessons, drills, and challenges come first, then a riddle's answer, a mission or a goal met, and a break that is due.
+- A mission's line is a row to press, with a chevron. Mental math loses its heading, its line of choices, and its raw speed. The endless runs and the quizzes share the page's address through the sheet of Share this test (test-link.js, shareModeTest); they have no Details, since nothing of theirs would stand in it.
+- The large figure is a little smaller at six characters on a phone (122vw over its length), so its unit stays on its line.
+- a11y/test-reader.js says the end once the run is recorded, so it can say a best.
+- check-results-modes is new. Changed with it: check-missions; check-mental-math; check-screen-reader; check-course; and check-sequences.
+
 ## Release TBA (results-replay-tags): the replay and the tags (2026-12-22)
 
 - Release E of the results card's evaluation, last of three. marks-ui.js, mountRunTags: a pop-up button (util/menu-button.js) in place of eight chips; its rows are button[data-tag][aria-pressed] with data-keep-open, so several can be chosen. The tab bar steps aside for the list on a phone.
