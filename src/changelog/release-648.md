@@ -1,6 +1,7 @@
 ---
+release: 648
 date: 2026-12-22
-order: 694
+order: 680
 title: "A track for live races"
 labels: [compete, settings]
 accounts: true
