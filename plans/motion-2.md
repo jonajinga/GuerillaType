@@ -18,7 +18,7 @@ The foundations are right. The tokens are sound and most of the interface uses t
 
 It is not yet one feel, for five reasons:
 
-1. **A few things were broken.** Sixteen plain faults are mended on this branch (section 3).
+1. **A few things were broken.** Fifteen plain faults are mended on this branch (section 3).
 2. **A typed letter takes 76 ms to look typed.** A 60 ms color transition on every letter holds back the one answer a typing site owes its typist. Without it the letter is drawn in 9 ms.
 3. **Openings and closings do not meet.** Openings are keyframes and closings are transitions, so a sheet closed in its first 350 ms vanishes in one frame, and the dim behind every sheet lands in one frame.
 4. **Some things have no motion and some have their own.** Dialogs on a computer open in one frame; Share has no opening or closing; four menus in one row behave three ways.
@@ -67,7 +67,7 @@ These needed no decision: motion that broke something, dropped frames, ignored t
 | 2 | With less motion, transitions were cut to .01 ms, so every element still started one. A change of theme on the library page, slow phone | 3,080 transitions, 1,351 ms stalled | none, 351 ms |
 | 3 | Two scripts asked the device and not the Motion switch; one part of the test bar had no rule for the switch | glides with the switch off | still |
 | 4 | The test sheet's height transition outranked the shared closing fade | gone in one frame | fades over eight |
-| 5 | A replayed cursor was eased by a transition and written on every frame | trails its place | on its place |
+| 5 | Withdrawn. A replayed cursor is eased by a transition of 100 ms; the replay places it on whole letters, so the transition is its glide, and the race gate holds it | kept | kept |
 | 6 | The toast's rise never played | appears in one frame | rises |
 | 7 | A 2 px blur behind search, the settings panel, Share and the picture viewer. Typing in search at 1440 px | 18 of 40 frames slow | 2 of 74 |
 | 8, 9, 10 | The pace cursor, a past run's ghost and tape mode glided with less motion asked for. Tape mode and the page follow also eased faster on a faster screen | glide | step by word; ease by time |

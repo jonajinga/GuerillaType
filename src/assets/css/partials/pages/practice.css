@@ -789,9 +789,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-replay__unnamed[hidden]{display:none}
 .live-replay__clip{display:block;width:100%;max-height:360px;object-fit:contain;background:var(--bg-1);border-radius:var(--radius)}
 .live-replay__clip[hidden]{display:none}
-/* A driven cursor has no transition: the replay writes its place on every
-   frame, and a transition restarted on every frame made the cursor trail
-   behind its own place (plans/motion-2.md, fault 5). */
+.live-watch--driven .live-watch__cursor{transition:transform .1s linear}
 .live-watch__cursor[data-wrong="1"]{border-left-width:5px;border-left-style:dotted}
 @media (prefers-reduced-motion:reduce){
   .live-watch--driven .live-watch__cursor{transition:none}
