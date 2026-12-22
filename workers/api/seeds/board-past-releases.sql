@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 391 new posts, one feature each, oldest first.
+-- 392 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -2383,3 +2383,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-614' AND title = 'One page for each theme, in its languages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Medical words by the thousand', 'Medicine and the body, eleven word lists with more than 17,000 different entries in English where there were 203 words: diseases, medicines by generic name, procedures and tests, instruments, symptoms, specialties, anatomy, muscles, bones, cell types and enzymes. The long ones open on the 300 best known names, and Words chooses all of them, so a first lesson in medical typing and a day of transcription can use the same list. Find a list offers both. Most of them come in Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Indonesian and Arabic too, wherever enough of the names are known. They are words to type, not medical advice. Birds of prey has 598 names in English, up from 251, more in Spanish, French and Portuguese, and a list of its own for the scientific names, from Aquila chrysaetos on. Report a word is in plain sight under the words of every themed list, and beside a search that finds nothing.', 'live', '["typing-test","library"]', NULL, NULL, 'release-615', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-615' AND title = 'Medical words by the thousand');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-615' AND title = 'Medical words by the thousand' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
