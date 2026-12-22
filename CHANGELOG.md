@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (long-facts-flight): fifty long facts on flight (2026-12-22)
+
+- The batch flight-1, signed off by the owner on December 22, 2026 (notes/long-facts/flight-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/flight-1.js behind a board of its own, fact-flight-1. No migration.
+- Flight is a topic of its own wherever a fact's topic is named: the Facts page, the reader, the search, and the guide. check-long-facts, section D, fails if a long fact's topic is missing from one of them.
+- The Long list on the Facts page was one run of every batch. It is now a fold for each topic with its count, the first one open, as on Lessons and Dialogue.
+
 ## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
 
 - Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.

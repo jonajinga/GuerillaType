@@ -7,5 +7,6 @@
 export const FACT_BATCHES = Object.freeze([
   ["space-1", "Space"],
   ["earth-1", "Earth"],
+  ["flight-1", "Flight"],
 ]);
 export const FACT_BOARDS = Object.freeze(FACT_BATCHES.map(([batch]) => `fact-${batch}`));
