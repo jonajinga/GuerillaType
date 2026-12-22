@@ -74,7 +74,8 @@ function linkRecord(result, link) {
     out[key] = value;
   };
   put("mode", str(l.mode, 40));
-  put("lang", str(l.language, 40));
+  /* A mix of ten lists is ten ids long (engine/list-mix.js). */
+  put("lang", str(l.language, 900));
   put("lay", str(l.layout, 40));
   put("words", intOrNull(l.words));
   put("dur", intOrNull(l.duration));

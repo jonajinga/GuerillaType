@@ -64,12 +64,14 @@ export function practiceVolumeBucket(sessions) {
 
 /* One of a person's own word lists (engine/own-lists.js) has an id of
    its own, "own-" and eight letters; it goes out as "own", so no list
-   can be told from another, or followed from run to run. */
+   can be told from another, or followed from run to run. A mix of lists
+   goes out as "mix": which ones a person chose together is theirs. */
 function scrub(props) {
   if (!props || typeof props !== "object") return props;
   let out = props;
   for (const k of ["lang", "list", "wordlist"]) {
-    if (typeof props[k] === "string" && /^own-/.test(props[k])) { if (out === props) out = { ...props }; out[k] = "own"; }
+    const said = typeof props[k] !== "string" ? "" : /^own-/.test(props[k]) ? "own" : /^mix\./.test(props[k]) ? "mix" : "";
+    if (said) { if (out === props) out = { ...props }; out[k] = said; }
   }
   return out;
 }

@@ -238,7 +238,6 @@ const DEFAULT_PREFERENCES = {
   modifiers: {},
   modLayouts: ["qwerty", "dvorak", "colemak"],
   modLayoutEvery: 10,
-  modLists: ["en-1k", "es-1k", "fr-1k", "de-1k"],
   modAhead: 1,
   modReadAhead: 1,
   modLetter: "e",

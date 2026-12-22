@@ -403,7 +403,8 @@
     "coach": "node scripts/check-coach.mjs",
     "custom-lengths": "node scripts/check-custom-lengths.mjs",
     "zen-bests": "node scripts/check-zen-bests.mjs",
-    "wordlist-themes": "node scripts/check-wordlist-themes.mjs"
+    "wordlist-themes": "node scripts/check-wordlist-themes.mjs",
+    "list-mix": "node scripts/check-list-mix.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",
