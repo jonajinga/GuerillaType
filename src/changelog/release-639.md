@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 639
 date: 2026-12-22
-order: 647
+order: 671
 title: "What a key does, before you press Start"
 labels: [games]
 ---

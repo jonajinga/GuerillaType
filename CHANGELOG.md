@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 640: Pace, and the end card's line and strip (2026-12-22)
+
+- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
+- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
+- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
+
+## Release 639: a rule line on every game's start screen (2026-12-22)
+
+- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
+- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
@@ -39,14 +50,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
 - A note beside both price lists: before a price is raised, the import must charge what was paid.
 
-## Release 634: the games' shared faults (2026-12-22)
-## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
-
-- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
-- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
-- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
-
-## Release (to be numbered): game sounds (2026-12-22)
+## Held, and switched off: game sounds (2026-12-22)
 
 - plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
 - Held back until the owner has heard them: GAME_SOUNDS in games/sounds-on.js is false, and with it nothing plays, no switch or setting shows, and the guide does not name them. The What's new entry waits in notes/held/.
@@ -56,12 +60,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
 - New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
 
-## Release (to be numbered): a rule line on every game's start screen (2026-12-22)
-
-- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
-- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
-
-## Release (to be numbered): the games' shared faults (2026-12-22)
+## Release 634: the games' shared faults (2026-12-22)
 
 - The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.
 - One speed for all eight games: right keys, five to a word, over the round's time. It was the letters of finished words after their first, over the time from a word's first key to its last, so waits were left out and a round with no word finished read 0. That figure is still worked out, and is held to the flag limit for Service; no card shows it.
