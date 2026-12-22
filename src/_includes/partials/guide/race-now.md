@@ -1,6 +1,6 @@
 ## Race now
 
-Race now races people near your speed, whoever is on the site. It is the first button on [Race](/race/), under Compete, and it needs an account.
+Race now races people near your speed, whoever is on the site. It is the first button on [Race](/race/), under Compete. Signed in, you race people and recordings. Without an account you race recordings; [Racing signed out](/guide/racing-signed-out/) says how.
 
 ### How it finds a race
 
@@ -20,4 +20,4 @@ The list at the finish places you among everyone, recordings included, with each
 
 ### Whose runs are recordings
 
-Any run posted to a leaderboard in the last 30 days on a quote, the Weekly challenge, today's Daily, or a test of 50 words can be a recording, unless its owner turned off [Post my runs to the boards](/you/account/#post-runs), or, for the Daily, Let others duel my daily run. Nobody who blocked you, or whom you blocked, is ever seated with you. The [privacy page](/privacy/#if-you-sign-in) has the rest.
+Any run posted to a leaderboard in the last 30 days on a quote, the Weekly challenge, today's Daily, or a test of 50 words can be a recording, unless its owner turned off [Post my runs to the boards](/you/account/#post-runs), or, for the Daily, Let others duel my daily run. [Let visitors race my recordings](/settings/profile-and-data/#privacy-visitors), in Settings under Privacy, keeps them out of races by people who are not signed in. Nobody who blocked you, or whom you blocked, is ever seated with you. A visitor who is not signed in cannot be told from any other, so a block cannot hold against one, and that switch can. The [privacy page](/privacy/#if-you-sign-in) has the rest.

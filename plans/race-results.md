@@ -237,7 +237,7 @@ Four sentences are true today and would not be:
 | At 5,000 guest races a day | 10,000 Worker requests of the 100,000 the service may make in a day; no Durable Object use |
 | Script | none on first load. The race code today is built around a room and a socket (`pages/live-run.js`); a race with no room is a second, smaller driver beside it, about 6 KB, sharing the track, the list and the chart. |
 
-Recordings are posted leaderboard runs. Whether a signed-out visitor can already replay such a run from a board is to be checked at the start of RR7; if not, option 1 above is what makes serving them right.
+Recordings are posted leaderboard runs. Checked at the start of RR7: a signed-out visitor can already replay such a run from its board, so a race shows them nothing new; option 1's switch still lets a person keep out of these races. As built the race page is the same one, with a stand-in for the room (`live/solo-race.js`) rather than a second driver, so there is one race page to keep right.
 
 ### Guests among people, later
 

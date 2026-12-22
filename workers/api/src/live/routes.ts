@@ -17,6 +17,7 @@ import { ranksByHandle } from "../social/ranks.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
+import { getVisitorsSwitch, guestRace, guestRun, setVisitorsSwitch } from "./guest-race.js";
 import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
@@ -74,6 +75,9 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        today (UTC), and the code of the newest race under way that is open
        to watch, or null, for the Race page's quiet line. Public: it names
        nobody. Cached for a minute.
+     POST /live/guest-race and /live/guest-race/run, and GET and PUT
+       /live/visitors-switch: Race now for someone not signed in, and Let
+       visitors race my recordings (release RR7, guest-race.ts).
      GET  /live/status -> { on: true }
        (L2.) Whether live races are on, for the Duel sheet, which asks it
        once. It answers as an unknown route does while LIVE_ON is not "1".
@@ -514,6 +518,10 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (parts[0] !== "live") return null;
   if (m === "POST" && parts.length === 2 && parts[1] === "race") return make(request, env, ctx);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
+  if (m === "POST" && parts.length === 2 && parts[1] === "guest-race") return guestRace(request, env);
+  if (m === "POST" && parts.length === 3 && parts[1] === "guest-race" && parts[2] === "run") return guestRun(request, env);
+  if (parts.length === 2 && parts[1] === "visitors-switch" && m === "GET") return getVisitorsSwitch(request, env, ctx);
+  if (parts.length === 2 && parts[1] === "visitors-switch" && m === "PUT") return setVisitorsSwitch(request, env, ctx);
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "today") return today(request, env);
   if (m === "GET" && parts.length === 2 && parts[1] === "online") return online(request, env, ctx);

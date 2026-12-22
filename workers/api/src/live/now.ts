@@ -64,7 +64,7 @@ const DAY_MS = 86_400_000;
 /* The boards a recording may come from: the rated texts. The quote
    boards (and each quote's own, "q-...") and the Weekly's passage first
    in the choice, then the Daily and 50 words. */
-const BOARDS = ["quote-short", "quote-medium", "quote-long", "weekly", "daily", "words-50"];
+export const BOARDS = ["quote-short", "quote-medium", "quote-long", "weekly", "daily", "words-50"];
 
 const CREATE = `CREATE TABLE IF NOT EXISTS race_now (
   code TEXT PRIMARY KEY, board TEXT NOT NULL, seed INTEGER NOT NULL, wpm REAL,
@@ -232,17 +232,11 @@ export async function makeNowRoom(env: Env, makerId: string, pick: { board: stri
   throw new HttpError(503, "busy", "A race could not be made just now. Try again.");
 }
 
-/* The recordings of a room, as `viewerId` may see them ("" for someone
-   signed out), with their logs: for Race now's own route and for the
-   replay of the race (routes.ts, release 559), so a replay plays every
-   seat. null when the room was not a Race now. */
 export type RecOut = { handle: string | null; pic: string | null; wpm: number; acc: number; ms: number; log: string };
-export async function recordingsOf(env: Env, viewerId: string, code: string): Promise<{ row: { board: string; seed: number; starts_at: number }; recs: RecOut[]; dropped: number } | null> {
-  await ensureRaceNow(env);
-  const row = await env.DB.prepare(`SELECT board, seed, starts_at, recs FROM race_now WHERE code = ?`).bind(code).first<{ board: string; seed: number; starts_at: number; recs: string }>();
-  if (!row) return null;
-  let recs: Rec[] = [];
-  try { recs = JSON.parse(row.recs) as Rec[]; } catch { recs = []; }
+/* The recordings chosen, as `viewerId` may see them now, with their logs.
+   `visitor` is a race for someone signed out (guest-race.ts): Let visitors
+   race my recordings, off, keeps a run out of it. */
+export async function playable(env: Env, viewerId: string, board: string, recs: readonly Rec[], visitor = false): Promise<RecOut[]> {
   /* A block made since, or a switch turned off since, keeps that run out. */
   const out: { handle: string; wpm: number; acc: number; ms: number; log: string; named: boolean }[] = [];
   for (const r of recs) {
@@ -258,16 +252,30 @@ export async function recordingsOf(env: Env, viewerId: string, code: string): Pr
       continue;
     }
     if (await optedOut(env, r.user_id, "boards")) continue;
-    if (row.board === "daily" && await optedOut(env, r.user_id, "daily_duel")) continue;
+    if (visitor && await optedOut(env, r.user_id, "visitor_races")) continue;
+    if (board === "daily" && await optedOut(env, r.user_id, "daily_duel")) continue;
     const obj = await env.SYNC.get(r.proof_key).catch(() => null);
     if (!obj) continue;
     out.push({ handle: r.handle, wpm: r.wpm, acc: r.acc, ms: r.ms, log: toBase64Url(new Uint8Array(await obj.arrayBuffer())), named });
   }
   const pics = await picturesFor(env, viewerId, out.filter((o) => o.named).map((o) => o.handle));
-  const recsOut: RecOut[] = out.map((o) => o.named
+  return out.map((o) => o.named
     ? { handle: o.handle, pic: pics.get(o.handle) ?? null, wpm: o.wpm, acc: o.acc, ms: o.ms, log: o.log }
     : { handle: null, pic: null, wpm: o.wpm, acc: o.acc, ms: o.ms, log: o.log });
-  return { row, recs: recsOut, dropped: recs.length - out.length };
+}
+
+/* The recordings of a room, as `viewerId` may see them ("" for someone
+   signed out), with their logs: for Race now's own route and for the
+   replay of the race (routes.ts, release 559), so a replay plays every
+   seat. null when the room was not a Race now. */
+export async function recordingsOf(env: Env, viewerId: string, code: string): Promise<{ row: { board: string; seed: number; starts_at: number }; recs: RecOut[]; dropped: number } | null> {
+  await ensureRaceNow(env);
+  const row = await env.DB.prepare(`SELECT board, seed, starts_at, recs FROM race_now WHERE code = ?`).bind(code).first<{ board: string; seed: number; starts_at: number; recs: string }>();
+  if (!row) return null;
+  let recs: Rec[] = [];
+  try { recs = JSON.parse(row.recs) as Rec[]; } catch { recs = []; }
+  const recsOut = await playable(env, viewerId, row.board, recs);
+  return { row, recs: recsOut, dropped: recs.length - recsOut.length };
 }
 
 /* GET /live/now/<code> */
