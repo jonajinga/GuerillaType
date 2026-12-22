@@ -172,11 +172,8 @@ export default {
       { slug: "keyboards-you-own", title: "Keyboards you own",
         summary: `How a keyboard ${QUARTERS_SHOWN ? "gets on your desk" : "becomes the one you use"}, what it changes under your typing text, and which keyboards are earned.`,
         asks: ["keyboard on my desk", "put a keyboard on my desk", "keyboard skin", "gold keycaps", "why does my keyboard have colors", "plain keyboard"],
-        /* While the room is away, Gear's Keyboards row opens the Shop at
-           its Keyboards part (src/_data/navigation.js, release 588). */
-        ...(QUARTERS_SHOWN ? {} : { covers: ["page:/you/shop/#keyboards"] }),
         also: ["the-workbench", "keyboard-lights", "supply-depot", "your-cache"],
-        open: [{ label: "Open the Shop", href: QUARTERS_SHOWN ? "/you/shop/" : "/you/shop/#keyboards" }, { label: "Open Settings, Keyboard", href: "/settings/keyboard/" }] },
+        open: [{ label: "Open the Shop", href: "/you/shop/" }, { label: "Open Settings, Keyboard", href: "/settings/keyboard/" }] },
       { slug: "the-workbench", title: "The workbench",
         summary: "How to build your on-screen keyboard: builds, form, legends, switches, parts, and the Fn key.",
         asks: ["build my keyboard", "workbench", "keyboard builds", "keycaps and case", "save a picture of my keyboard", "play my best run"],
