@@ -55,6 +55,9 @@
 .u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
 .u-tiles{width:100%;margin:var(--space-4) 0 0;text-align:left}
 .u-head .ap-tiles.u-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* A figure is never broken across two lines: the number stays whole, and its unit goes under it where the two do not fit. */
+.u-tiles .ap-tile__value{overflow-wrap:normal;word-break:normal}
+@media (min-width:1024px){.u-tiles .ap-tile{padding:var(--space-4)}.u-tiles .ap-tile__value{font-size:var(--fs-600)}}
 .u-fig[hidden]{display:none}
 .u-fig dt{white-space:nowrap}
 .u-fig dt .u-fig__check{vertical-align:-2px;margin-left:2px}
@@ -465,7 +468,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-page [hidden]:not(#account-signed-in),.trading-sheet [hidden]{display:none !important}
 
 .cache-kit{display:flex;align-items:center;gap:var(--space-2)}
-.cache-kit__wear{flex:1}
+.cache-kit__wear{flex:1 1 0;min-width:0}
+/* Wear stays whole on its one line; the kit's name and what is in it take the lines they need beside it. */
+.cache-kit__wear .glist__label{flex:1 1 0;min-width:0}
+.cache-kit__wear .glist__value{flex:none;white-space:nowrap}
 .cache-kits__save{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
 .cache-kits__save input{flex:1 1 12rem;min-height:44px;padding:0 var(--space-3);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
 /* ---- Compete the Apple way (family E; plans/boards.md, "The Apple

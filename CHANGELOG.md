@@ -25,6 +25,64 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
 - Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
 
+## Release 622: the next lesson comes first (2026-12-22)
+
+- After a passed lesson the card's first button, and Enter, is Next lesson, as the next challenge and the next drill have been since December 13 (practice-boot.js, lessonStep). A fifth lesson leads with Review, and a finished review leads with Next lesson. Repeat stands where Next stood, and New words follows it for a lesson that draws its text. A lesson not passed is offered again first, as before.
+- The lessons page has one line for a Latin layout with a letter somewhere other than QWERTY has it (src/_data/course.js, offQwerty, worked out from the layouts themselves): "The course follows QWERTY. Training suits your layout." It is shown by the line after the list, before the page is drawn, so nothing moves.
+- check-course holds the order of the buttons after a pass, a miss, a fifth lesson and a review, Enter on a pass, and the line on four layouts. check-results-card's first action of a passed lesson is now Next lesson. The guide's Lessons and Passing a lesson follow.
+
+## Release 621: a public page that looks right (2026-12-22)
+
+- The flag on a public page: its pole was drawn and then clipped, because social.css's .disc[data-pic] comes after apple.css's .disc[data-pole] in every page bundle. The pole's rule now wins by naming the class twice. Every picture drawn with a pole and no rank patch gains by it. A profile that comes inside the page, as it does on the live site, never told the page its flag; pages/u-boot.js reads it now.
+- The build on a public page was solid black: the profile bundle never carried the live keyboard's stylesheet. /u/ has a bundle of its own now, public, with live-aids.css, and with the room's two sheets only while the room is shown. The reader's own finger colors no longer tint somebody else's keyboard (main.js).
+- Best speed is never broken inside its number, and All best runs fits a phone: a label may take two lines, and Watch is its mark alone there, with its spoken name unchanged.
+- Your items: a cursor, an effect, a nameplate and a background are used, not worn (In use, Use it, Stop using it). A keyboard part no longer offers to be the whole keyboard; its button opens the workbench. A part chosen as the keyboard before this still says In use and can be put down. A kit's Wear stays on one line at 390 px.
+- A thing traded away leaves the stored outfit and the kits when the trade comes into the profile, as a thing sold back does (trade-sync.js). An id the browser only does not know of yet is kept, since it may come with the next sync.
+- check-public-profile reads colors now: each legend against its cap in both themes, the pole, the figures and the sheet. check-depot and check-trading-post hold the rest.
+
+## Release 620: a part is fitted, not used (2026-12-22)
+
+- Every part of a keyboard offered "Use this keyboard" in Your items. Pressed on a mat or a set of keycaps, it put the part where a keyboard goes and put the person's own keyboard aside. A part's sheet now says whether it is on your keyboard and leads to its row on the workbench, which opens. One already put there by mistake can be taken back out.
+- On Trades, a part's sheet no longer calls it a whole keyboard.
+- One recorded key sound's note named a keyboard maker, and so did its line in THIRD-PARTY-NOTICES.md. Both are gone, and public-clean knows the phrases.
+- check-workbench presses a part's sheet, a whole keyboard's, and the way to the workbench.
+
+## Release 619: words that read on every plate (2026-12-22)
+
+- Measured before: of 42 lines of words across the seven plates, two themes and two sizes, 32 stood under 4.5:1, brass the worst at 1.76. Each plate now has one set of colors for both themes (art/tokens.mjs, "the nameplates"), and its edge line, or its body, stands 6:1 from the page and the results card.
+- The crate's seam is cut short of the words. No line of words is set under 12 units, and the results card draws the plate at its full 264 px, on a line of its own where a phone is too narrow for it beside the picture.
+- check-nameplate-fit paints each plate without its words and holds every pixel under a line to 4.5:1 against that line's color, in both themes, and holds the 12 px and the edge.
+
+## Release 618: the faults the races plan found (2026-12-22)
+
+- plans/race-results.md comes in with the owner's answers of December 22: "Build as drawn", exact times as 0:06.802, a tie only at the exact same time, and visitors may race recordings. This is its first release, RR0.
+- `engine/places.js` decides places, ties and the winner for the finish, Race now's list and the replay; the verdict reads its place from the same rows. The rule is the old one, half a wpm from the leader; RR2 changes it. Until someone leads, a row has no place: in a replay (whose clock starts at everyone's first key), in the watching view and in the race's own list.
+- A speed while a race is watched or replayed is written whole ("64 wpm"); it was a whole number printed to two places. This replaces the two decimals of release 565, by the approved plan.
+- The spoken "Test finished" line of a live race waits for the service's figure (`holdFinish`, live-run.js). A run not sent or not counted says the browser's.
+- On a phone the replay's controls are sticky between the text and the rows. They were fixed at the foot of the page and lay over the rows. check-live scrolls the whole page and finds no row under them.
+- The room's facts say `mine` to a session that asks, so a duel's second person no longer asks for the duel itself, which is its maker's alone until typed, and answered 404.
+- A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
+- The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
+
+## Release 612b: the purse's first import and its earnings are checked (2026-12-22)
+
+- engine/trading-post.js importPlan keeps a purchase only while the credits pay for it, in the order bought, gear and room things alike; coins for testing count as credits. No credit is older than the site's first release (IMPORT_FROM).
+- The import and every later report ask one check of the service's own records (onRecord): live races, the live-race achievements, and Service milestones. A week older than last week is no longer kept by itself, so its milestones count as far as the points recorded in all cover them, each once.
+- The browser's ledger counts a purchase at the price paid, as its record keeps it, or at today's price where an older record has none, for gear and room things alike, and a sale back gives half of it (paidOf, engine/quarters.js).
+- An item from the first count waits until the new account's allowance reaches it, in the order bought (importHolds; trade_import_holds, migration 0111, additive, also made on first use). An import made before this release has no such row, so nothing already held waits, and nothing is taken from anyone.
+- POST /trade/earn shares the import's one allowance (earnedPace): a day's or a week's mission, a campaign and a drop show at once and are counted in it; achievements and the month's and year's missions arrive as it has room; Service milestones and live races are outside it. The answer gains `waiting`. Trades lists the rest under Coins on the way.
+- Wherever the balance shows once the service keeps it (the Shop, the head of You, the picture menu, the Pay book), a line says how many more coins are on the way and by when (comingOf and comingText, engine/trading-post.js; kept with the purse in trade-sync.js). The results card still counts this browser's own ledger.
+- An offer or a counter is checked only against the person making it. A counter is spent whatever it asks for, and the other side is told what stops them when they try to take it. The caps on listings and offers are counted in the statement that writes the row.
+- The room's switch is ROOM_SHOWN in util/quarters-switch.js, read by the site and by the service. While it is off, no room thing is sold, listed or offered, and open listings and offers that hold or want one are set aside, out of the caps, until it is on.
+- The Shop, and Sell back, settle who keeps the coins before anything is written (trade-sync.js whereCoinsAre), with a line that says so; with no answer, nothing is bought.
+- Apply migration 0111, then deploy the Worker, then the site. Each works with the older of the others.
+
+## Release 612a: a page shows what the account holds (2026-12-22)
+
+- workers/api/src/social/holds.ts says what an account may show of the Shop: a keyboard, a build's parts, the keyboard and flag in the quarters, and the flag beside a codename. It is asked at each read, so nothing kept needed a change.
+- The page's replayed runs follow Show my best runs, and the ribbon counts take only people with a run on a board.
+- Two switches for later steps, HANDS_OVER_EARLY (src/assets/js/social/hand-over.js) and RECORD_NEEDED (holds.ts), are off; each says there what it waits for.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

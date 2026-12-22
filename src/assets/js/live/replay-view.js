@@ -52,6 +52,7 @@ import { ensureBoardTexts } from "../engine/board-texts.js";
 import { popupButton } from "../util/popup-button.js";
 import { icon } from "../util/icons.js";
 import { ordinal } from "../social/place-list.js";
+import { settlePlaces } from "../engine/places.js";
 import { videoTiming } from "../share/video-common.js";
 
 const SPEEDS = [{ value: "0.5", label: "0.5x" }, { value: "1", label: "1x" }, { value: "2", label: "2x" }];
@@ -270,13 +271,13 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   /* While a replay is open the phone's tab bar steps aside (nav.js, the
      reason "replay") and the controls take its place (release 565). */
   document.body.classList.add("has-replay-dock");
-  /* On a phone the controls are drawn at the foot of the page itself, so
-     no box of the finish can hold them away from the bottom edge; on a
-     computer they go back under the text. */
+  /* On a phone the controls sit between the text and the racers' rows, and
+     stay at the foot of the screen while the text is longer than it, so
+     they never cover a row; on a computer they go under the rows. */
   const dockQuery = window.matchMedia ? window.matchMedia("(max-width: 767.98px) and (min-height: 500px)") : null;
   const dockPlace = () => {
     if (!root.isConnected && !bar.isConnected) return;
-    if (dockQuery && dockQuery.matches) { if (bar.parentNode !== document.body) document.body.append(bar); }
+    if (dockQuery && dockQuery.matches) { if (bar.parentNode !== wv.el) wv.textEl.after(bar); }
     else if (bar.parentNode !== root) wv.el.after(bar);
   };
   if (dockQuery) dockQuery.addEventListener("change", dockPlace);
@@ -532,7 +533,8 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     })));
     if (!alive) return;
     dockPlace();
-    racers = built;
+    /* The list ends as the finish did, ties and all (engine/places.js). */
+    racers = settlePlaces(built.map((r) => ({ ...r, counted: true })));
     total = Math.max(totalOf(racers), 1);
     wv.beginDriven(text);
     range.max = String(Math.round(total));

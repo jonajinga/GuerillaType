@@ -8,7 +8,7 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 
 | Switch | What a visitor sees |
 |---|---|
-| Show my best runs | Your best speed for timed and word-count tests, each with the accuracy of that run |
+| Show my best runs | Your best speed for timed and word-count tests, each with the accuracy of that run. Your entries on the leaderboards stay there when this is off |
 | Show my endurance | Your best speed for each length from 1 minute to 1 hour |
 | Show my leaderboard places | Your places on the leaderboards |
 | Show my activity | How many runs you typed on each of the last 365 days |

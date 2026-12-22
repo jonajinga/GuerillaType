@@ -6,8 +6,10 @@ import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
   AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, SELLBACK_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP,
-  cleanTerms, creditOf, importAllowance, importPlan, readyAt, sameTerms, sinceImport, tradable,
+  cleanTerms, creditOf, earnedPace, importAllowance, importHolds, importPlan, importWaitText, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
+import { ROOM_SHOWN, isQuartersId } from "../../../../src/assets/js/util/quarters-switch.js";
+import { MILESTONE_POINTS, parseServiceId, serviceIdOf, shiftWeek, weekOf } from "../../../../src/assets/js/engine/service.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
 import { milestoneCounted, weekPointsOf } from "../lb/service.js";
 import { loadPartnerKeyboards, retiredHeldBy } from "./partner-keyboards.js";
@@ -26,14 +28,16 @@ import type { Env } from "../env.js";
    the Trading Post (POST /trade/start), from that browser's own count
    (engine/depot.js, release 153): the items bought in the Depot, and the
    missions, campaigns, achievements and supply drops its ledger counts. That is the
-   one time this service trusts the browser, and trade_purses records it
-   (imported_at, imported_coins, imported_items). Even then it takes
-   nothing the catalog and the calendar rule out (engine/trading-post.js,
-   importPlan): only items the Depot sells, what the quarters cost
+   one time this service reads the browser's own count, and trade_purses
+   records it (imported_at, imported_coins, imported_items). Even then it
+   takes nothing the catalog and the calendar rule out
+   (engine/trading-post.js, importPlan): only items the Depot sells and
+   the credits pay for, in the order bought, what the quarters cost
    (their "q:" purchases, at the quarters tables' prices, so the coins
    carried over are the ones the device showed), each mission's
-   reward from the table, each id once, nothing after tomorrow. A second
-   start changes nothing.
+   reward from the table, each id once, nothing after tomorrow, and no
+   race or Service milestone its own records rule out (onRecord). A
+   second start changes nothing.
 
    After it, every coin and item that reaches the service is checked
    here: a credit (POST /trade/earn) by its id's shape and calendar, at
@@ -65,7 +69,11 @@ import type { Env } from "../env.js";
    gives a new account at most engine/trading-post.js importAllowance of
    the coins its browser counted, 1,000 at first and 250 more for each
    day the account is old; the rest waits in trade_import_owed and
-   arrives as the account ages. And coins a trade brings wait three days
+   arrives as the account ages. Since release 612b an imported item waits
+   the same way before it is sold back or traded (trade_import_holds,
+   migration 0111), and what is earned after the import shares the one
+   allowance (earnedPace): nothing is lost, it arrives on later days. And
+   coins a trade brings wait three days
    in trade_arrivals before they reach the purse, so they cannot be spent
    or traded on before then. Both arrive in `settle`, which every route
    runs first, and in the hourly sweep.
@@ -77,6 +85,12 @@ import type { Env } from "../env.js";
    traded. A step, a kind or a style, and anything earned, never is; they
    stay in trade_quarters. A thing bought before this release sits in
    trade_quarters until the account's next request moves it (promote).
+
+   While the room is put away (ROOM_SHOWN, util/quarters-switch.js; since
+   release 612b) no room thing is sold, listed or offered here. What is
+   owned stays owned, and the open listings and offers that hold or want
+   a room thing are set aside: they show to nobody, take no place under
+   the caps, and are there again when the room is.
 
    With accounts off none of this exists: the Depot, the Cache and
    wearing gear stay in the browser. */
@@ -95,6 +109,15 @@ async function guarded<T>(f: () => Promise<T>): Promise<T> {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+
+/* Is Your room shown? The site's switch; the tests may set their own. */
+const roomOn = (env: Env) => (env.GT_QUARTERS ? env.GT_QUARTERS === "1" : ROOM_SHOWN);
+const roomAway = () => new HttpError(409, "room_away", "Your room and its things are put away for now. What you own is kept.");
+const refuseRoom = (env: Env, ...ids: unknown[]) => { if (!roomOn(env) && ids.some(isQuartersId)) throw roomAway(); };
+/* Leaves out, while the room is away, each row with a room thing in one
+   of these columns. */
+const aside = (env: Env, ...cols: string[]) => (roomOn(env) ? "" : cols.map((c) => ` AND (${c} IS NULL OR ${c} NOT LIKE 'q:%')`).join(""));
+const LISTING_COLS = ["l.item", "l.want_item"], OFFER_COLS = ["o.give_item", "o.counter_item"];
 
 /* A thing or frame bought before they were held (or counted by the one
    import) moves from trade_quarters to trade_holdings, once; running it
@@ -123,9 +146,12 @@ const CREATE = [
   `CREATE TABLE IF NOT EXISTS trade_import_owed (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     total INTEGER NOT NULL CHECK (total >= 0), at TEXT NOT NULL) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS trade_import_holds (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item TEXT NOT NULL, due TEXT NOT NULL, PRIMARY KEY (user_id, item)) WITHOUT ROWID`,
 ];
 let made = false;
-/* Made on first use as well as by migration 0076. */
+/* Made on first use as well as by migrations 0076 and 0111. */
 async function ensureArrivals(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch(CREATE.map((x) => env.DB.prepare(x)));
@@ -153,6 +179,7 @@ async function settle(env: Env, userId: string, nowMs = Date.now()): Promise<voi
       env.DB.prepare(`UPDATE trade_purses SET coins = coins + (SELECT COALESCE(SUM(coins), 0) FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2), updated_at = ?2
         WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2)`).bind(userId, now),
       env.DB.prepare(`DELETE FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2`).bind(userId, now),
+      env.DB.prepare(`DELETE FROM trade_import_holds WHERE user_id = ?1 AND due <= ?2`).bind(userId, now),
     ]);
     if (!(await env.DB.prepare(`SELECT 1 FROM trade_import_owed WHERE user_id = ?`).bind(userId).first())) return;
     const allow = importAllowance(await ageOf(env, userId, nowMs));
@@ -176,6 +203,60 @@ export async function sweepArrivals(env: Env, nowMs = Date.now(), limit = 200): 
   const { results } = await env.DB.prepare(`SELECT DISTINCT user_id FROM trade_arrivals WHERE due <= ? LIMIT ?`)
     .bind(iso(nowMs), limit).all<{ user_id: string }>();
   for (const r of results ?? []) await settle(env, r.user_id, nowMs);
+}
+
+/* The day an imported item may first be sold back or traded, or null
+   when it does not wait. */
+async function holdOf(env: Env, userId: string, h: Holding, nowMs: number): Promise<string | null> {
+  if (h.how !== "import") return null;
+  await ensureArrivals(env);
+  const r = await env.DB.prepare(`SELECT due FROM trade_import_holds WHERE user_id = ? AND item = ? AND due > ?`).bind(userId, h.item, iso(nowMs)).first<{ due: string }>();
+  return r ? r.due : null;
+}
+const importWait = (due: string, nowMs: number) => new HttpError(409, "import_wait", importWaitText(due, nowMs), { readyAt: due });
+
+/* Which of these credits this service's own records rule out: the one
+   check, for the import and for every later report (release 612b). A
+   live race counts when the day's record of races (live_race_runs)
+   reaches it, and a live-race achievement when the races in all do. A
+   Service milestone of this week or last counts when the week's own
+   count reaches it; an older week's count is no longer kept
+   (lb/service.ts), so those count, oldest first, as far as the points
+   recorded in all cover them beyond what was credited before. */
+async function onRecord(env: Env, userId: string, refs: string[]): Promise<Set<string>> {
+  const no = new Set<string>();
+  const milestones = [...new Set(refs)].filter((ref) => parseServiceId(ref));
+  if (milestones.length) {
+    const week = weekOf(Date.now()), last = shiftWeek(week, -1) ?? "";
+    const kept = (ref: string) => { const w = parseServiceId(ref)?.week; return w === week || w === last; };
+    const weeks = await weekPointsOf(env, userId, [serviceIdOf(week, 1), serviceIdOf(last, 1)]);
+    for (const ref of milestones) if (kept(ref) && !milestoneCounted(ref, weeks)) no.add(ref);
+    const older = milestones.filter((ref) => !kept(ref)).sort();
+    if (older.length) {
+      const all = await env.DB.prepare(`SELECT pts FROM service_points WHERE user_id = ? AND period = 'all'`).bind(userId).first<{ pts: number }>();
+      const { results } = await env.DB.prepare(`SELECT ref FROM trade_credits WHERE user_id = ? AND ref LIKE 'service:%'`).bind(userId).all<{ ref: string }>();
+      const had = new Set((results ?? []).map((r) => r.ref).filter((ref) => !kept(ref)));
+      const before = (all?.pts ?? 0) - (weeks.get(week) ?? 0) - (weeks.get(last) ?? 0);
+      let left = Math.floor(before / MILESTONE_POINTS) - had.size;
+      for (const ref of older) if (!had.has(ref) && --left < 0) no.add(ref);
+    }
+  }
+  const races = refs.filter((ref) => ref.startsWith("race:"));
+  const feats = refs.filter((ref) => /^ach:live-race-\d+$/.test(ref));
+  if (races.length || feats.length) {
+    const byDay = new Map<string, number>();
+    let all = 0;
+    try {
+      const { results } = await env.DB.prepare(
+        `SELECT substr(l.started_at, 1, 10) AS day, COUNT(*) AS n FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
+          WHERE r.user_id = ? GROUP BY day`,
+      ).bind(userId).all<{ day: string; n: number }>();
+      for (const x of results ?? []) { byDay.set(x.day, Number(x.n) || 0); all += Number(x.n) || 0; }
+    } catch { /* no table yet: nothing counted */ }
+    for (const ref of races) if ((byDay.get(ref.split(":")[1]!) ?? 0) < Number(ref.split(":")[2])) no.add(ref);
+    for (const ref of feats) if (all < Number(ref.slice("ach:live-race-".length))) no.add(ref);
+  }
+  return no;
 }
 
 /* What is on its way to an account: each trade's coins and when they
@@ -227,7 +308,7 @@ async function holdingOf(env: Env, userId: string, item: string): Promise<Holdin
 
 /* A listing `viewer` may see: open, not their own, for everyone or for
    friends when the two are friends, and neither has blocked the other. */
-const VISIBLE = `l.closed_at IS NULL AND l.user_id <> ?1
+const visible = (env: Env) => `l.closed_at IS NULL${aside(env, ...LISTING_COLS)} AND l.user_id <> ?1
   AND (l.audience = 'everyone' OR (SELECT COUNT(*) FROM follows f
         WHERE (f.user_id = l.user_id AND f.follows_id = ?1) OR (f.user_id = ?1 AND f.follows_id = l.user_id)) = 2)
   AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = l.user_id AND b.blocked_id = ?1) OR (b.user_id = ?1 AND b.blocked_id = l.user_id))`;
@@ -239,7 +320,7 @@ async function listingOf(env: Env, id: string): Promise<Listing | null> {
 const noListing = () => new HttpError(404, "no_listing", "That listing is no longer open.");
 async function visibleListing(env: Env, viewer: string, id: string): Promise<Listing> {
   const l = await env.DB.prepare(`SELECT l.id, l.user_id, l.item, l.want_item, l.want_coins, l.audience, l.created_at, l.closed_at
-      FROM trade_listings l WHERE l.id = ?2 AND ${VISIBLE}`).bind(viewer, id).first<Listing>();
+      FROM trade_listings l WHERE l.id = ?2 AND ${visible(env)}`).bind(viewer, id).first<Listing>();
   if (!l) throw noListing();
   return l;
 }
@@ -250,27 +331,29 @@ async function offerOf(env: Env, id: string): Promise<Offer | null> {
 }
 const noOffer = () => new HttpError(404, "no_offer", "That offer is no longer open.");
 
-/* Can `who` give `t` now? An item they hold, past its cooldown; coins
-   they have. Throws a refusal that says what to do. */
-async function canGive(env: Env, who: string, t: Terms, nowMs: number, mine: boolean): Promise<void> {
+/* Can `who`, the person asking, give `t` now? An item they hold, past
+   its cooldown; coins they have. Throws a refusal that says what to do.
+   Only ever asked about the person asking: what the other side holds is
+   never checked before the swap, so no answer says anything of it
+   (release 612b). */
+async function canGive(env: Env, who: string, t: Terms, nowMs: number): Promise<void> {
   if ("item" in t) {
     if (isSellableKey(t.item)) await promoteQuarters(env, who);
     const h = await holdingOf(env, who, t.item);
-    if (!h) throw mine ? new HttpError(409, "not_owned", "You do not own that item. Only gear in your items can be traded.") : new HttpError(409, "not_theirs", "They do not have that item to trade.");
+    if (!h) throw new HttpError(409, "not_owned", "You do not own that item. Only gear in your items can be traded.");
     if (Date.parse(h.got_at) + COOLDOWN_MS > nowMs) {
-      throw mine ? new HttpError(409, "cooldown", `That item just came to you. It can be traded ${COOLDOWN_HOURS} hours after it arrived.`, { readyAt: readyAt(h.got_at) })
-        : new HttpError(409, "cooldown_theirs", "They received that item too recently to trade it.");
+      throw new HttpError(409, "cooldown", `That item just came to you. It can be traded ${COOLDOWN_HOURS} hours after it arrived.`, { readyAt: readyAt(h.got_at) });
     }
+    const due = await holdOf(env, who, h, nowMs);
+    if (due) throw importWait(due, nowMs);
   } else {
     const p = await needPurse(env, who);
-    if (p.coins < t.coins) throw mine ? new HttpError(409, "short", `You have ${p.coins.toLocaleString("en-US")} GuerillaCoin, not enough for that.`) : new HttpError(409, "short_theirs", "They do not have that many coins.");
+    if (p.coins < t.coins) throw new HttpError(409, "short", `You have ${p.coins.toLocaleString("en-US")} GuerillaCoin, not enough for that.`);
   }
 }
-async function mustNotHold(env: Env, who: string, t: Terms, mine: boolean): Promise<void> {
+async function mustNotHold(env: Env, who: string, t: Terms): Promise<void> {
   if ("item" in t && isSellableKey(t.item)) await promoteQuarters(env, who);
-  if ("item" in t && (await holdingOf(env, who, t.item))) {
-    throw mine ? new HttpError(409, "have_it", "You already have that item.") : new HttpError(409, "they_have_it", "They already have that item.");
-  }
+  if ("item" in t && (await holdingOf(env, who, t.item))) throw new HttpError(409, "have_it", "You already have that item.");
 }
 
 /* ---------------------------------------------------------------- *
@@ -365,30 +448,32 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
   const base = { cap: LISTING_CAP, offerCap: OFFER_CAP, cooldownHours: COOLDOWN_HOURS, holdDays: HOLD_DAYS, audiences: AUDIENCES, version: 1 };
   if (!purse) return { started: false, ...base };
   const since = iso(nowMs - DONE_DAYS * 86_400_000);
+  await ensureArrivals(env);
   const [items, listings, mine, toMe, mineOut, trades] = await env.DB.batch<any>([
     env.DB.prepare(`SELECT h.item, h.serial, h.got_at, h.how,
-        (SELECT id FROM trade_listings l WHERE l.user_id = h.user_id AND l.item = h.item AND l.closed_at IS NULL) AS listed
+        (SELECT id FROM trade_listings l WHERE l.user_id = h.user_id AND l.item = h.item AND l.closed_at IS NULL) AS listed,
+        (SELECT due FROM trade_import_holds w WHERE w.user_id = h.user_id AND w.item = h.item AND h.how = 'import') AS waits
         FROM trade_holdings h WHERE h.user_id = ? ORDER BY h.got_at DESC`).bind(userId),
     env.DB.prepare(`SELECT l.id, l.item, l.want_item, l.want_coins, l.audience, l.created_at, u.handle,
         (SELECT h.serial FROM trade_holdings h WHERE h.user_id = l.user_id AND h.item = l.item) AS serial,
         (SELECT o.id FROM trade_offers o WHERE o.listing_id = l.id AND o.from_id = ?1 AND o.state IN ('open', 'countered')) AS offered
         FROM trade_listings l JOIN users u ON u.id = l.user_id
-       WHERE ${VISIBLE} ORDER BY l.created_at DESC LIMIT ${MAX_LISTINGS_SHOWN}`).bind(userId),
+       WHERE ${visible(env)} ORDER BY l.created_at DESC LIMIT ${MAX_LISTINGS_SHOWN}`).bind(userId),
     env.DB.prepare(`SELECT l.id, l.item, l.want_item, l.want_coins, l.audience, l.created_at,
         (SELECT COUNT(*) FROM trade_offers o WHERE o.listing_id = l.id AND o.state = 'open') AS offers
-        FROM trade_listings l WHERE l.user_id = ? AND l.closed_at IS NULL ORDER BY l.created_at DESC`).bind(userId),
+        FROM trade_listings l WHERE l.user_id = ? AND l.closed_at IS NULL${aside(env, ...LISTING_COLS)} ORDER BY l.created_at DESC`).bind(userId),
     /* Offers to you: open offers on your listings, and the counters you
        made that wait for an answer. */
     env.DB.prepare(`SELECT o.id, o.listing_id, o.give_item, o.give_coins, o.counter_item, o.counter_coins, o.state, o.updated_at,
         l.item, l.want_item, l.want_coins, u.handle
         FROM trade_offers o JOIN trade_listings l ON l.id = o.listing_id JOIN users u ON u.id = o.from_id
-       WHERE l.user_id = ? AND o.state IN ('open', 'countered') AND l.closed_at IS NULL
+       WHERE l.user_id = ? AND o.state IN ('open', 'countered') AND l.closed_at IS NULL${aside(env, ...LISTING_COLS, ...OFFER_COLS)}
        ORDER BY o.updated_at DESC LIMIT 100`).bind(userId),
     /* Your offers: those waiting, and those that ended this week. */
     env.DB.prepare(`SELECT o.id, o.listing_id, o.give_item, o.give_coins, o.counter_item, o.counter_coins, o.state, o.updated_at,
         l.item, l.want_item, l.want_coins, u.handle
         FROM trade_offers o JOIN trade_listings l ON l.id = o.listing_id JOIN users u ON u.id = l.user_id
-       WHERE o.from_id = ? AND (o.state IN ('open', 'countered') OR o.updated_at >= ?)
+       WHERE o.from_id = ? AND (o.state IN ('open', 'countered') OR o.updated_at >= ?)${aside(env, ...LISTING_COLS, ...OFFER_COLS)}
        ORDER BY o.updated_at DESC LIMIT 100`).bind(userId, since),
     env.DB.prepare(`SELECT t.id, t.a_id, t.a_item, t.b_id, t.b_item, t.b_coins, t.at, ua.handle AS a_handle, ub.handle AS b_handle
         FROM trade_log t JOIN users ua ON ua.id = t.a_id JOIN users ub ON ub.id = t.b_id
@@ -413,11 +498,11 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     /* A retired partner keyboard this account holds or sees listed, whole, so the site can draw it and sell it back (release 307). */
     retiredKeyboards: await retiredHeldBy(env, userId),
     items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
-      id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
+      id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null, waits: r.waits ?? null,
     })),
     /* The quarters things and frames held (release 302), as items are. */
     things: (items!.results ?? []).filter((r: any) => isSellableKey(r.item)).map((r: any) => ({
-      key: r.item, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
+      key: r.item, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null, waits: r.waits ?? null,
     })),
     listings: (listings!.results ?? []).filter((r: any) => itemById(r.item) || isSellableKey(r.item)).map((r: any) => ({
       id: r.id, item: r.item, serial: r.serial ?? null, want: termsOf(r.want_item, r.want_coins), audience: r.audience, at: r.created_at, handle: r.handle, offered: r.offered ?? null,
@@ -485,17 +570,20 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     if (await purseOf(env, user.id)) return json(await view(env, user.id), request, env);
     const body = await readJsonObject(request, 256 * 1024, "Too much to import.");
     const nowMs = Date.now(), now = iso(nowMs);
-    const plan = importPlan(body, nowMs);
+    /* Coins for testing (social/test-coins.ts) go in beside the import,
+       not through it, so its allowance does not cut them; they also pay
+       for what the browser bought from them. */
+    const grant = await testCoinsOf(env, user.id);
+    const age = await ageOf(env, user.id, nowMs);
+    const refused = await onRecord(env, user.id, (Array.isArray(body.earned) ? body.earned : []).slice(0, 5000).filter((x): x is string => typeof x === "string"));
+    const plan = importPlan(body, nowMs, { counts: (ref: string) => !refused.has(ref), extra: grant });
     /* A new account is given as much of its coins as its age allows
        (release 246); the rest arrives day by day (settle). */
-    const given = Math.min(plan.coins, importAllowance(await ageOf(env, user.id, nowMs)));
+    const given = Math.min(plan.coins, importAllowance(age));
     await ensureArrivals(env);
-    /* Coins for testing (social/test-coins.ts) go in beside the import,
-       not through it, so its allowance does not cut them. Whatever this
-       browser spent beyond what it earned was spent from them (its
+    /* Whatever this browser spent beyond what it earned was spent from them (its
        balance held them), so that much is taken off, and nothing is
        spent twice. */
-    const grant = await testCoinsOf(env, user.id);
     const granted = grant > 0 ? Math.max(0, grant - Math.max(0, plan.spent - plan.earned)) : 0;
     const stmts: D1PreparedStatement[] = [
       env.DB.prepare(`INSERT INTO trade_purses (user_id, coins, imported_at, imported_coins, imported_items, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
@@ -507,6 +595,9 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
     }
     for (const it of plan.items) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'import')`).bind(user.id, it.id, it.at));
+    }
+    for (const h of importHolds(plan.kept, given - grant, nowMs - age, nowMs)) {
+      stmts.push(env.DB.prepare(`INSERT INTO trade_import_holds (user_id, item, due) VALUES (?, ?, ?)`).bind(user.id, h.item, h.due));
     }
     /* What the quarters cost, counted as spent above, kept so the
        service knows what this account has built and bought (0074). */
@@ -535,11 +626,15 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
    running the day before the import, an achievement (ach:<id>, one of
    the catalog's ids, engine/achievement-ids.js) at 10 whenever it is
    reported (release 206), each ref once; a day's drop at the larger of
-   the amounts reported (release 243). The first 2,000 ids are read. */
+   the amounts reported (release 243). The first 2,000 ids are read.
+   `credited` is what these credits are worth and `waiting` how much of
+   the account's coins have yet to arrive: a new account's share the
+   import's allowance (earnedPace; release 612b). */
 export async function earn(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const user = await signedIn(request, env, ctx, true);
   return guarded(async () => {
     const purse = await needPurse(env, user.id);
+    await ensureArrivals(env);
     const body = await readJsonObject(request, 128 * 1024, "Too much to count.");
     const nowMs = Date.now(), now = iso(nowMs);
     const from = sinceImport(purse.imported_at);
@@ -548,31 +643,11 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
       const c = creditOf("mission", id, { from, nowMs });
       if (c) asked.set(c.ref, c);
     }
-    /* A Service milestone (release 311, service:<week>:<n>) is credited
-       only when this service's own count of its week reaches it
-       (lb/service.ts), so a milestone the browser claims and the service
-       never counted pays nothing here. */
-    const milestones = [...asked.keys()].filter((ref) => ref.startsWith("service:"));
-    if (milestones.length) {
-      const weeks = await weekPointsOf(env, user.id, milestones);
-      for (const ref of milestones) if (!milestoneCounted(ref, weeks)) asked.delete(ref);
-    }
-    /* A live race's coins (release 543, race:<day>:<n>) are credited only
-       when this service's own record of that UTC day's counted live races
-       reaches n (live_race_runs), as a Service milestone is above. */
-    const raceRefs = [...asked.keys()].filter((ref) => ref.startsWith("race:"));
-    if (raceRefs.length) {
-      const days = [...new Set(raceRefs.map((r) => r.split(":")[1]!))].slice(0, 60);
-      const counted = new Map<string, number>();
-      try {
-        const { results } = await env.DB.prepare(
-          `SELECT substr(l.started_at, 1, 10) AS day, COUNT(*) AS n FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
-            WHERE r.user_id = ? AND substr(l.started_at, 1, 10) IN (${days.map(() => "?").join(", ")}) GROUP BY day`,
-        ).bind(user.id, ...days).all<{ day: string; n: number }>();
-        for (const x of results ?? []) counted.set(x.day, Number(x.n) || 0);
-      } catch { /* no table yet: nothing counted */ }
-      for (const ref of raceRefs) if ((counted.get(ref.split(":")[1]!) ?? 0) < Number(ref.split(":")[2])) asked.delete(ref);
-    }
+    /* A Service milestone (release 311), a live race's coins (release
+       543) and the live-race achievements are credited only when this
+       service's own records reach them, so one the browser claims and
+       the service never counted pays nothing here. */
+    for (const ref of await onRecord(env, user.id, [...asked.keys()])) asked.delete(ref);
     const drops = body.drops && typeof body.drops === "object" && !Array.isArray(body.drops) ? body.drops as Record<string, any> : {};
     for (const [day, d] of Object.entries(drops).slice(0, 400)) {
       const c = creditOf("drop", day, { from, nowMs, coins: d && d.n });
@@ -591,18 +666,32 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
          checks. */
       const raise = [...asked.values()].filter((c) => c.ref.startsWith("drop:") && have.has(c.ref) && c.coins > (have.get(c.ref) as number)).slice(0, 400);
       if (fresh.length || raise.length) {
-        const total = fresh.reduce((a, c) => a + c.coins, 0) + raise.reduce((a, c) => a + c.coins - (have.get(c.ref) as number), 0);
+        const by = (want: string) => fresh.reduce((a, c) => a + (earnedPace(c.ref) === want ? c.coins : 0), 0);
+        const checked = by("checked"), age = by("age");
+        const now0 = by("now") + raise.reduce((a, c) => a + c.coins - (have.get(c.ref) as number), 0);
+        const total = checked + now0 + age;
         try {
           const done = await env.DB.batch([
             ...fresh.map((c) => env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'earned')`).bind(user.id, c.ref, c.coins, now)),
             ...raise.map((c) => env.DB.prepare(`UPDATE trade_credits SET coins = ?, at = ? WHERE user_id = ? AND ref = ? AND coins = ?`).bind(c.coins, now, user.id, c.ref, have.get(c.ref))),
-            env.DB.prepare(`UPDATE trade_purses SET coins = coins + ?, updated_at = ? WHERE user_id = ?`).bind(total, now, user.id),
+            /* All but the checked ones count toward the allowance: the
+               total to come grows by them, and what is paid now is
+               counted as given. settle pays the rest as it has room. */
+            env.DB.prepare(`INSERT OR IGNORE INTO trade_import_owed (user_id, total, at) SELECT user_id, imported_coins, ? FROM trade_purses WHERE user_id = ?`).bind(now, user.id),
+            env.DB.prepare(`UPDATE trade_import_owed SET total = total + ? WHERE user_id = ?`).bind(now0 + age, user.id),
+            env.DB.prepare(`UPDATE trade_purses SET coins = coins + ?, imported_coins = imported_coins + ?, updated_at = ? WHERE user_id = ?`).bind(checked + now0, now0, now, user.id),
           ]);
           /* A top-up another tab made first changed no row: take back
              what it would have added, so nothing is counted twice. */
           const missed = raise.reduce((a, c, i) => a + ((done[fresh.length + i]?.meta?.changes ?? 1) === 0 ? c.coins - (have.get(c.ref) as number) : 0), 0);
-          if (missed) await env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?, updated_at = ? WHERE user_id = ?`).bind(missed, now, user.id).run();
+          if (missed) {
+            await env.DB.batch([
+              env.DB.prepare(`UPDATE trade_purses SET coins = coins - ?1, imported_coins = imported_coins - ?1, updated_at = ?2 WHERE user_id = ?3`).bind(missed, now, user.id),
+              env.DB.prepare(`UPDATE trade_import_owed SET total = total - ? WHERE user_id = ?`).bind(missed, user.id),
+            ]);
+          }
           credited = total - missed;
+          await settle(env, user.id, nowMs);
         } catch (e) {
           /* Another tab credited the same just now: nothing is counted twice. */
           if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
@@ -610,7 +699,8 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
       }
     }
     const p = await needPurse(env, user.id);
-    return json({ coins: p.coins, credited }, request, env);
+    const waiting = (await onTheWay(env, user.id, p, nowMs)).carried?.coins ?? 0;
+    return json({ coins: p.coins, credited, waiting }, request, env);
   });
 }
 
@@ -653,6 +743,7 @@ export async function buy(request: Request, env: Env, ctx: ExecutionContext): Pr
 export async function buyQuarters(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const user = await signedIn(request, env, ctx, true);
   return guarded(async () => {
+    if (!roomOn(env)) throw roomAway();
     await needPurse(env, user.id);
     const body = await readJsonObject(request, 1024, "Too much to buy.");
     const key = typeof body.key === "string" ? body.key : "";
@@ -707,6 +798,8 @@ export async function sell(request: Request, env: Env, ctx: ExecutionContext): P
     const h = await holdingOf(env, user.id, id);
     if (!h) throw new HttpError(409, "not_held", "That item is no longer in your items.");
     const cutoff = iso(nowMs - SELLBACK_MS);
+    const waits = await holdOf(env, user.id, h, nowMs);
+    if (waits) throw importWait(waits, nowMs);
     if (h.how === "trade" && h.got_at > cutoff) { const hrs = Math.max(1, Math.ceil((Date.parse(h.got_at) + SELLBACK_MS - nowMs) / 3600000)); throw new HttpError(409, "cooldown", `Just received. It can be sold back in ${hrs} ${hrs === 1 ? "hour" : "hours"}.`); }
     const busy = await env.DB.prepare(`SELECT
         (SELECT COUNT(*) FROM trade_listings WHERE user_id = ?1 AND item = ?2 AND closed_at IS NULL) AS listed,
@@ -743,20 +836,24 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (!tradable(item)) throw new HttpError(400, "not_tradable", "That item cannot be traded.");
     const want = cleanTerms(body.want) as Terms | null;
     if (!want || ("item" in want && want.item === item)) throw new HttpError(400, "bad_want", "Choose another item, or an amount of GuerillaCoin from 1 to 10,000.");
+    refuseRoom(env, item, "item" in want ? want.item : null);
     const audience = body.audience === undefined ? DEFAULT_AUDIENCE : body.audience;
     if (!(AUDIENCES as readonly unknown[]).includes(audience)) throw new HttpError(400, "bad_audience", "Choose everyone or friends only.");
-    await canGive(env, user.id, { item }, nowMs, true);
-    const open = await env.DB.prepare(`SELECT COUNT(*) AS n, SUM(item = ?) AS same FROM trade_listings WHERE user_id = ? AND closed_at IS NULL`)
-      .bind(item, user.id).first<{ n: number; same: number | null }>();
-    if ((open?.same ?? 0) > 0) throw new HttpError(409, "listed", "That item is listed already.");
-    if ((open?.n ?? 0) >= LISTING_CAP) throw new HttpError(409, "cap", `You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`);
+    await canGive(env, user.id, { item }, nowMs);
+    if (await env.DB.prepare(`SELECT 1 FROM trade_listings WHERE user_id = ? AND item = ? AND closed_at IS NULL`).bind(user.id, item).first()) throw new HttpError(409, "listed", "That item is listed already.");
+    /* The cap is counted in the statement that lists, so two asked at
+       once cannot both take the last place. */
+    let made;
     try {
-      await env.DB.prepare(`INSERT INTO trade_listings (id, user_id, item, want_item, want_coins, audience, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      made = await env.DB.prepare(`INSERT INTO trade_listings (id, user_id, item, want_item, want_coins, audience, created_at)
+        SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
+         WHERE (SELECT COUNT(*) FROM trade_listings l WHERE l.user_id = ?2 AND l.closed_at IS NULL${aside(env, ...LISTING_COLS)}) < ${LISTING_CAP}`)
         .bind(randomToken(12), user.id, item, "item" in want ? want.item : null, "coins" in want ? want.coins : null, audience, iso(nowMs)).run();
     } catch (e) {
       if (/UNIQUE/i.test(String((e as Error)?.message ?? e))) throw new HttpError(409, "listed", "That item is listed already.");
       throw e;
     }
+    if (!made.meta.changes) throw new HttpError(409, "cap", `You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`);
     return json(await view(env, user.id, nowMs), request, env);
   });
 }
@@ -789,12 +886,14 @@ export async function offer(request: Request, env: Env, ctx: ExecutionContext, i
     const body = await readJsonObject(request, 1024, "Too much to offer.");
     const give = cleanTerms(body.give) as Terms | null;
     if (!give || ("item" in give && give.item === l.item)) throw new HttpError(400, "bad_give", "Offer another item, or an amount of GuerillaCoin from 1 to 10,000.");
+    refuseRoom(env, "item" in give ? give.item : null);
     const nowMs = Date.now(), now = iso(nowMs);
     if (await blockedEitherWay(env, user.id, l.user_id)) throw noListing();
     if (!(await purseOf(env, l.user_id))) throw noListing();
-    await mustNotHold(env, user.id, { item: l.item }, true);
-    await canGive(env, user.id, give, nowMs, true);
-    await mustNotHold(env, l.user_id, give, false);
+    /* An item the trader has already is offered like any other: they see
+       it, and only they are told (accept). */
+    await mustNotHold(env, user.id, { item: l.item });
+    await canGive(env, user.id, give, nowMs);
     const want = termsOf(l.want_item, l.want_coins);
     if (sameTerms(give, want)) {
       const traded = await runSwap(env, {
@@ -804,13 +903,21 @@ export async function offer(request: Request, env: Env, ctx: ExecutionContext, i
       await tradeNotice(env, l.user_id, user.id, "trade", { what: "done", item: l.item }, l.id);
       return json({ ...(await view(env, user.id, nowMs)), traded }, request, env);
     }
-    const live = await env.DB.prepare(`SELECT COUNT(*) AS n, SUM(listing_id = ?) AS here FROM trade_offers WHERE from_id = ? AND state IN ('open', 'countered')`)
-      .bind(l.id, user.id).first<{ n: number; here: number | null }>();
-    if ((live?.here ?? 0) > 0) throw new HttpError(409, "offered", "You have an offer on this listing already. Wait for an answer, or withdraw it.");
-    if ((live?.n ?? 0) >= OFFER_CAP) throw new HttpError(409, "offer_cap", `You have ${OFFER_CAP} offers waiting, the most at once. Wait for an answer, or withdraw one.`);
+    /* One offer on a listing, and the cap, both counted in the statement
+       that makes the offer, so two asked at once cannot both pass. */
     const offerId = randomToken(12);
-    await env.DB.prepare(`INSERT INTO trade_offers (id, listing_id, from_id, give_item, give_coins, state, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'open', ?, ?)`)
-      .bind(offerId, l.id, user.id, "item" in give ? give.item : null, "coins" in give ? give.coins : null, now, now).run();
+    const made = await env.DB.prepare(`INSERT INTO trade_offers (id, listing_id, from_id, give_item, give_coins, state, created_at, updated_at)
+      SELECT ?1, ?2, ?3, ?4, ?5, 'open', ?6, ?6
+       WHERE NOT EXISTS (SELECT 1 FROM trade_offers WHERE listing_id = ?2 AND from_id = ?3 AND state IN ('open', 'countered'))
+         AND (SELECT COUNT(*) FROM trade_offers o JOIN trade_listings l ON l.id = o.listing_id
+               WHERE o.from_id = ?3 AND o.state IN ('open', 'countered')${aside(env, ...LISTING_COLS, ...OFFER_COLS)}) < ${OFFER_CAP}`)
+      .bind(offerId, l.id, user.id, "item" in give ? give.item : null, "coins" in give ? give.coins : null, now).run();
+    if (!made.meta.changes) {
+      if (await env.DB.prepare(`SELECT 1 FROM trade_offers WHERE listing_id = ? AND from_id = ? AND state IN ('open', 'countered')`).bind(l.id, user.id).first()) {
+        throw new HttpError(409, "offered", "You have an offer on this listing already. Wait for an answer, or withdraw it.");
+      }
+      throw new HttpError(409, "offer_cap", `You have ${OFFER_CAP} offers waiting, the most at once. Wait for an answer, or withdraw one.`);
+    }
     await tradeNotice(env, l.user_id, user.id, "trade", { what: "offer", item: l.item }, offerId);
     return json({ ...(await view(env, user.id, nowMs)), offered: offerId }, request, env);
   });
@@ -822,6 +929,8 @@ async function bothSides(env: Env, id: string) {
   if (!o) throw noOffer();
   const l = await listingOf(env, o.listing_id);
   if (!l || l.closed_at) throw noOffer();
+  /* Set aside with the room (above): not there until it returns. */
+  if (!roomOn(env) && [l.item, l.want_item, o.give_item, o.counter_item].some(isQuartersId)) throw noOffer();
   return { o, l };
 }
 
@@ -839,6 +948,10 @@ export async function accept(request: Request, env: Env, ctx: ExecutionContext, 
     else throw noOffer();
     if (!terms) throw noOffer();
     if (await blockedEitherWay(env, l.user_id, o.from_id)) throw noOffer();
+    /* The person answering is told what stops them on their own side; what
+       stops the other side is the swap's to find. */
+    if (expect === "open") await mustNotHold(env, user.id, terms);
+    else await canGive(env, user.id, terms, nowMs);
     const traded = await runSwap(env, {
       listingId: l.id, offerId: o.id, expect, a: l.user_id, x: l.item, b: o.from_id,
       y: "item" in terms ? terms.item : null, n: "coins" in terms ? terms.coins : null,
@@ -850,8 +963,8 @@ export async function accept(request: Request, env: Env, ctx: ExecutionContext, 
 }
 
 /* POST /trade/offers/:id/counter { ask: { item } | { coins } } -> the
-   view. The trader's one counter to an open offer: another item the
-   offerer holds, or an amount of coins. The offerer is sent a dispatch. */
+   view. The trader's one counter to an open offer: another item, or an
+   amount of coins, whatever the offerer has. The offerer is sent a dispatch. */
 export async function counter(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
   const user = await signedIn(request, env, ctx, true);
   return guarded(async () => {
@@ -863,10 +976,13 @@ export async function counter(request: Request, env: Env, ctx: ExecutionContext,
     const ask = cleanTerms(body.ask) as Terms | null;
     const give = termsOf(o.give_item, o.give_coins);
     if (!ask || ("item" in ask && ask.item === l.item)) throw new HttpError(400, "bad_ask", "Ask for another item, or an amount of GuerillaCoin from 1 to 10,000.");
+    refuseRoom(env, "item" in ask ? ask.item : null);
     if (sameTerms(ask, give)) throw new HttpError(400, "same", "That is what they offered already. Take the offer instead.");
     const nowMs = Date.now();
-    await mustNotHold(env, user.id, ask, true);
-    if ("item" in ask) await canGive(env, o.from_id, ask, nowMs, false);
+    /* Whatever is asked for, this is the offer's one counter, and the
+       answer is the same whether or not they have it: only they are told,
+       if they try to take it (accept). */
+    await mustNotHold(env, user.id, ask);
     await env.DB.prepare(`UPDATE trade_offers SET counter_item = ?, counter_coins = ?, state = 'countered', updated_at = ? WHERE id = ? AND state = 'open'`)
       .bind("item" in ask ? ask.item : null, "coins" in ask ? ask.coins : null, iso(nowMs), o.id).run();
     await tradeNotice(env, o.from_id, user.id, "trade", { what: "counter", item: l.item }, o.id);

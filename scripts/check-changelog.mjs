@@ -46,6 +46,7 @@
    Run: node scripts/check-changelog.mjs   (npm run changelog)
         BASE_URL=http://127.0.0.1:8765 node scripts/check-changelog.mjs */
 import { MARK, newestRelease } from "../lib/release.js";
+import { matcherOf } from "./lib/public-clean.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -66,7 +67,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /* The lettered releases that are live, from TODO.md, section 00. A new
    one is added here in the commit that adds its entry. */
-const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a"];
+const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b"];
 
 /* Releases built after later numbers: 51 and 52 were built (16 November
    2026) before 47 to 50, the board, its votes, the roadmap and similar
@@ -248,22 +249,13 @@ console.log("\nC. the voice");
 console.log("\nD. public-clean");
 {
   const conf = JSON.parse(read("scripts/lib/public-clean-terms.json"));
-  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  /* As scripts/check-public-clean.mjs reads a term (see there). */
-  const termSource = (term) => {
-    const t = term.trim().toLowerCase();
-    const lead = t.startsWith("*"), trail = t.endsWith("*");
-    const core = t.replace(/^\*|\*$/g, "");
-    const body = core.split(/\s+/).map(escape).join("[\\s._-]?");
-    return (lead ? "\\w*" : /^\w/.test(core) ? "\\b" : "") + body + (trail ? "\\w*" : /\w$/.test(core) ? "\\b" : "");
-  };
-  const groups = conf.groups.map((g) => ({ name: g.name, re: new RegExp(g.terms.map(termSource).join("|"), "i") }));
+  const groups = conf.groups.map((g) => ({ name: g.name, find: matcherOf(g, conf.salt) }));
   const allowed = conf.allowed.map((a) => a.text);
   const hits = [];
   for (const e of entries) {
     let t = read(`${DIR}/${e.file}`);
     for (const a of allowed) t = t.split(a).join(" ");
-    for (const g of groups) { const m = g.re.exec(t); if (m) hits.push(`${e.file}: [${g.name}] "${m[0]}"`); }
+    for (const g of groups) { const m = g.find(t)[0]; if (m) hits.push(`${e.file}: [${g.name}] "${m.text}"`); }
   }
   chk(groups.length >= 4, `the terms are read (${groups.length} groups)`);
   chk(hits.length === 0, "no entry names a person, a business or another product, or talks about money", some(hits));
