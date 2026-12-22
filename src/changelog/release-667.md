@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 667
 date: 2026-12-22
-order: 913
+order: 699
 title: "Typing Race: read ahead on a phone"
 labels: [games]
 ---

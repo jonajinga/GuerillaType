@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 666
 date: 2026-12-22
-order: 912
+order: 698
 title: "Star Shooter: a full Sprint"
 labels: [games]
 ---

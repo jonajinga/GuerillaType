@@ -17,6 +17,30 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 668: Boss Battle rebuilt (2026-12-22)
+
+- plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
+- Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
+- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 24 to 38 percent of rounds, at the pace 72 to 87, at 1.15 of it 89 to 97. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
+- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
+- New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
+
+## Release 667: Typing Race, three lines on a phone and the race drawn (2026-12-22)
+
+G8 of plans/games.md.
+
+- Under 480 px the tape's cells are laid as lines of whole words, three in view, the one being typed in the middle (linesOf in games/race-look.js). It showed 17 characters ahead of the cursor; now it shows the rest of the line and all of the next. A stage too short for three lines keeps the tape.
+- The end card draws the race: your place and the ghost's against the time, with how far apart you were at the end, in the place of the shell's strip of speeds (chase, in the same file).
+- The one speed on the end card, item 1 of the plan, came with G1. The record, item 4, waits for the session that plans the races.
+
+## Release 666: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
+
+G12 of plans/games.md.
+
+- Sprint no longer runs on the clock: three asteroids are kept in the sky, the next coming a quarter second after the last at the soonest (SPRINT_KEEP and SPRINT_GAP_MS in games/stars-rules.js). With a scripted typist, 60 rounds a cell: 40, 70 and 110 wpm score 1,486, 2,859 and 4,317, where they scored 1,279, 2,181 and 2,510; the idle time at 110 wpm goes from 24 seconds of the minute to none; and at 15 wpm 14 asteroids get through where 22 did. Four or five at once made no one faster and cost a slow typist hits.
+- A word stands beside its asteroid, not over it (placePlates, pure, so the gate places plates in Node). Eight sides are weighed; a plate keeps its side until another is clearly better, and glides when it changes.
+- Sprint's board and best keep their keys. A key still earns what it did, so the board's bound holds, but a quick typist will now beat scores set on the old clock.
+
 ## Release 665: the games have sounds (2026-12-22)
 
 - plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
@@ -26,19 +50,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
 - The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
 - New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
-## Release TBA (slips S2): what a run says of its slips, under both rules (2026-12-22)
+
+## The slips, step two (no release number; nothing a visitor sees): what a run says of its slips, under both rules (2026-12-22)
 
 - Still nothing a visitor sees: no new run lines up yet. What the site makes of a run that does is now right, so S3 can turn it on.
 - Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
-## Release (to be numbered): Boss Battle rebuilt (2026-12-22)
-
-- plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.
-- Every time in a round is made of two parts, what eyes need and what keys take, worked out from a pace of 15 to 130. The counter has a time of its own, four and a half keys, shorter than the guard's: with one time for both, a quick typist could always finish the word and had nothing to choose.
-- Measured (300 rounds a cell, eight paces, one wrong key in 30): at 0.85 of the pace a typist wins 24 to 38 percent of rounds, at the pace 72 to 87, at 1.15 of it 89 to 97. Judging each wind-up scores a tenth or more over always guarding, and always pressing on loses.
-- The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the entries of the two before it stay in the database, no round posts to them, and their addresses lead to the new board (REPLACED_BOARDS, games/game-boards.js). The service reads the same list, so it deploys with the site.
-- New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
 
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
@@ -62,22 +80,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
 - The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
 - A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
-## Release tba: Typing Race, three lines on a phone and the race drawn (2026-12-22)
-
-G8 of plans/games.md.
-
-- Under 480 px the tape's cells are laid as lines of whole words, three in view, the one being typed in the middle (linesOf in games/race-look.js). It showed 17 characters ahead of the cursor; now it shows the rest of the line and all of the next. A stage too short for three lines keeps the tape.
-- The end card draws the race: your place and the ghost's against the time, with how far apart you were at the end, in the place of the shell's strip of speeds (chase, in the same file).
-- The one speed on the end card, item 1 of the plan, came with G1. The record, item 4, waits for the session that plans the races.
-
-## Release tba: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
-
-G12 of plans/games.md.
-
-- Sprint no longer runs on the clock: three asteroids are kept in the sky, the next coming a quarter second after the last at the soonest (SPRINT_KEEP and SPRINT_GAP_MS in games/stars-rules.js). With a scripted typist, 60 rounds a cell: 40, 70 and 110 wpm score 1,486, 2,859 and 4,317, where they scored 1,279, 2,181 and 2,510; the idle time at 110 wpm goes from 24 seconds of the minute to none; and at 15 wpm 14 asteroids get through where 22 did. Four or five at once made no one faster and cost a slow typist hits.
-- A word stands beside its asteroid, not over it (placePlates, pure, so the gate places plates in Node). Eight sides are weighed; a plate keeps its side until another is clearly better, and glides when it changes.
-- Sprint's board and best keep their keys. A key still earns what it did, so the board's bound holds, but a quick typist will now beat scores set on the old clock.
-
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
 The owner's choice of December 22, 2026, of two drawings.
