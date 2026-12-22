@@ -21,7 +21,8 @@
    - Races to watch (release 546), signed in: from GET /live/recent, each
      row the race's test, its racers' pictures and names, the winner's
      speed and Watch, which opens its replay (and Race this under it).
-   - Signed out: the field, and Sign in in place of Make a race. */
+   - Signed out (release RR7): Race now against recordings, the field, and
+     Sign in in place of Make a race. */
 
 import { normalizeInvite } from "../social/invites.js";
 import { signedInHandle } from "../social/add-friend.js";
@@ -215,9 +216,51 @@ async function setUpOnline() {
   try { (await import("../social/online-now.js")).mountOnlineNow(host, { limit: 20, id: "race-online" }); } catch { /* the page stands without it */ }
 }
 
-function setUpMake() {
-  if (!signedInHandle()) { $("race-signin").hidden = false; return; }
+/* Race now without an account (release RR7; live/solo-race.js): a race
+   against recordings, with no lobby. On a day with very many races the
+   service asks for the contact form's check first, drawn here. */
+function setUpSolo() {
+  $("race-signin").hidden = false;
+  if (!document.querySelector('meta[name="gt-api"]')) return;
   $("race-actions").hidden = false;
+  $("race-now-line").hidden = false;
+  const b = $("race-now"), status = $("race-now-status");
+  /* The shared check (util/person-check.js); once asked for, every press
+     carries its answer. */
+  let check = null;
+  const go = async (checked = !!check) => {
+    b.disabled = true;
+    status.textContent = "Finding a race…";
+    try {
+      const { askSolo, SOLO_HREF } = await import("../live/solo-race.js");
+      const wpm = await import("../social/my-average.js").then((m) => m.browserAverage()).catch(() => undefined);
+      let token = "";
+      if (checked) {
+        status.textContent = "Many people are here today, so there is one quick check first.";
+        if (!check) check = (await import("../util/person-check.js")).personCheck($("race-check"), $("race-actions").dataset.turnstile || "");
+        token = await check.token();
+        if (!token && check.asking) { b.disabled = false; status.textContent = "Answer the check, then press Race now again."; return; }
+        check.reset();
+      }
+      await askSolo(wpm, token);
+      location.assign(SOLO_HREF);
+    } catch (e) {
+      if (e && e.code === "challenge" && !checked) { go(true); return; }
+      b.disabled = false;
+      const lv = await import("../net/live-api.js").catch(() => null);
+      status.textContent = e && e.code === "challenge" ? "The check that you are a person did not finish. Press Race now again."
+        : e && e.status === 404 ? "Races are not open just now. Try again later." : lv ? lv.liveErrorText(e) : "That did not work. Try again.";
+    }
+  };
+  b.addEventListener("click", () => go());
+  /* The last race's Race again met the check: carry on here. */
+  if (new URLSearchParams(location.search).get("check") === "1") go(true);
+}
+
+function setUpMake() {
+  if (!signedInHandle()) { setUpSolo(); return; }
+  $("race-actions").hidden = false;
+  $("race-make").hidden = false;
   $("race-now").addEventListener("click", async () => {
     const b = $("race-now");
     const status = $("race-now-status");

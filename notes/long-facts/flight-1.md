@@ -2,6 +2,8 @@
 
 The owner read the sample of 20 (notes/long-facts-sample-flight-1.md) and approved the batch on December 22, 2026: "Approved." They named no fault.
 
+On the same day, before the batch had gone live, each fact was compared with its Wikipedia article as well as with its source. Where the two gave different figures, the figure was left out and a few words around it changed: 0008, 0016, 0029, 0034 and 0043. In the sample: 0034 and 0043. The sample file is left as the owner read it.
+
 Verdict on each of the 20: sound.
 
 - lf-flight-0032, The wake behind a big plane: sound.
