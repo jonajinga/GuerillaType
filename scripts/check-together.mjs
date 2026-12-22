@@ -1,0 +1,131 @@
+/* Play together: Boss raid and Tug of War (plans/games.md, section 7).
+
+   Node half, the rooms' rules, which the service is to run unchanged:
+     A. Boss raid: a hit past what a person can type is refused, and one on
+        a boss that has gone; a strike costs a heart to whoever is not
+        safe, and not before it has waited for a slow connection; a rally
+        brings one back, and a party has as many as it has seats; the raid
+        is lost when all are down; a seat given to the game plays on.
+     B. Tug of War: a heave is taken once, for its own beat; a late one is
+        refused; the long word pulls 2; nobody is waited for past the
+        grace; the first heaves only measure; the lengths follow the
+        hands; a pair's first keys differ; every match ends.
+     C. The same messages at the same times give the same room, so two
+        browsers never disagree.
+   Browser half, with BASE_URL and GT_ACCOUNTS=1 (the page is built only
+   with accounts):
+     D. Each game played to its end with real keys, on a phone with its
+        keyboard up and on a computer, with no page error.
+     E. No text is cut, nothing scrolls sideways, and what is typed stays
+        on the screen; every seat the game plays says so.
+     F. With reduced motion nothing on the stage moves.
+     G. A frame's own work is under 4 ms at the 95th percentile. */
+import { makeRaid, raidState, strikeAt, SETTLE_MS as RAID_SETTLE } from "../src/assets/js/games/raid-rules.js";
+import { ARRIVE_MS, HEARTS } from "../src/assets/js/games/boss-rules.js";
+import { makeTug, tugState, wordsOf, lengths, measure, newMeasure, BEAT_MS, SETTLE_MS, WARM } from "../src/assets/js/games/tug-rules.js";
+
+let passed = 0, failed = 0;
+const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${seen}` : ""}`); };
+
+{
+  const seed = 5, make = (n = 2, game = []) => makeRaid({ seed, seats: Array.from({ length: n }, (_, i) => ({ pace: 50, game: game.includes(i) })) });
+  const S = (boss, i) => ARRIVE_MS + strikeAt(seed, boss, i);
+  const r = make(); const t = ARRIVE_MS + 1000;
+  chk(!r.hit(0, { at: 0, points: 5000 }, t) && !r.hit(0, { at: 1, points: 5 }, t) && r.hit(0, { at: 0, points: 12 }, t), "A. a hit past a person's hands is refused, and one on another boss; an honest one is taken");
+  chk(r.safe(0, { at: 0, n: 0 }, S(0, 0) - 100) && !r.safe(0, { at: 0, n: 0 }, S(0, 0) - 50), "A. a guard counts once");
+  r.to(S(0, 0) + RAID_SETTLE - 10); const before = r.s.seats.map((x) => x.hearts).join(); r.to(S(0, 0) + RAID_SETTLE + 10);
+  chk(before === "3,3" && r.s.seats.map((x) => x.hearts).join() === "3,2", "A. a strike waits for a slow connection, then takes a heart from whoever was not safe", `${before}, then ${r.s.seats.map((x) => x.hearts)}`);
+  for (let i = 1; i < 3; i++) { r.safe(0, { at: 0, n: i }, S(0, i) - 50); r.to(S(0, i) + RAID_SETTLE + 10); }
+  const down = r.s.seats[1].hearts, at = r.s.now + 1500;
+  chk(down === 0 && !r.hit(1, { at: 0, points: 5 }, at) && r.rally(0, { who: 1 }, at) && r.s.seats[1].hearts === 1 && r.s.rallies === 1, "A. a seat with no hearts can do nothing until a rally brings it back with one");
+  const l = make(); l.to(S(0, HEARTS - 1) + RAID_SETTLE + 10);
+  chk(l.s.over === "lost", "A. the raid is lost when all are down");
+  const g = make(); g.give(1, true, t); g.to(t + 20000); chk(g.s.seats[1].dealt > 0, "A. a seat given to the game plays on");
+  const a = make(4, [1, 2, 3]), b = make(4, [1, 2, 3]);
+  for (let x = 0; x < 200000; x += 1700) { a.to(x); if (x % 5100 === 0) a.hit(0, { at: a.s.at, points: 4 }, x); }
+  for (let x = 0; x < 200000; x += 100) { b.to(x); if (x % 1700 === 0 && x % 5100 === 0) b.hit(0, { at: b.s.at, points: 4 }, x); }
+  chk(JSON.stringify(raidState(a)) === JSON.stringify(raidState(b)), "C. a raid asked seldom and one asked often are the same raid");
+}
+{
+  const two = () => makeTug({ seed: 7, seats: [{ side: 0 }, { side: 1 }] }), say = (h, got, p = 0) => ({ p, h, got, letters: 6, wait: 500, ms: 1200 });
+  const r = two();
+  chk(r.heave(0, say(0, 2), 2000) && !r.heave(0, say(0, 2), 2100) && !r.heave(0, say(3, 2), 2200) && !r.heave(0, { ...say(1, 2), got: 3 }, 2300), "B. a heave is taken once, for its own beat or the next, and only as 0, 1 or 2");
+  r.to(BEAT_MS + SETTLE_MS - 20); const h0 = r.s.heave; r.to(BEAT_MS + SETTLE_MS + 20);
+  chk(h0 === 0 && r.s.heave === 1 && !r.heave(1, say(0, 2), BEAT_MS + SETTLE_MS + 30), "B. nobody is waited for past the grace, and a late heave is refused");
+  chk(r.s.rope === 0 && r.s.seats[0].heaves === 0, "B. the first heaves only measure");
+  for (let h = 1; h < WARM; h++) r.to((h + 1) * BEAT_MS + SETTLE_MS + 1);
+  r.heave(0, say(WARM, 2), (WARM + 0.5) * BEAT_MS); r.heave(1, say(WARM, 1), (WARM + 0.5) * BEAT_MS); r.to((WARM + 1) * BEAT_MS + 1);
+  chk(r.s.rope === 1 && r.s.heave === WARM + 1, "B. the long word pulls 2 and the short 1, and a heave heard from all settles on its beat", `${r.s.rope}, ${r.s.heave}`);
+  let slow = newMeasure(), quick = newMeasure(); for (let i = 0; i < 6; i++) { slow = measure(slow, { letters: 4, wait: 700, ms: 4 * 480 }); quick = measure(quick, { letters: 12, wait: 400, ms: 12 * 130 }); }
+  const mean = (m) => { let n = 0; for (let i = 0; i < 200; i++) n += lengths(m, Math.random).long; return n / 200; };
+  chk(mean(quick) > 2.5 * mean(slow), "B. the words follow the hands", `${mean(slow)}, ${mean(quick)}`);
+  const W = "a go we cat sun hat lamp wind tree bread table river garden winter morning kitchen mountain question adventure beautiful".split(" ");
+  const pick = ({ min, max, avoid }) => { const l = W.filter((w) => w.length >= min && w.length <= max && !(avoid && avoid(w))); return l[Math.floor(Math.random() * l.length)] || null; };
+  let clash = 0, off = 0; for (let n = 3; n < 60; n++) for (let i = 0; i < 20; i++) { const x = wordsOf(n, pick), y = wordsOf(n + 3, pick, (c) => c === x[0]); if (x[0] === y[0]) clash++; if (Math.abs(x.length - n) > 2) off++; }
+  chk(!clash && !off, "B. a pair's first keys differ, and a length asked for is met", `${clash}, ${off}`);
+  let open = 0; for (let seed = 1; seed < 200; seed++) { const m = makeTug({ seed, seats: Array.from({ length: 4 }, (_, i) => ({ side: i >> 1, game: true })) }); m.to(1e6); if (!m.s.over) open++; }
+  chk(!open, "B. every match ends", open);
+  const all = [0, 1].map((k) => { const m = makeTug({ seed: 3, seats: [{ side: 0, game: true }, { side: 1, game: true }] }); for (let x = 0; x < 90000; x += k ? 60 : 4300) m.to(x); m.to(90000); return JSON.stringify(tugState(m)); });
+  chk(all[0] === all[1], "C. a match asked seldom and one asked often are the same match");
+}
+
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+if (!B || process.env.GT_ACCOUNTS !== "1") console.log("(the page's half needs BASE_URL and GT_ACCOUNTS=1, and is skipped)");
+else {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  async function play(name, game, size, view, { reduced = false, theme = "light" } = {}) {
+    const ctx = await browser.newContext({ viewport: view, colorScheme: theme, reducedMotion: reduced ? "reduce" : "no-preference" });
+    const p = await ctx.newPage(), errors = [], faults = new Set(), moving = new Set();
+    p.on("pageerror", (e) => errors.push(String(e)));
+    /* No account service runs here; the round's typing has nowhere to go. */
+    await p.route("**/totals/run", (r) => r.fulfill({ status: 204, body: "" }));
+    await p.addInitScript(() => { window.__ttGameRate = 2; });
+    await p.goto(`${B}/games/together/?game=${game}`);
+    await p.waitForFunction(() => window.__ttRaid);
+    await p.click(`[data-tg-seats="${size}"]`);
+    const said = await p.evaluate(() => document.querySelectorAll(".tg-seat").length - 1 === [...document.querySelectorAll(".tg-seat__note")].filter((e) => e.textContent === "Played by the game").length);
+    const cut = (root) => p.evaluate((root) => {
+      const out = [];
+      if (document.documentElement.scrollWidth > innerWidth) out.push("the page scrolls sideways");
+      for (const e of document.querySelectorAll(`${root} button, ${root} p, ${root} th, ${root} td, ${root} dd, ${root} h1, ${root} h2, ${root} li span`)) if (e.getClientRects().length && !e.classList.contains("visually-hidden") && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") out.push(`"${e.textContent.trim().slice(0, 24)}" is cut`);
+      const l = document.querySelector("#gx-line").getBoundingClientRect(); if (l.height && l.bottom > innerHeight + 1) out.push("the typed line leaves the screen");
+      return out;
+    }, root);
+    (await cut("#tg-start")).forEach((x) => faults.add(x));
+    await p.click("#tg-go");
+    const t0 = Date.now(); let s = {}, n = 0;
+    while (Date.now() - t0 < 100000) {
+      s = await p.evaluate(() => window.__ttRaid.snapshot());
+      if (s.state === "end") break;
+      let key = null;
+      if (game === "tug" && s.pair) { const i = s.mine ? s.mine - 1 : 1100 + s.pair[1].length * 260 < s.left ? 1 : 0; key = [...s.pair[i]][s.typed]; }
+      if (game === "raid" && s.phase === "fight" && s.word && s.hearts > 0) key = s.rally && !s.wind && (s.rally.typed || !s.typed) ? s.rally.word[s.rally.typed] : s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3) ? [...s.guard][s.guarded] : [...s.word][s.typed];
+      if (!key) { await p.waitForTimeout(25); continue; }
+      if (n++ % 25 === 0) {
+        (await cut("#tg-arena")).forEach((x) => faults.add(x));
+        if (reduced) (await p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect.target.closest("#gx-stage, #gx-line")).map((a) => a.effect.target.className.baseVal || a.effect.target.className))).forEach((x) => moving.add(x));
+      }
+      await p.keyboard.press(key === " " ? "Space" : key);
+      await p.waitForTimeout(80);
+    }
+    await p.waitForTimeout(300);
+    (await cut("#tg-end")).forEach((x) => faults.add(x));
+    const end = await p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, played: document.querySelectorAll(".tg-played").length, costs: window.__ttRaid.frameCosts().sort((a, b) => a - b), kept: localStorage.getItem("tt:profiles") || "" }));
+    const seats = game === "raid" ? size : size * 2;
+    chk(s.state === "end" && /won|down|side wins/.test(end.title) && end.kept.includes(`"${game}":{`) && !errors.length, `D. ${name}: played to its end and kept, with no page error`, `${s.state}, ${end.title}, ${errors[0] || ""}`);
+    chk(!faults.size && said && end.played === seats - 1, `E. ${name}: no text is cut, and every seat the game plays says so`, [...faults].slice(0, 5).join("; ") + ` ${end.played} of ${seats - 1}`);
+    if (reduced) chk(!moving.size, `F. ${name}: with reduced motion nothing moves`, [...moving].join(", "));
+    const p95 = end.costs[Math.floor(end.costs.length * 0.95)];
+    chk(p95 < 4, `G. ${name}: a frame's own work is under 4 ms at the 95th percentile`, p95);
+    await ctx.close();
+  }
+  const phone = { width: 390, height: 500 }, desk = { width: 1440, height: 900 };
+  await Promise.all([
+    play("raid, phone", "raid", 4, phone, { reduced: true, theme: "dark" }), play("raid, computer", "raid", 2, desk),
+    play("tug, phone", "tug", 4, { width: 360, height: 500 }, { theme: "dark", reduced: true }), play("tug, computer", "tug", 1, desk),
+  ]);
+  await browser.close();
+}
+console.log(`${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

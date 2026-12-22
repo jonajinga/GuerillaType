@@ -1,20 +1,19 @@
-/* Play together (/games/together/): Boss raid (plans/games.md, section 7).
+/* Play together (/games/together/): Boss raid and Tug of War (plans/
+   games.md, section 7). ?game=tug opens the second.
 
    The page holds what the game shell holds for a game played alone, as
    far as a shared round allows: there is no pause, since the others play
-   on, and a round is never restarted. The boss, the words and the keys
-   are games/boss.js; the seat, and what goes to the room and comes back,
-   is together/raid-seat.js.
+   on, and a round is never restarted. Each game is one entry (together/
+   raid.js, tug.js): its choices, its row of numbers, start(), which gives
+   a room and a round, and what its end card says.
 
-   A room is anything with seed, order, start, now(), begin(fn), send(m)
-   and leave(). Beside seats the game plays it is in this browser
+   A room is anything with seed, start, now(), begin(fn), send(m) and
+   leave(). Beside seats the game plays it is in this browser
    (together/local-room.js), and nothing is sent. */
-import game from "../games/boss.js";
+import raid from "../together/raid.js";
+import tug from "../together/tug.js";
 import { gamePlayer } from "../games/sounds.js";
-import { HEARTS } from "../games/boss-rules.js";
 import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
-import { localRoom } from "../together/local-room.js";
-import { raidSeat } from "../together/raid-seat.js";
 import { attachInput } from "../engine/input-capture.js";
 import { plainKey, baseLetter } from "../engine/plain-keys.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
@@ -33,7 +32,8 @@ const root = $("tg");
 /* A seat's mark: a shape for each, so that color is never alone. */
 const MARKS = ['<circle cx="12" cy="12" r="8"/>', '<rect x="4.5" y="4.500" width="15" height="15"/>', '<path d="M12 3l9.500 17h-19z"/>', '<path d="M12 2.500l9.500 9.500-9.500 9.500L2.500 12z"/>'];
 const mark = (n) => `<svg class="tg-mark tg-mark--${n}" viewBox="0 0 24 24" aria-hidden="true">${MARKS[n % 4]}</svg>`;
-const KEY = "raid";
+const GAMES = [raid, tug];
+let game = GAMES.find((g) => g.id === new URLSearchParams(location.search).get("game")) || raid;
 const rate = () => Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
 const reduced = reducedMotion();
 root.toggleAttribute("data-reduced", reduced);
@@ -41,24 +41,44 @@ root.toggleAttribute("data-reduced", reduced);
 /* ---- the start ---- */
 const prefs = (getActive() || {}).preferences || {};
 setSoundPrefs(soundPrefsOf(prefs));
-const kept = () => (((getActive() || {}).gameStats || {}).byMode || {})[KEY] || {};
-let seats = 2;
-let pace = paceOf(getActive(), KEY);
-const nameOf = (n) => (n === 0 ? "You" : `Seat\u00a0${n + 1}`);
+const kept = () => (((getActive() || {}).gameStats || {}).byMode || {})[game.key] || {};
+let size = game.sizes[0].v;
+let pace = paceOf(getActive(), game.key);
 function paintStart() {
-  document.querySelectorAll("[data-tg-seats]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.tgSeats) === seats)));
+  document.querySelectorAll("[data-tg-game]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tgGame === game.id)));
+  $("tg-title").textContent = game.title;
+  $("tg-rule").textContent = game.rule;
+  $("tg-about").querySelector(".info-sheet__lede").textContent = ABOUT[game.id].line;
+  $("tg-info").setAttribute("aria-label", `How to play ${game.title}`);
+  $("tg-info").href = ABOUT[game.id].href;
+  $("tg-about").querySelector(".info-sheet__title").textContent = `How to play ${game.title}`;
+  $("tg-about").querySelectorAll("a").forEach((x) => { x.href = ABOUT[game.id].href; });
+  $("tg-arena").setAttribute("aria-label", game.title);
+  $("tg-sizes").innerHTML = game.sizes.map((x) => `<button type="button" class="tabs__btn gx-mode" data-tg-seats="${x.v}" aria-pressed="${x.v === size}"><span class="gx-mode__label">${x.label}</span></button>`).join("");
+  $("tg-pace-box").hidden = !game.pace;
   const text = ruleText(pace, speedUnit());
   $("tg-pace-in").value = String(pace);
   $("tg-pace-in").setAttribute("aria-valuetext", text);
   $("tg-pace").textContent = text;
   document.querySelectorAll("[data-tg-pace-step]").forEach((b) => b.toggleAttribute("data-end", Number(b.dataset.tgPaceStep) < 0 ? pace <= PACE.min : pace >= PACE.max));
-  $("tg-seats").innerHTML = Array.from({ length: seats }, (_, n) => `<li class="tg-seat">${mark(n)}<span class="tg-seat__name">${nameOf(n)}</span><span class="tg-seat__note">${n ? "Played by the game" : "Ready"}</span></li>`).join("");
+  const list = game.seats(size), sided = list.some((x) => x.side);
+  $("tg-seats").classList.toggle("is-sided", sided);
+  $("tg-seats").innerHTML = list.map(({ n, name, side }) => `<li class="tg-seat" style="grid-column:${side + 1}">${mark(n)}<span class="tg-seat__name">${name}</span><span class="tg-seat__note">${n ? "Played by the game" : "Ready"}</span></li>`).join("");
 }
-document.querySelectorAll("[data-tg-seats]").forEach((b) => b.addEventListener("click", () => { seats = Number(b.dataset.tgSeats); paintStart(); }));
+const ABOUT = JSON.parse($("tg-abouts").textContent);
+document.querySelectorAll("[data-tg-game]").forEach((b) => b.addEventListener("click", () => {
+  game = GAMES.find((g) => g.id === b.dataset.tgGame);
+  size = game.sizes[0].v; pace = paceOf(getActive(), game.key);
+  const u = new URL(location.href);
+  if (game === raid) u.searchParams.delete("game"); else u.searchParams.set("game", game.id);
+  history.replaceState(history.state, "", u);
+  paintStart();
+}));
+$("tg-sizes").addEventListener("click", (e) => { const b = e.target.closest("[data-tg-seats]"); if (!b) return; size = Number(b.dataset.tgSeats); paintStart(); $("tg-sizes").querySelector(`[data-tg-seats="${size}"]`).focus(); });
 /* Kept as every game's pace is (preferences.gamePace, by the key). */
 function setPace(n) {
   pace = clampPace(n);
-  updateActive((p) => { p.preferences = { ...(p.preferences || {}), gamePace: { ...((p.preferences || {}).gamePace || {}), [KEY]: pace } }; return p; });
+  updateActive((p) => { p.preferences = { ...(p.preferences || {}), gamePace: { ...((p.preferences || {}).gamePace || {}), [game.key]: pace } }; return p; });
   paintStart();
 }
 $("tg-pace-in").addEventListener("input", () => setPace($("tg-pace-in").value));
@@ -66,7 +86,7 @@ document.querySelectorAll("[data-tg-pace-step]").forEach((b) => b.addEventListen
 paintStart();
 
 /* ---- sound ---- */
-const player = gamePlayer(game.sounds || {}, prefs);
+const player = gamePlayer({ ...raid.sounds, ...tug.sounds }, prefs);
 function paintSound() {
   $("tg-sound").setAttribute("aria-pressed", String(player.on));
   $("tg-sound-icon").innerHTML = icon(player.on ? "volume-2" : "volume-x");
@@ -89,7 +109,7 @@ function say(text) {
 }
 
 /* ---- the round ---- */
-let state = "start", round = null, room = null, seat = null, raf = 0, lastTs = 0, clock = null, right = 0, wrong = 0, ms = 0, W = 0, H = 0, vkbd = false, final = null;
+let state = "start", round = null, room = null, live = null, raf = 0, lastTs = 0, clock = null, right = 0, wrong = 0, ms = 0, W = 0, H = 0, vkbd = false, final = null;
 const costs = [];
 const stage = $("gx-stage");
 const hudWas = {};
@@ -112,20 +132,21 @@ const api = {
   end(out) { finish(out); },
 };
 
-/* The party: a mark, a name, hearts, and what is so about each seat. */
+/* The party, in a game that has its seats on a strip: a mark, a name, and
+   hearts or a word. */
 let partyWas = "";
 function paintParty(st) {
-  const list = st ? st.seats : Array.from({ length: seats }, (_, i) => [HEARTS, i ? 1 : 0, 0, 0, 0]);
-  const key = list.map((x) => `${x[0]}${x[1]}`).join() + (st ? st.rallies : "");
-  if (key === partyWas) return;
+  const list = game.party(st, size);
+  $("tg-party").hidden = !list;
+  const key = JSON.stringify(list);
+  if (!list || key === partyWas) return;
   partyWas = key;
-  $("tg-party").innerHTML = list.map((x, n) => `<li class="tg-who${x[0] <= 0 ? " is-down" : ""}">${mark(n)}<span class="tg-who__name">${nameOf(n)}</span><span class="tg-who__state">${x[0] <= 0 ? "Down" : Array.from({ length: x[0] }, () => icon("heart")).join("") + `<span class="visually-hidden">${x[0]} hearts</span>`}</span></li>`).join("");
-  hud("rally", st ? st.rallies : seats);
+  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${x.name}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => icon("heart")).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
 }
 function hear(st) {
-  seat.hear(st, round && round.battle, round);
-  paintParty(st);
   final = st;
+  live.hear(st);
+  paintParty(st);
 }
 
 function layout() {
@@ -155,26 +176,16 @@ async function begin() {
   }
   Object.keys(hudWas).forEach((k) => delete hudWas[k]);
   partyWas = "";
-  $("tg-stats").innerHTML = [["hearts", "Hearts"], ["boss", "Boss"], ["combo", "Combo"], ["rally", "Rallies"]].map(([id, l]) => `<div class="gx-stat" data-hud="${id}"><dt class="gx-stat__label">${l}</dt><dd class="gx-stat__value"></dd></div>`).join("");
+  $("tg-stats").innerHTML = game.hud.map(([id, l]) => `<div class="gx-stat" data-hud="${id}"><dt class="gx-stat__label">${l}</dt><dd class="gx-stat__value"></dd></div>`).join("");
   paintParty(null);
   layout();
   right = wrong = ms = 0; clock = activeClock(); final = null; costs.length = 0;
-  const wins = Number(kept().wins) || 0;
-  room = localRoom({ pace, seats, shuffled: wins > 0 });
-  seat = raidSeat({
-    n: room.n, seed: room.seed, order: room.order, now: room.now, send: room.send, names: Array.from({ length: seats }, (_, i) => nameOf(i)),
-    tell(what, who) {
-      if (what === "down") say("You are down. Wait for someone to bring you back.");
-      if (what === "back") say("You are back, with one heart.");
-      if (what === "fallen") say(`${who} is down. Type rally to bring them back.`);
-      if (what === "rallied") say(`You brought back ${who}.`);
-    },
-  });
-  round = await game.create(api, "battle", seat);
+  live = await game.start({ api, size, pace, wins: Number(kept().wins) || 0, say });
+  room = live.room; round = live.round;
   round.resize();
   setRunning(true);
   state = "play";
-  say("Boss raid. Type words to hit the boss. When it winds up, finish your word or type the guard word.");
+  say(game.sayStart);
   round.start();
   room.begin(hear);
   lastTs = performance.now();
@@ -231,7 +242,7 @@ function finish({ won = false, quit = false }) {
   state = "ending";
   cancelAnimationFrame(raf);
   room.leave();
-  const s = round.battle.s, st = final;
+  const st = final, card = game.result(st, { won, quit }, round);
   round.destroy();
   if (vkbd) { unmountVirtualKeyboard(); vkbd = false; }
   setRunning(false);
@@ -245,28 +256,32 @@ function finish({ won = false, quit = false }) {
     reportTime(clock.ms, { suspect: wpm > FLAG_WPM, even: clock.even });
     updateActive((p) => {
       p.gameStats = p.gameStats || { rounds: 0, totalCaught: 0 };
-      const by = (p.gameStats.byMode = p.gameStats.byMode || {}), m = by[KEY] || { highScore: 0, rounds: 0 };
+      const by = (p.gameStats.byMode = p.gameStats.byMode || {}), m = by[game.key] || { highScore: 0, rounds: 0 };
       m.rounds = (m.rounds || 0) + 1; m.lastPlayedAt = new Date().toISOString();
-      m.bestCount = Math.max(m.bestCount || 0, s.beaten);
-      if (won) { m.wins = (m.wins || 0) + 1; m.topPace = Math.max(m.topPace || 0, pace); }
-      by[KEY] = m;
+      m.bestCount = Math.max(m.bestCount || 0, card.count);
+      if (won) { m.wins = (m.wins || 0) + 1; if (game.pace) m.topPace = Math.max(m.topPace || 0, pace); }
+      by[game.key] = m;
       p.gameStats.rounds = (p.gameStats.rounds || 0) + 1;
       return p;
     });
   }
-  const title = quit ? "You left the raid" : won ? "The raid is won" : "The party is down";
-  $("tg-end-title").textContent = title;
-  $("tg-end-big").textContent = `${s.beaten} of 5 bosses`;
-  /* What differed, seat by seat. */
-  const all = st ? st.seats.reduce((a, x) => a + x[6], 0) || 1 : 1;
-  $("tg-end-card").innerHTML = st ? `<table class="gx-end__table"><caption>The party</caption><thead><tr><th scope="col">Seat</th><th scope="col" class="gx-end__num">Damage</th><th scope="col" class="gx-end__num">Counters</th><th scope="col" class="gx-end__num">Guards</th><th scope="col" class="gx-end__num">Rallies</th></tr></thead><tbody>${st.seats.map((x, n) => `<tr><th scope="row">${nameOf(n)}${n ? '<span class="tg-played">Played by the game</span>' : ""}</th><td class="gx-end__num">${Math.round((100 * x[6]) / all)}%</td><td class="gx-end__num">${x[2]}</td><td class="gx-end__num">${x[3]}</td><td class="gx-end__num">${x[4]}</td></tr>`).join("")}</tbody></table>` : "";
+  $("tg-end-title").textContent = card.title;
+  $("tg-end-big").textContent = card.big;
+  /* What differed, seat by seat; in a game of two sides, side by side. */
+  let group = "";
+  const span = card.head.length;
+  $("tg-end-card").innerHTML = card.rows.length ? `<table class="gx-end__table"><caption>${card.caption}</caption><thead><tr>${card.head.map((h, i) => `<th scope="col"${i ? ' class="gx-end__num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${card.rows.map((x) => {
+    const top = x.group && x.group !== group ? `<tr><th scope="rowgroup" colspan="${span}" class="tg-side">${x.group}</th></tr>` : "";
+    group = x.group;
+    return `${top}<tr><th scope="row">${x.name}${x.game ? '<span class="tg-played">Played by the game</span>' : ""}</th>${x.cells.map((c) => `<td class="gx-end__num">${c}</td>`).join("")}</tr>`;
+  }).join("")}</tbody></table>` : "";
   root.dataset.state = "end";
   state = "end"; endedAt = performance.now();
   $("tg-input").blur();
   $("tg-again").focus({ preventScroll: true });
   $("tg-end").scrollIntoView({ block: "start", behavior: "instant" });
   $("tg-live").textContent = "";
-  round = null;
+  round = null; live = null;
 }
 /* A key still being typed as the raid ends presses nothing. */
 for (const type of ["keydown", "keyup"]) window.addEventListener(type, (e) => {
@@ -279,6 +294,6 @@ $("tg-change").addEventListener("click", () => { $("tg-end").hidden = true; $("t
 /* A read-only look at the round, for the gates. */
 window.__ttRaid = {
   get state() { return state; },
-  snapshot() { return { state, ms, right, wrong, seats, room: final, ...(round && round.snapshot ? round.snapshot() : {}), rally: seat && state === "play" ? seat.rally() : null }; },
+  snapshot() { return { state, ms, right, wrong, game: game.id, size, room: final, ...(live ? live.snapshot() : {}) }; },
   frameCosts: () => costs.slice(),
 };

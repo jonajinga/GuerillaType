@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Play together",
-  description: "Boss raid: two to four people against five bosses, each at their own pace.",
+  description: "Two typing games to play together: Boss raid, two to four against five bosses, and Tug of War, two camps on one rope.",
   pageSlug: "together",
   hideBreadcrumbs: true,
   hidePageHeader: true,
@@ -25,18 +25,18 @@
       <h1 class="page-title__heading" id="tg-title">Boss raid</h1>
       <div class="page-title__actions">
         <button type="button" class="btn btn--quiet btn--icon" id="tg-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds"><span id="tg-sound-icon">{% inlineSvg "volume-2" %}</span></button>
-        <a class="info-btn" href="{{ 'boss-raid' | guideHref }}" aria-label="How to play Boss raid" aria-haspopup="dialog" data-opens="tg-about">{% inlineSvg "info" %}</a>
+        <a class="info-btn" id="tg-info" href="{{ 'boss-raid' | guideHref }}" aria-label="How to play Boss raid" aria-haspopup="dialog" data-opens="tg-about">{% inlineSvg "info" %}</a>
       </div>
     </header>
     {% infoSheet "tg-about", "How to play Boss raid", "boss-raid" %}<p class="info-sheet__lede">Beat the five bosses together, before all of you are down at once.</p>{% endinfoSheet %}
-    <p class="gx-start__rule">Hit the boss together. Type rally to bring back a friend.</p>
+    <p class="gx-start__rule" id="tg-rule">Hit the boss together. Type rally to bring back a friend.</p>
     <div class="gx-start__panel">
-      <div class="tabs gx-modes" role="group" aria-label="Seats">
-        {%- for n in [2, 3, 4] %}
-        <button type="button" class="tabs__btn gx-mode" data-tg-seats="{{ n }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{{ n }} seats</span></button>
-        {%- endfor %}
+      <div class="tabs gx-modes" role="group" aria-label="Game">
+        <button type="button" class="tabs__btn gx-mode" data-tg-game="raid" aria-pressed="true"><span class="gx-mode__label">Boss raid</span></button>
+        <button type="button" class="tabs__btn gx-mode" data-tg-game="tug" aria-pressed="false"><span class="gx-mode__label">Tug of War</span></button>
       </div>
-      <div class="gx-pace">
+      <div class="tabs gx-modes" id="tg-sizes" role="group" aria-label="Seats"></div>
+      <div class="gx-pace" id="tg-pace-box">
         <span class="gx-pace__name" id="tg-pace-name">Pace</span>
         <div class="gx-pace__box">
           <span class="gx-pace__step" data-tg-pace-step="-1" aria-hidden="true">{% inlineSvg "minus" %}</span>
@@ -51,7 +51,7 @@
 
   <section class="gx-arena" id="tg-arena" aria-label="Boss raid" hidden>
     <div class="gx-hud">
-      <button type="button" class="btn btn--icon gx-hud__pause" id="tg-leave" aria-label="Leave the raid">{% inlineSvg "x" %}</button>
+      <button type="button" class="btn btn--icon gx-hud__pause" id="tg-leave" aria-label="Leave this round">{% inlineSvg "x" %}</button>
       <dl class="gx-stats" id="tg-stats"></dl>
     </div>
     <ul class="tg-party" id="tg-party" aria-label="The party"></ul>
@@ -63,8 +63,8 @@
     <div class="gx-count" id="tg-count" aria-hidden="true" hidden></div>
     <div class="gx-pause" id="tg-ask" role="dialog" aria-modal="true" aria-labelledby="tg-ask-title" hidden>
       <div class="gx-pause__card">
-        <h2 id="tg-ask-title">Leave the raid?</h2>
-        <p>The raid goes on without you, and the game plays your seat.</p>
+        <h2 id="tg-ask-title">Leave this round?</h2>
+        <p>It goes on without you, and the game plays your seat.</p>
         <div class="gx-pause__actions">
           <button type="button" class="btn btn--primary" id="tg-stay">Stay</button>
           <button type="button" class="btn" id="tg-quit">Leave</button>
@@ -75,14 +75,15 @@
   </section>
 
   <section class="gx-end" id="tg-end" aria-labelledby="tg-end-title" hidden>
-    <h2 class="gx-end__title" id="tg-end-title">Raid over</h2>
+    <h2 class="gx-end__title" id="tg-end-title">Round over</h2>
     <p class="gx-end__score"><span class="gx-end__big" id="tg-end-big"></span></p>
     <div class="gx-end__actions">
-      <button type="button" class="btn btn--primary btn--big" id="tg-again">{% inlineSvg "rotate-ccw" %}Raid again</button>
+      <button type="button" class="btn btn--primary btn--big" id="tg-again">{% inlineSvg "rotate-ccw" %}Play again</button>
       <button type="button" class="btn btn--big" id="tg-change">Change</button>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>
     </div>
     <div class="gx-end__card" id="tg-end-card"></div>
   </section>
 </div>
+<script type="application/json" id="tg-abouts">{ "raid": { "line": "Beat the five bosses together, before all of you are down at once.", "href": "{{ 'boss-raid' | guideHref }}" }, "tug": { "line": "Pull the rope over your line twice before they pull it over theirs.", "href": "{{ 'tug-of-war' | guideHref }}" } }</script>
 <script type="module" src="/assets/js/pages/together-page.js?v={{ cssVersion }}"></script>

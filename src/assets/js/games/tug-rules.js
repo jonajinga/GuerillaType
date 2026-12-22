@@ -25,6 +25,8 @@
    and slow to believe a slower one, so typing slowly on purpose buys
    nothing: scripts/lib/balance/tug.mjs tries it three ways. */
 
+import { draw } from "./raid-rules.js";
+
 export const BEAT_MS = 3800;
 export const WARM = 3;               // heaves that measure and pull nothing
 export const PULLS = 3;              // best of
@@ -101,4 +103,96 @@ export function wordsOf(length, pick, avoid = () => false) {
     if (left < 2) break;
   }
   return out.join(" ");
+}
+
+/* ---- the room ---- */
+/* Pure, like the raid's (games/raid-rules.js): the room runs this and
+   decides, and every browser works out the same beats and lengths. */
+export const SETTLE_MS = 900;        // how long a heave waits to be heard
+export const REST_MS = 5200;         // between pulls
+/* How often a seat the game plays lands the long word, and the short. */
+const GAME_LONG = 0.68, GAME_SHORT = 0.29;
+
+/* The draw behind a seat's lengths for a heave. */
+export const lengthsFor = (seed, seat, heave, m) => lengths(m, (() => { let n = 0; return () => draw(seed, 9, seat, heave, n++); })());
+
+/* `seats` is [{ side: 0 | 1, game }], side 0 the one drawn on the left. */
+export function makeTug({ seed, seats, start = 0 }) {
+  const s = {
+    pull: 0, from: start, heave: 0, count: 0, rope: 0, won: [0, 0], phase: "pull", until: 0, over: "", version: 0, last: null,
+    seats: seats.map((x) => ({ side: x.side, game: !!x.game, m: newMeasure(), got: new Map(), pulled: 0, long: 0, short: 0, missed: 0, heaves: 0, steps: 0 })),
+  };
+  /* A heave of this pull, by number: its beat on the room's clock. The
+     first pull has the heaves that only measure in front of it. */
+  const warm = () => (s.pull === 0 ? WARM : 0);
+  const beat = (h) => s.from + beatAt(h);
+  /* Landed by a seat the game plays, and when. */
+  const played = (i, h) => { const r = draw(seed, 3, i, s.count - s.heave + h); return r < GAME_LONG ? 2 : r < GAME_LONG + GAME_SHORT ? 1 : 0; };
+
+  function settle() {
+    const h = s.heave, sides = [[], []];
+    s.seats.forEach((x, i) => {
+      const got = x.game ? played(i, h) : x.got.get(h) || 0;
+      x.got.delete(h);
+      sides[x.side].push(got);
+      if (h < warm()) return;
+      x.heaves++; x.pulled += got;
+      if (got === 2) x.long++; else if (got) x.short++; else x.missed++;
+    });
+    const step = sides.map(inStep);
+    s.last = { h, got: s.seats.map((x) => sides[x.side].shift()), step };
+    if (h >= warm()) {
+      s.seats.forEach((x) => { if (step[x.side]) x.steps++; });
+      const by = [0, 1].map((side) => campPull(s.last.got.filter((_, i) => s.seats[i].side === side)));
+      s.rope += by[0] - by[1];
+      const d = decided(s.rope, h - warm());
+      if (d) {
+        const w = d > 0 ? 0 : 1, at = beat(h);
+        s.won[w]++;
+        if (s.won[w] > PULLS / 2) { s.phase = "over"; s.over = w === 0 ? "left" : "right"; }
+        else { s.phase = "rest"; s.until = at + REST_MS; }
+        s.took = w;
+      }
+    }
+    s.heave++; s.count++; s.version++;
+  }
+  function to(t) {
+    for (let guard = 0; guard < 2000 && s.phase !== "over"; guard++) {
+      if (s.phase === "rest") {
+        if (t < s.until) return;
+        s.pull++; s.from = s.until; s.heave = 0; s.rope = 0; s.phase = "pull"; s.version++;
+        s.seats.forEach((x) => x.got.clear());
+        continue;
+      }
+      const due = beat(s.heave), all = s.seats.every((x) => x.game || x.got.has(s.heave));
+      if (t < due || (!all && t < due + SETTLE_MS)) return;
+      settle();
+    }
+  }
+  return {
+    s, to, beat, warm,
+    wake: () => (s.phase === "over" ? null : s.phase === "rest" ? s.until : beat(s.heave) + SETTLE_MS),
+    /* A heave's word landed (2 the long, 1 the short) or missed (0), with
+       what was typed of it. The room works out the lengths too, and takes
+       no word longer or sooner than there could be. */
+    heave(i, { p, h, got, letters, wait, ms }, t) {
+      to(t);
+      const x = s.seats[i];
+      if (!x || x.game || s.phase !== "pull" || p !== s.pull || h < s.heave || h > s.heave + 1 || x.got.has(h)) return false;
+      if (![0, 1, 2].includes(got) || !(letters >= 0) || !(wait >= 0) || !(ms >= 0)) return false;
+      const due = beat(h);
+      if (got && (t > due + SETTLE_MS || t < s.from + Math.max(0, h - 1) * BEAT_MS)) return false;
+      x.m = measure(x.m, { letters, wait: Math.min(wait, 2 * BEAT_MS), ms: Math.min(ms, 2 * BEAT_MS) });
+      x.got.set(h, got);
+      to(t);
+      return true;
+    },
+    give(i, game, t) { to(t); const x = s.seats[i]; if (x && x.game !== game) { x.game = game; s.version++; } },
+  };
+}
+export function tugState({ s }) {
+  return {
+    v: s.version, pull: s.pull, from: Math.round(s.from), heave: s.heave, count: s.count, rope: Math.round(s.rope * 100) / 100, won: s.won, phase: s.phase, until: Math.round(s.until), over: s.over, took: s.took ?? -1, last: s.last,
+    seats: s.seats.map((x) => [x.side, x.game ? 1 : 0, x.pulled, x.long, x.short, x.missed, x.steps]),
+  };
 }
