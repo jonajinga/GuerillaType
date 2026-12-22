@@ -53,7 +53,7 @@
    the board on screen, so Play is never a dead button. */
 
 import { fillDisc } from "../social/person.js";
-import { setCodename, rankFor, flagFor } from "../social/rank-tag.js";
+import { setCodename, rankFor, flagFor, PROVEN } from "../social/rank-tag.js";
 import { flagNode } from "../social/name-flags.js";
 import { rankByNo } from "../engine/rank.js";
 import { kindById, kindOfBoard, boardOfChoice, isLanguage, periodTabs, optionName, hasWordList } from "../lb/picker.js";
@@ -725,7 +725,7 @@ function paintMe(data) {
 const picOf = (e) => (e && myHandle() && e.handle === myHandle() ? myPicture() : (e && e.pic) || "");
 /* `patch: false` where the rank is written beside it with its insignia
    (the sheet), so the person shows one insignia (release 252). */
-const paintDisc = (node, e, opts) => fillDisc(node, e && e.handle, picOf(e), e && e.rankNo, undefined, opts);
+const paintDisc = (node, e, opts) => fillDisc(node, e && e.handle, picOf(e), e && e.rankNo, undefined, { ...opts, proven: true });
 
 function cell(text, cls, tag = "td") {
   const td = document.createElement(tag);
@@ -821,7 +821,7 @@ function row(e, me, mine) {
      beside it, and the name's own text stays the handle. */
   if (flag) name.append(" ", flag);
   open.append(name);
-  const r = rankByNo(rankFor(e.handle, e.rankNo));
+  const r = rankByNo(rankFor(e.handle, e.rankNo, PROVEN));
   if (r) open.append(" ", span("lb__rk", r.name));
   line.appendChild(open);
   if (said) line.appendChild(said);
@@ -1038,7 +1038,7 @@ function openEntry(e, total) {
   const mine = e.handle === myHandle();
   const n = Number(total) || Number(current.total) || 0;
   paintDisc(sheet.disc, e, { patch: false });
-  setCodename(sheet.title, e.handle, e.rankNo);
+  setCodename(sheet.title, e.handle, e.rankNo, PROVEN);
   if (mine) sheet.title.append(" (you)");
   sheet.place.textContent = friends ? `${ordinal(e.rank)} among your friends` : `${ordinal(e.rank)} on ${periodPhrase(current.period, now())}`;
   /* The run's speed as the service keeps it, to the hundredth (release

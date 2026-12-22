@@ -224,7 +224,7 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   let rank: number | null = null;
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
-    rank = (await ranksByHandle(env, [who.handle])).get(who.handle) ?? null;
+    rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
@@ -426,7 +426,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   const racers: Record<string, unknown>[] = [];
   const names = runs.filter((r) => r.user_id).map((r) => r.handle);
   const pics = names.length ? await picturesFor(env, viewerId, names) : new Map<string, string | null>();
-  const ranks = names.length ? await ranksByHandle(env, names) : new Map<string, number>();
+  const ranks = names.length ? await ranksByHandle(env, names, true) : new Map<string, number>();
   for (const r of runs) {
     const you = !!who && (who.guest ? !!r.guest_id && r.guest_id === who.key.slice(2) : !!r.user_id && r.user_id === who.user);
     /* A pair of whom one blocked the other see nothing of each other (B13). */

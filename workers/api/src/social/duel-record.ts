@@ -160,7 +160,7 @@ export async function pairReplay(
   await ensureDefaults(env);
   if ((await optedOut(env, x.userId, "live_replay")) || (await optedOut(env, y.userId, "live_replay"))) return null;
   const handles = [x.handle, y.handle];
-  const [pics, ranks] = await Promise.all([picturesFor(env, viewer, handles), ranksByHandle(env, handles)]);
+  const [pics, ranks] = await Promise.all([picturesFor(env, viewer, handles), ranksByHandle(env, handles, true)]);
   const tie = Math.abs(x.wpm - y.wpm) < 0.005;
   const sorted = [x, y].sort((p, q) => q.wpm - p.wpm);
   const racers = sorted.map((r, k) => ({

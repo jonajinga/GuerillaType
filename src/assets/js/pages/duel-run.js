@@ -43,7 +43,8 @@ import { icon } from "../util/icons.js";
 import { roundName } from "../social/bracket.js";
 import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
-import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
+import { codenameText, setCodename, PROVEN } from "../social/rank-tag.js";
+import { ownStanding } from "../social/own-standing.js";
 import { placeList, placeTwo } from "../social/place-list.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { raceKindOf } from "../engine/rating.js";
@@ -114,8 +115,8 @@ const DUEL = {
     ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your inbox once ${d.with || "your friend"} has typed it.`]
     : ["This duel has ended", "A duel stays open for 24 hours."]),
   /* The friend by rank and codename (social/rank-tag.js). */
-  name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`
-    : `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`),
+  name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${codenameText(d.with, d.withRankNo, PROVEN)}` : ""}`
+    : `${d && d.handicap ? "Handicap duel" : "Duel"}${d && d.with ? ` with ${codenameText(d.with, d.withRankNo, PROVEN)}` : ""}`),
   /* The score of a best of three is the series block's own first line
      (seriesHtml, below), so the sentence leaves it out: it showed twice
      (the owner's screenshot, 23 November 2026). */
@@ -282,7 +283,7 @@ async function addFriendTo(box, d) {
   const row = document.createElement("p");
   row.className = "ranked-result__friend";
   const who = document.createElement("span");
-  setCodename(who, them, d.withRankNo);
+  setCodename(who, them, d.withRankNo, PROVEN);
   row.append(who, b);
   box.append(row, note);
 }
@@ -398,7 +399,7 @@ function whoBox(them, rankNo, pic, wpm, d) {
   disc.className = "od-who__who";
   const name = document.createElement("span");
   name.className = "od-who__name";
-  setCodename(name, them, rankNo);
+  setCodename(name, them, rankNo, PROVEN);
   facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(testOfDuel(d))]);
   facts.forEach((nodes, i) => {
     const item = document.createElement("span");
@@ -867,7 +868,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       me = acct.signedInHandle();
       pic = mp.shownPicture();
     } catch { /* the letter will do */ }
-    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc, rating: me ? ratingFor(me) : undefined, verified: !!p.verified };
+    const you = { handle: me || "You", pic, rankNo: me ? ownStanding().provenNo || undefined : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc, rating: me ? ratingFor(me) : undefined, verified: !!p.verified };
     const rows = placeTwo(you, { ...p.them, rating: ratingFor(p.them.handle), verified: !!p.verified }, p.tie);
     const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
     return { rows, faster };

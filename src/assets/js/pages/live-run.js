@@ -85,7 +85,7 @@ import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
 import { placeList, ordinal } from "../social/place-list.js";
-import { setCodename } from "../social/rank-tag.js";
+import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { duelUrl } from "../social/open-duels.js";
@@ -394,8 +394,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     const who = el("span", "live-seat__who");
     const name = el("span", "live-seat__name");
-    setCodename(name, s.handle, s.rank || undefined);
-    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false }), name);
+    setCodename(name, s.handle, s.rank || undefined, PROVEN);
+    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false, proven: true }), name);
     if (n === S.me) name.append(el("span", "live-seat__you", " (you)"));
     wantOf(s);
     const pts = ratingOf(s);
