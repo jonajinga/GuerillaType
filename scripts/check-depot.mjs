@@ -490,7 +490,7 @@ const words = pages.map((f) => strip(read(f)));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];
 chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "money is named only to say no coin is sold for it", money.join(" | "));
-chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "").replace(/What each mission pays/g, "").replace(/\bPay book\b/g, "").replace(/\]\([^)]*\)/g, "]")), "no other word of payment (the page's name, Pay book, is the one exception, and the address a link goes to is not a word)");
+chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/What each mission pays/g, "").replace(/\bPay book\b/g, "").replace(/\]\([^)]*\)/g, "]")), "no other word of payment (the page's name, Pay book, is the one exception, and the address a link goes to is not a word)");
 chk(!/\bsession\b/i.test(words.slice(0, 3 + guideParts.length).join(" ")), "test or run, never session");
 const helpDepot = read("src/you-depot.njk");
 chk(/\["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10\. Each counts once\./.test(helpDepot), "the Shop's help names the rewards the ledger pays");

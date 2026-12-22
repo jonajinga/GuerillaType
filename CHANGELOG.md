@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 624: help that helps (2026-12-22)
+
+- The tour's card held the keyboard on the step that says the test starts with your first key, so nothing typed there counted, and on a computer the words were blurred besides. Where a step points at the text (steps.js, types), the card carries data-keys-through: input-capture.js lets a letter past the dialog rule and into the test, and tour.css keeps the words sharp. Enter, Space and the arrows stay the card's.
+- The tour is seven steps, eight with accounts, from twelve and fourteen: the test, the mode bar, results, lessons, the library, stats, the account, the guide. A step has a phone's own words (phoneText) where it named keys.
+- Search knows the phrases a newcomer types (src/_data/searchAsks.js): each names one page and puts it first, and so does a page's own name, above any command (search-core.js, NAMED). A question that finds nothing is asked again without its small words. A misspelled word was already set right; check-search now holds "frankenstien" too.
+- In the command line, two settings that hold every word asked for are told apart by what else is in their names, so "block cursor" is the cursor's and not the pace cursor's.
+- Gates: tour, search and command-line.
+
 ## Release 623: exact time (2026-12-22)
 
 - Race, duel and ranked results show the run's time to the thousandth, `0:06.802` (`util/exact-time.js`), the service's own figure; a screen reader hears "6.802 seconds". More about this run has it as one line, and a board's row in its sheet. Everything else stays round.

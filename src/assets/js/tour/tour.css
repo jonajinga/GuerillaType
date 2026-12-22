@@ -28,5 +28,9 @@
 .tour-card__actions .btn{padding-inline:1.1em}
 .tour-card__leave{margin-left:auto}
 .tour-card__leave svg{width:1em;height:1em}
+/* Beside the text to type, the words are sharp while the card has focus:
+   a letter pressed there types the first of them (tour.js,
+   data-keys-through), so they must be readable. */
+body:has(#tour-card[data-keys-through]) .tt-stage > .tt-text{filter:none !important}
 /* The control the card describes. */
 .tour-target{outline:3px solid var(--focus) !important;outline-offset:4px !important;border-radius:var(--radius-sm, 4px)}

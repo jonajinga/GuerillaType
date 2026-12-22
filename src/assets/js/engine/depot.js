@@ -2,7 +2,7 @@
    items 5 and 6; plans/boards.md, "GuerillaCoin and the Supply Depot").
 
    GuerillaCoin is earned, never bought. No coin is ever sold for money,
-   and the site takes no payments of any kind (CLAUDE.md). Coins buy only
+   and nothing on the site costs money (docs/rules.md). Coins buy only
    flair: things your picture wears, and things for your quarters
    (engine/quarters.js).
 
