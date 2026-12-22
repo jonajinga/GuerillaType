@@ -663,8 +663,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__online{margin:0;max-width:none;min-height:1.5em;line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums;visibility:hidden}
 .site-footer__online[data-count]{visibility:visible}
 @media (min-width:768px){
-  .site-footer{margin-top:var(--space-8)}
-  .site-footer{padding-top:var(--space-8);padding-bottom:var(--space-6)}
+  .site-footer{margin-top:var(--space-8);padding-top:var(--space-8);padding-bottom:var(--space-6)}
   .site-footer__groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-5)}
   .site-footer__group{border-bottom:0}
   .site-footer__title{font-size:var(--fs-200);margin-bottom:var(--space-1)}

@@ -372,3 +372,5 @@ Standing, with a gate each:
 **And the games' sounds, turned on (December 22, 2026).** The owner heard them and said yes. The switch is the one control more on each start screen approved that morning: Fireworks and Keep the Fire 15 to 16, Typing Golf 14 to 15, at both sizes.
 
 **And the workbench (December 22, 2026).** The owner said yes to its controls in the first screen: 15 to 18 at 390 and 15 to 22 at 1440, in both builds. The keyboard is held in view while the choices move, so more of them stand beside it. In return the page's words fall by seven and its height from 2.6 screens to 2.3 and from 2.2 to 1.7.
+
+**And Play together (December 22, 2026).** The owner said yes to opening the rooms and to two figures, as the coordinating session passed on. Play together (/games/together/), which is new, has a first ceiling of 18 controls in its first screen. The Games page with accounts on was allowed two words and one control more, at both sizes, for its link to Play together. It did not need them: Skyline Guard had left the page for Catch the Word, so its ceilings stay as they were.
