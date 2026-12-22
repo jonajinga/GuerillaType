@@ -134,9 +134,10 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rename
 import { resolve, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { get as httpGet } from "node:http";
-import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
+import { chromium, settingsAsBuilt, keyCardAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
+keyCardAsBuilt();
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES, ONE_SCREEN_PAGE, MAX_MENU_SCREENS } from "./lib/calm/pages.mjs";
 import { CARD_RULES, SIZES, BASE_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
@@ -379,7 +380,8 @@ async function measure(task) {
   try {
     let depth = 0;
     for (const step of task.steps || []) {
-      if (step.run) await typeTheTest(page);
+      if (step.comes) { await page.waitForSelector(step.comes, { state: "visible", timeout: 8000 }); depth += 1; }
+      else if (step.run) await typeTheTest(page);
       else {
         /* A key (Ctrl K for search) where `key` is set, else a press. A
            step that `closes` what was opened before it (All settings in
