@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 902: texts you can trust, and type (2026-12-22)
+
+- Quotes whose own source note spoke against them (src/data/quote-sources.json). One credited to a person who did not say it is off the site, with five that repeated another quote in a later wording. Seven are put into their author's words, each checked against the library's text or the printed work. notes/quote-copyright-audit.md lists the six. check-quotes fails when a note says the words are not the author's, or were reworded, condensed, misquoted or paraphrased. The quote boards keep their frozen texts, by their own rule.
+- Library texts pass the cursor over a sign the layout in use has no key for (practice-boot.js, libraryKeyless; the engine's autoSkip, as the 1911 encyclopedia uses it). 438 of the books held one, most of them a pound sign. A phrase in another script is passed whole. A passed sign typed all the same is set aside. Not in a person's own text, and not in a run the account service judges, which allows no skip. typeableChar moved from wikipedia/clean.js to engine/plain-keys.js. check-long-text, J.
+- A word list in another script names the keyboard it needs, on its page and under the test (lib/wordlist-registry.js, `keyboard`). Its source line names the language in words, not by a code such as nb. check-word-lists, I.
+- Four poems listed twice are listed once: `was` on the poem that stays keeps the other's id, so old links, collections and the reader find it. check-poetry compares how poems open, not their titles alone. Yeats and Housman are each written one way.
+- A stray | in three books. check-typeable-census fails on one in any book the site offers.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

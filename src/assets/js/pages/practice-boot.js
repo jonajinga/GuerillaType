@@ -40,9 +40,10 @@ import { firstNotSlash, leadingSlashes } from "../engine/first-key.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
-import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
+import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
+import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
@@ -2720,7 +2721,8 @@ async function buildText() {
      the item as "last seen" so the next fresh pick excludes it. */
   function pinOrFresh(all, kind, pinnedId) {
     if (pinnedId && Array.isArray(all)) {
-      const hit = all.find((x) => x && x.id === pinnedId);
+      /* `was`: a poem that was listed twice keeps the other's id. */
+      const hit = all.find((x) => x && x.id === pinnedId) || all.find((x) => x && Array.isArray(x.was) && x.was.includes(pinnedId));
       if (hit) {
         state._lastCorpusId = state._lastCorpusId || {};
         state._lastCorpusId[kind] = hit.id;
@@ -2789,7 +2791,7 @@ async function buildText() {
         // places and the user types a space between lines (same
         // mechanic as inter-paragraph spaces in book mode).
         const lines = poemToLines(item.text);
-        return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
+        return params.get("pid") === item.id || (item.was || []).includes(params.get("pid")) ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
       }
     } catch {}
     return "Hope is the thing with feathers";
@@ -6081,10 +6083,23 @@ function coachLine() {
   } catch { coachLineText = ""; }
   return coachLineText;
 }
+/* The words of a list in another script than the layout in use, a themed
+   list too: which keyboard they need. */
+function scriptLine() {
+  if (!WORD_STREAM_MODES.has(state.mode)) return "";
+  const lang = (/^([a-z]{2})-/.exec((state.mode === "letters" ? lettersListId() : state.language) || "") || [])[1];
+  const script = LANG_SCRIPT[lang];
+  if (!script || script === "Latn" || script === (LAYOUT_LANG[state.layout || "qwerty"] || LAYOUT_LANG.qwerty).script) return "";
+  let name = "";
+  try { name = new Intl.DisplayNames(["en"], { type: "language" }).of(lang); } catch {}
+  return name && name !== lang ? `These words need a keyboard set to ${name}.` : "";
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
   const parts = captionParts();
+  const script = scriptLine();
+  if (script) parts.push(["tt-script-note", htmlEscape(script)]);
   const mods = modsCaption();
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
   const credit = modsCredit();
@@ -8388,11 +8403,23 @@ function layoutInputOptions() {
 
 /* ── The keys a modifier changes (engine/modifiers.js) ─────────────
    No spaces: the cursor passes each space for you, as it passes a sign
-   no key types in a Wikipedia article. Arrow keys: each arrow key types
+   no key types in a text of the library (libraryKeyless). Arrow keys: each arrow key types
    its arrow. Mirrored keys: a key of the letter rows or the number row
    types what the key across from it types, on the layout in use. */
+/* A text of the library keeps its author's Greek words, pound signs and
+   degrees as printed. One the layout in use cannot type is passed over,
+   as in an article of the encyclopedia, so it costs no accuracy and never
+   holds a run that stops on a mistake. Not in a person's own text, which
+   may be there to type those very letters, and not in a run the account
+   service judges, which allows no skip (engine/verify.js). */
+function libraryKeyless() {
+  if (!LIBRARY_MODES.has(state.mode) || ranked || rankedParam) return null;
+  if (state.bookSlug && isCustomBook(state.bookSlug)) return null;
+  const layout = runLayout();
+  return (ch) => ch !== "\n" && !typeableChar(ch) && !keyCellFor(ch, layout);
+}
 function runAutoSkip(ids) {
-  const keyless = (isWiki() || isEb()) && state._keyless ? state._keyless : null;
+  const keyless = (isWiki() || isEb()) && state._keyless ? state._keyless : libraryKeyless();
   if (!(ids || []).includes("noSpace")) return keyless;
   return keyless ? (ch) => ch === " " || keyless(ch) : (ch) => ch === " ";
 }

@@ -164,6 +164,13 @@ async function openItem(kind, id) {
     return;
   }
   const item = Array.isArray(all) ? all.find((x) => x && x.id === id) : null;
+  /* A poem that was listed twice opens as the one that was kept. */
+  const kept = !item && Array.isArray(all) ? all.find((x) => x && Array.isArray(x.was) && x.was.includes(id)) : null;
+  if (kept) {
+    q.set(kind, kept.id);
+    try { history.replaceState(history.state, "", `/read/?${q}`); } catch {}
+    return openItem(kind, kept.id);
+  }
   /* A quote taken off the site says so (engine/gone-quotes.js). */
   if (!item && kind === "quote") {
     const { goneQuoteIds, GONE_MESSAGE } = await import("../engine/gone-quotes.js");

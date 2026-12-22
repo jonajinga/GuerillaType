@@ -670,6 +670,16 @@
 /quotes/q-epictetus-two-ears/ /quotes/?gone=1 301
 # End of the removed quotes.
 
+# Four poems were listed twice (December 22, 2026): the shorter address goes to the one kept.
+/poetry/po-shakespeare-18 /poetry/p-shakespeare-sonnet-18/ 301
+/poetry/po-shakespeare-18/ /poetry/p-shakespeare-sonnet-18/ 301
+/poetry/po-poe-raven /poetry/p-poe-raven-excerpt/ 301
+/poetry/po-poe-raven/ /poetry/p-poe-raven-excerpt/ 301
+/poetry/po-shakespeare-29 /poetry/p-shakespeare-sonnet-29/ 301
+/poetry/po-shakespeare-29/ /poetry/p-shakespeare-sonnet-29/ 301
+/poetry/po-tennyson-ulysses /poetry/p-tennyson-ulysses-excerpt/ 301
+/poetry/po-tennyson-ulysses/ /poetry/p-tennyson-ulysses-excerpt/ 301
+
 # Games retired on November 8, 2026 (notes/games-review.md): six game
 # pages that did not teach typing, could not be played on a phone, or
 # repeated another page. Their personal bests stay in each profile.
