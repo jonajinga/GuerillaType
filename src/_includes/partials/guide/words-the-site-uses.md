@@ -13,7 +13,7 @@ The site uses a few words for its own things, and uses each in one sense everywh
 | **wpm** | Words per minute, your speed. A word is five characters. Only whole words that stand right at the end count, each with the space after it: a word with a mistake left in, or one the time cut off, counts for nothing. Fix the mistake before the end and the word counts again. Settings can show speed in cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour): see [Speed unit](/settings/while-you-type/#pref-speedUnit). |
 | **Raw speed** | The same count with every key you pressed, right or wrong, so it is never below your speed. |
 | **Accuracy** | The share of the keys you pressed that were right. A wrong key still counts against you after you fix it. |
-| **Consistency** | How even your pace is from word to word, out of 100. A run of fewer than two finished words shows a dash. |
+| **Consistency** | How even your pace is from word to word, out of 100. The last word counts when you type a text to its end. A run of fewer than two finished words shows a dash. |
 | **Profile** | A set of settings, runs and progress kept in this browser. You can have several and switch between them in Settings. See [Profiles](/guide/profiles/). |
 | **Level** | Your measured speed, in steps of 5 wpm. Level 13 is 60 up to 65 wpm. See [Measured speed and levels](/guide/xp-and-levels/). |
 | **Measured speed** | The speed the skill model expects of you on a fixed text of everyday words in your language, from your own keys and pairs, mistakes included. It rises when you improve and falls when you slip. See [Measured speed and levels](/guide/xp-and-levels/). |

@@ -267,6 +267,24 @@ describe("POST /lb/submit", () => {
     expect(out.computed.wpm).toBeLessThan(a!.cw - 1);
   });
 
+  it("keeps the consistency each age of page showed: the last word counts only where the claim says so", async () => {
+    const { u, h } = await signIn();
+    const now = await honestSubmission(u.id, "words-50");
+    const target = rankedText("words-50", now.t.seed);
+    const has = verifyRun({ target, log: now.log, board: "words-50" }).consistency!;
+    const had = verifyRun({ target, log: now.log, board: "words-50", lastWord: false }).consistency!;
+    expect(has).not.toBeCloseTo(had, 4);
+    const a = await (await submit(h, { ...now.body, claimed: { ...now.body.claimed, lastWord: true } })).json<any>();
+    expect(a.accepted).toBe(true);
+    expect(a.computed.consistency).toBeCloseTo(has, 2);
+    const { u: u2, h: h2 } = await signIn();
+    const before = await honestSubmission(u2.id, "words-50");
+    const t2 = rankedText("words-50", before.t.seed);
+    const b = await (await submit(h2, before.body)).json<any>();
+    expect(b.accepted).toBe(true);
+    expect(b.computed.consistency).toBeCloseTo(verifyRun({ target: t2, log: before.log, board: "words-50", lastWord: false }).consistency!, 2);
+  });
+
   it("refuses claimed numbers that do not match the replay", async () => {
     const { u, h } = await signIn();
     for (const [field, delta] of [["wpm", 1.5], ["raw", -2], ["acc", 3]] as const) {

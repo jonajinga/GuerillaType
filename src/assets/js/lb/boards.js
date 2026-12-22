@@ -327,6 +327,9 @@ export function preflight({ board, text, result, stopped, expiresAt, now = Date.
     raw: Number(r.raw) || 0,
     acc: Number(r.accuracy) || 0,
     ms: Math.round(Number(r.ms) || 0),
+    /* This page's consistency counts the last word. A page from before says
+       nothing, and the account service keeps the figure that page showed. */
+    lastWord: true,
   };
   if (spec.mode === "time") {
     const d = spec.duration * 1000;

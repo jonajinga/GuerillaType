@@ -9,9 +9,9 @@
    This file decides what is in it, and it is the list the design gives
    and nothing more:
 
-     { skill: { level, xp, layout, input, wpm?, script? }, streakDays,
+     { skill: { level, xp, layout, input, wpm?, script? }?, streakDays?,
        bests: { "time:60": { wpm, acc }, "words:50": ... },
-       achievements: <a count>,
+       achievements: <a count>?,
        activity: { "YYYY-MM-DD": <sessions that day> } }
 
    No free text of any kind. Not the profile's name, not a list or text
@@ -43,10 +43,13 @@ import { defaultPicture } from "../util/default-picture.js";
    the speed-duration curve (the best speed held for each of the six
    lengths, from Stats, Endurance) and the places on the leaderboards,
    which the account service works out itself, so the switch is all
-   this browser sends. Unset means on: showOf reads a part the profile
-   does not hold as SHOW_DEFAULT says. */
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"];
-export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true });
+   this browser sends. The level, its measured speed and the streak
+   became a part, "level", on December 22, 2026: until then they, and
+   the count of achievements, were sent whatever was turned off. Unset
+   means on: showOf reads a part the profile does not hold as
+   SHOW_DEFAULT says. */
+export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"];
+export const SHOW_DEFAULT = Object.freeze({ level: true, records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true, service: true });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;
@@ -155,19 +158,19 @@ export function buildSummary(profile, now = new Date()) {
   const out = {};
   const tid = mainTrack(p, now.getTime());
   const cur = tid && p.skill.tracks[tid].cur;
-  if (cur && cur.l >= 1) {
+  const prefs = p.preferences || {};
+  const show = showOf(prefs);
+  if (show.level && cur && cur.l >= 1) {
     const t = parseTrackId(tid);
     out.skill = { level: int(cur.l), xp: int(cur.x), layout: t.layout, input: t.input };
     /* The measured speed (cur.w, to the tenth), which the profile's
-       Performance card shows. Left out when the track holds none. */
+       Standing shows. Left out when the track holds none. */
     const w = Number(cur.w);
     if (Number.isFinite(w) && w > 0) out.skill.wpm = w;
     /* The alphabet, only when it is not the Latin one: a level in
        Cyrillic is "Level 4 on QWERTY (US) in Cyrillic". */
     if (t.script !== "latn") out.skill.script = t.script;
   }
-  const prefs = p.preferences || {};
-  const show = showOf(prefs);
   const ach = Array.isArray(p.achievements) ? [...new Set(p.achievements.filter((a) => typeof a === "string" && /^[a-z0-9-]{1,60}$/.test(a)))].sort() : [];
   const extra = {};
   /* The library: the books of the library typed in, most recent first,
@@ -214,9 +217,9 @@ export function buildSummary(profile, now = new Date()) {
      loads the quarters' and the Depot's catalogs. */
   return {
     ...out,
-    streakDays: currentStreak(p, now),
+    ...(show.level ? { streakDays: currentStreak(p, now) } : {}),
     bests: show.records ? bests : {},
-    achievements: ach.length,
+    ...(show.achievements ? { achievements: ach.length } : {}),
     activity: show.activity ? activity : {},
     show,
     ...extra,

@@ -3,11 +3,11 @@
     "file": "achievements-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 20776,
-    "sha": "2c9654e5fb9f3830c415098d45ca73565292b23500567036d36065575fcc82ab",
+    "bytes": 20388,
+    "sha": "02f1038585e2d91fd82be72c08277aeca38b43b7b9e87010c19018f27ad0135b",
     "fp": {
       "off": {
-        "hash": "8d92d2054296109acbc3d1edfed2adc3aa8d7a7c8f6ac0ddb42f8786503b9e01",
+        "hash": "826cf58c20ab17e00b8d1a59952f55701a27ce0f6796c6a49d51ee37f71e4bf2",
         "n": 65,
         "texts": [
           "0",
@@ -25,11 +25,11 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 506 earned"
+          "of 511 earned"
         ]
       },
       "on": {
-        "hash": "85f43d02ab3ae61cc3cd7f729d5f18fba46b4c29e8bef3bb3b55c4f58ef5a7bc",
+        "hash": "0b9fdc0fea9ec615954646a167517928acaa1eeabd7267b6111cb06f8601a421",
         "n": 65,
         "texts": [
           "0",
@@ -47,25 +47,25 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 523 earned"
+          "of 528 earned"
         ]
       }
     },
     "onFile": "achievements-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 20654,
-    "onSha": "e7fb35201a9e317b0c5de7b5aff592f5f3e660c140f138f57eb434450abcc09d"
+    "onBytes": 20794,
+    "onSha": "5d1397172b43fd427864abb75465a29acecfe73e583eb90c8cbb45ba014c82c7"
   },
   "achievements-computer-light": {
     "file": "achievements-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 21040,
-    "sha": "9d1d934bac9aa51bd51f246b6027ff114572840ac3a89fec4e5b1f0fe54010c8",
+    "bytes": 20700,
+    "sha": "53bcccc483eb6638d4413fbd7894ef98a8998459a40a5684fa0d3a098c33022b",
     "fp": {
       "off": {
-        "hash": "b7517aecb2cf4a016d5e4c6c12b536c64d04b41b499498b206d90918da13f409",
+        "hash": "e2daa7f6471104e0f20daec87a136135545acea31d802f8d4b5db85a7b9ee688",
         "n": 65,
         "texts": [
           "0",
@@ -83,11 +83,11 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 506 earned"
+          "of 511 earned"
         ]
       },
       "on": {
-        "hash": "679c754092cb04ffa24d3215e8e1e11642078db9d290d281eaae74af94ce4d04",
+        "hash": "6d652533801257f9c506b6e83d8d76952c8b3da58df406ff3b3a59712b0774fa",
         "n": 65,
         "texts": [
           "0",
@@ -105,25 +105,25 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 523 earned"
+          "of 528 earned"
         ]
       }
     },
     "onFile": "achievements-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 20988,
-    "onSha": "deba808ae341a0ca95203c71980ab0368ff034e61e3188b536cdc0f0adbe2e02"
+    "onBytes": 21004,
+    "onSha": "37bd749e22143a1559b31639cb2e7e19b1ba613c5cb83536e47e233677c6b3e2"
   },
   "achievements-phone-dark": {
     "file": "achievements-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 26644,
-    "sha": "6ae14b55682a9eeffcd7fc6918ce95e3e0be474a17c9b12a6218227ae07dc862",
+    "bytes": 26342,
+    "sha": "9f6b134342533fc02f9457abbc325ec10a474cedd1b3d750d6ce3bd637e2faa6",
     "fp": {
       "off": {
-        "hash": "acacfcfd222049bb19b2197183640d83a9fadd51a9fbce582e58f4f84f29c022",
+        "hash": "8382efba6b72c9e31a8198687b5742c08f298c88ba487e7a75f10f21f88f134a",
         "n": 238,
         "texts": [
           "0",
@@ -174,11 +174,11 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 506 earned"
+          "of 511 earned"
         ]
       },
       "on": {
-        "hash": "01494503e2dc55ac1a46d0ef088669349319fc24f269831fbbccf76bcb70d7a3",
+        "hash": "2f0fbdb56b5804935ff6176f5f84846ea06072a6c6e3064fa92b06fc48c1be72",
         "n": 238,
         "texts": [
           "0",
@@ -229,25 +229,25 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 523 earned"
+          "of 528 earned"
         ]
       }
     },
     "onFile": "achievements-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 26604,
-    "onSha": "d3bf0a2708d836488b9d042822308dcf71a50b0c1179aaae282c1cdfb12216ab"
+    "onBytes": 26600,
+    "onSha": "09ec1473c2bfc57a33dc705c3417ae185295fb2175a16e93f5e7fd5485cc9160"
   },
   "achievements-phone-light": {
     "file": "achievements-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 27712,
-    "sha": "1d2e68a57db43a901deb5357ea6ba6db6dbc2ed2680494471d6e9e92d0362849",
+    "bytes": 27444,
+    "sha": "0d734a9b1d22d49e2b39a53a4352b36ebd9e8fe9ec72527ac35c9046d61d5107",
     "fp": {
       "off": {
-        "hash": "3eec57e6c97f18a5e2d328a23fc3fed2a3aa5506e12bf491758773b7aef45465",
+        "hash": "395dc95f3a58b0a4d81e8763dbebf5da27343d152cc668081a13ee80fe05eca4",
         "n": 238,
         "texts": [
           "0",
@@ -298,11 +298,11 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 506 earned"
+          "of 511 earned"
         ]
       },
       "on": {
-        "hash": "82b534c12253ae0d1dbc3bbff0af73231f68a7e0ec613375731588aa7d91a84d",
+        "hash": "49815522b5f8779fa8b31e1fa32138ab59f1fb3b9b86fec993eb06ac46362e92",
         "n": 238,
         "texts": [
           "0",
@@ -353,15 +353,15 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 523 earned"
+          "of 528 earned"
         ]
       }
     },
     "onFile": "achievements-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 27648,
-    "onSha": "4ad34260080596b38ee1c20ce1bf81e79ae9623117ad83386b8ae4a5088e3dd5"
+    "onBytes": 27680,
+    "onSha": "112d35bbd8ef907d215e77b0e5a0c7da50fa18f8b60a62bc3f9fc92d6ff342d6"
   },
   "blank-run-computer-dark": {
     "file": "blank-run-computer-dark.webp",
@@ -3710,32 +3710,36 @@
   "game-boss-computer-dark": {
     "file": "game-boss-computer-dark.webp",
     "width": 1536,
-    "height": 568,
-    "bytes": 14544,
-    "sha": "f1a1b16090c9fb6cd984a98fc917212ea0081fb8fbd02bde3fe7f1762f7fe1df",
+    "height": 700,
+    "bytes": 14466,
+    "sha": "7ca6d3adf31472c16d3c6ff17ffa5a11bb14e440bbb8ad794c91e32c99ffb81a",
     "fp": {
       "off": {
-        "hash": "0ca1e1c301255d911fb0e1654e425f2cf3c9c1bc66e7f68de484c1af14e5bc35",
-        "n": 30,
+        "hash": "2e0e0b315ebc487f8cc106dea46fd7995a8b00b61ff1293c2e3944a65c0be84e",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "0ca1e1c301255d911fb0e1654e425f2cf3c9c1bc66e7f68de484c1af14e5bc35",
-        "n": 30,
+        "hash": "2e0e0b315ebc487f8cc106dea46fd7995a8b00b61ff1293c2e3944a65c0be84e",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -3743,32 +3747,36 @@
   "game-boss-computer-light": {
     "file": "game-boss-computer-light.webp",
     "width": 1536,
-    "height": 568,
-    "bytes": 15134,
-    "sha": "a5642478c41a98014fbc21a3c5494e7d9cf2164264890b0c5bc6658ffa0f2f7c",
+    "height": 700,
+    "bytes": 15132,
+    "sha": "dce4407b403c1153e78207cf1e3bfc1b778cd5d603a095d8ca77d9b410d95cc7",
     "fp": {
       "off": {
-        "hash": "2949232e70734b1787fdfaff9bb78868169c1dd54bbefbab0047f8ffb18ab4a1",
-        "n": 30,
+        "hash": "feea2b90ebcc74e5d77960eae9fecb208921947cc990165982da68b02bd6dddf",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "2949232e70734b1787fdfaff9bb78868169c1dd54bbefbab0047f8ffb18ab4a1",
-        "n": 30,
+        "hash": "feea2b90ebcc74e5d77960eae9fecb208921947cc990165982da68b02bd6dddf",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -3776,32 +3784,36 @@
   "game-boss-phone-dark": {
     "file": "game-boss-phone-dark.webp",
     "width": 716,
-    "height": 622,
-    "bytes": 13214,
-    "sha": "4a53d37bdab504d91590afca865799eaaa41d98aba6b8979593ed352259b20ca",
+    "height": 700,
+    "bytes": 13076,
+    "sha": "0ca7a137acc19ae1c7133876beac7f10e940c87eafc5698aa22dbde08175300a",
     "fp": {
       "off": {
-        "hash": "db2dc597cf64851b36a8ea865a029d2ca2b5ab09d800a6be0ad770d36007f8b7",
-        "n": 30,
+        "hash": "d8fb0995ce7b5c316b8634c6916f0afd98fc866797ac4d26742fe9e039e10498",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "db2dc597cf64851b36a8ea865a029d2ca2b5ab09d800a6be0ad770d36007f8b7",
-        "n": 30,
+        "hash": "d8fb0995ce7b5c316b8634c6916f0afd98fc866797ac4d26742fe9e039e10498",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -3809,32 +3821,36 @@
   "game-boss-phone-light": {
     "file": "game-boss-phone-light.webp",
     "width": 716,
-    "height": 622,
-    "bytes": 13830,
-    "sha": "e2392a6864dfe837feb8f445b8f924f4882806fa7ffc65acf842355ae59382a2",
+    "height": 700,
+    "bytes": 13610,
+    "sha": "9973c2254d11fb2de56b0bfa78a4bd8b8e86ff90c33022ecaed2ab0e6921e454",
     "fp": {
       "off": {
-        "hash": "035a005e5a0b7e9ac51501055f571192ed82fafd09fd3f3367ad113e6bf044ca",
-        "n": 30,
+        "hash": "6b1095e38522d12e20ad14fb851bbf3d8ac8a1f2ef8db173688945eaf67bcccd",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "035a005e5a0b7e9ac51501055f571192ed82fafd09fd3f3367ad113e6bf044ca",
-        "n": 30,
+        "hash": "6b1095e38522d12e20ad14fb851bbf3d8ac8a1f2ef8db173688945eaf67bcccd",
+        "n": 40,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
+          "One at a time",
+          "Pace",
           "Start",
-          "Type each boss’s word before its bar fil"
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -4626,8 +4642,8 @@
         ]
       },
       "on": {
-        "hash": "1de1233681d26f89cc2e7a2811645d8ea2d32d22b767d3dc4e6a615cb9218bd4",
-        "n": 40,
+        "hash": "e6b3810917682eb5fefdbb2d73b0cb316bc21da4f3953996deee4e01b27d962c",
+        "n": 42,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4635,12 +4651,18 @@
           "80 wpm",
           "Games",
           "Start",
+          "The record",
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       }
-    }
+    },
+    "onFile": "game-race-computer-dark-on.webp",
+    "onWidth": 1536,
+    "onHeight": 568,
+    "onBytes": 17726,
+    "onSha": "6e748b58e1841a1f6f4e39e125b4ec3852f357d0eebf1dc697071c8b73f0957c"
   },
   "game-race-computer-light": {
     "file": "game-race-computer-light.webp",
@@ -4665,8 +4687,8 @@
         ]
       },
       "on": {
-        "hash": "c60bcd6af9fd9919a62640396f18aee64697d2dc07f5874f9d708f652e6add73",
-        "n": 40,
+        "hash": "49e2ed105d5062c6e93a2b553c29bca2befdd040e030e17c2a9dd5edada5b9a4",
+        "n": 42,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4674,12 +4696,18 @@
           "80 wpm",
           "Games",
           "Start",
+          "The record",
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       }
-    }
+    },
+    "onFile": "game-race-computer-light-on.webp",
+    "onWidth": 1536,
+    "onHeight": 568,
+    "onBytes": 18342,
+    "onSha": "e8adfc9ee495eddab77ee2168faad767f1731646366f4f1f79a8410816e13c56"
   },
   "game-race-phone-dark": {
     "file": "game-race-phone-dark.webp",
@@ -4704,8 +4732,8 @@
         ]
       },
       "on": {
-        "hash": "46f2c6b005767ab9ef1992246bdbcdec633f8f742f6b13cda8e42b286efeadeb",
-        "n": 40,
+        "hash": "41e11b98374e1c967e1f216e415b3e767588e8015658ad66195a31b397c1421f",
+        "n": 42,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4713,12 +4741,18 @@
           "80 wpm",
           "Games",
           "Start",
+          "The record",
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       }
-    }
+    },
+    "onFile": "game-race-phone-dark-on.webp",
+    "onWidth": 716,
+    "onHeight": 678,
+    "onBytes": 16296,
+    "onSha": "97d4802d2f8bf6b03abea9214d0480b0a49e09bf0bb029db81b6d6755fe0c9de"
   },
   "game-race-phone-light": {
     "file": "game-race-phone-light.webp",
@@ -4743,8 +4777,8 @@
         ]
       },
       "on": {
-        "hash": "019866cadc7b1b025e812e678833a6eda9f792f9f9284962731bcde07253ac59",
-        "n": 40,
+        "hash": "9e6374de0bcdb9762bb23efbe45ef9753142940f2fc8deadbdb6585613b55f4f",
+        "n": 42,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4752,12 +4786,18 @@
           "80 wpm",
           "Games",
           "Start",
+          "The record",
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       }
-    }
+    },
+    "onFile": "game-race-phone-light-on.webp",
+    "onWidth": 716,
+    "onHeight": 678,
+    "onBytes": 16964,
+    "onSha": "e53df58400a09c11d0c2111407a3a3ed54cc67fcf3590bc94c439776a7d43f49"
   },
   "game-stars-computer-dark": {
     "file": "game-stars-computer-dark.webp",

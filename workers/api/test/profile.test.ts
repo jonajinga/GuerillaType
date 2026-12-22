@@ -243,7 +243,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false, service: false });
+    expect(s.show).toEqual({ level: true, records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false, service: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
@@ -255,6 +255,16 @@ describe("public profile: the parts a person chooses (release 23)", () => {
     expect(s.library).toBeUndefined();
     expect(s.ach).toBeUndefined();
     expect(s.fav).toBeUndefined();
+    expect(cleanSummary({ show: { achievements: false }, achievements: 367 })).not.toHaveProperty("achievements");
+    expect(cleanSummary({ show: { achievements: true }, achievements: 367 }).achievements).toBe(367);
+  });
+  it("sends no level, measured speed or streak while Show my level and streak is off, and shows them on a page kept from before the switch", () => {
+    const sent = { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", wpm: 61.2 }, streakDays: 9 };
+    const off = cleanSummary({ ...sent, show: { level: false, records: true } });
+    expect(off).not.toHaveProperty("skill");
+    expect(off).not.toHaveProperty("streakDays");
+    expect(cleanSummary({ ...sent, show: { records: true } })).toMatchObject(sent);
+    expect(cleanSummary(sent)).toMatchObject(sent);
   });
 });
 

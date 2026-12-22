@@ -625,7 +625,6 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
     /* a load of its own each time: a change of the hash alone would leave the last sheet open */
     await p.goto("about:blank");
     await p.goto(BASE + "/you/items/");
-    await p.locator('#cache-part [data-part="keyboards"], [data-part="keyboards"]').first().click().catch(() => {});
     await p.locator(`[data-keyboard="${id}"]`).click();
     await p.waitForTimeout(120);
     const r = await p.evaluate(() => ({ text: document.getElementById("item-sheet").innerText, bs: [...document.querySelectorAll("[data-item-buttons] > *")].map((b) => ({ t: b.textContent.trim(), href: b.getAttribute("href"), h: Math.round(b.getBoundingClientRect().height) })) }));
