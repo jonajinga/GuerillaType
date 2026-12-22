@@ -18,7 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release RATING-P4B: Measured speed, not XP (2026-12-21)
+## Release 592: Measured speed, not XP (2026-12-22)
 
 - Plans/rating-and-competition.md, P4, second of two releases (Decision 4, approved December 20 and 21, 2026): the word XP is retired from what readers see. A level is said with its measured speed, "Level 13, 62.40 wpm measured speed" (engine/skill.js effectiveSpeed, the stored `w`), in the speed unit the reader chose.
 - Results card: the Earned row's rise and fall are the speed's, wpm after less wpm before (stats/xp-view.js speedChange, from the recorder's `wpm` and `wpmBefore`), "+0.40 wpm" or "\u22120.40 wpm" with a plain minus sign. The row appears when the move shows at the places a speed is shown. The earned line says "0.40 wpm measured speed". The top-row number whose stored id stays `xp` is called Measured speed, and shows the speed.

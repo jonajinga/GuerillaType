@@ -1,7 +1,7 @@
 ---
-release: RATING-P4B
-date: 2026-12-21
-order: RATING-P4B-ORDER
+release: 592
+date: 2026-12-22
+order: 620
 title: "Measured speed, not XP"
 labels: [stats, typing-test]
 ---
