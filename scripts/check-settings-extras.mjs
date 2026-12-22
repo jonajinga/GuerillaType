@@ -8,7 +8,7 @@
         testConfig reads the new choices and turns anything else into the
         default; the burst bar of Flex; Delete on error's five choices;
         the modifiers' new words (case, Morse, rot13, doubled, the
-        generated kinds, the mirrored keys); 55 modifiers, two ideas
+        generated kinds, the mirrored keys); 54 modifiers, two ideas
         left out with their rule; the teasing remarks keep
         the rules they keep (plans/copy.md, the owner's exception); the
         share mask carries Quick end off.
@@ -102,7 +102,7 @@ console.log("\nN. without a browser");
   chk(C.prefsFromMask(C.prefsMask({ quickEndOff: true })).quickEndOff === true && C.prefsFromMask(C.prefsMask({})).quickEndOff === false, "N. a shared run's mask carries Quick end off, so its replay waits as the run did");
 
   const M = await mod("src/assets/js/engine/modifiers.js");
-  chk(M.ALL_MODIFIERS.length === 55 && M.MODIFIERS.length === (MODS ? 55 : 18), `N. ${M.ALL_MODIFIERS.length} modifiers written, ${M.MODIFIERS.length} offered`);
+  chk(M.ALL_MODIFIERS.length === 54 && M.MODIFIERS.length === (MODS ? 54 : 18), `N. ${M.ALL_MODIFIERS.length} modifiers written, ${M.MODIFIERS.length} offered`);
   if (!MODS) chk(M.cleanOn(["sway", "backward"]).join() === "backward", "N. a held modifier is dropped, so a link or profile that names one types without it");
   const pools = [{ id: "en-1k", words: "the quick brown fox jumps over a lazy dog and then some more words come along here to make up enough of them for a test now".split(" ") }];
   const run = (ids, n = 40) => M.modWords(n, MODS ? M.cleanOn(ids) : ids, { pools, rng: (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })() }).words;
