@@ -111,3 +111,20 @@ export function livingCase(entry, american) {
   for (let i = 0; i < n - 1; i++) if (low[i] === "guinea" && /^(?:pig|fowl|hen|worm)$/.test(low[i + 1]) && low[i - 1] !== "new") out[i] = low[i];
   return src.map((s, i) => (i % 2 ? s : out[i / 2])).join("");
 }
+
+/* The first word of a living thing's name in the other languages. Where
+   the name of a person or a place comes last (Spanish, French, Italian,
+   Portuguese, Polish, Russian, Indonesian), the first word is the kind,
+   and small. In Dutch and Turkish a name may lead ("Blyths kikkerbek",
+   "Şili flamingosu"), so a word that is a name, or a Dutch one that ends
+   as an adjective of a place or a possessive does, keeps its capital.
+   German writes its nouns large and is left alone. */
+const PLACE_TR = new Set("amerika amerikan afrika afrikalı asya avrupa avustralya hindistan hint çin japon şili kıbrıs mısır anadolu akdeniz karadeniz kafkas arap iran suriye türk halep girit rusya sibirya brezilya meksika kanada kaliforniya ispanya italya fransız ingiliz alman macar yunan hazar himalaya filipin filipinler endonezya malezya tayland vietnam kore moğol tibet nepal seylan madagaskar güney kuzey doğu batı atlas pasifik galapagos hawaii yeni komodo nil kongo gabon kenya somali etiyopya cezayir fas tunus libya sudan arjantin peru bolivya ekvador kolombiya venezuela guyana küba jamaika haiti finike van kızılırmak sumatra java cava borneo bali".split(" "));
+export function livingFirst(entry, lang) {
+  const [first] = entry.split(" ");
+  if (lang === "de" || !/^\p{Lu}/u.test(first) || /\p{Lu}\p{Lu}/u.test(first)) return entry;
+  const small = first.toLocaleLowerCase(lang), head = small.split("-")[0];
+  if (lang === "nl" && (/(?:'s?|s)$/.test(first) || /(?:[^e]se|aanse|ische)(?:$|-)/.test(small) || NAMES.has(head) || /-\p{Lu}/u.test(first))) return entry;
+  if (lang === "tr" && (NAMES.has(head) || PLACE_TR.has(head) || /'/.test(first))) return entry;
+  return first[0].toLocaleLowerCase(lang) + entry.slice(1);
+}

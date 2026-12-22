@@ -40,7 +40,7 @@ import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, DEEP, TOP, LANGS, LANG_NAMES, MI
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
-import { livingCase } from "./living-case.mjs";
+import { livingCase, livingFirst } from "./living-case.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../..");
@@ -151,6 +151,9 @@ export function clean(label, lang, item, theme) {
     const why = notEnglish(s, item);
     if (why) return { why };
   }
+  /* A genus or a family alone, standing in for the species' name in
+     another language ("Nechamandra", "Cephalotaceae"). */
+  if (theme.common && lang !== "en" && item.taxon && (/^\p{Lu}\p{Ll}+aceae$/u.test(s) || s.toLowerCase() === item.taxon.split(" ")[0].toLowerCase())) return { why: "the Latin name" };
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
@@ -291,6 +294,7 @@ export function evenCase(out, theme, lang) {
   if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang) }));
   /* English common names of living things: living-case.mjs. */
   if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american) }));
+  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang) }));
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
