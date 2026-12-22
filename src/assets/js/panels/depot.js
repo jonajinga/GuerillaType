@@ -10,9 +10,9 @@
    (everything, within your coins, a grade, or the holidays), and Find by
    name, which searches every part at once, the flags among them.
 
-   Then the shelves, all open. Each shows its first cards, four on a phone
-   and six on a computer, and a button that shows them all in place. A
-   card is one button: the drawing, the name, the grade in words and the
+   Then the shelves, all open. Each shows its first six cards, in a row
+   that moves sideways below 1024 px, and a button that shows them all in
+   place. A card is one button: the drawing, the name, the grade in words and the
    price, with how many more coins it takes when it is out of reach. It
    opens the one sheet for every thing (social/item-sheet.js). First come
    what is within your coins, one of each kind, and the holiday's own
@@ -198,7 +198,7 @@ function shelvesFor(which, st, bal) {
   const out = [];
   if (show === "all") {
     const near = mine.filter((e) => e.on && e.price <= bal);
-    out.push({ id: shelfIn(which, "near"), head: "Within your coins", list: mixed(near, perShelf()), all: near.length > perShelf() });
+    out.push({ id: shelfIn(which, "near"), head: "Within your coins", list: mixed(near, PER_SHELF), all: near.length > PER_SHELF });
     out.push(...bySeason(mine.filter((e) => e.on)));
   }
   const slots = which === "keyboards" ? st.kbShelves.map((s) => [s.slot, s.head]) : SHELVES[which];
@@ -213,8 +213,9 @@ const folded = new Map();
 const matches = (name, words) => { let t = folded.get(name); if (t == null) folded.set(name, t = fold(name)); return words.every((w) => t.includes(w)); };
 
 /* ---- Drawing them ---- */
-const WIDE = typeof matchMedia === "function" ? matchMedia("(min-width: 1024px)") : null;
-const perShelf = () => (WIDE && WIDE.matches ? 6 : 4);
+/* A shelf shows this many until it is asked for the rest: a row of six on
+   a computer, and below that one row that moves sideways (profile.css). */
+const PER_SHELF = 6;
 /* A card: one button, read out as the name, the grade, the price and, when
    it is out of reach, how many more coins it takes. */
 function cardHtml(e, bal, named) {
@@ -229,13 +230,13 @@ function cardHtml(e, bal, named) {
 const SLICE = 16;
 function shelfHtml(sh, bal) {
   const open = allOpen.has(sh.id);
-  const list = open ? sh.list.slice(0, SLICE) : sh.list.slice(0, perShelf());
+  const list = open ? sh.list.slice(0, SLICE) : sh.list.slice(0, PER_SHELF);
   return `<section class="depot-sec" id="depot-sec-${sh.id}" data-slot="${sh.id}" aria-labelledby="depot-${sh.id}-h">`
     + `<h2 class="depot-sec__title" id="depot-${sh.id}-h" tabindex="-1">${htmlEscape(sh.head)}${sh.count ? ` <span class="depot-sec__count">${n(sh.list.length)}</span>` : ""}</h2>`
     + (sh.sub ? `<p class="depot-sec__sub">${htmlEscape(sh.sub)}</p>` : "")
-    + `<ul class="depot-row" id="depot-row-${sh.id}" data-calm-content>${list.map((e) => cardHtml(e, bal, sh.named)).join("")}</ul>`
-    + (sh.all ? `<button type="button" class="depot-sec__all" data-show-near><span>All within your coins</span>${icon("chevron-right")}</button>`
-      : sh.list.length > perShelf() ? `<button type="button" class="depot-sec__all" data-shelf-all="${sh.id}" aria-expanded="${open}" aria-controls="depot-row-${sh.id}"><span>${open ? "Show fewer" : `All ${n(sh.list.length)}`}</span>${icon("chevron-down")}</button>` : "")
+    + `<ul class="depot-row" id="depot-row-${sh.id}"${open ? " data-open" : ""} data-calm-content>${list.map((e) => cardHtml(e, bal, sh.named)).join("")}</ul>`
+    + (sh.all ? `<button type="button" class="depot-sec__all" data-show-near><span>All<span class="visually-hidden"> within your coins</span></span>${icon("chevron-right")}</button>`
+      : sh.list.length > PER_SHELF ? `<button type="button" class="depot-sec__all" data-shelf-all="${sh.id}" aria-expanded="${open}" aria-controls="depot-row-${sh.id}"><span>${open ? "Show fewer" : `All ${n(sh.list.length)}`}</span>${icon("chevron-down")}</button>` : "")
     + `</section>`;
 }
 let ticket = 0;
@@ -266,6 +267,9 @@ let near = null, waiting = [], drawing = false;
 function watchArt(host) {
   for (const el of host.querySelectorAll("[data-art]:not([data-drawn])")) if (near) near.observe(el); else wantArt(el);
 }
+/* With a card that comes near, the rest of its row, which may stand out
+   of sight to the side. */
+const rowOf = (el) => { const row = el.closest(".depot-row:not([data-open])"); return row ? row.querySelectorAll("[data-art]:not([data-drawn])") : [el]; };
 function wantArt(el) {
   waiting.push(el);
   if (drawing) return;
@@ -347,7 +351,7 @@ function paintGoods(p, bal, whole = false) {
   none.hidden = !none.textContent;
 }
 function draw(cat, shelves, bal, whole = false) {
-  const keys = shelves.map((s) => JSON.stringify([s.id, bal, perShelf(), allOpen.has(s.id), s.list.map((e) => e.key + (e.on ? "" : "-"))]));
+  const keys = shelves.map((s) => JSON.stringify([s.id, bal, allOpen.has(s.id), s.list.map((e) => e.key + (e.on ? "" : "-"))]));
   const was = painted.get(cat), same = !!was && was.ids.join() === shelves.map((s) => s.id).join();
   if (same && keys.every((k, i) => k === was.keys[i])) { if (whole) fillRest(cat, shelves, bal, true); return; }
   painted.set(cat, { keys, ids: shelves.map((s) => s.id) });
@@ -393,7 +397,7 @@ function wireGoods() {
       /* The first card that was not there takes the focus; closed again, the
          shelf's title comes back into view. */
       const sec = document.getElementById(`depot-sec-${id}`);
-      if (open) sec.querySelectorAll(".depot-item__btn")[perShelf()]?.focus();
+      if (open) sec.querySelectorAll(".depot-item__btn")[PER_SHELF]?.focus();
       else sec.querySelector(".depot-sec__title").scrollIntoView({ block: "nearest" });
       return;
     }
@@ -403,7 +407,6 @@ function wireGoods() {
   let typed = 0;
   scope.on(find, "input", () => { const mine = ++typed; scope.later(() => { if (mine === typed) { term = find.value; repaint(); } }, 80); });
   scope.on(q("#depot-show"), "change", (e) => setShow(e.target.value));
-  if (WIDE) scope.on(WIDE, "change", repaint);
 }
 function setShow(v) {
   show = v === "holiday" || PASS[v] ? v : "all";
@@ -717,7 +720,7 @@ function start(el, opts, sc) {
   sync = null; purse = null; copies = 0; drawnMe = "";
   quarters = null; keyboards = null; allOpen = new Set(); painted = new Map(); ticket++; show = "all"; term = "";
   waiting = []; drawing = false;
-  near = typeof IntersectionObserver === "function" ? scope.observe(new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { near.unobserve(e.target); wantArt(e.target); } }, { rootMargin: "300px 0px" })) : null;
+  near = typeof IntersectionObserver === "function" ? scope.observe(new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) for (const x of rowOf(e.target)) { near.unobserve(x); wantArt(x); } }, { rootMargin: "300px 0px" })) : null;
   scope.add(() => { if (root === el) { root = null; sheet = null; } });
   try { localStorage.removeItem("gt:depot-open"); } catch { /* storage off: which shelves were open, from before they all were */ }
   const hash = opts.hash || "";

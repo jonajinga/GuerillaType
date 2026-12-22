@@ -125,7 +125,7 @@
 
   {#- The slim bar a phone keeps under the header once the picture has
       scrolled away; the same picture and coins, so it is not read twice. -#}
-  <div class="depot-bar" data-depot-bar><span class="depot-bar__me" aria-hidden="true"><span class="depot-bar__pic" data-depot-bar-pic></span>{{ depotArt.coin(22) | safe }}<b data-depot-balance>0</b> coins</span><a class="depot-bar__try" href="#depot-try" data-depot-bar-try hidden></a></div>
+  <div class="depot-bar" data-depot-bar><span class="depot-bar__me" aria-hidden="true"><span class="depot-bar__pic" data-depot-bar-pic></span>{{ depotArt.coin(22) | safe }}<b data-depot-balance>0</b> coins</span><a class="btn btn--quiet depot-bar__try" href="#depot-try" data-depot-bar-try hidden></a></div>
 
   {% include "partials/you/item-sheet.njk" %}
 

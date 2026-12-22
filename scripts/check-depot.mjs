@@ -37,7 +37,8 @@
    Browser (BASE_URL):
      G. The Shop with practice seeded, light and dark, 390 and 1440 px:
         your character, the shelves in order, all open, each with its
-        first cards (four, or six from 1024 px) and a button for the
+        first six cards, one row that moves sideways below
+        1024 px, and a button for the
         rest; Show, and Find over every part; every thing for sale and
         not yours one press away, each card one button that reads its
         name, grade and price, and how many more coins it takes; the
@@ -781,7 +782,7 @@ if (B && built) {
       p.on("request", (r) => { if (/\/og\/depot-art\.js/.test(r.url())) whole.push(r.url()); });
       await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
       await p.waitForSelector("[data-depot-me] svg", { timeout: 5000 }).catch(() => {});
-      const N = width >= 1024 ? 6 : 4;
+      const N = 6;
       const first = await p.evaluate(() => {
         const secs = [...document.querySelectorAll('[data-depot-panel="you"] .depot-sec')];
         return {
@@ -800,6 +801,29 @@ if (B && built) {
       chk(JSON.stringify(first.heads) === JSON.stringify(heads) && !first.other, `the Shop (${where}): the shelves in one order, all open: what is within your coins, the holiday that is on, a shelf a slot, and what is earned; the other parts not drawn until chosen`, JSON.stringify([first.heads, first.other]));
       chk(first.shelves.every(([, cards, count, all]) => cards >= 1 && cards <= N && (count > N ? cards === N && all === `All ${count.toLocaleString("en-US")}` : !count || (cards === count && !all))) && first.shelves.some(([, , count]) => count > N), `each shelf shows its first ${N} cards, its count, and a button for them all when there are more`, JSON.stringify(first.shelves));
       chk(first.inView >= 2, "goods are in view on the first screen", String(first.inView));
+      /* One row to a shelf on a phone: three whole cards and the edge of a fourth, no word cut, and moved by keyboard and by touch while the page scrolls through it. */
+      if (width === 390) {
+        const row = await p.evaluate(async () => {
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const ul = document.querySelector("#depot-row-head"), cards = [...ul.children], w = innerWidth, box = (e) => e.getBoundingClientRect();
+          const whole = cards.filter((c) => box(c).left >= 0 && box(c).right <= w).length, edge = cards.filter((c) => box(c).left < w && box(c).right > w).length;
+          const cut = [...document.querySelectorAll('[data-depot-panel="you"] .depot-row span, .depot-sec__title, .depot-sec__all')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline" && !e.classList.contains("visually-hidden")).map((e) => e.textContent);
+          const one = [...document.querySelectorAll('[data-depot-panel="you"] .depot-row')].every((r) => new Set([...r.children].map((c) => Math.round(box(c).top))).size === 1);
+          const beside = [...document.querySelectorAll('[data-depot-panel="you"] .depot-sec')].every((x) => { const b = x.querySelector(".depot-sec__all"), t = x.querySelector(".depot-sec__title"), r = document.createRange(); r.selectNodeContents(t); return !b || (r.getBoundingClientRect().right <= box(b).left && box(b).top < box(t).bottom && box(b).height >= 44); });
+          cards[5].querySelector("button").focus(); await wait(500);
+          const last = box(cards[5]), y = getComputedStyle(ul).overflowY;
+          const out = { whole, edge, cut, one, beside, seen: last.left >= 0 && last.right <= w, y, tall: ul.scrollHeight <= ul.clientHeight + 1, wide: document.documentElement.scrollWidth > w, screens: +(document.documentElement.scrollHeight / innerHeight).toFixed(2) };
+          document.activeElement.blur(); ul.scrollLeft = 0; await wait(300);
+          return out;
+        });
+        chk(row.whole === 3 && row.edge === 1 && row.one && !row.cut.length && row.beside && !row.wide, "on a phone a shelf is one row: three whole cards and the edge of a fourth, All beside the title, and no word cut", JSON.stringify(row));
+        chk(row.seen && row.tall && row.y === "hidden", "the sixth card comes into view when it takes the focus, and the row holds nothing to scroll up or down", JSON.stringify(row));
+        const y0 = await p.evaluate(() => { document.querySelector("#depot-row-head").scrollIntoView({ block: "center" }); return scrollY; });
+        const at = await p.evaluate(() => { const r = document.querySelector("#depot-row-head").getBoundingClientRect(); return [r.left + 60, r.top + 40]; });
+        await p.waitForTimeout(300); await p.mouse.move(...at); await p.mouse.wheel(0, 300); await p.waitForTimeout(400);
+        const y1 = await p.evaluate(() => { const y = scrollY; scrollTo(0, 0); return y; });
+        chk(y1 >= y0 + 200, "the page scrolls on through a shelf", JSON.stringify([y0, y1]));
+      }
       chk(seasons.every((x) => first.lines[`season-${x}`] === `Sold ${D.SEASON_WHEN[x]}, every year.`), "a holiday's shelf says when it is sold, every year", JSON.stringify(first.lines));
       chk(first.me && first.gone && !first.news && !first.none, "your character at the top, wearing what you wear, with no Gear line and no count of what you own (release 432), and no note for a newcomer", JSON.stringify(first));
       /* The switch: You, Typing and Keyboards, and nothing that promises what is not there. */
@@ -893,7 +917,7 @@ if (B && built) {
             /* The shelf's cards are portraits now (plans/shop-items.md), so the sheet is the first to load the drawing of a keyboard from above. */
             await pk.p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 8000 }).catch(() => {});
             const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
-            chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
+            chk(/Made with Example Keyworks\./.test(sheet.text) && /Price150You have/.test(sheet.text) && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
             chk((QON ? /Its voice and lights play when it is on your desk\. You do not need to buy them separately\./ : /Its voice and lights play when you use it\. You do not need to buy them separately\./).test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));
             await pk.p.keyboard.press("Escape");
             const plainFx = { ...fx, id: "example-keyworks-plain", name: "Plain tenkeyless", voice: undefined, lights: undefined };
@@ -989,7 +1013,7 @@ if (B && built) {
         return out;
       });
       if (width === 1440) chk(lay.beside && lay.held >= 0 && lay.held <= 24 && lay.perRow === 6 && lay.uneven === 1 && lay.lines === 1 && lay.bar1 === "hidden", "at 1440 px two columns, the left held under the header, the controls on one line, six cards to a row, each as tall as the row", JSON.stringify(lay));
-      else chk(lay.under && lay.perRow === 2 && lay.uneven === 1 && lay.lines === 2 && lay.bar0 !== "visible" && lay.bar1 === "visible" && lay.barText === `${want.balance.toLocaleString("en-US")} coins` && Math.abs(lay.barTop) <= 1, "at 390 px one column, two cards to a row, and once the picture has scrolled away a slim bar with your coins under the header", JSON.stringify(lay));
+      else chk(lay.under && lay.perRow === 6 && lay.uneven === 1 && lay.lines === 2 && lay.bar0 !== "visible" && lay.bar1 === "visible" && lay.barText === `${want.balance.toLocaleString("en-US")} coins` && Math.abs(lay.barTop) <= 1, "at 390 px one column, one row to a shelf, and once the picture has scrolled away a slim bar with your coins under the header", JSON.stringify(lay));
       /* Show, and Find over every part. */
       const after = () => p.evaluate(() => ({ heads: [...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-sec__title")].map((h) => h.firstChild.textContent.trim()), names: [...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-item__name")].map((x) => x.textContent), grades: [...new Set([...document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-item__grade")].map((x) => x.textContent))], more: document.querySelectorAll("[data-depot-panel]:not([hidden]) .depot-item__price + .depot-item__short").length, found: document.querySelector("[data-depot-found]").textContent, pressed: document.querySelectorAll('#depot-part [aria-pressed="true"]').length }));
       await p.selectOption("#depot-show", "unique");
@@ -1143,7 +1167,7 @@ if (B && built) {
     }
     const fig = Object.fromEntries(Object.entries(runs).map(([k, v]) => [k, middle(v)]));
     console.log(`  depot, 4x slower CPU at 390 x 844, longest task in ms (middle of three; runs ${JSON.stringify(runs)})`);
-    chk(early.most <= 4 && early.drawnFar === 0 && opened > 200, "a shelf holds its first four cards until it is asked for the rest, and nothing far down the page is drawn", JSON.stringify({ early, opened }));
+    chk(early.most <= 6 && early.drawnFar === 0 && opened > 200, "a shelf holds its first six cards until it is asked for the rest, and nothing far down the page is drawn", JSON.stringify({ early, opened }));
     for (const [what, ms] of [["load", fig.load], ["showing every country flag", fig.shelf], ["showing Typing", fig.typing], ["showing Keyboards", fig.keyboards], ...(QON ? [["showing Room", fig.quarters]] : []), ["finding by name", fig.find]]) {
       chk(ms <= MAX_TASK, `no freeze on a slow phone: the longest task on ${what} is ${ms} ms, at most ${MAX_TASK}`, JSON.stringify(runs));
     }

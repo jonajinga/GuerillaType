@@ -741,6 +741,7 @@ G9 of plans/games.md.
 - Drawings are made as their cards come near the window, one a task, and the long shelves go in 24 at a time.
 - On a phone a slim bar keeps your picture and coins in view once they scroll away.
 - The sheet no longer says gear shows only on large pictures.
+- Below 1024 px a shelf is one row that moves sideways: on a phone three whole cards and the edge of a fourth, with All beside the title. The page had come to 11.6 screens on a phone, and the owner chose this at under six (December 22, 2026). Every shelf shows six cards until it is asked for the rest. In the Shop, Your items and Trades the search hint and the choices beside it are never cut, down to 320 px.
 
 ## Release TBA (one-balance): one balance everywhere (2026-12-22)
 

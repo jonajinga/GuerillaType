@@ -17,7 +17,7 @@ Standard gear costs {{ depotPrices.standard | num }} coins, Rare gear {{ depotPr
 
 ### How the Shop is laid out
 
-The Shop opens on your character and your coins, with a switch for its parts: {% if site.quarters.on %}You, Typing, Keyboards, or Room{% else %}You, Typing, or Keyboards{% endif %}. Every shelf in a part is open and shows its first items, each with its picture, its grade and its price. An item you cannot buy yet says how many more coins it takes. **All**, with the number on the shelf, shows the rest in place.
+The Shop opens on your character and your coins, with a switch for its parts: {% if site.quarters.on %}You, Typing, Keyboards, or Room{% else %}You, Typing, or Keyboards{% endif %}. Every shelf in a part is open and shows its first items, each with its picture, its grade and its price. An item you cannot buy yet says how many more coins it takes. A shelf moves sideways on a phone. **All**, with the number on the shelf, shows the rest in place.
 
 - **You** holds Head, Face, Neck, Back, Flag, Country flags, Looks, Frame, Bandana, Background and Nameplate.
 - **Typing** holds Cursor and Effects.
