@@ -302,8 +302,9 @@ export default {
       },
       summary(out) {
         const c = round.counts;
-        const rows = [["Caught", nWords(c.caught)], ["Missed", nWords(c.missed)], ["Longest combo", String(bestCombo)]];
-        if (guard) rows.push(["Towers lost", String(c.fallen)]);
+        /* Guard says what its misses cost, not their number: one row fewer
+           keeps the buttons under them on a phone's first screen. */
+        const rows = [["Caught", nWords(c.caught)], guard ? ["Towers lost", String(c.fallen)] : ["Missed", nWords(c.missed)], ["Longest combo", String(bestCombo)]];
         if (guard && !timed) rows.push(["Waves", String(round.wave)]);
         return {
           score, count: c.caught, missed: c.missed, ...(api.pace ? { won } : { lost: over && !timed }),

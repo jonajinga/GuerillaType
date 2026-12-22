@@ -157,7 +157,7 @@ function nextText(s) {
     return r ? r.text : "";
   }
   /* Ciphers: the keys left in the dispatch, hidden letters too. */
-  if (s.game === "ciphers") return s.between ? "" : s.rest.slice(0, 12);
+  if (s.game === "ciphers") return s.between ? "" : (s.rest || "").slice(0, 12);   // no rest once the round is over
   if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   if (s.game === "fireworks") return s.word ? (s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at) : "";
   if (s.game === "fire") {

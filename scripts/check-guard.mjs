@@ -266,7 +266,7 @@ console.log("\n## 5. A word that lands, and every tower down");
     said: window.__gtLive.slice(),
   }));
   chk(ended && e.end && e.title === "Every tower is down" && e.focus === "gx-again", "when the sixth tower falls, Endless ends on the end screen", JSON.stringify({ ended, title: e.title, focus: e.focus }));
-  chk(["Accuracy", "Speed", "Caught", "Missed", "Longest combo", "Towers lost", "Waves"].every((k) => e.stats.includes(k)), "the results show accuracy, speed, words caught and missed, the longest combo, towers lost and the waves", e.stats.join());
+  chk(["Accuracy", "Speed", "Caught", "Towers lost", "Longest combo", "Waves"].every((k) => e.stats.includes(k)), "the results show accuracy, speed, words caught, towers lost, the longest combo and the waves", e.stats.join());
   const hits = e.said.filter((t) => /hit a tower\. \d (tower|towers) left\./.test(t));
   chk(hits.length >= 2 && e.said.some((t) => /^Every tower is down\./.test(t)) && e.said.filter((t) => /^[a-z]+$/.test(t)).length >= 6, "a screen reader hears each new word, each tower hit with the towers left, and the end", JSON.stringify(e.said.slice(-6)));
   const prof = await profile(p);
