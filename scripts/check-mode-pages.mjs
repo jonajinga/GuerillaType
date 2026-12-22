@@ -94,7 +94,8 @@ for (const k of ["challenges", "drills", "lessons", "wordlists"]) {
   const bad = [];
   for (const f of L.filters) {
     const vals = new Set(f.options.map((o) => o[0]));
-    for (const r of L.rows) if (r[f.key] && !vals.has(r[f.key])) bad.push(`${r.id}.${f.key}=${r[f.key]}`);
+    /* A value may be several, space-separated (a theme's languages). */
+    for (const r of L.rows) for (const v of String(r[f.key] || "").split(" ").filter(Boolean)) if (!vals.has(v)) bad.push(`${r.id}.${f.key}=${v}`);
   }
   chk(bad.length === 0, `A2 ${k}: every value a row carries is one of its filter's choices`, bad.slice(0, 5).join(" "));
 }

@@ -75,7 +75,7 @@ export function settingsState(pages, meta, { themes = [], values = [] } = {}) {
     for (const n of walk(parse(html))) {
       if (n.tag !== "select" || !want.has(n.attrs.id) || out.values[n.attrs.id]) continue;
       const names = {};
-      for (const o of walk(n)) if (o.tag === "option" && o.attrs["data-find"] === undefined) names[o.attrs.value ?? clean(text(o))] = clean(text(o)).split(/[:,]/)[0].trim();
+      for (const o of walk(n)) if (o.tag === "option" && (o.attrs["data-find"] === undefined || o.attrs.value)) names[o.attrs.value ?? clean(text(o))] = clean(text(o)).split(/[:,]/)[0].trim();
       out.values[n.attrs.id] = names;
       const d = meta.DEFAULTS[n.attrs.id];
       if (typeof d === "string" && d !== meta.AUTO && d !== meta.MARKUP) out.defaults[n.attrs.id] = d;
