@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR5a: a race's results page (number to come) (2026-12-22)
+
+- One page for a race just ended and for a past one (`pages/live-run.js`): the verdict and the gap, the list with named columns from 768 px, one row of buttons, the chart with Your run beside it, then Mistakes and Keyboard, closed. `live/race-results.js` draws your own run from its log and `live/race-more.js` the More sheet; both load at a finish or a past race, never with the typing page.
+- The replay opens in place, in the page, with no heading or list of its own; its standings stay for a screen reader. It no longer replaces the finish.
+- A racer who did not finish shows how many words they had typed, from the positions the page drew. The room's message is unchanged, so a page open from before the release still reads its result.
+- The chart says less: its cross is explained behind the i and nowhere else, and Show as a table is an icon beside the i, so the line under the chart is gone.
+- Calm: the finish and the replay state are the same page now, and their ceilings rise with the chart and the three rows under it. The figures are in the commit.
+
 ## Release RR4: the race, word by word (number to come) (2026-12-22)
 
 - `engine/race-story.js` turns the kept logs into each racer's time and speed at each word, their mistakes, the gaps and each change of the lead; `viz/race-chart.js` draws them by hand as SVG, 18 KB, loaded only at a finish or a replay. One stop for the keyboard (a slider), drag by touch, a table.

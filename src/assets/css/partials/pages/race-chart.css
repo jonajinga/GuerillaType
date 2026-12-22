@@ -7,10 +7,11 @@
 .race-chart__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3)}
 .race-chart__name-row{display:flex;align-items:center;min-width:0}
 .race-chart__name-row .info-btn{margin-left:-6px}
+.race-chart__name-row .race-chart__table-btn{margin-left:-8px}
 .race-chart__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .race-chart__read{min-height:44px;margin:var(--space-2) 0 0;padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
 .race-chart__read[data-rest]{visibility:hidden}
-@media (hover:none){.race-chart__read[data-rest]{display:none}}
+@media (hover:none), (max-width:47.99em){.race-chart__read[data-rest]{display:none}}
 @media (hover:hover){.race-chart__why{order:1}.race-chart__read{order:2;margin:0}.race-chart__table{order:3}}
 .race-chart__read p{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
 .race-chart__word{font-family:var(--font-mono, ui-monospace, monospace);font-weight:var(--fw-regular, 400)}
@@ -35,10 +36,6 @@
 .race-chart__line[data-back]{opacity:.4}
 .race-chart__line[data-front] > path:first-child{stroke-width:3}
 .race-chart__dot{fill:var(--bg-0);stroke:currentColor;stroke-width:2}
-.race-chart__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
-.race-chart__key{display:inline-flex;align-items:center;gap:.35rem}
-.race-chart__table-btn{min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--fg-0);cursor:pointer;text-align:right}
-.race-chart__table-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .race-chart__why{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
 .race-chart__table{overflow-x:auto;margin:var(--space-1) 0 0}
 .race-chart__table[hidden]{display:none}

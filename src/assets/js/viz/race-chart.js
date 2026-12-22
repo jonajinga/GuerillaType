@@ -6,7 +6,8 @@
      story       engine/race-story.js raceStory's answer, its racers in
                  place order, each with `handle`, `you`, `rec` and `mark`
      unfinished  the codenames of racers who did not finish: they have no
-                 log and no line, and the chart says so
+                 log and no line, and the i says so; the list above the
+                 chart already says who
      hidden      how many more racers have no line to show
      onWord      (word) when a word is pressed, to move the replay there
    -> { el, setWord(word), destroy() }
@@ -24,12 +25,13 @@
    where there is a pointer, in room kept for it, so nothing moves. At rest
    it says nothing; how to read the chart is behind the i beside its name. By touch a press sets the rule and a
    drag along the chart moves it, while the page still scrolls up and down.
-   Under the chart, the same figures as a table. */
+   The same figures open as a table, from the icon beside the i. */
 import { drawnInFull, niceSpan } from "../engine/race-story.js";
 import { markColor, markName, markNode, markShape } from "../util/racer-mark.js";
 import { speedText, speedUnit, speedValue, toUnit } from "../util/speed-unit.js";
 import { gapTime } from "../util/exact-time.js";
 import { tipButton } from "../util/tip-button.js";
+import { icon } from "../util/icons.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const H = 268, TOP = 26, FOOT = 26, NAME_GAP = 11, NAME_LINE = 16;
@@ -77,7 +79,7 @@ export function createRaceChart({ id, story, unfinished = [], hidden = 0, onWord
     return [key, b];
   });
   const name = el("div", "race-chart__name-row");
-  name.innerHTML = tipButton(`Each line is one racer's speed so far at every word, and ends in their mark. A cross is a mistake.${lines.length > 1 ? " Gap shows the seconds behind whoever reached the word first." : ""} Point at a word, press it, or use the arrow keys to read it.`, "How to read the chart");
+  name.innerHTML = tipButton(`Each line is one racer's speed so far at every word, and ends in their mark. A cross is a mistake.${lines.length > 1 ? " Gap shows the seconds behind whoever reached the word first." : ""}${unfinished.length ? " A racer who did not finish has no line." : ""} Point at a word, press it, or use the arrow keys to read it.`, "How to read the chart");
   name.prepend(title);
   head.append(name);
   if (lines.length > 1) head.append(seg);
@@ -98,10 +100,12 @@ export function createRaceChart({ id, story, unfinished = [], hidden = 0, onWord
   const pic = svg("svg", { class: "race-chart__svg", "aria-hidden": "true", focusable: "false" });
   box.append(pic);
 
-  const foot = el("div", "race-chart__foot");
-  const key = el("span", "race-chart__key");
-  key.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2 2 10 10M10 2 2 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>mistake</span>';
-  const tableBtn = el("button", "race-chart__table-btn", "Show as a table");
+  /* An icon beside the i, named in full: the figures as a table are for a
+     few readers, and its words stood on every result. */
+  const tableBtn = el("button", "info-btn race-chart__table-btn");
+  tableBtn.innerHTML = icon("table");
+  tableBtn.setAttribute("aria-label", "Show as a table");
+  tableBtn.dataset.tip = "Show as a table";
   tableBtn.type = "button";
   tableBtn.id = `${id}-table-btn`;
   tableBtn.setAttribute("aria-expanded", "false");
@@ -112,15 +116,16 @@ export function createRaceChart({ id, story, unfinished = [], hidden = 0, onWord
   tableBtn.addEventListener("click", () => {
     tableBox.hidden = !tableBox.hidden;
     tableBtn.setAttribute("aria-expanded", tableBox.hidden ? "false" : "true");
-    tableBtn.textContent = tableBox.hidden ? "Show as a table" : "Hide the table";
+    const say = tableBox.hidden ? "Show as a table" : "Hide the table";
+    tableBtn.setAttribute("aria-label", say);
+    tableBtn.dataset.tip = say;
     paintTable();
   });
-  foot.append(key, tableBtn);
+  name.append(tableBtn);
   const why = [
-    ...unfinished.map((h) => (h === "You" ? "You did not finish and have no line." : `${h} did not finish and has no line.`)),
     ...(hidden === 1 ? ["One racer is not shown."] : hidden > 1 ? [`${hidden} racers are not shown.`] : []),
   ];
-  root.append(head, read, box, hint, foot);
+  root.append(head, read, box, hint);
   if (why.length) { const p = el("p", "race-chart__why", why.join(" ")); p.id = `${id}-why`; root.append(p); }
   root.append(tableBox);
 
@@ -173,6 +178,9 @@ export function createRaceChart({ id, story, unfinished = [], hidden = 0, onWord
   const hovers = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
   let readAt = 0;
   function reserve() {
+    /* On a narrow screen no room is kept: the readout opens under the chart,
+       which stays where it is, and only the rows below move. */
+    if (window.innerWidth < 768) { read.style.minHeight = ""; readAt = 0; return; }
     if (!hovers || !read.clientWidth || readAt === read.clientWidth) return;
     readAt = read.clientWidth;
     const was = [word, front];

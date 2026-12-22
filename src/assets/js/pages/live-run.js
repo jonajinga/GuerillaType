@@ -192,7 +192,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
        the end of this text, with their tracks made. */
     rn: null,
     /* Between races (S5): the line for a signed-in racer, "" until it is read. */
-    between: "", betweenAt: 0,
+    between: "", betweenEnd: "", betweenAt: 0,
     /* A racer moved to watching for 20 seconds without a key (S5). */
     idleNote: "",
   };
@@ -572,20 +572,23 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      lobby and again when a result comes, and drawn wherever one stands. */
   const betweenOn = () => !S.guest && !S.watchOnly && !!signedInHandle();
   function betweenNode(id) {
-    const p = el("p", "live-between", S.between);
+    const p = el("p", "live-between", id.endsWith("-finish") ? S.betweenEnd : S.between);
     p.id = id;
-    p.hidden = !S.between;
+    p.hidden = !p.textContent;
     return p;
   }
   function paintBetween() {
-    for (const p of document.querySelectorAll(".live-between")) { p.textContent = S.between; p.hidden = !S.between; }
+    for (const p of document.querySelectorAll(".live-between")) { p.textContent = p.id.endsWith("-finish") ? S.betweenEnd : S.between; p.hidden = !p.textContent; }
   }
   async function loadBetween(force) {
     if (!betweenOn() || (!force && S.betweenAt)) return;
     S.betweenAt = Date.now();
     try {
       if (!S.api) S.api = await import("../net/live-api.js");
-      S.between = betweenLine(await S.api.getMyRaces(localDayStart()));
+      const mine = await S.api.getMyRaces(localDayStart());
+      S.between = betweenLine(mine);
+      /* On a finish one race's average is the speed in the list above it. */
+      S.betweenEnd = betweenLine(mine, undefined, { finish: true });
       paintBetween();
     } catch { /* the page stands without the line */ }
   }
@@ -1172,59 +1175,47 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   const guestTokenNow = () => (S.guest && S.guest.token) || (storedGuest(S.code) || {}).token || "";
   /* Every Watch the replay button on the page, shown while no replay is open. */
   const replayButtons = () => [...document.querySelectorAll(".js-replay-open")];
-  function setReplayButtons(open) { for (const b of replayButtons()) b.hidden = open; }
-  function replayButton(label = "Watch the replay") {
+  /* On a results page the button opens the replay in place and shuts it. */
+  function setReplayButtons(open) {
+    for (const b of replayButtons()) {
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      const l = b.querySelector("span");
+      if (l) l.textContent = open ? "Close replay" : "Replay";
+      const i = b.querySelector("svg");
+      if (i) i.outerHTML = icon(open ? "x" : "play");
+      b.setAttribute("aria-label", open ? "Close replay" : "Watch the replay");
+    }
+  }
+  function replayButton() {
     const b = btn(`${P}-replay-open`, "", "btn js-replay-open");
-    if (label === "Watch the replay") b.textContent = label;
-    else { b.innerHTML = `${icon("play")}<span>${label}</span>`; b.setAttribute("aria-label", "Watch the replay"); }
-    b.addEventListener("click", () => openReplay());
-    b.hidden = !!rview;
+    b.innerHTML = `${icon("play")}<span>Replay</span>`;
+    b.setAttribute("aria-label", "Watch the replay");
+    b.setAttribute("aria-controls", replayHost.id);
+    b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", () => { if (rview) closeReplay(true); else openReplay(S.replayRound || undefined); });
     return b;
-  }
-  /* While the replay is open on the finish, the finish's own place list
-     steps aside: the replay's list ends on the same result, and the race
-     was shown twice (the owner, December 17, 2026). */
-  /* The finish's result list (#tt-lr-list) as well as the race's own:
-     release 562 hid only the second, and the result still showed above
-     the replay (found in the survey of December 19, 2026). */
-  let placesWere = null;
-  const resultList = () => document.getElementById(`${P}-list`);
-  function hidePlaces() {
-    if (placesWere !== null) return;
-    const r = resultList();
-    placesWere = { places: places.hidden, result: r ? r.hidden : null };
-    places.hidden = true;
-    if (r) r.hidden = true;
-  }
-  function showPlaces() {
-    if (placesWere === null) return;
-    places.hidden = placesWere.places;
-    const r = resultList();
-    if (r && placesWere.result !== null) r.hidden = placesWere.result;
-    placesWere = null;
   }
   function closeReplay(refocus) {
     if (rview) { rview.destroy(); rview = null; }
     replayHost.replaceChildren();
-    if (box && box.contains(replayHost)) { replayHost.after(chartHost); if (chart) { chart.setWord(null); chart.redraw(); } }
+    if (chart) chart.setWord(null);
     setReplayButtons(false);
-    showPlaces();
-    if (box) box.classList.remove("is-replaying");
-    const rec = document.getElementById(`${P}-recorded`);
-    if (rec && !S.replayPageOn) rec.hidden = false;
     if (refocus) { const b = replayButtons()[0]; if (b) b.focus({ preventScroll: true }); }
+  }
+  /* Play the race from a moment: a mistake pressed, a word of the chart. */
+  async function playFrom(t, play = true) {
+    if (!rview) await openReplay(S.replayRound || undefined);
+    if (!rview) return;
+    rview.seek(Math.max(0, t));
+    rview.play(play);
+    replayHost.scrollIntoView({ block: "nearest" });
   }
   /* Fetch the replay and play it where `replayHost` stands. The service
      writes the places a moment after the finish, so a first try that finds
      nothing yet is made again. */
   async function openReplay(round) {
-    /* On a finish the replay has the way back, Result, and its own
-       heading; where the room is gone it is the panel's, with the
-       recorded duel among its buttons (release 565). */
-    const closed = S.view === "closed";
     if (!S.api) S.api = await import("../net/live-api.js");
     if (rview) { rview.destroy(); rview = null; }
-    setReplayButtons(true);
     const loading = el("p", "ranked-panel__status", "Loading the replay…");
     loading.id = `${P}-replay-loading`;
     loading.setAttribute("role", "status");
@@ -1239,34 +1230,21 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       p.setAttribute("role", "status");
       replayHost.replaceChildren(p);
       setReplayButtons(false);
-      showPlaces();
       return;
     }
     const [{ createReplayView }, { wordAt }] = await Promise.all([import("../live/replay-view.js"), import("../live/race-data.js")]);
     await showChart(data).catch(() => {});
     S.replayRound = data.round;
     rview = createReplayView({
-      id: `${P}-replay`, data, speed, say,
-      back: closed ? "" : "Result", title: !S.replayPageOn,
-      duelHref: closed ? `/d/${encodeURIComponent(S.code)}` : "",
+      id: `${P}-replay`, data, speed, say, inline: true,
       link: `${location.origin}/d/${encodeURIComponent(S.code)}`,
       marks: wornMark,
       /* The chart's rule follows the replay, and rests with it. */
-      onTime: (t, total) => { if (chart && wordAt) chart.setWord(t <= 0 || t >= total ? null : wordAt(story, t)); },
-      onRound: (r) => openReplay(r),
-      onClose: () => closeReplay(true),
-      onRace: (await signedIn()) && !S.guest ? (r, b, note) => racePastNow(S.code, r, b, note) : null,
-      /* Not where the finish already offers Race again. */
-      onAgain: (await signedIn()) && !S.guest && !document.getElementById(`${P}-again`) ? (r, b, note) => raceAgainWith(S.code, r, b, note) : null,
+      onTime: (t, total) => { if (chart) chart.setWord(t <= 0 || t >= total ? null : wordAt(story, t)); },
+      onRound: (n) => { if (S.replayPageOn) replayPage(n, true); else openReplay(n); },
     });
-    replayHost.replaceChildren(rview.el, chartHost);
-    if (chart) chart.redraw();
-    hidePlaces();
-    /* The replay stands in the finish's place while it is open, and the
-       recorded duel is one of its buttons (release 565). */
-    if (box && box.contains(replayHost)) box.classList.add("is-replaying");
-    const rec = document.getElementById(`${P}-recorded`);
-    if (closed && rec && !S.replayPageOn) rec.hidden = true;
+    replayHost.replaceChildren(rview.el);
+    setReplayButtons(true);
     await rview.ready;
     rview.focus();
   }
@@ -1275,8 +1253,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function offerReplay(why) {
     if (S.view !== "closed") return;
     const acts = panel.querySelector(".ranked-panel__actions");
-    if (!acts || acts.querySelector(".js-replay-open")) return;
-    const b = replayButton();
+    if (!acts || acts.querySelector(".js-replay-page")) return;
+    const b = btn(`${P}-replay-open`, "See the race", "btn js-replay-page");
+    b.addEventListener("click", () => replayPage());
     const rec = acts.querySelector(`#${P}-recorded`);
     if (rec) rec.classList.remove("btn--primary");
     b.classList.add("btn--primary");
@@ -1287,7 +1266,6 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (t) t.textContent = "This race is over";
       if (body) body.textContent = "You can watch it again. The duel is still there, recorded.";
     }
-    if (!panel.contains(replayHost)) panel.append(replayHost);
   }
   function probeReplay(why) {
     if (S.hasReplay) { offerReplay(why); return; }
@@ -1299,34 +1277,163 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       offerReplay(why);
     }, () => { S.replayProbed = false; });
   }
-  /* /practice/?live=<code>&replay=1: the race's link, opened on its replay. */
-  async function replayPage() {
+  /* A past race (/practice/?live=<code>&replay=1, or See the race where the
+     room is gone): the same page as a finish, drawn from the kept answer. */
+  async function replayPage(round = Number(new URLSearchParams(location.search).get("round")) || undefined, playing = false) {
     S.view = "closed";
-    settle(null);
-    panel.replaceChildren();
-    const h = el("h2", "ranked-panel__title", "The replay");
-    h.id = `${P}-title`;
-    const acts = el("p", "ranked-panel__actions");
-    acts.append(link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel"));
-    acts.hidden = true;
     S.replayPageOn = true;
-    panel.append(h, replayHost, acts);
+    settle(null);
+    closeReplay(false);
+    dropChart();
+    show("", "Opening the race…");
+    let data;
+    try { data = await raceData(round); } catch (e) {
+      const gone = e && e.status === 404;
+      show(gone ? "There is no replay" : "The race could not open",
+        gone ? "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded." : S.api.liveErrorText(e),
+        [link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel", "btn btn--primary")]);
+      return;
+    }
+    const who = await signedIn();
+    const { prepareRace } = await import("../live/race-data.js");
+    await prepareRace(data, wornMark);
+    asked = data;
+    S.replayRound = data.round;
+    S.text = data.text;
+    const me = data.racers.find((r) => r.you);
+    const rows = markTies(data.racers.map((r) => ({ n: r.n, place: r.place, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, mark: r.mark, you: !!r.you, rec: !!r.rec, wpm: r.wpm, acc: r.acc, ms: r.ms, startMs: r.startMs, counted: true })));
+    const words = data.text.split(" ").length;
+    const day = new Date(data.endedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    panel.replaceChildren();
+    panel.classList.add("live-panel--results");
+    box = el("section", "ranked-result live-result");
+    box.id = `${P}-result`;
+    box.setAttribute("aria-labelledby", `${P}-title`);
+    const eyebrow = el("p", "ranked-result__eyebrow");
+    eyebrow.innerHTML = `${icon("radio")}<span>${data.kind === "group" ? "Live race" : "Live duel"}, ${words} words, ${day}</span>`;
+    const mine = rows.find((r) => r.you);
+    const first = rows.filter((r) => r.place === 1).map((r) => r.handle);
+    verdict = el("h2", "ranked-result__verdict live-result__verdict", mine ? `You ${mine.tied ? "tied for" : "finished"} ${ordinal(mine.place)} of ${rows.length}.`
+      : first.length > 1 ? `${first.slice(0, -1).join(", ")} and ${first[first.length - 1]} tied for 1st.` : `${first[0] || "Nobody"} won.`);
+    verdict.id = `${P}-title`;
+    const list = el("div", "live-list");
+    list.id = `${P}-list`;
+    list.append(...resultList(rows));
+    /* The buttons: Race this is the one primary, signed in; the race again
+       with the same people, the video and the recorded duel are in More. */
+    const row = el("div", "ranked-result__actions live-actions");
+    row.id = `${P}-actions`;
+    const note = el("p", "ranked-result__friend-note");
+    note.id = `${P}-again-note`;
+    note.setAttribute("role", "status");
+    if (who && !S.guest) {
+      const rt = btn(`${P}-race-this`, "Race this", "btn btn--primary live-actions__main");
+      rt.addEventListener("click", () => { rt.disabled = true; racePastNow(S.code, data.round, rt, note); });
+      row.append(rt);
+    }
+    const share = btn(`${P}-share`, "", "btn live-actions__share");
+    share.innerHTML = `${icon("link")}<span>Copy link</span>`;
+    const copy = async () => { try { await navigator.clipboard.writeText(`${location.origin}/practice/?live=${encodeURIComponent(S.code)}&replay=1`); note.textContent = "Link copied."; } catch { note.textContent = "The link could not be copied."; } };
+    share.addEventListener("click", copy);
+    row.append(replayButton(), share, moreButton(() => {
+      const out = [];
+      const phone = btn(`${P}-more-share`, "Copy link"); phone.dataset.phone = ""; phone.addEventListener("click", copy); out.push(phone);
+      if (who && !S.guest && me && data.racers.some((r) => !r.you && !r.guest && !r.rec)) {
+        const ab = btn(`${P}-race-with`, "Race again with these people");
+        ab.addEventListener("click", () => raceAgainWith(S.code, data.round, ab, note));
+        out.push(ab);
+      }
+      out.push(videoRow(), link(`${P}-duel`, `/d/${encodeURIComponent(S.code)}`, "The recorded duel"));
+      return { rows: out };
+    }));
+    box.append(eyebrow, verdict, gapNode(rows), list, row, note, replayHost, partsNode());
+    panel.append(box);
     panel.hidden = false;
     stage.hidden = true;
     bar.hidden = true;
     places.hidden = true;
     if (hintEl) hintEl.textContent = "";
-    await openReplay(Number(new URLSearchParams(location.search).get("round")) || undefined);
-    const err = replayHost.querySelector(`#${P}-replay-error`);
-    /* The recorded duel is The duel among the replay's buttons; without a
-       replay it stands here alone. */
-    if (err) {
-      acts.hidden = false;
-      h.textContent = "There is no replay";
-      const p = replayHost.querySelector(`#${P}-replay-error`);
-      p.textContent = "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded.";
+    if (data.rounds && data.rounds.length > 1) {
+      const g = el("div", "seg race-rounds");
+      g.id = `${P}-rounds`;
+      g.setAttribute("role", "group");
+      g.setAttribute("aria-label", "Round");
+      for (const x of data.rounds) {
+        const b = btn(`${P}-round-${x.round}`, `Round ${x.round}`, "seg__opt");
+        b.setAttribute("aria-pressed", x.round === data.round ? "true" : "false");
+        b.addEventListener("click", () => { if (x.round !== data.round) replayPage(x.round); });
+        g.append(b);
+      }
+      eyebrow.after(g);
     }
+    const kept = asked; asked = null; await showChart(kept).catch(() => {});
+    if (me && me.log) showRun({ wpm: me.wpm, acc: me.acc, ms: me.ms, startMs: me.startMs, log: me.log }).catch(() => {});
+    if (playing) openReplay(data.round);
   }
+
+  /* ---- the parts of a results page (RR5a; live/race-results.js) ---- */
+  /* The list, with its columns named from 768 px. */
+  function resultList(rows) {
+    const ol = finishList(rows);
+    ol.classList.add("place-list--finish");
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      const r = rows[k];
+      if (!r) return;
+      if (Number.isInteger(r.n)) li.dataset.n = String(r.n);
+      if (!r.rec) return;
+      li.append(recMark());
+      li.setAttribute("aria-label", li.getAttribute("aria-label").replace(/^((?:Tied for )?\w+, [^,]+(?:, [a-z ]+)?)/, "$1, recording"));
+    });
+    const head = el("div", "place-head");
+    head.setAttribute("aria-hidden", "true");
+    for (const t of ["", "Racer", "Speed", "Accuracy", "Time"]) head.append(el("span", "", t));
+    return [...(rows.some((r) => r.verified) ? [verifiedMark({ link: false })] : []), head, ol];
+  }
+  function gapNode(rows) {
+    const p = el("p", "live-result__gap");
+    p.id = `${P}-gap`;
+    import("../live/race-results.js").then((m) => { p.textContent = m.gapLine(rows); }).catch(() => {});
+    return p;
+  }
+  /* The chart, your run beside it, and the rows that open in place. */
+  function partsNode() {
+    const parts = el("div", "race-parts");
+    parts.id = `${P}-parts`;
+    const two = el("div", "race-two");
+    two.append(chartHost, el("div", "race-two__side"));
+    parts.append(two, el("div", "race-folds"));
+    return parts;
+  }
+  /* Your own run, from its log: `log` as kept, or `entries` as typed here. */
+  async function showRun({ wpm, acc, ms, startMs, log, entries, more = null }) {
+    const parts = document.getElementById(`${P}-parts`);
+    if (!parts) return;
+    const m = await import("../live/race-results.js");
+    const typed = entries || (await import("../share/codec.js").then((c) => c.decodeLog(c.fromBase64Url(log)).entries));
+    const facts = m.runFacts({ entries: typed, text: S.text, ms });
+    const onAt = (t) => playFrom(t - 1000);
+    parts.querySelector(".race-two__side").replaceChildren(m.yourRun({ id: `${P}-your-run`, wpm, acc, ms, startMs, facts, more }));
+    const kb = m.keysBySpeed({ id: `${P}-keys`, facts });
+    parts.querySelector(".race-folds").replaceChildren(m.mistakes({ id: `${P}-mistakes`, facts, onAt }), ...(kb ? [kb] : []));
+    if (chart) chart.redraw();
+  }
+  /* More: one icon button, whose sheet says the rest. */
+  function moreButton(items) {
+    const b = btn(`${P}-more`, "", "btn live-actions__more");
+    b.innerHTML = icon("ellipsis");
+    b.setAttribute("aria-label", "More");
+    b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", async () => {
+      const { openRaceMore } = await import("../live/race-more.js");
+      openRaceMore({ id: `${P}-more-sheet`, opener: b, ...items() });
+    });
+    return b;
+  }
+  const videoRow = () => {
+    const v = btn(`${P}-video`, "Make a video");
+    v.addEventListener("click", async () => { if (!rview) await openReplay(S.replayRound || undefined); if (rview) rview.openVideo(); });
+    return v;
+  };
 
   /* ---- watching (L5) ---- */
   const watchRacers = () => [...S.seats.values()].filter((x) => !S.racers || S.racers.has(x.n)).sort((a, b) => a.n - b.n).map((x) => ({ ...x, mark: markOf(x.n) }));
@@ -1402,9 +1509,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     } else if (state === "finished" && S.result) {
       const holder = el("div", "live-list");
       holder.id = `${P}-watch-list`;
-      holder.append(...markedList(rowsFromResult()));
-      panel.append(holder, replayHost);
-      if (!rview) panel.append(chartHost);
+      holder.append(...resultList(rowsFromResult()));
+      panel.append(holder, replayHost, chartHost);
     } else {
       panel.append(seatList());
     }
@@ -1848,6 +1954,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     wantRatings(recs.map((r) => r.handle), redrawRatings);
     return placeRows([...real, ...recs].map((r) => ({ ...r, counted: r.figures !== false })));
   }
+  /* ", 19 of 25 words": how far a racer who did not finish was last seen,
+     from the positions this page drew. Nothing where it saw none, as on a
+     page opened after the race. */
+  function howFar(n) {
+    const last = S.tracks.has(n) ? S.tracks.get(n).samples.at(-1) : null;
+    const i = n === S.me ? S.lastI : last ? last.i : -1;
+    const words = S.text ? S.text.split(" ") : [];
+    if (!(i >= 0) || !words.length) return "";
+    let end = -1, done = 0;
+    for (const w of words) { end += w.length + 1; if (end <= i) done++; }
+    return `, ${done} of ${words.length} words`;
+  }
   function rowsFromResult() {
     const list = S.result || [];
     /* The places are the room's (engine/places.js), and the verdict reads
@@ -1862,7 +1980,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         rating: ratingOf(s),
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
-      else if (r.state === "did not finish") { row.note = "Did not finish"; row.figures = false; }
+      else if (r.state === "did not finish") { row.note = `Did not finish${howFar(r.n)}`; row.figures = false; }
       /* A counted run of a signed-in racer on a rated text is rated, and
          the service replayed it (P5): the row says Verified. */
       else if (r.state === "counted" && s && !s.guest && raceKindOf(S.board) !== null) row.verified = true;
@@ -1895,20 +2013,34 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, mark: markOf(S.me), you: true, wpm: own.wpm || 0, acc: own.acc || 0, ms: own.ms || 0, note, rating: ratingOf(m) };
   }
 
+  let finishRows = [];
+  /* Each other racer with something to offer: their sheet (release 564),
+     from More. */
+  const racerRows = () => finishRows.flatMap((r) => {
+    const s = r && Number.isInteger(r.n) ? seatOf(r.n) : null;
+    if (!s || r.n === S.me || S.me < 0 || r.rec) return [];
+    const named = !s.guest && /^[A-Za-z0-9-]{3,64}$/.test(s.handle);
+    const canRace = !!S.result && named && !S.guest && (group() || S.rn);
+    const canFriend = !!S.result && named && !S.guest;
+    if (!S.client && !canRace && !canFriend) return [];
+    return [{ handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, mark: markOf(r.n), onOpen: (opener) => openRacer(r, s, { canRace, canFriend, named }, opener) }];
+  });
+
   function renderFinish() {
     if (!box) return;
-    const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; verdict.after(d); return d; })();
+    const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; (box.querySelector(`#${P}-gap`) || verdict).after(d); return d; })();
     let ol, rowsNow;
     const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
+    let head = [];
     if (S.result) {
       const rows = S.rn ? rowsWithRecs() : rowsFromResult();
       rowsNow = rows;
-      ol = finishList(rows);
-      ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-        if (!rows[k] || !rows[k].rec) return;
-        li.append(recMark());
-        li.setAttribute("aria-label", `${rows[k].tied ? "Tied for " : ""}${ordinal(rows[k].place)}, ${rows[k].handle}${markWord(rows[k])}${ratingTail(rows[k])}, recording, ${speed(rows[k].wpm)}${rows[k].ms > 0 ? `, ${spokenTime(rows[k].ms)}` : ""}`);
-      });
+      const made = resultList(rows);
+      ol = made[made.length - 1];
+      head = made.slice(0, -1);
+      const gap = gapNode(rows);
+      box.querySelector(`#${P}-gap`)?.remove();
+      verdict.after(gap);
       const mine = (S.result || []).find((r) => r.n === S.me);
       const myRow = rows.find((r) => r.you);
       if (mine) {
@@ -1934,28 +2066,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     ol.classList.add("place-list--finish");
     /* Each row is its seat's: a phrase from that person shows beside it.
-       What concerns one other racer (Race, Send my run, Add friend, and
-       Show their phrases) opens from their row as their sheet (release
-       564; the duels and race board), so the rows stay one line each. */
-    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-      const r = rowsNow[k];
-      if (!r || !Number.isInteger(r.n)) return;
-      li.dataset.n = String(r.n);
-      const s = seatOf(r.n);
-      if (!s || r.n === S.me || S.me < 0 || r.rec) return;
-      const named = !s.guest && /^[A-Za-z0-9-]{3,64}$/.test(s.handle);
-      const canRace = !!S.result && named && !S.guest && (group() || S.rn);
-      const canFriend = !!S.result && named && !S.guest;
-      if (!S.client && !canRace && !canFriend) return;
-      const more = btn(`${P}-more-${r.n}`, "", "place-list__more");
-      more.setAttribute("aria-label", `More for ${s.handle}`);
-      more.setAttribute("aria-haspopup", "dialog");
-      more.innerHTML = icon("ellipsis");
-      more.addEventListener("click", () => openRacer(r, s, { canRace, canFriend, named }, more));
-      li.classList.add("place-list__row--more");
-      li.append(more);
-    });
-    holder.replaceChildren(...(rowsNow.some((r) => r.verified) ? [verifiedMark({ link: false }), ol] : [ol]));
+       The rows are not controls: what concerns one racer opens from More. */
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => { const r = rowsNow[k]; if (r && Number.isInteger(r.n)) li.dataset.n = String(r.n); });
+    finishRows = rowsNow;
+    holder.replaceChildren(...head, ol);
     renderActions();
     paintSaid();
     if (keep && keep !== document.activeElement.id) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
@@ -2113,51 +2227,49 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (S.rn) { raceNowAgain(again); return; }
       raceAgain();
     });
-    const quiet = el("div", "live-actions__quiet");
-    const rep = replayButton("Replay");
+    /* Share is the run's own Share on the card, which is folded away. */
+    const canShare = !!document.getElementById("tt-share");
+    const pressShare = () => { const b = document.getElementById("tt-share"); if (b) b.click(); };
     const share = btn(`${P}-share`, "", "btn live-actions__share");
     share.innerHTML = `${icon("share-2")}<span>Share</span>`;
-    share.addEventListener("click", () => { const b = document.getElementById("tt-share"); if (b) b.click(); });
-    share.hidden = !document.getElementById("tt-share");
-    quiet.append(rep, share, sayCtl.el);
-    row.append(again, quiet);
-    box.append(row, replayHost, chartHost);
+    share.addEventListener("click", pressShare);
+    share.hidden = !canShare;
+    row.append(again, replayButton(), share, moreButton(() => {
+      const out = [];
+      if (canShare) { const p = btn(`${P}-more-share`, "Share"); p.dataset.phone = ""; p.addEventListener("click", pressShare); out.push(p); }
+      out.push(videoRow());
+      return { rows: out, say: S.client && S.me >= 0 ? sayCtl.el : null, racers: racerRows() };
+    }));
+    (box.querySelector(".live-between") || box.querySelector(`#${P}-list`)).after(row);
+    const parts = box.querySelector(`#${P}-parts`);
+    row.after(replayHost);
+    if (parts) replayHost.after(parts);
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
     if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
-    box.append(note);
-    if (runRow && runRow.isConnected) box.append(runRow.parentNode.parentNode);
+    row.after(note);
     again.focus({ preventScroll: false });
   }
 
-  /* Your run (release 564): at a race's finish the run's own card (its
-     speed, Next test, Share and its details) folds into one row, so the
-     finish shows one speed for the run, the service's, and one Share. The
-     row opens the card where it always was. */
-  let runRow = null;
-  function foldCard(resultsEl, r) {
+  /* Your run (release 564; RR5a): at a race's finish the run's own card
+     (its speed, Next test, Share and its details) is folded away, so the
+     finish shows one speed for the run, the service's, and one Share. Your
+     run has its figures, and More about this run opens the card. */
+  function foldCard(resultsEl) {
     resultsEl.classList.add("is-live-folded", "is-head-to-head");
-    const g = el("div", "glist live-run-fold");
-    const rows = el("div", "glist__rows");
-    runRow = btn(`${P}-your-run`, "", "glist__row live-run-fold__row");
-    runRow.setAttribute("aria-expanded", "false");
-    runRow.setAttribute("aria-controls", resultsEl.id || "tt-results");
-    const label = el("span", "glist__label", "Your run");
-    const setup = resultsEl.querySelector("#tt-setup-line");
-    const secs = Math.round((Number(r && r.ms) || 0) / 1000);
-    const sub = el("span", "glist__sub", [setup ? setup.textContent.trim() : "", secs > 0 ? `${secs} ${secs === 1 ? "second" : "seconds"}` : ""].filter(Boolean).join(", "));
-    label.append(sub);
-    const chev = el("span", "glist__chevron");
-    chev.innerHTML = icon("chevron-down");
-    runRow.append(label, chev);
-    runRow.addEventListener("click", () => {
+    box.append(partsNode());
+  }
+  function cardButton(resultsEl) {
+    const b = btn(`${P}-run-card`, "More about this run", "btn btn--quiet race-run-card");
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", resultsEl.id || "tt-results");
+    b.addEventListener("click", () => {
       const open = resultsEl.classList.toggle("is-live-folded") === false;
-      runRow.setAttribute("aria-expanded", open ? "true" : "false");
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { const h = resultsEl.querySelector(".results__head"); if (h) h.scrollIntoView({ block: "start" }); }
     });
-    rows.append(runRow);
-    g.append(rows);
-    box.append(g);
+    return b;
   }
   /* The card's large speed takes the service's figure once it answers,
      so the run has one speed on the page (release 564: it showed 53.44 on
@@ -2218,13 +2330,15 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.ownKeys = keylog;
     if (!S.doneSent && S.client) { S.client.done(ms); S.doneSent = true; }
     verdict.textContent = "Sending your run…";
-    foldCard(resultsEl, r);
+    foldCard(resultsEl);
     renderFinish();
+    const runParts = () => showRun({ wpm: S.own.wpm, acc: S.own.acc, ms: S.own.ms, startMs: S.own.startMs, entries: keylog, more: cardButton(resultsEl) }).catch(() => {});
     (async () => {
       try {
         const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })), S.guest && S.guest.token);
         S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
         endSaid(S.own);
+        runParts();
         cardSpeedFrom(resultsEl, out.wpm);
         const exact = resultsEl.querySelector("#results-exact-time");
         if (exact && out.ms > 0) exact.textContent = exactTime(out.ms);
@@ -2233,6 +2347,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       } catch (e) {
         S.own = { ...S.own, refused: true };
         endSaid(null);
+        runParts();
         verdict.textContent = e && (e.code === "refused" || e.status === 422 || e.status === 400)
           ? "Your run was not counted."
           : S.api.liveErrorText(e);

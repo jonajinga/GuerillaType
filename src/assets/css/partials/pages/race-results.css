@@ -1,0 +1,106 @@
+/* A race's results page (release RR5a; plans/race-results.md, section 5):
+   one column of 1072 px at most, for a race just run and for a past one.
+   Under 768 px a row is two lines; from there the figures are columns with
+   their names above. Loaded with the practice page's styles, after them. */
+.results.is-live-folded:has(> .live-result){padding:0;border:0;background:none;box-shadow:none}
+.live-panel--results{max-width:67rem;width:100%;padding:0;background:none}
+.results .ranked-result.live-result,.ranked-result.live-result{max-width:none;text-align:left;margin:0 auto;padding:0;background:none}
+.results .live-result :is(.ranked-result__eyebrow,.ranked-result__verdict){margin-inline:0}
+.live-result__gap{margin:var(--space-1) 0 0;font-size:var(--fs-300);color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:left;overflow-wrap:anywhere}
+.live-result__gap:empty{display:none}
+.live-result .live-list{margin-top:var(--space-4)}
+.live-result .place-list__row{background:var(--bg-1)}
+.live-result .place-list__row[data-you]{background:var(--bg-2)}
+.live-result .place-list__disc{width:28px;height:28px}
+.live-result .live-between{text-align:left}
+.race-rounds{margin:var(--space-2) 0 0;width:fit-content;max-width:100%}
+/* The buttons, one row. Share is in More on a phone. */
+.live-result .live-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:var(--space-2);max-width:none;margin:var(--space-4) 0 0}
+.live-result .live-actions .btn{flex:1 1 auto;min-width:0;min-height:44px;gap:var(--space-2);justify-content:center}
+.live-result .live-actions .live-actions__main{width:auto;min-height:44px}
+.live-result .live-actions .live-actions__more{flex:none;width:44px;padding:0;background:none}
+.live-actions .btn .icon{width:18px;height:18px;flex:none}
+@media (max-width:47.99em){.live-result .live-actions__share{display:none}}
+@media (min-width:48em){.race-more__phone{display:none}}
+.live-result .ranked-result__friend-note{text-align:left;margin:var(--space-2) 0 0}
+.live-result .ranked-result__friend-note:empty{display:none}
+.race-more__say{margin-top:var(--space-4)}
+.race-more__say .live-say,.race-more__say .live-say__btn{width:100%}
+/* From 640 px the phrases open in the sheet itself, which scrolls, so none
+   is past the foot of the window; under it they are a sheet of their own. */
+@media (min-width:40em){.race-more__say .live-say__menu{position:static!important;width:100%;max-width:none;max-height:none;margin-top:var(--space-2);box-shadow:none;transform:none}}
+.race-more :is(.glist, .race-more__say) + .glist{margin-top:var(--space-4)}
+.race-more__who{display:flex;align-items:center;gap:var(--space-2);overflow-wrap:anywhere}
+.race-more__disc{width:28px;height:28px;flex:none}
+.place-head{display:none}
+@media (max-width:47.99em){
+  .live-result .place-list__row:not(:has(.place-list__time)) > .place-list__note{grid-column:2 / -1;padding-inline-start:calc(28px + var(--space-2))}
+}
+@media (min-width:48em){
+  .live-result .place-head,.live-result .place-list--finish .place-list__row{display:grid;grid-template-columns:1.5rem minmax(0,1fr) 8rem 6rem 7rem;column-gap:var(--space-3);align-items:center}
+  .live-result .place-head{padding:0 var(--space-3) var(--space-1);font-size:var(--fs-150);color:var(--fg-2)}
+  .live-result .place-head > :nth-child(n+3){text-align:right}
+  .live-result .place-list--finish .place-list__row{min-height:44px;padding:var(--space-1) var(--space-3)}
+  .live-result .place-list--finish .place-list__figures,.live-result .place-list--finish .place-list__sub{display:contents}
+  .live-result .place-list--finish :is(.place-list__wpm,.place-list__acc,.place-list__time){grid-row:1;text-align:right;font-size:var(--fs-300);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .live-result .place-list--finish .place-list__wpm{grid-column:3}
+  .live-result .place-list--finish .place-list__acc{grid-column:4;color:var(--fg-1)}
+  .live-result .place-list--finish .place-list__time{grid-column:5;color:var(--fg-1)}
+  .live-result .place-list--finish .place-list__row > :is(.place-list__place,.place-list__who){grid-row:1}
+  .live-result .place-list--finish .place-list__row > .place-list__who{grid-column:2}
+  .live-result .place-list--finish .place-list__row > .place-list__note{grid-column:3 / -1;grid-row:1;text-align:right}
+  /* The word Recording stands beside the codename. */
+  .live-result .place-list--finish .place-list__row:has(> .live-rec){grid-template-rows:auto}
+  .live-result .place-list--finish .place-list__row > .live-rec{grid-column:2;grid-row:1;justify-self:end;padding:0}
+  .live-result .live-actions{width:fit-content}
+  .live-result .live-actions .btn{flex:none;padding-inline:var(--space-5)}
+  .live-result .live-actions .live-actions__more{padding:0}
+}
+/* The replay, in place: the text, and its controls under it. */
+.live-replay-host:empty{display:none}
+.live-result .live-replay-host{margin:var(--space-4) 0 0;padding:var(--space-3) var(--space-4) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.live-result .live-replay--inline,.live-result .live-replay--inline .live-watch{margin:0}
+.live-result .live-replay--inline .live-watch__text{max-width:none;line-height:2.6;padding-top:var(--space-3)}
+/* The chart, with your run beside it where there is room. */
+.live-chart-host:empty{display:none}
+.race-two{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
+.race-two .race-chart{margin:0}
+.race-two__side:empty,.race-folds:empty{display:none}
+.race-folds{margin-top:var(--space-3);border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.race-fold + .race-fold{border-top:1px solid var(--sep)}
+.race-fold__row{width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.race-fold__row .glist__chevron .icon{transition:none}
+.race-fold__row[aria-expanded="true"] .glist__chevron .icon{transform:rotate(180deg)}
+.race-fold__body{padding:var(--space-2) var(--space-4) var(--space-4);border-top:1px solid var(--sep)}
+.race-fold__body[hidden]{display:none}
+.race-fold__none{margin:0;color:var(--fg-2)}
+.race-fold__sum{margin:0;color:var(--fg-1)}
+.race-your-run{border-radius:var(--radius);background:var(--bg-1);overflow:hidden}
+.race-your-run__title{display:none;margin:0;padding:var(--space-3) var(--space-4) 0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
+.race-figs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3) var(--space-4);margin:var(--space-2) 0 0}
+.race-figs > div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.race-figs dt{font-size:var(--fs-150);color:var(--fg-2);line-height:1.35}
+.race-figs dd{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.live-result .race-run-card{margin-top:var(--space-3);padding-inline:var(--space-4);min-height:44px}
+.race-slips{list-style:none;margin:0;padding:0}
+.race-slips__row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--space-3);width:100%;min-height:44px;padding:var(--space-1) 0;border:0;border-bottom:1px solid var(--sep);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.race-slips__word{font-family:var(--font-mono, ui-monospace, monospace);overflow-wrap:anywhere}
+.race-slips__cost{color:var(--fg-1);font-size:var(--fs-200)}
+.race-slips__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.race-keys{max-width:34rem;margin:var(--space-2) auto 0}
+.race-keys .replay__kb-svg{display:block;width:100%;height:auto}
+.race-keys .replay__kb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
+.race-keys .replay__kb-lbl{font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--kb-lbl,30px);fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.race-keys [data-typed] .replay__kb-cap{fill:color-mix(in oklab, var(--fg-0) calc(4% + var(--race-key, 0) * 34%), var(--bg-0))}
+.race-keys [data-typed] .replay__kb-lbl{fill:var(--fg-0)}
+.race-keys__legend{display:flex;align-items:center;gap:var(--space-2);max-width:34rem;margin:var(--space-1) auto 0;font-size:var(--fs-150);color:var(--fg-2)}
+.race-keys__legend::before{order:1;content:"";flex:1;height:6px;border-radius:3px;background:linear-gradient(to right, color-mix(in oklab, var(--fg-0) 4%, var(--bg-0)), color-mix(in oklab, var(--fg-0) 38%, var(--bg-0)))}
+.race-keys__legend > :last-child{order:2}
+.race-keys__words{max-width:34rem;margin:var(--space-2) auto 0;font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere}
+@media (min-width:48em){
+  .race-two:has(> .race-two__side:not(:empty)){grid-template-columns:minmax(0,1fr) 18rem;column-gap:var(--space-5)}
+  .race-your-run__title{display:block}
+  .race-your-run > .race-fold__row{display:none}
+  .race-your-run > .race-fold__body[hidden]{display:block}
+  .race-your-run > .race-fold__body{border:0;padding-top:0}
+}

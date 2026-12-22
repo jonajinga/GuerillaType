@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 315 new posts, one feature each, oldest first.
+-- 319 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1927,3 +1927,27 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'race-results-rr1' AND title = 'Times to the thousandth' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Every race has one result', 'Races and duels go by the time, to the thousandth of a second. A tie is now two people with exactly the same time, where it used to be any two within half a word a minute. A tie says so. Each of the two rows reads "Tied for 1st". A duel decided by a hair says by how much, such as 0.003 s. Each duel keeps its result from now on. The duels you have already typed keep the results they had.', 'live', '["compete"]', NULL, NULL, 'race-results-rr2', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'race-results-rr2' AND title = 'Every race has one result');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'race-results-rr2' AND title = 'Every race has one result' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A mark for each racer', 'Each racer has a mark, a small shape in a color of its own: a square, a triangle, a diamond. You are always the circle. The mark is in the lobby, on the racer''s cursor, in every list, and in the replay, so you can tell who is who at a glance. A racer''s mark is told by its shape as well as its color, and a screen reader says it.', 'live', '["compete","accessibility"]', NULL, NULL, 'race-results-rr3', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'race-results-rr3' AND title = 'A mark for each racer');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'race-results-rr3' AND title = 'A mark for each racer' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The race, word by word', 'At the end of a race, and with its replay, a chart draws a line for each racer: their speed so far at every word, with a cross at each mistake. Gap shows how many seconds each was behind the leader. Point at the chart, press it, or use the arrow keys to read any word. While the replay plays, the chart follows it, and a press on a word takes the replay there. Show as a table gives the same figures in rows and columns.', 'live', '["compete"]', NULL, NULL, 'race-results-rr4', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'race-results-rr4' AND title = 'The race, word by word');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'race-results-rr4' AND title = 'The race, word by word' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A results page for a race', 'A race ends on a page of its own: how far you were behind, everyone''s speed, accuracy, and time in columns, the chart, and your own run beside it. Mistakes shows what each one cost you, and a press plays the race from there. Keyboard shades your keys by speed. A racer who did not finish is listed with how far they got. Replay opens in the same page, under the list, and a past race opens on that page too. Share, Say, and each racer''s own menu are together under More.', 'live', '["compete"]', NULL, NULL, 'race-results-rr5a', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'race-results-rr5a' AND title = 'A results page for a race');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'race-results-rr5a' AND title = 'A results page for a race' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

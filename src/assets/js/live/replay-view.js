@@ -18,6 +18,7 @@
      onRound  (round) when a round is chosen; onClose when the replay is shut
      marks    (racer) -> the mark that racer wears on the page already
               (util/racer-mark.js), or undefined
+     inline   true on a results page, which has the list and the buttons
      onTime   (t, total) at each drawing, so the chart's rule follows it
      onRace   (round, button, note) for Race this (release 546): given only
               to a person signed in; the button goes beside Play's line
@@ -69,7 +70,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "", marks = null, onTime = null }) {
+export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "", marks = null, onTime = null, inline = false }) {
   const root = el("section", "live-replay");
   root.id = id;
   root.setAttribute("aria-label", "Replay of the race");
@@ -79,7 +80,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
      way back, Result, where every page puts it, then "The replay". On the
      race's own link the page's heading is the one, and this draws none. */
   const head = el("div", "live-replay__head");
-  if (onClose && back) {
+  if (onClose && back && !inline) {
     const closeBtn = el("button", "page-title__back live-replay__close");
     closeBtn.type = "button";
     closeBtn.id = `${id}-close`;
@@ -90,7 +91,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   }
   const title = el("h3", "live-replay__title", data.rounds && data.rounds.length > 1 ? `Round ${data.round} of ${data.rounds.length}` : "The replay");
   title.id = `${id}-title`;
-  if (titled || (data.rounds && data.rounds.length > 1)) head.append(title);
+  if ((titled && !inline) || (data.rounds && data.rounds.length > 1)) head.append(title);
   if (data.rounds && data.rounds.length > 1) {
     const g = el("div", "live-replay__rounds");
     g.setAttribute("role", "group");
@@ -270,17 +271,22 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     lrow.append(copy);
     vbox.prepend(lrow);
   }
-  root.append(head, wv.el, bar, note, hint, raceRow, vbox);
+  /* On a results page (`inline`, RR5a) the replay is one part of it: the
+     text and the controls. The page has the list, so the standings here are
+     kept for a screen reader alone, and it has the buttons. */
+  if (inline) { root.classList.add("live-replay--inline"); const at = wv.el.querySelector(".live-watch__places"); if (at) at.classList.add("visually-hidden"); }
+  if (head.childNodes.length) root.append(head);
+  root.append(wv.el, bar, note, hint, ...(inline ? [vbox] : [raceRow, vbox]));
 
   /* While a replay is open the phone's tab bar steps aside (nav.js, the
      reason "replay") and the controls take its place (release 565). */
-  document.body.classList.add("has-replay-dock");
+  if (!inline) document.body.classList.add("has-replay-dock");
   /* On a phone the controls sit between the text and the racers' rows, and
      stay at the foot of the screen while the text is longer than it, so
      they never cover a row; on a computer they go under the rows. */
-  const dockQuery = window.matchMedia ? window.matchMedia("(max-width: 767.98px) and (min-height: 500px)") : null;
+  const dockQuery = window.matchMedia && !inline ? window.matchMedia("(max-width: 767.98px) and (min-height: 500px)") : null;
   const dockPlace = () => {
-    if (!root.isConnected && !bar.isConnected) return;
+    if (inline || (!root.isConnected && !bar.isConnected)) return;
     if (dockQuery && dockQuery.matches) { if (bar.parentNode !== wv.el) wv.textEl.after(bar); }
     else if (bar.parentNode !== root) wv.el.after(bar);
   };
@@ -569,6 +575,8 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     el: root,
     ready,
     play: setPlaying,
+    /* Share the race's video, from the page's More. */
+    openVideo() { vbox.hidden = false; vbox.scrollIntoView({ block: "nearest" }); if (!make.hidden) make.focus({ preventScroll: true }); },
     seek,
     focus() { play.focus({ preventScroll: false }); },
     destroy() {

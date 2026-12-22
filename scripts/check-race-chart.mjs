@@ -138,7 +138,7 @@ async function browserHalf() {
       names: root.querySelectorAll(".race-chart__name").length, lines: root.querySelectorAll(".race-chart__line").length, ends: root.querySelectorAll(".race-chart__end").length,
       slips: root.querySelectorAll(".race-chart__slip").length, thin: root.querySelectorAll("[data-thin]").length, front: root.querySelectorAll("[data-front] , .race-chart__line[data-front]").length,
       rule: root.querySelectorAll(".race-chart__rule").length, dots: root.querySelectorAll(".race-chart__dot").length, read: document.getElementById("rc-read").innerText.replace(/\s+/g, " ").trim(),
-      now: box.getAttribute("aria-valuenow"), said: box.getAttribute("aria-valuetext"), role: box.getAttribute("role"), readTop: (matchMedia("(hover: hover)").matches ? document.getElementById("rc-read").getBoundingClientRect().top >= b.bottom - 1 : document.getElementById("rc-read").getBoundingClientRect().bottom <= b.top + 1), tip: document.querySelector("#rc .info-btn").dataset.tip,
+      now: box.getAttribute("aria-valuenow"), said: box.getAttribute("aria-valuetext"), role: box.getAttribute("role"), readTop: getComputedStyle(document.getElementById("rc-read")).display === "none" ? innerWidth < 768 : (matchMedia("(hover: hover)").matches ? document.getElementById("rc-read").getBoundingClientRect().top >= b.bottom - 1 : document.getElementById("rc-read").getBoundingClientRect().bottom <= b.top + 1), tip: document.querySelector("#rc .info-btn").dataset.tip,
       gaps: (() => { const y = [...root.querySelectorAll(".race-chart__name")].map((t) => t.getBoundingClientRect().top).sort((a, c) => a - c); return y.slice(1).every((v, i) => v - y[i] >= 12); })(),
     };
   });
@@ -193,6 +193,8 @@ async function browserHalf() {
         await p.click("#rc-gap");
         const gp = await p.evaluate(() => ({ pressed: document.getElementById("rc-gap").getAttribute("aria-pressed"), unit: document.querySelector("#rc .race-chart__tick").textContent }));
         chk(gp.pressed === "true" && gp.unit === "seconds behind", "H. Gap shows the seconds behind the leader", JSON.stringify(gp));
+        const tn = await p.evaluate(() => { const b = document.getElementById("rc-table-btn"); return [b.getAttribute("aria-label"), !!b.querySelector("svg.icon"), b.textContent.trim(), b.closest(".race-chart__name-row") !== null]; });
+        chk(JSON.stringify(tn) === '["Show as a table",true,"",true]', "H. the table opens from an icon beside the chart's name, named in full", JSON.stringify(tn));
         await p.click("#rc-table-btn");
         const tb = await p.evaluate(() => ({ rows: document.querySelectorAll("#rc-table tbody tr").length, cols: document.querySelectorAll("#rc-table thead th").length, zero: [...document.querySelectorAll("#rc-table tbody tr")].every((r) => [...r.querySelectorAll("td")].some((d) => d.firstChild.textContent === "0.000")), slips: document.querySelectorAll("#rc-table .race-chart__slipped").length, open: document.getElementById("rc-table-btn").getAttribute("aria-expanded"), caption: document.querySelector("#rc-table caption").textContent }));
         chk(tb.rows === 25 && tb.cols === 5 && tb.zero && tb.slips === 4 && tb.open === "true" && /^Seconds behind/.test(tb.caption), "H. the table has a row for each word and a column for each racer, with the leader at 0.000 and each mistake in words", JSON.stringify(tb));
@@ -220,7 +222,7 @@ async function browserHalf() {
     await mount(t, 8, { unfinished: ["AmberQuill118"], hidden: 2 });
     const e = await facts(t);
     chk(e.lines === 8 && e.thin === 4 && e.side <= 0 && !e.cut.length, "I. with eight racers four lines are drawn in full and four thin", JSON.stringify(e));
-    chk((await t.textContent("#rc-why")) === "AmberQuill118 did not finish and has no line. 2 racers are not shown.", "I. who has no line is said in words", await t.textContent("#rc-why"));
+    chk((await t.textContent("#rc-why")) === "2 racers are not shown." && / A racer who did not finish has no line\. /.test(e.tip), "I. who has no line is said in words: how many are not shown under the chart, and a racer who did not finish behind the i", JSON.stringify([await t.textContent("#rc-why"), e.tip]));
     await t.click("#rc-table-btn");
     chk(await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById("rc-table").tabIndex === 0), "I. eight columns scroll inside the table, which the keyboard can reach, and the page does not");
     chk(!t.errors.length, "no page errors by touch", t.errors.join(" | "));
