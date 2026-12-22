@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 612a: a page shows what the account holds (2026-12-22)
+
+- workers/api/src/social/holds.ts says what an account may show of the Shop: a keyboard, a build's parts, the keyboard and flag in the quarters, and the flag beside a codename. It is asked at each read, so nothing kept needed a change. The three keyboard things earned by a feat are believed, since the service has no record of them.
+- An account that has not handed its items over is believed. Two switches, both off, are the next steps, in this order: HANDS_OVER_EARLY (src/assets/js/social/hand-over.js), once the site shows coins still to come as arriving, and RECORD_NEEDED (holds.ts), four weeks after it.
+- With HANDS_OVER_EARLY on, a browser hands its items over (trade-sync.js, handOver) after a sync and before it publishes something bought, unless another profile in it has bought anything, when it is left for Trades.
+- The page's replayed runs follow Show my best runs, and the ribbon counts take only people with a run on a board.
+
 ## Release 612: limits on the totals and sign-in routes (2026-12-22)
 
 - Limits on the totals and sign-in routes. The public reads that are the same for everyone keep their answers in the Cache API (workers/api/src/kept.ts), and a read that finds nothing kept counts toward READ_LIMIT. A record is counted under the names the site has (workers/api/src/totals/site-names.ts, written by scripts/build-site-names.mjs; run it after adding a mode, a list, a layout or a text, and check-site-totals says when it is stale).

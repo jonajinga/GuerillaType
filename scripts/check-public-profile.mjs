@@ -554,6 +554,23 @@ try {
   await sleep(300);
   const withV = await (await fetch(`${API}/u/${handle}`)).json();
   chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
+  /* Show my best runs, off (release 612a): neither kind of best run is in
+     the answer, nor the address of one, and the board keeps its entry. */
+  {
+    const setRecords = (on) => page.evaluate(async ([a, on]) => {
+      const p = await import("/assets/js/sync/publish.js"), s = await import("/assets/js/auth/session.js");
+      const me = s.readSession().user, st = p.readPublic(me.id), sum = p.summaryFor(st.profileId);
+      sum.show = { ...sum.show, records: on };
+      const r = await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId: st.profileId, summary: sum }) });
+      return r.status;
+    }, [API, on]);
+    chk((await setRecords(false)) === 200, "the page is saved with Show my best runs off");
+    const off = await (await fetch(`${API}/u/${handle}`)).json();
+    chk(JSON.stringify(off.verified) === "{}" && JSON.stringify(off.summary.bests) === "{}" && !/88\.5|\/proof\//.test(JSON.stringify({ ...off, ranks: null, placesOver: null })), "off, the page's answer has no best run of either kind, nor the address of one", JSON.stringify([off.verified, off.summary.bests]));
+    const lb = await (await fetch(`${API}/lb/time-60`)).json();
+    chk(JSON.stringify(lb).includes("88.5"), "and the leaderboard keeps the entry", JSON.stringify(lb).slice(0, 200));
+    chk((await setRecords(true)) === 200, "and it is turned on again");
+  }
 
   /* ---- E ---- */
   console.log("\n## E. The page, as production serves it, to a visitor with no session");

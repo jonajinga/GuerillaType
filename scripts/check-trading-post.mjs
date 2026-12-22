@@ -133,6 +133,20 @@ console.log("\n## A. The rules");
   chk(["src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Shop and Your items ask the service when they open and when they come back into view");
 }
 
+/* The hand-over (release 612a): once, after a sync, never while another
+   profile here has bought anything, and before a page that shows
+   something bought is published. */
+{
+  const ts = read("src/assets/js/social/trade-sync.js"), pub = read("src/assets/js/sync/publish.js"), pic = read("src/assets/js/social/picture-account.js"), holds = read("workers/api/src/social/holds.ts");
+  chk(/export function handOver\(\{ afterSync = false \} = \{\}\)/.test(ts) && /if \(keptPurse\(\)\) return Promise\.resolve\(true\);/.test(ts) && /if \(!afterSync \|\| !open \|\| getProfiles\(\)\.some\(\(p\) => p && p\.id !== open\.id && Object\.keys\(depotOf\(p\)\.bought\)\.length > 0\)\) return Promise\.resolve\(false\);/.test(ts),
+    "a browser hands its items over once, after a sync, and not while another profile in it has bought anything");
+  chk(pub.indexOf("await handOverFor(summary, afterSync);") > 0 && pub.indexOf("await handOverFor(summary, afterSync);") < pub.indexOf("sending = putMyPublic(") && pic.indexOf("handOver({ afterSync: true })") > 0 && pic.indexOf("handOver({ afterSync: true })") < pic.indexOf("await api.putMyFlag(flag)"), "before it publishes a page or a flag that shows one");
+  const early = /export const HANDS_OVER_EARLY = true;/.test(read("src/assets/js/social/hand-over.js"));
+  chk(/if \(!HANDS_OVER_EARLY \|\| !uid\(\)\) return Promise\.resolve\(false\);/.test(ts) && /if \(!HANDS_OVER_EARLY \|\| !showsBought\(summary\)\) return;/.test(pub) && /if \(HANDS_OVER_EARLY && flag && synced\)/.test(pic), "and only while its switch is on (social/hand-over.js); off, opening Trades alone hands over");
+  chk(/show something you bought on your public page/.test(read("src/privacy.md")) === early, `the privacy page says when a browser hands its items over: ${early ? "a page or a flag that shows one, too" : "the first time you open Trades"}`);
+  chk(early || /export const RECORD_NEEDED: boolean = false;/.test(holds), "an account with no record is believed until browsers hand over by themselves");
+}
+
 console.log("\n## B. The account service");
 {
   const mig = existsSync(join(ROOT, "workers/api/migrations/0065_trading_post.sql")) ? read("workers/api/migrations/0065_trading_post.sql") : "";
