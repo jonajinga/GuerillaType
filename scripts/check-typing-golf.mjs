@@ -105,7 +105,7 @@ async function game(mode = "short", { view = { width: 1440, height: 900 }, mobil
   await freshProfile(p, extra);
   const resp = await p.goto(B + URL_ + (mode === "short" ? "" : "?mode=" + mode), { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
-  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); new MutationObserver(() => { if (l.textContent) window.__gtLive.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
+  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); /* Line by line: two lines said together are written one after the other. */ new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
   if (start) {
     await p.evaluate((r) => { window.__ttGameRate = r; }, rate);
     if (mobile) await p.tap("#game-start"); else await p.click("#game-start");
