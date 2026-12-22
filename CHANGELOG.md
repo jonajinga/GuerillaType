@@ -227,6 +227,12 @@ The rest of phase 2 of plans/word-lists.md.
 - The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
 - A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
 - service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
+## Release 903: why each later book is free (2026-12-22)
+
+- 61 books of the library are dated after the cutoff year, and every document said that each text is free by its date. The owner's decision: keep every book, and record why each is free. Each now has a `basis` in src/data/library.json: its kind, why, the source read, and the day.
+- 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
+- check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
+- LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
 
 ## Release 610a: the Options menu under its button (2026-12-22)
 

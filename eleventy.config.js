@@ -689,7 +689,9 @@ export default function (eleventyConfig) {
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(dest, { recursive: true });
       /* A draft book's file is not copied, and the index of books,
-         /data/library.json (search reads it), is written without it.
+         /data/library.json (search reads it), is written without it,
+         and without the basis of the later books, a record for people
+         who work on the texts (docs/data.md).
          Eleventy never deletes old output, so what an earlier build
          wrote for a book that is now a draft is removed here: its file,
          its parts, its page and its link-preview card. With that, a
@@ -731,7 +733,7 @@ export default function (eleventyConfig) {
         fs.cpSync(ebSmall, outDir("data/eb1911"), { recursive: true });
       }
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
-      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
+      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)).map(({ basis, ...b }) => b)));
       /* Whole book files an earlier build copied. */
       for (const f of fs.existsSync(outDir("data/books")) ? fs.readdirSync(outDir("data/books")) : []) {
         if (f.endsWith(".json")) fs.rmSync(path.join(outDir("data/books"), f), { force: true });
