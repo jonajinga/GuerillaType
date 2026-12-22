@@ -4211,12 +4211,12 @@
     "file": "game-fire-computer-dark.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 19022,
-    "sha": "f75397db6e388b9fcaf439aa0874ef8b55873046be0aac4d38765ab13c6a57e3",
+    "bytes": 18500,
+    "sha": "2dfc6a034a61bf8896806a1f4e7cca1d95860f1bb3c824883b139bf90b3fc09a",
     "fp": {
       "off": {
-        "hash": "4af0c17653f45150b24dffc33a887b50354f2db3afa5860f0310bc74b8c8975e",
-        "n": 41,
+        "hash": "f2b804fcb79a8c5cb54bf50c8ef664dcad1488b3c2fd5ba336cef8ba1c8bc76c",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4230,8 +4230,8 @@
         ]
       },
       "on": {
-        "hash": "4af0c17653f45150b24dffc33a887b50354f2db3afa5860f0310bc74b8c8975e",
-        "n": 41,
+        "hash": "f2b804fcb79a8c5cb54bf50c8ef664dcad1488b3c2fd5ba336cef8ba1c8bc76c",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4250,12 +4250,12 @@
     "file": "game-fire-computer-light.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 19798,
-    "sha": "04c22f62e53931d4c9e2d615757c2bacd448aec0754690ef8e27af22a079e0a6",
+    "bytes": 19290,
+    "sha": "48b89a689bc1282323311e42d36b2b637fa6731727b47552fafa7f10bc1db67f",
     "fp": {
       "off": {
-        "hash": "852b98ed5a923e00faae43213dae1e8949dbd84ebc4c5a7251b5ff3842c004b2",
-        "n": 41,
+        "hash": "790bf441344a1196f5ee09a38750f17ed37fb1c328c74f7e3688de4be3091e1e",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4269,8 +4269,8 @@
         ]
       },
       "on": {
-        "hash": "852b98ed5a923e00faae43213dae1e8949dbd84ebc4c5a7251b5ff3842c004b2",
-        "n": 41,
+        "hash": "790bf441344a1196f5ee09a38750f17ed37fb1c328c74f7e3688de4be3091e1e",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4288,13 +4288,13 @@
   "game-fire-phone-dark": {
     "file": "game-fire-phone-dark.webp",
     "width": 716,
-    "height": 808,
-    "bytes": 17776,
-    "sha": "e7f9e245de4025075cc2567f179b433d8a76e5ce045cf3d74df4d9420895f71d",
+    "height": 754,
+    "bytes": 17320,
+    "sha": "e5720f3403b31ae731821d1b8720adb154edfad5893ba39ec879d5a66e7344c2",
     "fp": {
       "off": {
-        "hash": "c8c87df2f56f1bea82d92b3f1eb3503781c8e6bdd6f55a2385fcfd778fd9a585",
-        "n": 41,
+        "hash": "b76efd1fa2624ad7a8a973421ba4114f8c48e794d1a04333ee1290b029df49c6",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4308,8 +4308,8 @@
         ]
       },
       "on": {
-        "hash": "c8c87df2f56f1bea82d92b3f1eb3503781c8e6bdd6f55a2385fcfd778fd9a585",
-        "n": 41,
+        "hash": "b76efd1fa2624ad7a8a973421ba4114f8c48e794d1a04333ee1290b029df49c6",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4327,13 +4327,13 @@
   "game-fire-phone-light": {
     "file": "game-fire-phone-light.webp",
     "width": 716,
-    "height": 808,
-    "bytes": 18428,
-    "sha": "c7ce4cf0eee9f60a511e1f0a2a3442a8be1a73a9fbb83084bccd940b8416ed43",
+    "height": 754,
+    "bytes": 17916,
+    "sha": "5529061646dd7596fbc95918b4478331fe21a7e76075977db61649e66d488c5c",
     "fp": {
       "off": {
-        "hash": "1cd6c24f78eae32d56529fa215774d38131781f7c8df49ebc5710de2512424e0",
-        "n": 41,
+        "hash": "df84ac5b0483b9bef8a987e215d35bbd8bf93f9306bd70a684b6c644ba249243",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4347,8 +4347,8 @@
         ]
       },
       "on": {
-        "hash": "1cd6c24f78eae32d56529fa215774d38131781f7c8df49ebc5710de2512424e0",
-        "n": 41,
+        "hash": "df84ac5b0483b9bef8a987e215d35bbd8bf93f9306bd70a684b6c644ba249243",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Games",
@@ -4367,12 +4367,12 @@
     "file": "game-fireworks-computer-dark.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 18308,
-    "sha": "2f8eabc8609909ede64003054339b488c8a8fb4a74cc987c60edc715ed93c042",
+    "bytes": 17716,
+    "sha": "cac0edc0071bf628bf63cc400b309b399da44036a23e6fa5c2c3f9aef04fcbe1",
     "fp": {
       "off": {
-        "hash": "af607f0fc0c9b897987b757e98025b2fa63ae5ccd23057dea0156baa9bc1d11a",
-        "n": 41,
+        "hash": "264821688ea9628534e73948d8cbf89463759c97b10961f9a59d6b06211c0d10",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4386,8 +4386,8 @@
         ]
       },
       "on": {
-        "hash": "af607f0fc0c9b897987b757e98025b2fa63ae5ccd23057dea0156baa9bc1d11a",
-        "n": 41,
+        "hash": "264821688ea9628534e73948d8cbf89463759c97b10961f9a59d6b06211c0d10",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4406,12 +4406,12 @@
     "file": "game-fireworks-computer-light.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 19064,
-    "sha": "638cc29f5b1044437c45b976229a20141f2efe73e774890c6479ddd8a0e6593f",
+    "bytes": 18558,
+    "sha": "0b0e88ed601d1235a7bf36b2f6cdcd02e413f03ca9a24638c7d0029f53739ed4",
     "fp": {
       "off": {
-        "hash": "a82cd5acc48b543eb93fc502df6a43b438dec74c590a444913f8458bd115077e",
-        "n": 41,
+        "hash": "f68cc6c1df89a7725fdb7259cef6f158e729485ce03dd7ba2ece0952e21c02ef",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4425,8 +4425,8 @@
         ]
       },
       "on": {
-        "hash": "a82cd5acc48b543eb93fc502df6a43b438dec74c590a444913f8458bd115077e",
-        "n": 41,
+        "hash": "f68cc6c1df89a7725fdb7259cef6f158e729485ce03dd7ba2ece0952e21c02ef",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4445,12 +4445,12 @@
     "file": "game-fireworks-phone-dark.webp",
     "width": 716,
     "height": 754,
-    "bytes": 16856,
-    "sha": "e6499bef995629a402d244f2be0c286de4660a4c61005aa4fdbbab2ec20bac9b",
+    "bytes": 16468,
+    "sha": "a42f3ba3e89d0ea5c7ad3a982410751e7770372a44c7c973e322aa59c04e6d83",
     "fp": {
       "off": {
-        "hash": "212e06386618ff36ad120730672e64eef3d1bb25f733c98b81712b0c501b91f5",
-        "n": 41,
+        "hash": "01efbc4262d916a21dc58363bc15e8f277334bad1643fabd6c1a4a8c5600c4f5",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4464,8 +4464,8 @@
         ]
       },
       "on": {
-        "hash": "212e06386618ff36ad120730672e64eef3d1bb25f733c98b81712b0c501b91f5",
-        "n": 41,
+        "hash": "01efbc4262d916a21dc58363bc15e8f277334bad1643fabd6c1a4a8c5600c4f5",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4484,12 +4484,12 @@
     "file": "game-fireworks-phone-light.webp",
     "width": 716,
     "height": 754,
-    "bytes": 17536,
-    "sha": "4e7005e7eaa6a9f26268b3ade7000939cd7cb7d2e8cdb63e41f2d4cc03b447d9",
+    "bytes": 17332,
+    "sha": "ae3ff33a029d4bb10b0ea673c75bd3e74894361476325425b06c57ae0497f23c",
     "fp": {
       "off": {
-        "hash": "012652bc0384ad2d490b1b84e6c67c8a2fc70fa65c47efdbc822f3b8cb17af31",
-        "n": 41,
+        "hash": "c276900d3c6ec6f8d949cbaf8bd279476718db9b110bb05604972226d6dedbcf",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4503,8 +4503,8 @@
         ]
       },
       "on": {
-        "hash": "012652bc0384ad2d490b1b84e6c67c8a2fc70fa65c47efdbc822f3b8cb17af31",
-        "n": 41,
+        "hash": "c276900d3c6ec6f8d949cbaf8bd279476718db9b110bb05604972226d6dedbcf",
+        "n": 35,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4523,12 +4523,12 @@
     "file": "game-golf-computer-dark.webp",
     "width": 1536,
     "height": 568,
-    "bytes": 13142,
-    "sha": "afd459a665c65437f587dd7a5ecbfec187e23c260730ecbc7432655aee14eb0f",
+    "bytes": 12700,
+    "sha": "1372f3907d725652bf73641f560f2eca6fe8fbfba14875c7f0a9f6b99f741402",
     "fp": {
       "off": {
-        "hash": "f3cd1b3c7e0cc6b692514f59f9988c39d0272c600705a47cb96d2a594e987eca",
-        "n": 32,
+        "hash": "4e4f25ce81c06b1e0649065f4733b29a4c59a7f028458829e4717dcdd8d54410",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4540,8 +4540,8 @@
         ]
       },
       "on": {
-        "hash": "f3cd1b3c7e0cc6b692514f59f9988c39d0272c600705a47cb96d2a594e987eca",
-        "n": 32,
+        "hash": "4e4f25ce81c06b1e0649065f4733b29a4c59a7f028458829e4717dcdd8d54410",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4558,12 +4558,12 @@
     "file": "game-golf-computer-light.webp",
     "width": 1536,
     "height": 568,
-    "bytes": 13888,
-    "sha": "cc85addf9152a864f2cef798ce2943199b572c3c18d0b287d6a51a06a17edf82",
+    "bytes": 13460,
+    "sha": "53de1e1823bfc75084418567307473bb0d72a52ac317c6b5f067a047f0553c43",
     "fp": {
       "off": {
-        "hash": "4f3766ee17b3c640e1e68d2ee7d849e891868a6e580b5d0d0960998c8f180a68",
-        "n": 32,
+        "hash": "37d03ae403032ad2caee9d972c177a4cd26f428be36aac50a1e87d948320eea0",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4575,8 +4575,8 @@
         ]
       },
       "on": {
-        "hash": "4f3766ee17b3c640e1e68d2ee7d849e891868a6e580b5d0d0960998c8f180a68",
-        "n": 32,
+        "hash": "37d03ae403032ad2caee9d972c177a4cd26f428be36aac50a1e87d948320eea0",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4593,12 +4593,12 @@
     "file": "game-golf-phone-dark.webp",
     "width": 716,
     "height": 568,
-    "bytes": 11966,
-    "sha": "8962e89b981888f911c05d8026f5a4d4a8028deb598a55d07e83b56ad6bbd02c",
+    "bytes": 11562,
+    "sha": "158607056850fbbd234d41d8668671a109892716f9c4545f86efcc031ace5c18",
     "fp": {
       "off": {
-        "hash": "32dadf2952db4f55ea7e6445b0f11670eedcc6b90bc8718c2a07a7fcf1d9cb9a",
-        "n": 32,
+        "hash": "43bce39bfdb4bd5bf143ad029f9557fe17f5e3551176520b88582a005647bce4",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4610,8 +4610,8 @@
         ]
       },
       "on": {
-        "hash": "32dadf2952db4f55ea7e6445b0f11670eedcc6b90bc8718c2a07a7fcf1d9cb9a",
-        "n": 32,
+        "hash": "43bce39bfdb4bd5bf143ad029f9557fe17f5e3551176520b88582a005647bce4",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4628,12 +4628,12 @@
     "file": "game-golf-phone-light.webp",
     "width": 716,
     "height": 568,
-    "bytes": 12212,
-    "sha": "5b083e2d0d16adab1c80bbfcaaf50aa31175815d84d7329cbdb502130ecdab94",
+    "bytes": 11982,
+    "sha": "3b912200e8f6109c9de9b3df0faf00545ee66462c170287d2cf0e016458e6ec1",
     "fp": {
       "off": {
-        "hash": "e4779ae7517f6ba1d6f8c603260a9b17fa1d09f2dd1aa6bf62311de4ac4dc529",
-        "n": 32,
+        "hash": "fd09d349244c154860a792e4299544b1d06d61e5cceb665daf6efcd5554400a6",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4645,8 +4645,8 @@
         ]
       },
       "on": {
-        "hash": "e4779ae7517f6ba1d6f8c603260a9b17fa1d09f2dd1aa6bf62311de4ac4dc529",
-        "n": 32,
+        "hash": "fd09d349244c154860a792e4299544b1d06d61e5cceb665daf6efcd5554400a6",
+        "n": 26,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
