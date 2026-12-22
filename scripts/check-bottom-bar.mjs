@@ -86,6 +86,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
+import { GAME_SOUNDS } from "../src/assets/js/games/sounds-on.js";
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -689,10 +690,28 @@ console.log("\nI. your picture's menu on a phone");
   chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
   chk(m.rows.every((r) => r.h >= 48), "every row is at least 48 px tall", m.rows.map((r) => r.h).join(" "));
 
-  /* Sound, in its window: on with nothing chosen chooses Click; off keeps the choice. */
+  /* Sound, in its window. A new profile has the games' sounds on, once
+     they are let out (games/sounds-on.js), so the
+     switch reads on (December 22, 2026): off silences them and on brings
+     them back, choosing nothing else. With nothing to hear at all, on
+     chooses Click, and off keeps that choice. */
   await p.tap("#pm-sound-open");
   await p.waitForSelector("#pm-sound[open]", { timeout: 5000 }).catch(() => {});
   const sw = () => p.evaluate(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked"));
+  if (GAME_SOUNDS) {
+  const fresh = await sw();
+  await p.tap("#pm-sound-switch");
+  await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
+  const hush = { checked: await sw(), prefs: await prefs(p) };
+  await p.tap("#pm-sound-switch");
+  await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
+  const back = { checked: await sw(), prefs: await prefs(p) };
+  const themeOff = (x) => !x.soundTheme || x.soundTheme === "off";
+  chk(fresh === "true" && hush.checked === "false" && hush.prefs.soundMuted === true && back.checked === "true" && back.prefs.soundMuted === false && back.prefs.gameSounds !== false && themeOff(back.prefs),
+    "the Sound switch counts the games' sounds: on for someone new, off silences them, and on brings back what was on and nothing more", JSON.stringify({ first: fresh, hush: hush.checked, back }));
+  await p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); m.writePreference("gameSounds", false); });
+  await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "false", null, { timeout: 5000 }).catch(() => {});
+  }
   const was = await sw();
   await p.tap("#pm-sound-switch");
   await p.waitForFunction(() => document.getElementById("pm-sound-switch").getAttribute("aria-checked") === "true", null, { timeout: 5000 }).catch(() => {});
