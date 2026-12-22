@@ -38,6 +38,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 673: Settings answers at once (2026-12-22)
+
+- On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
+- An Enter in Find a setting before /data/settings.json has come did nothing. It is kept, and the first match opens.
+- At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
+- check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
+
+## Release 672: the guide, put right (2026-12-22)
+
+- Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.
+- How ranking works and Quotes count the quotes with a board from the data (quoteFacets.boards): the boards' list has been frozen since release 37, so a quote added later has none.
+- Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
+- Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
+- Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
+
 ## Release 671: five facts on space, corrected (2026-12-22)
 
 - Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.
@@ -298,21 +313,6 @@ G9 of plans/games.md.
 
 - plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
 - The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
-## Release TBA (settings-slow): Settings answers at once (2026-12-22)
-
-- On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
-- An Enter in Find a setting before /data/settings.json has come did nothing. It is kept, and the first match opens.
-- At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
-- check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
-
-## Release TBA (guide-repairs): the guide, put right (2026-12-22)
-
-- Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.
-- How ranking works and Quotes count the quotes with a board from the data (quoteFacets.boards): the boards' list has been frozen since release 37, so a quote added later has none.
-- Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
-- Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
-- Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
-
 ## Release 640: a switch of modes happens once (2026-12-22)
 
 - The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.

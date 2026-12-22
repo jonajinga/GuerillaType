@@ -1,7 +1,7 @@
 ---
-release: tba-settings-slow
+release: 673
 date: 2026-12-22
-order: 9063
+order: 705
 title: "Settings answers at once"
 labels: [settings]
 ---
