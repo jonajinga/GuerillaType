@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): breeds, mended whole (2026-12-22)
+
+- The breed lists of dogs, cats, and horses in Spanish, French, Italian, Portuguese, Polish, Russian, and Dutch were read whole by proofreaders, about 4,460 entries (scripts/wordlists/mend). Most of the changes are capitals: the sources write "Percheron" and "percheron" as they please, and a breed is a common noun. A place or a person inside a name keeps its capital, and so does a Dutch adjective of place.
+- Left out: crosses, show classes, types of work, mongrels, and names built on a hurtful word for a people.
+- The horse breeds that release 690 held back are in again.
+- The builder follows a mend of a mend to its end, so a later reader's correction reaches a name an earlier one had changed (build-themes.mjs).
+
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
