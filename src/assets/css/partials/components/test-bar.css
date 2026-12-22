@@ -764,3 +764,29 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 .wordlist-find__row { width: 100%; text-align: start; }
 .wordlist-find__row .glist__label { white-space: normal; overflow-wrap: anywhere; }
 .wordlist-find__row .glist__value { flex: none; }
+/* Several lists at once (release 616): a checkbox before each name, and
+   the bar at the sheet's foot, which stays in view while the lists
+   scroll. The checkbox keeps a 44 px target of its own. */
+.wordlist-find__item { position: relative; display: flex; align-items: stretch; }
+.wordlist-find__item:not(:first-child)::before { content: ""; position: absolute; top: 0; left: var(--space-4); right: 0; height: 1px; background: var(--sep); pointer-events: none; }
+.wordlist-find__item > .glist__row::before { display: none; }
+.wordlist-find__mark { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; min-height: 44px; cursor: pointer; }
+.wordlist-find__mark input { width: 20px; height: 20px; margin: 0; accent-color: var(--fg-0); cursor: pointer; }
+.wordlist-find__mark:has(input:disabled), .wordlist-find__mark input:disabled { cursor: default; }
+.wordlist-find__mark + .wordlist-find__row { padding-left: 0; }
+.wordlist-find__change { flex: none; align-self: center; margin: 0 var(--space-2) 0 0; }
+.wordlist-mix { position: sticky; bottom: 0; z-index: 2; display: grid; gap: var(--space-2); padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left)); border-top: 1px solid var(--rule-soft); background: var(--bg-0); font-family: var(--font-sans); font-size: var(--fs-300); }
+.wordlist-mix[hidden], .wordlist-mix [hidden] { display: none; }
+.wordlist-mix__count { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-2); min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--fg-0); font: inherit; font-weight: var(--fw-semibold); text-align: start; cursor: pointer; }
+.wordlist-mix__count .icon { width: 18px; height: 18px; color: var(--fg-2); }
+.wordlist-mix__count[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.wordlist-mix__list { display: flex; flex-wrap: wrap; gap: var(--space-2); max-height: 30vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.wordlist-mix__one { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: 0; padding: 6px var(--space-3); border: 0; border-radius: var(--radius); background: var(--bg-2); color: var(--fg-0); font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.wordlist-mix__one .icon { flex: none; width: 16px; height: 16px; color: var(--fg-2); }
+.wordlist-mix__line { margin: 0; color: var(--fg-2); font-size: var(--fs-200); line-height: 1.4; overflow-wrap: anywhere; }
+.wordlist-mix__name { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.wordlist-mix__name .btn { margin: 0; }
+.wordlist-mix__field { flex: 1 1 auto; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.wordlist-mix__field input { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 44px; margin: 0; }
+.wordlist-mix__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.wordlist-mix__acts .btn { margin: 0; }

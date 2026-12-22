@@ -26,6 +26,7 @@
 import { getActive, testConfig } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { themedName } from "../engine/themed-lists.js";
+import { mixName } from "../word-mixes.js";
 import { signedInAccount } from "../sync/keep-marks.js";
 
 const KEY = "tt:settings-changed-only";
@@ -67,7 +68,7 @@ function valueOf(what, state) {
   if (what === "pref-typingFont" && (p.preferences || {}).typingFontLocal) return String(p.preferences.typingFontLocal);
   const names = (state.values || {})[what] || {};
   const v = now == null || now === "" ? state.defaults && state.defaults[what] : now;
-  return names[v] || (what === "set-language" ? themedName(v) : "");
+  return names[v] || (what === "set-language" ? themedName(v) || mixName(v) : "");
 }
 
 const FRACTIONS = new Set(["soundVolume", "bgVolume", "keyboardSize", "speechRate", "speechVolume"]);

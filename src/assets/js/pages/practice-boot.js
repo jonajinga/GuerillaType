@@ -49,7 +49,9 @@ import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList, dirOfText } from "../engine/text-direction.js";
-import { themedName, themedTag, themeOption, wordsFor } from "../engine/themed-lists.js";
+import { themedName, themedTag, wordsFor } from "../engine/themed-lists.js";
+import { isMix, mixLists, mixId, oneOfMix, sharedOut, mixer } from "../engine/list-mix.js";
+import { listOption, mixName, oneListName, carryMixedLanguages } from "../word-mixes.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-kind.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
@@ -95,7 +97,7 @@ import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quo
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
 import { parsePairs, confusionDrill, seedOf, runPairs, drillHref } from "../engine/confusions.js";
-import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
+import { makeSet, activeIds, cleanOn, modifierById, decodeMods, mixedLists, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor, textSourceOf, textWords, orderedSource, ARROW_KEYS, MIRROR_CODES } from "../engine/modifiers.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import * as Letters from "../engine/letters.js";
 import { lessonsToNextLetter, nextLetterLine } from "../engine/next-letter.js";
@@ -764,6 +766,7 @@ if (params.get("pick")) {
     todayPick = { day: at.day, slot: at.slot, picks, marks, set, hrefOf };
   }).catch(() => {});
 }
+carryMixedLanguages();
 const profile = getActive();
 const settings = profile.settings;
 
@@ -1199,6 +1202,15 @@ const publicParam = (v, fallback = "other") => {
   const s = String(v);
   return PUBLIC_PARAM.test(s) ? s : fallback;
 };
+/* The word list an address names: one list, or a mix of them
+   (engine/list-mix.js), whose id is lists' ids and nothing else. An
+   address from before release 616 names a mix as the modifier Mixed
+   languages ("mods=mixed_en-1k_es-1k"), and opens it as a mix. */
+function listFromAddress() {
+  const lang = params.get("lang");
+  if (String(lang || "").startsWith("mix.")) return mixId(mixLists(lang)) || "other";
+  return (params.has("mods") && mixedLists(params.get("mods"))) || publicParam(lang);
+}
 /* The test the page starts with (plans/app.md, decision 14): the one
    in the address; or, with none there, the one last chosen in the mode
    bar on this browser; or the first test of all, 30 seconds, timed.
@@ -1248,7 +1260,7 @@ const state = {
      (engine/dictionary.js); kept in tt:first-test as xl. */
   dictionary: (() => { const v = fromUrl ? params.get("dictionary") : remembered && remembered.xl; return v === "today" || DICTIONARY_CHOICES.includes(v) ? v : "medium"; })(),
   quoteTag: params.get("tag") || "",
-  language: publicParam(params.get("lang")) || settings.language || "en-1k",
+  language: listFromAddress() || settings.language || "en-1k",
   layout: settings.layout || "qwerty",
   // stopOnError preference overrides freedom: when on, freedom is false
   // (cursor refuses to advance until you hit the right key).
@@ -1349,6 +1361,18 @@ if (Object.prototype.hasOwnProperty.call(HELD_BACK, state.language)) {
     setTimeout(() => toast(`${HELD_BACK[was]} is held back until it has a better source, so this test uses English 1k. Your history and personal bests are kept.`), 0);
     try { localStorage.setItem(HELD_BACK_NOTED, JSON.stringify([...noted, was])); } catch {}
   }
+}
+/* A mix keeps the lists there are, less any that is not here: one of
+   your word lists from another browser, or a name no list has. */
+if (String(state.language).startsWith("mix.")) {
+  const known = knownIds().lists;
+  const was = mixLists(state.language);
+  const here = was.filter((id) => (isOwnList(id) ? !!getWordList(id) : !known || known.has(id)));
+  if (here.length < was.length) {
+    const left = was.length - here.length;
+    setTimeout(() => toast(`${left === 1 ? "One list of the mix is" : `${left} lists of the mix are`} not in this browser, so this test uses ${here.length ? "the rest" : "English 1k"}.`), 0);
+  }
+  state.language = mixId(here) || "en-1k";
 }
 /* One of your word lists (engine/own-lists.js) that is not in this
    browser (deleted, or named by an address or a profile from another
@@ -1543,7 +1567,7 @@ async function loadWordlist(id) {
 const isEnglishList = (id) => /^en-/.test(id || "");
 function britishNow() {
   const pr = ((getActive() || profile).preferences) || {};
-  return pr.britishSpelling === true && isEnglishList(state.language);
+  return pr.britishSpelling === true && mixLists(state.language).some(isEnglishList);
 }
 let britishMap = null;
 const britishLists = {};
@@ -3318,6 +3342,7 @@ async function buildText() {
   /* Letter practice draws from the open letters alone, and modifiers
      have no say in it (engine/letters.js). */
   if (state.mode === "letters") return lettersText(lettersWords);
+  if (isMix(state.language)) return mixText();
   const list = await testWords(state.language);
   if (state.mode === "adaptive") {
     const picker = buildPicker(list, model);
@@ -3338,6 +3363,54 @@ async function buildText() {
   return decorated(draw(80));
 }
 
+/* ── A mix of word lists (engine/list-mix.js) ──────────────────────
+   Up to ten lists, each giving the same share of the words, whatever
+   its size. Only the chosen lists are fetched. One that does not arrive
+   (a phone offline, with that list never fetched before) is left out of
+   the test, and the page says so; state._mixRun is the mix that was
+   typed, which is what the run's record names. */
+let mixPools = null;    // { key, pools, draw, base }
+async function loadMix(id) {
+  const key = `${id}|${britishNow()}`;
+  if (mixPools && mixPools.key === key && !mixPools.short) return mixPools;
+  const got = await Promise.all(mixLists(id).map((x) => testWords(x).then((words) => ({ id: x, words }), (err) => { console.warn("[mix]", x, err); return { id: x, words: [] }; })));
+  const lost = got.filter((p) => !p.words.length);
+  if (lost.length === got.length) throw new Error("Failed to load any list of the mix");
+  if (lost.length) toast(`${lost.map((p) => oneListName(p.id)).join(", ")} did not load, so this test uses the rest of the mix. Check your connection, then start a new test.`);
+  const pools = sharedOut(got);
+  mixPools = { key, pools, short: !!lost.length, draw: mixer(pools) };
+  state._mixRun = mixId(got.filter((p) => p.words.length).map((p) => p.id));
+  return mixPools;
+}
+/* Adaptive practice on a mix: the picker of each list in turn, so the
+   weak keys lead in every list and the shares stay equal. */
+function adaptiveFrom(pools) {
+  const pick = pools.map((p) => buildPicker(p.words, model));
+  const turns = mixer([{ id: "", words: pools.map((_, i) => i) }]);
+  return (n) => {
+    const at = turns.next(n).words;
+    return { words: at.map((i) => pick[i].next(1)), from: at.map((i) => pools[i].id) };
+  };
+}
+async function mixText() {
+  const mix = await loadMix(state.language);
+  if (state.mode === "adaptive") return (mix.adaptive = adaptiveFrom(mix.pools))(60).words.join(" ");
+  const draw = (n) => mix.draw.next(n).words.join(" ");
+  if (state.mode === "zen") return draw(50);
+  state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
+  return decorated(draw(state.mode === "words" ? state.words : 80));
+}
+/* The list a run's words came from: the one in the bar, or the lists of a
+   mix that arrived. */
+function typedList() {
+  return isMix(state.language) && state._mixRun ? state._mixRun : state.language;
+}
+/* The next words of a mix while a run goes on, or null for no mix. */
+function moreOfMix(n) {
+  if (!mixPools || !isMix(state.language)) return null;
+  return (state.mode === "adaptive" && mixPools.adaptive ? mixPools.adaptive(n) : mixPools.draw.next(n)).words.join(" ");
+}
+
 /* ── Test modifiers: the words (engine/modifiers.js) ───────────────
    The lists a run's words come from, loaded once for its setup: the
    word list in the bar, or each list of a mix; with a letter held back,
@@ -3351,21 +3424,13 @@ const filterSets = {};
 const NO_WORDS = new Set();
 const langCode = (id) => { const m = /^([a-z]{2})-/.exec(id || ""); return m && m[1] !== "en" ? m[1] : null; };
 async function loadModPools(set, ids) {
-  const listIds = ids.includes("mixed") ? set.lists : [state.language];
-  const key = JSON.stringify([listIds, ids.includes("noLetter") ? set.letter : ""]);
+  const key = JSON.stringify([state.language, britishNow(), ids.includes("noLetter") ? set.letter : ""]);
   if (modPools && modPools.key === key) return modPools.pools;
-  const pools = [];
-  for (const id of listIds) {
-    try {
-      let words = await testWords(id);
-      if (ids.includes("noLetter")) {
-        const left = withoutLetter(words, set.letter);
-        if (left.length >= 5) words = left;
-      }
-      pools.push({ id, words });
-    } catch (err) { console.warn("[modifiers] list", id, err); }
-  }
-  if (!pools.length) pools.push({ id: state.language, words: await testWords(state.language) });
+  const mixed = isMix(state.language) ? await loadMix(state.language) : null;
+  const pools = (mixed ? mixed.pools : [{ id: state.language, words: await testWords(state.language) }]).map(({ id, words }) => {
+    const left = ids.includes("noLetter") ? withoutLetter(words, set.letter) : words;
+    return { id, words: left.length >= 5 ? left : words };
+  });
   const codes = [...new Set(pools.map((p) => langCode(p.id)).filter((c) => c && !filterSets[c]))];
   if (codes.length && makesNewWords(ids)) {
     try {
@@ -3373,7 +3438,7 @@ async function loadModPools(set, ids) {
       for (const c of codes) filterSets[c] = m.BLOCKED_BY_LANG[c] || NO_WORDS;
     } catch (err) { console.warn("[modifiers] filter", err); }
   }
-  modPools = { key, pools };
+  modPools = { key: mixed && mixed.short ? "" : key, pools, mix: pools.length > 1 ? mixer(pools) : null };
   return pools;
 }
 /* Poems and Wikipedia (engine/modifiers.js, TEXT_SOURCES): the words
@@ -3449,11 +3514,13 @@ function modText(n, base = null) {
   /* Weak keys: adaptive practice's own draw, in any test. */
   if (!base && ids.includes("weakKeys")) base = modPicker();
   const textSource = modSource && ids.includes(modSource.kind) ? modSource.next : null;
-  return modWords(n, ids, { pools, base, extras, blocked: modBlocked, locale: runLocale(), textSource }).words.join(" ");
+  return modWords(n, ids, { pools, base, extras, blocked: modBlocked, locale: runLocale(), textSource, mix: modPools && modPools.mix }).words.join(" ");
 }
-/* Adaptive practice's own draw, from the run's first list. */
+/* Adaptive practice's own draw, from the run's list, or each list of a
+   mix in turn. */
 function modPicker() {
   const pools = (modPools && modPools.pools) || [];
+  if (pools.length > 1) return adaptiveFrom(pools);
   const words = pools.length ? pools[0].words : [];
   return (n) => buildPicker(words, model).next(n).split(" ");
 }
@@ -3867,6 +3934,8 @@ function startEngine(target) {
     onChar: onCharShared,
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n, modPicker());
+      const more = moreOfMix(n);
+      if (more != null) return more;
       const list = wordlistCache[state.language];
       if (!list) return null;
       const picker = buildPicker(list, model);
@@ -3885,6 +3954,8 @@ function startEngine(target) {
     onChar: onCharShared,
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n);
+      const more = moreOfMix(n);
+      if (more != null) return decorated(more);
       const list = wordlistCache[state.language];
       if (list && state._ownDraw && isOwnList(state.language)) return decorated(state._ownDraw.next(n));
       if (list) return decorated(testText(list, n));
@@ -3930,16 +4001,16 @@ function startEngine(target) {
   applySpeedUnit();
   /* An Arabic, Hebrew, Persian or Urdu list runs right to left. Set
      before the engine draws the text, so the renderer measures it
-     that way from the first letter. A run with Mixed languages keeps
-     the first list's direction (that modifier offers no list written
-     right to left). The progress line under the text fills the same
+     that way from the first letter. A mix of lists that run both ways
+     takes its direction from its words, and each word keeps its own,
+     as a person's own text does (below). The progress line under the text fills the same
      way, from the right; take it out of this list to have it fill from
      the left like the rest of the page. */
   /* A person's own text (a chapter or page read, a part, a passage, Hard
      words, the word test, a lesson made from a text, Type once) takes
      its direction from its own words, a paragraph at a time (the
      renderer's autoDir); the progress line follows the text as a whole. */
-  const ownDir = (state.mode === "custom" || (state.mode === "book" && !!state.bookSlug && isCustomBook(state.bookSlug))) && state._ownKind !== "code";
+  const ownDir = (state.mode === "custom" || (state.mode === "book" && !!state.bookSlug && isCustomBook(state.bookSlug)) || (WORD_STREAM_MODES.has(state.mode) && state.mode !== "letters" && !activeChallenge && !ranked && new Set(mixLists(state.language).map(dirForList)).size > 1)) && state._ownKind !== "code";
   const rtl = ownDir
     ? dirOfText(Array.isArray(target) ? target.join(" ") : target) === "rtl"
     : dirForList(listLang() ? (state.mode === "letters" ? lettersListId() : state.language) : "") === "rtl";
@@ -4372,9 +4443,8 @@ function startEngine(target) {
      word list the whole list's, since a timed test draws more words. */
   if (typingKb) {
     const text = Array.isArray(target) ? target.join(" ") : String(target || "");
-    /* Mixed languages (engine/modifiers.js) draw from every list in the
-       mix, so the keys cover each of them. */
-    const lists = modIds.includes("mixed") && state._modSet && state._modSet.lists.length ? state._modSet.lists : [state.language];
+    /* A mix draws from every list in it, so the keys cover each. */
+    const lists = mixLists(state.language);
     typingKbOpts = {
       needed: text + lists.map(listChars).join(""),
       lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
@@ -4459,7 +4529,7 @@ function handleFailed(result) {
   if (dictation && dictation.active) dictation.finish(null);
   if (puzzle && puzzle.active) puzzle.finish(null);
   if (srReader) srReader.finish(result);
-  result.lang = state.mode === "letters" ? lettersListId() : state.language;
+  result.lang = state.mode === "letters" ? lettersListId() : typedList();
   result.layout = state.layout;
   result._meta = {};
   result._earnedAchievements = [];
@@ -4490,7 +4560,7 @@ function handleUnsaved(result) {
   if (dictation && dictation.active) dictation.finish(null);
   if (puzzle && puzzle.active) puzzle.finish(null);
   if (srReader) srReader.finish(result);
-  result.lang = state.mode === "letters" ? lettersListId() : state.language;
+  result.lang = state.mode === "letters" ? lettersListId() : typedList();
   result.layout = state.layout;
   result._meta = {};
   result._earnedAchievements = [];
@@ -4582,8 +4652,7 @@ function handleFinish(result) {
   /* The run's test modifiers, as their code (engine/modifiers.js): kept
      with the run, named on its card and in history, and the reason it
      sets no best (engine/test-rules.js, "modified"). With layout
-     cycling the run is filed under the layout it began in, and with
-     mixed languages under the first list of the mix. */
+     cycling the run is filed under the layout it began in. */
   const modIds = state._mods || [];
   result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
@@ -4605,10 +4674,9 @@ function handleFinish(result) {
   /* The modes on /modes/ (release 114 on): the text shows, the best is kept. */
   result._puzzle = puzzle && puzzle.active ? puzzle.finish(result) : null;
   if (srReader) srReader.finish(result);
-  result.lang = state.mode === "letters" ? lettersListId() : state.language;
+  result.lang = state.mode === "letters" ? lettersListId() : typedList();
   result.layout = state.layout;
   if (cycle) result.layout = cycle.first;
-  if (modIds.includes("mixed") && state._modSet && state._modSet.lists.length) result.lang = state._modSet.lists[0];
   const wpm = Math.round(result.wpm || 0);
   const acc = Math.round(result.accuracy || 0);
   const stopped = !!(engine && engine._stopped);
@@ -6160,8 +6228,9 @@ function testLabelPlain() {
 function listLang() {
   if (!["time", "words", "tape", "tape-zen", "zen", "adaptive", "letters"].includes(state.mode)) return "";
   const id = (state.mode === "letters" ? lettersListId() : state.language) || "";
-  const m = /^([a-z]{2})-\d+k$/.exec(id);
-  const tag = m ? m[1] : themedTag(id);
+  /* A mix is marked only when its lists are all in one language. */
+  const tags = new Set(mixLists(id).map((x) => { const m = /^([a-z]{2})-\d+k$/.exec(x); return m ? m[1] : themedTag(x); }));
+  const tag = tags.size === 1 ? [...tags][0] : "";
   return tag !== "en" ? tag : "";
 }
 
@@ -7984,7 +8053,7 @@ function setupLinePlain(r) {
   const listName = (id) => {
     let opt = null;
     try { opt = document.querySelector(`#tt-wordlist option[value="${CSS.escape(id || "")}"]`); } catch {}
-    return opt ? opt.textContent.trim() : themedName(id) || id;
+    return isMix(id) ? mixName(id, { whole: true }) : opt ? opt.textContent.trim() : themedName(id) || id;
   };
   const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
   const plainRun = !activeChallenge && !state._wordPractice && !state._dailyText && !state._hourText && (ranked || plainTest());
@@ -7992,7 +8061,7 @@ function setupLinePlain(r) {
     return setupWords({
       mode: r.mode,
       length: r.mode === "time" ? r.duration : r.mode === "words" ? state.words : r.mode === "dialogue" ? (state._dialogueLen || dialogueBucket(r.target)) : r.mode === "dictionary" ? (state._dictionaryLen || "medium") : quoteBucket({ text: target }),
-      list: state.language,
+      list: typedList(),
       extras: state._extras || "",
       rule: r.rule,
     }, { listName });
@@ -8005,8 +8074,8 @@ function setupLinePlain(r) {
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
   else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isEb() ? "Encyclopedia" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
-  else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
-  else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
+  else if (state.mode === "zen") what = `Zen · ${listName(typedList())}`;
+  else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(typedList())}`;
   else if (state.mode === "letters") what = `Letter practice · ${listName(lettersListId())}`;
   else if (state.mode === "custom") {
     const kind = state._customMeta && state._customMeta.kind;
@@ -8233,7 +8302,7 @@ function paceBestKeys(target) {
   keys.push(testKey({
     mode: state.mode,
     length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : state.mode === "dialogue" ? dialogueBucket(target) : state.mode === "dictionary" ? (state._dictionaryLen || "medium") : quoteBucket({ text }),
-    list: state.language, extras: state._extras || "", rule, layout: state.layout,
+    list: typedList(), extras: state._extras || "", rule, layout: state.layout,
   }));
   return keys.filter(Boolean);
 }
@@ -8527,7 +8596,7 @@ function syncWordlistPicker() {
   const sel = document.getElementById("tt-wordlist");
   if (!wrap || !sel) return;
   ownListOptions(sel);
-  themeOption(sel, state.language);
+  listOption(sel, state.language);
   const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge && !ranked;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
@@ -8646,9 +8715,9 @@ function writeFirstTest() {
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
   const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
-  /* ln: a themed list's name, which the menu does not carry until the
+  /* ln: a themed list's name, or a mix's, which the menu does not carry until the
      page's script adds it, so the first paint can name it. */
-  if (themedName(out.l)) out.ln = themedName(out.l);
+  if (themedName(out.l) || mixName(out.l)) out.ln = themedName(out.l) || mixName(out.l);
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
   if (pr.mobileKeyboard === true) out.tk = 1;
@@ -9583,7 +9652,7 @@ function wireWordlistPicker() {
       closeOptions(false);
       closeModeSheet().then(() => import("./wordlist-find.js")).then(({ openFind }) => openFind((id) => {
         if (!id || id === state.language) return;
-        if (!themeOption(sel, id) && !sel.querySelector(`option[value="${CSS.escape(id)}"]`)) return;
+        if (!listOption(sel, id) && !sel.querySelector(`option[value="${CSS.escape(id)}"]`)) return;
         sel.value = id;
         closeOptions(false);
         applyChoice({ language: id });

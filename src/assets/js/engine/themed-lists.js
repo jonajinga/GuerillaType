@@ -40,21 +40,23 @@ export const themedName = (id) => (themedList(id) || {}).name || "";
 export const themedTag = (id) => { const t = themedList(id); return !t ? "" : t.code === "sci" ? "la" : t.code || "en"; };
 
 /* A picker that must show the themed list in use: its one option, in a
-   group named Themes, before your own lists. Any other list takes the
-   option away. True when the picker now offers `id`. */
-export function themeOption(sel, id) {
+   group named Themes, before your own lists; or a mix, by the name given
+   (word-mixes.js, listOption). Any other list takes the option away.
+   True when the picker now offers `id`. */
+export function themeOption(sel, id, mixed = "") {
   if (!sel) return false;
   let g = sel.querySelector("optgroup[data-theme-list]");
-  const name = themedName(id);
+  const name = themedName(id) || mixed;
   if (!name) { if (g) g.remove(); return false; }
   if (!g) {
     g = sel.ownerDocument.createElement("optgroup");
-    g.label = "Themes";
     g.dataset.themeList = "";
     sel.insertBefore(g, sel.querySelector("optgroup[data-own]"));
   }
+  g.label = mixed ? "Mixes" : "Themes";
   let o = g.firstElementChild;
   if (!o) { o = sel.ownerDocument.createElement("option"); g.appendChild(o); }
-  if (o.value !== id) { o.value = id; o.textContent = name; }
+  if (o.value !== id) o.value = id;
+  if (o.textContent !== name) o.textContent = name;
   return true;
 }
