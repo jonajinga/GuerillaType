@@ -24,7 +24,7 @@ These settings change what happens when a run ends: what the results card shows,
 | **[Raw speed](/settings/after-a-run/#pref-cardShow-raw)** | Your speed counting every key, right or wrong. | On or off. Starts on. |
 | **[Consistency](/settings/after-a-run/#pref-cardShow-consistency)** | How steady your speed was from word to word. | On or off. Starts off. |
 | **[Time](/settings/after-a-run/#pref-cardShow-time)** | How long you typed. | On or off. Starts on. |
-| **[Personal best](/settings/after-a-run/#pref-cardShow-pb)** | A line that says when the run set a new personal best. | On or off. Starts on. |
+| **[Personal best](/settings/after-a-run/#pref-cardShow-pb)** | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | On or off. Starts on. |
 | **[Details](/settings/after-a-run/#pref-cardShow-details)** | The characters, each word, the keys that slowed you down, tags, the replay and every other action. | On or off. Starts on. |
 | **[Actions](/settings/after-a-run/#pref-cardShow-actions)** | Next test, Repeat and the rest. Hidden, Enter still starts the next test. | On or off. Starts on. |
 | **[Speed line on the chart](/settings/after-a-run/#pref-cardChartSpeed)** | Your net speed so far, second by second. | On or off. Starts on. |

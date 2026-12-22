@@ -19,7 +19,7 @@
         Chart section of More about this run (December 8, 2026), drawn at
         the section's width with its tick text at 12 px or more, and no
         button on the card has a tooltip.
-     The line over the speed says the setup in words ("10 words ·
+     The line over the speed is the setup, in words ("10 words ·
      English 1k"), on the first screen, at every size.
      B. The card is about one screen tall: with Details closed it is no
         taller than the window.
@@ -27,7 +27,7 @@
         that opens to the ones this run earned and no others: on a
         later run, only achievements the profile did not hold before
         it. Never the whole catalog.
-     D. A new personal best is said once, in the line over the speed.
+     D. A new personal best is said once, in the line under the speed.
      E. Details is closed for a new visitor, one line, More about this
         run; opened, it holds the characters, raw speed and consistency,
         the XP tally when the run raised XP (release 346, with the level
@@ -47,7 +47,7 @@
         tooltip gives its numbers in a few words, and the line under
         them names the run's average.
      J. A run that sets no best (here a Repeat) says why in one line
-        above the numbers, and the line, the speed, the buttons, More
+        under the numbers, and the line, the speed, the buttons, More
         and More about this run still fit the first screen at every size
         (More about this run one scroll away under 600 px tall, as in A;
         engine/test-rules.js). The card never says "Saved to this
@@ -463,20 +463,20 @@ for (const size of [
      picture beside them; the source keeps the words, so a screen reader
      reads words, not letters. */
   chk(pb.caps === "uppercase" && pb.spaced && pb.pics === 0, `D. ${size.name}: the personal best is in capitals, a little spaced, with no picture beside it`, JSON.stringify({ caps: pb.caps, spaced: pb.spaced, pics: pb.pics }));
-  chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said in the line over the speed`, JSON.stringify(pb));
+  chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said in the line under the speed`, JSON.stringify(pb));
   chk(pb.sayings === 1, `D. ${size.name}: and said once`, String(pb.sayings));
-  /* The owner, November 29, 2026: the personal best has its own line above the test's name, both over the speed; the page order is the picture order. */
+  /* The owner, November 29, 2026: the personal best has a line of its own; since December 22, 2026 it is right under the speed. The page order is the picture order. */
   const above = await p.evaluate(() => {
     const card = document.getElementById("tt-results");
     const pr = card.querySelector(".results__pr"), name = card.querySelector("#tt-setup-line"), big = card.querySelector(".results__title");
     if (!pr || !name || !big) return null;
     const r = (e) => e.getBoundingClientRect();
     const line = pr.closest(".results__lead");
-    return { lineAlone: line !== name.closest(".results__lead"), best: r(pr).bottom <= r(name).top + 1, name: r(name).bottom <= r(big).top + 1,
-      dom: !!(pr.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(name.compareDocumentPosition(big) & Node.DOCUMENT_POSITION_FOLLOWING),
+    return { lineAlone: line !== name.closest(".results__lead"), best: r(pr).top >= r(big).bottom - 2, name: r(name).bottom <= r(big).top + 1,
+      dom: !!(name.compareDocumentPosition(big) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(big.compareDocumentPosition(pr) & Node.DOCUMENT_POSITION_FOLLOWING),
       cut: document.documentElement.scrollWidth - innerWidth, inside: r(pr).left >= 0 && r(pr).right <= innerWidth };
   });
-  chk(above && above.lineAlone && above.best && above.name && above.dom && above.cut <= 0 && above.inside, `D. ${size.name}: the personal best is on a line above the test's name, both above the speed, in that order, nothing cut off`, JSON.stringify(above));
+  chk(above && above.lineAlone && above.best && above.name && above.dom && above.cut <= 0 && above.inside, `D. ${size.name}: the test's name is above the speed and the personal best on a line of its own right under it, in that order, nothing cut off`, JSON.stringify(above));
 
   // ── Details, opened ──────────────────────────────────────────────
   chk(await p.evaluate(() => { const d = document.getElementById("tt-results-details"), sm = d.querySelector("summary"); return d.getBoundingClientRect().height < 64 && sm.getBoundingClientRect().height >= 44 && sm.textContent.trim() === "More about this run"; }), `E. ${size.name}: closed, Details is one line, More about this run, 44 px tall`);
@@ -572,6 +572,7 @@ for (const size of [
   const s4 = await firstScreen(p);
   chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(why.text) && why.pr === 0,
     `J. ${size.name}: a Repeat says why it set no best, with no best badge`, JSON.stringify(why));
+  chk(why.top != null && s4.parts.accuracy && why.top >= s4.parts.accuracy.bottom - 1, `J. ${size.name}: under the numbers, which come first`, JSON.stringify([why.top, s4.parts.accuracy]));
   chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
   /* As in A: on a phone under 600 px tall (320 by 568), More about this
      run, under the actions that hold to the foot of the screen, may be
@@ -758,7 +759,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   const t1 = await typeRun(p);
   const st = await shape();
   chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","time"]' && st.numbers.length === 0 && st.pbInHead,
-    `L. ${size.name}: a new profile's card is Standard, the board's card: the speed very large, accuracy, raw speed and time under it, the personal best over it`, JSON.stringify(st));
+    `L. ${size.name}: a new profile's card is Standard, the board's card: the speed very large, accuracy, raw speed and time under it, the personal best right under the speed`, JSON.stringify(st));
   chk(JSON.stringify(st.parts) === '["actions","details"]', `L. ${size.name}: then the actions and Details (the chart is in Details, in Chart)`, JSON.stringify(st.parts));
   chk(st.edit === "/settings/#results-card" && st.editName === "Edit this card", `L. ${size.name}: the card has Edit this card, in More, which opens its layout in Settings`, JSON.stringify([st.edit, st.editName]));
 

@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-verdict): the verdict under the speed (2026-12-22)
+
+- Release B of the results card's evaluation; the owner accepted questions 1 and 2. util/results-verdict.js makes one line, exactly one of: the new best and its gain, the gap to your usual, or "About your usual" within two percent. The two chips over the setup line are gone.
+- The gain and every gap are the difference of the two figures as shown, so the reader's own subtraction agrees. The gain used to be rounded from the unrounded figures.
+- Usual is the median of the last ten counted runs of the setup, from three on. A run that sets no best has no verdict; its reason moved from the intro to under the figures.
+- The part "pb" comes after "speed" in Standard and Everything, as it is drawn. A stored Custom order is read as before.
+- The newcomer's first result takes this place: it changes the words of the best's label, which this leaves where it was in renderResults (prBadge).
+- check-results-verdict holds the words in every unit, and the line's place, number, and ink at 390 and 1440 px. check-stats-additions and check-results-card, J and L, pinned the old line and place, and changed with it.
+
 ## Release TBA (results-faults): the results card's faults (2026-12-22)
 
 - Release A of the results card's evaluation (December 22, 2026). check-results-faults types each run and failed before every mend.

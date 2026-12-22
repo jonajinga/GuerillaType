@@ -232,7 +232,7 @@ const parts = {
     }
     await section(p, "compared");
     const at = await p.evaluate(() => ({ head: document.querySelector("#tt-results .results__head").textContent.replace(/\s+/g, " "), row: (document.querySelector("#tt-compare-speed .results__note") || {}).textContent || "", acc: (document.querySelector("#tt-compare-accuracy .results__note") || {}).textContent || "", all: document.getElementById("results-sec-compared").textContent }));
-    const usual = num((/[Uu]sual[^\d]*([\d.,]+)/.exec(at.head) || [])[1]);
+    const usual = num((/your usual, ([\d.,]+)/.exec(at.head) || [])[1]);
     const row = num((/your usual[^\d]*([\d.,]+)/.exec(at.row) || [])[1]);
     chk(Number.isFinite(usual) && usual === row, "E. the card and Compared with you name the same usual speed", JSON.stringify(at));
     const middle = await p.evaluate(async () => {

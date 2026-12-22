@@ -494,7 +494,8 @@ import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
-import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
+import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
@@ -6692,13 +6693,10 @@ function renderResults(r) {
      them), in capitals by CSS (results-card.css), so a screen reader
      reads words, not letters. */
   /* With it (release 256), what it beat: "2.47 wpm faster than your old
-     best, 68.00 wpm", the gain to the place the leaderboards show and the
-     old best as the card rounds a speed. Its own phrase in the line, with
-     no comma before it (release 275): the line is a flex row with a gap,
-     so a leading comma stood alone after the gap. A test that could set a best and did not says the best and
-     your usual instead, in the same place: "Your best here: 72. Usual:
-     64." (bestUsualLine). */
-  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
+     best, 68.00 wpm". A test that could set a best and did not says how
+     far it was from your usual, in the same place, under the speed
+     (util/results-verdict.js): one line, never two. */
+  const gain = meta.newBest && !r.failed && !r._notSaved ? bestGain(r, meta) : null;
   /* Zen's own bests (release 520; engine/zen-bests.js), in the same
      place, worded for zen: a zen run is practice and sets no personal
      best. "Longest zen run: 42 minutes", each one it set. */
@@ -6707,7 +6705,7 @@ function renderResults(r) {
     ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
     : zenSet.length
     ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
-    : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${usualHtml(u)}</span>` : ""; })();
+    : (() => { const v = r.failed || r._notSaved ? null : usualVerdict(r, meta); return v ? `<span class="results__usual" id="tt-verdict" data-side="${v.side}">${usualHtml(v)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
      is saved and has nothing else to say says nothing: the guide says
@@ -7285,8 +7283,7 @@ function renderResults(r) {
       <p class="results__sub">Save results is off, so this run is not in your stats and counts toward nothing. <button type="button" class="tt-flags__btn" id="tt-save-on" data-save-on>Turn saving on</button></p>` : r._notSaved ? `
       <h2 class="results__heading sr-only">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
-      <h2 class="results__heading sr-only">Here's how you did</h2>
-      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : ""}`}
+      <h2 class="results__heading sr-only">Here's how you did</h2>`}
     </header>
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
@@ -7345,6 +7342,9 @@ function renderResults(r) {
        quiet lines under the numbers are added to metaHtml as they come. */
     leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>`,
     metaHtml: "",
+    /* Why the run set no best, under the figures: it explains the result
+       and does not hold it up. */
+    whyHtml: noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : "",
     late: lateDue(r),
     lateHtml: "",
   };
@@ -8139,29 +8139,23 @@ function practiceTextFrom(list) {
   return bag.join(" ");
 }
 
-/* The line in a personal best's place (release 256): what a new best beat,
-   "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
-   speed less the old best, the tenth the record keeps, rounded once as
-   every speed is (release 257). Empty for a first best. */
-/* That line drawn: the gain in bold after a small rising line, the old
-   best quieter (the owner, December 12, 2026: "fancier/prettier yet
-   still subtle"). The words are bestGainText's, unchanged. */
-function gainHtml(text) {
-  const m = /^(.+?) (faster) (than your old best, .+)$/.exec(String(text));
-  if (!m) return htmlEscape(text);
-  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(m[1])}</strong> ${m[2]} <span class="results__gain-old">${htmlEscape(m[3])}</span>`;
+/* The line under the speed, its words from util/results-verdict.js: the
+   figure in bold after a small line that rises or falls, the rest
+   quieter (the owner, December 12, 2026: "fancier/prettier yet still
+   subtle"). */
+function gainHtml(g) {
+  const old = g.rest.replace(/^faster /, "");
+  return `<span class="results__gain-mark" aria-hidden="true">${icon("trending-up")}</span><strong class="results__gain-fig">${htmlEscape(g.gap)}</strong> faster <span class="results__gain-old">${htmlEscape(old)}</span>`;
 }
-function bestGainText(r, meta) {
-  const prev = Number(meta.prevBest);
-  if (!(prev > 0)) return "";
-  const up = exactWpm(r) - prev;
-  if (!(up > 0)) return "";
-  return `${sp(up)} faster than your old best, ${sp(prev)}`;
+function usualHtml(v) {
+  return v.side === "about" ? htmlEscape(v.rest)
+    : `<span class="results__verdict-mark" aria-hidden="true">${icon(v.side === "over" ? "trending-up" : "trending-down")}</span><strong class="results__gain-fig">${htmlEscape(v.gap)}</strong> ${htmlEscape(v.rest)}`;
 }
-/* A test that could set a best and did not: "Your best here: 72.
-   Usual: 64." The best is the setup's; usual is the median speed of
-   the last USUAL_RUNS counted runs of the same setup before this one,
-   once there are USUAL_MIN of them. */
+/* What a new best beat; null for a first best. */
+const bestGain = (r, meta) => gainOver(exactWpm(r), Number(meta.prevBest), unitNow);
+/* A test that could set a best and did not, against your usual: the
+   middle speed of the last USUAL_RUNS counted runs of the same setup
+   before this one, once there are USUAL_MIN of them. */
 const USUAL_RUNS = 10, USUAL_MIN = 3;
 /* Race me (release 548): signed in, a words test, and a run worth racing:
    a new personal best over an earlier one, or 5 percent over the average
@@ -8189,29 +8183,10 @@ function recentRunsOfTest(r, meta) {
   }
   return runs;
 }
-/* "Your best here: 72. Usual: 64." drawn as two soft chips, each
-   figure in bold; the words, colons and stops are all still there, the
-   stops and colons hidden from sight only (owner, December 12, 2026). */
-function usualHtml(text) {
-  return String(text).split(/(?<=\.)\s+/).map((part) => {
-    const m = /^(.*?)(:)\s*(.+?)(\.)$/.exec(part);
-    if (!m) return `<span class="results__chip">${htmlEscape(part)}</span>`;
-    return `<span class="results__chip"><span class="results__chip-k">${htmlEscape(m[1])}</span><span class="visually-hidden">:</span> <b class="results__chip-v">${htmlEscape(m[3])}</b><span class="visually-hidden">.</span></span>`;
-  }).join(" ");
-}
-function bestUsualLine(r, meta) {
-  const prev = Number(meta.prevBest);
-  if (!meta.bestKey || meta.newBest || !(prev > 0)) return "";
-  const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s, unitNow));
-  const best = `Your best here: ${spv(prev)}.`;
-  if (speeds.length < USUAL_MIN) return best;
-  return `${best} Usual: ${spv(middleOf(speeds))}.`;
-}
-/* What "usual" means everywhere on the card: the middle of the runs, so
-   one bad day does not move it. */
-function middleOf(list) {
-  const a = list.slice().sort((x, y) => x - y), m = a.length >> 1;
-  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+function usualVerdict(r, meta) {
+  if (!meta.bestKey || meta.noBest || meta.newBest) return null;
+  const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
+  return speeds.length < USUAL_MIN ? null : againstUsual(exactWpm(r), middleOf(speeds), unitNow);
 }
 
 /* Compared with you (December 8, 2026): this run against your own runs
@@ -8225,11 +8200,9 @@ function comparedRows(r, meta, detailRow) {
   const prev = Number(meta.prevBest);
   if (meta.bestKey && prev > 0 && !meta.noBest) {
     let line = "";
-    if (meta.newBest) line = bestGainText(r, meta);
-    else {
-      const gap = prev - exactWpm(r);
-      if (gap > 0) line = `${sp(gap)} under your best of ${spv(prev)}`;
-    }
+    const g = meta.newBest ? bestGain(r, meta) : null;
+    if (g) line = `${g.gap} ${g.rest}`;
+    else if (!meta.newBest && prev > exactWpm(r)) line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
     if (line) rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
   }
   const recent = recentRunsOfTest(r, meta);
@@ -8246,9 +8219,8 @@ function comparedRows(r, meta, detailRow) {
       return `<span class="results__range"><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(lo))}</span><span class="results__range-bar" role="img" aria-label="${htmlEscape(label)}"><span class="results__range-span" style="--from:${at(Math.min(...vals))};--to:${at(Math.max(...vals))}"></span><span class="results__range-avg" style="--at:${at(avg)}"></span><span class="results__range-now" style="--at:${at(now)}"></span></span><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(hi))}</span></span>`;
     };
     {
-      const now = exactWpm(r), avg = middleOf(speeds), d = now - avg;
-      const flat = sp(Math.abs(d)) === sp(0);
-      const text = flat ? `Speed: level with your usual ${spv(avg)}.` : `Speed: ${sp(Math.abs(d))} ${d > 0 ? "over" : "under"} your usual ${spv(avg)}.`;
+      const now = exactWpm(r), avg = middleOf(speeds), d = now - avg, gap = shownGap(now, avg, unitNow);
+      const text = !gap ? `Speed: level with your usual ${spv(avg)}.` : `Speed: ${unitValueText(gap, unitNow)} ${unitNow} ${d > 0 ? "over" : "under"} your usual ${spv(avg)}.`;
       parts.push(`<div class="results__compare" id="tt-compare-speed"><p class="results__note">${htmlEscape(text)}</p>${bar("Speed", speeds, now, sp)}</div>`);
     }
     if (accs.length >= USUAL_MIN) {

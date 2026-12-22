@@ -70,7 +70,7 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    row of Details. The time typed today shows in small text under the
    time, in every layout (release 346); consistency stays in Details,
    and XP is in its Earned section. */
-const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "details"];
+const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "actions", "consistency", "details"];
 const LAYOUTS = {
   standard: {
     parts: parts(STANDARD_ORDER, ["consistency"]),
@@ -83,7 +83,7 @@ const LAYOUTS = {
     chart: { ...DEFAULT_CHART },
   },
   everything: {
-    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "actions", "details"], []),
+    parts: parts(["speed", "pb", "accuracy", "time", "raw", "consistency", "actions", "details"], []),
     head: ["speed", "accuracy", "time", "errors"],
     chart: { ...DEFAULT_CHART },
   },
@@ -263,8 +263,8 @@ export function metricHtml(id, m) {
   return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${m.valueHtml || esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${sub}</div>`;
 }
 /* The top row (the board's card, phase 3): a short line of what the run
-   was (data.leadHtml) with the personal best in it when the best comes
-   first among the parts; the first measure very large; the other
+   was (data.leadHtml); the first measure very large; the verdict under
+   it when no part shown lower comes before it (data.pbHtml); the other
    measures in a row under it; and the quiet lines under them
    (data.metaHtml: the rank, the crowd and the like). */
 function headHtml(layout, data, pbInHead) {
@@ -275,20 +275,22 @@ function headHtml(layout, data, pbInHead) {
      the layout. */
   const rest = [...(data.beside || []).filter((id) => data.measures[id] && !list.includes(id)), ...after];
   const f = first ? data.measures[first] : null;
-  /* The personal best has a line of its own above the test's name (the
-     owner, November 29, 2026); with none, the name stands alone. */
+  /* The verdict has a line of its own right under the speed (the owner,
+     December 22, 2026), so the first thing read is the number; and why a
+     run set no best comes under the figures (data.whyHtml). */
   const lead = data.leadHtml || "";
   const best = pbInHead && data.pbHtml ? data.pbHtml : "";
   /* The time typed today shows under the time in every layout (release
      346). Mistakes fixed (release 256) stays in Details in Standard. */
   const measureOf = (id) => (id === "errors" && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
   return (data.who ? `<div class="results__who" data-who></div>` : "")
-    + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")
     /* --len, the figure's characters: a long one ("9,335.78" wph) is set
        smaller, so it never runs past a phone's edge (results-card.css). */
     + (f ? `<p class="results__title" data-measure="${first}" style="--len:${Math.max(4, String(f.value == null ? "" : f.value).length)}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
+    + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
+    + (data.whyHtml || "")
     + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "")
     /* Room for the one line that may come after the card is drawn (the
@@ -313,8 +315,8 @@ export function arrangeCard(card, layout, data) {
   if (!head || !box) return;
   const inHead = new Set(headMeasures(layout));
   const visible = (p) => p.on && !(NUMBER_PARTS.has(p.id) && inHead.has(p.id));
-  /* The personal best sits beside the first number when nothing shown
-     comes before it among the parts. */
+  /* The verdict sits under the first number when nothing shown below the
+     top row comes before it among the parts. */
   const pbAt = layout.parts.findIndex((p) => p.id === "pb");
   const pbInHead = partOn(layout, "pb") && layout.parts.slice(0, pbAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
   head.innerHTML = headHtml(layout, data, pbInHead);

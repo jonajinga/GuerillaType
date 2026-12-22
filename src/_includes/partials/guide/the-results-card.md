@@ -4,7 +4,7 @@ The results card opens when a test or a run ends. It shows your speed and accura
 
 ### What the card shows
 
-At the top, a line names the run, such as "15 seconds · English 1k". When the run set a personal best, the words **New personal best** show above it. Your speed is in large type. Under it are your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
+At the top, a line names the run, such as "15 seconds · English 1k". Your speed is in large type. One line under it says how the run went for you: **New personal best** and what it beat, or how far the run was under or over your usual speed, such as "3.20 wpm over your usual, 68.40 wpm". Within two percent it says "About your usual". Your usual is the middle of your last 10 runs of that test, and the line waits until you have typed 3. Then come your accuracy, your raw speed, and the time of the run, with the time you have typed today in small text beneath. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one.
 
 A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**.
 
@@ -53,4 +53,4 @@ While it is off, one line above the test says so, with **Turn saving on**, and a
 
 ### Why a run set no best
 
-When a test sets no personal best, the card says why in a line, and what to do to set one. [Personal bests](/guide/personal-bests/) lists the reasons.
+When a test sets no personal best, the card says why in a line under the numbers, and what to do to set one. [Personal bests](/guide/personal-bests/) lists the reasons.

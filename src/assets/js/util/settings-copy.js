@@ -1811,7 +1811,7 @@ const AFTER_A_RUN = {
         "pref-cardShow-pb": {
           label: "Personal best",
           spoken: " on the results card",
-          hint: "A line that says when the run set a new personal best.",
+          hint: "The line under the speed: a new personal best and what it beat, or how far the run was from your usual.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

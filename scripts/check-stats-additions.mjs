@@ -27,7 +27,7 @@
      H. Key hesitation: six bands of press time, counted per key and
         added on save; the median and "hesitates 1 in N" read from them,
         with a floor.
-     I. The card's line in a best's place: "2.40 wpm faster than your old best, 68.00 wpm" from the exact
+     I. The card's line under the speed: "2.40 wpm faster than your old best, 68.00 wpm" from the exact
         speeds, and the words of the guide match.
    Browser (BASE_URL; GT_ACCOUNTS=1 for the build with accounts):
      J. The results card: a first best, a run under it ("Your best here"),
@@ -313,13 +313,16 @@ console.log("\n## F, G, H. The recorder keeps them");
 /* ------------------------------------------------------------------ */
 console.log("\n## I. The card's line, and the guide");
 {
-  /* As practice-boot.js bestGainText works it out. */
-  /* Release 257: the run's exact speed less the old best, rounded once, as every speed. */
-  const gain = (exact, prev, unit) => speedValue(exact - prev, unit);
-  chk(gain(70.43, 68, "wpm") === "2.43" && speedValue(68, "wpm") === "68.00", "2.43 wpm faster than your old best, 68.00 wpm: the gain from the run's exact speed, the old best to two places");
-  chk(gain(70.43, 68, "cpm") === "12.15", "in cpm, from the run's exact speed against the best's tenth", gain(70.43, 68, "cpm"));
+  /* util/results-verdict.js: the gain is the difference of the two figures
+     the card shows, so the reader's own subtraction gives it (165.00 less
+     94.51 is 70.49, where the unrounded figures gave 70.48). */
+  const { gainOver } = await import(pathToFileURL(resolve(ROOT, "src/assets/js/util/results-verdict.js")).href);
+  const gain = (exact, prev, unit) => { const g = gainOver(exact, prev, unit, 2); return g && `${g.gap} ${g.rest}`; };
+  chk(gain(70.43, 68, "wpm") === "2.43 wpm faster than your old best, 68.00 wpm", "2.43 wpm faster than your old best, 68.00 wpm: the gain, then what it beat", gain(70.43, 68, "wpm"));
+  chk(gain(164.996, 94.514, "wpm") === "70.49 wpm faster than your old best, 94.51 wpm", "and the two figures shown give the gain shown", gain(164.996, 94.514, "wpm"));
+  chk(gain(70.43, 68, "cpm") === "12.15 cpm faster than your old best, 340.00 cpm", "in cpm, from the figures in cpm", gain(70.43, 68, "cpm"));
   const src = readFileSync(resolve(ROOT, "src/assets/js/pages/practice-boot.js"), "utf8");
-  chk(/const up = exactWpm\(r\) - prev;/.test(src) && /`\$\{sp\(up\)\} faster than your old best, \$\{sp\(prev\)\}`/.test(src) && !/id="tt-best-gain">, /.test(src) && /Your best here: \$\{spv\(prev\)\}\./.test(src) && /\$\{best\} Usual: \$\{spv\(usual\)\}\./.test(src), "the card writes it so, and the best and usual line");
+  chk(/gainOver\(exactWpm\(r\), Number\(meta\.prevBest\), unitNow\)/.test(src) && !/id="tt-best-gain">, /.test(src) && /againstUsual\(exactWpm\(r\), middleOf\(speeds\), unitNow\)/.test(src), "the card writes it so, and the line against your usual");
   /* The Stats topic is one article for each report (parts of the guide, src/guide.md), so the words are looked for in the parts of that topic. */
   const statsMap = (await import(pathToFileURL(resolve(ROOT, "scripts/lib/guide/map/stats.mjs")).href)).default;
   const guide = statsMap.groups.flatMap((g) => g.articles).map((a) => pageSource(`src/_includes/partials/guide/${a.part || a.slug}.md`)).join("\n");
@@ -358,7 +361,8 @@ if (!B) {
     return p.evaluate(() => ({
       pr: (document.querySelector("#tt-results .results__pr") || {}).textContent || "",
       gain: (document.getElementById("tt-best-gain") || {}).textContent || "",
-      usual: (document.getElementById("tt-best-usual") || {}).textContent || "",
+      usual: (document.getElementById("tt-verdict") || {}).textContent || "",
+      under: (document.getElementById("tt-compare-best") || {}).textContent || "",
       fixed: (document.getElementById("tt-mistakes-fixed") || {}).textContent || "",
       speed: (document.querySelector("#tt-results .results__title-num") || {}).textContent || "",
     }));
@@ -370,16 +374,16 @@ if (!B) {
   chk(one.fixed === "1 fixed", "Details: under Mistakes, how many were fixed", JSON.stringify(one));
   const two = await typeRun(160);
   const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => (b.nc != null && b.ms > 0 ? b.nc / 5 / (b.ms / 60000) : b.wpm)); });
-  chk(!two.pr && two.usual === `Your best here: ${(Math.round(Math.round(Math.max(...best1) * 100 * 1e6) / 1e6) / 100).toFixed(2)}.`, "a slower run says the best here, in the best's place, one line", JSON.stringify(two));
+  chk(!two.pr && !two.usual && two.under.endsWith(`under your best of ${(Math.round(Math.round(Math.max(...best1) * 100 * 1e6) / 1e6) / 100).toFixed(2)}`), "a slower second run has nothing usual to be told against yet, and Compared with you says how far under the best it was", JSON.stringify(two));
   const three = await typeRun(60);
   const recs = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions.slice(0, 3).map((s) => ({ wpm: s.wpm, exact: s.nc / 5 / (s.ms / 60000) })));
-  /* Release 257: the run's exact speed less the old best's, rounded once to two places. */
+  /* The two speeds as the card shows them, to two places, and the gain between those. */
   const two2 = (x) => (Math.round(Math.round(x * 100 * 1e6) / 1e6) / 100).toFixed(2);
   /* Both exact, as the best keeps the run's characters (release 257). */
-  const want = `${two2(recs[0].exact - recs[2].exact)} wpm faster than your old best, ${two2(recs[2].exact)} wpm`;
+  const want = `${two2(Number(two2(recs[0].exact)) - Number(two2(recs[2].exact)))} wpm faster than your old best, ${two2(recs[2].exact)} wpm`;
   chk(three.pr === "New personal best" && three.gain === want, "a new best says what it beat, with no comma standing alone: the gain and the old best", `${JSON.stringify(three)} want ${want}`);
   const four = await typeRun(130);
-  chk(/^Your best here: \d+\.\d\d\. Usual: \d+\.\d\d\.$/.test(four.usual), "with three runs of the setup before it, Usual too", JSON.stringify(four));
+  chk(/^(\d+\.\d\d wpm (under|over) your usual, \d+\.\d\d wpm|About your usual)$/.test(four.usual), "with three runs of the setup before it, the line says how far it was from your usual", JSON.stringify(four));
 
   console.log("\n## K. Stats");
   /* The new measures, written into the profile as the recorder and the

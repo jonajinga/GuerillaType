@@ -12,8 +12,8 @@ Press **Results card** in Settings, After a run. You can also press **Edit this 
 
 | Layout | Top row | Parts shown |
 | --- | --- | --- |
-| Minimal | Speed, accuracy | Personal best, speed, accuracy, actions, and what the run earned |
-| Standard | Speed, accuracy, raw speed, time | Personal best, speed, accuracy, raw speed, time, actions, details |
+| Minimal | Speed, accuracy | Speed, personal best, accuracy, actions, and what the run earned |
+| Standard | Speed, accuracy, raw speed, time | Speed, personal best, accuracy, raw speed, time, actions, details |
 | Everything | Speed, accuracy, time, mistakes | Every part |
 | Custom | Your own | Your own |
 
@@ -34,7 +34,7 @@ Each part has a switch that shows or hides it, and arrows, or a handle you drag,
 | [Raw speed](/settings/after-a-run/#pref-cardShow-raw) | Your speed counting every key, right or wrong. | Shown |
 | [Consistency](/settings/after-a-run/#pref-cardShow-consistency) | How steady your speed was from word to word. | Hidden |
 | [Time](/settings/after-a-run/#pref-cardShow-time) | How long you typed. | Shown |
-| [Personal best](/settings/after-a-run/#pref-cardShow-pb) | A line that says when the run set a new personal best. | Shown |
+| [Personal best](/settings/after-a-run/#pref-cardShow-pb) | The line under the speed: a new personal best and what it beat, or how far the run was from your usual. | Shown |
 | [Details](/settings/after-a-run/#pref-cardShow-details) | The characters, each word, the keys that slowed you down, tags, the replay and every other action. | Shown |
 | [Actions](/settings/after-a-run/#pref-cardShow-actions) | Next test, Repeat and the rest. Hidden, <kbd>Enter</kbd> still starts the next test. | Shown |
 

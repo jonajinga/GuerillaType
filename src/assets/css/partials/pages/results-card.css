@@ -78,8 +78,9 @@
 }
 .results__head > .results__pr{grid-column:2;justify-self:start;align-self:center;margin-top:.4rem}
 .results__pr--lifetime{background:var(--fg-0);color:var(--bg-0)}
-/* What a new best beat, after it, and a test's best and usual in its
-   place (release 256): quiet words, not a badge. */
+/* What a new best beat, after it, and in its place on any other run how
+   far it was from your usual (util/results-verdict.js): quiet words, not
+   a badge, and in the ink whichever way it went. */
 .results__gain,.results__usual{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .results__gain{color:var(--fg-0);text-wrap:balance}
 .results__pr[hidden]{display:none}
@@ -478,7 +479,10 @@
 .results--run .results__lead .results__pr{padding:0;background:transparent;color:var(--fg-0);border-radius:0;font-size:var(--fs-200)}
 /* The label has a line of its own, with what it beat under it, at every
    width; both wrap rather than run past the card. */
-.results--run .results__lead--best{flex-direction:column;flex-wrap:nowrap;gap:.15rem;margin-bottom:var(--space-1)}
+.results--run .results__lead--best{flex-direction:column;flex-wrap:nowrap;gap:.15rem;margin:var(--space-2) 0 0;color:var(--fg-1)}
+.results__verdict-mark{display:inline-block;vertical-align:-.12em;margin-right:.3em}
+.results__verdict-mark svg{display:block;width:1em;height:1em}
+.results--run .results__head > .results__sub{margin:var(--space-3) auto 0;text-wrap:balance}
 .results--run .results__lead--best > *{max-width:100%;overflow-wrap:anywhere}
 .results--run .results__lead--best .results__pr{white-space:normal}
 /* A flex line, so the space between the number and its unit is not a
@@ -659,7 +663,9 @@
 @media (max-width:639.98px) and (max-height:700px){
   .results--run{padding-top:var(--space-2)}
   .results--run .results__intro > :last-child:not(.sr-only){margin-bottom:var(--space-2)}
-  .results--run .results__intro .results__sub{font-size:var(--fs-150);line-height:1.4}
+  .results--run :is(.results__intro, .results__head) .results__sub{font-size:var(--fs-150);line-height:1.4}
+  .results--run .results__head > .results__sub{margin-top:var(--space-1)}
+  .results--run .results__lead--best{margin-top:var(--space-1)}
   .results--run .results__head{margin-bottom:var(--space-1)}
   .results--run .results__lead{margin-bottom:var(--space-1)}
   .results--run .results__title{font-size:clamp(min(3.25rem, 132vw / var(--len, 6)), min(22vw, 8svh, 132vw / var(--len, 6)), 5.5rem)}
@@ -790,10 +796,10 @@
 @media (max-width:640px){.coaching__go{white-space:normal}.coaching__item{grid-template-columns:minmax(min-content,1fr) auto}.coaching__name{grid-column:1}.coaching__fig{grid-column:1;grid-row:2}.coaching__go{grid-column:2;grid-row:1 / span 2}}
 
 /* The quiet lines under the numbers, a little finer (owner, December 12,
-   2026: "fancier/prettier yet still subtle"): your best and usual as two
-   soft chips with their figures in bold, and the board's share in bold
+   2026: "fancier/prettier yet still subtle"): a quote's or a game's best
+   as a soft chip with its figure in bold, and the board's share in bold
    beside a rising line. */
-.results__usual{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:.4rem}
+.results__usual{color:var(--fg-1);text-wrap:balance}
 .results__chip{display:inline-flex;align-items:baseline;gap:.35em;padding:.2em .7em;border-radius:999px;background:color-mix(in oklab, var(--fg-0) 6%, transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--fg-0) 8%, transparent)}
 .results__chip-k{color:var(--fg-2)}
 .results__chip-v{white-space:nowrap;font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
