@@ -9279,8 +9279,11 @@ async function chooseModeRow(id, href, viaKeyboard) {
   if (isSeqMode(id)) return chooseSeq({ mode: id }, { viaKeyboard });
   if (isQuizMode(id)) return chooseQuiz({ mode: id }, { viaKeyboard });
   if (PLAIN_MODES.has(id)) return applyChoice({ mode: id }, { viaKeyboard });
+  /* Before the sheet has closed: closing waits for the history to settle,
+     a moment in which the old test was on the screen and took a key. */
+  if (href) holdForLeaving();
   await closeModeSheet();
-  if (href) { holdForLeaving(); location.assign(href); }
+  if (href) location.assign(href);
 }
 document.getElementById("tt-mode-page-list")?.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-mode-row]");
