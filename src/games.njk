@@ -50,13 +50,11 @@ pageSlug: games
       {{ modes(g) }}
     </section>
     {%- endfor %}
-    {#- Played with other people, so only where there are accounts. -#}
-    {%- if site.accounts.enabled %}
-    <section class="game-tile" aria-labelledby="game-title-raid">
-      <h2 class="game-tile__title"><a href="/games/together/" id="game-title-raid" data-tip="Five bosses, two to four people.">Boss raid</a></h2>
-    </section>
-    <section class="game-tile" aria-labelledby="game-title-tug">
-      <h2 class="game-tile__title"><a href="/games/together/?game=tug" id="game-title-tug" data-tip="Two camps on one rope.">Tug of War</a></h2>
+    {#- Boss raid and Tug of War, on one page of their own. Listed once
+        friends can play there. -#}
+    {%- if site.accounts.enabled and site.playRooms %}
+    <section class="game-tile" aria-labelledby="game-title-together">
+      <h2 class="game-tile__title"><a href="/games/together/" id="game-title-together" data-tip="Boss raid and Tug of War, with friends.">Play together</a></h2>
     </section>
     {%- endif %}
   </div>

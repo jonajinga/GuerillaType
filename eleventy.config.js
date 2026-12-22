@@ -384,7 +384,7 @@ const PAGE_BUNDLES = {
   keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css"],
-  together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/together.css"],
+  together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);

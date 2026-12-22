@@ -31,15 +31,19 @@ import { reducedMotion } from "../util/motion.js";
 import { setRunning } from "../util/run-state.js";
 import { saySomething } from "../together/say.js";
 import { menuButton } from "../util/menu-button.js";
+import { markNode, marksFor } from "../util/racer-mark.js";
 import { icon } from "../util/icons.js";
 import { ruleText, speedUnit } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("tg");
-/* A seat's mark: a shape for each, so that color is never alone. */
-const MARKS = ['<circle cx="12" cy="12" r="8"/>', '<rect x="4.5" y="4.500" width="15" height="15"/>', '<path d="M12 3l9.500 17h-19z"/>', '<path d="M12 2.500l9.500 9.500-9.500 9.500L2.500 12z"/>'];
-const mark = (n) => `<svg class="tg-mark tg-mark--${n}" viewBox="0 0 24 24" aria-hidden="true">${MARKS[n % 4]}</svg>`;
+/* A seat's mark is the races' (util/racer-mark.js): yours the filled
+   circle, and each other seat its own while it is there. */
+let marks = new Map();
+const mark = (n) => { marks = marksFor(Array.from({ length: ROOMS[game.id].seats(size) }, (_, i) => i), myN(), marks); return markNode(marks.get(n), "tg-mark").outerHTML; };
 const GAMES = [raid, tug];
+/* Whether friends can play here yet; the build knows (site.playRooms). */
+const ROOMS_OPEN = root.hasAttribute("data-rooms");
 let game = GAMES.find((g) => g.id === new URLSearchParams(location.search).get("game")) || raid;
 /* ---- the room of other people, when there is one ---- */
 /* `joining` is the code of a link just opened; `asked` is true once the page
@@ -114,8 +118,8 @@ function paintRoom() {
   $("tg-pace-in").disabled = play;
   $("tg-invite").hidden = !room || i.seats.length >= ROOMS[game.id].seats(size);
   $("tg-ask-friend").parentElement.hidden = !signed;
-  $("tg-make").hidden = room || asked || busy || !signed;
-  $("tg-signin").hidden = signed || room || busy;
+  $("tg-make").hidden = !ROOMS_OPEN || room || asked || busy || !signed;
+  $("tg-signin").hidden = !ROOMS_OPEN || signed || room || busy;
   $("tg-out").hidden = !room;
   $("tg-say").hidden = $("tg-end-say").hidden = !room || i.seats.length < 2;
   const label = asked ? "Join as a guest" : !room ? "Start" : play ? "Join the round" : making() ? "Start" : mine.ready ? "Ready" : "I am ready";
@@ -267,7 +271,7 @@ $("tg-friends").addEventListener("click", async (e) => {
   try { await (await api_()).askFriendToPlay(net.code, b.dataset.ask); note(`${b.dataset.ask} has been asked.`); } catch (x) { note(errorText(x)); }
 });
 (async () => {
-  const code = new URLSearchParams(location.search).get("room");
+  const code = ROOMS_OPEN ? new URLSearchParams(location.search).get("room") : null;
   if (code) { joining = code; paintStart(); }
   try { account = await import("../account.js"); const s = await account.bootAccount(); signed = !!(account.getAccount() || (s && s.state === "signed-in")); } catch { signed = false; }
   if (code) await comeIn(code); else paintRoom();

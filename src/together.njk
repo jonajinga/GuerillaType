@@ -18,7 +18,7 @@
     and pages/together-page.js holds the lobby, the arena and the end.
     The arena's ids are the game shell's (partials/game-shell.njk), so
     the games' own styles and boss.js serve here unchanged. -#}
-<div class="gx tg" id="tg" data-state="start">
+<div class="gx tg" id="tg" data-state="start"{% if site.playRooms %} data-rooms{% endif %}>
   <p class="visually-hidden" id="tg-live" aria-live="polite" aria-atomic="true"></p>
   <section class="gx-start" id="tg-start" aria-labelledby="tg-title">
     <header class="page-title ap-title gx-start__head">
@@ -56,7 +56,7 @@
           <div class="more-menu pop-menu" id="tg-friends" role="group" aria-label="Friends" hidden></div>
         </div>
       </div>
-      <p class="tg-note" id="tg-note" role="status"></p>
+      <p class="tg-note" id="tg-note" role="status">{% if not site.playRooms %}Playing with friends is not open yet. The game plays the other seats.{% endif %}</p>
       <div class="tg-actions">
         <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go" hidden>{% inlineSvg "play" %}<span id="tg-go-text">Start</span></button>
         <button type="button" class="btn btn--big" id="tg-make" hidden>{% inlineSvg "users" %}Invite friends</button>
