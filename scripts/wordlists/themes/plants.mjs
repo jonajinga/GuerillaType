@@ -96,19 +96,19 @@ export default [
     /* Every kind and variety of fruit, without what is made of one and
        without the registered regional products. */
     select: "?i wdt:P279+ wd:Q3314483; wikibase:sitelinks ?s . ?i rdfs:label ?en . FILTER(LANG(?en) = \"en\") FILTER(?s >= 1 && !REGEX(?en, \"PDO|PGI|IGP| PAT$|^(dried|canned|frozen|roasted|preserved|grated|pickled|marinated|stuffed|sliced) | (chips?|jam|juice|paste|spur type)$\", \"i\")) OPTIONAL { ?i wdt:P225 ?taxon }",
-    max: 10000, common: true, terms: true,
+    max: 10000, common: true, terms: true, varieties: true,
     facts: { has: { en: "apple" }, not: "carrot" },
   },
   {
     slug: "vegetables", family: "nature", name: "Vegetables", short: "Vegetables", about: "vegetables and their varieties",
     select: "?i wdt:P279+ wd:Q11004; wikibase:sitelinks ?s . ?i rdfs:label ?en . FILTER(LANG(?en) = \"en\") FILTER(?s >= 1 && !REGEX(?en, \"PDO|PGI|IGP| PAT$|pickle|kimchi|zuke|torshi|salad|sprouting|^(dried|canned|frozen|roasted|preserved|pre-cut) \", \"i\")) MINUS { ?i wdt:P279* wd:Q10903920 } OPTIONAL { ?i wdt:P225 ?taxon }",
-    max: 5000, common: true, terms: true,
+    max: 5000, common: true, terms: true, varieties: true,
     facts: { has: { en: "carrot" }, not: "banana" },
   },
   {
     slug: "herbs-spices", family: "nature", name: "Herbs and spices", short: "Herbs, spices", about: "herbs, spices, and seasonings",
     select: "VALUES ?c { wd:Q42527 wd:Q207123 } ?i wdt:P279+ ?c; wikibase:sitelinks ?s . ?i rdfs:label ?en . FILTER(LANG(?en) = \"en\") FILTER(?s >= 1 && !REGEX(?en, \"PDO|PGI|IGP| PAT$|^(dried|canned|frozen|deep-frozen|powdered|sliced|minced) |tomato|cannabis\", \"i\")) OPTIONAL { ?i wdt:P225 ?taxon }",
-    max: 5000, common: true, terms: true,
+    max: 5000, common: true, terms: true, varieties: true,
     facts: { has: { en: "cinnamon" }, not: "carrot" },
   },
   {
@@ -121,6 +121,8 @@ export default [
       "?c wdt:P279 ?k . VALUES ?k { wd:Q20011319 wd:Q24060707 } ?i wdt:P279 ?c . ?i wikibase:sitelinks ?s . FILTER(?s >= 4)",
     ],
     max: 1000, terms: true,
+    /* No name is among them, so every first word is small. */
+    lower: /(?!)/,
     facts: { has: { en: "petal" }, not: "carrot" },
   },
   {

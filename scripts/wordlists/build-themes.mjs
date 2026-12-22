@@ -40,6 +40,7 @@ import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, DEEP, TOP, LANGS, LANG_NAMES, MI
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
+import PLANT_THEMES from "./themes/plants.mjs";
 import { livingCase, livingFirst } from "./living-case.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -112,11 +113,14 @@ function kindOfAnimal(word) {
 function notEnglish(s, item) {
   const [first, ...rest] = s.toLowerCase().split(" ");
   if (!rest.length) return null;
+  if (/^(?:anil|bejuco|limoncillo|uvero|paralejo|zarzabacoa|flor|helecho|cascabelillo|manazanilla|tibey|amor|wahini) |(?<!monito) del? (?:monte|san juan|santiago|pasto|cresta|ramón|hoz)$|^(?:palo de|yerba de|achicoria|capim|retama prieta|maçã|castanha|amêndoa|citrinos|ananás|maracujá)/i.test(s)) return "another language";
   if (/^(?:rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
   const genus = (item.taxon || "").split(" ")[0].toLowerCase();
   if (first === genus && !ENGLISH.has(first) && rest.every((w) => !ENGLISH.has(w) && !kindOfAnimal(w))) return "the Latin name";
   return null;
 }
+
+const PLANTS = new Set(PLANT_THEMES.map((t) => t.slug));
 
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
@@ -201,7 +205,20 @@ const SMALL_TERMS = new Set(`
   spondyloenchondrodysplasia sternopericardiac strabismus subserosa syngnathia taenia taktil taurodontism
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
+/* The sources begin some ordinary names of food plants with a capital. A
+   fruit's or a vegetable's variety keeps the one it is written with
+   ("Discovery", "Beauty of Kent"); these are no variety. */
+const ORDINARY = new Set(("banana|navel orange|chocolate navel orange|exotic fruit|genetically modified tomato|heirloom tomato|pear tomato|black grape|white raisins|traditional dried fruit|sun-dried banana|"
+  + "napa cabbage|spaghetti squash|ornamental kales and cabbages|potatoes of chiloé|quelite|red leaf lettuce|baby napa cabbage|yellow summer squash|russet potato|open field cucumber|radicchio of verona|radicchio di chioggia|"
+  + "melon de guadeloupe|winter greens|arrow-shaft cabbage|melon du quercy|kintoki carrot|napa|orange bell peppers|herbes de provence|banana pepper|chicory from goriška|cherry pepper|paprika of szeged|paprika of kalocsa|lettuce leaf basil|sacred herbs|taco seasoning").split("|"));
 const AS_WRITTEN = {
+  "Casparian strip": "Casparian strip",
+  "casparian strip": "Casparian strip",
+  "Lady of the lake": "Lady of the Lake",
+  "Flower of the town": "Flower of the Town",
+  "Beauty of bath": "Beauty of Bath",
+  "Court of wick": "Court of Wick",
+  "Beauty of stoke": "Beauty of Stoke",
   "Emergency Bandage": "emergency bandage",
   "Surgical Stapler": "surgical stapler",
   "Middle Ear Implant": "middle ear implant",
@@ -256,7 +273,7 @@ function namesInTerms() {
   termNames = new Set();
   for (const t of THEMES.filter((x) => x.terms)) {
     const snap = loadSnapshot(t.slug);
-    for (const { word } of entries({ ...t, max: Infinity }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
+    for (const { word } of entries({ ...t, max: Infinity, varieties: false, lower: t.slug === "plant-parts" ? undefined : t.lower }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
     for (const i of snap.items) for (const l of ["es", "fr", "it", "pt"]) for (const m of (i.labels[l] || "").matchAll(/ (?:de|di|du|da|do|von|van) (\p{Lu}\p{Ll}+)/gu)) termNames.add(m[1].toLowerCase());
   }
   /* Common words that some label writes large after "of". */
@@ -288,12 +305,14 @@ export function evenCase(out, theme, lang) {
       if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
       for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();
       if (parts.length > 2 && /^[a-z]$/.test(parts.at(-1)) && parts.at(-2) === " ") parts[parts.length - 1] = parts.at(-1).toUpperCase();
-      return { ...e, word: settled(parts.join("")) };
+      let done = parts.join("");
+      if (theme.varieties && /^\p{Lu}/u.test(e.word) && !ORDINARY.has(done.toLowerCase())) done = done[0].toUpperCase() + done.slice(1);
+      return { ...e, word: settled(done) };
     });
   }
   if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang) }));
   /* English common names of living things: living-case.mjs. */
-  if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american) }));
+  if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american, PLANTS.has(theme.slug)) }));
   if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang) }));
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);

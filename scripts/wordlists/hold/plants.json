@@ -903,6 +903,180 @@
    "label": "Pyrus communis",
    "lang": "es",
    "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q73988",
+   "label": "chenpi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1045417",
+   "label": "umeboshi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1102023",
+   "label": "Clivia",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q1591373",
+   "label": "Prunus domestica 'Hauszwetsche'",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
+  },
+  {
+   "id": "Q2906012",
+   "label": "tklapi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q3006821",
+   "label": "fruit leather",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q3099408",
+   "label": "gaufre aux fruits",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q3428802",
+   "label": "Rewena",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q5617695",
+   "label": "Gulkand",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q6393931",
+   "label": "kerisik",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q6538385",
+   "label": "Japanese style peanuts",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q7147974",
+   "label": "Patrinia",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q7832331",
+   "label": "Traditional dried fruit",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11258882",
+   "label": "anpoki",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11294997",
+   "label": "karikari ume",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q12203259",
+   "label": "dates in Tunisia",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q12708886",
+   "label": "acar buah",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q12798512",
+   "label": "peeled tomato",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q18435013",
+   "label": "suska sechlońska",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q21030623",
+   "label": "Welsh Apples",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q25326918",
+   "label": "Sun-dried banana",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q30922568",
+   "label": "papaya-zuke",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q65600666",
+   "label": "Jeju citrus",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q68497532",
+   "label": "mango ice cream",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q85803497",
+   "label": "stewed tomato",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q134734609",
+   "label": "lemonade",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q135442033",
+   "label": "poached pear",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q140361674",
+   "label": "apple from Savoie",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q140361697",
+   "label": "pear from Savoie",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
   }
  ],
  "herbs-spices": [
@@ -993,6 +1167,126 @@
    "label": "Pimenta dioica",
    "lang": "es",
    "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q171497",
+   "label": "common sunflower",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q349645",
+   "label": "baker's ammonia",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q595751",
+   "label": "Vegeta",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q1026822",
+   "label": "chili oil",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1028485",
+   "label": "lignum vitae",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q1494260",
+   "label": "gari",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q2368164",
+   "label": "soup vegetables",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q3193141",
+   "label": "Kari Gosse",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q3438378",
+   "label": "Piffi allkrydda",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q6546726",
+   "label": "lignum nephriticum",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q11381472",
+   "label": "Hakata Salt",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q11585397",
+   "label": "Ishigakijima Chili Oil",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q12628971",
+   "label": "Chilmol",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q16526855",
+   "label": "Anglesey sea salt",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q22127654",
+   "label": "tataki gobō",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q24902600",
+   "label": "Aji-Shio",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q25566271",
+   "label": "ginger pickle",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q54870036",
+   "label": "Oriel Sea Salt",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q136238700",
+   "label": "bitterwood",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
+  },
+  {
+   "id": "Q136238930",
+   "label": "sappanwood",
+   "why": "not a herb, a spice or a fruit",
+   "lang": "en"
   }
  ],
  "vegetables": [
@@ -1105,6 +1399,294 @@
    "label": "Abelmoschus esculentus",
    "lang": "es",
    "why": "a Latin name in place of a common one"
+  },
+  {
+   "id": "Q430583",
+   "label": "kkakdugi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q701797",
+   "label": "takuan",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q817282",
+   "label": "beni shōga",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q821353",
+   "label": "Kumato",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q842922",
+   "label": "Bostongurka",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q904155",
+   "label": "Dongchimi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1037878",
+   "label": "jangajji",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1045417",
+   "label": "umeboshi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1211297",
+   "label": "Salzgurke",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1427580",
+   "label": "Flavr Savr",
+   "why": "a brand",
+   "lang": "en"
+  },
+  {
+   "id": "Q1478245",
+   "label": "achar",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1494260",
+   "label": "gari",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q1777117",
+   "label": "Knieperkohl",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q2216156",
+   "label": "salt potatoes",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q2368164",
+   "label": "soup vegetables",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q3269753",
+   "label": "suan cai",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q4197759",
+   "label": "botok",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q4673093",
+   "label": "Brassica oleracea Acephala Group",
+   "why": "a Latin name standing in for a common one",
+   "lang": "en"
+  },
+  {
+   "id": "Q4812951",
+   "label": "atchara",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q5190222",
+   "label": "crushed red pepper",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q5617695",
+   "label": "Gulkand",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q7398299",
+   "label": "Saengchae",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q7480691",
+   "label": "tsukemono",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11269621",
+   "label": "suguki",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11274449",
+   "label": "naniwayasai",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q11294997",
+   "label": "karikari ume",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11374565",
+   "label": "Kyō-tsukemono",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11375740",
+   "label": "Kyōyasai",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q11378917",
+   "label": "Ise takuan",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q11386071",
+   "label": "Shinshū Traditional Vegetable",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q11399749",
+   "label": "Kaga yasai",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q11433594",
+   "label": "Yamato yasai",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q11551127",
+   "label": "Edo Tokyo yasai",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q11644404",
+   "label": "Sukombu",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q12583445",
+   "label": "geotjeori",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q12708886",
+   "label": "acar buah",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q12798512",
+   "label": "peeled tomato",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q15890682",
+   "label": "minced ginger",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q15897865",
+   "label": "Tangsuan",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q28450186",
+   "label": "siraegi",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q55737036",
+   "label": "Mukeunji",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q60996687",
+   "label": "Shiokombu",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q65291052",
+   "label": "Kamakura yasai",
+   "why": "a region's produce as a whole, not one plant",
+   "lang": "en"
+  },
+  {
+   "id": "Q85803497",
+   "label": "stewed tomato",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q93778799",
+   "label": "Cornichons",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q102819468",
+   "label": "jjanji",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q109255085",
+   "label": "encurtido",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
+  },
+  {
+   "id": "Q126595299",
+   "label": "Savanyúság",
+   "why": "a prepared dish or preserve",
+   "lang": "en"
   }
  ],
  "mosses": [
