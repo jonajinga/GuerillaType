@@ -163,6 +163,8 @@ export const PAGES = [
   { slug: "last-lines", url: "/last-lines/", builds: BOTH },
   { slug: "wordlists", url: "/wordlists/", builds: BOTH },
   { slug: "wordlist", url: "/wordlists/en-1k/", builds: BOTH },
+  /* A theme's page (release 614): a list's page with its languages. */
+  { slug: "wordlist-theme", url: "/wordlists/birds-of-prey/", builds: BOTH },
   { slug: "wikipedia", url: "/wikipedia/", builds: BOTH },
   /* You */
   { slug: "stats", url: "/stats/", builds: BOTH },

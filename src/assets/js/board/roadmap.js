@@ -7,6 +7,9 @@
    same way, so the build's copy and the latest read alike. */
 
 export const LIVE_DAYS = 60;
+/* Live lately shows the newest of them; the board has them all (release
+   613: a busy two months were hundreds of rows). */
+export const LIVE_SHOWN = 12;
 
 export const GROUPS = Object.freeze([
   Object.freeze({ id: "planned", name: "Planned", empty: "Nothing is planned yet." }),
@@ -34,8 +37,8 @@ export function dayText(ms) {
 }
 
 /* { planned: [...], building: [...], live: [...] }. Planned and Building
-   put the posts with votes first, most first, then the newest; Live lately is newest live first, each
-   with `liveAt`, the day it went live. */
+   put the posts with votes first, most first, then the newest; Live lately is newest live first, at
+   most LIVE_SHOWN, each with `liveAt`, the day it went live. */
 export function roadmapGroups(posts, now = Date.now()) {
   const list = Array.isArray(posts) ? posts : [];
   const byVotes = (a, b) => (b.votes || 0) - (a.votes || 0) || time(b.at) - time(a.at) || b.n - a.n;
@@ -46,9 +49,14 @@ export function roadmapGroups(posts, now = Date.now()) {
     live: list.filter((p) => p.status === "live")
       .map((p) => ({ ...p, liveAt: liveSince(p) }))
       .filter((p) => p.liveAt >= since && p.liveAt <= now + 86400000)
-      .sort((a, b) => b.liveAt - a.liveAt || b.n - a.n),
+      .sort((a, b) => b.liveAt - a.liveAt || b.n - a.n)
+      .slice(0, LIVE_SHOWN),
   };
 }
+
+/* Has the board more Live posts than Live lately shows? */
+export const roadmapMore = (posts, now = Date.now()) =>
+  (Array.isArray(posts) ? posts : []).filter((p) => p.status === "live").length > roadmapGroups(posts, now).live.length;
 
 /* A row's line under its title: its labels, and for a Live post the day
    it went live. */

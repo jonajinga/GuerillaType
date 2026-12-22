@@ -28,8 +28,9 @@
         account service keeps. The privacy page says what a post holds:
         never the sender.
      E. 47's entry on What's new.
-     F. The seed of past releases (scripts/board-past-releases.mjs) is
-        current: every entry has its Live posts, one feature each.
+     F. The posts the board was brought up to date with (release 613,
+        scripts/board-now.mjs): each keeps its rules, its SQL is current
+        and is the same applied twice, and the board has room for more.
 
    In a browser (BASE_URL), in whichever mode the site was BUILT (read
    from the gt-api tag, as check-messages does):
@@ -43,6 +44,10 @@
         offers the labels the posts use, Filters by board, label and
         status, the sort by status and the search return the right
         posts; nothing a stand-in adds about a sender is shown.
+     V. A board of 320 posts at 390 and 1440 px (release 613): the
+        controls work before the service answers, 50 rows show at a time,
+        what was typed stays when the latest comes, and ?status=live, the
+        roadmap's way in, opens the Live posts.
      P. A post's page (/board/404.html?n=<n>, as Pages serves a post newer
         than the build): title, status, board and labels, the response
         at the top, the summary, a Live post's What's new link, the
@@ -213,16 +218,14 @@ console.log("\n## E. What's new");
 }
 
 /* ================================================================ F */
-/* The releases already live, as Live posts (TODO.md, "Past releases on
-   the board"): the posts live in the account service, so the owner
-   applies workers/api/seeds/board-past-releases.sql (and the accounts
-   one at the launch) by hand; the seed must be written from today's
-   entries, one feature to a post, each linked to its entry. */
-console.log("\n## F. The seed of past releases");
+/* The posts live in the account service, so they come as a file for its
+   database, written from posts reviewed by hand (workers/api/seeds/
+   board-now.json). */
+console.log("\n## F. The board brought up to date");
 {
-  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "board-past-releases.mjs"), "--check"], { encoding: "utf8" });
+  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "board-now.mjs"), "--check"], { encoding: "utf8" });
   const line = (r.stdout || r.stderr || "").trim();
-  chk(r.status === 0, "the seed of past releases is written from today's entries, one feature to a post", line.replace(/^\s*(PASS|FAIL)\s+/, ""));
+  chk(r.status === 0, `the posts keep their rules, and their SQL is current: ${line.replace(/^\s*(PASS|FAIL)\s+the board's posts: /, "")}`);
 }
 
 if (!BASE) {
@@ -327,6 +330,39 @@ if (!API) {
     await p.fill("#board-search", "double letters");
     await p.waitForTimeout(400);
     chk((await listRows(p)).map((r) => r.n).join() === "1", "the search finds a post by the words of its summary");
+    await ctx.close();
+  }
+
+  console.log("\n## V. Accounts off: a board of 320 posts");
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    watch(p, `V${width}`);
+    const MANY = Array.from({ length: 320 }, (_, i) => ({ n: 320 - i, board: i % 4 ? "ideas" : "type", title: `Stand-in post ${320 - i}`, summary: i === 300 ? "The only one that speaks of marzipan." : "A summary of a sentence or two, as long as most of them are.",
+      status: i % 40 ? "live" : "planned", labels: ["library"], response: null, responseAt: null, changelog: i % 40 ? "release-47" : null, at: now, updated: now, updates: [{ at: now, status: i % 40 ? "live" : "planned", body: null }] }));
+    let answer;
+    const held = new Promise((ok) => { answer = ok; });
+    let sent = MANY;
+    await standIn(p, async (u) => { if (u.pathname !== "/board") return null; await held; return { body: { posts: sent } }; });
+    await p.goto(BASE + "/board/", { waitUntil: "domcontentloaded" });
+    await p.waitForSelector("[data-lc='board'][data-lc-ready]", { timeout: 8000 }).catch(() => {});
+    chk(await p.evaluate(() => document.querySelector("[data-lc='board']").hasAttribute("data-lc-ready") && !document.querySelector("[data-board]").dataset.boardLoaded), `${width} px: the search and Filters work before the service answers`);
+    await p.fill("#board-search", "stand-in");
+    answer();
+    await loaded(p);
+    const count = () => p.textContent("[data-lc-count]");
+    let rows = await listRows(p);
+    chk(rows.length === 50 && rows[0].n === "320" && await p.inputValue("#board-search") === "stand-in" && /^320 of 320 posts/.test(await count()), `${width} px: the latest is drawn, 50 at a time, and what was typed stays and is searched`, JSON.stringify([rows.length, await count()]));
+    await p.click("[data-lc-more]");
+    chk((await listRows(p)).length === 100 && await p.evaluate(() => document.activeElement.closest("li").dataset.id) === "270", `${width} px: Show 50 more shows them, and focus goes to the first`);
+    await p.fill("#board-search", "marzipan");
+    await p.waitForTimeout(300);
+    rows = await listRows(p);
+    chk(rows.length === 1 && rows[0].n === "20", `${width} px: the search reads the posts not yet shown`, JSON.stringify(rows));
+    chk(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${width} px: nothing sideways`);
+    await p.goto(BASE + "/board/?status=live", { waitUntil: "load" });
+    await loaded(p);
+    chk(/^312 of 320 posts/.test(await count()), `${width} px: the roadmap's Everything live opens the Live posts`, await count());
     await ctx.close();
   }
 

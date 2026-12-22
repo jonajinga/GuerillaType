@@ -69,7 +69,7 @@ eleventyExcludeFromCollections: true
   {%- set entries = (entries.push({ title: g.title, url: g.url, section: "Play", keywords: kw, game: true }), entries) -%}
   {%- endif -%}
 {%- endfor -%}
-{%- for list in wordlists -%}
+{%- for list in wordlistPages -%}
   {%- if list.permalink not in seen -%}
   {%- set entries = (entries.push({ title: list.name + " word list", url: list.permalink, section: "Library" }), entries) -%}
   {%- endif -%}

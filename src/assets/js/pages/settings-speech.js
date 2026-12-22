@@ -22,8 +22,8 @@ const prefs = () => ((getActive() || {}).preferences) || {};
 function settingsLang() {
   const sel = $("set-language");
   const id = (sel && sel.value) || ((getActive() || {}).settings || {}).language || "en-1k";
-  /* As engine/skill.js listLanguage reads a list's id. */
-  const m = /^([a-z]{2})-(1k|5k|10k|20k|50k|advanced)$/.exec(String(id));
+  /* Two letters before the first hyphen are the list's language. */
+  const m = /^([a-z]{2})-/.exec(String(id));
   return m ? m[1] : "en";
 }
 const SAMPLE = "The quick brown fox jumps over the lazy dog.";
