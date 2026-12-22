@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 903: why each later book is free (2026-12-22)
+
+- 62 books of the library are dated after the cutoff year, and every document said that each text is free by its date. The owner's decision: keep every book, and record why each is free. Each now has a `basis` in src/data/library.json: its kind, why, the source read, and the day.
+- 47 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
+- check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
+- LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

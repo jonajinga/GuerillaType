@@ -8,7 +8,7 @@ Every source file is in the repository, and the build reads it from there. The l
 
 A text is added only when all of these hold:
 
-- It is in the public domain in the United States. The site's cutoff year is `PD_LAST_YEAR` in `src/assets/js/engine/public-domain.js` (1930 today), and a work counts only if it was published in that year or earlier. `npm run pd-year` checks that no cutoff is written anywhere else. A work of the United States government is also free.
+- It is in the public domain in the United States. The site's cutoff year is `PD_LAST_YEAR` in `src/assets/js/engine/public-domain.js` (1930 today), and a work counts only if it was published in that year or earlier. `npm run pd-year` checks that no cutoff is written anywhere else. A work of the United States government is also free. So is a later work whose copyright was not renewed, but only with its basis recorded: see "Later books", below.
 - It is typed from a dated printing: a named edition, with its year, that you can open and check. Not "the poem", but the printing the words were read from.
 - It is credited: its source, its edition and its terms are recorded where the site shows it and in `THIRD-PARTY-NOTICES.md`. See that file's "Rules for adding more".
 - It is never copied from a GPL or AGPL source, or from any source whose terms do not allow it.
@@ -38,6 +38,7 @@ Each importer reads a list in `scripts/lib/` that names every item, its source a
 
 ## The 1911 encyclopedia and the dictionary
 
+- **Later books.** Some books of the library were first published after the cutoff year. They are in the public domain in the United States for another reason, most often that a work published there before 1964 had to have its copyright renewed in its 28th year, and was not. Each has a `basis` in `src/data/library.json`: its `kind`, `why` in a sentence, the `source` that was read, and the day it was `checked`. The kinds are `not-renewed` (a source says a renewal was looked for and not found, or the renewal records were searched), `listed` (Project Gutenberg gives its edition as in the public domain in the United States, without the reason), `earlier` (the work is older, and the year is a later printing's) and `unconfirmed` (nothing found yet). `npm run later-books` fails when a later work has no basis, and when the `listed` and `unconfirmed` ones grow in number.
 - **The 1911 encyclopedia.** `scripts/import-eb1911.mjs` reads the public-domain transcription on Wikisource, either from a dump (`--dump=<file>`) or through the API (`--fetch`), and writes `src/data/eb1911/`. `notes/eb1911.md` says what was left out.
 - **The dictionary.** `scripts/import-webster.mjs` reads the plain text of the 1913 unabridged dictionary from Project Gutenberg, checks its hash, and writes `src/data/dictionary/` and some English word lists.
 
