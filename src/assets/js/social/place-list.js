@@ -43,13 +43,14 @@ export const placeWord = (n) => (n > 0 ? `${ordinal(n)}, ` : "");
 /* 98.4%, and 100% rather than 100.0%. */
 export const accText = (acc) => `${Math.round((Number(acc) || 0) * 10) / 10}%`;
 
-/* Two people's places from their speeds: the faster first; within `tie`
-   wpm, both are first and neither wins, `a` before `b`. `a` and `b` are
-   rows without a place; the result is the two rows, in order, with
-   place and won set. */
-export function placeTwo(a, b, tie) {
-  const gap = (Number(a.wpm) || 0) - (Number(b.wpm) || 0);
-  if (Math.abs(gap) < tie) return [{ ...a, place: 1, won: false }, { ...b, place: 1, won: false }];
+/* Two people's places: by `judged`, the service's own word ("a", "b" or
+   "tie"; engine/places.js), or, for a duel judged before it was kept, by
+   their speeds, a tie within `tie` wpm. `a` and `b` are rows without a
+   place; the result is the two rows, the first first (`a` before `b` in a
+   tie), with place, tied and won set. */
+export function placeTwo(a, b, tie, judged = null) {
+  const gap = judged === "a" ? 1 : judged === "b" ? -1 : (Number(a.wpm) || 0) - (Number(b.wpm) || 0);
+  if (judged ? judged === "tie" : Math.abs(gap) < tie) return [{ ...a, place: 1, tied: true, won: false }, { ...b, place: 1, tied: true, won: false }];
   return gap > 0 ? [{ ...a, place: 1, won: true }, { ...b, place: 2, won: false }] : [{ ...b, place: 1, won: true }, { ...a, place: 2, won: false }];
 }
 
@@ -64,7 +65,7 @@ export function placeList(rows) {
     if (r.won) li.dataset.won = "";
     const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
     const ratedText = rated ? rated.toLocaleString("en-US") : "";
-    li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}${r.verified ? ", verified" : ""}`);
+    li.setAttribute("aria-label", `${r.tied ? `Tied for ${placeWord(r.place)}` : placeWord(r.place)}${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}${r.verified ? ", verified" : ""}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";
@@ -92,6 +93,14 @@ export function placeList(rows) {
       rt.className = "place-list__rating";
       rt.textContent = `Rating ${ratedText}`;
       who.append(rt);
+    }
+
+    /* A tie is said in words, beside the name. */
+    if (r.tied) {
+      const t = document.createElement("span");
+      t.className = "place-list__tied";
+      t.textContent = `Tied for ${ordinal(r.place)}`;
+      who.append(t);
     }
 
     const figures = document.createElement("span");

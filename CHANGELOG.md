@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 626: places and ties (2026-12-22)
+
+- "Only the exact same time" (the owner, December 22): the room orders racers by the service's time in whole milliseconds, and two share a place only when it is the same. The page shows the places it is sent. A recording is placed by its speed, tying at the same speed to two decimals; today's duel, typed against a leaderboard run, is judged the same way.
+- A tie is said on each row, "Tied for 1st", and in the verdict. Nobody takes the trophy.
+- Migration 0114: a duel's outcome is stored when it is judged. One judged before has none and keeps the rule of its day; best of three and handicap duels keep their own.
+- A duel won by less than a hundredth of a wpm says by how many thousandths of a second.
+
 ## Release 625: one book leaves the library (2026-12-22)
 
 - Uller Uprising is withdrawn until its basis is recorded: its text, cover, passages and rows are out of the data. src/assets/js/engine/gone-books.js names it, so an old link, a shared run, the practice page and the reader say it is gone, and the Library report still counts what was typed in it. To put it back, revert this release's commit. check-book-drafts, section E.

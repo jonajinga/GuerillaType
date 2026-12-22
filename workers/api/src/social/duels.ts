@@ -1,4 +1,5 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { judgeTimes } from "../../../../src/assets/js/engine/places.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
@@ -70,7 +71,7 @@ function randomSeed(): number {
 interface DuelRow {
   id: string; a_id: string; b_id: string; board: string; seed: number; created_at: string; ends_at: string;
   a_wpm: number | null; a_acc: number | null; a_at: string | null; a_ms?: number | null;
-  b_wpm: number | null; b_acc: number | null; b_at: string | null; b_ms?: number | null;
+  b_wpm: number | null; b_acc: number | null; b_at: string | null; b_ms?: number | null; outcome?: string | null;
   handicap: number; a_avg: number | null; a_avg_replayed: number | null;
   b_avg: number | null; b_avg_replayed: number | null; b_ok: number | null;
   words: string | null;
@@ -329,6 +330,9 @@ function view(d: DuelRow, me: string, other: string | null, pic: string | null =
     mine: mineAt ? { wpm: a ? d.a_wpm : d.b_wpm, acc: a ? d.a_acc : d.b_acc, ms: (a ? d.a_ms : d.b_ms) ?? null } : null,
     theirs: both ? { wpm: a ? d.b_wpm : d.a_wpm, acc: a ? d.b_acc : d.a_acc, ms: (a ? d.b_ms : d.a_ms) ?? null } : null,
     theyTyped: !!theirsAt,
+    /* Who won, from your side, as it was judged; null for a duel judged
+       before that was kept, a round or a handicap, which have their own. */
+    outcome: both && d.outcome ? (d.outcome === "tie" ? "tie" : (d.outcome === "a") === a ? "mine" : "theirs") : null,
     handicap: handicapView(d, me),
   };
 }
@@ -450,7 +454,7 @@ export async function replay(request: Request, env: Env, ctx: ExecutionContext, 
     log: logs.get(side === "a" ? d.a_id : d.b_id) ?? null,
   });
   const out = await pairReplay(env, user.id, {
-    kind: "duel", board: d.board, seed: d.seed, text: duelText(d),
+    kind: "duel", board: d.board, seed: d.seed, outcome: (d.outcome as Winner | null | undefined) ?? null, text: duelText(d),
     endedAt: d.a_at > d.b_at ? d.a_at : d.b_at, runs: [run("a"), run("b")],
   });
   if (!out) throw none();
@@ -490,6 +494,16 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     await env.DB.batch([
       env.DB.prepare(`DELETE FROM notices WHERE kind = 'duel' AND ref = ?`).bind(id),
     ]);
+    /* A plain duel is judged once, here, by the two times, and keeps its
+       outcome (engine/places.js). A handicap and a round of a best of three
+       keep their own rules. */
+    const inSeries = await seriesOf(env, id);
+    const judged = after.handicap || inSeries ? null : judgeTimes({ ms: after.a_ms }, { ms: after.b_ms });
+    if (judged) {
+      await env.DB.prepare(`UPDATE duels SET outcome = ? WHERE id = ?`).bind(judged, id).run();
+      after.outcome = judged;
+    }
+    const outcomeFor = (side: "a" | "b") => (judged ? { outcome: judged === "tie" ? "tie" : judged === side ? "mine" : "theirs" } : {});
     /* A handicap duel's result carries each side's average and share. */
     const ha = handicapView(after, after.a_id), hb = handicapView(after, after.b_id);
     const extra = (h: ReturnType<typeof handicapView>) => (h && h.shares ? {
@@ -497,7 +511,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     } : {});
     /* A round of a best of three (duel-series.ts): the next round opens
        now if the series is not over, and each result says the score. */
-    const series = await seriesOf(env, id);
+    const series = inSeries;
     const told = async (who: string) => {
       if (!series) return {};
       const v = await seriesView(env, series.id, who);
@@ -510,8 +524,8 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     /* The result of a rematch between two who are not friends names the
        other, as its ask did (inbox.ts, openRematch). */
     const open = !(await areFriends(env, after.a_id, after.b_id)) && (await sharedOpenDuel(env, after.a_id, after.b_id)) ? { openRematch: true } : {};
-    await putNotice(env, after.a_id, after.b_id, "duel_result", { ...open, mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha), ...(await told(after.a_id)) }, id);
-    await putNotice(env, after.b_id, after.a_id, "duel_result", { ...open, mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb), ...(await told(after.b_id)) }, id);
+    await putNotice(env, after.a_id, after.b_id, "duel_result", { ...open, mine: { wpm: after.a_wpm, acc: after.a_acc, ms: after.a_ms ?? null }, theirs: { wpm: after.b_wpm, acc: after.b_acc, ms: after.b_ms ?? null }, ...outcomeFor("a"), ...extra(ha), ...(await told(after.a_id)) }, id);
+    await putNotice(env, after.b_id, after.a_id, "duel_result", { ...open, mine: { wpm: after.b_wpm, acc: after.b_acc, ms: after.b_ms ?? null }, theirs: { wpm: after.a_wpm, acc: after.a_acc, ms: after.a_ms ?? null }, ...outcomeFor("b"), ...extra(hb), ...(await told(after.b_id)) }, id);
     /* Shared achievements (release 62): the duel counts once for the
        two, and what it earns is told to the one who is not here; the
        one who finished it reads it on the result (62.1 A). */
@@ -524,7 +538,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
       if (ha && ha.shares) {
         const v = winnerOf(ha.shares.mine, ha.shares.theirs);
         winner = v === "draw" ? "tie" : v === "mine" ? "a" : "b";
-      } else winner = (roundWinner(after.a_wpm, after.b_wpm) as Winner | null) ?? "tie";
+      } else winner = judged ?? (roundWinner(after.a_wpm, after.b_wpm) as Winner | null) ?? "tie";
       await recordResult(env, {
         a: after.a_id, b: after.b_id, aWpm: after.a_wpm ?? 0, bWpm: after.b_wpm ?? 0, winner,
         kind: series ? "round" : "duel", at: nowIso(), src: "friend", ref: id,

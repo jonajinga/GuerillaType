@@ -39,6 +39,7 @@
    them stay as they are. The result joins Daily duels on the record
    (duel-record.ts recordDaily), a row for the person alone. Rows go with
    either account and, in the sweep, 30 days after they were made. */
+import { judgeSpeeds } from "../../../../src/assets/js/engine/places.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso } from "../crypto.js";
@@ -57,8 +58,12 @@ export const BOARD = "daily";
 /* The band around 1.05 times the person's average the opponent is
    chosen from, and the middle of it. */
 export const BAND_LOW = 1.03, BAND_HIGH = 1.08, BAND_AIM = 1.05;
-/* Within this many wpm, a result is a tie, and not a win. */
+/* A run against a leaderboard entry is judged by speed, to two decimals,
+   as a race judges a recording (engine/places.js), and keeps its outcome.
+   One judged before outcomes were kept was a tie within this many wpm. */
 export const TIE = 0.5;
+const wasTie = (row: { won: number | null; wpm: number | null; opp_wpm: number; outcome?: string | null }): boolean =>
+  (row.outcome ? row.outcome === "tied" : row.won !== 1 && Math.abs((row.wpm ?? 0) - row.opp_wpm) < TIE);
 /* How many entries are read, and how many are tried for a readable log. */
 const MAX_ENTRIES = 2000;
 const MAX_TRIES = 12;
@@ -69,7 +74,7 @@ const CREATE = [
     day TEXT NOT NULL,
     opp_id TEXT REFERENCES users(id) ON DELETE SET NULL,
     opp_wpm REAL NOT NULL, opp_acc REAL, opp_ms INTEGER,
-    wpm REAL, acc REAL, ms INTEGER, won INTEGER,
+    wpm REAL, acc REAL, ms INTEGER, won INTEGER, outcome TEXT,
     at TEXT NOT NULL,
     PRIMARY KEY (user_id, day)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS idx_daily_duels_at ON daily_duels(at)`,
@@ -84,7 +89,7 @@ export async function ensureDailyDuels(env: Env): Promise<void> {
 
 interface Row {
   user_id: string; day: string; opp_id: string | null; opp_wpm: number; opp_acc: number | null; opp_ms?: number | null;
-  wpm: number | null; acc: number | null; ms?: number | null; won: number | null; at: string;
+  wpm: number | null; acc: number | null; ms?: number | null; won: number | null; at: string; outcome?: string | null;
 }
 interface Entry { user_id: string; wpm: number; acc: number; ms?: number | null; at: string; proof_key: string | null; handle?: string }
 
@@ -191,7 +196,8 @@ async function viewOf(env: Env, row: Row, viewerId: string) {
     day: row.day, board: BOARD, seed: dailySeed(row.day), typed, endsAt: endsAtOf(row.day),
     opponent: handle ? { handle, pic: pics.get(handle) ?? null, wpm: row.opp_wpm, acc: row.opp_acc ?? 0, ms: row.opp_ms ?? null } : null,
   };
-  if (typed) out.me = { wpm: row.wpm, acc: row.acc, ms: row.ms ?? null, won: row.won === 1, tie: row.won !== 1 && Math.abs((row.wpm ?? 0) - row.opp_wpm) < TIE };
+  if (typed) out.me = { wpm: row.wpm, acc: row.acc, ms: row.ms ?? null, won: row.won === 1, tie: wasTie(row),
+    outcome: row.outcome ? ({ won: "mine", lost: "theirs", tied: "tie" } as Record<string, string>)[row.outcome] ?? null : null };
   return out;
 }
 
@@ -213,7 +219,7 @@ export async function today(request: Request, env: Env, ctx: ExecutionContext): 
     const out: Record<string, unknown> = { day, typed, chosen: !!row, endsAt: endsAtOf(day) };
     if (row && typed) {
       out.won = row.won === 1;
-      out.tie = row.won !== 1 && Math.abs((row.wpm ?? 0) - row.opp_wpm) < TIE;
+      out.tie = wasTie(row);
     } else if (!row && (await eligible(env, user.id, day)).length === 0) {
       out.none = true;
     }
@@ -289,10 +295,11 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext): Pr
   /* Against the opponent's run as it stands, if it still does. */
   const e = await entryFor(env, open);
   const theirs = e ? (await refresh(env, open, e)).opp_wpm : open.opp_wpm;
-  const gap = wpm - theirs;
-  const won = gap >= TIE ? 1 : 0;
-  const done = await env.DB.prepare(`UPDATE daily_duels SET wpm = ?, acc = ?, ms = ?, won = ?, at = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
-    .bind(wpm, acc, ms, won, nowIso(), user.id, open.day).run();
+  const j = judgeSpeeds({ wpm }, { wpm: theirs });
+  const won = j === "a" ? 1 : 0;
+  const outcome = j === "a" ? "won" : j === "b" ? "lost" : "tied";
+  const done = await env.DB.prepare(`UPDATE daily_duels SET wpm = ?, acc = ?, ms = ?, won = ?, outcome = ?, at = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
+    .bind(wpm, acc, ms, won, outcome, nowIso(), user.id, open.day).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have typed today's duel.");
   /* A rated run (P5; lb/rating.ts): the Daily is a text a board rates, and counts once with the same text typed on its board. */
   await recordRatedRace(env, user.id, { board: BOARD, seed: dailySeed(open.day), wpm, acc, chars: correctChars, id: `daily:${open.day}` });

@@ -18,6 +18,7 @@ import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
 import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
+import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import { KINDS } from "../../../../src/assets/js/live/messages.js";
 import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
@@ -454,8 +455,8 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
         racers.push({ handle: r.handle ?? "A racer", pic: r.handle ? r.pic : null, rank: null, guest: false, place: 0,
           wpm: r.wpm, acc: r.acc, ms: r.ms, you: false, shown: true, log: r.log, rec: true });
       }
-      racers.sort((a, b) => Number(b.wpm) - Number(a.wpm));
-      racers.forEach((r, k) => { r.place = k + 1; });
+      const placed = placeRows(racers.map((r) => ({ r, wpm: Number(r.wpm), ms: Number(r.ms), rec: !!r.rec, counted: true })));
+      racers.splice(0, racers.length, ...placed.map((p: { r: Record<string, unknown>; place: number }) => ({ ...p.r, place: p.place })));
     }
   }
   return json({ code, round: pick.round, rounds, kind: pick.kind, board: pick.board, seed: pick.seed, endedAt: pick.ended_at, racers },

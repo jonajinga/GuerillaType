@@ -53,7 +53,7 @@ import { ensureBoardTexts } from "../engine/board-texts.js";
 import { popupButton } from "../util/popup-button.js";
 import { icon } from "../util/icons.js";
 import { ordinal } from "../social/place-list.js";
-import { settlePlaces } from "../engine/places.js";
+import { markTies } from "../engine/places.js";
 import { videoTiming } from "../share/video-common.js";
 
 const SPEEDS = [{ value: "0.5", label: "0.5x" }, { value: "1", label: "1x" }, { value: "2", label: "2x" }];
@@ -332,7 +332,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     if (t >= total && !spoke) {
       spoke = true;
       const first = [...racers].sort((a, b) => a.place - b.place)[0];
-      if (first) say(`The replay is over. ${first.handle} finished ${ordinal(first.place)}: ${speed(first.wpm)}.`);
+      if (first) say(`The replay is over. ${first.handle} ${first.tied ? "tied for" : "finished"} ${ordinal(first.place)}: ${speed(first.wpm)}.`);
     }
   }
 
@@ -539,7 +539,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     if (!alive) return;
     dockPlace();
     /* The list ends as the finish did, ties and all (engine/places.js). */
-    racers = settlePlaces(built.map((r) => ({ ...r, counted: true })));
+    racers = markTies(built.map((r) => ({ ...r, counted: true })));
     total = Math.max(totalOf(racers), 1);
     end = endOf(racers, total);
     wv.beginDriven(text);

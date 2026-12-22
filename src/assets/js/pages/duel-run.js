@@ -45,6 +45,8 @@ import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
 import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
 import { placeList, placeTwo } from "../social/place-list.js";
+import { judgeTimes } from "../engine/places.js";
+import { duelVerdict, sideOf } from "../social/duel-verdict.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { raceKindOf } from "../engine/rating.js";
 import { verifiedMark } from "../lb/verified.js";
@@ -94,8 +96,7 @@ function duelResult(d) {
     return [sharesLine(h.shares.mine, h.shares.theirs, them), verdictLine(h.shares.mine, h.shares.theirs, them),
       replayNote(h.mine && h.mine.replayed, h.theirs && h.theirs.replayed, them)].filter(Boolean).join(" ");
   }
-  const gap = Math.abs(mine - theirs);
-  const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${d.with || "Your friend"} won by ${speed(gap)}.`;
+  const verdict = duelVerdict({ mine: d.mine, theirs: d.theirs, outcome: d.outcome }, d.with || "Your friend");
   return `You typed ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`;
 }
 const DUEL = {
@@ -136,7 +137,7 @@ const DUEL = {
      of you, the faster first, in place of the sentence. A handicap duel
      keeps its line, scored by shares, not by speed. */
   places: (d) => (d.mine && d.theirs && !d.handicap
-    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc, ms: d.mine.ms }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc, ms: d.theirs.ms }, tie: 0.005,
+    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc, ms: d.mine.ms }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc, ms: d.theirs.ms }, tie: 0.005, judged: sideOf(d.outcome),
       /* Rated and replayed (P5): a duel on a quote's board or 50 words, not one made from a run's own words. */
       verified: !d.text && raceKindOf(d.board) !== null } : null),
   /* Shared achievements (release 62): what finishing the duel earned you
@@ -468,12 +469,12 @@ function openWho(d, { signedOut }) {
   return box;
 }
 const openThem = (d) => ({ handle: d.maker.handle, pic: d.maker.pic, rankNo: d.maker.rankNo, wpm: d.maker.wpm, acc: d.maker.acc, ms: d.maker.ms });
-function openVerdict(mine, d) {
+function openVerdict(mine, d, outcome) {
   const them = (d && d.maker && d.maker.handle) || "The maker";
   const a = Number(mine) || 0, b = Number(d && d.maker && d.maker.wpm) || 0;
   const line = `You typed ${speed(a)}; ${them} typed ${speed(b)}.`;
-  if (Math.abs(a - b) < 0.5) return `${line} Dead even.`;
-  return `${line} ${a > b ? "You were faster." : `${them} was faster.`}`;
+  if (outcome ? outcome === "tie" : Math.abs(a - b) < 0.5) return `${line} Dead even.`;
+  return `${line} ${(outcome ? outcome === "mine" : a > b) ? "You were faster." : `${them} was faster.`}`;
 }
 const OPEN = {
   prefix: "tt-open", label: "Open duel", anyone: true,
@@ -486,18 +487,18 @@ const OPEN = {
   needAccount: ["", ""],
   gone: ["This duel is not open", "Its link is not one the site made.", "It may have ended, or its maker has not typed it yet.", "Its text is not one this version of the site has."],
   closed: (d) => (d.mine ? ["You have typed your duel", "Share its link, and see who took it, on the duel's page."]
-    : d.me ? ["You have typed this duel", openVerdict(d.me.wpm, d)]
+    : d.me ? ["You have typed this duel", openVerdict(d.me.wpm, d, d.me.outcome)]
     : d && d.standing ? ["This duel is not open", "Its maker may have turned Standing duels off."]
     : ["This duel has ended", "An open duel stays open for 7 days."]),
   name: (d) => (d && d.mine ? "Your open duel" : `Open duel${d && d.maker ? ` from ${d.maker.handle}` : ""}`),
-  sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
+  sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d, d.me && d.me.outcome)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
   /* The finish (D4): the two of you, the faster first. A run not counted
      says so in one line under the list. */
-  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc, ms: d.me.ms }, them: openThem(d), tie: 0.5, notCounted: d.me.counted === false,
+  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc, ms: d.me.ms }, them: openThem(d), tie: 0.5, judged: sideOf(d.me.outcome), notCounted: d.me.counted === false,
       /* Rated and replayed (P5): not a duel made from a run's own words. */
       verified: d.me.counted !== false && !d.text && raceKindOf(d.board) !== null } : null),
   /* Signed out: the same list, from this browser's own replay. */
-  localPlaces: (v, d) => ({ me: { wpm: v.wpm, acc: v.acc, ms: v.ms }, them: openThem(d), tie: 0.5 }),
+  localPlaces: (v, d) => ({ me: { wpm: v.wpm, acc: v.acc, ms: v.ms }, them: openThem(d), tie: 0.5, judged: judgeTimes(v, d.maker) }),
   /* The maker's run, sent: the card is the place to share it (D1). */
   share: (d, box, verdict) => (d && d.mine ? openShare(d, box, verdict) : false),
   /* Open duels, part two: the maker's run as a second cursor. */
@@ -682,7 +683,7 @@ const DAILY = {
     : ["You have typed today's duel", `A new one opens ${whenText(Date.parse(d.endsAt))}.`]),
   name: () => "Today's duel",
   sent: (d) => `Sent. You typed ${speed(d.me && d.me.wpm)}${d.opponent ? `; ${d.opponent.handle} typed ${speed(d.opponent.wpm)}` : ""}.`,
-  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc, ms: d.me.ms }, them: dailyThem(d), tie: 0.5, verified: raceKindOf(d.board || "daily") !== null } : null),
+  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc, ms: d.me.ms }, them: dailyThem(d), tie: 0.5, judged: sideOf(d.me.outcome), verified: raceKindOf(d.board || "daily") !== null } : null),
   ghostOf: async (m, d, text) => {
     let g = null;
     try { g = await m.getDailyDuelGhost(); } catch { g = null; }
@@ -871,7 +872,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     /* Times are shown when both runs have one: a run typed before the
        service kept a duel's time has none to compare. */
     const timed = Number(p.me.ms) > 0 && Number(p.them.ms) > 0;
-    const rows = placeTwo({ ...you, ms: timed ? p.me.ms : 0 }, { ...p.them, ms: timed ? p.them.ms : 0, rating: ratingFor(p.them.handle), verified: !!p.verified }, p.tie);
+    const rows = placeTwo({ ...you, ms: timed ? p.me.ms : 0 }, { ...p.them, ms: timed ? p.them.ms : 0, rating: ratingFor(p.them.handle), verified: !!p.verified }, p.tie, p.judged);
     const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
     return { rows, faster };
   }

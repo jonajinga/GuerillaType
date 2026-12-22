@@ -509,7 +509,7 @@ function takerView(d) {
   fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
-    show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${Math.abs(a - b) < 0.5 ? "Dead even." : a > b ? "You were faster." : `${them} was faster.`}`);
+    show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${(d.me.outcome ? d.me.outcome === "tie" : Math.abs(a - b) < 0.5) ? "Dead even." : (d.me.outcome ? d.me.outcome === "mine" : a > b) ? "You were faster." : `${them} was faster.`}`);
     offerReplay(d);
     return;
   }
