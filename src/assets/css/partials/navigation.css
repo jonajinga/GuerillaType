@@ -290,10 +290,13 @@ html[data-you] .you-disc{
 .you-disc[data-tone="2"]{background:var(--fg-0);color:var(--bg-0)}
 .you-disc[data-pic]{background-color:var(--bg-2);background-repeat:no-repeat}
 .you-disc svg{display:block;width:100%;height:100%}
-/* Gear breaks the circle here as it does on a large picture (social.css). */
+/* Gear breaks the circle here as it does on a large picture (social.css),
+   in a box of 36 px round a disc of 28, raised a little, so the picture sits in the middle
+   and a tag or a scarf stays clear of the word under it and of the line
+   that marks You's own pages. */
 .you-disc:has(>svg[data-outfit]){position:relative;overflow:visible;background:none}
-.you-disc>svg[data-outfit="wide"]{position:absolute;inset:-26.14%;width:152.27%;height:152.27%}
-.you-disc>svg[data-outfit="ring"]{position:absolute;inset:-9.09%;width:118.18%;height:118.18%}
+.you-disc>svg[data-outfit="wide"]{position:absolute;left:-14.29%;top:-21.43%;width:128.57%;height:128.57%;max-width:none}
+.you-disc>svg[data-outfit="ring"]{position:absolute;left:-9.09%;top:-9.09%;width:118.18%;height:118.18%;max-width:none}
 @media (forced-colors:active){html[data-you] .you-disc{border:1px solid CanvasText}}
 /* A notice waiting in the inbox (release 35, plans/boards.md, R2): a dot
    on your picture, in the text's own color, ringed with the page's so

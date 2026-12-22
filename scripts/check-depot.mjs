@@ -1079,6 +1079,12 @@ if (B && built) {
           const [ok, got] = await all(want);
           chk(ok, `${when}, the header's picture and the page's wear the same things, in both tabs`, JSON.stringify(got));
         }
+        /* Whole, in the middle of its place, and clear of the word or the line under it. */
+        const sits = await o.p.evaluate(() => [...document.querySelectorAll("[data-you-nav]")].filter((d) => d.getBoundingClientRect().width).map((d) => {
+          const b = d.getBoundingClientRect(), g = d.querySelector("svg").getBoundingClientRect();
+          return { w: g.width, off: Math.abs(g.left + g.width / 2 - b.left - b.width / 2), under: g.bottom - b.bottom };
+        }));
+        chk(sits.length > 0 && sits.every((x) => x.w >= 35 && x.off < 0.6 && x.under <= 2.6), "the dressed picture in the header or the tab bar is at its full size, in the middle, and clear of what is under it", JSON.stringify(sits));
         const bare = await o.ctx.newPage();
         await bare.route("**/assets/js/**", (r) => r.abort());
         await bare.goto(o.p.url(), { waitUntil: "domcontentloaded" });
