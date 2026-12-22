@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): the words of science (2026-12-22)
+
+- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,318 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
+- Read whole in English, Spanish, Turkish and Indonesian, and by two samples of 200 in the other eight languages. The second sample had 1 error in English and 8 at most in any language (notes/word-list-readings.md).
+- What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
+- Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
+
 ## Release (to be numbered): living things (2026-12-22)
 
 - Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,182 English entries, 56,231 of them different, 288 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
