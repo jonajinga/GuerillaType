@@ -222,7 +222,7 @@ console.log("\n## G. Find a codename: the pure helpers (lb/find-field.js)");
   const src = read("src/assets/js/lb/find-field.js");
   chk(/Find a codename/.test(src) && /"Find"/.test(src) && /"Your place"/.test(src) && /"Clear"/.test(src) && /autocomplete = "off"/.test(src) && /spellcheck = false/.test(src) && /"autocapitalize", "off"/.test(src) && /role", "status"/.test(src) && /Found: /.test(src) && !/…|\.\.\./.test(src.replace(/\/\*[\s\S]*?\*\//g, "")),
     "the field: its label, Find, Your place, Clear, a field with no help from the browser, one status line, and the found row said in words");
-  chk(/prefers-reduced-motion: reduce/.test(src) && /behavior: reduced\(\) \? "auto" : "smooth"/.test(src), "no smooth scroll under reduced motion");
+  chk(/import \{ reducedMotion \} from "\.\.\/util\/motion\.js"/.test(src) && /reduced = \(\) => reducedMotion\(\)/.test(src) && /behavior: reduced\(\) \? "auto" : "smooth"/.test(src), "no smooth scroll under reduced motion, by the system's setting or the Motion switch");
   const pages = {
     "leaderboards-boot": ["mountFindField", "lb-findname"], "leaderboards-time-skill": ["mountFindField", "lb-findname"], "rating-boot": ["mountFindField", "rating-find"],
     "service-board": ["mountFindField", "svc-find"], "game-boards-page": ["mountFindField", "lbg-find"], "endless-boards-page": ["mountFindField", "lbs-find"],
