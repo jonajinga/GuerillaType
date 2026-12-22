@@ -430,6 +430,9 @@ function ofScience(word, theme, lang) {
   const first = FIRST_SMALL[lang];
   return first && first.test(word) ? word[0].toLowerCase() + word.slice(1) : word;
 }
+/* The word for the animal is small before a breed's name, though the sources
+   begin most of them with a capital ("koń huculski", "cheval mongol"). */
+export const HORSE = { pl: /^(?:Koń|Kuc|Walijski kuc)(?= )/u, es: /^Caballo(?= )/u, fr: /^(?:Cheval|Poney|Trotteur)(?= )/u, it: /^(?:Cavallo|Trottatore)(?= )/u };
 export function evenCase(out, theme, lang) {
   /* A variety is a name in any language ("Spartan", "Kalterer Böhmer"), and
      so is a family of plants. A fruit that the language writes small in the
@@ -518,6 +521,7 @@ export function entries(theme, snap, lang) {
     if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
     return right ? [{ ...e, word: right }] : [e];
   });
+  if (theme.slug === "horse-breeds" && HORSE[lang]) for (const e of mended) if (HORSE[lang].test(e.word)) e.word = e.word[0].toLowerCase() + e.word.slice(1);
   const even = mended.filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
   const kept = even.slice(0, theme.max);
   if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;

@@ -15850,14 +15850,15 @@
      "shipped": true
     },
     "pl-horse-breeds": {
-     "count": 184,
+     "count": 183,
      "floor": 100,
      "dropped": {
       "no label": 442,
       "a mark": 7,
       "held": 1,
       "a duplicate": 3,
-      "too long": 1
+      "too long": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },

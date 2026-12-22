@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD, MEND, HURTFUL } = await import("./wordlists/build-themes.mjs");
+const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD, MEND, HURTFUL, HORSE } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS, FAMILIES, SCIENTIFIC, MIN } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS, LIST_PAGES } = await import("../lib/wordlist-registry.js");
 const { themedList } = await import("../src/assets/js/engine/themed-lists.js");
@@ -165,6 +165,8 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
   chk(found.length === 0, "no medical list names self-harm or an instruction to it", few(found, 40));
   const unkind = catalog.filter((c) => c.lang !== SCIENTIFIC.code).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => HURTFUL.test(w)).map((w) => `${c.id}: ${w}`));
   chk(unkind.length === 0, "no themed list holds a hurtful word for a people or a body", few(unkind, 20));
+  const tall = catalog.filter((c) => c.id.endsWith("-horse-breeds") && HORSE[c.lang]).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => HORSE[c.lang].test(w)).map((w) => `${c.id}: ${w}`));
+  chk(tall.length === 0, "the word for a horse is small before its breed", few(tall, 20));
   /* The wrong form must be gone. The right one may be gone too, when its
      entry was held or its list grew too short to keep. */
   const idle = [];
