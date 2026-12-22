@@ -1,7 +1,7 @@
 ---
-release: RATING-P4A
-date: 2026-12-21
-order: RATING-P4A-ORDER
+release: 591
+date: 2026-12-22
+order: 619
 title: "Weekly leagues by rating, with new names"
 labels: [compete]
 accounts: true
