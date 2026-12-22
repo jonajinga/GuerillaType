@@ -136,7 +136,7 @@ const browser = await chromium.launch();
    the engine flags a run), with one wrong key, fixed, in the second
    word, so the run has a mistake to practice. */
 let lastRun = null;
-async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true, delay = 75 } = {}) {
+async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true, delay = 0 } = {}) {
   if (go) await p.goto(B + url, { waitUntil: "networkidle" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
@@ -146,6 +146,9 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
      more (release 247: Keys that slowed you down names a key only after
      five presses), so the card has a key to list; otherwise in the
      second word, as before. */
+  /* A run under five seconds has no chart, and ten short words at 75 ms a
+     key took less than that now and then: six seconds, at least. */
+  delay = delay || Math.max(75, Math.ceil(6000 / t.length));
   const tally = {};
   for (const c of t) if (/\S/.test(c)) tally[c] = (tally[c] || 0) + 1;
   const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];

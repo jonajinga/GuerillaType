@@ -456,11 +456,13 @@ console.log("\n## The results card and the /r/ page carry the run detail");
      the first word ends: a fixed index fell on the space after a
      five-letter first word, where no word owns it. */
   const slip = text.indexOf(" ") + 1;
+  /* Six seconds at least: a run under five has no chart. */
+  const pace = Math.max(60, Math.ceil(6000 / text.length));
   for (const ch of text) {
     /* One wrong key, corrected, in the second word: the strip must
        mark the word and the chart must carry one cross. */
-    if (i === slip) { await p.keyboard.type(ch === "x" ? "q" : "x", { delay: 60 }); await p.keyboard.press("Backspace"); }
-    await p.keyboard.type(ch, { delay: 60 });
+    if (i === slip) { await p.keyboard.type(ch === "x" ? "q" : "x", { delay: pace }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(ch, { delay: pace });
     i++;
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });

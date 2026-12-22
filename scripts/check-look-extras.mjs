@@ -240,11 +240,13 @@ async function openPractice(p, url = "/practice/?mode=words&words=10") {
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent), null, { timeout: 15000 });
 }
-/* Ten words, at 80 ms a key, through to the card. */
-async function typeRun(p, url = "/practice/?mode=words&words=10", delay = 80) {
+/* Ten words, at 80 ms a key or slower, through to the card: six seconds at
+   least, since a run under five has no chart. */
+async function typeRun(p, url = "/practice/?mode=words&words=10", delay = 0) {
   await openPractice(p, url);
   await p.click(".tt-stage").catch(() => {});
   const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  delay = delay || Math.max(80, Math.ceil(6000 / t.length));
   for (const ch of t) await p.keyboard.type(ch, { delay });
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
