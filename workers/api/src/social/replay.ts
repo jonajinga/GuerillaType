@@ -46,9 +46,10 @@ export function checkedRun(board: string, seed: number, log: unknown, gone: () =
      mistake in it is short. A leaderboard run is checked elsewhere. */
   const v = verifyRun({ target: target ?? rankedText(board, seed), log: entries, board, fix: true, limits: env ? judgeOf(env).verify : undefined });
   const bad = v.flags.find((f: string) => REFUSED.has(f) || f.startsWith("bot_"));
-  if (bad) throw new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
+  /* `flag` says why, for the route alone: the answer does not carry it. */
+  if (bad) throw Object.assign(new HttpError(422, "refused", bad === "stopped" || bad === "paused" || bad === "short"
     ? "Only a run typed to the end counts. Type it again."
-    : "This run could not be counted. Type it again.");
+    : "This run could not be counted. Type it again."), { flag: bad });
   /* `entries` (release 246): the log as read, for its fingerprint
      (lb/fairness.ts), so a run counts once. */
   return { wpm: round2(v.wpm), acc: round2(v.acc), ms: Math.round(v.ms), correctChars: v.correctChars, entries };

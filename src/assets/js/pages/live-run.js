@@ -82,6 +82,7 @@ import { raceKindOf } from "../engine/rating.js";
 import { boardTextsReady, ensureBoardTexts } from "../engine/board-texts.js";
 import { verifiedMark } from "../lb/verified.js";
 import { verifyRun } from "../engine/verify.js";
+import { uncounted } from "../engine/paid.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
 import { markColor, markName, markNode, marksFor } from "../util/racer-mark.js";
@@ -2460,6 +2461,15 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   let sayEnd = null;
   const endSaid = (own) => { const f = sayEnd; sayEnd = null; if (f) f(own); };
 
+  /* Whether a finished run counts, for what it earns (engine/paid.js), by
+     this browser's own replay: at once, before the run is saved, and
+     nothing waits for the service. One that only the service refuses says
+     so on its card and has earned as any run does. */
+  const replayed = (r) => verifyRun({ target: S.text, log: Array.isArray(r && r.keylog) ? r.keylog : [], board: S.board, fix: true });
+  function judge(r, _o, done) {
+    done(!!S.text && replayed(r).flags.some(uncounted));
+  }
+
   function decorateResults(resultsEl, r, { stopped } = {}) {
     if (!resultsEl || !S.text) return;
     S.phase = "finished";
@@ -2484,11 +2494,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (betweenOn()) { box.append(betweenNode(`${P}-between-finish`)); loadBetween(true); }
     if (head) head.parentNode.insertBefore(box, head); else resultsEl.prepend(box);
     const keylog = Array.isArray(r && r.keylog) ? r.keylog : [];
-    const v = verifyRun({ target: S.text, log: keylog, board: S.board, fix: true });
+    const v = replayed(r);
     const bad = stopped || v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"));
     if (bad) {
       endSaid(null);
-      verdict.textContent = "Not sent: only a run typed to the end counts. The race goes on without you.";
+      verdict.textContent = r && r.uncounted
+        ? "Not sent: the timing between keys did not look like a person typing. It earned nothing. The race goes on without you."
+        : "Not sent: only a run typed to the end counts. The race goes on without you.";
       if (S.client) { S.client.leave(); S.client = null; S.roomState = "connecting"; S.me = -1; }
       box.append(link("", "/practice/", "Take a test", "btn btn--primary"));
       return;
@@ -2538,7 +2550,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     },
     /* With the board's rule for accented letters, as the server's replay
        reads it (ranked.js boardPlainLetters). */
-    ghost, applyState, engineConfig: () => ({ ...RACE_ENGINE, plainLetters: boardPlainLetters(S.board) }), nextText, started, decorateResults,
+    ghost, applyState, engineConfig: () => ({ ...RACE_ENGINE, plainLetters: boardPlainLetters(S.board) }), nextText, started, judge, decorateResults,
     holdFinish: (f) => { sayEnd = f; },
   };
 }
