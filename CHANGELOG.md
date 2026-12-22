@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): scores and a ledger in the inbox (2026-12-22)
+
+- plans/small-details.md, numbers 2 and 5. This changes the owner's words of November 22, 2026, that the field report be "written as a briefing", by their answer of December 22.
+- engine/field-report.js returns `rows` ({ id, label, value, sub }) in place of `body`, `lead` and `missions`. The rules for what is counted are the same. The Coach's result is a row that links to the Coach, and Open is named This week's missions, under the figures.
+- pages/inbox-page.js: scoreOf reads a race, a duel's result and an open duel that was taken. The figures are drawn for the eye; the sentence stays in the row for a screen reader. A handicap duel keeps its sentence, since it is won by shares of an average and not by the two speeds.
+- Gates: small-details (inbox), missions, progress-math.
+
 ## Release (to be numbered): figures said once, and plainly (2026-12-22)
 
 - plans/small-details.md, numbers 8, 9 and 12. stats/now-view.js plainWords is replaced by monthMoves: how far speed and accuracy moved, and the key missed most often, by the same rules the sentences had. stats-boot.js puts an arrow and the change before the figure, with the whole of it in words for a screen reader.

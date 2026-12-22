@@ -259,6 +259,38 @@ const PARTS = {
       await done();
     }
   },
+
+  /* Numbers 2 and 5: the inbox's field report is a ledger, and a result
+     between two is a score. */
+  async inbox() {
+    if (!ACCOUNTS) return;
+    const note = (id, kind, from, data, h) => ({ id, kind, from, fromRankNo: 3, pic: null, at: iso(h), seen: true, data, reply: null, canReply: false });
+    const notices = [
+      note("n-race-0001", "race", "BraveFinch", { wpm: 61.8, theirs: 58.4 }, 1),
+      note("n-duel-0002", "duel_result", "KeenHeron", { mine: { wpm: 64.2, ms: 30000 }, theirs: { wpm: 61.8, ms: 31000 }, outcome: "mine" }, 2),
+      note("n-best-0003", "duel_result", "KeenHeron", { mine: { wpm: 60, ms: 1 }, theirs: { wpm: 61, ms: 1 }, outcome: "theirs", series: { round: 2, score: { mine: 1, theirs: 1 }, done: false } }, 3),
+      note("n-tie-0004", "duel_result", "KeenHeron", { mine: { wpm: 60, ms: 1 }, theirs: { wpm: 60, ms: 1 }, outcome: "tie" }, 4),
+      note("n-hand-0005", "duel_result", "KeenHeron", { mine: { wpm: 60 }, theirs: { wpm: 61 }, handicap: { mine: { share: 12, replayed: true }, theirs: { share: 7, replayed: true } } }, 5),
+    ];
+    for (const width of [320, 390, 1440]) for (const scheme of width === 390 ? ["light", "dark"] : ["light"]) {
+      const { p, done } = await open("/you/inbox/", { width, scheme, heavy: true, answers: { "/inbox": { notices, prefs: {}, unseen: 0 }, "/inbox/count": { unseen: 0, groups: 0 } } });
+      await seen(p, ".inbox__score");
+      const r = await p.evaluate(() => [...document.querySelectorAll("#inbox-list > li")].filter((li) => !li.querySelector(".inbox__report")).map((li) => { const s = li.querySelector(".inbox__score"); return { id: li.dataset.id, said: li.querySelector(".inbox__line").querySelector(".inbox__subject").textContent, score: s && [...s.querySelectorAll(".inbox__side")].map((x) => `${x.querySelector(".inbox__who").textContent} ${x.querySelector(".inbox__fig").textContent}${"won" in x.dataset ? " won" : ""}`).join(", "), note: s?.querySelector(".inbox__note")?.textContent || "", quiet: s?.getAttribute("aria-hidden"), left: s && Math.round(s.getBoundingClientRect().left - li.querySelector(".inbox__from").getBoundingClientRect().left) }; }));
+      const by = (id) => r.find((x) => x.id === id) || {};
+      const at = `The inbox, ${width} px, ${scheme}`;
+      chk(/^You 58\.40, .*BraveFinch 61\.80 won$/.test(by("n-race-0001").score || "") && /raced your run: 61\.80 wpm to your 58\.40 wpm\./.test(by("n-race-0001").said || ""), `${at}: a race is a score, and its sentence stays for a screen reader`, by("n-race-0001"));
+      chk(/^You 64\.20 won, .*KeenHeron 61\.80$/.test(by("n-duel-0002").score || "") && /You won by 2\.40 wpm\.$/.test(by("n-duel-0002").said || ""), `${at}: so is a duel`, by("n-duel-0002"));
+      chk(/^Best of three: you 1, .*KeenHeron 1\.$/.test(by("n-best-0003").note || ""), `${at}: a round of a best of three says where it stands`, by("n-best-0003"));
+      chk(!/won/.test(by("n-tie-0004").score || "won"), `${at}: a tie has no winner`, by("n-tie-0004"));
+      chk(by("n-hand-0005").score === null, `${at}: a handicap duel keeps its sentence, which no two speeds can say`, by("n-hand-0005"));
+      chk(r.filter((x) => x.score).every((x) => x.quiet === "true" && x.left === 0), `${at}: the figures start under the name`, r.map((x) => x.left));
+      await p.click("#inbox-list li:has(.inbox__report) .inbox__head");
+      const l = await p.$$eval("#inbox-list li:has(.inbox__report):has(> [aria-expanded=true]) .inbox__report .glist__row", (els) => els.map((e) => ({ name: e.querySelector(".glist__label").firstChild.textContent, value: e.querySelector(".glist__value")?.textContent })));
+      chk(l.length >= 5 && l[0].name === "Time typed" && l[1].value.endsWith(" of 7") && l.some((x) => x.name === "Best run"), `${at}: the field report is a name and a figure to a row`, l);
+      chk((await lines(p, "#inbox-list li:has(> [aria-expanded=true]) .inbox__report .glist__value")).every((n) => n === 1) && !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${at}: each figure is on one line, and nothing runs wide`);
+      await done();
+    }
+  },
 };
 
 for (const [name, part] of Object.entries(PARTS)) {

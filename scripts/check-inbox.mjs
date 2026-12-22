@@ -279,7 +279,7 @@ async function inboxRows(p) {
   await p.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
   await p.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((b) => b.click()));
   return p.$$eval('#inbox-list .inbox__row:not([data-kind="welcome"])', (els) => els.map((li) => ({
-    kind: li.dataset.kind, text: li.querySelector(".inbox__line").textContent,
+    kind: li.dataset.kind, text: (() => { const c = li.querySelector(".inbox__line").cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent; })(),
     actions: [...li.querySelectorAll("[data-action]")].map((b) => b.dataset.action),
   })));
 }
@@ -801,7 +801,7 @@ try {
     await pB.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
     await pB.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((b) => b.click()));
     const rows = await pB.$$eval("#inbox-list .inbox__row", (els) => Object.fromEntries(els.map((li) => [li.dataset.id, {
-      text: li.querySelector(".inbox__line").textContent.trim(),
+      text: (() => { const c = li.querySelector(".inbox__line").cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent; })().trim(),
       actions: [...li.querySelectorAll("[data-action]")].filter((b) => !b.hidden).map((b) => b.dataset.action),
       href: Object.fromEntries([...li.querySelectorAll("a[data-action]")].map((a) => [a.dataset.action, a.getAttribute("href")])),
     }])));
