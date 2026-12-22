@@ -18,9 +18,9 @@ A large plane leaves a swirl of rough air behind it that can make trouble for th
 
 ## 2. A cockpit that broke away (lf-flight-0004)
 
-The X-2 was a rocket plane of the 1950s with an unusual way out for its pilot. In an emergency the whole nose of the plane would break off and come down under a small parachute that kept it steady. Once it was low enough, the pilot had to open the canopy by hand and jump. Some of the engineers who studied the plan feared that it might be dangerous to use.
+The X-2 was a rocket plane of the 1950s with an unusual way out for its pilot. In an emergency the whole nose of the plane would break off and come down under a small parachute that kept it steady. Once the nose was low enough, the pilot had to open the canopy by hand and jump. Some of the engineers who studied the plan feared that it might be dangerous to use.
 
-- Length: medium, 357 characters, 73 words.
+- Length: medium, 363 characters, 74 words.
 - Article: "Bell X-2", revision 1376962889.
 - Source: Bell X-2 Starbuster, NASA, https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-079-DFRC.html
 - Numbers: all 1 found in that source.
@@ -58,9 +58,9 @@ In 1953, Harvey Allen and Alfred Eggers showed that a craft falling back from sp
 
 ## 6. Steering where the air runs out (lf-flight-0009)
 
-A plane steers by pushing against the air, so its rudder and flaps are no use where there is almost none. The X-15 rocket plane flew that high. For those minutes it had small jets of gas in its nose and wings, and the pilot turned the plane by firing them.
+A plane steers by pushing against the air, so its rudder and flaps are no use where there is almost none. The X-15 rocket plane flew that high. It had small jets of gas in its nose and wings for just this purpose, and the pilot turned the plane by firing them.
 
-- Length: short, 256 characters, 52 words.
+- Length: short, 260 characters, 53 words.
 - Article: "North American X-15", revision 1391487802.
 - Source: X-15 Hypersonic Research Program, NASA, https://www.nasa.gov/centers/armstrong/news/FactSheets/FS-052-DFRC.html
 - Numbers: all 1 found in that source.
@@ -148,9 +148,9 @@ In 1924, John Stack went to college to study architectural engineering, or so hi
 
 ## 15. A wing that saves fuel (lf-flight-0039)
 
-As a plane nears the speed of sound, shock waves form on top of its wings and hold it back. Richard Whitcomb designed a wing that weakens them, and NASA tried it on a jet fighter in the 1970s. When the price of fuel rose, he changed the shape so that airliners could burn less of it. Wings of this kind are now common.
+As a plane nears the speed of sound, shock waves form on top of its wings and hold it back. Richard Whitcomb designed a wing that weakens them, and NASA tried it on a jet fighter in the 1970s. When the price of fuel rose, he changed the shape of the wing so that airliners could burn less fuel. Wings of this kind are now common.
 
-- Length: medium, 318 characters, 64 words.
+- Length: medium, 329 characters, 66 words.
 - Article: "Vought F-8 Crusader", revision 1389558781.
 - Source: F-8 Supercritical Wing, NASA, https://www.nasa.gov/image-article/f-8-supercritical-wing/
 - Numbers: none.
@@ -198,10 +198,10 @@ In the 1960s, parts of the Moon rocket were too big for any plane, and a barge t
 
 ## 20. How fast is sound? (lf-flight-0043)
 
-At the level of the sea, sound travels at about 768 miles per hour. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below it. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.
+At the level of the sea, sound travels at about 768 miles per hour. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below Mach 1. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.
 
-- Length: short, 271 characters, 54 words.
+- Length: short, 275 characters, 55 words.
 - Article: "Sonic boom", revision 1392628241.
 - Source: What Is Supersonic Flight?, NASA, https://www.nasa.gov/audience/forstudents/5-8/features/nasa-knows/what-is-supersonic-flight-58.html
-- Numbers: all 3 found in that source.
+- Numbers: all 4 found in that source.
 - Checked: 2026-12-22.

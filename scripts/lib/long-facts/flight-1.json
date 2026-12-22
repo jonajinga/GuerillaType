@@ -51,7 +51,7 @@
     "id": "lf-flight-0004",
     "topic": "flight",
     "band": "medium",
-    "text": "The X-2 was a rocket plane of the 1950s with an unusual way out for its pilot. In an emergency the whole nose of the plane would break off and come down under a small parachute that kept it steady. Once it was low enough, the pilot had to open the canopy by hand and jump. Some of the engineers who studied the plan feared that it might be dangerous to use.",
+    "text": "The X-2 was a rocket plane of the 1950s with an unusual way out for its pilot. In an emergency the whole nose of the plane would break off and come down under a small parachute that kept it steady. Once the nose was low enough, the pilot had to open the canopy by hand and jump. Some of the engineers who studied the plan feared that it might be dangerous to use.",
     "article": {
       "title": "Bell X-2",
       "revision": "1376962889"
@@ -131,7 +131,7 @@
     "id": "lf-flight-0009",
     "topic": "flight",
     "band": "short",
-    "text": "A plane steers by pushing against the air, so its rudder and flaps are no use where there is almost none. The X-15 rocket plane flew that high. For those minutes it had small jets of gas in its nose and wings, and the pilot turned the plane by firing them.",
+    "text": "A plane steers by pushing against the air, so its rudder and flaps are no use where there is almost none. The X-15 rocket plane flew that high. It had small jets of gas in its nose and wings for just this purpose, and the pilot turned the plane by firing them.",
     "article": {
       "title": "North American X-15",
       "revision": "1391487802"
@@ -147,7 +147,7 @@
     "id": "lf-flight-0010",
     "topic": "flight",
     "band": "medium",
-    "text": "Doctors who watched over the pilots of the X-15 rocket plane found that their hearts often beat 145 to 185 times a minute in flight. In other test planes the figure was 70 to 80. Much of the strain came before the flight had even begun, in the long minutes while everything was made ready to drop the plane from the bomber that carried it. Astronauts were later found to show the same thing.",
+    "text": "In flight, the heart of a pilot in the X-15 rocket plane often beat 145 to 185 times a minute. In other test planes the figure was 70 to 80. Much of the strain came before the flight had even begun, in the long minutes while everything was made ready to drop the plane from the bomber that carried it. Astronauts were later found to show the same thing.",
     "article": {
       "title": "North American X-15",
       "revision": "1391487802"
@@ -276,7 +276,7 @@
     "id": "lf-flight-0018",
     "topic": "flight",
     "band": "medium",
-    "text": "To practice landing on the Moon, astronauts flew a bare frame of pipes with an engine in the middle, which people called the flying bedstead. The engine pointed down and held up five-sixths of its weight, so that it fell as slowly as it would on the Moon. Neil Armstrong said it was a risky machine, but a very useful one.",
+    "text": "To practice landing on the Moon, astronauts flew a bare frame of pipes with an engine in the middle, which people called the flying bedstead. The engine pointed down and held up five-sixths of the craft's weight, so that the craft came down as slowly as it would on the Moon. Neil Armstrong said it was a risky machine, but a very useful one.",
     "article": {
       "title": "Lunar Landing Research Vehicle",
       "revision": "1382801383"
@@ -548,7 +548,7 @@
     "id": "lf-flight-0035",
     "topic": "flight",
     "band": "medium",
-    "text": "For eight years, NASA and the German space agency flew a telescope in the back of a jumbo jet. A large door in the side of the plane stood open in flight, so that the telescope could look out at the heat of stars, planets, and distant clouds where stars are born. It made its last science flight on September 29, 2022, and then went to a museum in Arizona.",
+    "text": "For eight years, NASA and the German space agency flew a telescope in the back of a jumbo jet. A large door in the side of the plane stood open in flight, so that the telescope could look out at the heat of stars, planets, and distant clouds where stars are born. The plane made its last science flight on September 29, 2022, and then went to a museum in Arizona.",
     "article": {
       "title": "Stratospheric Observatory for Infrared Astronomy",
       "revision": "1381603550"
@@ -612,7 +612,7 @@
     "id": "lf-flight-0039",
     "topic": "flight",
     "band": "medium",
-    "text": "As a plane nears the speed of sound, shock waves form on top of its wings and hold it back. Richard Whitcomb designed a wing that weakens them, and NASA tried it on a jet fighter in the 1970s. When the price of fuel rose, he changed the shape so that airliners could burn less of it. Wings of this kind are now common.",
+    "text": "As a plane nears the speed of sound, shock waves form on top of its wings and hold it back. Richard Whitcomb designed a wing that weakens them, and NASA tried it on a jet fighter in the 1970s. When the price of fuel rose, he changed the shape of the wing so that airliners could burn less fuel. Wings of this kind are now common.",
     "article": {
       "title": "Vought F-8 Crusader",
       "revision": "1389558781"
@@ -676,7 +676,7 @@
     "id": "lf-flight-0043",
     "topic": "flight",
     "band": "short",
-    "text": "At the level of the sea, sound travels at about 768 miles per hour. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below it. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.",
+    "text": "At the level of the sea, sound travels at about 768 miles per hour. Engineers call that speed Mach 1, and twice that speed Mach 2. Most airliners stay below Mach 1. A bullet flies faster than sound, and so does a capsule on its way home from space, for part of the trip down.",
     "article": {
       "title": "Sonic boom",
       "revision": "1392628241"

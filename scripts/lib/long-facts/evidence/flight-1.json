@@ -73,7 +73,7 @@
    ]
   },
   "lf-flight-0004": {
-   "text": "68bede189b2205b8aab91de43fecf1eb18f1607da692c6ac6048dd3b4ea3a948",
+   "text": "5cf4d6a8903d3f8dbfc5a3def1364429cc2582d3d86224885d8ee8368672765a",
    "revision": "1376962889",
    "article": "1e2e490f22666db282654a914c8f4def83aa62edf5a7018adc79d69ff24bbaa5",
    "source": "e5f52c5898227760276416c910572118ba0530a647b601bdd3b902f622322905",
@@ -194,7 +194,7 @@
    ]
   },
   "lf-flight-0009": {
-   "text": "8e5b114ce8670ccff3f3673e5832b5b924e5bb4493470439d41d8604c985af5c",
+   "text": "fa4ed122e6cd44450f16358bc83615b47434a2040a3fb6f1b7d36d3a643011ab",
    "revision": "1391487802",
    "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
    "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
@@ -207,7 +207,7 @@
    ]
   },
   "lf-flight-0010": {
-   "text": "d2394450fff7322821bef6c43e5214b0d728ae3ca992cd971948d389e734e689",
+   "text": "ae209440463b4e552a7f9132a4121f9ff3704efd3f78820b2f03bb182aa2aa7f",
    "revision": "1391487802",
    "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
    "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
@@ -379,7 +379,7 @@
    ]
   },
   "lf-flight-0018": {
-   "text": "290653137c330eb733df2b6458d32740c1809cdfa7f35ea410d436161563bd6b",
+   "text": "020d1f561c727015837177c8133146f431dacb094e2c611cc693bc310b1c5cb1",
    "revision": "1382801383",
    "article": "ba995899c9da312a56fae7be5b081300783a064e7d99393116464c0a034525c5",
    "source": "cceb820b7dc7131fb45d8d801f865b5d4518181e777690493b694483a8c66139",
@@ -657,7 +657,7 @@
    ]
   },
   "lf-flight-0035": {
-   "text": "ee49c3a694f98bd4b5b9034f841009d56232e1ee7996adeeb88581a85d4de6ca",
+   "text": "5a85b8c93617da2c5ed588773b1091de1d2637c69c5fce7dbdef3e19fe29d174",
    "revision": "1381603550",
    "article": "4b5285167751b92fc141145246ad801d9cf67dfff62e9c1d2c699f557119d8d3",
    "source": "af18293a24ef7d9f3e9987385e34f1cfb27e3377a83ffe6b0a5d0e20a96517b9",
@@ -745,7 +745,7 @@
    ]
   },
   "lf-flight-0039": {
-   "text": "83c9db813d5912d4caba3f78b7cf544a964f588f50a7d7284483160badc6b6dd",
+   "text": "46088b8b5de2e4c994d1077265547aa8bb05f733c70c902f64a17d28c68f1e5d",
    "revision": "1389558781",
    "article": "2c547088e0c6a8cea5e9f4ec0da6acc793acd947eaf422488f82fe238005f54c",
    "source": "7cb9729c9a8111006093de06ba1840a1ed326ecc7e03c556623c43ef93793e07",
@@ -799,7 +799,7 @@
    ]
   },
   "lf-flight-0043": {
-   "text": "f96ba07dcb869e7eb3ec1f64ef23daaac8ce5be253bbfe357a54e7e5e1070ddf",
+   "text": "4f91676f2e02335903538b2af56d553573fc6705c177fb83573c7ce285606bfd",
    "revision": "1392628241",
    "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
    "source": "9f9048c1b45dc958929b38da685516d41c3de0583da80d563d5952678a1cf6f1",
@@ -816,6 +816,10 @@
     {
      "in": "2",
      "quote": "New York in less than 3 1/2 hours. That is about half the"
+    },
+    {
+     "in": "1",
+     "quote": "to the speed of sound. Mach 1 equals the speed of sound. subsonic"
     }
    ]
   },
