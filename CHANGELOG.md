@@ -218,6 +218,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
 - check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
 
+## Release TBA: a switch of modes happens once (2026-12-22)
+
+- The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
+- pwa.js: since release 383 an open page of an older build waits until it is hidden, then reloads. A page is hidden, too, as it is left for another, and the back-forward cache keeps it alive: its reload took the tab back from the new mode to the old one. A page being left never reloads now; one that is only hidden waits a second first, and never reloads once anything is begun on it (a run, a round of a game, words in a form) or over a race. No gate saw this, because Playwright starts Chromium with the back-forward cache off.
+- practice-boot.js: a choice in the bar or the phone's sheet changed the bar at once but left the old text live until the new one had been fetched, and what was typed into it was lost. The old text is now set aside at the choice (setTextAside, data-swap on the stage). A link to another test holds the page the same way until the new page comes, for ten seconds at most (holdForLeaving). After three seconds the line under the text says that the test is slow to arrive.
+- practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
+- Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
+- New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

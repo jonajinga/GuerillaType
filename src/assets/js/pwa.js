@@ -10,6 +10,12 @@
 const PROMPT_KEY = "tt:pwa-install-dismissed";
 const INSTALLED_KEY = "tt:pwa-installed";
 
+/* Whether the person has begun anything on this page: pressed a button,
+   typed a key or filled a field. A page reloaded behind them would lose
+   it (below). */
+let begun = false;
+for (const ev of ["keydown", "input", "click"]) window.addEventListener(ev, () => { begun = true; }, true);
+
 // ── Service worker registration ──────────────────────────────────
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   // Defer until after first paint so registration doesn't compete
@@ -63,6 +69,18 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
         // lost nothing by waiting: its scripts and data come from the
         // network first under either worker, so the handover changes
         // nothing they get.
+        //
+        // Hidden is not enough, though: a page is hidden, too, as it is
+        // left for another one, and the back-forward cache keeps it
+        // alive. A link to another mode, pressed after a deploy, opened
+        // the new mode, and the page just left then reloaded itself and
+        // took the tab back to the old one (the owner, December 22, 2026:
+        // "sometimes when i switch modes it switches then reloads"). So a
+        // page being left never reloads, and a hidden one waits a second,
+        // to be sure it is only hidden. Nor does it reload once anything
+        // is begun on it: a run, paused or not, a results card, a round of
+        // a game, words in a form, a race waiting to start. The next page
+        // brings the new build anyway.
         const hadController = !!navigator.serviceWorker.controller;
         const ownVersion = String(window.__cssVersion || "");
         let didReload = false;
@@ -72,10 +90,20 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
           let shells = [];
           try { shells = (await caches.keys()).filter((k) => k.startsWith("gt-shell-")); } catch { /* no caches */ }
           if (ownVersion && shells.length && shells.every((k) => k === "gt-shell-" + ownVersion)) return;
-          if (document.visibilityState === "hidden") { reloadOnce(); return; }
-          document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "hidden") reloadOnce();
-          });
+          let left = false, timer = 0;
+          const race = () => /^\/race\//.test(location.pathname) || /[?&](ranked|duel|grouprace|bracket|relay|open|dailyduel|live)=/.test(location.search);
+          const inUse = () => begun || document.body.hasAttribute("data-running") || race();
+          const whenHidden = () => {
+            clearTimeout(timer);
+            if (document.visibilityState !== "hidden") return;
+            timer = setTimeout(() => {
+              if (document.visibilityState === "hidden" && !left && !inUse()) reloadOnce();
+            }, 1000);
+          };
+          window.addEventListener("pagehide", () => { left = true; clearTimeout(timer); });
+          window.addEventListener("pageshow", () => { left = false; });
+          document.addEventListener("visibilitychange", whenHidden);
+          whenHidden();
         });
       })
       .catch((err) => {
