@@ -35,6 +35,10 @@
     12. The words can be seen: in Light and Dark, each plate on the
         canvas has ink at 3:1 or more from its paper.
     13. Screen readers hear the words, a hit, and the end.
+    14. Sprint is full: three asteroids are kept in the sky, the score
+        follows the typist from 15 to 130 wpm, and nobody waits.
+    15. Each word's plate stands beside its asteroid, wholly on the
+        stage, and never over another, in Node and as it is played.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-star-shooter.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -80,6 +84,61 @@ console.log("\n## 1. The rules");
   chk(R.travelMs(0) > R.travelMs(60) && R.travelMs(1000) === R.travelMs(2000) && R.gapMs(0) > R.gapMs(60) && R.gapMs(1000) === 1000, "asteroids come more often and move faster with time, to a floor", `${R.travelMs(0)} > ${R.travelMs(60)}; ${R.gapMs(0)} > ${R.gapMs(60)}`);
   chk(R.lengths(0)[1] < R.SPLIT_MIN && R.lengths(25)[1] >= R.SPLIT_MIN && R.maxOnScreen(390) === 3, "words are short at first and long enough to split after 20 seconds; three at once on a phone");
   chk(G.fits(G.cleanWords(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-1k.json"), "utf8"))), "stars") && Array.isArray(G.WORD_NEEDS.stars), "English 1k serves Star Shooter");
+}
+
+/* 14. Sprint is full: the next asteroid comes when one is gone, so the
+   score follows the typist, and nobody waits. The rules' own numbers with
+   a scripted typist, one wrong key in 30. */
+console.log("\n## 14. Sprint, by speed");
+{
+  const { mulberry32 } = await mod("src/assets/js/util/rng.js");
+  const raw = JSON.parse(readFileSync(join(ROOT, "src/data/words/en-1k.json"), "utf8")), pool = G.cleanWords(raw.words || raw);
+  const round = (wpm, seed) => {
+    const rnd = mulberry32(seed), hand = mulberry32(seed * 31 + 7), key = 12000 / wpm, dt = 1000 / 60;
+    let t = 0, rocks = [], score = 0, combo = 0, lost = 0, since = 1e9, next = 300, target = null, typed = 0, idle = 0;
+    const add = (text, p = 0, ms = R.travelMs(t / 1000), piece = false) => rocks.push({ text, p, rate: (1 - p) / Math.max(1500, ms), piece });
+    while (t < R.SPRINT_MS) {
+      t += dt; since += dt;
+      for (const r of [...rocks]) { r.p += r.rate * dt; if (r.p >= 1) { rocks = rocks.filter((o) => o !== r); if (target === r) { target = null; next = t + 600; } combo = 0; lost++; } }
+      if (R.sprintDue(rocks.length, since)) { const [a, b] = R.lengths(t / 1000); for (let i = 0; i < 60; i++) { const w = pool[Math.floor(rnd() * pool.length)]; if (w.length >= a && w.length <= b && !rocks.some((r) => r.text[0] === w[0])) { add(w); since = 0; break; } } }
+      if (t < next) continue;
+      if (!target) { target = rocks.slice().sort((a, b) => b.p - a.p)[0] || null; typed = 0; if (!target) { idle += dt; continue; } }
+      if (hand() < 1 / 30) { combo = 0; next = t + key * 1.6; continue; }
+      typed++; next = t + key * (0.75 + hand() * 0.5);
+      if (typed < target.text.length) continue;
+      const r = target;
+      score += R.points(r.text, ++combo); rocks = rocks.filter((o) => o !== r); target = null; next += key * 1.2 + 180;
+      if (!r.piece && r.text.length >= R.SPLIT_MIN) (R.splitWord(r.text, { taken: new Set(rocks.map((o) => o.text[0])) }) || []).forEach((x) => add(x, Math.max(0, r.p - 0.08), Math.max(2500, (1 - r.p) / r.rate), true));
+    }
+    return { score, lost, idle: idle / 1000 };
+  };
+  const rows = [15, 25, 40, 70, 110, 130].map((wpm) => { const all = Array.from({ length: 40 }, (_, i) => round(wpm, i + 1)); const m = (f) => all.reduce((n, x) => n + x[f], 0) / all.length; return { wpm, score: Math.round(m("score")), lost: +m("lost").toFixed(1), idle: +m("idle").toFixed(1) }; });
+  chk(rows.every((r, i) => !i || r.score > rows[i - 1].score * 1.1), "each step in speed scores a tenth more or better, from 15 to 130 wpm", rows.map((r) => `${r.wpm}: ${r.score}`).join(", "));
+  chk(rows[4].score > rows[3].score * 1.35 && rows.every((r) => r.idle < 1), "110 wpm scores a third more than 70, and nobody waits a second in the minute", rows.map((r) => r.idle).join(", "));
+}
+
+console.log("\n## 15. The plates");
+{
+  const { mulberry32 } = await mod("src/assets/js/util/rng.js");
+  const hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1;
+  const core = (i) => ({ x: i.x - i.r * 0.6, y: i.y - i.r * 0.6, w: i.r * 1.2, h: i.r * 1.2 });
+  for (const [W, H, fs, most] of [[390, 620, 18, 3], [390, 330, 18, 3], [1440, 640, 26, 6]]) {
+    const rnd = mulberry32(5), ship = Math.max(12, Math.min(20, Math.min(W, H) / 24));
+    let n = 0, over = 0, own = 0, off = 0, hops = 0;
+    for (let run = 0; run < 40; run++) {
+      let rocks = [];
+      for (let f = 0; f < 900; f++) {
+        if (rocks.length < most && rnd() < 0.05) { const len = 3 + Math.floor(rnd() * 8); rocks.push({ len, a: rnd() * 6.283, p: 0, rate: 1 / (300 + rnd() * 300), turn: (rnd() - 0.5) * 0.002, r: (10 + len * 2.6) * (fs / 20), side: null }); }
+        const items = rocks.map((k) => { const d0 = R.edgeDistance(W, H, k.a, fs * 0.9), d = d0 + (ship + k.r * 0.6 - d0) * k.p; return { x: W / 2 + Math.cos(k.a) * d, y: H / 2 + Math.sin(k.a) * d, r: k.r, w: k.len * fs * 0.6 + 12, h: Math.round(fs * 1.45), side: k.side }; });
+        const at = R.placePlates(items, { w: W, h: H, ship });
+        at.forEach((b, i) => { n++; if (rocks[i].side !== null && rocks[i].side !== b.side) hops++; rocks[i].side = b.side; if (at.some((o, j) => j > i && hit(b, o))) over++; if (hit(b, core(items[i]))) own++; if (b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > H) off++; });
+        for (const k of rocks) { k.p += k.rate; k.a += k.turn; }
+        rocks = rocks.filter((k) => k.p < 1);
+      }
+    }
+    chk(over === 0 && own === 0 && off === 0, `${W} by ${H}: of ${n} plates placed, none over another, none over its own asteroid, none off the stage`, JSON.stringify({ over, own, off }));
+    chk((hops / n) * 60 < 0.5, `${W} by ${H}: a plate changes sides less than once in two seconds`, ((hops / n) * 60).toFixed(2));
+  }
 }
 
 const browser = await chromium.launch();
@@ -393,6 +452,27 @@ console.log("\n## 11. A phone");
   });
   chk(minFont >= 16 && most >= 1 && most <= 3, "words at 16 px or more, and at most three asteroids at once", JSON.stringify({ minFont, most }));
   chk(offStage.length === 0, "every word's plate is wholly on the stage", offStage.join(","));
+  /* In play the plates glide, so two may brush as one changes sides. */
+  for (const v of [{ view: { width: 390, height: 844 }, mobile: true }, { view: { width: 1440, height: 900 } }]) {
+    const g = await game("classic", { ...v, rate: 2 });
+    let looks = 0, brush = 0, on = 0;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 14000 && (await stateOf(g.p)) === "play") {
+      const x = await snap(g.p), hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 3 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3;
+      x.rocks.forEach((r, i) => { looks++; if (x.rocks.some((o, j) => j > i && hit(r.label, o.label))) brush++; if (hit(r.label, { x: r.x - r.r * 0.5, y: r.y - r.r * 0.5, w: r.r, h: r.r })) on++; });
+      await g.p.waitForTimeout(60);
+    }
+    chk(looks > 100 && brush <= looks * 0.01 && on <= looks * 0.02, `at ${v.view.width}, played: words stand beside their asteroids and clear of each other`, JSON.stringify({ looks, brush, on }));
+    await g.ctx.close();
+  }
+  {
+    const g = await game("sprint", { view: { width: 1440, height: 900 }, rate: 1 });
+    await until(g.p, (x) => x.rocks.length === 3, 5000);
+    let after = 0, least = 9;
+    for (let i = 0; i < 6; i++) { const x = await snap(g.p); await g.p.keyboard.type(nextOf(x)); const y = await until(g.p, (z) => z.rocks.length >= 3, 1500); if (y) after++; least = Math.min(least, y ? y.rocks.length : 0); }
+    chk(after === 6 && least >= 3, "in Sprint three are in the sky, and the next comes as soon as one is gone", JSON.stringify({ after, least }));
+    await g.ctx.close();
+  }
   chk(ui.pw >= 44 && ui.ph >= 44 && ui.canvasW === ui.stageW && !ui.overflowX, "a 44 px Pause, the sky the stage's width, nothing sideways", JSON.stringify(ui));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();

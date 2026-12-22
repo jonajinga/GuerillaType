@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release tba: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
+
+G12 of plans/games.md.
+
+- Sprint no longer runs on the clock: three asteroids are kept in the sky, the next coming a quarter second after the last at the soonest (SPRINT_KEEP and SPRINT_GAP_MS in games/stars-rules.js). With a scripted typist, 60 rounds a cell: 40, 70 and 110 wpm score 1,486, 2,859 and 4,317, where they scored 1,279, 2,181 and 2,510; the idle time at 110 wpm goes from 24 seconds of the minute to none; and at 15 wpm 14 asteroids get through where 22 did. Four or five at once made no one faster and cost a slow typist hits.
+- A word stands beside its asteroid, not over it (placePlates, pure, so the gate places plates in Node). Eight sides are weighed; a plate keeps its side until another is clearly better, and glides when it changes.
+- Sprint's board and best keep their keys. A key still earns what it did, so the board's bound holds, but a quick typist will now beat scores set on the old clock.
+
 ## Release tba: Keep the Fire (2026-12-22)
 
 G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
