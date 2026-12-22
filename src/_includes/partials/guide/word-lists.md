@@ -54,6 +54,8 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 - **Numbers:** focused drill on the digit row. Phone numbers, mixed integers, decimals.
 - **Collections:** pangrams, commonly misspelled words, Latin phrases, countries, capitals, and a Scrabble trainer.
 
+A list in another script, such as Arabic or Russian, needs a keyboard set to that language. Its page says so, and so does the line under the test while your layout is another. Set your device's keyboard, or choose the layout and turn on [Emulate this layout](/settings/keyboard/#pref-layoutEmulate).
+
 Quote, your-text, lesson, drill, and challenge modes ignore the word list: they use their own source.
 
 ### Themes in other languages

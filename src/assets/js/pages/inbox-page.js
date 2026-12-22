@@ -35,6 +35,7 @@
    notification pressed on a device opens /you/inbox/#notice-<id>, which
    marks that notice (opened). */
 
+import { duelVerdict } from "../social/duel-verdict.js";
 import { boardName, isBoard } from "../lb/boards.js";
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { itemHref, testName } from "../social/suggest-item.js";
@@ -319,8 +320,7 @@ export function noticeText(n, titles, names) {
         return [`Handicap duel: ${line.charAt(0).toLowerCase()}${line.slice(1)} ${verdictLine(h.mine.share, h.theirs.share, other)}`,
           sub(replayNote(h.mine.replayed, h.theirs.replayed, other), said, day)];
       }
-      const gap = Math.abs(mine - theirs);
-      const verdict = gap < 0.005 ? "A tie." : mine > theirs ? `You won by ${speed(gap)}.` : `${from || "They"} won by ${speed(gap)}.`;
+      const verdict = duelVerdict({ mine: d.mine, theirs: d.theirs, outcome: d.outcome }, from || "They");
       /* A round of a best of three: the score so far, or who won it. */
       if (d.series) return [`Round ${Number(d.series.round) || 1}: you ${speed(mine)}, ${them} ${speed(theirs)}. ${seriesLine(d.series, from || "your friend")}`, sub(said, day)];
       return [`Duel: you ${speed(mine)}, ${them} ${speed(theirs)}. ${verdict}`, sub(said, day)];

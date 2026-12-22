@@ -16,7 +16,7 @@
    replay, /practice/?live=<code>&replay=1. A result from before then
    names none and stays a plain row. */
 
-import { setCodename } from "./rank-tag.js";
+import { setCodename, PROVEN } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 
@@ -71,7 +71,7 @@ export function openRecordSheet(r, { rankNo, opener = document.activeElement } =
         </div>
       </div>
     </div>`;
-  setCodename(d.querySelector("#od-record-sheet-title"), r.handle, rankNo);
+  setCodename(d.querySelector("#od-record-sheet-title"), r.handle, rankNo, PROVEN);
   d.querySelector("#od-record-sheet-score").textContent = scoreText(r.mine, r.theirs);
   const ties = Number(r.ties) || 0;
   d.querySelector("#od-record-sheet-ties").textContent = String(ties);

@@ -39,7 +39,39 @@ const short = (t, n) => {
 export const pageEntry = (p) => ({
   kind: "Page", title: p.title, sub: p.sub || p.section || "", url: p.url, alias: !!p.alias, game: !!p.game,
   f: [[low(p.title), 1, true], [low(p.section), 0.5, true]], kw: low(p.keywords), mult: p.w || 1,
+  asks: Array.isArray(p.asks) ? p.asks.map(low) : null,
+  /* A page of the site answers to its own name; a lesson, a drill, a
+     challenge and the guide's articles (which say what they are, `sub`)
+     and a name kept only to be found by (`alias`) do not. */
+  name: p.sub || p.alias ? null : low(p.title),
 });
+/* The pages of /data/search-pages.json, each with the phrases that ask
+   for it (src/_data/searchAsks.js) on the first entry of its address. */
+export function pagesOf(data) {
+  const asks = data && data.asks && typeof data.asks === "object" ? data.asks : {};
+  const given = new Set();
+  return (data && Array.isArray(data.pages) ? data.pages : []).filter((p) => p && p.title && p.url).map((p) => {
+    if (!Array.isArray(asks[p.url]) || given.has(p.url)) return p;
+    given.add(p.url);
+    return { ...p, asks: asks[p.url] };
+  });
+}
+/* A page asked for by its name or by one of its phrases: over every
+   command and setting (the highest of those is 300). The start of a
+   phrase counts from six letters, over a page that only holds the words
+   and under one named by them. */
+const NAMED = 320, ASKING = 130, ASK_MIN = 6;
+const askScore = (e, n) => {
+  if (e.name && e.name === n) return NAMED;
+  if (e.asks) {
+    if (e.asks.includes(n)) return NAMED;
+    if (n.length >= ASK_MIN && e.asks.some((a) => a.startsWith(n))) return ASKING;
+  }
+  return 0;
+};
+/* The small words of a question, left out when the query as typed finds
+   nothing: "what is a pangram" asks for "pangram". */
+const SMALL = new Set("a an the is are was do does did can could will would should i me my you your we it its this that there of for to in on at with and or be how what when where which who why find get show tell".split(" "));
 
 const TOPIC_NAMES = { space: "Space", body: "The human body", animals: "Animals", plants: "Plants", earth: "The earth and weather", oceans: "Oceans", physics: "Physics", chemistry: "Chemistry", numbers: "Numbers and mathematics", language: "Language and words", inventions: "Inventions", geography: "Geography" };
 /* The quotes from the quotes list's own rows (src/quotes-list-data.njk),
@@ -283,6 +315,7 @@ export function makeIndex(entries, synonyms = []) {
       for (const [h, w, loose] of e.f) s += w * fieldScore(n, h, loose, e.noMid);
       /* The old description words count only as a whole phrase. */
       if (e.kw && e.kw.includes(n)) s += 40;
+      if (e.asks || e.name) s = Math.max(s, askScore(e, n));
       if (s > 0) { hits.push(e); scores.push(s * (e.mult || 1)); }
     }
     const now = { n, hits, scores, sorted: null };
@@ -318,11 +351,27 @@ export function makeIndex(entries, synonyms = []) {
     return out;
   };
   let order = null;
+  /* The query without a question's small words, when it has some and
+     words are left; null otherwise. */
+  const bare = (n) => {
+    const words = n.replace(/[?!.,]+/g, " ").split(/\s+/).filter(Boolean);
+    const kept = words.filter((w) => !SMALL.has(w));
+    return kept.length && kept.length < words.length ? kept.join(" ") : null;
+  };
   const memo = { n: null, h: null };
   /* The query as typed, then the ways of asking it again, each entry
      keeping its best score. */
   const hitsOf = (n) => {
     if (memo.n === n) return memo.h;
+    let h = hitsFor(n);
+    if (!h.scores.some((s) => s >= WEAK)) {
+      const less = bare(n);
+      if (less) { const again = hitsFor(less); if (again.hits.length) h = again; }
+    }
+    memo.n = n; memo.h = h;
+    return h;
+  };
+  const hitsFor = (n) => {
     const main = phrase(n, "main");
     const extra = [];
     const words = n.split(" ");
@@ -352,7 +401,6 @@ export function makeIndex(entries, synonyms = []) {
       const hits = [...best.keys()].sort((a, b) => order.get(a) - order.get(b));
       h = { n, hits, scores: hits.map((e) => best.get(e)), sorted: null };
     }
-    memo.n = n; memo.h = h;
     return h;
   };
   /* All of them, best first (ties in the index's order), made once a

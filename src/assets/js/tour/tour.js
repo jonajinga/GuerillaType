@@ -28,6 +28,7 @@ const EDGE = 8;
 
 const isPhone = () => window.matchMedia(PHONE).matches;
 const targetsOf = (s) => (isPhone() && s.phoneTargets) || s.targets;
+const textOf = (s) => (isPhone() && s.phoneText) || s.text;
 const accounts = () => !!document.querySelector('meta[name="gt-api"]');
 const steps = () => stepsFor(accounts());
 
@@ -209,7 +210,7 @@ function show(n, { focus = true } = {}) {
   point(el);
   setCount(card.querySelector("#tour-count"), `${step + 1}/${list.length}`, `Step ${step + 1} of ${list.length}`);
   card.querySelector("#tour-title").textContent = s.title;
-  card.querySelector("#tour-text").textContent = finished && s.thenText ? s.thenText : s.text;
+  card.querySelector("#tour-text").textContent = finished && s.thenText ? s.thenText : textOf(s);
   const more = card.querySelector("#tour-more");
   more.href = s.guide || "/guide/";
   card.querySelector("#tour-more-line").hidden = !s.guide;
@@ -218,6 +219,11 @@ function show(n, { focus = true } = {}) {
   const last = step === list.length - 1;
   card.querySelector("#tour-next").textContent = last ? "Done" : "Next";
   card.dataset.step = s.id;
+  /* Beside the text to type, a letter pressed while the card has focus
+     belongs to the test (engine/input-capture.js reads this), so the
+     words "starts with your first key" are true. Enter, Space and the
+     arrows stay the card's. */
+  card.toggleAttribute("data-keys-through", !!s.types && !finished);
   card.hidden = false;
   if (el) {
     const phone = window.matchMedia(PHONE).matches;

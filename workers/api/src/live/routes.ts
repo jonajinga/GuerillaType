@@ -18,6 +18,7 @@ import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
 import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
+import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import { KINDS } from "../../../../src/assets/js/live/messages.js";
 import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
@@ -35,8 +36,9 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        refuses a pair one of whom blocked the other, and passes the socket
        on with the person's number, codename, picture and rank in headers
        a browser cannot set.
-     GET  /live/race/<code> -> { open, kind, state, seats, cap, here, watching }
-       The public facts for the page.
+     GET  /live/race/<code> -> { open, kind, state, seats, cap, here, watching, mine? }
+       The public facts for the page; `mine`, whether the duel is the
+       asker's own, only when a session asks.
      POST /live/race/<code>/run { log, g? } -> { ok, wpm, acc, ms }
        The Worker replays the log (checkedRun), then tells the room the
        result in one call. The replay runs here and not in the room, so the
@@ -96,7 +98,7 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
        (live_races.open_watch, migration 0094) is served only to a person
        who raced it, by their session or their guest token. A run the
        replay refused was never kept, so it is never served. The results
-       and their logs go together at 30 days (sweepLive).
+       and their logs are kept (sweepLive).
      GET and PUT /live/replay-switch -> { on }
        (Release 483.) Let others replay my races, on from the start (an
        opt_outs row, live_replay, only when turned off). Off, the person's
@@ -224,7 +226,7 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   let rank: number | null = null;
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
-    rank = (await ranksByHandle(env, [who.handle])).get(who.handle) ?? null;
+    rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
@@ -244,7 +246,10 @@ async function facts(request: Request, env: Env, rawCode: string): Promise<Respo
   const f = await roomOf(env, code).facts();
   /* No room and no duel of that code: not open, so a page need not try a socket. */
   if (f.state === null && !(await duelOf(env, code))) throw notOpen();
-  return json(f, request, env, { headers: NO_STORE });
+  /* Asked with a session, the facts say whether the duel is theirs. */
+  const s = await authenticate(request, env).catch(() => null);
+  const mine = s ? (await duelOf(env, code))?.maker_id === s.user.id : false;
+  return json({ ...f, ...(s ? { mine } : {}) }, request, env, { headers: NO_STORE });
 }
 
 /* POST /live/race/<code>/run */
@@ -258,8 +263,6 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   const room = roomOf(env, code);
   const t = await room.target(who.key);
   if (!t) throw new HttpError(409, "no_race", "There is no race to send that to. It may have ended.");
-  if (who.user) {
-  }
   let checked;
   try {
     checked = checkedRun(t.board, t.seed, body.log, () => new HttpError(404, "not_found", "That race is gone."), undefined, env);
@@ -271,7 +274,7 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   /* The run is kept before the room hears of it: the last run in ends the
      race, and the room writes each place onto the rows that are there. A
      run the room then refuses (B8) takes its row back. Kept beside the
-     result for the replay (B4a), 30 days; a guest's row carries the
+     result for the replay (B4a), for good; a guest's row carries the
      codename made for the visit and is tied to no account. */
   const row = () => env.DB.prepare(
     `INSERT OR REPLACE INTO live_race_runs (race_id, user_id, guest_id, handle, wpm, acc, ms, log) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -426,7 +429,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   const racers: Record<string, unknown>[] = [];
   const names = runs.filter((r) => r.user_id).map((r) => r.handle);
   const pics = names.length ? await picturesFor(env, viewerId, names) : new Map<string, string | null>();
-  const ranks = names.length ? await ranksByHandle(env, names) : new Map<string, number>();
+  const ranks = names.length ? await ranksByHandle(env, names, true) : new Map<string, number>();
   for (const r of runs) {
     const you = !!who && (who.guest ? !!r.guest_id && r.guest_id === who.key.slice(2) : !!r.user_id && r.user_id === who.user);
     /* A pair of whom one blocked the other see nothing of each other (B13). */
@@ -452,8 +455,8 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
         racers.push({ handle: r.handle ?? "A racer", pic: r.handle ? r.pic : null, rank: null, guest: false, place: 0,
           wpm: r.wpm, acc: r.acc, ms: r.ms, you: false, shown: true, log: r.log, rec: true });
       }
-      racers.sort((a, b) => Number(b.wpm) - Number(a.wpm));
-      racers.forEach((r, k) => { r.place = k + 1; });
+      const placed = placeRows(racers.map((r) => ({ r, wpm: Number(r.wpm), ms: Number(r.ms), rec: !!r.rec, counted: true })));
+      racers.splice(0, racers.length, ...placed.map((p: { r: Record<string, unknown>; place: number }) => ({ ...p.r, place: p.place })));
     }
   }
   return json({ code, round: pick.round, rounds, kind: pick.kind, board: pick.board, seed: pick.seed, endedAt: pick.ended_at, racers },

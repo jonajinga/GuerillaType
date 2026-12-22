@@ -251,7 +251,7 @@ console.log("\n## F. The words");
   const guide = guideText();
   const has = (text, bits) => bits.every((b) => text.includes(b));
   chk(has(run, ['"Ready"', '"Not ready"', '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '"Did not finish"']), "the lobby's buttons and lines: Ready, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
-  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You finished ${ordinal(mine.place)} of ${S.result.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
+  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You ${(myRow || mine).tied ? \"tied for\" : \"finished\"} ${ordinal((myRow || mine).place)} of ${rows.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
   chk(has(run, ["The live race could not open", "Nothing has gone wrong."]) && /Type it now" : "Open the duel"/.test(run) && !run.includes("Live races need an account"), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; a signed-out visitor is no longer sent away to sign in");
   chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{liveCaps\(env\)\.guestRooms\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
   const say = read("src/assets/js/live/say.js");
@@ -357,7 +357,7 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
   /* The player. */
   chk(has(rv, ['"Move through the race"', "aria-valuetext", '"Play"', '"Pause"', 'back = "Result"', "Back to the "]) && /clockWords\(t, total\)/.test(rvCode) && /\.type = "range"/.test(rvCode) && /SPEEDS = \[\{ value: "0\.5", label: "0\.5x" \}, \{ value: "1", label: "1x" \}, \{ value: "2", label: "2x" \}\]/.test(rvCode) && /popupButton\(\{ name: "Speed"/.test(rvCode), "the controls: Play or Pause, a range with a name and a value in words, the time, and a pop-up button for 0.5x, 1x and 2x");
   chk(/STEP_MS = 5000/.test(rvCode) && /e\.key === " "/.test(rvCode) && /ArrowRight/.test(rvCode) && /ArrowLeft/.test(rvCode) && /tg\.closest\("button, a"\)/.test(rvCode), "Space plays and pauses, the arrow keys step five seconds, and a button keeps its own Space");
-  chk(/clockLine\(t, total\)/.test(rvCode) && /`\$\{f\(now\)\} \/ \$\{f\(all\)\}`/.test(rpCode) && /`\$\{now\} \$\{now === 1 \? "second" : "seconds"\} of \$\{all\}`/.test(rpCode), "the time is written 0:09 / 0:17 and the bar's value 9 seconds of 17");
+  chk(/replayClock\(t, total, playing, end\)/.test(rvCode) && /`\$\{f\(now\)\} \/ \$\{f\(all\)\}`/.test(rpCode) && /`\$\{now\} \$\{now === 1 \? "second" : "seconds"\} of \$\{all\}`/.test(rpCode), "the time is written 0:09 / 0:17 and the bar's value 9 seconds of 17");
   chk(!/\b(fetch|WebSocket|localStorage|XMLHttpRequest)\b/.test(rvCode) && !/\b(fetch|WebSocket|localStorage|XMLHttpRequest)\b/.test(rpCode), "the replay reads no network: the page fetches it and hands it over");
   chk(/import\("\.\.\/share\/replay\.js"\)/.test(rpCode) && /new HeadlessRun\(/.test(rpCode) && /deliverEvent\(run, k\)/.test(rpCode) && !/new TypingEngine/.test(rpCode + rvCode), "each log is played through the site's own replay walker (share/replay.js HeadlessRun), and no second engine is written");
   chk(/createWatchRace\(/.test(rvCode) && /beginDriven\(text\)/.test(rvCode) && /beginDriven\(t\)/.test(wv) && /setCursor\(seat, chars, wrong\)/.test(wv) && /showRows\(rs\)/.test(wv), "the replay is the watching view, driven from outside");
@@ -377,6 +377,17 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
       chk(mid.map((r) => r.handle).join() === "A,B" && mid[0].place === 1 && end.map((r) => r.handle).join() === "A,B,C" && end.map((r) => r.place).join() === "1,2,3" && end.every((r) => r.final) && end[2].wpm === 40, "the list reorders as it runs, shows the cursors only, and ends on the result with every row, the result-only one included");
       const lead = plan2.standings([{ ...A, tl: tl([0, 400], [5, 10]), place: 2 }, { ...B, tl: tl([0, 100, 450], [5, 7, 10]), place: 1 }], 120, 450);
       chk(lead.map((r) => r.handle).join() === "B,A", "the order mid-run is who stands furthest, not the service's place");
+      const level = (n, at) => ({ ...A, n, handle: "L" + n, tl: tl(at, [1, 5, 10]) });
+      const zero = plan2.standings([level(1, [0, 300, 900]), level(2, [0, 200, 800])], 0, 900), led = plan2.standings([level(1, [0, 300, 900]), level(2, [0, 200, 800])], 210, 900);
+      chk(zero.every((r) => r.place === 0) && led.map((r) => `${r.handle}${r.place}`).join() === "L21,L12", "no racer has a place until someone leads", JSON.stringify([zero.map((r) => r.place), led.map((r) => r.place)]));
+      const P2 = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/places.js")).href);
+      const of = (list) => P2.placeRows(list.map(([ms, o = {}], k) => ({ k, ms, wpm: ms ? 6e6 / ms / 12 : 0, counted: true, ...o }))).map((r) => `${"abcd"[r.k]}${r.place}${r.tied ? "t" : ""}${r.won ? "w" : ""}`).join();
+      chk(of([[18701], [18700], [18700]]) === "b1t,c1t,a3" && of([[18701], [18700], [19000]]) === "b1w,a2,c3" && of([[18700], [18700], [18700], [18701]]) === "a1t,b1t,c1t,d4" && of([[18700], [0, { counted: false }]]) === "a1,b2" && of([[18700], [18700], [0, { counted: false }]]) === "a1t,b1t,c3", "racers are ordered by the service's time and share a place only at the exact same time; the next place is skipped, nobody wins a tie, and a run that did not count comes last");
+      chk(of([[18700, { wpm: 80 }], [0, { wpm: 80.004, rec: true }], [0, { wpm: 81, rec: true }]]) === "c1w,a2t,b2t" && P2.judgeTimes({ ms: 5 }, { ms: null }) === null && P2.judgeSpeeds({ wpm: 80.01 }, { wpm: 80 }) === "a", "a recording is placed by its speed and ties at the same speed to two decimals, and a run with no time is judged by no time");
+      chk(/return markTies\(list\.map/.test(run) && /return placeRows\(\[\.\.\.real, \.\.\.recs\]/.test(run) && !/< 0\.5/.test(run) && /placed\(rows\)\.map/.test(read("workers/api/src/live/room.ts")), "the room places the racers, the page shows the places it is sent, and Race now's recordings join by the same function");
+      chk(plan2.replayClock(9499, 17214, true) === "0:09.4 / 0:17.214" && plan2.replayClock(9499, 17214, false) === "0:09.499 / 0:17.214" && plan2.replayClock(17214, 17214, false, 17216) === "0:17.216 / 0:17.216" && plan2.endOf([{ tl: {}, ms: 900 }, { tl: {}, ms: 950 }, { tl: null, ms: 2000 }], 948) === 950, "the replay's clock shows tenths while it plays and the exact time at rest, and ends on the service's time for the slowest racer it plays");
+      const X = await import(pathToFileURL(join(ROOT, "src/assets/js/util/exact-time.js")).href);
+      chk(X.exactTime(6802) === "0:06.802" && X.exactTime(62145) === "1:02.145" && X.exactTime(0) === "0:00.000" && X.tenthTime(9999) === "0:09.9" && X.spokenTime(18214) === "18.214 seconds" && X.spokenTime(62145) === "1 minute 2.145 seconds" && X.spokenTime(120005) === "2 minutes 0.005 seconds" && X.gapTime(318) === "0.318 s", "an exact time is written 0:06.802, and said as seconds, never as zero colon");
       chk(plan2.clockLine(9400, 17000) === "0:09 / 0:17" && plan2.clockWords(9400, 17000) === "9 seconds of 17" && plan2.clockLine(17000, 17000) === "0:17 / 0:17" && plan2.clockWords(1000, 17000) === "1 second of 17" && plan2.clockLine(75000, 75000) === "1:15 / 1:15", "the time reads 0:09 / 0:17 and the bar's value reads 9 seconds of 17");
     }
   }
@@ -812,6 +823,9 @@ async function browserHalf() {
     chk(/^1st, /.test(fin[0].list[0]) && fin[0].you === 0 && fin[1].you === 1, "the faster typist, A, is first", JSON.stringify(fin.map((f) => f.you)));
     chk(runsA.length === 1 && runsB.length === 1 && Math.abs(parseFloat(fin[0].yourWpm) - runsA[0].wpm) < 0.6 && Math.abs(parseFloat(fin[1].yourWpm) - runsB[0].wpm) < 0.6, "each figure is the replay's, the one the service sent back", JSON.stringify([fin.map((f) => f.yourWpm), runsA, runsB]));
     chk(/^You finished 1st of 2\.$/.test(fin[0].verdict) && /^You finished 2nd of 2\.$/.test(fin[1].verdict), "the verdict is \"You finished 2nd of 2.\", the speed in the list under it (release 564)", JSON.stringify(fin.map((f) => f.verdict)));
+    const times = await Promise.all([pA, pB].map((p) => p.$$eval("#tt-lr-list .place-list__row", (rs) => rs.map((r) => ({ time: (r.querySelector(".place-list__time") || {}).textContent, label: r.getAttribute("aria-label") })))));
+    const asTime = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+    chk(JSON.stringify(times[0]) === JSON.stringify(times[1]) && times[0][0].time === asTime(runsA[0].ms) && times[0][1].time === asTime(runsB[0].ms) && times[0].every((r) => /, [\d.]+%, (\d+ minutes? )?\d+\.\d{3} seconds/.test(r.label)), "each row has the service's own time to the thousandth, the same on both pages, and says it in seconds", JSON.stringify([times[0], runsA[0].ms, runsB[0].ms]));
     chk(fin.every((f) => f.focus === "tt-lr-again"), "Race again has focus", JSON.stringify(fin.map((f) => f.focus)));
     chk((await pA.evaluate(() => window.__said)).some((x) => /^You finished 1st of 2\./.test(x)), "the live region says it");
     chk((await fits(pB, "#tt-lr-result")).length === 0, "the finish fits at 390 px, a codename wrapping rather than cut", (await fits(pB, "#tt-lr-result")).join(", "));
@@ -826,7 +840,7 @@ async function browserHalf() {
         folded: res.classList.contains("is-live-folded") && !shown(res.querySelector(".results__head")) && !shown(document.getElementById("tt-share")),
         row: row && row.textContent.replace(/\s+/g, " ").trim(), expanded: row && row.getAttribute("aria-expanded"),
         heights: rows.map((r) => Math.round(r.getBoundingClientRect().height)),
-        beside: rows.every((r) => { const d = r.querySelector(".place-list__disc").getBoundingClientRect(), n = [...r.querySelectorAll(".place-list__name")].find((x) => x.checkVisibility()).getBoundingClientRect(), f = r.querySelector(".place-list__figures").getBoundingClientRect(); return n.left >= d.right - 1 && n.top < d.bottom && f.top < d.bottom && f.bottom > d.top; }), you: (rows[0].querySelector(".place-list__you") || {}).textContent,
+        beside: rows.every((r) => { const d = r.querySelector(".place-list__disc").getBoundingClientRect(), n = [...r.querySelectorAll(".place-list__name")].find((x) => x.checkVisibility()).getBoundingClientRect(), f = r.querySelector(".place-list__wpm").getBoundingClientRect(); return n.left >= d.right - 1 && n.top < d.bottom && f.top < d.bottom && f.bottom > d.top; }), you: (rows[0].querySelector(".place-list__you") || {}).textContent,
         more: !!document.getElementById("tt-lr-more-1") && !rows[0].querySelector(".place-list__more"),
         primaries: document.querySelectorAll("#tt-lr-result .btn--primary").length,
         quiet: [...document.querySelectorAll("#tt-lr-actions .live-actions__quiet > :not([hidden])")].map((b) => (b.querySelector(".live-say__btn") || b).textContent.replace(/\s+/g, " ").trim()),
@@ -835,7 +849,7 @@ async function browserHalf() {
       };
     });
     chk(q.folded && /^Your run\s*10 words/.test(q.row || "") && q.expanded === "false", "the run's own card is folded into one row, Your run, with its test and time", JSON.stringify(q));
-    chk(q.beside && q.heights[0] <= 60 && q.you === "You" && q.more, "each racer is one row at 390 px, the picture beside the name and the speed on its line (a long codename may wrap, never cut); your own row reads You, and the other's row opens their sheet", JSON.stringify(q));
+    chk(q.beside && q.heights[0] <= 80 && q.you === "You" && q.more, "each racer is one row of two lines at 390 px, the picture beside the name and the speed on its line, the accuracy and the time under them (a long codename may wrap, never cut); your own row reads You, and the other's row opens their sheet", JSON.stringify(q));
     chk(q.primaries === 1 && JSON.stringify(q.quiet) === JSON.stringify(["Replay", "Share", "Say"]) && Math.max(...q.widths) - Math.min(...q.widths) <= 2, "one filled button; Replay, Share and Say are quiet and of one width", JSON.stringify(q));
     await pA.click("#tt-lr-your-run");
     const open1 = await pA.evaluate(() => ({ expanded: document.getElementById("tt-lr-your-run").getAttribute("aria-expanded"), card: parseFloat((document.querySelector('#tt-results [data-measure="speed"] .results__title-num, #tt-results [data-measure="speed"] .results__value') || {}).textContent), shown: document.querySelector("#tt-results .results__head").checkVisibility() }));
@@ -1171,7 +1185,7 @@ async function browserHalf() {
         };
       });
       chk(r0.text.replace(/\s+/g, " ").trim() === textA, "the replay draws the race's own text", JSON.stringify([r0.text, textA]));
-      chk(r0.play === "Play" && r0.barName === "Move through the race" && r0.barType === "range" && /^0 seconds of \d+$/.test(r0.valuetext) && /^0:00 \/ \d+:\d\d$/.test(r0.time) && r0.speed === "Speed: 1x", "the controls are named: Play, a bar with a value in words, the time as 0:00 / 0:17, and a speed button", JSON.stringify(r0));
+      chk(r0.play === "Play" && r0.barName === "Move through the race" && r0.barType === "range" && /^0 seconds of \d+$/.test(r0.valuetext) && /^0:00\.000 \/ \d+:\d\d\.\d{3}$/.test(r0.time) && r0.speed === "Speed: 1x", "the controls are named: Play, a bar with a value in words, the time as 0:00.000 / 0:17.214, and a speed button", JSON.stringify(r0));
       chk(r0.pics === 2 && !r0.rounds && r0.close && r0.focus === "tt-lr-replay-play", "both cursors carry a picture, a race of one round has no round buttons, and Play has focus", JSON.stringify(r0));
       /* Release 565: one heading, the way back, the controls in the bar's
          place on a phone, two columns on a computer. */
@@ -1181,10 +1195,24 @@ async function browserHalf() {
         const back = document.getElementById("tt-lr-replay-close");
         const ctl = document.getElementById("tt-lr-replay-controls").getBoundingClientRect();
         const bar = document.getElementById("tab-bar");
-        return { heads, back: back && back.textContent.trim(), finishHidden: !vis(document.getElementById("tt-lr-actions")), fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position, bottom: Math.round(innerHeight - ctl.bottom), bar: !!bar && !vis(bar) };
+        return { heads, back: back && back.textContent.trim(), finishHidden: !vis(document.getElementById("tt-lr-actions")), fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position, bottom: Math.round(innerHeight - ctl.bottom), order: ctl.top >= document.getElementById("tt-lr-replay-race-text").getBoundingClientRect().top && document.getElementById("tt-lr-replay-controls").nextElementSibling === document.getElementById("tt-lr-replay-race-places"), bar: !!bar && !vis(bar) };
       });
       chk(r565.heads === 1 && r565.back === "Result" && r565.finishHidden, "the replay has one heading and the way back, Result, and stands in the finish's place (release 565)", JSON.stringify(r565));
-      chk(r565.fixed === "fixed" && r565.bottom >= 0 && r565.bottom <= 40 && r565.bar, "on a phone its controls take the tab bar's place, on screen, and the bar steps aside", JSON.stringify(r565));
+      chk(r565.fixed === "sticky" && r565.bottom >= 0 && r565.order && r565.bar, "on a phone its controls stand between the text and the racers' rows, on screen, and the tab bar steps aside", JSON.stringify(r565));
+      const over = await pK.evaluate(async () => {
+        const ctl = document.getElementById("tt-lr-replay-controls"), rows = [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")];
+        const y0 = scrollY; let hit = 0;
+        for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 40) {
+          scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => requestAnimationFrame(r));
+          const c = ctl.getBoundingClientRect();
+          if (rows.some((r) => { const b = r.getBoundingClientRect(); return b.top < c.bottom - 1 && b.bottom > c.top + 1; })) hit++;
+        }
+        scrollTo({ top: y0, behavior: "instant" });
+        return { rows: rows.length, hit };
+      });
+      chk(over.rows === 2 && over.hit === 0, "and wherever the page is scrolled they never cover a racer's row", JSON.stringify(over));
+      const start = await pK.evaluate(() => [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => ({ place: r.querySelector(".place-list__place").textContent, medal: r.querySelector(".place-list__place").hasAttribute("data-medal"), label: r.getAttribute("aria-label") })));
+      chk(start.length === 2 && start.every((r) => r.place === "" && !r.medal && !/^\d/.test(r.label)), "before it plays nobody leads, so no row has a place or a medal", JSON.stringify(start));
       await pK.setViewportSize({ width: 1440, height: 900 });
       await pK.waitForTimeout(300);
       /* The owner, December 20, 2026: in the page's column the text was
@@ -1209,7 +1237,7 @@ async function browserHalf() {
       chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Pause" && document.getElementById("tt-lr-replay").dataset.state === "playing"), "Play becomes Pause while it runs");
       await shot(pK, "replay-playing");
       const mid = await rv(pK, () => ({ rows: [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => r.getAttribute("aria-label")), time: document.getElementById("tt-lr-replay-time").textContent, bar: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext") }));
-      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)) && /^0:0[1-9] \/ /.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
+      chk(mid.rows.length === 2 && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)) && /^0:0[1-9]\.\d \/ \d:\d\d\.\d{3}$/.test(mid.time) && /^\d+ seconds? of \d+$/.test(mid.bar), "while it runs the place list has a row for each racer and the time and the bar's words move", JSON.stringify(mid));
       await pK.click("#tt-lr-replay-play");
       const p1 = await T(pK);
       await sleep(800);
@@ -1217,11 +1245,11 @@ async function browserHalf() {
       chk(p1 === p2 && p1 > 1000 && await pK.evaluate(() => document.getElementById("tt-lr-replay-play").textContent.trim() === "Play" && document.getElementById("tt-lr-replay").dataset.state === "paused"), "Pause holds the clock where it was", JSON.stringify([p1, p2]));
       /* The bar. */
       await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
-      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-time").textContent.startsWith("0:00 / ") && /^0 seconds of \d+$/.test(document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"))), "moving the bar to the start reads 0:00");
+      chk(await pK.evaluate(() => document.getElementById("tt-lr-replay-time").textContent.startsWith("0:00.000 / ") && /^0 seconds of \d+$/.test(document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"))), "moving the bar to the start reads 0:00.000");
       await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = String(Math.round(Number(b.max) / 2)); b.dispatchEvent(new Event("input", { bubbles: true })); });
       const half = await rv(pK, () => ({ v: Number(document.getElementById("tt-lr-replay-bar").value), max: Number(document.getElementById("tt-lr-replay-bar").max), text: document.getElementById("tt-lr-replay-bar").getAttribute("aria-valuetext"), time: document.getElementById("tt-lr-replay-time").textContent }));
       const secs = Math.floor(half.v / 1000), all = Math.ceil(half.max / 1000);
-      chk(half.text === `${secs} ${secs === 1 ? "second" : "seconds"} of ${all}` && half.time === `0:${String(secs).padStart(2, "0")} / 0:${String(all).padStart(2, "0")}`, "halfway the bar says it in words and the time says it in figures", JSON.stringify(half));
+      chk(half.text === `${secs} ${secs === 1 ? "second" : "seconds"} of ${all}` && half.time === `0:${(half.v / 1000).toFixed(3).padStart(6, "0")} / 0:${(half.max / 1000).toFixed(3).padStart(6, "0")}`, "halfway the bar says it in words and the time says it in figures", JSON.stringify(half));
       /* Space and the arrow keys. */
       await pK.evaluate(() => { const b = document.getElementById("tt-lr-replay-bar"); b.value = "0"; b.dispatchEvent(new Event("input", { bubbles: true })); });
       await pK.focus("#tt-lr-replay-bar");

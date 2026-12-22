@@ -12405,8 +12405,8 @@
     "file": "stories-computer-dark.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 68780,
-    "sha": "3740453f72d4cd48fab2c9282a12a5e38209988c85e345023ac1887ba892a696",
+    "bytes": 68650,
+    "sha": "a2c746f1417896568458f6c5fb09eb5f8a37fe4541fa0342d7d114d1e330c817",
     "fp": {
       "off": {
         "hash": "572eb5b9f014ec193a163c3bcf2330ad5cb9345d86f30a58c0499a3253f2c736",
@@ -12448,19 +12448,14 @@
           "“The Cats of Ulthar”"
         ]
       }
-    },
-    "onFile": "stories-computer-dark-on.webp",
-    "onWidth": 1382,
-    "onHeight": 787,
-    "onBytes": 68778,
-    "onSha": "ade7e10596430adf4d3509c9f069dbdfd3b0f65aa825e35ac0c72ebdc17ba94f"
+    }
   },
   "stories-computer-light": {
     "file": "stories-computer-light.webp",
     "width": 1382,
     "height": 787,
-    "bytes": 69776,
-    "sha": "5b32b145e79381a5e0e28063a910eebe848049f2bd447606b210cb47ef4e630c",
+    "bytes": 69536,
+    "sha": "df8206cb2a0d264c8af6a4372e115921933e542198a2491fd01faafee953d937",
     "fp": {
       "off": {
         "hash": "e19d93123e56d4d8173d1d3e64674f93b3d27caf75cbf258cc4c2bbc80289a69",
@@ -12502,22 +12497,17 @@
           "“The Cats of Ulthar”"
         ]
       }
-    },
-    "onFile": "stories-computer-light-on.webp",
-    "onWidth": 1382,
-    "onHeight": 787,
-    "onBytes": 69868,
-    "onSha": "b3a947c9dec9f33db8eae732deedec46728849afc446fa9e3325514bac860eb9"
+    }
   },
   "stories-phone-dark": {
     "file": "stories-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57594,
-    "sha": "da481d274cdca48f435408373e8255b8e3a564211bb9fe4d3e1148dc8e82e19d",
+    "bytes": 57020,
+    "sha": "e53b8279563ac1fec61662256ba03a0ad9a8b17f10d00963fd6e47e1314eb2d4",
     "fp": {
       "off": {
-        "hash": "20df1039f219ff73587971eddbd3006e0e2ec20e7b274e9e54c8527fb1593ada",
+        "hash": "a810ccbb2458e72bfd3c32612753390b02f71bf1a3172ef8e28169d33fcf5bcd",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -12584,8 +12574,8 @@
     "file": "stories-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 58614,
-    "sha": "30448245148297a5bee303de29408af80ab6a2752c60f7dff3118648104db336",
+    "bytes": 58042,
+    "sha": "0eda2632abb4ebda556dde95c376a4a05d19eb34e6dcdf7afb07de78cd91bb4a",
     "fp": {
       "off": {
         "hash": "53fa6ead3b9aaebc8c6cbd9a99b6bfa6fa284e8d91cdc5225fb27cc48a8fcc48",
@@ -13303,15 +13293,15 @@
     "file": "tour-computer-dark.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 47028,
-    "sha": "bc47efe78347c7c17ba6ccc6175163b3d3f96f3d02f1f533fe6a31aa9af63ce6",
+    "bytes": 68218,
+    "sha": "9c8d44dedef1ab0a4551a031066dbe98c6e26fadee920a4c6ddbe396d325a77d",
     "fp": {
       "off": {
-        "hash": "6f69617d5b2acf1fde1906e4f03194ded603d02c485e77cfcbf84907597ed562",
+        "hash": "472c973beb6b011cd1b72b05ad484128523c2bf0f5eb92362c48a5de46c82d21",
         "n": 633,
         "texts": [
           "/",
-          "1/12",
+          "1/7",
           "120",
           "15",
           "30",
@@ -13335,7 +13325,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -13370,11 +13360,11 @@
         ]
       },
       "on": {
-        "hash": "bd1a3ca0e8bf780a8981952b7aab2ab933f6a53796e6eaa9d7513f67650a6ee9",
+        "hash": "6de4e5e70f88a35a58589556e71ee91f0a207a27a978b5bced3101cc3b349880",
         "n": 633,
         "texts": [
           "/",
-          "1/14",
+          "1/8",
           "120",
           "15",
           "30",
@@ -13398,7 +13388,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -13436,22 +13426,22 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 47474,
-    "onSha": "39e517f6e915fba153995b3b4ed0eb5eb511ce6af95d0d2dea4d55f58bc8504f"
+    "onBytes": 68634,
+    "onSha": "fe7b5822e55242cd9ff721b34d2083dde743063667ec712949cc76e2267c67c0"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 49306,
-    "sha": "0192348817294f8bd5051ca644721675d7b69b468e00e2c0b6054b6c86494c23",
+    "bytes": 69646,
+    "sha": "1ed91dda0f68e0c48e21c51794cc01dfed68f6294defd62d924c4c47b9386be8",
     "fp": {
       "off": {
-        "hash": "d498bbd0a289b4e50f4e58257ca9b9a0917a977414bd0c6b358c19ece9afb54d",
+        "hash": "0bfff2ab4baa4fa02edbed440396a10b9240973beecaaad233cffe00b7bf4cc5",
         "n": 633,
         "texts": [
           "/",
-          "1/12",
+          "1/7",
           "120",
           "15",
           "30",
@@ -13475,7 +13465,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -13510,11 +13500,11 @@
         ]
       },
       "on": {
-        "hash": "6e073f11c12ddd8bf4462b2f458e8c0677cca8d2a4263f38adbca1c5926f941e",
+        "hash": "336751992c83437a8d3c5a7cece11fbbc20098c65be7c69e3aaabaa7368f7318",
         "n": 633,
         "texts": [
           "/",
-          "1/14",
+          "1/8",
           "120",
           "15",
           "30",
@@ -13538,7 +13528,7 @@
           "Practice",
           "Search",
           "Seconds",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "Tab",
           "The typing test",
           "This is the test, ready to type. It star",
@@ -13576,21 +13566,21 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 49648,
-    "onSha": "1e784e8c5b5cf8f2acb9edd277bcb009c0b7e767c7021489f88bc383d8f49628"
+    "onBytes": 70194,
+    "onSha": "d68abdb2ada9e0f55177e94f785c70ab237ebf2468977d2f036848ff69eb4ae7"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 38406,
-    "sha": "c79c77db94dce606acb6f81f021682cf0c7d43bb52a261cc9688312487fd2950",
+    "bytes": 41254,
+    "sha": "c17d5601cf2b8bb04afa436892daf7342f43042af3d7ea972302816417aa440f",
     "fp": {
       "off": {
-        "hash": "61f758284b8e3ea2b1b4a4a0dc684aba09065487b550b41849fa4a87c1e63b5c",
+        "hash": "3968615217afe7a6c2840ba4b546117ee21dc86ba3922af2cef164191810de9b",
         "n": 627,
         "texts": [
-          "1/12",
+          "1/7",
           "Back",
           "Learn",
           "Leave",
@@ -13600,9 +13590,9 @@
           "Next",
           "Play",
           "Practice",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -13633,10 +13623,10 @@
         ]
       },
       "on": {
-        "hash": "20acfe6008b168ae8826cd5e2a60fad877ee58e48bc56b6af8ddc8d2b117d3e7",
+        "hash": "1300c3d12c8196cd9ec741f0596bb23b28d7f88b844c1ca68530cd158b9d1884",
         "n": 631,
         "texts": [
-          "1/14",
+          "1/8",
           "Back",
           "Compete",
           "Learn",
@@ -13646,9 +13636,9 @@
           "New here?",
           "Next",
           "Practice",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -13682,21 +13672,21 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 39064,
-    "onSha": "1d44eedb236387a406ee08264de2b1e921db9a1705324c848785f7b104d3aedc"
+    "onBytes": 41792,
+    "onSha": "b984aefab5f16a95fed4e2ccf6e07af3cd7110857e3b9e839d9a75aaeba4c735"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 40180,
-    "sha": "a8dde1ce011baccdcb7d5a2f6a8282fc88f78c0071631bbdebe01c074eb852a2",
+    "bytes": 43012,
+    "sha": "0b3053bdf832d63b815820f824fc141a97e6cdb7b11239959cd64d9695a681b6",
     "fp": {
       "off": {
-        "hash": "6f7bcede38c0c9d424223469adf095db668fa1d511ba522df9e0088737150f91",
+        "hash": "2801fdab7d8ab371acdf749f7ef7e0f050bd9cd494c6164c7be088d23c3d2977",
         "n": 627,
         "texts": [
-          "1/12",
+          "1/7",
           "Back",
           "Learn",
           "Leave",
@@ -13706,9 +13696,9 @@
           "Next",
           "Play",
           "Practice",
-          "Step 1 of 12",
+          "Step 1 of 7",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -13739,10 +13729,10 @@
         ]
       },
       "on": {
-        "hash": "c4f21ed539762fc2e800b6424d47b8ca66cfbc7bcb1f46ce29229df34a067ce2",
+        "hash": "7d810bb8fb36001ecba49b76d56cc618570fae12808666031bcce684b0b2abfa",
         "n": 631,
         "texts": [
-          "1/14",
+          "1/8",
           "Back",
           "Compete",
           "Learn",
@@ -13752,9 +13742,9 @@
           "New here?",
           "Next",
           "Practice",
-          "Step 1 of 14",
+          "Step 1 of 8",
           "The typing test",
-          "This is the test, ready to type. It star",
+          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -13788,8 +13778,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 40574,
-    "onSha": "b5600aa52616033a667822b7902f6f3a1796169cdc99cde5f088f0c9678085bf"
+    "onBytes": 43406,
+    "onSha": "244d3fb4d0c18630eeb42050f88511b7cb054dfc8acf75225f56d0d290842692"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",

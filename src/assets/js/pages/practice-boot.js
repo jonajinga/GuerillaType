@@ -40,10 +40,12 @@ import { firstNotSlash, leadingSlashes } from "../engine/first-key.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
-import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
+import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
+import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
+import { exactTime } from "../util/exact-time.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
@@ -64,6 +66,7 @@ import { chapterParas, placeInChapter } from "../reader/doc.js";
 import { paintOwnHead, paintOwnBar } from "./own-head.js";
 import { loadQuotes, pickQuote, quoteById, todaysQuote, randomQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
+import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
 /* Dialogue mode (release 82): a passage of spoken lines from a book or
    a short story on the site. */
 import { DIALOGUE_CHOICES, dialogueById, randomDialogue, dialogueBucket, dialogueHref } from "../engine/dialogue.js";
@@ -91,7 +94,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
 import { parsePairs, confusionDrill, seedOf, runPairs, drillHref } from "../engine/confusions.js";
@@ -481,6 +484,10 @@ import { aimLine } from "../engine/coach/plan.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { openDrop } from "../fx/supply-drop.js";
+/* Read only once an account's purse has been seen in this browser, so
+   nobody else loads it. */
+let purseKept = null;
+try { if (localStorage.getItem("tt:trade-purse")) import("../social/purse-kept.js").then((m) => { purseKept = m; }).catch(() => {}); } catch { /* storage off */ }
 import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines, runRibbons } from "../engine/achievement-tiers.js";
@@ -2721,7 +2728,8 @@ async function buildText() {
      the item as "last seen" so the next fresh pick excludes it. */
   function pinOrFresh(all, kind, pinnedId) {
     if (pinnedId && Array.isArray(all)) {
-      const hit = all.find((x) => x && x.id === pinnedId);
+      /* `was`: a poem that was listed twice keeps the other's id. */
+      const hit = all.find((x) => x && x.id === pinnedId) || all.find((x) => x && Array.isArray(x.was) && x.was.includes(pinnedId));
       if (hit) {
         state._lastCorpusId = state._lastCorpusId || {};
         state._lastCorpusId[kind] = hit.id;
@@ -2790,7 +2798,7 @@ async function buildText() {
         // places and the user types a space between lines (same
         // mechanic as inter-paragraph spaces in book mode).
         const lines = poemToLines(item.text);
-        return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
+        return params.get("pid") === item.id || (item.was || []).includes(params.get("pid")) ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
       }
     } catch {}
     return "Hope is the thing with feathers";
@@ -3091,7 +3099,9 @@ async function buildText() {
            which does not exist. */
         if (!state._book) {
           state._bookMissing = true;
-          return "There is no book at this address in the library. Choose one from the library.";
+          return goneBook(state.bookSlug)
+            ? `${GONE_BOOK} Choose another from the library. What you typed in it still counts in your stats.`
+            : "There is no book at this address in the library. Choose one from the library.";
         }
       }
     }
@@ -4059,7 +4069,7 @@ function startEngine(target) {
     },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
+    onBegin: () => { if (document.documentElement.hasAttribute("data-tap-hint")) { document.documentElement.removeAttribute("data-tap-hint"); try { localStorage.setItem("tt:tapped", "1"); } catch {} } runProfileId = getActiveId(); if (savingOn()) noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -4262,7 +4272,9 @@ function startEngine(target) {
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
       level: speaking || puzzleHides ? "results" : readAloudLevel(nowPrefs),
-      extraDescribedBy: puzzleHides ? ["tt-puzzle-label", "tt-puzzle-prompt", "tt-lesson-header", "tt-caption"] : ["tt-lesson-header", "tt-caption"],
+      /* The text is the answer here: the reader never names it. */
+      answer: puzzleHides || dictating,
+      extraDescribedBy: puzzleHides ? ["tt-puzzle-label", "tt-puzzle-prompt", "tt-lesson-header", "tt-caption"] : [...(dictating ? ["tt-dictation-status"] : []), "tt-lesson-header", "tt-caption"],
     });
     if (speaker) speaker.stop();
     /* In a dictation the one voice is the dictation's own. */
@@ -4605,7 +4617,11 @@ function handleFinish(result) {
   result._dictation = dictation && dictation.active ? dictation.finish(result) : null;
   /* The modes on /modes/ (release 114 on): the text shows, the best is kept. */
   result._puzzle = puzzle && puzzle.active ? puzzle.finish(result) : null;
-  if (srReader) srReader.finish(result);
+  /* A live race says its end once the service has answered, with the
+     service's figure, so the run is heard and shown at one speed. */
+  const reader = srReader;
+  if (reader && ranked && ranked.holdFinish) ranked.holdFinish((own) => reader.finish(own ? { ...result, _wpmExact: own.wpm, accuracy: own.acc } : result));
+  else if (reader) reader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
   if (cycle) result.layout = cycle.first;
@@ -5029,6 +5045,13 @@ function handleFinish(result) {
       result._coins = coinsEarned(purseBefore, purseAfter);
       /* The balance either side of the run, for the card's Earned section. */
       result._purse = { before: purseBefore.balance, after: purseAfter.balance };
+      /* Once the account service keeps the coins, the balance is its own
+         (social/purse-kept.js), with what this run earned. */
+      if (purseKept) {
+        const had = new Set(purseBefore.earned.map((e) => e.id)), hadDrop = new Set(purseBefore.drops.map((d) => d.day));
+        const got = [...purseAfter.earned.filter((e) => !had.has(e.id)), ...purseAfter.drops.filter((d) => !hadDrop.has(d.day)).map((d) => ({ id: `drop:${d.day}`, coins: d.coins }))];
+        result._purse = purseKept.earnedHere(got) || result._purse;
+      }
       /* Bank what this run completed (engine/depot.js, banked), so a
          mission done today stays done when a later run changes what it
          was counted from (a personal best beaten again, say). */
@@ -6085,10 +6108,23 @@ function coachLine() {
   } catch { coachLineText = ""; }
   return coachLineText;
 }
+/* The words of a list in another script than the layout in use, a themed
+   list too: which keyboard they need. */
+function scriptLine() {
+  if (!WORD_STREAM_MODES.has(state.mode)) return "";
+  const lang = (/^([a-z]{2})-/.exec((state.mode === "letters" ? lettersListId() : state.language) || "") || [])[1];
+  const script = LANG_SCRIPT[lang];
+  if (!script || script === "Latn" || script === (LAYOUT_LANG[state.layout || "qwerty"] || LAYOUT_LANG.qwerty).script) return "";
+  let name = "";
+  try { name = new Intl.DisplayNames(["en"], { type: "language" }).of(lang); } catch {}
+  return name && name !== lang ? `Keyboard needed: ${name}.` : "";
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
   const parts = captionParts();
+  const script = scriptLine();
+  if (script) parts.push(["tt-script-note", htmlEscape(script)]);
   const mods = modsCaption();
   if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
   const credit = modsCredit();
@@ -6783,6 +6819,21 @@ function renderResults(r) {
     return at ? { label: at[0], href: `${at[1]}${encodeURIComponent(pick.id)}/`, tip: at[2] } : null;
   }
 
+  /* What follows a lesson that was passed, or a review: the course's next
+     step, as the card's first action. Null for a lesson not passed, a
+     failed run, the last lesson and anything else. */
+  function lessonStep() {
+    if (r.failed || !state._course) return null;
+    const review = state._reviewAfter != null;
+    const from = review ? state._reviewAfter : state.lessonId;
+    if (from == null || (!review && !r.lessonPassed)) return null;
+    const next = nextInCourse(from, state._course);
+    if (next == null) return null;
+    return !review && reviewAfter(from, state._course)
+      ? { icon: ICONS.next, label: "Review", tip: "A short review of the keys so far, before the next lesson.", href: `/practice/?review=${from}`, id: "tt-review", cleared: true }
+      : { icon: ICONS.next, label: "Next lesson", tip: "Move on to the next lesson in the course.", href: `/practice/?lesson=${next}`, id: "tt-next-lesson", cleared: true };
+  }
+
   function nextAction() {
     const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
     const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
@@ -6794,6 +6845,11 @@ function renderResults(r) {
        request of December 13, 2026). */
     if (activeChallenge && r._challenge && r._challenge.passed) return { icon: ICONS.next, label: "Next challenge", tip: "Move on to the next challenge in the list.", attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"`, cleared: true };
     if (activeChallenge) return fresh("Try again", "Take the same challenge again.");
+    /* Passed, a lesson does the same: the next lesson, or the review that
+       comes before it (engine/course.js, reviewAfter), takes the first
+       place and Enter, and so does the lesson after a review. */
+    const upNext = lessonStep();
+    if (upNext) return upNext;
     if (state.lessonId) {
       return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
     }
@@ -6958,18 +7014,20 @@ function renderResults(r) {
     }
   } else {
     const nx = nextAction();
-    row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));
+    row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `${nx.id ? `id="${nx.id}" ` : ""}href="${nx.href}"` : nx.attrs }, nx.tip, true));
     if (!ranked && !nx.repeat) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
     const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
     if (state.lessonId) {
       /* Every REVIEW_EVERY lessons, a review comes first (release 247;
          engine/course.js). */
-      if (nextLesson != null && reviewAfter(state.lessonId, state._course)) row.push(wrap(ICONS.skip, "Review", { tag: "a", attrs: `id="tt-review" href="/practice/?review=${state.lessonId}"` }, "A short review of the keys so far, before the next lesson."));
+      if (nx.cleared) { if (!lessonSetsText(state._lesson)) row.push(wrap(ICONS.repeat, "New words", { attrs: restartAttrs }, "The same lesson again, with new words.")); }
+      else if (nextLesson != null && reviewAfter(state.lessonId, state._course)) row.push(wrap(ICONS.skip, "Review", { tag: "a", attrs: `id="tt-review" href="/practice/?review=${state.lessonId}"` }, "A short review of the keys so far, before the next lesson."));
       else if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state._reviewAfter != null) {
       const after = state._course ? nextInCourse(state._reviewAfter, state._course) : null;
-      if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
+      if (nx.cleared) row.push(wrap(ICONS.repeat, "New words", { attrs: restartAttrs }, "Another review of the same keys, with new words."));
+      else if (after != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${after}"` }, "Move on to the next lesson in the course."));
       more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
     } else if (state.drillId) {
       if (nx.cleared) row.push(wrap(ICONS.repeat, "Drill again", { attrs: restartAttrs }, "The same drill again, in a new order."));
@@ -7121,7 +7179,7 @@ function renderResults(r) {
   /* The achievements held, as Stats counts them, once for the run. */
   if (r._achTotal === undefined) { try { r._achTotal = earnedOk && earned.length && achievementsCount ? achievementsCount(getActive()) : null; } catch { r._achTotal = null; } }
   const tallies = earnedOk ? talliesHtml({
-    coins: r._purse ? { before: r._purse.before, after: r._purse.after, reasons: coinReasons } : null,
+    coins: r._purse ? { before: r._purse.before, after: r._purse.after, later: r._purse.later || 0, reasons: coinReasons } : null,
     xp: xpUp ? {
       speed: sp(xpMeta.wpm), gain: xpMove.text, tip: xpTallyTip(xpMeta, unitNow),
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
@@ -7199,6 +7257,9 @@ function renderResults(r) {
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
+      /* The run's time to the thousandth (plans/race-results.md, section 2);
+         a timed test's is its clock, and is left out. */
+      state.mode !== "time" && Number(r.ms) > 0 ? detailRow("Exact time", `<span class="results__value tabular" id="results-exact-time">${exactTime(r.ms)}</span>`) : "",
       detailRow("More", `<div class="results__more">${more.join("")}</div>`),
     ],
   };
@@ -8394,11 +8455,23 @@ function layoutInputOptions() {
 
 /* ── The keys a modifier changes (engine/modifiers.js) ─────────────
    No spaces: the cursor passes each space for you, as it passes a sign
-   no key types in a Wikipedia article. Arrow keys: each arrow key types
+   no key types in a text of the library (libraryKeyless). Arrow keys: each arrow key types
    its arrow. Mirrored keys: a key of the letter rows or the number row
    types what the key across from it types, on the layout in use. */
+/* A text of the library keeps its author's Greek words, pound signs and
+   degrees as printed. One the layout in use cannot type is passed over,
+   as in an article of the encyclopedia, so it costs no accuracy and never
+   holds a run that stops on a mistake. Not in a person's own text, which
+   may be there to type those very letters, and not in a run the account
+   service judges, which allows no skip (engine/verify.js). */
+function libraryKeyless() {
+  if (!LIBRARY_MODES.has(state.mode) || ranked || rankedParam) return null;
+  if (state.bookSlug && isCustomBook(state.bookSlug)) return null;
+  const layout = runLayout();
+  return (ch) => ch !== "\n" && !typeableChar(ch) && !keyCellFor(ch, layout);
+}
 function runAutoSkip(ids) {
-  const keyless = (isWiki() || isEb()) && state._keyless ? state._keyless : null;
+  const keyless = (isWiki() || isEb()) && state._keyless ? state._keyless : libraryKeyless();
   if (!(ids || []).includes("noSpace")) return keyless;
   return keyless ? (ch) => ch === " " || keyless(ch) : (ch) => ch === " ";
 }
@@ -8640,6 +8713,16 @@ function summaryShort() {
    reaches the next first paint; but a visit stores nothing until there
    is something to keep (profiles.js holds the same rule), so with
    nothing chosen and every setting at its default it writes nothing. */
+/* Whether a letter typed under this person's rules is judged and drawn
+   as it is for someone who changed nothing. The rules that never touch
+   a letter (the failing ones, how a restart works, the extras) are left
+   out, and what is left is compared with an untouched profile's. */
+const NOT_MARKS = ["difficulty", "minWpm", "minAcc", "minBurst", "minBurstMode", "failRulesAlso", "quickEnd", "quickRestart", "paragraphRestart", "repeatQuotes", "punctuation", "numbers"];
+function plainMarks(p) {
+  const kept = (who) => { const c = testConfig(who); for (const k of NOT_MARKS) delete c[k]; return JSON.stringify(c); };
+  const pr = p.preferences || {};
+  return kept(p) === kept({ preferences: {}, settings: {} }) && !ASSISTS.some((k) => !!pr[k]) && !pr.layoutEmulate && !pr.hideExtraLetters;
+}
 function writeFirstTest() {
   const p = getActive() || profile;
   const set = p.settings || {};
@@ -8675,6 +8758,10 @@ function writeFirstTest() {
      this module, which draws them through the modifiers. (Not x, which
      is the cursor's look.) */
   if (profileMods(p).on.length) out.mo = 1;
+  /* nm: a rule or a look is chosen that changes how a typed letter is
+     judged or drawn, so the first paint, which marks the keys typed
+     before this module loads, marks none (typing-shell.njk). */
+  if (!plainMarks(p)) out.nm = 1;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
@@ -8686,7 +8773,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -11218,8 +11305,10 @@ for (const el of quoteStepEls) {
   });
 }
 
-puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
-dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
+/* Show the word, in words, for a screen reader (a11y/test-reader.js). */
+function sayShown(what, text) { if (srReader) srReader.describe(`The ${what} is ${text}.`); }
+puzzle = createPuzzle({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
+dictation = createDictation({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 takeKeptMath();
 /* Read pressed while the page was still loading (the test bar keeps the
