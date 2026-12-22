@@ -297,7 +297,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-grade svg,.depot-price svg{flex:none}
 .depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 /* The Trading Post's tile of coins: the drawing, then the number. */
-.trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
 .depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
 
 /* Release 196 (the Depot redesign board, B1 to B16): your character
@@ -425,6 +424,14 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__pic--try{margin-top:8px;outline:2px dashed var(--fg-1);outline-offset:4px}
 /* The grade, the price with its coin, where it goes, and its state: one quiet line each. */
 .item-sheet__meta{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__band{align-self:stretch;margin:var(--space-3) 0 0;padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);font-size:var(--fs-200)}
+.item-sheet__by{margin:var(--space-2) 0 0;color:var(--fg-1)}
+.item-sheet__by a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg-0);overflow-wrap:anywhere}
+.item-sheet__facts{align-self:stretch;margin:var(--space-3) 0 0;padding:0 var(--space-4);border-radius:var(--radius);background:var(--bg-1);text-align:left}
+.item-sheet__facts > div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-1) var(--space-3);min-height:44px;padding:var(--space-2) 0;box-sizing:border-box}
+.item-sheet__facts > div + div{border-top:1px solid var(--rule-soft)}
+.item-sheet__facts dd{margin:0;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.item-sheet__band[hidden],.item-sheet__by[hidden],.item-sheet__facts[hidden]{display:none}
 .item-sheet__price{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin:var(--space-1) 0 0;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
 .item-sheet__price[hidden],.item-sheet__meta[hidden],.item-sheet__where[hidden],.item-sheet__state[hidden]{display:none}
 .item-sheet__price .coin{flex:none;width:18px;height:18px}
@@ -462,31 +469,63 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-flag{margin:0 0 var(--space-4)}
 .cache-kits{margin-top:var(--space-6)}
 /* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
-   the shared tiles, quiet rows with the item's drawing at their head,
-   the shared sheet for a listing, an offer and a new listing. Ink and
+   your coins in a line, quiet rows with the item's drawing at their head,
+   cards for what is listed (as the Shop's are), and Yours beside them on
+   a computer. The sheet for a listing and an offer is the one sheet. Ink and
    paper are the theme's; only the grade marks, the coin and the gear's
    own cloth keep their colors. */
-.trading-body{gap:var(--space-5)}
-/* Three tiles, three to a row once they fit (the shared tiles are four from 900 px). */
-@media (min-width:640px){.ap-tiles.trading-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.trading-h{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.trading-h3{margin:var(--space-4) 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.trading-coins{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-6);font-family:var(--font-sans);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.trading-coins b{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.trading-coins .coin{flex:none;width:24px;height:24px}
+.trading-main{display:grid;gap:var(--space-6);min-width:0}
+.trading-yours{margin-top:var(--space-6);min-width:0}
+.trading-yours .ap-seg{margin-bottom:var(--space-3)}
+.trading-note{margin:var(--space-2) 0 var(--space-3);font-family:var(--font-sans);color:var(--fg-1)}
+.trading-tools{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2) var(--space-3);align-items:center;margin-bottom:var(--space-3)}
+.trading-tools .depot-find{grid-column:1/-1;order:0}
+.trading-pop{display:flex;align-items:center;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.trading-pop .depot-pop{flex:1;min-width:0}
+.trading-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.trading-cards > li{display:flex}
+.trading-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box;padding:var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;overflow-wrap:anywhere;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+button.trading-card{cursor:pointer}
+button.trading-card:hover{background:var(--bg-2)}
+button.trading-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.trading-card__art{align-self:center;display:grid;place-items:center;width:112px;height:112px;margin-bottom:var(--space-2);line-height:0}
+.trading-card__art svg{max-width:100%;height:100%}
+.trading-card__art > *{max-width:100%}
+.trading-card__name{font-weight:var(--fw-medium)}
+.trading-card__sub,.trading-card__want{font-size:var(--fs-200);line-height:1.4}
+.trading-card__sub{color:var(--fg-1)}
+.trading-none__h{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.trading-none > p{margin:0 0 var(--space-5);max-width:34rem;font-family:var(--font-sans);color:var(--fg-1)}
+.trading-signin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-6);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.trading-signin p{margin:0}
+.trading-out .glist__footnote{margin-top:var(--space-5)}
+.trading-done{align-items:center;gap:var(--space-3);min-height:64px;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.trading-done__art{flex:none;display:grid;grid-template-columns:32px 12px 32px;align-items:center;gap:4px;line-height:0;color:var(--fg-1)}
+.trading-done__art svg,.trading-done__art .shop-art-mark,.trading-done__art .kb-art{max-width:32px;max-height:32px}
+.trading-done__art > svg{width:12px;height:12px}
+@media (min-width:640px){.trading-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:768px){
+  .you-page.trading-page{--page-col:none;max-width:none}
+  .trading-tools{grid-template-columns:minmax(0,1fr) auto auto}
+  .trading-tools .depot-find{grid-column:auto}
+}
+@media (min-width:1024px){
+  .trading-cols{display:grid;grid-template-columns:minmax(0,1fr) 21rem;gap:var(--space-6);align-items:start}
+  .trading-yours{margin-top:0}
+}
 .trading-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .trading-row .glist__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .trading-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
-.trading-row__art svg,.trading-sheet__art svg{width:100%;height:100%}
+.trading-row__art svg{width:100%;height:100%}
 .trading-row__art .qart{display:block;width:100%;height:100%}
 .trading-row__name{font-weight:var(--fw-medium);color:var(--fg-0)}
-.trading-row__value{flex:none;max-width:45%;white-space:normal;text-align:right}
-.trading-row__value .depot-grade{white-space:normal}
-.trading-row__flag{color:var(--fg-1)}
-.trading-filters .glist__row{min-height:48px}
-.trading-sheet__art{display:block;width:120px;height:120px;margin:0 auto var(--space-3);line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.trading-sheet__line{margin:0 0 var(--space-3);color:var(--fg-1);overflow-wrap:anywhere}
-.trading-facts{margin:0 0 var(--space-4);display:grid;gap:var(--space-2)}
-.trading-facts > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-1) var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--sep)}
-.trading-facts dt{color:var(--fg-1)}
-.trading-facts dd{margin:0;color:var(--fg-0);text-align:right;overflow-wrap:anywhere}
-.trading-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.trading-actions .btn,.trading-sheet .ap-pair .btn{min-height:44px;flex:1 1 9rem}
+.trading-row__value{min-width:min-content;overflow-wrap:normal}
+.trading-sheet .ap-pair .btn{min-height:44px;flex:1 1 9rem}
 .trading-form{display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-4)}
 .trading-form fieldset{margin:0;padding:0;border:0;min-width:0}
 .trading-form legend{padding:0}

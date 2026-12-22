@@ -24,7 +24,7 @@ export { GRADE_NAMES, SLOTS };
 
 /* Fair limits (plans/guerrilla-theme.md, "Fair limits"). */
 export const LISTING_CAP = 10;         // open listings per person (the owner, December 13, 2026)
-export const OFFER_CAP = 10;           // offers a person has waiting at once
+export const OFFER_CAP = 20;           // offers a person has waiting at once (the owner, November 24, 2026)
 /* An item just received waited a day before it could be listed; the owner
    dropped the wait (December 13, 2026), and on December 22, 2026 the wait
    of three days on the coins a trade brings: they arrive with the trade. */
@@ -85,6 +85,9 @@ export function shopPrice(id) {
   const it = itemById(id);
   return (it ? PRICES[it.grade] : sellPriceOfKey(id)) ?? null;
 }
+/* "Shop price 150. Sells back for 75.": the band every listing is read
+   against. */
+export const bandText = (id) => { const p = shopPrice(id); return p ? `Shop price ${n(p)}. Sells back for ${n(Math.floor(p * SELL_SHARE))}.` : ""; };
 /* The most coins that may change hands for it. */
 export const coinCap = (id) => { const p = shopPrice(id); return p ? p * PRICE_TIMES : MAX_COINS; };
 /* The two figures, in a line: beside an amount being typed, and as the

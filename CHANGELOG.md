@@ -632,6 +632,13 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (trades-rebuilt): Trades, rebuilt (2026-12-22)
+
+- Number 16 of the build order for the Shop, the profile, Your items, Trades and keyboards. Three parts: For you (listings that ask for something ready in your items), Listed now (cards with the grade, what is wanted and the Shop price; Find, Kind and Sort from seven listings on), and Yours (Listings, Offers and Finished). With nothing listed the page says so, and what Trades is for.
+- One sheet: a listing's band ("Shop price 150. Sells back for 75."), the way to the trader's page, and Make this trade? with both sides and your coins after. The second dialog is gone.
+- GET /trade/listings answers anyone with the listings for everyone, without a codename; the signed-out page reads it. Twenty offers may wait at once, the owner's answer of November 24.
+- The three tiles are one line of coins, with what a new account's days still bring.
+
 ## Release TBA (fitting-room): trying things on (2026-12-22)
 
 - Number 11 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop's picture is a stage: Keep it on leaves a thing on it, Trying on lists what is there with its price, and one button buys all of it, one purchase after another by the one road, so the account service checks each. What is tried lives in the open page alone.

@@ -96,7 +96,7 @@ export function sheetCore() {
   const $ = (sel) => dlg.querySelector(sel);
   const title = $("#item-sheet-title"), pic = $("[data-item-pic]"), meta = $("[data-item-meta]"), priceEl = $("[data-item-price]"), where = $("[data-item-where]"), stateEl = $("[data-item-state]");
   const lineEl = $("[data-item-line]"), extraBox = $("[data-item-extra]"), btns = $("[data-item-buttons]"), more = $("[data-item-more]"), note = $("[data-item-note]");
-  const marks = $("[data-item-marks]");
+  const marks = $("[data-item-marks]"), band = $("[data-item-band]"), by = $("[data-item-by]"), facts = $("[data-item-facts]");
   let spec = null, opener = null, ticket = 0, copies = 0;
 
   const coin = () => {
@@ -126,11 +126,18 @@ export function sheetCore() {
     parkExtra();
     title.textContent = spec.name || "";
     text(meta, spec.grade);
-    if (spec.price != null) { priceEl.innerHTML = `${coin()}<span>${n(spec.price)}</span>`; priceEl.hidden = false; }
+    if (spec.price != null) { priceEl.innerHTML = `${spec.lead ? `<span>${htmlEscape(spec.lead)}</span> ` : ""}${coin()}<span>${n(spec.price)}${spec.lead ? (spec.price === 1 ? " coin" : " coins") : ""}</span>`; priceEl.hidden = false; }
     else if (spec.priceText) { priceEl.textContent = spec.priceText; priceEl.hidden = false; }
     else { priceEl.innerHTML = ""; priceEl.hidden = true; }
     text(where, spec.where);
     text(stateEl, spec.state);
+    /* In Trades: what the Shop asks, whose listing it is, and both sides
+       of a trade about to be made. */
+    text(band, spec.band);
+    by.innerHTML = spec.by ? `Listed by <a href="${htmlEscape(spec.by.href)}">${htmlEscape(spec.by.name)}</a>` : "";
+    by.hidden = !spec.by;
+    facts.innerHTML = (spec.facts || []).map(([k, t]) => `<div><dt>${htmlEscape(k)}</dt><dd>${t && t.coins ? `${coin()}<span>${n(t.coins)} ${t.coins === 1 ? "coin" : "coins"}</span>` : `<span>${htmlEscape(t)}</span>`}</dd></div>`).join("");
+    facts.hidden = !(spec.facts || []).length;
     text(lineEl, spec.line);
     text(note, spec.note);
     if (spec.extra) { if (!spec.extra._home) spec.extra._home = spec.extra.parentNode; extraBox.append(spec.extra); spec.extra.hidden = false; }

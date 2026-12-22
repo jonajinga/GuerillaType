@@ -256,12 +256,12 @@ describe("the caps hold when two ask at once", () => {
   });
 
   it(`${OFFER_CAP} offers, and one on each listing`, async () => {
-    const a = await signIn(60 * DAY), c = await signIn(60 * DAY), b = await signIn(60 * DAY);
-    for (const w of [a, c]) { await post(w, "/trade/start", {}); await own(w); }
+    const a = await signIn(60 * DAY), c = await signIn(60 * DAY), d = await signIn(60 * DAY), b = await signIn(60 * DAY);
+    for (const w of [a, c, d]) { await post(w, "/trade/start", {}); await own(w); }
     await post(b, "/trade/start", { earned: dailies(20) });
     const ids: string[] = [];
-    for (const [w, some] of [[a, items.slice(0, 7)], [c, items.slice(7, 14)]] as const) for (const item of some) await post(w, "/trade/listings", { item, want: { coins: 90 } });
-    for (const w of [a, c]) ids.push(...(await view(w)).mine.map((l: any) => l.id));
+    for (const [w, some] of [[a, items.slice(0, 7)], [c, items.slice(0, 7)], [d, items.slice(0, 9)]] as const) for (const item of some) await post(w, "/trade/listings", { item, want: { coins: 90 } });
+    for (const w of [a, c, d]) ids.push(...(await view(w)).mine.map((l: any) => l.id));
     const twice = await Promise.all([1, 2, 3].map(() => post(b, `/trade/listings/${ids[0]}/offer`, { give: { coins: 5 } })));
     expect(twice.filter((x) => x.status === 200)).toHaveLength(1);
     const r = await Promise.all(ids.slice(1).map((id) => post(b, `/trade/listings/${id}/offer`, { give: { coins: 5 } })));

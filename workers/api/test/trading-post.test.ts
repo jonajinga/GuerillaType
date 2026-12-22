@@ -246,6 +246,17 @@ describe("a fair trade", () => {
     expect((await env.DB.prepare("SELECT id FROM trade_new_coins").all<any>()).results).toEqual([{ id: "kept" }]);
   });
 
+  it("anyone may read the listings for everyone, with no codename and none for friends", async () => {
+    const { a } = await traders();
+    await listIt(a, "frame-rope", { coins: 30 });
+    await call("POST", "/trade/listings", a.h, { item: "head-cap", want: { item: "neck-tags" }, audience: "friends" });
+    const r = await call("GET", "/trade/listings");
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    expect(JSON.parse(text).listings).toEqual([{ id: expect.any(String), item: "frame-rope", want: { coins: 30 }, at: expect.any(String) }]);
+    expect(text).not.toContain(a.u.handle);
+  });
+
   it("a trade moves at most twice the Shop's price in coins, however it is made", async () => {
     const { a, b } = await traders();
     const over = async (r: Response) => { const j = await r.json<any>(); return [r.status, j.error, j.message]; };

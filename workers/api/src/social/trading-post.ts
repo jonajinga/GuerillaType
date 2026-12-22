@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { randomToken } from "../crypto.js";
-import { limitUser, readJsonObject } from "./common.js";
+import { limitClient, limitUser, readJsonObject } from "./common.js";
 import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
@@ -611,6 +611,24 @@ async function signedIn(request: Request, env: Env, ctx: ExecutionContext, write
 export async function get(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const user = await signedIn(request, env, ctx, false);
   return guarded(async () => json(await view(env, user.id), request, env));
+}
+
+/* GET /trade/listings -> { listings }: what anyone may read, signed in or
+   not: each open listing its trader shows to everyone, the thing and what
+   is wanted for it. No codename, so nobody is named to a reader with no
+   account. */
+export async function listed(request: Request, env: Env): Promise<Response> {
+  await limitClient(env, request);
+  return guarded(async () => {
+    await loadPartnerKeyboards(env);
+    const { results } = await env.DB.prepare(
+      `SELECT l.id, l.item, l.want_item, l.want_coins, l.created_at FROM trade_listings l
+        WHERE l.closed_at IS NULL AND l.audience = 'everyone'${aside(env, ...LISTING_COLS)} ORDER BY l.created_at DESC LIMIT ${MAX_LISTINGS_SHOWN}`,
+    ).all<any>();
+    return json({
+      listings: (results ?? []).filter((r) => (itemById(r.item) || isSellableKey(r.item)) && !(r.want_coins > coinCap(r.item))).map((r) => ({ id: r.id, item: r.item, want: termsOf(r.want_item, r.want_coins), at: r.created_at })),
+    }, request, env);
+  });
 }
 
 /* POST /trade/start { bought, earned, drops } -> the view. The one
