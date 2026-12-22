@@ -1388,6 +1388,24 @@
    "label": "Bauchglatze",
    "why": "not of the theme, or not its name",
    "lang": "de"
+  },
+  {
+   "id": "Q474994",
+   "label": "axenfeld rieger",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q975705",
+   "label": "Enfermedad de Menetrier",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q17141939",
+   "label": "Hereditäre Neuralgische Amyotrophie",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "medicines": [
@@ -2217,6 +2235,46 @@
    "label": "linezolida",
    "why": "misspelled, or not Spanish",
    "lang": "es"
+  },
+  {
+   "id": "Q27078867",
+   "label": "latanoprost acid",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q75163056",
+   "label": "rac-miconazole",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q2313471",
+   "label": "Dicloxacilinas",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q409981",
+   "label": "metaraminol",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
+  },
+  {
+   "id": "Q416507",
+   "label": "thiotepa",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
+  },
+  {
+   "id": "Q419944",
+   "label": "moxon",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
+  },
+  {
+   "id": "Q27084209",
+   "label": "melagatran",
+   "why": "misspelled, or not of the theme",
+   "lang": "fr"
   }
  ],
  "medical-procedures": [
@@ -4991,6 +5049,21 @@
    "label": "Raketen-Zeichen",
    "why": "not of the theme, or not its name",
    "lang": "de"
+  },
+  {
+   "id": "Q4215775",
+   "label": "metal poisoning",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q7074721",
+   "label": "Ober's test",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q7903697",
+   "label": "uveoparotitis",
+   "why": "misspelled, or not of the theme"
   }
  ],
  "medical-specialties": [
@@ -6709,6 +6782,34 @@
    "label": "вентральный",
    "why": "an adjective, not a structure",
    "lang": "ru"
+  },
+  {
+   "id": "Q407976",
+   "label": "proteoglycan",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q12046616",
+   "label": "musculus gluteus superficialis",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q677253",
+   "label": "colon signoide",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q928150",
+   "label": "Platter Knochen",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
+  },
+  {
+   "id": "Q1978117",
+   "label": "Nervus saphenush",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "muscles": [
@@ -6791,6 +6892,16 @@
    "id": "Q1414096",
    "label": "muscle spindle",
    "why": "a receptor, not a muscle"
+  },
+  {
+   "id": "Q3328354",
+   "label": "set of rhomboids",
+   "why": "misspelled, or not of the theme"
+  },
+  {
+   "id": "Q12046616",
+   "label": "musculus gluteus superficialis",
+   "why": "misspelled, or not of the theme"
   }
  ],
  "bones": [
@@ -6883,6 +6994,12 @@
    "id": "Q104420412",
    "label": "beef bones",
    "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q928150",
+   "label": "Platter Knochen",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "cell-types": [
@@ -7149,6 +7266,18 @@
    "label": "glucoproteina p",
    "why": "misspelled, or not Spanish",
    "lang": "es"
+  },
+  {
+   "id": "Q9113936",
+   "label": "Molibdopterin molbdotransferasa",
+   "why": "misspelled, or not of the theme",
+   "lang": "es"
+  },
+  {
+   "id": "Q425812",
+   "label": "Transkriptionsfaktor IIB",
+   "why": "misspelled, or not of the theme",
+   "lang": "de"
   }
  ],
  "rocks": [

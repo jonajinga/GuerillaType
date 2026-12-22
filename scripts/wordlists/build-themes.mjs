@@ -174,6 +174,8 @@ const SMALL_TERMS = new Set(`
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
 const AS_WRITTEN = {
+  "Kienbock's disease": "Kienböck's disease",
+  "peptidyl-asp metalloendopeptidase": "peptidyl-Asp metalloendopeptidase",
   "Von Willebrand factor": "von Willebrand factor",
   "Birt-Hogg-Dube syndrome": "Birt-Hogg-Dubé syndrome",
   "Emergency Bandage": "emergency bandage",
@@ -264,7 +266,7 @@ export function evenCase(out, theme, lang) {
   if (lang === "en" && theme.terms) {
     const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
     const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
-    const settled = (w) => AS_WRITTEN[w] || w.split(" ").map((x) => (SMALL_TERMS.has(x.toLowerCase()) ? x.toLowerCase() : x)).join(" ");
+    const settled = (whole, w = whole.replace(/^Von (?=\p{Lu})/u, "von ")) => AS_WRITTEN[w] || w.split(" ").map((x) => (SMALL_TERMS.has(x.toLowerCase()) ? x.toLowerCase() : x)).join(" ");
     return out.map((e) => {
       const src = e.word.split(/([ -])/);
       /* A capital before another name is a name's ("Grey Turner's sign"),
