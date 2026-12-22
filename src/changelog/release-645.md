@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-order: 692
+order: 677
 title: "A results page for a race"
 labels: [compete]
 accounts: true

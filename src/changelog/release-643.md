@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-order: 690
+order: 675
 title: "A mark for each racer"
 labels: [compete, accessibility]
 accounts: true

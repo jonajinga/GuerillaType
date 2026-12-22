@@ -17,6 +17,34 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 646: the start, and where the race was won (2026-12-22)
+
+- Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
+- Start is a column from 768 px and a figure in Your run. It comes with the kept race a moment after the result, never in the room's own message, which an older page would refuse whole.
+- `engine/race-story.js` wonAt and `live/won-line.js`: one line on who led and from which word, with Play from there or Watch the finish. Left out for a tie, a recording, or a racer with no line; with somebody who did not finish it speaks only of those who did.
+- The privacy page says the start is kept.
+
+## Release 645: a race's results page (2026-12-22)
+
+- One page for a race just ended and for a past one (`pages/live-run.js`): the verdict and the gap, the list with named columns from 768 px, one row of buttons, the chart with Your run beside it, then Mistakes and Keyboard, closed. `live/race-results.js` draws your own run from its log and `live/race-more.js` the More sheet; both load at a finish or a past race, never with the typing page.
+- The replay opens in place, in the page, with no heading or list of its own; its standings stay for a screen reader. It no longer replaces the finish.
+- A racer who did not finish shows how many words they had typed, from the positions the page drew. The room's message is unchanged, so a page open from before the release still reads its result.
+- The chart says less: its cross is explained behind the i and nowhere else, and Show as a table is an icon beside the i, so the line under the chart is gone.
+- Calm: the finish and the replay state are the same page now, and their ceilings rise with the chart and the three rows under it. The figures are in the commit.
+
+## Release 644: the race, word by word (2026-12-22)
+
+- `engine/race-story.js` turns the kept logs into each racer's time and speed at each word, their mistakes, the gaps and each change of the lead; `viz/race-chart.js` draws them by hand as SVG, 18 KB, loaded only at a finish or a replay. One stop for the keyboard (a slider), drag by touch, a table.
+- `live/race-data.js`: a race's logs are asked for once, 0.6 seconds after the result, and the chart and the replay read the same answer. That is one more request for each racer who sees a result.
+- The readout has its room under the chart where there is a pointer, so nothing moves; by touch it stands above the chart and the page moves with it. At rest it is empty: how to read the chart is behind the i beside its name (the owner, December 22, 2026: less text on cards).
+- New gate `race-chart`: the figures in node, and the chart in a browser at both sizes and themes, by pointer, keys and touch.
+
+## Release 643: a mark for each racer (2026-12-22)
+
+- `util/racer-mark.js`: eight marks by seat, four shapes filled and then hollow; you are the filled circle in the theme's ink. It knows nothing of races, so a game can use it. The mark takes the picture's place on a cursor and stands beside it in every row, named in the row's label.
+- The seven colors are in `pages/racer-mark.css`, in the practice page's stylesheet alone, each a hue for light themes and one for dark, mixed 30 percent toward the ink. `check-racer-marks` measures them on all 190 themes: 3.06 to 1 at the lowest, on the page and on every panel.
+- A seat keeps its mark while it is there, whoever comes or goes.
+
 ## Release 642: Pace, and the end card's line and strip (2026-12-22)
 
 - plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
@@ -36,34 +64,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
 - Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
 - With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
-## Release RR5b: the start, and where the race was won (number to come) (2026-12-22)
-
-- Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
-- Start is a column from 768 px and a figure in Your run. It comes with the kept race a moment after the result, never in the room's own message, which an older page would refuse whole.
-- `engine/race-story.js` wonAt and `live/won-line.js`: one line on who led and from which word, with Play from there or Watch the finish. Left out for a tie, a recording, or a racer with no line; with somebody who did not finish it speaks only of those who did.
-- The privacy page says the start is kept.
-
-## Release RR5a: a race's results page (number to come) (2026-12-22)
-
-- One page for a race just ended and for a past one (`pages/live-run.js`): the verdict and the gap, the list with named columns from 768 px, one row of buttons, the chart with Your run beside it, then Mistakes and Keyboard, closed. `live/race-results.js` draws your own run from its log and `live/race-more.js` the More sheet; both load at a finish or a past race, never with the typing page.
-- The replay opens in place, in the page, with no heading or list of its own; its standings stay for a screen reader. It no longer replaces the finish.
-- A racer who did not finish shows how many words they had typed, from the positions the page drew. The room's message is unchanged, so a page open from before the release still reads its result.
-- The chart says less: its cross is explained behind the i and nowhere else, and Show as a table is an icon beside the i, so the line under the chart is gone.
-- Calm: the finish and the replay state are the same page now, and their ceilings rise with the chart and the three rows under it. The figures are in the commit.
-
-## Release RR4: the race, word by word (number to come) (2026-12-22)
-
-- `engine/race-story.js` turns the kept logs into each racer's time and speed at each word, their mistakes, the gaps and each change of the lead; `viz/race-chart.js` draws them by hand as SVG, 18 KB, loaded only at a finish or a replay. One stop for the keyboard (a slider), drag by touch, a table.
-- `live/race-data.js`: a race's logs are asked for once, 0.6 seconds after the result, and the chart and the replay read the same answer. That is one more request for each racer who sees a result.
-- The readout has its room under the chart where there is a pointer, so nothing moves; by touch it stands above the chart and the page moves with it. At rest it is empty: how to read the chart is behind the i beside its name (the owner, December 22, 2026: less text on cards).
-- New gate `race-chart`: the figures in node, and the chart in a browser at both sizes and themes, by pointer, keys and touch.
-
-## Release RR3: a mark for each racer (number to come) (2026-12-22)
-
-- `util/racer-mark.js`: eight marks by seat, four shapes filled and then hollow; you are the filled circle in the theme's ink. It knows nothing of races, so a game can use it. The mark takes the picture's place on a cursor and stands beside it in every row, named in the row's label.
-- The seven colors are in `pages/racer-mark.css`, in the practice page's stylesheet alone, each a hue for light themes and one for dark, mixed 30 percent toward the ink. `check-racer-marks` measures them on all 190 themes: 3.06 to 1 at the lowest, on the page and on every panel.
-- A seat keeps its mark while it is there, whoever comes or goes.
-
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
