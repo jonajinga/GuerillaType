@@ -460,10 +460,11 @@ export function runGame(game) {
     if (cardKey(e) && !pressed.has(keyId(e))) drop(e);
     pressed.delete(keyId(e));
   }, true);
-  /* A finger still typing on the site's typing keyboard lands on the
-     card once the keyboard has gone. */
+  /* A finger still typing on a phone's keyboard, or on the site's, lands
+     on the card once the keyboard has gone. A mouse means its click. */
+  let boardWasUp = false;
   el.end.addEventListener("click", (e) => {
-    if (e.detail > 0 && (state === "ending" || (state === "end" && performance.now() < cardAt + CARD_QUIET_MS))) drop(e);
+    if (e.detail > 0 && (boardWasUp || e.pointerType === "touch") && (state === "ending" || (state === "end" && performance.now() < cardAt + CARD_QUIET_MS))) drop(e);
   }, true);
   /* Escape on the pause menu's buttons resumes too. */
   el.pauseMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); resume(); } });
@@ -651,6 +652,7 @@ export function runGame(game) {
     const sum = round.summary ? round.summary(outcome) : {};
     if (round.destroy) round.destroy();
     setRunning(false);
+    boardWasUp = vkbd;
     unmountKeyboard();
     document.documentElement.classList.remove("gx-lock");
     el.pauseMenu.hidden = true;
