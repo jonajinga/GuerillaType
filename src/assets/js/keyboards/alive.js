@@ -132,11 +132,13 @@ export function createAlive(env) {
   /* ---- the carriage ---- */
   function ensureCarriage() {
     if (group && group.isConnected) return;
-    const vb = svg.viewBox && svg.viewBox.baseVal;
+    /* in the front edge of the case, where the drawing has one */
+    const c = svg.querySelector(".live-kb__case"), n = (a) => Number(c.getAttribute(a));
+    const vb = c ? { x: n("x") + 4, y: n("y"), width: n("width") - 8, height: n("height") } : svg.viewBox && svg.viewBox.baseVal;
     wide = vb && vb.width ? vb.width : 1000;
-    const top = vb ? vb.y : 0, h = vb && vb.height ? vb.height : 300;
+    const top = vb ? vb.y : 0, left = c ? vb.x : 0, h = vb && vb.height ? vb.height : 300;
     lowY = top + h - 13;
-    rail = { x0: 12, x1: wide - 12, w: Math.max(34, Math.min(56, wide * 0.05)) };
+    rail = { x0: left + 12, x1: left + wide - 12, w: Math.max(34, Math.min(56, wide * 0.05)) };
     group = document.createElementNS(NS, "g");
     group.setAttribute("class", "live-kb__carriage");
     group.setAttribute("aria-hidden", "true");

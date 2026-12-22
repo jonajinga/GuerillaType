@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-fire", "phone", "The Keep the Fire start screen on a phone: a Games link, the title with a pin button and an information button, a line that says what to do, three mode tabs named Short night, Long night, and One at a time with Short night chosen, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a phone." %}
+{% guideShot "game-fire", "phone", "The Keep the Fire start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Short night, Long night, and One at a time with Short night chosen, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-fire", "computer", "The Keep the Fire start screen on a computer: a Games link, the title with a pin button and an information button, a line that says what to do, three mode tabs named Short night, Long night, and One at a time with Short night chosen, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a computer." %}
+{% guideShot "game-fire", "computer", "The Keep the Fire start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Short night, Long night, and One at a time with Short night chosen, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

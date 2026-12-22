@@ -16,10 +16,10 @@
                    its id and ":off" when it is hidden.
      cardHead      the custom layout's top row: four places, each a
                    measure's id or "" for none.
-     cardSections  the ids of the sections of More about this run that are
-                   hidden (earned, missions, words, chart, keys, compared, run);
-                   all are shown when it is missing. Not part of a
-                   layout: a preset or Custom shows the same sections.
+     cardSections  what is hidden in Details, by id (SECTION_PARTS
+                   below, and NOW); all is shown when it is missing.
+                   Not part of a layout: a preset or Custom shows the
+                   same sections.
      cardChart     the custom layout's chart: { speed, raw, errors }
                    switches for its three lines, smooth ("off", "light"
                    or "strong") and height ("short", "medium", "tall").
@@ -39,13 +39,15 @@ import { Analytics } from "../analytics.js";
 /* XP change and Missed words were parts until the owner's word of
    December 12, 2026 ("XP belongs in the earned section of the results
    card and missed words belongs in the word section"): XP is now a row
-   of Earned and Missed words a row of Words, in More about this run.
+   of Earned and Missed words a row of Words, in Details.
    A stored layout that names them reads without them (readParts). */
-export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "pb", "details", "actions"];
+/* Earned is one since December 22, 2026: until then no layout could hide
+   what a run earned. */
+export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "pb", "earned", "details", "actions"];
 export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
 export const PART_NAMES = {
   speed: "Speed", accuracy: "Accuracy", raw: "Raw speed", consistency: "Consistency", time: "Time",
-  pb: "Personal best", details: "Details", actions: "Actions",
+  pb: "Personal best", earned: "Earned", details: "Details", actions: "Actions",
 };
 /* Every measure the top row can show. */
 export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "errors", "time", "xp"];
@@ -64,13 +66,12 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
 /* Standard is the board's card (plans/apple-sitewide.md, phase 3; 22
    November 2026): what the run was and the personal best in one small
    line, the speed very large, three numbers under it (accuracy, raw
-   speed and time), the chart, the actions, and More about this run
+   speed and time), the chart, the actions, and Details
    (Details). Release 201 (the owner's approval of 28 November 2026):
    time takes mistakes' place under the speed, and Mistakes is the first
-   row of Details. The time typed today shows in small text under the
-   time, in every layout (release 346); consistency stays in Details,
-   and XP is in its Earned section. */
-const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "details"];
+   row of Details. The time typed today is a row of Compared with you;
+   consistency stays in Details, and XP is in its Earned section. */
+const STANDARD_ORDER = ["speed", "pb", "accuracy", "raw", "time", "earned", "actions", "consistency", "details"];
 const LAYOUTS = {
   standard: {
     parts: parts(STANDARD_ORDER, ["consistency"]),
@@ -78,12 +79,14 @@ const LAYOUTS = {
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
-    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "details"]),
+    /* Minimal has nothing of what the run earned, and Details closed: with
+       it gone the replay, the tags, and Coaching had no way in. */
+    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "earned"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
   },
   everything: {
-    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "actions", "details"], []),
+    parts: parts(["speed", "pb", "accuracy", "time", "raw", "consistency", "earned", "actions", "details"], []),
     head: ["speed", "accuracy", "time", "errors"],
     chart: { ...DEFAULT_CHART },
   },
@@ -104,7 +107,12 @@ function readParts(v) {
     out.push({ id, on: flag !== "off" });
   }
   if (!out.length) return presetLayout("standard").parts;
-  for (const p of LAYOUTS.standard.parts) if (!seen.has(p.id)) out.push({ ...p });
+  for (const p of LAYOUTS.standard.parts) {
+    if (seen.has(p.id)) continue;
+    /* Earned goes where it stood before it was a part: over the buttons. */
+    const at = p.id === "earned" ? out.findIndex((x) => x.id === "actions" || x.id === "details") : -1;
+    out.splice(at < 0 ? out.length : at, 0, { ...p });
+  }
   return out;
 }
 function readHead(v, fallback) {
@@ -145,15 +153,33 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* ---------------- writing ---------------- */
 
-/* The sections of More about this run (practice-boot.js), in order, each
-   with its name; Settings can show or hide each. */
-export const SECTIONS = ["coaching", "earned", "missions", "words", "chart", "keys", "compared", "run"];
-export const SECTION_NAMES = { earned: "Earned", missions: "Missions", words: "Words", chart: "Chart", keys: "Keys", compared: "Compared with you", run: "This run" };
+/* The sections of Details (practice-boot.js), in order, each with its
+   name; Settings can show or hide each. */
+export const SECTIONS = ["coaching", "compared", "chart", "words", "replay", "earned", "run"];
+export const SECTION_NAMES = { coaching: "Coaching", compared: "Compared with you", chart: "Chart", words: "Words", replay: "Replay", earned: "Earned", run: "This run" };
+/* What each holds that can be hidden. Until December 22, 2026 Keys and
+   Missions were sections with switches of their own, and the replay was
+   in This run. What a person hid then stays hidden: Keys in Coaching,
+   Missions in Earned, and the replay with This run. A section's switch
+   is on while any of it shows, and moves all of it. */
+export const SECTION_PARTS = { coaching: ["coaching", "keys"], compared: ["compared"], chart: ["chart"], words: ["words"], replay: ["replay"], earned: ["earned", "missions"], run: ["run"] };
+const HIDEABLE = SECTIONS.flatMap((id) => SECTION_PARTS[id]);
+/* Written with the list since the replay left This run: a list without it
+   is an older one, whose "run" means the replay too. */
+const NOW = "sections:7";
+export function hiddenParts(prefs) {
+  const v = prefs && Array.isArray(prefs.cardSections) ? prefs.cardSections : [];
+  const out = new Set(HIDEABLE.filter((id) => v.includes(id)));
+  if (out.has("run") && !v.includes(NOW)) out.add("replay");
+  /* Coaching had a second switch, under Numbers and charts. */
+  if (prefs && prefs.coachCard === false) out.add("coaching");
+  return out;
+}
 export const hiddenSections = (prefs) => {
-  const v = prefs && prefs.cardSections;
-  return Array.isArray(v) ? SECTIONS.filter((id) => v.includes(id)) : [];
+  const off = hiddenParts(prefs);
+  return SECTIONS.filter((id) => SECTION_PARTS[id].every((p) => off.has(p)));
 };
-const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections"];
+const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections", "coachCard"];
 const encodeParts = (list) => list.map((p) => (p.on ? p.id : `${p.id}:off`));
 function save(mut) {
   return !!updateActive((p) => {
@@ -169,13 +195,14 @@ export function writeCardPreset(name) {
   Analytics.prefToggled({ key: "resultsCard", value: v });
   return ok;
 }
-/* Show or hide one section of More about this run. */
+/* Show or hide one section of Details. */
 export function writeCardSection(id, on) {
   if (!SECTIONS.includes(id)) return false;
   return save((pr) => {
-    const hidden = hiddenSections(pr).filter((x) => x !== id);
-    if (!on) hidden.push(id);
-    if (hidden.length) pr.cardSections = SECTIONS.filter((x) => hidden.includes(x)); else delete pr.cardSections;
+    const hidden = hiddenParts(pr);
+    for (const part of SECTION_PARTS[id]) { if (on) hidden.delete(part); else hidden.add(part); }
+    if (id === "coaching" && on && pr.coachCard === false) pr.coachCard = true;
+    if (hidden.size) pr.cardSections = [...HIDEABLE.filter((x) => hidden.has(x)), NOW]; else delete pr.cardSections;
   });
 }
 /* A change to the layout in use, which becomes the custom one. `mut`
@@ -243,31 +270,29 @@ export function cardWriter(id) {
 
 /* ---------------- laying out a card ---------------- */
 
+const touchOnly = () => { try { return matchMedia("(hover: none) and (pointer: coarse)").matches; } catch { return false; } };
+
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 
 /* One number: `m` is { value, label }, already in the person's unit and
    with their decimals. It shows its name, so it has no tooltip
    (plans/quiet.md, decision 3); a caller that still passes `tip` gets
-   one. `sub` is a smaller line under the name, such as the time typed
-   today under a run's time (release 91). `valueHtml`, when given, is
+   one. `sub` is a smaller line under the name. `valueHtml`, when given, is
    trusted markup for the value: the dash, with its words for a screen
    reader, of a consistency a run does not have (release 241). The
    line under Mistakes, how many were fixed (release 256), is
    .results__fixed, after a comma only a screen reader hears ("1
-   mistake, 1 fixed"), so a sync that brings the time typed today up to
-   date (.results__today) leaves it alone. */
+   mistake, 1 fixed"), so it reads as one phrase. */
 export function metricHtml(id, m) {
-  const sub = !m.sub ? "" : id === "errors"
-    ? `<span class="visually-hidden">,</span> <span class="results__fixed">${esc(m.sub)}</span>`
-    : `<span class="results__today">${esc(m.sub)}</span>`;
+  const sub = m.sub ? `<span class="visually-hidden">,</span> <span class="results__fixed">${esc(m.sub)}</span>` : "";
   return `<div class="results__metric" data-measure="${id}"${m.tip ? ` data-tip="${esc(m.tip)}"` : ""}><span class="results__value">${m.valueHtml || esc(m.value)}</span><span class="results__label">${esc(m.label)}</span>${sub}</div>`;
 }
 /* The top row (the board's card, phase 3): a short line of what the run
-   was (data.leadHtml) with the personal best in it when the best comes
-   first among the parts; the first measure very large; the other
+   was (data.leadHtml); the first measure very large; the verdict under
+   it when no part shown lower comes before it (data.pbHtml); the other
    measures in a row under it; and the quiet lines under them
    (data.metaHtml: the rank, the crowd and the like). */
-function headHtml(layout, data, pbInHead) {
+function headHtml(layout, data, pbInHead, earnedInHead) {
   const list = headMeasures(layout).filter((id) => data.measures[id]);
   const [first, ...after] = list;
   /* A mode's own measure (data.beside: Number pad's keystrokes per
@@ -275,21 +300,26 @@ function headHtml(layout, data, pbInHead) {
      the layout. */
   const rest = [...(data.beside || []).filter((id) => data.measures[id] && !list.includes(id)), ...after];
   const f = first ? data.measures[first] : null;
-  /* The personal best has a line of its own above the test's name (the
-     owner, November 29, 2026); with none, the name stands alone. */
+  /* The verdict has a line of its own right under the speed (the owner,
+     December 22, 2026), so the first thing read is the number; and why a
+     run set no best comes under the figures (data.whyHtml). */
   const lead = data.leadHtml || "";
   const best = pbInHead && data.pbHtml ? data.pbHtml : "";
-  /* The time typed today shows under the time in every layout (release
-     346). Mistakes fixed (release 256) stays in Details in Standard. */
+  /* Mistakes fixed (release 256) stays in Details in Standard. */
   const measureOf = (id) => (id === "errors" && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
   return (data.who ? `<div class="results__who" data-who></div>` : "")
-    + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")
     /* --len, the figure's characters: a long one ("9,335.78" wph) is set
        smaller, so it never runs past a phone's edge (results-card.css). */
     + (f ? `<p class="results__title" data-measure="${first}" style="--len:${Math.max(4, String(f.value == null ? "" : f.value).length)}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
+    /* A ranked run's verdict is its place (pages/ranked-run.js), whatever
+       the layout; a new best it set comes under the figures. */
+    + (data.rankedVerdict ? `<div class="results__lead results__lead--best" data-ranked-slot></div>` : best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
-    + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
+    + (data.rankedVerdict && best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
+    + (data.whyHtml || "")
+    + (data.rankedNote ? `<div class="results__ranked-note" data-ranked-note></div>` : "")
+    + (data.coins && earnedInHead ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "")
     /* Room for the one line that may come after the card is drawn (the
        rank, the crowd, the site's book): kept from the first paint so
@@ -313,16 +343,20 @@ export function arrangeCard(card, layout, data) {
   if (!head || !box) return;
   const inHead = new Set(headMeasures(layout));
   const visible = (p) => p.on && !(NUMBER_PARTS.has(p.id) && inHead.has(p.id));
-  /* The personal best sits beside the first number when nothing shown
-     comes before it among the parts. */
+  /* The verdict sits under the first number when nothing shown below the
+     top row comes before it among the parts. */
   const pbAt = layout.parts.findIndex((p) => p.id === "pb");
   const pbInHead = partOn(layout, "pb") && layout.parts.slice(0, pbAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
-  head.innerHTML = headHtml(layout, data, pbInHead);
+  /* What the run earned stands in the head the same way. */
+  const earnedAt = layout.parts.findIndex((p) => p.id === "earned");
+  const earnedInHead = partOn(layout, "earned") && layout.parts.slice(0, earnedAt).every((p) => !visible(p) || !blockShown(card, p.id, data));
+  head.innerHTML = headHtml(layout, data, pbInHead, earnedInHead);
+  head.toggleAttribute("data-uncounted", !!data.uncounted);
   /* The person who typed it, and the coins the run earned, are live
      nodes (practice-boot.js: their picture draws late and their number
      counts up), kept across a new layout. The editor's preview, drawn
      while the card is on the page, gets copies. */
-  for (const [key, sel] of [["who", "[data-who]"], ["coins", "[data-earned-slot]"]]) {
+  for (const [key, sel] of [["who", "[data-who]"], ["coins", "[data-earned-slot]"], ["rankedVerdict", "[data-ranked-slot]"], ["rankedNote", "[data-ranked-note]"]]) {
     const slot = head.querySelector(sel), node = data[key];
     if (slot && node) slot.append(node.isConnected && !card.contains(node) ? node.cloneNode(true) : node);
   }
@@ -367,9 +401,23 @@ export function arrangeCard(card, layout, data) {
       }
       continue;
     }
+    if (p.id === "earned") {
+      if (p.on && !earnedInHead && data.coins) {
+        const slot = document.createElement("div");
+        slot.className = "results__earned-slot";
+        slot.dataset.partMade = "earned";
+        slot.append(data.coins.isConnected && !card.contains(data.coins) ? data.coins.cloneNode(true) : data.coins);
+        want.push(slot);
+      }
+      continue;
+    }
     const el = box.querySelector(`:scope > [data-part="${p.id}"]`);
     if (!el) continue;
-    if (p.on) el.removeAttribute("data-off"); else el.setAttribute("data-off", "");
+    /* On a touch screen the first button stays when the actions are hidden:
+       there is no Enter to press in its place. */
+    const mainStays = p.id === "actions" && !p.on && touchOnly();
+    el.toggleAttribute("data-main-only", mainStays);
+    if (p.on || mainStays) el.removeAttribute("data-off"); else el.setAttribute("data-off", "");
     /* New achievements are one line just above Details. */
     if (p.id === "details") { const ach = box.querySelector(":scope > .results__achievements"); if (ach) want.push(ach); }
     want.push(el);
@@ -385,7 +433,7 @@ export function arrangeCard(card, layout, data) {
   }
   /* The chart's height (results-card.css); its lines and smoothing are
      the chart's own (chartInput). The chart is drawn in the Chart section
-     of More about this run (practice-boot.js), no longer on the card's
+     of Details (practice-boot.js), no longer on the card's
      face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
   /* Mistakes is the first row of Details, unless the top row shows it. */
@@ -403,6 +451,7 @@ export const chartInput = (layout) => ({
 function blockShown(card, id, data) {
   if (NUMBER_PARTS.has(id)) return !!data.measures[id];
   if (id === "pb") return false;
+  if (id === "earned") return !!data.coins;
   const el = card.querySelector(`.results__parts > [data-part="${id}"]`);
   return !!el && !el.hidden && el.childNodes.length > 0;
 }

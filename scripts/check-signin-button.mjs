@@ -68,7 +68,7 @@ if (!ON) {
   const play = html.slice(at, nextPanel > 0 ? nextPanel : html.indexOf("</nav>", at));
   /* Release 407 (the menus' contents, the owner, December 10, 2026): Play's
      panel is eight games in two blocks of four, Arcade (Catch the Word, Star
-     Shooter, Skyline Guard, Punctuation Storm) and Race and puzzle
+     Shooter, Punctuation Storm, Keep the Fire) and Race and puzzle
      (Typing Race, Boss Battle, Typing Golf, Ciphers), then All games at
      the foot; no Missions (it is You's), no leaderboard, and no Supply
      Depot (You's Gear, release 188). */
@@ -76,7 +76,7 @@ if (!ON) {
   const playGroups = [...play.matchAll(/class="?mc-group__title"?[^>]*>([^<]*)</g)].map((m) => m[1].trim());
   const playAll = (play.match(/class="[^"]*mc-all[^"]*"[^>]*><span>([^<]*)</) || [])[1];
   const gameTitles = (await import("../src/_data/games.js")).default.map((g) => g.title);
-  const eight = ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm", "Typing Race", "Boss Battle", "Typing Golf", "Ciphers"];
+  const eight = ["Catch the Word", "Star Shooter", "Punctuation Storm", "Keep the Fire", "Typing Race", "Boss Battle", "Typing Golf", "Ciphers"];
   chk(!/leaderboards/.test(play) && !/href="?\/you\/shop\/"?/.test(play) && !/href="?\/you\/missions\/"?/.test(play) && JSON.stringify(playGroups) === JSON.stringify(["Arcade", "Race and puzzle"]) && JSON.stringify(playRows) === JSON.stringify(eight) && eight.every((t) => gameTitles.includes(t)) && eight.length === Math.min(8, gameTitles.length) && playAll === "All games",
     "Play's panel is eight games in Arcade and Race and puzzle, then All games at the foot, with no Missions, no leaderboard and no Shop (release 407)", JSON.stringify({ playGroups, playRows, playAll }));
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");

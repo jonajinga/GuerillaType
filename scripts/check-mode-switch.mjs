@@ -483,7 +483,7 @@ if (ONLY.has("G")) {
       chk(right(gone, 0) && !gone.typed && pages(log, since) === 0, "Back during a run goes back at once", JSON.stringify(gone));
       const words = log.filter((x) => x.k === "text" && x.t < since).pop().w;
       await p.goForward({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(900);
-      const back = { ...(await at(p)), words: await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 40).map((c) => c.textContent).join("")) };
+      const back = { ...(await at(p)), words: await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-char:not(.tt-char--extra)")].slice(0, 40).map((c) => c.textContent).join("")) };
       chk(back.mode === "words" && back.url === STEPS[1][1] && back.typed === 6 && back.paused && back.words === words, "and Forward brings the run back as it was, paused", JSON.stringify({ back, words }));
       await type(p, 3);
       const on = await at(p);
@@ -491,17 +491,11 @@ if (ONLY.has("G")) {
       await ctx.close();
     },
     ...[false, true].map((on) => async (s) => {
-      /* A run with slips in it, by today's rule and by the one that lines up
-         at each space (engine/word-line.js, LINES_UP), whose log begins with
-         a mark that is no key: Forward brings back every entry of it. */
-      let turned = 0;
-      if (on) s.change = (path, body) => {
-        if (path !== "/assets/js/engine/word-line.js") return body;
-        const was = body.toString("utf8"), now = was.replace(/\bLINES_UP\s*=\s*(false|!1)/, "LINES_UP=true").replace(/((?:const|let|var|,)\s*)(\w+)=!1(?=[\s\S]*\b\2 as LINES_UP\b)/, "$1$2=true");
-        if (now !== was) turned++;
-        return Buffer.from(now);
-      };
-      const { ctx, p, log } = await open(s);
+      /* A run with slips in it, by the rule that lines up at each space
+         (engine/word-line.js), whose log begins with a mark that is no key,
+         and with Strict matching: Forward brings back every entry of it. */
+      const { ctx, p } = await open(s);
+      if (!on) await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((x) => { x.preferences = { ...x.preferences, strictMatching: true }; return x; }); });
       await link(STEPS[1][1])(p); await settle(p, "words");
       const text = await p.evaluate(() => window.__tt.target);
       const [a, b, c] = text.split(" ");
@@ -513,7 +507,7 @@ if (ONLY.has("G")) {
       await p.goBack({ waitUntil: "commit" }).catch(() => {}); await settle(p, "time");
       await p.goForward({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(900);
       const now = await run();
-      chk((!on || turned > 0) && was.mark === on && was.keys >= keys.length - 1 && JSON.stringify(now) === JSON.stringify(was), `${on ? "with typing that lines up at each space" : "by the rule of today"}: Forward brings back a run with slips, entry for entry`, JSON.stringify({ turned, was, now }));
+      chk(was.mark === on && was.keys >= keys.length - 1 && JSON.stringify(now) === JSON.stringify(was), `${on ? "with typing that lines up at each space" : "with Strict matching"}: Forward brings back a run with slips, entry for entry`, JSON.stringify({ was, now }));
       s.change = null;
       await ctx.close();
     }),

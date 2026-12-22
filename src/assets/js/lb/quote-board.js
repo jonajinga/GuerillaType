@@ -3,7 +3,7 @@
    Each quote of the frozen list the quote boards draw from
    (engine/ranked-quotes.js: the quotes typed with the plain keys) has a
    top ten of its own, whose board id is the quote's id. It opens from
-   the quote's More in the reader and from the More of its results card.
+   the quote's More in the reader and from Details on its results card.
    A run of the quote is checked as a ranked run is: the account service
    builds the text again (the quote itself, fixed for good), replays the
    keystrokes and compares its own numbers with the card's. Since release
@@ -23,7 +23,6 @@
 
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf, RANKED_LINES_FROM } from "../engine/ranked.js";
 import { preflight, reasonText, errorText, ordinal, periodPhrase, ruleNote, PENDING_TEXT } from "./boards.js";
-import { icon } from "../util/icons.js";
 import { verifiedMark } from "./verified.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { wholeAccuracy } from "../util/number-look.js";
@@ -85,9 +84,6 @@ async function signedIn() {
     return null;
   }
 }
-
-const menuRow = (tag, ico, label, attrs = "") =>
-  `<${tag} class="more-menu__item" role="menuitem" tabindex="-1" ${attrs}><span class="more-menu__icon">${icon(ico)}</span><span class="more-menu__label">${label}</span></${tag}>`;
 
 /* "of all time" (a quote's board keeps all time only); any other
    period, by its name, in case a board ever keeps one. */
@@ -220,10 +216,10 @@ export async function decorateQuoteCard({ resultsEl, r, quoteId, stopped = false
   if (!resultsEl || !r || r.failed || r._notSaved) return;
   const data = await quoteBoard(quoteId);
   if (!data || !isCurrent()) return;
-  const menu = resultsEl.querySelector("#tt-card-menu");
+  const more = resultsEl.querySelector(".results__more");
   const actions = resultsEl.querySelector(".results__actions");
-  if (!menu || !actions || menu.querySelector("#tt-quote-board")) return;
-  menu.insertAdjacentHTML("beforeend", menuRow("a", "trophy", "See the board", `id="tt-quote-board" href="${quoteBoardHref(quoteId)}"`));
+  if (!more || !actions || more.querySelector("#tt-quote-board")) return;
+  more.insertAdjacentHTML("afterbegin", `<a class="btn btn--small results__more-btn" id="tt-quote-board" href="${quoteBoardHref(quoteId)}">See the board</a>`);
 
   const me = prefsMask === 0 ? await signedIn() : null;
   if (me === null || !isCurrent()) return;

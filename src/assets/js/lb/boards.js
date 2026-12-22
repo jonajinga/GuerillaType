@@ -339,6 +339,9 @@ export function preflight({ board, text, result, stopped, expiresAt, lines = fal
     raw: (marked ? v.raw : Number(r.raw)) || 0,
     acc: (marked ? v.acc : Number(r.accuracy)) || 0,
     ms: Math.round(Number(r.ms) || 0),
+    /* This page's consistency counts the last word. A page from before says
+       nothing, and the account service keeps the figure that page showed. */
+    lastWord: true,
   };
   if (spec.mode === "time") {
     const d = spec.duration * 1000;
@@ -371,7 +374,7 @@ export function preflight({ board, text, result, stopped, expiresAt, lines = fal
    a speed in the person's unit, `accuracy` a percent as the card shows it. */
 export function ruleNote(check, speed, accuracy) {
   if (!check || !check.ruled) return "";
-  if (!check.ok) return "Not posted: until January 1, 2027, the boards compare each key with the text one place at a time, and a slip put this run's later keys out of place.";
+  if (!check.ok) return "Not posted. Until January 1, 2027, the boards compare each key with the text one place at a time, and a slip put this run's later keys out of place.";
   return `The board reads this run as ${speed(check.claimed.wpm)} at ${accuracy(check.claimed.acc)}% accuracy. Until January 1, 2027, it compares each key with the text one place at a time.`;
 }
 

@@ -12,12 +12,12 @@ Errors in 200:
 |---|---|---|---|---|---|
 | English | 6 | 6 | 573 mended | 0 | Diseases filed as symptoms, single labels. |
 | Spanish | 11 | 8 | 408 mended | 2 | Misspellings in the source, cells filed as anatomy. |
-| German | 14 | 4 | no | | Capitals on adjectives. |
-| French | 4 | not read again | no | | Medicines without their accents. |
+| German | 14 | 4 | 319 mended | 2 | Capitals on adjectives. |
+| French | 4 | not read again | 571 mended | 1 | Medicines without their accents. |
 | Russian | 1 and 3 | not read again | no | | Single labels. |
 | Italian | 1 | not read again | no | | |
 | Polish | 2 | not read again | no | | |
-| Arabic | 7 | 8 | no | | Medicines spelled out with letters lost, a missing hamza. |
+| Arabic | 7 | 8 | 330 mended | 2 | Medicines spelled out with letters lost, a missing hamza. |
 | Portuguese | 6 | 13 | 399 mended | 1 | A syndrome without its "de", accents, old hyphens. |
 | Dutch | 6 | 16 | 594 mended | 2 | English endings on medicines, English enzyme names, single words. |
 | Turkish | 11 | 17 | 252 mended | 1 | English and Latin spelling kept, names in small letters. |
@@ -29,6 +29,27 @@ A second reading does not measure the first mending alone: the reader's standard
 
 A search by word had said that no entry named self-harm but two. The whole reading found a third, a syndrome known by a character's name. A search finds only what it is told to look for.
 
+## Living things, December 22, 2026
+
+Errors in 200, reading after reading:
+
+| Language | Readings | How it was mended | What was wrong |
+|---|---|---|---|
+| English | 5, 7, 6, 6, 5, 0, 4 | Every word used once, and every uncommon one used more often, was read in its place: 1,363 entries. Then two-word places and lost hyphens were searched for. | Place names in small letters, misspellings in the source databases, foreign words. |
+| Spanish | 7, 7, 5, 6, 1, 1 | Read whole: 541 entries. | Stray capitals, missing accents, whole binomials among the dinosaurs. |
+| Indonesian | 50, 7, 0 | Read whole: 573 entries. | People and places in small letters, English names. |
+| Turkish | 20, 9, 1 | Read whole: 340 entries. | The same. |
+| Arabic | 12, 10, 7, 4 | A search for Latin names spelled in Arabic letters, and for endings: 307 entries. | Those two. |
+| Dutch | 14, 6, 3, 5, 6, 3, 5, 0 | By cause, then read whole: 591 entries. | Capitals, and compounds in two words. |
+| French | 3, 4, 5, 4, 5, 0 | Read whole: 412 entries. | Capitals, prepared foods among the vegetables. |
+| German | 5, 2 | By cause: compounds take their hyphen. | Compounds in two words. |
+| Italian | 6, 7, 0 | Read whole: 291 entries, and 273 dinosaurs cut to their genus. | Page titles left as they came: Latin, French, capitals. |
+| Russian, Portuguese, Polish | 4, 3, 0 | By cause. | Single labels. |
+
+The Dutch reader found names built on slurs for a people ("kaffer-", "hottentot-", "neger-"). Their roots were then looked for in every language, and entries with one are left out everywhere (HURTFUL in build-themes.mjs, held by `npm run wordlist-themes`). The scientific names are fixed by a code and stay.
+
+"Herbs and spices" holds named blends, since its page calls them seasonings; salts are out, and so is a language whose list then fell under 100 entries.
+
 ## What a reading is for
 
-A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. A mend that no longer meets its entry fails `npm run wordlist-themes`, so the file cannot go stale when a snapshot is read again.
+A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. `npm run wordlist-themes` fails if a form a reader struck comes back, as it might when a snapshot is read again.

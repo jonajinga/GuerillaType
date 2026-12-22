@@ -28,7 +28,8 @@
    says when the test is over, because only it knows the result. */
 
 import { speedUnit, speedValue, UNIT_NAMES } from "../util/speed-unit.js";
-import { wholeAccuracy } from "../util/number-look.js";
+import { shownAccuracy, showDecimals } from "../util/number-look.js";
+import { getActive } from "../profiles.js";
 
 export const READ_ALOUD = ["words", "words-errors", "results"];
 export const readAloudLevel = (prefs) => (READ_ALOUD.includes((prefs || {}).readAloud) ? prefs.readAloud : "words");
@@ -154,7 +155,7 @@ export function attachTestReader(engine, { host, input, level = "words", label =
 
   return {
     /* The end of the test, in words. A run too short to count says so. */
-    finish(result) {
+    finish(result, { newBest = false } = {}) {
       if (!result) return;
       if (result.failed && result.failed.reason === "short") { say("Test ended. Too short to count, so it was not saved."); return; }
       if (result.failed) { say("Test failed."); return; }
@@ -163,7 +164,10 @@ export function attachTestReader(engine, { host, input, level = "words", label =
       /* The run's exact speed, rounded once as the card shows it
          (release 257); the record's tenth only when there is no other. */
       const wpm = Number.isFinite(result._wpmExact) ? result._wpmExact : Number(result.wpm) || 0;
-      say(`Test finished: ${speedValue(wpm, unit)} ${UNIT_NAMES[unit]}, ${wholeAccuracy(result.accuracy || 0)} percent accuracy.`);
+      /* The accuracy the card shows, to the same place, and a best when
+         there is one: the caller knows it by now. */
+      const acc = shownAccuracy(result.accuracy || 0, showDecimals((getActive() || {}).preferences));
+      say(`Test finished: ${speedValue(wpm, unit)} ${UNIT_NAMES[unit]}, ${acc} percent accuracy.${newBest ? " New personal best." : ""}`);
     },
     /* Say a line now, outside the run (a lesson's keys, a restart). */
     describe(line) { if (line) say(line); },

@@ -358,7 +358,6 @@ await category("Typing test", async () => {
     const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
     return [[e.cursor === 7 && e.errors === 4, "each key is compared with its place, and nothing lines up", JSON.stringify(e)], [word !== "assisted" && word !== "strict", "and the test keeps its level", word]];
   } });
-  await setPrefs({ strictMatching: false });
 
   /* The input extras (plans/options.md, sections 6 and 12;
      check-input-extras has the rest). */
@@ -429,6 +428,8 @@ await category("Typing test", async () => {
   await assist("Forgive errors", "pref-forgiveErrors", "p.forgiveErrors", "abc de", ["b"], (e) => e.cursor === 2 && e.errors === 1);
   /* Space skips words was the fifth until every test did what it did. */
   {
+    await openSettings();
+    await settle();
     await setPrefs({ spaceSkipsWords: true });
     await openPractice();
     const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
@@ -1059,8 +1060,8 @@ await category("After a run", async () => {
     await openPractice("/practice/?mode=words&words=10");
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t, { delay: 4 });
-    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) .tag-chip", { timeout: 8000 }).catch(() => {});
-    const offered = await page.evaluate(() => [...document.querySelectorAll("#tt-results .tag-chip")].map((b) => b.dataset.tag));
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-run-tags [data-tag]", { state: "attached", timeout: 8000 }).catch(() => {});
+    const offered = await page.evaluate(() => [...document.querySelectorAll("#tt-run-tags [data-tag]")].map((b) => b.dataset.tag));
     chk(offered.includes(off) && !offered.includes(on), "Result tags: the results card offers the tags chosen, and not the one switched off", offered.join(","));
   }
 });

@@ -277,6 +277,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/live/race/:id/open` | Opens or closes the room to anyone. |
 | POST | `/live/race/:id/run` | Sends a run. The service replays it, then tells the room. |
 | GET | `/live/recent` | Races to watch. |
+| POST | `/live/record` | A ranked text and the fastest posted run on it that the asker may race, for Typing Race. Keeps a visitor's count for the day and nothing else. |
 | GET | `/live/replay-switch` | Whether others may replay the account's races. |
 | PUT | `/live/replay-switch` | Turns that on or off. |
 | GET | `/live/replay/:id` | A finished race, to play back. |

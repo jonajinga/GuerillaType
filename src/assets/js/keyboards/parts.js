@@ -56,7 +56,7 @@
 
 import { KEYBOARDS } from "../engine/keyboard-catalog.js";
 import { ownedIds } from "../engine/depot.js";
-import { isPartnerKeyboard } from "../engine/partner-keyboards.js";
+import { isPartnerKeyboard, partnerDef } from "../engine/partner-keyboards.js";
 import { cleanKeyboard, defaultBuild, buildsOf } from "./build.js";
 import { deskBuildOf } from "./desk-build.js";
 
@@ -101,6 +101,9 @@ export const isBoardId = (id) => BOARD_IDS.has(id) || isPartnerKeyboard(id);
    account service has not told of it yet. */
 const maybePartner = (id) => typeof id === "string" && /^[a-z0-9-]{3,60}$/.test(id) && id !== PLAIN_BOARD && !BOARD_IDS.has(id) && !BY_ID.has(id);
 const isAnyBoard = (id) => id === PLAIN_BOARD || isBoardId(id) || maybePartner(id);
+/* The form a board is drawn in ("75", "split"), or "". */
+const FORMS_OF = new Map(KEYBOARDS.filter((k) => k.group === "boards").map((k) => [k.id, String(k.def.form)]));
+export const formOf = (id) => (id ? FORMS_OF.get(id) || String((partnerDef(id) || {}).form || "") : "");
 /* What an id is on a public build: a part, a board, or null. */
 export const pieceOf = (id) => partOf(id) || (isBoardId(id) ? { id, kind: "board" } : null);
 
@@ -176,11 +179,11 @@ export function wornIds(build, owned) {
 }
 /* The same, as the values the drawing and the sound read:
    { keycaps: "olive", case: "walnut", ... }, with the ids under `ids`. A
-   board's value is its id. */
+   board's value is its id, and `form` is how it is drawn. */
 export function wornOf(build, owned) {
   const ids = wornIds(build, owned), values = {};
   for (const [kind, id] of Object.entries(ids)) values[kind] = kind === "board" ? id : BY_ID.get(id).value;
-  return { ids, values };
+  return { ids, values, form: formOf(ids.board) };
 }
 
 /* The active build's parts (or `build`'s), for a profile (the browser's own reading of
@@ -191,6 +194,8 @@ export function wornFor(profile, build) {
   const b = build ? settledBuild(build, placeOf(prefs), placeIsLater(obj(profile && profile.preferencesAt)) && !!kept && kept.active === build.id)
     : k.builds.find((x) => x.id === k.active) || k.builds[0];
   const w = wornOf(b, () => new Set(ownedIds(profile)));
+  /* Use the plain keyboard (Settings) turns the board off, its form with its colors. */
+  if (prefs.plainKeyboard === true) w.form = "";
   /* `desk` is what a partner keyboard lends to the build that has it as its
      board and leaves its voice and lights unset (release K9; keyboards/desk-build.js). */
   return { ...w, desk: deskBuildOf(profile, w.ids.board || "") };

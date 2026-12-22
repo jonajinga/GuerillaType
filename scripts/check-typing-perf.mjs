@@ -342,6 +342,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
    and a different case failed on every run (December 22, 2026). */
 const LONG_QUOTE = "/practice/?mode=quote&qid=p-bellamy-with-a-view-to-these-two-ends-the-in";
 const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], url: LONG_QUOTE, type: 420 }];
+/* "board" draws a full size board with its number pad, the most keys of any form. */
 /* "sound" runs it with Your keyboard as the key sound (release K4): a clicky build on a walnut case, with the sound on at half volume and the release sound on. The keypress costs what it did, and the keys do sound. */
 const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: true, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } };
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
@@ -349,10 +350,10 @@ for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
   /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
   /* "ripple" and "wave" are the busiest of the lights of release K6, bought, at their fastest and brightest with the underglow on and Effects on: a ring from every key typed at about 160 keys a second, and every key's glow redrawn 30 times a second. The keypress costs what it did, the frame callbacks stay under 4 ms, and the glow is drawn. */
-  for (const lights of ["next", "react", "skin", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"]) {
+  for (const lights of ["next", "react", "skin", "board", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"]) {
     try {
-      const skin = lights === "skin", fading = lights === "fading", sound = lights === "sound", fx = lights === "ripple" || lights === "wave" || lights === "afterglow", live = lights === "daylight" || lights === "carriage" || lights === "rhythm";
-      const deskId = skin ? "keyboard-caps-navy" : sound ? "keyboard-case-walnut" : live ? `keyboard-alive-${lights}` : "";
+      const board = lights === "board", skin = lights === "skin" || board, fading = lights === "fading", sound = lights === "sound", fx = lights === "ripple" || lights === "wave" || lights === "afterglow", live = lights === "daylight" || lights === "carriage" || lights === "rhythm";
+      const deskId = board ? "keyboard-form-full" : skin ? "keyboard-caps-navy" : sound ? "keyboard-case-walnut" : live ? `keyboard-alive-${lights}` : "";
       const FX_PREFS = { keyboardEffects: "effects", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [`keyboard-lights-${lights}`], settings: { light: { mode: lights, brightness: "bright", speed: "fast", color: "amber", color2: "blue" }, underglow: "green" } }] } };
       const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin || sound ? "react" : fading || fx || live ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}), ...(sound ? SOUND_PREFS : {}), ...(fx ? FX_PREFS : {}), ...(live ? { keyboardEffects: "effects" } : {}) }, { desk: deskId, learned: fading, own: fx && lights !== "afterglow" ? [`keyboard-lights-${lights}`] : [], earn: lights === "afterglow" ? ["clean-80-100"] : [] });
       const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
@@ -381,7 +382,7 @@ for (const c of KB_CASES) {
       if (c.url === LONG_QUOTE && on.keys < 400) why.push(`only ${on.keys} keys of the long quote were typed`);
       if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
       const ok = why.length === 0;
-      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : fx ? `${lights}, fastest, with Effects and the underglow on` : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
+      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${board ? "react, on a full size board, the one with the most keys" : skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : fx ? `${lights}, fastest, with Effects and the underglow on` : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
       ok ? pass++ : fail++;
     } catch (e) {
       console.log(`  FAIL  ${c.name}, keyboard on (${lights})  ${e.message.split("\n")[0]}`);

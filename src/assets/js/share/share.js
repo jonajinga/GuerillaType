@@ -92,6 +92,8 @@ const S = (inner) =>
 
 const ICONS = {
   native: S(`<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>`),
+  /* Copy the image: copy. Copy link keeps the link. */
+  copyImage: S(`<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>`),
   copy: S(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
   download: S(`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>`),
   more: S(`<path d="m6 9 6 6 6-6"/>`),
@@ -234,6 +236,33 @@ export function setLocalCard(src) {
                                                  share query
      setRunCard(null)                            forget it. */
 let runCardSrc = null;
+/* What else the results card's Share can do (December 22, 2026: the card's
+   More menu is gone): share the test and not the run, and suggest it to a
+   friend. Buttons at the end of More ways to share, for the run on the
+   card alone. Each is { id, icon, label, attrs, closes, pick }: `closes`
+   puts the sheet away first, for one that opens a box of its own or
+   answers in a toast; the rest draw the sheet again in place, so no sheet
+   ever opens over another. setRunAlso([]) forgets them. */
+let runAlso = [];
+export function setRunAlso(list) { runAlso = Array.isArray(list) ? list : []; }
+function paintAlso(on) {
+  const row = sheetEl.querySelector("[data-share-also]");
+  row.replaceChildren(...(on ? runAlso : []).map((x) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn share-sheet__action";
+    b.id = x.id;
+    for (const [k, v] of Object.entries(x.attrs || {})) b.setAttribute(k, v);
+    b.innerHTML = `${x.icon || ""}<span></span>`;
+    b.lastElementChild.textContent = x.label;
+    b.addEventListener("click", () => {
+      if (x.closes && sheetEl.open) sheetEl.close();
+      if (x.pick) x.pick();
+    });
+    return b;
+  }));
+  row.hidden = !row.children.length;
+}
 export function setRunCard(src) {
   runCardSrc = src && src.stats
     ? {
@@ -546,9 +575,10 @@ function ensureSheet() {
         </button>
         <div class="share-sheet__row">
           <button type="button" class="btn share-sheet__action" data-share-copy>${ICONS.copy}<span>Copy link</span></button>
-          <button type="button" class="btn share-sheet__action" data-share-copy-image hidden>${ICONS.copy}<span>Copy the image</span></button>
+          <button type="button" class="btn share-sheet__action" data-share-copy-image hidden>${ICONS.copyImage}<span>Copy the image</span></button>
           <button type="button" class="btn share-sheet__action" data-share-download hidden>${ICONS.image}<span>Save the image</span></button>
         </div>
+        <div class="share-sheet__row" data-share-also hidden></div>
         <div class="share-sheet__video" data-share-video hidden>
           <button type="button" class="btn share-sheet__action" data-share-video-make>${ICONS.video}<span data-share-video-label>Make a video</span></button>
           <progress class="share-sheet__progress" data-share-video-progress max="1" value="0" hidden aria-label="Making the video"></progress>
@@ -1244,7 +1274,7 @@ function paintVideo() {
   if (clip.dataset.src) { clip.removeAttribute("src"); delete clip.dataset.src; }
   make.hidden = false;
   make.disabled = videoBusy === ctx.runUrl;
-  label.textContent = videoBusy === ctx.runUrl ? "Making the video…" : "Make a video";
+  label.textContent = videoBusy === ctx.runUrl ? `Making the video, ${Math.round((Number(prog.value) || 0) * 100)}%` : "Make a video";
   box.dataset.video = videoBusy === ctx.runUrl ? "making" : "ready";
 }
 
@@ -1264,7 +1294,14 @@ async function onMakeVideo() {
     const mod = await import("./run-video.js");
     const v = await mod.makeRunVideo({
       url: key,
-      onProgress: (f) => { if (ctx === c) prog.value = Math.max(0, Math.min(1, f)); },
+      onProgress: (f) => {
+        if (ctx !== c) return;
+        prog.value = Math.max(0, Math.min(1, f));
+        /* In words as well as in the bar: a video takes about as long as it
+           lasts, and a still line looked stopped. */
+        const label = sheetEl.querySelector("[data-share-video-label]");
+        if (label && videoBusy === key) label.textContent = `Making the video, ${Math.round(prog.value * 100)}%`;
+      },
     });
     v.url = URL.createObjectURL(v.blob);
     videoCache.set(key, v);
@@ -1334,6 +1371,7 @@ export function openShareSheet(opts) {
   paintCard();
   const more = el.querySelector("[data-share-more]");
   more.hidden = !runFlow;
+  paintAlso(runFlow && ctx.surface === "result" && ctx.own);
   setStatus("");
   /* What a run's link carries, and the grid. A book, quote, poem or the
      like carries neither numbers nor anything typed, so the notes are

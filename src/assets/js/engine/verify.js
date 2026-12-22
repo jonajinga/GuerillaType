@@ -149,17 +149,19 @@ export function timingFlags(entries, limits) {
    settings: free typing, nothing folded or skipped. A word is scored on
    the correct space that ends it, as its letters and that space over the
    time since the previous correct space (release 241: the word strip's
-   figure, analyseRun closeWord); the last word of a text has no space
-   after it and is never scored, and a word timed at 0 ms is left out.
+   figure, analyseRun closeWord). The last word of a text typed to its end
+   has no space after it, and is timed to its last letter
+   (typing-engine.js _scoreLastWord); `last: false` leaves it out, as every
+   run before December 22, 2026 did. A word timed at 0 ms is left out.
    A backspace back over a word's space takes its score off and puts its
    clock back, so a word fixed after a backspace counts once, as in the
    engine (typing-engine.js _reopenWords). Keys after a time board's
    bell are not counted, as the engine refuses them. */
-export function engineWordWpm(entries, text, deadline = 0) {
+export function engineWordWpm(entries, text, deadline = 0, { last = true } = {}) {
   const arr = Array.from(text);
   const out = [];
   const marks = [];
-  let cursor = 0, t = 0, wordStart = 0;
+  let cursor = 0, t = 0, wordStart = 0, lastMs = 0;
   for (const [op, d] of entries) {
     t += d;
     if (op === MARK_PAUSE) continue;
@@ -195,6 +197,13 @@ export function engineWordWpm(entries, text, deadline = 0) {
       wordStart = t;
     }
     cursor++;
+    if (cursor === arr.length) lastMs = t - wordStart;
+  }
+  if (last && cursor >= arr.length && lastMs > 0) {
+    let n = 0;
+    for (let i = arr.length - 1; i >= 0 && arr[i] !== " "; i--) n++;
+    const wpm = (n / 5) / (lastMs / 60000);
+    if (n > 0 && wpm < 400) out.push(wpm);
   }
   return out;
 }
@@ -224,11 +233,14 @@ export function maxEntriesFor(spec, target, limits) {
              typed on the page the ticket was given to, and is flagged
              "rule". A race or a duel (`fix`) never lines up: it stops at
              a mistake.
+     lastWord  does its consistency count the last word? Not on a page
+             opened before December 22, 2026: the account service passes
+             what the page's claim says, and so keeps the figure it showed.
      limits  optional: a partial VERIFY_LIMITS that replaces those values
              (the account service passes the ones it keeps private,
              workers/api/src/judge.ts); the browser passes none. */
-/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean, lines?: boolean, limits?: Partial<Record<keyof typeof VERIFY_LIMITS, number>> }} [opts] */
-export function verifyRun({ target, log, board, fix = false, lines = false, limits } = {}) {
+/** @param {{ target?: string, log?: unknown[], board?: string, fix?: boolean, lines?: boolean, lastWord?: boolean, limits?: Partial<Record<keyof typeof VERIFY_LIMITS, number>> }} [opts] */
+export function verifyRun({ target, log, board, fix = false, lines = false, lastWord = true, limits } = {}) {
   /* fix: a live race or a duel (lb/boards.js RACE_ENGINE), which ends only
      when every letter is right; a run that never got there is short. */
   const prefs = fix ? { ...RANKED_PREFS, fixToFinish: true } : RANKED_PREFS;
@@ -303,7 +315,7 @@ export function verifyRun({ target, log, board, fix = false, lines = false, limi
     raw: a.raw,
     acc: a.accuracy,
     /* null with fewer than two finished words. */
-    consistency: consistencyOf(marked ? a.wordSpeeds : engineWordWpm(entries, text, timed ? durationMs : 0)),
+    consistency: consistencyOf(marked ? a.wordSpeeds : engineWordWpm(entries, text, timed ? durationMs : 0, { last: lastWord })),
     ms: a.ms,
     chars: a.totalKeys,
     /* The characters that stand credited at the end, what speed counts

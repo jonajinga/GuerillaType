@@ -456,11 +456,13 @@ console.log("\n## The results card and the /r/ page carry the run detail");
      the first word ends: a fixed index fell on the space after a
      five-letter first word, where no word owns it. */
   const slip = text.indexOf(" ") + 1;
+  /* Six seconds at least: a run under five has no chart. */
+  const pace = Math.max(60, Math.ceil(6000 / text.length));
   for (const ch of text) {
     /* One wrong key, corrected, in the second word: the strip must
        mark the word and the chart must carry one cross. */
-    if (i === slip) { await p.keyboard.type(ch === "x" ? "q" : "x", { delay: 60 }); await p.keyboard.press("Backspace"); }
-    await p.keyboard.type(ch, { delay: 60 });
+    if (i === slip) { await p.keyboard.type(ch === "x" ? "q" : "x", { delay: pace }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(ch, { delay: pace });
     i++;
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
@@ -468,7 +470,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
      about this run (#results-speed), with the characters and the words
      in the Words section (#results-detail), all opened here. */
   const drawn = await p.waitForSelector("#results-speed path.run-chart__wpm", { state: "attached", timeout: 25000 }).then(() => true).catch(() => false);
-  chk(drawn, "the per-second chart is drawn, in the Chart section of More about this run");
+  chk(drawn, "the per-second chart is drawn, in the Chart section of Details");
   await openDetails(p);
   const d = await p.evaluate(async () => {
     const host = document.getElementById("results-detail");
@@ -503,6 +505,9 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     return { stops: ws.filter((w) => w.tabIndex === 0).length };
   });
   chk(strip.stops === 1, "the word strip is one tab stop, not one per word", String(strip.stops));
+  /* The pointer rests where it clicked the stage: off the words, whose
+     tooltips it would open. */
+  await p.mouse.move(2, 2);
   await p.focus("#results-detail .run-words__word");
   await p.keyboard.press("ArrowRight");
   await p.waitForTimeout(400);
