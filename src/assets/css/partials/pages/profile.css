@@ -21,7 +21,7 @@
 /* A field and its button in one row. */
 .you-field{gap:var(--space-2);padding-block:5px}
 .you-field input{flex:1 1 auto;min-width:0;width:auto;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;box-shadow:none}
-.you-field input:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.you-field input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 .you-field input::placeholder{color:var(--fg-2)}
 .you-over{margin:0 0 2px}
 .you-handle{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
@@ -30,16 +30,20 @@
 .you-page .glist__row > select{min-height:var(--tap-target)}
 .friends__list[hidden]{display:none}
 .you-page .seg{margin-bottom:var(--space-2)}
+/* Your public page: its four groups are spaced as the list's own are, and no line is drawn over the first row that shows. */
+#account-public-parts{display:contents}
+#account-public-link[hidden] + li .glist__row::before{display:none}
 
 /* ---- the public profile (P1, P2, P6) ---- */
 .u-profile{--btn-small-h:34px;width:100%;max-width:34rem;margin-inline:auto;font-family:var(--font-sans)}
 .u-profile__missing{text-align:center;padding:var(--space-7) 0}
 .u-head{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);margin:0 0 var(--space-5);text-align:center}
 /* The Apple way (family F, 23 November 2026; plans/guerrilla-theme.md,
-   item 15): the picture 120 px, the codename bold, speed and streak as
-   two large-number tiles (pages/apple.css), achievements and XP as
-   quiet rows. A badge is a word, not a chip. */
-.u-head .disc--huge{width:120px;height:120px;font-size:3rem}
+   item 15): the picture large, 160 px and 200 on a computer, the codename
+   bold, then up to three figures side by side (pages/apple.css). A badge
+   is a word, not a chip. */
+.u-head .disc--huge{width:160px;height:160px;font-size:3.5rem}
+@media (min-width:1024px){.u-head .disc--huge{width:200px;height:200px}}
 .u-head__handle{margin:var(--space-3) 0 0;max-width:100%;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}
 .u-head__handle .rank-tag{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;line-height:1.4;color:var(--fg-1)}
 .u-head__sub,.u-head__meta{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
@@ -54,14 +58,24 @@
 .u-head__follow[aria-pressed="true"]{background:var(--bg-2);color:var(--fg-0)}
 .u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
 .u-tiles{width:100%;margin:var(--space-4) 0 0;text-align:left}
-.u-head .ap-tiles.u-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* A figure is never broken across two lines: the number stays whole, and its unit goes under it where the two do not fit. */
-.u-tiles .ap-tile__value{overflow-wrap:normal;word-break:normal}
-@media (min-width:1024px){.u-tiles .ap-tile{padding:var(--space-4)}.u-tiles .ap-tile__value{font-size:var(--fs-600)}}
+/* As many columns as there are figures. A figure is never broken across two lines: the number stands whole, its unit under it. */
+.u-head .ap-tiles.u-tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
+.u-tiles .ap-tile{padding:var(--space-3) .625rem}
+.u-tiles .ap-tile__value{font-size:var(--fs-500);line-height:1.2;overflow-wrap:normal;word-break:normal;white-space:nowrap}
+.u-tiles .ap-tile dd.ap-tile__sub{margin-top:0}
 .u-fig[hidden]{display:none}
-.u-fig dt{white-space:nowrap}
-.u-fig dt .u-fig__check{vertical-align:-2px;margin-left:2px}
-.u-run__speed small{font-size:var(--fs-100);font-weight:var(--fw-regular);color:var(--fg-2)}
+.u-fig__check{vertical-align:-2px}
+/* Your own page's bar: the words, then three equal buttons, whose words may wrap. */
+.u-owner{grid-column:1 / -1;margin:0 0 var(--space-5)}
+.u-owner__words{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-1);text-align:center}
+.u-owner__acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.u-owner__acts .btn{height:auto;min-height:var(--tap-target);padding:var(--space-2);white-space:normal;text-align:center;justify-content:center;line-height:1.25}
+@media (min-width:1024px){.u-owner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin:0}.u-owner__words{margin:0;text-align:left}.u-owner__acts{grid-template-columns:repeat(3,auto)}.u-owner__acts .btn{padding-inline:var(--space-4)}}
+.u-head__blocked{margin-top:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
+.u-head__blocked p{margin:0 0 var(--space-2)}
+.u-empty{margin:var(--space-5) 0;text-align:center;font-size:var(--fs-400);line-height:1.5;color:var(--fg-1)}
+/* Under Honors, the achievements are a list of their own. */
+#u-honors-part:not([hidden]) + .u-honors__ach{margin-top:var(--space-4)}
 .u-fig__check .icon,.u-title__note .icon{width:14px;height:14px}
 .u-fig__check{display:inline-flex}
 .u-fig__check[hidden]{display:none}
@@ -73,14 +87,9 @@
 .u-title__note{display:inline-flex;align-items:center;gap:4px;padding-right:var(--space-4);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .u-title .info-btn{margin-left:calc(var(--space-4) * -1)}
 .u-body [data-u-part][hidden]{display:none}
-/* A verified run: the test and its accuracy, the speed, Watch. */
-.u-run{padding-block:5px}
-.u-run__speed{flex:none;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
-.u-run__speed strong{font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .u-bests__watch{flex:none;gap:6px}
 .u-bests__watch .icon{width:14px;height:14px}
 .u-bests__watch-note{flex-basis:100%;font-size:var(--fs-200);color:var(--fg-1)}
-.u-run:has(.u-bests__watch-note){flex-wrap:wrap}
 /* The year as 52 weekly bars (P2). */
 .u-weeks{padding:var(--space-4) var(--space-4) var(--space-2)}
 .u-weeks__bars{display:flex;align-items:flex-end;gap:2px;height:56px}
@@ -105,8 +114,8 @@
 /* On a computer the header is a column at the left and the lists are
    beside it, as the board draws it. */
 @media (min-width:1024px){
-  .u-profile{max-width:60rem}
-  .u-whole{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-7);align-items:start}
+  .u-profile{max-width:64rem}
+  .u-whole{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
   .u-head{position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));margin:0}
 }
 /* A name inside a row is a shade heavier than the row, not bold. */
@@ -247,7 +256,7 @@ html[data-age13="no"] .signin-under{display:flex}
   color:var(--fg-0);font:inherit;font-family:var(--font-sans);text-align:left;cursor:pointer;
 }
 @media (hover:hover){.inbox__head:hover{background:var(--bg-1)}}
-.inbox__head:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.inbox__head:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .inbox__mark{grid-column:1;grid-row:1;align-self:start;margin-top:6px;width:10px;height:10px;border-radius:50%;background:transparent}
 .inbox__row[data-new] .inbox__mark{background:var(--fg-0)}
 .inbox__line{display:contents}
@@ -327,7 +336,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
 .depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
 .depot-sec__sum::-webkit-details-marker{display:none}
-.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__sum:focus-visible{outline:2px solid var(--ring,var(--focus, var(--fg-0)));outline-offset:2px}
 .depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
 .depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
 .depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
@@ -407,29 +416,106 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__pair--one{grid-template-columns:1fr}
 .item-sheet__more{display:flex;flex-direction:column;align-items:center;margin:var(--space-2) 0 0;color:var(--fg-1)}
 .item-sheet__more[hidden]{display:none}
+.item-sheet__rows{align-self:stretch;margin:var(--space-3) 0 0;padding:0;list-style:none;text-align:left}
 .item-sheet__aside{margin:var(--space-1) 0;color:var(--fg-1)}
 .item-sheet__link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;background:none;padding:0 var(--space-2);color:var(--fg-0);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
 .item-sheet__note{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
-.cache-wear{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin:calc(var(--space-5) + 2.5rem) 0 var(--space-6)}
-.cache-page .cache-wear__pic{width:9rem;height:9rem;font-size:3.5rem}
-.cache-wear__text{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-family:var(--font-sans);margin-top:var(--space-4)}
-.cache-wear__count{font-weight:var(--fw-semibold);color:var(--fg-0)}
-.cache-wear__list{color:var(--fg-1);max-width:36ch}
+/* ---- Your items: a fitting page (src/you-cache.njk) ---- */
+.cache-page{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2);font-family:var(--font-sans)}
+/* The picture. Its margins are the room its gear breaks into. */
+.cache-stage{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5)}
+.cache-wear{display:flex;flex-direction:column;align-items:center;gap:var(--space-4);margin:var(--space-5) 0 0}
+.cache-page .cache-wear__pic{width:10rem;height:10rem;font-size:3.5rem}
+.cache-wear__count{font-weight:var(--fw-semibold);color:var(--fg-0);text-align:center}
 .cache-note{text-align:center;color:var(--fg-1)}
-.cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
-.cache-part,.depot-part{margin:0 0 var(--space-4)}
-/* A row of Your cache: the thing's picture, its name, and where it is at the right. It opens the one sheet, so it has no chevron. */
+/* What the last press did, with the way back. */
+.cache-said{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);width:100%;padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-0)}
+.cache-said p{margin:0;padding-block:var(--space-2);overflow-wrap:anywhere}
+.cache-link{flex:none;min-height:var(--tap-target);padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-200);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* The slim bar holds no room of its own, so nothing moves as it comes and goes. */
+.cache-bar{position:sticky;z-index:5;top:var(--header-h, 57px);height:0}
+.cache-bar__in{display:flex;align-items:center;gap:var(--space-3);margin-inline:calc(var(--space-4) * -1);padding:var(--space-1) var(--space-4);background:var(--bg-0);border-bottom:1px solid var(--rule)}
+.cache-bar .cache-bar__pic{width:40px;height:40px;margin:var(--space-1) 0}
+.cache-bar__text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;font-size:var(--fs-200);line-height:1.3;color:var(--fg-1);overflow-wrap:anywhere}
+.cache-bar__text strong{font-weight:var(--fw-semibold);color:var(--fg-0)}
+/* Rows of what is on: the thing, where it goes, and the one act. */
+.cache-lists{display:grid;gap:var(--space-5)}
+.cache-lists .glist__group{margin:0;min-width:0}
+.cache-now{align-items:center;gap:var(--space-3);min-height:60px;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.cache-now .cache-row__art{width:40px;height:40px}
+.cache-now__act{flex:none;--btn-small-h:34px}
 .cache-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .cache-row__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium);color:var(--fg-0)}
 .cache-row__art{flex:none;display:block;width:48px;height:48px;line-height:0}
 .cache-row__art svg{width:100%;height:100%}
 .cache-row__state{flex:none;max-width:45%;white-space:normal;text-align:right}
-.cache-foot{margin-top:var(--space-6)}
-[data-cache][data-hold]:not([data-painted]) .cache-foot{visibility:hidden}
-/* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
-.cache-empty[hidden],.cache-kits[hidden],.cache-note[hidden],.cache-flag[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
-.cache-flag{margin:0 0 var(--space-4)}
+/* Kits: cards. */
 .cache-kits{margin-top:var(--space-6)}
+.cache-kits .glist__title{margin:0 0 var(--space-2)}
+.cache-kits__cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0 0 var(--space-3);padding:0;list-style:none}
+.cache-kit{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-width:0;padding:var(--space-4) var(--space-3) var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-size:var(--fs-200);color:var(--fg-1)}
+.cache-kit__pic{width:88px;height:88px;line-height:0}
+.cache-kit__pic svg{width:100%;height:100%}
+.cache-kit__name{max-width:100%;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);overflow-wrap:anywhere}
+.cache-kit__wear{width:100%;min-height:var(--tap-target);margin-top:auto;gap:6px}
+.cache-kit__wear[aria-pressed="true"]{background:none;box-shadow:none;border-color:transparent}
+.cache-kit__delete,.cache-tile__info{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--fg-1);cursor:pointer}
+.cache-kit__delete .icon,.cache-kit__delete svg,.cache-tile__info svg{width:18px;height:18px}
+.cache-kits__save{border-radius:var(--radius);background:var(--bg-1)}
+.cache-kits__save summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:48px;padding:0 var(--space-4);cursor:pointer;list-style:none;color:var(--fg-0)}
+.cache-kits__save summary::-webkit-details-marker{display:none}
+.cache-kits__save summary svg{flex:none;width:18px;height:18px;margin-left:auto}
+.cache-kits__save form{padding:0 var(--space-4) var(--space-3)}
+.cache-kits__field{display:flex;gap:var(--space-2);margin-top:var(--space-1)}
+.cache-kits__field input{flex:1 1 auto;min-width:0;min-height:var(--tap-target)}
+/* Find, Kind and Sort, on one line where they fit. */
+.cache-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4)}
+.cache-tools label{display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-1);font-size:var(--fs-200)}
+.cache-tools__find{flex:1 1 100%}
+.cache-tools__find svg{flex:none;width:18px;height:18px}
+.cache-tools__pick{flex:1 1 0;min-width:0}
+.cache-tools input,.cache-tools select{flex:1 1 auto;min-width:0;width:100%;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:max(16px,var(--fs-300));box-shadow:none}
+.cache-tools label:focus-within{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+.cache-tools input:focus-visible,.cache-tools select:focus-visible{outline:none}
+.cache-tools__found{flex:1 1 100%;margin:0;padding:0 var(--space-4);font-size:var(--fs-200);color:var(--fg-1)}
+.cache-tools__found:empty{display:none}
+/* The collection: tiles, three across on a phone. */
+.cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
+.cache-group{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.cache-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin:0;padding:0;list-style:none}
+.cache-tile{position:relative;display:flex;min-width:0}
+.cache-tile__btn{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);min-width:0;padding:var(--space-5) var(--space-1) var(--space-2);border:2px solid transparent;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-size:var(--fs-200);line-height:1.25;text-align:center;cursor:pointer}
+.cache-tile[data-on] .cache-tile__btn{border-color:var(--fg-0)}
+.cache-tile__art{width:64px;height:64px;line-height:0}
+.cache-tile__art svg{width:100%;height:100%}
+.cache-tile__name{max-width:100%;font-weight:var(--fw-medium);overflow-wrap:break-word;hyphens:manual}
+.cache-tile__state{display:flex;align-items:center;gap:4px;min-height:20px;margin-top:auto;font-size:var(--fs-100);font-weight:var(--fw-semibold)}
+.cache-tile__state svg{width:14px;height:14px}
+.cache-all{display:flex;width:max-content;min-height:var(--tap-target);margin:var(--space-3) auto 0}
+.cache-part,.depot-part{margin:0 0 var(--space-4)}
+.cache-foot{margin-top:var(--space-6)}
+.cache-flag{margin:var(--space-6) 0 0}
+.cache-flag + .cache-flag{margin-top:var(--space-4)}
+[data-cache][data-hold]:not([data-painted]) .cache-foot{visibility:hidden}
+/* Nothing yet: the picture, a sentence and two ways on. */
+.cache-empty{text-align:center;color:var(--fg-1)}
+.cache-empty h2{margin:0 0 var(--space-2);font-size:var(--fs-500);color:var(--fg-0)}
+.cache-empty .glist{margin-top:var(--space-5);text-align:left}
+.cache-page[data-empty] .cache-foot{display:none}
+@media (min-width:560px){.cache-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.cache-tools__find{flex:2 1 14rem}.cache-tools__pick{flex:1 1 9.5rem}}
+/* On a computer the picture is a column of its own, held in view beside the rest. */
+@media (min-width:1024px){
+  .cache-page:not([data-empty]){--page-col:67rem}
+  .cache-page:not([data-empty]) .cache-fit{display:grid;grid-template-columns:21rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .cache-page:not([data-empty]) .cache-stage{position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));margin:0}
+  .cache-page .cache-wear{margin-top:var(--space-6)}
+  .cache-page .cache-wear__pic{width:15rem;height:15rem}
+  .cache-bar{display:none}
+  .cache-lists{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);align-items:start}
+  .cache-kits__cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cache-tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-3)}
+}
+.cache-page :is(.cache-empty,.cache-kits,.cache-note,.cache-flag,.cache-bar,.cache-said,.cache-link,.cache-tools,.cache-kits__cards,.cache-lists section,.cache-bar__text span,.cache-wear__count)[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
 /* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
    the shared tiles, quiet rows with the item's drawing at their head,
    the shared sheet for a listing, an offer and a new listing. Ink and
@@ -685,7 +771,7 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .race-code .glist__title label{font:inherit;color:inherit}
 .race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
 .race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}
-.race-code__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.race-code__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .race-code .btn{flex:none;min-height:44px}
 #race-signin .od-signin-btn{margin-top:var(--space-2)}
 /* Online now (release 539; social/online-now.js): an ask to race that
@@ -702,15 +788,12 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .race-recent__pics .disc--small:last-child{margin-right:var(--space-2)}
 
 /* Standing (P2 of plans/rating-and-competition.md): the Performance
-   card's tiles, what makes the rating, the rank and the service rows.
-   A tile is as plain as an .ap-tile: the page's own paper tint, the
-   theme's tokens, no glow and no shadow. As many equal columns as fit
-   (one at 390 px, five on a wide profile column). Every word wraps; a
-   value may wrap too. */
-.u-standing__part{display:flex;flex-direction:column;gap:6px;min-width:0}
-.u-standing__part[hidden],.u-perf__tile[hidden],.u-perf__line[hidden],.u-standing__rows[hidden],.u-standing__rows > .glist__row[hidden],.u-standing .glist__footnote[hidden]{display:none}
-.u-standing__sub{margin:var(--space-2) 0 0;padding:0 var(--space-4);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;letter-spacing:0;color:var(--fg-2)}
-.u-perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
+   card's tiles, two in a row. A tile is as plain as an .ap-tile: the
+   page's own paper tint, the theme's tokens, no glow and no shadow.
+   Every word wraps; a value may wrap too. */
+.u-perf[hidden],.u-perf__tile[hidden],.u-perf__line[hidden]{display:none}
+.u-perf + .glist__rows{margin-top:var(--space-3)}
+.u-perf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:0;font-family:var(--font-sans)}
 .u-perf__tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 .u-perf__tile dt{display:flex;align-items:flex-start;gap:var(--space-2);font-size:var(--fs-200);line-height:1.3;color:var(--fg-2);overflow-wrap:break-word}
 .u-perf__tile dt .icon,.u-perf__tile dt svg{flex:none;width:16px;height:16px;margin-top:2px}
@@ -720,7 +803,8 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .u-perf__link{display:inline;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;font:inherit;color:var(--fg-0);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;overflow-wrap:break-word}
 .u-perf__link:disabled{cursor:default;text-decoration:none}
 .u-perf__note{display:block;margin-top:2px}
-.u-standing__rows > .glist__row::before{display:none}
-.u-standing__rows > .glist__row:not([hidden]) ~ .glist__row:not([hidden])::before{display:block}
-.u-standing .glist__label{overflow-wrap:break-word}
-.u-standing .glist__value{overflow-wrap:break-word;text-align:right}
+/* The last tile of an odd number fills its row. */
+.u-perf__tile:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])){grid-column:1 / -1}
+.u-best-run{margin:0 0 var(--space-2);padding:0 var(--space-4)}
+#u-all-standing .glist__label{overflow-wrap:break-word}
+#u-all-standing .glist__value{overflow-wrap:break-word;text-align:right}

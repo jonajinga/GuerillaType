@@ -20,7 +20,7 @@ On a phone held upright, a bar at the bottom of the screen holds {% if site.acco
 - Practice begins with today's mission, and Learn with **Start lessons**, which reads **Next lesson** once you have passed a lesson.
 - **You**, at the end of the bar, opens your menu from the bottom of the screen: Settings, Sound and Messages, then Progress{% if site.accounts.enabled %}, People{% endif %} and Gear. The picture at the top of the menu opens [Everything in You](/menu/you/) for the rest.
 
-On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is a row that opens in place, and the group of the section you are in starts open.
+On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is a row, closed until you open it.
 
 ### Typing with the site's own keyboard
 

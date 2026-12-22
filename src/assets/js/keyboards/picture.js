@@ -19,7 +19,7 @@ const NS = "http://www.w3.org/2000/svg";
 /* The SVG text of the picture: `host` is the keyboard's box (#tt-live-keyboard),
    `svg` its drawing. Synchronous, so no frame is drawn between taking the
    marks off and putting them back. */
-export function pictureSvg(host, svg, { scale = 2, pad = 24, label = "" } = {}) {
+export function pictureSvg(host, svg, { scale = 2, pad = 24, label = "", name = "" } = {}) {
   host.setAttribute("data-snap", "");
   const held = [...svg.querySelectorAll(MARKS)].map((el) => [el, el.getAttribute("class")]);
   try {
@@ -33,12 +33,20 @@ export function pictureSvg(host, svg, { scale = 2, pad = 24, label = "" } = {}) 
       to[i].removeAttribute("class");
     }
     const vb = svg.viewBox.baseVal;
-    const x = vb.x - pad, y = vb.y - pad, w = vb.width + 2 * pad, h = vb.height + 2 * pad;
+    /* its name under it, as large as a key's letter and a half */
+    const line = name ? 64 : 0;
+    const x = vb.x - pad, y = vb.y - pad, w = vb.width + 2 * pad, h = vb.height + 2 * pad + line;
     let ground = getComputedStyle(host).backgroundColor;
     if (!ground || /rgba?\(.*,\s*0\)$|transparent/.test(ground)) ground = getComputedStyle(document.body).backgroundColor || "#ffffff";
     const back = document.createElementNS(NS, "rect");
     for (const [k, v] of Object.entries({ x, y, width: w, height: h, rx: 18, ry: 18, fill: ground })) back.setAttribute(k, String(v));
     clone.insertBefore(back, clone.firstChild);
+    if (name) {
+      const t = document.createElementNS(NS, "text"), body = getComputedStyle(document.body);
+      for (const [k, v] of Object.entries({ x: vb.x + vb.width / 2, y: vb.y + vb.height + 48, "text-anchor": "middle", "font-size": 34, "font-weight": 600, "font-family": body.fontFamily, fill: body.color })) t.setAttribute(k, String(v));
+      t.textContent = name;
+      clone.append(t);
+    }
     clone.setAttribute("xmlns", NS);
     clone.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     clone.setAttribute("width", String(Math.round(w * scale)));
@@ -86,7 +94,7 @@ export const fileName = (name) => `guerillatype-keyboard-${String(name || "build
 
 /* All of it: the picture of the keyboard in `host`, saved. */
 export async function savePicture(host, svg, name) {
-  const blob = await pictureBlob(pictureSvg(host, svg, { label: `${name}, a keyboard from GuerillaType` }));
+  const blob = await pictureBlob(pictureSvg(host, svg, { name, label: `${name}, a keyboard from GuerillaType` }));
   saveFile(blob, fileName(name));
   return blob;
 }

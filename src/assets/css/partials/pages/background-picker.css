@@ -57,7 +57,7 @@
 .bg-card__pick[aria-pressed="true"] .bg-card__name{opacity:1;transform:none}
 .bg-card[data-tone="none"] .bg-card__name{top:0;justify-content:center;align-items:center;background:transparent;opacity:1;transform:none;font-weight:var(--fw-semibold)}
 .bg-card__pick:hover{border-color:var(--fg-2)}
-.bg-card__pick:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.bg-card__pick:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* The chosen picture: a heavy frame in the accent over the picture, a
    corner mark, and aria-pressed for a screen reader. */
 .bg-card__pick[aria-pressed="true"]{border-color:var(--accent)}

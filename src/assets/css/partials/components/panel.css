@@ -58,7 +58,7 @@ html[data-panel-open] body > :not(dialog, .backdrop, #toast, [data-tippy-root]){
 }
 .gt-panel__close .icon{width:20px;height:20px}
 .gt-panel__close:hover{background:var(--bg-1);border-color:var(--fg-1)}
-.gt-panel__close:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gt-panel__close:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 
 /* The box that scrolls. Nothing covers its top (the bar is above it),
    so what the page keeps clear of the header is nothing here:

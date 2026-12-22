@@ -73,7 +73,7 @@ a.glist__row,button.glist__row,label.glist__row{cursor:pointer}
 }
 a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 /* The ring sits inside the row, so the rounded surface does not cut it. */
-.glist__row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--radius)}
+.glist__row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
 .glist__row[aria-current]:not([aria-current="false"]){background:var(--bg-2);font-weight:var(--fw-semibold)}
 .glist__row[aria-disabled="true"],.glist__row:disabled{color:var(--fg-2);cursor:default;pointer-events:none}
 

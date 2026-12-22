@@ -87,7 +87,7 @@ const DESCRIBE = {
 
   "POST /lb/ticket": "Starts a ranked run. Returns a signed, single-use ticket that fixes the text.",
   "POST /lb/submit": "Sends a ranked run's keystroke log. The service replays it, compares the claimed numbers, and ranks it.",
-  "POST /lb/report": "Reports a leaderboard entry. Ten a day.",
+  "POST /lb/report": "Reports a leaderboard entry, a race or duel run, or a public page. Ten a day.",
   "DELETE /lb/me": "Removes all of the account's entries and proofs from every board.",
   "GET /lb/mine": "The account's entries on every board, in the period each board is on.",
   "GET /lb/posting": "Whether Post my runs to the boards is on.",

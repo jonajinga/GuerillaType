@@ -213,12 +213,11 @@ for (const [w, h] of WIDTHS) {
   for (const p of pages) {
     await run(p, null, w, h, p === "/u/"
       ? async (page) => {
-        /* the profile page (accounts build) shows its figures once it has a profile: show the card with a long figure */
+        /* the profile page (accounts build) shows its figures once it has a profile: show the card with three long figures */
         await page.evaluate(() => {
           const t = document.querySelector(".u-tiles");
           for (let e = t; e && e !== document.body; e = e.parentElement) e.hidden = false;
-          for (const [k, v] of [["best", "88.50"], ["streak", "365"]]) { const el = document.querySelector(`[data-u="${k}"]`); if (el) el.textContent = v; }
-          for (const el of document.querySelectorAll(".u-fig .ap-tile__unit")) { el.hidden = false; el.textContent = "wpm"; }
+          for (const [k, v] of [["rating", "2,184"], ["best", "188.50"], ["streak", "1,365"]]) { const el = document.querySelector(`[data-u="${k}"]`); if (el) { el.textContent = v; el.closest(".u-fig").hidden = false; } }
         });
         await page.waitForTimeout(100);
       } : p === "/settings/"

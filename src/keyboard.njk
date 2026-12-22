@@ -7,77 +7,71 @@ permalink: /keyboard/
 hideBreadcrumbs: true
 hidePageHeader: true
 ---
-{#- The workbench (release K3, "The workbench, free"; plans/keyboards.md,
-    "The workbench" and "The Apple way"), in both builds. One idea on the
-    screen: the keyboard, large, under the page's large title, and one
-    line to type on to try it. Under that, the build's name (a pop-up
-    button that opens the list of builds), Undo, and one button: Type on
-    it. Then the parts, a grouped list whose rows open in place (a row,
-    then its choice, nothing deeper). The choices of the site's own are free, every change is
-    kept at once, and the keyboard under the typing text is drawn from the
-    build (keyboards/build.js; pages/keyboard-page.js draws this page).
-    The sheet's words and the line under the title are in the
-    information window, as on every page. -#}
+{#- The workbench (release K3, rebuilt December 2026; plans/keyboards.md, "The
+    workbench"), in both builds. The keyboard stays in view while it is
+    changed: on a phone it is held under the header with the line to type on,
+    on a computer it stays in a column of its own while the rows scroll beside
+    it. Nine rows, each with its name and its value, open in place to choices
+    that are pictures. Anything can be tried, owned or not: a trial shows on
+    the keyboard and can be heard, under one line with its price, and is never
+    kept, never shown to anyone and never taken to a test. The build's name is
+    a pop-up button, and its sheet holds the builds and what can be done with
+    one. Every change to a build is kept at once (keyboards/build.js, parts.js;
+    pages/keyboard-page.js draws this page). -#}
 {% import "partials/apple.njk" as apple %}
 <div class="workbench" data-workbench>
   {{ apple.title("Workbench", {
-    back: "Settings", backHref: "/settings/keyboard/", id: "wb-title",
-    info: { label: "About the workbench", guide: "keyboard-settings" },
-    lede: "Build the keyboard under your typing text: its board, legends, switches, lights, and parts. The site's own choices are free, every change is saved at once, and you can type on the keyboard to try it.",
+    back: "You", backHref: "/menu/you/", id: "wb-title",
+    info: { label: "About the workbench", guide: "the-workbench" },
+    lede: "Build the keyboard under your typing text. The site's own choices are free, and every change to your build is saved at once.",
     more: [
-      "Hold the Fn key, or turn on Show the settings keys under Lights, and keys 1 to 8 change the light and the sound here. The lights you see during a test are set under Lights while you type, in <a href=\"/settings/keyboard/\">Settings, Keyboard</a>.",
-      "Heat warms the keys you miss most, and Finger zones gives each finger its own color. To keep the keys from moving, turn on Keep the keyboard still in Settings."
+      "You can try anything, yours or not. What you try shows here only, until you buy it or put it back.",
+      "Hold the Fn key, or turn on Show the settings keys under Lights, and keys 1 to 8 change the light and the sound here. The lights you see during a test are set under Lights while you type, in <a href=\"/settings/keyboard/\">Settings, Keyboard</a>."
     ]
   }) }}
 
-  <section class="wb-stage" aria-labelledby="wb-stage-title">
+  <div class="wb-bench">
+  <section class="wb-side" aria-labelledby="wb-stage-title">
     <h2 class="visually-hidden" id="wb-stage-title">Your keyboard</h2>
-    <aside class="live-kb wb-board" id="tt-live-keyboard" aria-label="Keyboard preview">
-      <svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 720 220"></svg>
-      <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
-    </aside>
-    <p class="wb-note wb-fn-strip" id="wb-fn-strip" hidden>With the settings keys shown: 1 Dim, 2 Lit, 3 Prev, 4 Next, 5 Soft, 6 Loud, 7 Off, 8 On.</p>
-    <p class="visually-hidden" id="wb-describe"></p>
-
-    {#- The line to type on: the build is tried with real keys. The line is
-        drawn in spans; the field under it takes the keys. -#}
-    <div class="wb-try" id="wb-try">
-      <p class="wb-try__line" id="wb-line"></p>
-      <label class="visually-hidden" for="wb-try-input">Type here to try your keyboard</label>
-      <input class="wb-try__input" id="wb-try-input" data-kb-try type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="wb-line">
+    <div class="wb-hold" id="wb-hold">
+      <aside class="live-kb wb-board" id="tt-live-keyboard" aria-label="Keyboard preview">
+        <svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 720 220"></svg>
+        <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
+      </aside>
+      <p class="wb-note wb-fn-strip" id="wb-fn-strip" hidden>With the settings keys shown: 1 Dim, 2 Lit, 3 Prev, 4 Next, 5 Soft, 6 Loud, 7 Off, 8 On.</p>
+      <p class="visually-hidden" id="wb-describe"></p>
+      {#- The line to type on: the build is tried with real keys. The line is
+          drawn in spans; the field over it takes the keys. A build on a 75
+          percent board has its volume knob beside it. -#}
+      <div class="wb-line" id="wb-line-row">
+        <div class="wb-try" id="wb-try">
+          <p class="wb-try__line" id="wb-line"></p>
+          <label class="visually-hidden" for="wb-try-input">Type here to try your keyboard</label>
+          <input class="wb-try__input" id="wb-try-input" data-kb-try type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="wb-line">
+        </div>
+      </div>
+      {#- What is being tried: its name, its price or how it is earned, and two buttons. -#}
+      <div class="wb-trying" id="wb-trying" role="group" aria-labelledby="wb-trying-line" hidden>
+        <p class="wb-trying__line" id="wb-trying-line"></p>
+        <div class="wb-trying__pair"><button type="button" class="btn btn--primary" id="wb-buy"></button><a class="btn btn--primary" id="wb-earn" href="/you/missions/" hidden>Earn coins</a><button type="button" class="btn" id="wb-putback">Put back</button></div>
+      </div>
+      <div class="wb-statusroom"><p class="wb-status visually-hidden" id="wb-status" role="status"></p></div>
+    </div>
+    <div class="wb-tools">
+      <label class="wb-sound" for="wb-sound" id="wb-sound-line" hidden><span id="wb-sound-name">Sound is off. Turn it on to hear your keyboard.</span><span class="switch"><input type="checkbox" id="wb-sound" aria-labelledby="wb-sound-name"><span class="switch__track"></span></span></label>
+      <div class="wb-build">
+        <button type="button" class="wb-name" id="wb-name" data-opens="wb-builds" aria-haspopup="dialog" aria-label="Your builds"><span>Build:</span> <span class="wb-name__text" id="wb-name-text">Everyday</span>{% inlineSvg "chevron-down" %}</button>
+        <button type="button" class="wb-undo" id="wb-undo" hidden>Undo</button>
+        <a class="btn btn--primary wb-type" id="wb-type" href="/practice/">Type on it</a>
+      </div>
+      <p class="wb-typed" id="wb-typed" aria-hidden="true" hidden></p>
+      <p class="wb-note" id="wb-desk-note" hidden></p>
     </div>
   </section>
 
-  <section class="wb-build" aria-labelledby="wb-name">
-    <div class="wb-build__top">
-      <button type="button" class="wb-name" id="wb-name" data-opens="wb-builds" aria-haspopup="dialog" aria-label="Your builds"><span class="wb-name__text" id="wb-name-text">Everyday</span>{% inlineSvg "chevron-down" %}</button>
-      <button type="button" class="wb-undo" id="wb-undo" hidden>Undo</button>
-    </div>
-    <div class="ap-pair wb-type">
-      <a class="btn btn--primary" id="wb-type" href="/practice/">{% inlineSvg "keyboard" %}<span>Type on it</span></a>
-      <button type="button" class="btn btn--primary" id="wb-save">{% inlineSvg "image" %}<span>Save a picture</span></button>
-    </div>
-    <p class="wb-typed" id="wb-typed" aria-hidden="true" hidden></p>
-    <div class="wb-statusroom"><p class="wb-status visually-hidden" id="wb-status" role="status"></p></div>
-    <p class="wb-note" id="wb-desk-note" hidden></p>
-  </section>
-
+  <div class="wb-rows" id="wb-rows">
   {% call apple.rows({ id: "wb-parts", cls: "wb-parts" }) %}
-    {%- for p in [["board", "Board"], ["legends", "Legends"], ["switches", "Switches"], ["lights", "Lights"]] %}
-    <li><details class="wb-part" id="wb-part-{{ p[0] }}" data-part="{{ p[0] }}">
-      <summary class="glist__row"><span class="glist__label">{{ p[1] }}</span><span class="glist__value" data-value></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></summary>
-      <div class="wb-part__body" data-body></div>
-    </details></li>
-    {%- endfor %}
-  {% endcall %}
-
-  {#- Parts (release K5): each a choice among the site's own, which are
-      free, and the parts you own. A part you do not own is listed with its
-      grade, its price and the way to the Supply Depot, and cannot be
-      chosen here. What you own comes from the Supply Depot in both
-      builds, so these words are true with accounts on and off. -#}
-  {% call apple.rows({ id: "wb-parts-owned", cls: "wb-parts wb-parts--owned", title: "Parts" }) %}
-    {%- for p in [["keycaps", "Keycaps"], ["case", "Case"], ["profile", "Profile"], ["artisan", "Artisan key"], ["cable", "Cable"], ["rest", "Wrist rest"], ["mat", "Mat"], ["voice", "Voice"]] %}
+    {%- for p in [["board", "Board"], ["case", "Case"], ["keycaps", "Keycaps"], ["legends", "Legends"], ["keys", "Single keys"], ["lights", "Lights"], ["voice", "Voice"], ["extras", "Extras"], ["feel", "Feel"]] %}
     <li><details class="wb-part" id="wb-part-{{ p[0] }}" data-part="{{ p[0] }}">
       <summary class="glist__row"><span class="glist__label">{{ p[1] }}</span><span class="glist__value" data-value></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></summary>
       <div class="wb-part__body" data-body></div>
@@ -95,16 +89,36 @@ hidePageHeader: true
       </ul>
     </section>
   </div>
+  </div>
+  </div>
 
+  {#- The builds, and what can be done with the one being made. The names and
+      the question before a delete take the place of the list in this same
+      sheet, so no sheet opens another. -#}
   {% call apple.sheet("wb-builds", "Your builds", { cls: "wb-builds" }) %}
-    <ul class="glist__rows wb-builds__list" id="wb-builds-list"></ul>
-    <p class="glist__footnote" id="wb-builds-note"></p>
-    <button type="button" class="btn btn--primary wb-builds__new" id="wb-new">{% inlineSvg "plus" %}<span>New build</span></button>
+    <div id="wb-builds-main">
+      <ul class="glist__rows wb-builds__list" id="wb-builds-list"></ul>
+      <p class="glist__footnote" id="wb-builds-note"></p>
+      <ul class="glist__rows wb-builds__acts">
+        <li><button type="button" class="glist__row" id="wb-new"><span class="glist__label">New build</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-rename"><span class="glist__label">Rename</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-over"><span class="glist__label">Start over</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-save"><span class="glist__label">Save a picture</span></button></li>
+        <li><button type="button" class="glist__row" id="wb-delete"><span class="glist__label">Delete</span></button></li>
+      </ul>
+    </div>
+    <div id="wb-names" hidden>
+      <p class="wb-builds__ask" id="wb-names-ask" tabindex="-1"></p>
+      <ul class="glist__rows wb-builds__list" id="wb-names-list"></ul>
+      <button type="button" class="btn wb-builds__back" data-wb-back>Back</button>
+    </div>
+    <div id="wb-ask" role="group" aria-labelledby="wb-ask-line" hidden>
+      <p class="wb-builds__ask" id="wb-ask-line" tabindex="-1"></p>
+      <div class="ap-pair"><button type="button" class="btn" data-wb-back>Keep it</button><button type="button" class="btn btn--primary" id="wb-delete-yes">Delete</button></div>
+    </div>
   {% endcall %}
 
-  {{ apple.confirm("wb-delete", "Delete this build?", "It is gone for good. Your other builds stay as they are.", { label: "Delete", id: "wb-delete-yes" }) }}
-
-  <template id="wb-icons"><span data-icon="check">{% inlineSvg "check" %}</span><span data-icon="trash-2">{% inlineSvg "trash-2" %}</span><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>
+  <template id="wb-icons"><span data-icon="check">{% inlineSvg "check" %}</span><span data-icon="volume-2">{% inlineSvg "volume-2" %}</span><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span><span data-icon="coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</span></template>
 
   <noscript><p class="lib-empty">The workbench needs JavaScript: your builds are kept in your browser.</p></noscript>
 </div>

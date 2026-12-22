@@ -115,7 +115,7 @@ html:has(.contents){scroll-padding-top:calc(var(--header-h, 57px) + 4.75rem)}
 
 /* A section's heading takes focus from the list: a ring for the keyboard only. */
 .contents-main :is(h2, h3)[tabindex="-1"]:focus{outline:none}
-.contents-main :is(h2, h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.contents-main :is(h2, h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:4px}
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){

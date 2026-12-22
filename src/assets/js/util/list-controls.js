@@ -399,8 +399,6 @@ export function mountListControls(opts) {
     openBtn.addEventListener("click", openSheet);
     sheet.addEventListener("cancel", () => { returnFocus = true; });
     sheet.addEventListener("close", () => {
-      sheet.style.transform = "";
-      sheet.style.transition = "";
       if (returnFocus) openBtn.focus();
       returnFocus = false;
     });

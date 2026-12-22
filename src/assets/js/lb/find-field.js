@@ -16,6 +16,8 @@
    aria-current is kept for your own row. The messages are in one polite
    live region. The match is the whole codename, whatever its case. */
 
+import { reducedMotion } from "../util/motion.js";
+
 export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 export const validHandle = (s) => HANDLE_RE.test(String(s || ""));
 
@@ -35,7 +37,9 @@ export function matchIndex(list, name) {
 }
 
 let counter = 0;
-const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+/* The Motion switch as well as the device (plans/motion-2.md, fault 3):
+   a smooth scroll given in script is not stilled by any CSS rule. */
+const reduced = () => reducedMotion();
 
 function make(tag, cls, text) {
   const n = document.createElement(tag);

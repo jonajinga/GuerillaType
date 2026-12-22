@@ -173,7 +173,12 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
   for (const [lang, themes] of Object.entries(MEND)) for (const [slug, list] of Object.entries(themes)) {
     if (slug[0] === "_") continue;
     if (slug === "*") {
-      const all = new Set(catalog.filter((c) => c.lang === lang).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`])));
+      /* A theme's own mend wins over this one, as in the builder: the craft
+         Clementine keeps the capital the fruit loses. */
+      const all = new Set(catalog.filter((c) => c.lang === lang).flatMap((c) => {
+        const kept = new Set(Object.values(themes[c.id.slice(lang.length + 1)] || {}));
+        return JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => !kept.has(w));
+      }));
       for (const was of Object.keys(list)) if (all.has(was)) idle.push(`${lang}: ${was}`);
       continue;
     }

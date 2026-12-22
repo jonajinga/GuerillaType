@@ -69,7 +69,7 @@
 .lines-switch > a[aria-current="page"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
 /* Radios: the input is there for the keyboard; the label is the target. */
 .seg__opt > input{position:absolute;opacity:0;pointer-events:none}
-.seg__opt:has(> input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.seg__opt:has(> input:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .seg__opt:disabled,.seg__opt[aria-disabled="true"],.tabs__btn:disabled{opacity:.5;cursor:not-allowed}
 /* The ring sits inside the well, which cuts what overflows it. */
 .seg__opt:focus-visible,.tabs__btn:focus-visible,.kb-toggle__btn:focus-visible,.contrib-toggle__btn:focus-visible,.lines-switch > a:focus-visible{outline-offset:-2px}

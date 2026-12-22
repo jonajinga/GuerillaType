@@ -22,7 +22,7 @@
 .about-go{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;font-family:var(--font-sans);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .about-go svg{width:18px;height:18px;flex:none}
 .about-go:hover{text-decoration-thickness:2px}
-.about-go:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.about-go:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius)}
 
 .site-shot{margin:0;min-width:0}
 .site-shot__frame{max-width:260px;border-radius:22px}
@@ -54,7 +54,7 @@
    scrolls sideways in its own box; the page never does. This site's
    column is tinted, not colored, and no answer is marked good or bad. */
 .cmp-scroll{overflow-x:auto;border:1px solid var(--sep);border-radius:12px;background:var(--bg-0)}
-.cmp-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cmp-scroll:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .cmp-table{border-collapse:collapse;width:100%;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
 .cmp-table th,.cmp-table td{padding:var(--space-3);text-align:left;vertical-align:top;border-bottom:1px solid var(--sep)}
 .cmp-table thead th{font-weight:var(--fw-semibold);color:var(--fg-0);vertical-align:bottom}

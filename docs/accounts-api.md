@@ -100,7 +100,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/lb/mine` | The account's entries on every board, in the period each board is on. |
 | GET | `/lb/posting` | Whether Post my runs to the boards is on. |
 | PUT | `/lb/posting` | Turns Post my runs to the boards on or off. |
-| POST | `/lb/report` | Reports a leaderboard entry. Ten a day. |
+| POST | `/lb/report` | Reports a leaderboard entry, a race or duel run, or a public page. Ten a day. |
 | GET | `/lb/sequences/:board` | One sequence board. |
 | GET | `/lb/sequences/hub` | Every sequence board at once: its count and its leader. |
 | POST | `/lb/sequences/submit` | Sends a sequence run's log for replay and ranking. |
