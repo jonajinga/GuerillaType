@@ -3,7 +3,8 @@
    Each reads the repository; voice, anchors, changelog and public-clean
    also read the built site in _site when there is one, so build first
    for the whole check. The gates that open a browser are not here:
-   npm run release-check -- --changed runs those (docs/gates.md). */
+   npm run release-check -- --changed runs those (CONTRIBUTING.md,
+   "Checks"). */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
