@@ -642,6 +642,19 @@ try {
     set(t, "time"); set(l, "time-60");
     return [...seen];
   });
+  /* A hidden row takes no room: the switch is only for 60 seconds, and
+     Songs, with one board, has no length to choose. */
+  const rows = await pa.evaluate(() => {
+    const t = document.getElementById("ranked-test"), l = document.getElementById("ranked-length");
+    const set = (el, v) => { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
+    const shown = (el) => el.getClientRects().length > 0;
+    const at = () => `${shown(l.closest(".glist__row")) ? "length" : ""} ${shown(document.getElementById("ranked-pn-row")) ? "switch" : ""}`.trim();
+    const out = [];
+    for (const test of ["song", "fact"]) { set(t, test); out.push(at()); }
+    set(t, "time"); set(l, "time-60"); out.push(at());
+    return out.join(" | ");
+  });
+  chk(rows === " | length | length switch", "Songs shows no length, Long facts its topic, and only 60 seconds the switch for punctuation and numbers", JSON.stringify(rows));
   chk(JSON.stringify([...reach].sort()) === JSON.stringify([...BOARD_ORDER].sort()), `each of the ${BOARD_ORDER.length} ranked runs is a choice or a row`, JSON.stringify(BOARD_ORDER.filter((b) => !reach.includes(b))));
   const [tapTicket] = await Promise.all([
     pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
