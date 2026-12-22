@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (space-facts): five facts on space, corrected (2026-12-22)
+
+- Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.
+- The words are corrected on the Facts page and on the board fact-space-1, whose frozen file is written again: no run, ticket, duel or race stood on it. The new checksum is pinned in check-rating with the reason. A later batch that has runs needs the longer way in plans/rating-and-competition.md, "Correcting a batch that is live".
+- A run on a long facts board that the page found whole and the service's replay does not is refused with the error `old_text`, "It was typed on a page from another version of the site. Reload the page and type it again." It is an error and not a reason code because a page from before this release prints an error's own sentence, and has no words for a new code. The Worker goes live before the site or with it.
+
+## Release TBA (long-facts-history): fifty long facts on the history of the United States (2026-12-22)
+
+- The batch history-1, signed off by the owner on December 22, 2026 (notes/long-facts/history-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/history-1.js behind a board of its own, fact-history-1. No migration.
+- 33 medium and 17 long, none short. Its sources are pages of the National Archives, the Library of Congress and the National Park Service.
+- History is a new topic, named wherever a fact's topic is: the Facts page, the reader, the search and the guide.
+
 ## Release TBA (long-facts-animals): fifty long facts on animals (2026-12-22)
 
 - The batch animals-1, signed off by the owner on December 22, 2026 (notes/long-facts/animals-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/animals-1.js behind a board of its own, fact-animals-1. No migration.

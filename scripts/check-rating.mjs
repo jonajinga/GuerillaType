@@ -298,12 +298,17 @@ console.log("\n## E. The rated songs pool");
 }
 
 /* First id, last id and checksum of each batch, as build-ranked-facts.mjs
-   printed them. A batch is frozen, so a line here is never changed. */
+   printed them. A batch is frozen, so a line here is never changed, but
+   for once: space-1, live since Release 604, was written again on December
+   22, 2026 (its first sum was 69d3af2c...), to correct five facts. No run,
+   ticket, duel or race stood on its board that day, so no proof replays
+   against the old words (notes/long-facts/space-1.md). */
 const FACT_PINS = {
-  "space-1": ["lf-space-0001", "lf-space-0050", "69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4"],
+  "space-1": ["lf-space-0001", "lf-space-0050", "bfd4c0d117fbd15bf1ceef892152a2061f7c099bc18538f9145fbcf8e3c55948"],
   "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
   "flight-1": ["lf-flight-0001", "lf-flight-0050", "934f40f39e6b3bd882a9bd457f3d74642a2d6ddfbdb01fc80e088a6bb22123ad"],
   "animals-1": ["lf-animals-0001", "lf-animals-0050", "2d991e5f208671780103e279660c11feec63d51510fc44ea665807b4a458b878"],
+  "history-1": ["lf-history-0001", "lf-history-0050", "84c94c8bc9107c9292d877a952aae2c77161575dc5588f042b7e8a9fffcafbde"],
 };
 chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
 for (const [batch] of FACT_BATCHES) {
