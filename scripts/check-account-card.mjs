@@ -69,7 +69,7 @@ import { storeDefault } from "./lib/stored-profile.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
 import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 /* You's Gear rows: Your room's row only while site.quarters.shown is on (put away on December 20, 2026). */
-const ROOM_ROW = QUARTERS_SHOWN ? "/you/room/," : "";
+const ROOM_ROW = QUARTERS_SHOWN ? "/you/room/," : "/you/shop/#keyboards,";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
