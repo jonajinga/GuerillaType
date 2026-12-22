@@ -31,6 +31,25 @@ G9 of plans/games.md.
 - The three tabs are Short, Long and Daily, so a third course adds no words to the page or to the games page. It adds one control, which the calm gate counts: 14 on the first screen where the ceiling is 13, and one more on the games page.
 - check-typing-golf runs in both builds from this release (scripts/release-check.mjs): it plays the daily course at both sizes, replays it for practice, ends it early, and, with accounts, reads the camp's card.
 
+## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
+
+- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
+- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
+- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
+
+## Release (to be numbered): game sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
+
+## Release (to be numbered): a rule line on every game's start screen (2026-12-22)
+
+- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
+- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+
 ## Release (to be numbered): the games' shared faults (2026-12-22)
 
 - The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.

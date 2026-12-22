@@ -141,6 +141,7 @@ export default {
       const over = Math.max(0, strokes - text.length);
       card.push({ par: text.length, strokes, over, backs });
       points += pointsFor(over);
+      api.sound(over === 0 ? "power" : "hit");
       if (firstAt >= 0) { typingMs += Math.max(0, lastAt - firstAt); chars += Math.max(0, text.length - 1); }
       if (daily && !replay && card.length >= holes.length) writeDay(day);
       between = true;
@@ -213,6 +214,7 @@ export default {
         if (!saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
         return "bad";
       },
+      want: () => (err === null && !between ? text[pos] : null),
       afterKey() { if (!between) api.nextKey(err !== null ? null : text[pos]); },
       /* Every Backspace that deletes something is a stroke. */
       backspace(word) {

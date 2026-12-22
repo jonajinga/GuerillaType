@@ -1448,6 +1448,18 @@ const SOUND = {
           guide: "sound-settings",
           oldNames: [],
         },
+        "pref-gameSounds": {
+          label: "Game sounds",
+          hint: "The sounds of the games: a hit, a word destroyed, a life lost, a win. They begin with the first key you type in a round. Mute all sounds silences them too.",
+          guide: "sound-settings",
+          oldNames: [],
+        },
+        "pref-gameSoundVolume": {
+          label: "Game volume",
+          hint: null,
+          guide: "sound-settings",
+          oldNames: [],
+        },
       },
     },
     {
