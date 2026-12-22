@@ -52,7 +52,7 @@ export async function whoLine() {
         plate = document.createElement("span");
         plate.className = "results__who-plate";
         plate.setAttribute("aria-hidden", "true");
-        plate.innerHTML = views.nameplateSvg(art, { width: 240, rank: rank ? (rank.querySelector(".rank-tag__name") || rank).textContent.trim() : "", handle, seed: "rw" });
+        plate.innerHTML = views.nameplateSvg(art, { width: 264, rank: rank ? (rank.querySelector(".rank-tag__name") || rank).textContent.trim() : "", handle, seed: "rw" });
       }
     } catch { plate = null; }
   }
