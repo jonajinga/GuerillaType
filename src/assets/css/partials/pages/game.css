@@ -50,6 +50,7 @@
 @media (max-width:639.98px){
   .gx-end__stats:has(> :nth-child(4):last-child),
   .gx-end__stats:has(> :nth-child(5):last-child),
+  .gx-end__stats:has(> :nth-child(6):last-child),
   .gx-end__stats:has(> :nth-child(7):last-child),
   .gx-end__stats:has(> :nth-child(8):last-child){--cols:2}
   .gx-end__stats:has(> :nth-child(5):last-child) > :last-child,
