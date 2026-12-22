@@ -96,13 +96,14 @@ export const LIGHT_CSS = { accent: "var(--accent)", ink: "var(--fg-0)", amber: "
 export const GLOW = { dim: 0.45, medium: 0.7, bright: 1 };
 /* How far a key goes down, in the drawing's units, and the press of each
    feel (plans/keyboards.md, Switches and sound): linear goes down in 60
-   ms and up in 110, tactile in 70 with a small bump, clicky in 45 and up
-   in 150. */
+   ms and up in 120, tactile in 70 with a small bump, clicky in 45 and up
+   in 150. Each comes up a little past its place and settles, the clicky one
+   most (December 2026). */
 export const TRAVEL = { shallow: 2, normal: 3.5, deep: 5 };
 export const PRESS = {
-  linear: { down: 60, up: 110, easeDown: "linear", easeUp: "ease-out" },
-  tactile: { down: 70, up: 110, easeDown: "cubic-bezier(.3,1.6,.5,1)", easeUp: "ease-out" },
-  clicky: { down: 45, up: 150, easeDown: "linear", easeUp: "ease-out" },
+  linear: { down: 60, up: 120, easeDown: "linear", easeUp: "cubic-bezier(.25,1.3,.45,1)" },
+  tactile: { down: 70, up: 130, easeDown: "cubic-bezier(.3,1.6,.5,1)", easeUp: "cubic-bezier(.25,1.55,.45,1)" },
+  clicky: { down: 45, up: 150, easeDown: "linear", easeUp: "cubic-bezier(.25,1.8,.45,1)" },
 };
 
 /* Words for each choice, for the page and for its text equivalent. */
