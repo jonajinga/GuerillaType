@@ -23,5 +23,5 @@ export function missionRowsHtml({ rows, arrow = "" }) {
       + (r.near || r.finish ? `<div class="results__mission-meta">${r.near && !r.finish ? `<span class="results__mission-tag">${fmt(r.left)} to go</span>` : ""}${r.finish ? `<a class="btn btn--small results__more-btn results__mission-finish" href="${esc(r.finish.href)}">${arrow}<span>${esc(r.finish.text)}</span></a>` : ""}</div>` : "")
       + `</div>`;
   }).join("");
-  return body + `<div class="results__row results__mission-foot"><a href="/you/missions/">See all missions</a></div>`;
+  return body + `<div class="results__row results__mission-foot"><a class="btn btn--small results__more-btn" href="/you/missions/">See all missions</a></div>`;
 }

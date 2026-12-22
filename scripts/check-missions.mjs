@@ -727,7 +727,7 @@ console.log("## R350. Missions on the results card (release 350)");
   /* The rows as HTML (util/results-missions.js). */
   const H = await import("../src/assets/js/util/results-missions.js");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
-  chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
+  chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a class="btn [^"]*" href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot button to Missions");
   chk(/aria-label="Type 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
   const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
   chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
@@ -1235,8 +1235,8 @@ if (B && built) {
         const c = el.cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((e) => e.remove());
         return { text: b && b.getAttribute("aria-label"), figs, shown: c.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && !/Earned|GuerillaCoin/.test(coin.shown),
-        `the card (task ${t.t} ${n}): the earned row, the coin's figure named "N GuerillaCoin" for a screen reader and a tooltip, and no word written`, JSON.stringify(coin));
+      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && /^Earned/.test(coin.shown) && !/GuerillaCoin/.test(coin.shown),
+        `the card (task ${t.t} ${n}): the earned row, the coin's figure named "N GuerillaCoin" for a screen reader and a tooltip, and the one word Earned written before the figures`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
         /* The same card at 1440 px, and both in the dark theme. */

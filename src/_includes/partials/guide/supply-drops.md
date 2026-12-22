@@ -4,7 +4,7 @@ A supply drop is a crate of GuerillaCoin that falls onto the results card after 
 
 ### What you see
 
-A small aircraft crosses the card, a crate falls under a parachute, and its lid opens on the coins. It takes about two seconds and nothing on the card moves. The coins are counted in the card's earned line, and a sentence beside the picture says how many, for a screen reader. With reduced motion turned on, the crate is shown open and nothing moves.
+A small aircraft crosses the card, a crate falls under a parachute onto the Earned button, and its lid opens on the coins. They drop into the coin figure of the button, and the picture is gone in under three seconds. Nothing on the card moves for it. Press Earned to see how many coins the drop held. A screen reader hears it in a sentence. With reduced motion turned on, nothing flies, and the coins are in the figure at once.
 
 ### What counts as a good run
 

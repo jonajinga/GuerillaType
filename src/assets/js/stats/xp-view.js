@@ -132,11 +132,12 @@ const SKIPPED = {
    run whose measured speed did not rise; a rise is the tally's
    (fx/tallies.js). A short figure on one line and, beside it, the move
    ("\u22120.40 wpm" or "No change"); every word of the old line in its
-   tooltip: { value, gain, tip }, or null for a run with nothing to say. */
+   tooltip: { value, gain, tip }, with `why`, a line in sight, when there is
+   no speed yet; or null for a run with nothing to say. */
 export function xpEarnedFigure(xp, unit = speedUnit()) {
   if (!xp || xp.skipped === "none") return null;
   const said = [];
-  let value, gain = "";
+  let value, gain = "", why = "";
   if (xp.skipped) {
     value = "No change";
     said.push("No change to your measured speed.", SKIPPED[xp.skipped] || "");
@@ -144,8 +145,12 @@ export function xpEarnedFigure(xp, unit = speedUnit()) {
     value = "Not worked out";
     said.push("Measured speed not worked out.", "The word list it is measured against did not load. Your next run will show it.");
   } else if (xp.provisional) {
-    value = "Soon";
-    said.push("Level and measured speed soon.", `Your level on ${trackLabel(xp.track)} shows after a few more runs of 30 seconds or more.`);
+    value = "Measured speed";
+    /* When, worked out from how fast this run was typed (the recorder's
+       runsLeft); in sight, since "Soon" alone said nothing. */
+    const n = Number(xp.runsLeft) || 0;
+    why = `Shows after ${n ? `about ${fmt(n)}` : "a few"} more ${n === 1 ? "run" : "runs"} of 30 seconds.`;
+    said.push(`Your level and measured speed on ${trackLabel(xp.track)} show once the site has seen enough of your typing.`);
   } else {
     const ch = speedChange(xp, unit);
     value = effSpeed(xp.wpm, unit);
@@ -163,7 +168,7 @@ export function xpEarnedFigure(xp, unit = speedUnit()) {
     const what = `${levelOn(xp.level, xp.track)}: ${bandWords(xp.level, unit)}`;
     said.push(up ? `New level. ${what}.` : first ? `Your first level. ${what}.` : down ? `${what}, down from level ${fmt(xp.levelBefore)}.` : `${what}.`);
   }
-  return { value, gain, tip: said.filter(Boolean).join(" ") };
+  return { value, gain, why, tip: said.filter(Boolean).join(" ") };
 }
 
 /* The results card's line, from the `xp` the recorder put in its meta

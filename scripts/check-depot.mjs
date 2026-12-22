@@ -45,9 +45,10 @@
      H. Your cache: More opens In your Cache; wear and take off (aria-pressed), the picture wearing
         it on You and in the header, the four-piece limit, a kit.
      I. A supply drop on the results card (release 229): an aircraft, a
-        crate under a parachute and the coin with "+N", on the card's axis
-        in a stage that holds its height; with reduced motion drawn open
-        at once; one sentence for a screen reader.
+        crate under a parachute and the coin with "+N", over the Earned
+        button's coin figure, in a stage that takes no room and is gone
+        when it is over; with reduced motion nothing flies; one sentence
+        for a screen reader.
 
    Run: node scripts/check-depot.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-depot.mjs
@@ -1141,58 +1142,66 @@ if (B && built) {
       for (const ch of text) await p.keyboard.type(ch, { delay: 85 });
       if (!reduced) await p.waitForSelector('#tt-drop[data-open="moving"]', { timeout: 30000 }).catch(() => {});
       else await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
-      /* Release 229 (the owner, November 30, 2026): an aircraft crosses
-         the stage under the numbers, a crate falls under a parachute,
-         lands on the card's axis and opens, and the coin rises with
-         "+N"; no words but one sentence for a screen reader. Its stage
-         holds its height from the start, so nothing on the card moves. */
-      const stageAt = await p.evaluate(() => { const s = document.querySelector("#tt-drop .drop__stage"); return s ? Math.round(s.getBoundingClientRect().height) : 0; });
+      /* Release 229 (the owner, November 30, 2026): an aircraft crosses, a
+         crate falls under a parachute, lands and opens, and the coin rises
+         with "+N"; no words but one sentence for a screen reader. Since
+         December 22, 2026 the stage takes no room: it stands over the card
+         on the coin figure of the Earned button, the coins sink into that
+         figure, and the drawing is gone when it is over. */
+      const card = () => p.evaluate(() => {
+        const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, h: Math.round(r.height), mid: (r.left + r.right) / 2 }; };
+        const g = document.querySelector(".drop__got"), n = g && g.querySelector(".drop__got-n"), stage = document.querySelector("#tt-drop .drop__stage");
+        return {
+          head: box("#tt-results .results__head"), button: box(".results__earned-link"), coins: box(".results__fig--coins"), crate: box(".drop__crate"), gotBox: box(".drop__got"),
+          got: g && { text: n && n.textContent, coin: !!g.querySelector("svg.coin, svg[class*=coin]") || !!g.querySelector(".results__coin svg"), hidden: !!g.closest('[aria-hidden="true"]'), visible: getComputedStyle(g).opacity === "1" },
+          stage: !!stage, plane: !!document.querySelector("svg.drop__plane"),
+          wide: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      let landed = null;
       if (!reduced) {
-        const mid = await p.evaluate(() => ({ open: document.getElementById("tt-drop").dataset.open, moving: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")).length }));
+        const mid = await p.evaluate(() => ({ open: (document.getElementById("tt-drop") || { dataset: {} }).dataset.open, moving: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")).length }));
         chk(mid.open === "moving" && mid.moving >= 5, "with motion, the drop plays with the browser's own animations", JSON.stringify(mid));
-        /* Its key moments, held still for a picture: the aircraft over
-           the axis, the crate under its canopy, the lid opening, then
-           played on. */
+        /* Its key moments, held still: the aircraft, the crate under its
+           canopy, the lid opening, the coins out, then played on. */
         const at = (ms) => p.evaluate((ms) => { for (const a of document.getAnimations()) if (a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")) { a.pause(); a.currentTime = ms; } }, ms);
         await at(480); await shot(p, `drop-${width}-${theme}-flight`);
         await at(1050); await shot(p, `drop-${width}-${theme}-falling`);
         await at(1900); await shot(p, `drop-${width}-${theme}-opening`);
+        await at(2150); landed = await card();
         await p.evaluate(() => { for (const a of document.getAnimations()) if (a.playState === "paused") a.play(); });
         await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+        await p.waitForFunction(() => { const d = document.getElementById("tt-drop"); return !d || d.dataset.open !== "moving"; }, null, { timeout: 10000 }).catch(() => {});
       }
-      await p.waitForTimeout(reduced ? 300 : 1200);
+      await p.waitForTimeout(300);
+      const after = await card();
       const drop = await p.evaluate(async () => {
         const el = document.getElementById("tt-drop");
         const d = await import("/assets/js/engine/depot.js");
         const { getActive } = await import("/assets/js/profiles.js");
         const day = Object.keys((getActive().depot || {}).drops || {});
         if (!el) return null;
-        const mid = (r) => (r.left + r.right) / 2;
-        const card = document.querySelector("#tt-results .results__head").getBoundingClientRect();
-        const stage = el.querySelector(".drop__stage"), crate = el.querySelector(".drop__crate");
-        const side = document.querySelector("#tt-results .results__side, #tt-results .results__title");
         const said = el.querySelector(".sr-only");
         return {
           said: said && said.textContent, words: el.textContent.replace(said ? said.textContent : "", "").replace(/\s+/g, " ").trim(),
-          got: (() => { const g = el.querySelector(".drop__got"); if (!g) return null; const r = g.getBoundingClientRect(), c = crate.getBoundingClientRect(), n = g.querySelector(".drop__got-n"); return { text: n && n.textContent, coin: !!g.querySelector("svg.coin, svg[class*=coin]") || !!g.querySelector(".results__coin svg"), hidden: !!g.closest('[aria-hidden="true"]'), visible: getComputedStyle(g).opacity === "1", above: r.bottom <= c.top + 1, axis: Math.abs(mid(r) - mid(c)) <= 1.5, inStage: r.top >= stage.getBoundingClientRect().top - 0.5 }; })(),
-          open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, hidden: stage.getAttribute("aria-hidden"),
-          plane: !!el.querySelector("svg.drop__plane"), links: el.querySelectorAll("a, button").length,
-          axis: [mid(card), mid(crate.getBoundingClientRect())].map((x) => Math.round(x)),
-          pill: !!el.querySelector(".drop__pill"), earned: (() => { const l = document.getElementById("tt-coins"); return l ? Number(l.dataset.coins) : 0; })(),
-          clear: !side || side.getBoundingClientRect().bottom <= stage.getBoundingClientRect().top + 1,
-          h: Math.round(stage.getBoundingClientRect().height),
+          open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, links: el.querySelectorAll("a, button").length,
+          moving: document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest("#tt-drop")).length,
+          earned: (() => { const l = document.getElementById("tt-coins"); return l ? Number(l.dataset.coins) : 0; })(),
           kept: day.length, n: getActive().depot.drops[day[0]].n, balance: d.ledgerOf(getActive()).drops.length,
-          wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       });
-      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === `+${drop.coins}` && !drop.pill && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.earned >= drop.coins && drop.hidden === "true" && drop.plane && !drop.links,
-        `the card (${theme}, ${width} px): a supply drop shows only the coin drawing and "+N" (its coins are also counted in the earned line), says one sentence to a screen reader, and keeps its coins once`, JSON.stringify(drop));
-      chk(drop && Math.abs(drop.axis[0] - drop.axis[1]) <= 1 && drop.clear && drop.h === stageAt && drop.h > 0 && !drop.wide,
-        `the crate on the card's axis, under the numbers, the stage's height held from the start`, JSON.stringify(drop));
-      /* December 9, 2026 (the owner): the coin and "+N" above the open crate, from the drop's own number, drawn for the eye only. */
-      chk(drop && !!drop.got && drop.got.text === `+${drop.coins}` && drop.got.coin && drop.got.hidden && drop.got.visible && drop.got.above && drop.got.axis && drop.got.inStage,
-        `the card (${theme}, ${width} px): the coin and "+N" stand above the open crate, on its axis, inside the stage, visible once the lid is open, and hidden from a screen reader`, JSON.stringify(drop && drop.got));
-      chk(drop && drop.open === "true" && drop.animated === !reduced, reduced ? "with reduced motion the crate is drawn open with the coin, and nothing moves" : "the drop ends open, with the coin out", JSON.stringify(drop));
+      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === "" && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.earned >= drop.coins && !drop.links,
+        `the card (${theme}, ${width} px): a supply drop says one sentence to a screen reader, its coins are counted in the earned figures, and they are kept once`, JSON.stringify(drop));
+      chk(drop && drop.open === "true" && drop.animated === !reduced && !after.stage && !drop.moving, reduced ? "with reduced motion nothing flies: the coins are in the figures, and the sentence is there" : "when the drop is over its drawing is gone, and nothing moves", JSON.stringify([drop, after.stage]));
+      chk(after.button && after.button.h >= 44 && after.button.t >= after.head.t && after.button.b <= after.head.b + 1 && !after.wide && (!landed || (landed.head.h === after.head.h && landed.button.h === after.button.h && !landed.wide)),
+        `the card (${theme}, ${width} px): the Earned button is at least 44 px tall, and the drop moves nothing on the card and leaves no gap`, JSON.stringify([landed && landed.head, after.head, after.button]));
+      if (!reduced) {
+        /* December 9, 2026 (the owner): the coin and "+N" above the open crate, from the drop's own number, drawn for the eye only. */
+        chk(!!landed && !!landed.crate && Math.abs(landed.crate.mid - landed.coins.mid) <= 6 && Math.abs(landed.crate.b - landed.button.t) <= 8 && landed.plane,
+          `the crate (${theme}, ${width} px) lands on the coin figure of the Earned button`, JSON.stringify(landed && [landed.crate, landed.coins, landed.button]));
+        chk(!!landed && !!landed.got && landed.got.text === `+${drop && drop.coins}` && landed.got.coin && landed.got.hidden && landed.got.visible && landed.gotBox.b <= landed.crate.t + 14 && Math.abs(landed.gotBox.mid - landed.crate.mid) <= 6,
+          `the card (${theme}, ${width} px): the coin and "+N" stand over the open crate once the lid is open, and are hidden from a screen reader`, JSON.stringify(landed && [landed.got, landed.gotBox, landed.crate]));
+      }
       /* Release 201: a run that raised the coin balance in other ways too
          shows the coin line, "+N" and why, for the rest; a drop alone
          shows none. */
@@ -1203,8 +1212,8 @@ if (B && built) {
         const figs = [...el.querySelectorAll(".results__fig")].map((f) => ({ tip: f.getAttribute("data-tip"), said: f.textContent.replace(/\s+/g, " ").trim(), marks: f.querySelectorAll("svg[role]").length }));
         return { text: b && b.getAttribute("aria-label"), figs, animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins), whole: el.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && coin.figs.length >= 1 && /^[\d,]+ GuerillaCoin$/.test(coin.figs[0].tip) && coin.figs.every((f) => f.said === f.tip && f.marks === 0) && !/^Earned/.test(coin.whole) && coin.opacity === "" && !/from a drop/.test(coin.text),
-        "the earned row counts the drop's coins with the rest: each figure says its words (\"34 GuerillaCoin\") to a screen reader and in its tooltip, the button is named by the whole sentence (December 8, 2026)", JSON.stringify(coin));
+      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )([\d,]+ (service points?|achievements?)|[\d.,]+ [a-z]+ measured speed))*\.$/.test(coin.text) && coin.figs.length >= 1 && /^[\d,]+ GuerillaCoin$/.test(coin.figs[0].tip) && coin.figs.every((f) => f.said === f.tip && f.marks === 0) && /^Earned/.test(coin.whole) && coin.opacity === "" && !/from a drop/.test(coin.text),
+        "the earned row counts the drop's coins with the rest: each figure says its words (\"34 GuerillaCoin\") to a screen reader and in its tooltip, the button starts with the word Earned and is named by the whole sentence (December 22, 2026)", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {
         /* A second good run the same day brings none. */

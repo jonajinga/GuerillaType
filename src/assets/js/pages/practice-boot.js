@@ -7188,6 +7188,7 @@ function renderResults(r) {
     gain: xpSettled ? xpFigure.gain : "",
     label: xpSettled ? null : xpFigure.value,
     tip: xpFigure.tip,
+    why: xpFigure.why,
     bar: xpSettled && xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: levelPercent(xpMeta.level, xpMeta.wpm), to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
   }) : "";
   /* A run that does not count has no chart, no words and no replay: six

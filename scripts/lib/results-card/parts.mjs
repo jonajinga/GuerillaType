@@ -352,7 +352,7 @@ for (const size of [
     }).catch(() => null);
     const f = (n) => Number(n).toLocaleString("en-US");
     const ok = !!earned && earned.pts !== null && (earned.pts > 0
-      ? !!one && one.inSection && one.mark && one.gain === `+${f(earned.pts)}` && one.fig === (earned.all === earned.week ? `${f(earned.week)} this week` : `${f(earned.all)} · ${f(earned.week)} this week`)
+      ? !!one && one.inSection && one.mark && one.gain === `+${f(earned.pts)}` && one.fig === (earned.all === earned.week ? `${f(earned.week)} service points this week` : `${f(earned.all)} · ${f(earned.week)} service points this week`)
         && one.tip === `Service points: ${f(earned.all - earned.pts)} before this run, ${f(earned.all)} now, all time. ${f(earned.week)} this week.` && one.said === one.tip && !one.quiet
       : one === null);
     chk(ok, `N. ${size.name}: the Earned section's Service tally: all time and this week, as the profile counts them (one number when they are the same, said once), the run's gain, and the words in its tooltip (none for a run that earned none)`, JSON.stringify({ one, earned }));
@@ -395,7 +395,7 @@ for (const size of [
       catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
       /* The names are one line under the medal row. */
       namesUnder: !!(d && d.closest("#results-achievements-row")),
-      more: (() => { const a = document.querySelector("#tt-achievements .results__achievement-more"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), visible: a.firstChild.textContent, href: a.getAttribute("href") } : null; })(),
+      more: (() => { const a = document.querySelector("#tt-achievements .results__achievement-more"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), visible: a.firstChild.textContent, href: a.getAttribute("href"), button: a.classList.contains("btn") } : null; })(),
       rowText: row ? [...row.querySelectorAll(".results__tally-fig, .results__tally-gain")].map((e) => e.textContent.trim()).join(" ") : "",
       /* The first entry for an id, as the card's byId() reads it: a few
          ids are defined twice in the catalog. */
@@ -411,13 +411,13 @@ for (const size of [
     && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder && ach.rowText === `Achievements +${n}`,
     `C. ${size.name}: the medal row is "Achievements" and the gain, the count once (the total is in its tooltip), the lines under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder, ach.rowText]));
   chk(ach.names.every((nm) => !/a new tier/i.test(nm)) && !/a new tier/i.test(ach.rowText), `C. ${size.name}: no line says "a new tier"`, JSON.stringify(ach.names));
-  chk(ach.more === null || (ach.more.href === "/stats/#achievements" && /^and [\d,]+ more$/.test(ach.more.visible) && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a link to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
+  chk(ach.more === null || (ach.more.href === "/stats/#achievements" && /^and [\d,]+ more$/.test(ach.more.visible) && ach.more.button && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a button that goes to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
   const shape = await p.evaluate(async (ids) => {
     const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const exp = FMT.runLines(ids, "wpm");
-    return { lines: exp.lines.map((l) => l.text), more: exp.more, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()), moreShown: (() => { const m = document.querySelector("#tt-achievements .results__achievement-more"); return m ? Number(m.firstChild.textContent.replace(/\D/g, "")) : 0; })() };
+    return { lines: exp.lines.map((l) => l.text + (l.count > 1 ? ` (${l.count} new)` : "")), more: exp.more, sum: exp.lines.reduce((n, l) => n + l.count, 0) + exp.more, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()), moreShown: (() => { const m = document.querySelector("#tt-achievements .results__achievement-more"); return m ? Number(m.firstChild.textContent.replace(/\D/g, "")) : 0; })() };
   }, held1);
-  chk(JSON.stringify(shape.lines) === JSON.stringify(shape.shown) && shape.more === shape.moreShown, `C. ${size.name}: the lines are the highest tier of each ladder the run climbed and each single, in the families' order, and N counts what they leave out`, JSON.stringify(shape));
+  chk(JSON.stringify(shape.lines) === JSON.stringify(shape.shown) && shape.more === shape.moreShown && shape.sum === n, `C. ${size.name}: the lines are the highest tier of each ladder the run climbed and each single, in the families' order; a ladder climbed more than once says how many are new, so the lines and N add up to the gain`, JSON.stringify(shape));
   /* Nothing wraps (320 px may wrap but never clips): open the section, measure, put it back. */
   const fit = await p.evaluate(() => {
     const det = document.getElementById("tt-results-details"), sec = document.querySelector('#tt-results-details .results__section[data-section="earned"]');
@@ -438,6 +438,23 @@ for (const size of [
   chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed, Coaching too (release 450)`, closedAtFirst);
   const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.getAttribute("aria-label"), line: [...b.querySelectorAll(".results__fig")].map((f) => f.getAttribute("data-tip")).join(" | "), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
   chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
+  /* December 22, 2026 (question 8 of the card's evaluation): the word
+     Earned is written on it, it has a ground and a chevron, it is 44 px
+     tall, and nothing in it is cut off. */
+  const look = await p.evaluate(() => {
+    const b = document.querySelector(".results__earned-link"), r = b.getBoundingClientRect(), w = b.querySelector(".results__earned-word"), c = b.querySelector(".results__earned-chevron svg");
+    const inside = [...b.querySelectorAll(".results__earned-word, .results__fig, .results__earned-chevron svg")].every((e) => { const q = e.getBoundingClientRect(); return q.left >= r.left - 0.5 && q.right <= r.right + 0.5 && q.top >= r.top - 0.5 && q.bottom <= r.bottom + 0.5; });
+    return { word: w && w.textContent, h: Math.round(r.height), ground: getComputedStyle(b).backgroundColor, chevron: !!c && c.getBoundingClientRect().width > 0, inside, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };
+  });
+  chk(look.word === "Earned" && look.h >= 44 && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(look.ground) && look.chevron && look.inside && !look.wide, `C. ${size.name}: the earned line looks like the button it is: the word Earned, a ground, a chevron, 44 px, and nothing cut off`, JSON.stringify(look));
+  /* What each gain was for is written on its row, not in a tooltip, and
+     its book is a small button; the totals are not links. */
+  const whyRow = await p.evaluate(() => {
+    const row = document.getElementById("results-coins-row"); if (!row) return null;
+    const w = row.querySelector(".results__tally-why"), a = [...row.querySelectorAll("a")];
+    return { why: w && w.textContent.trim(), links: a.map((e) => [e.textContent.trim(), e.getAttribute("href"), e.classList.contains("btn")]), total: !!row.querySelector(".results__tally-main a, a.results__tally-main") };
+  });
+  chk(whyRow === null || (!!whyRow.why && /^\d.*\.$/.test(whyRow.why) && JSON.stringify(whyRow.links) === '[["Pay book","/you/pay/",true]]' && !whyRow.total), `C. ${size.name}: the coins' row says in words what they were for, with the Pay book a button beside it`, JSON.stringify(whyRow));
   /* December 9, 2026 (the owner): only the figure pointed at is underlined, never all of them at once; on the keyboard the line's focus ring shows and its figures show their underline. */
   const lines = () => p.evaluate(() => [...document.querySelectorAll(".results__earned-link .results__fig-n")].map((e) => getComputedStyle(e).textDecorationLine));
   await p.mouse.move(2, 2);

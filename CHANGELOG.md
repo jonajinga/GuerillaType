@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-earned): Earned as one button (2026-12-22)
+
+- Release D of the results card's evaluation; the owner accepted questions 7 and 8. The earned line is a button with the word Earned, a ground, and a chevron, 44 px tall at every width (fx/coin-line.js).
+- The supply drop's stage kept 96 px of the card open after the drop was over. It now stands over the card on the Earned button, aims at the coin figure (--at), and is taken away when it is done; with reduced motion it is never drawn.
+- Tallies: the reason for the coins is on the row and not in a tooltip on a link that left the page at a tap; Pay book, Service book, "and N more", and See all missions are buttons. "coins" and "service points this week" name the units.
+- runLines counts how many tiers of a ladder a run climbed, so the lines and "and N more" add up to the gain. Skill steps carry runsLeft, from skill.js PROVISIONAL_KEYS.
+- Gates: check-depot, I; check-missions; and check-results-card, C and N, pinned the stage, the wordless line, and the service words, and changed with them.
+
 ## Release TBA (results-first-screen): the first screen cleared (2026-12-22)
 
 - Release C of the results card's evaluation; the owner accepted questions 3, 5, 6, 10, 11, and 12. On the ten-word run the card falls from 39 words and 8 controls to 29 and 7 on a phone (scripts/lib/calm/ceilings/results-card.json).

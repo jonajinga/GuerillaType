@@ -228,9 +228,9 @@
 .results__earned-slot{display:flex;justify-content:center;margin:var(--space-3) 0 0;min-width:0}
 .results__earned{display:inline-flex;align-items:center;gap:var(--space-2);max-width:100%;margin:0;padding:.3rem .8rem;border-radius:var(--radius-pill);background:var(--bg-2);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.3;color:var(--fg-0);white-space:nowrap;perspective:240px}
 .results__earned-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
-/* The one earned line (December 7, 2026): a sentence, centered, that wraps
-   (no pill), with the link that opens the section saying what each part
-   was for at its end, on the same line when it fits. */
+/* What the run earned, as one button on the site's soft ground (December
+   22, 2026): the word, the figures, and a chevron, 44 px tall with or
+   without a supply drop. It wraps between figures when it must. */
 .results__earned-box{display:block;max-width:100%;min-width:0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-0)}
 .results__earned.results__earned-line{display:block;margin:0;padding:0;background:none;border-radius:0;white-space:normal;perspective:240px;font-size:inherit}
 /* The service mark, the field logbook (release 344): a picture in its own
@@ -240,7 +240,17 @@
 .results__logbook{display:inline-flex;flex:none;line-height:0}
 .results__logbook .logbook{display:block;width:20px;height:20px}
 .results__note .results__logbook{margin:0 .4em 0 0}
-.results__earned-link{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em 1.5em;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.results__earned-link{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1em 1em;position:relative;box-sizing:border-box;max-width:100%;min-height:var(--tap-target);margin:0;padding:.25rem 2rem .25rem .8rem;border:0;border-radius:var(--radius);background:var(--bg-2);font:inherit;color:inherit;cursor:pointer;transition:background var(--t-fast) var(--ease)}
+@media (hover:hover){.results__earned-link:not(:disabled):hover{background:var(--bg-3)}}
+.results__earned-word{color:var(--fg-1)}
+.results__earned-chevron{position:absolute;inset-block:0;inset-inline-end:.55rem;display:flex;align-items:center;line-height:0;color:var(--fg-2)}
+.results__earned-chevron svg{width:16px;height:16px}
+/* Its section hidden in Settings, it opens nothing and does not say it does. */
+.results__earned-link:disabled{padding-inline:.8rem;background:none}
+.results__earned-link:disabled .results__earned-chevron{display:none}
+/* The book and the medal are drawn in dark olive: on a dark theme a thin
+   light rim keeps each a shape of its own (:root sets color-scheme). */
+:is(.results__earned-link, .results__tally-mark) :is(.logbook, .honor){filter:drop-shadow(0 0 .6px light-dark(transparent, rgb(255 255 255 / .85))) drop-shadow(0 0 .4px light-dark(transparent, rgb(255 255 255 / .6)))}
 .results__earned-more{display:contents}
 /* Each mark centered on its number's figures (the owner, December 8, 2026: the marks sat high). */
 .results__fig{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
@@ -286,20 +296,19 @@
 .you-partner{margin:0 0 var(--space-5)}
 .you-partner__row{gap:var(--space-3)}
 .you-partner__name{display:block;font-weight:var(--fw-medium);color:var(--fg-0);overflow-wrap:anywhere}
-/* A supply drop (release 229; fx/supply-drop.js): a stage of fixed
-   height under the numbers, centered on the card's axis, drawn in its
-   last state (the crate open, the coin out); the motion plays over it. */
-.results__earned-stack{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);width:100%;min-width:0}
-.drop{width:100%;min-width:0}
-.drop__stage{position:relative;height:96px;overflow:clip;color:var(--fg-0);pointer-events:none}
+/* A supply drop (release 229; fx/supply-drop.js): a stage over the card
+   that takes no room, standing on the Earned button. It is drawn only
+   while the drop plays, and --at is where the coin figure is. */
+.results__earned-stack{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}
+.drop{position:absolute;inset:auto 0 calc(100% - 4px);z-index:3;pointer-events:none}
+.drop:not([data-open="moving"]) .drop__stage{display:none}
+.drop__stage{position:relative;height:96px;overflow:clip;overflow-clip-margin:80px;color:var(--fg-0)}
 .drop__stage svg{display:block;overflow:visible}
-.drop__plane,.drop__fall{position:absolute;left:50%;translate:-50% 0}
+.drop__plane,.drop__fall{position:absolute;left:var(--at,50%);translate:-50% 0}
 .drop__plane{top:0;z-index:1;opacity:0}
 .drop__fall{bottom:1px;width:52px;height:63px}
-.drop__got{position:absolute;left:50%;bottom:45px;translate:-50% 0;display:inline-flex;align-items:center;gap:.35em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1;white-space:nowrap;transition:opacity .25s}
+.drop__got{position:absolute;left:var(--at,50%);bottom:45px;translate:-50% 0;display:inline-flex;align-items:center;gap:.35em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1;white-space:nowrap;padding:.2em .45em;border-radius:var(--radius);background:var(--bg-1);z-index:2}
 .drop__got-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
-.drop[data-open="moving"] .drop__got{opacity:0}
-@media (prefers-reduced-motion:reduce){.drop__got{transition:none}}
 .drop__chute{position:absolute;top:0;left:6px;opacity:0;transform-origin:50% 100%}
 .drop__crate{position:absolute;bottom:0;left:0}
 .drop__box{transform-box:fill-box;transform-origin:50% 100%}
@@ -314,9 +323,7 @@
   .results--run .results__who{margin-bottom:var(--space-1)}
   .results--run .results__who-pic{width:28px;height:28px}
   .results--run .results__earned-slot{margin-top:0}
-  .results--run .results__earned{padding:0 .6rem;font-size:var(--fs-200)}
   .results--run .results__earned-box{font-size:var(--fs-150);line-height:1.4}
-  .results--run .results__earned-stack{gap:0}
   .results--run .drop__stage{height:84px}
   .results--run .results__earned .coin,.results--run .results__coin .coin,.results--run .results__logbook .logbook{width:16px;height:16px}
 }

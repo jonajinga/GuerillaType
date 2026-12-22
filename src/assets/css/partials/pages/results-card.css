@@ -282,14 +282,19 @@
 .results__tally-main:is(:hover,:focus-visible) .results__tally-n{text-decoration:underline dotted var(--fg-2)}
 .results__tally-unit,.results__tally-sep{font-size:var(--fs-300);color:var(--fg-1)}
 .results__tally-gain{font-family:var(--font-sans);font-size:var(--fs-400);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap}
-.results__tally > :is(.results__tally-bar,.results__tally-names){grid-column:2 / -1}
-.results__achievement-name,.results__achievement-more{display:block}
+.results__tally > :is(.results__tally-bar,.results__tally-names,.results__tally-foot){grid-column:2 / -1}
+/* What the gain was for, in words, and the way to its book. */
+.results__tally-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem var(--space-3)}
+.results__tally-why{flex:1 1 10rem;min-width:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+.results__tally-foot > .btn{flex:none}
+.results__achievement-count{color:var(--fg-2)}
+.results__achievement-name{display:block}
 .results__ribbons{display:flex;flex-wrap:wrap;gap:2px var(--space-3)}
 .results__ribbon{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .results__ribbon .rib{flex:none;width:36px;height:auto}
 .results__ribbon .mini{flex:none;width:20px;height:auto}
 .results__tally-label{font-weight:var(--fw-semibold)}
-.results__achievement-more{width:max-content;color:var(--fg-1)}
+.results__achievement-more{width:max-content;margin-top:var(--space-2)}
 .results__tally-names{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
 /* The Missions section (release 350): a row for each task the run moved,
    its name and figures, a slim bar (done before in ink, this run's part
@@ -312,9 +317,6 @@
 .results__mission-finish{gap:var(--space-2)}
 .results__mission-finish svg{width:1em;height:1em;flex:none}
 .results__mission-foot{padding-top:var(--space-1)}
-.results__mission-foot a{display:inline-flex;align-items:center;min-height:var(--tap-target);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);text-decoration:underline;text-underline-offset:.2em;border-radius:var(--radius-sm)}
-.results__mission-foot a:hover{color:var(--fg-0)}
-.results__mission-foot a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .results__glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .85) 50%,transparent 65%);opacity:0;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){.results__section > summary > .results__icon:last-child{transition:none}}

@@ -29,12 +29,14 @@ export const tierGoal = (ladder, a, UNIT) => `${tierLabel(ladder, a, UNIT)}${lad
    line for each ladder, at the highest tier reached ("Speed in a test:
    150 wpm"), and a single by its name; at most `max`, in the families'
    order, and `more`, how many of the run's achievements the lines leave
-   out. `ids` are the achievements the run earned. */
+   out. Each line says how many it stands for (`count`), so the lines and
+   `more` add up to the run's gain. `ids` are the achievements the run
+   earned. */
 const ladderText = (ladder, a, UNIT) => {
   const label = tierLabel(ladder, a, UNIT).replace(/: /g, ", ");
   /* A count says its own thing ("7 days in a row", "500 runs"); speed
      and the named tiers take the ladder's name before them. */
-  if (ladder.measure && ladder.unit !== "wpm") return `${label}${ladder.of || ""}`;
+  if (ladder.measure && ladder.unit !== "wpm") return `${label}${ladder.of || (ladder.unit === "runs" ? " finished" : "")}`;
   const head = ladder.line ? `${ladder.line}${ladder.of || ""}` : ladder.title;
   const joined = `${head}: ${label}`;
   if (joined.length > 34) return label;
