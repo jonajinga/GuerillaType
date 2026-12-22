@@ -322,8 +322,8 @@ else {
      and a link to that entry. The mark it takes the place of is never
      left in a page. */
   const newest = expected.find((e) => /^\d+$/.test(String(e.fm.release)));
-  const linkRe = new RegExp(`<a\\b[^>]*href="?/changelog/#release-${newest.fm.release}"?[^>]*>Release ${newest.fm.release}</a>`);
-  const wrong = [], marked = [];
+  const linkRe = new RegExp(`<a\\b[^>]*href="?/changelog/#release-${newest.fm.release}"?[^>]*><span>Release</span> <b>${newest.fm.release}</b></a>`);
+  const wrong = [], marked = [], opened = [];
   let footers = 0;
   for (const f of readdirSync(SITE, { recursive: true })) {
     if (!f.endsWith(".html")) continue;
@@ -333,8 +333,10 @@ else {
     if (!foot) continue;
     footers++;
     if (!linkRe.test(foot[0])) wrong.push(f);
+    if (/aria-expanded="?true/.test(foot[0]) || (foot[0].match(/aria-expanded="?false/g) || []).length < 5) opened.push(f);
   }
   chk(footers > 100 && wrong.length === 0, `the footer of every page says Release ${newest.fm.release} and links that entry (${footers} pages)`, some(wrong));
+  chk(opened.length === 0, "every section of the footer starts closed on every page (December 22, 2026)", some(opened));
   chk(marked.length === 0, "no page is left with the number's mark", some(marked));
   chk(rows.some((r) => r.id === `release-${newest.fm.release}`), "and the entry it links is on the page");
   const guide = existsSync(join(SITE, GUIDE_ALL_FILE)) ? readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8") : "";
