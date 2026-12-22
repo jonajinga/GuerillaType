@@ -18,6 +18,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 608: the thresholds of suspicion become settings (2026-12-22)
+
+- No What's new entry: nothing changes until a setting is given another value. The account service reads each number that sets off suspicion in a ranked run or a game round from a JUDGE_ setting (workers/api/src/judge.ts), with today's value as the default when it is unset or not valid (plans/open-source.md, question 8). The judging stays public, and the rules a player must know stay in the code.
+
+## Release 607: a plain build is no one's site (2026-12-22)
+
+- No What's new entry: the live site reads as before. The site's identity comes from the build's settings alone (plans/open-source.md, OS6): GT_UMAMI_ID, GT_OWNER_HANDLE, GT_API_ORIGIN and GT_SUPPORT_ADDRESS, each empty unless given, and UMAMI_WEBSITE_ID beside UMAMI_API_KEY for the count of people online. They must be set on the Pages project before this deploys, or the live site loses its analytics, its handle and that count.
+- Every sentence stays true without them: the words about counting show only with the analytics on, and a copy with no account service says that it has no contact form. New gates: check-identity, and check-rules, which keeps docs/rules.md and CLAUDE.md's list the same.
+
 ## Release 606: the Scrabble trainer, from public-domain lists (2026-12-22)
 
 - The coordinating session's answer of December 21, 2026 (plans/open-source.md, OS3): rebuild the Scrabble trainer rather than record it. A word stays only if it is in ENABLE (public domain) or among the headwords of Webster's 1913 (public domain): 1,720 from ENABLE and 4 from Webster's (mam, puh, ren, soc), 1,724 in all. 38 words in neither went (qi, za, email, vid and the like), and 31 repeated entries. The list's rights line, THIRD-PARTY-NOTICES.md and notes/wordlist-sources.md say so; check-word-lists no longer pins the list as one that repeats. What's new: src/changelog/release-606.md, order 634.
