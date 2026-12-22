@@ -321,7 +321,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet[open]{display:flex;flex-direction:column;overflow:hidden}
 .mode-sheet__pages{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .mode-sheet__main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
+.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .mode-sheet[data-page="mode"]{height:min(88vh,88svh)}
 .mode-sheet__page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg-0);transform:translateX(100%);visibility:hidden}
 .mode-sheet[data-page="mode"] .mode-sheet__page{transform:none;visibility:visible}
@@ -371,7 +371,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet[open]{display:flex;flex-direction:column}
   .mode-sheet__top{flex:none}
   .mode-sheet__title{font-size:1.375rem}
-  .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
+  .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .mode-sheet .mode-bar{gap:var(--space-2)}
   .mode-sheet .mode-bar__cluster[data-for="time"],
   .mode-sheet .mode-bar__cluster[data-for="words"]{grid-template-columns:repeat(5, minmax(0, 1fr))}

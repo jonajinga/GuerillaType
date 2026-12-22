@@ -18,6 +18,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 610: The Test sheet lines up again (2026-12-22)
+
+- practice.css: release 600 gave both .mode-sheet__body rules overflow-x:hidden and padding-inline:var(--space-2) by mistake; they were meant for .live-watch--follow .live-watch__text alone. The padding halved dialog.css's side margin and overrode its safe-area insets. Both declarations are gone from the sheet.
+- The guide's pictures of Facts and Word lists are made again (scripts/guide-shots.mjs --stale). The Test sheet's pictures are the ones from before 600.
+
 ## Release 609: a badge for contributors (2026-12-22)
 
 - The owner's answer to question 7 of plans/open-source.md: a person who helps build the site gets a Contributor badge on their account, given by the owner from the desk to their generated handle. It marks help with the work, never a gift of money.

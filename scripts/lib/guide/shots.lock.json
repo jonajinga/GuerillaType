@@ -13061,11 +13061,11 @@
     "file": "test-sheet-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 26052,
-    "sha": "9597174046c6c88ca0349b9ea375a24c0d69d99a8d1f5a497863f1265ff5e65a",
+    "bytes": 26088,
+    "sha": "7559eb3ac247a2e488e7acafb7ad0215d4fd92cba294b5e9976b7e21d2ee2dff",
     "fp": {
       "off": {
-        "hash": "4b2f0ed3d2af9b96d8d99b875ff41fe4255914c16ca9483229e924d8a61b15e4",
+        "hash": "83994c636fa380dc582e5b1ab001e1b8777670a70a643a15615d279b40ce3f3b",
         "n": 639,
         "texts": [
           "120",
@@ -13119,7 +13119,7 @@
         ]
       },
       "on": {
-        "hash": "4b2f0ed3d2af9b96d8d99b875ff41fe4255914c16ca9483229e924d8a61b15e4",
+        "hash": "83994c636fa380dc582e5b1ab001e1b8777670a70a643a15615d279b40ce3f3b",
         "n": 639,
         "texts": [
           "120",
@@ -13178,11 +13178,11 @@
     "file": "test-sheet-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 26918,
-    "sha": "80f3dcf49592ec49c5ba60fa53894f89b4374aff81afce55030cea6b14678fda",
+    "bytes": 26914,
+    "sha": "8ebf411967c122b43c67cba5cb13878a3f13d6538127698bd3e6aff40cf3d770",
     "fp": {
       "off": {
-        "hash": "1368e78c0917069b332a1e0c3675f0526e4815b03675c487ff12114e1e0292f2",
+        "hash": "fda68fec2740d41792c439cd2f25aa9e5998862bf73367e26c933c3553762c85",
         "n": 639,
         "texts": [
           "120",
@@ -13236,7 +13236,7 @@
         ]
       },
       "on": {
-        "hash": "1368e78c0917069b332a1e0c3675f0526e4815b03675c487ff12114e1e0292f2",
+        "hash": "fda68fec2740d41792c439cd2f25aa9e5998862bf73367e26c933c3553762c85",
         "n": 639,
         "texts": [
           "120",
