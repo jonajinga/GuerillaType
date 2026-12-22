@@ -380,7 +380,7 @@ async function measure(task) {
   try {
     let depth = 0;
     for (const step of task.steps || []) {
-      if (step.comes) await page.waitForSelector(step.comes, { state: "visible", timeout: 8000 });
+      if (step.comes) { await page.waitForSelector(step.comes, { state: "visible", timeout: 8000 }); depth += 1; }
       else if (step.run) await typeTheTest(page);
       else {
         /* A key (Ctrl K for search) where `key` is set, else a press. A
