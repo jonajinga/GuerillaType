@@ -186,7 +186,7 @@ if (B && built && API) {
 
   /* `states`: what GET /friends/state answers for each handle (left out:
      blocked or unknown). */
-  async function open(path, { width = 390, signedIn = true, states = {}, blocked = [], profile = {} } = {}) {
+  async function open(path, { width = 390, signedIn = true, states = {}, blocked = [], profile = {}, following = null } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
@@ -213,7 +213,7 @@ if (B && built && API) {
         return json(r, { handle: h, state: st });
       }
       if (/^\/friends\/[^/]+\/decline$/.test(u.pathname)) return json(r, { ok: true });
-      if (u.pathname === "/friends") return json(r, { following: [{ handle: "KeenLynx", mutual: true, public: false, pic: null }], followers: [{ handle: "CalmHeron", public: true, pic: null }] });
+      if (u.pathname === "/friends") return json(r, following ? { following, followers: [] } : { following: [{ handle: "KeenLynx", mutual: true, public: false, pic: null }], followers: [{ handle: "CalmHeron", public: true, pic: null }] });
       if (u.pathname === "/blocks") return json(r, { blocked });
       if (/^\/blocks\/[^/]+$/.test(u.pathname) && req.method() === "DELETE") { blocked.splice(0); return json(r, { ok: true }); }
       if (u.pathname === "/lb/report") { asked.push(req.postData()); return json(r, { ok: true }); }
@@ -321,6 +321,21 @@ if (B && built && API) {
     chk(!(await btnOf(p, "#u-follow")).shown && !asked.some((a) => a.includes("/friends/state")), "your own profile: no button, and nothing asked", asked.join(", "));
     const bar = await p.evaluate(() => ({ shown: !document.getElementById("u-owner").hidden, words: document.getElementById("u-owner-words").textContent, links: [...document.querySelectorAll("#u-owner a")].map((a) => `${a.textContent} ${a.getAttribute("href")}`).join(), low: [...document.querySelectorAll("#u-owner a")].filter((a) => a.getBoundingClientRect().height < 44).length, wide: document.documentElement.scrollWidth - innerWidth }));
     chk(bar.shown && bar.words === "This is your page, as others see it." && bar.links === "Edit your page /you/page/,Change picture /you/picture/,Your items /you/items/" && !bar.low && bar.wide <= 0, "and a bar over it says whose it is, with the ways to change it", JSON.stringify(bar));
+    await ctx.close();
+  }
+  /* People: a row with a flag on its pole, a rank and a long codename keeps both its buttons whole, and the codename on one line (December 22, 2026). */
+  for (const width of [390, 320]) {
+    const { ctx, p } = await open("/you/friends/people/", { width, following: [{ handle: "MossyHeron107", mutual: true, public: true, pic: "m:head:grin:red", rankNo: 5, flagCc: "jp" }, { handle: "BrassKestrel482", mutual: true, public: true, pic: "m:head:grin:teal", rankNo: 9 }] });
+    await p.waitForSelector("#friends-following .friends__acts", { timeout: 10000 }).catch(() => {});
+    await p.waitForSelector("#friends-following .disc__pole", { state: "attached", timeout: 5000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const rows = await p.evaluate(() => [...document.querySelectorAll("#friends-following > .person")].map((li) => {
+      const r = li.getBoundingClientRect(), codename = [...li.querySelectorAll(".codename")][0], g = document.createRange();
+      const text = [...codename.childNodes].find((n) => n.nodeType === 3) || codename;
+      g.selectNodeContents(text);
+      return { buttons: li.querySelectorAll("button").length, inside: [...li.querySelectorAll("button")].every((b) => { const x = b.getBoundingClientRect(); return x.right <= r.right + 0.5 && x.left >= r.left; }), lines: new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size };
+    }));
+    chk(rows.length === 2 && rows.every((x) => x.buttons === 2 && x.inside && x.lines === 1) && await wide(p) <= 0, `People at ${width} px: both buttons whole on every row, and each codename on one line`, JSON.stringify(rows));
     await ctx.close();
   }
   {

@@ -15,3 +15,4 @@ accounts: true
 - Better: The switches on Your public page are in four groups, and Show what I wear is there as well as in Your items.
 - Fixed: With Show my achievements off, the count of your achievements goes too, and the preview of a link to your page says only what the page shows.
 - Better: The privacy page and the guide say who can open your public page. It is open to everyone, a person you blocked included.
+- Fixed: On a phone, a friend with a flag or a long codename keeps both buttons in view on People.

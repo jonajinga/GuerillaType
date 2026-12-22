@@ -832,6 +832,7 @@ mounted.add(card);
     /* The rank before the codename, when the service knows it. */
     setCodename(name, handle, rankNo);
     what.append(name);
+    what.classList.add("friends__who");
     if (mutual) {
       const tag = document.createElement("span");
       tag.className = "friends__mutual glist__sub";
@@ -850,7 +851,12 @@ mounted.add(card);
     b.dataset.action = action;
     if (action === "unfollow") { b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", `Following ${handle}. Press to unfollow.`); }
     b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } });
-    li.append(b);
+    /* The buttons keep together: where the codename and they do not fit on
+       one line, they go under it, whole. */
+    const acts = document.createElement("span");
+    acts.className = "friends__acts";
+    acts.append(b);
+    li.append(acts);
     if (more) {
       const m = document.createElement("button");
       m.type = "button";
@@ -860,7 +866,7 @@ mounted.add(card);
       m.setAttribute("aria-haspopup", "dialog");
       m.innerHTML = icon("ellipsis");
       m.addEventListener("click", () => openMore(handle, mutual, pic, rankNo));
-      li.append(m);
+      acts.append(m);
     }
     return li;
   }

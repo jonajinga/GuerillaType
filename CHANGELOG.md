@@ -23,6 +23,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA: People, with every button whole (2026-12-22)
+
+- On You, Friends, People, the flag on its pole and a long codename pushed the row's three dots past its edge on a phone, and a codename could break inside a word. The two buttons keep together now and go under the codename where they do not fit beside it (account-panel.js, .friends__acts). add-friend reads a row at 390 and 320 px.
+
 ## Release TBA: Your items is a fitting page (2026-12-22)
 
 - src/you-cache.njk and panels/cache.js, rebuilt. The picture is a column that stays in view from 1024 px, and a slim bar under the header below that, which takes no room in the page, so nothing moves as it comes and goes. Then Wearing now, In use, Kits as cards, one line of Find, Kind and Sort, and the collection in groups by kind.
