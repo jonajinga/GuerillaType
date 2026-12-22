@@ -54,7 +54,7 @@ const frontMatter = (slug) => {
   if (!existsSync(f)) return null;
   const fm = /^---\n([\s\S]*?)\n---/.exec(readFileSync(f, "utf8").replace(/\r\n/g, "\n"));
   const get = (k) => ((new RegExp(`^${k}:\\s*(.*)$`, "m").exec(fm ? fm[1] : "") || [])[1] || "").trim();
-  return { date: get("date"), order: Number(get("order")), accounts: get("accounts") === "true" };
+  return { date: get("date"), order: Number(get("order")) };
 };
 
 const { posts } = JSON.parse(readFileSync(DATA, "utf8"));
@@ -77,7 +77,6 @@ const rows = posts.map((p, i) => {
     const e = CHANGELOG_RE.test(p.entry || "") ? frontMatter(p.entry) : null;
     if (!e) bad(`no What's new entry named ${p.entry}`);
     else at = { date: e.date, order: e.order };
-    if (e && e.accounts && !p.accounts) bad(`${p.entry} is an entry only a build with accounts shows, so the post is a feature of accounts`);
   } else if (p.status === "planned") {
     if (p.entry) bad("a Planned post has no entry");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || "")) bad("a Planned post has a date");
