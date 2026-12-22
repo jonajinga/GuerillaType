@@ -8,6 +8,9 @@
 .board-line{margin:0 0 var(--space-3);color:var(--fg-2);font-size:var(--fs-200)}
 .board-line:empty{display:none}
 .board-row__title{display:block;overflow-wrap:anywhere}
+/* A status is one or two whole words: beside a long title on a phone it
+   keeps its line, and the title takes another ("Plann-ed", release 613). */
+.board-row .glist__value{flex:none;max-width:none;white-space:nowrap;overflow-wrap:normal}
 
 /* A post: its tags, the response at the top, then the summary and the
    dated updates, newest first. */
@@ -65,13 +68,16 @@
 .roadmap__heading{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .roadmap__empty{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 
-.roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3);font-size:var(--fs-200)}
+/* Everything live, the last row under the list, with the rows' hairline. */
+.roadmap__all::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
+.roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3) 0 var(--space-4);font-size:var(--fs-200)}
 
 /* The Apple way (family G, 23 November 2026; artboard G1): the four
    boards as the segmented switch under the title, one quiet line at
    the foot, and a post's status, board and labels as one quiet line
    of words, not boxed tags. */
-.board-seg{margin:0 0 var(--space-4)}
+/* The list's own column (list-controls.css), so the two line up. */
+.board-seg{max-width:768px;margin:0 auto var(--space-4)}
 /* Four names in one row down to 320 px: the type scales with the screen
    (owner, 23 November 2026: text is never cut off). */
 .board-seg .seg__opt{padding-inline:2px;font-size:clamp(.75rem, 3.8vw, .9375rem)}

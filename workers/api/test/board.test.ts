@@ -263,6 +263,28 @@ describe("deleting and keeping", () => {
 });
 
 describe("reading", () => {
+  /* D1 takes at most 100 values in one query, and the board holds more
+     posts than that (release 613). */
+  it("lists every post of a board of 400, each with its updates and counts", async () => {
+    const day = (i: number) => new Date(Date.UTC(2026, 0, 1) + i * 60_000).toISOString();
+    const posts = Array.from({ length: 400 }, (_, i) => env.DB.prepare(
+      `INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at) VALUES ('ideas', ?, 'A summary.', 'live', '["library"]', 'release-47', 0, ?, ?)`,
+    ).bind(`Post ${i}`, day(i), day(i)));
+    for (let i = 0; i < posts.length; i += 100) await env.DB.batch(posts.slice(i, i + 100));
+    await env.DB.prepare(`INSERT INTO board_updates (id, post_id, status, body, at) SELECT 'u' || id, id, 'live', NULL, created_at FROM board_posts`).run();
+    const oldest = (await env.DB.prepare(`SELECT id FROM board_posts WHERE title = 'Post 0'`).first<{ id: number }>())!.id;
+    const u = await signIn();
+    await env.DB.prepare(`INSERT INTO board_votes (post_id, user_id, at) VALUES (?, ?, ?)`).bind(oldest, u.u.id, day(0)).run();
+
+    const r = await call("GET", "/board");
+    expect(r.status).toBe(200);
+    expect(r.body.posts.length).toBe(400);
+    expect(r.body.posts[0].title).toBe("Post 399");
+    expect(r.body.posts.every((p: any) => p.updates.length === 1 && p.updates[0].status === "live")).toBe(true);
+    expect(r.body.posts[399]).toMatchObject({ n: oldest, title: "Post 0", votes: 1 });
+    expect((await call("GET", "/desk/board", { h })).body.posts.length).toBe(400);
+  });
+
   it("lists newest first, and a number that is not one is a 404", async () => {
     const a = (await call("POST", "/desk/board", { h, body: { ...POST, title: "First" } })).body.post.n;
     await new Promise((r) => setTimeout(r, 5));
