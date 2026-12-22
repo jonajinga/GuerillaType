@@ -482,9 +482,14 @@ if (!B) {
   console.log("\n## 4 and 10 (browser). The card");
   try {
     const { ctx, p } = await open("/practice/?mode=words&words=10");
+    /* Strict matching: otherwise the first right space reads both words back. */
+    await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((x) => { x.preferences = { ...x.preferences, strictMatching: true }; return x; }); });
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 20000 });
+    await p.click(".tt-stage").catch(() => {});
     const t = await text(p);
-    /* Every word begun with a wrong letter: none is finished. */
-    for (let i = 0; i < t.length; i++) { await p.keyboard.type(i === 0 || t[i - 1] === " " ? (t[i] === "x" ? "z" : "x") : t[i]); await p.waitForTimeout(40); }
+    /* Every letter right, every space wrong: no word is finished. */
+    for (const ch of t) { await p.keyboard.type(ch === " " ? "x" : ch); await p.waitForTimeout(40); }
     if (!(await p.evaluate(() => window.__tt.finished))) await p.keyboard.press("Space");
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
     const card = await p.evaluate(() => {

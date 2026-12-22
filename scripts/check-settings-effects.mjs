@@ -358,7 +358,6 @@ await category("Typing test", async () => {
     const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
     return [[e.cursor === 7 && e.errors === 4, "each key is compared with its place, and nothing lines up", JSON.stringify(e)], [word !== "assisted" && word !== "strict", "and the test keeps its level", word]];
   } });
-  await setPrefs({ strictMatching: false });
 
   /* The input extras (plans/options.md, sections 6 and 12;
      check-input-extras has the rest). */

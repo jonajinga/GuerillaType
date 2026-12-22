@@ -1080,7 +1080,9 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     const g = new m.HeadlessRun({ entries: r.entries, text: r.target, prefs: r.prefs, model: r.model });
     const bad = [];
     const wrongAt = [];
-    for (let k = 1; k <= r.entries.length; k++) {
+    /* The keys: the mark that says the run lines up is not one. */
+    const n = g.times.length;
+    for (let k = 1; k <= n; k++) {
       g.advanceTo(g.times[k - 1]);
       while (g.idx < k) g.advanceTo(g.times[g.idx]);
       if (g.lastWrong && g.lastKind === "char") wrongAt.push(k - 1);
@@ -1090,7 +1092,7 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     }
     r.seek(0);
     g.destroy();
-    return { n: r.entries.length, bad: bad.slice(0, 5), mismatches: bad.length, wrongAt };
+    return { n, bad: bad.slice(0, 5), mismatches: bad.length, wrongAt };
   });
   chk(exact.mismatches === 0, "K. at every one of the run's events the ghost's cursor is where the replay's is",
     exact.mismatches ? JSON.stringify(exact.bad) : `${exact.n} events, 0 apart`);
