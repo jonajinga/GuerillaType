@@ -103,6 +103,15 @@
         animation, when the line changes; and on a computer the run's
         buttons above the text are clear from the run's first frame, then
         come when the mouse moves.
+     O. One opening, one closing, one dim (plans/motion-2.md, M3). A box in
+        the middle of a computer's window (a book's About), a sheet at the
+        bottom of a phone (Filters) and search are opened, closed, and
+        closed again 90 ms after they open, and read in every frame. The
+        dim starts clear and comes up; a sheet is solid from its first
+        frame and starts below the edge; a box starts clear; a closing is
+        under 300 ms; and one closed early goes from where it was, with no
+        jump of its place or its strength. In the stylesheets every dim is
+        the one in dialog.css, bar DIMS.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -119,7 +128,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -433,6 +442,66 @@ async function partK(browser) {
       chk(inside.filter((k) => k.slides).length > inside.length * 0.8, `${label}: and slides from letter to letter within a line`, `${inside.filter((k) => k.slides).length} of ${inside.length}`);
     }));
   }
+}
+
+/* ---- O. one opening, one closing, one dim ---- */
+/* Behind these the page is not dimmed: the settings panel is the page, your
+   picture's menu hangs from it on a computer, search on a phone is the whole
+   screen, and a place's choices in your room leave the room in view. */
+const DIMS = [/gt-panel::backdrop/, /picture-menu::backdrop/, /site-search::backdrop/, /quarters-sheet\.is-pop::backdrop/, /^dialog::backdrop/];
+const watchDialog = (p, sel, act) => p.evaluate(({ sel, act }) => new Promise((done) => {
+  const out = [], t0 = performance.now();
+  const d = document.querySelector(sel);
+  if (act === "close") d.close(); else d.showModal();
+  const early = act === "early" ? performance.now() + 90 : 0;
+  let from = null;
+  const read = () => {
+    const now = performance.now();
+    const c = getComputedStyle(d), m = new DOMMatrix(c.transform === "none" ? "" : c.transform);
+    out.push({ t: now - t0, open: d.open, seen: c.display !== "none", o: +c.opacity, x: m.m41, y: m.m42, dim: +getComputedStyle(d, "::backdrop").opacity });
+    /* Where the fade starts, from its own keyframes: no frame has to be caught. */
+    if (early && !from && now > early) {
+      const was = { o: +c.opacity, y: m.m42 };
+      d.close();
+      const k = d.getAnimations().filter((a) => a.transitionProperty === "opacity" && a.effect.getKeyframes().at(-1).opacity === "0")[0];
+      from = { was, starts: k ? +k.effect.getKeyframes()[0].opacity : null };
+    }
+    if (now - t0 < 900) requestAnimationFrame(read); else done({ out, from, h: d.offsetHeight });
+  };
+  read();
+}), { sel, act });
+async function partO(browser) {
+  console.log("O. One opening, one closing, one dim");
+  const css = readdirSync(CSS_DIR, { recursive: true }).map(String).filter((f) => f.endsWith(".css")).map((f) => join(CSS_DIR, f));
+  const odd = [];
+  for (const f of css) for (const m of stripComments(readFileSync(f, "utf8")).matchAll(/([^{}]*::backdrop[^{}]*)\{([^}]*background[^}]*)\}/g)) {
+    const sel = m[1].trim();
+    if (!DIMS.some((re) => re.test(sel))) odd.push(`${relative(CSS_DIR, f)}: ${sel}`);
+  }
+  chk(!odd.length, `O. one dim for every dialog and sheet (components/dialog.css)`, odd.join("; "));
+  const CASES = [
+    { what: "a box on a computer", sz: SIZES[0], url: "/library/a-christmas-carol/", sel: "dialog.book-about", solid: false },
+    { what: "a sheet on a phone", sz: SIZES[1], url: "/library/", sel: "dialog.lc-sheet", solid: true },
+    { what: "a dialog on a phone", sz: SIZES[1], url: "/practice/", sel: "dialog.rules-dialog", solid: true },
+  ];
+  for (const c of CASES) await attempt(`O. ${c.what}`, () => withPage(browser, c.sz, async (p) => {
+    const label = `O. ${c.what}`;
+    await p.goto(BASE + c.url, { waitUntil: "load" });
+    await p.waitForSelector(c.sel, { state: "attached", timeout: 15000 });
+    await p.waitForTimeout(300);
+    const a = await watchDialog(p, c.sel, "open");
+    const f = a.out[0], z = a.out.at(-1);
+    chk(f.dim < 0.05 && a.out.some((r) => r.dim > 0.1 && r.dim < 0.9) && z.dim === 1, `${label}: its dim comes up with it`, JSON.stringify([f.dim, z.dim]));
+    if (c.solid) chk(a.out.every((r) => r.o === 1) && f.y > a.h * 0.8 && Math.abs(z.y) < 0.5, `${label}: solid from its first frame, it travels from below the edge`, JSON.stringify([f, a.h]));
+    else chk(f.o < 0.05 && f.y > 0 && z.o === 1 && Math.abs(z.y) < 0.5, `${label}: it rises a little as it fades in`, JSON.stringify([f, z]));
+    const b = await watchDialog(p, c.sel, "close");
+    const end = b.out.find((r) => !r.seen);
+    chk(!!end && end.t < 300 && b.out.filter((r) => r.seen).every((r) => Math.abs(r.y) < 0.5), `${label}: it leaves as a plain fade, in its place`, end ? `${Math.round(end.t)} ms` : "it never went");
+    const e = await watchDialog(p, c.sel, "early");
+    const shown = e.out.filter((r) => r.seen && r.o > 0.02), after = shown.filter((r) => !r.open);
+    const { was, starts } = e.from || { was: {}, starts: null };
+    chk(starts !== null && Math.abs(starts - was.o) < 0.02 && after.length > 2 && after.every((r) => Math.abs(r.y - was.y) < 0.5), `${label}: closed while it opens, it fades from where it is`, JSON.stringify({ was, starts, after: after.map((r) => [+r.o.toFixed(2), Math.round(r.y)]) }));
+  }));
 }
 
 /* ---- E. focus moves at once ---- */
@@ -943,7 +1012,7 @@ function partA() {
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();
