@@ -84,7 +84,7 @@ const OLD_TEXT = "Made before release 257; its numbers were counted the old way"
    New links round down, so an accuracy that agrees only when the replay's
    is rounded to the nearest can come only from such a link. */
 const ROUNDED_TEXT = "Made before December 6, 2026; this link rounded its accuracy to the nearest percent";
-const DIFFER_TEXT = "Replay differs from the shared numbers";
+const DIFFER_TEXT = "Replay differs from the numbers it was shared with";
 
 const isMark = (ch) => ch === MARK_BACKSPACE || ch === MARK_WORD_BACKSPACE
   || ch === MARK_PAUSE || ch === MARK_END || ch === MARK_SKIP;

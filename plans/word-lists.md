@@ -14,6 +14,8 @@ The plan is taken with every recommendation of section 11, questions 1 to 16, wi
 2. **Where the lists live.** On the site (Pages), not the data host. If the file count grows tight, they move to the data host the way the books did.
 3. **Network.** This project's cloud environment now reaches `query.wikidata.org` and `www.wikidata.org`; `dumps.wikimedia.org` was already allowed (question 9).
 
+**As built (release 614, December 22, 2026).** Phase 2 is whole, with four changes from the text below, each to keep the pages under their quiet ceilings. The families are headings in one fold, Themes, on `/wordlists/`, not pages of their own, so a theme is one level away. The language is chosen under Filters there, and in a menu on a theme's page and in Find a list. Favorite sits behind a list's information button. Share has no button: a theme's address names its language. The family names stay English.
+
 ## 1. The short version
 
 - **Today** the site offers 108 word lists (114 registered, 6 held back): 18 English, 61 in 44 other languages, 20 of code and 9 drills and collections. They hold about 309,000 words in 3.7 MB, in 115 files. Every one has a recorded source that passes the bar of November 2, 2026.

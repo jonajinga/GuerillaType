@@ -6,21 +6,42 @@
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
+import { themedList } from "../engine/themed-lists.js";
+import { yourLists, listOfRun } from "../engine/your-lists.js";
 import { mountListControls, fromHistory, whenText, foldsFollowFilters } from "../util/list-controls.js";
 
-const TEST_MODES = new Set(["time", "words", "zen", "adaptive"]);
+/* A theme's row in the language chosen under Filters, English's until
+   one is: its count, its page and its Practice. `data-versions` is
+   "es:es-elements:118 ..." (engine/mode-lists.js). */
+const versionsOf = (row) => new Map((row.dataset.versions || "").split(" ").filter(Boolean).map((v) => { const [code, id, n] = v.split(":"); return [code, { id, n: Number(n) }]; }));
+const practiceUrl = (id) => `/practice/?mode=words&words=25&lang=${encodeURIComponent(id)}`;
+let shownIn = "en";
+function inLanguage(code) {
+  if (code === shownIn) return;
+  shownIn = code;
+  for (const row of document.querySelectorAll(".wordlist-row[data-versions]")) {
+    const all = versionsOf(row), v = all.get(code) || all.get("en");
+    const a = row.querySelector(".wordlist-row__title");
+    a.setAttribute("href", a.getAttribute("href").split("?")[0] + (all.has(code) && code !== "en" ? `?in=${code}` : ""));
+    row.querySelector(".lib-item__type").setAttribute("href", practiceUrl(v.id));
+    row.querySelector("[data-count-for]").textContent = `${v.n.toLocaleString("en-US")} words`;
+  }
+}
+
 const root = document.querySelector('[data-lc="wordlists"]');
+let shown = [];
 if (root) {
+  const followFilters = foldsFollowFilters(root, document.querySelector("[data-lc-results]"));
   mountListControls({
     root,
     results: document.querySelector("[data-lc-results]"),
     progress() {
       const p = getActive() || {};
       const unit = speedUnit(p);
+      /* A theme's row stands for every language it is typed in. */
       const runs = fromHistory(p.sessions, (s) => {
-        const l = s.link || {};
-        if (!TEST_MODES.has(s.mode) || l.challengeId || l.drillId || l.lessonId != null) return null;
-        return l.lang || s.lang || null;
+        const id = listOfRun(s), t = themedList(id);
+        return t && t.code && t.code !== "en" ? `en-${t.slug}` : id;
       });
       const out = new Map();
       for (const [id, h] of runs) {
@@ -34,10 +55,53 @@ if (root) {
     },
     /* The groups are folded (release 225): a search or a filter opens
        every group (util/list-controls.js, foldsFollowFilters). */
-    onRender: foldsFollowFilters(root, document.querySelector("[data-lc-results]")),
+    onRender(matched) {
+      followFilters();
+      shown = matched;
+      /* A family with nothing to show goes, its heading with it. */
+      for (const part of document.querySelectorAll("[data-list-part]")) part.hidden = !part.querySelector(".lc-row:not([hidden])");
+      inLanguage(root.querySelector('[data-lc-filter="lang"]').value || "en");
+    },
     tally(matched) {
       const n = matched.filter((r) => r.prog).length;
       return n ? ` · ${n} practiced` : "";
     },
   });
+
+  /* Random list: one of the rows shown, on its page. */
+  document.getElementById("wordlists-random").addEventListener("click", () => {
+    if (!shown.length) return;
+    location.assign(shown[Math.floor(Math.random() * shown.length)].el.querySelector(".wordlist-row__title").href);
+  });
+
+  /* Your lists: the favorites, then the five typed last. */
+  const box = document.getElementById("wordlists-yours"), ul = document.getElementById("wordlists-yours-rows");
+  for (const { id } of yourLists(getActive())) {
+    const t = themedList(id);
+    const row = document.querySelector(`.wordlist-row[data-list-id="${CSS.escape(t && t.code ? `en-${t.slug}` : id)}"]`);
+    if (!row) continue;
+    const from = row.querySelector(".wordlist-row__title");
+    const v = versionsOf(row).get(t ? t.code : "");
+    const li = document.createElement("li");
+    li.className = "lib-item wordlist-row--yours";
+    const main = document.createElement("div");
+    main.className = "lib-item__main";
+    const a = document.createElement("a");
+    a.className = "lib-item__title";
+    a.id = `wl-yours-${id}`;
+    a.href = from.getAttribute("href").split("?")[0] + (t && t.code && t.code !== "en" ? `?in=${t.code}` : "");
+    a.textContent = t ? t.name : from.textContent;
+    const meta = document.createElement("p");
+    meta.className = "lc-meta";
+    meta.textContent = v ? `${v.n.toLocaleString("en-US")} words` : row.querySelector("[data-count-for]").textContent;
+    main.append(a, meta);
+    const type = document.createElement("a");
+    type.className = "btn btn--small lib-item__type";
+    type.href = practiceUrl(id);
+    type.textContent = "Practice";
+    type.setAttribute("aria-describedby", a.id);
+    li.append(main, type);
+    ul.append(li);
+  }
+  box.hidden = !ul.children.length;
 }

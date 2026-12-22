@@ -73,12 +73,15 @@
     </div>
     <div class="glist__group signin-ways">
       <h2 class="glist__title"><label for="signin-email">Or get a sign-in link</label></h2>
-      <form id="signin-email-form" class="glist__rows" novalidate>
+      <form id="signin-email-form" class="glist__rows" novalidate{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
         <div class="glist__row you-field">
           <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" placeholder="Email" required>
           <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
         </div>
       </form>
+      {#- Turnstile draws here only for someone it is unsure of
+          (util/person-check.js), once the email field is opened. -#}
+      <div class="signin-check" id="signin-check"></div>
       <p class="glist__footnote" id="account-devlink" hidden></p>
       <p class="glist__footnote">There is no password, and your name here is a generated codename.</p>
     </div>
