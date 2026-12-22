@@ -5,8 +5,6 @@ import { DUEL_BOARD } from "../src/social/duels.js";
 import { DAILY_SENDS } from "../src/social/inbox.js";
 import { call, clearAll, pack, signIn, typeRun } from "./social-helpers.js";
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
-import { canonicalQuery } from "../../../lib/og/r-meta.js";
-import { encodeLog, toBase64Url } from "../../../src/assets/js/share/codec.js";
 
 /* The inbox, race notices, phrases sent back, runs sent to a friend and
    duels (release 35; plans/boards.md, R1 to R10, and release 39's
@@ -27,15 +25,6 @@ const inbox = async (a: Who) => (await call("GET", "/inbox", a.h)).json<any>();
 const tell = (from: Who, to: Who, body: Record<string, unknown> = {}) =>
   call("POST", "/inbox/race", from.h, { to: to.u.handle, wpm: 72.5, acc: 98, theirs: 68, ...body });
 const prefs = (a: Who, p: Record<string, boolean>) => call("PUT", "/inbox/prefs", a.h, p);
-
-const quoteLink = () => ({
-  q: canonicalQuery("v=1&wpm=70&acc=97&mode=quote&src=q:q-emerson-friend"),
-  f: "v=1&ru=" + toBase64Url(encodeLog([["a", 0], ["b", 120]], { quantum: 1 })),
-});
-const wordsLink = (words: string) => ({
-  q: canonicalQuery("v=1&wpm=60&acc=95&mode=time&dur=15&lang=en-1k"),
-  f: new URLSearchParams({ v: "1", t: words, ru: toBase64Url(encodeLog([["t", 0], ["h", 100]], { quantum: 1 })) }).toString(),
-});
 
 describe("race notices", () => {
   it("reach a sharer with a public page, name a friend and call anyone else Someone", async () => {
@@ -206,27 +195,11 @@ describe("the inbox", () => {
 });
 
 describe("runs sent to a friend", () => {
-  it("arrive only from a friend, with the switch on, and only for a public text", async () => {
-    const a = await signIn(), b = await signIn(), c = await signIn();
+  it("cannot be sent any more", async () => {
+    const a = await signIn(), b = await signIn();
     await friends(a, b);
-    await prefs(b, { runs: false });
-    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...quoteLink() })).status).toBe(409);
-    await prefs(b, { runs: true });
-    expect((await call("POST", "/inbox/run", c.h, { to: b.u.handle, ...quoteLink() })).status).toBe(404);
-    // A text of your own is never sent.
-    const own = { q: canonicalQuery("v=1&wpm=70&mode=custom"), f: "v=1&t=my+own+words" };
-    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...own })).status).toBe(400);
-    // Words not on the language's list are refused.
-    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...wordsLink("the zzqx of") })).status).toBe(400);
-    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...wordsLink("the, of and") })).status).toBe(200);
-    // A list of more than 1,000 words is not one of them.
-    const big = { q: canonicalQuery("v=1&wpm=60&mode=time&dur=15&lang=en-5k"), f: wordsLink("the of").f };
-    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...big })).status).toBe(400);
-    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, ...quoteLink() })).status).toBe(200);
-    const got = (await inbox(b)).notices;
-    expect(got.map((n: any) => n.kind)).toEqual(["run", "run"]);
-    expect(got[0]).toMatchObject({ from: a.u.handle, data: { wpm: 70, mode: "quote" } });
-    expect(got[0].data.q).toContain("src=q");
+    expect((await call("POST", "/inbox/run", a.h, { to: b.u.handle, q: "v=1", f: "v=1" })).status).toBe(404);
+    expect((await inbox(b)).notices).toEqual([]);
   });
 });
 

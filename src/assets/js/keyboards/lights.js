@@ -143,7 +143,9 @@ export function createLights(env) {
     layer.setAttribute("class", "live-kb__lights");
     layer.setAttribute("aria-hidden", "true");
     layer.setAttribute("data-glow", cfg.mode);
-    svg.insertBefore(layer, svg.firstChild);
+    /* over the case, where the drawing has one, and under every key */
+    const stage = svg.querySelector(".live-kb__stage");
+    svg.insertBefore(layer, stage ? stage.nextSibling : svg.firstChild);
     for (const k of keys) { k.rect.style.fillOpacity = "0"; k.op = 0; k.css = ""; layer.appendChild(k.rect); }
   }
 

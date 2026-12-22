@@ -177,7 +177,7 @@ Every button is a link to the practice page that today's code already parses (`p
 
 The owner, December 11, 2026: "I want 'Coaching' as its own section in the results card and make sure it is nicely formatted not a wall of text." So the card gains a section, Coaching, among the sections of More about this run (`RESULT_SECTIONS`, `util/results-card-view.js`), first in the list. It starts closed each time and is not remembered (December 12, 2026, below). It replaces the single line first drawn.
 
-- Two or three items, never more. Each is a short name, one figure, and one press: "Mistakes", "4 wpm lost", "Test at 96%".
+- Two or three items, never more. Each is a short name, one figure, and one press: "Mistakes", "4 wpm under raw", "Test at 96%".
 - The sentence behind a figure is its tooltip ("You typed at 78 wpm and scored 74."), which a screen reader hears as the figure's description. The section holds no sentence of its own.
 - A count is written as "1/7", as the card's rules of December 9 ask. No fact that the card already shows is said again: accuracy and speed stand above, so Coaching gives what they cost, not the numbers themselves.
 - Every label sits on one line at 390 px and is never cut; a name too long for its line wraps.

@@ -192,7 +192,11 @@ export function mountPracticeTags({ counted = () => false, onClose = () => {} } 
     if (!b) return;
     setSaving(true);
     const card = b.closest(".results__sub");
-    if (card) card.textContent = "Saving is on again. The next run you finish is saved.";
+    if (!card) return;
+    card.textContent = "Saving is on again. The next run you finish is saved.";
+    /* The button is gone; the line that took its place has its focus. */
+    card.tabIndex = -1;
+    card.focus({ preventScroll: true });
   });
   document.getElementById("tt-flags-tags-edit")?.addEventListener("click", (e) => open(e.currentTarget, e.detail === 0));
   window.addEventListener("gt:profiles-saved", () => { paintFlags(); if (dialog && dialog.open) paintRows(); });

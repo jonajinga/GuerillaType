@@ -345,7 +345,7 @@ console.log("\n## 11. Endless");
   const face = () => p.evaluate(() => ({ best: document.querySelector('[data-gx-mode="mixed"] [data-gx-best]').textContent, on: document.querySelector('[data-gx-mode][aria-pressed="true"]').dataset.gxMode, length: document.getElementById("gx-length-in").selectedOptions[0].textContent, shown: !document.getElementById("gx-length").hidden, pace: !document.getElementById("gx-pace").hidden, h: document.getElementById("gx-length-in").getBoundingClientRect().height, url: location.search }));
   const back = await face();
   chk(back.length === "Endless" && /5,120/.test(back.best) && !back.pace, "a person whose only bests are endless finds Endless chosen, with their best in view", JSON.stringify(back));
-  await p.selectOption("#gx-length-in", "90");
+  await p.selectOption("#gx-length-in", "timed");
   const a = await face();
   await p.reload({ waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame);
@@ -385,8 +385,8 @@ console.log("\n## 11. Endless");
   const by = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].gameStats.byMode);
   chk(mid.pace === null && mid.weight === 1 && mid.hud === "score,shields,combo" && by.storm.rounds === 8 && by.storm.highScore === 5120 && !("storm-mixed-90" in by), "an endless round has no clock, and is kept beside the old rounds with the old best still standing", JSON.stringify({ mid, by }));
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const tile = await p.evaluate(() => { const r = [...document.querySelectorAll('[data-game-id="storm"] li')].filter((l) => l.getClientRects().length); return r.map((l) => l.textContent.trim()); });
-  chk(tile.length === 5 && /Mixed, endless.*5,120/.test(tile.join("|")), "the games page lists the four modes, and an endless one you have a best in", tile.join("|"));
+  const tile = await p.evaluate(() => document.querySelector('.game-tile[data-game-id="storm"] [data-game-top]').textContent);
+  chk(tile === "Best 5,120", "the games page shows an endless best on the storm's tile", tile);
   await ctx.close();
 }
 

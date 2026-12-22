@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-golf", "phone", "The Typing Golf start screen on a phone: a Games link, the title with a pin button and an information button, three mode tabs named Short, Long, and Daily with Short chosen, and a wide Start button.", "The Typing Golf start screen on a phone." %}
+{% guideShot "game-golf", "phone", "The Typing Golf start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Short, Long, and Daily with Short chosen, and a wide Start button.", "The Typing Golf start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-golf", "computer", "The Typing Golf start screen on a computer: a Games link, the title with a pin button and an information button, three mode tabs named Short, Long, and Daily with Short chosen, and a wide Start button.", "The Typing Golf start screen on a computer." %}
+{% guideShot "game-golf", "computer", "The Typing Golf start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Short, Long, and Daily with Short chosen, and a wide Start button.", "The Typing Golf start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

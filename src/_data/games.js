@@ -10,11 +10,16 @@
    whose words come from the language of the person's word list
    (games/words.js); a mode's `pace: true` gives it the stepper
    (games/pace.js), and `endlessOf` makes it the endless form of another,
-   chosen from the list under the tabs instead of a tab of its own (`length` is what a
-   link to the timed form adds, `&length=90`); `wins` one whose rounds can be won; `newest` the
+   chosen from the list under the tabs instead of a tab of its own (`length` is the
+   timed form's seconds, which a link to it adds, `&length=90`); `wins` one whose rounds can be won; `newest` the
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the
    rest now, and the mark is kept for whatever names the newest game. */
+import site from "./site.js";
+/* The record needs the account service, so the build without accounts has
+   no such mode and says nothing of it. */
+const ACCOUNTS = site.accounts.enabled;
+
 export default [
   {
     id: "catch",
@@ -26,19 +31,32 @@ export default [
     goal: "Type the falling words before they reach the bottom.",
     hook: "Words fall from the top. Type each one before it lands.",
     why: "It trains you to react to a word you did not expect.",
+    wins: true,
     modes: [
-      { id: "classic", key: "catch-classic", label: "Classic", line: "Three lives. A word that lands costs one. It gets faster the longer you last." },
-      { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch as many as you can; a word that lands breaks your combo." },
-      { id: "defuse", key: "catch-defuse", label: "Defuse", line: "One word at a time, with a bar that runs out. Three lives, and less time with every word." },
+      { id: "classic", pace: true, length: "90", key: "catch-classic-90", label: "Classic", line: "Three lives, and 90 seconds to last at the pace you choose." },
+      { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch a word and the next one comes; a word that lands breaks your combo." },
+      { id: "defuse", pace: true, length: "90", key: "catch-defuse-90", label: "Defuse", line: "One word at a time, with a bar that runs out. Three lives, and less time with every word." },
+      /* Skyline Guard, which had a page of its own until December 22,
+         2026, with the keys, and so the bests, boards and achievements,
+         it always had. `counts` is the field its rounds are counted in
+         for a mission (engine/missions.js). */
+      { id: "guard", length: "120", key: "skyline-sprint", counts: "skyline", label: "Guard", line: "Six towers, and 2 minutes. A word that lands knocks down the tower under it, which rises again after 10 seconds." },
+      /* Classic and Defuse as they were, with no pace and no end, and
+         Skyline Guard's Classic, on the keys they always had. */
+      { id: "classic-endless", endlessOf: "classic", key: "catch-classic", label: "Classic, endless", line: "Three lives, no pace and no end. It gets faster the longer you last." },
+      { id: "defuse-endless", endlessOf: "defuse", key: "catch-defuse", label: "Defuse, endless", line: "Three lives, no pace and no end. Each word has less time than the last." },
+      { id: "guard-endless", endlessOf: "guard", key: "skyline-classic", counts: "skyline", label: "Guard, endless", line: "The round lasts until every tower is down. Every third wave you clear brings one back." },
     ],
-    aliases: { endless: "classic", shooter: "classic", asteroids: "classic", tower: "classic", stroop: "classic", "combo-sprint": "sprint", bomb: "defuse" },
+    aliases: { endless: "classic-endless", shooter: "classic", asteroids: "classic", tower: "guard", stroop: "classic", "combo-sprint": "sprint", bomb: "defuse" },
     howto: [
       "The first letter you type picks the word that starts with it. No two words on screen start with the same letter.",
       "A word is caught the moment you type its last letter. There is nothing to press after it.",
       "A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
-      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
+      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. A harder pace pays more.",
       "In Classic and Sprint, every eighth catch brings a bonus word in a box: <code>freeze</code> stops the words for 5 seconds, <code>clear</code> catches every word on screen for half its points. Letting one fall costs nothing.",
-      "Words get longer every 20 seconds, and come faster and fall faster the longer you last. Your missed words from tests come up too.",
+      "Keep a life for 90 seconds and you have won. Classic brings one word at a time for the first 20 seconds, then builds around the pace you choose.",
+      "In Guard the words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves.",
+      "Endless, in Length, has no pace and no end. Your missed words from tests come up in every mode.",
     ],
   },
   {
@@ -58,6 +76,9 @@ export default [
       { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The ghost types at 80 wpm." },
       { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The ghost types at 100 wpm." },
       { id: "best", key: "race-best", label: "Your best", line: "The ghost types at the speed of your fastest win." },
+      /* `accounts`: a mode only the build with accounts has, so the
+         achievements that ask for every mode leave it out. */
+      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The ghost is the fastest run posted on a ranked text, played back key for key." }] : []),
     ],
     aliases: {},
     howto: [
@@ -65,6 +86,7 @@ export default [
       "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
       "Finish first to win. Your speed in a win is your personal best for that ghost if it is your fastest.",
       "Your best races a ghost at the speed of your fastest win, so there is always one race you have not won yet.",
+      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The ghost is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
   },
   {
@@ -169,29 +191,6 @@ export default [
       "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
       "The daily course changes at midnight UTC. Only the first round you finish on a device each day counts toward your best; play it again for practice.",
       "Curly quotes and apostrophes type with their plain keys.",
-    ],
-  },
-  {
-    id: "skyline",
-    title: "Skyline Guard",
-    url: "/practice/skyline-guard/",
-    icon: "building-2",
-    words: true,
-    rule: "Type a falling word before it lands on a city.",
-    goal: "Shoot down the falling words before they reach the cities.",
-    hook: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky.",
-    why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
-    modes: [
-      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every city is down. Every third wave you clear brings one back." },
-      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A city that falls comes back after 10 seconds." },
-    ],
-    aliases: {},
-    howto: [
-      "The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter.",
-      "The word's last letter fires a missile from the launcher, and the word bursts. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
-      "A word that reaches the ground knocks down the city under it and breaks your combo.",
-      "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
-      "The words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves. Your missed words from tests come up too.",
     ],
   },
   {

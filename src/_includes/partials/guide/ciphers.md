@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-ciphers", "phone", "The Ciphers start screen on a phone: a Games link, the title with a pin button and an information button, three mode tabs named Classic, Sprint, and Daily with Classic chosen, and a wide Start button.", "The Ciphers start screen on a phone." %}
+{% guideShot "game-ciphers", "phone", "The Ciphers start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Classic, Sprint, and Daily with Classic chosen, and a wide Start button.", "The Ciphers start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-ciphers", "computer", "The Ciphers start screen on a computer: a Games link, the title with a pin button and an information button, three mode tabs named Classic, Sprint, and Daily with Classic chosen, and a wide Start button.", "The Ciphers start screen on a computer." %}
+{% guideShot "game-ciphers", "computer", "The Ciphers start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Classic, Sprint, and Daily with Classic chosen, and a wide Start button.", "The Ciphers start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

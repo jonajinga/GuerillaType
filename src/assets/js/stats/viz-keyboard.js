@@ -17,10 +17,14 @@
    pressed for z and, with Shift, for Z. A letter typed in both cases
    gives each case in its tooltip.
 
-   THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js): with
-   `opts.skin` ({ id, vars }, the colors of the keyboard on the desk) the
-   board takes that keyboard's case, behind the keys, and a rim of its
-   keycap color around each key. Nothing else: no lights, and no key's
+   YOUR BOARD (release 306, WQ7; keyboards/skin.js): with `opts.skin`
+   ({ id, vars }, the colors of the build's board) the key map takes that
+   keyboard's case, behind the keys, and a rim of its keycap color around
+   each key; with `opts.form` (viz/board-forms.js) it takes its form too, as
+   under the typing text: the function row, the arrows, two halves. The keys
+   that type no character have no numbers, so they are drawn plain and take
+   no focus. Where the board would be too small to read, the typing keys are
+   drawn alone, as for the plain keyboard. Nothing else: no lights, and no key's
    fill, which is the data (or the empty key's own tone) and stays as it
    is, so what a color means and how a label reads do not depend on the
    skin. The key map in Stats is the same board for every skin. */
@@ -28,6 +32,7 @@
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
 import { keyMastery } from "./key-numbers.js";
+import { BOARD_FORMS, boardCaps, casesOf } from "../viz/board-forms.js";
 
 const GAP = 4;
 const isLetter = (ch) => /\p{L}/u.test(ch);
@@ -61,14 +66,20 @@ export function renderKeyboard(svg, keys, opts = {}) {
         .map((r, _, all) => { const most = Math.max(...all.map((x) => x.length)); return r.map((c, i) => ({ ...c, x: (most - r.length) / 2 + i })); })
     : full;
   svg.dataset.layered = layered ? opts.layer : "";
+  /* A whole keyboard, where each of its keys has room for a letter. */
+  const EDGE = 10;
+  const made = !isNumpad && !layered && BOARD_FORMS.includes(opts.form) ? boardCaps(opts.form, LAYOUTS[layout] ? layout : "qwerty") : null;
+  const boardKey = made ? Math.min(52, (avail - 2 * EDGE + GAP) / made.width - GAP) : 0;
+  const board = boardKey >= 20 ? made : null;
+  if (board) svg.dataset.form = opts.form; else delete svg.dataset.form;
   const widest = Math.max(...rows.map((r) => r[r.length - 1].x + 1));
-  const KEY_W = isNumpad ? 44 : Math.max(18, Math.min(52, (avail - GAP) / widest - GAP));
+  const KEY_W = board ? boardKey : isNumpad ? 44 : Math.max(18, Math.min(52, (avail - GAP) / widest - GAP));
   const KEY_H = layered ? 44 : Math.max(34, Math.min(48, KEY_W));
   const spaceRow = !layered || opts.layer === "abc";
-  const W = isNumpad
+  const W = board ? board.width * (KEY_W + GAP) - GAP + 2 * EDGE : isNumpad
     ? 4 * (KEY_W + GAP) - GAP + 2 * GAP
     : widest * (KEY_W + GAP) + GAP;
-  const H = isNumpad
+  const H = board ? board.height * (KEY_H + GAP) - GAP + 2 * EDGE : isNumpad
     ? 5 * (KEY_H + GAP) - GAP + 2 * GAP
     : rows.length * (KEY_H + GAP) + (spaceRow ? KEY_H + GAP : 0) + GAP;
 
@@ -122,8 +133,12 @@ export function renderKeyboard(svg, keys, opts = {}) {
   if (skin) {
     for (const [name, value] of Object.entries(skin.vars)) svg.style.setProperty(name, value);
     svg.dataset.skin = skin.id;
-    svg.appendChild(el("rect", { x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 8, class: "kb__case" }));
   } else delete svg.dataset.skin;
+  if (board) {
+    for (const c of casesOf(opts.form, board)) svg.appendChild(el("rect", { x: EDGE + c.x * (KEY_W + GAP) - EDGE + 0.5, y: 0.5, width: c.w * (KEY_W + GAP) - GAP + 2 * EDGE - 1, height: H - 1, rx: 8, class: "kb__case" }));
+  } else if (skin) {
+    svg.appendChild(el("rect", { x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 8, class: "kb__case" }));
+  }
   /* A key's rim, in its keycap color, under the key. */
   const rim = (g, x, y, w, h, kind) => { if (skin) g.appendChild(el("rect", { x: x - 1.5, y: y - 1.5, width: w + 3, height: h + 3, rx: 5, class: `kb__rim kb__rim--${kind}` })); };
   /* One key the page can reach with Tab: the one asked for, or the first
@@ -160,6 +175,44 @@ export function renderKeyboard(svg, keys, opts = {}) {
       g.appendChild(rect);
       g.appendChild(lbl);
       g.setAttribute("data-tip", tipFor(k.label || k.ch, perKey[k.ch]));
+      svg.appendChild(g);
+    }
+    if (!tabbed) { const first = svg.querySelector(".kb__keygroup"); if (first) first.setAttribute("tabindex", "0"); }
+    return;
+  }
+
+  if (board) {
+    const at = (c) => ({ x: EDGE + c.x * (KEY_W + GAP), y: EDGE + c.y * (KEY_H + GAP), w: c.w * (KEY_W + GAP) - GAP, h: c.h * (KEY_H + GAP) - GAP });
+    let space = null;
+    for (const c of board.caps) {
+      const { x, y, w, h } = at(c), rx = c.round ? h / 2 : 5;
+      if (c.kind === "mod") {
+        const g = el("g", { class: "kb__plain", "aria-hidden": "true" });
+        /* an ISO board's tall Enter, narrower in its lower row: its rim follows it */
+        const notch = c.notch ? c.notch * (KEY_W + GAP) : 0, d = `M${x} ${y}H${x + w}V${y + h}H${x + notch}V${y + KEY_H}H${x}Z`;
+        if (!notch) rim(g, x, y, w, h, c.accent ? "x" : "m");
+        else if (skin) g.appendChild(el("path", { d, class: "kb__rim kb__rim--x kb__rim--tall" }));
+        g.appendChild(notch ? el("path", { d, class: "kb__mod" }) : el("rect", { x, y, width: w, height: h, rx, class: "kb__mod" }));
+        svg.appendChild(g);
+        continue;
+      }
+      const ch = c.kind === "space" ? " " : c.base;
+      const v = scores[ch];
+      const fill = v != null ? mix(max > 0 ? Math.min(1, v / max) : 0) : null;
+      /* a split board has a bar for each thumb: one key, drawn twice */
+      const g = ch === " " && space ? space : keyGroup(ch);
+      const rect = el("rect", { x, y, width: w, height: h, class: "kb__key", "data-ch": ch, ...(c.code ? { "data-code": c.code } : {}) });
+      if (c.round) rect.style.rx = `${rx}px`;
+      if (fill) rect.style.fill = fill;
+      tone(rect, ch);
+      rim(g, x, y, w, h, ch === " " ? "s" : "a");
+      g.appendChild(rect);
+      const lbl = el("text", { x: x + w / 2, y: y + h / 2, class: "kb__keylabel" });
+      lbl.textContent = ch === " " ? "space" : ch;
+      g.appendChild(lbl);
+      if (g === space) continue;
+      if (ch === " ") space = g;
+      g.setAttribute("data-tip", tipFor(ch === " " ? "space" : ch, perKey[ch]));
       svg.appendChild(g);
     }
     if (!tabbed) { const first = svg.querySelector(".kb__keygroup"); if (first) first.setAttribute("tabindex", "0"); }

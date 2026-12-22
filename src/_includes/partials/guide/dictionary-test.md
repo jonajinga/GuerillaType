@@ -12,7 +12,7 @@ Left out are the pronunciation marks and the word's history in brackets, entries
 
 Press **Mode** and choose **Dictionary**. Then pick **Today**, or a length: **Short** (under 60 characters), **Medium** (under 110), **Long** (110 or more) or **Any**. **Today** is today's word, the same for everyone that day, drawn from words that modern books still print. A test drawn at random leaves out a definition with a word of more than 14 letters, which a phone's line cannot hold; **Type** on the dictionary page still opens it.
 
-After the run, **More about this run** on the results card, under This run, names the dictionary. **Next word** brings another of the same length, and so does a restart.
+After the run, **Details** on the results card, under This run, names the dictionary. **Next word** brings another of the same length, and so does a restart.
 
 ### Words that come back
 
@@ -20,6 +20,6 @@ A word you type under 95% accuracy, or leave unfinished, comes back the next day
 
 ### The whole dictionary
 
-The Library menu's **Dictionary** opens [the whole dictionary](/library/dictionary/), A to Z: the {{ dictionaryAz.total | num }} entries the mode types, under {{ dictionaryAz.entries | num }} headings, each a word and its part of speech over its senses. Pick a letter in the index, or find a word. **Type** on a sense types that one, and **Next word** then brings the entry after it on that page, in the same order and from the same **Show** list. A check marks an entry you typed to its end at 80% accuracy or better at 80% accuracy or better, and the star keeps it in your favorites. **Show** picks all of them, your favorites, the ones typed, or the ones not yet typed. The address names the entry at the top of the screen, so Back returns to it.
+The Library menu's **Dictionary** opens [the whole dictionary](/library/dictionary/), A to Z: the {{ dictionaryAz.total | num }} entries the mode types, under {{ dictionaryAz.entries | num }} headings, each a word and its part of speech over its senses. Pick a letter in the index, or find a word. **Type** on a sense types that one, and **Next word** then brings the entry after it on that page, in the same order and from the same **Show** list. A check marks an entry you typed to its end at 80% accuracy or better, and the star keeps it in your favorites. **Show** picks all of them, your favorites, the ones typed, or the ones not yet typed. The address names the entry at the top of the screen, so Back returns to it.
 
 A dictionary test keeps a personal best for each length, by the length of the entry you typed. [Personal bests](/guide/personal-bests/) tells the rules.

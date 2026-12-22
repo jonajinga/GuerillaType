@@ -29,7 +29,7 @@
      filter     the word filter blocks nothing
 
    And for the batch: no id twice, and a batch is built into
-   src/data/long-facts/ only with the owner's sign-off in
+   src/data/long-facts/ only with a sign-off in
    notes/long-facts/<batch>.md (at most one fault in the sample of 20),
    and the built files are exactly what the import script gives.
 
@@ -239,7 +239,7 @@ console.log("\n## C. The built files");
   const unsigned = names.filter((b) => !built.includes(b));
   const leaked = unsigned.flatMap((b) => readBatch(b).map((f) => f.id)).filter((id) => have.some((f) => fs.readFileSync(path.join(OUT, f), "utf8").includes(`"${id}"`)));
   chk(leaked.length === 0, "no fact of an unsigned batch is built", some(leaked));
-  chk(fs.existsSync(NOTES_DIR) || !names.length, "the owner's notes folder exists when a batch does");
+  chk(fs.existsSync(NOTES_DIR) || !names.length, "the notes folder exists when a batch does");
 }
 
 console.log("\n## D. The topics");

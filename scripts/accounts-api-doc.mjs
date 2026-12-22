@@ -182,7 +182,6 @@ const DESCRIBE = {
   "POST /inbox/seen": "Marks every notice seen.",
   "PUT /inbox/prefs": "Sets which kinds of notice the account receives.",
   "POST /inbox/race": "Tells a person how a race against their shared run went.",
-  "POST /inbox/run": "Sends a run to a friend.",
   "POST /inbox/phrase": "Sends a short phrase to a friend.",
   "DELETE /inbox/:id": "Deletes one notice.",
   "POST /inbox/:id/reply": "Sends a phrase back on a notice.",
@@ -270,6 +269,7 @@ const DESCRIBE = {
   "PUT /live/visitors-switch": "Turns that on or off.",
   "POST /live/guest-race": "A race against recordings for someone who is not signed in. Keeps a day's count and nothing else.",
   "POST /live/guest-race/run": "Replays that race's run and answers its place.",
+  "POST /live/record": "A ranked text and the fastest posted run on it that the asker may race, for Typing Race. Keeps a visitor's count for the day and nothing else.",
   "GET /live/open-switch": "Whether the account's races are open by default.",
   "PUT /live/open-switch": "Turns that on or off.",
 

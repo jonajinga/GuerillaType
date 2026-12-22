@@ -98,7 +98,6 @@ export const PAGES = [
   ...(ROOMS_ON ? [{ slug: "together", url: "/games/together/", builds: ON }] : []),
   { slug: "storm", url: "/practice/storm/", builds: BOTH },
   { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
-  { slug: "skyline-guard", url: "/practice/skyline-guard/", builds: BOTH },
   { slug: "ciphers", url: "/practice/ciphers/", builds: BOTH },
   { slug: "fireworks", url: "/practice/fireworks/", builds: BOTH },
   { slug: "keep-the-fire", url: "/practice/keep-the-fire/", builds: BOTH },
@@ -435,7 +434,8 @@ export const PAGES = [
 const TEN_WORDS = "/practice/?mode=words&words=10";
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
-const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
+/* Share on the results card, then its other ways to share. */
+const cardShare = [{ press: "#tt-share", opens: "#share-sheet[open]" }, { press: "#share-sheet [data-share-more]", opens: "#share-sheet[data-more='open']" }];
 /* Your picture at the top right of the header, at every width (release
    200): its menu, and the Settings window in it. */
 const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
@@ -499,23 +499,19 @@ export const STATES = [
     } },
   { slug: "results-card", name: "the results card, after ten words", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results",
     at: { 390: { depth: 0, steps: [{ run: true }] }, 1440: { depth: 0, steps: [{ run: true }] } } },
-  /* The card's More menu (S8) holds Share this test (release 45, for a
-     test a link can set up) and Edit this card; Share is a button of the
-     card and More about this run opens Details under the buttons (the
-     board's card, plans/apple-sitewide.md, phase 3). */
-  { slug: "results-more", name: "the results card's More menu", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-card-menu",
-    at: { 390: { depth: 1, steps: [{ run: true }, cardMore] }, 1440: { depth: 1, steps: [{ run: true }, cardMore] } } },
   { slug: "results-details", name: "the results card's Details", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-results-details",
     at: {
       390: { depth: 1, steps: [{ run: true }, { press: "#tt-results-details > summary", opens: "#tt-results-details[open]" }] },
       1440: { depth: 1, steps: [{ run: true }, { press: "#tt-results-details > summary", opens: "#tt-results-details[open]" }] },
     } },
   /* Share this test (release 45): the share sheet, for the test as it
-     is set up, one press from the card's More. */
+     is set up, at the end of the ways to share a run. The sheet turns to
+     the test in place and folds the run's ways away, which is the one it
+     closes, so it is two levels down, as it was in the menu. */
   { slug: "open-share-test", name: "Share this test's sheet", url: TEN_WORDS, builds: BOTH, test: true, scope: "#share-sheet",
     at: {
-      390: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-share-test", opens: "#share-sheet[open]" }] },
-      1440: { depth: 2, steps: [{ run: true }, cardMore, { press: "#tt-share-test", opens: "#share-sheet[open]" }] },
+      390: { depth: 2, steps: [{ run: true }, ...cardShare, { press: "#tt-share-test", opens: "#share-sheet[open][data-flow='page']", closes: 1 }] },
+      1440: { depth: 2, steps: [{ run: true }, ...cardShare, { press: "#tt-share-test", opens: "#share-sheet[open][data-flow='page']", closes: 1 }] },
     } },
   { slug: "open-settings", name: "Settings, opened over the page", url: "/practice/", builds: BOTH, test: true, scope: "#gt-panel",
     at: {

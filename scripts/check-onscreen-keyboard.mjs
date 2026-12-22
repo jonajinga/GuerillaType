@@ -245,7 +245,7 @@ console.log("H. Fading, blank and hidden");
   chk(stats === F.blankLetters(prof(all(100, 1)), "qwerty").sort().join(""), "H. the blank letters are the mastered ones of the key map in Stats");
   const keys = [{ ch: "e", ms: 310, n: 14, missed: 2, score: 0.5 }, { ch: "R", ms: 280, n: 9, missed: 0, score: 0.2 }, { ch: "?", ms: 400, n: 6, missed: 1, score: 0.1 }];
   const svg = R.slowKeyboardHtml(keys, "qwerty");
-  chk(/role="img"/.test(svg) && /aria-label="Keyboard with the keys that slowed you down marked/.test(svg) && /e, 310 ms, missed 2 of 14/.test(svg) && /R, 280 ms/.test(svg), "H. the small keyboard on the results says its keys in words for a screen reader");
+  chk(/role="group"/.test(svg) && /aria-label="Keyboard with the keys to work on marked: e, R, \?\."/.test(svg) && /tabindex="0" role="img"[^>]*aria-label="'e': 310 ms, missed 2 of 14"/.test(svg) && /aria-label="'R': 280 ms, 9 typed, none missed"/.test(svg), "H. the small keyboard on the results names its keys for a screen reader, and each marked key takes focus and says its numbers");
   chk((svg.match(/data-heat="3"/g) || []).length === 1 && (svg.match(/data-slip/g) || []).length === 2 && (svg.match(/data-heat/g) || []).length === 3, "H. three keys are marked on it (a capital marks its own key and a mark its Shift key), the worst at the top heat, the missed ones dashed", String((svg.match(/data-heat="\d"/g) || []).join(" ")));
   chk(R.slowKeyboardHtml(keys, "numpad") === "" && R.slowKeyboardHtml([], "qwerty") === "" && R.slowKeyboardHtml([{ ch: "é", ms: 1, n: 5, missed: 1, score: 1 }], "dvorak") === "", "H. there is none for the numpad, no keys, or a key the board does not draw");
   const P = await import("../src/assets/js/profiles.js");
@@ -945,12 +945,17 @@ console.log("G. The keyboard on the desk, under the text");
     const next = svg.querySelector(".is-next");
     const nx = next && { fill: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).fill), label: rgb(getComputedStyle(next.querySelector(".live-kb__lbl")).fill), stroke: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).stroke) };
     const hs = getComputedStyle(host), r = host.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    return { skin: host.getAttribute("data-skin"), caps, next: nx, bg: rgb(hs.backgroundColor), ink: rgb(hs.color), fingerText: rgb(getComputedStyle(document.getElementById("tt-live-keyboard-finger")).color), box: [Math.round(r.width), Math.round(r.height)], vb: svg.getAttribute("viewBox"), n: svg.querySelectorAll(".live-kb__key").length, kept: !!localStorage.getItem("tt:kb-skin") };
+    /* a whole keyboard's case is drawn in the picture, and its box has no color of its own: the words under it lie on the page */
+    const cased = svg.querySelector(".live-kb__case");
+    let up = host; while (up && /, 0\)$|^transparent$/.test(getComputedStyle(up).backgroundColor)) up = up.parentElement;
+    const page = getComputedStyle(up || document.documentElement).backgroundColor;
+    return { skin: host.getAttribute("data-skin"), caps, next: nx, bg: rgb(cased ? page : hs.backgroundColor), behind: rgb(cased ? getComputedStyle(cased).fill : hs.backgroundColor), ink: rgb(hs.color), fingerText: rgb(getComputedStyle(document.getElementById("tt-live-keyboard-finger")).color), box: [Math.round(r.width), Math.round(r.height)], vb: svg.getAttribute("viewBox"), n: svg.querySelectorAll(".live-kb__key").length, kept: !!localStorage.getItem("tt:kb-skin") };
   });
   /* The plain board, to hold the skin to: the same caps, the same box. */
   const plain = {};
   for (const layout of ["qwerty", "dvorak", "colemak", "azerty"]) { await own("keyboard-caps-navy", true); await open(layout); plain[layout] = await read(); }
   chk(Object.values(plain).every((r) => r.skin === null && !r.kept), "G. with Use the plain keyboard on, the keyboard under the text has no skin and none is kept, with a keyboard on the desk", JSON.stringify(Object.values(plain).map((r) => r.skin)));
+  const { boardCaps } = await import("../src/assets/js/viz/board-forms.js");
   /* A part put in a keyboard's place before boards is that part, on the plain
      keyboard (keyboards/parts.js settledKeyboard), and its skin is named so. */
   const skinId = (id) => id.replace(/^keyboard-(caps|case)-/, "plain-");
@@ -968,18 +973,19 @@ console.log("G. The keyboard on the desk, under the text");
           looked++;
           const tag = `${id} ${layout} ${theme} fingers ${fingers}`;
           if (r.skin !== skinId(id)) { gone.push(`${tag}: skin ${r.skin}`); continue; }
-          if (r.n !== plain[layout].n || r.vb !== plain[layout].vb || r.box[0] !== plain[layout].box[0]) moved.push(`${tag}: ${r.n} caps ${r.vb} ${r.box} against ${plain[layout].n} ${plain[layout].vb} ${plain[layout].box}`);
+          if (id === "keyboard-form-60") { if (r.n !== boardCaps("60", layout).caps.length) moved.push(`${tag}: ${r.n} caps`); }
+          else if (r.n !== plain[layout].n || r.vb !== plain[layout].vb || r.box[0] !== plain[layout].box[0]) moved.push(`${tag}: ${r.n} caps ${r.vb} ${r.box} against ${plain[layout].n} ${plain[layout].vb} ${plain[layout].box}`);
           const worst = Math.min(...r.caps.filter((c) => c.text && c.fill && c.label).map((c) => ratio(c.fill, c.label)));
           if (worst < 4.5) weak.push(`${tag}: legend ${worst.toFixed(2)}`);
           if (!r.bg || ratio(r.bg, r.ink) < 4.5 || ratio(r.bg, r.fingerText) < 4.5) weak.push(`${tag}: case ink`);
-          if (r.next && (ratio(r.next.fill, r.next.label) < 4.5 || ratio(r.next.stroke, r.bg) < 3)) weak.push(`${tag}: next key ${JSON.stringify(r.next)}`);
+          if (r.next && (ratio(r.next.fill, r.next.label) < 4.5 || ratio(r.next.stroke, r.behind) < 3)) weak.push(`${tag}: next key ${JSON.stringify(r.next)}`);
           if (!r.next) weak.push(`${tag}: no next key`);
         }
       }
     }
   }
   chk(gone.length === 0, `G. a keyboard on the desk skins the keyboard under the text in QWERTY, Dvorak, Colemak and AZERTY (${looked} looks)`, gone.slice(0, 4).join("; "));
-  chk(moved.length === 0, "G. the skin changes colors only: the same caps, the same drawing box and the same width as the plain keyboard", moved.slice(0, 3).join("; "));
+  chk(moved.length === 0, "G. a part changes colors only: the same caps, the same drawing box and the same width as the plain keyboard; a whole keyboard draws its own keys", moved.slice(0, 3).join("; "));
   chk(weak.length === 0, "G. in both themes, with finger colors on and off, every legend reads 4.5 to 1 on its cap (full keyboard, Shift, Enter and the space bar included), the words on the case do too, and the next key's legend does and its outline shows against the case", weak.slice(0, 4).join("; "));
   /* Mistakes and the next key still show on a skin. */
   await own("keyboard-caps-olive");
@@ -1165,13 +1171,13 @@ console.log("H. Fading, blank and hidden, in a browser");
   const res = await p.evaluate(() => {
     const svg = document.querySelector("#tt-results .results__slowkb");
     if (!svg) return null;
-    const chips = [...document.querySelectorAll("#tt-results .results__weakkey-key")].map((e) => e.textContent.trim());
+    const chips = [...svg.querySelectorAll(".results__weakkey")].map((e) => (/^'(.+?)':/.exec(e.getAttribute("data-tip") || "") || [])[1] || "");
     const marked = [...svg.querySelectorAll("[data-heat]")].map((g) => g.querySelector("text").textContent);
     const r = svg.getBoundingClientRect();
-    return { label: svg.getAttribute("aria-label"), role: svg.getAttribute("role"), chips, marked, w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, note: (document.getElementById("results-slowkb-note") || {}).textContent, slip: svg.querySelectorAll("[data-slip]").length, caps: svg.querySelectorAll("rect").length };
+    return { label: svg.getAttribute("aria-label"), role: svg.getAttribute("role"), chips, marked, w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, note: (document.querySelector("#results-keys-row .info-btn") || { getAttribute: () => "" }).getAttribute("data-tip"), slip: svg.querySelectorAll("[data-slip]").length, caps: svg.querySelectorAll("rect").length };
   });
-  chk(!!res && res.role === "img" && res.marked.length >= 1 && res.caps >= 40 && res.w > 200 && res.w <= res.vw, "H. after a run, the card's keys that slowed you down are shown on a small keyboard", JSON.stringify(res));
-  chk(!!res && res.chips.every((c) => res.marked.includes(c.toLowerCase()) || !/^[a-z]$/i.test(c) && true) && res.label.includes("Keyboard with the keys that slowed you down") && res.chips.every((c) => res.label.includes(c)), "H. every key in the list is marked on it and named in its label, which is its text for a screen reader", JSON.stringify({ chips: res && res.chips, marked: res && res.marked }));
+  chk(!!res && res.role === "group" && /The warmer the key, the more it slowed you down\. A dashed edge means you missed it\./.test(res.note) && res.marked.length >= 1 && res.caps >= 40 && res.w > 200 && res.w <= res.vw, "H. after a run, the card's keys to work on are shown on a small keyboard, and an i says what its marks mean", JSON.stringify(res));
+  chk(!!res && res.chips.every((c) => res.marked.includes(c.toLowerCase()) || !/^[a-z]$/i.test(c) && true) && res.label.includes("Keyboard with the keys to work on marked") && res.chips.every((c) => res.label.includes(c)), "H. every key in the list is marked on it and named in its label, which is its text for a screen reader", JSON.stringify({ chips: res && res.chips, marked: res && res.marked }));
   const heatRead = (theme) => p.evaluate((t) => {
     document.documentElement.setAttribute("data-theme", t);
     const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
@@ -1216,6 +1222,55 @@ console.log("H. Fading, blank and hidden, in a browser");
   const fresh = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const f = m.newProfile("z").preferences; return [f.keyboardHidden, f.keyboardLabels]; });
   chk(fresh[0] === false && fresh[1] === "fading", "H. a new profile has Fading labels and the keyboard shown while it types", JSON.stringify(fresh));
   await ctx.close();
+}
+
+/* ---- I. a whole keyboard draws its own form (December 2026) ----
+   Under the typing text and in Stats, for each of the seven forms, with a
+   layout of each kind (one more key and a tall Enter; another script): the
+   form's own keys on a computer, its typing keys alone on a phone, no legend
+   under 12 px, and the box of the first paint the box of the drawing.
+   check-keyboards holds every layout on every form, from the table itself. */
+{
+  const F = await import("../src/assets/js/viz/board-forms.js");
+  const LAYS = ["qwerty", "dvorak", "qwertz", "russian", "hebrew", "azerty", "greek"];
+  const small = [], wrong = [], boxed = [], stats = [], moved = [];
+  await Promise.all([1280, 390].map(async (w) => {
+    const ctx = w === 390 ? await touchCtx(390, 844) : await browser.newContext({ viewport: { width: w, height: 900 } });
+    const p = await newPage(ctx);
+    for (const [i, form] of F.BOARD_FORMS.entries()) {
+      const layout = LAYS[i % LAYS.length], id = `keyboard-form-${form}`, at = `${form} ${layout} ${w}`;
+      await setPrefs(p, { showVirtualKeyboard: true, keyboardLabels: "lower", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [id], settings: {} }] } }, { layout });
+      await p.evaluate(async (id) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.depot = { bought: { [id]: { at: "2026-11-01T00:00:00Z", price: 50 } } }; return pr; }); }, id);
+      await p.goto(BASE + "/practice/"); await ready(p);
+      /* the second load has the box the first one wrote down */
+      await p.goto(BASE + "/practice/"); await ready(p);
+      await p.waitForTimeout(250);
+      const r = await p.evaluate(() => {
+        const svg = document.getElementById("tt-live-keyboard-svg"), k = svg.getScreenCTM(), sc = Math.hypot(k.b, k.d);
+        const legends = [...svg.querySelectorAll(".live-kb__lbl")].filter((t) => t.textContent.trim() && getComputedStyle(t).display !== "none" && parseFloat(getComputedStyle(t).opacity) > 0).map((t) => [t.textContent, parseFloat(getComputedStyle(t).fontSize) * sc]);
+        const kept = JSON.parse(localStorage.getItem("tt:first-test") || "{}");
+        return { caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
+      });
+      const want = F.boardCaps(form, layout).caps.length;
+      if (w === 1280 ? r.caps !== want || r.cases !== (form === "split" ? 2 : 1) : r.caps >= want || r.caps < 30) wrong.push(`${at} ${r.caps}/${want} cases ${r.cases}`);
+      if (r.stage || r.sw > w) wrong.push(`${at} stage ${r.stage} width ${r.sw}`);
+      for (const [t, px] of r.legends) if (px < 11.95) small.push(`${at} ${t} ${px.toFixed(1)}`);
+      if (r.vb !== r.kept) boxed.push(`${at} ${r.vb} | ${r.kept}`);
+      if (r.ls >= 0.02) moved.push(`${at} ${r.ls.toFixed(3)}`);
+      if (w === 1280) {
+        await p.goto(BASE + "/stats/#heatmap");
+        await p.waitForFunction((form) => { const v = document.querySelector("svg[data-form]"); return v && v.dataset.form === form; }, form, { timeout: 8000 }).catch(() => {});
+        const f = await p.evaluate(() => { const v = document.querySelector("svg[data-form]"); return v && v.dataset.form; });
+        if (f !== form) stats.push(`${at} ${f}`);
+      }
+    }
+    await ctx.close();
+  }));
+  chk(!wrong.length, "I. each form is drawn with its own keys and cases on a computer, and its typing keys alone on a phone, with nothing round it", wrong.join("; "));
+  chk(!small.length, "I. no legend is under 12 px on any form, at 1280 and 390 px", small.slice(0, 8).join("; "));
+  chk(!boxed.length, "I. the box kept for the first paint is the box drawn", boxed.join("; "));
+  chk(!moved.length, "I. and nothing moves as the board arrives", moved.join("; "));
+  chk(!stats.length, "I. the key map in Stats takes the form", stats.join("; "));
 }
 
 chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 3).join(" | "));

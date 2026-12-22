@@ -266,21 +266,28 @@ const runIn = (from, to) => (s) => { const h = hourOfRun(s); return h >= 0 && (f
 /* The games' modes, as games/shell.js keeps them in gameStats.byMode
    (src/_data/games.js, `key`; check-achievements holds the two in step). */
 export const GAME_KEYS = {
-  catch: ["catch-classic", "catch-sprint", "catch-defuse"],
+  catch: ["catch-classic-90", "catch-sprint", "catch-defuse-90", "catch-classic", "catch-defuse"],
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
   boss: ["boss-battle", "boss-calm"],
   storm: ["storm-mixed-90", "storm-prose-90", "storm-code-90", "storm-numbers", "storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint"],
   golf: ["golf-short", "golf-long", "golf-daily"],
-  skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
   fire: ["fire-short", "fire-long", "fire-calm"],
 };
+/* Guard, a mode of Catch the Word since December 22, 2026, and before
+   that a game of its own, Skyline Guard: its two lengths keep the keys
+   they had there, and its achievements ask about them alone. */
+export const GUARD_KEYS = ["skyline-classic", "skyline-sprint"];
+/* Catch the Word's four modes, each in either length. */
+export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"], GUARD_KEYS];
 /* Punctuation Storm's four modes, each in either length: 90 seconds, or
    endless, as every storm was until December 22, 2026. */
 export const STORM_MODES = [["storm", "storm-mixed-90"], ["storm-prose", "storm-prose-90"], ["storm-code", "storm-code-90"], ["storm-numbers"]];
-const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
+const ALL_GAME_KEYS = [...Object.values(GAME_KEYS).flat(), ...GUARD_KEYS];
+/* Every mode of every game, a mode of two lengths being one. */
+export const ALL_MODES = Object.entries(GAME_KEYS).flatMap(([g, keys]) => (g === "catch" ? CATCH_MODES : g === "storm" ? STORM_MODES : keys.map((k) => [k])));
 /* The modes of the games that were retired (Word Stack and Word Snake,
    release 127). Their bests stay in a profile as they were saved; their
    achievements stay in the catalog, marked `retired` (below). */
@@ -293,15 +300,22 @@ export const RETIRED_GAME_KEYS = {
    its rebuilding replaced. What was done in one still counts toward its
    game's bests and totals; no achievement asks for it. */
 export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"] };
-const keysOfGame = (id) => [...GAME_KEYS[id], ...(RETIRED_MODE_KEYS[id] || [])];
+/* The record, Typing Race's ghost that is the fastest run posted on a text.
+   Only the build with accounts has it, so it stands apart: no achievement
+   asks for it, and a round or a win there counts toward Typing Race's. */
+export const RECORD_KEY = "race-record";
+const RACE_EVER = [...GAME_KEYS.race, RECORD_KEY];
+const keysOfGame = (id) => id === "race" ? RACE_EVER : [...GAME_KEYS[id], ...(RETIRED_MODE_KEYS[id] || [])];
 const STARS_EVER = [...GAME_KEYS.stars, ...RETIRED_MODE_KEYS.stars];
-const GAME_KEYS_EVER = [...ALL_GAME_KEYS, ...Object.values(RETIRED_MODE_KEYS).flat()];
+const GAME_KEYS_EVER = [...ALL_GAME_KEYS, RECORD_KEY, ...Object.values(RETIRED_MODE_KEYS).flat()];
 /* A count in a sentence: a word under ten, figures from ten. */
 const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n.toLocaleString("en-US");
 const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
 const gameSum = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => t + (Number(m[field]) || 0), 0);
 const gameMax = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => Math.max(t, Number(m[field]) || 0), 0);
 const shellCount = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return f && Array.isArray(f.shells) ? new Set(f.shells).size : 0; };
+/* A round in each mode, in either of its lengths. */
+const playedEach = (p, modes) => modes.every((keys) => gameSum(p, keys, "rounds") > 0);
 const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
 const gameDays = (p) => Object.values((p && p.daily) || {}).filter((b) => b && Number(b.games) > 0).length;
 const gameHours = (p) => Object.values((p && p.daily) || {}).reduce((t, b) => t + (Number(b && b.gameMs) || 0), 0) / 3600000;
@@ -1459,9 +1473,9 @@ export const ALL_ACHIEVEMENTS = [
   { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 50, requires: fromGame },
   { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 250, requires: fromGame },
   { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
-    test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, keysOfGame(id), "rounds") > 0), requires: fromGame },
-  { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_GAME_KEYS.length} modes of the games.`, group: "Games",
-    test: (p) => playedAll(p, ALL_GAME_KEYS), requires: fromGame },
+    test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, id === "catch" ? [...keysOfGame(id), ...GUARD_KEYS] : keysOfGame(id), "rounds") > 0), requires: fromGame },
+  { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_MODES.length} modes of the games.`, group: "Games",
+    test: (p) => playedEach(p, ALL_MODES), requires: fromGame },
   { id: "games-days-7", name: "A week of games", desc: "Play the games on 7 different days.", group: "Games", test: (p) => gameDays(p) >= 7, requires: fromGame },
   { id: "games-days-30", name: "A month of games", desc: "Play the games on 30 different days.", group: "Games", test: (p) => gameDays(p) >= 30, requires: fromGame },
   { id: "games-hour", name: "An hour of games", desc: "Type for an hour in all in the games.", group: "Games", test: (p) => gameHours(p) >= 1, requires: fromGame },
@@ -1471,17 +1485,17 @@ export const ALL_ACHIEVEMENTS = [
   { id: "catch-100", name: "A hundred caught", desc: "Catch 100 words in one round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GAME_KEYS.catch, "bestCount") >= 100, requires: fromGame },
   { id: "catch-combo-50", name: "Fifty in a row", desc: "Catch 50 words in a row in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GAME_KEYS.catch, "bestStreak") >= 50, requires: fromGame },
   { id: "catch-sprint-40", name: "Sprint catcher", desc: "Catch 40 words in one Sprint round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, ["catch-sprint"], "bestCount") >= 40, requires: fromGame },
-  { id: "catch-defuse-30", name: "Defuser", desc: "Catch 30 words in one Defuse round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, ["catch-defuse"], "bestCount") >= 30, requires: fromGame },
+  { id: "catch-defuse-30", name: "Defuser", desc: "Catch 30 words in one Defuse round of Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, CATCH_MODES[2], "bestCount") >= 30, requires: fromGame },
   { id: "catch-total-1000", name: "A thousand caught", desc: "Catch 1,000 words in all in Catch the Word.", group: "Catch the Word", test: (p) => gameSum(p, GAME_KEYS.catch, "totalCaught") >= 1000, requires: fromGame },
-  { id: "catch-all-modes", name: "Every way to catch", desc: `Finish a round in each of the ${countWord(GAME_KEYS.catch.length)} modes of Catch the Word.`, group: "Catch the Word", test: (p) => playedAll(p, GAME_KEYS.catch), requires: fromGame },
+  { id: "catch-all-modes", name: "Every way to catch", desc: `Finish a round in each of the ${countWord(CATCH_MODES.length)} modes of Catch the Word.`, group: "Catch the Word", test: (p) => playedEach(p, CATCH_MODES), requires: fromGame },
 
   { id: "race-40", name: "Ghost at 40", desc: "Beat the 40 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-easy"), requires: fromGame },
   { id: "race-80", name: "Ghost at 80", desc: "Beat the 80 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-hard"), requires: fromGame },
   { id: "race-best", name: "Faster than yourself", desc: "Beat the ghost of your fastest win in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-best"), requires: fromGame },
-  { id: "race-120", name: "A win at 120 wpm", desc: "Win a race in Typing Race at 120 wpm or faster.", group: "Typing Race", test: (p) => gameMax(p, GAME_KEYS.race, "highScore") >= 120, requires: fromGame },
-  { id: "race-wins-10", name: "Ten wins", desc: "Win 10 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 10, requires: fromGame },
-  { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 50, requires: fromGame },
-  { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "rounds") >= 25, requires: fromGame },
+  { id: "race-120", name: "A win at 120 wpm", desc: "Win a race in Typing Race at 120 wpm or faster.", group: "Typing Race", test: (p) => gameMax(p, RACE_EVER, "highScore") >= 120, requires: fromGame },
+  { id: "race-wins-10", name: "Ten wins", desc: "Win 10 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "wins") >= 10, requires: fromGame },
+  { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "wins") >= 50, requires: fromGame },
+  { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "rounds") >= 25, requires: fromGame },
 
   { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 1, requires: fromGame },
   { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 3, requires: fromGame },
@@ -1498,7 +1512,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "storm-code-30", name: "Code storm", desc: "Clear 30 fragments in one Code round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, STORM_MODES[2], "bestCount") >= 30, requires: fromGame },
   { id: "storm-combo-25", name: "Storm combo", desc: "Reach a combo of 25 in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestStreak") >= 25, requires: fromGame },
   { id: "storm-total-500", name: "Five hundred fragments", desc: "Clear 500 fragments in all in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameSum(p, GAME_KEYS.storm, "totalCaught") >= 500, requires: fromGame },
-  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(STORM_MODES.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => STORM_MODES.every((keys) => gameSum(p, keys, "rounds") > 0), requires: fromGame },
+  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(STORM_MODES.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => playedEach(p, STORM_MODES), requires: fromGame },
 
   { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 20, requires: fromGame },
   { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 80, requires: fromGame },
@@ -1525,14 +1539,14 @@ export const ALL_ACHIEVEMENTS = [
   /* The two it has always named: the daily course came later, and
      nobody part of the way there loses ground to it. */
   { id: "golf-all-modes", name: "Both courses", desc: "Finish a round on the short course and one on the long course of Typing Golf.", group: "Typing Golf", test: (p) => playedAll(p, ["golf-short", "golf-long"]), requires: fromGame },
-  /* Skyline Guard (release 127): bestCount is the words shot down in a
-     round, totalCaught their sum over all rounds. */
-  { id: "skyline-20", name: "First defense", desc: "Shoot down 20 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 20, requires: fromGame },
-  { id: "skyline-80", name: "Night watch", desc: "Shoot down 80 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 80, requires: fromGame },
-  { id: "skyline-sprint-60", name: "Sprint guard", desc: "Shoot down 60 words in one Sprint round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, ["skyline-sprint"], "bestCount") >= 60, requires: fromGame },
-  { id: "skyline-combo-30", name: "Unbroken watch", desc: "Reach a combo of 30 in Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestStreak") >= 30, requires: fromGame },
-  { id: "skyline-total-1000", name: "A thousand words shot down", desc: "Shoot down 1,000 words in all in Skyline Guard.", group: "Skyline Guard", test: (p) => gameSum(p, GAME_KEYS.skyline, "totalCaught") >= 1000, requires: fromGame },
-  { id: "skyline-all-modes", name: "Both watches", desc: `Finish a round in each of the ${countWord(GAME_KEYS.skyline.length)} modes of Skyline Guard.`, group: "Skyline Guard", test: (p) => playedAll(p, GAME_KEYS.skyline), requires: fromGame },
+  /* Guard, once Skyline Guard (release 127): bestCount is the words
+     caught in a round, totalCaught their sum over all rounds. */
+  { id: "skyline-20", name: "First defense", desc: "Catch 20 words in one round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GUARD_KEYS, "bestCount") >= 20, requires: fromGame },
+  { id: "skyline-80", name: "Night watch", desc: "Catch 80 words in one round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GUARD_KEYS, "bestCount") >= 80, requires: fromGame },
+  { id: "skyline-sprint-60", name: "Sprint guard", desc: "Catch 60 words in one 2-minute round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, ["skyline-sprint"], "bestCount") >= 60, requires: fromGame },
+  { id: "skyline-combo-30", name: "Unbroken watch", desc: "Reach a combo of 30 in Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameMax(p, GUARD_KEYS, "bestStreak") >= 30, requires: fromGame },
+  { id: "skyline-total-1000", name: "A thousand held off", desc: "Catch 1,000 words in all in Guard in Catch the Word.", group: "Catch the Word", test: (p) => gameSum(p, GUARD_KEYS, "totalCaught") >= 1000, requires: fromGame },
+  { id: "skyline-all-modes", name: "Both watches", desc: "Finish a 2-minute round and an endless round of Guard in Catch the Word.", group: "Catch the Word", test: (p) => playedAll(p, GUARD_KEYS), requires: fromGame },
   /* Ciphers (plans/guerrilla-theme.md, item 9): bestCount is the
      dispatches decoded in a round, totalCaught their sum over all rounds. */
   { id: "ciphers-sprint-4", name: "Quick decoder", desc: "Decode four dispatches in one Sprint round of Ciphers.", group: "Ciphers", test: (p) => gameMax(p, ["ciphers-sprint"], "bestCount") >= 4, requires: fromGame },

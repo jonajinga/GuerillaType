@@ -1,6 +1,6 @@
 /* The small controls social-lite (M9) puts on other pages' cards:
 
-     mountRunTags(el, sessionId)    the tag chips on a results card
+     mountRunTags(el, sessionId)    the tags' pop-up button on a results card
      mountQuoteMarks(el, id, kind)  the favorite switch and the 1-to-5
                                     rating, on a quote's results card, in
                                     the reader's More, and in the More of a
@@ -20,6 +20,7 @@ import { getActive } from "./profiles.js";
 import { setSessionTags, setFavorite, setRating, setItemFavorite, setItemRating } from "./personal.js";
 import { enabledTags, ownTagsOf, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId, ITEM_KINDS, isItemFavorite, itemRatingOf } from "./engine/social.js";
 import { iconNode } from "./util/icons.js";
+import { menuButton } from "./util/menu-button.js";
 
 const NOT_SAVED = "Not saved: this browser has no room left.";
 
@@ -33,51 +34,86 @@ function note(el, cls) {
 
 /* ---------------- a run's tags ---------------- */
 
+/* One pop-up button (the owner's rule of November 28, 2026: no chips, and
+   more than three choices is a pop-up button). It says "Add a tag", or the
+   tags the run has, and opens the list of them, each a row with a check.
+   The list stays open while tags are pressed: a run may carry several. */
 export function mountRunTags(el, sessionId) {
   if (!el || typeof sessionId !== "string" || !sessionId) return;
   const run = () => (getActive().sessions || []).find((s) => s && s.id === sessionId) || null;
   if (!run()) return;
   el.textContent = "";
   el.classList.add("run-tags");
-  const label = document.createElement("span");
+  const label = document.createElement("h4");
   label.className = "run-tags__label";
-  label.id = "run-tags-label-" + sessionId;
-  label.textContent = "Tag this run";
+  label.textContent = "Tags";
   const box = document.createElement("div");
-  box.className = "tag-chips";
-  box.setAttribute("role", "group");
-  box.setAttribute("aria-labelledby", label.id);
+  box.className = "run-tags__box";
   el.append(label, box);
-  const say = note(el, "run-tags__note");
+  const say = note(box, "run-tags__note");
+  const tagsNow = () => cleanTags((run() || {}).tags);
+  // A tag the run carries stays on its card even if it is no longer
+  // offered in Settings, so it can still be taken off.
+  const offer = [...new Set([...enabledTags(getActive()), ...ownTagsOf(getActive()), ...tagsNow()])];
+  if (!offer.length) { say("No tags are offered. Choose some under Settings, Result tags, or write your own in Options, Tags."); return; }
 
-  function paint() {
-    const r = run();
-    const have = new Set(cleanTags(r && r.tags));
-    // A tag the run carries stays on its card even if it is no longer
-    // offered in Settings, so it can still be taken off.
-    const offer = [...new Set([...enabledTags(getActive()), ...ownTagsOf(getActive()), ...have])];
-    box.textContent = "";
-    for (const id of offer) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "tag-chip";
-      b.dataset.tag = id;
-      b.setAttribute("aria-pressed", have.has(id) ? "true" : "false");
-      b.textContent = tagLabel(id);
-      b.addEventListener("click", () => {
-        const cur = new Set(cleanTags((run() || {}).tags));
-        if (cur.has(id)) cur.delete(id);
-        else if (cur.size >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags.`); return; }
-        else cur.add(id);
-        if (!setSessionTags(sessionId, [...cur])) { say(NOT_SAVED); return; }
-        say("");
-        paint();
-      });
-      box.append(b);
-    }
-    if (!offer.length) say("No tags are offered. Choose some under Settings, Result tags, or write your own in Options, Tags.");
+  const anchor = document.createElement("div");
+  anchor.className = "pop-anchor";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn pop-btn run-tags__btn";
+  btn.id = `run-tags-${sessionId}`;
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", `${btn.id}-list`);
+  const text = document.createElement("span");
+  text.className = "pop-btn__text";
+  const chev = document.createElement("span");
+  chev.className = "pop-btn__chev";
+  chev.append(iconNode("chevron-down"));
+  btn.append(iconNode("tag"), text, chev);
+  const list = document.createElement("div");
+  list.className = "more-menu pop-menu run-tags__list";
+  list.id = `${btn.id}-list`;
+  list.setAttribute("role", "group");
+  list.setAttribute("aria-label", "Tags");
+  list.hidden = true;
+  anchor.append(btn, list);
+  box.prepend(anchor);
+
+  const paint = () => {
+    const have = tagsNow(), names = have.map(tagLabel).join(", ");
+    text.textContent = names || "Add a tag";
+    if (names) btn.setAttribute("aria-label", `Tags on this run: ${names}`); else btn.removeAttribute("aria-label");
+    for (const b of list.children) b.setAttribute("aria-pressed", String(have.includes(b.dataset.tag)));
+  };
+  for (const id of offer) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "more-menu__item";
+    b.dataset.tag = id;
+    b.dataset.keepOpen = "";
+    const name = document.createElement("span");
+    name.className = "more-menu__label";
+    name.textContent = tagLabel(id);
+    const check = document.createElement("span");
+    check.className = "more-menu__check";
+    check.append(iconNode("check"));
+    b.append(name, check);
+    b.addEventListener("click", () => {
+      const cur = new Set(tagsNow());
+      if (cur.has(id)) cur.delete(id);
+      else if (cur.size >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags.`); return; }
+      else cur.add(id);
+      if (!setSessionTags(sessionId, [...cur])) { say(NOT_SAVED); return; }
+      say("");
+      /* The rows change in place. Drawn again, the pressed one left the page
+         with the keyboard's focus, and the next Enter was the card's own. */
+      paint();
+    });
+    list.append(b);
   }
   paint();
+  menuButton(btn, list);
 }
 
 /* ---------------- a quote's favorite and rating ---------------- */
@@ -188,5 +224,23 @@ export function mountQuoteMarks(el, quoteId, kind = "quote") {
       starBtns[to - 1].focus();
     });
   }
+  paint();
+}
+
+/* Add to favorites on the first screen of a quote's card, after a run with
+   no mistake: the same favorite as the one in This quote, so a press on
+   either is drawn on both. */
+export function mountCardFavorite(btn, quoteId, marks) {
+  if (!btn || !isQuoteId(quoteId)) return;
+  const label = btn.querySelector(".results__btn-label");
+  const other = marks && marks.querySelector("[data-quote-fav]");
+  const paint = () => {
+    const on = isFavorite(getActive(), quoteId);
+    btn.setAttribute("aria-pressed", String(on));
+    label.textContent = on ? "Favorite" : "Add to favorites";
+    btn.setAttribute("aria-label", label.textContent);
+  };
+  btn.addEventListener("click", () => { if (other) other.click(); else setFavorite(quoteId, !isFavorite(getActive(), quoteId)); paint(); });
+  if (other) other.addEventListener("click", () => setTimeout(paint, 0));
   paint();
 }
