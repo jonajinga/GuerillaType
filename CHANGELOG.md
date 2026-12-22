@@ -38,6 +38,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 674: fifty long facts about the sea (2026-12-22)
+
+- The batch oceans-1, approved by the owner on December 22, 2026 (notes/long-facts/oceans-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/oceans-1.js behind a board of its own, fact-oceans-1. No migration.
+- 7 short, 32 medium and 11 long. Its sources are pages of the National Ocean Service, the fisheries service, the National Park Service and the National Archives.
+- The comparison with the articles now covers causes and origins as well as figures. From the next batch on, the coordinating session reads the sample and signs, by the owner's standing answer of the same day (plans/rating-and-competition.md, "The read").
+
 ## Release 673: Settings answers at once (2026-12-22)
 
 - On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
@@ -52,12 +58,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
 - Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
 - Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
-## Release TBA (long-facts-oceans): fifty long facts about the sea (2026-12-22)
-
-- The batch oceans-1, approved by the owner on December 22, 2026 (notes/long-facts/oceans-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/oceans-1.js behind a board of its own, fact-oceans-1. No migration.
-- 7 short, 32 medium and 11 long. Its sources are pages of the National Ocean Service, the fisheries service, the National Park Service and the National Archives.
-- The comparison with the articles now covers causes and origins as well as figures. From the next batch on, the coordinating session reads the sample and signs, by the owner's standing answer of the same day (plans/rating-and-competition.md, "The read").
-
 ## Release 671: five facts on space, corrected (2026-12-22)
 
 - Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.
