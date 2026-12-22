@@ -4,7 +4,7 @@ title: "Terms"
 description: "Terms of use for GuerillaType."
 ---
 
-GuerillaType is free, and provided as it is, with no warranty. Use the site freely. Its own words are in the public domain, so you may use those freely too.
+GuerillaType is free, and provided as it is, with no warranty. Use the site freely. Everything it made is in the public domain, so you may use that freely too.
 
 ## What you get
 
@@ -41,4 +41,4 @@ GuerillaType is a hobby project. I am not liable for any lost data, missed deadl
 
 ## License
 
-The site's own words are dedicated to the public domain under CC0 1.0. The texts, word lists, fonts, recordings and pictures it uses keep their own licenses. See [License](/license/).
+Everything the site made is dedicated to the public domain under CC0 1.0. What it uses from others keeps its own license. See [License](/license/).
