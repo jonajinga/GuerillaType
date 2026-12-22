@@ -31,6 +31,10 @@
    E. With accounts, signed in, the account's settings not the browser's
       and the service 0.7 s late: the first page, a choice and a link.
 
+   F. The page's own first text, before its scripts are here: it takes keys
+      on a plain test, and never on the address of a race or a duel, whose
+      words come from the service.
+
    The site is served through a small server of the gate's own, which
    holds a reply back and names the build anew for the deploy.
 
@@ -50,7 +54,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const UP = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
-const ONLY = new Set(String(process.env.SWITCH_ONLY || "A,B,C,D,E").toUpperCase().split(",").map((s) => s.trim()));
+const ONLY = new Set(String(process.env.SWITCH_ONLY || "A,B,C,D,E,F").toUpperCase().split(",").map((s) => s.trim()));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let pass = 0, fail = 0;
@@ -391,6 +395,20 @@ if (ONLY.has("D")) {
     chk(r.pages === 0 && r.typed === 10, "a run left paused in a hidden tab goes on from where it was", JSON.stringify(r));
     await ctx.close();
   }), 3);
+}
+
+/* ---- F ---- */
+if (ONLY.has("F")) {
+  console.log("\nF. the page's own first text, its scripts not here yet");
+  await all([["", true], ...["ranked", "duel", "grouprace", "bracket", "relay", "open", "dailyduel", "live"].map((k) => [`${k}=abc`, false])].map(([q, takes]) => async (s) => {
+    const o = await open(s, { from: null });
+    await o.ctx.route((u) => u.pathname.startsWith("/assets/js/"), (r) => r.abort());
+    await o.p.goto(`${s.at}/practice/${q ? `?${q}` : ""}`, { waitUntil: "load" });
+    await type(o.p, 6);
+    const r = await o.p.evaluate(() => ({ kept: !!window.__ttEarlyTyped, marks: document.querySelectorAll(".tt-char--correct, .tt-char--incorrect").length }));
+    chk(takes ? r.kept : !r.kept && r.marks === 0, takes ? "a plain test keeps the keys typed before its scripts are here" : `${q.split("=")[0]}: no key is taken and no letter marked`, JSON.stringify(r));
+    await o.ctx.close();
+  }));
 }
 
 /* ---- E ---- */

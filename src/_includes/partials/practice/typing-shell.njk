@@ -198,7 +198,11 @@
         try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
         var fromUrl = q.has("mode");
         var mode = fromUrl ? q.get("mode") : (saved.m || "time");
-        var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked", "duel", "grouprace"];
+        /* Every kind of race and duel (practice-boot.js, rankedParam): its
+           words come from the service, and someone watching a live race
+           types nothing at all, so no first text is drawn for one and no
+           key is taken. */
+        var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked", "duel", "grouprace", "bracket", "relay", "open", "dailyduel", "live"];
         for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
         /* Encyclopedia (release 264) becomes an article's opening paragraph,
            a book page, once practice-boot.js has drawn one. */
