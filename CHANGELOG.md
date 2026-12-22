@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): figures said once, and plainly (2026-12-22)
+
+- plans/small-details.md, numbers 8, 9 and 12. stats/now-view.js plainWords is replaced by monthMoves: how far speed and accuracy moved, and the key missed most often, by the same rules the sentences had. stats-boot.js puts an arrow and the change before the figure, with the whole of it in words for a screen reader.
+- The evaluation said this touched no earlier decision. It did: the sentences had a switch, Summary in words (on since November 23, 2026). The switch keeps its id and its value, turns the comparison on and off, and is named Compare months; Settings' search still finds it by the old name.
+- A shared run: the day on a line of its own, "30 seconds" for "30s", and the mistakes as a fourth figure. "180 keystrokes, 7 of them wrong." stays for a screen reader and in the tooltip.
+- You's head no longer names the streak while a level is missing: its tile is just under it. Under 480 px the three buttons over your public page show one word each and keep their whole names.
+- Gates: small-details (month, shared, you), stats-now, you-picture, share-page.
+
 ## Release (to be numbered): the release number, where it leads (2026-12-22)
 
 - plans/small-details.md, numbers 6, 14 and 15. The footer's plate and the plate on What's new are one rule in navigation.css. The newest entry wears it, and so does an entry its own address leads to (:target); every other entry has its number, plain, at the end of the date's line. The word Release is there for a screen reader on all of them.

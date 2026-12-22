@@ -70,6 +70,12 @@
 .u-owner__words{margin:0 0 var(--space-2);font-size:var(--fs-200);color:var(--fg-1);text-align:center}
 .u-owner__acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
 .u-owner__acts .btn{height:auto;min-height:var(--tap-target);padding:var(--space-2);white-space:normal;text-align:center;justify-content:center;line-height:1.25}
+/* On a phone each says one word, so no button is two lines; a screen
+   reader has the whole name. */
+@media (max-width:479.98px){
+  .u-owner__acts .btn::before{content:attr(data-short);content:attr(data-short) / ""}
+  .u-owner__acts .btn > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @media (min-width:1024px){.u-owner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin:0}.u-owner__words{margin:0;text-align:left}.u-owner__acts{grid-template-columns:repeat(3,auto)}.u-owner__acts .btn{padding-inline:var(--space-4)}}
 .u-head__blocked{margin-top:var(--space-2);font-size:var(--fs-200);color:var(--fg-1)}
 .u-head__blocked p{margin:0 0 var(--space-2)}

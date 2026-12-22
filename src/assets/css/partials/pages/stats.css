@@ -327,8 +327,6 @@ td .session-row__link{justify-content:flex-end}
 /* This month, progress over time and the timeline of records
    (stats/now-view.js; release 20). */
 #now-tiles{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}
-.stats-now__words{max-width:none;margin:0 0 var(--space-4);color:var(--fg-0);font-size:var(--fs-400);line-height:1.6}
-.stats-now__words p{margin:0 0 .4rem;max-width:none}
 .stats-table{width:100%;border-collapse:collapse;margin-top:var(--space-2);font-variant-numeric:tabular-nums}
 .stats-table th,.stats-table td{padding:.35rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
 .stats-table th:first-child,.stats-table td:first-child{text-align:left}

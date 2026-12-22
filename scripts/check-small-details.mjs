@@ -205,6 +205,60 @@ const PARTS = {
       await done();
     }
   },
+
+  /* Number 8: This month says each thing once, in its table. */
+  async month() {
+    for (const width of [390, 1440]) {
+      const { p, done } = await open("/stats/#progress", { width, heavy: true });
+      /* Enough runs in each month, whatever the day this gate runs. */
+      await p.evaluate(async () => {
+        const m = await import("/assets/js/profiles.js"), now = new Date();
+        m.updateActive((x) => {
+          const mk = (id, at, wpm) => ({ id, at: at.toISOString(), mode: "time", duration: 30, wpm, raw: wpm, acc: 97, cons: 80, chars: 200, correctChars: 196, errors: 4, lang: "english", layout: "qwerty", ms: 30000 });
+          x.sessions = [...Array.from({ length: 6 }, (_, i) => mk(`m${i}`, new Date(now.getTime() - i * 60000), 64)), ...Array.from({ length: 6 }, (_, i) => mk(`l${i}`, new Date(now.getFullYear(), now.getMonth() - 1, 15, 12, i), 60))];
+          return x;
+        });
+      });
+      await p.reload({ waitUntil: "load" });
+      await seen(p, "#now .stats-move");
+      const r = await p.evaluate(() => { const v = document.querySelector('[data-now="wpm"]'), mv = v.querySelector(".stats-move > [aria-hidden]"), k = document.getElementById("now-key"); return { said: v.textContent.replace(/\s+/g, " "), dir: v.querySelector(".stats-move").dataset.dir, arrow: !!mv.querySelector("svg"), key: !k.hidden && !!k.querySelector(".key-cap"), pct: k.textContent, words: !!document.getElementById("now-words"), faces: new Set([...document.querySelectorAll("#now .glist__value")].map((e) => getComputedStyle(e).fontFamily)).size }; });
+      chk(r.dir === "up" && r.arrow && /4\.00 wpm higher than last month, at 64\.00 wpm$/.test(r.said), `Stats, This month, ${width} px: an arrow and how far, before the figure, and the whole of it in words for a screen reader`, r);
+      chk(r.key && /\d%$/.test(r.pct.trim()) && !r.words && r.faces === 1, `Stats, This month, ${width} px: the key missed most is the last row, and no sentence repeats the table`, r);
+      chk((await lines(p, '#now .glist__value')).every((n) => n === 1), `Stats, This month, ${width} px: every figure on one line`);
+      await done();
+    }
+  },
+
+  /* Number 9: a shared run's day and mistakes. */
+  async shared() {
+    for (const width of [320, 390, 1440]) {
+      const { p, done } = await open("/r/?v=1&wpm=62&raw=70&acc=96&con=88&dur=30&n=180&err=7&mode=time&lang=en-1k&lay=qwerty&d=2026-09-16", { width });
+      await p.waitForFunction(() => document.querySelector('[data-r="day"]')?.textContent, null, { timeout: 10000 }).catch(() => {});
+      const r = await p.evaluate(() => { const t = (k) => document.querySelector(`[data-r="${k}"]`).textContent; return { day: t("day"), meta: t("meta"), err: `${t("err")} ${t("err-label")}`, said: document.getElementById("tt-shared-sub").textContent, wide: document.documentElement.scrollWidth > innerWidth }; });
+      chk(r.day === "September 16, 2026" && /30 seconds/.test(r.meta) && !/2026-|\b30s\b/.test(r.meta), `A shared run, ${width} px: the day and the length are written as a person writes them`, r);
+      chk(r.err === "7 mistakes" && r.said === "180 keystrokes, 7 of them wrong." && !r.wide, `A shared run, ${width} px: the mistakes stand with the other figures, the sentence kept for a screen reader`, r);
+      const b = await p.$$eval(".share-landing .results__grid .results__metric", (els) => els.filter((e) => e.getClientRects().length).map((e) => { const x = e.getBoundingClientRect(); return [Math.round(x.top), Math.round(x.left), Math.round(x.right)]; }));
+      chk(b.length === 4 && b.every((x, i) => !i || x[0] > b[i - 1][0] || x[1] >= b[i - 1][2]), `A shared run, ${width} px: four figures, none over another`, b);
+      await done();
+    }
+  },
+
+  /* Number 12: one-line buttons over your public page, and the streak
+     said once on You. */
+  async you() {
+    const { p, done } = await open("/menu/you/", { heavy: true });
+    await p.waitForTimeout(800);
+    chk(!/streak/i.test(await p.evaluate(() => document.querySelector("[data-you-sub]")?.textContent || "")), "You: the line under your name leaves the streak to its tile");
+    await done();
+    if (!ACCOUNTS) return;
+    for (const width of [320, 390, 1440]) {
+      const { p, done } = await open("/u/", { width });
+      await p.evaluate(() => { for (let e = document.getElementById("u-owner"); e; e = e.parentElement) e.hidden = false; });
+      const r = await p.$$eval(".u-owner__acts .btn", (els) => els.map((e) => ({ name: e.textContent.trim(), short: getComputedStyle(e, "::before").content, h: Math.round(e.getBoundingClientRect().height) })));
+      chk(r.length === 3 && r.every((x) => x.h <= 46) && r.map((x) => x.name).join() === "Edit your page,Change picture,Your items", `Your public page, ${width} px: three buttons, each on one line, each with its whole name`, r);
+      await done();
+    }
+  },
 };
 
 for (const [name, part] of Object.entries(PARTS)) {
