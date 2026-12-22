@@ -1,7 +1,7 @@
 ---
-release: RATING-P8
+release: 604
 date: 2026-12-22
-order: RATING-P8-ORDER
+order: 632
 title: "Long facts"
 labels: [library, compete]
 ---
