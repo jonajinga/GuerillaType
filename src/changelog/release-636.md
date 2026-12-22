@@ -1,7 +1,7 @@
 ---
-release: 903
+release: 636
 date: 2026-12-22
-order: 903
+order: 668
 title: "Why each later book is free"
 labels: [library]
 ---
