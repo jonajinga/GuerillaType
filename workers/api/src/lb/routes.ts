@@ -135,7 +135,7 @@ function reasonFor(flags: string[]): string {
   return flags[0] ?? "rejected";
 }
 
-/* POST /lb/submit { ticket, log, claimed: { wpm, raw, acc, ms }, board?, prefs? }
+/* POST /lb/submit { ticket, log, claimed: { wpm, raw, acc, ms, lastWord? }, board?, prefs? }
    -> { accepted, rank, best, improved, computed, board, period, reason?, flags?, pending? }
 
    `log` is the keystroke log as share/codec.js encodeLog writes it at
@@ -210,7 +210,11 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
 
   const target = rankedText(board, t.s);
   const judge = judgeOf(env);
-  const v = verifyRun({ target, log: entries, board, limits: judge.verify });
+  /* The last word counts in consistency from December 22, 2026
+     (plans/consistency-last-word.md). A page opened before that does not say
+     so in its claim, and keeps the figure it showed. */
+  const lastWord = (body.claimed as Record<string, unknown>).lastWord === true;
+  const v = verifyRun({ target, log: entries, board, lastWord, limits: judge.verify });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
     /* verify gives null for fewer than two finished words, which no

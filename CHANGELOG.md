@@ -38,6 +38,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 693: fifty long facts about plants (2026-12-22)
+
+- The batch plants-1, the first read and signed by the coordinating session (notes/long-facts/plants-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/plants-1.js behind a board of its own, fact-plants-1. No migration.
+- 2 short, 36 medium and 12 long. Its sources are pages of the National Park Service and of NASA.
+- On the Facts page the comma after a source's link could fall alone at the start of the next line. The icon after the link is taken out of the line there (apple.css), so the last word, the icon and the comma stay together.
+- The next batch, inventions-1, is in the repository unsigned and unbuilt: its first reading found two faults (notes/long-facts/inventions-1.md). notes/writing-long-facts.md is new, for whoever writes the next one.
+
+## Release 692: the last word counts in consistency (2026-12-22)
+
+- plans/consistency-last-word.md; the owner said yes on December 22, 2026. typing-engine.js (_scoreLastWord) and verify.js (engineWordWpm) time the last word of a text typed to its end to its last letter. metrics.js does the same for a run that lines up (wordSpeeds). A run that ends inside a word is as it was, so timed runs are too.
+- Runs already kept are not worked out again. A page says lastWord in its claim (lb/boards.js, preflight), and the account service judges a run from a page that does not by the older rule (lb/routes.ts), so the board has the figure the card showed.
+- The words left are none at the end of the text (_wordsLeft): the replay of a words test stopped on "1 word left".
+- Checks: check-engine-math, 14, new, with 800 runs driven through the engine and the judge under both rules of typing; and lb.test.ts.
+
 ## Release 691: The record, a ghost of Typing Race (2026-12-22)
 
 - plans/games.md, G15. `POST /live/record` (workers/api/src/live/record.ts) answers a ranked text and the fastest counted run on it that the asker may race: the text, and the run's codename, speed, time and log, with no picture and no rank. No migration. A visitor's asks are counted for the day in help_counts, 60 for one network.
