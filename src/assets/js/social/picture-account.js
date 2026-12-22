@@ -26,15 +26,12 @@ import { KEY_PICTURE_SENT, KEY_FLAG_SENT } from "../storage.js";
 import { myPicture, PICTURE_EVENT } from "./my-picture.js";
 import { getActive } from "../profiles.js";
 import { ownFlag } from "./name-flags.js";
-import { HANDS_OVER_EARLY } from "./hand-over.js";
 import { readSessionCache } from "../util/session-cache.js";
 
 let user = null;
 let timer = 0;
 let sending = false;
 let again = false;
-let synced = false;
-const onSynced = () => { synced = true; soon(); };
 
 function lastSent(key = KEY_PICTURE_SENT) {
   try {
@@ -60,14 +57,9 @@ async function send() {
   const wasFlag = lastSent(KEY_FLAG_SENT);
   const picDone = was && was.account === user.id && was.pic === pic;
   const flagDone = wasFlag && wasFlag.account === user.id && wasFlag.flag === flag;
-  if (picDone && flagDone && !(HANDS_OVER_EARLY && flag && synced)) return;
+  if (picDone && flagDone) return;
   sending = true;
   try {
-    /* A flag is bought, so the service is handed this browser's items,
-       once, as soon as a sync has finished (social/trade-sync.js,
-       handOver). */
-    if (HANDS_OVER_EARLY && flag && synced) { try { await (await import("./trade-sync.js")).handOver({ afterSync: true }); } catch { /* the flag is sent all the same */ } }
-    if (picDone && flagDone) return;
     const api = await import("../net/api.js");
     if (!picDone) {
       await api.putMyPicture(pic);
@@ -100,7 +92,7 @@ export function startPictureSync(u) {
   if (first) {
     window.addEventListener(PICTURE_EVENT, soon);
     window.addEventListener("gt:profiles-saved", soon);
-    window.addEventListener("gt:synced", onSynced);
+    window.addEventListener("gt:synced", soon);
   }
   soon();
 }
@@ -110,6 +102,5 @@ export function stopPictureSync() {
   if (timer) { clearTimeout(timer); timer = 0; }
   window.removeEventListener(PICTURE_EVENT, soon);
   window.removeEventListener("gt:profiles-saved", soon);
-  window.removeEventListener("gt:synced", onSynced);
-  synced = false;
+  window.removeEventListener("gt:synced", soon);
 }

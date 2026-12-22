@@ -88,9 +88,9 @@ console.log("\n## A. The rules");
   const way = T.comingOf({ arriving: [{ coins: 10, due: "2026-11-27T00:00:00Z" }], carried: { coins: 4500, due: "2026-12-12T20:00:00Z" } });
   chk(way.coins === 4510 && T.comingText(way, { nowMs: now }).replace(/\u00a0/g, " ") === `4,510 more coins are on the way. The last arrive by ${new Date(way.due).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` && /^4,510 more by [A-Z][a-z]+\u00a0\d+,\u00a0\d{4}$/.test(T.comingText(way, { short: true, nowMs: now })) && T.comingOf({ arriving: [], carried: null }) === null && T.comingText(way, { nowMs: Date.parse("2027-01-01") }) === "",
     "the line under a balance counts every coin on the way and the day the last arrives, and ends that day", JSON.stringify(way));
-  /* A late addition, off until its switch is on: who is sent, and when. */
+  /* A late addition: who is sent, and when. */
   {
-    chk(/^const SENDS_LATE = false;$/m.test(read("src/assets/js/account.js")) && /if \(!SENDS_LATE\) return;/.test(read("src/assets/js/account.js")), "a profile that joins later sends nothing yet: the switch is off");
+    chk((read("src/assets/js/account.js").match(/if \(!HANDS_OVER_EARLY\) return;/g) || []).length === 1 && !/SENDS_LATE/.test(read("src/assets/js/account.js") + read("src/assets/js/social/late-addition.js")) && /sends its own count once in the same way/.test(read("src/privacy.md")), "a profile that joins later sends its count under the hand-over's switch, and the privacy page says so");
     const store = new Map();
     globalThis.localStorage ??= { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
     globalThis.document ??= { querySelector: () => null };
@@ -102,7 +102,7 @@ console.log("\n## A. The rules");
     chk(now2({}) === "p1,p2" && now2({ state: { u: { done: ["p1"], wait: { gone: full } } } }) === "gone,p2" && now2({ state: { other: { done: ["p1"], wait: {} } } }) === "p1,p2"
       && now2({ profiles: [of("p1", { joining: true }), { id: "p2" }, of("p3", { account: "v" })] }) === "" && now2({ count: () => none }) === ""
       && now2({ result: { failed: [1], offers: [] } }) === "" && now2({ result: { failed: [], offers: [1] } }) === "" && now2({ result: null }) === "" && now2({ uid: "" }) === "",
-      "it would send each of the account's own profiles once, after a clean sync, with a folded one's kept count first");
+      "it sends each of the account's own profiles once, after a clean sync, with a folded one's kept count first");
   }
   const holds = T.importHolds([{ id: "frame-brass", price: 400 }, { id: "q:kind-tree", price: 150 }, { id: "neck-tags", price: 50 }, { id: "back-cape", price: 700 }].filter((x) => T.tradable(x.id) || x.id.startsWith("q:")), 600, now, now);
   chk(holds.length >= 1 && holds[0].item === "neck-tags" && holds[0].due === new Date(now + 86400000).toISOString() && !holds.some((h) => h.item === "q:kind-tree") && T.importHolds([{ id: "frame-brass", price: 400 }], 1000, now - 60 * 86400000, now).length === 0,
@@ -165,18 +165,24 @@ console.log("\n## A. The rules");
   chk(["src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"].every((f) => { const t = read(f); return /refreshFromService\(\)/.test(t) && /visibilitychange/.test(t); }), "the Shop and Your items ask the service when they open and when they come back into view");
 }
 
-/* The hand-over (release 612a): once, after a sync, never while another
-   profile here has bought anything, and before a page that shows
-   something bought is published. */
+/* The hand-over (social/hand-over.js): once, soon after a clean sync, and
+   only from a browser that holds the whole of it. */
 {
-  const ts = read("src/assets/js/social/trade-sync.js"), pub = read("src/assets/js/sync/publish.js"), pic = read("src/assets/js/social/picture-account.js"), holds = read("workers/api/src/social/holds.ts");
-  chk(/export function handOver\(\{ afterSync = false \} = \{\}\)/.test(ts) && /if \(keptPurse\(\)\) return Promise\.resolve\(true\);/.test(ts) && /if \(!afterSync \|\| !open \|\| getProfiles\(\)\.some\(\(p\) => p && p\.id !== open\.id && Object\.keys\(depotOf\(p\)\.bought\)\.length > 0\)\) return Promise\.resolve\(false\);/.test(ts),
-    "a browser hands its items over once, after a sync, and not while another profile in it has bought anything");
-  chk(pub.indexOf("await handOverFor(summary, afterSync);") > 0 && pub.indexOf("await handOverFor(summary, afterSync);") < pub.indexOf("sending = putMyPublic(") && pic.indexOf("handOver({ afterSync: true })") > 0 && pic.indexOf("handOver({ afterSync: true })") < pic.indexOf("await api.putMyFlag(flag)"), "before it publishes a page or a flag that shows one");
-  const early = /export const HANDS_OVER_EARLY = true;/.test(read("src/assets/js/social/hand-over.js"));
-  chk(/if \(!HANDS_OVER_EARLY \|\| !uid\(\)\) return Promise\.resolve\(false\);/.test(ts) && /if \(!HANDS_OVER_EARLY \|\| !showsBought\(summary\)\) return;/.test(pub) && /if \(HANDS_OVER_EARLY && flag && synced\)/.test(pic), "and only while its switch is on (social/hand-over.js); off, opening Trades alone hands over");
-  chk(/show something you bought on your public page/.test(read("src/privacy.md")) === early, `the privacy page says when a browser hands its items over: ${early ? "a page or a flag that shows one, too" : "the first time you open Trades"}`);
-  chk(early || /export const RECORD_NEEDED: boolean = false;/.test(holds), "RECORD_NEEDED waits for HANDS_OVER_EARLY");
+  const src = read("src/assets/js/social/hand-over.js");
+  const body = src.slice(src.indexOf("export function mayStart("), src.indexOf("let user = null;")).replace("export ", "");
+  const mayStart = new Function(`${body}; return mayStart;`)();
+  const p = { id: "a", sync: { mode: "account", account: "u-1" } }, here = { earned: ["d:1"], drops: {}, bought: {} }, ok = { result: { failed: [], offers: [] }, profile: p, profiles: [p, { id: "b" }], uid: "u-1", here };
+  const no = {
+    "a failed entry": { result: { failed: [{}], offers: [] } }, "a question open": { result: { failed: [], offers: [{}] } }, "no result": { result: null },
+    "a profile with no sync": { profile: { id: "a" } }, "another account's profile": { uid: "u-2" }, "one still joining": { profile: { ...p, sync: { ...p.sync, joining: true } } },
+    "two of the account's": { profiles: [p, { ...p, id: "c" }] }, "nothing counted": { here: { earned: [], drops: {}, bought: {} } },
+  };
+  const wrong = Object.keys(no).filter((k) => mayStart({ ...ok, ...no[k] }) !== false);
+  chk(mayStart(ok) === true && !wrong.length, "a browser hands over after a clean sync, from the account's one folded profile, with something to count, and not otherwise", wrong.join(", "));
+  chk(/keptPurse\(\)\) return;/.test(src) && /await openTradingPost\(\)/.test(src) && !/startTrade/.test(src), "and takes up a purse that has started, instead of starting another");
+  const priv = read("src/privacy.md"), on = /export const HANDS_OVER_EARLY = true;/.test(read("src/assets/js/social/hand-over-switch.js"));
+  chk(["whether or not you ever open Trades, your browser sends the gear", "missions, campaigns, achievements and supply drops it counted, once", "It does this so your account can say what is yours when others see it", "it waits until you open Trades"].every((w) => priv.includes(w)) === on, "the privacy page says what is sent, when and why");
+  chk(/export const RECORD_NEEDED: boolean = false;/.test(read("workers/api/src/social/holds.ts")), "an account with no record is still believed");
 }
 
 console.log("\n## B. The account service");
@@ -674,12 +680,14 @@ if (B && built && API) {
     const st = Object.assign(fresh(), { started: true, imported: hoursAgo(72), coins: 300 });
     const { ctx, p, asked } = await open({ state: st, url: "/privacy/" });
     const adds = () => asked.filter((a) => a.startsWith("POST /trade/add")).map((a) => JSON.parse(a.slice(16)));
+    /* The page starts it by itself, signed in (account.js). */
+    await p.waitForFunction(() => document.documentElement.hasAttribute("data-signed-in"), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(1500);
     const sync = (offers = []) => p.evaluate((o) => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { result: { failed: [], offers: o } } })), offers);
     await p.evaluate(async () => {
-      const m = await import("/assets/js/profiles.js"), k = await import("/assets/js/social/purse-kept.js"), l = await import("/assets/js/social/late-addition.js");
+      const m = await import("/assets/js/profiles.js"), k = await import("/assets/js/social/purse-kept.js");
       m.updateActive((x) => { x.sync = { mode: "account", account: "u-1" }; return x; });
       k.keepPurse(300);
-      l.startLateAddition({ id: "u-1" });
       window.dispatchEvent(new CustomEvent("gt:profile-joined", { detail: { profile: { ...structuredClone(m.getActive()), id: "p-old", sync: undefined } } }));
     });
     await sync([{ id: "x" }]);
@@ -692,6 +700,31 @@ if (B && built && API) {
     await p.waitForTimeout(3600);
     chk(early === 0 && got.length === 2 && got[0].profile === "p-old" && got[1].profile !== "p-old" && got.every((b) => b.earned.length === 40 && Object.keys(b.bought).length === 3) && adds().length === 2,
       "a late addition sends each profile's count once, after a clean sync, a folded one's too", JSON.stringify([early, got.map((b) => b.profile), adds().length]));
+    await ctx.close();
+  }
+  /* The hand-over by itself, on a page that is not Trades. */
+  for (const [name, set, want] of [
+    ["one profile, folded, and a clean sync", {}, 1],
+    ["a sync with a failure", { failed: [{ id: "x" }] }, 0],
+    ["a sync with a question open", { offers: [{ id: "x" }] }, 0],
+    ["a profile that is not the account's", { local: true }, 0],
+    ["two profiles in the account", { two: true }, 0],
+    ["a purse this browser already knows", { kept: true }, 0],
+  ]) {
+    const { ctx, p, asked, state } = await open({ url: "/privacy/" });
+    await p.waitForFunction(() => document.documentElement.hasAttribute("data-signed-in"), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(1500);
+    await p.evaluate(async (o) => {
+      const m = await import("/assets/js/profiles.js");
+      const sync = o.local ? undefined : { mode: "account", account: "u-1" };
+      m.updateActive((x) => { x.sync = sync; return x; });
+      if (o.two) { const list = m.getProfiles(); m.saveProfiles([...list, { ...structuredClone(list[0]), id: "p-second", name: "Second", sync }]); }
+      if (o.kept) localStorage.setItem("tt:trade-purse", JSON.stringify({ uid: "u-1", coins: 10, at: new Date().toISOString() }));
+      window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: false, result: { failed: o.failed || [], offers: o.offers || [] } } }));
+    }, set);
+    await p.waitForTimeout(4500);
+    const starts = asked.filter((x) => x.startsWith("POST /trade/start")).length;
+    chk(starts === want && (!want || (state.importBody && Object.keys(state.importBody.bought).length === 3)), `gear and coins ${want ? "go to the account" : "stay here"} after ${name}`, String(starts));
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

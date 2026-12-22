@@ -21,13 +21,12 @@
      browser (tt:trade-purse), so the Depot can show it and buy through
      the service once the ledger has started. */
 
-import { getActive, getProfiles, updateActive } from "../profiles.js";
+import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
 import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
 import { OUTFIT_EVENT, takeOffEverywhere } from "./my-outfit.js";
-import { HANDS_OVER_EARLY } from "./hand-over.js";
 
 export { keptPurse, keepPurse, forgetPurse, comingLine };
 
@@ -205,28 +204,6 @@ export async function buyQuartersHere(key) {
   } catch {
     return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." };
   }
-}
-
-/* Hand this browser's items over to the service, once for the account,
-   before something bought is shown to others (release 612a; off until
-   social/hand-over.js says so): the page
-   (sync/publish.js) and the flag beside the codename
-   (social/picture-account.js). From then on the service knows what the
-   account holds (workers/api/src/social/holds.ts).
-
-   The hand-over is taken once and counts the open profile, so it is left
-   for the person to do, by opening Trades, wherever this browser could
-   hand over too little: before this page has finished a sync, or while
-   another profile here has bought anything. Resolves to true once the
-   service has the items; never throws. */
-let handing = null;
-export function handOver({ afterSync = false } = {}) {
-  if (!HANDS_OVER_EARLY || !uid()) return Promise.resolve(false);
-  if (keptPurse()) return Promise.resolve(true);
-  const open = getActive();
-  if (!afterSync || !open || getProfiles().some((p) => p && p.id !== open.id && Object.keys(depotOf(p).bought).length > 0)) return Promise.resolve(false);
-  handing ||= openTradingPost().then((v) => !!(v && v.started), () => false).finally(() => { handing = null; });
-  return handing;
 }
 
 /* Open the Trading Post: the import the first time, then this browser's

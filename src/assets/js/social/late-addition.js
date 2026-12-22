@@ -15,11 +15,10 @@
    too, since nothing says which that was: what the account was credited
    already pays nothing again, and what it holds is not charged again.
 
-   OFF until the owner has said yes to sending a person's count without a
-   visit to Trades: account.js holds the switch, SENDS_LATE, and fetches
-   none of this while it is off. When social/hand-over.js is here,
-   HANDS_OVER_EARLY takes its place, so one switch turns on both. Builds
-   with accounts only, signed in. */
+   One switch turns this on with the hand-over: HANDS_OVER_EARLY
+   (hand-over-switch.js), which account.js reads before it fetches any of
+   this. The owner approved both on December 22, 2026. Builds with
+   accounts only, signed in. */
 
 import { getProfiles } from "../profiles.js";
 import { PROFILE_RE } from "../engine/trading-post.js";
