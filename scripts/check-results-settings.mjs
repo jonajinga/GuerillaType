@@ -17,7 +17,7 @@
         never pushes them aside or wraps the name.
      D. The preview is the card, drawn by the card's own code
         (util/results-card-view.js, util/results-layout.js): the earned
-        row with its marks, the actions, More about this run and its
+        row with its marks, the actions, Details and its
         sections closed (Earned, Missions, Words, Chart, Keys, This run),
         and none of the old card's parts. It holds no id.
      E. Every control changes the preview as it changes the card: each
@@ -175,6 +175,7 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
       open: card.querySelectorAll(".results__section[open], .results__details[open]").length,
       ids: document.querySelectorAll("#card-preview [id]").length,
       text: card.innerText,
+      shown: [...card.querySelectorAll(".results__actions > *")].filter(vis).map((e) => (e.querySelector(".results__btn-label") || e).textContent.trim()),
       actions: [...card.querySelectorAll(".results__actions .results__btn-label")].map((e) => e.textContent.trim()),
     };
   });
@@ -182,14 +183,14 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   chk(st.layout === "standard" && st.title === "speed" && JSON.stringify(st.side) === '["accuracy","raw","time"]' && JSON.stringify(st.parts) === '["actions","details"]',
     `D. ${w} px: a new profile's preview is the Standard card: the speed, accuracy, raw speed and time, the actions and Details`, JSON.stringify(st));
   chk(st.earned && st.marks >= 3, `D. ${w} px: with the earned row under the numbers, each figure beside its mark`, JSON.stringify([st.earned, st.marks]));
-  chk(JSON.stringify(st.sections) === '["Coaching","Earned","Missions","Words","Chart","Keys","This run"]' && st.open === 0, `D. ${w} px: More about this run holds the card's sections, all closed`, JSON.stringify([st.sections, st.open]));
+  chk(JSON.stringify(st.sections) === '["Coaching","Chart","Words","Earned","This run"]' && st.open === 0, `D. ${w} px: Details holds the card's sections, all closed`, JSON.stringify([st.sections, st.open]));
   chk(st.ids === 0, `D. ${w} px: the preview holds no id`, st.ids);
-  chk(!/XP 1,240|Practice my mistakes\s*$/.test(st.text) && JSON.stringify(st.actions) === '["Next test","Share","Repeat","Practice my mistakes","More"]', `D. ${w} px: the actions are the card's, and nothing of the old preview is left`, JSON.stringify(st.actions));
+  chk(!/XP 1,240|Practice my mistakes\s*$/.test(st.text) && JSON.stringify(st.actions) === '["Next test","Share","Repeat","Practice my mistakes"]', `D. ${w} px: the actions are the card's, and nothing of the old preview is left`, JSON.stringify(st.actions));
 
   await p.selectOption("#pref-resultsCard", "minimal");
   await p.waitForTimeout(200);
   const mi = await shape();
-  chk(mi.layout === "minimal" && JSON.stringify(mi.side) === '["accuracy"]' && JSON.stringify(mi.parts) === '["actions"]', `E. ${w} px: Minimal is the speed, accuracy and the actions, as on the card`, JSON.stringify(mi));
+  chk(mi.layout === "minimal" && JSON.stringify(mi.side) === '["accuracy"]' && JSON.stringify(mi.parts) === '["actions","details"]' && !mi.earned, `E. ${w} px: Minimal is the speed, accuracy, the actions and Details, with nothing of what was earned, as on the card`, JSON.stringify(mi));
   await p.selectOption("#pref-resultsCard", "everything");
   await p.waitForTimeout(200);
   const ev = await shape();
@@ -210,7 +211,7 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
       fig: fig ? fig.textContent : "", tip: fig ? fig.getAttribute("data-tip") : "",
     };
   });
-  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 8 && !xp.face, `F. ${w} px: the measured speed change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
+  chk(!xp.rows.includes("xp") && !xp.rows.includes("missed") && xp.rows.length === 9 && xp.rows.includes("earned") && !xp.face, `F. ${w} px: the measured speed change and Missed words are not parts, in the list or on the preview's face`, JSON.stringify(xp));
   chk(xp.xpInEarned === 1 && xp.xpElsewhere === 0, `F. ${w} px: the preview's Earned section says the measured speed once, and nothing else does`, JSON.stringify(xp));
   chk(xp.fig === "4/15" && /^4 of 15 words had a wrong key: which, their, every, might\.$/.test(xp.tip), `F. ${w} px: its Words section has Missed words, 4/15, the words in its tooltip`, JSON.stringify(xp));
 
@@ -219,7 +220,9 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
     await p.click(`label.toggle:has(#pref-cardShow-${id})`);
     await p.waitForTimeout(150);
     const s = await shape();
-    chk(!s.parts.includes(id), `E. ${w} px: turning off ${id} takes it off the preview`, JSON.stringify(s.parts));
+    /* With the actions off, a phone keeps the first button alone. */
+    const kept = id === "actions" && w === 390 ? s.shown.length === 1 && s.shown[0] === "Next test" : !s.parts.includes(id);
+    chk(kept, `E. ${w} px: turning off ${id} takes it off the preview${id === "actions" && w === 390 ? ", all but the first button" : ""}`, JSON.stringify([s.parts, s.shown]));
     await p.click(`label.toggle:has(#pref-cardShow-${id})`);
     await p.waitForTimeout(150);
   }
@@ -234,9 +237,9 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
   await p.selectOption("#pref-cardHead1", "errors");
   await p.waitForTimeout(150);
   chk((await shape()).title === "errors", `E. ${w} px: the first number of the top row is the preview's large one`);
-  await p.click("label.toggle:has(#pref-cardSection-missions)");
+  await p.click("label.toggle:has(#pref-cardSection-earned)");
   await p.waitForTimeout(150);
-  chk(!(await shape()).sections.includes("Missions"), `E. ${w} px: a section turned off leaves the preview's More about this run`, JSON.stringify((await shape()).sections));
+  chk(!(await shape()).sections.includes("Earned"), `E. ${w} px: a section turned off leaves the preview's Details`, JSON.stringify((await shape()).sections));
   chk(errs.length === 0, `${w} px: no page errors`, errs.join(" | "));
   await ctx.close();
 }

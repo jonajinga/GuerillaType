@@ -30,7 +30,7 @@ Press a tile to open its game. The game's first screen has its modes as tabs, ea
 1. Open a game and choose its mode.
 2. Press **Start**. A countdown of 3, 2, 1 runs, and then the round begins.
 3. Type. The bar above the round shows your score, your lives or time, and your **Best**.
-4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**. Under the buttons is one thing to try next, and a small chart of your speed from start to end, with a dot where you lost a life, a heart, or a city. The last screen ignores your keys for a moment, so a key you were still typing cannot start a new round.
+4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**. Under the buttons is one thing to try next, and a small chart of your speed from start to end, with a dot where you lost a life, a heart, or a tower. The last screen ignores your keys for a moment, so a key you were still typing cannot start a new round.
 
 A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you leave the page, and when you close a phone's keyboard. The pause menu has **Resume**, which counts down from 3, **Restart**, and **End round**. <kbd>Tab</kbd>, then <kbd>Enter</kbd>, starts the round again. While a round is up the page cannot scroll or be pinched, so nothing moves under you.
 
@@ -66,6 +66,6 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 
 ### Which language the game words are in
 
-Catch the Word, Typing Race, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
+Catch the Word, Typing Race, Boss Battle, Star Shooter, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
 
 Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, and Fireworks has its own sentences. All four are in English, and so are the Elder's phrases in Keep the Fire.

@@ -18,26 +18,34 @@ export function linesOf(text, cols) {
 
 const some = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
-/* race: { places: [[ms, characters]], ms, N, ghostPerMs, won, quit }
+/* race: { places: [[ms, characters]], ms, N, ghostPerMs, ghost, rival, won, quit }
+   `ghost` is a recorded run's own places, in the form `places` has, and
+   then `ghostPerMs` is not read; `rival` is what the ghost is called.
    -> { you, ghost: [[x, y]], each 0 to 1 of the time and the text,
         line, say } or null when there is nothing to draw. */
-export function chase({ places = [], ms = 0, N = 0, ghostPerMs = 0, won = false, quit = false }) {
+export function chase({ places = [], ms = 0, N = 0, ghostPerMs = 0, ghost: run = null, rival = "ghost", won = false, quit = false }) {
   if (!(ms >= 3000) || !(N > 0) || places.length < 10) return null;
   const at = (n) => Math.min(1, n / N);
   /* A point for each sixtieth of the race is as fine as the drawing shows. */
-  const you = [[0, 0]];
-  let next = 0;
-  for (const [t, n] of places) if (t >= next) { you.push([Math.min(1, t / ms), at(n)]); next = t + ms / 60; }
+  const drawn = (list) => {
+    const out = [[0, 0]];
+    let next = 0;
+    for (const [t, n] of list) if (t >= next && t <= ms) { out.push([t / ms, at(n)]); next = t + ms / 60; }
+    return out;
+  };
+  const you = drawn(places);
   const last = places[places.length - 1][1];
   you.push([1, at(last)]);
-  const done = N / ghostPerMs, ghostEnd = Math.min(N, ghostPerMs * ms);
-  const ghost = done < ms ? [[0, 0], [done / ms, 1], [1, 1]] : [[0, 0], [1, at(ghostEnd)]];
+  const done = run ? run[run.length - 1][0] : N / ghostPerMs;
+  const ghostEnd = run ? run.reduce((n, [t, c]) => (t <= ms ? c : n), 0) : Math.min(N, ghostPerMs * ms);
+  const ghost = run ? [...drawn(run), ...(done < ms ? [[done / ms, 1]] : []), [1, at(ghostEnd)]]
+    : done < ms ? [[0, 0], [done / ms, 1], [1, 1]] : [[0, 0], [1, at(ghostEnd)]];
   let line;
   if (won) line = `${((done - ms) / 1000).toFixed(1)} seconds ahead`;
   else {
     const gap = Math.round(last - ghostEnd);
     line = gap === 0 ? "Level at the end" : `${some(Math.abs(gap), "character", "characters")} ${gap > 0 ? "ahead" : "behind"}`;
   }
-  const say = `Your place in the race and the ghost's, start to end. ${won ? `You finished ${line} of the ghost.` : line === "Level at the end" ? "You were level at the end." : `You were ${line}${line.endsWith("ahead") ? " of the ghost" : " the ghost"} ${quit ? "when it ended" : "at the end"}.`}`;
+  const say = `Your place in the race and the ${rival}'s, start to end. ${won ? `You finished ${line} of the ${rival}.` : line === "Level at the end" ? "You were level at the end." : `You were ${line}${line.endsWith("ahead") ? ` of the ${rival}` : ` the ${rival}`} ${quit ? "when it ended" : "at the end"}.`}`;
   return { you, ghost, line, say };
 }

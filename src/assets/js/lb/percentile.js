@@ -2,7 +2,8 @@
    under the results card's figures (plans/boards.md, L8 and L9).
 
    It shows for any run typed with a ranked test's setup, for everyone,
-   signed in or not: a ranked run, or a plain time or words test of a
+   signed in or not, that is not itself a ranked run, whose card says its
+   place: a plain time or words test of a
    ranked length (15 seconds to 10 minutes, 10 to 500 words) on a
    language's 1,000 words, with nothing added (no punctuation, numbers,
    modifiers or rules) and the settings a ranked run uses. A run with another setup is a different test, and the line
@@ -69,17 +70,49 @@ async function spreadOf(board, period) {
   return small;
 }
 
+/* Your own best on each board, as the service last said, by account, so
+   that the line counts the other people on it. A run you post is in the
+   board's spread, so the spread kept from before it is dropped. */
+const OWN_KEY = "gt:lb-own";
+function owns() {
+  try { const s = JSON.parse(localStorage.getItem(OWN_KEY) || "null"); return s && s.u && s.b ? s : null; } catch { return null; }
+}
+export function rememberOwn(userId, board, windows) {
+  if (!userId) return;
+  const had = owns(), b = had && had.u === userId ? had.b : {};
+  const spreads = kept();
+  for (const w of Array.isArray(windows) ? windows : []) {
+    const wpm = Number(w && w.best && w.best.wpm), key = `${board}|${w && w.period}`;
+    delete spreads[key];
+    if (w.period === "all" && wpm > 0) b[key] = wpm;
+  }
+  try {
+    localStorage.setItem(OWN_KEY, JSON.stringify({ u: userId, b }));
+    sessionStorage.setItem(KEEP_KEY, JSON.stringify(spreads));
+  } catch {}
+}
+export function forgetOwn() {
+  try { localStorage.removeItem(OWN_KEY); sessionStorage.removeItem(KEEP_KEY); } catch {}
+}
+const ownOn = (userId, key) => { const s = owns(); return s && userId && s.u === userId ? Number(s.b[key]) || 0 : 0; };
+
 /* The share of the board's entries in bands below the run's own, as a
    whole percent (rounded down, so it never claims too much); 100 when
    the run is faster than every entry. null when there is nothing to
-   compare with. */
-export function percentBelow(spread, wpm) {
-  const total = Number(spread && spread.total) || 0;
+   compare with. `own` is your own best there, left out of the count. */
+export function percentBelow(spread, wpm, own = 0) {
+  let total = Number(spread && spread.total) || 0;
   const bands = Array.isArray(spread && spread.bands) ? spread.bands : [];
   if (!total || !bands.length || !(wpm > 0)) return null;
   const mine = Math.floor(wpm);
   let below = 0;
   for (const [band, n] of bands) if (band < mine) below += n;
+  const at = Math.floor(own);
+  if (own > 0 && bands.some(([band, n]) => band === at && n > 0)) {
+    total -= 1;
+    if (at < mine) below -= 1;
+    if (!total) return null;
+  }
   if (below >= total) return 100;
   return Math.floor((below / total) * 100);
 }
@@ -103,22 +136,25 @@ export function percentileText(board, pct) {
 }
 
 /* The line for a run, or "" when there is none.
-   { board } for a ranked run (its board, in its own period: today for a
-   daily board), or { run } for any other run (its setup's board, all
-   time). */
-/* Whether a run will have a line (the card keeps room for it from the
-   first paint, util/results-layout.js), known before the board answers. */
-export function percentileExpected({ board, run } = {}) {
-  const b = board || rankedSetupBoard(run);
-  return !!(b && boardSpec(b));
+   `run` is its setup, which names the board; the period is all time. A
+   ranked run has none: its place is said already. */
+/* The line a run may have, for the room the card keeps for it from the
+   first paint (util/results-layout.js): the line itself when the board's
+   spread is in hand, one like it when it is not, and "" when there will be
+   none, so an empty board keeps no empty line. */
+export function percentileLikely({ run, wpm, userId, now = Date.now() } = {}) {
+  const b = rankedSetupBoard(run);
+  if (!b || !boardSpec(b)) return "";
+  const key = `${b}|${periodFor(b, now)}`, k = kept()[key];
+  return percentileText(b, k && now - k.at < KEEP_MS ? percentBelow(k.s, Number(wpm), ownOn(userId, key)) : 50);
 }
 
-export async function percentileLine({ board, run, wpm, now = Date.now() } = {}) {
-  const b = board || rankedSetupBoard(run);
+export async function percentileLine({ run, wpm, userId, now = Date.now() } = {}) {
+  const b = rankedSetupBoard(run);
   if (!b || !boardSpec(b)) return "";
   const period = periodFor(b, now);
   try {
-    return percentileText(b, percentBelow(await spreadOf(b, period), Number(wpm)));
+    return percentileText(b, percentBelow(await spreadOf(b, period), Number(wpm), ownOn(userId, `${b}|${period}`)));
   } catch {
     return "";
   }

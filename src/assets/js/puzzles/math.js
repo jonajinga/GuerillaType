@@ -198,6 +198,12 @@ export function choicesSaid(c) {
   return `${list}, ${SIZE_NAMES[n.size].toLowerCase()}${n.neg ? ", with negatives" : ""}, ${LENGTH_NAMES[n.len]}`;
 }
 
+/* The same in the results card's one line: "addition, one digit · 60 seconds". */
+export function choicesLine(c) {
+  const said = choicesSaid(c), at = said.lastIndexOf(", ");
+  return `${said.charAt(0).toLowerCase()}${said.slice(1, at)} · ${said.slice(at + 2)}`;
+}
+
 /* The most characters an answer can have under these choices: the room
    the answer's slot keeps (pages/puzzle-run.js), the same for every
    problem so its start gives nothing away. A sign counts where a number

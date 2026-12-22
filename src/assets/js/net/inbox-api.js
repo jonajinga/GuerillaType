@@ -31,8 +31,6 @@ export const tellRace = ({ to, wpm, acc, theirs }) =>
   apiFetch("/inbox/race", { method: "POST", body: JSON.stringify({ to, wpm, acc, theirs }) });
 /* POST /inbox/phrase { to, phrase } -> { ok } (release 39, F4) */
 export const sendPhrase = (to, phrase) => apiFetch("/inbox/phrase", { method: "POST", body: JSON.stringify({ to, phrase }) });
-/* POST /inbox/run { to, q, f } -> { ok } */
-export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST", body: JSON.stringify({ to, q, f }) });
 /* POST /duels { to, board? } -> { id, board, seed, endsAt }. `board`, a
    quote's own board, makes it a duel on that quote (release 41b, Duel on
    this text), or a words board (words-10, 25, 50, 100: D1) sets its

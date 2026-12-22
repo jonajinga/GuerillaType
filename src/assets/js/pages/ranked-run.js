@@ -57,6 +57,7 @@ import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
 import { uncounted } from "../engine/paid.js";
 import { verifiedMark } from "../lb/verified.js";
+import { rememberOwn } from "../lb/percentile.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
@@ -106,7 +107,7 @@ function ordinaryUrl(spec) {
                                  why). A refused ticket is said on the
                                  panel, with Try again.
         started(engine)          the run is on the surface
-        decorateResults(el, r, { stopped })
+        decorateResults(el, r, { stopped, place })
                                  the board's line on the results card,
                                  which posts the run
         adopt(ticket, text)      a run typed on a ticket got elsewhere
@@ -291,6 +292,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
           useRankedPassages(m.default);
         }
         text = rankedText(board, t.seed);
+        if (board === "daily" && userId) duelPeek = peekDuel();
         /* A quote's length is known only now. */
         if (stateRef && spec.mode === "words") stateRef.words = text.split(" ").length;
         hidePanel();
@@ -324,6 +326,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     document.body.classList.add("is-ranked");
   }
 
+  /* Is there a duel of the day to type? Null when it cannot be told. */
+  let duelPeek = null;
+  const peekDuel = () => import("../net/inbox-api.js").then((m) => m.peekDailyDuel()).catch(() => null);
+
   let stateRef = null;
   function applyState(state) {
     stateRef = state;
@@ -347,92 +353,129 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   const engineConfig = () => ({ ...RANKED_ENGINE, plainLetters: boardPlainLetters(board) });
 
   /* The results card of a ranked run (plans/boards.md, L10; "Runs post
-     themselves", 23 November 2026): a line over the figures says what
-     kind of run it was and what became of it. A run the server would
-     take is posted at once (post, below), and the line follows it:
-     "Posting…", then where it went or why it was refused. The card is
-     drawn before anything is sent, so it never waits on the network.
-     See the board is the first of the card's buttons, and Enter stays
-     on Another ranked run. */
-  function decorateResults(resultsEl, r, { stopped } = {}) {
-    if (!resultsEl) return;
-    const head = resultsEl.querySelector(".results__head");
-    const box = document.createElement("section");
-    box.className = "ranked-result";
+     themselves", 23 November 2026). Its verdict is what became of it, in
+     the verdict's place under the speed (the owner, December 22, 2026):
+     "Posting to the 15-second board…", then "1st this week. Verified on
+     the 15-second board.", or why it was refused. What it did to the
+     rating, and its exact time, are one quiet line under the figures.
+     Both have their room from the first paint, so nothing on the card
+     moves when the answer comes. The card is drawn before anything is
+     sent, and never waits on the network.
+
+     `place` is the card's (practice-boot.js, rankedPlace):
+       put({ verdict, note, lead })  the two live nodes and the setup line
+       source(html)                  a row in Details, under This run
+       also(item)                    a choice in the Share sheet */
+  function decorateResults(resultsEl, r, { stopped, place } = {}) {
+    if (!resultsEl || !place) return;
+    const box = document.createElement("div");
+    box.className = "ranked-place";
     box.id = "tt-ranked-result";
+    box.setAttribute("role", "group");
     box.setAttribute("aria-label", "Leaderboard");
+    const verdict = document.createElement("p");
+    verdict.className = "ranked-place__verdict";
+    verdict.id = "tt-ranked-verdict";
+    box.append(verdict);
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
-    const verdictId = "tt-ranked-verdict";
-    const eyebrow = `<p class="ranked-result__eyebrow"><span class="ranked-result__mark" aria-hidden="true">${icon("trophy")}</span>Ranked run · ${htmlEscape(boardName(board))}</p>`;
-    if (!check) {
-      box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it was not posted.</p>`;
-    } else if (check.ok && ticket.posting === false) {
+    const posting = !!check && check.ok && ticket.posting !== false;
+    /* The answer, when it came before the card (judge): the card is drawn
+       with it, and no room is kept for what is known. */
+    const known = (posting && (posts.get(ticket.ticket) || {}).out) || null;
+    if (!check) verdictHtml(verdict, "This run has no ticket, so it was not posted.");
+    else if (check.ok && ticket.posting === false) {
       /* Post my runs to the boards is off: one quiet line, and nothing
          is sent. */
-      box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" data-state="off" data-reason="posting_off">${offHtml(htmlEscape)}</p>`;
+      verdict.dataset.state = "off";
+      verdict.dataset.reason = "posting_off";
+      verdict.innerHTML = offHtml(htmlEscape);
     } else if (!check.ok) {
+      verdict.dataset.reason = check.reason;
       const why = check.reason === "ticket_expired" ? `Not posted. ${check.text}` : r && r.uncounted ? earnedNothing(`Not posted: ${inUnit(check.text, speedUnit())}`) : `Not posted: ${inUnit(check.text, speedUnit())}`;
-      box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
+      verdictHtml(verdict, why);
     } else {
-      box.innerHTML = `${eyebrow}
-        <p class="ranked-result__verdict" id="${verdictId}" role="status" data-state="posting">Posting to ${htmlEscape(spec.hour ? "the weekly hour" : boardPhrase(board))}…</p>`;
+      verdict.setAttribute("role", "status");
+      verdict.dataset.state = "posting";
+      const to = spec.hour ? "the weekly hour" : boardPhrase(board);
+      verdictHtml(verdict, `Posting to ${to}…`);
+      /* The longest it will ordinarily say, out of sight, holds the room. */
+      if (!spec.hour && !known) box.append(roomFor(`Your best this week is still faster: ${speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit())}, 1st. Verified on ${to}.`));
     }
-    /* A long fact's source, on the card as it is on the ordinary one. */
+    /* The line under the figures, only where the board will have one: a
+       rated board's points, and the exact time of a run its clock did not
+       end. */
+    let note = null, line = null;
+    if (posting && !spec.hour && (known ? known.rating || known.took : kindOf(board) || !spec.duration)) {
+      note = document.createElement("div");
+      note.className = "ranked-place ranked-place--note";
+      line = document.createElement("p");
+      line.className = "ranked-place__note";
+      line.id = "tt-ranked-rating";
+      const room = document.createElement("p");
+      room.className = "ranked-place__note ranked-place__room";
+      room.setAttribute("aria-hidden", "true");
+      room.innerHTML = noteHtml(kindOf(board) ? "+80 to your rating, your 28th best run." : "", spec.duration ? "" : `Your time: ${exactTime(Number(r.ms) || 0)}.`);
+      note.append(line, ...(known ? [] : [room]));
+    }
+    place.put({ verdict: box, note, lead: `Ranked · ${label}` });
+    /* A long fact's source, in Details, where every source is. */
     const fact = rankedFactOf(board, text);
-    if (fact) {
-      const src = document.createElement("p");
-      src.className = "ranked-result__note";
-      src.innerHTML = `Source: <a href="${htmlEscape(fact.source.url)}" rel="noopener">${htmlEscape(fact.source.title)}</a>, ${htmlEscape(fact.source.publisher)}. The fact is in this site's own words.`;
-      box.appendChild(src);
+    if (fact) place.source(`<p class="results__note" id="tt-ranked-source"><a href="${htmlEscape(fact.source.url)}" rel="noopener">${htmlEscape(fact.source.title)}</a>, ${htmlEscape(fact.source.publisher)}. The fact is in this site's own words.</p>`);
+
+    const actions = resultsEl.querySelector(".results__actions");
+    /* See the board, on the second line of the buttons, after the two main
+       ones in the document too, so Tab goes as the eye does. */
+    if (actions) {
+      const a = document.createElement("a");
+      a.className = "btn results__btn";
+      a.id = "tt-ranked-board";
+      a.href = boardLink;
+      a.innerHTML = `${icon("trophy")}<span class="results__btn-label">${spec.hour ? "Weekly hour" : "See the board"}</span>`;
+      actions.append(a);
     }
-    if (head) head.parentNode.insertBefore(box, head);
-    else resultsEl.prepend(box);
 
     /* A daily result to share (release 56; share/daily-share.js): a
-       finished Daily, posted or not, gets Share, which makes its picture
-       (since release 346 the picture is not shown on the card). The day
-       is the one whose text was typed, found from the ticket's seed (a
-       run begun before midnight UTC ends after it), else today. The
-       speed is the one the card shows, from the run's exact speed. */
+       finished Daily, posted or not, has the picture of its day among the
+       ways to share it (the card has one Share, since December 22, 2026).
+       The day is the one whose text was typed, found from the ticket's
+       seed (a run begun before midnight UTC ends after it), else today.
+       The speed is the one the card shows, from the run's exact speed. */
     if (spec.daily && !stopped && r && !r.failed) {
       const now = Date.now();
       const day = (ticket && [todayUtc(now), todayUtc(now - 86400000)].find((d) => dailySeed(d) === ticket.seed)) || todayUtc(now);
       const shown = ticket;
       import("../share/daily-share.js")
-        .then((m) => { if (ticket === shown && !resultsEl.hidden) m.paintDaily({ resultsEl, after: box, result: r, board, day, lang: spec.lang ? dailyLanguage(board) : null, speed: speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit()) }); })
+        .then((m) => {
+          if (ticket !== shown || resultsEl.hidden || !box.isConnected) return;
+          const made = m.paintDaily({ result: r, board, day, lang: spec.lang ? dailyLanguage(board) : null, speed: speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit()), returnTo: resultsEl.querySelector("#tt-share") });
+          if (made) place.also(made.item);
+        })
         .catch(() => {});
     }
 
     /* Today's duel (release 418; plans/duels-and-live-races.md, D7): after
-       a run of the English daily text, signed in, one quiet line to the
-       duel of the day, until it has been typed, and only
-       when someone else's run is there to race. It asks only whether it
-       has (GET /duels/daily?peek=1), and chooses no opponent. */
+       a run of the English daily text, signed in, one quiet button to the
+       duel of the day, beside See the board, until it has been typed, and
+       only when someone else's run is there to race. It asks only whether it
+       has (GET /duels/daily?peek=1), and chooses no opponent. Asked when the
+       run's text came (nextText), so the button is there with the card. */
     if (board === "daily" && !quiet && !stopped && r && !r.failed && apiTagged() && userId) {
-      import("../net/inbox-api.js")
-        .then((m) => m.peekDailyDuel())
+      (duelPeek || peekDuel())
         .then((d) => {
-          if (!d || d.typed || d.none || !box.isConnected || box.querySelector("#tt-ranked-duel")) return;
-          const line = document.createElement("p");
-          line.className = "ranked-result__note ranked-result__duel-line";
-          line.id = "tt-ranked-duel";
+          if (!d || d.typed || d.none || !box.isConnected || !actions || actions.querySelector("#tt-ranked-duel")) return;
           const a = document.createElement("a");
-          a.className = "ranked-result__duel";
+          a.className = "btn results__btn";
+          a.id = "tt-ranked-duel";
           a.href = "/practice/?dailyduel=1";
-          a.innerHTML = `${icon("swords")}<span>Type today's duel</span>`;
-          line.append(a);
-          box.append(line);
-        })
-        .catch(() => {});
+          a.innerHTML = `${icon("swords")}<span class="results__btn-label">Type today's duel</span>`;
+          actions.append(a);
+        });
+      duelPeek = null;
     }
 
     /* The card's first action restarts the same mode; here that is a
        new ranked run with a new ticket, and it says so. It keeps Enter
        and its weight. */
-    const actions = resultsEl.querySelector(".results__actions");
     const nextBtn = actions && actions.querySelector(".btn--primary");
     const next = nextBtn && nextBtn.querySelector(".results__btn-label");
     if (next && /Next test/.test(next.textContent) && !spec.hour && !quiet) {
@@ -445,45 +488,19 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       nextBtn.setAttribute("aria-label", "Next run, a new ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
     }
-    if (actions) {
-      const a = document.createElement("a");
-      a.className = "btn results__btn ranked-result__board";
-      a.id = "tt-ranked-board";
-      a.href = boardLink;
-      a.innerHTML = `${icon("trophy")}<span class="results__btn-label">${spec.hour ? "Weekly hour" : "See the board"}</span>`;
-      actions.insertBefore(a, actions.firstChild);
-    }
-
     if (!check || !check.ok || ticket.posting === false) return;
-    const verdict = box.querySelector("#" + verdictId);
     const say = (o) => {
-      if (!verdict.isConnected) return;
       if (r.uncounted && o.state === "refused") o = { ...o, text: earnedNothing(o.text) };
       if (o.reason === "posting_off") verdict.innerHTML = offHtml(htmlEscape);
-      else if (o.state === "posted" && o.rank) {
-        /* The place in bold, the first place in gold (December 12, 2026). */
-        const place = ordinal(o.rank);
-        const safe = htmlEscape(o.text);
-        verdict.innerHTML = safe.includes(place) ? safe.replace(place, `<strong class="ranked-result__place${o.rank === 1 ? " is-first" : ""}">${place}</strong>`) : safe;
-      } else verdict.textContent = o.text;
-      /* Verified, the badge beside the word and never alone, leads the
-         line; it links to what the word means (guide, How ranking works). */
-      if (o.verified && o.state === "posted") {
-        verdict.prepend(verifiedMark(), " ");
-      }
+      else verdictHtml(verdict, o.text, o);
       verdict.dataset.state = o.state;
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;
       if (o.rank) verdict.dataset.rank = String(o.rank);
-      /* The rating's line under the verdict, "+14 to your rating, your
-         12th best run" (plans/race-and-replay-polish.md, S1). */
-      if (o.rating && !box.querySelector("#tt-ranked-rating")) {
-        const line = document.createElement("p");
-        line.className = "ranked-result__rating";
-        line.id = "tt-ranked-rating";
-        line.textContent = o.rating;
-        verdict.after(line);
-      }
+      /* What it did to the rating, "+14 to your rating, your 12th best
+         run" (plans/race-and-replay-polish.md, S1), and its exact time. */
+      if (line) line.innerHTML = noteHtml(o.rating, o.took);
+      if (!verdict.isConnected) return;
       /* First on the board with this run: fireworks over the card (the
          owner, 23 November 2026: "if a user gets first on the
          leaderboard fireworks should go off on the results screen"),
@@ -494,12 +511,38 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         celebrateBest({ prefs: ((getActive() || {}).preferences) || null }).catch(() => {});
       }
     };
-    /* The answer, when it came before the card (judge), is on it as it is
-       drawn; "Posting…" shows only while there is none. */
-    const got = posts.get(ticket.ticket);
-    if (got && got.out) say(got.out);
+    /* "Posting…" shows only while there is no answer. */
+    if (known) say(known);
     else post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout }, say)
       .then(say);
+  }
+
+  /* The verdict, in its two lines: what happened, then where, or what
+     would do better. The place is in bold, and first place in gold
+     (December 12, 2026). Verified, the badge beside the word and never
+     alone, links to what the word means (guide, How ranking works). */
+  function verdictHtml(el, text, o = {}) {
+    const cut = /^(.+?[.…]) (.+)$/.exec(text);
+    const head = document.createElement("span"), place = o.state === "posted" && o.rank ? ordinal(o.rank) : "";
+    head.className = "ranked-place__head";
+    const safe = htmlEscape(cut ? cut[1] : text);
+    head.innerHTML = place && safe.includes(place) ? safe.replace(place, `<strong class="ranked-result__place${o.rank === 1 ? " is-first" : ""}">${place}</strong>`) : safe;
+    el.replaceChildren(head);
+    if (!cut) return;
+    const rest = document.createElement("span");
+    rest.className = "ranked-place__rest";
+    if (o.verified && cut[2].startsWith("Verified ")) rest.append(verifiedMark(), cut[2].slice("Verified".length));
+    else rest.textContent = cut[2];
+    el.append(" ", rest);
+  }
+  /* Each sentence whole on a line of its own where both do not fit. */
+  const noteHtml = (...said) => said.filter(Boolean).map((t) => `<span>${htmlEscape(t)}</span>`).join(" ");
+  function roomFor(text) {
+    const p = document.createElement("p");
+    p.className = "ranked-place__verdict ranked-place__room";
+    p.setAttribute("aria-hidden", "true");
+    verdictHtml(p, text);
+    return p;
   }
 
   /* The period a verdict speaks of: this week on a test's board (the
@@ -544,7 +587,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     if (spec.hour) {
       const closes = Date.parse(res.hour && res.hour.closesAt);
       const when = Number.isFinite(closes) ? ` at ${localTime(closes)}, your time` : "";
-      return { state: "posted", verified, text: `Posted to the weekly hour, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.` };
+      return { state: "posted", verified, text: `Posted to the weekly hour. The results appear when the hour closes${when}.` };
     }
     const w = shownWindow(res);
     const when = whenOf(w.period);
@@ -553,9 +596,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     /* The run's exact time, as the service counted it; a timed board's is
        its clock. */
     const ms = Number((res.computed || {}).ms);
-    const took = !spec.duration && ms > 0 ? ` Your time: ${exactTime(ms)}.` : "";
-    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.${took}` };
-    return { state: "posted", verified, rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.${took}` };
+    const took = !spec.duration && ms > 0 ? `Your time: ${exactTime(ms)}.` : "";
+    const where = `${verified ? "Verified" : "Posted"} ${verified ? "on" : "to"} ${boardPhrase(board)}.`;
+    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, took, text: `${place} ${when}. ${where}` };
+    return { state: "posted", verified, rank: w.rank, took, text: `Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}. ${where}` };
   }
 
   /* Whether a finished run counts, for what it earns (engine/paid.js):
@@ -603,6 +647,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
           const lb = await loadApi();
           const res = await lb.submitRun(body);
           const out = outcomeOf(res);
+          /* The board's spread has this run in it now, and the line on
+             another card leaves your own entry out (lb/percentile.js). */
+          if (out.state === "posted") rememberOwn(userId, board, res.windows);
           /* The rated run's line (S1): what it added to the rating. */
           if (out.state === "posted" && res && res.rating) out.rating = ratingRunLine(res.rating);
           return out;

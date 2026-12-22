@@ -103,7 +103,7 @@ console.log("\n## C. Only the allowed parts");
   chk(drawn.text.every((t) => t.x >= 0 && t.y > 0 && t.y < SIZE && (!t.w || t.x + t.w <= SIZE)), "every line inside the square, held to its room");
   const lang = dailyModel({ ...RUN, lang: "Polish" });
   chk(lang.date === "November 15, 2026 · Polish", "a Daily in another language names it", lang.date);
-  chk(pictureAlt(m) === "Your daily run, November 15, 2026: 61 wpm, 97% accuracy, 49 of 50 words clean.", "a reader hears the same parts", pictureAlt(m));
+  chk(pictureAlt(m) === "Your daily run, November 15, 2026: 61 wpm, 97% accuracy, 49 of 50 words left right.", "a reader hears the same parts", pictureAlt(m));
   const EMOJI = /\p{Extended_Pictographic}/u;
   const files = ["src/assets/js/share/daily-picture.js", "src/assets/js/share/daily-share.js"];
   chk(files.every((f) => !EMOJI.test(read(f))), "no emoji in either file: the blocks are drawn");
@@ -142,13 +142,13 @@ console.log("\n## F. The link");
 console.log("\n## G. The rules in the code");
 {
   const boot = read("src/assets/js/pages/ranked-run.js");
-  chk(/if \(spec\.daily && !stopped && r && !r\.failed\) \{/.test(boot) && /import\("\.\.\/share\/daily-share\.js"\)/.test(boot), "only a finished Daily gets Share and its picture, and only it loads the code");
+  chk(/if \(spec\.daily && !stopped && r && !r\.failed\) \{/.test(boot) && /import\("\.\.\/share\/daily-share\.js"\)/.test(boot) && /place\.also\(made\.item\)/.test(boot), "only a finished Daily has the picture among its ways to share, and only it loads the code");
   const share = read("src/assets/js/share/daily-share.js");
   const pic = read("src/assets/js/share/daily-picture.js");
   chk(!/\bfetch\(|sendBeacon|XMLHttpRequest|gt-api/.test(share + pic.replace(/fetch[^\n]*\n/g, (s) => (/url\(\/assets\/fonts\/og\//.test(s) ? "" : s))), "nothing about the picture is sent to this site");
   chk(/nav\.share && nav\.canShare && nav\.canShare\(\{ files: \[file\] \}\)/.test(share) && /await nav\.share\(\{ files: \[file\], title: model\.title, url: link \}\)/.test(share) && /openSheet\(/.test(share), "Share is the device's own share with the picture and the link, else the sheet (56.2)");
   chk(/Copy picture and link/.test(share) && /Save picture/.test(share) && /Copy link only/.test(share) && /The picture shows your speed, your accuracy and the blocks\. It has no name and none of the words\./.test(share), "the sheet's three rows and what it says");
-  chk(/icon\("share-2"\)/.test(share) && /icon\("copy"\)/.test(share) && /icon\("download"\)/.test(share), "its icons are Lucide's, from util/icons.js");
+  chk(/icon\("image"\)/.test(share) && /icon\("copy"\)/.test(share) && /icon\("download"\)/.test(share), "its icons are Lucide's, from util/icons.js");
 }
 
 if (B) {
@@ -174,7 +174,7 @@ if (B) {
     document.body.append(host);
     const target = "the cat sat on the mat";
     const typed = target.split(""); typed[5] = "x";
-    const out = m.paintDaily({ resultsEl: host, result: { target, typed, skippedSpans: [], accuracy: 95.5, wpm: 61 }, board: "daily", day: "2026-11-15", speed: "61 wpm" });
+    const out = m.paintDaily({ result: { target, typed, skippedSpans: [], accuracy: 95.5, wpm: 61 }, board: "daily", day: "2026-11-15", speed: "61 wpm" });
     const img = out && out.picture;
     const onCard = host.querySelectorAll("img, figure, #tt-daily-picture").length;
     await new Promise((ok) => { if (img.complete && img.naturalWidth) ok(); else { img.onload = ok; img.onerror = ok; setTimeout(ok, 8000); } });
@@ -183,8 +183,8 @@ if (B) {
     const g = c.getContext("2d"); g.drawImage(img, 0, 0);
     const cells = (await import("/assets/js/share/daily-picture.js")).blockGrid(6);
     const px = (cell) => Array.from(g.getImageData(cell.x + cell.size / 2, cell.y + cell.size / 2, 1, 1).data.slice(0, 3));
-    const btn = document.getElementById("tt-daily-share");
-    btn.click();
+    const btn = out.item, buttons = host.querySelectorAll("button").length;
+    btn.pick();
     await new Promise((ok) => setTimeout(ok, 800));
     const sheet = document.getElementById("daily-share");
     const rows = sheet ? [...sheet.querySelectorAll(".glist__row")].map((r) => r.textContent.trim()) : [];
@@ -197,7 +197,7 @@ if (B) {
     try { clip = await navigator.clipboard.readText(); } catch {}
     return {
       link: out && out.link, onCard, inSheet, w: img.naturalWidth, h: img.naturalHeight, alt: img.alt, first: px(cells[0]), second: px(cells[1]),
-      button: btn && btn.textContent.trim(), label: btn && btn.getAttribute("aria-label"), open: !!(sheet && sheet.open), rows,
+      button: btn.label, id: btn.id, closes: btn.closes, buttons, open: !!(sheet && sheet.open), rows,
       save: save ? [save.getAttribute("href").slice(0, 5), save.getAttribute("download")] : null,
       status: sheet ? sheet.querySelector("#daily-share-status").textContent : "", clip,
     };
@@ -206,8 +206,8 @@ if (B) {
   const paper = (c) => c && c.every((v) => v > 200);
   chk(got.w === 1080 && got.h === 1080, "the picture is a 1080 square", JSON.stringify(got));
   chk(ink(got.first) && paper(got.second), "the first word's block is filled, the missed second word's hollow", JSON.stringify([got.first, got.second]));
-  chk(got.alt === "Your daily run, November 15, 2026: 61 wpm, 95% accuracy, 5 of 6 words clean.", "its words for a reader", got.alt);
-  chk(got.button === "Share" && got.label === "Share the daily picture", "the card gains Share", JSON.stringify([got.button, got.label]));
+  chk(got.alt === "Your daily run, November 15, 2026: 61 wpm, 95% accuracy, 5 of 6 words left right.", "its words for a reader", got.alt);
+  chk(got.button === "Share the day's picture" && got.id === "tt-daily-share" && got.closes === true && got.buttons === 0, "the picture is a choice in the card's own Share, and the card gains no second button", JSON.stringify([got.button, got.id, got.closes, got.buttons]));
   chk(got.onCard === 0, "and not the picture: the card shows none (release 346)", String(got.onCard));
   chk(got.inSheet, "the sheet shows the picture being shared, with its words", JSON.stringify(got.inSheet));
   chk(got.open && JSON.stringify(got.rows) === JSON.stringify(["Copy picture and link", "Save picture", "Copy link only"]), "with no share of the device's own, Share opens the sheet of three", JSON.stringify(got.rows));

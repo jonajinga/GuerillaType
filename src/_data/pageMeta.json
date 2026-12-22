@@ -452,15 +452,11 @@
  },
  "/practice/game/": {
   "title": "Catch the Word typing game",
-  "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."
+  "description": "Type the falling words before they land, in Classic, Sprint, or Defuse, or guard six towers from them in Guard."
  },
  "/practice/race/": {
   "title": "Typing Race against a ghost",
   "description": "Race a ghost that types at a speed you choose, and finish the text before it does."
- },
- "/practice/skyline-guard/": {
-  "title": "Skyline Guard typing game",
-  "description": "Type the falling words to fire missiles and shoot them down before they reach your six cities, in Classic or Sprint mode."
  },
  "/practice/star-shooter/": {
   "title": "Star Shooter typing game",
@@ -943,7 +939,7 @@
  },
  "/you/inbox/": {
   "title": "Inbox",
-  "description": "Read your notices, newest first: races, duels, runs from friends, reactions, and your weekly field report.",
+  "description": "Read your notices, newest first: races, duels, reactions, and your weekly field report.",
   "accounts": true
  },
  "/you/messages/": {

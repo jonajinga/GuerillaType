@@ -51,7 +51,7 @@ Zen and tape zen only end when you stop them, so they always show the card.
 
 ### After it advances
 
-A one-line strip under the text says how the run you skipped went, such as the page you finished, whether you passed a lesson, or whether a challenge was cleared, with your speed and accuracy. It goes away after 8 seconds. A new personal best, or an achievement the run earned, shows in a short message instead of on a card.
+A one-line strip above the text says how the run you skipped went, such as the page you finished, whether you passed a lesson, or whether a challenge was cleared, with your speed and accuracy. It goes away after 8 seconds. A new personal best, or an achievement the run earned, shows in a short message instead of on a card.
 
 ### Starting the next run on a touch screen
 

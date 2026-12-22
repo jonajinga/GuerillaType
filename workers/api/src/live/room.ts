@@ -65,6 +65,8 @@ type Race = {
   /* Wait longer (release 552): the latest the start may be put off to,
      set at the first press. */
   waitMax?: number;
+  /* It starts at its hour whoever asks: the daily race (daily-race.ts). */
+  onHour?: boolean;
 };
 const canWatch = (r: Race) => r.watch !== false;
 type Seat = {
@@ -75,7 +77,7 @@ type Seat = {
 };
 const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag FROM seat s LEFT JOIN look l ON l.n = s.n`;
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
-export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number } };
+export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number; onHour?: boolean } };
 
 const DONE_STATES = ["counted", "not counted", "did not finish"];
 
@@ -238,7 +240,7 @@ export class RaceRoom extends RoomBase<Att> {
       code: init.code, kind: init.kind, cap, board: init.board, maker: init.maker, state: "lobby",
       seed: 0, at: 0, clock: 0, chars: 0, round: 0, raceId: "", madeAt: now, endedAt: 0,
       watch: init.watch !== false, lock: init.watch === false,
-      ...(init.now ? { fixed: init.now.seed, startsAt: init.now.startsAt } : {}),
+      ...(init.now ? { fixed: init.now.seed, startsAt: init.now.startsAt, ...(init.now.onHour ? { onHour: true } : {}) } : {}),
     });
     await this.ctx.storage.setAlarm(init.now ? init.now.startsAt : now + LOBBY_ALONE_MS);
     return { ok: true, made: true };
@@ -247,10 +249,12 @@ export class RaceRoom extends RoomBase<Att> {
   /* The public facts for the page (GET /live/race/<code>). */
   /* Wait longer (release 552): a person seated and here in a Race now
      lobby puts the start off by `step` ms, never past `max` ms after the
-     start first set. Everyone in the room is told the new start. */
-  async wait(key: string, step: number, max: number): Promise<{ ok: boolean; startsAt?: number; more?: boolean }> {
+     start first set. Everyone in the room is told the new start. The daily
+     race is not put off by anyone: it starts at its hour for everyone. */
+  async wait(key: string, step: number, max: number): Promise<{ ok: boolean; startsAt?: number; more?: boolean; onHour?: boolean }> {
     const r = this.race();
     if (!r || r.state !== "lobby" || r.round !== 0 || typeof r.startsAt !== "number") return { ok: false };
+    if (r.onHour) return { ok: false, onHour: true };
     const s = this.seatByKey(key);
     if (!s || !this.isHere(s.n)) return { ok: false };
     const cap = typeof r.waitMax === "number" ? r.waitMax : r.startsAt + max;
@@ -262,14 +266,14 @@ export class RaceRoom extends RoomBase<Att> {
     return { ok: true, startsAt: next, more: next < cap };
   }
 
-  async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number; watch: boolean; startsAt?: number }> {
+  async facts(): Promise<{ open: boolean; kind: string | null; state: string | null; seats: number; cap: number; here: number; watching: number; watch: boolean; startsAt?: number; onHour?: boolean }> {
     const r = this.race();
     if (!r || r.state === "finished") return { open: false, kind: r?.kind ?? null, state: r ? this.phase(r) : null, seats: 0, cap: r?.cap ?? 0, here: 0, watching: r ? this.watching() : 0, watch: r ? canWatch(r) : false };
     const seats = this.seats();
     return {
       open: this.phase(r) === "lobby", kind: r.kind, state: this.phase(r), seats: seats.length, cap: r.cap,
       here: seats.filter((s) => this.isHere(s.n)).length, watching: this.watching(), watch: canWatch(r),
-      ...(typeof r.startsAt === "number" && r.round === 0 ? { startsAt: r.startsAt } : {}),
+      ...(typeof r.startsAt === "number" && r.round === 0 ? { startsAt: r.startsAt, ...(r.onHour ? { onHour: true } : {}) } : {}),
     };
   }
 

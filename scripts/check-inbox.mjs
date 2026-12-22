@@ -31,10 +31,9 @@
         and A is told; with Duels on again, Send duel opens the duel at once,
         A types it, B gets the ask, types it, and both inboxes hold the
         result.
-     F. A run sent to a friend (the button left More in release 402):
-        More has no Send to a friend; B has Runs from friends on; A sends
-        the run through the account service; B's inbox has the run, with
-        Race.
+     F. A run is no longer sent to a friend: More has no Send to a
+        friend, the inbox no switch for it, and the account service no
+        such call. A notice still kept is drawn, with Race (N).
      A. Asks: a group invitation, an ask to be study partners and an ask
         to type a book together each show in the inbox with Open, and go
         once answered (15 November 2026).
@@ -129,10 +128,6 @@ async function typeRun(page, url) {
   for (const ch of t) await page.keyboard.type(ch, { delay: 90 + Math.floor(Math.random() * 60) });
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   return t;
-}
-async function openMore(page) {
-  await page.click("#tt-card-more");
-  await page.waitForSelector("#tt-card-menu:not([hidden])", { timeout: 5000 });
 }
 
 /* ================================================================ off */
@@ -494,7 +489,7 @@ try {
 
   console.log("\n## X. Reactions");
   await setSwitch(pB, "inbox-reactions", true);
-  chk(await pB.isChecked("#inbox-reactions") && await pB.isChecked("#inbox-race") && await pB.isChecked("#inbox-duels") && await pB.isChecked("#inbox-runs"),
+  chk(await pB.isChecked("#inbox-reactions") && await pB.isChecked("#inbox-race") && await pB.isChecked("#inbox-duels"),
     "B's switches: every one on from the start (23 November 2026)");
   await inboxRows(pA);
   await pA.click('#inbox-list .inbox__row [data-action="react"]');
@@ -581,29 +576,19 @@ try {
   chk(rA.some((r) => r.kind === "duel_result" && /^Duel: you .+, .+\. (You won|.+ won|A tie)/.test(r.text)), "A's inbox has the result", JSON.stringify(rA));
   chk(rB.some((r) => r.kind === "duel_result") && !rB.some((r) => r.kind === "duel"), "B's inbox has the result, and the ask is gone", JSON.stringify(rB));
 
-  console.log("\n## F. A run sent to a friend");
-  /* The button is gone since release 402 (Duel on the results card does
-     its work), but the account service still takes the call and the
-     inbox still reads the notice, so this sends the run as the button
-     did: its link's query and fragment, through POST /inbox/run. */
-  await setSwitch(pB, "inbox-runs", true);
+  console.log("\n## F. A run is no longer sent to a friend");
+  /* The button went in release 402 (Duel on the results card does its
+     work); the switch and the account service's call went after it. A
+     notice still kept is drawn in N. */
   await typeRun(pA, "/practice/?mode=words&words=10");
-  await openMore(pA);
-  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer in the card's More");
-  await pA.keyboard.press("Escape");
-  const shareUrl = await pA.getAttribute("#tt-share", "data-share-url");
-  const { canonicalQuery } = await import(join(ROOT, "lib/og/r-meta.js"));
-  const su = new URL(shareUrl, B);
-  const sent = await apiCall(pA, "POST", "/inbox/run", { to: b.handle, q: canonicalQuery(su.search.replace(/^\?/, "")), f: su.hash.replace(/^#/, "") });
-  chk(sent.status === 200, "the run is sent through the account service", JSON.stringify(sent));
-  rB = await inboxRows(pB);
-  const run = rB.find((r) => r.kind === "run");
-  chk(run && run.text.startsWith(`${a.handle} sent you a run to beat: `) && run.actions.includes("race"), "B's inbox has the run, with Race", JSON.stringify(rB));
+  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer on the card");
+  const sent = await apiCall(pA, "POST", "/inbox/run", { to: b.handle, q: "v=1", f: "v=1" });
+  chk(sent.status === 404, "and the account service has no such call", JSON.stringify(sent));
+  await inboxRows(pB);
+  chk(!(await pB.$("#inbox-runs")), "and the inbox has no switch for it");
   await openSwitches(pB);
   await shot(pB, "8-inbox-b-switches");
   await pB.keyboard.press("Escape");
-  const href = await pB.getAttribute('#inbox-list [data-kind="run"] [data-action="race"]', "href");
-  chk(/^\/r\/\?.+#.+/.test(href || ""), "Race opens the run's link", href);
 
   console.log("\n## G. The friends feed, a study partner and books together (release 39)");
   /* F1 and F2: Friends opens on the feed, with People one row down and
@@ -765,7 +750,7 @@ try {
     };
   });
   chk(top.inTitle && top.shown && top.text === "What can reach you" && top.popup === "dialog" && top.small && top.icon, "a small button by the title, What can reach you, with its icon", JSON.stringify(top));
-  chk(top.title === "What can reach you" && top.ids.join() === "inbox-race,inbox-duels,inbox-runs,inbox-reactions,inbox-fieldreport,inbox-suggestions,inbox-posts,inbox-boards,inbox-trades" && !top.foot, "its sheet holds the nine switches, and the foot of the page no longer does", JSON.stringify(top));
+  chk(top.title === "What can reach you" && top.ids.join() === "inbox-race,inbox-duels,inbox-reactions,inbox-fieldreport,inbox-suggestions,inbox-posts,inbox-boards,inbox-trades" && !top.foot, "its sheet holds the eight switches, and the foot of the page no longer does", JSON.stringify(top));
   await pB.focus("#inbox-switches-open");
   await pB.keyboard.press("Enter");
   await pB.waitForSelector("#inbox-switches-sheet[open]");
@@ -791,6 +776,7 @@ try {
       note("n4", "open_duel_more", null, { more: 1, best: { handle: STRANGER, wpm: 60 } }),
       note("n5", "open_duel", null, { takers: 0, best: null }),
       note("n6", "open_duel", null, { takers: 2, best: { handle: FRIEND, wpm: 88 } }),
+      note("n7", "run", FRIEND, { q: "v=1&wpm=70&mode=words&dur=10", f: "v=1&t=the", wpm: 70, mode: "words" }),
     ];
     const cors = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true" };
     let asked = null;
@@ -826,6 +812,7 @@ try {
     const a1 = await acts("n1"), a2 = await acts("n2");
     chk(a1.slice(0, 3).join() === "rematch,addfriend,delete", "a stranger's take has Rematch and Add friend", a1.join());
     chk(a2.includes("rematch") && !a2.includes("addfriend"), "a friend's take has Rematch and no Add friend", a2.join());
+    chk(rows.n7 && rows.n7.text.startsWith(`${FRIEND} sent you a run to beat: `) && rows.n7.actions.includes("race") && /^\/r\/\?.+#.+/.test(rows.n7.href.race || ""), "a run a friend sent before still opens, with Race", JSON.stringify(rows.n7));
     chk(rows.n3 && rows.n3.text === `4 more people took your duel. ${FRIEND} is fastest.` && rows.n4 && rows.n4.text === "1 more person took your duel. " + STRANGER + " is fastest.", "the gathered notice reads \"4 more people took your duel. <codename> is fastest.\", and \"1 more person\"", JSON.stringify([rows.n3, rows.n4]));
     chk(rows.n3.actions.includes("open") && rows.n3.href.open === `/d/${CODE}`, "and has Open, to the duel", JSON.stringify(rows.n3));
     chk(rows.n5.actions.includes("another") && rows.n5.href.another === "/d/" && rows.n5.actions.includes("open"), "the closing notice with no takers has Open and Make another", JSON.stringify(rows.n5));

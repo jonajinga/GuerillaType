@@ -22,7 +22,9 @@ let animeP = null;
    Earned section's tallies too, fx/tallies.js); null if it will not load. */
 export const loadAnime = () => (animeP ||= import(ANIME_URL).catch(() => { animeP = null; return null; }));
 
-export async function countUp(els, { duration = 900 } = {}) {
+/* `within`: with anime.js still on its way after so many ms, the numbers
+   stay as they are, rather than fall to zero after they have been read. */
+export async function countUp(els, { duration = 900, within = Infinity } = {}) {
   if (reduced()) return;
   if (navigator.webdriver && !window.__ttCountUp) return;
   /* The number lives in one text node; only that node changes, so a
@@ -37,8 +39,9 @@ export async function countUp(els, { duration = 900 } = {}) {
     return { el, node, pre: text.slice(0, m.index), post: text.slice(m.index + m[0].length), to, dec: m[2] ? m[2].length - 1 : 0, comma: m[1].includes(","), v: 0 };
   }).filter(Boolean);
   if (!list.length) return;
+  const asked = performance.now();
   const A = await loadAnime();
-  if (!A || !A.animate) return;
+  if (!A || !A.animate || performance.now() - asked > within) return;
   const show = (x) => {
     const n = x.comma
       ? x.v.toLocaleString(undefined, { minimumFractionDigits: x.dec, maximumFractionDigits: x.dec })

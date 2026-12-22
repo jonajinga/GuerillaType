@@ -297,7 +297,6 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/inbox/seen") return inbox.seen(request, env, ctx);
   if (m === "PUT" && pathname === "/inbox/prefs") return inbox.putPrefs(request, env, ctx);
   if (m === "POST" && pathname === "/inbox/race") return inbox.race(request, env, ctx);
-  if (m === "POST" && pathname === "/inbox/run") return inbox.sendRun(request, env, ctx);
   if (m === "POST" && pathname === "/inbox/phrase") return inbox.phrase(request, env, ctx);
   const note = match(pathname, "/inbox/:id");
   if (note && m === "DELETE") return inbox.remove(request, env, ctx, note.id!);

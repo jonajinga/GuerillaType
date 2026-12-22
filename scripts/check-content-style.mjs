@@ -542,11 +542,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       "J2 the achievements line shows its name and has no tooltip");
 
   /* The weak-keys label: a class, no inline style at all, data-tip kept. */
-  const m = js.match(/<strong([^>]*)>Keys that slowed you down<\/strong>/);
+  const m = js.match(/<h4([^>]*)>Keys to work on<\/h4>/);
   chk(m !== null, "J2 the weak-keys label is still printed");
   if (m) {
     const attrs = m[1];
-    chk(/class="results__weaklabel"/.test(attrs),
+    chk(/class="results__row-title results__weaklabel"/.test(attrs),
         "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
     chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
     chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
@@ -597,7 +597,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
        the face this element renders in, and a selector that only
        matches the fixed markup cannot measure the defect. */
     const lbl = [...document.querySelectorAll("#tt-results strong, #tt-results .results__weaklabel")]
-      .find((e) => e.textContent.trim() === "Keys that slowed you down") || null;
+      .find((e) => e.textContent.trim() === "Keys to work on") || null;
     /* The label under a number stands where the eyebrow stood: the
        card's small muted words, which the weak-keys label must match. */
     const eb = vis("#tt-results .results__head .results__label");
@@ -625,7 +625,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       "J3 no words stand above the numbers, and a number's label is a plain word", JSON.stringify([card.intro, card.eyebrow]));
 
   chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
-  chk(card.weak === "Keys that slowed you down", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
+  chk(card.weak === "Keys to work on", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
   chk(card.weakHasClass === true, "J3 the rendered label carries .results__weaklabel", String(card.weakHasClass));
   if (card.weakStyle) {
     chk(/^"?Inter\b/.test(card.weakStyle.family),
