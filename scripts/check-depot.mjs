@@ -1244,6 +1244,8 @@ if (B && built) {
         groups: [...document.querySelectorAll("[data-cache-items] h2")].map((h) => h.textContent),
         now: rows("[data-cache-now]"), using: document.querySelector("[data-cache-using]").closest("section").hidden,
         opts: document.querySelectorAll("#cache-part .seg__opt").length,
+        /* Each has a ground of its own, and takes a press over 44 px (its ::after). */
+        acts: [...document.querySelectorAll(".cache-now__act")].map((b) => { const c = getComputedStyle(b), a = getComputedStyle(b, "::after"); return b.matches(".btn--quiet") && c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.textDecorationLine === "none" && (a.content !== "none" ? parseFloat(a.height) : b.offsetHeight) >= 44; }),
         info: [...document.querySelectorAll(".cache-tile__info")].filter((b) => /^About ./.test(b.getAttribute("aria-label")) && b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().width >= 44).length,
         count: document.querySelector("[data-cache-count]").textContent,
         pic: document.querySelector("[data-cache-preview]").dataset.pic,
@@ -1257,6 +1259,7 @@ if (B && built) {
       `Your items (${where}): a tile for everything you own, each with its information button, what is worn marked, the picture wearing it, and no switch of parts`, JSON.stringify(g1));
     chk(JSON.stringify(g1.groups) === JSON.stringify([`Head, 1 of ${total("head")}`, `Face, 2 of ${total("face")}`, `Neck, 2 of ${total("neck")}`, `Back, 1 of ${total("back")}`, `Face and body, 1 of ${total("look")}`, `Frames, 2 of ${total("frame")}`, `Bandanas, 1 of ${total("bandana")}`]), "each group says how many of its kind are yours, counted from the catalog", JSON.stringify(g1.groups));
     chk(g1.now.join() === "Head:Take off,Neck:Take off,Frame:Take off,Bandana:Take off" && g1.using, "Wearing now has a row for each slot that holds something, each with Take off; In use, with nothing in it, is not there", JSON.stringify([g1.now, g1.using]));
+    chk(g1.acts.length === 4 && g1.acts.every(Boolean), "each Take off is a small quiet button, not underlined, that takes a press over 44 px", JSON.stringify(g1.acts));
     chk(g1.beside === (width === 1440), width === 1440 ? "the picture is in a column beside the collection" : "the picture is over the collection", String(g1.beside));
     /* The picture stays in view: its own column on a computer, a slim bar on a phone. */
     await p.evaluate(() => document.querySelector("[data-cache-items]").lastElementChild.scrollIntoView({ block: "end" }));

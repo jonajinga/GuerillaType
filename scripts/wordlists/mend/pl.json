@@ -1,4 +1,29 @@
 {
+ "_about": "Slips a reader found, each as the label comes out of the rules and as it should be. An empty form leaves the entry out.",
+ "units": {
+  "myriametr": "miriametr",
+  "cucha": "",
+  "równoważnik elektrochemiczny": ""
+ },
+ "landforms": {
+  "średniogórze Środkowoeuropejskie": "",
+  "holomiksja": ""
+ },
+ "lab-equipment": {
+  "palnik Mécera": "palnik Mékera",
+  "moździerz kuchenny": ""
+ },
+ "physics-quantities": {
+  "elektrownia pływowa": "",
+  "stała Rydberga": "",
+  "przestój": ""
+ },
+ "minerals": {
+  "Fosfowanadylit-Ca": "fosfowanadylit-Ca"
+ },
+ "spacecraft": {
+  "MS": ""
+ },
  "horse-breeds": {
   "kuc amerykański-americas": "",
   "Kłusak amerykański": "kłusak amerykański",

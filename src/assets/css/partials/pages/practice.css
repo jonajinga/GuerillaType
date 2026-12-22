@@ -464,6 +464,11 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    button in it still takes a press; a press on it brings it back. The
    run's end, Pause and Esc bring everything back. */
 :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:opacity 200ms var(--ease)}
+/* In the run's own line a switch that is on stays muted, like the
+   buttons beside it; its icon says whether it is on. Sound is on from
+   the first visit since the games have sounds (December 22, 2026), and
+   the bar's look for a pressed button made it the darkest thing there. */
+.tt-live-acts .test-bar__btn[aria-pressed="true"]:not(:hover,:focus-visible){color:var(--fg-2);background:transparent}
 body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:.75}
 @media (min-width:768px){
   body[data-running]:not([data-paused]):has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake], .test-bar:focus-within)) :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer):not(:focus-within){opacity:0;pointer-events:none}
