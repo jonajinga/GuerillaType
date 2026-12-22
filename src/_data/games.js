@@ -126,7 +126,6 @@ export default [
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
       { id: "sprint", key: "stars-sprint", label: "Sprint", line: "60 seconds and no lives. Shoot down as many as you can; one that reaches your ship breaks your combo." },
-      { id: "survival", key: "stars-survival", label: "Survival", line: "Three lives, asteroids that speed up faster, and two power-ups to help you last." },
     ],
     aliases: {},
     howto: [
@@ -134,7 +133,6 @@ export default [
       "Each right key fires a shot, and the last letter destroys the asteroid. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of an asteroid and pick another.",
       "A word of seven letters or more is a big asteroid. Destroyed, it usually splits into two smaller ones that each carry part of the word.",
       "Each asteroid scores 10 points a letter, times your combo: 1.5 from 5 in a row, 2 from 10, 3 from 20.",
-      "In Survival, every eighth asteroid destroyed brings a power-up with a dashed outline: <code>shield</code> takes the next hit for you, <code>slow</code> moves the asteroids at half speed for 6 seconds. Letting one pass costs nothing.",
       "Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last. Your missed words from tests come up too.",
     ],
   },
@@ -212,9 +210,6 @@ export default [
   {
     id: "fireworks",
     title: "Fireworks",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. Fireworks took it from Ciphers (plans/games.md). */
-    newest: true,
     url: "/practice/fireworks/",
     icon: "sparkles",
     wins: true,
@@ -237,6 +232,37 @@ export default [
       "The finale is ten seconds in which every right key is a rocket.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
       "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good.",
+    ],
+  },
+  {
+    id: "fire",
+    title: "Keep the Fire",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. Keep the Fire took it from Fireworks (plans/games.md). */
+    newest: true,
+    url: "/practice/keep-the-fire/",
+    icon: "flame",
+    words: true,
+    wins: true,
+    rule: "Type a creature's word before it reaches the fire. Last until dawn.",
+    goal: "Scatter the creatures before they reach the fire, and last until dawn.",
+    hook: "Creatures come out of a dark wood from every side. Type a word to scatter one, and keep the fire until dawn.",
+    why: "It trains you to choose the most urgent word, and to go on choosing for minutes at a time.",
+    modes: [
+      { id: "short", key: "fire-short", label: "Short night", pace: true, line: "Five waves, about four minutes. The Elder comes in the last." },
+      { id: "long", key: "fire-long", label: "Long night", pace: true, line: "Eight waves, about six and a half minutes. The Elder comes twice." },
+      { id: "calm", key: "fire-calm", label: "One at a time", line: "No clock. One creature comes, and waits for you. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "The fire has five logs. A creature that reaches it takes one, a boar takes two and the Elder three. With no logs left the fire is out.",
+      "The first letter you type picks the creature whose word starts with it, and the last letter scatters it. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "Moths are quick and carry short words, beetles are steady, and boars are slow. Gnats come in a bunch, each with one letter: type a letter and every gnat that carries it is gone.",
+      "Inside the ring of light a creature slows down. The word <code>flare</code>, in the corner, scatters everything in the light. You have one to start with.",
+      "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
+      "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
+      "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
     ],
   },
 ];

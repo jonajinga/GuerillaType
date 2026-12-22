@@ -67,7 +67,6 @@ export const GAME_BOARDS = Object.freeze({
   "catch-defuse": { game: "catch", mode: "defuse", check: "bounds", windows: WEEK, perKey: 45 },
   "stars-classic": { game: "stars", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "stars-sprint": { game: "stars", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 60000 },
-  "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },

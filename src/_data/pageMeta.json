@@ -164,7 +164,7 @@
  },
  "/games/": {
   "title": "Typing games",
-  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, ciphers, and fireworks; each keeps your personal best."
+  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, ciphers, fireworks, and a campfire; each keeps your best."
  },
  "/guide/": {
   "title": "Guide",
@@ -446,6 +446,10 @@
   "title": "Fireworks typing game",
   "description": "Type sentences to launch rockets, hold a volley in the sky, and choose when to set it off, over a town, a harbor, or a fair."
  },
+ "/practice/keep-the-fire/": {
+  "title": "Keep the Fire typing game",
+  "description": "Creatures come out of a dark wood from every side. Type their words to scatter them, choose your help, and keep the fire until dawn."
+ },
  "/practice/game/": {
   "title": "Catch the Word typing game",
   "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."
@@ -460,7 +464,7 @@
  },
  "/practice/star-shooter/": {
   "title": "Star Shooter typing game",
-  "description": "Type the words drifting in as asteroids to shoot them down before they reach your ship, in Classic, Sprint, or Survival mode."
+  "description": "Type the words drifting in as asteroids to shoot them down before they reach your ship, in Classic or Sprint mode."
  },
  "/practice/storm/": {
   "title": "Punctuation Storm typing game",

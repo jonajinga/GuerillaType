@@ -4207,6 +4207,162 @@
       }
     }
   },
+  "game-fire-computer-dark": {
+    "file": "game-fire-computer-dark.webp",
+    "width": 1536,
+    "height": 700,
+    "bytes": 19022,
+    "sha": "f75397db6e388b9fcaf439aa0874ef8b55873046be0aac4d38765ab13c6a57e3",
+    "fp": {
+      "off": {
+        "hash": "4af0c17653f45150b24dffc33a887b50354f2db3afa5860f0310bc74b8c8975e",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      },
+      "on": {
+        "hash": "4af0c17653f45150b24dffc33a887b50354f2db3afa5860f0310bc74b8c8975e",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      }
+    }
+  },
+  "game-fire-computer-light": {
+    "file": "game-fire-computer-light.webp",
+    "width": 1536,
+    "height": 700,
+    "bytes": 19798,
+    "sha": "04c22f62e53931d4c9e2d615757c2bacd448aec0754690ef8e27af22a079e0a6",
+    "fp": {
+      "off": {
+        "hash": "852b98ed5a923e00faae43213dae1e8949dbd84ebc4c5a7251b5ff3842c004b2",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      },
+      "on": {
+        "hash": "852b98ed5a923e00faae43213dae1e8949dbd84ebc4c5a7251b5ff3842c004b2",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      }
+    }
+  },
+  "game-fire-phone-dark": {
+    "file": "game-fire-phone-dark.webp",
+    "width": 716,
+    "height": 808,
+    "bytes": 17776,
+    "sha": "e7f9e245de4025075cc2567f179b433d8a76e5ce045cf3d74df4d9420895f71d",
+    "fp": {
+      "off": {
+        "hash": "c8c87df2f56f1bea82d92b3f1eb3503781c8e6bdd6f55a2385fcfd778fd9a585",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      },
+      "on": {
+        "hash": "c8c87df2f56f1bea82d92b3f1eb3503781c8e6bdd6f55a2385fcfd778fd9a585",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      }
+    }
+  },
+  "game-fire-phone-light": {
+    "file": "game-fire-phone-light.webp",
+    "width": 716,
+    "height": 808,
+    "bytes": 18428,
+    "sha": "c7ce4cf0eee9f60a511e1f0a2a3442a8be1a73a9fbb83084bccd940b8416ed43",
+    "fp": {
+      "off": {
+        "hash": "1cd6c24f78eae32d56529fa215774d38131781f7c8df49ebc5710de2512424e0",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      },
+      "on": {
+        "hash": "1cd6c24f78eae32d56529fa215774d38131781f7c8df49ebc5710de2512424e0",
+        "n": 41,
+        "texts": [
+          "40 wpm",
+          "Games",
+          "Keep the Fire",
+          "Long night",
+          "One at a time",
+          "Pace",
+          "Short night",
+          "Start",
+          "Type a creature’s word before it reaches"
+        ]
+      }
+    }
+  },
   "game-fireworks-computer-dark": {
     "file": "game-fireworks-computer-dark.webp",
     "width": 1536,
@@ -4778,32 +4934,32 @@
   "game-stars-computer-dark": {
     "file": "game-stars-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 10348,
-    "sha": "c0cc115393d7f761fc45e23f4c06abd46d089b89c5f4a41ca64c13de80227c41",
+    "height": 568,
+    "bytes": 15664,
+    "sha": "abf29d4f79e23b0c888e381dd2c98555eefddb4a7a7885a0f2a81bd64c281706",
     "fp": {
       "off": {
-        "hash": "eabc481ca2cba4d955eb5291ef2c8eb0ab527ac28c41d2084557818e4005c9a8",
-        "n": 25,
+        "hash": "7a00ddb4a665499d5e2656d5c1de2fdd86d08714410d9df7bf0a7594e5082691",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       },
       "on": {
-        "hash": "eabc481ca2cba4d955eb5291ef2c8eb0ab527ac28c41d2084557818e4005c9a8",
-        "n": 25,
+        "hash": "7a00ddb4a665499d5e2656d5c1de2fdd86d08714410d9df7bf0a7594e5082691",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       }
     }
@@ -4811,32 +4967,32 @@
   "game-stars-computer-light": {
     "file": "game-stars-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 10594,
-    "sha": "b40a3b5dd63a9ebc83f50ed2511fddc996aa1c5c926c412b441696da56042bef",
+    "height": 568,
+    "bytes": 16500,
+    "sha": "9d15f9e7be63933a4a6f82efe851e579853d2759e8f8a32b356a53373484c8df",
     "fp": {
       "off": {
-        "hash": "3682b086c9e06652035d84d5532fb22002e198208cea9a51fe6f423c7c8ef6f6",
-        "n": 25,
+        "hash": "0b65cd86a83411a626c96f1bd99d49367f670892a1993b7f2db7bf9f0c3d2d56",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       },
       "on": {
-        "hash": "3682b086c9e06652035d84d5532fb22002e198208cea9a51fe6f423c7c8ef6f6",
-        "n": 25,
+        "hash": "0b65cd86a83411a626c96f1bd99d49367f670892a1993b7f2db7bf9f0c3d2d56",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       }
     }
@@ -4844,32 +5000,32 @@
   "game-stars-phone-dark": {
     "file": "game-stars-phone-dark.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 8922,
-    "sha": "6bf0eb505aecf804011c92c0a37675f9f568a19b56b09cbc853650f6b2535fd1",
+    "height": 676,
+    "bytes": 14732,
+    "sha": "5a7a6d2ade91625f8d9043a068d6021b0b5173419a1e9ace3ea9dd66c5958d5b",
     "fp": {
       "off": {
-        "hash": "28fc03206d557371981ebabb9ad5a931d8b9805e0ef52e7488e686792b14d2c3",
-        "n": 25,
+        "hash": "6eb12c0485452044f8f5e114e1367dc5b89b017e9f136b4d121bf6ce525bfc91",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       },
       "on": {
-        "hash": "28fc03206d557371981ebabb9ad5a931d8b9805e0ef52e7488e686792b14d2c3",
-        "n": 25,
+        "hash": "6eb12c0485452044f8f5e114e1367dc5b89b017e9f136b4d121bf6ce525bfc91",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       }
     }
@@ -4877,32 +5033,32 @@
   "game-stars-phone-light": {
     "file": "game-stars-phone-light.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 9180,
-    "sha": "8f00bf40627c18f068551a62780d5a62e411ed298536894f0a21b7ee1b6f71d4",
+    "height": 676,
+    "bytes": 15194,
+    "sha": "3ebe9be1358a5f5b42a9b78f82f204fbb4e90f540e2c7d1aa7a392e4d3f3dbf1",
     "fp": {
       "off": {
-        "hash": "e15b3e8a853761ad259082ad3a8f49e792bb3fb7deb1cc94c88a417fd24577d3",
-        "n": 25,
+        "hash": "2050ec5bcf85102ca4d6ba1c105757705341f6550545107b54345be8f463e77d",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       },
       "on": {
-        "hash": "e15b3e8a853761ad259082ad3a8f49e792bb3fb7deb1cc94c88a417fd24577d3",
-        "n": 25,
+        "hash": "2050ec5bcf85102ca4d6ba1c105757705341f6550545107b54345be8f463e77d",
+        "n": 30,
         "texts": [
           "Classic",
           "Games",
           "Sprint",
           "Star Shooter",
           "Start",
-          "Survival"
+          "Type the word on an asteroid to destroy "
         ]
       }
     }
@@ -5043,12 +5199,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 44066,
-    "sha": "ecf57db4a04228346b781d96676ec2accee09cf9bcc2a94d0f8ec99877bcb37d",
+    "bytes": 43280,
+    "sha": "d60bdf090f538afd6614faeb5ed0a759fcbc2d0206082af851337147d61f8f95",
     "fp": {
       "off": {
-        "hash": "6c8d890f4f8bde50c9dcf6793100ab61c6af2940b7b671580d8ed8a421e41885",
-        "n": 140,
+        "hash": "72d07f5dbbec0a063ffb2455ad1d25f3aa70bf6916bb50f273131bc43120e464",
+        "n": 137,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -5076,7 +5232,6 @@
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
-          "Survival",
           "Town square",
           "Typing Golf",
           "Typing Race",
@@ -5084,8 +5239,8 @@
         ]
       },
       "on": {
-        "hash": "bc962bd2af1a6872602fc247c696d5e70a50c5b301b1d2e264549cdf7272bd96",
-        "n": 136,
+        "hash": "a14def96a82f29771f3252b5309dfadeae7bc3dfe85421c631574ab972e4a13d",
+        "n": 133,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -5112,7 +5267,6 @@
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
-          "Survival",
           "Typing Golf",
           "Typing Race",
           "Your best"
@@ -5122,19 +5276,19 @@
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 39190,
-    "onSha": "3f4cff80f2a5a8d1c9c21e07b32f6a1bde85e0379426c6156a27f3f0daa48b5e"
+    "onBytes": 38380,
+    "onSha": "74728e19c05761802860473828b1a9d450de2821205da513bbb2963c2ff050bc"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 45136,
-    "sha": "d224ec2789fd9402704d2e83cfe041b01c14c38ed57e974cde21dbcef7299051",
+    "bytes": 44314,
+    "sha": "18ff4d2532aaca8d59095a51e6c112966e8936205ab0abeafd047551864e5676",
     "fp": {
       "off": {
-        "hash": "63c6911a3c968ac6e4c77663e754481c96c768671db26883ef793c5a4df83ee3",
-        "n": 140,
+        "hash": "b4636ec98208b5a581e54692fe6f71afc75f90397e73d6a2d34a617cd9f5045c",
+        "n": 137,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -5162,7 +5316,6 @@
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
-          "Survival",
           "Town square",
           "Typing Golf",
           "Typing Race",
@@ -5170,8 +5323,8 @@
         ]
       },
       "on": {
-        "hash": "10f1fe60cbf264d5ada9c3764b88042e2a95fe11312cdd8f168d43f36df061d8",
-        "n": 136,
+        "hash": "ef60a81b2593318dc91d83ddb00cfff16b25c3e815f63e238774e4bc06e218ca",
+        "n": 133,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -5198,7 +5351,6 @@
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
-          "Survival",
           "Typing Golf",
           "Typing Race",
           "Your best"
@@ -5208,8 +5360,8 @@
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 40250,
-    "onSha": "e7ac62fd4154d315b6b4e033ae9527981afb7eb730067b761592a38611f4124c"
+    "onBytes": 39444,
+    "onSha": "f14b5e93c79ed920b3fb131728792f1df8639c9be8a8e2585a2d2e694974cd12"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
@@ -5219,7 +5371,7 @@
     "sha": "b7d93e7935acd0fc4bee46fc78e82a466ec422f4433d9d9f89beb58b9a5eb8f9",
     "fp": {
       "off": {
-        "hash": "f206fca9ea8af3ff1a1ea1079eaebdc8bed9a95c74e2bed8d715c5e2920eb28a",
+        "hash": "90d30f0aa82b469526a8eaa938e69117f49415d20cfb55eb566bc9d120c41b77",
         "n": 76,
         "texts": [
           "100 wpm",
@@ -5244,7 +5396,7 @@
         ]
       },
       "on": {
-        "hash": "af5fd1e9170b848670c903956b80fcb36966bd7934a8e354bdc243d4863f118d",
+        "hash": "785c58a9660db6805b6a0d3f37faa40a799df13353108ef04a64c222a2a079fb",
         "n": 79,
         "texts": [
           "100 wpm",
@@ -5284,7 +5436,7 @@
     "sha": "d52bdaf35465aa466cb29eae4fa2c588bdf2e02550ee78bcaf6bd4e4bbf3a555",
     "fp": {
       "off": {
-        "hash": "ed9477437851f382159952111a00bf7e684b5b9799137642716632db3ac0f82a",
+        "hash": "e4519d8e61a558a2c23e7c3b9bab245a32f81f2bf861d4f93857a9548e9d5e37",
         "n": 76,
         "texts": [
           "100 wpm",
@@ -5309,7 +5461,7 @@
         ]
       },
       "on": {
-        "hash": "d23ed18f3c84657b5873d2c9d5d142e53b87f4564c1a20384467b3a07014299f",
+        "hash": "33c6660c9167e8317a336da8a74e9c9bc6f7c3a4383eac34095e333ccdc1ad35",
         "n": 79,
         "texts": [
           "100 wpm",

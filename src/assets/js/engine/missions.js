@@ -99,6 +99,7 @@ export const GAMES = Object.freeze({
   skyline: { name: "Skyline Guard", href: "/practice/skyline-guard/" },
   ciphers: { name: "Ciphers", href: "/practice/ciphers/" },
   fireworks: { name: "Fireworks", href: "/practice/fireworks/" },
+  fire: { name: "Keep the Fire", href: "/practice/keep-the-fire/" },
 });
 export const gameField = (id) => `g_${id}`;
 export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));
@@ -282,6 +283,7 @@ export const POOLS = {
     [T("game", 10, { game: "race" }), T("days", 15)],
     /* From February 2027 (ERAS): the games that came in December 2026. */
     [T("game", 8, { game: "fireworks" }), T("days", 12)],
+    [T("game", 8, { game: "fire" }), T("dailies", 10)],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],

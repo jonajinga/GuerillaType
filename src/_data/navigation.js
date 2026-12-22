@@ -145,6 +145,7 @@ const GAME_WORDS = {
   stars: "star shooter asteroids ship space shoot words game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
   skyline: "skyline guard cities missiles defend falling words launcher waves game",
+  fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
@@ -157,8 +158,8 @@ const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "building-2", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles" };
-const ARCADE = ["catch", "stars", "skyline", "storm"];
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "building-2", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
+const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...GAME_PLACE(g), icon: GAME_ICONS[g.id] || "gamepad-2", ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));

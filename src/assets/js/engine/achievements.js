@@ -267,11 +267,12 @@ export const GAME_KEYS = {
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
   boss: ["boss-normal", "boss-hard"],
   storm: ["storm", "storm-prose", "storm-code"],
-  stars: ["stars-classic", "stars-sprint", "stars-survival"],
+  stars: ["stars-classic", "stars-sprint"],
   golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
+  fire: ["fire-short", "fire-long", "fire-calm"],
 };
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* The modes of the games that were retired (Word Stack and Word Snake,
@@ -281,6 +282,12 @@ export const RETIRED_GAME_KEYS = {
   stack: ["stack-classic", "stack-sprint"],
   snake: ["snake-classic", "snake-calm"],
 };
+/* A mode that was retired while its game stayed: Star Shooter's Survival,
+   which gave way to Keep the Fire. What was done in it still counts
+   toward its game's bests and totals. */
+export const RETIRED_MODE_KEYS = { stars: ["stars-survival"] };
+const STARS_EVER = [...GAME_KEYS.stars, ...RETIRED_MODE_KEYS.stars];
+const GAME_KEYS_EVER = [...ALL_GAME_KEYS, ...Object.values(RETIRED_MODE_KEYS).flat()];
 /* A count in a sentence: a word under ten, figures from ten. */
 const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n.toLocaleString("en-US");
 const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
@@ -1439,9 +1446,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => runList(p).filter(duelRun).length >= 100, requires: duelRun },
 
   // Games
-  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 10, requires: fromGame },
-  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 50, requires: fromGame },
-  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, ALL_GAME_KEYS, "rounds") >= 250, requires: fromGame },
+  { id: "games-rounds-10", name: "Ten rounds", desc: "Finish 10 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 10, requires: fromGame },
+  { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 50, requires: fromGame },
+  { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 250, requires: fromGame },
   { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
     test: (p) => Object.values(GAME_KEYS).every((keys) => gameSum(p, keys, "rounds") > 0), requires: fromGame },
   { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_GAME_KEYS.length} modes of the games.`, group: "Games",
@@ -1482,12 +1489,12 @@ export const ALL_ACHIEVEMENTS = [
   { id: "storm-total-500", name: "Five hundred fragments", desc: "Clear 500 fragments in all in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameSum(p, GAME_KEYS.storm, "totalCaught") >= 500, requires: fromGame },
   { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(GAME_KEYS.storm.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => playedAll(p, GAME_KEYS.storm), requires: fromGame },
 
-  { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestCount") >= 20, requires: fromGame },
-  { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestCount") >= 80, requires: fromGame },
+  { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 20, requires: fromGame },
+  { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 80, requires: fromGame },
   { id: "stars-sprint-50", name: "Sprint shooter", desc: "Destroy 50 asteroids in one Sprint round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, ["stars-sprint"], "bestCount") >= 50, requires: fromGame },
-  { id: "stars-survival-60", name: "Survivor", desc: "Destroy 60 asteroids in one Survival round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, ["stars-survival"], "bestCount") >= 60, requires: fromGame },
-  { id: "stars-combo-30", name: "Steady aim", desc: "Reach a combo of 30 in Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, GAME_KEYS.stars, "bestStreak") >= 30, requires: fromGame },
-  { id: "stars-total-1000", name: "A thousand asteroids", desc: "Destroy 1,000 asteroids in all in Star Shooter.", group: "Star Shooter", test: (p) => gameSum(p, GAME_KEYS.stars, "totalCaught") >= 1000, requires: fromGame },
+  { id: "stars-survival-60", name: "Survivor", desc: "Destroy 60 asteroids in one Survival round of Star Shooter.", group: "Star Shooter", retired: true, test: (p) => gameMax(p, RETIRED_MODE_KEYS.stars, "bestCount") >= 60, requires: fromGame },
+  { id: "stars-combo-30", name: "Steady aim", desc: "Reach a combo of 30 in Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestStreak") >= 30, requires: fromGame },
+  { id: "stars-total-1000", name: "A thousand asteroids", desc: "Destroy 1,000 asteroids in all in Star Shooter.", group: "Star Shooter", test: (p) => gameSum(p, STARS_EVER, "totalCaught") >= 1000, requires: fromGame },
   { id: "stars-all-modes", name: "Every flight", desc: `Finish a round in each of the ${countWord(GAME_KEYS.stars.length)} modes of Star Shooter.`, group: "Star Shooter", test: (p) => playedAll(p, GAME_KEYS.stars), requires: fromGame },
   /* Word Stack, Word Snake and Typing Golf (releases 121 to 123): a
      group each, as every game has. bestCount is rows cleared, words
@@ -1525,6 +1532,9 @@ export const ALL_ACHIEVEMENTS = [
   { id: "fireworks-shells-4", name: "Four shells", desc: "Earn four of the twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 4, requires: fromGame },
   { id: "fireworks-shells-12", name: "The full box", desc: "Earn all twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 12, requires: fromGame },
   { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the ${countWord(GAME_KEYS.fireworks.length)} places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, GAME_KEYS.fireworks), requires: fromGame },
+  { id: "fire-dawn", name: "Still burning", desc: "Keep the fire until dawn in a short or long night of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 1, requires: fromGame },
+  { id: "fire-dawn-10", name: "Ten dawns", desc: "Keep the fire until dawn on ten nights of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 10, requires: fromGame },
+  { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only
@@ -1555,7 +1565,8 @@ export const FIGURES = {
 };
 
 /* A retired achievement belongs to a game the site no longer has (Word
-   Stack and Word Snake, release 127), or was one of a pair that asked
+   Stack and Word Snake, release 127) or to a mode it no longer has (Star
+   Shooter's Survival), or was one of a pair that asked
    the same thing (`sameAs`, the one kept; the owner, November 22, 2026:
    eighteen pairs, one of each retired). Every id ever shipped stays in the
    catalog, since a profile that earned one keeps it: it is shown, with

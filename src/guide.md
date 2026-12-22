@@ -136,6 +136,7 @@ crumbs:
 {% include "partials/guide/skyline-guard.md" %}
 {% include "partials/guide/ciphers.md" %}
 {% include "partials/guide/fireworks.md" %}
+{% include "partials/guide/keep-the-fire.md" %}
 {% include "partials/guide/why-games.md" %}
 {% include "partials/guide/game-bests.md" %}
 {% if site.accounts.enabled %}{% include "partials/guide/game-boards.md" %}

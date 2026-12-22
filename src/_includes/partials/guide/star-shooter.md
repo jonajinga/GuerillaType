@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-stars", "phone", "The Star Shooter start screen on a phone: a Games link, the title with a pin button and an information button, three mode tabs named Classic, Sprint, and Survival with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a phone." %}
+{% guideShot "game-stars", "phone", "The Star Shooter start screen on a phone: a Games link, the title with a pin button and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-stars", "computer", "The Star Shooter start screen on a computer: a Games link, the title with a pin button and an information button, three mode tabs named Classic, Sprint, and Survival with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a computer." %}
+{% guideShot "game-stars", "computer", "The Star Shooter start screen on a computer: a Games link, the title with a pin button and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -19,13 +19,13 @@ A word of 7 letters or more is a big asteroid. Destroyed, it usually splits into
 
 ### How a round of Star Shooter begins and ends
 
-Choose a mode and press **Start**. After the countdown the asteroids come. In Classic and Survival you have 3 lives, an asteroid that reaches your ship costs one, and the round ends with the third. In Sprint it ends when 60 seconds are up. Pause, then **End round**, ends it early.
+Choose a mode and press **Start**. After the countdown the asteroids come. In Classic you have 3 lives, an asteroid that reaches your ship costs one, and the round ends with the third. In Sprint it ends when 60 seconds are up. Pause, then **End round**, ends it early.
 
 ### How Star Shooter is scored
 
 Each asteroid scores 10 points a letter, times your combo: 1.5 from 5 in a row, 2 from 10, and 3 from 20. A wrong key, or an asteroid that reaches your ship, breaks the combo.
 
-Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last. Survival builds one and a half times as fast as Classic and Sprint.
+Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last.
 
 ### The modes of Star Shooter
 
@@ -34,7 +34,7 @@ Words get longer every 20 seconds, and asteroids come more often and move faster
 {% for g in games %}{% if g.id == "stars" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
 {% endfor %}{% endif %}{% endfor %}
 
-In Survival, every eighth asteroid destroyed brings a power-up with a dashed outline. **shield** takes the next hit for you, though the hit still breaks your combo. **slow** moves the asteroids at half speed for 6 seconds. Letting a power-up pass costs nothing.
+Star Shooter once had a third mode, Survival. [Keep the Fire](/guide/keep-the-fire/) has taken its place, and an old link to Survival leads there. If you played it, your best is still in [Stats](/stats/), under Games, in the group named Retired.
 
 ### The keys in Star Shooter
 
