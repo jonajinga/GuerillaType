@@ -14,6 +14,7 @@
    tests move it by hand and a race that takes half a minute takes none. */
 import { createExecutionContext, env, runDurableObjectAlarm, runInDurableObject, waitOnExecutionContext } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { RaceRoom } from "../src/live/room.js";
 import worker from "../src/index.js";
 import { clearAll, signIn, ORIGIN, API, typeRun, pack } from "./social-helpers.js";
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
@@ -456,6 +457,17 @@ const runOf = (text: string, board: string, seed: number, gap?: (r: () => number
   return { log, ms: log.reduce((s, e) => s + e[1], 0) };
 };
 const submit = (code: string, p: Person, log: any) => call("POST", `/live/race/${code}/run`, { h: p.h, body: { log: typeof log === "string" ? log : pack(log) } });
+
+describe("a room's alarm", () => {
+  it("does not ring without end when its time is past by the machine's clock and not by the room's", async () => {
+    const rung = vi.spyOn(RaceRoom.prototype, "alarm");
+    t = realNow() - 60_000;
+    await startDuel();
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(rung.mock.calls.length).toBeGreaterThan(0);
+    expect(rung.mock.calls.length).toBeLessThan(5);
+  });
+});
 
 describe("the switch and the routes", () => {
   it("answers every /live/ route as an unknown route while LIVE_ON is not 1", async () => {

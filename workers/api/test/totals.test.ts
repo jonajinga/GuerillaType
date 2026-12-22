@@ -30,7 +30,7 @@ describe("site totals", () => {
     expect(t.today.early).toBe(0);
   });
   it("keeps a site text's speed bands, and gives its middle speed from its first run (release 51)", async () => {
-    const KEY = "q:q-test-typical";
+    const KEY = "q:q-abbott-but-the-very-fact-that-a-line-is-visible";
     const typical = async (key: string) => {
       const req = new Request(`https://api.guerillatype.com/totals/text/${encodeURIComponent(key)}`, { headers: { Origin: ORIGIN } });
       return worker.fetch(req, env as any, { waitUntil() {}, passThroughOnException() {} } as any);

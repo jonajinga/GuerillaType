@@ -1,4 +1,4 @@
--- The board brought up to date: 282 posts (scripts/board-now.mjs, from board-now.json; do not edit by hand).
+-- The board brought up to date: 283 posts (scripts/board-now.mjs, from board-now.json; do not edit by hand).
 -- The account service must be release 613 or newer first: an older one cannot list more than 100 posts.
 -- Safe to apply twice. In workers/api:
 --   npx wrangler d1 execute guerillatype --remote --file=seeds/board-now.sql
@@ -1641,56 +1641,62 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:06:00.000Z' FROM board_posts
   WHERE title = 'Read ahead and go back' AND created_at = '2026-12-22T12:06:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Themed word lists', 'Type the chemical elements, the constellations, dog breeds, birds of prey, musical instruments, the gods of Greece and Rome, sports, and more. Many themes also come in Spanish, German, French, and Arabic.', 'live', '["typing-test","languages"]', 'release-602', 0, '2026-12-22T12:07:00.000Z', '2026-12-22T12:07:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Themed word lists'));
-INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:07:00.000Z' FROM board_posts
-  WHERE title = 'Themed word lists' AND created_at = '2026-12-22T12:07:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
-INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Word lists to type', 'Choose the words a test draws from, from everyday English to rare words and the terms of law, medicine, or sailing. Find a list searches them by name, theme, or a word they hold, and British spelling is one switch in Settings.', 'live', '["typing-test","languages"]', 'release-603', 0, '2026-12-22T12:08:00.000Z', '2026-12-22T12:08:00.000Z'
+  SELECT 'type', 'Word lists to type', 'Choose the words a test draws from, from everyday English to rare words and the terms of law, medicine, or sailing. Find a list searches them by name, theme, or a word they hold, and your favorites and the last lists you typed come first. British spelling is one switch in Settings.', 'live', '["typing-test","languages"]', 'release-603', 0, '2026-12-22T12:07:00.000Z', '2026-12-22T12:07:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Word lists to type'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:08:00.000Z' FROM board_posts
-  WHERE title = 'Word lists to type' AND created_at = '2026-12-22T12:08:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:07:00.000Z' FROM board_posts
+  WHERE title = 'Word lists to type' AND created_at = '2026-12-22T12:07:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Facts, short and long', 'Type short facts on subjects from space to language, each checked against a source. Long facts run a few sentences and name their source.', 'live', '["typing-test","library"]', 'release-604', 0, '2026-12-22T12:09:00.000Z', '2026-12-22T12:09:00.000Z'
+  SELECT 'type', 'Facts, short and long', 'Type short facts on subjects from space to language, each checked against a source. Long facts run a few sentences and name their source.', 'live', '["typing-test","library"]', 'release-604', 0, '2026-12-22T12:08:00.000Z', '2026-12-22T12:08:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Facts, short and long'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:09:00.000Z' FROM board_posts
-  WHERE title = 'Facts, short and long' AND created_at = '2026-12-22T12:09:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:08:00.000Z' FROM board_posts
+  WHERE title = 'Facts, short and long' AND created_at = '2026-12-22T12:08:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Long facts on more subjects', 'The long facts now on the site are about space. More subjects will follow, each fact checked against a source that it names.', 'planned', '["typing-test","library"]', NULL, 0, '2026-12-22T12:10:00.000Z', '2026-12-22T12:10:00.000Z'
+  SELECT 'type', 'Themed word lists', 'Type the chemical elements, the constellations, dog breeds, birds of prey, musical instruments, the gods of Greece and Rome, sports, and more. Each theme has one page, where you choose English or another of its languages, such as Spanish, Polish, or Arabic.', 'live', '["typing-test","languages"]', 'release-614', 0, '2026-12-22T12:09:00.000Z', '2026-12-22T12:09:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Themed word lists'));
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:09:00.000Z' FROM board_posts
+  WHERE title = 'Themed word lists' AND created_at = '2026-12-22T12:09:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
+  SELECT 'ideas', 'The release you are using', 'The last line of every page gives the number of the release you are using. Press it to read what changed in What''s new. The contact form sends the number with your message.', 'live', '["help"]', 'release-617', 0, '2026-12-22T12:10:00.000Z', '2026-12-22T12:10:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('The release you are using'));
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:10:00.000Z' FROM board_posts
+  WHERE title = 'The release you are using' AND created_at = '2026-12-22T12:10:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
+  SELECT 'type', 'Long facts on more subjects', 'The long facts now on the site are about space. More subjects will follow, each fact checked against a source that it names.', 'planned', '["typing-test","library"]', NULL, 0, '2026-12-22T12:11:00.000Z', '2026-12-22T12:11:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Long facts on more subjects'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:10:00.000Z' FROM board_posts
-  WHERE title = 'Long facts on more subjects' AND created_at = '2026-12-22T12:10:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:11:00.000Z' FROM board_posts
+  WHERE title = 'Long facts on more subjects' AND created_at = '2026-12-22T12:11:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'More quotes from the library', 'More quotes found in the library''s own books and authors, starting with the short stories and the translated works.', 'planned', '["library"]', NULL, 0, '2026-12-22T12:11:00.000Z', '2026-12-22T12:11:00.000Z'
+  SELECT 'type', 'More quotes from the library', 'More quotes found in the library''s own books and authors, starting with the short stories and the translated works.', 'planned', '["library"]', NULL, 0, '2026-12-22T12:12:00.000Z', '2026-12-22T12:12:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('More quotes from the library'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:11:00.000Z' FROM board_posts
-  WHERE title = 'More quotes from the library' AND created_at = '2026-12-22T12:11:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:12:00.000Z' FROM board_posts
+  WHERE title = 'More quotes from the library' AND created_at = '2026-12-22T12:12:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'ideas', 'Only the dialogue of a book', 'Type only the spoken parts of a book or a short story, in order, chapter by chapter, and have them count toward your place in it.', 'planned', '["library"]', NULL, 0, '2026-12-22T12:12:00.000Z', '2026-12-22T12:12:00.000Z'
+  SELECT 'ideas', 'Only the dialogue of a book', 'Type only the spoken parts of a book or a short story, in order, chapter by chapter, and have them count toward your place in it.', 'planned', '["library"]', NULL, 0, '2026-12-22T12:13:00.000Z', '2026-12-22T12:13:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Only the dialogue of a book'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:12:00.000Z' FROM board_posts
-  WHERE title = 'Only the dialogue of a book' AND created_at = '2026-12-22T12:12:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:13:00.000Z' FROM board_posts
+  WHERE title = 'Only the dialogue of a book' AND created_at = '2026-12-22T12:13:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Origins of words and phrases', 'Type where a word or a phrase was said to come from, one entry at a time, from Brewer''s Dictionary of Phrase and Fable of 1898. Every entry will be shown as Brewer''s own account, since some of his stories were later disproved.', 'planned', '["typing-test","library"]', NULL, 0, '2026-12-22T12:13:00.000Z', '2026-12-22T12:13:00.000Z'
+  SELECT 'type', 'Origins of words and phrases', 'Type where a word or a phrase was said to come from, one entry at a time, from Brewer''s Dictionary of Phrase and Fable of 1898. Every entry will be shown as Brewer''s own account, since some of his stories were later disproved.', 'planned', '["typing-test","library"]', NULL, 0, '2026-12-22T12:14:00.000Z', '2026-12-22T12:14:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Origins of words and phrases'));
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:13:00.000Z' FROM board_posts
-  WHERE title = 'Origins of words and phrases' AND created_at = '2026-12-22T12:13:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
-INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'type', 'Themed word lists in more languages', 'The themed lists, such as the constellations and the birds of prey, come in English, Spanish, German, French, and Arabic. More languages will follow, each with the themes that hold enough words.', 'planned', '["typing-test","languages"]', NULL, 0, '2026-12-22T12:14:00.000Z', '2026-12-22T12:14:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Themed word lists in more languages'));
-INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:14:00.000Z' FROM board_posts
-  WHERE title = 'Themed word lists in more languages' AND created_at = '2026-12-22T12:14:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  WHERE title = 'Origins of words and phrases' AND created_at = '2026-12-22T12:14:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
 INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
-  SELECT 'ideas', 'Your room, back again', 'The room you furnish with things you earn is away while it is being reworked. What you own is kept, and it will be in the room when it returns.', 'planned', '["profiles"]', NULL, 0, '2026-12-22T12:15:00.000Z', '2026-12-22T12:15:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Your room, back again'));
+  SELECT 'type', 'Themed word lists on more subjects', 'More themes will join the constellations, the birds of prey, and the rest, starting with the sciences and living things. Each will come in every language where enough of its names are known.', 'planned', '["typing-test","languages"]', NULL, 0, '2026-12-22T12:15:00.000Z', '2026-12-22T12:15:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Themed word lists on more subjects'));
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:15:00.000Z' FROM board_posts
-  WHERE title = 'Your room, back again' AND created_at = '2026-12-22T12:15:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+  WHERE title = 'Themed word lists on more subjects' AND created_at = '2026-12-22T12:15:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);
+INSERT INTO board_posts (board, title, summary, status, labels, changelog, from_sender, created_at, updated_at)
+  SELECT 'ideas', 'Your room, back again', 'The room you furnish with things you earn is away while it is being reworked. What you own is kept, and it will be in the room when it returns.', 'planned', '["profiles"]', NULL, 0, '2026-12-22T12:16:00.000Z', '2026-12-22T12:16:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE lower(title) = lower('Your room, back again'));
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'planned', NULL, '2026-12-22T12:16:00.000Z' FROM board_posts
+  WHERE title = 'Your room, back again' AND created_at = '2026-12-22T12:16:00.000Z' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id);

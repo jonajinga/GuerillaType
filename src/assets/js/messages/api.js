@@ -100,8 +100,18 @@ export const privateLink = (m) => `${location.origin}/you/messages/#m=${encodeUR
 
 /* ---- the sender ---- */
 
-export const send = (topic, fields, challenge, hp) =>
-  call("POST", "/messages", { topic, fields, browser: browserNumber(), challenge: challenge || "", ...(hp ? { hp } : {}) });
+/* The release of the page the person has loaded, which may be older than
+   the newest (release 617; lib/release.js): the form's data-release. A
+   page without one sends the message without it. */
+function pageRelease() {
+  const el = document.querySelector("[data-release]");
+  const v = el ? String(el.getAttribute("data-release")) : "";
+  return /^[1-9]\d{0,4}$/.test(v) ? Number(v) : null;
+}
+export const send = (topic, fields, challenge, hp) => {
+  const release = pageRelease();
+  return call("POST", "/messages", { topic, fields, browser: browserNumber(), challenge: challenge || "", ...(release ? { release } : {}), ...(hp ? { hp } : {}) });
+};
 export const mine = () => call("GET", "/messages");
 export const readKept = (items) => call("POST", "/messages/read", { items });
 export const openThread = (id, key) => call("POST", `/messages/${encodeURIComponent(id)}/open`, key ? { key } : {});

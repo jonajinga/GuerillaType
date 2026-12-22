@@ -600,8 +600,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         kept) and keyboard layouts, so a best can be
         named in words (pages/stats-boot.js). -#}
     {#- Each word list's language, for By kind of typing (stats/reports-paint.js). -#}
-    <script type="application/json" id="list-langs">{ {%- for w in wordlists.concat(wordlistsHidden) %}{% if w.lang %}{{ w.id | dump | safe }}:{{ w.lang | dump | safe }},{% endif %}{% endfor -%} "":""}</script>
-    <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
+    <script type="application/json" id="list-langs">{ {%- for w in wordlistsPlain.concat(wordlistsHidden) %}{% if w.lang %}{{ w.id | dump | safe }}:{{ w.lang | dump | safe }},{% endif %}{% endfor -%} "":""}</script>
+    <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlistsPlain.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
   </section>
 
 

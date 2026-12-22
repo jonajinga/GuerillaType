@@ -6,7 +6,7 @@ You sign in with Google, GitHub, a passkey, or a link sent to your email. There 
 
 1. Press your picture at the top right of any page. While you are signed out, the menu that opens shows **Sign in** where your name would be. The Compete menu also has **Sign in to get ranked**, and the You page has a **Sign in** row. All three lead to the same page.
 2. On the sign-in page, answer **Yes, I am 13 or older** once on this browser.
-3. Press **Continue with Google** or **Continue with GitHub**, or press **Sign in with a passkey** if you added one. Or type your email under **Or get a sign-in link** and press **Email me a link**.
+3. Press **Continue with Google** or **Continue with GitHub**, or press **Sign in with a passkey** if you added one. Or type your email under **Or get a sign-in link** and press **Email me a link**. A quick check makes sure a person is asking; most people never see it, and if it shows, answer it and press the button again.
 4. Open the link in the email within 15 minutes, and you are signed in.
 
 Signing in brings you back to the page you were on.

@@ -20,6 +20,7 @@
    keep an account and a page view from ever being joined up is for the
    account code to emit no events at all. */
 
+import { personCheck } from "../util/person-check.js";
 import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSync, loadPublisher } from "../account.js";
 import { getProfiles, getActiveId, getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
@@ -1206,6 +1207,10 @@ mounted.add(card);
   const form = $("#signin-email-form");
   const input = $("#signin-email");
   const send = $("#signin-email-send");
+  /* The check that a person is asking (util/person-check.js), loaded once
+     the field is opened, so nobody who signs in another way loads it. */
+  const check = personCheck($("#signin-check"), (form && form.dataset.turnstile) || "");
+  listen(input, "focus", () => { check.load(); });
   listen(form, "submit", async (ev) => {
     ev.preventDefault();
     const email = input.value.trim();
@@ -1215,16 +1220,32 @@ mounted.add(card);
       return;
     }
     send.disabled = true;
+    const waiting = check.on ? setTimeout(() => showStatus("Checking that you are a person. This takes a few seconds."), 800) : 0;
     try {
-      const reply = await requestEmailLink(email, returnPath() || "/you/account/");
+      const token = await check.token();
+      clearTimeout(waiting);
+      /* Asked, and not yet answered. With no check at all (blocked, or
+         none in this build) the service decides, and says what to do. */
+      if (!token && check.asking) {
+        showError("Answer the check under your email address, then press Email me a link again.");
+        return;
+      }
+      const reply = await requestEmailLink(email, returnPath() || "/you/account/", token);
       // Said the same way whether or not the address has an account:
-      // the API does not tell us, and neither should this.
-      showStatus(`If ${email} can receive mail, a sign-in link is on its way. It works once and expires in 15 minutes.`);
+      // the API does not tell us, and neither should this. When little of
+      // the day's mail is left it goes only to accounts, and everyone is
+      // told so alike.
+      showStatus(reply && reply.limited
+        ? `New accounts cannot be made by email for the rest of today. If ${email} already has an account, a sign-in link is on its way. If not, sign in with Google or GitHub, or try again tomorrow.`
+        : `If ${email} can receive mail, a sign-in link is on its way. It works once and expires in 15 minutes.`);
+      check.reset();
       showDevLink(reply && reply.devLink);
       input.value = "";
     } catch (e) {
+      check.reset();
       showError(explain(e, "The sign-in link could not be sent. Please try again."));
     } finally {
+      clearTimeout(waiting);
       send.disabled = false;
     }
   });
