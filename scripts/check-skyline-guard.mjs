@@ -115,7 +115,7 @@ async function game(mode = "classic", { view = { width: 1440, height: 900 }, mob
   await freshProfile(p, extra);
   const resp = await p.goto(B + URL_ + (mode === "classic" ? "" : "?mode=" + mode), { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
-  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); new MutationObserver(() => { if (l.textContent) window.__gtLive.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
+  await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); /* Line by line: two lines said together (a hit, then the next word) are written one after the other. */ new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
   if (start) {
     await p.evaluate((r) => { window.__ttGameRate = r; }, rate);
     if (mobile) await p.tap("#game-start"); else await p.click("#game-start");
@@ -254,6 +254,9 @@ console.log("\n## 4b. Waves, and a bonus city");
     if (t) await p.keyboard.type(t, { delay: 4 }); else await p.waitForTimeout(40);
   }
   await p.waitForTimeout(120);
+  /* A line waits a moment behind the one before it, so the last one is
+     waited for, a second at most; the check below asks for it whole. */
+  await p.waitForFunction(() => window.__gtLive.some((t) => /Wave 4\.$/.test(t)), null, { timeout: 1000 }).catch(() => {});
   const said = await p.evaluate(() => window.__gtLive.slice());
   chk(saw.waves.join() === "1,2,3" && said.some((t) => /Wave 2\.$/.test(t)) && said.some((t) => /Wave 3\.$/.test(t)), "the words come in waves, each one said", JSON.stringify(saw.waves));
   chk(saw.rebuilt === 1 && said.some((t) => /^A bonus city is rebuilt\. \d cities standing\. Wave 4\.$/.test(t)), "the third wave cleared brings back a city that fell", JSON.stringify(saw));
