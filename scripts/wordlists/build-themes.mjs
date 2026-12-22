@@ -99,7 +99,7 @@ export function clean(label, lang, item, theme) {
   /* Arabic script: no vowel marks (harakat, the dagger alef) and no
      tatweel, the stretching stroke; the forms of alef and hamza are
      spelling and stay (plans/word-lists.md, section 5.6). */
-  if (SCRIPT_OF[lang] === "Arab") s = s.replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
+  if (SCRIPT_OF[lang] === "Arab") s = s.replace(/ ?- ?/g, "-").replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
   if (theme.strip && theme.strip[lang]) s = s.replace(new RegExp(theme.strip[lang], "iu"), "");
   /* The theme's own rule for what belongs in it, by the English name. */
   const inEnglish = item.labels.en || item.labels.mul || "";
@@ -120,6 +120,13 @@ export function clean(label, lang, item, theme) {
     const low = s.toLowerCase(), latin = item.taxon.toLowerCase().split(" ");
     const shaped = /^\p{Lu}\p{Ll}+ \p{Ll}+$/u.test(s), two = low.split(" ");
     if (low === item.taxon.toLowerCase() || (latin.length > 1 && shaped && (two[0] === latin[0] || two[1] === latin[1]))) return { why: "the Latin name" };
+  }
+  /* An English label left in a language that spells the term its own way:
+     Indonesian and Turkish write "f", "t" and "k" for "ph", "th" and a hard
+     "c", and Dutch ends a medicine in "-ine" or "-aat". */
+  if (theme.terms && lang !== "en" && s.toLowerCase() === (item.labels.en || "").toLowerCase()) {
+    const foreign = { id: /ph|th|x|q|y[lnr]|c(?=[aouklrt]|$)|amide$|ine$|ide$|ate$/i, tr: /ph|th|x|q|w|[aeiou]c[aou]|c[lrkt]|y[st]|ous$|ate$|ide$/i, nl: theme.slug === "medicines" ? /(?:in|ate)$/i : /(?:ary|ies|ous|ic) |drome$/i }[lang];
+    if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
@@ -239,6 +246,21 @@ function namesInTerms() {
   for (const w of "anemia edema test sulcus nevo doença syndrome post pre corpo costa disease arhinia celosomia blok kapur tissue la human hantavirus couvade resistência mesocardia camera pompe malate fruttosio ferro glucosio".split(" ")) termNames.delete(w);
   return termNames;
 }
+/* Inside a term, a word this language writes small in two other terms or
+   more is small here too: "efor testi", "hernia inguinalis". */
+const termWords = new Map();
+function smallInTerms(lang) {
+  if (termWords.has(lang)) return termWords.get(lang);
+  const n = new Map();
+  for (const t of THEMES.filter((x) => x.terms)) for (const i of loadSnapshot(t.slug).items) for (const w of new Set((i.labels[lang] || "").split(" ").slice(1))) if (/^\p{Ll}{3,}$/u.test(w)) n.set(w, (n.get(w) || 0) + 1);
+  const out = new Set([...n].filter(([, k]) => k >= 2).map(([w]) => w));
+  termWords.set(lang, out);
+  return out;
+}
+const insideSmall = (word, lang) => word.split(" ").map((w, i, all) => {
+  const low = w.toLocaleLowerCase(lang);
+  return i && /^\p{Lu}\p{Ll}{2,}$/u.test(w) && smallInTerms(lang).has(low) && !namesInTerms().has(low) && !/^(?:de|del|des|di|du|da|do|von|van)$/.test(all[i - 1]) ? low : w;
+}).join(" ");
 /* German writes its nouns large and an adjective small, unless it is made
    from a person's or a place's name ("Henlesche Schleife"). A first word
    with an adjective's ending before a noun is one; these are not. */
@@ -280,7 +302,12 @@ export function evenCase(out, theme, lang) {
       return { ...e, word: settled(parts.join("")) };
     });
   }
-  if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang) }));
+  if (theme.terms && lang !== "en") {
+    const even = out.map((e) => ({ ...e, word: insideSmall(beginsSmall(e.word, lang), lang) }));
+    /* Indonesian and Turkish labels are often in title case. One that still
+       has a capital inside, on no name we know, is left out. */
+    return lang === "id" || lang === "tr" ? even.filter((e) => !e.word.split(" ").slice(1).some((w) => /^\p{Lu}\p{Ll}+$/u.test(w) && !namesInTerms().has(w.toLowerCase()))) : even;
+  }
   if (lang === "en" && theme.common) {
     const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || ALSO_SMALL.has(low) || small.has(low)) ? low : w; };
     return out.map((e) => {
