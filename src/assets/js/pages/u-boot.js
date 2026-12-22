@@ -853,9 +853,13 @@ async function openReplay(proof, handle) {
   /* The run's page says whose it is, so it can offer Follow: the
      handle rides in the link (pages/share-boot.js reads `by`). */
   const url = await watchUrl(data, location.origin);
+  /* And where the account service keeps it, after the "#", so the page
+     can ask whether this is that run before it says so (release 612c;
+     share/run-facts.js). */
   const at = url.indexOf("#");
   const by = "&by=" + encodeURIComponent(handle);
-  location.assign(at < 0 ? url + by : url.slice(0, at) + by + url.slice(at));
+  const kept = `b=${encodeURIComponent(proof.board)}&bp=${encodeURIComponent(proof.period)}`;
+  location.assign(at < 0 ? `${url}${by}#${kept}` : `${url.slice(0, at)}${by}${url.slice(at)}&${kept}`);
 }
 function watchButton(proof, handle) {
   const b = document.createElement("button");
