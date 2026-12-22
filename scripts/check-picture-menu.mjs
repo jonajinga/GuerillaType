@@ -208,7 +208,7 @@ console.log("\n## B. Opening");
     const count = row.querySelector("[data-notice-count]");
     out.href = row.getAttribute("href");
     out.label = row.querySelector(".pm-row__label").textContent.trim();
-    out.icon = row.querySelectorAll("svg").length === 1 && /lucide-inbox|inbox/.test(row.querySelector("svg").getAttribute("class") || row.querySelector("svg").outerHTML);
+    out.icon = row.querySelectorAll("svg").length === 1 && /inbox/.test(row.querySelector("svg").getAttribute("class") || row.querySelector("svg").outerHTML);
     out.shownOut = row.getClientRects().length > 0;
     return out;
   });

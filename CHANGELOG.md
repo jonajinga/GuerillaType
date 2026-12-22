@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 711: icons of our own (2026-12-23)
+
+- The owner approved the keycap style, the twelve masters and then the whole family (plans/icons.md). 247 icons, 165 for places and 82 signs, replace every icon the site had. They are drawn by art/icons/ and carried by art/icons/site.json; art/icons/STANDARD.md is how one is drawn. The rule in CLAUDE.md, docs/rules.md and CONTRIBUTING.md changes with them.
+- A link asks for its icon by its address (lib/icon-family.js, placeIcon and withPlaceIcons), so no menu can show a wrong one and no two pages share one. An old name keeps an alias there, and so nothing that asked for one broke.
+- scripts/gen-icons.mjs writes the files the stylesheets mask with and the paths four scripts draw with. No script holds a pasted drawing now. The two forms of an icon, at rest and filled, are both to hand in the bar and the menu's sections, because nav.js moves aria-current there; elsewhere the page is built with the right one.
+- The drawings are filled shapes, not lines. A pressed heart, star or pin is made solid by the other fill rule. Sizes are in rem. With more contrast asked for, a thin line thickens every drawing; the plan had the filled form there, which would have put a second drawing beside every icon on every page.
+- The menus' icons are one file, src/assets/img/menu-icons.svg (18 KB, compressed), which a browser keeps. Drawn in every row, they put 14 KB into every page. The bar on a phone, on the screen from the first paint, draws in the page only the form each tab shows first. A stylesheet's mask and the menus' file carry a mark of their drawing in the address, since pictures are kept for a year.
+- npm run icons, new, holds the table of meanings, a link to its own icon, every name asked for, and that nothing pasted comes back. The gates that pinned an old drawing read the family instead.
+- The old set's notice and license file go, since none of its drawings are left.
+
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.

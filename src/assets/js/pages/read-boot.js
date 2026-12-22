@@ -629,7 +629,7 @@ async function openEb(id) {
   sheet.setAttribute("aria-labelledby", `${sheetId}-title`);
   sheet.innerHTML = `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>`
     + `<div class="dialog__head info-sheet__head"><h2 class="dialog__title info-sheet__title" id="${sheetId}-title">About this article</h2>`
-    + `<button type="button" class="dialog__close info-sheet__close" data-closes><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="visually-hidden">Close</span></button></div>`
+    + `<button type="button" class="dialog__close info-sheet__close" data-closes>${icon("x")}<span class="visually-hidden">Close</span></button></div>`
     + `<div class="dialog__body info-sheet__body"><div class="info-sheet__text">`
     + `<p>From the <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${where ? `, ${where}` : ""}${a.by ? `, by ${esc(a.by)}` : ""}, as printed.</p>`
     + `<p>A reference work of 1911: later knowledge has overtaken it in places.</p>`
@@ -674,7 +674,7 @@ async function openEb(id) {
     row.className = "reader__titlerow";
     ebTitle.replaceWith(row);
     row.appendChild(ebTitle);
-    row.insertAdjacentHTML("beforeend", `<a class="info-btn" href="/guide/1911-encyclopedia/" aria-label="About this article" aria-haspopup="dialog" data-opens="${sheetId}" data-tip="About this article"><svg class="icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></a>`);
+    row.insertAdjacentHTML("beforeend", `<a class="info-btn" href="/guide/1911-encyclopedia/" aria-label="About this article" aria-haspopup="dialog" data-opens="${sheetId}" data-tip="About this article">${icon("info")}</a>`);
   }
   soundButton();
 }

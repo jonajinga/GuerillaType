@@ -17,7 +17,7 @@
   border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;text-decoration:none;white-space:nowrap;
 }
-.pin-chip .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.pin-chip .icon{flex:none;width:1rem;height:1rem;color:var(--fg-2)}
 .pin-chip__label{min-width:0;overflow-wrap:anywhere}
 .pin-chip--recent{border-style:dashed;color:var(--fg-1)}
 .pin-chip:hover,.pin-chip:focus-visible{background:var(--bg-2)}

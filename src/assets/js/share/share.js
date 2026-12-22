@@ -82,25 +82,23 @@ export function resultImagePath(mode) {
 }
 
 /* ── icons ─────────────────────────────────────────────────────────
-   Lucide only (CLAUDE.md), drawn inline at 20px in currentColor:
-   share, link, download, chevron-down, image, video and trash-2. The
-   destinations (X, Facebook, Email and the rest) are named, not drawn: Lucide
-   has no marks for most of them, and hand-drawn copies of other
-   companies' logos were neither Lucide nor theirs (1 November 2026). */
-const S = (inner) =>
-  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
-
-const ICONS = {
-  native: S(`<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>`),
-  /* Copy the image: copy. Copy link keeps the link. */
-  copyImage: S(`<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>`),
-  copy: S(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
-  download: S(`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>`),
-  more: S(`<path d="m6 9 6 6 6-6"/>`),
-  image: S(`<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`),
-  video: S(`<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>`),
-  trash: S(`<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>`),
+   Our own, written here by scripts/gen-icons.mjs. The destinations (X,
+   Facebook, Email and the rest) are named, not drawn: we do not copy
+   other companies' logos. */
+const PATHS = {
+  /* icons:start native=share copyImage=copy copy=link download more=chevron-down image video trash close */
+  "native": "M10 .7 4.8 6.2h4.3v6.3H11V6.2h4.2zM4 9.6h1.8q.9 0 1-1-.1-.7-1-.8H4q-2.7 0-2.7 2.7v5.7q0 2.7 2.7 2.7h12q2.7 0 2.7-2.7v-5.7q0-2.7-2.7-2.7h-1.8q-.9 0-1 .9.1.8 1 .9H16q1 0 1 .9v5.7q0 .9-1 .9H4q-1 0-1-1v-5.6q0-1 1-1",
+  "copyImage": "M4.5 14.4h-.8q-1.4 0-2.2-.8-.8-.7-.8-2.1V3.7q0-1.4.8-2.2.9-.8 2.2-.8h7.5q3 0 2.9 3v.5h-1.5v-.5q0-1.4-1.4-1.4H3.7q-.7 0-1 .3-.4.4-.4 1v7.9q0 .7.3 1 .4.4 1 .4h.9zM17 6H8.3q-.7 0-1.5.6-.6.7-.6 1.6v8.6A2 2 0 0 0 8.3 19H17a2 2 0 0 0 2.2-2.2V8.2Q19 6.2 17 6m0 10.5.7-.1V8.2q0-.7-.7-.7H8.3q-.3 0-.4.2-.2.2-.2.5v8.2l.6.1z",
+  "copy": "M10.11 9.02q-.45-.45-.88-.74-.03-1.09 1.06-2.18l3.06-3.06q2.12-2.11 4.24 0l.12.12q2.11 2.12 0 4.24l-3.06 3.06q-1.58 1.57-3.14.82a4.3 4.3 0 0 0-1.28-2.14zm1.58-1.52q-.72.72 0 1.44l.12.12q.72.72 1.44 0L16.31 6q.72-.72 0-1.44l-.12-.12q-.72-.72-1.44 0zm-9.4 9.34q-2.11-2.12 0-4.24l3.06-3.06q2.12-2.12 4.24 0l.12.12q2.11 2.12 0 4.24l-3.06 3.06q-2.12 2.11-4.24 0zM3.69 14q-.72.72 0 1.44l.12.12q.72.72 1.44 0l3.06-3.06q.72-.72 0-1.44l-.12-.12q-.72-.72-1.44 0z",
+  "download": "M11 1.2H9v6H4.7L10 13l5.3-5.8h-4.2zM3 16v-3.2a1 1 0 0 0-2.1 0V16q0 3 2.9 2.9h12.6q3 0 2.9-2.9v-3.2q-.1-.9-1-1a1 1 0 0 0-1 1V16q0 .8-.9.8H3.7q-.9 0-.8-.8",
+  "more": "m10.7 14 6.7-6.6q.3-.3.3-.7l-.3-.8a1 1 0 0 0-1.5 0L10 12 4 6l-.7-.3-.7.3a1 1 0 0 0 0 1.5l6.7 6.7q.7.6 1.4 0",
+  "image": "M16.67 1.17H3.33a2 2 0 0 0-2 2v13.66a2 2 0 0 0 2 2h13.34a2 2 0 0 0 2-2V3.17a2 2 0 0 0-2-2m0 15.16q.25 0 .5-.06V3.17q0-.5-.5-.5H3.33q-.5 0-.5.5v13.1q.25.06.5.06zM7.08 7.17a2.92 2.92 0 0 1 5.84 0 2.92 2.92 0 0 1-5.84 0m-2.41 8.16c0-3.16 2-4.16 5.33-4.16 3.33 0 5.33 1 5.33 4.16z",
+  "video": "M3 3.7h8.2c1.2 0 2.1 1 2.1 2.1v8.4c0 1.2-1 2.1-2.1 2.1H3q-.9 0-1.5-.6-.7-.7-.7-1.5V5.8A2 2 0 0 1 3 3.7m8.8 10-.6.1H2.3v-8l.2-.4.5-.2h8.2q.6 0 .6.6zM15 8q-.5.4-.5 1v2q0 .7.5 1l3.6 2.6q.3.2.4.1.2 0 .2-.4V5.7q0-.4-.2-.4h-.4z",
+  "trash": "M12.33.83H7.67a1 1 0 0 0-1 1v1q0 .23.09.43H2.33c-.36 0-.66.3-.66.67v.64c0 .37.3.67.66.67h15.34c.36 0 .66-.3.66-.67v-.64c0-.37-.3-.67-.66-.67h-4.43q.09-.2.09-.43v-1a1 1 0 0 0-1-1m-8.8 5.92q0-.2.08-.31.1-.1.31-.11h12.16q.2 0 .31.11.1.1.08.31l-.84 10.76q-.13 1.66-1.8 1.66H6.17q-1.67 0-1.8-1.66zm2.34 10.64-.75-9.56h9.76l-.75 9.56q-.02.28-.3.28H6.17q-.29 0-.3-.28m2.24-8.22h.2c.36 0 .66.3.66.66v5.34c0 .36-.3.66-.66.66h-.2a.67.67 0 0 1-.67-.66V9.83c0-.36.3-.66.67-.66m3.86 0h-.19c-.37 0-.67.3-.67.66v5.34c0 .36.3.66.67.66h.19c.37 0 .67-.3.67-.66V9.83c0-.36-.3-.66-.67-.66",
+  "close": "M10 8.5 4.6 3a1 1 0 0 0-1.5 0 1 1 0 0 0 0 1.5L8.5 10 3 15.4a1 1 0 0 0 0 1.5 1 1 0 0 0 1.5 0l5.4-5.4 5.4 5.4a1 1 0 0 0 1.5 0 1 1 0 0 0 0-1.5L11.5 10 17 4.6a1 1 0 0 0 0-1.5 1 1 0 0 0-1.5 0z",
+  /* icons:end */
 };
+const ICONS = Object.fromEntries(Object.entries(PATHS).map(([k, d]) => [k, `<svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`]));
 
 /* ── intents ───────────────────────────────────────────────────────
    `variant` records which URL the destination receives, and it is the
@@ -545,7 +543,7 @@ function ensureSheet() {
   el.innerHTML = `
     <div class="share-sheet__head">
       <h2 class="share-sheet__title" data-share-heading>Share</h2>
-      <button type="button" class="share-sheet__close" aria-label="Close" data-share-close><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" class="share-sheet__close" aria-label="Close" data-share-close>${ICONS.close}</button>
     </div>
     <div class="share-sheet__body">
       <p class="share-sheet__status" data-share-status role="status" aria-live="polite"></p>

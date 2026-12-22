@@ -29,21 +29,21 @@
 .run-tags__note:empty,.quote-marks__note:empty{display:none}
 
 /* ---- favorite and rating ----
-   Lucide's heart and star (util/icons.js, and the quote page's own
+   The heart and star (util/icons.js, and the quote page's own
    markup): an outline at rest, filled when on. */
 .quote-marks{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:var(--space-3) 0 0}
-.quote-marks__fav .icon{width:18px;height:18px}
+.quote-marks__fav .icon{width:1.25rem;height:1.25rem}
 .quote-marks__fav[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
-.quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
+.quote-marks__fav[aria-pressed="true"] .icon{fill-rule:nonzero}
 .quote-marks__stars{display:inline-flex;gap:.1rem}
 .quote-marks__star{
   display:inline-flex;align-items:center;justify-content:center;
   width:44px;height:44px;padding:0;border-radius:var(--radius-sm);
   color:var(--fg-3);background:transparent;border:0;cursor:pointer;
 }
-.quote-marks__star .icon{width:20px;height:20px}
+.quote-marks__star .icon{width:1.25rem;height:1.25rem}
 .quote-marks__star.is-lit{color:var(--accent)}
-.quote-marks__star.is-lit .icon{fill:currentColor}
+.quote-marks__star.is-lit .icon{fill-rule:nonzero}
 .quote-marks__star:hover{color:var(--fg-0)}
 .quote-marks__star:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .quote-marks .quote-marks__note{flex-basis:100%}
@@ -56,7 +56,7 @@ html[data-touch="true"] .quote-marks__fav{min-height:44px}
    sheet is the site's dialog (components/dialog.css) with grouped rows:
    each collection a row whose check says the text is in it, then New
    collection, a name and Make, in the same sheet. */
-.quote-marks__collect .icon{width:18px;height:18px}
+.quote-marks__collect .icon{width:1.25rem;height:1.25rem}
 html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .collect-sheet__row[aria-pressed="false"] .collect-sheet__check{visibility:hidden}
 .collect-sheet__check{color:var(--accent)}
@@ -236,6 +236,6 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
    award drawing, then the title, which wraps rather than being cut. */
 .u-honor{gap:var(--space-3)}
 .u-honor__mark{display:grid;place-items:center;flex:none;color:var(--fg-0)}
-.u-honor__mark .icon{width:20px;height:20px}
+.u-honor__mark .icon{width:1.25rem;height:1.25rem}
 .you-honors{margin:0 0 var(--space-5)}
 .you-honors[hidden]{display:none}

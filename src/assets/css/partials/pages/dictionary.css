@@ -50,9 +50,9 @@
 .dict-row > .lib-item__marks{min-width:16px;align-self:center}
 .dict-row > .lib-item__type,.dict-row > .dict-row__fav{align-self:center}
 .dict-row__fav{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-5px -6px;padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-2);cursor:pointer}
-.dict-row__fav .icon{width:18px;height:18px}
+.dict-row__fav .icon{width:1.25rem;height:1.25rem}
 .dict-row__fav[aria-pressed="true"]{color:var(--accent, var(--fg-0))}
-.dict-row__fav[aria-pressed="true"] .icon{fill:currentColor}
+.dict-row__fav[aria-pressed="true"] .icon{fill-rule:nonzero}
 @media (hover:hover){.dict-row__fav:hover{background:var(--bg-2);color:var(--fg-0)}}
 .dict-row__fav:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 

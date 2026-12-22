@@ -115,7 +115,7 @@
 /* A pair may wrap to two lines, so a long label such as "Place in your quarters" is never cut off (WQ4, D25 point 5). The button grows to hold it. */
 .ap-pair--wrap,.item-sheet__pair{white-space:normal}
 .ap-pair--wrap .btn,.item-sheet__pair .btn{white-space:normal;height:auto;padding-block:var(--space-2);text-align:center;line-height:1.25;overflow-wrap:anywhere}
-.ap-pair .btn .icon{width:18px;height:18px}
+.ap-pair .btn .icon{width:1.25rem;height:1.25rem}
 /* ---- A confirmation (apple.confirm; the board's B2): in the middle at
    every width, a phone included, centered words, Cancel first, the
    action dark. The same look as util/modal.js's (info-modal.css). ---- */
@@ -184,8 +184,8 @@
 }
 
 /* A link that leaves the site wears a small external-link icon after its
-   words (release 204, the owner, November 28, 2026). Lucide's
-   external-link, drawn as a mask in the link's own color at stroke 1.75.
+   words (release 204, the owner, November 28, 2026). Our own
+   drawing, as a mask in the link's own color.
    The alternative text after the slash is what a screen reader adds to
    the link's name. Not on a link that is a picture, an icon or a
    button, and not on paper (print.css writes the address there). */
@@ -194,8 +194,8 @@
     content:"" / " (opens another site)";
     display:inline-block;width:.8em;height:.8em;margin-left:.3em;vertical-align:-.05em;
     background:currentColor;
-    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
-            mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6'/><path d='M10 14 21 3'/><path d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/></svg>") no-repeat center / contain;
+    -webkit-mask:url(/assets/img/icons/outside.svg?v=63c9f88b) no-repeat center / contain;
+            mask:url(/assets/img/icons/outside.svg?v=63c9f88b) no-repeat center / contain;
   }
 }
 
@@ -254,7 +254,7 @@
 @media (hover:hover){.results__earned-link:not(:disabled):hover{background:var(--bg-3)}}
 .results__earned-word{color:var(--fg-1)}
 .results__earned-chevron{position:absolute;inset-block:0;inset-inline-end:.55rem;display:flex;align-items:center;line-height:0;color:var(--fg-2)}
-.results__earned-chevron svg{width:16px;height:16px}
+.results__earned-chevron svg{width:1rem;height:1rem}
 /* Its section hidden in Settings, it opens nothing and does not say it does. */
 .results__earned-link:disabled{padding-inline:.8rem;background:none}
 .results__earned-link:disabled .results__earned-chevron{display:none}

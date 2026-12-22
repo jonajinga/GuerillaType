@@ -391,7 +391,7 @@ for (const size of [
       /* The medal row (release 346): the count Stats shows, and the gain. */
       tally: row ? { fig: row.querySelector(".results__tally-fig").textContent.replace(/\s+/g, " ").trim(), gain: row.querySelector(".results__tally-gain").textContent.trim(), tip: row.querySelector(".results__tally-main").getAttribute("data-tip"), medal: !!row.querySelector(".results__tally-mark svg.honor"), glint: !!row.querySelector(".results__glint") } : null,
       stats: earnedCount(ACHIEVEMENTS, prof),
-      faceMedal: line ? !!line.querySelector(".results__fig svg.honor") && !line.querySelector(".results__fig svg.lucide, .results__medal") : false,
+      faceMedal: line ? !!line.querySelector(".results__fig svg.honor") && !line.querySelector(".results__fig svg.icon, .results__medal") : false,
       present: !!d,
       inSection: !!(d && d.closest('#tt-results-details .results__section[data-section="earned"]')),
       onFace: !!(d && d.closest(".results__head, .results__parts > :not(#tt-results-details)")),

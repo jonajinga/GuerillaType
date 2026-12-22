@@ -17,7 +17,7 @@
 .pop{position:relative;display:inline-flex;align-items:center;gap:4px;min-width:0;min-height:var(--tap-target);margin:0;padding:0 .75rem;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);line-height:1.1;white-space:nowrap;cursor:pointer}
 .pop[hidden]{display:none}
 .pop__text{min-width:0;overflow-wrap:anywhere}
-.pop > .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.pop > .icon{flex:none;width:1rem;height:1rem;color:var(--fg-2)}
 .pop > select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;appearance:none}
 @media (hover:hover){.pop:hover{background:var(--bg-3)}}
 .pop:has(> select:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:2px}

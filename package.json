@@ -366,6 +366,7 @@
     "public-clean": "node scripts/check-public-clean.mjs",
     "licenses": "node scripts/check-licenses.mjs",
     "lockfile": "node scripts/check-lockfile.mjs",
+    "icons": "node scripts/check-icons.mjs",
     "rules": "node scripts/check-rules.mjs",
     "identity": "node scripts/check-identity.mjs",
     "typed-text": "node scripts/check-typed-text.mjs",

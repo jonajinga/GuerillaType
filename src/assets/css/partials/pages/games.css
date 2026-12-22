@@ -3,7 +3,7 @@
    and your best. Two to a row on a phone, five on a computer; no game
    stands large (the owner, December 10, 2026). */
 .games-page__random{min-height:var(--tap-target)}
-.games-page__random .icon{width:18px;height:18px}
+.games-page__random .icon{width:1.25rem;height:1.25rem}
 /* On a phone the title has the row to itself and the information button:
    Play a random game takes the line under them. */
 @media (max-width:599.98px){

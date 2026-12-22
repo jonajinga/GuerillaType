@@ -71,9 +71,9 @@
    heading (auto-toc.js). */
 .article-toc__list a{min-height:var(--tap-target)}
 .article-toc__list a[hidden]{display:none}
-/* The guide's own search field: its Lucide icon. */
+/* The guide's own search field: its icon. */
 .guide-search__icon{display:inline-flex}
-.guide-search__icon .icon{width:18px;height:18px}
+.guide-search__icon .icon{width:1.25rem;height:1.25rem}
 
 .article-body{max-width:78ch}
 .article-body p,.article-body ul,.article-body ol{max-width:none}
@@ -153,7 +153,7 @@
   min-height:var(--tap-row);padding:0 var(--space-3) 0 var(--space-4);
 }
 .sitemap-section > summary::-webkit-details-marker{display:none}
-.sitemap-section > summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.sitemap-section > summary .icon{flex:none;width:1.25rem;height:1.25rem;color:var(--fg-2)}
 .sitemap-section[open] > summary .icon{transform:rotate(180deg)}
 .sitemap-section > summary:hover{background:var(--bg-2)}
 .sitemap-section > summary:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px;border-radius:var(--radius)}
