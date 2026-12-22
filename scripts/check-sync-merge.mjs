@@ -569,18 +569,20 @@ test("the old bests never come back: not from an old device's blob, nor from wha
   assert.ok(!("modeBests" in restored) && !("bestWpm" in restored.lifetime), "nor does a backup file that has them");
 });
 
-test("the highest pace won in a game is the higher of two devices', whichever is folded first", () => {
-  const won = (id, topPace) => { const d = device(id); d.p.gameStats.byMode = { "boss-normal": { highScore: topPace * 10, bestStreak: 1, rounds: 1, totalCaught: 5, wins: 1, topPace } }; return d; };
+test("the highest pace won in a game is the higher of two devices', and its hard wins with it, whichever is folded first", () => {
+  const won = (id, topPace) => { const d = device(id); d.p.gameStats.byMode = { "boss-normal": { highScore: topPace * 10, bestStreak: 1, rounds: 1, totalCaught: 5, wins: 1, topPace, hardWins: topPace / 5 } }; return d; };
   for (const [x, y] of [[50, 65], [65, 50]]) {
     const a = won("devA", x), b = won("devB", y);
     catchUp(a, [upload(b)]);
     assert.equal(a.p.gameStats.byMode["boss-normal"].topPace, 65);
+    assert.equal(a.p.gameStats.byMode["boss-normal"].hardWins, 13, "and so are the wins at a hard pace");
   }
   const none = device("devA");
   none.p.gameStats.byMode = { "catch-classic": { highScore: 10, bestStreak: 1, rounds: 1, totalCaught: 5 } };
   catchUp(none, [upload(won("devB", 50))]);
   assert.equal(none.p.gameStats.byMode["boss-normal"].topPace, 50, "and one device's alone is kept");
   assert.ok(!("topPace" in none.p.gameStats.byMode["catch-classic"]), "a mode with no pace gains none");
+  assert.ok(!("hardWins" in none.p.gameStats.byMode["catch-classic"]), "nor a count of hard wins");
 });
 
 test("a personal best is one whole run, never the best wpm glued to the best accuracy", () => {

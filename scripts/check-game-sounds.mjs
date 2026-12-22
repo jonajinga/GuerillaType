@@ -13,7 +13,12 @@
         or more, and is the Settings switch. Off, at a volume of 0, or
         with Mute all sounds on, nothing plays and no context is made.
 
+     E. Held back (GAME_SOUNDS false, games/sounds-on.js), C and D wait and
+        this holds instead: nothing plays, whatever the profile holds; no
+        switch in the games or Settings; not a word in the guide.
+
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-game-sounds.mjs */
+import { GAME_SOUNDS } from "../src/assets/js/games/sounds-on.js";
 import { chromium } from "./lib/gate-browser.mjs";
 import GAMES from "../src/_data/games.js";
 
@@ -84,6 +89,7 @@ console.log("\nA. every sound");
   await ctx.close();
 }
 
+if (GAME_SOUNDS) {
 console.log("\nC. in a round");
 {
   const { ctx, p, errors } = await open("/practice/boss/");
@@ -161,6 +167,28 @@ for (const [name, prefs] of [["Game sounds off", { gameSounds: false }], ["Game 
   await p.waitForFunction(() => document.getElementById("pref-gameSoundVolume").value === "30");
   const set = await p.evaluate(() => ({ on: document.getElementById("pref-gameSounds").checked, vol: document.getElementById("pref-gameSoundVolume").value }));
   chk(set.on && set.vol === "30", "Settings, Sound shows the same switch, and a volume that starts at 30%", JSON.stringify(set));
+  await ctx.close();
+}
+} else {
+  console.log("\nE. held back");
+  for (const g of GAMES) {
+    const { ctx, p, errors } = await open(g.url, { gameSounds: true, gameSoundVolume: 1 });
+    await p.click("#game-start");
+    await stateIs(p, "play");
+    await p.keyboard.type("a#e#");
+    await p.keyboard.press("Escape");
+    await stateIs(p, "pause");
+    const h = await heard(p);
+    const seen = await p.evaluate(() => document.querySelectorAll("[data-gx-sound]").length);
+    chk(!h.on && h.played === 0 && h.contexts === 0 && seen === 0 && !errors.length, `${g.title}: silent, with no switch`, JSON.stringify({ ...h, seen, errors }));
+    await ctx.close();
+  }
+  for (const url of ["/settings/sound/", "/guide/sound-settings/", "/guide/key-sounds/", "/guide/games/"]) {
+    const t = await (await fetch(B + url)).text();
+    chk(t.length > 2000 && !/game sounds|game volume|gameSound/i.test(t.replace(/<script[\s\S]*?<\/script>/g, "")), `${url} does not name them`);
+  }
+  const { ctx, p } = await open("/practice/boss/");
+  chk(await p.evaluate(async () => { const m = await import("/assets/js/util/sound-switch.js"); return m.soundIsOn({}) === false && m.soundIsOn({ gameSounds: true }) === false && m.soundIsOn({ soundTheme: "click" }) === true; }), "the menu's Sound switch does not count them");
   await ctx.close();
 }
 

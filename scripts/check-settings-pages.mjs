@@ -48,6 +48,7 @@
 
    Usage: node scripts/check-settings-pages.mjs                 (node half)
           BASE_URL=http://127.0.0.1:8765 npm run settings-pages  (both) */
+import { GAME_SOUNDS } from "../src/assets/js/games/sounds-on.js";
 import { helpInBuilt, coachAskInBuilt } from "./lib/help-switch.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -107,7 +108,7 @@ const later = {
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
   "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
-    "pref-gameSounds"],
+    ...(GAME_SOUNDS ? ["pref-gameSounds"] : [])],
 };
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {

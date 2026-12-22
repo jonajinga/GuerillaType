@@ -374,7 +374,7 @@ function doFn(i) {
   } else if (i === 6) {
     writePreference("soundMuted", true); syncSound(); say("Sound off.");
   } else {
-    setSoundOn(true).then(() => { syncSound(); say("Sound on."); });
+    setSoundOn(true, { typing: true }).then(() => { syncSound(); say("Sound on."); });
   }
 }
 function drawFn() {
