@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 637: a card before a new key (2026-12-22)
+
+- viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.
+- The on-screen keyboard shows in those same lessons with the hands, whatever its own setting says, and is drawn 600 px wide there on a computer, so the hands under it stay in view (lessonKeyboardWanted; the early script keeps its room from the first paint). It labels only the keys taught so far (tk in src/_data/lessons.js; setKeyboardTaught): the other caps are drawn and blank, and the bumps on F and J stay.
+- Gates: check-hand-guide holds the card at 390 and 1440 px in both themes. gate-browser.mjs presses Start for every gate that only means to type a lesson, unless it calls keyCardAsBuilt(). check-calm measures the card as a page of its own.
+
 ## Release 636: why each later book is free (2026-12-22)
 
 - 61 books of the library are dated after the cutoff year, and every document said that each text is free by its date. The owner's decision: keep every book, and record why each is free. Each now has a `basis` in src/data/library.json: its kind, why, the source read, and the day.
@@ -197,12 +203,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With accounts, /r/ says "Shared under the name X" and "This name has not been checked." It says X typed the run, with the rank the account service gives, only when the service keeps that run under that name. Watch on a public page names the board and period after the `#`, and the page compares the kept run's keys and text with the link's (GET /lb/:board/proof/:handle, as it was; no change to the Worker). The preview's title and description say shared under the name, not checked, and leave the rank out; the card drawn on demand says "shared as".
 - The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
 - check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
-
-## Release TBA: a card before a new key (2026-12-22)
-
-- viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.
-- The on-screen keyboard shows in those same lessons with the hands, whatever its own setting says, and is drawn 600 px wide there on a computer, so the hands under it stay in view (lessonKeyboardWanted; the early script keeps its room from the first paint). It labels only the keys taught so far (tk in src/_data/lessons.js; setKeyboardTaught): the other caps are drawn and blank, and the bumps on F and J stay.
-- Gates: check-hand-guide holds the card at 390 and 1440 px in both themes. gate-browser.mjs presses Start for every gate that only means to type a lesson, unless it calls keyCardAsBuilt(). check-calm measures the card as a page of its own.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 
