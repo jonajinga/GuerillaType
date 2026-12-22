@@ -69,7 +69,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-games.mjs
           (GAMES=catch,race to run some games only) */
-import { chromium } from "./lib/gate-browser.mjs";
+import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
@@ -106,6 +106,22 @@ const VIEWS = [
 ];
 
 const browser = await chromium.launch();
+/* A stand-in for the account service's /totals/run, as in check-skyline-
+   guard. With accounts, a finished round posts its anonymous totals there
+   (engine/site-totals.js); this gate starts no service, and Chromium
+   reports a refused connection in the console. The one address is answered
+   and no other, so the console check stays whole. A route turns off the
+   gate browser's quiet replies, so this one gives them too. */
+const OPEN = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
+async function newContext(opts) {
+  const ctx = await browser.newContext(opts);
+  await ctx.route((u) => u.pathname === "/totals/run" || THIRD_PARTY_HOSTS.has(u.hostname), (r) => {
+    const type = r.request().resourceType();
+    const body = type === "script" ? { status: 200, contentType: "text/javascript" } : type === "stylesheet" ? { status: 200, contentType: "text/css" } : { status: 204 };
+    return r.fulfill({ ...body, headers: OPEN, body: "" });
+  });
+  return ctx;
+}
 const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
 const stateOf = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.state : null));
 async function waitState(p, want, ms = 8000) {
@@ -195,7 +211,7 @@ const freshProfile = async (p, extra = {}) => {
 const profile = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {});
 
 async function newPage(view, opts = {}) {
-  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: opts.reduced ? "reduce" : "no-preference" });
+  const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: opts.reduced ? "reduce" : "no-preference" });
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 400)));
@@ -540,7 +556,21 @@ if (gameOf("boss")) {
     await p.waitForTimeout(700);
     await press(p, "#gx-next", view.hasTouch);
     await waitState(p, "play");
+    /* Won at 50, so no hard win; a win at 70 or more is one. */
+    chk(!("hardWins" in m), `P. ${view.name}: a win at 50 is not counted as a hard one`, JSON.stringify(m));
     chk((await snap(p)).pace === 55 && (await at()).kept["boss-battle"] === 55, `P. ${view.name}: the offer starts a round at the next pace`);
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await newPage(VIEWS[1]);
+    await openGame(p, gameOf("boss"), "battle", { preferences: { gamePace: { "boss-battle": 70 } }, gameStats: { rounds: 1, byMode: { "boss-battle": { highScore: 1, rounds: 1, wins: 1, topPace: 90, hardWins: 4 } } } });
+    await p.evaluate(() => { window.__ttGameRate = 2; });
+    await p.click("#game-start");
+    await waitState(p, "play");
+    await typeFor(p, 25000);
+    await waitState(p, "end", 20000);
+    const m = (await profile(p)).gameStats.byMode["boss-battle"];
+    chk(m.wins === 2 && m.hardWins === 5 && m.topPace === 90, "P. a win at pace 70 is counted as a hard one, and a lower pace never lowers the highest", JSON.stringify(m));
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[0]);
@@ -744,7 +774,7 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g o
      pixels. */
   if (!TARGETS[g.id]) continue;
   const [sel, need] = TARGETS[g.id];
-  const ctx = await browser.newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
+  const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
   const p = await ctx.newPage();
   await openGame(p, g, g.modes[0][0]);
   await p.evaluate(() => { window.__ttGameRate = 2; });

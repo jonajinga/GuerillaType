@@ -13,8 +13,9 @@
         pace), rounded once, so the HUD and the card agree and a harder
         pace pays.
      4. summary() returns won: true when the round was won. The shell then
-        keeps the highest pace won, gameStats.byMode[key].topPace, and the
-        end card offers the next pace.
+        keeps the highest pace won, gameStats.byMode[key].topPace, counts
+        a win at 70 or more in hardWins beside it, and the end card
+        offers the next pace.
      5. A board bounds a score by the keys typed: multiply that bound by
         paceWeight(PACE.max) in games/game-boards.js, or it refuses honest
         rounds.
@@ -28,6 +29,8 @@
    No imports that touch the page, so the gates read it in Node. */
 
 export const PACE = Object.freeze({ min: 15, max: 130, step: 5, start: 40 });
+/* A win at this pace or more counts as a hard one (hardWins). */
+export const HARD_PACE = 70;
 /* The runs a first pace is taken from: the last ten, and at least three. */
 const RUNS = 10, RUNS_LEAST = 3;
 
