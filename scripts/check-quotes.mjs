@@ -120,6 +120,21 @@ const DICTS = new Set(["bartlett", "wikiquote"]);
 const noSource = a.filter((q) => { const s = sources[q.id]; return !s || !FROM.has(s.from) || !String(s.pd || "").trim() || typeof s.y !== "number" || (s.from === "checked" && !String(s.where || "").trim()); });
 chk(noSource.length === 0, "every quote records where it is from, why it may be here and its year", noSource.slice(0, 3).map((q) => q.id).join(", "));
 chk(Object.keys(sources).every((id) => a.some((q) => q.id === id)), "the sources file names no quote that is not on the site");
+/* The record speaks against the credit: a saying the note calls someone
+   else's, or words the note says were changed. A quote shows as its
+   author's own words, so neither may stand (December 22, 2026: a saying
+   had been credited for weeks to a person its own note said never said
+   it). The note is put right with the quote, or the quote goes. */
+const lastName = (q) => String(q.author || "").replace(/\s*\(.*?\)/g, "").trim().split(/\s+/).pop();
+const against = (q, where) => {
+  const w = String(where || ""), last = lastName(q).replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+  return new RegExp(`\\bnot (?:by )?${last}\\b|\\bnot (?:his|hers|theirs)\\b|\\bnever (?:said|wrote)\\b|\\bmisattributed\\b`, "iu").test(w)
+    || /\b(reworded|condensed|misquoted|paraphrased?|abridged|adapted)\b/i.test(w);
+};
+const PROBE = { author: "Ada Example" };
+chk(["in print by 1895; not Example's", "a saying, not hers", "Works, 1900 (reworded)", "she never said it", "Works, 1900 (condensed)"].every((w) => against(PROBE, w)) && !against(PROBE, "Notebook, 1900, where she says it is not enough"), "the rule on source notes finds a note that denies its author, and leaves a plain one alone");
+const denied = a.filter((q) => against(q, (sources[q.id] || {}).where));
+chk(denied.length === 0, "no quote's own source note says the words are not its author's, or were reworded or condensed", denied.slice(0, 5).map((q) => q.id).join(", "));
 const gov = (s) => /United States government/.test(s.pd || "");
 const late = a.filter((q) => { const s = sources[q.id] || {}; return !(s.y <= PD_LAST_YEAR || gov(s)) || (typeof q.year === "number" && q.year > PD_LAST_YEAR && !gov(s)); });
 chk(late.length === 0, `every quote was published in ${PD_LAST_YEAR} or earlier, or is a work of the United States government`, late.slice(0, 3).map((q) => q.id).join(", "));
@@ -384,8 +399,10 @@ const redirects = readFileSync(resolve("src/_redirects"), "utf8");
 chk(pagesFile.ids.length === 199, "199 quotes had a page of their own", String(pagesFile.ids.length));
 const lost = pagesFile.ids.filter((id) => !a.some((q) => q.id === id) && !gone.has(id));
 chk(lost.length === 0, "every one is still on the site, by the same id", lost.slice(0, 3).join(", "));
-const unsent = pagesFile.ids.filter((id) => !redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`));
-chk(unsent.length === 0, "each old page, with and without its slash, is sent to the quote in the reader (301)", unsent.slice(0, 3).join(", "));
+/* One taken off the site since goes to the quotes list instead
+   (check-item-pages holds that). */
+const unsent = pagesFile.ids.filter((id) => !gone.has(id)).filter((id) => !redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`));
+chk(unsent.length === 0, "each old page of a quote still here, with and without its slash, is sent to the quote in the reader (301)", unsent.slice(0, 3).join(", "));
 const newSent = a.filter((q) => !older.has(q.id) && redirects.includes(`/quotes/${q.id}`));
 chk(newSent.length === 0, "no quote added since has a rule of its own: it never had a page", newSent.slice(0, 3).map((q) => q.id).join(", "));
 
@@ -408,7 +425,10 @@ chk(keptAfter.every((id) => a.some((q) => q.id === id)), "every quote kept after
 const back = a.filter((q) => gone.has(q.id));
 chk(back.length === 0, "no quote taken off the site is in the corpus", back.slice(0, 3).map((q) => q.id).join(", "));
 chk(new Set(removed.ids).size === removed.ids.length && removed.ids.every((id) => /^q-[a-z0-9-]+$/.test(id)), "the removed list names each quote once, by its id", `${removed.ids.length} ids`);
-chk(removed.ids.every((id) => toRemove.includes(id) || toCheck.includes(id)), "nothing is on the removed list that the audit did not judge");
+/* And those that went for their words, not their copyright. */
+const forWords = idsIn(section("Removed on December 22, 2026"));
+chk(forWords.length === 6 && forWords.every((id) => gone.has(id)), "every quote that went for its words is on the removed list", String(forWords.length));
+chk(removed.ids.every((id) => toRemove.includes(id) || toCheck.includes(id) || forWords.includes(id)), "nothing is on the removed list that the audit did not judge");
 
 if (process.env.BASE_URL) await browserHalf(process.env.BASE_URL.replace(/\/$/, ""));
 else console.log("\n(BASE_URL not set: the browser half is skipped)");

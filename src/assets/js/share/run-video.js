@@ -23,6 +23,7 @@
    everywhere else (videoSupport). */
 
 import { readRunLink, runMsFor, testFromLink, testLabel } from "./run-link.js";
+import { numbersFromLog } from "./run-facts.js";
 import { HeadlessRun, reachedText } from "./replay.js";
 import { videoSupport } from "./share.js";
 import { dirForList } from "../engine/text-direction.js";
@@ -99,11 +100,14 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   const full = new HeadlessRun({ entries, text: shown, prefs: run.prefs, model: run.model });
   const final = full.runToEnd() || {};
   full.destroy();
-  /* The speed as the link keeps it, rounded once to two places, as
-     every speed on the site is (release 257); the video stays in wpm. */
-  const finalWpm = Number(run.model.wpm != null ? run.model.wpm : final.wpm || 0) || 0;
+  /* The speed and accuracy of the keys the video plays (release 612c),
+     as the shared run page shows them, never the address's own, rounded
+     once to two places, as every speed on the site is (release 257); the
+     video stays in wpm. */
+  const facts = numbersFromLog({ model: run.model, entries, target: shown, prefs: run.prefs });
+  const finalWpm = Number(facts ? facts.wpm : final.wpm || 0) || 0;
   const finalText = speedFigure(finalWpm);
-  const finalAcc = run.model.acc != null ? Number(wholeAccuracy(run.model.acc)) : Number(wholeAccuracy(final.accuracy || 0));
+  const finalAcc = Number(wholeAccuracy(facts ? facts.acc : final.accuracy || 0));
 
   /* The text block: monospace, wrapped to the width, four lines on show,
      scrolled so the cursor's line is the second. */

@@ -36,6 +36,12 @@
         nothing to the page's height: at 390 and 1440 px the home page
         does not scroll with the engine held back, and the text and its
         stage stand where the engine then leaves them.
+     9. keys typed before the engine loads show at once, each letter right
+        or wrong with a wrong key under it, Backspace taking one back and
+        the cursor moving on, at 390 and 1280 px; once the engine loads
+        and types the same keys, every mark and the cursor are where they
+        were; a phone keyboard that names no key loses no letter; and a
+        rule this script does not know (Hide mistakes) shows no mark.
 
    Run it against each build; with accounts on (GT_ACCOUNTS=1) the
    account code loads too and must not undo any of it.
@@ -388,7 +394,72 @@ try {
     chk(late.engine && ["y", "h", "main", "stage", "text"].every((k) => early[k] === late[k]), `${viewport.width} px: the text and its stage stand where the engine leaves them`, { early, late });
   }
 } finally {
-  await browser.close();
+  /* 9. The keys typed before the engine loads. */
+{
+  const look = (p) => p.evaluate(() => {
+    const c = document.querySelector("#tt-text .tt-caret").getBoundingClientRect(), t = document.getElementById("tt-text").getBoundingClientRect();
+    return { marks: [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 24).map((e) => (e.classList.contains("tt-char--correct") ? "y" : e.classList.contains("tt-char--incorrect") ? `n${e.getAttribute("data-typed") || ""}` : ".")).join(" "),
+      x: Math.round(c.left - t.left), y: Math.round(c.top - t.top), text: [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") };
+  });
+  const loaded = (p) => p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "running" && !window.__ttEarlyTyped, null, { timeout: 20000 });
+  for (const phone of [false, true]) {
+    const at = phone ? "390 px" : "1280 px";
+    const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, colorScheme: "light", serviceWorkers: "block", reducedMotion: "reduce" });
+    const { p, release, errors } = await openHeld(ctx, "/");
+    await p.waitForSelector("#tt-text .tt-char");
+    if (phone) await p.tap("#tt-text");
+    const t = (await look(p)).text, wrong = t[4] === "x" ? "q" : "x";
+    /* Four right, one wrong, one more, one taken back, then on. */
+    await p.keyboard.type(t.slice(0, 4) + wrong + t[5], { delay: 40 });
+    await p.keyboard.press("Backspace");
+    await p.keyboard.type(t.slice(5, 9), { delay: 40 });
+    const early = await look(p);
+    const want = Array.from({ length: 24 }, (_, i) => (i === 4 ? `n${wrong}` : i < 9 ? "y" : ".")).join(" ");
+    chk(early.marks === want, `9. ${at}: with the engine held back, each key typed shows right or wrong`, { got: early.marks, want });
+    await release();
+    await loaded(p);
+    await p.waitForTimeout(400);
+    const after = await look(p);
+    chk(after.marks === early.marks && Math.abs(after.x - early.x) <= 1 && Math.abs(after.y - early.y) <= 1, `9. ${at}: and the engine leaves every mark and the cursor where they were`, { early: [early.marks, early.x, early.y], after: [after.marks, after.x, after.y] });
+    chk(await p.evaluate(() => window.__tt.cursor === 9 && window.__tt.totalKeystrokes === 10), `9. ${at}: with every key counted once`);
+    chk(errors.length === 0, `9. ${at}: no page errors`, errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    /* A phone keyboard whose keys have no name: the letters come in the field alone. */
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    const { p, release } = await openHeld(ctx, "/");
+    await p.waitForSelector("#tt-text .tt-char");
+    await p.tap("#tt-text");
+    const t = (await look(p)).text;
+    const cdp = await ctx.newCDPSession(p);
+    for (const ch of t.slice(0, 3)) await cdp.send("Input.insertText", { text: ch });
+    const early = (await look(p)).marks;
+    await release();
+    await loaded(p);
+    chk(early.startsWith("y y y .") && await p.evaluate(() => window.__tt.cursor === 3), "9. letters a phone puts in the field with no key named show, and count", early);
+    await ctx.close();
+  }
+  {
+    const ctx = await freshContext();
+    const live = await openLive(ctx, "/practice/");
+    await setPrefs(live, { blindMode: true });
+    await live.reload({ waitUntil: "load" });
+    await live.waitForFunction(() => /"nm":1/.test(localStorage.getItem("tt:first-test") || ""), null, { timeout: 15000 }).catch(() => {});
+    await live.close();
+    const { p, release } = await openHeld(ctx, "/");
+    await p.waitForSelector("#tt-text .tt-char");
+    const t = (await look(p)).text;
+    await p.keyboard.type(t.slice(0, 2) + (t[2] === "x" ? "q" : "x"), { delay: 40 });
+    const early = (await look(p)).marks;
+    await release();
+    await loaded(p);
+    chk(!/[yn]/.test(early) && await p.evaluate(() => window.__tt.cursor === 3), "9. with Hide mistakes on, nothing is marked early, and the keys still count", early);
+    await ctx.close();
+  }
+}
+
+await browser.close();
 }
 
 console.log(`\nearly paint: ${passes} passed, ${fails} failed`);

@@ -133,7 +133,7 @@ export const NO_SPEECH = "This browser cannot speak, so there is no dictation he
 export const noVoiceText = (lang) => `Your browser has no voice for ${languageName(lang)} on this device, so there is no dictation for this text. It is shown instead.`;
 const NO_TEXT_MODES = new Set(["zen", "tape", "tape-zen", "letters", "adaptive"]);
 
-export function createDictation({ params, state, blocked, esc }) {
+export function createDictation({ params, state, blocked, esc, onShown }) {
   const asked = params.get("dictation") === "1";
   const by = params.get("by") === "word" ? "word" : params.get("by") === "words" ? "words" : "sentence";
   const strict = params.get("marks") === "1";
@@ -224,6 +224,7 @@ export function createDictation({ params, state, blocked, esc }) {
       told = w;
       paintTold();
       status("The word is shown. The card will count it.");
+      if (onShown) onShown("word", engine.targetArr.slice(w[0], w[1]).join(""));
     },
     /* A key the dictation takes for itself. True when it did. */
     key(e) {

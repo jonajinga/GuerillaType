@@ -258,6 +258,9 @@ const LIB_MODES = new Set(["book", "poem"]);
 
    { books, stories, poems, paras, pages, ms, longest: { title, words } |
    null, finished: [{ kind, id, title, author, at, cover }] newest first }.
+   `gone` names each book with a mark that has been withdrawn from the
+   library (its entry in lists.books says gone: true): its paragraphs and
+   its finish still count, its pages cannot, since its outline left too.
    A text counts in the range it was finished in: the day of its last
    paragraph's mark. Paragraphs count by their own marks, in a book, a
    story or a speech. A page (engine/book-structure.js pageStarts, kept
@@ -269,7 +272,7 @@ const LIB_MODES = new Set(["book", "poem"]);
 export function libraryReport(profile, range = "all", lists = {}, now = new Date()) {
   const p = profile || {};
   const from = rangeStart(range, now);
-  const finished = [];
+  const finished = [], gone = [];
   let paras = 0, pages = 0;
   for (const [slug, bp] of Object.entries(p.bookProgress || {})) {
     const typed = bp && bp.typed && typeof bp.typed === "object" ? bp.typed : {};
@@ -281,8 +284,9 @@ export function libraryReport(profile, range = "all", lists = {}, now = new Date
     pages += pagesTyped(typed, lists.outlines && lists.outlines.get(slug), from);
     if (kind === "speech") continue;
     const meta = (kind === "book" ? lists.books : lists.stories).get(slug);
+    if (meta.gone) gone.push({ id: slug, title: meta.title, paras: marks.length });
     const at = marks.reduce((m, t) => Math.max(m, stamp(t)), 0);
-    if (meta.paras > 0 && marks.length >= meta.paras && at >= from) finished.push({ kind, id: slug, title: meta.title, author: meta.author, at, words: meta.words || 0, cover: meta.cover || null });
+    if (meta.paras > 0 && marks.length >= meta.paras && at >= from) finished.push({ kind, id: slug, title: meta.title, author: meta.author, at, words: meta.words || 0, cover: meta.cover || null, ...(meta.gone ? { gone: true } : {}) });
   }
   for (const [id, r] of Object.entries(((p.corpusProgress || {}).poem) || {})) {
     const meta = lists.poems && lists.poems.get(id);
@@ -295,7 +299,7 @@ export function libraryReport(profile, range = "all", lists = {}, now = new Date
   const longest = books.length ? books.reduce((a, b) => (b.words > a.words ? b : a)) : null;
   return {
     books: books.length, stories: finished.filter((x) => x.kind === "story").length, poems: finished.filter((x) => x.kind === "poem").length,
-    paras, pages, ms, longest: longest && longest.words > 0 ? { title: longest.title, words: longest.words } : null, finished,
+    paras, pages, ms, longest: longest && longest.words > 0 ? { title: longest.title, words: longest.words } : null, finished, gone,
   };
 }
 

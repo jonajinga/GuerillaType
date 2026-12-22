@@ -21,7 +21,7 @@
 
    The strength has one more part. While a run goes, the quiet screen
    (pages/practice.css, release "family H") shows the timer and the live
-   numbers at half strength, but only for a person who has never chosen
+   numbers at three quarters strength, but only for a person who has never chosen
    a strength: a strength the person chose always applies, 100% included.
    liveFadeChosen (profiles.js, set by updateActive whenever liveFade
    changes) says which; a strength under 100 stored before it existed
@@ -41,7 +41,7 @@ export function liveLook(prefs) {
 
 /* On <body>: data-live-color for text or faint, data-live-fade for a
    strength the person chose, 100 included (components/live-stats.css),
-   which also turns off the quiet half strength while typing. Never
+   which also turns off the quieter strength while typing. Never
    chosen, neither is set, and the quiet screen applies. */
 export function applyLiveLook(el, look) {
   if (!el) return;

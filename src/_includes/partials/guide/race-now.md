@@ -16,7 +16,7 @@ A seat nobody takes is a recording: a run someone posted to a leaderboard, on th
 
 ### The finish
 
-The list at the finish places you among everyone, recordings included. **Race now** finds you another race. Your run counts as any live race does, toward your measured speed, your Service points, and Stats. Race now is always on a text the rating rates, so it counts toward your rating too, under Races and duels, and a counted run is marked **Verified**.
+The list at the finish places you among everyone, recordings included, with each speed, accuracy, and [exact time](/guide/duels/#how-time-is-measured). **Race now** finds you another race. Your run counts as any live race does, toward your measured speed, your Service points, and Stats. Race now is always on a text the rating rates, so it counts toward your rating too, under Races and duels, and a counted run is marked **Verified**.
 
 ### Whose runs are recordings
 

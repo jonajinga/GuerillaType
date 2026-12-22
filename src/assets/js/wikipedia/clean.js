@@ -54,7 +54,7 @@
    No imports from the page: scripts/check-wikipedia.mjs runs this in a
    bare browser page against recorded articles. */
 
-import { plainKey, baseLetter } from "../engine/plain-keys.js";
+import { typeableChar } from "../engine/plain-keys.js";
 
 /* Sections dropped by their name, per language: lists of sources and of
    links, which are not prose. */
@@ -90,19 +90,8 @@ const SUB = { 0: "₀", 1: "₁", 2: "₂", 3: "₃", 4: "₄", 5: "₅", 6: "�
 const LATIN = /\p{Script=Latin}/u;
 const LETTER = /\p{L}/u;
 
-/* Can a plain key type this character (engine/plain-keys.js), on the
-   site's keyboards? Printable ASCII; a dash, a curly quote or one of the
-   other marks with a plain key; a Latin letter whose accents fold away
-   ("é" is typed with "e"). Not a letter of another script, and not a
-   sign with no key (°, ß). */
-export function typeableChar(ch) {
-  const c = ch.charCodeAt(0);
-  if (c >= 0x20 && c < 0x7f) return true;
-  const k = plainKey(ch);
-  if (k.length === 1 && k.charCodeAt(0) >= 0x20 && k.charCodeAt(0) < 0x7f) return true;
-  const b = baseLetter(k);
-  return b.length === 1 && b.charCodeAt(0) >= 0x20 && b.charCodeAt(0) < 0x7f;
-}
+/* typeableChar, which a book asks too, is with the plain keys. */
+export { typeableChar };
 export const typeable = (s) => { for (const ch of s) if (!typeableChar(ch)) return false; return true; };
 
 /* The way of cleaning, kept with each copy on a device: 2 since signs

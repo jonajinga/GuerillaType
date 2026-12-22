@@ -31,6 +31,13 @@
         book and leads back to /library/. The draft's marks are still in
         the profile afterwards, untouched, for when it comes back.
 
+     E. The books withdrawn from the library (engine/gone-books.js):
+        nothing of one in the data or the build, and its old address goes
+        to /library/, which says so. Served, the practice page, the reader
+        and a shared run each say so, and the Library report names the
+        book, still counts its paragraphs, and leaves the marks as they
+        were.
+
    Usage: node scripts/check-book-drafts.mjs           (A and B; build first)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-book-drafts.mjs */
 import { readingForm } from "../src/assets/js/util/typeset.js";
@@ -170,6 +177,29 @@ if (!existsSync(join(SITE, "library"))) {
   chk(Number(longCount) === LIVE.length && guideText.includes(`length of ${longest.title}, the longest`), "the guide names the longest book on the site and counts them", `${longest.title}; ${longCount}`);
 }
 
+
+console.log("\nE. the books withdrawn from the library");
+const { GONE_BOOKS, GONE_BOOK } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/gone-books.js")).href);
+const GONE = Object.keys(GONE_BOOKS);
+{
+  const library = JSON.parse(readFileSync(join(ROOT, "src/data/library.json"), "utf8"));
+  const kept = GONE.filter((s) => files.includes(s) || library.some((b) => b.slug === s) || Object.hasOwn(drafts, s));
+  chk(kept.length === 0, `no text and no row for any of the ${GONE.length} withdrawn`, some(kept));
+  const redirects = readFileSync(join(ROOT, "src/_redirects"), "utf8");
+  const unsent = GONE.filter((s) => !redirects.includes(`\n/library/${s} /library/?gone=1 302\n`) || !redirects.includes(`\n/library/${s}/ /library/?gone=1 302\n`));
+  chk(unsent.length === 0, "each one's old address goes to the library", some(unsent));
+  if (existsSync(SITE)) {
+    const left = [];
+    for (const f of readdirSync(SITE, { recursive: true })) {
+      const path = String(f);
+      for (const s of GONE) {
+        if (path.includes(s)) left.push(path);
+        else if (/\.(html|xml|json)$/.test(path) && !/^data\/(eb1911|wikipedia|dictionary)\//.test(path) && statSync(join(SITE, path)).isFile() && readFileSync(join(SITE, path), "utf8").includes(s)) left.push(`${path} names it`);
+      }
+    }
+    chk(left.length === 0, "no file, page, list or search entry in the build names one", some(left));
+  }
+}
 if (!B) {
   console.log("\n(C and D skipped: set BASE_URL to a served _site)");
 } else {
@@ -295,6 +325,43 @@ if (!B) {
     chk(!!back && back[0] === "/library/", "and its way back goes to /library/", JSON.stringify(back));
     const after = await p2.evaluate(async (d) => JSON.stringify(((await import("/assets/js/profiles.js")).getActive().bookProgress || {})[d]), draft);
     chk(after === before, "the draft's marks are still in the profile, untouched", after);
+  }
+
+  console.log("\nE. the withdrawn books, served");
+  for (const slug of GONE) {
+    const p3 = await (await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" })).newPage();
+    p3.on("pageerror", (e) => errors.push(`${p3.url().replace(B, "")}: ${String(e).slice(0, 120)}`));
+    await p3.goto(`${B}/library/?gone=1`, { waitUntil: "load" });
+    const line = await p3.waitForSelector("#library-gone:not([hidden])", { timeout: 15000 }).then((el) => el.innerText()).catch(() => "");
+    chk(/no longer in the library/.test(line), "the library says the book that link opened is gone", line);
+    await p3.goto(`${B}/library/`, { waitUntil: "load" });
+    chk(await p3.isHidden("#library-gone"), "and says nothing without such a link");
+    const marks = await p3.evaluate(async (s) => {
+      const m = await import("/assets/js/profiles.js");
+      const at = new Date().toISOString();
+      m.updateActive((p) => {
+        p.bookProgress = { ...(p.bookProgress || {}), [s]: { typed: { "0:p0": { wpm: 40, acc: 97, at }, "0:p1": { wpm: 41, acc: 97, at }, "0:p2": { wpm: 42, acc: 97, at } }, lastChapter: 0, lastParagraphId: "p2", sig: "kept" } };
+        return p;
+      });
+      return JSON.stringify(m.getActive().bookProgress[s]);
+    }, slug);
+    await p3.goto(`${B}/practice/?book=${slug}&ch=0&page=0`, { waitUntil: "load" });
+    await p3.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 }).catch(() => {});
+    const said = await p3.evaluate(() => (window.__tt && window.__tt.target) || "");
+    chk(said.startsWith(GONE_BOOK), "a saved place in it opens on a line that says so", said);
+    await p3.goto(`${B}/read/?book=${slug}`, { waitUntil: "load" });
+    const read = await p3.waitForFunction((t) => document.querySelector("main").innerText.includes(t), GONE_BOOK, { timeout: 15000 }).then(() => true).catch(() => false);
+    chk(read, "the reader says so");
+    await p3.goto(`${B}/r/?v=1&wpm=62&raw=68&acc=97&con=84&dur=30&mode=book&src=bk:${slug}:0:0&d=2026-09-16`, { waitUntil: "load" });
+    const run = await p3.waitForFunction((t) => document.querySelector("main").innerText.includes(t), GONE_BOOK, { timeout: 15000 }).then(() => true).catch(() => false);
+    chk(run, "a shared run of a page of it says so", run ? "" : await p3.evaluate(() => document.querySelector("main").innerText.slice(0, 200)));
+    await p3.goto(`${B}/stats/#library-stats`, { waitUntil: "load" });
+    const stats = await p3.waitForSelector("#lib-gone:not([hidden])", { timeout: 15000 }).then((el) => el.innerText()).catch(() => "");
+    const paras = await p3.evaluate(() => (document.querySelector('[data-lib="paras"]') || {}).textContent);
+    chk(stats.includes(GONE_BOOKS[slug].title) && /3 paragraphs you typed in it still count/.test(stats) && paras === "3", "the Library report names the book, says it is gone, and still counts its paragraphs", JSON.stringify({ stats, paras }));
+    const kept = await p3.evaluate(async (s) => JSON.stringify((await import("/assets/js/profiles.js")).getActive().bookProgress[s]), slug);
+    chk(kept === marks, "and its marks are as they were", kept);
+    await p3.context().close();
   }
 
   chk(errors.length === 0, "no page errors", some(errors, 2));

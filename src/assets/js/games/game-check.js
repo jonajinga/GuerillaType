@@ -107,7 +107,11 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
             timing } replacing those values (timing is a partial
             engine/verify.js VERIFY_LIMITS); the account service passes
             the ones it keeps private (workers/api/src/judge.ts)
-   -> { ok, score, ms, acc, rights, wrongs, flags, reason } */
+   -> { ok, score, ms, acc, rights, wrongs, flags, reason, offBoard }
+   offBoard: an honest round in a form the board no longer takes, a
+   Ciphers Sprint from a page opened before its clock changed. It is no
+   fault of the person's, and not on the board either: it ran longer than
+   the rounds beside it. REMOVE AFTER JANUARY 5, 2027 (oldClock). */
 /** @param {{ board: string, seed?: number, day?: string, log: any, claimed: any, pools?: any, texts?: string[] | null, wallMs?: number, limits?: { flagWpm?: number, keysPerSec?: number, wallSlackMs?: number, overtimeMs?: number, timing?: object } }} args */
 export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}, texts = null, wallMs = Infinity, limits } = {}) {
   const flagWpm = limits?.flagWpm ?? FLAG_WPM;
@@ -119,12 +123,14 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     timing: limits?.timing,
   };
   const spec = gameBoard(board);
-  const flags = [];
+  let flags = [], offBoard = false;
   const out = (score = 0, rights = 0, wrongs = 0, ms = 0) => {
     const keys = rights + wrongs;
+    /* The old rule spares only a round with nothing else against it. */
+    if (offBoard && flags.length) flags.unshift("overtime");
     return {
       ok: !flags.length, score: Math.max(0, Math.round(score)), ms: Math.max(0, Math.round(ms)),
-      acc: keys ? Math.round((rights / keys) * 1000) / 10 : 0, rights, wrongs, flags: [...new Set(flags)], reason: flags.length ? reasonFor(flags) : null,
+      acc: keys ? Math.round((rights / keys) * 1000) / 10 : 0, rights, wrongs, flags: [...new Set(flags)], reason: flags.length ? reasonFor(flags) : null, offBoard: offBoard && !flags.length,
     };
   };
   if (!spec) { flags.push("no_board"); return out(); }
@@ -145,7 +151,14 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
 
   let score = c.score, rights = 0, wrongs = 0;
   if (spec.check === "replay" && spec.game === "ciphers") {
-    const rep = replayCiphers({ mode: spec.mode, seed, day, pool: pools.ciphers || [], events: events.map(([t, k]) => [t, k]) });
+    const played = { mode: spec.mode, seed, day, pool: pools.ciphers || [], events: events.map(([t, k]) => [t, k]) };
+    let rep = replayCiphers(played);
+    /* The old Sprint, whose clock stopped between dispatches: judged by
+       the rule it was played under. REMOVE AFTER JANUARY 5, 2027. */
+    if (spec.mode === "sprint" && (flags.includes("overtime") || rep.flags.includes("overtime"))) {
+      const old = replayCiphers({ ...played, oldClock: true });
+      if (!old.flags.length) { rep = old; offBoard = true; flags = flags.filter((f) => f !== "overtime"); }
+    }
     flags.push(...rep.flags);
     rights = rep.rights; wrongs = rep.wrongs;
     /* The card's speed points use the round's own clock, finer than the

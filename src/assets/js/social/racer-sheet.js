@@ -15,7 +15,7 @@
    and closed by its Close button, Escape or a press on the page behind;
    focus goes back to the row's button. */
 
-import { setCodename } from "./rank-tag.js";
+import { setCodename, PROVEN } from "./rank-tag.js";
 import { discNode } from "./person.js";
 import { icon } from "../util/icons.js";
 
@@ -33,8 +33,8 @@ export function openRacerSheet({ id, handle, rankNo, pic, actions = [], mute = n
     </div>
     <div class="dialog__body"></div>`;
   const title = d.querySelector(".racer-sheet__title");
-  title.prepend(discNode(handle, "racer-sheet__disc", pic, rankNo, { patch: true }));
-  setCodename(d.querySelector(".racer-sheet__name"), handle, rankNo);
+  title.prepend(discNode(handle, "racer-sheet__disc", pic, rankNo, { patch: true, proven: true }));
+  setCodename(d.querySelector(".racer-sheet__name"), handle, rankNo, PROVEN);
   const body = d.querySelector(".dialog__body");
 
   const rows = [];

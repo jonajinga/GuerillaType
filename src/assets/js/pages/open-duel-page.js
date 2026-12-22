@@ -51,7 +51,7 @@ import { duelUrl, OPEN_DAYS, standingTitle, beatenText } from "../social/open-du
 import { signedInHandle } from "../social/add-friend.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { qrSvg } from "../og/qr.js";
-import { setCodename } from "../social/rank-tag.js";
+import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { personRow, joinLine } from "../social/people-row.js";
 import { popupButton } from "../util/popup-button.js";
 import { browserAverage } from "../social/my-average.js";
@@ -477,7 +477,7 @@ function makerView(d) {
     const a = document.createElement("a");
     a.className = "glist__label";
     a.href = `/u/${encodeURIComponent(r.handle)}`;
-    setCodename(a, r.handle, r.rankNo);
+    setCodename(a, r.handle, r.rankNo, PROVEN);
     const v = document.createElement("span");
     v.className = "glist__value";
     v.textContent = speed(r.wpm);
@@ -505,11 +505,11 @@ async function offerReplay(d) {
 
 function takerView(d) {
   const them = d.maker.handle;
-  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo); $("od-disc").hidden = false; }); } catch {}
+  try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo, undefined, PROVEN); $("od-disc").hidden = false; }); } catch {}
   fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
-    show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${Math.abs(a - b) < 0.5 ? "Dead even." : a > b ? "You were faster." : `${them} was faster.`}`);
+    show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${(d.me.outcome ? d.me.outcome === "tie" : Math.abs(a - b) < 0.5) ? "Dead even." : (d.me.outcome ? d.me.outcome === "mine" : a > b) ? "You were faster." : `${them} was faster.`}`);
     offerReplay(d);
     return;
   }

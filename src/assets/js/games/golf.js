@@ -126,7 +126,7 @@ export default {
            short course's are drawn again from the ticket's seed. */
         texts: mode === "long" ? holes.map((x) => x.text) : null,
         score: points, count: clean,
-        wpm: typingMs > 0 ? (chars / 5) / (typingMs / 60000) : 0,
+        burstWpm: typingMs > 0 ? (chars / 5) / (typingMs / 60000) : 0,
         title: out.quit ? "Round ended" : "Round over",
         rows: [["Over par", overText(over)], ["Holes at par", `${clean} of ${card.length}`], ["Backspaces", String(card.reduce((n, c) => n + c.backs, 0))]],
         card: {

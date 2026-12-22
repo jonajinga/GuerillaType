@@ -74,7 +74,8 @@ export function xpStillHtml({ speed, gain, label, tip, bar }) {
 }
 
 /* The rows, as HTML, from what the run added:
-     coins:   { before, after, reasons: ["5 from a supply drop", ...] }
+     coins:   { before, after, later, reasons: ["5 from a supply drop", ...] }
+              (`later`: coins this run earned that arrive on a later day)
      xp:      { speed, gain, tip, bar: { from, to } }   (the measured speed
               and its rise, each with its unit: "62.20 wpm", "+0.40 wpm")
      service: { allBefore, all, week, gain, since }
@@ -84,10 +85,12 @@ export function xpStillHtml({ speed, gain, label, tip, bar }) {
    each null when the run added nothing to it. */
 export function talliesHtml({ coins, xp, service, honor }) {
   const rows = [];
-  if (coins && coins.after > coins.before) {
+  const later = (coins && coins.later) || 0;
+  if (coins && coins.after + later > coins.before) {
     const reasons = (coins.reasons || []).filter(Boolean).map((t) => `${t}.`).join(" ");
-    const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${reasons ? " " + reasons : ""}`;
-    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", href: "/you/pay/", mark: coinMark(), from: coins.before, to: coins.after, gain: coins.after - coins.before, tip, said: tip }));
+    const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${later ? ` ${fmt(later)} more on the way.` : ""}${reasons ? " " + reasons : ""}`;
+    const gain = coins.after - coins.before;
+    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", href: "/you/pay/", mark: coinMark(), from: coins.before, to: coins.after, gain, ...(later ? { gainText: `${gain ? `+${fmt(gain)}, ` : ""}+${fmt(later)} on the way` } : {}), tip, said: tip }));
   }
   if (xp && xp.speed && xp.gain) {
     /* Words, not a counted number: a speed has places, and the bar is
