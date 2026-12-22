@@ -178,11 +178,11 @@ const startOf = (p) => p.evaluate(() => {
   const again = await open("?mode=guard");
   chk(again.name === "Endless", "the length chosen is remembered", JSON.stringify(again));
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({
-    rows: [...document.querySelectorAll('.game-item[data-game-id="catch"] li:not([hidden]) .game-mode')].filter((a) => /guard/.test(a.getAttribute("href"))).map((a) => `${a.getAttribute("href")} ${a.textContent.replace(/\s+/g, " ").trim()}`),
-    card: !!document.querySelector('[data-game-id="skyline"], a[href*="skyline-guard"]'),
-  }));
-  chk(g.rows.length === 2 && /mode=guard&length=120 Guard ?Best 400$/.test(g.rows[0]) && /mode=guard-endless Guard, endless ?Best 900$/.test(g.rows[1]) && !g.card, "the games page shows both bests under Catch the Word, and no card of the old game", JSON.stringify(g));
+  const g = await p.evaluate(() => ({ tile: (document.querySelector('.game-tile[data-game-id="catch"] [data-game-top]') || document.body).textContent, card: !!document.querySelector('[data-game-id="skyline"], a[href*="skyline-guard"]') }));
+  chk(g.tile === "Best 900" && !g.card, "the games page counts Skyline Guard's bests as Catch the Word's, and has no tile of the old game", JSON.stringify(g));
+  const found = await p.evaluate(async () => { const t = await (await fetch("/data/search-pages.json").catch(() => ({ text: () => "" }))).text(); return t; });
+  if (found.length > 100) { const pages = JSON.parse(found).pages; chk(pages.some((e) => e.url === "/practice/game/?mode=guard") && !pages.some((e) => /skyline-guard/.test(e.url)) && pages.some((e) => /^\/practice\/game\//.test(e.url) && /skyline guard/i.test(`${e.title} ${e.keywords || ""}`)), "the search finds Guard, and finds it by its old name"); }
+  else chk(false, "the search's list of pages can be read");
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }
