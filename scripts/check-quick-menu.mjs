@@ -367,7 +367,8 @@ console.log("\nF. During a run, sound from your picture's menu on a phone");
   await p.tap("#pm-sound-switch");
   await p.waitForTimeout(400);
   const r = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const a = m.getActive(); return { pressed: document.getElementById("pm-sound-switch").getAttribute("aria-checked"), muted: (a.preferences || {}).soundMuted, running: window.__tt.running, ended: document.getElementById("tt-stage").dataset.state === "done" }; });
-  chk(r.pressed !== was && r.pressed === "true" && r.muted === false, "F. one tap on Sound turns sound on, and the switch says so", JSON.stringify({ was, ...r }));
+  /* On for someone new, since the games' sounds are (December 22, 2026). */
+  chk(was === "true" && r.pressed === "false" && r.muted === true, "F. one tap on Sound turns every sound off, and the switch says so", JSON.stringify({ was, ...r }));
   chk(r.running && !r.ended, "F. and the run goes on, not ended", JSON.stringify(r));
   await ctx.close();
 }
