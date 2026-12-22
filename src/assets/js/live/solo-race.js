@@ -53,6 +53,10 @@ export async function createSolo(api, wpm) {
     connect() {
       const seat = { n: 0, handle: "You", pic: null, rank: null, guest: true, ready: true, here: true, away: false };
       setTimeout(() => {
+        /* What the recordings' pictures wear, and their flags, as a room
+           sends it before anyone is drawn. The answer that held it may
+           have come to the Race page, not to this one. */
+        fire("look", { t: "look", list: race.recs });
         fire("room", { t: "room", kind: "group", state: "lobby", you: { n: 0, token: "" }, seats: [seat], watching: 0, board: race.board, watch: false, startsAt: Date.now() + COUNT_MS });
         fire("start", { t: "start", board: race.board, seed: race.seed, at: Date.now() + COUNT_MS });
       }, 0);

@@ -71,10 +71,11 @@ console.log("N. The boxes and the room");
   const css = readFileSync(join(ROOT, "src/assets/css/partials/components/social.css"), "utf8");
   chk(/svg\[data-outfit="wide"\]\{position:absolute;left:-26\.14%;top:-26\.14%;width:152\.27%/.test(css) && /svg\[data-outfit="ring"\]\{position:absolute;left:-9\.09%;top:-9\.09%;width:118\.18%/.test(css), "social.css sets the wide box 46 units and the ring's 16 past the disc, as gear-reach.js counts");
   const tags = gearRoom(["neck-tags"], true), tagsSmall = gearRoom(["neck-tags"], false), ring = gearRoom(["frame-rope"], false);
-  chk(tags[2] >= 0.2 && tags[0] === 0 && tagsSmall.every((x) => x === 0), "the dog tags take room below a large picture, and none on a small one, which does not draw them", JSON.stringify({ tags, tagsSmall }));
+  chk(tags[2] >= 0.2 && tags[0] === 0 && tagsSmall.every((x) => x === 0), "the dog tags take room below a large picture, and none beside a small one, whose gear leans into the space around it so a list keeps its column", JSON.stringify({ tags, tagsSmall }));
   chk(ring.every((x) => Math.abs(x - 18 / 176) < 0.002), "a frame on a small picture takes the ring's room on every side (and two units to spare)", JSON.stringify(ring));
   chk(gearRoom(["neck-tags", "head-cap", "back-radio", "face-grass", "neck-scarf"], true)[2] === gearRoom(["neck-tags"], true)[2] && gearRoom(["head-cap", "back-radio", "face-grass", "head-party", "neck-tags"], true)[2] < tags[2], "only the first four pieces count, as only they are drawn");
-  /* Only your own picture wears anything: fillDisc's fifth argument. */
+  /* What is worn comes from social/worn.js; only the pages of your own
+     picture may pass a list, fillDisc's fifth argument. */
   const OWN = new Set(["picture-menu-card.js", "social/run-who.js", "pages/you-head.js", "pages/you-picture-row.js", "pages/picture-boot.js", "pages/cache-page.js", "panels/cache.js"]);
   const { readdirSync, statSync } = await import("node:fs");
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === "vendor" || f === "og" ? [] : walk(p)) : f.endsWith(".js") ? [p] : []; });
@@ -94,7 +95,7 @@ console.log("N. The boxes and the room");
       if (worn && worn !== "undefined" && worn !== "null" && !OWN.has(rel)) stray.push(`${rel}: fillDisc(${m[1]})`);
     }
   }
-  chk(!stray.length, "somebody else's picture wears nothing: only your own picture's pages pass what is worn", stray.join("\n       "));
+  chk(!stray.length, "somebody else's picture wears only what the account service says: no page but your own picture's passes a list (social/worn.js is the one source)", stray.join("\n       "));
 }
 
 /* ---- B ---- */

@@ -59,6 +59,17 @@ describe("Race now without an account", () => {
     expect(done.body).toMatchObject({ ok: true, wpm: expect.any(Number), acc: expect.any(Number), ms: expect.any(Number), place: faster + 1, of: 4 });
   });
 
+  it("sends what a recording's picture wears, of what the account holds, beside the picture", async () => {
+    const p = await posted(50);
+    await env.DB.prepare("UPDATE users SET pic = 'm:head:grin:teal' WHERE id = ?").bind(p.u.id).run();
+    await env.DB.prepare("INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, 'head-cap', NULL, ?, 'buy')").bind(p.u.id, new Date().toISOString()).run();
+    await call("PUT", "/me/worn", { h: p.h, body: { worn: ["head-cap", "head-beret"] } });
+    expect((await race()).body.recs[0]).toMatchObject({ handle: p.u.handle, worn: ["head-cap"] });
+    /* Show what I wear, turned off, sends an empty list. */
+    await call("PUT", "/me/worn", { h: p.h, body: { worn: [] } });
+    expect("worn" in (await race()).body.recs[0]).toBe(false);
+  });
+
   it("keeps nothing but the two counts", async () => {
     await posted(50);
     const before = await Promise.all(["live_races", "live_race_runs", "open_duels", "race_now", "lb_runs", "rating_runs"].map(rowsIn));

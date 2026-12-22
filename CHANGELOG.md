@@ -24,6 +24,117 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `live/solo-race.js` stands where the room and its routes stand, so the race page draws a visitor's race as any other: the track, the results page, the chart and the replay. The countdown is three seconds.
 - Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
 - The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
+- A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
+
+## Release 658: links between modes change in place (2026-12-22)
+
+- On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
+- A page is loaded as ever for a lesson, a book, a race, a shared setup, a name in the address the page does not know, a link pressed during a run, and on a page of an older build (window.__gtOldBuild, pwa.js), so an entry reached after a deploy brings the new build. The home page's links load a page too.
+- Back during a run goes back at once. The run is set aside in memory for its entry, its words and its keys with their times, and Forward types them into a new engine and pauses it. The browser's kept copy of a page did this before, when it kept one. Nothing is counted, heard or learned twice. A run left this way counts as one left with its page, not as a restart.
+- Page views: a link in place sends one by hand (Analytics.testInPlace), so the count means what it meant. The tracker's own code could not be read from where this was built. The call rests on a description of it, that it drops the query and sends an address only when what is left has changed, and mode-switch checks it against a stand-in written to that description. Compare the live counts after it ships. Back and Forward send none.
+- The test's name is said once to a screen reader (#tt-test-said), as a page load reads its title.
+- mode-switch: part G holds all of this in both builds.
+
+## Release 657: your picture, the same everywhere (2026-12-22)
+
+- One source says what a person's picture wears, social/worn.js: your own from this browser, anyone else's from the account service. fillDisc asks it whenever a page passes no list, so every list, board, race, duel, replay cursor and page that drew a person draws them dressed. The You button draws from the same list.
+- A picture under 96 px left off hats, glasses, neck and back gear. It draws everything now (outfit-core.js); a small picture that wears nothing past the circle is byte for byte as it was. A disc too small for a flagpole beside it flies the flag inside the picture. A list keeps its column: a small picture's gear leans into the space around it, and takes no room.
+- In the header, the tab bar and the heading of Stats the dressed picture sits in the middle of its place, in a box just larger than the disc, so gear stays clear of the word or the line under it. The depot gate measures it.
+- Your own discs follow a change of outfit, in every open tab. The script that draws the You button before the first paint reads the kept drawing's masks and flag, which it refused before, so a framed picture no longer shows the default one first.
+- Migration 0119 adds users.worn. PUT /me/worn takes ids of the Shop's list; every answer that carries a person's picture carries `worn` beside it, for what trade_holdings shows the account holds (social/worn.ts, wornShown); an earned frame cannot be checked there, so others never see it. A live race sends it and the flag in a message of its own, look, before the room or the arrival, since a page drops a message with a field it does not know and one left open across the release must keep its race.
+- Show what I wear, in Your items, starts on (preferences.showWorn). The privacy page and the guide say what is sent, to whom, and how to stop it.
+- Weight: only the drawings worn are loaded, and the header keeps its finished drawing, so it loads none on most pages. A long list measures its discs together and draws four at a time (person.js): fifty dressed pictures on a phone slowed four times hold the page 173 ms at the longest, and scroll at 60 frames a second.
+- The share card draws the picture dressed, but for a country flag, which is a file of its own. Link previews show no person's picture, and did not before.
+
+## Release 656: gear and coins reach the account by themselves (2026-12-22)
+
+- A signed-in browser hands its count to the account service about three seconds after a clean sync (src/assets/js/social/hand-over.js, mayStart), once, from an account's only profile. The owner approved it, achievements included, on December 22, 2026. The calls 612a made before publishing a page or sending a flag are gone: this one trigger covers them.
+- One switch, HANDS_OVER_EARLY in social/hand-over-switch.js, turns on the late addition below as well; SENDS_LATE is gone.
+- Set HANDS_OVER_SINCE there to the day it goes live. RECORD_NEEDED (workers/api/src/social/holds.ts) stays off until four weeks after.
+- Order: migration 0116, the Worker, then the site.
+- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added. Sales back in it are not charged, since the first count may have charged them already. The browser reads its session again before each is sent, and one that is refused does not hold back the others.
+- The browser's side is social/late-addition.js, under the hand-over's switch.
+- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
+
+## Release 655: the site and the account service read runs of both rules (2026-12-22)
+
+- The owner's decision: a slip spoils only its own word (plans/slips.md). This release changes nothing a visitor sees and no figure of any run. It teaches every reader of a keystroke log the rule that comes next, so that a run typed by it can be shared, replayed and judged the day it is switched on. `LINES_UP` in engine/word-line.js is the switch, and is off.
+- engine/word-line.js holds the rule once: the engine, the walk (metrics.js), the judge (verify.js) and a board's link all drive it. A run typed by it begins its log with a mark (share/codec.js, MARK_RULE, version 3 of the log). A log without the mark is read as it always was: 2,700 runs typed by the engine before this change read the same, figure for figure and byte for byte.
+- The judge refuses a marked log unless the rule was offered, and always in a race or a duel. The fingerprint that stops a log being posted twice leaves the mark out.
+- Mended: a stored run's settings were cut at 127, so a run with End on the last letter off (128) was kept as if the seven other settings were on, and its replay from Stats read wrong. A stored 127 is now read as what it was.
+- Mended: the random numbers of twelve gates multiplied past what a number holds and began again after about 15,000 draws. They use util/rng.js now. The made-up year of runs in the Stats and Coach pictures came from one of them, so those eight pictures (the About page and the guide) are taken again. scripts/lib/typist.mjs is a typist who goes on typing after a slip, as a person does; the gates' typists always pressed the key the cursor waited for, which is why none ever saw one extra letter spoil a run.
+- Gate: `npm run word-line`.
+
+## Release 654: fifty long facts on flight (2026-12-22)
+
+- The batch flight-1, signed off by the owner on December 22, 2026 (notes/long-facts/flight-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/flight-1.js behind a board of its own, fact-flight-1. No migration.
+- Flight is a topic of its own wherever a fact's topic is named: the Facts page, the reader, the search, and the guide. check-long-facts, section D, fails if a long fact's topic is missing from one of them.
+- The Long list on the Facts page was one run of every batch. It is now a fold for each topic with its count, the first one open, as on Lessons and Dialogue.
+
+## Release 653: several word lists at once (2026-12-22)
+
+The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
+
+- A mix is an id made of its lists' ids, "mix.en-bones.es-1k", in one order (engine/list-mix.js). So an address, a run's record, its best, its repeat, its replay and its shared card all say what was typed, with no new field and no change to the account service.
+- Each list gives one word in each round, so the shares are equal whatever the lengths. A word in two lists stays with the shorter one.
+- Find a list has a checkbox before each name and a bar at its foot. Named mixes are preferences.wordMixes (word-mixes.js), settled one by one between devices (engine/keyed-lists.js).
+- A mix sets personal bests of its own, one for each set of lists. It counts for no achievement about how many lists or languages a person has typed, and for a language in the reports only when every list is in it.
+- The modifier Mixed languages is gone. Its lists become the person's mix, once (carryMixedLanguages); an old address or run that names it opens as the mix; its settings' ids lead to Word list.
+- Only the chosen lists are fetched. One that does not load is left out, the page says so, and the run's record names the lists that were typed.
+- Lists that run both ways go in one test: the text takes its direction from its words and each word keeps its own. Lists in two alphabets are said in the bar.
+- npm run list-mix checks it.
+
+## Release 652: medicine and the body (2026-12-22)
+
+The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
+
+- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,867 English entries, 17,374 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
+- A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
+- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
+- English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
+- Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
+- /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
+- Report a word is under every themed list's words, beside an empty search, and in About as before.
+- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
+- The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
+
+## Release 651: Keep the Fire (2026-12-22)
+
+G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
+
+- A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
+- Balance, 200 nights a cell without the lean the sketch had: at the pace dawn comes in 48 to 64 percent of nights from 15 to 130 wpm, wide and phone, short and long. The slope is steeper than the plan's: 1 to 10 percent at 0.85 of the pace and 88 to 100 percent at 1.15, where the plan had 14 to 30 and 75 to 89. Seven changes to the rules were tried and none softened it without the lean.
+- Star Shooter's Survival is retired. Its address leads to Keep the Fire (pages/star-shooter-boot.js), its best stays in gameStats and is listed under Retired in Stats, its board is closed (`closed` in games/game-boards.js: no ticket, not in the hub, its scores of all time still on the game boards page), and its power-ups are gone from the code.
+- Achievements: Survivor is marked retired and kept by whoever holds it. "Every flight" now asks for the two modes left. Survival's rounds still count toward Star Shooter's totals and the games' rounds (RETIRED_MODE_KEYS).
+- Three achievements of its own: a dawn, ten dawns, and a night in each mode. In the build without accounts, it too is reached through All games. A monthly mission from February 2027 names it.
+- New gate, keep-the-fire: the rules, the cards, the balance at eight paces, that a night does not lean, and One at a time in Node; whole nights, by ear, the frame, reduced motion and a phone in a browser. star-shooter now checks the way from Survival.
+
+## Release 650: Fireworks (2026-12-22)
+
+G10 of plans/games.md, under rule 2 (a stage may keep a ground of its own in both themes, with up to five stage colors).
+
+- A ninth game, /practice/fireworks/, in the shared shell: three places as modes, each with a pace. games/fireworks-rules.js holds the rules with no page in them, fireworks-sky.js the canvas (a pool of 1,200 sparks, batched), fireworks-places.js the skylines, fireworks-shapes.js the bursts in dots, fireworks-lines.js the 126 sentences, and fireworks-sounds.js its twelve sounds.
+- Changed from the sketch, by measuring: a wrong key loses the held volley at once, where the sketch waited for the word's end and Enter could save it; a lapse keeps a quarter, not a half; the multiplier grows by 0.2 a rocket and stops at 3, so ten rockets is the most worth waiting for; and the fuse is nearly all in step with the pace. Waiting for the fuse to run low now earns 39 to 61 percent of the best plan at every pace, where on the sketch's slower settings it did about as well as any.
+- The pace's weight counts only for rockets that joined in time. With it on every rocket, a 25 wpm typist scored most by naming pace 130. Now the best pace is close to one's own speed: naming a higher one gains 11 percent at the most.
+- A show has no loss. One finished at its pace or faster counts as won there, which keeps topPace and offers the next.
+- Twelve shells, kept in gameStats.fireworks with what counts toward them and merged across devices by union and by the higher count (sync/merge.js). None is for a day or a streak.
+- The shell gains two small things a game may use: summary().keep(profile), run as a kept round is saved, and afterEnd({ mode, root }), called once the end card is drawn.
+- New gate, fireworks: the rules, the balance at eight paces, the sentences, the drawings and colors in Node; a whole show in each place, the frame, reduced motion, a phone and the screen reader in a browser.
+- Three achievements, as every game has its own: four shells, all twelve, and a show in each place. In the build without accounts, it is reached through All games and by search, since a block of Play's menu holds four rows. A monthly mission from February 2027 names it.
+- It has no game board: the plan names none.
+
+## Release 649: Typing Golf's daily course and the camp's card (2026-12-22)
+
+G9 of plans/games.md.
+
+- A third course, Daily (key golf-daily): nine of the short course's ninety proverbs by the UTC date. The pool is shuffled once for each run of ten days and dealt out nine at a time (golf-rules.js, dailyCourse), so the page and the service draw the same nine with nothing stored.
+- As with Ciphers' Daily, the first round finished on a device counts (gt:golf-daily) and a later one is practice; an account has one ticket a day (game_daily, no new column). A course ended early sets no best and is not posted.
+- Its board, golf-daily, is for today and all time, and counts strokes over par, not points, since points stop at two over a hole. The score kept is 10,000 less the strokes over (dailyScore), shown as "Even" or "+2". The service plays the keys again on the day's course and refuses fewer than nine holes (not_finished).
+- The camp's card: GET /lb/games/golf-daily/camps gives each of the viewer's camps with every member's strokes over par, read from the day's board, so nothing new is kept and Post my runs to the boards governs it. A member with no entry shows as "No card yet", since the reason is theirs. It is drawn under the buttons after the round has posted, so nothing a person is about to press moves.
+- The scorecard reads across for all three courses, a column a hole, with E for even, as the boxes in play do: "Even" was wider than its box at 390 px.
+- The achievement Both courses still asks for the short and the long course. Every mode of every game counts the new one; those who have it keep it.
+- The three tabs are Short, Long and Daily, so a third course adds no words to the page or to the games page. It adds one control, which the calm gate counts: 14 on the first screen where the ceiling is 13, and one more on the games page.
+- check-typing-golf runs in both builds from this release (scripts/release-check.mjs): it plays the daily course at both sizes, replays it for practice, ends it early, and, with accounts, reads the camp's card.
 
 ## Release 648: the race track (2026-12-22)
 
@@ -31,7 +142,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
 - Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
 - While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
-
 ## Release 647: fifty long facts on the Earth (2026-12-22)
 
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
@@ -109,6 +219,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
 - check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
 - LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
+
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
@@ -301,6 +412,33 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The form and the privacy page say so, and the guide's page on What's new says where the number is.
 - check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
 
+## Release 616: several word lists at once (2026-12-22)
+
+The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
+
+- A mix is an id made of its lists' ids, "mix.en-bones.es-1k", in one order (engine/list-mix.js). So an address, a run's record, its best, its repeat, its replay and its shared card all say what was typed, with no new field and no change to the account service.
+- Each list gives one word in each round, so the shares are equal whatever the lengths. A word in two lists stays with the shorter one.
+- Find a list has a checkbox before each name and a bar at its foot. Named mixes are preferences.wordMixes (word-mixes.js), settled one by one between devices (engine/keyed-lists.js).
+- A mix sets personal bests of its own, one for each set of lists. It counts for no achievement about how many lists or languages a person has typed, and for a language in the reports only when every list is in it.
+- The modifier Mixed languages is gone. Its lists become the person's mix, once (carryMixedLanguages); an old address or run that names it opens as the mix; its settings' ids lead to Word list.
+- Only the chosen lists are fetched. One that does not load is left out, the page says so, and the run's record names the lists that were typed.
+- Lists that run both ways go in one test: the text takes its direction from its words and each word keeps its own. Lists in two alphabets are said in the bar.
+- npm run list-mix checks it.
+
+## Release 615: medicine and the body (2026-12-22)
+
+The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
+
+- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,862 English entries, 17,369 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
+- A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
+- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
+- English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
+- Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
+- /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
+- Report a word is under every themed list's words, beside an empty search, and in About as before.
+- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
+- The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
+
 ## Release 614: one page for each theme (2026-12-22)
 
 The rest of phase 2 of plans/word-lists.md.
@@ -329,6 +467,7 @@ The rest of phase 2 of plans/word-lists.md.
 - The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
 - A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
 - service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

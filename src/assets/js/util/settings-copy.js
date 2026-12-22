@@ -559,10 +559,6 @@ const MODIFIERS = {
       guide: "test-modifiers",
       controls: {
         "pref-modLetter": { label: "Letter held back", hint: null, guide: "test-modifiers", oldNames: ["A letter held back: the letter"], choicesFrom: "src/_data/modifiers.js" },
-        "pref-modList1": { label: "Mixed languages, list 1", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 1"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList2": { label: "Mixed languages, list 2", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 2"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList3": { label: "Mixed languages, list 3", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 3"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
-        "pref-modList4": { label: "Mixed languages, list 4", hint: null, guide: "test-modifiers", oldNames: ["Mixed languages: word list 4"], choicesFrom: "the word list picker, filled in by util/mods-pref.js" },
       },
     },
     {

@@ -823,6 +823,8 @@ export function runGame(game) {
           m.totalCaught = (m.totalCaught || 0) + (sum.count || 0);
           m.lastPlayedAt = new Date().toISOString();
           p.gameStats.byMode[k] = m;
+          /* What a game keeps of its own (Fireworks' shells). */
+          if (sum.keep) sum.keep(p);
           p.gameStats.rounds = (p.gameStats.rounds || 0) + 1;
           p.gameStats.totalCaught = (p.gameStats.totalCaught || 0) + (sum.count || 0);
           /* The round counts toward the daily goal (engine/daily-goal.js):
@@ -957,6 +959,8 @@ export function runGame(game) {
         .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts, notCounted }))
         .catch(() => {});
     }
+    /* What a game adds under its end card (Fireworks' shells). */
+    if (game.afterEnd) { try { game.afterEnd({ mode, root: el.end }); } catch {} }
     try { el.input.blur(); } catch {}
     el.end.scrollIntoView({ block: "start", behavior: "instant" });
     /* On a short screen, no further than brings Play again clear of the

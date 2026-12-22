@@ -440,6 +440,28 @@ async function seated(code: string, p: Person) {
   return { s, first };
 }
 
+describe("what a seat's picture wears", () => {
+  it("comes in a message of its own, just before the room and the arrival, and leaves a seat's row as it was", async () => {
+    const a = await signIn(), b = await signIn();
+    await env.DB.prepare("UPDATE users SET pic = 'm:head:grin:teal', worn = '[\"head-cap\",\"frame-rope\"]', flag = 'jp' WHERE id = ?").bind(a.u.id).run();
+    await env.DB.prepare("INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, 'head-cap', NULL, ?, 'buy')").bind(a.u.id, new Date().toISOString()).run();
+    const { code } = await makeRoom(a);
+    const A = await join(code, a);
+    send(A, { t: "hello", v: 1 });
+    const own = await A.next("look");
+    const row = { handle: a.u.handle, pic: "m:head:grin:teal", worn: ["head-cap"], flagCc: "jp" };
+    expect(own).toEqual({ t: "look", list: [row] });
+    expect(isServerMessage(own)).toBe(true);
+    const roomA = await A.next("room");
+    expect(isServerMessage(roomA)).toBe(true);
+    expect(Object.keys(roomA.seats[0]).sort()).toEqual(["away", "guest", "handle", "here", "n", "pic", "rank", "ready"]);
+    const B = await join(code, b);
+    send(B, { t: "hello", v: 1 });
+    expect((await B.next("look")).list).toEqual([row]);
+    await B.next("room");
+  });
+});
+
 /* Both seated, both ready, the countdown called and passed. */
 async function startDuel() {
   const a = await signIn(), b = await signIn();
@@ -523,7 +545,7 @@ describe("the switch and the routes", () => {
 describe("the message shapes (B12)", () => {
   it("lists the plan's types, in its order", () => {
     expect([...CLIENT_TYPES]).toEqual(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait"]);
+    expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look"]);
   });
 
   it("accepts every message of B12 and refuses the rest", () => {

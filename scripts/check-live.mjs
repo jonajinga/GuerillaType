@@ -162,7 +162,21 @@ console.log("\n## B. The messages (B12)");
   const fromBrowser = types(b12.slice(0, split)), fromRoom = types(b12.slice(split));
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
-  chk(fromRoom.length === 12 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's twelve types are B12's (ten, L5's watching, and release 552's wait), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  /* A visitor's race speaks as a room does, so its recordings are drawn
+     dressed too: `look` comes before the seats (RR7 with release 657). */
+  {
+    const had = globalThis.sessionStorage, recs = [{ handle: "AmberRaven706", pic: "m:head:grin:teal", worn: ["head-cap"], wpm: 60, acc: 99, ms: 40000, log: "x" }];
+    const kept = new Map([["tt:solo-race", JSON.stringify({ note: "n", board: "words-50", seed: 1, recs, at: Date.now() })]]);
+    Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) } });
+    const { client } = await (await import(pathToFileURL(join(ROOT, "src/assets/js/live/solo-race.js")).href)).createSolo({});
+    const heard = [];
+    for (const t of ["look", "room", "start"]) client.on(t, (m) => heard.push([t, m]));
+    client.connect();
+    await new Promise((r) => setTimeout(r, 30));
+    Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: had });
+    chk(heard.map((x) => x[0]).join() === "look,room,start" && JSON.stringify(heard[0][1].list[0].worn) === '["head-cap"]', "a visitor's race says what the recordings' pictures wear before anyone is drawn, as a room does", JSON.stringify(heard.map((x) => x[0])));
+  }
   const keysOf = (s) => Object.fromEntries([...s.matchAll(/^\| `([a-z]+)` \|\s*([^|]*?)\s*\|/gm)].filter((m) => m[1] !== "t").map((m) => [m[1], [...m[2].matchAll(/`([a-z]+)`/g)].map((k) => k[1])]));
   const planBrowser = keysOf(b12.slice(0, split));
   const shapes = mod.clientShapes();

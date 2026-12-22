@@ -6,7 +6,7 @@ import { cipherPool, golfShortPool } from "../../../src/assets/js/games/pools.js
 import {
   GIVEN, NEXT_MS, MARK, board as cipherBoard, classicLines, dailyDispatch, dispatch, replayCiphers, seeded, sprintLines,
 } from "../../../src/assets/js/games/ciphers-rules.js";
-import { NEXT_MS as GOLF_NEXT, course, replayGolf } from "../../../src/assets/js/games/golf-rules.js";
+import { NEXT_MS as GOLF_NEXT, course, dailyCourse, dailyScore, replayGolf } from "../../../src/assets/js/games/golf-rules.js";
 import PROVERBS from "../../../src/data/proverbs.json";
 
 /* The game boards (plans/boards.md, "Game boards"; src/lb/games.ts):
@@ -247,6 +247,135 @@ describe("Typing Golf, replayed", () => {
   });
 });
 
+/* A round of golf: every hole clean but the first, with `slips` wrong
+   keys there, each taken out, played for `upTo` holes. */
+function playGolf(holes: any[], slips: number, seed = 9, upTo = 9) {
+  const gap = hand(seed);
+  const events: Ev[] = [];
+  let t = 0;
+  holes.slice(0, upTo).forEach((hole: any, i: number) => {
+    if (i) { t += GOLF_NEXT + 20; events.push([t, MARK, "-"]); }
+    const chars = [...hole.text].map((c) => ({ "‘": "'", "’": "'", "“": '"', "”": '"' } as Record<string, string>)[c] || c);
+    chars.forEach((c, j) => {
+      if (i === 0 && j < slips) { t += gap(); events.push([t, "#", "x"]); t += gap(); events.push([t, "\b", "-"]); }
+      t += gap(); events.push([t, c, "r"]);
+    });
+  });
+  const rep = replayGolf({ holes, events: events.map(([a, k]) => [a, k]) });
+  return { events, ms: t + GOLF_NEXT, score: rep.points };
+}
+type Who = Awaited<ReturnType<typeof signIn>>;
+const playDaily = async (w: Who, slips: number, upTo = 9) => {
+  const tk = await issueGameTicket(env, w.u.id, "golf-daily", Date.now() - 10 * 60_000);
+  const r = playGolf(dailyCourse(GOLF, tk.day), slips, 9 + slips, upTo);
+  return (await submit(w.h, { ticket: tk.ticket, log: pack(r.events), claimed: { score: r.score, ms: r.ms } })).json<any>();
+};
+const golfCamps = async (w: Who) => (await call("GET", "/lb/games/golf-daily/camps", w.h)).json<any>();
+const befriend = async (a: Who, b: Who) => { await call("POST", `/friends/${b.u.handle}`, a.h); await call("POST", `/friends/${a.u.handle}`, b.h); };
+const joinCamp = async (maker: Who, id: string, b: Who) => {
+  await befriend(maker, b);
+  await call("POST", `/groups/${id}/invite`, maker.h, { to: b.u.handle });
+  await call("POST", `/groups/${id}/join`, b.h);
+};
+const makeCamp = async (a: Who, ...others: Who[]) => {
+  const { id } = await (await call("POST", "/groups", a.h)).json<any>();
+  for (const o of others) await joinCamp(a, id, o);
+  return id as string;
+};
+
+describe("Typing Golf's daily course", () => {
+  it("is the day's, scored by its strokes over par, on today's board and all time's", async () => {
+    const a = await signIn();
+    const res = await playDaily(a, 4);
+    expect(res.accepted).toBe(true);
+    expect(res.computed.score).toBe(dailyScore(4));
+    expect(res.windows.map((w: any) => w.window)).toEqual(["day", "all"]);
+  });
+
+  it("ranks fewer strokes over par higher, past the point where points run out", async () => {
+    const a = await signIn(), b = await signIn();
+    await playDaily(a, 7);
+    const res = await playDaily(b, 5);
+    expect(res.rank).toBe(1);
+  });
+
+  it("refuses a course not played to its ninth hole", async () => {
+    const a = await signIn();
+    const res = await playDaily(a, 0, 5);
+    expect(res.accepted).toBe(false);
+    expect(res.reason).toBe("not_finished");
+  });
+
+  it("refuses the keys of another day's course", async () => {
+    const { u, h } = await signIn();
+    const tk = await issueGameTicket(env, u.id, "golf-daily", Date.now() - 10 * 60_000);
+    const r = playGolf(dailyCourse(GOLF, "2026-01-05"), 0);
+    const res = await (await submit(h, { ticket: tk.ticket, log: pack(r.events), claimed: { score: r.score, ms: r.ms } })).json<any>();
+    expect(res.accepted).toBe(false);
+  });
+
+  it("gives an account one round a day, and spends no other daily's", async () => {
+    const { h } = await signIn();
+    expect((await ticketCall(h, "golf-daily")).status).toBe(200);
+    const again = await ticketCall(h, "golf-daily");
+    expect(again.status).toBe(409);
+    const err = await again.json<any>();
+    expect(err.error).toBe("played_today");
+    expect(err.message).toContain("today's course");
+    expect((await ticketCall(h, "ciphers-daily")).status).toBe(200);
+  });
+});
+
+describe("the camp's golf card", () => {
+  it("shows each member's strokes over par, the fewest first, and who has no card", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    await makeCamp(a, b, c);
+    await playDaily(a, 3);
+    await playDaily(b, 1);
+    const r = await golfCamps(a);
+    expect(r.camps).toHaveLength(1);
+    expect(r.camps[0].members.map((m: any) => [m.handle, m.me, m.over])).toEqual([
+      [b.u.handle, false, 1], [a.u.handle, true, 3], [c.u.handle, false, null],
+    ]);
+  });
+
+  it("is for members alone: not signed out, not an invited friend, not someone who left", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
+    const id = await makeCamp(a, b);
+    await befriend(a, c);
+    await call("POST", `/groups/${id}/invite`, a.h, { to: c.u.handle });
+    expect((await call("GET", "/lb/games/golf-daily/camps")).status).toBe(401);
+    expect((await golfCamps(c)).camps).toEqual([]);
+    expect((await golfCamps(d)).camps).toEqual([]);
+    expect((await golfCamps(a)).camps[0].members).toHaveLength(2);
+    await call("DELETE", `/groups/${id}`, b.h);
+    expect((await golfCamps(b)).camps).toEqual([]);
+    expect((await golfCamps(a)).camps).toEqual([]);
+  });
+
+  it("leaves out anyone blocked, either way", async () => {
+    const maker = await signIn(), a = await signIn(), b = await signIn();
+    await makeCamp(maker, a, b);
+    await env.DB.prepare("INSERT INTO blocks (user_id, blocked_id, at) VALUES (?, ?, ?)").bind(a.u.id, b.u.id, new Date().toISOString()).run();
+    const seen = async (w: Who) => (await golfCamps(w)).camps[0].members.map((m: any) => m.handle).sort();
+    expect(await seen(a)).toEqual([maker.u.handle, a.u.handle].sort());
+    expect(await seen(b)).toEqual([maker.u.handle, b.u.handle].sort());
+    expect(await seen(maker)).toHaveLength(3);
+  });
+
+  it("obeys Post my runs to the boards, and Remove my entries", async () => {
+    const a = await signIn(), b = await signIn();
+    await makeCamp(a, b);
+    await setPosting(b.h, false);
+    expect((await (await ticketCall(b.h, "golf-daily")).json<any>()).posting).toBe(false);
+    await playDaily(a, 0);
+    const over = async () => (await golfCamps(b)).camps[0].members.find((m: any) => m.handle === a.u.handle).over;
+    expect(await over()).toBe(0);
+    await call("DELETE", "/lb/me", a.h);
+    expect(await over()).toBe(null);
+  });
+});
+
 describe("the action games, held to their bounds", () => {
   it("accepts a score its keys could earn", async () => {
     const { u, h } = await signIn();
@@ -349,5 +478,23 @@ describe("tickets and the switch", () => {
     const res = await (await call("DELETE", "/lb/me", h)).json<any>();
     expect(res.removed).toBe(1);
     expect(await env.DB.prepare("SELECT 1 FROM game_entries WHERE user_id = ?").bind(u.id).first()).toBeNull();
+  });
+});
+
+describe("a closed board: Star Shooter's Survival", () => {
+  it("gives no ticket, stays out of the hub, and still shows its scores of all time", async () => {
+    const { u, h } = await signIn();
+    await call("GET", "/lb/games/hub", h);
+    await env.DB.prepare("INSERT INTO game_entries (board, period, user_id, score, ms, acc, at) VALUES ('stars-survival', 'all', ?, 4321, 90000, 97, '2026-12-01T10:00:00.000Z')").bind(u.id).run();
+    const t = await ticketCall(h, "stars-survival");
+    expect(t.status).toBe(410);
+    expect((await t.json<any>()).error).toBe("board_closed");
+    const hub = await (await call("GET", "/lb/games/hub", h)).json<any>();
+    expect(hub.boards.some((x: any) => x.board === "stars-survival")).toBe(false);
+    const b = await (await call("GET", "/lb/games/stars-survival", h)).json<any>();
+    expect(b.window).toBe("all");
+    expect(b.entries.map((e: any) => [e.handle, e.score])).toEqual([[u.handle, 4321]]);
+    expect(b.me.rank).toBe(1);
+    expect((await call("GET", "/lb/games/stars-survival?window=week", h)).status).toBe(400);
   });
 });

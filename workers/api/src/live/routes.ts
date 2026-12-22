@@ -1,3 +1,5 @@
+import { wornByHandle } from "../social/worn.js";
+import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
@@ -228,14 +230,20 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   if (who.user && who.user !== duel.maker_id && (await blockedEitherWay(env, who.user, duel.maker_id))) throw notOpen();
   let pic: string | null = null;
   let rank: number | null = null;
+  let worn: string[] = [];
+  let flag = "";
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
     rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
+    /* The seat's picture is dressed as it is everywhere else, with its flag. */
+    if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
+    flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", who.key); set("X-Live-User", who.user); set("X-Live-Handle", who.handle);
   set("X-Live-Pic", pic ?? ""); set("X-Live-Rank", rank ? String(rank) : ""); h.set("X-Live-Guest", who.guest ? "1" : "0");
+  set("X-Live-Worn", worn.join(",")); set("X-Live-Flag", flag);
   for (const k of ["Sec-WebSocket-Key", "Sec-WebSocket-Version", "Sec-WebSocket-Extensions", "Sec-WebSocket-Protocol"]) {
     const v = request.headers.get(k);
     if (v) h.set(k, v);
