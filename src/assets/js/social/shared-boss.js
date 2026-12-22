@@ -19,7 +19,7 @@
    next week starts fresh (69.5 A). */
 
 /* Boss Battle's bosses, in the game's order, by an id of the site's own
-   (games/boss.js, BOSSES, holds the same names and icons; the gate keeps
+   (games/boss-rules.js, BOSSES, holds the same names and icons; the gate keeps
    the two alike). The picture is the boss's own Lucide icon, as in the
    game. */
 export const BOSS_LIST = [
