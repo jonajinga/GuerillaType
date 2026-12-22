@@ -2,7 +2,7 @@
  "batch": "inventions-1",
  "facts": {
   "lf-inventions-0001": {
-   "text": "5e79fdb452b6889af7437bd493a84a8ecfe8f76844ee3013ef207fd23cb0a915",
+   "text": "1c2def4fc70f67aacc9c8895e32b94ed0d4493b212674b660ad76b3adfbedece",
    "revision": "1391600866",
    "article": "862e00f56d575ab3c31a414200ac6651fbcd9d759982353c43cb444437e4fdad",
    "source": "4b1d06004e69866f62436bd93e34fee05d8f46479770b581cb5bc5b2e8c8eb98",
@@ -26,7 +26,7 @@
     },
     {
      "in": "21",
-     "quote": "moving toward the center. On December 21, 1832 the workmen broke through the"
+     "quote": "in Pennsylvania. Work began on November 21, 1831 and often occurred during inclement"
     },
     {
      "in": "1832",
@@ -39,10 +39,6 @@
     {
      "in": "three",
      "quote": "one typical hole took up to three hours of hard effort using a"
-    },
-    {
-     "in": "two",
-     "quote": "Bend Tunnel and, of course, a two mile return trip to your vehicle."
     }
    ]
   },
@@ -118,7 +114,7 @@
    ]
   },
   "lf-inventions-0005": {
-   "text": "115cb9140b72494ec4cc571ead17569098c1b30ad2ae73c439f57d008e8ab350",
+   "text": "7c5e5195d5cedc022b9ea1e40d041f9d70e5db7000349bc9c8c2c820f1bd36ce",
    "revision": "1391591269",
    "article": "2f115cd65d47c39f746cd962882369dbed521cea13ca88900baa527057ccdec0",
    "source": "28b48668dfd3824664074c79fd863641ef1c5f289685a82ff6de786b8457ba54",
@@ -172,7 +168,7 @@
    ]
   },
   "lf-inventions-0008": {
-   "text": "e8cb62cec69762c5829730b00c1450ac300ec2b94ab3aaf3b9da93367d849187",
+   "text": "81134cda654366fc48436c75d11183d01efb7af4fa7323e89b562e52f09fd78d",
    "revision": "1392521544",
    "article": "05ce4aa27392850f9da7fd30847d8cbe0f184414e04c7c9004cc4a4a3d665301",
    "source": "c0e27f9f211070238b2d02d65e9769596879c4c31673435c918403fe22a06653",
@@ -201,7 +197,7 @@
    ]
   },
   "lf-inventions-0009": {
-   "text": "4707cf1b1be53e2bf86f069dcac17eac7795eb34be7f105e0aeb66cce6fd7bdd",
+   "text": "4d424f27d1c89954222fd77f836085c4f6ac5228606a6d73c27aeee1a0fb37b5",
    "revision": "1392521544",
    "article": "05ce4aa27392850f9da7fd30847d8cbe0f184414e04c7c9004cc4a4a3d665301",
    "source": "c0e27f9f211070238b2d02d65e9769596879c4c31673435c918403fe22a06653",
@@ -213,7 +209,7 @@
     },
     {
      "in": "22",
-     "quote": "but, on the morning of April 22, 1852 was put to the test"
+     "quote": "Russia’s major railroads, and appointed the 22 year old James B. Francis his"
     },
     {
      "in": "1845",
@@ -222,7 +218,7 @@
    ]
   },
   "lf-inventions-0010": {
-   "text": "7f0f48d4c74a734a13a1ba25662b1a9cb7b9fc905fa48402f647a6f2bd0a5a50",
+   "text": "1cc99c76737d2054c0cc875d248b42967d28ae6aadd4fd71483ac4bf26015354",
    "revision": "1392699514",
    "article": "267e3de0eac9a9f3c69ee717c46837d0cbcf690270e8a5d5d2fa5bc3ee382ebe",
    "source": "49e0fac0d9f9e47a43320ae3976334d3166781db0182923adb542679185f87ad",
@@ -239,32 +235,24 @@
    ]
   },
   "lf-inventions-0011": {
-   "text": "fdc70732453a1673f1f7a286857c655f264e81069f93e65b9b2facf344138a92",
+   "text": "819bd94446740fca16d2a123be09735421586d77fca50017c0d8b04dc4390ab2",
    "revision": "1392699514",
    "article": "267e3de0eac9a9f3c69ee717c46837d0cbcf690270e8a5d5d2fa5bc3ee382ebe",
    "source": "49e0fac0d9f9e47a43320ae3976334d3166781db0182923adb542679185f87ad",
    "shared8": 0,
    "numbers": [
     {
-     "in": "1790",
-     "quote": "both land and enslaved labor. In 1790, there were six \"slave states\"; in"
-    },
-    {
      "in": "1860",
-     "quote": "there were six \"slave states\"; in 1860 there were 15. From 1790 until"
+     "quote": "1808, Southerners imported 80,000 Africans. By 1860, approximately one in three Southerners was"
     },
     {
-     "in": "15",
-     "quote": "\"slave states\"; in 1860 there were 15. From 1790 until Congress banned the"
-    },
-    {
-     "in": "six",
-     "quote": "enslaved labor. In 1790, there were six \"slave states\"; in 1860 there were"
+     "in": "three",
+     "quote": "it. By 1850, America was growing three-quarters of the world's supply of cotton,"
     }
    ]
   },
   "lf-inventions-0012": {
-   "text": "034d0c66eef77a26e05b0e1b6adb678049f91c394e40478233904c818f7b3bd6",
+   "text": "b79a22e2208aee41e90ebbf100105c26a9f08721466ed56c3433dcfaa12e401d",
    "revision": "1390759239",
    "article": "7050447b862b4cf4adcb21ef9d82b96e7c751d37987ddec4541cb62cb25c5f43",
    "source": "a1b754717ba1b7b3a586941fbcc91c00756cf1cdcd148eed1d26c65a117a6a71",
@@ -377,7 +365,7 @@
    ]
   },
   "lf-inventions-0017": {
-   "text": "2bdfe22a066405307f57e61d776e415cdfe3a0a8684bc6539436fddb3e66e7f2",
+   "text": "b7d58503095b319ac7a47f4b4e34366524a6c1244ed3c871459a64b0fd758dd1",
    "revision": "1391596464",
    "article": "e53bcd3375d55b9bbce6425bfe197964b96587b5e1c983500de32e2f051d3e81",
    "source": "68a4d6240f11cddd1ee6de76b1cf3365da85611f948d6fa2f41a605aa1001660",
@@ -485,7 +473,7 @@
    ]
   },
   "lf-inventions-0021": {
-   "text": "976ed52391d86938ac58f868adab54a605e616cb248eff1a8783049c58cc8dc9",
+   "text": "01b8067c95d121929b8de6b4492fc26e559e4018c3a9bbd47125225c9cb80382",
    "revision": "1391098757",
    "article": "1746b4c319a9f506b3b4e5bb06a24bed9aa1a4c6e86ac4363e557a74731ef0c1",
    "source": "dd866635490fd9a1c7dc265ae338aad4cdc607386dd28db3b493a4f82018ea5b",
@@ -506,7 +494,7 @@
    ]
   },
   "lf-inventions-0022": {
-   "text": "55460354c9301c59edf188cddba38901a6a202f707018b3ea2ab5899438485ed",
+   "text": "62c9f785ad7d54574d11b8c70cc7c9de45aec20d5dfd91d7d0643e329ada5e00",
    "revision": "1294362412",
    "article": "ada1db2ae0ecc346bf5438b85d0cd9c431688260e96c1d6980754f4db2345ac9",
    "source": "da28e2612e828fa26b583b2609fe59dc3829627a6f8f4a639deef2d73b3e72d0",
@@ -561,7 +549,7 @@
    ]
   },
   "lf-inventions-0026": {
-   "text": "e575bd689fa6787947bd7d7b4a8e7d04dd7e91d0951ed8a025f5f4bdf50e7b1a",
+   "text": "d6292d447eb0ea03ebab4794e4d83955a9be2ed0d7c105c1f0b487723d1c461a",
    "revision": "1392166496",
    "article": "bf5206144a1347eb0fb6f5abf7f05ad97764e325925f9f631e3eeaac5a42de48",
    "source": "0087b75e13d5d03cff60bda4086e057d50f017a0bed716ea969e649b17eee4f2",
@@ -586,7 +574,7 @@
    ]
   },
   "lf-inventions-0027": {
-   "text": "ffe68bc7038fbd36b871905b9ef83992299e2b4ba93169dc1d7e9ce5486af65b",
+   "text": "55788b25ed47f453e039c08f301a1ed87e73f943b2fd208a7e72a91a7bd823e9",
    "revision": "1392166496",
    "article": "bf5206144a1347eb0fb6f5abf7f05ad97764e325925f9f631e3eeaac5a42de48",
    "source": "0087b75e13d5d03cff60bda4086e057d50f017a0bed716ea969e649b17eee4f2",
@@ -627,7 +615,7 @@
    ]
   },
   "lf-inventions-0028": {
-   "text": "13bd4a2851b5812a685fefc157bf7d41955b231dd379d9469bf8d5101e32c88f",
+   "text": "e5dc550c83fa38f6313040c2d0ac5c7f6652f2464ff3bc8a6b7ce47d318b325f",
    "revision": "1366609630",
    "article": "118e5c292b9741792fb0f2c19d3c27f2e160ac38e6f1783dcb84541db515a913",
    "source": "8fdcd258a5eaee7933d4d34e1a54c3cf00596f6ca954cf9ef75f3dba362d30d2",
@@ -795,7 +783,7 @@
    ]
   },
   "lf-inventions-0036": {
-   "text": "c25f7336d4fad1b759982e7843e9a4ebbeb59e300f41d68a8a860c51db4c2040",
+   "text": "6dd1532c8dd2ef168fdb2c0385781896688004c8ebe7fa88f4a7e2bdfe7e854e",
    "revision": "1392642530",
    "article": "4bb507d0f12382f357aafb3c477af15c7a8c67b4f4e6462e330272b0d783039a",
    "source": "5d1e5b787b7b819e8cfbe26c5306878c0f8fd67cd524a44a8b7be0930391c2aa",
@@ -841,7 +829,7 @@
    ]
   },
   "lf-inventions-0038": {
-   "text": "7e4dcf51c1d50930de9986168ec59a5bb1db6343a7fb6f119616e9e79e9c6550",
+   "text": "a65b34d3ba78381b2b288d61d781a1bcbcce9ab6a3fbb8c5dae53acbe6e5f019",
    "revision": "1392747006",
    "article": "c03882de67c55f23f37fd6b339ccc022be0d773bb56b3ab26521f5a66e57c9d5",
    "source": "2f0c44c0d62b99cbbebdef108d992c198adfa8e7ba446fcdf5a36e723eaf0680",
@@ -874,7 +862,7 @@
    ]
   },
   "lf-inventions-0039": {
-   "text": "9edb771eb5f4584cd51b50087cdd70074d8c6a980da43289fea0bae5992524ff",
+   "text": "439ab6c5bc4b4e93c8cec02974f122fd63dad004ffeca48d60fe63fd087005e0",
    "revision": "1391585680",
    "article": "ae84bf59265ac25c694ce0fb0ca5463593c315da7d782725889905b7dde94cac",
    "source": "5c6301fa109799228fd47660530efc867b20b26d3a9215df9523f0f0e4418ec7",
@@ -883,10 +871,6 @@
     {
      "in": "44",
      "quote": "material from the canyon walls, and 44-pound jackhammers to drill powder holes. Bureau"
-    },
-    {
-     "in": "1933",
-     "quote": "powder holes. By the summer of 1933, so many “high scalers,” as they"
     }
    ]
   },
@@ -920,7 +904,7 @@
    ]
   },
   "lf-inventions-0041": {
-   "text": "bc4ea8934b3e4e2fe16e1dbfd89a434ae86d631625adfc6718cd0fe510dba539",
+   "text": "953d9785112dd87c05309147649d18f8ec4d710afc65ea3e983883d418005939",
    "revision": "1391430663",
    "article": "a3136c21c376dc3624323b943bc51a6fdd9f92f6c80b26b185a34588a3f78ed8",
    "source": "00d3209245169eff3b15ed5c2b07e2e9ff2139d5638118c8331ccfba6ea15fbd",
@@ -954,7 +938,7 @@
    ]
   },
   "lf-inventions-0043": {
-   "text": "7f07d39113bebc7b354f81c0cf5d367a89f0fab88936f203bcc1399c080302bc",
+   "text": "ea725f21781d8b9b076a0d1fc4a7265c3b8ed37caac9af043b1911bd7a4f14e8",
    "revision": "1391593309",
    "article": "eb9de21e53248f77c97db0574b6fcf7beabcaa03f73cf44699ac9171e3466a87",
    "source": "5d1ed15ed4ea4ba1b38b99b41ef15effa73d02b00c4532ae9fe25babbb526019",
@@ -1109,7 +1093,7 @@
    ]
   },
   "lf-inventions-0050": {
-   "text": "8ea67bac1a9256656163b0a76e5ab2e78a3b866257e04632e7097038dee8ddc1",
+   "text": "6a8b511f30b0df2a379cee336dbcfb65bfd9a243fca5d381d18cd8edbb9c1a96",
    "revision": "1362691161",
    "article": "02e56f3f6c14ea6cf54293e6e8b3bc5e82d4297f53a4f1c105f4c2d389c4be7b",
    "source": "33c98c5ced9d8db8f1aaa4facfd3df24c5182e32c925b9c5570eaf481305496a",

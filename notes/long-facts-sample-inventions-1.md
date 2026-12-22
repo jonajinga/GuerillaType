@@ -1,6 +1,6 @@
 # Sample of 20 from the batch inventions-1
 
-For the read and sign-off by the coordinating session (plans/rating-and-competition.md, "Long facts"). The batch is about inventions: canals and railroads, mills and machines, recorded sound, great structures, and tools made for space. It leans to the longer facts: 14 medium and 36 long. Inventions is already a topic of the site. It holds 50 facts, in scripts/lib/long-facts/inventions-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=inventions-1`). Nothing from the batch is built or shown on the site until the sign-off.
+For the read and sign-off by the coordinating session (plans/rating-and-competition.md, "Long facts"). The batch is about inventions: canals and railroads, mills and machines, recorded sound, great structures, and tools made for space. It leans to the longer facts: 13 medium and 37 long. Inventions is already a topic of the site. It holds 50 facts, in scripts/lib/long-facts/inventions-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=inventions-1`). Nothing from the batch is built or shown on the site until the sign-off.
 
 Every fact is written fresh. Each names its Wikipedia article, at the revision it was checked against, and one page that the article cites. Every number in a fact is in that page, and the gate checks it. Each fact was also read beside its article, and where the two gave different figures, causes, or origins, the claim was left out or softened. The titles below are for this read only.
 
@@ -48,12 +48,12 @@ Chinese workers did much of the hardest work on the Central Pacific Railroad, an
 
 ## 5. What the gin did (lf-inventions-0011)
 
-The cotton gin pulled the sticky green seeds out of cotton, a slow task when it was done by hand. It might have been expected to lighten the work of enslaved people, and it did the opposite. Cotton now paid so well that planters wanted more land and more people to grow it and pick it. In 1790 there were six states that allowed slavery, and in 1860 there were 15.
+The cotton gin pulled the sticky green seeds out of cotton, a slow task when it was done by hand. It might have been expected to lighten the work of enslaved people, and it did the opposite. Cotton now paid so well that planters wanted more land and more people to grow it and pick it. By 1860 about one in three people in the South was enslaved.
 
-- Length: medium, 364 characters, 71 words.
+- Length: medium, 346 characters, 68 words.
 - Article: "Eli Whitney", revision 1392699514.
 - Source: Eli Whitney's Patent for the Cotton Gin, National Archives, https://www.archives.gov/education/lessons/cotton-gin-patent
-- Numbers: all 4 found in that source.
+- Numbers: all 2 found in that source.
 - Checked: 2026-12-22.
 
 ## 6. The statue that was once brown (lf-inventions-0042)
@@ -78,9 +78,9 @@ When the Spanish began a new fort at St. Augustine in 1672, nobody had ever buil
 
 ## 8. The gin that made no fortune (lf-inventions-0010)
 
-Eli Whitney patented his cotton gin in 1794, but the idea drew on older machines, and on the ideas of other people, among them enslaved workers and Catherine Greene, who owned the plantation where he stayed. He and his partners asked farmers for two-fifths of the profit, to be paid in cotton. The farmers thought that too much, and built copies of their own. The partners went to court again and again, and the law of the day was so loosely worded that for years they could not win.
+Eli Whitney patented his cotton gin in 1794. He worked from older machines, and some people say that enslaved workers, and the plantation owner Catherine Greene, were its true inventors, though that is disputed. He and his partners asked farmers for two-fifths of the profit, to be paid in cotton. The farmers thought that too much and built copies of their own, and the law was so loosely worded that for years the partners could not win in court.
 
-- Length: long, 483 characters, 90 words.
+- Length: long, 448 characters, 80 words.
 - Article: "Eli Whitney", revision 1392699514.
 - Source: Eli Whitney's Patent for the Cotton Gin, National Archives, https://www.archives.gov/education/lessons/cotton-gin-patent
 - Numbers: all 2 found in that source.
