@@ -42,6 +42,11 @@
      I. Nothing moves: a quote test and a book page load with layout
         shifts under 0.01, on a computer and on a phone loaded as
         practice-shift loads one, and a skip does not move the text.
+     J. A sign the keyboard cannot type, in a book: the pound sign and a
+        phrase in Greek are passed over as the cursor reaches them,
+        neither right nor wrong. A pound sign typed all the same is set
+        aside. With a British layout chosen the pound sign is typed. In a
+        text of the person's own nothing is passed over.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-long-text.mjs
           (npm run long-text; Part A runs without BASE_URL) */
@@ -527,6 +532,54 @@ for (const path of [QUOTE, BOOK]) {
   const s = await takeShift(p);
   chk(s < 0.01, `I. ${path}: shifts under 0.01`, s.toFixed(4));
   await ctx.close();
+}
+
+/* ---------------------------------------------------------------- J */
+console.log("\nJ. A sign the keyboard cannot type");
+{
+  const { keyFor } = await mod("src/assets/js/engine/plain-keys.js");
+  const { ctx, p } = await page(DESK);
+  const now = () => p.evaluate(() => { const e = window.__tt; return { cursor: e.cursor, errors: e.errors, skipped: e.skippedSummary().chars, kinds: [...new Set((e._skips || []).map((x) => x.kind))].join() }; });
+  const text = () => p.evaluate(() => window.__tt.targetArr.join(""));
+  const type = (s) => p.keyboard.type([...s].map((c) => keyFor(c, true)).join(""), { delay: 15 });
+  const POUND = "/practice/?book=a-gentleman-of-leisure&ch=8&p=p22";
+  await p.goto(B + POUND, { waitUntil: "load" });
+  await ready(p);
+  let t = await text(), k = t.indexOf("£");
+  await p.focus("#tt-input");
+  await type(t.slice(0, k));
+  let s = await now();
+  chk(k > 0 && s.cursor === k + 1 && s.errors === 0, "J. the cursor passes the pound sign as soon as it reaches it", JSON.stringify({ k, ...s }));
+  await p.evaluate(() => { const i = document.getElementById("tt-input"); i.dispatchEvent(new KeyboardEvent("keydown", { key: "£", bubbles: true, cancelable: true })); });
+  s = await now();
+  chk(s.cursor === k + 1 && s.errors === 0, "J. a pound sign typed all the same is set aside", JSON.stringify(s));
+  await type(t[k + 1]);
+  s = await now();
+  chk(s.cursor === k + 2 && s.errors === 0 && s.skipped === 0 && s.kinds === "keyless", "J. and the figure after it is right: no mistake, and nothing counted as skipped", JSON.stringify(s));
+
+  await p.goto(B + "/practice/?book=adam-bede&ch=21&p=p63", { waitUntil: "load" });
+  await ready(p);
+  t = await text();
+  const greek = /[\p{Script=Greek}][\p{Script=Greek}\s]*[\p{Script=Greek}]/u.exec(t);
+  await p.focus("#tt-input");
+  await type(t.slice(0, greek ? greek.index : 0));
+  s = await now();
+  chk(greek && greek[0].includes(" ") && s.cursor === greek.index + greek[0].length && s.errors === 0, "J. a phrase in Greek is passed whole, with the space inside it", JSON.stringify([greek && greek[0], greek && greek.index, s]));
+
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { q.settings = q.settings || {}; q.settings.layout = "qwerty-uk"; return q; }); });
+  await p.goto(B + POUND, { waitUntil: "load" });
+  await ready(p);
+  const uk = await p.evaluate(() => [window.__tt.autoSkip("£"), window.__tt.autoSkip("λ")].join());
+  chk(uk === "false,true", "J. on a British layout the pound sign is there to type, and a Greek letter is still passed", uk);
+
+  const { seedTexts } = await import("./lib/texts-pages.mjs");
+  await seedTexts(p, [{ id: "c_greek", title: "Greek practice", chapters: [{ title: "One", paragraphs: ["Καλημέρα κόσμε, this is mine to type."] }] }]);
+  await p.goto(B + "/practice/?book=custom:c_greek&ch=0&page=0", { waitUntil: "load" });
+  await ready(p);
+  const own = await p.evaluate(() => [window.__tt.autoSkip === null, window.__tt.targetArr[0]].join());
+  chk(own === "true,Κ", "J. in a text of your own nothing is passed over", own);
+  await ctx.close();
+  chk(p.errs.length === 0, "J. no page errors", p.errs.join(" | "));
 }
 
 await browser.close();

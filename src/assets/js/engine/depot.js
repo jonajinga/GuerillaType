@@ -2,7 +2,7 @@
    items 5 and 6; plans/boards.md, "GuerillaCoin and the Supply Depot").
 
    GuerillaCoin is earned, never bought. No coin is ever sold for money,
-   and the site takes no payments of any kind (CLAUDE.md). Coins buy only
+   and nothing on the site costs money (docs/rules.md). Coins buy only
    flair: things your picture wears, and things for your quarters
    (engine/quarters.js).
 
@@ -105,7 +105,13 @@ export { SEASON_NAMES };
    earned by feats and never sold, so it has no price. Standard, Rare and
    Unique are all on sale at once, with no rotation (the owner's answer
    C5 and D1, notes/decisions-2026-11-24.md); holiday gear only in its
-   season. */
+   season.
+
+   BEFORE RAISING A PRICE, change the import first. The first count of an
+   account's purse (engine/trading-post.js, importPlan) charges every past
+   purchase at the prices here, not at what was paid, so a price raised
+   today would leave out gear a person paid for in full. Lowering one is
+   safe. The same holds for engine/quarters.js PRICES. */
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);

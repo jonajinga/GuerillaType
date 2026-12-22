@@ -438,7 +438,7 @@ try {
   chk(sub.best && Math.abs(sub.best.wpm - card.wpm) <= 1, "with the numbers on the card, within a word a minute", `${sub.best && sub.best.wpm} vs ${card.wpm}`);
   await pa.waitForFunction(() => document.getElementById("tt-ranked-verdict").dataset.accepted === "1", null, { timeout: 10000 });
   const verdict = await pa.textContent("#tt-ranked-verdict");
-  chk(verdict === "Verified Posted to the 50-word board: 1st this week.", "the card says where it went, after Verified", verdict);
+  chk(/^Verified Posted to the 50-word board: 1st this week\. Your time: \d+:\d\d\.\d{3}\.$/.test(verdict), "the card says where it went, after Verified, and the run's exact time", verdict);
   /* Verified (rating plan, P3): a rated board's accepted run, the badge
      beside the word, linking to what the word means. */
   const vmark = await pa.evaluate(() => { const m = document.querySelector("#tt-ranked-verdict .ranked-result__verified"); return m ? { href: m.getAttribute("href"), icon: !!m.querySelector("svg"), word: m.textContent.trim() } : null; });

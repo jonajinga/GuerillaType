@@ -43,6 +43,8 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **Everything the project made is in the public domain.** The code, the words, the name and the pictures are CC0; what came from others keeps its license. Speak only to GuerillaType's own features and what they do. *Why:* the owner's wish, and the clearest way to let anyone build on the work. *Checked by:* `npm run licenses`, `npm run public-clean`. (CLAUDE.md: "Open to contributors")
 
+**Games have a little more room.** Their sounds start on, low, with a switch on every start screen. A stage may keep a ground and up to five colors of its own. The mascot may act, at first only in Keep the Fire. *Why:* a hit you can hear and a fire with some warmth are half of a game, while everything around the stage stays quiet. *Checked by:* `npm run games`, and review. (CLAUDE.md: "In games, sounds start on")
+
 **The word filter stops at literature.** It cleans word lists, lessons, drills and games, and never touches public-domain books, quotes, poems or a person's own texts. *Why:* a filter has no business rewriting Dickens or your own words. *Checked by:* `npm run word-filter`. (CLAUDE.md: "The word filter applies")
 
 **Some things are never public.** The owner's desk, internal figures and the owner's notes stay off the public site and out of the repository. Please do not propose adding them.
@@ -78,3 +80,5 @@ The rules above are how things stand. These are the ones that replaced an earlie
 - **December 13 and 16, 2026.** The comparison pages may name what they compare, and they are in the site map.
 - **December 20, 2026.** Everything the project made is in the public domain, its name included, and anyone may contribute.
 - **December 22, 2026.** The owner's GitHub account name may stand in the files. Coins from a trade are to arrive at once; until the release that brings it, they wait three days.
+- **December 22, 2026.** Games. Their sounds start on, low, in games only, with a switch on every start screen; until then game sound was off. A game's stage may keep a ground of its own in both themes, with up to five colors kept in that game's stylesheet, each 3 to 1 or better on its ground, while everything around the stage follows the theme. The mascot may act in a game's stage, at first only in Keep the Fire, never over the text and never with reduced motion. A start screen carries one rule line of at most 14 words and, where a game has a pace, one stepper for it, and its ceilings rise once by that much (`plans/games.md`, section 9).
+- **December 22, 2026.** A gift between friends is allowed, sent openly or secretly. A wishlist shows on a person's public page to begin with, with a switch.

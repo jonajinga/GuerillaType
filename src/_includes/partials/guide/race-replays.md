@@ -12,7 +12,7 @@ Anyone who could have watched the race, and the people who raced it. A race that
 
 ### The controls
 
-**Play** or **Pause**, the bar, and the time sit on one line under the text. A button sets the speed to 0.5x, 1x, or 2x. <kbd>Space</kbd> plays and pauses, and the left and right arrow keys step five seconds. A race with more than one round shows a button for each round.
+**Play** or **Pause**, the bar, and the time sit on one line under the text. The time shows tenths while the race plays and the exact time when it rests. [How time is measured](/guide/duels/#how-time-is-measured) says what that is worth. A button sets the speed to 0.5x, 1x, or 2x. <kbd>Space</kbd> plays and pauses, and the left and right arrow keys step five seconds. A race with more than one round shows a button for each round.
 
 ### Racing a race again
 

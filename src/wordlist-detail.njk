@@ -20,6 +20,9 @@ eleventyComputed:
   <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
     <p><span id="wordlist-size">{{ (list.versions[0].top if list.versions and list.versions[0].top else list.count) | num }}</span> words{% if not list.theme %} · {{ list.flavor }}{% endif %}</p>
+    {%- if list.keyboard or list.versions and list.versions.length > 1 %}
+    <p id="wordlist-keyboard"{% if not list.keyboard %} hidden{% endif %}>You need a keyboard set to <span id="wordlist-keyboard-name">{{ list.keyboard }}</span>, on your device or with <a href="/settings/keyboard/#pref-layoutEmulate">Emulate this layout</a>.</p>
+    {%- endif %}
   </div>
   <div class="wordlist-detail__actions">
     <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}{% if list.versions and list.versions[0].top %}-top{% endif %}">Practice this list</a>
@@ -76,7 +79,7 @@ eleventyComputed:
   {% set src = list.source %}
   {% if src %}<p class="wordlist-detail__source"><span class="wordlist-detail__term">Source:</span>
   {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
-  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.said }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "webster" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765). GuerillaType kept the words that the library’s Standard Ebooks editions still print in lower case, so the dictionary’s 1913 spellings stay out, and those the word filter allows.

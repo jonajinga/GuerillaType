@@ -53,6 +53,7 @@
    long ago they typed it, and nothing else. A signed-out visitor sees
    it too, since taking a duel needs no account; Near my speed and
    Friends then show all. */
+import { judgeTimes } from "../../../../src/assets/js/engine/places.js";
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, isoIn, nowIso } from "../crypto.js";
@@ -78,7 +79,7 @@ const CREATE = [
     code TEXT PRIMARY KEY,
     maker_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     board TEXT NOT NULL, seed INTEGER NOT NULL,
-    maker_wpm REAL, maker_acc REAL, maker_at TEXT,
+    maker_wpm REAL, maker_acc REAL, maker_ms INTEGER, maker_at TEXT,
     created_at TEXT NOT NULL, ends_at TEXT NOT NULL,
     told INTEGER NOT NULL DEFAULT 0,
     told_takers INTEGER NOT NULL DEFAULT 0, told_at TEXT)`,
@@ -87,7 +88,7 @@ const CREATE = [
   `CREATE TABLE IF NOT EXISTS open_duel_runs (
     code TEXT NOT NULL REFERENCES open_duels(code) ON DELETE CASCADE,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    wpm REAL NOT NULL, acc REAL NOT NULL, at TEXT NOT NULL,
+    wpm REAL NOT NULL, acc REAL NOT NULL, ms INTEGER, at TEXT NOT NULL, outcome TEXT,
     PRIMARY KEY (code, user_id)) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS open_duel_logs (
     code TEXT PRIMARY KEY REFERENCES open_duels(code) ON DELETE CASCADE,
@@ -110,7 +111,7 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
   made = true;
 }
 
-export type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null; standing?: number };
+export type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_ms?: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null; standing?: number };
 /* The length of a duel's text, from its board: a quote's own board has
    the quote's own count (release 476, D9). */
 export const wordsOf = (board: string): number => {
@@ -199,8 +200,8 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
     try {
       if (kept) {
         await env.DB.batch([
-          env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-            .bind(code, user.id, board, seed, kept.wpm, kept.acc, at, at, ends, typed ? text! : null),
+          env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_ms, maker_at, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+            .bind(code, user.id, board, seed, kept.wpm, kept.acc, kept.ms, at, at, ends, typed ? text! : null),
           env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(code, raw.log),
         ]);
         /* A rated run (P5; lb/rating.ts): not for a duel made from a run's own words. */
@@ -217,6 +218,9 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   throw new HttpError(503, "busy", "A duel could not be made just now. Try again.");
 }
 
+/* A taker's outcome from their own side, or null when none was kept. */
+const takerSide = (o: string | null) => (o === "taker" ? "mine" : o === "maker" ? "theirs" : o === "tie" ? "tie" : null);
+
 /* The duel as `viewer` may see it. Its maker sees everyone counted, by
    handle; anyone else sees the maker and their own run. */
 async function view(env: Env, d: Row, viewer: string) {
@@ -224,14 +228,14 @@ async function view(env: Env, d: Row, viewer: string) {
   const mine = viewer === d.maker_id;
   const ended = !d.standing && d.ends_at <= now;
   const own = viewer && !mine
-    ? await env.DB.prepare(`SELECT wpm, acc FROM open_duel_runs WHERE code = ? AND user_id = ?`).bind(d.code, viewer).first<{ wpm: number; acc: number }>()
+    ? await env.DB.prepare(`SELECT wpm, acc, ms, outcome FROM open_duel_runs WHERE code = ? AND user_id = ?`).bind(d.code, viewer).first<{ wpm: number; acc: number; ms: number | null; outcome: string | null }>()
     : null;
   const pics = await picturesFor(env, viewer || d.maker_id, [d.handle]);
   const out: Record<string, unknown> = {
     id: d.code, code: d.code, board: d.board, seed: d.seed, ...(d.standing ? { standing: true } : { endsAt: d.ends_at }), ended,
     mine, made: !!d.maker_at,
-    maker: { handle: d.handle, pic: pics.get(d.handle) ?? null, wpm: d.maker_wpm, acc: d.maker_acc },
-    me: own ? { wpm: own.wpm, acc: own.acc } : null,
+    maker: { handle: d.handle, pic: pics.get(d.handle) ?? null, wpm: d.maker_wpm, acc: d.maker_acc, ms: d.maker_ms ?? null },
+    me: own ? { wpm: own.wpm, acc: own.acc, ms: own.ms, outcome: takerSide(own.outcome) } : null,
     /* Open to type: the maker before their run; anyone else once the
        maker has typed it and before they have. */
     open: !ended && (mine ? !d.maker_at : !!d.maker_at && !own),
@@ -468,20 +472,25 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
   const d = await rowOf(env, code);
   if (!d || (user.id !== d.maker_id && (!d.maker_at || (await blockedEither(env, user.id, d.maker_id))))) throw gone();
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  const { wpm, acc, correctChars } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d), env);
+  const { wpm, acc, ms, correctChars } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d), env);
   const at = nowIso();
   /* A counted run on a text a board rates is rated (P5; lb/rating.ts), the maker's and a taker's alike, once. A duel made from a run's own words has no board's text. */
   const rate = () => (duelText(d) ? null : recordRatedRace(env, user.id, { board: d.board, seed: d.seed, wpm, acc, chars: correctChars, id: `open:${d.code}` }));
+  /* A taker's run is judged once, here, against the maker's, by the two
+     times (engine/places.js), and the outcome is kept with it. A maker's
+     run from before times were kept leaves it to the old rule. */
+  const j = user.id === d.maker_id ? null : judgeTimes({ ms: d.maker_ms }, { ms });
+  const judged = j === null ? null : j === "tie" ? "tie" : j === "a" ? "maker" : "taker";
   if (user.id === d.maker_id) {
-    const done = await env.DB.prepare(`UPDATE open_duels SET maker_wpm = ?, maker_acc = ?, maker_at = ? WHERE code = ? AND maker_at IS NULL`)
-      .bind(wpm, acc, at, d.code).run();
+    const done = await env.DB.prepare(`UPDATE open_duels SET maker_wpm = ?, maker_acc = ?, maker_ms = ?, maker_at = ? WHERE code = ? AND maker_at IS NULL`)
+      .bind(wpm, acc, ms, at, d.code).run();
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
     /* The log the replay accepted, for the ghost (part two). */
     await env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?) ON CONFLICT DO NOTHING`).bind(d.code, body.log).run();
     await rate();
   } else if (body.count !== false) {
-    const done = await env.DB.prepare(`INSERT INTO open_duel_runs (code, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
-      .bind(d.code, user.id, wpm, acc, at).run();
+    const done = await env.DB.prepare(`INSERT INTO open_duel_runs (code, user_id, wpm, acc, ms, at, outcome) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
+      .bind(d.code, user.id, wpm, acc, ms, at, judged).run();
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
     await rate();
     /* The run is kept whatever becomes of its notice. */
@@ -493,7 +502,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
         const gap = wpm - d.maker_wpm;
         await recordResult(env, {
           a: d.maker_id, b: user.id, aWpm: d.maker_wpm, bWpm: wpm,
-          winner: Math.abs(gap) < 0.5 ? "tie" : gap > 0 ? "b" : "a", kind: "open", at, src: "open", ref: d.code,
+          winner: j ?? (Math.abs(gap) < 0.5 ? "tie" : gap > 0 ? "b" : "a"), kind: "open", at, src: "open", ref: d.code,
         });
       }
     } catch (e) { console.error("[guerillatype-api] an open duel's record failed", e); }
@@ -504,7 +513,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
   const out = await view(env, after, user.id);
   /* A run not counted is not kept: its numbers come back to its typist
      only. */
-  if (user.id !== d.maker_id && body.count === false) out.me = { wpm, acc, counted: false };
+  if (user.id !== d.maker_id && body.count === false) out.me = { wpm, acc, ms, outcome: takerSide(judged), counted: false };
   return json(out, request, env, { headers: NO_STORE });
 }
 
@@ -526,8 +535,8 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
   const had = await env.DB.prepare(`SELECT code, ends_at FROM open_duels WHERE maker_id = ? AND parent = ?`).bind(user.id, d.code).first<{ code: string; ends_at: string }>();
   if (had) return answer(had.code, had.ends_at);
   const mine = await env.DB.prepare(
-    `SELECT r.wpm, r.acc, r.at, l.log FROM open_duel_runs r JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
-  ).bind(d.code, user.id).first<{ wpm: number; acc: number; at: string; log: string }>();
+    `SELECT r.wpm, r.acc, r.ms, r.at, l.log FROM open_duel_runs r JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
+  ).bind(d.code, user.id).first<{ wpm: number; acc: number; ms: number | null; at: string; log: string }>();
   if (!mine) throw new HttpError(404, "not_passable", "Only a run that was counted can be passed on.");
   /* No limit on how many open duels a person keeps (owner, December 16,
      2026); until then it was three at a time. */
@@ -536,8 +545,8 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
     const c = randomInvite();
     try {
       await env.DB.batch([
-        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, parent, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-          .bind(c, user.id, d.board, d.seed, mine.wpm, mine.acc, mine.at, nowIso(), ends, d.code, d.words),
+        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_ms, maker_at, created_at, ends_at, parent, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .bind(c, user.id, d.board, d.seed, mine.wpm, mine.acc, mine.ms, mine.at, nowIso(), ends, d.code, d.words),
         env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(c, mine.log),
       ]);
       return answer(c, ends);
@@ -600,16 +609,17 @@ export async function replay(request: Request, env: Env, ctx: ExecutionContext, 
   }
   if (await blockedEither(env, takerId, d.maker_id)) throw none();
   const taker = await env.DB.prepare(
-    `SELECT r.wpm, r.acc, r.at, u.handle, l.log FROM open_duel_runs r JOIN users u ON u.id = r.user_id
+    `SELECT r.wpm, r.acc, r.ms, r.at, r.outcome, u.handle, l.log FROM open_duel_runs r JOIN users u ON u.id = r.user_id
        LEFT JOIN open_duel_run_logs l ON l.code = r.code AND l.user_id = r.user_id WHERE r.code = ? AND r.user_id = ?`,
-  ).bind(d.code, takerId).first<{ wpm: number; acc: number; at: string; handle: string; log: string | null }>();
+  ).bind(d.code, takerId).first<{ wpm: number; acc: number; ms: number | null; at: string; outcome: string | null; handle: string; log: string | null }>();
   if (!taker) throw none();
   const made = await env.DB.prepare(`SELECT log FROM open_duel_logs WHERE code = ?`).bind(d.code).first<{ log: string }>();
   const out = await pairReplay(env, user.id, {
     kind: "duel", board: d.board, seed: d.seed, text: duelText(d), endedAt: taker.at,
+    outcome: taker.outcome === "maker" ? "a" : taker.outcome === "taker" ? "b" : taker.outcome === "tie" ? "tie" : null,
     runs: [
-      { userId: d.maker_id, handle: d.handle, wpm: d.maker_wpm, acc: d.maker_acc, log: made ? made.log : null },
-      { userId: takerId, handle: taker.handle, wpm: taker.wpm, acc: taker.acc, log: taker.log },
+      { userId: d.maker_id, handle: d.handle, wpm: d.maker_wpm, acc: d.maker_acc, ms: d.maker_ms, log: made ? made.log : null },
+      { userId: takerId, handle: taker.handle, wpm: taker.wpm, acc: taker.acc, ms: taker.ms, log: taker.log },
     ],
   });
   if (!out) throw none();

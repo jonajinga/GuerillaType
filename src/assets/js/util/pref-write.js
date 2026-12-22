@@ -26,7 +26,7 @@ export function writePreference(key, value, { quiet = false } = {}) {
     p.preferences[key] = value;
     /* A strength chosen here is chosen, even the 100 already stored (the
        command line can name it): it then applies while typing, in place
-       of the quiet half strength (profiles.js liveFadeChosen). */
+       of the quieter strength (profiles.js liveFadeChosen). */
     if (key === "liveFade") p.preferences.liveFadeChosen = true;
     /* Choosing a sound while every sound is muted ends the mute
        (util/sound-switch.js): a sound just chosen is one to hear. */

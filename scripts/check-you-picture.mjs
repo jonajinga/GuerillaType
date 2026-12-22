@@ -467,7 +467,7 @@ if (ON) {
             heading: document.getElementById("tt-shared-heading").textContent,
           };
         });
-        chk(seen.heading === `${a.handle} typed this`, "the heading names who typed it", seen.heading);
+        chk(seen.heading === `Shared under the name ${a.handle}`, "the heading says whose name it was shared under (release 612c)", seen.heading);
         chk(seen.handle === a.handle && !seen.link && seen.pic === "mark", "B sees A's handle, as text with no public page, and A's picture", JSON.stringify(seen));
         chk(seen.friend && !seen.follow, "Your friend, in Add friend's place", JSON.stringify(seen));
         chk(seen.phrase && seen.duel, "More offers Send a phrase and Duel on this text", JSON.stringify(seen));

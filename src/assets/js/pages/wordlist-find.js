@@ -99,7 +99,7 @@ function build() {
   dialog.setAttribute("aria-labelledby", "tt-find-title");
   dialog.innerHTML = `
     <div class="dialog__head">
-      <h2 class="dialog__title" id="tt-find-title">Find a list</h2>
+      <div class="wordlist-find__title"><h2 class="dialog__title" id="tt-find-title">Find a list</h2><button type="button" class="info-btn wordlist-find__info" id="tt-find-info" aria-label="How to choose" aria-expanded="false" aria-controls="tt-find-how"></button></div>
       <button type="button" class="dialog__close" id="tt-find-close" aria-label="Close">${CROSS}</button>
     </div>
     <div class="dialog__body">
@@ -110,6 +110,7 @@ function build() {
           <input type="search" id="tt-find-input" placeholder="A list, a theme or a word" autocomplete="off" autocapitalize="off" spellcheck="false">
         </label>
       </div>
+      <p class="wordlist-find__note" id="tt-find-how" hidden>Press a list to type it, or check up to ${MIX_MAX} to type them together. Each gives the same share of the words.</p>
       <p class="wordlist-find__note" id="tt-find-note" aria-live="polite"></p>
       <div class="wordlist-find__groups" id="tt-find-rows"></div>
     </div>
@@ -123,16 +124,20 @@ function build() {
         <button type="submit" class="btn">Save</button>
       </form>
       <p class="wordlist-mix__line" id="tt-mix-note" role="status" hidden></p>
-      <div class="wordlist-mix__acts">
+      <div class="wordlist-mix__acts"><div class="wordlist-mix__less">
         <button type="button" class="btn btn--quiet" id="tt-mix-clear">Clear</button>
         <button type="button" class="btn btn--quiet" id="tt-mix-delete" hidden>Delete</button>
         <button type="button" class="btn btn--quiet" id="tt-mix-copy" hidden>Copy link</button>
         <button type="button" class="btn btn--quiet" id="tt-mix-save">Save as a mix</button>
+      </div>
         <button type="button" class="btn btn--primary" id="tt-mix-type"></button>
       </div>
     </section>`;
   document.body.appendChild(dialog);
   dialog.querySelector("#tt-find-close").addEventListener("click", () => dialog.close());
+  const info = dialog.querySelector("#tt-find-info"), how = dialog.querySelector("#tt-find-how");
+  info.append(iconNode("info"));
+  info.addEventListener("click", () => { how.hidden = !how.hidden; info.setAttribute("aria-expanded", String(!how.hidden)); });
   dialog.querySelector("#tt-mix-count").append(iconNode("chevron-down"));
   return dialog;
 }
@@ -157,6 +162,17 @@ export async function openFind(choose, now = "") {
   input.value = "";
   out.textContent = "";
   note.textContent = "";
+
+  /* A button says what it did for a moment, in the room it has; a screen
+     reader hears the whole of it. */
+  const flash = (b, word, whole) => {
+    clearTimeout(Number(b.dataset.back) || 0);
+    if (!b.dataset.was) b.dataset.was = b.textContent;
+    b.style.minWidth = `${b.offsetWidth}px`;
+    b.textContent = word;
+    $("tt-mix-say").textContent = whole;
+    b.dataset.back = setTimeout(() => { b.textContent = b.dataset.was; }, 1800);
+  };
 
   /* ── The bar at the foot ── */
   const say = (text) => { said.textContent = text; said.hidden = !text; };
@@ -222,7 +238,8 @@ export async function openFind(choose, now = "") {
     editing = r.mix.id;
     name.value = r.mix.name;
     paintBar();
-    say(`${r.mix.name} is saved. It is at the top of Find a list.`);
+    say("");
+    flash(form.querySelector("button"), "Saved", `${r.mix.name} is saved, at the top of Find a list.`);
     draw();
   };
   $("tt-mix-delete").onclick = () => {
@@ -237,7 +254,7 @@ export async function openFind(choose, now = "") {
     const link = sharedTestAddress(`/practice/?mode=time&duration=30&lang=${mixId(chosen)}`);
     if (!link.ok) { say("One of these lists is your own, so the mix cannot be shared."); return; }
     const url = location.origin + link.address;
-    try { await navigator.clipboard.writeText(url); say("Link copied. It holds the lists, and not the name."); }
+    try { await navigator.clipboard.writeText(url); flash($("tt-mix-copy"), "Copied", "Link copied. It holds the lists, and not the name."); }
     catch { say(`This browser would not copy the link. Here it is: ${url}`); }
   };
 
@@ -321,7 +338,7 @@ export async function openFind(choose, now = "") {
       paintBar();
       return;
     }
-    if (!keepNote) note.textContent = "Press a list to type it, or check up to ten to type them together.";
+    if (!keepNote) note.textContent = "";
     const mixes = mixesOf(getActive());
     if (mixes.length) out.append(mixGroup(mixes));
     if (yours.length) out.append(group("Your lists", yours));

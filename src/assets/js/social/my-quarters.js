@@ -11,6 +11,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt, thingById, frameById, FREE_FRAME, PREFIX, chooseFirstPet, setPetLook } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
+import { useBoard } from "./my-keyboard.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 
 /* The keyboards the profile owns, from the Depot's own items: one
@@ -52,10 +53,12 @@ export function buyQuartersThing(id, now = new Date()) {
   return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
 }
 
-/* Put a thing in its place, or clear the place (id null). */
+/* Put a thing in its place, or clear the place (id null). The keyboard on
+   the desk is the board of the build you type on (social/my-keyboard.js). */
 export function placeThing(place, id) {
   const p = getActive();
   if (!p) return false;
+  if (place === "keyboard") return (!id || myKeyboards(p).includes(id)) && useBoard(id);
   const next = setPlace(p, place, id, myKeyboards(p), countryWorn(p));
   if (!next) return false;
   const saved = updateActive((q) => { q.preferences = { ...(q.preferences || {}), quarters: next }; return q; });

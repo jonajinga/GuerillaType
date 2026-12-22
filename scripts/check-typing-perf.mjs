@@ -42,6 +42,28 @@ function pct(sorted, p) {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 }
 
+/* In the page: how far the caret stands from where the next letter is typed.
+   That is the letter's own leading edge. The break at the end of a line of
+   verse, or of a paragraph, is a character that is typed and not drawn
+   (.tt-char--paraspace, display:none): it has no box, and its rect is all
+   zeros, which read as a caret hundreds of pixels off (December 22, 2026).
+   There the caret belongs just after the last letter drawn before it, and
+   is held to that as closely. */
+function caretSpot() {
+  const caret = document.querySelector(".tt-caret"), cont = document.querySelector(".tt-text");
+  const chars = [...document.querySelectorAll(".tt-char")].filter((e) => !e.classList.contains("tt-char--extra"));
+  let i = chars.findIndex((e) => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
+  if (i < 0) i = chars.length - 1;
+  let at = i;
+  while (at > 0 && !chars[at].getClientRects().length) at--;
+  const cr = cont.getBoundingClientRect(), box = chars[at].getBoundingClientRect(), ca = caret.getBoundingClientRect();
+  return {
+    caretX: ca.left - cr.left, charX: (at === i ? box.left : box.right) - cr.left,
+    caretY: ca.top - cr.top, charY: box.top - cr.top,
+    tape: cont.classList.contains("tt-text--tape"), idx: i, unseen: at !== i,
+  };
+}
+
 async function runCase(browser, c, { measureLatency = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
@@ -70,22 +92,7 @@ async function runCase(browser, c, { measureLatency = false } = {}) {
     }
     await page.waitForTimeout(400); // let tape interpolation settle
 
-    const r = await page.evaluate(() => {
-      const caret = document.querySelector(".tt-caret");
-      const cont  = document.querySelector(".tt-text");
-      const chars = [...document.querySelectorAll(".tt-char")].filter(e => !e.classList.contains("tt-char--extra"));
-      let i = chars.findIndex(e => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
-      if (i < 0) i = chars.length - 1;
-      const cr = cont.getBoundingClientRect();
-      const ch = chars[i].getBoundingClientRect();
-      const ca = caret.getBoundingClientRect();
-      return {
-        caretX: ca.left - cr.left, charX: ch.left - cr.left,
-        caretY: ca.top - cr.top,   charY: ch.top - cr.top,
-        tape: cont.classList.contains("tt-text--tape"), idx: i,
-        hs: window.__hs || [],
-      };
-    });
+    const r = { ...await page.evaluate(caretSpot), hs: await page.evaluate(() => window.__hs || []) };
     return { ...r, errors };
   } finally {
     await page.close();
@@ -111,6 +118,46 @@ for (const c of CASES) {
     console.log(`  FAIL  ${c.name}  ${e.message.split("\n")[0]}`);
     fail++;
   }
+}
+
+/* The end of every line of a quote in verse, where the next character is not
+   drawn, and the first letter of the line after it. Then the measure itself:
+   a caret put somewhere else at such a place must read as astray. */
+console.log("\ncorrectness — the end of a line of verse");
+{
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  try {
+    await page.goto(`${BASE}/practice/?mode=quote&qid=q-johnson-eternities-before-the-first-born-day-or`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });
+    const { text, breaks } = await page.evaluate(() => {
+      const c = [...document.querySelectorAll(".tt-char")];
+      return { text: c.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join(""), breaks: c.flatMap((x, i) => (x.getClientRects().length ? [] : [i])) };
+    });
+    const off = (r) => Math.abs(r.caretX - r.charX) >= 3 || Math.abs(r.caretY - r.charY) >= 12;
+    let typed = 0, places = 0, astray = [], moved = [];
+    const go = async (n) => { await page.keyboard.type(text.slice(typed, n), { delay: 6 }); typed = n; await page.waitForTimeout(400); return page.evaluate(caretSpot); };
+    for (const b of breaks) {
+      const end = await go(b);
+      places++;
+      if (!end.unseen || off(end)) astray.push(`before ${b}: ${JSON.stringify(end)}`);
+      for (const [name, x, y] of [["10 px along", 10, 0], ["the page's left edge", -9999, 0], ["a line down", 0, 40]]) {
+        const r = await page.evaluate(([src, dx, dy]) => {
+          const c = document.querySelector(".tt-caret"), was = c.style.cssText;
+          c.style.transition = "none"; c.style.translate = `${dx === -9999 ? -c.getBoundingClientRect().left : dx}px ${dy}px`;
+          const got = new Function(`return (${src})()`)();
+          c.style.cssText = was;
+          return got;
+        }, [caretSpot.toString(), x, y]);
+        if (!off(r)) moved.push(`${name} at ${b}`);
+      }
+      if (b + 1 < text.length - 5) { const next = await go(b + 1); places++; if (next.unseen || off(next)) astray.push(`after ${b}: ${JSON.stringify(next)}`); }
+    }
+    for (const [ok, name, why] of [
+      [breaks.length > 0 && astray.length === 0, `the caret is after the last letter, then on the next line's first (${places} places)`, astray.join(" | ") || "the quote has no such break"],
+      [breaks.length > 0 && moved.length === 0, "a caret moved from such a place reads as astray", moved.join(", ")],
+    ]) { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  " + why.slice(0, 400)}`); ok ? pass++ : fail++; }
+  } catch (e) { console.log(`  FAIL  verse  ${e.message.split("\n")[0]}`); fail++; }
+  await page.close();
 }
 
 console.log("\nlayout reads during typing — the invariant that matters");
@@ -213,7 +260,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   try {
-    await page.goto(BASE + "/practice/", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/practice/", { waitUntil: "domcontentloaded" });
     await page.evaluate(async ({ prefs, desk, learned, own, earn }) => {
       const m = await import("/assets/js/profiles.js");
       const d = desk ? await import("/assets/js/engine/depot.js") : null;
@@ -277,15 +324,8 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
     /* The reads are counted as the typing ends, before the check below reads rects itself. */
     const typed = await page.evaluate(() => ({ reads: window.__gbcr, kbReads: window.__kbr, hs: window.__hs.slice(), raf: window.__raf.slice() }));
     await page.waitForTimeout(400);
-    const r = await page.evaluate(() => {
-      const caret = document.querySelector(".tt-caret"), cont = document.querySelector(".tt-text");
-      const chars = [...document.querySelectorAll(".tt-char")].filter((e) => !e.classList.contains("tt-char--extra"));
-      let i = chars.findIndex((e) => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
-      if (i < 0) i = chars.length - 1;
-      const cr = cont.getBoundingClientRect(), ch = chars[i].getBoundingClientRect(), ca = caret.getBoundingClientRect();
-      return { dx: Math.abs((ca.left - cr.left) - (ch.left - cr.left)), tape: cont.classList.contains("tt-text--tape"),
-        marks: document.querySelectorAll(".live-kb__bump").length };
-    });
+    const at = await page.evaluate(caretSpot);
+    const r = { dx: Math.abs(at.caretX - at.charX), tape: at.tape, marks: await page.evaluate(() => document.querySelectorAll(".live-kb__bump").length) };
     const sounds = await page.evaluate(() => window.__snd);
     const glow = await page.evaluate(() => ({ writes: window.__gw, layer: !!document.querySelector("#tt-live-keyboard-svg .live-kb__lights"), under: !!document.querySelector("#tt-live-keyboard .live-kb__under") }));
     const alive = await page.evaluate(() => ({ writes: window.__aw, el: !!document.querySelector("#tt-live-keyboard .live-kb__under--alive, #tt-live-keyboard-svg .live-kb__carriage-head"), kind: (document.getElementById("tt-live-keyboard") || document.body).dataset.alive || "" }));
@@ -297,7 +337,11 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
 /* Enough keys that the 99th percentile is not the single slowest one. The
    first key of a run is left out of the timings: it starts the run (the
    timer, the run's record), which it does with the keyboard off as well. */
-const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], type: 110 }];
+/* The quote is one long one, the same each time, and 420 keys of it are
+   timed: of a hundred keys the 99th percentile was the slowest key alone,
+   and a different case failed on every run (December 22, 2026). */
+const LONG_QUOTE = "/practice/?mode=quote&qid=p-bellamy-with-a-view-to-these-two-ends-the-in";
+const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], url: LONG_QUOTE, type: 420 }];
 /* "sound" runs it with Your keyboard as the key sound (release K4): a clicky build on a walnut case, with the sound on at half volume and the release sound on. The keypress costs what it did, and the keys do sound. */
 const SOUND_PREFS = { soundTheme: "keyboard", soundVolume: 0.5, soundRelease: true, keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } };
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
@@ -317,7 +361,8 @@ for (const c of KB_CASES) {
       const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
       const why = [];
       if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
-      if (deskId && on.skinned !== deskId) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
+      /* a part put in a keyboard's place is that part, on the plain keyboard (keyboards/parts.js) */
+      if (deskId && on.skinned !== deskId.replace(/^keyboard-(caps|case)-/, "plain-")) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
       if (!deskId && on.skinned) why.push("a skin was on with no keyboard on the desk");
       /* A Unique keyboard on the desk draws its live element, and with Effects on it is written while keys are typed (the carriage and the beat; daylight is still between its minutes). */
       if (live && !(on.alive.el && on.alive.kind === lights && (lights === "daylight" || on.alive.writes > 10))) why.push(`the live element was not drawn or did not move (${JSON.stringify(on.alive)})`);
@@ -333,6 +378,7 @@ for (const c of KB_CASES) {
       if (!readsOk) why.push(`${perKey.toFixed(2)} layout reads a key, ${perKeyOff.toFixed(2)} with the keyboard off, ${on.kbReads} from the keyboard`);
       if (!(on.dx < 3)) why.push(`caret off by ${on.dx.toFixed(1)}px`);
       if (on.errors.length) why.push(on.errors.join(" | "));
+      if (c.url === LONG_QUOTE && on.keys < 400) why.push(`only ${on.keys} keys of the long quote were typed`);
       if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
       const ok = why.length === 0;
       console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${skin ? "react, with a keyboard on the desk" : sound ? "react, Your keyboard sounding, clicky on walnut" : fx ? `${lights}, fastest, with Effects and the underglow on` : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.sounds} sound nodes, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);

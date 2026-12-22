@@ -50,6 +50,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { pageSource } from "./lib/page-source.mjs";
+import { readUntil, settled } from "./lib/settled.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -142,8 +143,23 @@ const browser = await chromium.launch();
 const errors = [];
 const DESK = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
+/* The page is up: its scripts have all come (they load one another, and
+   nothing on the page says when the last has run), what they do has come
+   to rest, and a link to a setting has put focus where it leads. */
+async function ready(p) {
+  await p.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
+  await settled(p);
+  const id = await p.evaluate(() => location.hash.slice(1)).catch(() => "");
+  if (/^(pref|set)-/.test(id)) await p.waitForFunction(() => document.activeElement && document.activeElement !== document.body, null, { timeout: 5000 }).catch(() => {});
+}
 async function open(path = "/settings/", { viewport = DESK, mobile = false, reducedMotion = "no-preference", prefs = null, settings = null } = {}) {
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion });
+  /* The mark on a linked setting lasts a moment and goes, so it is noted
+     when it is made: which row, and how it was drawn. */
+  await ctx.addInitScript(() => {
+    new MutationObserver((ms) => { for (const m of ms) if (m.target.classList && m.target.classList.contains("settings-flash")) window.__flashed = { row: m.target, anim: getComputedStyle(m.target).animationName }; })
+      .observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${path}: ${String(e.message || e).slice(0, 160)}`));
   if (prefs || settings) {
@@ -156,8 +172,7 @@ async function open(path = "/settings/", { viewport = DESK, mobile = false, redu
   await p.goto(B + path, { waitUntil: "load" });
   /* An old address, /settings/#<id>, is sent on to its group's page. */
   if (path.startsWith("/settings/#")) await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {});
-  await p.waitForLoadState("load");
-  await p.waitForTimeout(400);
+  await ready(p);
   return { ctx, p };
 }
 /* Wait for a scroll (smooth, unless reduced motion) to come to rest. */
@@ -274,7 +289,7 @@ try {
     const changed = [];
     for (const g of GROUPS) {
       await p.goto(`${B}/settings/${g}/`, { waitUntil: "load" });
-      await p.waitForTimeout(300);
+      await ready(p);
       const r = await p.evaluate(() => ({
         changed: [...document.querySelectorAll("[data-changed]")].map((el) => (el.querySelector("[id]") || {}).id),
         resets: [...document.querySelectorAll(".settings-reset")].filter((b) => b.getClientRects().length > 0).length,
@@ -284,8 +299,8 @@ try {
     }
     chk(changed.length === 0, "a new profile shows no setting as changed on any group's page: the defaults table matches the profile's", changed.join(", "));
     await p.goto(`${B}/settings/look/`, { waitUntil: "load" });
-    await p.waitForTimeout(300);
-    const v = await p.evaluate(() => ({ theme: document.getElementById("settings-theme-name").textContent, bg: document.getElementById("pref-background-value").textContent }));
+    await ready(p);
+    const v = await readUntil(() => p.evaluate(() => ({ theme: document.getElementById("settings-theme-name").textContent, bg: document.getElementById("pref-background-value").textContent })), (x) => x.theme && x.bg);
     chk(v.theme === "Light" && v.bg === "None", "a row that opens a picker shows the choice now made (Light: this browser asks for a light page)", JSON.stringify(v));
     await ctx.close();
   }
@@ -320,13 +335,12 @@ try {
     const empty = await p.evaluate(() => ({ empty: !document.getElementById("settings-empty").hidden, text: document.getElementById("settings-empty-text").textContent }));
     chk(none.rows.length === 0 && empty.empty && /^No settings match “zzqxj”\. Try /.test(empty.text) && none.status === "No settings match “zzqxj”.", "nothing found says so, and says what to try", JSON.stringify(empty));
     await p.click("#settings-search-clear");
-    await p.waitForTimeout(150);
+    await p.waitForFunction(() => document.getElementById("settings-search-clear").hidden && document.getElementById("start-here").getClientRects().length > 0, null, { timeout: 5000 }).catch(() => {});
     const cb = await p.evaluate(() => ({ value: document.getElementById("settings-search").value, focus: document.activeElement.id, button: document.getElementById("settings-search-clear").hidden, list: document.getElementById("start-here").getClientRects().length > 0 }));
     chk(cb.value === "" && cb.focus === "settings-search" && cb.button && cb.list, "Clear search empties the field, keeps focus in it, goes, and the list comes back", JSON.stringify(cb));
     await find("volume");
     await Promise.all([p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
-    await p.waitForTimeout(700);
-    chk(await p.evaluate(() => document.activeElement && document.activeElement.id) === "pref-soundVolume", "Enter opens the first match's page, at its control");
+    chk(await readUntil(() => p.evaluate(() => document.activeElement && document.activeElement.id), (x) => x === "pref-soundVolume") === "pref-soundVolume", "Enter opens the first match's page, at its control");
     await ctx.close();
   }
 
@@ -335,7 +349,7 @@ try {
   for (const [vw, mobile] of [[PHONE, true], [DESK, false]]) {
     const { ctx, p } = await open("/settings/", { viewport: vw, mobile });
     await Promise.all([p.waitForURL((u) => u.pathname === "/settings/keyboard/"), p.click("#start-here [data-settings-group='keyboard']")]);
-    await p.waitForTimeout(300);
+    await ready(p);
     const r = await p.evaluate(() => ({
       panes: [...document.querySelectorAll("[data-settings-pane]")].map((x) => x.dataset.settingsPane),
       back: document.getElementById("settings-back").textContent.trim(), backH: document.getElementById("settings-back").getBoundingClientRect().height,
@@ -362,8 +376,7 @@ try {
     }, id);
     const reset = (id) => p.click(`#${id} >> xpath=ancestor::*[contains(@class,'settings__row')][1]//button[contains(@class,'settings-reset')]`);
     await p.selectOption("#pref-keyboardShape", "split");
-    await p.waitForTimeout(200);
-    const s = await rowState("pref-keyboardShape");
+    const s = await readUntil(() => rowState("pref-keyboardShape"), (x) => x.changed && x.reset);
     chk(s.changed, "a list changed from its default is marked", JSON.stringify(s));
     /* The mark is Reset, in words beside the setting, not a color alone;
        no dot before the name, which read as a stray bullet (the owner,
@@ -372,21 +385,18 @@ try {
     chk(s.reset && s.name === "Reset Keyboard shape to its default", "and it has a Reset, which names the setting for a screen reader", JSON.stringify(s));
     chk((await profile(p)).preferences.keyboardShape === "split", "(the change itself was saved)");
     await reset("pref-keyboardShape");
-    await p.waitForTimeout(300);
-    const after = await p.evaluate(() => ({ value: document.getElementById("pref-keyboardShape").value, changed: document.getElementById("pref-keyboardShape").closest(".settings__row").hasAttribute("data-changed") }));
+    const after = await readUntil(() => p.evaluate(() => ({ value: document.getElementById("pref-keyboardShape").value, changed: document.getElementById("pref-keyboardShape").closest(".settings__row").hasAttribute("data-changed") })), (x) => x.value === "staggered" && !x.changed);
     chk(after.value === "staggered" && !after.changed && (await profile(p)).preferences.keyboardShape === "staggered", "Reset puts the default back and saves it", JSON.stringify(after));
-    await p.waitForTimeout(100);
-    chk(/Keyboard shape is back to its default\./.test(await p.textContent("#settings-announce")), "and a status says so");
+    chk(/Keyboard shape is back to its default\./.test(await readUntil(() => p.textContent("#settings-announce"), (x) => /back to its default/.test(x))), "and a status says so");
 
     await p.$eval("#pref-showVirtualKeyboard", (el) => el.closest("label").click());
-    await p.waitForTimeout(200);
-    chk((await rowState("pref-showVirtualKeyboard")).changed, "a switch turned on shows as changed");
+    chk((await readUntil(() => rowState("pref-showVirtualKeyboard"), (x) => x.changed)).changed, "a switch turned on shows as changed");
     const sw = await p.evaluate(() => { const row = document.getElementById("pref-showVirtualKeyboard").closest(".settings__row"); const l = row.querySelector("label.toggle"); const a = getComputedStyle(l, "::after"); return { row: row.getBoundingClientRect().height, cover: a.position === "absolute" && a.content !== "none" }; });
     chk(sw.row >= 44 && sw.cover, "a switch's target is its whole row, at least 44 px tall", JSON.stringify(sw));
 
     /* The theme is one setting: its row names the theme in use and opens the picker. */
     await p.goto(B + "/settings/look/", { waitUntil: "load" });
-    await p.waitForTimeout(400);
+    await ready(p);
     const themeRow = () => p.evaluate(() => {
       const row = document.getElementById("settings-theme-row");
       return { changed: row.hasAttribute("data-changed"), name: document.getElementById("settings-theme-name").textContent, attr: document.documentElement.getAttribute("data-theme"), grid: document.getElementById("theme-grid").getClientRects().length > 0 };
@@ -394,7 +404,8 @@ try {
     let t = await themeRow();
     chk(!t.changed && t.name === "Light" && !t.grid, "the Theme row names Light, is not marked, and the themes are not on the group's page", JSON.stringify(t));
     await p.click("#settings-theme-open");
-    await p.waitForTimeout(300);
+    await p.waitForFunction(() => document.activeElement.id === "theme-picker-title", null, { timeout: 8000 }).catch(() => {});
+    await settled(p);
     const picker = await p.evaluate(() => ({
       grid: document.getElementById("theme-grid").getClientRects().length > 0, hash: location.hash,
       rest: document.getElementById("background-settings").getClientRects().length, back: document.getElementById("settings-back").textContent.trim(),
@@ -405,27 +416,26 @@ try {
     await p.click('.theme-card[data-theme-id="nord"] .theme-card__pick');
     await p.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 5000 }).catch(() => {});
     await p.click("#settings-back");
-    await p.waitForTimeout(300);
-    t = await themeRow();
+    t = await readUntil(themeRow, (x) => x.name === "Nord" && x.changed && !x.grid);
+    await p.waitForFunction(() => document.activeElement.id === "settings-theme-open", null, { timeout: 5000 }).catch(() => {});
     chk(t.attr === "nord" && t.changed && t.name === "Nord" && !t.grid, "a theme chosen in the picker applies; back on the group's page its row names it and is marked", JSON.stringify(t));
     chk(await p.evaluate(() => document.activeElement.id === "settings-theme-open" && location.pathname === "/settings/look/"), "back puts focus on the row that opened the picker, on the same page");
     await p.click("#settings-theme-row > .settings-reset");
     await p.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark", null, { timeout: 5000 }).catch(() => {});
-    await p.waitForTimeout(200);
-    const tp = (await profile(p)).preferences.themePreset;
-    t = await themeRow();
+    const tp = await readUntil(async () => (await profile(p)).preferences.themePreset, (x) => x === "dark");
+    t = await readUntil(themeRow, (x) => x.attr === "dark" && !x.changed);
     chk(t.attr === "dark" && tp === "dark" && !t.changed, "Reset puts on the site's own theme of the same kind (Dark for Nord), saved", JSON.stringify({ ...t, tp }));
 
     /* The picture: a picker one level down too; its rows show only with a picture. */
     await p.goto(B + "/settings/look/", { waitUntil: "load" });
-    await p.waitForTimeout(400);
+    await ready(p);
     await p.click("#pref-background-open");
     await p.waitForSelector("#bg-grid .bg-card__pick", { timeout: 10000 });
     const bgp = await p.evaluate(() => ({ hash: location.hash, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height, page: document.documentElement.scrollHeight }));
     chk(bgp.hash === "#background-picker" && bgp.box > 200 && bgp.page < 6000, "the Picture row opens the pictures one level down, in a box of their own that scrolls", JSON.stringify(bgp));
     await p.$eval("#pref-background", (el) => { el.selectedIndex = 3; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
     await p.click("#settings-back");
-    await p.waitForTimeout(300);
+    await p.waitForFunction(() => document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, null, { timeout: 8000 }).catch(() => {});
     const bg = await p.evaluate(() => ({ dim: document.getElementById("pref-backgroundDim-row").getClientRects().length > 0, dimChanged: document.getElementById("pref-backgroundDim-row").hasAttribute("data-changed"), changed: document.getElementById("pref-background-row").hasAttribute("data-changed"), value: document.getElementById("pref-background-value").textContent }));
     chk(bg.dim && !bg.dimChanged && bg.changed && bg.value.length > 2 && bg.value !== "None", "a picture chosen shows on its row, with its dimming row at its default", JSON.stringify(bg));
     await ctx.close();
@@ -435,12 +445,11 @@ try {
   console.log("\nG. links to a setting");
   {
     const { ctx, p } = await open("/settings/#pref-haptics");
-    await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
       const el = document.getElementById("pref-haptics");
       const row = el.closest(".settings__row");
       return {
-        path: location.pathname, focus: document.activeElement.id, flash: row.classList.contains("settings-flash"),
+        path: location.pathname, focus: document.activeElement.id, flash: !!window.__flashed && window.__flashed.row === row,
         top: row.getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom, inView: row.getBoundingClientRect().bottom <= innerHeight,
       };
     });
@@ -448,8 +457,7 @@ try {
     chk(r.flash && r.top >= r.header && r.inView, "the setting is marked, in view and clear of the header", JSON.stringify(r));
     await p.evaluate(() => { location.hash = "#pref-readerZen"; });
     await p.waitForURL((u) => u.pathname === "/settings/reading/", { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(700);
-    chk(await p.evaluate(() => document.activeElement.id + "/" + location.pathname) === "pref-readerZen//settings/reading/", "an address of a setting on another group's page, followed after the page has loaded, opens that page at it");
+    chk(await readUntil(() => p.evaluate(() => document.activeElement.id + "/" + location.pathname), (x) => x === "pref-readerZen//settings/reading/") === "pref-readerZen//settings/reading/", "an address of a setting on another group's page, followed after the page has loaded, opens that page at it");
     await ctx.close();
   }
   {
@@ -469,7 +477,7 @@ try {
     const r = await p.evaluate(() => ({ sub: document.getElementById("results-card-page").hasAttribute("data-current"), shown: document.getElementById("card-parts").getClientRects().length > 0, back: document.getElementById("settings-back").textContent.trim(), rest: document.getElementById("auto-advance").getClientRects().length }));
     chk(r.sub && r.shown && r.back === "After a run" && r.rest === 0, "a link into a sub-page (the results card's layout) opens it, with the way back to its group", JSON.stringify(r));
     await p.click("#settings-back");
-    await p.waitForTimeout(300);
+    await p.waitForFunction(() => document.getElementById("auto-advance").getClientRects().length > 0, null, { timeout: 5000 }).catch(() => {});
     const b = await p.evaluate(() => ({ path: location.pathname, rest: document.getElementById("auto-advance").getClientRects().length > 0, back: document.getElementById("settings-back").textContent.trim() }));
     chk(b.path === "/settings/after-a-run/" && b.rest && b.back === "Settings", "its back row returns to the group's page, whose own back row then names Settings", JSON.stringify(b));
     await ctx.close();
@@ -484,7 +492,7 @@ try {
     const { ctx, p } = await open("/settings/#pref-haptics-hint");
     chk(await p.evaluate(() => document.activeElement.id) === "pref-haptics", "the address of a hint that has left the page leads to its setting");
     await p.goto(B + "/settings/#settings-sections-toggle", { waitUntil: "load" });
-    await p.waitForTimeout(300);
+    await ready(p);
     chk(await p.evaluate(() => location.pathname === "/settings/" && document.getElementById("start-here").getClientRects().length > 0), "and the address of the old Sections button leads to the list of groups");
     await ctx.close();
   }
@@ -579,7 +587,7 @@ try {
   console.log("\nL. reduced motion");
   {
     const { ctx, p } = await open("/settings/sound/#pref-haptics", { reducedMotion: "reduce" });
-    const r = await p.evaluate(() => { const row = document.getElementById("pref-haptics").closest(".settings__row"); return { flash: row.classList.contains("settings-flash"), anim: getComputedStyle(row).animationName }; });
+    const r = await p.evaluate(() => { const row = document.getElementById("pref-haptics").closest(".settings__row"); return { flash: !!window.__flashed && window.__flashed.row === row, anim: (window.__flashed || {}).anim }; });
     chk(r.flash && r.anim === "none", "a linked setting is marked without movement", JSON.stringify(r));
     await ctx.close();
   }
@@ -650,7 +658,7 @@ try {
     p.on("pageerror", (e) => errors.push(`O link: ${String(e.message || e).slice(0, 160)}`));
     await p.goto(B + "/settings/#theme-grid", { waitUntil: "load" });
     await p.waitForURL((u) => u.pathname === "/settings/look/", { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(800);
+    await p.waitForSelector('#theme-grid .theme-card__pick[aria-pressed="true"]', { timeout: 10000 }).catch(() => {});
     const r = await p.evaluate(() => {
       const chosen = document.querySelector('#theme-grid .theme-card__pick[aria-pressed="true"]');
       return { open: document.getElementById("theme-picker").hasAttribute("data-current"), tab: !!chosen && chosen.tabIndex === 0, shown: !!chosen && chosen.getClientRects().length > 0 };

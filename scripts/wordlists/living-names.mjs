@@ -3,6 +3,7 @@
    by hand from the words of the lists (December 22, 2026). living-case.mjs
    keeps their capitals. */
 export const HAND_NAMES = `
+  yumbo chaco
   crozet sokoke
   abd aberdare abes abo abrolhos abruzzi acarí aceramarca achilles achoque acmon acoupa adelie admiralty adonis
   adriatic aegean aeolian aesculapian aetherie afep afranius agaupani agdam agrakhan agror aguiguan agulhas
@@ -175,3 +176,41 @@ export const HAND_NAMES = `
   zabulon zacapa zacapu zacatecan zacualtipán zagros zagrosian zaisan zambales zambezi zamboang zamboanga zamoran
   zanj zanzibar zapallaren zapata zapotec zaracay zarciadero zempoala zempoaltepec zempoaltépec ziama zilpa
   zirahuen zoige zombitse zululand árbol île ópata útila`.split(/\s+/).filter(Boolean);
+
+/* And the names the plants are named for, kept from the animals' lists. */
+export const PLANT_NAMES = `
+  abbeville adams agardh aiken ainahou alakai alameda albertville alderson alexandra alexandrian alice allegany
+  almanor animas anthony arabic arapaho armand arnold ashland asotin assiniboia assyrian athabasca avon awalua
+  baffin ballona bartlett basotoland batesburg batoko bejar benghal bigelow biltmore bingen biscayne bithynian
+  bodie bolinas bowie brooksville bruneau bryce burgersfort byron cacapon caley calistoga callery canelo capetown
+  carey carite carmel carquinez castlegar catawba caughuawaga cedros chaco cherangani choctaw churchill cibola
+  cimarron clackamas clair clark clarkton cobb cochise coega colusa comal conejo cooktown cory cossatot coville
+  creole cresta cuero cuevas culberson cushenbury custer dahurian dalby davis davy debeque dehesa delmarva
+  deptford deseret domingan donian donner doon dorado dubakella duchesne dudley dugway duke dunchi dunkeld eben
+  edwards eleele ella ellesmereland elsinore essex eton evelyn fahkahatchee fairbanks farges fendler fischer
+  forbestown fortuna franciscan franklin fraziers fredonia fulton gadsden galisteo gallo garfield gariep gaspé
+  gasquet geno gila glenwood gloria gordo graskop grecian guayama guayanan guilarte guirado haleakala hana
+  hanaupah hartz hattie henrieville hernando hinoki hoek hoskett howaiaulu hualapai hudson huron ibapah icelandic
+  idria indianola ione irion jacobean jacumba jakutsk january jaynes jeffrey jepson john jolon jones jonesville
+  joseph joshua july jurupa kaala kaanapali kachina kahana kahili kaibab kaiparowits kalalau kamiesberg
+  kamtchatka kates kathul kaweah kenai kenilworth kennebunkport kilauea kipahulu kipapa kittitas klickitat kobuk
+  kohala kokee kokrines kolekole koolau kula lagrimas laguna laramie lassicus laupahoehoe lawson leadville lebron
+  leiberg leichardt lemhi leoncita ligurian limahuli lisbon livermore lompoc louise lucy luquillo lyall macartney
+  madiera madonna makaha malapati malibu manac manchu mancos manzanilla mapulehu maricao marietta marysvale
+  matamoros mattaponi mauna maximilian mecca mendocino merced merkus meyer miami michuacan mickey middleton miege
+  millboro miller milo ming mingan moenkopi mogoll mogollon mohican molokai monongahela montara monte monterey
+  montpelier morro mossel mucha muncy musapa muskingum mussentuchit nahanni nanking napa napali nash naturita
+  navajo navasota nealley nikko nipomo nippon nissenan nuttall nutzotin nyasaland nye obispo ocala october
+  oglethorpe ogotoruk ohlone ojai ojibway okeechobee okie olokele opaeula ophir orcutt orono osage osgood oswego
+  otay owyhee oxus pagumpa paiute pajaro palmyra palo palolo palouse pamirian panaluu panguitch pariette payson
+  peidmont peking penn pensacola piipiilau pinaleno pinchot pinoche pinos pintwater plumas podunk pohakea pratt
+  prescott presidio pringle punta quincy quorn rainier rannoch raynolds rhodopean richardson rincon robbins
+  roemer romero roosevelt roxburgh sabinal sally salton sangre sapello sartwell satsuki scheidecker schell
+  schmitt schott scotch scots scranton searles sebastian seguin seneca september seringe sevier shea shirley
+  shivwits sieva sitka soulard springdale springville suisun surattense surinam susan susanville tahquitz taiping
+  takhoka tallul tatarian taylor tecate tecopa tejon tembien terlingua teton thompson tibey tifton toano toiyabe
+  tolmie tonopah tonto toquima torrey townsend truckee tulare tunbridge tuolumne tushar tygh uintah uitenhage
+  ulihi ute vasey vente venus virlet waha wahatoya wahiawa waialeale waianae waianaeuka waihee waikamoi waikane
+  wailai waimea waioiani waioli waipio waldo wallangarra wallowa waltham warminster warnock wasatch watauga
+  waterton wenatchee westwater willamette windham wingate winn wooton wright wyalong wylliespoort wyman xiao
+  yakima yavapai yellowstone yolla yuba zion zuni`.split(/\s+/).filter(Boolean);

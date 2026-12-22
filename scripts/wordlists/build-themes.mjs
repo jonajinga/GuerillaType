@@ -40,6 +40,7 @@ import { THEMES, SYMBOLS, SCIENTIFIC, FAMILIES, DEEP, TOP, LANGS, LANG_NAMES, MI
 import { isBlocked } from "../../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../../src/assets/js/engine/wordfilter-langs.js";
 import LANGUAGES from "../../src/_data/languages.js";
+import PLANT_THEMES from "./themes/plants.mjs";
 import { livingCase, livingFirst } from "./living-case.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -49,9 +50,13 @@ const SCRIPT_OF = Object.fromEntries([["en", "Latn"], ...LANGUAGES.map((l) => [l
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 export const itemsHash = (items) => sha(JSON.stringify(items));
 
+const snapshots = new Map();
 export function loadSnapshot(slug) {
+  if (snapshots.has(slug)) return snapshots.get(slug);
   const plain = join(HERE, "snapshots", `${slug}.json`);
-  return JSON.parse(existsSync(plain) ? readFileSync(plain, "utf8") : gunzipSync(readFileSync(plain + ".gz")).toString("utf8"));
+  const read = JSON.parse(existsSync(plain) ? readFileSync(plain, "utf8") : gunzipSync(readFileSync(plain + ".gz")).toString("utf8"));
+  snapshots.set(slug, read);
+  return read;
 }
 /* The held entries: hold/<file>.json, one beside each file of themes/. */
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
@@ -111,11 +116,22 @@ function kindOfAnimal(word) {
    word and no kind of animal in it ("Plagiotremus laudandus"). */
 function notEnglish(s, item) {
   const [first, ...rest] = s.toLowerCase().split(" ");
+  if (s.toLowerCase() === "golden shower") return "unfit for a classroom";
   if (!rest.length) return null;
-  if (/^(?:rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
+  if (/^(?:anil|bejuco|limoncillo|uvero|paralejo|zarzabacoa|flor|helecho|cascabelillo|manazanilla|tibey|amor|wahini) |(?<!monito) del? (?:monte|san juan|santiago|pasto|cresta|ramón|hoz)$|^(?:palo de|yerba de|achicoria|capim|retama prieta|maçã|castanha|amêndoa|citrinos|ananás|maracujá)/i.test(s)) return "another language";
+  if (/^(?:arnoglossum|sauteur|casia|loto|rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
   const genus = (item.taxon || "").split(" ")[0].toLowerCase();
   if (first === genus && !ENGLISH.has(first) && rest.every((w) => !ENGLISH.has(w) && !kindOfAnimal(w))) return "the Latin name";
   return null;
+}
+
+const PLANTS = new Set(PLANT_THEMES.map((t) => t.slug));
+
+/* The Latin name, in two words, of every living thing here. */
+let latin = null;
+function latinNames() {
+  if (!latin) latin = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.map((i) => (i.taxon || "").toLowerCase().split(" ").slice(0, 2).join(" ")).filter((n) => n.includes(" "))));
+  return latin;
 }
 
 /* One label, cleaned, or the reason it is dropped. */
@@ -154,6 +170,13 @@ export function clean(label, lang, item, theme) {
   /* A genus or a family alone, standing in for the species' name in
      another language ("Nechamandra", "Cephalotaceae"). */
   if (theme.common && lang !== "en" && item.taxon && (/^\p{Lu}\p{Ll}+aceae$/u.test(s) || s.toLowerCase() === item.taxon.split(" ")[0].toLowerCase())) return { why: "the Latin name" };
+  /* Another Latin name of the species, under an older genus, or English
+     left standing in a language that has its own word. */
+  if (theme.common && lang !== "en") {
+    const parts = s.toLowerCase().split(" ");
+    if (parts.length > 1 && latinNames().has(parts.slice(0, 2).join(" "))) return { why: "the Latin name" };
+    if (s.toLowerCase() === (item.labels.en || "").toLowerCase() && /(?:root|wort|fish|bird|grass|weed|berry|flower|vine|bush|tail|cistern|devil)$/i.test(s)) return { why: "the English name" };
+  }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
@@ -202,9 +225,15 @@ const SMALL_TERMS = new Set(`
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
 /* The same for the sciences: words that are no one's name. */
-for (const w of `lithophysa hypersolvus pozzolan coralline orthoceras veiki sphagnetalia oxycocco-sphagnetea martian-not intra-arc lee roaring lake-effect cyclonic roof edition feminist earth-not shell loop collage tameness scallop omega-categorical corona crank disc pivot seesaw spherical generalized inverse virtually measurable multivariate restricted cocycle equidistribution matrix analytic mixture-space angle-angle optional continuous endemic nominal global endless vapour recoil encircled best-not median discrete semi-thue quadratic round symmetric contracted hidden scatterplot equidissection rectified floret kisrhombille pseudo-deltoidal centroidal tetrahemihexacron hexahemioctacron planigon red-not perfect inline electro-biochemical wetted-wall pill thermal boston-not autosampler homogenizer alumina carbene spinel anthochlor perylene fluorone acetocarmine diarylide azin chlorobactene nigrosene arylide indicaxanthin kumkum turnsole patent-not sap phosphor bismuth gum linear deoxidized nephelometric livestock standard international-not metr`.split(/\s+/).filter((w) => !w.endsWith("-not"))) SMALL_TERMS.add(w);
+for (const w of `lithophysa hypersolvus pozzolan coralline orthoceras veiki sphagnetalia oxycocco-sphagnetea intra-arc lee roaring lake-effect cyclonic roof edition feminist shell loop collage tameness scallop omega-categorical corona crank disc pivot seesaw spherical generalized inverse virtually measurable multivariate restricted cocycle equidistribution matrix analytic mixture-space angle-angle optional continuous endemic nominal global endless vapour recoil encircled median discrete semi-thue quadratic round symmetric contracted hidden scatterplot equidissection rectified floret kisrhombille pseudo-deltoidal centroidal tetrahemihexacron hexahemioctacron planigon perfect inline electro-biochemical wetted-wall pill thermal autosampler homogenizer alumina carbene spinel anthochlor perylene fluorone acetocarmine diarylide azin chlorobactene nigrosene arylide indicaxanthin kumkum turnsole sap phosphor bismuth gum linear deoxidized nephelometric livestock standard metr`.split(" ")) SMALL_TERMS.add(w);
 /* A kind of thing, small wherever it stands but first ("Horsham stone"). */
 const KIND_TERMS = new Set("marble stone sandstone slate granite travertine conglomerate breccia quartzite limestone schist phyllite roach measures member grit tuff chert wind winds jet wave gloom glory cloud tomb sinkhole face theorem theorems law conjecture inequality equation equations complexity functions transform summation similarity decomposition invertibility limit central mapping master trace unit units scale pressure deficit size rate stratigraphic age crystal rectangle triangle yellow blue green black brown red white earth steel metal bronze babbitt stellations dodecahedron coefficient number numbers constant".split(" "));
+/* The sources begin some ordinary names of food plants with a capital. A
+   fruit's or a vegetable's variety keeps the one it is written with
+   ("Discovery", "Beauty of Kent"); these are no variety. */
+const ORDINARY = new Set(("banana|navel orange|chocolate navel orange|exotic fruit|genetically modified tomato|heirloom tomato|pear tomato|black grape|white raisins|traditional dried fruit|sun-dried banana|"
+  + "napa cabbage|spaghetti squash|ornamental kales and cabbages|potatoes of chiloé|quelite|red leaf lettuce|baby napa cabbage|yellow summer squash|russet potato|open field cucumber|radicchio of verona|radicchio di chioggia|"
+  + "melon de guadeloupe|winter greens|arrow-shaft cabbage|melon du quercy|kintoki carrot|napa|orange bell peppers|herbes de provence|banana pepper|chicory from goriška|cherry pepper|paprika of szeged|paprika of kalocsa|lettuce leaf basil|sacred herbs|taco seasoning").split("|"));
 const AS_WRITTEN = {
   "chandrasekhar limit": "Chandrasekhar limit",
   "hermite constant": "Hermite constant",
@@ -219,6 +248,17 @@ const AS_WRITTEN = {
   "chlorophyll F": "chlorophyll f",
   "Meso-zeaxanthin": "meso-zeaxanthin",
   "Actinoform cloud": "actinoform cloud",
+  "Casparian strip": "Casparian strip",
+  "casparian strip": "Casparian strip",
+  "Lady of the lake": "Lady of the Lake",
+  "Flower of the town": "Flower of the Town",
+  "Beauty of bath": "Beauty of Bath",
+  "Court of wick": "Court of Wick",
+  "Beauty of stoke": "Beauty of Stoke",
+  "Kienbock's disease": "Kienböck's disease",
+  "peptidyl-asp metalloendopeptidase": "peptidyl-Asp metalloendopeptidase",
+  "Von Willebrand factor": "von Willebrand factor",
+  "Birt-Hogg-Dube syndrome": "Birt-Hogg-Dubé syndrome",
   "Emergency Bandage": "emergency bandage",
   "Surgical Stapler": "surgical stapler",
   "Middle Ear Implant": "middle ear implant",
@@ -267,25 +307,56 @@ const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50
    Harboyan"). In every other language but German a term begins small
    unless it begins with one of them. Wikidata begins most labels with a
    capital in Spanish, Turkish or Russian, which none of them does. */
-let termNames = null;
-function namesInTerms() {
-  if (termNames) return termNames;
-  termNames = new Set();
-  for (const t of THEMES.filter((x) => x.terms)) {
+/* Each family of themes by itself: "red" is a word in one and a name in
+   another. */
+const familyNames = new Map();
+function namesInTerms(family) {
+  if (familyNames.has(family)) return familyNames.get(family);
+  const termNames = new Set();
+  familyNames.set(family, termNames);
+  for (const t of THEMES.filter((x) => x.terms && x.family === family)) {
     const snap = loadSnapshot(t.slug);
-    for (const { word } of entries({ ...t, max: Infinity }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
+    for (const { word } of entries({ ...t, max: Infinity, varieties: false, lower: t.slug === "plant-parts" ? undefined : t.lower }, snap, "en").kept) for (const w of word.split(/[ -]/)) if (/^\p{Lu}\p{Ll}/u.test(w)) termNames.add(w.replace(/'s?$/, "").toLowerCase());
     for (const i of snap.items) for (const l of ["es", "fr", "it", "pt"]) for (const m of (i.labels[l] || "").matchAll(/ (?:de|di|du|da|do|von|van) (\p{Lu}\p{Ll}+)/gu)) termNames.add(m[1].toLowerCase());
   }
   /* Common words that some label writes large after "of". */
   for (const w of "anemia edema test sulcus nevo doença syndrome post pre corpo costa disease arhinia celosomia blok kapur tissue la human hantavirus couvade resistência mesocardia camera pompe malate fruttosio ferro glucosio".split(" ")) termNames.delete(w);
   return termNames;
 }
-const beginsSmall = (word, lang) => {
+/* German writes its nouns large and an adjective small, unless it is made
+   from a person's or a place's name ("Henlesche Schleife"). A first word
+   with an adjective's ending before a noun is one; these are not. */
+const DE_KEEP = new Set("aldolase carboxypeptidase computer culture dyschondrosteose exekutive foster germacren glutathiontransferase muskeldystrophie phospholipase platter proteinkinase reverse ribonukleasen sandifer stibophen tyrosinkinase upper achondrogenesie afrikanische amerikanische australische brasilianische boettcherische deutsche europäische japanische norwegische omsker pacchionische siamesische spanisches spanische südamerikanischen südamerikanische venezolanische".split(" "));
+const DE_NAMED = /[^i]sche[rsn]?$/;
+function germanFirst(word, family) {
+  const [first, next, ...rest] = word.split(" ");
+  const adjectives = /^\p{Ll}[\p{Ll}-]+(?:e|er|es|en)$/u.test(next || "") && rest.some((w) => /^\p{Lu}/u.test(w));
+  if (!next || !(adjectives || /^\p{Lu}/u.test(next)) || !/^\p{Lu}[\p{Ll}-]+(?:e|er|es|en)$/u.test(first)) return word;
+  const person = /^(.+?)(?:i?sch)(?:e|er|es|en)$/.exec(first.toLowerCase());
+  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first) || (person && [person[1], person[1] + "i", person[1] + "e"].some((w) => namesInTerms(family).has(w)))) return word;
+  return first[0].toLowerCase() + word.slice(1);
+}
+const beginsSmall = (word, lang, family) => {
   const [first] = word.split(" "), parts = first.split("-");
-  if (!/^\p{Lu}\p{Ll}/u.test(first) || /\p{Lu}.*\p{Lu}/u.test(parts[0]) || parts.some((w) => /^\p{Lu}\p{Ll}+/u.test(w) && !/\p{Lu}$/u.test(w) && namesInTerms().has(w.toLowerCase().replace(/'\p{L}*$/u, "")))) return word;
+  if (!/^\p{Lu}\p{Ll}/u.test(first) || /\p{Lu}.*\p{Lu}/u.test(parts[0]) || parts.some((w) => /^\p{Lu}\p{Ll}+/u.test(w) && !/\p{Lu}$/u.test(w) && namesInTerms(family).has(w.toLowerCase().replace(/'\p{L}*$/u, "")))) return word;
   return first[0].toLocaleLowerCase(lang) + word.slice(1);
 };
+/* The words a language writes small in the names of living things, and
+   those it also writes with a capital, marked "^". */
+const smallWords = new Map();
+function smallIn(lang) {
+  if (smallWords.has(lang)) return smallWords.get(lang);
+  const small = new Map(), out = new Set();
+  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels[lang] || "").split(" ").slice(1)) {
+    if (/^\p{Ll}{3,}$/u.test(w)) small.set(w, (small.get(w) || 0) + 1);
+    else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); small.set(k, (small.get(k) || 0) + 1); }
+  }
+  for (const [w, n] of small) if (n >= 2 && (w.startsWith("^") || (n >= 3 || n >= (small.get("^" + w) || 0)))) out.add(w);
+  smallWords.set(lang, out);
+  return out;
+}
 export function evenCase(out, theme, lang) {
+  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
@@ -294,7 +365,8 @@ export function evenCase(out, theme, lang) {
   if (lang === "en" && theme.terms) {
     const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
     const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
-    const settled = (w) => AS_WRITTEN[w] || (theme.oneSmall && /^\p{Lu}\p{Ll}+$/u.test(w) && w.toLowerCase()) || w.split(" ").map((x, i) => (SMALL_TERMS.has(x.toLowerCase()) || (i && theme.family !== "medicine" && KIND_TERMS.has(x.toLowerCase())) ? x.toLowerCase() : x)).join(" ");
+    const settled = (whole, w = whole.replace(/^Von (?=\p{Lu})/u, "von ")) => AS_WRITTEN[w] || (theme.oneSmall && /^\p{Lu}\p{Ll}+$/u.test(w) && w.toLowerCase())
+      || w.split(" ").map((x, i) => (SMALL_TERMS.has(x.toLowerCase()) || (i && theme.family !== "medicine" && KIND_TERMS.has(x.toLowerCase())) ? x.toLowerCase() : x)).join(" ");
     return out.map((e) => {
       const src = e.word.split(/([ -])/);
       /* A capital before another name is a name's ("Grey Turner's sign"),
@@ -305,13 +377,15 @@ export function evenCase(out, theme, lang) {
       if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
       for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();
       if (parts.length > 2 && /^[a-z]$/.test(parts.at(-1)) && parts.at(-2) === " ") parts[parts.length - 1] = parts.at(-1).toUpperCase();
-      return { ...e, word: settled(parts.join("")) };
+      let done = parts.join("");
+      if (theme.varieties && /^\p{Lu}/u.test(e.word) && !ORDINARY.has(done.toLowerCase())) done = done[0].toUpperCase() + done.slice(1);
+      return { ...e, word: settled(done) };
     });
   }
-  if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang) }));
+  if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang, theme.family) }));
   /* English common names of living things: living-case.mjs. */
-  if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american) }));
-  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang) }));
+  if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american, PLANTS.has(theme.slug)) }));
+  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang)) }));
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
@@ -329,7 +403,9 @@ export function entries(theme, snap, lang) {
     ? (a, b) => a.n - b.n
     : byKnown);
   const seen = new Set(), out = [], dropped = {};
+  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => loadSnapshot(slug).items.map((i) => i.id)));
   for (const it of items) {
+    if (elsewhere.has(it.id)) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
     const r = clean(labelOf(it, wd), lang, it, theme);
     if (r.why) { dropped[r.why] = (dropped[r.why] || 0) + 1; continue; }
     const key = r.word.toLocaleLowerCase(lang);
