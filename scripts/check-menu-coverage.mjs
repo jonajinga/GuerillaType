@@ -1604,11 +1604,14 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
     const there = hrefsIn(html);
     /* A searchOnly item (a game Compete's page leaves to All games) is
        on Games, the page its group's last row opens, so no link is
-       left out: it is one press further. */
+       left out: it is one press further. Since December 22, 2026
+       Everything in Compete names Games once and no game, so that it does
+       not grow with every game: each of Compete's games is on Games. */
+    const viaGames = (s, g, i) => i.searchOnly || (s.id === "compete" && g.id === "games" && i.href !== "/games/");
     const onGames = hrefsIn(await readFile(join(ROOT, "games", "index.html"), "utf8"));
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
-      if (i.panelOnly ? !there.has(i.href) : i.searchOnly ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${i.searchOnly ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
+      if (i.panelOnly ? !there.has(i.href) : viaGames(sec, g, i) ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${viaGames(sec, g, i) ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
   chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's Everything page (/menu/<section>/all/; You's and Play's own page), or, a game with accounts, on Games, which that page opens`, missingFrom.slice(0, 4).join(" | "));
