@@ -1,6 +1,6 @@
 # A keyboard without limits
 
-Written December 22, 2026. The owner tried a working trial of a keyboard that changes shape, asked for media and settings controls on its keys, and then said: "Yes plan it all and remember to think outside the box and that the sky's the limit!" This is that plan. Nothing in it is built yet, except where it says so. It follows [the keyboards plan](keyboards.md), which still holds where this one is silent.
+Written December 22, 2026. The owner tried a working trial of a keyboard that changes shape, asked for media and settings controls on its keys, and then said: "Yes plan it all and remember to think outside the box and that the sky's the limit!" This is that plan. On the same day the owner accepted every recommendation in it and asked for every feature to be built, "to include the advanced ones", with video demos when it is done. Nothing in it is built yet, except where it says so. It follows [the keyboards plan](keyboards.md), which still holds where this one is silent.
 
 ## The aim
 
@@ -133,15 +133,20 @@ Some keyboards also report how far down each key is. For those, the drawn key fo
 - **On your desk before you make it.** On phones that offer it, see your keyboard standing on your own table through the camera. The phone does this itself, and the site never sees the picture.
 - **As a picture** for a wall or a sticker, from the print set already planned.
 
-## Further out
+### 11. A keyboard for any hand (L)
 
-These are written down so they are not lost. Each needs a trial before it earns a release.
+One hand, three fingers, large keys, keys that wait for a slow press, or two keys pressed together for one letter. The free keyboard makes this possible, and it may matter to more people than anything else here. It is tried with a pretend typist for each kind of hand before it is offered, and its page says what it does without calling anyone anything.
 
-- **A keyboard for any hand.** One hand, three fingers, large keys, keys that wait for a slow press, or two keys pressed together for one letter. The free keyboard makes this possible, and it may matter to more people than anything else here.
-- **The land you type on.** Stats as ground seen from the side: slow keys are hills, quick ones are plains, and a month of practice wears the hills down.
+### 12. The land, the tune, and the knobs (L)
+
+- **The land you type on.** Stats as ground seen from the side: slow keys are hills, quick ones are plains, and a month of practice wears the hills down. The key map stays beside it as the plain account of the same numbers.
 - **Play it.** Each key a note, tuned so that ordinary words make a tune. A good run is music, and a slip is a rest rather than a wrong note.
-- **A pad of knobs** made for music can already talk to some browsers. Its knobs could turn the site's.
+- **A pad of knobs** made for music can already talk to some browsers. Its knobs can turn the site's.
 - **A keyboard that grows with a beginner.** It begins with eight keys. Each lesson passed adds the next ones, and they arrive by the morph.
+
+### 13. The films (M)
+
+A short film of each release, made from the real site by a script, so that one can be made again when the site changes: the morph, the controls, the bridge, building key by key, the hands on the glass, sound and wear, a real keyboard lit by a lesson, and one that shows them all. Each has captions, no flashing, and a still picture for a person who wants no motion. The real keyboard must be filmed by a person who has one.
 
 ## What it costs, and how it is held
 
@@ -152,17 +157,17 @@ These are written down so they are not lost. Each needs a trial before it earns 
 
 ## The order
 
-1, 2, then 5. The morph is the bridge's own drawing, the controls are asked for, and the bridge helps people most. Then 3 and 4, which open the free keyboard. Then 6, 7, and 9. The trial for 8 can run beside any of them, and 10 follows 3.
+1, 2, then 5. The morph is the bridge's own drawing, the controls are asked for, and the bridge helps people most. Then 3 and 4, which open the free keyboard. Then 6, 7, and 9. The trial for 8 can run beside any of them, and 10 follows 3. 11 and 12 come after 6, and the films last.
 
 The bridge does not wait for the free keyboard, since it needs only layouts.
 
-## Open decisions
+## The owner's decisions (December 22, 2026)
 
-Each has my recommendation first.
+Every recommendation was accepted: "I accept all plan recommendations and want every feature built to include the advanced ones."
 
 1. **Is placing keys freely free of coins?** Yes: shape is how a keyboard fits a hand, and a hand should not have to earn it. Finished boards, caps, cases, sounds, and materials stay in the Shop.
-2. **May a public page show a keyboard whose keys were placed by hand?** Yes, with a way to report it, since a shape made of keys can be made rude. The other way is to show only the site's own forms there.
+2. **May a public page show a keyboard whose keys were placed by hand?** Yes, with a way to report it, since a shape made of keys can be made rude.
 3. **Do runs on your own layout count for the boards and the Rating?** Yes, while one press types one letter. A layer that types a letter counts; a key that types two does not.
 4. **Does wear start on?** Yes, slight, as every feature starts on. It can be turned off.
-5. **May the site ever write to a person's real keyboard?** Yes, last, with a copy kept first. The other way is to give them a file and let their keyboard's own software do it.
+5. **May the site ever write to a person's real keyboard?** Yes, last, with a copy kept first.
 6. **The first release.** The morph and the controls together, then the bridge.
