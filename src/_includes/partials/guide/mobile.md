@@ -8,7 +8,7 @@ On a phone or a tablet narrower than a laptop, the mode bar folds into one butto
 
 On a phone that button sits in the header beside the mark, and stays there while you type, so the text starts right under the header and nothing moves when a run begins. The button shows the test's whole name; on the narrowest phones, if that does not fit, it shows the length alone, such as **120 s**. Tap the text and your phone's keyboard opens.
 
-When you start typing, the button that names the test fades, and Restart, Pause and End test take its place until the run ends. The header goes faint and the time or the words left are at half strength, so the text stands alone. The faint buttons still work, and a tap on the header brings it back. A phone has no <kbd>Esc</kbd> key, so End test is the way to end a run, and a pause pressed within about half a second of a key is ignored, so a stray touch cannot stop a run.
+When you start typing, the button that names the test fades, and Restart, Pause and End test take its place until the run ends. The header goes faint and the time or the words left are a little fainter, so the text stands alone. The faint buttons still work, and a tap on the header brings it back. A phone has no <kbd>Esc</kbd> key, so End test is the way to end a run, and a pause pressed within about half a second of a key is ignored, so a stray touch cannot stop a run.
 
 Where the bar sits above the text instead, on a tablet or a phone held sideways, everything but the text fades while you type, as on a computer.
 

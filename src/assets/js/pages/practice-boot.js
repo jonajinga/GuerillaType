@@ -4261,7 +4261,9 @@ function startEngine(target) {
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
       level: speaking || puzzleHides ? "results" : readAloudLevel(nowPrefs),
-      extraDescribedBy: puzzleHides ? ["tt-puzzle-label", "tt-puzzle-prompt", "tt-lesson-header", "tt-caption"] : ["tt-lesson-header", "tt-caption"],
+      /* The text is the answer here: the reader never names it. */
+      answer: puzzleHides || dictating,
+      extraDescribedBy: puzzleHides ? ["tt-puzzle-label", "tt-puzzle-prompt", "tt-lesson-header", "tt-caption"] : [...(dictating ? ["tt-dictation-status"] : []), "tt-lesson-header", "tt-caption"],
     });
     if (speaker) speaker.stop();
     /* In a dictation the one voice is the dictation's own. */
@@ -11181,8 +11183,10 @@ for (const el of quoteStepEls) {
   });
 }
 
-puzzle = createPuzzle({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
-dictation = createDictation({ params, state, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
+/* Show the word, in words, for a screen reader (a11y/test-reader.js). */
+function sayShown(what, text) { if (srReader) srReader.describe(`The ${what} is ${text}.`); }
+puzzle = createPuzzle({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId), esc: htmlEscape, speed: (w) => sp(w), onMissing: (t) => { state._missingText = t; }, refuse: (mode) => (mode === "math" && mathNone ? MATH_NONE : "") });
+dictation = createDictation({ params, state, onShown: sayShown, blocked: () => !!(ranked || rankedParam || activeChallenge || challengeId || state._dictBlocked), esc: htmlEscape });
 endurance = createEndurance({ params, state, restart: () => boot(), updateActive, getActive, speedText: (w) => sp(w), speedValue: (w) => spv(w), esc: htmlEscape });
 takeKeptMath();
 /* Read pressed while the page was still loading (the test bar keeps the

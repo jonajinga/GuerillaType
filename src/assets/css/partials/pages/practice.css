@@ -433,7 +433,10 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    artboards H1 to H3, and the owner's answer of 23 November 2026: "the
    timer stays faint (half strength); everything else fades") ----
    From the first key until the run ends or is paused, only the text is
-   at full strength. The timer and the live numbers are at half strength
+   at full strength. The timer and the live numbers are at three quarters
+   (half until December 22, 2026: in Light that measured 2.72 to 1, and
+   a timer is read at a glance; three quarters is 5.29 in Light and 6.75
+   in Dark)
    until the person chooses a strength in Settings > While you type >
    Live numbers (100% included: data-live-fade, util/number-look.js); everything else fades: the header, the mode bar, the run's
    own line of buttons, the line of the text's own buttons, the caption,
@@ -451,7 +454,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    button in it still takes a press; a press on it brings it back. The
    run's end, Pause and Esc bring everything back. */
 :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:opacity 200ms var(--ease)}
-body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:.5}
+body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:.75}
 @media (min-width:768px){
   body[data-running]:not([data-paused]):has(#tt-bar):not(:has(.site-header:focus-within, .site-header[data-awake], .test-bar:focus-within)) :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer):not(:focus-within){opacity:0;pointer-events:none}
 }
@@ -462,7 +465,8 @@ body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt
   :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:none}
 }
 @media (forced-colors:active){
-  body[data-running]:has(#tt-bar) :is(#tt-live,.tt-progress){opacity:1}
+  /* As long a selector as the rule above, or the fainter one wins. */
+  body[data-running]:not([data-paused]):not([data-live-fade]):has(#tt-bar) :is(#tt-live,.tt-progress){opacity:1}
 }
 
 /* Endless runs in the typing area (release 182; shell/endless.njk,

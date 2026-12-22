@@ -35,6 +35,9 @@
         <li>{% inlineSvg "trophy" %}<span>The leaderboards, friends and duels.</span></li>
         <li>{% inlineSvg "key-round" %}<span>Free, with no password and a codename made for you.</span></li>
       </ul>
+      {#- Every feature starts on (the owner, November 23, 2026), so the
+          one that shows a person to everyone is said before they sign up. -#}
+      <p class="glist__footnote" id="signin-public-note">Your public page, with your codename and results, starts on; turn it off under You, Your public page.</p>
     </section>
     {#- The age question (release 75; plans/boards.md, "School features",
         S.1 A, and the board's first screen): an account is for people 13
@@ -80,7 +83,6 @@
         </div>
       </form>
       <p class="glist__footnote" id="account-devlink" hidden></p>
-      <p class="glist__footnote">There is no password, and your name here is a generated codename.</p>
     </div>
   </div>
 

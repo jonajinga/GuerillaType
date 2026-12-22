@@ -277,6 +277,13 @@ html[data-bg-sound] .test-bar__sound{display:none}
 .mode-bar__opt:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:-3px}
 .mode-bar__opt[aria-checked="true"],
 .mode-bar__opt[aria-expanded="true"]{color:var(--accent);background-color:var(--bg-2)}
+/* Forced colors take the fill away and draw every option's clear border,
+   so the chosen one looked like the rest: it takes the system's own
+   color for a chosen thing. */
+@media (forced-colors:active){
+  .mode-bar__opt[aria-checked="true"]{forced-color-adjust:none;color:SelectedItemText;background-color:SelectedItem;border-color:SelectedItem}
+  .mode-bar__opt[aria-checked="true"]:focus-visible{outline-color:SelectedItemText}
+}
 
 /* Between 1024 and 1200 px the choices sit a little closer, so a quote
    test, with five lengths and its own three actions, stays on one line. */

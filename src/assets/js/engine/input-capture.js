@@ -2,6 +2,9 @@
    keystroke events via callbacks. Handles IME composition, blocks paste,
    ignores ctrl/meta combos, normalizes ' ' for space. */
 
+/* Keys that change other keys and type nothing themselves. */
+const BARE_MODIFIERS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "CapsLock", "Fn", "NumLock"]);
+
 export function attachInput(inputEl, host, handlers) {
   /* Every listener below is registered through on(), which hands it
      this controller's signal, so detach() can take all of them off in
@@ -335,7 +338,10 @@ export function attachInput(inputEl, host, handlers) {
     }
     // Any other keystroke disarms the restart prompt so a stray Tab
     // doesn't linger across normal typing.
-    if (restartArmed) disarmRestart();
+    /* A modifier by itself is no such key: Shift, let go and pressed
+       again between two Shift+Tabs, disarmed the way out, so the second
+       Shift+Tab armed it afresh and focus never left (WCAG 2.1.2). */
+    if (restartArmed && !BARE_MODIFIERS.has(e.key)) disarmRestart();
     /* M7b: layout emulation. By this point the press is not a
        shortcut (Ctrl / Alt / Meta returned above), not Backspace, Tab,
        Escape or Enter, so the restart chord, Ctrl+Backspace and every
