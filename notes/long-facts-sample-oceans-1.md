@@ -1,6 +1,6 @@
 # Sample of 20 from the batch oceans-1
 
-For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is about the sea: its water and tides, its floor, what lives in it, and the people who have worked on it. Food was tried first, and could not be checked, because the pages its articles cite cannot be read from here. The batch is short of the long facts asked for: 8 short, 31 medium, and 11 long, because most of its sources are short pages. Oceans is already a topic of the site. It holds 50 facts, in scripts/lib/long-facts/oceans-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=oceans-1`). Nothing from the batch is built or shown on the site until the sign-off.
+For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is about the sea: its water and tides, its floor, what lives in it, and the people who have worked on it. Food was tried first, and could not be checked, because the pages its articles cite cannot be read from here. The batch is short of the long facts asked for: 7 short, 32 medium, and 11 long, because most of its sources are short pages. Oceans is already a topic of the site. It holds 50 facts, in scripts/lib/long-facts/oceans-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=oceans-1`). Nothing from the batch is built or shown on the site until the sign-off.
 
 Every fact is written fresh. Each names its Wikipedia article, at the revision it was checked against, and one page that the article cites. Every number in a fact is in that page, and the gate checks it. Each fact was also read beside its article, and where the two gave different figures the figure was left out. No source is a page written before the event it tells of. The titles below are for this read only.
 
@@ -38,9 +38,9 @@ The sea can freeze, but it has to be a few degrees colder than a lake does, beca
 
 ## 4. Rain for centuries (lf-oceans-0016)
 
-The sea began as rain. When the Earth was young, it was so hot that its water was all a gas, which had come up out of the melted rock. At last the ground cooled to below 212 degrees Fahrenheit, the rain began to fall, and it went on falling for centuries. The water ran down into the hollows of the land and filled them.
+Most scientists think that the sea began as rain. When the Earth was young, it was so hot that its water was all a gas in the air. At last the ground cooled to below 212 degrees Fahrenheit, the rain began to fall, and it went on falling for centuries. The water ran down into the hollows of the land and filled them.
 
-- Length: medium, 320 characters, 65 words.
+- Length: medium, 316 characters, 63 words.
 - Article: "Ocean", revision 1392624324.
 - Source: Why do we have an ocean?, NOAA National Ocean Service, https://oceanservice.noaa.gov/facts/why_oceans.html
 - Numbers: all 1 found in that source.
@@ -118,9 +118,9 @@ The sand on one beach in Acadia National Park, in Maine, is mostly not stone. Ab
 
 ## 12. The ghost of an island (lf-oceans-0034)
 
-Many an atoll is what is left of an island that has sunk. Coral grows first around the shore of a volcano that stands in the sea. As the volcano goes down, the coral goes on growing upward, until the island is gone and only a ring of reef is left, with a pool of quiet water in the middle.
+Many an atoll, it is thought, is what is left of an island that has sunk. Coral grows first around the shore of a volcano that stands in the sea. As the volcano goes down, the coral goes on growing upward, until the island is gone and only a ring of reef is left, with a pool of quiet water in the middle.
 
-- Length: short, 289 characters, 60 words.
+- Length: medium, 305 characters, 63 words.
 - Article: "Atoll", revision 1391060098.
 - Source: What are the three main types of coral reefs?, NOAA National Ocean Service, https://oceanservice.noaa.gov/facts/threecorals.html
 - Numbers: none.
@@ -178,7 +178,7 @@ The white dunes of southern New Mexico are made of what an old sea left behind. 
 
 ## 18. Water without air (lf-oceans-0007)
 
-A dead zone is a part of the sea, or of a lake, where the water holds so little oxygen that most animals must leave or die. Too much food is the usual cause. What washes off the land feeds a great growth of algae, and when the algae die and sink, the rotting uses up the oxygen in the water.
+A dead zone is a part of the sea, or of a lake, where the water holds so little oxygen that most animals must leave or die. Too much food is often the cause. What washes off the land feeds a great growth of algae, and when the algae die and sink, the rotting uses up the oxygen in the water.
 
 - Length: short, 291 characters, 61 words.
 - Article: "Harmful algal bloom", revision 1392077589.
