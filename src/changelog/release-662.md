@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 662
 date: 2026-12-22
-order: 0
+order: 694
 title: "No letter lost on the way to mental math"
 labels: [typing-test]
 ---
