@@ -37,6 +37,10 @@
    up for CARD_QUIET_MS and the typing has stopped, and a key held down
    since the round never counts (the end card's keys, below).
 
+   SOUND (games/sounds.js, whose top says how a game uses it). Each round
+   gives its game api.sound(id). The switch on the start screen and in the
+   pause menu is the Settings switch, Game sounds.
+
    THE BOARDS (plans/boards.md, "Game boards"). In a build with accounts,
    a signed-in person's round asks for a ticket from the account service
    as it begins (lb/game-post.js), and the shell keeps a log of the
@@ -53,7 +57,9 @@ import { reducedMotion } from "../util/motion.js";
 import { attachInput } from "../engine/input-capture.js";
 import { gameField, GAME_FIELDS } from "../engine/missions.js";
 import { plainKey } from "../engine/plain-keys.js";
-import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, getSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { gamePlayer, GAME_VOLUME } from "./sounds.js";
+import { writePreference } from "../util/pref-write.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { getActive, updateActive } from "../profiles.js";
 import { activeClock } from "../engine/active-time.js";
@@ -127,6 +133,28 @@ export function runGame(game) {
   const prefs = profile.preferences || {};
   setSoundPrefs(soundPrefsOf(prefs));
   const UNIT = speedUnit();
+  /* The game's sounds, and their switch on the start screen and in the
+     pause menu: one preference, the one Settings, Sound shows. */
+  const sounds = gamePlayer(game.sounds, prefs);
+  const soundBtns = root.querySelectorAll("[data-gx-sound]");
+  function paintSound() {
+    const on = sounds.on;
+    soundBtns.forEach((b) => {
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.querySelector("[data-gx-sound-icon]").innerHTML = icon(on ? "volume-2" : "volume-x");
+    });
+  }
+  soundBtns.forEach((b) => b.addEventListener("click", () => {
+    const on = !sounds.on;
+    writePreference("gameSounds", on);
+    const now = (getActive() || {}).preferences || {};
+    /* On with the volume at nothing would still be silence. */
+    if (on && now.gameSoundVolume === 0) writePreference("gameSoundVolume", GAME_VOLUME);
+    sounds.set((getActive() || {}).preferences);
+    setSoundPrefs(soundPrefsOf((getActive() || {}).preferences));
+    paintSound();
+  }));
+  paintSound();
   const params = new URLSearchParams(location.search);
 
   /* ---- modes ---- */
@@ -236,6 +264,7 @@ export function runGame(game) {
     get buffer() { return buffer; },
     unit: UNIT,
     hud,
+    sound: (id, how) => sounds.play(id, how),
     say,
     setBuffer(s) { buffer = s; bad = false; paintLine(); },
     /* The round is over. It ends after the key or frame that ended it
@@ -372,6 +401,7 @@ export function runGame(game) {
     /* Every key pressed is typing (release 311), by the game's own clock,
        which stands still while the game is paused. */
     if (clock) clock.key(gameMs);
+    sounds.key();
     const res = round.key(ch, buffer);
     logEvent(ch, res === "bad" ? "x" : res === "ignore" || !res ? "-" : "r");
     if (res === "ignore" || !res) return;
@@ -379,6 +409,8 @@ export function runGame(game) {
       tally.wrong++;
       bad = true;
       playMistake();
+      /* The person's own error sound, where they chose one, is enough. */
+      if (!errorHeard()) sounds.play("wrong");
       paintLine();
       return;
     }
@@ -396,6 +428,10 @@ export function runGame(game) {
     } else buffer += ch;
     paintLine();
     if (round.afterKey) round.afterKey(buffer);
+  }
+  function errorHeard() {
+    const s = getSoundPrefs();
+    return s.volume > 0 && s.errorSound !== "off" && (s.theme !== "off" || s.errorAlone);
   }
   function onBackspace(word) {
     if (state !== "play" || !round) return;
@@ -574,6 +610,7 @@ export function runGame(game) {
     const step = () => {
       if (state !== "count") return;
       if (countLeft === 0) {
+        sounds.play("go");
         el.count.hidden = true;
         state = "play";
         root.dataset.state = "play";
@@ -583,6 +620,7 @@ export function runGame(game) {
         startLoop();
         return;
       }
+      sounds.play("countdown");
       el.count.textContent = String(countLeft);
       el.count.classList.remove("is-tick");
       void el.count.offsetWidth;
@@ -612,12 +650,14 @@ export function runGame(game) {
     pausedFromCount = wasCount;
     /* "/" opens search while a game is paused (shortcuts.js). */
     setPaused(true);
+    sounds.play("pause");
     say("Paused.");
     setTimeout(() => { if (state === "pause") el.resumeBtn.focus({ preventScroll: true }); }, 0);
   }
   let pausedFromCount = false;
   function resume() {
     if (state !== "pause") return;
+    sounds.play("resume");
     el.pauseMenu.hidden = true;
     setPaused(false);
     try { el.input.focus({ preventScroll: true }); } catch {}
@@ -657,7 +697,7 @@ export function runGame(game) {
     document.documentElement.classList.remove("gx-lock");
     el.pauseMenu.hidden = true;
     el.count.hidden = true;
-    playFinish();
+    if (!sounds.on) playFinish();
 
     /* The round's active time and its Service points (release 311). */
     const activeMs = clock ? clock.ms : 0;
@@ -682,6 +722,11 @@ export function runGame(game) {
     /* The heading and the fireworks: a best was beaten, or the round was
        won. A first round that was lost beat nothing. */
     const newBest = isBest && (before.score > 0 || !!sum.won);
+    /* A round given up makes no sound; one that ran its time closes softly. */
+    if (!outcome.quit) {
+      const lost = sum.won === false || !!sum.lost;
+      sounds.play(newBest ? "best" : lost ? "lose" : sum.won ? "win" : "wave");
+    }
     /* Service (release 311): every round's typing counts, kept or not;
        a speed over the site's flag limit counts nothing. */
     const service = save ? reportService({ activeMs, acc, keys, suspect: burst > FLAG_WPM, even, run: true }) : { text: "", line: "" };
@@ -925,5 +970,6 @@ export function runGame(game) {
     /* The round's own work in each of the last frames, in ms. */
     frameCosts() { return Array.from(costs.slice(0, Math.min(costAt, costs.length))); },
     resetCosts() { costAt = 0; },
+    sounds: () => ({ on: sounds.on, ...sounds.stats }),
   };
 }

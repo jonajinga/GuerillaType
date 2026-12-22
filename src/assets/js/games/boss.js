@@ -101,6 +101,7 @@ export default {
       if (combo > bestCombo) bestCombo = combo;
       api.streak(combo);
       hp -= dmg;
+      api.sound(hp <= 0 ? "destroyBig" : "hit", { combo });
       dealt += Math.min(dmg, dmg + Math.min(0, hp));
       shake(body);
       paintHp();
@@ -128,6 +129,7 @@ export default {
 
     function strike() {
       hearts--;
+      api.sound("life");
       combo = 0;
       api.setBuffer("");
       shake(stage);
@@ -152,6 +154,7 @@ export default {
           if (breakMs <= 0) {
             news.hidden = true;
             bi++; hp = BOSSES[bi].hp;
+            api.sound("wave");
             paintBoss(); paintHud(); nextWord();
           }
           return;

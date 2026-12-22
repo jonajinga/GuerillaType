@@ -43,6 +43,10 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 {% endguideTab %}
 {% endguideTabs %}
 
+### Game sounds
+
+The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.
+
 ### Wrong keys, accuracy, and speed in games
 
 In every game but Typing Golf, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf a wrong key stays until you press <kbd>Backspace</kbd>, and that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. The countdown and any pause do not.

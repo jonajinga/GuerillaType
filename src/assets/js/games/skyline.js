@@ -246,6 +246,9 @@ export default {
       api.streak(combo);
       destroyed++;
       score += points(w.text, combo);
+      const pan = posOf(w).x / Math.max(1, W) * 1.2 - 0.6;
+      api.sound("shot", { pan: 0 });
+      api.sound(w.text.length >= 8 ? "destroyBig" : "destroy", { combo, pan });
       w.typed = [...w.text].length;
       removeWord(w);
       fire(w);
@@ -262,6 +265,7 @@ export default {
         standing[w.city] = false;
         downAt[w.city] = api.gameMs;
         lost++;
+        api.sound("life");
         flash(w.city);
         stage.classList.remove("is-hit");
         if (!reduced) { void stage.offsetWidth; stage.classList.add("is-hit"); }
@@ -289,6 +293,7 @@ export default {
         }
       }
       wave++;
+      api.sound("wave");
       sent = 0;
       rest = WAVE_REST_MS;
       waveShownUntil = api.gameMs + WAVE_REST_MS + 1200;
@@ -549,7 +554,7 @@ export default {
       summary(out) {
         const rows = [["Destroyed", String(destroyed)], ["Cities lost", String(lost)], ["Longest combo", String(bestCombo)]];
         if (!sprint) rows.push(["Waves", String(wave)]);
-        return { score, count: destroyed, missed: landed, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
+        return { score, count: destroyed, missed: landed, lost: over, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
       },
       destroy() {
         themeWatch.disconnect();

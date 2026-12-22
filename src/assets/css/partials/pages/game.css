@@ -130,6 +130,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-pause__card h2{margin:0 0 var(--space-2);font-size:var(--fs-600)}
 .gx-pause__card p{margin:0 0 var(--space-4);color:var(--fg-1)}
 .gx-pause__actions{display:flex;flex-direction:column;gap:var(--space-2)}
+.gx [data-gx-sound] [data-gx-sound-icon]{display:inline-flex}
+.gx [data-gx-sound][aria-pressed="false"]{color:var(--fg-2)}
 .gx-pause__actions .btn{min-height:48px;justify-content:center}
 
 /* Little room (a phone in landscape with its keyboard up): one slim
