@@ -530,7 +530,7 @@ const sections = [
              owner, 29 November 2026; plans/dictionary.md), and the mode
              stays on the mode bar. */
           { label: "Dictionary", href: "/library/dictionary/", panel: "References", at: 1, icon: "book-open", keywords: "dictionary definition definitions words meanings vocabulary webster word of the day today's word" },
-          { label: "Facts", href: "/facts/", panel: "References", at: 4, icon: "info", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions geography" },
+          { label: "Facts", href: "/facts/", panel: "References", at: 4, icon: "info", keywords: "facts science trivia space human body animals plants earth weather oceans physics chemistry numbers inventions flight planes geography" },
           /* The recipes, by the book's chapters (release 263; plans/modes.md,
              item 5): a list as the proverbs are, and Recipes mode stays on
              the mode bar and on Every mode. */
