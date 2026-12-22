@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA: letters marked from the first key (2026-12-22)
+
+- On a slow first visit the words are on the screen seconds before the engine is, and keys typed meanwhile were kept but not shown. The early script (typing-shell.njk) now marks each one as the engine will: right or wrong, the wrong key under its letter, the cursor moved on, Backspace undone. It does so only under the standard rules: nm in tt:first-test says a rule or a look is chosen that it does not know (practice-boot.js, plainMarks), and an untouched browser has none. When the engine arrives it types the same keys again, as before, so the run and its numbers are unchanged.
+- A phone keyboard that names no key ("Unidentified") and only writes in the field lost what it wrote before the engine loaded; the early script takes those letters from the field now.
+- The shelves of the library, the stories and the plays show small copies of their covers, 270 by 405 (scripts/shelf-covers.mjs, src/assets/img/shelf/, the shelfCover filter), in place of files 1,000 px wide.
+- Gates: check-early-paint compares the early marks with the engine's; check-covers holds one small copy for each shelf cover.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
