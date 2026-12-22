@@ -549,8 +549,9 @@ try {
      opens on, for the places in G3 (release 36). */
   const { periodOf } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/ranked.js")).href);
   const insWeek = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
-    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345)`]);
-  chk(insWeek.status === 0, "and on this week's board", (insWeek.stderr || "").slice(-200));
+    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', '${periodOf("week", Date.now())}', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '${new Date().toISOString()}', NULL, 12345);
+     INSERT INTO kept_ranks (user_id, rank_no, updated_at, proven_no) VALUES ('${userId}', 6, '${new Date().toISOString()}', 6) ON CONFLICT (user_id) DO UPDATE SET rank_no = 6, proven_no = 6`]);
+  chk(insWeek.status === 0, "and on this week's board, with the rank the account keeps", (insWeek.stderr || "").slice(-200));
   await sleep(300);
   const withV = await (await fetch(`${API}/u/${handle}`)).json();
   chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
@@ -576,7 +577,7 @@ try {
   console.log("\n## E. The page, as production serves it, to a visitor with no session");
   const fnOut = await runFunction(`/u/${handle}`);
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
-  /* Level 13 published: Marksman, before the codename (ranks). */
+  /* Marksman, the rank the account keeps, before the codename (ranks). */
   chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
   chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));

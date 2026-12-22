@@ -67,7 +67,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /* The lettered releases that are live, from TODO.md, section 00. A new
    one is added here in the commit that adds its entry. */
-const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b", "612c"];
+const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b", "612c", "612d"];
 
 /* Releases built after later numbers: 51 and 52 were built (16 November
    2026) before 47 to 50, the board, its votes, the roadmap and similar

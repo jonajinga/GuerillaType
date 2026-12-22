@@ -51,6 +51,7 @@ import { fillDisc } from "../social/person.js";
 import { setCodename } from "../social/rank-tag.js";
 import { noteFlags } from "../social/name-flags.js";
 import { rankByNo } from "../engine/rank.js";
+import { verifiedMark } from "../lb/verified.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
@@ -502,10 +503,10 @@ function paintStanding(data, s, sh) {
   $("u-kinds-part").hidden = !kinds.length;
 
   /* The rank, and the service points. */
-  const rank = rankByNo(data.rankNo);
+  const rank = rankByNo(data.provenNo), practice = rankByNo(data.rankNo);
   shown.rank = !!rank;
   $("u-rank-row").hidden = !rank;
-  if (rank) $("u-rank-name").textContent = rank.name;
+  if (rank) $("u-rank-name").replaceChildren(`${rank.name} `, verifiedMark());
   const v = data.service;
   const week = v && typeof v === "object" ? num(v.week, 0, 1e9) : null, all = v && typeof v === "object" ? num(v.all, 0, 1e10) : null;
   shown.service = !!sh.service && week != null && all != null;
@@ -518,7 +519,7 @@ function paintStanding(data, s, sh) {
 
   /* The footnote says one short sentence for each part that shows. */
   const note = [];
-  if (shown.rank) note.push("A rank is earned once and kept for good.");
+  if (shown.rank) note.push(practice && practice.n !== rank.n ? `Rank by practice: ${practice.name}. Verified in ranked runs: ${rank.name}.` : "A rank is earned once and kept for good.");
   if (shown.rating) note.push("The rating counts the season’s best 250 rated runs, each weighed by how hard its text was.");
   if (shown.speed) note.push("Measured speed and the personal best are as recorded in the owner’s browser; the rating, accuracy, and places are counted by the server from replayed runs.");
   if (shown.service) note.push("Service points count effort, not speed.");

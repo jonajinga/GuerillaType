@@ -97,6 +97,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Shop, and Sell back, settle who keeps the coins before anything is written (trade-sync.js whereCoinsAre), with a line that says so; with no answer, nothing is bought.
 - Apply migration 0111, then deploy the Worker, then the site. Each works with the older of the others.
 
+## Release 612d: the rank ranked runs prove (2026-12-22)
+
+- Ranked boards, the rating, leagues, duels and live races show the rank earned by runs the service replayed (kept_ranks.proven_no, migration 0112); everywhere else shows the rank by practice, as before. workers/api/src/social/ranks.ts, PROVEN_PLACES, says which answers carry which, and PROVEN in src/assets/js/social/rank-tag.js does so for your own row.
+- A public page shows the proven rank in Standing with the Verified mark, and one line when the two differ.
+- A rank by practice that rises by more than one shows to others a day later for each rank more; Stats and Ranks say which day.
+- No rank by practice changed.
+
 ## Release 612a: a page shows what the account holds (2026-12-22)
 
 - workers/api/src/social/holds.ts says what an account may show of the Shop: a keyboard, a build's parts, the keyboard and flag in the quarters, and the flag beside a codename. It is asked at each read, so nothing kept needed a change.

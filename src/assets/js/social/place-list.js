@@ -25,7 +25,7 @@
    row's label, and in the page for anything that reads it); and the
    figures at the row's end at every width. */
 import { discNode } from "./person.js";
-import { setCodename } from "./rank-tag.js";
+import { setCodename, PROVEN } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
@@ -77,8 +77,8 @@ export function placeList(rows) {
     who.className = "place-list__who";
     const name = document.createElement("span");
     name.className = "place-list__name";
-    setCodename(name, r.handle);
-    who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: true }));
+    setCodename(name, r.handle, undefined, PROVEN);
+    who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: true, proven: true }));
     if (r.you) {
       /* "You" where the codename would be; the codename stays in the
          row's label, and in the page, not drawn, for anything that reads it. */
