@@ -6,7 +6,7 @@ How the site and the account service go live, what each one does, and what to ch
 
 - **The site.** Cloudflare Pages builds `main` on every push, by running Eleventy (`npx @11ty/eleventy`) and publishing `_site/`. A push to `main` goes live within a few minutes. Nothing is deployed by hand. A pull request does not go live; only the maintainer merges. A pull request runs the checks in `.github/workflows/checks.yml`, which deploy nothing.
 - **The account service.** `workers/api` is deployed, and its D1 migrations in `workers/api/migrations/` applied, by Cloudflare on every push to `main` (`notes/working-method.md`). Nobody runs `wrangler deploy` or `d1 migrations apply` by hand. A change to the database is a new numbered file in `migrations/`, and it goes live with the code that needs it.
-- The build's settings are variables in the Pages project, and the live site needs all of them: `GT_ACCOUNTS=1` builds the site with accounts; `GT_API_ORIGIN` names the account service; `GT_UMAMI_ID` switches the analytics on; `GT_OWNER_HANDLE` is the owner's generated handle; `UMAMI_API_KEY` and `UMAMI_WEBSITE_ID` let the count of people online ask the analytics; `GT_DATA_ORIGIN` names the data host the books and the encyclopedia are read from. Upload changed data with `npm run r2-sync` before the push that needs it (`notes/working-method.md`). Without one, that part is left out of the site, as in a plain build of a copy (`docs/your-own-copy.md`).
+- The build's settings are set where the site is built, never in a file, and `docs/your-own-copy.md` says what each one does. A part of the site whose setting is missing is left out of the build, so when a whole part is gone, check its setting first. Upload changed reading data with `npm run r2-sync` before the push that needs it (`notes/working-method.md`).
 - To undo a change, revert it on `main`. Both services then deploy again.
 
 ## What each service does
@@ -29,11 +29,11 @@ Start with what changed last, and whether it is the site or the service.
 1. Open the Worker's logs in Cloudflare. Errors are logged. Ordinary requests are not, on purpose: a request log would record addresses a person typed (`wrangler.jsonc`, `observability`).
 2. Check the daily caps and switches below. A cap that is reached answers an error until 00:00 UTC.
 3. Check the latest migration applied: a missing table or column shows in the log as a database error.
-4. The Pages project's own logs stay off, and the Wikipedia relay and the short links write nothing to the console, so a function fault shows only as its answer. Test the address.
+4. For a Pages function, test its address: the answer says what went wrong.
 
 **The caps and switches.** Each is a variable in `workers/api/wrangler.jsonc` under `vars`. Change it and push.
 
-- `MAIL_DAILY_LIMIT`, `ALERT_DAILY_LIMIT`: sign-in mails and the owner's alerts a day, set below the mail provider's own quota on purpose.
+- `MAIL_DAILY_LIMIT`, `ALERT_DAILY_LIMIT`: sign-in mails and the owner's alerts a day.
 - `GUIDE_ON` and `GUIDE_DAILY_*`, `COACH_ON` and `COACH_DAILY_*`: the help and coach model calls. `"0"` stops them at once. Past the total, answers are links alone.
 - `CHAT_DAILY_*`: chat messages a day.
 - `LIVE_ON`, `LIVE_ROOMS_DAILY`, `LIVE_RACES_DAILY`, `LIVE_GUEST_DAILY`, `CHALLENGE_DAILY`, `RACE_NOW_DAILY`: live races. With `LIVE_ON` at `"0"`, every `/live/` route answers as unknown.

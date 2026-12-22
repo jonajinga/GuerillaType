@@ -30,7 +30,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 607: a plain build is no one's site (2026-12-22)
 
-- No What's new entry: the live site reads as before. The site's identity comes from the build's settings alone (plans/open-source.md, OS6): GT_UMAMI_ID, GT_OWNER_HANDLE, GT_API_ORIGIN and GT_SUPPORT_ADDRESS, each empty unless given, and UMAMI_WEBSITE_ID beside UMAMI_API_KEY for the count of people online. They must be set on the Pages project before this deploys, or the live site loses its analytics, its handle and that count.
+- No What's new entry: the live site reads as before. The site's identity (its analytics, the owner's handle, the account service and the gift address) comes from the build's settings alone, each empty unless given (plans/open-source.md, OS6; docs/your-own-copy.md). A plain build reports to no one and claims to be no one.
 - Every sentence stays true without them: the words about counting show only with the analytics on, and a copy with no account service says that it has no contact form. New gates: check-identity, and check-rules, which keeps docs/rules.md and CLAUDE.md's list the same.
 
 ## Release 606: the Scrabble trainer, from public-domain lists (2026-12-22)

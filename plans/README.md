@@ -37,7 +37,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [modes.md](modes.md): the new modes the owner chose on November 29, 2026. In work: some are built.
 - [motion.md](motion.md): smooth transitions and what draws them. Waiting: nothing is built.
 - [navigation.md](navigation.md): how a person moves around the site. See the plan.
-- [open-source.md](open-source.md): opening the project to everyone. Waiting: the file says nothing is built or decided until the owner says so; its releases (OS1 on) are being written.
+- [open-source.md](open-source.md): opening the project to everyone. In work: the plan lists each release and its state.
 - [options.md](options.md): the owner's decisions of November 1, 2026 on test settings. See the plan.
 - [quarters.md](quarters.md): Your quarters, the plan to ship it. See the plan.
 - [quiet.md](quiet.md): the quiet redesign and the standard every page meets. In work: its first phases shipped on November 14, 2026.
