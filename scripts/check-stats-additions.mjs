@@ -363,7 +363,7 @@ if (!B) {
       gain: (document.getElementById("tt-best-gain") || {}).textContent || "",
       usual: (document.getElementById("tt-verdict") || {}).textContent || "",
       under: (document.getElementById("tt-compare-best") || {}).textContent || "",
-      fixed: (document.getElementById("tt-mistakes-fixed") || {}).textContent || "",
+      fixed: (document.querySelector('#results-chars [data-chars="fixed"]') || { closest: () => ({ textContent: "" }) }).closest(".run-detail__stat").textContent.trim(),
       speed: (document.querySelector("#tt-results .results__title-num") || {}).textContent || "",
     }));
   }
@@ -371,7 +371,7 @@ if (!B) {
   await p.evaluate(() => { try { localStorage.clear(); } catch {} });
   const one = await typeRun(110, { slip: true });
   chk(one.pr === "New personal best" && !one.gain && !one.usual, "a first best says New personal best, with nothing it beat", JSON.stringify(one));
-  chk(one.fixed === "1 fixed", "Details: under Mistakes, how many were fixed", JSON.stringify(one));
+  chk(one.fixed === "1 fixed", "Details: the characters say how many mistakes were fixed", JSON.stringify(one));
   const two = await typeRun(160);
   const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => (b.nc != null && b.ms > 0 ? b.nc / 5 / (b.ms / 60000) : b.wpm)); });
   chk(!two.pr && !two.usual && two.under.endsWith(`under your best of ${(Math.round(Math.round(Math.max(...best1) * 100 * 1e6) / 1e6) / 100).toFixed(2)}`), "a slower second run has nothing usual to be told against yet, and Compared with you says how far under the best it was", JSON.stringify(two));

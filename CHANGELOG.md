@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-words): Words and Chart answer first (2026-12-22)
+
+- Release E of the results card's evaluation, second of three. Words: missed words by name with Practice my mistakes, the three slowest with Practice slow words, the characters with the count of mistakes first, then every word, folded behind "All N words" over 50. Practice slow words is at the foot of the card only while the Words section is hidden.
+- Chart: one line of figures (raw, consistency, fastest second, exact time) in place of the Speed row; no chart under five seconds; at most eight time labels (MOST_TICKS); crossesOf gives one cross for five seconds over 30 seconds; the speed line leaves out the seconds before the first whole word. The page of a shared run draws the same chart.
+- .run-words__word--fixed is a dotted line in ink; a mistake left in keeps the wavy red one.
+- check-results-details, E and F, are new. Changed with it: check-results-card, A, E, and R; check-stats-additions; and check-engine-math.
+
 ## Release TBA (results-details): Details in the order of the questions (2026-12-22)
 
 - Release E of the results card's evaluation, first of three; the owner accepted questions 7 and 8. Seven sections: Coaching, Compared with you, Chart, Words, Replay, Earned, This run. Keys is the last row of Coaching, Missions the last part of Earned.

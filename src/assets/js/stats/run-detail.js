@@ -203,6 +203,8 @@ function wordHtml(w, i, all, unit) {
   const t = w.burst && max ? Math.max(0.08, w.burst / max) : 0;
   const cls = ["run-words__word"];
   if (w.errors) cls.push("run-words__word--err");
+  /* A mistake put right has a mark of its own, apart from one left in. */
+  if (w.errors && w.typed === w.word) cls.push("run-words__word--fixed");
   if (w.partial) cls.push("run-words__word--partial");
   const detail = wordDetail(w, unit);
   const whole = `${apart(w.word)}: ${detail}`;
@@ -305,16 +307,32 @@ function drawChart(el, series, d3, fromZero = true) {
   }
   parts.push(`<line class="chart__axis" x1="${PAD.l}" x2="${W - PAD.r}" y1="${H - PAD.b}" y2="${H - PAD.b}"></line>`);
   if (lines.raw) parts.push(`<path class="run-chart__raw" d="${path(pts(series.raw))}"></path>`);
-  if (lines.speed) parts.push(`<path class="run-chart__wpm" d="${path(pts(series.wpm))}"></path>`);
-  series.errors.forEach((e, i) => {
-    if (!e || !lines.errors) return;
+  /* From the first second that ends a whole word. A word counts when it is
+     whole, so the seconds before it are not a speed of nothing. */
+  const from = Math.max(0, series.wpm.findIndex((v) => v > 0));
+  if (lines.speed) parts.push(`<path class="run-chart__wpm" d="${path(pts(series.wpm).slice(from))}"></path>`);
+  for (const i of lines.errors ? crossesOf(series.errors) : []) {
     const cx = x(i + 1), cy = y(series.raw[i]);
     parts.push(`<g class="run-chart__err" transform="translate(${cx} ${cy})"><line x1="-4" y1="-4" x2="4" y2="4"></line><line x1="-4" y1="4" x2="4" y2="-4"></line></g>`);
-  });
+  }
   const at = el._runAt >= 0 ? el._runAt : -1;
   parts.push(`<line class="run-chart__cursor" x1="${at >= 0 ? x(at + 1) : 0}" x2="${at >= 0 ? x(at + 1) : 0}" y1="${PAD.t}" y2="${H - PAD.b}"${at >= 0 ? "" : " hidden"}></line>`);
   svg.innerHTML = parts.join("");
   el._runChart = { x, W, n };
+}
+
+/* The seconds that get a cross. In a run of over half a minute the crosses hid
+   the line under them, so there is one for every five seconds that had a
+   mistake, at the second that had the most; the readout still says each
+   second's own. */
+export function crossesOf(errors) {
+  if (errors.length <= 30) return errors.flatMap((e, i) => (e ? [i] : []));
+  const out = [];
+  for (let a = 0; a < errors.length; a += 5) {
+    const span = errors.slice(a, a + 5), top = Math.max(...span);
+    if (top > 0) out.push(a + span.indexOf(top));
+  }
+  return out;
 }
 
 /* Reading a second off the chart. The pointer picks the nearest
@@ -419,13 +437,15 @@ function niceTicks(min, max, count) {
 /* Second ticks at a step chosen from the run's length AND the width
    the plot really has: the smallest step that leaves about 36 px per
    label. Choosing from the length alone put ten labels in 220 px for a
-   ten-minute run on a phone, each on top of the next. */
+   ten-minute run on a phone, each on top of the next. Eight labels at
+   most, however wide the plot is. */
 /* Past an hour too, since a timed test has no upper limit (release 516):
    ticks of two, four, six and twelve hours and a day. */
 const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 14400, 21600, 43200, 86400];
+export const MOST_TICKS = 8;
 export function tickSeconds(n, plotWidth = 600) {
   const perSecond = Math.max(1, plotWidth) / Math.max(1, n);
-  const step = TICK_STEPS.find((s) => s * perSecond >= 36) || TICK_STEPS[TICK_STEPS.length - 1];
+  const step = TICK_STEPS.find((s) => s * perSecond >= 36 && n / s < MOST_TICKS + 1) || TICK_STEPS[TICK_STEPS.length - 1];
   const out = [];
   for (let v = step; v <= n; v += step) out.push(v);
   if (!out.length) out.push(n);

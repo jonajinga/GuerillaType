@@ -10,6 +10,7 @@
 
 import { earnedLine } from "../fx/coin-line.js";
 import { dropNode } from "../fx/supply-drop.js";
+import { tipButton } from "./tip-button.js";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -51,8 +52,29 @@ export const actionHtml = (ico, label, attrs, primary) => `
     <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
       ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
     </${attrs.tag || "button"}>`;
-/* A row of a section: its title and its content. */
-export const detailRowHtml = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h4 class="results__row-title">${title}</h4><div class="results__row-body">${body}</div></div>`;
+/* A row of a section: its title and its content. `about` is { tip, label },
+   the words behind an i beside the title, where the content needs them. */
+export const detailRowHtml = (title, body, attrs = "", about = null) => {
+  const h = `<h4 class="results__row-title">${title}</h4>`;
+  return `<div class="results__row"${attrs ? " " + attrs : ""}>${about ? `<div class="results__row-head">${h}${tipButton(about.tip, about.label)}</div>` : h}<div class="results__row-body">${body}</div></div>`;
+};
+/* The answer first in Words: the words by name, and the run that practices
+   them beside them. `lead` is the figure before the names, `button` is
+   { id, label } or null. */
+export const wordsRowHtml = ({ lead = "", names, button }) => `<div class="results__named"><p class="results__named-words">${lead ? `${lead} ` : ""}${names}</p>${button ? `<button type="button" class="btn btn--small results__more-btn" data-practice-words="${button.id}">${button.label}</button>` : ""}</div>`;
+/* Names in a row, some of them: "person, whether, shall, and 4 more". */
+export function namesHtml(list, most = 8) {
+  const isolate = (w) => `<bdi>${esc(w)}</bdi>`;
+  const left = list.length - most;
+  return list.slice(0, left > 1 ? most : list.length).map(isolate).join(", ") + (left > 1 ? `, and ${left.toLocaleString("en-US")} more` : "");
+}
+/* The three slowest words, each with its speed. `words` is analyseRun's
+   list; `say` writes a speed in the person's unit. */
+export function slowestHtml(words, say) {
+  const slow = new Map();
+  for (const w of words) if (w && w.word && w.burst > 0 && !w.partial && w.word.length >= 2 && !(slow.get(w.word) <= w.burst)) slow.set(w.word, w.burst);
+  return [...slow].sort((a, b) => a[1] - b[1]).slice(0, 3).map(([w, b]) => `<span class="results__named-word"><bdi>${esc(w)}</bdi> <b class="results__fig">${esc(say(b))}</b></span>`).join(", ");
+}
 
 /* One section of Details, closed unless `open`. */
 export const sectionHtml = ({ id, title, rows, open = false, hidden = false }) => `<details class="results__section" id="results-sec-${id}" data-section="${id}"${open ? " open" : ""}${hidden ? " hidden" : ""}>

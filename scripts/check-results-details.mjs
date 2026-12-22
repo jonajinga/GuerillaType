@@ -14,6 +14,14 @@
         closed after any other. Missions left open opens Earned.
      D. Compared with you draws the last runs of the test as a line, the
         usual across it; a new best is not said there again.
+     E. Chart has one line of figures under it, with the fastest second;
+        its speed line starts at the first whole word, it has eight time
+        labels at most, one cross for five seconds of a long run, and it
+        is not drawn for a run under five seconds.
+     F. Words answers first: the missed words and the three slowest by
+        name, each with the run that practices them beside it; the words
+        of a long run fold behind a button; and a mistake put right is
+        marked apart from one left in.
 
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-details */
 import { existsSync, readFileSync } from "node:fs";
@@ -27,6 +35,15 @@ const chk = (ok, label, detail = "") => {
 };
 const rd = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
 const ORDER = ["coaching", "compared", "chart", "words", "replay", "earned", "run"];
+
+/* ---- E, the drawing ---- */
+const D = await import("../src/assets/js/stats/run-detail.js");
+const widths = [250, 330, 700, 1200];
+const crowded = [];
+for (const n of [5, 9, 17, 30, 45, 60, 120, 600, 3600, 36000]) for (const w of widths) { const t = D.tickSeconds(n, w); if (t.length > 8 || !t.length) crowded.push(`${n} s at ${w} px: ${t.length}`); }
+chk(crowded.length === 0, "E. never more than eight time labels, whatever the run and the width", crowded.join("; "));
+const errs30 = Array.from({ length: 30 }, (_, i) => (i % 2 ? 1 : 0)), errs120 = Array.from({ length: 120 }, (_, i) => (i % 5 === 3 ? 3 : i % 2));
+chk(!!D.crossesOf && D.crossesOf(errs30).length === 15 && D.crossesOf(errs120).length === 24 && D.crossesOf(errs120).every((i) => i % 5 === 3) && D.crossesOf(Array(120).fill(0)).length === 0, "E. a cross for each second with a mistake, and in a run over 30 seconds one for each five");
 
 /* ---- A and B, from the sources ---- */
 const L = await import("../src/assets/js/util/results-layout.js");
@@ -84,6 +101,27 @@ const card = (p) => p.evaluate(() => {
     pr: t("#tt-results .results__pr"), head: t("#tt-results .results__title-num"), verdict: t("#tt-verdict"),
   };
 });
+const inside = (p) => p.evaluate(async () => {
+  document.getElementById("tt-results-details").open = true;
+  for (const id of ["chart", "words"]) { const s = document.getElementById(`results-sec-${id}`); if (s) s.open = true; }
+  await new Promise((r) => setTimeout(r, 700));
+  const t = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
+  const shown = (e) => !!e && e.checkVisibility();
+  const q = (s) => document.querySelector(s);
+  const row = (id) => { const r = q(id); return shown(r) ? { words: [...r.querySelectorAll("bdi")].map((b) => b.textContent), text: t(r.querySelector(".results__named-words")), button: t(r.querySelector("[data-practice-words]")) } : null; };
+  const line = q("#results-speed .run-chart__wpm"), raw = q("#results-speed .run-chart__raw");
+  const startOf = (e) => (e ? Number((/^M\s*([\d.]+)/.exec(e.getAttribute("d")) || [])[1]) : null), lowest = (e) => (e ? Math.max(...[...e.getAttribute("d").matchAll(/[\d.]+[ ,]([\d.]+)/g)].map((m) => Number(m[1]))) : null);
+  const axis = [...document.querySelectorAll("#results-speed .chart__axis")].pop();
+  const all = q("#results-words-all");
+  return {
+    rows: [...document.querySelectorAll("#results-sec-words .results__row")].filter(shown).map((r) => t(r.querySelector(".results__row-title"))),
+    missed: row("#results-missed-row"), slowest: row("#results-slowest-row"), chars: t(q("#results-chars-row .results__row-body")),
+    figures: t(q("#results-figures-row")), chart: shown(q("#results-chart-row")), startsLater: startOf(line) >= startOf(raw), low: lowest(line), base: axis ? Number(axis.getAttribute("y1")) : null,
+    also: [...document.querySelectorAll("#results-sec-run .results__more-btn")].map(t),
+    tiles: shown(q("#results-words")), all: shown(all) ? { text: t(all), open: all.getAttribute("aria-expanded") } : null,
+    marks: [...document.querySelectorAll(".run-words__word--err")].map((e) => [e.textContent, /typed/.test(e.dataset.detail), getComputedStyle(e).textDecorationStyle]),
+  };
+});
 const prefs = (p, mut) => p.evaluate(async (m) => { (await import("/assets/js/profiles.js")).updateActive((x) => { x.preferences = { ...(x.preferences || {}), ...m }; for (const k of Object.keys(m)) if (m[k] === null) delete x.preferences[k]; return x; }); }, mut);
 const go = (p, q = "mode=words&words=25") => p.goto(`${B}/practice/?${q}`);
 
@@ -122,6 +160,46 @@ await Promise.all([
     });
     chk(back.offNow === "coaching,keys" && back.onNow === "" && back.coach !== false && !back.stored, "B. one switch turns all of Coaching off, and all of it on again", JSON.stringify(back));
     chk(p.errs.length === 0, "390: no page errors", p.errs.join("; "));
+    await p.context().close();
+  })(),
+  (async () => {
+    /* A run of 55 words, one mistake put right and one left in, one word slow. */
+    const p = await open(390, true);
+    await go(p, "mode=words&words=55");
+    await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 20000 });
+    await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+    await p.click(".tt-stage").catch(() => {});
+    const t = await p.$$eval("#tt-text .tt-char", (e) => e.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join(""));
+    const words = t.trim().split(" "), at = (n) => words.slice(0, n).join(" ").length + (n ? 1 : 0);
+    const pick = (from, not = []) => words.findIndex((w, i) => i >= from && w.length >= 4 && !not.includes(w) && words.indexOf(w) === i);
+    const a = pick(2), b = pick(a + 2, [words[a]]), c = pick(b + 3, [words[a], words[b]]);
+    const wrong = (ch) => (ch === "x" ? "q" : "x");
+    for (let i = 0; i < t.length; i++) {
+      if (i === at(b) + 1) { await p.keyboard.type(wrong(t[i])); continue; }
+      if (i === at(a) + 1) { await p.keyboard.type(wrong(t[i])); await p.keyboard.press("Backspace"); }
+      await p.keyboard.type(t[i], { delay: i >= at(c) && i < at(c) + words[c].length ? 260 : 45 });
+    }
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+    const d = await inside(p);
+    chk(d.rows.slice(0, 4).join() === "Missed words,Slowest words,Characters,Each word", "F. Words gives the missed words, the slowest, the characters, then every word", d.rows.join());
+    chk(d.missed && d.missed.words.join() === [words[a], words[b]].join() && /^2\/55 /.test(d.missed.text) && d.missed.button === "Practice my mistakes", "F. the missed words by name, with Practice my mistakes beside them", JSON.stringify(d.missed));
+    chk(d.slowest && d.slowest.words.length === 3 && d.slowest.words[0] === words[c] && /^\S+ \d+, \S+ \d+, \S+ \d+$/.test(d.slowest.text) && d.slowest.button === "Practice slow words", "F. the three slowest by name with their speeds, and Practice slow words beside them", JSON.stringify([words[c], d.slowest]));
+    chk(!d.also.includes("Practice slow words"), "F. and it is not said again at the foot of the card", d.also.join());
+    chk(/^2 mistakes ?\d+ correct 1 incorrect 0 extra 0 missed 1 fixed$/.test(d.chars), "F. the characters say the mistakes once, and how many were fixed", d.chars);
+    chk(!d.tiles && d.all && d.all.text === "All 55 words" && d.all.open === "false", "F. the words of a long run are behind a button that says how many", JSON.stringify([d.tiles, d.all]));
+    await p.click("#results-words-all");
+    const opened = await inside(p);
+    chk(opened.tiles && opened.all.open === "true", "F. which shows them", JSON.stringify([opened.tiles, opened.all]));
+    chk(opened.marks.length === 2 && opened.marks.find((m) => m[1])[2] === "wavy" && opened.marks.find((m) => !m[1])[2] === "dotted", "F. a mistake left in and one put right are marked apart", JSON.stringify(opened.marks));
+    chk(/^Raw [\d.]+ Consistency [\d.]+% Fastest second [\d.]+ Exact time [\d:.]+$/.test(d.figures), "E. one line of figures under the chart, the fastest second among them", d.figures);
+    chk(d.chart && d.startsLater && d.low < d.base - 2, "E. the speed line starts at the first whole word, not at nothing", JSON.stringify([d.startsLater, d.low, d.base]));
+    await p.click('[data-practice-words="slow"]');
+    await p.waitForFunction((w) => window.__tt && window.__tt.target && !window.__tt.finished && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-text").textContent.includes(w), words[c], { timeout: 10000 }).then(() => chk(true, "F. Practice slow words starts a run of them"), () => chk(false, "F. Practice slow words starts a run of them"));
+    await go(p, "mode=words&words=10");
+    await type(p, { delay: 25 });
+    const quick = await inside(p);
+    chk(!quick.chart, "E. a run under five seconds has no chart", JSON.stringify([quick.chart, quick.figures]));
+    chk(p.errs.length === 0, "words and chart: no page errors", p.errs.join("; "));
     await p.context().close();
   })(),
   (async () => {

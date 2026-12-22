@@ -182,7 +182,7 @@ const chartInSection = (p) => p.evaluate(async () => {
     ticks: [...document.querySelectorAll("#results-speed .chart__tick")].map((t) => t.getBoundingClientRect().height),
     onFace: !!document.querySelector("#tt-results .results__parts > #results-speed, #tt-results .results__parts > [data-part=\"chart\"]"),
     inSection: !!sec.querySelector("#results-speed"),
-    raw: !!sec.querySelector(".results__metric .results__label") && /raw/.test(sec.textContent) && /consistency/.test(sec.textContent),
+    raw: /Raw \S+ Consistency \S+ Fastest second \S+/.test((sec.querySelector("#results-figures-row") || { textContent: "" }).textContent.replace(/\s+/g, " ")),
     svgW: (() => { const v = document.querySelector("#results-speed .run-detail__chart svg"); return v ? v.getBoundingClientRect().width : 0; })(),
   };
   sec.open = wasSec;
@@ -234,7 +234,7 @@ const firstScreen = (p) => p.evaluate(() => {
     accText: (metric("accuracy")?.querySelector(".results__value") || {}).textContent,
     rawText: (metric("raw speed")?.querySelector(".results__value") || {}).textContent,
     errText: (metric("time")?.querySelector(".results__value") || {}).textContent,
-    inDetails: (() => { const row = document.getElementById("results-errors-row"); return row ? { first: row === document.querySelector('#results-detail [data-section="words"] .results__row'), text: row.textContent.replace(/\s+/g, " ").trim() } : null; })(),
+    inDetails: (() => { const row = document.getElementById("results-errors-row"); return row ? { first: (document.querySelector('#results-detail [data-section="words"] .results__row:not([hidden]) .results__row-title') || {}).textContent, inChars: !!row.closest("#results-chars-row"), text: row.textContent.replace(/\s+/g, " ").trim(), fixed: ((document.querySelector('#results-chars [data-chars="fixed"]') || {}).textContent || "0") * 1 } : null; })(),
     /* The offer of an account under a good run (release 106, accounts
        on, signed out, once a week) is not the card's own: the card is
        measured above it. */
@@ -363,10 +363,10 @@ for (const size of [
   chk(/^\d+\.\d\d$/.test(s.speedText || "") && /^\d+\.\d%$/.test(s.accText || "") && /^\d+\.\d\d$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
     `A. ${size.name}: speed and raw speed to two places, accuracy to one (Show decimals, on by default), and time read as numbers (time in the site's own format)`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
   /* Release 201 (the owner's approval of 28 November 2026): time takes
-     mistakes' place under the speed; Mistakes is the first row of the Words section of Details.
-     Since release 256 it says how many were fixed, after a comma a
-     screen reader hears: "1 mistake, 1 fixed". */
-  chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ mistakes?(, \d+ fixed)?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of the Words section of Details`, JSON.stringify(s.inDetails));
+     mistakes' place under the speed. Since December 22, 2026 the Words
+     section answers first, with the missed words by name; the count of
+     mistakes starts the Characters line, which says how many were fixed. */
+  chk(!!s.inDetails && s.inDetails.first === "Missed words" && s.inDetails.inChars && /^\d+ mistakes?$/.test(s.inDetails.text) && s.inDetails.fixed <= parseInt(s.inDetails.text, 10), `A. ${size.name}: Words starts with the missed words, and the count of mistakes starts the line of characters`, JSON.stringify(s.inDetails));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card (above any offer of an account) is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
   chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
 
@@ -518,7 +518,7 @@ for (const size of [
     return {
       open: d.open,
       chars: (d.querySelector("[data-run-chars]") || {}).textContent?.replace(/\s+/g, " ").trim() || "",
-      raw: drawn(".results__metric"),
+      raw: drawn("#results-figures-row") && /Raw \S+ Consistency \S+/.test(d.querySelector("#results-figures-row").textContent.replace(/\s+/g, " ")),
       /* The XP tally (release 346), and the earned line's XP figure, which
          is there when the run raised XP. */
       xp: drawn("#results-xp-row"),
@@ -1186,7 +1186,7 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
       const missedFig = missedRow && missedRow.querySelector(".results__figure");
       const svc = card.querySelector("#results-service-row .results__tally-fig");
       const svcText = svc ? svc.textContent.replace(/\s+/g, " ").trim() : "";
-      const [allN, weekN] = (svcText.match(/^([\d,]+) · ([\d,]+) this week$/) || []).slice(1);
+      const [allN, weekN] = (svcText.match(/^([\d,]+) · ([\d,]+) service points this week$/) || []).slice(1);
       return {
         broken, twoLine, sideways: document.documentElement.scrollWidth > innerWidth + 1,
         xp: { said: xpSaid.length, inEarned: xpSaid.every((x) => !!earned && earned.contains(x)), face: !!card.querySelector('.results__parts > [data-part="xp"], .results__parts > .results__xp-part, .results__parts > * > .results__xp') },

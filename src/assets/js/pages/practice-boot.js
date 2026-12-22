@@ -459,7 +459,7 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, figureHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml, slowestHtml } from "../util/results-card-view.js";
 /* A challenge's or a drill's verdict on the results card: a badge with
    its mark in a filled circle, the verdict in bold, and under it the
    challenge's name or what was missed (owner, December 12, 2026: "a
@@ -7028,7 +7028,9 @@ function renderResults(r) {
          the slowest words instead. */
       if (missed.length) {
         row.push(wrap(ICONS.target, "Practice my mistakes", { attrs: `id="tt-practice-missed" type="button"` }, "A short run made of the words you hit a wrong key in."));
-        if (slow.length) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+        /* Practice slow words is beside the slowest words, in Words. With
+           that section hidden it is here. */
+        if (slow.length && cardSectionHidden("words")) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
       } else if (slow.length) {
         row.push(wrap(ICONS.timer, "Practice slow words", { attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
       }
@@ -7208,30 +7210,27 @@ function renderResults(r) {
        (release 350), under a small title of their own. */
     earned: [...(offParts.has("earned") ? [] : [tallies, xpRow]), missions],
     words: !counted ? [] : [
-      detailRow("Mistakes", `
-          <div class="results__metrics">
-            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
-          </div>`, `id="results-errors-row" data-errors-row`),
-      lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
-      /* Missed words (the owner, December 12, 2026: "missed words
-         belongs in the word section"), filled once the run is measured;
-         the word rows under it mark each one in place. */
+      /* The answer first (the owner, December 22, 2026): the words that went
+         wrong and the slowest, by name, each with the run that practices
+         them; then the counts, and every word. Filled once the run is
+         measured (fillWords). */
       detailRow("Missed words", "", `id="results-missed-row" hidden`),
-      detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`),
+      detailRow("Slowest words", "", `id="results-slowest-row" hidden`),
+      detailRow("Characters", `<div class="results__chars"><p class="run-detail__chars" id="results-errors-row" data-errors-row><span class="run-detail__stat"><strong>${errs.toLocaleString("en-US")}</strong> ${errs === 1 ? "mistake" : "mistakes"}</span></p><div id="results-chars"></div></div>`, `id="results-chars-row"`),
+      lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
       detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
-          <div id="results-words"></div>`, `id="results-words-row"`),
+          <button type="button" class="btn btn--small results__more-btn" id="results-words-all" aria-expanded="false" aria-controls="results-words" hidden></button>
+          <div id="results-words"></div>`, `id="results-words-row"`, { tip: "The darker the word, the faster you typed it. A wavy line is a mistake left in, and a dotted line is one you fixed.", label: "What the marks mean" }),
     ],
     chart: !counted ? [] : [
       /* The run second by second, as wide as the section (the owner,
          December 8, 2026: the chart belongs in Chart, not on the card's
          face). Drawn once the section has a width (see chartWatch). */
       `<div class="results__row results__row--wide" id="results-chart-row"><div class="results__row-body"><div class="results__chart" id="results-speed"></div></div></div>`,
-      detailRow("Speed", `
-          <div class="results__metrics">
-            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
-          </div>`),
+      /* One quiet line of figures. The exact time (plans/race-results.md,
+         section 2) is left out of a timed test, whose time is its clock. */
+      `<div class="results__row results__row--wide" id="results-figures-row"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${cardSpeed(r.raw, r._rawExact)}</b></span> <span id="results-consistency">Consistency <b class="results__fig">${consistencyHtml(r.consistency, showDecimals(prefs))}</b></span> <span id="results-fastest" hidden></span>${state.mode !== "time" && Number(r.ms) > 0 ? ` <span>Exact time <b class="results__fig" id="results-exact-time">${exactTime(r.ms)}</b></span>` : ""}${tipButton("Consistency is how even your speed was from word to word. The fastest second counts every key in it, as raw speed does.", "What these figures mean")}</div></div>`,
     ],
     compared: [...comparedRows(r, meta, detailRow), todayRow(r, detailRow)],
     replay: counted ? [`<div class="results__row results__row--wide" id="results-replay-row" hidden><div class="results__row-body"><div class="results__replay" id="tt-results-replay"></div></div></div>`] : [],
@@ -7239,9 +7238,6 @@ function renderResults(r) {
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
-      /* The run's time to the thousandth (plans/race-results.md, section 2);
-         a timed test's is its clock, and is left out. */
-      state.mode !== "time" && Number(r.ms) > 0 ? detailRow("Exact time", `<span class="results__value tabular" id="results-exact-time">${exactTime(r.ms)}</span>`) : "",
       detailRow("Also", `<div class="results__more">${more.join("")}</div>`),
     ],
   };
@@ -7494,17 +7490,29 @@ function renderResults(r) {
     }
   }
   /* Missed words: how many of the run's words had a wrong key, as 4/15,
-     and each such word once, in the order typed, in the tooltip
-     (engine/metrics.js, analyseRun). */
-  const missedRow = document.getElementById("results-missed-row");
-  if (missedRow && detail && Array.isArray(detail.words) && detail.words.length) {
-    const seen = new Set();
-    const typed = detail.words.filter((w) => w && w.word);
-    const list = typed.filter((w) => w.errors > 0 && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
-    missedRow.querySelector(".results__row-body").innerHTML = missedCountHtml(list, typed.filter((w) => w.errors > 0).length, typed.length);
-    missedRow.hidden = false;
+     and each such word once, in the order typed (engine/metrics.js,
+     analyseRun); the figure's tooltip names them all. Then the slowest. */
+  const words = detail && Array.isArray(detail.words) ? detail.words.filter((w) => w && w.word) : [];
+  const fillRow = (id, html) => { const row = document.getElementById(id); if (row && html) { row.querySelector(".results__row-body").innerHTML = html; row.hidden = false; } };
+  if (words.length) {
+    const wrong = words.filter((w) => w.errors > 0), list = [...new Set(wrong.map((w) => w.word))];
+    fillRow("results-missed-row", wordsRowHtml({ lead: missedCountHtml(list, wrong.length, words.length), names: list.length ? namesHtml(list) : "", button: missed.length ? { id: "missed", label: "Practice my mistakes" } : null }));
     resultsEl._card.missed = list;
+    const slowest = words.length >= 4 ? slowestHtml(words, (v) => speedValue(v, unitNow, 0)) : "";
+    fillRow("results-slowest-row", slowest && wordsRowHtml({ names: slowest, button: slow.length ? { id: "slow", label: "Practice slow words" } : null }));
+    for (const b of resultsEl.querySelectorAll("[data-practice-words]")) b.addEventListener("click", () => startWordPractice(b.dataset.practiceWords === "slow" ? slow : missed));
+    /* Many words fold behind a button that says how many. */
+    const all = document.getElementById("results-words-all"), tiles = document.getElementById("results-words");
+    if (all && tiles && words.length > 50) {
+      all.textContent = `All ${words.length.toLocaleString("en-US")} words`;
+      all.hidden = false;
+      tiles.hidden = true;
+      all.addEventListener("click", () => { tiles.hidden = !tiles.hidden; all.setAttribute("aria-expanded", String(!tiles.hidden)); });
+    }
   }
+  const peak = detail && detail.series ? Math.max(0, ...detail.series.burst) : 0;
+  const fastest = document.getElementById("results-fastest");
+  if (fastest && peak > 0) { fastest.innerHTML = `Fastest second <b class="results__fig">${htmlEscape(spv(peak))}</b>`; fastest.hidden = false; }
   /* The run card (release 94; share/share.js setRunCard): the numbers
      the Share button's link holds, the speed second by second and the
      speed in the person's unit. The words go only for a text of your
@@ -7525,8 +7533,8 @@ function renderResults(r) {
   } catch (e) { console.warn("[results] run card", e); }
   const speedSlot = document.getElementById("results-speed");
   const perWordChart = document.querySelector("#tt-results .results__words-chart");
-  /* A run of a second or so has no shape to draw: the chart goes. */
-  if (detail && detail.series && detail.series.seconds < 2 && speedSlot) speedSlot.textContent = "";
+  /* A run under five seconds has no shape to draw: the chart goes. */
+  if (detail && detail.series && detail.series.seconds < 5 && speedSlot) speedSlot.textContent = "";
   if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
   if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
   syncChartRow();
@@ -7543,7 +7551,7 @@ function renderResults(r) {
      they counted on nodes that had left the page. */
   countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"), { within: 400 });
   const charsRow = document.getElementById("results-chars-row");
-  if (charsRow) charsRow.hidden = !detail;
+  if (charsRow) charsRow.hidden = !detail && !errs;
   const wordsRow = document.getElementById("results-words-row");
   if (wordsRow) wordsRow.hidden = !wordsRow.querySelector(".results__words-chart, .run-words");
   /* The replay of the run just typed, through the same player /r/

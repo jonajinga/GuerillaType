@@ -471,8 +471,8 @@ if (!B) {
     if (!(await p.evaluate(() => window.__tt.finished))) await p.keyboard.press("Space");
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
     const card = await p.evaluate(() => {
-      const row = [...document.querySelectorAll("#results-detail .results__metric")].find((m) => /consistency/.test(m.textContent));
-      return { html: row ? row.innerHTML : "", seen: row ? row.querySelector(".results__value [aria-hidden]")?.textContent : "" };
+      const row = document.getElementById("results-consistency");
+      return { html: row ? row.innerHTML : "", seen: row ? row.querySelector("[aria-hidden]")?.textContent : "" };
     });
     chk(card.seen === "–" && card.html.includes("Needs two finished words"), "a run with no finished word shows a dash for consistency, with its reason", card.html.slice(0, 300));
     await ctx.close();

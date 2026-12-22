@@ -21,7 +21,7 @@ import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
 import { runCoaching } from "../engine/coach/run.js";
-import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, detailRowHtml, sectionHtml, missedCountHtml, partsHtml, earnedStackNode, wordsRowHtml, namesHtml } from "../util/results-card-view.js";
 import { talliesHtml } from "../fx/tallies.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 
@@ -85,7 +85,6 @@ function sampleCoaching() {
    draws them. */
 function sampleSections(xpTip) {
   const unit = speedUnit();
-  const fig = (v, label) => `<div class="results__metrics"><div class="results__metric"><span class="results__value">${v}</span><span class="results__label">${label}</span></div></div>`;
   const rows = {
     /* A sample run's three items, as the card draws them. */
     coaching: [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(sampleCoaching())}</div></div>`],
@@ -100,8 +99,8 @@ function sampleSections(xpTip) {
       { id: "sample-runs", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
       { id: "sample-time", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
     ], arrow: RESULT_ICONS.next })}</div>`],
-    words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row"), detailRowHtml("Missed words", missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15))],
-    chart: [detailRowHtml("Speed", fig(speedValue(76, speedUnit()), "raw"))],
+    words: [detailRowHtml("Missed words", wordsRowHtml({ lead: missedCountHtml(SAMPLE_MISSED, SAMPLE_MISSED.length, 15), names: namesHtml(SAMPLE_MISSED) })), detailRowHtml("Characters", `<p class="run-detail__chars" data-errors-row><span class="run-detail__stat"><strong>4</strong> mistakes</span></p>`)],
+    chart: [`<div class="results__row results__row--wide"><div class="results__row-body results__facts"><span>Raw <b class="results__fig">${speedValue(76, speedUnit())}</b></span></div></div>`],
     compared: [],
     replay: [],
     run: [detailRowHtml("Also", "")],
