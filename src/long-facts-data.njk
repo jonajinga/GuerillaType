@@ -1,0 +1,10 @@
+---
+permalink: /data/long-facts.json
+eleventyExcludeFromCollections: true
+---
+{#- The long facts' ids in the order /facts/ lists them, for Next and
+    Previous on the results card (practice-boot.js). Empty until a batch
+    is signed off and built. -#}
+{%- set rows = [] -%}
+{%- for f in facts.long -%}{%- set rows = (rows.push({ id: f.id }), rows) -%}{%- endfor -%}
+{{ rows | dump | safe }}

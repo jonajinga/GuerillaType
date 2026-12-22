@@ -127,7 +127,9 @@
     if (q.has("challenge")) f.push("/data/challenges.json", "/data/words/en-1k.json");
     else if (q.has("lesson") && /^\d+$/.test(q.get("lesson"))) f.push("/data/lessons/" + parseInt(q.get("lesson"), 10) + ".json", "/data/course-order.json", "/data/words/en-1k.json");
     else if (q.has("drill")) f.push("/data/drills.json");
-    else if (book && !/^custom:/.test(book)) {
+    /* Only a library book has an outline here; a slug with a kind before
+       a colon (your texts, a song, a fact, an article...) has none. */
+    else if (book && !/:/.test(book)) {
       var base = "/data/books/" + encodeURIComponent(book) + "/", ch = parseInt(q.get("ch"), 10);
       get(DU(base + "index.json")).then(function (b) {
         var info = b.chapters[ch >= 0 && b.chapters[ch] ? ch : 0];
