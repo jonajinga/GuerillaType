@@ -117,11 +117,15 @@ const GAME_LONG = 0.68, GAME_SHORT = 0.29;
 export const lengthsFor = (seed, seat, heave, m) => lengths(m, (() => { let n = 0; return () => draw(seed, 9, seat, heave, n++); })());
 
 /* `seats` is [{ side: 0 | 1, game }], side 0 the one drawn on the left. */
-export function makeTug({ seed, seats, start = 0 }) {
+export function makeTug({ seed, seats, start = 0, saved = null }) {
   const s = {
     pull: 0, from: start, heave: 0, count: 0, rope: 0, won: [0, 0], phase: "pull", until: 0, over: "", version: 0, last: null,
     seats: seats.map((x) => ({ side: x.side, game: !!x.game, m: newMeasure(), got: new Map(), pulled: 0, long: 0, short: 0, missed: 0, heaves: 0, steps: 0 })),
   };
+  /* A room that slept takes up where it was; the heaves heard are kept
+     as a list, since a map does not go into a store. */
+  if (saved) { Object.assign(s, structuredClone(saved)); s.seats.forEach((x) => { x.got = new Map(x.got); }); }
+  const heard = () => s.seats.every((x) => x.game || x.got.has(s.heave));
   /* A heave of this pull, by number: its beat on the room's clock. The
      first pull has the heaves that only measure in front of it. */
   const warm = () => (s.pull === 0 ? WARM : 0);
@@ -164,14 +168,15 @@ export function makeTug({ seed, seats, start = 0 }) {
         s.seats.forEach((x) => x.got.clear());
         continue;
       }
-      const due = beat(s.heave), all = s.seats.every((x) => x.game || x.got.has(s.heave));
+      const due = beat(s.heave), all = heard();
       if (t < due || (!all && t < due + SETTLE_MS)) return;
       settle();
     }
   }
   return {
     s, to, beat, warm,
-    wake: () => (s.phase === "over" ? null : s.phase === "rest" ? s.until : beat(s.heave) + SETTLE_MS),
+    wake: () => (s.phase === "over" ? null : s.phase === "rest" ? s.until : beat(s.heave) + (heard() ? 0 : SETTLE_MS)),
+    save: () => structuredClone({ ...s, seats: s.seats.map((x) => ({ ...x, got: [...x.got] })) }),
     /* A heave's word landed (2 the long, 1 the short) or missed (0), with
        what was typed of it. The room works out the lengths too, and takes
        no word longer or sooner than there could be. */

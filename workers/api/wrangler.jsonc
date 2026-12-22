@@ -65,6 +65,10 @@
     // and for each browser signed out.
     "CHAT_DAILY_SIGNED_IN": "100",
     "CHAT_DAILY_SIGNED_OUT": "40",
+    // Games played together (plans/games.md, section 7; src/play/). "0"
+    // closes every room and answers its routes as unknown ones. A guest's
+    // rooms are counted with their live races, by LIVE_GUEST_DAILY.
+    "PLAY_ON": "1",
     // Live races (plans/duels-and-live-races.md, B17; src/live/). "0" keeps
     // every /live/ route answering as an unknown route and opens no room;
     // "1" opens them. The three counts are a day's rooms for each account,
@@ -117,12 +121,16 @@
       // Live races (plans/duels-and-live-races.md, B13; src/live/): one
       // RaceRoom for each race, named by the duel's code. Its results go to
       // D1 (migration 0092) before its storage is cleared.
-      { "name": "RACE_ROOM", "class_name": "RaceRoom" }
+      { "name": "RACE_ROOM", "class_name": "RaceRoom" },
+      // Games played together (src/play/): one GameRoom for each room,
+      // named by its code. It writes nothing to D1.
+      { "name": "GAME_ROOM", "class_name": "GameRoom" }
     ]
   },
   "migrations": [
     { "tag": "chat-v1", "new_sqlite_classes": ["ChatRoom", "FounderHub"] },
-    { "tag": "live-v1", "new_sqlite_classes": ["RaceRoom"] }
+    { "tag": "live-v1", "new_sqlite_classes": ["RaceRoom"] },
+    { "tag": "play-v1", "new_sqlite_classes": ["GameRoom"] }
   ],
 
   "r2_buckets": [

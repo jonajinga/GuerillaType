@@ -69,7 +69,7 @@ export function raidState({ s }) {
 
 /* A raid. `seats` is [{ pace, game }], `order` the bosses', `start` the
    ms at which the first walks in. Times given to it only ever go on. */
-export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keysPerSec = 25 }) {
+export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keysPerSec = 25, saved = null }) {
   const s = {
     rallies: RALLIES(seats.length), at: 0, phase: "arrive", since: start, hp: 0, hpMax: 0, strike: 0, stagger: 0, over: "", now: start, version: 0,
     seats: seats.map((x) => ({ pace: x.pace, game: !!x.game, hearts: HEARTS, down: 0, safe: -1, dealt: 0, counters: 0, guards: 0, rallies: 0, lost: 0, combo: 0, last: start, next: 0, n: 0 })),
@@ -77,12 +77,15 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
   const boss = () => order[s.at];
   const up = () => s.seats.filter((x) => x.hearts > 0);
   const fightFrom = () => s.since + ARRIVE_MS;
+  const waits = () => s.seats.some((x) => !x.game && x.hearts > 0 && x.safe < s.strike);
   function arrive(t) {
     s.phase = "arrive"; s.since = t; s.strike = 0; s.stagger = 0;
     s.hpMax = s.hp = bossHealth(boss(), s.seats.length);
     s.seats.forEach((x, i) => { x.safe = -1; x.next = t + ARRIVE_MS + 900 + 900 * draw(seed, 77, s.at, i); });
   }
   arrive(start);
+  /* A room that slept takes up where it was. */
+  if (saved) Object.assign(s, structuredClone(saved));
 
   function hurt(x, points, t) {
     const d = Math.min(points, s.hp);
@@ -148,8 +151,7 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
       const due = fightFrom() + strikeAt(seed, boss(), s.strike);
       let who = -1;
       s.seats.forEach((x, i) => { if (x.game && x.next <= t && (who < 0 || x.next < s.seats[who].next)) who = i; });
-      const people = s.seats.some((x) => !x.game && x.hearts > 0 && x.safe < s.strike);
-      const settleAt = due + (people ? SETTLE_MS : 0);
+      const settleAt = due + (waits() ? SETTLE_MS : 0);
       if (who >= 0 && s.seats[who].next <= settleAt) { play(s.seats[who], who, s.seats[who].next); continue; }
       if (t >= settleAt) { settle(due); continue; }
       break;
@@ -160,12 +162,14 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
   return {
     s, boss, to,
     fightFrom,
-    /* When the room must next act by itself. */
+    save: () => structuredClone(s),
+    /* When the room must next act by itself: a strike waits only for a
+       person who has not yet said they are safe. */
     wake() {
       if (s.over) return null;
       if (s.phase === "arrive") return fightFrom();
       if (s.phase === "fall") return s.since + FALL_MS;
-      return fightFrom() + strikeAt(seed, boss(), s.strike) + SETTLE_MS;
+      return fightFrom() + strikeAt(seed, boss(), s.strike) + (waits() ? SETTLE_MS : 0);
     },
     /* What a person did, at the room's time `t`. Each answers whether it
        was taken. `at` is the boss it was done to, so a word finished as
@@ -205,6 +209,6 @@ export function makeRaid({ seed, seats, order = [0, 1, 2, 3, 4], start = 0, keys
       return true;
     },
     /* A person who left, or whose connection dropped, and one who is back. */
-    give(i, game, t) { to(t); const x = s.seats[i]; if (!x || x.game === game) return; x.game = game; x.next = t + 600; x.last = t; s.version++; },
+    give(i, game, t, pace) { to(t); const x = s.seats[i]; if (!x) return; if (pace) x.pace = pace; if (x.game === game) return; x.game = game; x.next = t + 600; x.last = t; s.version++; },
   };
 }
