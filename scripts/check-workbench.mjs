@@ -11,8 +11,8 @@
      B. The rule for what a build and the rest come to: where the build
         sets a thing, the build wins; where it does not, the thing
         follows Settings (the shape, what the keyboard lights) or the
-        desk (the keycaps); ink and paper in a build, or Use the plain
-        keyboard, keeps the desk's colors off.
+        build's board (the keycaps); ink and paper in a build, or Use the
+        plain keyboard, keeps the board's colors off.
      C. The changes: a setting patched and taken out, a build copied from
         the one being made with the next name, none past six, a build
         taken out (never the last), and the active one falling to the
@@ -62,9 +62,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { QUARTERS_SHOWN } from "./lib/help-switch.mjs";
-/* site.quarters.shown (put away on December 20, 2026): with the room away, the workbench's words say "you use" and "your keyboard" where they said "on your desk". */
-const DESK_NOTE = QUARTERS_SHOWN ? "Unset parts follow the Basecamp tenkeyless on your desk." : "Unset parts follow the Basecamp tenkeyless you use.";
-const DESK_VOICE = QUARTERS_SHOWN ? /^Deep, from your desk$/ : /^Deep, from your keyboard$/;
+const DESK_NOTE = "Unset parts follow the Basecamp tenkeyless.";
+const DESK_VOICE = /^Deep, from the board$/;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -155,7 +154,7 @@ const prof = read("src/assets/js/profiles.js");
    517) follow it in the list, so the keyboard need not be the last. */
 chk(/keyboardEffects: "calm"/.test(prof) && /preferences: \[[^\]]*"quarters", "keyboard"[,\]]/.test(prof), "a reset leaves the builds alone, and Calm is the default for lights while you type");
 chk(existsSync(join(ROOT, "src/changelog/release-313.md")), "What's new has the release's entry");
-chk(/id="wb-desk-note"/.test(page) && /desk-build\.js/.test(read("src/assets/js/pages/keyboard-page.js")) && /worn\.desk/.test(read("src/assets/js/keyboards/build.js")), "a partner keyboard's voice and lights reach a build through the one rule, build then desk then plain (release K9)");
+chk(/id="wb-desk-note"/.test(page) && /desk-build\.js/.test(read("src/assets/js/pages/keyboard-page.js")) && /worn\.desk/.test(read("src/assets/js/keyboards/build.js")), "a partner keyboard's voice and lights reach a build through the one rule, build then board then plain (release K9)");
 chk(existsSync(join(ROOT, "scripts/lib/calm/ceilings/keyboard.json")), "the page has a ceiling in calm");
 chk(/guard\.start\(capId\(cap\)/.test(lk) && /litOn\(key, "pressed", "is-pressed"\)/.test(lk), "the lights still ask the flash guard before a key lights");
 
@@ -183,7 +182,7 @@ const setPrefs = (p, prefs) => p.evaluate(async (prefs) => {
   m.updateActive((pr) => { pr.preferences = { ...(pr.preferences || {}), ...prefs }; return pr; });
 }, prefs);
 const open = async (p, id) => { const d = p.locator(`#wb-part-${id}`); if (!(await d.evaluate((e) => e.open))) await d.locator("summary").click(); await p.waitForTimeout(60); };
-const settled = (p) => p.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20 && document.querySelector("#wb-part-form [data-body] button"), null, { timeout: 15000 });
+const settled = (p) => p.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20 && document.querySelector("#wb-part-board [data-body] button"), null, { timeout: 15000 });
 const attr = (p, sel, a) => p.evaluate(([s, a]) => { const e = document.querySelector(s); return e ? e.getAttribute(a) : null; }, [sel, a]);
 const kbStyle = (p, name) => p.evaluate((n) => document.getElementById("tt-live-keyboard").style.getPropertyValue(n), name);
 
@@ -208,7 +207,7 @@ const e1 = await p.evaluate(() => ({
 }));
 chk(e1.h1 === "Workbench" && e1.title, "E. the large title, in the shared part", JSON.stringify(e1.h1));
 chk(e1.caps > 40 && e1.role === "img" && e1.labelled === "wb-describe" && /staggered form/i.test(e1.desc) && /linear switches/.test(e1.desc), "E. the keyboard is drawn, and a picture to a screen reader with a sentence that says which build it is", e1.desc);
-chk(e1.open.every((o) => !o) && e1.open.length === 12 && e1.values.every((v) => v.length > 1), "E. four free rows and eight parts, closed, each with its value at the right", JSON.stringify(e1.values));
+chk(e1.open.every((o) => !o) && e1.open.length === 12 && e1.values.every((v) => v.length > 1), "E. the board, three free rows and eight parts, closed, each with its value at the right", JSON.stringify(e1.values));
 chk(e1.name === "Everyday", "E. one build to start, named from the list", e1.name);
 for (const w of [390, 1440]) {
   await p.setViewportSize({ width: w, height: 900 });
@@ -232,23 +231,23 @@ for (let i = 0; i < 14 && reached.length < 7; i++) {
   reached.push(id);
 }
 chk(reached.includes("wb-name") && reached.includes("wb-type") && reached.filter((x) => x === "summary").length >= 5 || reached.includes("wb-name"), "F. Tab reaches the build's name, the button and the parts", reached.join(" "));
-await p.locator("#wb-part-form summary").focus();
+await p.locator("#wb-part-board summary").focus();
 await p.keyboard.press("Enter");
-chk(await p.locator("#wb-part-form").evaluate((e) => e.open), "F. Enter opens a part's row in place");
-await p.locator('#wb-part-form [data-v="split"]').focus();
+chk(await p.locator("#wb-part-board").evaluate((e) => e.open), "F. Enter opens a part's row in place");
+await p.locator('#wb-part-board [data-v="split"]').focus();
 await p.keyboard.press("Space");
 await p.waitForTimeout(100);
 let k = await kbOf(p);
-chk(k && k.builds[0].settings.form === "split" && (await p.locator("#wb-part-form [data-value]").textContent()).trim() === "Split", "F. Space chooses a form, kept at once and shown in the row", JSON.stringify(k));
+chk(k && k.builds[0].settings.form === "split" && (await p.locator("#wb-part-board [data-value]").textContent()).trim() === "Split", "F. Space chooses a form, kept at once and shown in the row", JSON.stringify(k));
 const vb1 = await attr(p, "#tt-live-keyboard-svg", "viewBox");
-await p.locator('#wb-part-form [data-v="staggered"]').click();
+await p.locator('#wb-part-board [data-v="staggered"]').click();
 await p.waitForTimeout(100);
 const vb2 = await attr(p, "#tt-live-keyboard-svg", "viewBox");
 chk(vb1 !== vb2, "F. the keyboard is drawn again in the form", `${vb1} | ${vb2}`);
 const ft = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
 chk(typeof ft.kv === "string" && ft.kv === vb2, "F. the first paint's box for the typing page follows the form", JSON.stringify(ft));
 for (const f of ["split", "matrix", "split-matrix", "alice", "steno", "steno-matrix", "staggered"]) {
-  await p.locator(`#wb-part-form [data-v="${f}"]`).click();
+  await p.locator(`#wb-part-board [data-v="${f}"]`).click();
   await p.waitForTimeout(40);
 }
 chk((await kbOf(p)).builds[0].settings.form === "staggered" && (await p.locator("#tt-live-keyboard-svg .live-kb__key").count()) > 40, "F. all seven forms draw");
@@ -316,7 +315,7 @@ await p.locator('#wb-part-lights [data-v="next"]').click();
 chk((await p.locator("#wb-part-lights .wb-swatch").count()) === 0, "F. Next key has no color to choose");
 
 /* Every control has a name, and is 44 px tall. */
-for (const id of ["form", "keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice", "legends", "switches", "lights"]) await open(p, id);
+for (const id of ["board", "keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice", "legends", "switches", "lights"]) await open(p, id);
 const targets = await p.evaluate(() => [...document.querySelectorAll(".workbench button, .workbench a, .workbench summary, .workbench input")].filter((e) => e.getClientRects().length && !e.closest("dialog") && !e.closest("[hidden]")).map((e) => {
   const r = (e.closest("label") || e).getBoundingClientRect();
   const name = e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent.trim()) || e.textContent.trim() || (e.getAttribute("aria-labelledby") && document.getElementById(e.getAttribute("aria-labelledby")).textContent.trim());
@@ -421,8 +420,8 @@ console.log("\nJ. Under the typing text");
 await p.evaluate(() => localStorage.clear());
 await p.goto(BASE + "/keyboard/");
 await settled(p);
-await open(p, "form");
-await p.locator('#wb-part-form [data-v="matrix"]').click();
+await open(p, "board");
+await p.locator('#wb-part-board [data-v="matrix"]').click();
 await open(p, "switches");
 await p.locator('#wb-part-switches [data-v="clicky"]').click();
 await open(p, "legends");
@@ -550,8 +549,8 @@ chk(wornNow.values.slice(4).join("|") === "Olive and sand|Walnut with dovetails|
 chk(!!wornNow.skin && /light-dark/.test(wornNow.caseVar), "M. the keycaps and case show on the keyboard as colors", JSON.stringify([wornNow.skin, wornNow.caseVar]));
 chk(wornNow.profile === "sculpted" && wornNow.walls > 40 && wornNow.walls <= wornNow.caps, "M. the profile shapes the caps: each stands on a wall", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps]));
 chk(wornNow.artisan && wornNow.artisanKey === "gorilla", "M. the artisan key is drawn on the key in Escape's place", JSON.stringify([wornNow.artisan, wornNow.artisanKey]));
-chk(wornNow.cable && wornNow.rest && wornNow.mat === "navy" && /#2F4A78/i.test(wornNow.matColor), "M. the cable, the wrist rest and the desk mat are drawn round the keyboard", JSON.stringify([wornNow.cable, wornNow.rest, wornNow.mat, wornNow.matColor]));
-chk(/parts: /.test(wornNow.desc) && /desk mat navy/.test(wornNow.desc), "M. the text equivalent names the parts", wornNow.desc);
+chk(wornNow.cable && wornNow.rest && wornNow.mat === "navy" && /#2F4A78/i.test(wornNow.matColor), "M. the cable, the wrist rest and the mat are drawn round the keyboard", JSON.stringify([wornNow.cable, wornNow.rest, wornNow.mat, wornNow.matColor]));
+chk(/parts: /.test(wornNow.desc) && /mat navy/.test(wornNow.desc), "M. the text equivalent names the parts", wornNow.desc);
 const bumps = await p.evaluate(async () => {
   const m = await import("/assets/js/keyboards/voice.js");
   return m.voiceOf();
@@ -637,10 +636,24 @@ chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's ow
   const b1 = await sheetOf(board);
   chk(b1.bs.length === 1 && (QUARTERS_SHOWN ? b1.bs[0].t === "Put on your desk" : b1.bs[0].t === "Use this keyboard"), "M. a whole keyboard still offers to be used", JSON.stringify(b1));
   const c1 = await sheetOf(caps);
-  chk(c1.bs.length === 2 && c1.bs[1].t === (QUARTERS_SHOWN ? "Take off your desk" : "Stop using it"), "M. a part put in a keyboard's place before can be taken back out", JSON.stringify(c1));
-  await p.locator('[data-item-buttons] [data-act="away"]').click();
+  chk(c1.bs.length === 1 && c1.bs[0].t === "Open the workbench" && /On your keyboard/.test(c1.text), "M. a part put in a keyboard's place before boards is that part, fitted", JSON.stringify(c1));
+  chk(!((await prefsOf(p)).quarters.places || {}).keyboard && (await kbOf(p)).builds[0].parts.includes(caps) && (await kbOf(p)).builds[0].parts.includes(mat), "M. and the first change kept it in the build and cleared the old place", JSON.stringify(await prefsOf(p).then((x) => [x.quarters, x.keyboard])));
+  /* Use this keyboard: a build that has made choices is left as it is, and the board gets a build of its own, in use. */
+  await sheetOf(board);
+  await p.locator('[data-item-buttons] [data-act="place"]').click();
   await p.waitForTimeout(100);
-  chk(!((await prefsOf(p)).quarters.places || {}).keyboard, "M. and it is out");
+  const k2 = await kbOf(p), act = k2.builds.find((x) => x.id === k2.active);
+  chk(k2.builds.length === 2 && act.parts.join() === board && k2.builds[0].parts.includes(mat) && (await prefsOf(p)).quarters.places.keyboard === board, "M. Use this keyboard puts the board on a build of its own, in use, and leaves the build before it alone", JSON.stringify(k2));
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  chk((await p.locator("#wb-part-board [data-value]").textContent()).trim() === "60 percent", "M. and the workbench opens on it, with its board in the first row");
+  await open(p, "board");
+  const rows = await p.evaluate(() => ({ mine: [...document.querySelectorAll("#wb-part-board .wb-field:first-child .wb-choice")].map((b) => `${b.dataset.v}|${b.getAttribute("aria-pressed")}`), shop: document.querySelectorAll("#wb-part-board .wb-unowned").length }));
+  chk(rows.mine.join() === `plain|false,${board}|true` && rows.shop === 10, "M. the Board row offers the plain keyboard and the boards you own, and lists the other ten with the way to each", JSON.stringify(rows));
+  await p.locator('#wb-part-board [data-v="plain"]').click();
+  chk((await kbOf(p)).builds.find((x) => x.id === k2.active).parts.join() === "board-plain" && !(await prefsOf(p)).quarters.places.keyboard, "M. the plain keyboard chosen on purpose is kept as a choice, and the old place is cleared with it");
+  await p.locator("#wb-undo").click();
+  chk((await kbOf(p)).builds.find((x) => x.id === k2.active).parts.join() === board && (await prefsOf(p)).quarters.places.keyboard === board, "M. Undo puts both back");
   await setPrefs(p, { quarters: {} });
 }
 
@@ -913,7 +926,7 @@ console.log("\nK9. A partner keyboard on the desk lends its voice and lights (re
     return set();
   }, fx.id);
   await q.goto(BASE + "/keyboard/");
-  await q.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20 && document.querySelector("#wb-part-form [data-body] button"), null, { timeout: 15000 });
+  await q.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20 && document.querySelector("#wb-part-board [data-body] button"), null, { timeout: 15000 });
   if (!API) {
     await q.waitForTimeout(400);
     chk(asked.length === 0 && await q.locator("#wb-desk-note").isHidden(), "K9. with accounts off, nothing is asked and the line stays hidden");

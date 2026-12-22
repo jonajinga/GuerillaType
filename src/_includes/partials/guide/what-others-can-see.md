@@ -17,7 +17,7 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 | Show my favorites | The favorites you choose: a book, a layout, a language and up to three test modifiers |
 | Show my library | The books you typed in |
 {% if site.quarters.on %}| Show my room | Your room, with its trophy shelf and library shelf |
-{% endif %}| Show my keyboard | The keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} and the build you type on |
+{% endif %}| Show my keyboard | The build you type on, with its board and its parts |
 | Show my service points | This week's and all time's service points |
 
 ### Verified, and recorded here

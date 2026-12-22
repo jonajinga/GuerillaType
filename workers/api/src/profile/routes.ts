@@ -18,7 +18,7 @@ import { ensureService } from "../lb/service.js";
 import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
 import { cleanPublicBuild } from "../../../../src/assets/js/keyboards/public-build.js";
-import { partOf } from "../../../../src/assets/js/keyboards/parts.js";
+import { pieceOf } from "../../../../src/assets/js/keyboards/parts.js";
 import { cleanPublicRibbons } from "../../../../src/assets/js/engine/ribbons.js";
 import type { Env } from "../env.js";
 
@@ -246,7 +246,7 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
      build's own schema and the parts the site sells. The server never reads
      what a person owns, so it is the browser that sends only owned parts. */
   if (out.show?.keyboard) {
-    const build = cleanPublicBuild(s.build, partOf as (id: string) => { kind: string } | null);
+    const build = cleanPublicBuild(s.build, pieceOf as (id: string) => { kind: string } | null);
     if (build) out.build = build;
   }
   const pic = cleanPicture(s.pic);

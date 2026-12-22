@@ -186,7 +186,6 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
-  paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
   paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
   /* Your room is put away while site.quarters.shown is false (December 20,
      2026): the room is not drawn and its script never loads, and the
@@ -200,31 +199,10 @@ function paint(data) {
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
 }
 
-/* Your keyboard (release 303, WQ6; plans/keyboards.md): the one they put
-   on their desk, shown on its stand under a spotlight, with
-   Show my keyboard on. The summary names only an id of the site's own
-   list; the drawing is the site's own (keyboards/draw.js). Nothing here
-   when the part is off or the id is not one this site sells. */
-async function paintKeyboard(s, sh) {
-  const sec = $("u-keyboard-h").closest("section");
-  sec.hidden = true;
-  const id = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
-  if (!id) return;
-  const K = await import("../keyboards/draw.js");
-  await K.knowPartnerKeyboards();
-  const info = K.keyboardInfo(id);
-  if (!info) return;
-  const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "";
-  await K.loadKeyboardArt();
-  $("u-keyboard-art").innerHTML = K.keyboardMarkup(id, "showcase", { layout: fav && K.layoutOf({ preferences: { layout: fav } }) === fav ? fav : "qwerty" });
-  $("u-keyboard-art").closest("figure").setAttribute("aria-label", `Keyboard: ${info.name}`);
-  $("u-keyboard-name").textContent = info.name;
-  sec.hidden = false;
-}
-
-/* The build on the workbench (release K7, "The showcase"; plans/keyboards.md):
-   the active build the summary carries while Show my keyboard is on, as a
-   still frame under its name. The drawing, and the code that moves it, load
+/* Their keyboard (release K7, "The showcase"; plans/keyboards.md): the active
+   build the summary carries while Show my keyboard is on, as a still frame
+   under its name, with what it is made of. The board is one of its parts; a
+   summary stored before that names it apart, and it is put back here. The drawing, and the code that moves it, load
    only when this part comes on screen or Play is pressed (keyboards/
    showcase.js). Play types the owner's fastest verified run on it, from the
    keystrokes the account service keeps as its proof; with no such run, or
@@ -234,10 +212,14 @@ async function paintKeyboard(s, sh) {
 async function paintBuild(s, sh, data) {
   const sec = $("u-build");
   sec.hidden = true;
-  const raw = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build) ? s.build : null;
-  if (!raw) return;
-  const { BUILD_NAMES } = await import("../keyboards/build.js");
-  if (!BUILD_NAMES.includes(raw.name)) return;
+  const [{ isBuildName, defaultBuild }, { pieceOf, boardIn, partOf }] = await Promise.all([import("../keyboards/build.js"), import("../keyboards/parts.js")]);
+  const apart = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
+  let raw = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build) ? s.build : null;
+  if (!raw && apart) raw = { name: defaultBuild().name, settings: {}, parts: [] };
+  if (!raw || !isBuildName(raw.name)) return;
+  if (apart && !partOf(apart) && boardIn(raw) === undefined) raw = { ...raw, parts: [apart, ...(Array.isArray(raw.parts) ? raw.parts : [])] };
+  /* a partner's board is known once the account service has told the page */
+  if ((raw.parts || []).some((id) => !pieceOf(id))) await (await import("../keyboards/draw.js")).knowPartnerKeyboards();
   $("u-build-name").textContent = raw.name;
 
   let run = null;
@@ -268,6 +250,9 @@ async function paintBuild(s, sh, data) {
     if (!pub) { sec.hidden = true; throw new Error("build"); }
     const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "qwerty";
     const label = await m.drawBuild(pub, { layout: fav, keepStill: (await visitor()).still });
+    const what = m.madeOf(pub);
+    $("u-build-what").textContent = what;
+    $("u-build-what").hidden = !what;
     $("u-build-fig").setAttribute("aria-label", `${data.handle ? `${data.handle}'s keyboard` : "Keyboard"}, ${label}`);
   })());
   if (typeof IntersectionObserver === "function") {

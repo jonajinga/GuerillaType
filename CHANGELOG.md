@@ -37,6 +37,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - One recorded key sound's note named a keyboard maker, and so did its line in THIRD-PARTY-NOTICES.md. Both are gone, and public-clean knows the phrases.
 - check-workbench presses a part's sheet, a whole keyboard's, and the way to the workbench.
 
+## Release TBA (one keyboard): the board is the first row of the build (2026-12-22)
+
+- There were two keyboards: the one placed in Your items (`preferences.quarters.places.keyboard`) and the build (`preferences.keyboard`). A build now holds its board among its `parts`, as an id, with `board-plain` for the plain one chosen on purpose. The account service and older pages keep an id they do not know, so there is no migration.
+- `settledKeyboard` (keyboards/parts.js) reads the old record into the new one on every read, and writes nothing: a visitor's profile changes only when they change their keyboard. It may run any number of times. Every change goes through social/my-keyboard.js, which also writes the board in use to the old place, so an old tab or a device not yet updated shows the same keyboard; a board chosen there later is followed, on the build in use alone.
+- A part that had been put in a keyboard's place becomes that part of the build. Use this keyboard puts a board on a build that is still as it came, and otherwise on a build of its own while there is room, so a build a person made is never written over.
+- The public page has one Keyboard section: the board, the build's name and its parts. What a person hid stays hidden.
+- check-keyboards holds the step from the old records, run twice, with an old tab and with another device; check-workbench holds the Board row, Undo and the way in from Your items.
+
 ## Release 611: a build that stays under the limit (2026-12-22)
 
 - Cloudflare Pages may stop a build at 20 minutes, and the deploy of 587a to 609 took 24 in its build stage. A change to the layout changes every page, so none is found in the minifier's cache (scripts/lib/html-min-cache.mjs), and some 4,700 pages were minified one after another in the main thread.

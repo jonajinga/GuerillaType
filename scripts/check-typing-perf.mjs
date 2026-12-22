@@ -317,7 +317,8 @@ for (const c of KB_CASES) {
       const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
       const why = [];
       if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
-      if (deskId && on.skinned !== deskId) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
+      /* a part put in a keyboard's place is that part, on the plain keyboard (keyboards/parts.js) */
+      if (deskId && on.skinned !== deskId.replace(/^keyboard-(caps|case)-/, "plain-")) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
       if (!deskId && on.skinned) why.push("a skin was on with no keyboard on the desk");
       /* A Unique keyboard on the desk draws its live element, and with Effects on it is written while keys are typed (the carriage and the beat; daylight is still between its minutes). */
       if (live && !(on.alive.el && on.alive.kind === lights && (lights === "daylight" || on.alive.writes > 10))) why.push(`the live element was not drawn or did not move (${JSON.stringify(on.alive)})`);

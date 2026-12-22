@@ -4,7 +4,7 @@
 
 ### How you get one
 
-The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}a whole keyboard has **Use this keyboard**, which makes it the one in use, and **Stop using it**, which puts the plain keyboard back.{% endif %} A part has **Fit it on the workbench** instead, which opens [the workbench](/guide/the-workbench/) at that part. The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
+The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}a whole keyboard has **Use this keyboard**, which makes it the one you type on, and **Stop using it**, which puts the plain keyboard back.{% endif %} A part has **Fit it on the workbench** instead, which opens [the workbench](/guide/the-workbench/) at that part. The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
 
 {% for e in keyboardsGuide.earned %}- {{ e.name }}, for {{ e.how }}
 {% endfor %}
@@ -14,7 +14,7 @@ The chart counts the {{ keyboardsGuide.earnedCount }} earned things with the res
 
 ### {% if site.quarters.on %}The desk{% else %}The keyboard in use{% endif %}
 
-{% if site.quarters.on %}The desk's **Keyboard** place opens in the Bungalow, the third step of your [room](/guide/your-quarters/). It holds one keyboard you own. Its **Build your keyboard** opens [the workbench](/guide/the-workbench/).{% else %}One whole keyboard is in use at a time. **Build your keyboard**, in [Settings](/settings/keyboard/) and in the Keyboards part of the Shop, opens [the workbench](/guide/the-workbench/).{% endif %}
+{% if site.quarters.on %}The desk's **Keyboard** place opens in the Bungalow, the third step of your [room](/guide/your-quarters/). It holds one keyboard you own. Its **Build your keyboard** opens [the workbench](/guide/the-workbench/).{% else %}A whole keyboard you buy arrives as a build of its own in the workbench, and one build is in use at a time. **Build your keyboard**, in [Settings](/settings/keyboard/) and in the Keyboards part of the Shop, opens [the workbench](/guide/the-workbench/).{% endif %}
 
 ### Where it shows
 
@@ -25,8 +25,8 @@ A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} show
 - In the key map in [Stats](/stats/), which takes the caps and the case only, so its colors still mean what they did.
 {% if site.accounts.enabled %}- On your [public page](/you/page/), on its own card, while **Show my keyboard** is on.
 {% endif %}
-[Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard's colors off for the keyboard under your typing text and the key map. The keyboard you built in the workbench comes first, then the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}, then the plain one.
+[Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard's colors off for the keyboard under your typing text and the key map. A part your build wears comes first, then its board, then the plain keyboard.
 
 ### Parts you own
 
-A keyboard you own gives its parts to every build in the workbench. If you own "Keycaps, olive and sand", any build can wear olive caps. A whole keyboard's form, such as 75 percent, stays with that keyboard and is not a part.
+A keyboard you own gives its parts to every build in the workbench. If you own "Keycaps, olive and sand", any build can wear olive caps. A whole keyboard, such as the 75 percent, is a board and not a part: any build can be made on it.
