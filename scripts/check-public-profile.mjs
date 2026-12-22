@@ -1225,6 +1225,11 @@ try {
     ps[0].depot = { ...(ps[0].depot || {}), bought: { ...((ps[0].depot || {}).bought || {}), "keyboard-caps-olive": { at: "2026-11-01T00:00:00.000Z" }, "keyboard-form-75": { at: "2026-11-01T00:00:00.000Z" } } };
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   }, [BUILD]);
+  /* The account holds the two, as it does once they are bought: its first
+     count went with an earlier sync (social/hand-over.js). */
+  const insParts = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+    ["keyboard-caps-olive", "keyboard-form-75"].map((id) => `INSERT OR IGNORE INTO trade_holdings (user_id, item, serial, got_at, how) VALUES ('${userId}', '${id}', NULL, '2026-11-01T00:00:00.000Z', 'buy')`).join("; ")]);
+  chk(insParts.status === 0, "the account holds the build's two parts", (insParts.stderr || "").slice(-200));
   const [buildPut] = await Promise.all([
     page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
     page.evaluate(() => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: [] } }))),

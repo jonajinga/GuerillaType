@@ -156,6 +156,19 @@ G9 of plans/games.md.
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+## Release 612e (placeholder number): gear and coins reach the account by themselves (2026-12-22)
+
+- A signed-in browser hands its count to the account service about three seconds after a clean sync (src/assets/js/social/hand-over.js, mayStart), once, from an account's only profile. The owner approved it, achievements included, on December 22, 2026. The calls 612a made before publishing a page or sending a flag are gone: this one trigger covers them.
+- One switch, HANDS_OVER_EARLY in social/hand-over-switch.js, turns on the late addition below as well; SENDS_LATE is gone.
+- Set HANDS_OVER_SINCE there to the day it goes live. RECORD_NEEDED (workers/api/src/social/holds.ts) stays off until four weeks after.
+- Order: migration 0116, the Worker, then the site.
+
+## Release TBA (late-addition): a profile that joins later adds its count (2026-12-22)
+
+- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added. Sales back in it are not charged, since the first count may have charged them already. The browser reads its session again before each is sent, and one that is refused does not hold back the others.
+- The browser's side is social/late-addition.js, under the hand-over's switch.
+- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
+
 ## Release 639: a first result that explains itself (2026-12-22)
 
 - The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
