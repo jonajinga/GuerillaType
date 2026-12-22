@@ -2,6 +2,8 @@
 
 The owner read the sample of 20 (notes/long-facts-sample-space-1.md) and approved the batch on December 22, 2026: "Approve the batch." The two facts whose sources were written before their events (lf-space-0013, Cassini's last plunge, in the sample; lf-space-0047, Psyche at Mars, outside it) were approved with the rest.
 
+On the same day, after the batch had gone live, each fact was compared with its Wikipedia article as well as with its source, and five were corrected. 0011 gave a comet's size where the article gives its mass. 0016, 0027, 0038 and 0050 gave a day, a weight, the lengths of an orbit and a count of countries on which the source and the article differ, and these were left out. Of the five, 0011 was in the sample, which is left as the owner read it. The frozen file was written again. That is allowed only because no board of the batch had carried a run, a ticket or a race yet.
+
 Verdict on each of the 20: sound.
 
 - lf-space-0005, Voyager 2 at Uranus: sound.
