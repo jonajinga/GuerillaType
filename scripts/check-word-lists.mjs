@@ -85,16 +85,16 @@ const shape = wordlists.filter((l) => !Array.isArray(l.words) || l.words.some((w
 chk(shape.length === 0, "every list is a flat array of non-empty strings", few(shape));
 const nfc = wordlists.filter((l) => l.words.some((w) => w !== w.normalize("NFC"))).map((l) => l.id);
 chk(nfc.length === 0, "every word in every list is NFC-normalised", few(nfc));
-/* Five lists that predate this gate repeat entries (a token listed
+/* Four lists that predate this gate repeat entries (a token listed
    twice in a hand-written code list, a digit group in the numbers
    drill). Whether a repeat there is a slip or deliberate weighting is
    an editorial question, so they are pinned rather than rewritten:
    any OTHER list with a repeat fails, and so does a pin that has gone
    stale. */
-const KNOWN_REPEATS = new Set(["code-py", "code-html", "code-ts", "numbers", "scrabble"]);
+const KNOWN_REPEATS = new Set(["code-py", "code-html", "code-ts", "numbers"]);
 const dupes = wordlists.filter((l) => new Set(l.words).size !== l.words.length).map((l) => l.id);
 const newDupes = dupes.filter((id) => !KNOWN_REPEATS.has(id));
-chk(newDupes.length === 0, "no list repeats a word (five older lists are pinned)", few(newDupes));
+chk(newDupes.length === 0, "no list repeats a word (four older lists are pinned)", few(newDupes));
 const stale = [...KNOWN_REPEATS].filter((id) => !dupes.includes(id));
 chk(stale.length === 0, "and every pinned list still needs its pin", few(stale));
 const ungrouped = wordlists.filter((l) => !l.group).map((l) => l.id);
