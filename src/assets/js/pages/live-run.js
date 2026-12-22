@@ -238,11 +238,6 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   panel.hidden = true;
   panel.setAttribute("aria-labelledby", `${P}-title`);
   stage.parentNode.insertBefore(panel, stage);
-  /* The early script (typing-shell.njk) keeps and marks the keys typed at
-     the ordinary test before the engine loads. A race has no such test, and
-     a watcher's page never starts one, so it would go on marking keys in a
-     text nobody sees. */
-  if (typeof window.__ttEarlyStop === "function") { try { window.__ttEarlyStop(); } catch { /* it has gone */ } window.__ttEarlyStop = null; }
   /* The page was kept from painting the ordinary test (is-live-boot,
      partials/practice/early-data.njk): it shows itself once the race's own
      panel or the race's text is drawn. */
