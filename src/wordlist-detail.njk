@@ -114,9 +114,17 @@ eleventyComputed:
       and the columns stay as narrow as they were. -#}
   {%- set wide = (list.lang or "") in ["zh", "ja", "ko"] or (list.lang or "").startsWith("zh") %}
   {%- set per = 1.1 if wide else 0.75 %}
-  <ul class="wordlist-detail__list" id="wordlist-words" translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
+  {#- A theme of more than 240 names shows the first 240, and the rest at a
+      press or as soon as something is searched for (release 615), so the
+      page stays short enough to read. They are in the page all along. -#}
+  {%- set shownNow = list.versions[0].top or list.count if list.versions else 0 %}
+  <ul class="wordlist-detail__list" id="wordlist-words"{% if list.theme and shownNow > 240 %} data-folded{% endif %} translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
     {% for w in (list.words | head(list.versions[0].top) if list.versions and list.versions[0].top else list.words) %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
+  {%- if list.theme %}
+  <button type="button" class="btn btn--quiet wordlist-detail__more" id="wordlist-more"{% if shownNow <= 240 %} hidden{% endif %}>Show all <span id="wordlist-more-n">{{ shownNow | num }}</span> words</button>
+  <noscript><style>.wordlist-detail__list[data-folded] .wordlist-detail__word{display:list-item}.wordlist-detail__more{display:none}</style></noscript>
+  {%- endif %}
   {#- In plain sight under a themed list's words (the owner, December 22,
       2026), and beside a search that finds nothing (wordlist-page.js);
       the information sheet has it too. -#}
