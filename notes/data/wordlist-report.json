@@ -11509,11 +11509,12 @@
       "too long": 25,
       "held": 8,
       "the word filter": 56,
+      "unfit for a classroom": 1,
       "a duplicate": 567,
-      "another language": 59,
+      "another language": 61,
       "no label": 113,
       "a digit": 2,
-      "past the maximum": 9879
+      "past the maximum": 9876
      },
      "shipped": true
     },
@@ -11682,7 +11683,7 @@
      "sameAsEnglish": 2
     },
     "pt": {
-     "labels": 478,
+     "labels": 477,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 6
@@ -11694,7 +11695,7 @@
      "sameAsEnglish": 17
     },
     "de": {
-     "labels": 2211,
+     "labels": 2210,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 4
@@ -11706,13 +11707,13 @@
      "sameAsEnglish": 4
     },
     "nl": {
-     "labels": 1381,
+     "labels": 1380,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 25
     },
     "pl": {
-     "labels": 1899,
+     "labels": 1898,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 2
@@ -11724,19 +11725,19 @@
      "sameAsEnglish": 6
     },
     "id": {
-     "labels": 637,
+     "labels": 636,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 2
     },
     "ru": {
-     "labels": 2178,
+     "labels": 2177,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 2269,
+     "labels": 2268,
      "of": 10000,
      "sharedName": 0,
      "sameAsEnglish": 0
@@ -12623,13 +12624,14 @@
    "items": 2972,
    "lists": {
     "en-legumes": {
-     "count": 1825,
+     "count": 1822,
      "floor": 100,
      "dropped": {
       "a mark": 12,
       "the Latin name": 1068,
+      "unfit for a classroom": 1,
       "a duplicate": 43,
-      "another language": 16,
+      "another language": 18,
       "the word filter": 6,
       "too long": 2
      },
@@ -12759,74 +12761,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 1825,
-     "of": 1825,
+     "labels": 1822,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
      "labels": 12,
-     "of": 1825,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "pt": {
-     "labels": 56,
-     "of": 1825,
+     "labels": 55,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "fr": {
      "labels": 100,
-     "of": 1825,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "de": {
-     "labels": 184,
-     "of": 1825,
+     "labels": 183,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "it": {
      "labels": 4,
-     "of": 1825,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "nl": {
-     "labels": 89,
-     "of": 1825,
+     "labels": 88,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "pl": {
-     "labels": 135,
-     "of": 1825,
+     "labels": 134,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "tr": {
      "labels": 47,
-     "of": 1825,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "id": {
-     "labels": 68,
-     "of": 1825,
+     "labels": 67,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ru": {
-     "labels": 166,
-     "of": 1825,
+     "labels": 165,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
-     "labels": 311,
-     "of": 1825,
+     "labels": 310,
+     "of": 1822,
      "sharedName": 0,
      "sameAsEnglish": 0
     }

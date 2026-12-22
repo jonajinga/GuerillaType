@@ -50,9 +50,13 @@ const SCRIPT_OF = Object.fromEntries([["en", "Latn"], ...LANGUAGES.map((l) => [l
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 export const itemsHash = (items) => sha(JSON.stringify(items));
 
+const snapshots = new Map();
 export function loadSnapshot(slug) {
+  if (snapshots.has(slug)) return snapshots.get(slug);
   const plain = join(HERE, "snapshots", `${slug}.json`);
-  return JSON.parse(existsSync(plain) ? readFileSync(plain, "utf8") : gunzipSync(readFileSync(plain + ".gz")).toString("utf8"));
+  const read = JSON.parse(existsSync(plain) ? readFileSync(plain, "utf8") : gunzipSync(readFileSync(plain + ".gz")).toString("utf8"));
+  snapshots.set(slug, read);
+  return read;
 }
 /* The held entries: hold/<file>.json, one beside each file of themes/. */
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
@@ -112,9 +116,10 @@ function kindOfAnimal(word) {
    word and no kind of animal in it ("Plagiotremus laudandus"). */
 function notEnglish(s, item) {
   const [first, ...rest] = s.toLowerCase().split(" ");
+  if (s.toLowerCase() === "golden shower") return "unfit for a classroom";
   if (!rest.length) return null;
   if (/^(?:anil|bejuco|limoncillo|uvero|paralejo|zarzabacoa|flor|helecho|cascabelillo|manazanilla|tibey|amor|wahini) |(?<!monito) del? (?:monte|san juan|santiago|pasto|cresta|ramón|hoz)$|^(?:palo de|yerba de|achicoria|capim|retama prieta|maçã|castanha|amêndoa|citrinos|ananás|maracujá)/i.test(s)) return "another language";
-  if (/^(?:rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
+  if (/^(?:casia|loto|rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
   const genus = (item.taxon || "").split(" ")[0].toLowerCase();
   if (first === genus && !ENGLISH.has(first) && rest.every((w) => !ENGLISH.has(w) && !kindOfAnimal(w))) return "the Latin name";
   return null;
@@ -304,6 +309,20 @@ const beginsSmall = (word, lang, family) => {
   if (!/^\p{Lu}\p{Ll}/u.test(first) || /\p{Lu}.*\p{Lu}/u.test(parts[0]) || parts.some((w) => /^\p{Lu}\p{Ll}+/u.test(w) && !/\p{Lu}$/u.test(w) && namesInTerms(family).has(w.toLowerCase().replace(/'\p{L}*$/u, "")))) return word;
   return first[0].toLocaleLowerCase(lang) + word.slice(1);
 };
+/* The words a language writes small in the names of living things, and
+   those it also writes with a capital, marked "^". */
+const smallWords = new Map();
+function smallIn(lang) {
+  if (smallWords.has(lang)) return smallWords.get(lang);
+  const small = new Map(), out = new Set();
+  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels[lang] || "").split(" ").slice(1)) {
+    if (/^\p{Ll}{3,}$/u.test(w)) small.set(w, (small.get(w) || 0) + 1);
+    else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); small.set(k, (small.get(k) || 0) + 1); }
+  }
+  for (const [w, n] of small) if (n >= 2 && (w.startsWith("^") || n >= (small.get("^" + w) || 0))) out.add(w);
+  smallWords.set(lang, out);
+  return out;
+}
 export function evenCase(out, theme, lang) {
   if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
@@ -333,7 +352,7 @@ export function evenCase(out, theme, lang) {
   if (theme.terms && lang !== "en") return out.map((e) => ({ ...e, word: beginsSmall(e.word, lang, theme.family) }));
   /* English common names of living things: living-case.mjs. */
   if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american, PLANTS.has(theme.slug)) }));
-  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang) }));
+  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang)) }));
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
