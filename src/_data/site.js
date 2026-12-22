@@ -1,6 +1,7 @@
 import { dataOrigin, dataVersion } from "../../lib/data-origin.js";
 import { GAME_SOUNDS } from "../assets/js/games/sounds-on.js";
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
+import { ROOMS_ON } from "../../scripts/lib/rooms-switch.mjs";
 import { ROOM_SHOWN } from "../assets/js/util/quarters-switch.js";
 const API = (process.env.GT_API_ORIGIN || "").trim().replace(/\/$/, "");
 if (process.env.GT_ACCOUNTS === "1" && !API) {
@@ -29,6 +30,8 @@ const site = {
   ogImageAlt: "GuerillaType. Power to the typists.",
   /* The games' sounds, held until the owner has heard them. */
   gameSounds: GAME_SOUNDS,
+  /* Boss raid and Tug of War with friends (the service's PLAY_ON). */
+  playRooms: ROOMS_ON,
   // Analytics, off unless the build is given GT_UMAMI_ID (the website id
   // from your own Umami account). A plain build of this repository
   // reports to no one: no script, no id, and the pages that describe the

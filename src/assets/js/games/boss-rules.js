@@ -349,6 +349,8 @@ export function makeBattle({ raid = null, pace, rand, word, guard, sentences, sa
     stagger() { s.stagger = STAGGER_MS; on("stagger"); },
     fall() { if (s.phase === "fall") return; s.beaten++; Object.assign(s, { phase: "fall", left: FALL_MS, wind: false, guard: "", word: "", next: "", typed: 0 }); on("beaten", { boss: boss(), last: s.at === order.length - 1 }); },
     next() { s.at++; arrive(); },
+    /* Someone who comes in when the raid is under way. */
+    come(at, strike, hearts) { s.at = at; s.beaten = at; arrive(); s.strikeNo = strike; s.hearts = hearts; ready(); },
     /* 10 a point of a boss's health, 250 a counter, 50 a guard, 500 a
        heart, 20 a second under three minutes, times the pace. Health
        won back is not paid twice. */

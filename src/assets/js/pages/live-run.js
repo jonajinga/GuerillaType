@@ -632,9 +632,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (betweenOn()) { panel.append(betweenNode(`${P}-between`)); loadBetween(); }
     /* Wait longer (release 552): 20 seconds more at each press, up to a
        minute, for people to come; the race is listed under Open races
-       while it waits. Not in a race of a past race, which is yours alone.
+       while it waits. Not in a race of a past race, which is yours alone,
+       nor in the daily race, which starts at its hour for everyone.
        It is the lobby's one main button, the width of the panel. */
-    if (!S.rn.past && S.rn.more !== false && !S.guest) {
+    if (!S.rn.past && !S.rn.onHour && S.rn.more !== false && !S.guest) {
       const main = el("p", "ranked-panel__actions live-main");
       const w = btn(`${P}-wait`, "Wait longer");
       w.addEventListener("click", () => waitLongerNow(w));
@@ -1905,6 +1906,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          service names its recordings. */
       if (facts && typeof facts.startsAt === "number" && (who || solo)) {
         S.rn = S.rn || { startsAt: facts.startsAt, recs: null, live: null };
+        S.rn.onHour = facts.onHour === true;
         S.api.getRaceNow(S.code).then((r) => {
           const list = r && Array.isArray(r.recs) ? r.recs : [];
           S.rn.recs = list.filter((x) => x && typeof x.log === "string" && Number.isFinite(x.wpm)).slice(0, 7).map((x, i) => ({

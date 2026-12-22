@@ -1,0 +1,23 @@
+{
+  "captions": {
+    "s02": "Open the page and type. There is nothing to sign up for.",
+    "s03": "When the test ends, you see your speed and your accuracy.",
+    "s04": "Learn to touch type, one key at a time.",
+    "s05": "Type a whole book, a chapter at a time.",
+    "s06": "Or type a fact, a poem, or a song.",
+    "s07": "Play a game when you want a change from tests.",
+    "s08": "Word lists in many languages, and for code.",
+    "s09": "Your stats show how you are doing and which keys slow you down.",
+    "s10": "Race other people, then watch the replay.",
+    "s11": "Make it your own: themes, fonts, sounds, and keyboard layouts.",
+    "s12": "Everything the site made is in the public domain."
+  },
+  "cards": {
+    "title": { "h": "GuerillaType", "p": "The maximalist typing site, free for everyone." },
+    "end": { "h": "GuerillaType", "p": "Free for everyone.", "url": "guerillatype.com" }
+  },
+  "srt": {
+    "title": "GuerillaType. The maximalist typing site, free for everyone.",
+    "end": "Free for everyone. guerillatype.com"
+  }
+}

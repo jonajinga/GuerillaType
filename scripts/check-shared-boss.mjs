@@ -247,7 +247,8 @@ if (B) {
       }
       await p.goto(`${B}${url}`, { waitUntil: "load" });
       if (signedIn && url.startsWith("/camp-boss/")) {
-        await p.waitForFunction(() => document.getElementById("account-signed-in").getAttribute("aria-busy") === "false", null, { timeout: 10000 }).catch(() => {});
+        /* Read, and shown: the account's part appears a frame or two after. */
+        await p.waitForFunction(() => { const e = document.getElementById("account-signed-in"); return e.getAttribute("aria-busy") === "false" && e.offsetParent !== null; }, null, { timeout: 10000 }).catch(() => {});
       }
       return { ctx, p, asked, posted };
     }
