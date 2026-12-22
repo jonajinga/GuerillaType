@@ -516,8 +516,10 @@ export function analyseRun(keylog, target, opts = {}) {
     for (const s of slips) delete s.ev;
   }
   /* The per-word speeds the consistency is made of, of a run that lines
-     up: the words a right space ended, as the engine keeps them. */
-  const wordSpeeds = line ? words.filter((w) => w.burst != null).map((w) => w.burst) : null;
+     up: the words a right space ended, and the last word of a text typed
+     to its end, as the engine keeps them. */
+  const lastBurst = line && cursor >= arr.length && doneAt >= 0 && cursor > wordStartPos ? burstOf(arr.length - wordStartPos, doneAt - wordStartT) : null;
+  const wordSpeeds = line ? [...words.map((w) => w.burst), lastBurst].filter((v) => v != null) : null;
 
   /* What each key credited (see `c0` above): the last event runs to the
      final count. */

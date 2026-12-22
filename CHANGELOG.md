@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (last-word): the last word counts in consistency (2026-12-22)
+
+- plans/consistency-last-word.md; the owner said yes on December 22, 2026. typing-engine.js (_scoreLastWord) and verify.js (engineWordWpm) time the last word of a text typed to its end to its last letter. metrics.js does the same for a run that lines up (wordSpeeds). A run that ends inside a word is as it was, so timed runs are too.
+- Runs already kept are not worked out again. A page says lastWord in its claim (lb/boards.js, preflight), and the account service judges a run from a page that does not by the older rule (lb/routes.ts), so the board has the figure the card showed.
+- The words left are none at the end of the text (_wordsLeft): the replay of a words test stopped on "1 word left".
+- Checks: check-engine-math, 14, new, with 800 runs driven through the engine and the judge under both rules of typing; and lb.test.ts.
+
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
