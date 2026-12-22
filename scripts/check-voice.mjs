@@ -375,6 +375,12 @@ console.log("\nM. the facts");
   area("every fact keeps the voice", items);
 }
 
+console.log("\nP. the board's posts");
+{
+  const posts = JSON.parse(read("workers/api/seeds/board-now.json")).posts;
+  area("the posts the board was brought up to date with keep the voice", posts.flatMap((p) => [[`title "${p.title}"`, p.title], [`"${p.title}"`, p.summary]]));
+}
+
 console.log("\nN. the words of the settings");
 {
   /* Every string a reader sees from util/settings-copy.js: each

@@ -37,7 +37,7 @@
   <div class="page-title__actions"><a class="info-btn" href="/guide/the-feedback-board/" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
   <p class="page-title__lede" id="assembly-line">{% if not site.accounts.api %}This copy of the site has no contact form, so nobody can add a post here. <a href="/roadmap/">What I build next</a> is on the roadmap.{% else %}<a href="/contact/?about=idea">Suggest an idea</a>, <a href="/contact/?about=problem">report a problem</a>, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} <a href="/roadmap/">what I build next</a>.{% endif %}</p>
 </header>
-{% set cfg = { key: "board", one: "post", many: "posts", search: "Search the board", placeholder: "Search posts", searchId: "board-search", countId: "board-count", total: posts.length,
+{% set cfg = { key: "board", page: 50, one: "post", many: "posts", search: "Search the board", placeholder: "Search posts", searchId: "board-search", countId: "board-count", total: posts.length,
   filters: [
     { key: "board", label: "Board", all: "Every board", options: [["ideas", "Ideas"], ["problems", "Problems"], ["type", "Things to type"]] },
     { key: "label", label: "Label", all: "Every label", options: labelOpts },

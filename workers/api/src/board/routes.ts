@@ -90,9 +90,11 @@ function publicPost(row: PostRow, updates: UpdateRow[], counts?: { votes: number
 async function updatesFor(env: Env, ids: number[]): Promise<Map<number, UpdateRow[]>> {
   const out = new Map<number, UpdateRow[]>();
   if (!ids.length) return out;
+  /* The numbers go as one value: D1 takes at most 100 in a query, and the
+     board holds up to MAX_POSTS (release 613). */
   const r = await env.DB.prepare(
-    `SELECT * FROM board_updates WHERE post_id IN (${ids.map(() => "?").join(",")}) ORDER BY at DESC, rowid DESC`,
-  ).bind(...ids).all<UpdateRow>();
+    `SELECT * FROM board_updates WHERE post_id IN (SELECT value FROM json_each(?)) ORDER BY at DESC, rowid DESC`,
+  ).bind(JSON.stringify(ids)).all<UpdateRow>();
   for (const u of r.results ?? []) {
     const list = out.get(u.post_id) ?? [];
     list.push(u);

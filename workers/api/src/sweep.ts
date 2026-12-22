@@ -62,7 +62,8 @@ import type { Env } from "./env.js";
    - the days an account was active, 400 days after the
      day (active-days.ts);
    - profile tombstones, a year after the deletion they record;
-   - the daily mail counters, after a week;
+   - the daily mail counters, after a week, and each day's counts of
+     sign-in links by client network, once the day is over;
    - inbox notices, duels and group races with their runs, 30 days
      after they were made, and each day's count of notices sent, after
      two days (social/inbox.ts, group-races.ts); brackets and relays with
@@ -240,6 +241,9 @@ export async function runSweep(env: Env): Promise<void> {
 
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
+  /* Each day's counts of sign-in links by client network, once the day is
+     over (auth/email.ts). */
+  await env.DB.prepare(`DELETE FROM mail_networks WHERE day < ?`).bind(nowIso().slice(0, 10)).run();
 
   /* Messages (release 46): a closed thread 180 days after it closed, a
      signed-out sender's thread 180 days after its last visit, each day's

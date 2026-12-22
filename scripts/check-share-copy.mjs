@@ -270,7 +270,7 @@ const MUST = [
   ["/privacy/", "Sharing a result or a page"],
   /* Wikipedia (8 November 2026): looking up an article asks this site. */
   /* A background picture from an address (9 November 2026) asks that site for it. */
-  ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "off"],
+  ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), use a typing font that comes from a font service, or choose a background picture from another site's address.", "off"],
   /* A private progress link (release 73) sends a few stats when it is
      made, with or without an account. */
   /* Release 363: the guide and chat send what you write; the box asks whether I am online. */
@@ -375,7 +375,7 @@ const MUST = [
   ["/privacy/", "Only your friends see it, and never anyone you have blocked or who has blocked you.", "on"],
   ["/privacy/", "Turning Share with friends off deletes everything you shared, and turning a kind off deletes what it shared.", "on"],
   ["/privacy/", "An item in the friends feed is deleted 14 days after it was made, or as soon as you turn off Share with friends or its kind.", "on"],
-  ["/privacy/", "your friends see a personal best, a book finished or an achievement only after you turn on Share with friends", "on"],
+  ["/privacy/", "your friends see a personal best, a book finished or an achievement unless you turn off Share with friends", "on"],
   /* Release 67: a group whose maker enters it in the group league is
      seen by name, score and place. */
   ["/privacy/", "Nobody else sees the camp at all, except by its name in the camp league, which every camp of 5 or more is in unless the person who made it turns that off (see The camp league).", "on"],
@@ -407,7 +407,7 @@ const MUST = [
   ["/privacy/", "Add friend sends someone a friend request: it follows them, and a notice in their inbox says so", "on"],
   ["/privacy/", "Decline ends it, and they are not told.", "on"],
   ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
-  ["/privacy/", "and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on.", "on"],
+  ["/privacy/", "and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on, and so does a round of a game.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
@@ -436,7 +436,9 @@ const MUST = [
      share/share-handle.js). */
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, a version number for the link format, and a public content id", "off"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, your codename and rank when you share signed in, a version number for the link format, and a public content id", "on"],
-  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture, and the page it opens shows them, with Add friend.", "on"],
+  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture. The page it opens shows your codename and your picture, with Add friend, and says the run was shared under that name and that the name has not been checked.", "on"],
+  ["/privacy/", "It says you typed the run, and shows your rank, only when the account service keeps that run on a leaderboard under your codename.", "on"],
+  ["/privacy/", "the page asks the account service for that run, by its codename, its board and its dates, to check it.", "on"],
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
   ["/privacy/", "Signed out, a run carries your picture, unless you chose No picture, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, unless you chose No picture, and no name, and the page it opens shows it.", "off"],
@@ -469,7 +471,7 @@ const MUST = [
   [GUIDE_ALL, "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
   [GUIDE_ALL, "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   [GUIDE_ALL, "unless you press Share"],
-  [GUIDE_ALL, "Nothing leaves your device unless you press Share, look up a Wikipedia article, or choose a background picture from another site.", "off"],
+  [GUIDE_ALL, "Nothing leaves your device unless you press Share, look up a Wikipedia article, use a typing font that comes from a font service, or choose a background picture from another site.", "off"],
   /* Release 72 added the quiet ticker's note of a book read to its end
      or a lesson stage passed. */
   /* Release 363: asking the guide and writing to me in chat send what you write. */

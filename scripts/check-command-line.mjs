@@ -121,9 +121,10 @@ console.log("\nA. one source");
     return [...document.querySelectorAll("#settings-main select[id], #settings-main input[type=checkbox][id]")]
       /* A control kept, hidden, as an alias of another (decision 2 of
          plans/quiet.md) is not a setting of its own. */
-      .filter((c) => /^(pref|set)-/.test(c.id) && !c.hidden).map((c) => ({ id: c.id, name: name(c), options: c.tagName === "SELECT" ? c.querySelectorAll("option").length : null }));
+      .filter((c) => /^(pref|set)-/.test(c.id) && !c.hidden).map((c) => ({ id: c.id, name: name(c), options: c.tagName === "SELECT" ? [...c.querySelectorAll("option")].filter((o) => o.getAttribute("data-find") !== "").length : null }));
   });
   const byId = new Map(idx.rows.map((r) => [r.id, r]));
+  /* Find a list (data-find, empty) opens a search and is no choice. */
   /* Lists filled in by a script (the pace cursor's tag, the modifier
      slots) have no choices in the markup, so the index has none. */
   const missing = page.filter((c) => !byId.has(c.id) || byId.get(c.id).name !== c.name);

@@ -99,7 +99,7 @@ export function mountListControls(opts) {
   const emptyEl = results.querySelector("[data-lc-empty]");
   const emptyText = results.querySelector("[data-lc-empty-text]");
 
-  const rows = [...results.querySelectorAll(opts.rowSelector || ".lc-row")].map((el, i) => {
+  const readRows = () => [...results.querySelectorAll(opts.rowSelector || ".lc-row")].map((el, i) => {
     const facets = {};
     for (const k of filterKeys) {
       const v = el.dataset["f" + cap(k)];
@@ -107,7 +107,7 @@ export function mountListControls(opts) {
     }
     return { el, i, id: el.dataset.id, home: el.parentNode, group: el.closest("[data-lc-group]"), facets, prog: null, hay: null, sv: {}, slot: el.querySelector("[data-lc-progress]") };
   });
-  const total = rows.length;
+  const rows = readRows();
 
   /* ── the person's record ─────────────────────────────────────────── */
   function loadProgress() {
@@ -453,6 +453,17 @@ export function mountListControls(opts) {
     /* Read the person's record again and redraw (after Clear all marks). */
     refresh() { loadProgress(); draw(); },
     redraw: draw,
+    /* The page has drawn its rows again, in its own order (the board,
+       from the account service's latest): read them, and keep what is
+       searched, chosen and shown. A choice whose option is gone goes. */
+    reread() {
+      rows.splice(0, rows.length, ...readRows());
+      for (const el of filterEls) { const k = el.dataset.lcFilter; if (state.f[k] && !hasOption(el, state.f[k])) delete state.f[k]; }
+      lastOrder = null;
+      loadProgress();
+      toControls();
+      draw();
+    },
   };
 }
 

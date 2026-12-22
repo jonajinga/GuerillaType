@@ -15,5 +15,7 @@
 {#- A post's page from the build's copy (release 47, 47.5 A): one for each
     post the build found. A post published since has no page here, and
     Pages serves /board/404.html for it (src/board-shell.njk). -#}
-{% set entryTitles = collections.whatsNew | boardEntryMap %}
+{#- Only its own entry: every title, on every post's page
+    was more than the page (release 613). -#}
+{% set entryTitles = collections.whatsNew | boardEntryMap([post.changelog]) %}
 {% include "partials/board/post.njk" %}
