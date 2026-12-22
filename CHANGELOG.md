@@ -36,6 +36,14 @@ The owner's choice of December 22, 2026, of two drawings.
 - Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
 - No ligatures on any game's stage or line, in the drills' lists of keys, or on the keyboard page's typing line (the typing test and every drill had none already): the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
 - The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
+## Release RR7: Race now without an account (number to come) (2026-12-22)
+
+- `workers/api/src/live/guest-race.ts`: POST /live/guest-race answers a text, up to three recordings with their logs, and a signed note good for ten minutes; POST /live/guest-race/run replays the run against the note and places it. No room and no row for the race. The candidates are read once in five minutes.
+- `workers/api/src/guests/rules.ts` holds the visitor's rules and knows nothing of races: 60 a day for one network, and past 5,000 a day for the site (`GUEST_RACE_DAILY`, wrangler.jsonc) the contact form's check, never a closed door. Counts are in help_counts under a hashed key.
+- `live/solo-race.js` stands where the room and its routes stand, so the race page draws a visitor's race as any other: the track, the results page, the chart and the replay. The countdown is three seconds.
+- Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
+- The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
+- A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
 
 ## Release 658: links between modes change in place (2026-12-22)
 

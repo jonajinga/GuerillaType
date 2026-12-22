@@ -89,7 +89,7 @@ const later = {
     /* Standing duels (release 477), then the live races' three: Let others
        watch my races (482), Let others replay my races (483), and Show my
        codename on others' result cards (484) */
-    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names",
+    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names", "privacy-visitors",
     /* Online now (release 539): Show me as online, Let anyone challenge me */
     "privacy-online", "privacy-challenge-any",
     /* Open races (release 549): Make my races open */

@@ -37,7 +37,7 @@
       "Typing stops at a mistake until you fix it with Backspace, so every run ends with every letter right."
     ],
     terms: [
-      ["Race now", "Races you against people near your speed, starting within 10 seconds. A seat nobody takes goes to a recording of someone's earlier run."],
+      ["Race now", "Signed in, races you against people near your speed, starting within 10 seconds, and a seat nobody takes goes to a recording of someone's earlier run. Without an account, every other seat is a recording near your speed, and the race is not kept."],
       ["Make a race", "Start a race of your own, then share its link or ask friends to join. You need an account."],
       ["Have a code?", "Enter a code or link someone sent you, and press Join. You don't need to sign in."],
       ["The daily race", "A race on the day's Daily text, at the same time every day. Its lobby opens 10 minutes before."],
@@ -47,10 +47,15 @@
     ],
     info: { label: "How races work", guide: "live-duels" }
   }) }}
-  <div class="invite-page__actions" id="race-actions" hidden>
+  {#- Race now for everyone (release RR7): signed out, a race against
+      recordings (live/solo-race.js), with one line that says so. The
+      check is the contact form's, drawn only when the service asks. -#}
+  <div class="invite-page__actions" id="race-actions"{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %} hidden>
     <button type="button" class="btn btn--primary" id="race-now">Race now</button>
-    <button type="button" class="btn" id="race-make">Make a race</button>
+    <button type="button" class="btn" id="race-make" hidden>Make a race</button>
   </div>
+  <p class="glist__footnote" id="race-now-line" hidden>No account needed. You race recordings of real runs.</p>
+  <div id="race-check"></div>
   <p class="glist__footnote" id="race-now-status" role="status"></p>
   <p class="glist__footnote race-quiet" id="race-quiet" hidden><span id="race-quiet-text"></span> <a id="race-watch" href="/practice/" hidden>Watch</a></p>
   <form class="glist race-code" id="race-code-form" novalidate>
