@@ -34,11 +34,26 @@ async function call(method: string, path: string, h: H = {}, body?: unknown, ove
   return { status: res.status, body: (await res.json().catch(() => null)) as any };
 }
 type Sock = { ws: WebSocket; seen: any[]; closed: number; token: string; n: number; say(m: unknown): Promise<void>; last(type: string): any; status: number };
-const settle = () => new Promise((r) => setTimeout(r, 15));
+/* Until the room has gone quiet: it answers a call of its own, and no
+   socket has heard anything new for four looks running. A set wait is too
+   short on a busy machine. */
+const socks: Sock[] = [];
+let lastRoom = "";
+const settle = async () => {
+  for (let quiet = 0, was = -1; quiet < 4;) {
+    await new Promise((r) => setTimeout(r, 6));
+    if (lastRoom) await runInDurableObject(stub(lastRoom), () => 0);
+    const heard = socks.reduce((n, s) => n + s.seen.length + (s.closed ? 1 : 0), 0);
+    quiet = heard === was ? quiet + 1 : 0;
+    was = heard;
+  }
+};
 async function sit(code: string, h: H = {}, { g = "", seat = null as string | null, pace = 40, hello = true } = {}): Promise<Sock> {
   const res = await fetchIt(`/play/room/${code}${g ? `?g=${encodeURIComponent(g)}` : ""}`, { headers: { Upgrade: "websocket", Origin: ORIGIN, "CF-Connecting-IP": ip(), ...h } });
   const s: any = { ws: res.webSocket, seen: [], closed: 0, token: "", n: -1, status: res.status };
   if (res.status !== 101) return s;
+  socks.push(s);
+  lastRoom = code;
   s.ws.accept();
   s.ws.addEventListener("message", (e: MessageEvent) => {
     const m = JSON.parse(String(e.data));
@@ -72,7 +87,7 @@ async function befriend(a: any, b: any) {
   await env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?1, ?2, ?3), (?2, ?1, ?3)").bind(a.u.id, b.u.id, new Date().toISOString()).run();
 }
 
-beforeEach(async () => { t = 0; await clearAll(); vi.spyOn(Date, "now").mockImplementation(now); });
+beforeEach(async () => { t = 0; socks.length = 0; lastRoom = ""; await clearAll(); vi.spyOn(Date, "now").mockImplementation(now); });
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("the way in", () => {
