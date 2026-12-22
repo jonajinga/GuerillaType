@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button and an information button, two mode tabs named Normal and Hard with Normal chosen, and a wide Start button.", "The Boss Battle start screen on a phone." %}
+{% guideShot "game-boss", "phone", "The Boss Battle start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Normal and Hard with Normal chosen, and a wide Start button.", "The Boss Battle start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button and an information button, two mode tabs named Normal and Hard with Normal chosen, and a wide Start button.", "The Boss Battle start screen on a computer." %}
+{% guideShot "game-boss", "computer", "The Boss Battle start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Normal and Hard with Normal chosen, and a wide Start button.", "The Boss Battle start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-catch", "phone", "The Catch the Word start screen on a phone: a Games link, the title with a pin button and an information button, four mode tabs named Classic, Sprint, Defuse, and Guard with Classic chosen, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a phone." %}
+{% guideShot "game-catch", "phone", "The Catch the Word start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, four mode tabs named Classic, Sprint, Defuse, and Guard with Classic chosen, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-catch", "computer", "The Catch the Word start screen on a computer: a Games link, the title with a pin button and an information button, four mode tabs named Classic, Sprint, Defuse, and Guard with Classic chosen, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a computer." %}
+{% guideShot "game-catch", "computer", "The Catch the Word start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, four mode tabs named Classic, Sprint, Defuse, and Guard with Classic chosen, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
