@@ -105,7 +105,7 @@
     "apple": "node scripts/check-apple.mjs",
     "workbench": "node scripts/check-workbench.mjs",
     "wide-alignment": "node scripts/check-wide-alignment.mjs",
-    "board-past-releases": "node scripts/board-past-releases.mjs",
+    "board-now": "node scripts/board-now.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",
     "today": "node scripts/check-today.mjs",
     "author-dates": "node scripts/check-author-dates.mjs",

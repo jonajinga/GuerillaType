@@ -30,6 +30,8 @@
 .wordlist-detail__none[hidden]{display:none}
 .wordlist-detail__bar{flex-wrap:wrap}
 /* A theme's language: one row of its own, as wide as a short menu needs. */
+/* The value alone, "Spanish", with its name for a screen reader. */
+.wordlist-detail__lang select{width:100%;justify-content:space-between}
 .wordlist-detail__lang{max-width:22rem;margin-top:var(--space-3);border-radius:var(--radius)}
 /* The About dialog: what the list is best for, its source and licence. */
 .wordlist-detail__about p{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.55;color:var(--fg-1)}

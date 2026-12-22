@@ -117,8 +117,10 @@ describe("Ciphers, replayed from the seed", () => {
         const start = t;
         let done = true;
         for (const ch of b.rest()) {
-          if (used + (t + 150 - start) >= 60_000 + extra) { done = false; break; }
-          t += 110 + (events.length % 5) * 30;
+          /* The key's own step, so an honest round never types past the bell. */
+          const step = 110 + (events.length % 5) * 30;
+          if (used + (t + step - start) >= 60_000 + extra) { done = false; break; }
+          t += step;
           events.push([t, ch, "r"]);
         }
         if (!done) return { events, ms: t + 16 };

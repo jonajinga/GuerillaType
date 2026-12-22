@@ -2,6 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
 import { sha256Hex } from "../crypto.js";
 import { readJsonObject } from "../social/common.js";
+import { kept } from "../kept.js";
 import type { Env } from "../env.js";
 import { rank, FLOOR } from "../../../../src/assets/js/help/terms.js";
 import { readIndex, withTerms, withTexts, type Passage } from "./index-read.js";
@@ -190,6 +191,6 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
    (L2, chat/presence.ts), or null. Public, the same for everyone, and
    kept for 20 seconds, so the button's read once a minute costs little. */
 export async function presence(request: Request, env: Env): Promise<Response> {
-  const founder = await founderNow(env);
+  const founder = await kept(request, env, "presence", 20, () => founderNow(env));
   return json({ guide: guideReady(env), founder }, request, env, { headers: { "Cache-Control": "public, max-age=20", "Vary": "Origin" } });
 }

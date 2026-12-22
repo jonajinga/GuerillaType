@@ -6,6 +6,7 @@ import { clientKey } from "../auth/routes.js";
 import { escapeHtml, sendMail } from "../auth/email.js";
 import { DAY_MS, isoIn, nowIso, randomToken, sha256Hex, timingSafeEqual } from "../crypto.js";
 import { isDev, isLoopbackRequest, type Env } from "../env.js";
+import { checkPerson } from "../person-check.js";
 import { cacheHeaders, limitClient, readJsonObject } from "../social/common.js";
 import { putNotice } from "../social/inbox.js";
 import { pushNotice } from "../push/send.js";
@@ -83,6 +84,7 @@ type Row = {
   security?: number;   // release 47 (migration 0027): the owner marked it as about security or privacy
   archived_at?: string | null;    // release 77 (migration 0048): the owner archived it on the desk
   owner_read_at?: string | null;  // release 77: when the owner last opened it on the desk
+  site_release?: number | null;   // release 617 (migration 0110): the release of the page it was sent from
 };
 type Post = { by_owner: number; body: string; at: string };
 
@@ -143,32 +145,18 @@ async function newRef(env: Env): Promise<string> {
 }
 
 /* The spam challenge (46.7): Cloudflare Turnstile's token, checked once
-   with the secret. Without the secret, a local Worker lets messages
-   through so the gates and a local copy of the site can send; a deployed
-   one refuses them all with 503, and the form falls back to the old form
-   service (plans/board.md, release 46, Deploy order). */
+   with the secret (person-check.ts). Without the secret, a local Worker
+   lets messages through so the gates and a local copy of the site can
+   send; a deployed one refuses them all with 503, and the form falls back
+   to the old form service (plans/board.md, release 46, Deploy order). */
 async function passChallenge(env: Env, request: Request, token: unknown): Promise<void> {
   if (!env.TURNSTILE_SECRET) {
     if (isDev(env) && isLoopbackRequest(request)) return;
     console.error("[guerillatype-api] TURNSTILE_SECRET is not set; refusing new messages");
     throw new HttpError(503, "messages_unavailable", "Messages cannot be sent here yet.");
   }
-  const refuse = () => new HttpError(400, "challenge", "The check that you are a person did not finish. Wait a moment, then press Send again.");
-  if (typeof token !== "string" || !token || token.length > 4096) throw refuse();
-  let ok = false;
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      // No client address: the check works without it, and it is not ours to pass on.
-      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token }),
-    });
-    const out = (await res.json().catch(() => null)) as { success?: unknown } | null;
-    ok = res.ok && !!out && out.success === true;
-  } catch {
-    throw new HttpError(503, "challenge_unavailable", "The check that you are a person could not be reached. Try again shortly.");
-  }
-  if (!ok) throw refuse();
+  await checkPerson(env, token, "The check that you are a person did not finish. Wait a moment, then press Send again.",
+    "The check that you are a person could not be reached. Try again shortly.");
 }
 
 /* The owner's alert (46.8): the topic, the reference and the desk's link,
@@ -304,7 +292,13 @@ async function addPost(env: Env, row: Row, byOwner: boolean, body: string): Prom
 
 /* ---------------------------------------------------------- the sender */
 
-/* POST /messages { topic, fields, browser, challenge, hp } -> { id, ref, key? }
+/* The release number the form's page was built as (release 617): a whole
+   number of one to five digits. Anything else is left out, and never stops
+   a message: a page loaded before release 617 sends none. */
+const releaseOf = (v: unknown): number | null =>
+  (typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 99_999 ? v : null);
+
+/* POST /messages { topic, fields, browser, challenge, release, hp } -> { id, ref, key? }
 
    Anyone may send, signed in or not. `hp` is the form's hidden field,
    which people never fill. `key` comes back only to a signed-out sender,
@@ -328,9 +322,9 @@ export async function send(request: Request, env: Env, ctx: ExecutionContext): P
   const key = userId ? null : randomToken(24);
   const at = nowIso();
   await env.DB.prepare(
-    `INSERT INTO messages (id, ref, topic, fields, user_id, key_hash, status, created_at, updated_at, visited_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?)`,
-  ).bind(id, ref, topic, JSON.stringify(fields), userId, key ? await sha256Hex(key) : null, at, at, at).run();
+    `INSERT INTO messages (id, ref, topic, fields, user_id, key_hash, status, created_at, updated_at, visited_at, site_release)
+     VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`,
+  ).bind(id, ref, topic, JSON.stringify(fields), userId, key ? await sha256Hex(key) : null, at, at, at, releaseOf(body.release)).run();
   alertLater(env, request, ctx, { id, ref, topic, answer: false });
   return json(key ? { id, ref, key } : { id, ref }, request, env);
 }
@@ -566,6 +560,8 @@ async function deskThread(env: Env, row: Row & { handle: string | null }) {
     security,
     boardWords: !security && boardAllowed(fields),
     archived: !!row.archived_at,
+    // The release of the page it was sent from; null for an older page.
+    release: row.site_release ?? null,
   };
 }
 

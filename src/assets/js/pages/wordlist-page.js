@@ -29,7 +29,7 @@ export function mountWordlistPage({ id }) {
     const long = !whole && !input.value.trim() && list.children.length > 240;
     list.toggleAttribute("data-folded", long);
     more.hidden = !long;
-    $("wordlist-more-n").textContent = fmt(list.children.length);
+    more.setAttribute("aria-label", `More: show all ${fmt(list.children.length)} words`);
   };
   if (more) more.addEventListener("click", () => {
     whole = true;

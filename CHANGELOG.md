@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 617: the release number, shown quietly (2026-12-22)
+
+- The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.
+- Templates write a mark, and the number takes its place after the page is minified. A new number therefore empties nothing from the minifier's cache.
+- The contact form sends the number of the page the person has loaded, as `release`. The service keeps a whole number of one to five digits in messages.site_release (migration 0110, which must be applied before the service is deployed) and leaves anything else out; a page loaded before this release sends none and goes through as before. The desk shows it beside when the message was sent. The sender's own thread does not carry it.
+- The form and the privacy page say so, and the guide's page on What's new says where the number is.
+- check-changelog holds every page's footer to the newest entry; check-messages holds what the form sends and what the desk shows.
+
 ## Release 616: several word lists at once (2026-12-22)
 
 The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
@@ -42,7 +50,7 @@ The owner, today: the medical words were 203, "surely we could come up with THOU
 - Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
 - /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
 - Report a word is under every themed list's words, beside an empty search, and in About as before.
-- A theme's page shows its first 240 names and a Show all button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
+- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
 - The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
 
 ## Release 614: one page for each theme (2026-12-22)
@@ -57,6 +65,22 @@ The rest of phase 2 of plans/word-lists.md.
 - Fixed: Mixed languages, under Modifiers, offered Find a list as if it were a word list.
 - The word filter had left eight sized lists short (en-20k 19,983, en-50k 49,896, fr-5k 4,991, es-5k 4,995, fi-5k and hu-5k 4,997, tl-5k 4,998, he-1k 999). Each is filled at its end: English with the next words of the wordfreq ranking that English, every word also holds, Hebrew with the next of its own ranking, the rest with common words chosen by hand. English 20k stays the head of English 50k, and Uncommon words loses the 56 that are now in it. The daily ladders keep drawing on English 20k as it was. check-word-lists fails any list whose name states a size it does not hold, counted after the filter.
 - Share was planned as a button. The page's quiet ceiling has no room for another control, and the address names the theme and its language, so it is left out. Favorite is in the list's information sheet for the same reason.
+
+## Release 613: Feedback shows what the site can do (2026-12-22)
+
+- The owner, December 22, 2026: "go ahead and update the board so it is also extremely thorough, feel free to add from what we've done in the past too if it makes sense." 276 Live posts, one for each feature a visitor can use now, and 6 Planned ones for work already decided, in workers/api/seeds/board-now.json. Each was written by area from the 627 What's new entries, checked against the code, and then read again by a second reader who tried to prove it false; 61 were corrected. With the 16 posts already there the board holds 298.
+- `npm run board-now` writes workers/api/seeds/board-now.sql from the file; --check (part of check-board) holds the lengths, the labels, a real entry for each Live post, no title twice or already on the board, a total under 400, and that the SQL applied twice is the same as once. It is applied by hand after this release's service is live, and never by a deploy. It replaces board-past-releases and its two files (702 posts, where the board lists 500), and release-check's step that rewrote them.
+- GET /board answered 500 with more than 100 posts: updatesFor and countsFor bound one value for each post, and D1 takes 100 in a query. The numbers go as one JSON value now, with a test of 400 posts.
+- The board: the list controls start on the build's copy at once and read the rows again when the latest comes (list-controls.js, reread), keeping what was typed and the row in focus; 50 rows at a time; a status is never broken across lines on a phone; the switch of four boards is as wide as the list. A post's page carries its own entry's title in place of every entry's, about 40 KB less. The roadmap's Live lately shows the 12 newest, with Everything live under them when the board has more. The contact page's copy for similar posts holds 140 characters of a summary, where it held 300. GT_BOARD=<file>.json builds the pages from a file.
+
+## Release 612: limits on the totals and sign-in routes (2026-12-22)
+
+- Limits on the totals and sign-in routes. The public reads that are the same for everyone keep their answers in the Cache API (workers/api/src/kept.ts), and a read that finds nothing kept counts toward READ_LIMIT. A record is counted under the names the site has (workers/api/src/totals/site-names.ts, written by scripts/build-site-names.mjs; run it after adding a mode, a list, a layout or a text, and check-site-totals says when it is stale).
+- The emailed sign-in link uses the contact form's check (src/assets/js/util/person-check.js and workers/api/src/person-check.ts), and MAIL_NETWORK_DAILY is a new setting beside MAIL_DAILY_LIMIT. EMAIL_CHECK_ON is "0" at first; turn it on once the site is live with its key. A second ask for a rematch or to race now, while the first waits for an answer, takes its place and is not sent to the phone again.
+- Migration 0109 adds mail_networks and tidies the race tables. Deleting an account takes its entry out of race_now, race_past and live_open.
+- The privacy page and the guide's short version are corrected on Share with friends, the font service, and what is kept.
+- A race room's idle check is set at least a second ahead, so its alarm cannot ring over and over (release 600). It showed only in the tests, whose clock stands still.
+- service-limits.test.ts, push.test.ts and live.test.ts cover each of these.
 
 ## Release 610a: the Options menu under its button (2026-12-22)
 

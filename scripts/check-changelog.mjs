@@ -45,6 +45,7 @@
 
    Run: node scripts/check-changelog.mjs   (npm run changelog)
         BASE_URL=http://127.0.0.1:8765 node scripts/check-changelog.mjs */
+import { MARK, newestRelease } from "../lib/release.js";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -206,6 +207,13 @@ chk(rel.every((e) => /^\d+[a-z]?$/.test(String(e.fm.release))), "every release i
 chk(new Set(rel.map(relKey)).size === rel.length, "no release has two entries (a second part says part: 2)");
 chk(rel.every((e) => e.slug === `release-${e.fm.release}${e.fm.part ? `-part-${e.fm.part}` : ""}`) && entries.filter((e) => e.fm.release == null).every((e) => !/^release-/.test(e.slug)),
   "a release's file is release-<number>.md, and only a release's is", some(entries.filter((e) => (e.fm.release != null) !== /^release-/.test(e.slug) || (e.fm.release != null && e.slug !== `release-${e.fm.release}${e.fm.part ? `-part-${e.fm.part}` : ""}`)).map((e) => e.file)));
+/* The number the footer shows (lib/release.js), on entries made up here. */
+{
+  const e = (o) => `---\n${Object.entries(o).map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n- New: A line.\n`;
+  const made = [e({ release: 9, order: 1 }), e({ release: 12, order: 3 }), e({ release: 11, order: 4 }), e({ release: "12a", order: 5 }), e({ order: 6, title: '"Small fixes"' }), e({ release: 13, order: 7, accounts: true })];
+  chk(newestRelease(made, false).number === 11 && newestRelease(made, true).number === 13 && newestRelease([made[3], made[4]], true) === null,
+    "the footer's number is the newest entry's with a whole number, by order, and an entry about accounts counts only with them");
+}
 const whole = rel.map((e) => String(e.fm.release)).filter((r) => /^\d+$/.test(r)).map(Number);
 const top = Math.max(0, ...whole);
 const gaps = [];
@@ -316,6 +324,26 @@ else {
   /* The minifier may write a tag's attributes in any order. */
   chk([...html.matchAll(/<link\b[^>]*>/g)].some(([t]) => /\brel="?alternate\b/.test(t) && /\btype="?application\/rss\+xml\b/.test(t) && /\bhref="?[^"\s>]*\/changelog\/feed\.xml\b/.test(t)), "the page's head links its feed");
   chk(/<footer\b[\s\S]*?href="?\/changelog\/"?[\s\S]*?<\/footer>/.test(html), "the footer links the page");
+  /* The footer's release number (release 617, lib/release.js), on every
+     page that has the footer: the newest numbered entry of this build,
+     and a link to that entry. The mark it takes the place of is never
+     left in a page. */
+  const newest = expected.find((e) => /^\d+$/.test(String(e.fm.release)));
+  const linkRe = new RegExp(`<a\\b[^>]*href="?/changelog/#release-${newest.fm.release}"?[^>]*>Release ${newest.fm.release}</a>`);
+  const wrong = [], marked = [];
+  let footers = 0;
+  for (const f of readdirSync(SITE, { recursive: true })) {
+    if (!f.endsWith(".html")) continue;
+    const page = readFileSync(join(SITE, f), "utf8");
+    if (page.includes(MARK)) marked.push(f);
+    const foot = /<footer\b[^>]*site-footer[\s\S]*?<\/footer>/.exec(page);
+    if (!foot) continue;
+    footers++;
+    if (!linkRe.test(foot[0])) wrong.push(f);
+  }
+  chk(footers > 100 && wrong.length === 0, `the footer of every page says Release ${newest.fm.release} and links that entry (${footers} pages)`, some(wrong));
+  chk(marked.length === 0, "no page is left with the number's mark", some(marked));
+  chk(rows.some((r) => r.id === `release-${newest.fm.release}`), "and the entry it links is on the page");
   const guide = existsSync(join(SITE, GUIDE_ALL_FILE)) ? readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8") : "";
   chk(/<main\b[\s\S]*href="?\/changelog\/"?[\s\S]*<\/main>/.test(guide), "the guide links the page in its own words");
   const onKinds = expected.filter((e) => e.lines.some((l) => ACCOUNTS || !l.accounts));
