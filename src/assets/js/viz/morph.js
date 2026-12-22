@@ -17,6 +17,7 @@
 const MOVE = 640, SWEEP = 200;
 const EASE = "cubic-bezier(.35,0,.2,1)";
 const LIFT = 0.12;
+const PIECES = 4;            // more pieces of case than this, and there is one round each key
 
 let anims = [], specs = [], ghosts = null, order = null, home = null, timer = 0;
 export const morphing = () => anims.length > 0;
@@ -41,7 +42,7 @@ function middle(k) {
 const num = (e, a) => Number(e.getAttribute(a)) || 0;
 const rectOf = (e) => ({ x: num(e, "x"), y: num(e, "y"), w: num(e, "width"), h: num(e, "height") });
 const BACK = ["live-kb__mat", "live-kb__rest", "live-kb__case"];
-const backOf = (svg) => new Map(BACK.map((c) => [c, [...svg.querySelectorAll(`.${c}`)].map((e) => ({ e, ...rectOf(e) }))]));
+const backOf = (svg) => new Map(BACK.map((c) => [c, [...svg.querySelectorAll(`.${c}`)].map((e) => ({ e, ...rectOf(e), transform: e.getAttribute("transform") || "" }))]));
 
 /* What moved and what stayed, by the physical key each letter is on. */
 export function changeOf(was, now) {
@@ -101,10 +102,24 @@ export function play(svg, keys, was) {
     }
   }
   /* The case, the mat and the rest go from the shape they had. A split case
-     comes apart from one, each part from its own side of it. */
+     comes apart from one, each part from its own side of it. The case of a
+     board set out key by key is a piece round each key: a piece goes from where
+     it was, or, new, comes with its own key, and a case of the other sort fades. */
+  const leaving = [];
   for (const [cls, list] of backOf(svg)) {
     const old = was.back.get(cls) || [];
     if (!old.length) continue;
+    if (Math.max(old.length, list.length) > PIECES) {
+      const same = old.length === list.length, near = (b) => keys.reduce((m, k) => { const c = middle(k), d = Math.hypot(c.x - b.x, c.y - b.y); return d < m.d ? { d, k } : m; }, { d: Infinity, k: null }).k, ids = new Map([...named(keys)].map(([id, k]) => [k, id])), before = named(was.keys);
+      if (!same) leaving.push(...old);
+      list.forEach((r, i) => {
+        const b = middle(r), k = same ? null : near(b), o = same ? old[i] : k && before.get(ids.get(k));
+        if (list.length <= PIECES || !o) { go(r.e, [{ opacity: 0 }, { opacity: 1 }], 0, MOVE * 0.6); return; }
+        const a = middle(o), x = T.a * a.x + T.c * a.y + T.e, y = T.b * a.x + T.d * a.y + T.f, put = (px, py, t) => `translate(${px.toFixed(2)}px,${py.toFixed(2)}px) rotate(${t.toFixed(2)}deg) translate(${-b.cx}px,${-b.cy}px)`;
+        go(r.e, [{ transform: put(x, y, a.r) }, { transform: put(b.x, b.y, b.r) }], (Math.max(0, b.x) / wide) * SWEEP);
+      });
+      continue;
+    }
     const x0 = Math.min(...old.map((r) => r.x)), y0 = Math.min(...old.map((r) => r.y)), x1 = Math.max(...old.map((r) => r.x + r.w)), y1 = Math.max(...old.map((r) => r.y + r.h));
     list.forEach((r, i) => {
       const part = old.length === list.length ? old[i] : { x: x0 + ((x1 - x0) * i) / list.length, y: y0, w: (x1 - x0) / list.length, h: y1 - y0 };
@@ -116,6 +131,7 @@ export function play(svg, keys, was) {
   ghosts.setAttribute("class", "live-kb__ghosts");
   ghosts.setAttribute("aria-hidden", "true");
   ghosts.setAttribute("transform", `matrix(${T.a} ${T.b} ${T.c} ${T.d} ${T.e} ${T.f})`);
+  for (const r of leaving) { ghosts.append(r.e); go(r.e, [{ opacity: 1 }, { opacity: 0 }], 0, MOVE * 0.8, "ease-in"); }
   for (const k of from.values()) {
     const a = middle(k), put = (z) => `translate(${a.x}px,${a.y}px) rotate(${a.r}deg) scale(${z}) translate(${-a.cx}px,${-a.cy}px)`;
     for (const n of ["data-key", "data-code", "data-base", "data-shift", "data-fn-action"]) k.g.removeAttribute(n);

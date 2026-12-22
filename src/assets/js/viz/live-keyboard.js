@@ -57,10 +57,11 @@
    chosen. The keydown handler hands a key to the light and asks for a
    frame, as it does for the press. */
 
+import { lineOf } from "./free-board.js";
 import { capture, play, finish, forget, seek, changeOf, morphing } from "./morph.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
-import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
+import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
 import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
 
@@ -519,6 +520,8 @@ function paintLabels(shift, caps) {
    under the typing text between runs. Never during a run, never while a page
    is still putting its keyboard together, and never because the window changed
    its width. What moved is kept for the workbench to tell. */
+/* The places of a free board as last drawn (viz/free-board.js). */
+let drawnLine = "";
 let settled = 0, resizing = false, lastChange = null;
 const SETTLE_MS = 1200;
 export const keyboardChange = () => lastChange;
@@ -527,7 +530,7 @@ function mayMorph(layoutName, look) {
   const host = document.getElementById("tt-live-keyboard");
   if (resizing || !placedKeys.length || !host || host.hidden || document.hidden || !settled || performance.now() - settled < SETTLE_MS) return false;
   if (isStill() || document.body.hasAttribute("data-running") || layoutName === "numpad" || currentLayout === "numpad") return false;
-  return currentLayout !== layoutName || !askedLook !== !look || (!!look && (askedLook.board !== look.board || askedLook.shape !== look.shape));
+  return currentLayout !== layoutName || !askedLook !== !look || (!!look && (askedLook.board !== look.board || lineOf(look.board) !== drawnLine || askedLook.shape !== look.shape));
 }
 /* The first key pressed ends a morph and takes the marks off, after the key
    has been answered. */
@@ -544,6 +547,7 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   if (!was) { forget(); lastChange = null; }
   currentLayout = layoutName;
   askedLook = look || null;
+  drawnLine = lineOf((look && look.board) || "");
   const drawn = drawnLook(look) || {};
   currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: drawn.board || "", stage: drawn.stage || null, round: !!drawn.round };
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
@@ -786,6 +790,7 @@ function buildSvg(layoutName) {
       attrs["data-shift"] = cap.shift;
     } else if (cap.kind === "mod" && cap.code) attrs["data-code"] = cap.code;
     if (cap.accent) attrs["data-accent"] = "";
+    if (cap.place) attrs["data-place"] = cap.place;
     /* Alice turns each half inward (keyboard-geometry.js). */
     if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
     const g = el("g", attrs);
@@ -872,7 +877,12 @@ function drawStage(st) {
     g.appendChild(el("rect", { x, y, width: w, height: h, rx: h / 2, class: "live-kb__rest" }));
     g.appendChild(el("rect", { x: x + 8, y: y + 5, width: w - 16, height: 6, rx: 3, class: "live-kb__rest-shine" }));
   }
-  for (const c of st.cases) g.appendChild(el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, class: "live-kb__case" }));
+  /* The case of a free board: first the edge of every piece, then their faces
+     over the edges between, so the pieces read as one. */
+  if (st.shells) {
+    const P = SHELL_PAD, at = (c) => ({ x: c.x * PITCH_X - P, y: c.y * PITCH_Y - P, width: c.w * PITCH_X - GAP + 2 * P, height: c.h * PITCH_Y - GAP + 2 * P, rx: 18, ...(c.rot ? { transform: `rotate(${c.rot} ${c.px} ${c.py})` } : {}) });
+    for (const face of [0, 1]) for (const c of st.shells) g.appendChild(el("rect", { ...at(c), class: `live-kb__case live-kb__shell${face ? " live-kb__shell--face" : ""}` }));
+  } else for (const c of st.cases) g.appendChild(el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, class: "live-kb__case" }));
   svg.appendChild(g);
 }
 

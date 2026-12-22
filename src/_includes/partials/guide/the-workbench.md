@@ -44,6 +44,19 @@ Each row opens to its choices, shown as pictures:
 
 What is the site's own is free, and what you own from the [Shop](/guide/supply-depot/) is marked **Yours**. If you sell a part, your builds go back to the site's own until you have it again.
 
+### A board of your own
+
+Open **Board** and press **Make a board of your own**. Begin with any form, or with one shaped to the hands: two halves, each finger's keys at that finger's height, and keys for the thumbs. It is free, and you can keep six.
+
+- **Choose** a key by pressing it, or by its name. A press can also choose its whole row, its hand, or every key.
+- **Move** what you chose by dragging it, with the buttons, or with the arrow keys. Keys move a quarter of a key at a time.
+- **Turn** it left or right, make it wider or taller, or take it off. **Add a key** puts back one you took off, or a spare one to give [a job](#the-fn-key).
+- Keys that cover one another are outlined. **Undo** takes back each change.
+
+On a board shaped to the hands, sliders set the angle and the space between the hands, and how far the columns follow the fingers. On a tablet or a large phone, **Measure my hands** asks you to lay each hand on the screen, and sets the keys to your fingers. Only the shape is kept, never where you touched.
+
+Any layout works on any board, since a layout only says which letter each key types. Your own board shows under your typing text and in Stats. On a narrow phone, the typing keys show in their usual rows.
+
 ### Trying before you buy
 
 Anything else shows its price, or how it is earned, and you can still try it. Press it, and it goes on the keyboard, where you can type on it and hear it. A line under the keyboard says what you are trying and what it costs. **Buy for** takes the coins and puts it on your build. **Put back** ends the trial. If you do not have enough coins, the line says how many more you need, and **Earn coins** shows how to get them.

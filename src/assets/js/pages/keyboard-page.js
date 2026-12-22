@@ -35,6 +35,10 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partOf, partsOfKind, wornFor, formOf, withPart, withBoard, ownedSet } from "../keyboards/parts.js";
 import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard, buyForKeyboard, coinsNow, readyCoins } from "../social/my-keyboard.js";
+import { isFreeId } from "../viz/free-board.js";
+import { freeNow } from "../social/my-keyboard.js";
+import { mountFree } from "./keyboard-free.js";
+import { canFeel, openMeasure } from "../keyboards/hand-measure.js";
 import { stripPic, boardPic, lightPic, wearVars } from "../keyboards/swatches.js";
 import { soundMuted } from "../util/sound-switch.js";
 import { partnerItems } from "../engine/partner-keyboards.js";
@@ -223,14 +227,29 @@ function choose(kind, id, name, keepIt) {
   keepIt();
 }
 
-/* Boards. */
-const boardShort = (id) => boardName(itemById(id));
+/* Boards. A board of the person's own is built key by key (pages/keyboard-free.js). */
+const boardRow = () => root.querySelector('details[data-part="board"]');
+const free = mountFree({
+  h, say, svg: $("tt-live-keyboard-svg"), layout: () => drawnLayout(prefs(), layoutNow()), buildId: () => current().id, mark: () => keyboardMark(),
+  keep: (before) => { undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); }, refresh: () => refresh(), redraw: () => drawParts(),
+  open: () => boardRow().open && !trial, picker: selectField, seg: segField,
+  measure: (on) => {
+    if (!canFeel()) return h("p", { class: "wb-note", text: "On a tablet or a large phone, you can lay your hands on the screen here and have the keys set to your fingers." });
+    const b = h("button", { type: "button", class: "btn wb-listen", id: "wb-hand-measure", text: "Measure my hands" });
+    b.addEventListener("click", () => openMeasure({ h, dialog: $("wb-hands"), onDone: on }));
+    return b;
+  },
+});
+/* A board the person made has no name of its own: they are told apart by their order. */
+const freeTitle = (id) => { const i = Object.keys(freeNow()).indexOf(id); return i > 0 ? `Your board ${i + 1}` : "Your board"; };
+const boardShort = (id) => (isFreeId(id) ? freeTitle(id) : boardName(itemById(id)));
 function boardChoices() {
   const now = trial && trial.kind === "board" ? trial.id : boardId;
   const one = (it) => ({ kind: "board", v: it.id, id: it.id, name: boardName(it), on: now === it.id, pic: boardPic(formOf(it.id)), pick: () => choose("board", it.id, boardName(it), () => pickBoard(it.id)) });
   const all = [...BOARDS, ...partnerItems()], mine = all.filter((x) => owned.has(x.id)), more = all.filter((x) => !owned.has(x.id) && (priceFor(x.id) || FEATS[x.id]));
   const plain = { kind: "board", v: "plain", name: OWN_NAMES.board, on: !now, pic: boardPic("", resolved().form), pick: () => choose("board", null, "", () => pickBoard(null)) };
-  return [layoutField(), changeField(), grid("Your boards", [plain, ...mine.map(one)]),
+  const own = Object.keys(freeNow()).map((id) => ({ kind: "board", v: id, id, name: freeTitle(id), on: now === id, pic: boardPic(id), pick: () => choose("board", id, freeTitle(id), () => pickBoard(id)) }));
+  return [layoutField(), changeField(), ...free.fields(), grid("Your boards", [plain, ...own, ...mine.map(one)]),
     /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
     boardId ? null : grid("Shape", FORMS.map((f) => ({ kind: "form", v: f, name: FORM_NAMES[f], on: resolved().form === f, pic: boardPic("", f), pick: () => set({ form: f }, `Shape: ${FORM_NAMES[f]}.`) }))),
     more.length ? grid("More boards", more.map(one)) : null];
@@ -261,7 +280,8 @@ const movedWords = (c) => (c.moved ? `${n(c.moved)} ${c.moved === 1 ? "key" : "k
 /* After a change, what moved, and a slider back and forth through it. */
 function changeField() {
   const c = keyboardChange();
-  if (!c) return null;
+  /* Not for each key moved on a board being built. */
+  if (!c || (!c.layout && !trial && isFreeId(boardId))) return null;
   const input = h("input", { type: "range", id: "wb-change", min: "0", max: "100", value: "100", class: "wb-range" });
   input.addEventListener("input", () => { if (!seekKeyboard(Number(input.value) / 100)) input.disabled = true; });
   return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-change", text: "Back and forth through the change" }), input, c.layout ? h("p", { class: "wb-note", text: movedWords(c) }) : null);
@@ -514,6 +534,7 @@ function fillPart(d, part, r) {
   if (body.querySelector("[data-kb]")) fillKeyboards(body);
 }
 for (const d of root.querySelectorAll("details[data-part]")) {
+  if (d.dataset.part === "board") d.addEventListener("toggle", () => free.paint());
   d.addEventListener("toggle", () => { if (d.open && d.dataset.stale === "1") fillPart(d, PARTS[d.dataset.part], resolved()); });
 }
 
@@ -794,7 +815,8 @@ function refresh() {
   editId = current().id;
   owned = ownedSet(getActive());
   readBoard(); readCase(); syncSound(); feelNow = seenBuild().feel;
-  drawKeyboard(); drawParts(); drawName(); drawBuilds(); drawTrying(); drawSoundLine();
+  free.wear(!trial && isFreeId(boardId) ? boardId : "");
+  drawKeyboard(); drawParts(); free.paint(); drawName(); drawBuilds(); drawTrying(); drawSoundLine();
   const on = $("wb-show-kb");
   if (on) on.checked = prefs().showVirtualKeyboard === true;
 }

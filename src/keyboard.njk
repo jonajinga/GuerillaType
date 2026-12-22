@@ -118,6 +118,14 @@ hidePageHeader: true
     </div>
   {% endcall %}
 
+  {#- Measure my hands (keyboards/hand-measure.js), where a screen can feel five
+      fingers. Only the shape they give is kept. -#}
+  {% call apple.sheet("wb-hands", "Measure your hands", { cls: "wb-hands" }) %}
+    <p class="wb-note" data-hand-line role="status"></p>
+    <div class="hand-glass" data-hand-glass role="img" aria-label="The space for your hand"></div>
+    <p class="wb-note">Only the shape of the keyboard is kept, on this device. Where you touched is not.</p>
+  {% endcall %}
+
   <template id="wb-icons"><span data-icon="check">{% inlineSvg "check" %}</span><span data-icon="volume-2">{% inlineSvg "volume-2" %}</span><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span><span data-icon="coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</span></template>
 
   <noscript><p class="lib-empty">The workbench needs JavaScript: your builds are kept in your browser.</p></noscript>

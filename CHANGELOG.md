@@ -39,6 +39,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (free board): a board built key by key, and one shaped to your hands (2026-12-22)
+
+- viz/free-board.js keeps a board as one line of places, at most 4 KB, in preferences.freeBoards, six at most. viz/board-forms.js draws it like any other form, in any layout. A build wears it by its id, and a page from before it keeps the id and draws the plain keyboard, so no release has to come first.
+- pages/keyboard-free.js, on the workbench under Board: begin from a form, choose a key, a row, a hand, or all, drag or use the buttons or the keys, make it wider or taller, take keys off, add them. Each change is kept at once and can be undone.
+- The case is a piece under each key, wide enough to join, so it fits whatever is made.
+- keyboards/hand-form.js sets out a board shaped to the hands, and keyboards/hand-measure.js reads five touches as a hand. Only the shape is kept.
+- New gate: free-board.
+
 ## Release TBA (layout bridge): another layout, a few letters at a time (2026-12-22)
 
 - New page, /lessons/layout/ (src/bridge.njk). engine/bridge.js puts two layouts side by side as rings of letters and takes them apart two letters at a time, the rarest of each ring waiting, so at most three move in a step and a letter that is home stays home. 2,854 pairs of layouts can be crossed, in 16 steps at most.
