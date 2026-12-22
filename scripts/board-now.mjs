@@ -71,7 +71,7 @@ const rows = posts.map((p, i) => {
   if (!Object.hasOwn(BOARDS, p.board)) bad(`no board named ${p.board}`);
   if (!Array.isArray(p.labels) || !p.labels.length || p.labels.length > MAX_LABELS || new Set(p.labels).size !== p.labels.length || p.labels.some((l) => !LABEL_IDS.includes(l))) bad("1 to 4 labels, from What's new's list, each once");
   if (typeof p.accounts !== "boolean") bad("accounts is true or false");
-  if (p.accounts && !/\b(account|sign(?:ed)? in|signed-in)\b/i.test(s)) bad("a feature of accounts says so in its summary");
+  if (p.accounts && !/\b(accounts?|sign(?:ed)? in|signed-in)\b/i.test(s)) bad("a feature of accounts says so in its summary");
   let at = null;
   if (p.status === "live") {
     const e = CHANGELOG_RE.test(p.entry || "") ? frontMatter(p.entry) : null;
