@@ -238,6 +238,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   panel.hidden = true;
   panel.setAttribute("aria-labelledby", `${P}-title`);
   stage.parentNode.insertBefore(panel, stage);
+  /* The early script (typing-shell.njk) keeps and marks the keys typed at
+     the ordinary test before the engine loads. A race has no such test, and
+     a watcher's page never starts one, so it would go on marking keys in a
+     text nobody sees. */
+  if (typeof window.__ttEarlyStop === "function") { try { window.__ttEarlyStop(); } catch { /* it has gone */ } window.__ttEarlyStop = null; }
   /* The page was kept from painting the ordinary test (is-live-boot,
      partials/practice/early-data.njk): it shows itself once the race's own
      panel or the race's text is drawn. */
@@ -1445,9 +1450,15 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const typed = entries || (await import("../share/codec.js").then((c) => c.decodeLog(c.fromBase64Url(log)).entries));
     const facts = m.runFacts({ entries: typed, text: S.text, ms });
     const onAt = (t) => playFrom(t - 1000);
+    /* Drawn again when the starts come: what was open stays open, and the
+       focus stays where it was. */
+    const open = [...parts.querySelectorAll('.race-fold__row[aria-expanded="true"]')].map((b) => b.id);
+    const at = document.activeElement && parts.contains(document.activeElement) ? document.activeElement.id : "";
     parts.querySelector(".race-two__side").replaceChildren(m.yourRun({ id: `${P}-your-run`, wpm, acc, ms, startMs, facts, more }));
     const kb = m.keysBySpeed({ id: `${P}-keys`, facts });
     parts.querySelector(".race-folds").replaceChildren(m.mistakes({ id: `${P}-mistakes`, facts, onAt }), ...(kb ? [kb] : []));
+    for (const id of open) { const b = document.getElementById(id); if (b && b.getAttribute("aria-expanded") === "false") b.click(); }
+    if (at) { const b = document.getElementById(at); if (b && b !== document.activeElement) b.focus({ preventScroll: true }); }
     if (chart) chart.redraw();
     ownCosts = facts.costs;
     if (story) await paintWon();
