@@ -10,7 +10,7 @@
    before the switch sounds as it did. The switch shows on only when
    there is also something to hear: a key sound, the error sound alone,
    a background sound, or the games' sounds, which a new profile has on
-   (games/sounds.js). Turned on with nothing to hear, it chooses the
+   (games/sounds.js) once they are let out (games/sounds-on.js). Turned on with nothing to hear, it chooses the
    first key sound, Click.
    Choosing a sound anywhere while muted ends the mute (pref-write.js).
 
@@ -19,9 +19,11 @@
    background sound. Spoken words, dictation and the buzz on a mistake
    are not sounds of this kind and stay as they are set.
 
-   The readers here are plain functions with no imports, so nav.js can
+   The readers here are plain functions with one tiny import, so nav.js can
    paint the switch on every page at no cost; changing it brings the
    one way a setting is saved (util/pref-write.js) only when pressed. */
+
+import { GAME_SOUNDS } from "../games/sounds-on.js";
 
 export const FIRST_KEY_SOUND = "click";
 
@@ -36,7 +38,7 @@ export function typingSoundChosen(prefs) {
    turned off, or their volume is at nothing. */
 export function soundChosen(prefs) {
   const p = prefs || {};
-  return typingSoundChosen(p) || (p.gameSounds !== false && p.gameSoundVolume !== 0);
+  return typingSoundChosen(p) || (GAME_SOUNDS && p.gameSounds !== false && p.gameSoundVolume !== 0);
 }
 
 /* Has the person turned every sound off? */
