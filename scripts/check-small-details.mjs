@@ -14,6 +14,7 @@
           (a built site, served; set GT_ACCOUNTS=1 for the build with
           accounts, as it was built. ONLY=a,b runs only those parts.) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { heavySeedSource } from "./lib/heavy-profile.mjs";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -21,7 +22,8 @@ if (!B) { console.log("check-small-details: needs BASE_URL (a built site, served
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
 let failed = 0;
-const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "ok  " : "FAIL"} ${label}${!ok && detail !== "" ? `\n       ${typeof detail === "string" ? detail : JSON.stringify(detail)}` : ""}`); if (!ok) failed++; };
+const kept = new AsyncLocalStorage();
+const chk = (ok, label, detail = "") => { const say = (t) => (kept.getStore() ? kept.getStore().push(t) : console.log(t)); say(`  ${ok ? "ok  " : "FAIL"} ${label}${!ok && detail !== "" ? `\n       ${typeof detail === "string" ? detail : JSON.stringify(detail)}` : ""}`); if (!ok) failed++; };
 
 const NOW = Date.now(), iso = (h = 0) => new Date(NOW - h * 3600e3).toISOString();
 const ME = "QuietOtter";
@@ -30,15 +32,15 @@ const errors = [];
 
 /* A page, with a year of runs when `heavy`, and signed in against
    `answers` (path -> body, or a function of the URL) when given. */
-let heavyState = null;
+let heavyState = null, heavyMade = null;
 async function open(url, { width = 390, heavy = false, answers = null, scheme = "light" } = {}) {
-  if (heavy && !heavyState) {
+  if (heavy && !heavyState) await (heavyMade ||= (async () => {
     const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(`(${heavySeedSource})({ speed: 0.6 })`);
     heavyState = await c.storageState();
     await c.close();
-  }
+  })());
   const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme: scheme, serviceWorkers: "block", reducedMotion: "reduce", ...(heavy ? { storageState: heavyState } : {}) });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${url} at ${width}: ${String(e).slice(0, 160)}`));
@@ -46,7 +48,9 @@ async function open(url, { width = 390, heavy = false, answers = null, scheme = 
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
     const all = { "/auth/me": { user: { id: "u-1", handle: ME }, expiresAt: iso(-24) }, ...answers };
-    await p.route((u) => u.origin !== new URL(B).origin && u.pathname in all, (r) => {
+    /* Every other request to another address is answered "not found", so
+       that a service another gate has running here cannot sign the page out. */
+    await p.route((u) => /^http/.test(u.protocol) && u.origin !== new URL(B).origin, (r) => {
       if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
       const u = new URL(r.request().url()), a = all[u.pathname];
       const body = typeof a === "function" ? a(u) : a;
@@ -353,13 +357,82 @@ const PARTS = {
       await done();
     }
   },
+
+  /* The screens first seen after the fifteen: a vote's shares, an empty
+     inbox, and the pages above with a browser's text at twice its size. */
+  async unseen() {
+    if (!ACCOUNTS) return;
+    const { VOTES } = await import("../src/assets/js/votes/list.js"), R = await import("../src/assets/js/votes/rules.js");
+    const v = R.publicVote(VOTES[0]), result = R.resultOf(VOTES[0], { qwerty: 100, dvorak: 13, colemak: 22, other: 8 });
+    for (const scheme of ["light", "dark"]) {
+      const { p, done } = await open("/board/vote/", { scheme, answers: { "/votes": { vote: v, open: false, result }, "/votes/me": { vote: v.id, voted: true, open: false } } });
+      const there = await seen(p, ".board-vote__meter");
+      const c = there && await p.evaluate(() => { const lum = (e) => { const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); x.fillStyle = getComputedStyle(e).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].map((n) => { n /= 255; return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const m = document.querySelector(".board-vote__meter"), a = lum(m), b = lum(m.firstElementChild); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); });
+      chk(c >= 7, `A vote's result, ${scheme}: the filled part of a bar stands out from the rest`, c);
+      await done();
+    }
+    {
+      const { p, done } = await open("/you/inbox/", { answers: { "/inbox": { notices: [], prefs: {}, unseen: 0 }, "/inbox/count": { unseen: 0, groups: 0 } } });
+      const there = await seen(p, ".inbox__empty");
+      const x = there && await p.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".inbox__empty")); return Math.round(r.getBoundingClientRect().left - document.querySelector("#inbox-list").getBoundingClientRect().left); });
+      chk(x === 16, "An empty inbox: its words start where the lines around them do", x);
+      await done();
+    }
+    {
+      const { p, done } = await open("/you/inbox/", { answers: { "/inbox": { notices: [{ id: "n-ask-00001", kind: "friend_ask", from: "BraveFinch", fromRankNo: 3, pic: null, at: iso(2), seen: true, data: {}, reply: null, canReply: false }], prefs: {}, unseen: 0 }, "/inbox/count": { unseen: 0, groups: 0 } } });
+      await seen(p, "#inbox-list .inbox__head");
+      await p.click("#inbox-list .inbox__head");
+      const y = await p.$$eval("#inbox-list .inbox__body > *", (els) => els.filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 1).map((e) => { const r = e.getBoundingClientRect(); return Math.round((r.top + r.bottom) / 2); }));
+      chk(y.length >= 4 && Math.max(...y) - Math.min(...y) <= 6, "A friend request, 390 px: the picture and its buttons are on one line", y);
+      await done();
+    }
+  },
+  /* An address that names an entry past the first page of the list. */
+  async named() {
+    const { p, done } = await open("/changelog/");
+    await seen(p, ".changelog__entry:not([hidden])");
+    const id = await p.evaluate(() => { const e = [...document.querySelectorAll(".changelog__entry[data-release]")].filter((x) => x.hidden); return e.length ? e[Math.floor(e.length / 2)].id : null; });
+    for (const how of ["opened", "followed"]) {
+      if (how === "opened") await p.goto("about:blank"); else { await p.goto(`${B}/changelog/`); await seen(p, ".changelog__entry:not([hidden])"); }
+      await p.goto(`${B}/changelog/#${id}`, { waitUntil: "load" });
+      await p.waitForTimeout(600);
+      const top = await p.evaluate((i) => { const e = document.getElementById(i); return e && !e.hidden ? Math.round(e.getBoundingClientRect().top) : null; }, id);
+      chk(id && top !== null && top >= 0 && top < 400, `What's new: the address of an entry far down the list, ${how}, shows that entry`, { id, top });
+    }
+    await done();
+  },
+  async large() {
+    const urls = ["/changelog/", "/riddles/", "/challenges/", "/stats/#by-kind", ...(ACCOUNTS ? ["/leaderboards/", "/site-book/", "/you/inbox/", "/ranked/"] : [])];
+    for (const url of urls) {
+      const { p, done } = await open(url, { heavy: true, answers: ACCOUNTS ? { "/totals/book": { season: "2026-Q4", slug: "alice-in-wonderland", open: 2, typed: 23000, total: 140694, pct: 16, chapterPct: 40 }, "/inbox": { notices: [], prefs: {}, unseen: 0 }, "/inbox/count": { unseen: 0, groups: 0 } } : null });
+      const c = await p.context().newCDPSession(p);
+      await c.send("Page.enable");
+      await c.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+      await p.reload({ waitUntil: "load" });
+      await p.waitForTimeout(1200);
+      const r = await p.evaluate(() => {
+        /* The box of the words a person sees, without those for a screen reader. */
+        const text = (e) => { const b = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }, w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t; (t = w.nextNode());) { if (!t.data.trim() || t.parentElement.closest(".visually-hidden, .sr-only") || t.parentElement.getBoundingClientRect().width < 3) continue; const g = document.createRange(); g.selectNodeContents(t); const x = g.getBoundingClientRect(); b.left = Math.min(b.left, x.left); b.top = Math.min(b.top, x.top); b.right = Math.max(b.right, x.right); b.bottom = Math.max(b.bottom, x.bottom); } return b; };
+        const wide = [...document.querySelectorAll(".page-title__heading, main .btn, main .glist__label, main .glist__value, main .lc-meta > span, .changelog__no, .tab-bar__label")].filter((e) => { if (!e.getClientRects().length || e.getBoundingClientRect().width < 3) return false; for (let a = e; a; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return false; return text(e).right > innerWidth + 1; }).map((e) => e.textContent.trim().slice(0, 40));
+        const h = document.querySelector(".page-title__heading"), t = h && text(h), acts = [...document.querySelectorAll(".page-title__actions > *")].filter((e) => e.getClientRects().length).map((e) => (e.matches(".btn") ? e : e.querySelector("svg") || e).getBoundingClientRect());
+        const over = !!t && acts.some((b) => b.left < t.right - 1 && b.right > t.left + 1 && b.top < t.bottom - 6 && b.bottom > t.top + 6);
+        return { root: getComputedStyle(document.documentElement).fontSize, wide: wide.slice(0, 5), over };
+      });
+      chk(r.root === "32px" && !r.wide.length && !r.over, `${url}, 390 px, text at twice its size: nothing runs off the page, and the title keeps clear of its buttons`, r);
+      await done();
+    }
+  },
 };
 
-for (const [name, part] of Object.entries(PARTS)) {
-  if (ONLY.length && !ONLY.includes(name)) continue;
-  console.log(`\n${name}`);
-  await part();
-}
+/* Three parts at a time, each one's lines kept together. */
+const queue = Object.entries(PARTS).filter(([name]) => !ONLY.length || ONLY.includes(name));
+await Promise.all([0, 1, 2].map(async () => {
+  for (let next; (next = queue.shift());) {
+    const said = [];
+    await kept.run(said, async () => { try { await next[1](); } catch (e) { chk(false, `${next[0]} ran to its end`, String(e).slice(0, 300)); } });
+    console.log(`\n${next[0]}\n${said.join("\n")}`);
+  }
+}));
 chk(!errors.length, "no page error", errors.join(" | "));
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery small detail is set as the plan says.");

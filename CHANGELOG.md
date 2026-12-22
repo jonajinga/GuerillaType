@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): larger letters, and a few last faults (2026-12-22)
+
+- Found while the screens named under "Not seen" in plans/small-details.md were looked at: each game's end, a vote with answers, a friend request, a race's finish, the support page, and the pages of the fifteen changes with a browser's text at twice its size.
+- navigation.css: one block, for a page narrower than 18.9rem. The narrowest phone at the usual text size is 20rem, so it reaches only a browser whose own letters are set about a third larger or more. A title fits its longest word, the bar's names and the way back stay whole, a figure goes under its name when the two do not fit side by side, tiles stand one to a row, a full-width choice scrolls sideways, a button's words may wrap, and a page's buttons go under its title. challenges.css: a day's row grows with its words.
+- util/list-controls.js: an address that names a row past the first page of a list (200 on What's new) draws that far and goes to the row. A search kept from last time does not hide it.
+- board.css: a vote's bars were drawn on the color of dividers, nearly as dark as the share itself; they take the ground of the site's other bars. profile.css: the empty inbox's words start with the lines around them. On a phone a friend request's picture, Accept, Decline, and Delete stand on one line. practice.css, share/replay.js: the bar of a race's replay and of a run's is in the site's ink, and no longer a browser's blue. games/race.js: "6.5 s", with a space, as every other time.
+- Calm: the ceilings of What's new, a lesson, Ranked runs, a shared run, and the site's book go down by what the changes above took from them, measured on the base and on the finished build. Ranked runs' controls in the first screen rise, since more of its shorter cards fit there (plans/quiet.md).
+- Gate: small-details has three more parts (unseen, named, large) and runs three parts at a time.
+
 ## Release (to be numbered): marks and figures you can find at a glance (2026-12-22)
 
 - plans/small-details.md, numbers 10, 11 and 13.

@@ -276,7 +276,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__body > .glist__label{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:2px;align-self:center}
 .inbox__body > .btn{flex:none;min-height:44px}
 .inbox__body > .inbox__icon{margin-right:0}
-.inbox__empty{padding:var(--space-4) 6px;color:var(--fg-2)}
+.inbox__list > .inbox__empty{padding:var(--space-4);color:var(--fg-2)}
 /* The field report: the week as a ledger (engine/field-report.js). */
 .inbox__report{flex:1 0 100%;margin:0}
 .inbox__report .glist__value{flex:none;max-width:60%;color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;overflow-wrap:normal}
@@ -295,6 +295,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__what{font-weight:var(--fw-regular);color:var(--fg-2)}
 /* With no words beside them, its two buttons stand together. */
 .inbox__body:has(> .inbox__report) > .glist__label:empty{display:none}
+@media (max-width:479px){[data-kind="friend_ask"] > .inbox__body > .glist__label:empty{display:none}}
 .inbox__report kbd{font-family:var(--font-mono)}
 
 

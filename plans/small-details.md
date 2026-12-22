@@ -66,6 +66,23 @@ Left alone at the owner's word: Quarters and pets, Ask the guide, and the work i
 - Withdrawn: How boards work on Leaderboards is a pill of words by the owner's own drawing (December 1, 2026), not a fault.
 - Trades (work in hand, so only named): Shop is an underlined link under the coins.
 
-## Not seen
+## The screens seen later
 
-I did not reach the finish of a live race, a vote with answers in it, a friend request opened, a game played well, or the support page, which this build leaves out because its address is not set here. I checked the drawings with the text at its usual size only; larger text must be checked as each is built.
+The owner asked on December 22, 2026 that the screens first left out be looked at too: each game's end, the finish of a live race, a vote with answers, a friend request, the support page (built locally with a made-up address), and the pages of the fifteen with a browser's text at twice its size.
+
+Mended as plain faults, on `task/small-unseen`:
+
+- With large letters on a phone, titles, buttons, and figures ran off the page.
+- The address of an entry far down What's new led to a hidden row.
+- The bars of a vote's result were two dark grays.
+- The empty inbox's words did not line up, and a friend request's buttons took two lines.
+- The bar of a replay was a browser's blue.
+- The race game wrote "6.5s".
+
+Waiting for the owner's choice, drawn on the private page:
+
+- **A. What you earned in a game, as one list.** Up to five boxes inside the end card become one list with a line between its rows.
+- **B. A friend request, with Accept as the main button.** Decline stays beside it.
+- **C. The support page without a contents list, and a button on Thank you.** The list holds one line. Back to typing is the only thing to do after a gift, so number 3's rule makes it a button.
+
+Best left as they are: the end of a live race, and the end card's number, which is centered with its unit beside it by the owner's choice of November 22, 2026.
