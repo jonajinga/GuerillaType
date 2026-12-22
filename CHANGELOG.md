@@ -197,6 +197,15 @@ The rest of phase 2 of plans/word-lists.md.
 - results-card, one gate that typed for 25 to 40 minutes, is five that run side by side: results-card, results-card-screens, results-card-layout, results-card-best and results-card-whole. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the five fails if a part is taken by none of them or by two.
 - Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
 - No What's new entry: a visitor sees nothing new.
+## Release 901: easier to use without a mouse or a screen (2026-12-22)
+
+- Shift+Tab, Shift+Tab leaves the typing box though Shift is let go between them: a modifier key by itself no longer undoes the first press (engine/input-capture.js). check-keyboard-paths, A and B, press it as a hand does.
+- The hidden line that describes the test to a screen reader names no word where the text is the answer: riddles, mental math, Morse code, numbers and dates, fill in the blank, and dictation (a11y/test-reader.js, `answer`). The input is described by the question instead, and Show the word says the word. check-screen-reader, U, opens each.
+- The timer and the live numbers are at 75% while a run goes, not half, for a person who has chosen no strength. At half they measured 2.72 to 1 in Light and 3.63 in Dark; now 5.29 and 6.75. This changes the owner's answer of November 23 ("half strength"), by their word of December 22. check-look-extras measures the ratio; check-quiet-header holds the strength.
+- In forced colors the chosen length takes the system's color for a chosen thing, and the timer's full strength is no longer lost to a longer selector.
+- A main button on the results card is never narrower than its longest word, so doubled text no longer breaks Next test between its letters, and the three numbers above it wrap instead of overlapping. check-no-cut, H.
+- About's table wraps its names and headings under 480 px, and each mark stands in the middle of its column, level with the name. check-no-cut, G, holds every table on its pages inside the screen, and measures /about/ at 360 px too.
+- The sign-up page says that the public page starts on. It takes the place of the line on passwords and codenames, which the list above it already gives.
 
 ## Release 610a: the Options menu under its button (2026-12-22)
 

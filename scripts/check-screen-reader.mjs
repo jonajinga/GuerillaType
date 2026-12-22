@@ -615,6 +615,54 @@ if (!B) {
     await tctx.close();
   }
 
+  /* U. Where the text is the answer to a question, the input is described
+     by the question. Nothing the page says, before the first key, after
+     it or after a mistake, may hold a word of the answer; and Show the
+     word says the word, since it was asked for. */
+  console.log("\nU. a puzzle is described by its question, never its answer");
+  for (const [label, path, plain] of [
+    ["a riddle", "/practice/?mode=riddle&pz=a-riddle-a-riddle-as-i-suppose"], ["mental math", "/practice/?mode=math"], ["Morse code", "/practice/?mode=morse"],
+    ["numbers and dates", "/practice/?mode=numbers"], ["fill in the blank", "/practice/?mode=blank", true],
+    ["a dictation", "/practice/?mode=quote&dictation=1", true],
+  ]) {
+    await open(path, "words-errors");
+    const target = await page.evaluate(() => window.__tt.target);
+    /* A date's month is printed in its question, so it is no secret. */
+    const MONTH = /^(january|february|march|april|may|june|july|august|september|october|november|december)$/i;
+    const all = words(target).filter((w) => label !== "numbers and dates" || !MONTH.test(w));
+    /* A blank's sentence and a dictation's words are not all secret, or
+       too common to look for: there, that no word is named is the test. */
+    const names = (t) => !plain && all.some((w) => w.length > 1 && new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu").test(t));
+    s = await sr();
+    /* A drawn code or problem is said by its aria-label, as a browser
+       makes a description of it. */
+    const { asked, described } = await page.evaluate(() => {
+      const said = (id) => {
+        const n = document.getElementById(id);
+        if (!n) return "";
+        const c = n.cloneNode(true);
+        for (const e of c.querySelectorAll("[aria-label]")) e.textContent = ` ${e.getAttribute("aria-label")} `;
+        return c.textContent;
+      };
+      const flat = (t) => t.replace(/\s+/g, " ").trim();
+      const ids = document.getElementById("tt-input").getAttribute("aria-describedby").split(/\s+/);
+      return { asked: flat(["tt-puzzle-prompt", "tt-dictation-status"].map(said).join(" ")), described: flat(ids.map(said).join(" ")) };
+    });
+    chk(s.words === "" && !/\bType: /.test(described), `U. ${label}: the line that names the word to type is empty`, JSON.stringify(s.words));
+    chk(asked.length > 0 && described.includes(asked), `U. ${label}: the input is described by the question`, JSON.stringify([asked.slice(0, 60), described.slice(0, 120)]));
+    if (label !== "mental math") chk(!names(described), `U. ${label}: and the description holds no word of the answer`, described.slice(0, 160));
+    await page.keyboard.type(target[0] === "q" ? "z" : "q", { delay: 40 });
+    await settle();
+    const after = await sr();
+    chk(after.words === "" && !/^Mistake/.test(after.live || "") && !all.includes(after.live), `U. ${label}: a wrong key does not say the right one`, JSON.stringify([after.words, after.live]));
+  }
+  await open("/practice/?mode=riddle", "words");
+  const answer = await page.evaluate(() => window.__tt.target);
+  await page.keyboard.press("Control+Enter");
+  await liveMatches(/^The word is /);
+  s = await sr();
+  chk(s.live === `The word is ${words(answer)[0]}.`, "U. Show the word says the word, once it is asked for", JSON.stringify(s.live));
+
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));
   await browser.close();
 }
