@@ -23,7 +23,7 @@
         song and its text the song's own, none left out by the read, the
         first id, the last id and the checksum pinned (the pool is not
         frozen until the read is done).
-     F. The rated long facts batch (P8, engine/ranked-facts/space-1.js):
+     F. The rated long facts batches (P8, engine/ranked-facts/), each:
         its facts are exactly the signed batch's, in order, as the site
         builds them; every text typeable; the board rates as Long facts
         and the seed picks the fact; the file pinned by its first id,
@@ -55,7 +55,8 @@ import { workExchanges } from "./lib/dialogue.mjs";
 import { readLeftOut } from "./lib/rated-dialogue-left-out.mjs";
 import SONGS from "../src/assets/js/engine/ranked-songs.js";
 import { readLeftOut as readSongsLeftOut } from "./lib/rated-songs-left-out.mjs";
-import FACTS from "../src/assets/js/engine/ranked-facts/space-1.js";
+import ALL_FACTS from "../src/assets/js/engine/ranked-facts/all.js";
+import { FACT_BATCHES, FACT_BOARDS } from "../src/assets/js/engine/ranked-facts/batches.js";
 import { batchNames, buildShards, signOff } from "./import-long-facts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,7 +71,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 useRankedQuotes(QUOTES);
 useRankedDialogue(DIALOGUE);
 useRankedSongs(SONGS);
-useRankedFacts("space-1", FACTS);
+for (const [batch, list] of Object.entries(ALL_FACTS)) useRankedFacts(batch, list);
 
 /* The sentence the Rating page shows to everyone (the plan, P1). */
 const RULE = "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.";
@@ -173,8 +174,8 @@ console.log("\n## B. The rated boards");
   chk(dlg.every((b, i) => rankedText(b, 7).length > 0 && rankedText(b, 7) === DIALOGUE[["short", "medium", "long"][i]][7 % 400].text), "a dialogue board's seed picks a passage of the pool, the seed modulo 400");
   chk(kindOf("song") === "songs" && isRatedBoard("song") && raceKindOf("song") === "races" && !isFreshBoard("song") && boardPlainLetters("song"), "the song board is rated, each run of one a fixed text, as the kind Songs");
   chk(rankedText("song", 7) === SONGS[7].text && rankedText("song", 1207) === SONGS[7].text, "the song board's seed picks a stanza of the pool, the seed modulo 1,200");
-  chk(kindOf("fact-space-1") === "longfacts" && isRatedBoard("fact-space-1") && raceKindOf("fact-space-1") === "races" && !isFreshBoard("fact-space-1") && boardPlainLetters("fact-space-1"), "a long facts board is rated, each run of one a fixed text, as the kind Long facts");
-  chk(rankedText("fact-space-1", 7) === FACTS[7].text && rankedText("fact-space-1", 57) === FACTS[7].text, "a long facts board's seed picks a fact of its batch, the seed modulo the batch's size");
+  chk(FACT_BOARDS.every((b) => kindOf(b) === "longfacts" && isRatedBoard(b) && raceKindOf(b) === "races" && !isFreshBoard(b) && boardPlainLetters(b)), "each long facts board is rated, each run of one a fixed text, as the kind Long facts");
+  chk(FACT_BATCHES.every(([b]) => rankedText(`fact-${b}`, 7) === ALL_FACTS[b][7].text && rankedText(`fact-${b}`, 7 + ALL_FACTS[b].length) === ALL_FACTS[b][7].text), "a long facts board's seed picks a fact of its own batch, the seed modulo the batch's size");
   chk(kindOf("time-60-pn") === "pn" && kindOf("time-60-pn-pl") === "pn" && kindOf("code-js") === "code" && kindOf("code-sql") === "code", "punctuation and numbers, and each code list, are kinds of their own");
   const unrated = ["time-30", "time-120", "words-10", "words-25", "words-100", "time-600", "time-30-pl", "q-no-such-quote", ""];
   chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
@@ -296,17 +297,24 @@ console.log("\n## E. The rated songs pool");
   chk(SONGS[0].id === FIRST && SONGS[1199].id === LAST && shaS === SHA, "the file is the pool as built: its first and last ids and its checksum are pinned (frozen once the read is done)", `${SONGS[0].id} ${SONGS[1199].id} ${shaS}`);
 }
 
-console.log("\n## F. The rated long facts batch (space-1)");
-{
+/* First id, last id and checksum of each batch, as build-ranked-facts.mjs
+   printed them. A batch is frozen, so a line here is never changed. */
+const FACT_PINS = {
+  "space-1": ["lf-space-0001", "lf-space-0050", "69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4"],
+  "earth-1": ["lf-earth-0001", "lf-earth-0050", "91ba67a6778c4f8b18ea890fa5d8be6a393a8b84ce02b02b54a1709f50ef2829"],
+};
+chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
+for (const [batch] of FACT_BATCHES) {
+  console.log(`\n## F. The rated long facts batch ${batch}`);
+  const FACTS = ALL_FACTS[batch];
   /* A batch is frozen once the owner has signed off its sample
      (scripts/build-ranked-facts.mjs): its board replays stored proofs
      against these texts, so the three pins below never move. */
-  const FIRST = "lf-space-0001", LAST = "lf-space-0050";
-  const SHA = "69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4";
-  chk(batchNames().includes("space-1") && signOff("space-1").ok, "the batch is the owner's signed one (notes/long-facts/space-1.md)");
+  const [FIRST, LAST, SHA] = FACT_PINS[batch] || [];
+  chk(batchNames().includes(batch) && signOff(batch).ok, `the batch is the owner's signed one (notes/long-facts/${batch}.md)`);
   /* The facts as the site builds them from the signed batch, in id order. */
   const built = {};
-  for (const shard of buildShards(["space-1"])) Object.assign(built, shard);
+  for (const shard of buildShards([batch])) Object.assign(built, shard);
   const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
   const strayedF = FACTS.filter((e, i) => {
