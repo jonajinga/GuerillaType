@@ -33,7 +33,8 @@
      E. Accounts on: the age question, Yes and No; Classes signed out
         and signed in; Make a class, which needs the box; a class as its
         teacher sees it, a pupil's keys and setting work; a pupil joining
-        with no account and what it sends; the card on Practice; leaving;
+        with no account and what it sends; two pupils in turn in one
+        browser, each with a place of their own (social/not-you.js); the card on Practice; leaving;
         no Classes row on Groups; an older service, said plainly.
         Accounts off: no page, and a kept place loads nothing on Practice.
 
@@ -79,6 +80,8 @@ const GUIDE = [
   "An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date.",
   "Pupils type the code on Join a class, with no account; the site picks a name for each, which only the teacher and that pupil see.",
   "The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type.",
+  "Each pupil on a shared computer has a place of their own.",
+  "The other pupil's place, runs and numbers stay as they are.",
   "A pupil can leave at any time, and their numbers are deleted at once. A class is kept until its teacher closes it, or for a year after anyone last visited it.",
 ];
 
@@ -461,6 +464,128 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.waitForSelector("#join-form-box:not([hidden])", { timeout: 10000 }).catch(() => {});
       chk(left && left.pupil === "p".repeat(16) && left.key === "k".repeat(43), "Leave the class, after a typed word, sends the key to leave", J(left));
       chk((await keptIn(p, "class")) === null && (await p.textContent("#join-status")) === "You left the class. Your numbers are deleted.", "and the place is forgotten here");
+      await ctx.close();
+    }
+
+    /* A computer two pupils use in turn: each has a place of their own,
+       a run by each goes under the right one, and the first can go back. */
+    {
+      const PUPILS = [
+        { pupil: "a".repeat(16), key: "x".repeat(43), me: "Amber Otter" },
+        { pupil: "b".repeat(16), key: "y".repeat(43), me: "Brisk Heron" },
+      ];
+      let joins = 0;
+      const puts = [], gone = [];
+      const { ctx, p } = await open((q) => {
+        if (q.path === "/classes/find") return { body: { name: "Quiet Otters" } };
+        if (q.path === "/classes/join") return { status: 201, body: { ...PUPILS[joins++], name: "Quiet Otters", work: WORK } };
+        if (q.path === "/pupils/me" && q.method === "PUT") {
+          puts.push(q.body);
+          const who = PUPILS.find((x) => x.pupil === q.body.pupil && x.key === q.body.key);
+          return who ? { body: { name: "Quiet Otters", me: who.me, work: WORK } } : { status: 404, body: { error: "gone" } };
+        }
+        if (q.method === "DELETE") gone.push(q.body);
+        return null;
+      }, { signedIn: false, url: "/classes/join/" });
+      const profiles = () => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => {
+        const r = x.memberships && x.memberships.class;
+        return { id: x.id, name: x.name, runs: (x.sessions || []).length, pupil: (r && !r.left && r.place && r.place.pupil) || null, me: (r && r.place && r.place.me) || null, sync: x.sync || null };
+      }));
+      const of = async (n) => (await profiles()).find((x) => x.pupil === PUPILS[n].pupil) || {};
+      const join = async () => {
+        await p.fill("#join-code", "QTR-4827");
+        await p.click("#join-find");
+        await p.waitForSelector("#join-found:not([hidden])", { timeout: 10000 });
+        await p.click("#join-go");
+        await p.waitForSelector("#join-place:not([hidden])", { timeout: 10000 });
+      };
+      const run = async () => {
+        await p.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "load" });
+        await p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
+        await p.waitForTimeout(400);
+        await p.focus("#tt-input");
+        const t = await p.evaluate(() => { const x = window.__tt.target; return Array.isArray(x) ? x.join(" ") : String(x); });
+        const had = (await profiles()).reduce((n, x) => n + x.runs, 0), sent = puts.length;
+        await p.keyboard.type(t, { delay: 25 });
+        await p.waitForFunction((n) => JSON.parse(localStorage.getItem("tt:profiles") || "[]").reduce((k, x) => k + (x.sessions || []).length, 0) > n, had, { timeout: 15000 }).catch(() => {});
+        for (let i = 0; i < 100 && puts.length === sent; i++) await p.waitForTimeout(100);
+        return puts.slice(sent);
+      };
+
+      await join();
+      const whose = await p.textContent("#join-whose");
+      chk(/^This is Amber Otter's place\. /.test(whose) && await p.isVisible("#join-not-you") && (await p.textContent("#join-not-you")).trim() === "Not you?" && await p.evaluate(() => document.getElementById("join-not-you").tagName === "BUTTON"),
+        "the page says whose place it is, with Not you? beside the name, a real button", whose);
+      const r1 = await run();
+      chk(r1.length && r1.every((x) => x.pupil === PUPILS[0].pupil) && r1[r1.length - 1].summary.wpm > 0, "the first pupil's run is sent under the first pupil", J(r1));
+
+      /* The card on Practice, and a new profile for the next pupil. */
+      await p.goto(`${B}/practice/`, { waitUntil: "load" });
+      await p.waitForSelector("#class-work-not-you", { timeout: 10000 }).catch(() => {});
+      const me = await p.evaluate(() => (document.querySelector("#class-work .class-work__me span") || {}).textContent);
+      chk(me === "Typing as Amber Otter.", "the class's card on Practice says who is typing, with Not you? beside it", me);
+      const first = await of(0);
+      await p.click("#class-work-not-you");
+      await p.waitForURL("**/classes/join/", { timeout: 15000 }).catch(() => {});
+      await p.waitForSelector("#join-form-box:not([hidden])", { timeout: 10000 }).catch(() => {});
+      await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 5000 }).catch(() => {});
+      const two = await profiles();
+      chk(p.url().endsWith("/classes/join/") && await p.isVisible("#join-form") && !(await p.isVisible("#join-place")) && /new profile, for you/.test(await p.textContent("#join-status")),
+        "Not you? opens a new profile, and Join a class shows its form", J(two));
+      chk(two.length === 2 && J(await of(0)) === J(first) && !gone.length, "the first pupil's profile, place and runs are as they were, and nothing is deleted", J([first, two, gone]));
+      chk(two.some((x) => !x.pupil && x.sync && x.sync.mode === "local"), "the new profile stays in this browser, whoever signs in", J(two));
+
+      await join();
+      chk((await p.textContent("#join-me")) === "Brisk Heron", "the second pupil joins with a name of their own", await p.textContent("#join-me"));
+      const r2 = await run();
+      const [a, b] = [await of(0), await of(1)];
+      chk(r2.length && r2.every((x) => x.pupil === PUPILS[1].pupil && x.key === PUPILS[1].key) && a.runs === first.runs && b.runs === 1, "the second pupil's run is sent and kept under the second, and the first's are as they were", J([r2.map((x) => x.pupil), a, b]));
+
+      /* Back to the first: the sheet lists each by the name in the class. */
+      await p.goto(`${B}/classes/join/`, { waitUntil: "load" });
+      await p.waitForSelector("#join-place:not([hidden])", { timeout: 10000 });
+      await p.click("#join-not-you");
+      await p.waitForSelector("#not-you-sheet[open]", { timeout: 5000 }).catch(() => {});
+      const rows = await p.$$eval("#not-you-list .glist__row", (bs) => bs.map((x) => [...x.querySelector(".glist__label").childNodes].map((n) => n.textContent).join(" / ")));
+      chk(J(rows) === J(["Amber Otter / Quiet Otters", "Someone new / Join with the code from your teacher"]), "with several profiles, a sheet names each pupil, and Someone new", J(rows));
+      await p.click("#not-you-list .glist__row");
+      await p.waitForFunction(() => { const e = document.getElementById("join-me"); return e && e.textContent === "Amber Otter"; }, null, { timeout: 15000 }).catch(() => {});
+      chk((await p.textContent("#join-me")) === "Amber Otter" && (await of(1)).me === "Brisk Heron" && (await of(0)).me === "Amber Otter", "choosing the first opens the first's own place, and the second keeps theirs", J(await profiles()));
+      const r3 = await run();
+      chk(r3.length && r3.every((x) => x.pupil === PUPILS[0].pupil) && (await of(0)).runs === first.runs + 1 && (await of(1)).runs === 1, "and the first's next run goes under the first again", J([r3.map((x) => x.pupil), await profiles()]));
+
+      /* An answer that comes back after the profile has changed. */
+      const late = await p.evaluate(async () => {
+        const place = await import("/assets/js/social/class-place.js");
+        const prof = await import("/assets/js/profiles.js");
+        const from = prof.getActiveId();
+        const other = prof.getProfiles().find((x) => x.id !== from).id;
+        const sent = place.sendSummary();
+        prof.setActiveId(other);
+        await sent;
+        const names = prof.getProfiles().map((x) => [x.id === from, x.memberships.class.place.me]);
+        prof.setActiveId(from);
+        return names;
+      });
+      chk(J(late.sort()) === J([[false, "Brisk Heron"], [true, "Amber Otter"]]), "an answer that comes after another pupil has begun still goes to the one who sent it", J(late));
+
+      /* A new pupil who already has a place here: from the form. */
+      await p.goto(`${B}/classes/join/`, { waitUntil: "load" });
+      await p.waitForSelector("#join-place:not([hidden])", { timeout: 10000 });
+      await p.click("#join-not-you");
+      await p.locator("#not-you-list .glist__row").last().click();
+      await p.waitForSelector("#join-others:not([hidden])", { timeout: 15000 }).catch(() => {});
+      const n3 = (await profiles()).length;
+      await p.click("#join-others-open");
+      const names = await p.$$eval("#not-you-list .glist__row", (bs) => bs.map((x) => x.querySelector(".glist__label").firstChild.textContent));
+      chk(n3 === 3 && J(names) === J(["Amber Otter", "Brisk Heron"]), "on the form, a pupil already in a class here can choose their name", J([n3, names]));
+      await p.locator("#not-you-list .glist__row").nth(1).click();
+      await p.waitForSelector("#join-place:not([hidden])", { timeout: 15000 }).catch(() => {});
+      await p.click("#join-not-you");
+      const again = await p.$$eval("#not-you-list .glist__row", (bs) => bs.map((x) => x.querySelector(".glist__label").firstChild.textContent));
+      await p.locator("#not-you-list .glist__row").last().click();
+      await p.waitForSelector("#join-form-box:not([hidden])", { timeout: 15000 }).catch(() => {});
+      chk(J(again) === J(["Amber Otter", "Someone new"]) && (await profiles()).length === 3, "a new profile nobody used is opened again, not made twice, and is not listed", J([again, (await profiles()).length]));
       await ctx.close();
     }
 

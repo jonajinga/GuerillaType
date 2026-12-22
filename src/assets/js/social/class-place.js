@@ -28,8 +28,8 @@ export function keptPlace() {
   const p = store.keptPlace();
   return p && typeof p.pupil === "string" && typeof p.key === "string" ? p : null;
 }
-export function keepPlace(place) {
-  store.keepPlace(place ? { pupil: place.pupil, key: place.key, name: place.name || "", me: place.me || "", work: place.work || null } : null);
+export function keepPlace(place, id) {
+  store.keepPlace(place ? { pupil: place.pupil, key: place.key, name: place.name || "", me: place.me || "", work: place.work || null } : null, id);
 }
 
 let api = null;
@@ -50,10 +50,10 @@ export async function sendSummary() {
       r = await m.putPupil(place, buildSummary(profile, r.work));
     }
     const next = { ...place, name: r.name, me: r.me, work: r.work || null };
-    keepPlace(next);
+    keepPlace(next, profile.id);
     return next;
   } catch (e) {
-    if (m.gone(e)) { keepPlace(null); return { gone: true }; }
+    if (m.gone(e)) { keepPlace(null, profile.id); return { gone: true }; }
     throw e;
   }
 }
