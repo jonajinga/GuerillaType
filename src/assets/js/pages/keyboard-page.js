@@ -18,12 +18,16 @@
    person has of the same kind, another build, or leaving the page. */
 
 import { getActive } from "../profiles.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, writeSetting } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard, keyboardChange, seekKeyboard } from "../viz/live-keyboard.js";
+import { LAYOUT_LIST, LAYOUT_FAMILIES } from "../engine/layouts.js";
 import { heatLetters } from "../viz/key-fade.js";
-import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
+import { mountFnLayer, mountKnob } from "../keyboards/fn-layer.js";
+import { JOBS, JOB_GROUPS, KNOBS, MAX_JOBS, keyJobsOf, withKeyJobs, actsAlone, canHold, isKey, keyTitle, jobsText, cleanKeyJobs } from "../keyboards/jobs.js";
+import { ownJobs, readKeyJobs, showLayer } from "../keyboards/jobs-keys.js";
+import * as jobsMod from "../keyboards/jobs-run.js";
 import { setSoundOn } from "../util/sound-switch.js";
 import { keyboardInfo, fillKeyboards, isBoard } from "../keyboards/draw.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
@@ -226,10 +230,39 @@ function boardChoices() {
   const one = (it) => ({ kind: "board", v: it.id, id: it.id, name: boardName(it), on: now === it.id, pic: boardPic(formOf(it.id)), pick: () => choose("board", it.id, boardName(it), () => pickBoard(it.id)) });
   const all = [...BOARDS, ...partnerItems()], mine = all.filter((x) => owned.has(x.id)), more = all.filter((x) => !owned.has(x.id) && (priceFor(x.id) || FEATS[x.id]));
   const plain = { kind: "board", v: "plain", name: OWN_NAMES.board, on: !now, pic: boardPic("", resolved().form), pick: () => choose("board", null, "", () => pickBoard(null)) };
-  return [grid("Your boards", [plain, ...mine.map(one)]),
+  return [layoutField(), changeField(), grid("Your boards", [plain, ...mine.map(one)]),
     /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
     boardId ? null : grid("Shape", FORMS.map((f) => ({ kind: "form", v: f, name: FORM_NAMES[f], on: resolved().form === f, pic: boardPic("", f), pick: () => set({ form: f }, `Shape: ${FORM_NAMES[f]}.`) }))),
     more.length ? grid("More boards", more.map(one)) : null];
+}
+/* The layout is a person's, not a build's: this is the choice Settings,
+   Keyboard layout keeps, shown here because here the keys can be seen to go
+   to their new places (viz/morph.js). */
+const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
+function layoutField() {
+  const sel = h("select", { id: "wb-layout", class: "wb-select" });
+  for (const fam of LAYOUT_FAMILIES) {
+    const list = LAYOUT_LIST.filter((l) => l.family === fam && l.id !== "numpad");
+    if (list.length) sel.append(h("optgroup", { label: fam }, list.map((l) => h("option", { value: l.id, text: l.name }))));
+  }
+  sel.value = layoutNow();
+  sel.addEventListener("change", () => {
+    if (!writeSetting("layout", sel.value)) { say("This browser has no room left, so that change was not kept.", true); sel.value = layoutNow(); return; }
+    patchKeyboardBox();
+    refresh();
+    const c = keyboardChange();
+    say(`Layout: ${layoutName(sel.value)}.${c && c.layout ? ` ${movedWords(c)}` : ""}`);
+  });
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-layout", text: "Layout you type on" }), sel);
+}
+const movedWords = (c) => (c.moved ? `${n(c.moved)} ${c.moved === 1 ? "key" : "keys"} moved, and ${n(c.stayed)} stayed.` : c.stayed ? "Every key stayed." : "Every key is new.");
+/* After a change, what moved, and a slider back and forth through it. */
+function changeField() {
+  const c = keyboardChange();
+  if (!c) return null;
+  const input = h("input", { type: "range", id: "wb-change", min: "0", max: "100", value: "100", class: "wb-range" });
+  input.addEventListener("input", () => { if (!seekKeyboard(Number(input.value) / 100)) input.disabled = true; });
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: "wb-change", text: "Back and forth through the change" }), input, c.layout ? h("p", { class: "wb-note", text: movedWords(c) }) : null);
 }
 /* A board has its own colors, so choosing one puts aside the plain keyboard
    of Settings and the build's ink and paper, as choosing its keycaps does. */
@@ -302,7 +335,7 @@ const PARTS = {
   },
   keys: {
     value: () => (worn().ids.artisan ? `${valueOf("artisan")} on Escape` : "None"),
-    body: (r) => [grid("On Escape", partChoices("artisan", r, (p) => (p ? portrait(p.id) : nothing())))],
+    body: (r) => [...jobFields(), grid("On Escape", partChoices("artisan", r, (p) => (p ? portrait(p.id) : nothing())))],
   },
   lights: {
     value: (r) => LIGHT_NAMES[r.light.mode],
@@ -319,7 +352,6 @@ const PARTS = {
         MOVING_LIGHTS.includes(m) ? segField(SPEEDS, r.light.speed, SPEED_NAMES, (v) => set({ light: { speed: v } }, `Speed: ${SPEED_NAMES[v]}.`), "Speed") : null,
         switchRow("wb-under", "Underglow", !!r.underglow, (on) => set({ underglow: on ? (r.underglow || "accent") : null }, `Underglow ${on ? "on" : "off"}.`)),
         r.underglow ? swatches(r.underglow, (v) => set({ underglow: v }, `Underglow color: ${COLOR_NAMES[v]}.`), "Underglow color") : null,
-        switchRow("wb-fn", "Show the settings keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "Settings keys shown on the number row." : "Settings keys hidden."); }),
       ];
     },
   },
@@ -515,56 +547,137 @@ function drawKeyboard() {
   svg.setAttribute("aria-labelledby", "wb-describe");
 }
 
-/* ---- the settings keys: the Fn layer and the knob (release K6) ----
-   Only here: no Fn shortcut exists on the typing page. */
+/* ---- the keys with jobs, and the knob (keyboards/jobs.js) ---- */
 const clamp01 = (v) => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
 const volumeNow = () => (typeof prefs().soundVolume === "number" ? prefs().soundVolume : 0.5);
-const setVolume = (v) => { writePreference("soundVolume", clamp01(v), { quiet: true }); syncSound(); };
 /* The light a person may use, in the list's order: the free ones and the sold ones they own. */
 const usableLights = () => LIGHT_MODES.filter((m) => { const part = soldPart(m); return !part || owned.has(part.id) || deskLight(m); });
-function doFn(i) {
-  const r = seenBuild(), a = FN_ACTIONS[i];
-  if (!a) return;
-  if (i === 0 || i === 1) {
-    const at = BRIGHTNESS.indexOf(r.light.brightness) + (i === 0 ? -1 : 1);
-    const v = BRIGHTNESS[Math.max(0, Math.min(BRIGHTNESS.length - 1, at))];
-    set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`);
-  } else if (i === 2 || i === 3) {
-    const list = usableLights(), at = list.indexOf(r.light.mode);
-    const v = list[(Math.max(0, at) + (i === 2 ? list.length - 1 : 1)) % list.length];
-    if (trial && trial.kind === "lights") trial = null;
-    chooseLight(v, `Lights: ${LIGHT_NAMES[v]}.`);
-  } else if (i === 4 || i === 5) {
-    const v = clamp01(volumeNow() + (i === 4 ? -0.1 : 0.1));
-    setVolume(v);
-    if (knob) knob.refresh();
-    say(`Volume: ${Math.round(v * 100)} percent.`);
-  } else if (i === 6) {
-    writePreference("soundMuted", true); syncSound(); drawSoundLine(); say("Sound off.");
-  } else {
-    turnSoundOn(true);
+const jobsNow = () => keyJobsOf(prefs());
+/* Do a key's jobs here: the lights are those of the build being made, and the
+   rest is done as on any page (keyboards/jobs-run.js). */
+async function doJobs(list) {
+  const words = [];
+  for (const id of list) {
+    const r = seenBuild();
+    if (id === "dim" || id === "lit") {
+      const at = BRIGHTNESS.indexOf(r.light.brightness) + (id === "dim" ? -1 : 1), v = BRIGHTNESS[Math.max(0, Math.min(BRIGHTNESS.length - 1, at))];
+      set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`);
+      words.push(`Brightness: ${BRIGHT_NAMES[v].toLowerCase()}.`);
+    } else if (id === "prev" || id === "next") {
+      const all = usableLights(), at = all.indexOf(r.light.mode), v = all[(Math.max(0, at) + (id === "prev" ? all.length - 1 : 1)) % all.length];
+      if (trial && trial.kind === "lights") trial = null;
+      chooseLight(v, `Lights: ${LIGHT_NAMES[v]}.`);
+      words.push(`Lights: ${LIGHT_NAMES[v].toLowerCase()}.`);
+    } else if (id === "on") { await turnSoundOn(true); words.push("Sound on."); }
+    else if (id === "off") { writePreference("soundMuted", true, { quiet: true }); syncSound(); drawSoundLine(); if (knob) knob.refresh(); words.push("Sound off."); }
+    else {
+      const w = await jobsMod.runJobs([id]);
+      if (w) words.push(w);
+      syncSound(); drawSoundLine(); if (knob) knob.refresh();
+    }
   }
+  say(words.join(" "));
 }
+ownJobs({ run: doJobs, onHold: (on) => fn && fn.setSwitch(on || fnSwitch) });
+
+/* The knob turns one thing, chosen under Single keys. */
+const knobGet = () => { const k = jobsNow().knob; if (k === "light") return BRIGHTNESS.indexOf(seenBuild().light.brightness) / (BRIGHTNESS.length - 1); return k === "volume" ? volumeNow() : jobsMod.KNOB[k].get(); };
+function knobSet(v) {
+  const k = jobsNow().knob;
+  if (k === "light") { const b = BRIGHTNESS[Math.round(v * (BRIGHTNESS.length - 1))]; if (b !== seenBuild().light.brightness) set({ light: { brightness: b } }, `Brightness: ${BRIGHT_NAMES[b]}.`); return; }
+  if (k === "volume") { writePreference("soundVolume", clamp01(v), { quiet: true }); syncSound(); say(`Volume: ${Math.round(v * 100)} percent.`); return; }
+  jobsMod.KNOB[k].set(v).then(say);
+}
+
+/* The choices: a key, its jobs, the key to hold, and what the knob turns. */
+let jobKeyAt = "KeyN", listening = "";
+function saveJobs(next, words) {
+  if (!writePreference("keyJobs", next, { quiet: true })) { say("This browser has no room left, so that change was not kept.", true); return; }
+  readKeyJobs();
+  say(words);
+  drawFn();
+  drawParts();
+}
+/* A drawn key's own letter, where it has one. */
+const capOf = (code) => { const g = document.querySelector(`#tt-live-keyboard-svg [data-code="${CSS.escape(code)}"]`); return g ? { drawn: true, base: g.dataset.base || "" } : { drawn: false, base: "" }; };
+const titleOf = (code) => keyTitle(code, capOf(code).base);
+function selectField(id, label, options, value, onPick) {
+  const sel = h("select", { id, class: "wb-select" }, options);
+  sel.value = value;
+  sel.addEventListener("change", () => onPick(sel.value));
+  return h("div", { class: "wb-field" }, h("label", { class: "wb-field__name", for: id, text: label }), sel);
+}
+const jobOptions = (none) => [h("option", { value: "", text: none }), ...JOB_GROUPS.map(([g, list]) => h("optgroup", { label: g }, Object.entries(list).map(([id, [name]]) => h("option", { value: id, text: name }))))];
+function jobFields() {
+  const { keys, hold, knob: turns } = jobsNow(), kept = cleanKeyJobs(prefs().keyJobs);
+  const drawn = [...document.querySelectorAll("#tt-live-keyboard-svg [data-code]")].map((g) => g.dataset.code).filter((c) => isKey(c) && c !== hold);
+  const codes = [...new Set([...drawn, ...Object.keys(kept.keys), jobKeyAt])].filter((c) => isKey(c) && c !== hold);
+  if (!codes.includes(jobKeyAt)) jobKeyAt = codes[0];
+  const list = keys[jobKeyAt] || [], out = [];
+  const opt = (c) => h("option", { value: c, text: `${titleOf(c)}${keys[c] ? `: ${jobsText(keys[c])}` : ""}` });
+  out.push(selectField("wb-job-key", "Give a key a job", codes.map(opt), jobKeyAt, (v) => { jobKeyAt = v; drawParts(); }));
+  const listen = h("button", { type: "button", class: "btn wb-listen", id: "wb-job-press", "aria-pressed": listening === "key" ? "true" : "false", text: listening === "key" ? "Now press the key" : "Press the key instead" });
+  listen.addEventListener("click", () => listenFor("key"));
+  out.push(listen);
+  for (let i = 0; i <= Math.min(list.length, MAX_JOBS - 1); i++) {
+    out.push(selectField(`wb-job-${i}`, i ? "And then" : "Its job", jobOptions(i ? "Nothing more" : "None"), list[i] || "", (v) => {
+      const next = [...list]; if (v) next[i] = v; else next.splice(i, 1);
+      const done = [...new Set(next)];
+      saveJobs(withKeyJobs(prefs(), jobKeyAt, done), done.length ? `${titleOf(jobKeyAt)}: ${jobsText(done)}.` : `${titleOf(jobKeyAt)} has no job.`);
+    }));
+  }
+  out.push(h("p", { class: "wb-note", id: "wb-job-note", text: !list.length ? "" : actsAlone(jobKeyAt) ? `${titleOf(jobKeyAt)} types nothing, so its job works on every page, whenever you press it.` : `Its job works while ${hold ? `you hold ${titleOf(hold)}, on every page, or while ` : ""}the jobs show here, so your typing is never disturbed.` }));
+  const holdBtn = h("button", { type: "button", class: "btn wb-listen", id: "wb-hold-press", "aria-pressed": listening === "hold" ? "true" : "false", text: listening === "hold" ? "Now press the key to hold" : hold ? "Choose another key to hold" : "Choose a key to hold" });
+  holdBtn.addEventListener("click", () => listenFor("hold"));
+  const off = hold ? h("button", { type: "button", class: "btn wb-listen", id: "wb-hold-off", text: `Stop using ${titleOf(hold)}` }) : null;
+  if (off) off.addEventListener("click", () => { const k = cleanKeyJobs(prefs().keyJobs); delete k.hold; saveJobs(k, "No key is held for the jobs."); });
+  out.push(h("div", { class: "wb-field", role: "group", "aria-label": "A key to hold" }, h("p", { class: "wb-field__name", text: "A key to hold", "aria-hidden": "true" }),
+    h("p", { class: "wb-note", text: hold ? `Hold ${titleOf(hold)} on any page, and the keys do their jobs.` : "Hold one key of your own, such as Menu or a spare F key, and the letters do their jobs on every page. A page cannot see a keyboard's own Fn key." }), h("div", { class: "wb-pair" }, holdBtn, off)));
+  if (seen().form === "75") out.push(selectField("wb-knob-turns", "The knob turns", Object.entries(KNOBS).map(([v, t]) => h("option", { value: v, text: t })), turns, (v) => saveJobs({ ...cleanKeyJobs(prefs().keyJobs), knob: v }, `The knob turns: ${KNOBS[v].toLowerCase()}.`)));
+  out.push(switchRow("wb-fn", "Show the jobs on the keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "The keys show their jobs." : "The keys show their letters."); }));
+  return out;
+}
+/* Listen for one key of the person's own: what the browser is told of it is
+   what can be used, and some keys never reach a page. */
+function listenFor(what) { listening = listening === what ? "" : what; say(listening ? "Press the key now." : "Stopped listening."); drawParts(); }
+window.addEventListener("keydown", (e) => {
+  if (!listening || e.key === "Tab") return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const what = listening, code = e.code;
+  if (e.key === "Escape") { listenFor(what); return; }
+  if (!isKey(code)) { say("Your computer keeps that key for itself, or a page cannot name it. Try another.", true); return; }
+  if (what === "hold" && !canHold(code)) { say(`${titleOf(code)} is needed for typing. Choose a key that types nothing.`, true); return; }
+  listening = "";
+  if (what === "hold") { saveJobs({ ...cleanKeyJobs(prefs().keyJobs), hold: code }, `Hold ${titleOf(code)} to use the jobs.`); return; }
+  jobKeyAt = code;
+  drawParts();
+  say(`${titleOf(code)} is chosen. Give it a job.`);
+  const s = $("wb-job-0"); if (s) s.focus({ preventScroll: true });
+}, true);
+/* A press on a drawn key chooses it, while its row is open. */
+$("tt-live-keyboard-svg").addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("[data-code]"), row = root.querySelector('details[data-part="keys"]');
+  if (!g || !row || !row.open || (fn && fn.shown) || !isKey(g.dataset.code)) return;
+  jobKeyAt = g.dataset.code;
+  drawParts();
+});
+
 function drawFn() {
   const host = $("tt-live-keyboard"), svg = $("tt-live-keyboard-svg");
   if (!fn) {
-    fn = mountFnLayer({ host, svg, onAction: doFn, onHold: () => {}, onShow: (on) => { const s = $("wb-fn-strip"); if (s) s.hidden = !on; } });
+    fn = mountFnLayer({ host, svg, onAction: (code) => { const l = jobsNow().keys[code]; if (l) doJobs(l); }, onHold: () => {},
+      jobs: () => Object.fromEntries(Object.entries(jobsNow().keys).map(([c, l]) => [c, { short: JOBS[l[0]].short }])),
+      onShow: (on) => { showLayer(on); const s = $("wb-fn-strip"); if (s) s.hidden = !on; } });
     fn.setSwitch(fnSwitch);
-    /* With the layer shown, the real keys 1 to 8 do what their second
-       legends say. Captured before the line to type on sees them. */
-    document.addEventListener("keydown", (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      const i = fn.actionOf(e.code);
-      if (i < 0) return;
-      e.preventDefault(); e.stopImmediatePropagation();
-      doFn(i);
-    }, true);
   }
+  /* Each word on a cap again, as text: on a phone it is too small to read there. */
+  const strip = $("wb-fn-strip");
+  if (strip) strip.textContent = `With the jobs shown: ${Object.entries(jobsNow().keys).filter(([c]) => capOf(c).drawn).map(([c, l]) => `${titleOf(c)} ${JOBS[l[0]].short}`).join(", ")}.`;
   fn.paint();
   /* The knob belongs to a 75 percent board: it is beside the line when the build has one. */
   const has75 = seen().form === "75";
   if (has75) {
-    if (!knob) knob = mountKnob({ host: $("wb-line-row"), label: "Volume", get: volumeNow, set: (v) => { setVolume(v); say(`Volume: ${Math.round(v * 100)} percent.`); } });
+    if (!knob) knob = mountKnob({ host: $("wb-line-row"), label: () => KNOBS[jobsNow().knob], get: knobGet, set: knobSet });
     knob.draw();
   } else if (knob) knob.remove();
 }

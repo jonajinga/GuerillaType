@@ -123,6 +123,12 @@
 .wb-choices{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
 .wb-choices > li + li > .glist__row::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep)}
 .wb-fn-strip{overflow-wrap:anywhere}
+/* The jobs of the keys, and the layout: lists and buttons as wide as a hand needs. */
+.wb-select{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0}
+.wb-range{width:100%;max-width:28rem;min-height:var(--tap-target);margin:0;accent-color:var(--accent)}
+.wb-listen{align-self:flex-start;min-height:var(--tap-target)}
+.wb-pair{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#wb-part-keys [data-body]>p:empty{display:none}
 .wb-note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 
 /* Round swatches: 44 px targets, the name for a screen reader. */

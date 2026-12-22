@@ -508,6 +508,10 @@
 .live-kb[data-dressing="colors"] .live-kb__key :is(.live-kb__cap,.live-kb__wall,.live-kb__lbl,.live-kb__sym,.live-kb__bump){transition:fill var(--t-fast) var(--ease) var(--kb-at), stroke var(--t-fast) var(--ease) var(--kb-at)}
 .live-kb[data-dressing="colors"] .live-kb__key{animation:kb-dip var(--t-fast) var(--ease) var(--kb-at) both}
 .live-kb[data-dressing="board"] .live-kb__key{animation:kb-rise var(--t-enter) var(--ease-spring) var(--kb-at) both}
+/* The keys that went to another place with a change of layout keep an edge
+   of the accent color until the next key is pressed (viz/morph.js). */
+.live-kb__key.is-moved .live-kb__cap{stroke:var(--accent);stroke-width:2}
+.live-kb__ghosts{pointer-events:none}
 @keyframes kb-dip{40%{translate:0 3px}}
 @keyframes kb-rise{from{translate:0 -9px;opacity:0}}
 @media (forced-colors:active){.live-kb__top{display:none}}

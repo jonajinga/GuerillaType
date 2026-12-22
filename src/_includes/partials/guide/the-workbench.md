@@ -33,10 +33,10 @@ The keyboard under your typing text is drawn from your active build. **Show it u
 
 Each row opens to its choices, shown as pictures:
 
-- **Board**: the plain keyboard or a whole keyboard. **Shape**, under it, sets out the keys of the plain one.
+- **Board**: the plain keyboard or a whole keyboard. **Shape**, under it, sets out the keys of the plain one. **Layout you type on** is the one in Settings: change it here, and each letter goes to its new place. The slider takes you back and forth through the change.
 - **Case** and **Keycaps**: their colors, and how the keycaps are shaped.
 - **Legends**: where the letters sit on each key, how big they are, and whether Shift marks show.
-- **Single keys**: an artisan key on Escape. One of them shows [your picture](/guide/your-picture/), and changes when you change it.
+- **Single keys**: [a job for any key](#the-fn-key), and an artisan key on Escape. One of them shows [your picture](/guide/your-picture/), and changes when you change it.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
 - **Voice**: how the keys sound. **Hear it** plays a few keys in that voice, with Sound on or off.
 - **Extras**: a cable, a wrist rest and a mat. They show here{% if site.accounts.enabled %}, on your public page{% endif %} and in a saved picture, never under your typing text.
@@ -60,7 +60,17 @@ A part a build wears wins over its board, so walnut on a 75 percent keyboard is 
 
 ### The Fn key
 
-The workbench draws a key called Fn. Hold it, or turn on **Show the settings keys** under Lights, and the number keys 1 to 8 turn the light dimmer or brighter, step to the light before or after, turn the volume down or up, and turn the sound off or on. They work in the workbench only, never while you type a test. A build on a 75 percent board adds a knob that turns the volume.
+A key can do more than type. It can turn the volume, change the theme, start a new test, or open a page. Open **Single keys**, choose a key or press it, and give it a job. One key can do up to four, one after another.
+
+- **A key that types** does its job only while the jobs show, so your typing is never disturbed. Hold the drawn Fn key, or turn on **Show the jobs on the keys**.
+- **A key that types nothing**, such as F9, Menu, or a spare key on a programmable keyboard, does its job on every page, whenever you press it.
+- **A key to hold.** Choose one of your own, and while you hold it the letters do their jobs on every page. A page cannot see a keyboard's own Fn key, so it cannot be that one.
+
+Some keys never reach a web page. If nothing happens when you press one, your computer keeps it for itself. The jobs turn the site's volume, never the computer's. While you type a test, only the sound, the background sound, New test, and Same words again work.
+
+A 75 percent board adds a knob. It turns the volume, or the background sound, the text size, or the lights, as you choose.
+
+The [list of shortcuts](/guide/keyboard-shortcuts/) shows the keys you gave jobs.
 
 ### Keeping it still
 

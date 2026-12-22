@@ -39,6 +39,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (keyboard morph): letters that travel, and keys with jobs (2026-12-22)
+
+- A keyboard drawn again in another layout or form moves there (viz/morph.js): each letter keeps its cap and goes to its new place, a key that is gone shrinks away, and the case takes its new shape. viz/live-keyboard.js draws the true keyboard at once and the morph moves what is drawn from where it stood, so nothing on the page is ever false. It runs wherever the keyboard shows, never in a run, while a page is being put together, or with less motion.
+- The workbench's Board row has the layout of Settings, says how many keys moved, and has a slider back and forth through the change.
+- Any key can have up to four jobs from one list (keyboards/jobs.js), kept in preferences.keyJobs. A key that types does its job only with the layer shown or the person's hold key down; any other key does it on every page. In a run only sound, New test, and Same words again are done. shortcuts.js asks once for each key, by a look in a map; what does a job loads with the first.
+- The settings keys of release K6 are the first eight of the layer, and the knob turns one of four things. Show the settings keys, under Lights, is now Show the jobs on the keys, under Single keys.
+- New gates: keyboard-morph (every layout, shape, and board) and key-jobs.
+
 ## Release 720: Trades, rebuilt (2026-12-22)
 
 - Number 16 of the build order for the Shop, the profile, Your items, Trades and keyboards. Three parts: For you (listings that ask for something ready in your items), Listed now (cards with the grade, what is wanted and the Shop price; Find, Kind and Sort from seven listings on), and Yours (Listings, Offers and Finished). With nothing listed the page says so, and what Trades is for.

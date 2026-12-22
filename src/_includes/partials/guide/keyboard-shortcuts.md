@@ -1,6 +1,6 @@
 ## Keyboard shortcuts
 
-These are the keys the site answers: the ones you use while you type, the ones that work on any page, and `Alt` with a letter, which goes to a page. Press `?` when you are not typing for a short list of them, drawn to match your settings.
+These are the keys the site answers: the ones you use while you type, the ones that work on any page, and `Alt` with a letter, which goes to a page. You can also give keys [jobs of your own](/guide/the-workbench/) on the workbench. Press `?` when you are not typing for a short list of them, drawn to match your settings.
 
 <h3 id="practice-page">Keys while you type</h3>
 

@@ -105,6 +105,8 @@
     "library-shelves": "node scripts/check-library-shelves.mjs",
     "apple": "node scripts/check-apple.mjs",
     "workbench": "node scripts/check-workbench.mjs",
+    "keyboard-morph": "node scripts/check-keyboard-morph.mjs",
+    "key-jobs": "node scripts/check-key-jobs.mjs",
     "wide-alignment": "node scripts/check-wide-alignment.mjs",
     "board-now": "node scripts/board-now.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",

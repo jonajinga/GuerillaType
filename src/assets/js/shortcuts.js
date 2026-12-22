@@ -21,6 +21,8 @@
 
 import { getActive, testConfig } from "./profiles.js";
 import { icon } from "./util/icons.js";
+import { jobKey, readKeyJobs } from "./keyboards/jobs-keys.js";
+import { actsAlone, keyTitle, jobsText } from "./keyboards/jobs.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
 
@@ -106,7 +108,11 @@ function rows() {
     { keys: ["N"], desc: off ? "Note: turned off, so use Note in the bar" : "Add a note to the selection or the paragraph with focus" },
     { keys: ["S"], desc: off ? "Select by word: turned off, so select with the mouse or a finger" : "Select by word: the arrows move, Shift with them selects, Enter opens the bar" },
   ];
-  return { test, text, site, reading, off };
+  /* The keys the person gave jobs (keyboards/jobs.js): those that act on
+     their own, and those that act with the hold key down. */
+  const { keys, hold } = readKeyJobs();
+  const own = Object.keys(keys).filter((c) => actsAlone(c) || hold).map((c) => ({ keys: actsAlone(c) ? [keyTitle(c)] : [keyTitle(hold), keyTitle(c)], desc: jobsText(keys[c]) }));
+  return { test, text, site, own, reading, off };
 }
 
 const ROUTES = {
@@ -149,8 +155,8 @@ function build() {
   return el;
 }
 function fill(el) {
-  const { test, text, site, reading, off } = rows();
-  el.querySelector("[data-shortcuts-body]").innerHTML = (reading.length ? listHtml("Reading", reading) : "") + listHtml("In a test", test) + (text.length ? listHtml("In this text", text) : "") + listHtml("Anywhere", site);
+  const { test, text, site, own, reading, off } = rows();
+  el.querySelector("[data-shortcuts-body]").innerHTML = (reading.length ? listHtml("Reading", reading) : "") + listHtml("In a test", test) + (text.length ? listHtml("In this text", text) : "") + listHtml("Anywhere", site) + (own.length ? listHtml("Your keys", own) : "");
   el.querySelector("[data-shortcuts-foot]").innerHTML = (off
     ? `<p>The one-key shortcuts, <kbd>?</kbd> and <kbd>/</kbd>, are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
     : `<p><kbd>?</kbd> and <kbd>/</kbd> act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)
@@ -170,6 +176,8 @@ window.openShortcuts = open;
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
 
 document.addEventListener("keydown", (e) => {
+  /* A key the person gave a job (keyboards/jobs.js), before all else. */
+  if (jobKey(e)) return;
   const tag = (e.target && e.target.tagName) || "";
   const editable = tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable);
 
