@@ -24,7 +24,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
-import { periodEnd, sinceImport } from "../engine/trading-post.js";
+import { comingOf, comingText, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { OUTFIT_EVENT } from "./my-outfit.js";
 
@@ -41,10 +41,13 @@ export function keptPurse() {
     return v && v.uid === id && Number.isInteger(v.coins) ? v : null;
   } catch { return null; }
 }
-export function keepPurse(coins) {
+/* With the coins, those still on their way (comingOf), so that every
+   place that shows the balance can say so under it (comingLine). */
+export const comingLine = (purse, o) => comingText(purse && purse.coming, o);
+export function keepPurse(coins, coming = null) {
   const id = uid();
   if (!id || !Number.isInteger(coins)) return;
-  try { localStorage.setItem(KEY, JSON.stringify({ uid: id, coins, at: new Date().toISOString() })); } catch { /* storage full or off */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ uid: id, coins, at: new Date().toISOString(), ...(coming ? { coming } : {}) })); } catch { /* storage full or off */ }
 }
 export function forgetPurse() { try { localStorage.removeItem(KEY); } catch { /* storage off */ } }
 
@@ -94,7 +97,7 @@ export function fold(view) {
   /* Your quarters' purchases the service kept (plans/quarters.md, Q2b),
      each into depot.bought as the browser keeps them. */
   const quarters = (view && Array.isArray(view.quarters)) ? view.quarters : [];
-  if (view && Number.isInteger(view.coins)) keepPurse(view.coins);
+  if (view && Number.isInteger(view.coins)) keepPurse(view.coins, comingOf(view));
   const p = getActive();
   if (!p || (!list.length && !items.length && !quarters.length && !(view && Array.isArray(view.things) && view.things.length))) return false;
   const dep0 = depotOf(p);
@@ -142,6 +145,34 @@ export async function refreshFromService() {
     return view;
   } catch { return null; }
 }
+
+/* Who keeps this account's coins, settled before anything is bought or
+   sold back (release 612b). Signed out, or before the first count, this
+   browser does: { where: "here" }. Once the count is made the service
+   does: { where: "service", purse }. Signed in with no answer yet kept
+   here, the service is asked, and `waiting` (optional) is called first,
+   so the page can say so; when it cannot answer, { where: "unknown",
+   text }, and nothing should be bought, since this browser alone would
+   record what the service never sold. */
+export async function whereCoinsAre(waiting) {
+  if (!uid()) return { where: "here" };
+  const kept = keptPurse();
+  if (kept) return { where: "service", purse: kept };
+  if (waiting) waiting(PURSE_WAIT);
+  let m = null;
+  try {
+    m = await loadApi();
+    const view = await m.getTrade();
+    if (!view || !view.started) return { where: "here" };
+    fold(view);
+    return { where: "service", purse: keptPurse() || { coins: view.coins, coming: comingOf(view) } };
+  } catch (e) {
+    /* A service from before Trades keeps no coins. */
+    if (e && e.status === 404) return { where: "here" };
+    return { where: "unknown", text: m ? m.tradeErrorText(e) : "The account service could not be reached. Check the connection and try again." };
+  }
+}
+export const PURSE_WAIT = "Asking your account how many coins you have. One moment.";
 
 /* This browser's new credits, reported once the ledger has started, and
    the view again when any was credited. The service credits at most 400

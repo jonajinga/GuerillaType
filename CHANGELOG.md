@@ -18,6 +18,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 612b: the purse's first import and its earnings are checked (2026-12-22)
+
+- engine/trading-post.js importPlan keeps a purchase only while the credits pay for it, in the order bought, gear and room things alike; coins for testing count as credits. No credit is older than the site's first release (IMPORT_FROM).
+- The import and every later report ask one check of the service's own records (onRecord): live races, the live-race achievements, and Service milestones. A week older than last week is no longer kept by itself, so its milestones count as far as the points recorded in all cover them, each once.
+- The browser's ledger counts a purchase at the price paid, as its record keeps it, or at today's price where an older record has none, for gear and room things alike, and a sale back gives half of it (paidOf, engine/quarters.js).
+- An item from the first count waits until the new account's allowance reaches it, in the order bought (importHolds; trade_import_holds, migration 0111, additive, also made on first use). An import made before this release has no such row, so nothing already held waits, and nothing is taken from anyone.
+- POST /trade/earn shares the import's one allowance (earnedPace): a day's or a week's mission, a campaign and a drop show at once and are counted in it; achievements and the month's and year's missions arrive as it has room; Service milestones and live races are outside it. The answer gains `waiting`. Trades lists the rest under Coins on the way.
+- Wherever the balance shows once the service keeps it (the Shop, the head of You, the picture menu, the Pay book), a line says how many more coins are on the way and by when (comingOf and comingText, engine/trading-post.js; kept with the purse in trade-sync.js). The results card still counts this browser's own ledger.
+- An offer or a counter is checked only against the person making it. A counter is spent whatever it asks for, and the other side is told what stops them when they try to take it. The caps on listings and offers are counted in the statement that writes the row.
+- The room's switch is ROOM_SHOWN in util/quarters-switch.js, read by the site and by the service. While it is off, no room thing is sold, listed or offered, and open listings and offers that hold or want one are set aside, out of the caps, until it is on.
+- The Shop, and Sell back, settle who keeps the coins before anything is written (trade-sync.js whereCoinsAre), with a line that says so; with no answer, nothing is bought.
+- Apply migration 0111, then deploy the Worker, then the site. Each works with the older of the others.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

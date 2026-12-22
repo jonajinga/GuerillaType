@@ -105,7 +105,7 @@ for (let d = new Date(2026, 0, 1); d < new Date(2028, 0, 1); d = new Date(d.getF
 }
 chk(!offDays, "every country flag on sale on every day of 2026 and 2027");
 chk(flags.every((it) => T.tradable(it.id)), "every country flag trades in Trades like any Standard item");
-const plan = T.importPlan({ bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z" }, "flag-cc-zz": { at: "2026-11-20T00:00:00Z" } }, earned: [], drops: {} }, Date.parse("2026-11-24T12:00:00Z"));
+const plan = T.importPlan({ bought: { "flag-cc-fr": { at: "2026-11-20T00:00:00Z" }, "flag-cc-zz": { at: "2026-11-20T00:00:00Z" } }, earned: ["weekly:2026-11-16"], drops: {} }, Date.parse("2026-11-24T12:00:00Z"));
 chk(plan && plan.items.some((x) => x.id === "flag-cc-fr") && !plan.items.some((x) => x.id === "flag-cc-zz"), "Trades' import takes a flag bought, and no flag of a code not on the list", JSON.stringify(plan && plan.items));
 
 /* ---------------------------------------------------------------- C */

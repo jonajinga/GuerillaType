@@ -164,7 +164,7 @@ export function openKeyboard(e, ctx, said = "") {
     if (act !== "buy" || !ctx.buy) return;
     busy = true;
     let r;
-    try { r = await ctx.buy(it); } finally { busy = false; }
+    try { r = await ctx.buy(it, { waiting: (t) => core.set({ line: t, focus: "[data-act=buy]" }) }); } finally { busy = false; }
     if (r.ok) {
       /* In the Depot a keyboard bought leaves the shelf: say where it is. */
       ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);

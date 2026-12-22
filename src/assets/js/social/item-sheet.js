@@ -219,7 +219,7 @@ export function mountItemSheet(o) {
       parts.push(FEATS[id] ? `${FEATS[id].how}, never sold.` : "Not on sale today.");
       over.price = null; over.priceText = "";
     } else if (bal < price) {
-      parts.push(`You have ${n(bal)}. Missions, achievements, and supply drops earn more.`);
+      parts.push(`You have ${n(bal)}.`, (o.comingNow && o.comingNow()) || "Missions, achievements, and supply drops earn more.");
       buttons.push({ label: "Missions", act: "missions" });
     } else buttons.push({ label: "Buy", act: "buy" });
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
@@ -292,7 +292,7 @@ export function mountItemSheet(o) {
     }
     if (act === "buy") {
       busy = true;
-      const r = await o.buyVia(it);
+      const r = await o.buyVia(it, { waiting: (t) => core.set({ line: t, focus: "[data-act=buy]" }) });
       busy = false;
       if (!r.ok) {
         const line = r.reason === "short" ? "Not enough coins for that yet. Missions, achievements, and supply drops earn more."
@@ -350,7 +350,9 @@ export async function sellBackWhereKept(it) {
   const { sellItem, recordSold } = await import("./my-outfit.js");
   if (document.querySelector('meta[name="gt-api"]')) {
     const m = await import("./trade-sync.js");
-    if (m.keptPurse()) {
+    const w = await m.whereCoinsAre();
+    if (w.where === "unknown") return { ok: false, reason: "service", text: w.text };
+    if (w.where === "service") {
       try {
         const api = await import("../net/trade-api.js");
         try {
