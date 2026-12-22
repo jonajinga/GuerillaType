@@ -142,7 +142,7 @@ else {
     await p.waitForFunction(() => window.__ttRaid);
     await p.waitForSelector("#tg-go:not([hidden])");
     const start = await p.locator("#tg").ariaSnapshot(), unnamed = (t) => t.split("\n").filter((l) => /^\s*- (button|link|slider|textbox|dialog)(:| \[|$)/.test(l));
-    chk((await p.locator("h1").count()) === 1 && /heading "Boss raid" \[level=1\]/.test(start) && !unnamed(start).length && /group "Game"/.test(start) && /button "Boss raid" \[pressed\]/.test(start) && /list "Seats"/.test(start) && /slider "Pace"/.test(start) && (await p.getAttribute("#tg-pace-in", "aria-valuetext")) === "40 wpm", "H. the start: one heading, every control named, the pace says its value", start.slice(0, 900));
+    chk((await p.locator("h1").count()) === 1 && /heading "Play together" \[level=1\]/.test(start) && !unnamed(start).length && /group "Game"/.test(start) && /button "Boss raid" \[pressed\]/.test(start) && /list "Seats"/.test(start) && /slider "Pace"/.test(start) && (await p.getAttribute("#tg-pace-in", "aria-valuetext")) === "40 wpm", "H. the start: one heading, every control named, the pace says its value", start.slice(0, 900));
     await p.click("#tg-go");
     await p.waitForFunction(() => window.__ttRaid.snapshot().phase === "fight");
     const inField = await p.evaluate(() => document.activeElement.id), round = await p.locator("#tg-arena").ariaSnapshot();
@@ -153,6 +153,8 @@ else {
     chk(asked.join() === "tg-stay,dialog,tg-ask-title", "H. Escape asks, in a named dialog, with focus on Stay", asked);
     await p.keyboard.press("Enter");
     const back = await p.evaluate(() => document.activeElement.id);
+    /* A seat the game plays may carry the raid for minutes: let them fly. */
+    await p.evaluate(() => { window.__ttGameRate = 20; });
     await p.waitForFunction(() => window.__ttRaid.state === "end", null, { timeout: 90000 });
     const said = (await p.evaluate(() => window.__said)).join(" "), end = await p.locator("#tg-end").ariaSnapshot();
     chk(back === "tg-input" && /Boss raid\. Type words to hit the boss\./.test(said) && /The Typo/.test(said) && /winds up|Guard/i.test(said) && /strikes\. 2 hearts left/.test(said), "H. a round says its start, its boss, a wind-up and a strike", said.slice(0, 700));

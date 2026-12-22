@@ -71,7 +71,9 @@ let size = game.sizes[0].v;
 let pace = paceOf(getActive(), game.key);
 function paintStart() {
   document.querySelectorAll("[data-tg-game]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tgGame === game.id)));
-  $("tg-title").textContent = game.title;
+  /* Where a game is still to be chosen the page goes by its own name; in
+     a room, by the game's. */
+  $("tg-title").textContent = net || joining ? game.title : "Play together";
   $("tg-rule").textContent = game.rule;
   $("tg-about").querySelector(".info-sheet__lede").textContent = ABOUT[game.id].line;
   $("tg-info").setAttribute("aria-label", `How to play ${game.title}`);
