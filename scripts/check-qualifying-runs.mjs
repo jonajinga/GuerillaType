@@ -161,7 +161,7 @@ console.log("\n## B. The site's source");
   const firstAt = bt.indexOf("const first = window.__ttFirst;"), hookAt = bt.indexOf("const q = qualify && qualify.take(qualifySetup());"), modsAt = bt.indexOf("if (changesWords(state._mods)) {\n    await loadModPools");
   chk(firstAt > 0 && hookAt > firstAt && modsAt > hookAt, "buildText takes the board's text after the page's own first text and before any other draw", `${firstAt} ${hookAt} ${modsAt}`);
   chk(/result\._autoAdvance = !ranked && .* && !\(qualify && qualify\.holds\(result, qualifySetup\(\)\)\);/.test(boot), "a run on a ticket does not auto-advance, so its card can be read");
-  chk(/if \(ranked\) ranked\.decorateResults\(resultsEl, r, \{ stopped: !!\(engine && engine\._stopped\) \}\);\n  else if \(qualify\) qualify\.decorate\(resultsEl, r, \{ stopped: !!\(engine && engine\._stopped\), setup: qualifySetup\(\) \}\);/.test(boot), "the card is decorated, in the ranked card's place");
+  chk(/if \(ranked\) ranked\.decorateResults\(resultsEl, r, \{ stopped: !!\(engine && engine\._stopped\), place \}\);\n  else if \(qualify\) qualify\.decorate\(resultsEl, r, \{ stopped: !!\(engine && engine\._stopped\), setup: qualifySetup\(\), place \}\);/.test(boot), "the card is decorated, in the ranked card's place");
   chk(/plain: plainTest\(\) && !cycle && !state\._dailyText && !state\._hourText && !state\._wordPractice && !state\._isRepeat/.test(boot) && /mods: activeIds\(modsNow\(\), state\.mode\), layout: state\.layout, engine: runConfig\(\)/.test(boot),
     "the setup: a plain test, no daily or hourly text, word practice or Repeat, every modifier, the layout and the settings the run is typed under");
   const q = read("src/assets/js/pages/qualifying-run.js");
@@ -339,19 +339,19 @@ if (B && built && API) {
     chk(!(await p.evaluate(() => document.body.classList.contains("is-ranked") || !!document.getElementById("tt-ranked") || !!document.getElementById("tt-ranked-caption"))), "and nothing on the page says so");
     await typeRun(p, text);
     const card = await p.evaluate(() => ({
-      eyebrow: ((document.querySelector(".ranked-result__eyebrow") || {}).textContent || "").trim(),
+      setup: ((document.getElementById("tt-setup-line") || {}).textContent || "").trim(),
       verdict: ((document.getElementById("tt-ranked-verdict") || {}).textContent || "").trim(),
       submit: !!document.getElementById("tt-ranked-submit"),
       next: ((document.querySelector(".results__actions .results__btn-label") || {}).textContent || ""),
       labels: [...document.querySelectorAll(".results__actions .results__btn-label")].map((x) => x.textContent.trim()),
     }));
-    chk(!card.submit && /^Ranked run · /.test(card.eyebrow), "its card is a ranked run's card, with no Submit", JSON.stringify(card));
+    chk(!card.submit && /^Ranked · /.test(card.setup), "its card is a ranked run's card, with no Submit", JSON.stringify(card));
     chk(!card.labels.includes("Another ranked run") && card.labels.includes("See the board"), "its next button keeps its own words, and See the board is there", card.labels.join(", "));
     await p.waitForFunction(() => { const v = document.getElementById("tt-ranked-verdict"); return v && v.dataset.state === "posted"; }, null, { timeout: 10000 }).catch(() => {});
     const after = await p.evaluate(() => ({ state: (document.getElementById("tt-ranked-verdict") || { dataset: {} }).dataset.state, text: ((document.getElementById("tt-ranked-verdict") || {}).textContent || "").trim() }));
     chk(bodies.length === 1 && bodies[0].board === "time-15" && bodies[0].ticket === `t-${SEED}.sig` && bodies[0].prefs === 0 && typeof bodies[0].log === "string" && after.state === "posted",
       "the run posts itself on its ticket, with no press", JSON.stringify({ n: bodies.length, b: bodies[0] && bodies[0].board, t: bodies[0] && bodies[0].ticket, after }));
-    chk(after.text === "Verified Posted to the 15-second board: 1st this week.", "the card says where it went, quietly, after Verified (rating P3)", after.text);
+    chk(after.text === "1st this week. Verified on the 15-second board.", "the card says where it went, quietly, after Verified (rating P3)", after.text);
     await p.waitForTimeout(800);
     chk(bodies.length === 1, "and it is posted once");
     chk(ticketsAsked(asked) === 2, "a ticket was asked for the next test once this one's text was drawn, and no more", ticketsAsked(asked));

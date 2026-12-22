@@ -426,10 +426,12 @@ try {
     wpm: Number(document.querySelector(".results__title-num").textContent),
     submit: !!document.getElementById("tt-ranked-submit"),
     next: (document.querySelector('.results__actions [aria-keyshortcuts="Enter"] .results__btn-label') || {}).textContent || "",
-    first: (document.querySelector(".results__actions > .btn, .results__actions > a.btn") || {}).id || "",
+    order: [...document.querySelectorAll(".results__actions > .btn .results__btn-label")].map((e) => e.textContent.trim()).join(),
+    setup: (document.getElementById("tt-setup-line") || {}).textContent || "",
   }));
   chk(!card.submit, "the finished run's card has no Submit: the run posts itself");
-  chk(card.first === "tt-ranked-board", "See the board is the first of the card's buttons", JSON.stringify(card));
+  chk(card.order === "Next run,Share,See the board", "See the board comes after the two main buttons, in the document as on the screen", JSON.stringify(card));
+  chk(card.setup === "Ranked · 50 words", "the line over the speed says the run is ranked", card.setup);
   chk(card.next === "Next run", "Enter stays on Next run, a ranked run's one-line first button (the owner, 23 November 2026)", card.next);
   const sub = await subRes.json();
   const subBody = JSON.parse(subRes.request().postData() || "{}");
@@ -438,7 +440,9 @@ try {
   chk(sub.best && Math.abs(sub.best.wpm - card.wpm) <= 1, "with the numbers on the card, within a word a minute", `${sub.best && sub.best.wpm} vs ${card.wpm}`);
   await pa.waitForFunction(() => document.getElementById("tt-ranked-verdict").dataset.accepted === "1", null, { timeout: 10000 });
   const verdict = await pa.textContent("#tt-ranked-verdict");
-  chk(/^Verified Posted to the 50-word board: 1st this week\. Your time: \d+:\d\d\.\d{3}\.$/.test(verdict), "the card says where it went, after Verified, and the run's exact time", verdict);
+  chk(verdict === "1st this week. Verified on the 50-word board.", "the card says the run's place, then where, and Verified", verdict);
+  const took = await pa.textContent("#tt-ranked-rating");
+  chk(/^(\+[\d,]+ to your rating, your best run|Your best run\. It adds less than a point to your rating)\. Your time: \d+:\d\d\.\d{3}\.$/.test(took), "and, under the figures, what it did to the rating and the run's exact time", took);
   /* Verified (rating plan, P3): a rated board's accepted run, the badge
      beside the word, linking to what the word means. */
   const vmark = await pa.evaluate(() => { const m = document.querySelector("#tt-ranked-verdict .ranked-result__verified"); return m ? { href: m.getAttribute("href"), icon: !!m.querySelector("svg"), word: m.textContent.trim() } : null; });

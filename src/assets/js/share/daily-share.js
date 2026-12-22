@@ -1,7 +1,8 @@
 /* The daily result to share (release 56; plans/social.md, section 6;
    plans/boards.md, "Release 56"): on the card of a finished Daily run,
-   one Share button, which shares the picture of the run
-   (share/daily-picture.js). Since release 346 the picture is not shown
+   a choice in its Share sheet, Share the day's picture
+   (share/daily-picture.js; until December 22, 2026 a second button named
+   Share on the card). Since release 346 the picture is not shown
    on the card (plans/earned-tallies.md); the sheet shows it, with its
    words for a screen reader, beside the ways to share it.
 
@@ -24,38 +25,28 @@ import { icon } from "../util/icons.js";
 export const dailyLink = (board, origin) => `${origin}/practice/?ranked=${encodeURIComponent(board)}`;
 export const fileName = (day) => `guerillatype-daily-${day}.png`;
 
-/* paintDaily({ resultsEl, result, board, day, lang, speed })
+/* paintDaily({ result, board, day, lang, speed, returnTo })
    `speed` is the run's speed as the card shows it ("61.25 wpm"), `lang`
-   the name of the Daily's language or null for English. Adds Share to
-   the card's actions; returns { model, link, picture, button }, the
-   picture an image kept off the card. Does nothing for a model that does
-   not hold. */
-export function paintDaily({ resultsEl, result, board, day, lang = null, speed }) {
-  if (!resultsEl || !result) return null;
+   the name of the Daily's language or null for English, `returnTo` where
+   focus goes when the sheet shuts. Returns { model, link, picture, item }:
+   the picture, an image kept off the card, and the choice that shares it,
+   for the end of the card's own Share (share.js, setRunAlso). Null for a
+   model that does not hold. */
+export function paintDaily({ result, board, day, lang = null, speed, returnTo = null }) {
+  if (!result) return null;
   const model = dailyModel({ speed, acc: result.accuracy, blocks: wordBlocks(result.target, result.typed, result.skippedSpans), day, lang });
   if (!model) return null;
   const link = dailyLink(board, location.origin);
   const png = dailyPng(model);
-
   const img = document.createElement("img");
   img.className = "daily-result__picture";
   img.id = "tt-daily-picture";
   img.width = 1080;
   img.height = 1080;
   img.alt = pictureAlt(model);
-  const actions = resultsEl.querySelector(".results__actions");
-  const share = document.createElement("button");
-  share.type = "button";
-  share.className = "btn results__btn";
-  share.id = "tt-daily-share";
-  share.setAttribute("aria-label", "Share the daily picture");
-  share.innerHTML = `${icon("share-2")}<span class="results__btn-label">Share</span>`;
-  share.dataset.tip = "Share the picture of this run and a link to today's Daily.";
-  if (actions) actions.append(share);
-  /* A picture that cannot be made takes its Share with it. */
   let url = null;
-  png.then((blob) => { url = URL.createObjectURL(blob); img.src = url; }).catch(() => { share.remove(); });
-  share.addEventListener("click", async () => {
+  png.then((blob) => { url = URL.createObjectURL(blob); img.src = url; }).catch(() => {});
+  const pick = async () => {
     let blob;
     try { blob = await png; } catch { return; }
     const file = new File([blob], fileName(day), { type: "image/png" });
@@ -68,9 +59,9 @@ export function paintDaily({ resultsEl, result, board, day, lang = null, speed }
         if (e && e.name === "AbortError") return;
       }
     }
-    openSheet({ blob, url, link, day, returnTo: share, picture: img });
-  });
-  return { model, link, picture: img, button: share };
+    openSheet({ blob, url, link, day, returnTo, picture: img });
+  };
+  return { model, link, picture: img, item: { id: "tt-daily-share", icon: icon("image"), label: "Share the day's picture", closes: true, attrs: { "aria-haspopup": "dialog" }, pick } };
 }
 
 /* ── the sheet, where the device has no share of its own ───────────── */

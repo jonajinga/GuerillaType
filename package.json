@@ -317,6 +317,7 @@
     "results-details": "node scripts/check-results-details.mjs",
     "results-faults": "node scripts/check-results-faults.mjs",
     "results-layout": "node scripts/check-results-layout.mjs",
+    "results-ranked": "node scripts/check-results-ranked.mjs",
     "results-modes": "node scripts/check-results-modes.mjs",
     "results-verdict": "node scripts/check-results-verdict.mjs",
     "ribbons": "node scripts/check-ribbons.mjs",

@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-ranked): the place is the verdict (2026-12-22)
+
+- Release F of the results card's evaluation, last part: its ranked runs, faults R1 to R9.
+- ranked-run.js draws two live nodes, the verdict under the speed and the rating and exact time under the figures, and the card keeps room for both from its first paint (results-layout.js; practice-boot.js, rankedPlace). A qualifying run's card is drawn at once, since ranked-run.js is loaded while the run is typed.
+- See the board comes after Next run and Share in the document too. Type today's duel is beside it, asked for when the run's text comes.
+- A ranked card no longer says how much of the board the run beat. lb/percentile.js leaves the person's own entry out of the count (gt:lb-own), and a post drops the counts kept for its board. The room for that line is kept only where it will fit and only while the board may have people on it.
+- The Daily's second Share is a choice in the sheet of the first (setRunAlso). Its sheet has each icon beside its words.
+- An unrated board says "Posted to" where a rated one says "Verified on".
+- check-results-ranked is new. Changed with it: check-leaderboards, D; check-qualifying-runs, D; check-daily-result, C, G, and H; check-daily-duel, B; and check-rating's line for an earlier run of a text.
+
 ## Release TBA (results-sharing): the picture and its sheet (2026-12-22)
 
 - Release F of the results card's evaluation, third part. lib/og/run-card.js and card.js: a best is PERSONAL BEST whether pb is 1 or 2, and the day is "December 22, 2026".

@@ -501,6 +501,18 @@
 .results__verdict-mark{display:inline-block;vertical-align:-.12em;margin-right:.3em}
 .results__verdict-mark svg{display:block;width:1em;height:1em}
 .results--run .results__head > .results__sub{margin:var(--space-3) auto 0;text-wrap:balance}
+/* A ranked run's place (pages/ranked-run.js), in the verdict's room: what
+   happened, then where. The longest it will ordinarily say lies under it
+   out of sight, so nothing below moves when the answer comes; the line
+   under the figures holds its room the same way. */
+.ranked-place{display:grid;place-items:center;font-family:var(--font-sans);line-height:1.4;text-align:center}
+.ranked-place > p{grid-area:1 / 1;margin:0;max-width:62ch;text-wrap:balance}
+.ranked-place__room{visibility:hidden}
+.ranked-place__head,.ranked-place__rest{display:block}
+.ranked-place__head{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.ranked-place__rest{color:var(--fg-2)}
+.ranked-place__note > span{display:inline-block;max-width:100%}
+.results__ranked-note{margin:var(--space-3) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
 .results--run .results__lead--best > *{max-width:100%;overflow-wrap:anywhere}
 .results--run .results__lead--best .results__pr{white-space:normal}
 /* A flex line, so the space between the number and its unit is not a

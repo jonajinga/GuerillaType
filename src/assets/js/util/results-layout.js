@@ -312,9 +312,13 @@ function headHtml(layout, data, pbInHead, earnedInHead) {
     /* --len, the figure's characters: a long one ("9,335.78" wph) is set
        smaller, so it never runs past a phone's edge (results-card.css). */
     + (f ? `<p class="results__title" data-measure="${first}" style="--len:${Math.max(4, String(f.value == null ? "" : f.value).length)}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
-    + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
+    /* A ranked run's verdict is its place (pages/ranked-run.js), whatever
+       the layout; a new best it set comes under the figures. */
+    + (data.rankedVerdict ? `<div class="results__lead results__lead--best" data-ranked-slot></div>` : best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
+    + (data.rankedVerdict && best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (data.whyHtml || "")
+    + (data.rankedNote ? `<div class="results__ranked-note" data-ranked-note></div>` : "")
     + (data.coins && earnedInHead ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
     + (data.metaHtml || "")
     /* Room for the one line that may come after the card is drawn (the
@@ -352,7 +356,7 @@ export function arrangeCard(card, layout, data) {
      nodes (practice-boot.js: their picture draws late and their number
      counts up), kept across a new layout. The editor's preview, drawn
      while the card is on the page, gets copies. */
-  for (const [key, sel] of [["who", "[data-who]"], ["coins", "[data-earned-slot]"]]) {
+  for (const [key, sel] of [["who", "[data-who]"], ["coins", "[data-earned-slot]"], ["rankedVerdict", "[data-ranked-slot]"], ["rankedNote", "[data-ranked-note]"]]) {
     const slot = head.querySelector(sel), node = data[key];
     if (slot && node) slot.append(node.isConnected && !card.contains(node) ? node.cloneNode(true) : node);
   }

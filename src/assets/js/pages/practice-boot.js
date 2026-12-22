@@ -20,7 +20,7 @@ import { readOnce } from "../engine/text-once.js";
 import { readCustomLength, customLine, hintLine } from "../engine/custom-length.js";
 import { zenBestLine } from "../engine/zen-bests.js";
 import { reportService, markRunPoints } from "../service-report.js";
-import { percentileExpected } from "../lb/percentile.js";
+import { percentileLikely } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
@@ -7379,8 +7379,9 @@ function renderResults(r) {
   /* The Earned section's tallies roll once, when it first shows. */
   rollWhenShown(resultsEl.querySelector("#tt-results-details"), resultsEl.querySelector("#results-sec-earned"));
   if (meta.newBest) paintBestEffect(r);
-  if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
-  else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
+  const place = rankedPlace(r);
+  if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped), place });
+  else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup(), place });
   paintPercentile(r);
   paintNotAlone(r);
   paintServiceLine(r);
@@ -7423,10 +7424,12 @@ function renderResults(r) {
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs, setup: testLine });
   /* The sheet of the run's Share also shares the test, and suggests it to
      a friend: `refuse` is a test of your own text, which says why not. */
-  if (setRunAlso) setRunAlso([
+  shareAlso = [
+    ...shareAlso,
     testOffer ? { id: "tt-share-test", icon: ICONS.link, label: "Share this test", closes: testOffer === "refuse", pick: () => shareThisTest(pinTarget(), document.getElementById("tt-share")) } : null,
     suggestItem ? { id: "tt-suggest", icon: ICONS.suggest, label: "Suggest to a friend", closes: true, attrs: { "aria-haspopup": "dialog", "data-signed-in-only": "", "data-suggest": "", "data-suggest-item": JSON.stringify(suggestItem) } } : null,
-  ].filter(Boolean));
+  ].filter(Boolean);
+  if (setRunAlso) setRunAlso(shareAlso);
   if (glarsesOn) {
     resultsEl.dataset.glarses = "true";
     try {
@@ -7448,6 +7451,10 @@ function renderResults(r) {
   resultsEl.dataset.guard = "";
   cardArmed = false;
   resultsEl.hidden = false;
+  /* The room for the rank is kept only where its line will fit; a longer
+     one goes under Compared with you, and leaves no empty line behind. */
+  const roomFor = resultsEl._card.late && !(r._meta && r._meta.newBest) ? likelyRank(r) : "";
+  if (roomFor && !lateFits(rankLineHtml(roomFor))) { resultsEl._card.late = false; layoutCard(); }
   resultsShownAt = performance.now();
   /* The coin line plays, and a supply drop falls and opens, once, as
      the card first shows. */
@@ -7699,17 +7706,17 @@ function paintPercentile(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return;
   if (resultsEl.dataset.glarses === "true") return;
   const card = resultsEl._card;
-  if (!card) return;
+  /* A ranked run says its place, which answers the same question. */
+  if (!card || (ranked && ranked.board) || card.rankedVerdict) return;
   const run = percentileRun(r);
   import("../lb/percentile.js")
-    .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
+    .then((m) => m.percentileLine({ run, wpm: r.wpm, userId: myId() }))
     .then((line) => {
-      if (!line || resultsEl._card !== card || resultsEl.hidden) return;
+      if (!line || resultsEl._card !== card || card.rankedVerdict || resultsEl.hidden) return;
       /* The share in bold, beside a rising line (owner, December 12,
          2026: "fancier/prettier yet still subtle"); the words are
          unchanged. */
-      const lineHtml = htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>');
-      addLate(card, `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${lineHtml}</span></p>`, "percentile");
+      addLate(card, rankLineHtml(line), "percentile");
     })
     .catch(() => {});
 }
@@ -7724,7 +7731,40 @@ function paintPercentile(r) {
 function lateDue(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return false;
   if (resultsEl.dataset.glarses === "true") return false;
-  return !!(r._meta && r._meta.newBest) || percentileExpected({ board: ranked ? ranked.board : null, run: percentileRun(r) });
+  return !!(r._meta && r._meta.newBest) || (!(ranked && ranked.board) && !!likelyRank(r));
+}
+const myId = () => { const s = readSession(); return (s && s.user && s.user.id) || null; };
+const likelyRank = (r) => percentileLikely({ run: percentileRun(r), wpm: r.wpm, userId: myId() });
+const rankLineHtml = (line) => `<p class="results__meta results__rank" id="tt-percentile"><span class="results__rank-mark" aria-hidden="true">${icon("trending-up")}</span><span>${htmlEscape(line).replace(/(\d+%|everyone)/, '<strong class="results__rank-fig">$1</strong>')}</span></p>`;
+
+/* Where a ranked run's card puts its own (pages/ranked-run.js,
+   decorateResults): its place in the verdict's room under the speed, and
+   what it did to the rating under the figures, both live nodes the layout
+   keeps; its source in Details; and a choice in the Share sheet. */
+let shareAlso = [];
+function rankedPlace(r) {
+  const card = resultsEl._card;
+  shareAlso = [];
+  return {
+    put({ verdict, note, lead }) {
+      card.rankedVerdict = verdict;
+      card.rankedNote = note;
+      card.leadHtml = card.leadHtml.replace(/(id="tt-setup-line">)[^<]*/, (_, a) => a + htmlEscape(r.suspect ? `${lead} · flagged` : lead));
+      /* One verdict: the place, not how far the run was from your usual. */
+      const m = r._meta || {};
+      if (!m.newBest) { card.pbHtml = ""; card.late = false; card.lateHtml = ""; }
+      layoutCard();
+    },
+    source(html) {
+      const also = resultsEl.querySelector("#results-sec-run .results__more");
+      if (also) also.closest(".results__row").insertAdjacentHTML("beforebegin", detailRowHtml("Source", html, `id="results-source-row"`));
+    },
+    also(item) {
+      if (resultsEl._card !== card) return;
+      shareAlso = [item, ...shareAlso];
+      if (setRunAlso) setRunAlso(shareAlso);
+    },
+  };
 }
 function lateFits(html) {
   const slot = resultsEl.querySelector("[data-late]");
