@@ -117,9 +117,16 @@ else {
     }
     await p.waitForTimeout(300);
     (await cut("#tg-end")).forEach((x) => faults.add(x));
-    const end = await p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, played: document.querySelectorAll(".tg-played").length, costs: window.__ttRaid.frameCosts().sort((a, b) => a - b), kept: localStorage.getItem("tt:profiles") || "" }));
+    const end = await p.evaluate(() => ({ title: document.getElementById("tg-end-title").textContent, played: document.querySelectorAll(".tg-played").length, costs: window.__ttRaid.frameCosts().sort((a, b) => a - b), kept: localStorage.getItem("tt:profiles") || "", day: null }));
+    end.day = await p.evaluate(async () => Object.values((await import("/assets/js/profiles.js")).getActive().daily || {}).find((d) => d.games) || null);
     const seats = game === "raid" ? size : size * 2;
     chk(s.state === "end" && /won|down|side wins/.test(end.title) && end.kept.includes(`"${game}":{`) && !errors.length, `D. ${name}: played to its end and kept, with no page error`, `${s.state}, ${end.title}, ${errors[0] || ""}`);
+    chk(end.day && end.day.games === 1 && end.day.gameMs > 1000 && end.day.gameChars > 10 && end.day.sessions === 0, `D. ${name}: the round counts toward the day, and as no typing test`, JSON.stringify(end.day));
+    if (name === "tug, computer") {
+      await p.goto(`${B}/stats/`); await p.waitForSelector("#game-stats-names", { state: "attached" });
+      const list = await p.evaluate(async () => { const V = await import("/assets/js/stats/games-view.js"); const host = document.createElement("div"); V.renderGames(host, (await import("/assets/js/profiles.js")).getActive(), { games: JSON.parse(document.getElementById("game-stats-names").textContent), speedText: String, unit: "wpm", dateText: () => "today" }); return host.innerText || host.textContent; });
+      chk(/Play together/.test(list) && /Tug of War/.test(list) && !/Retired|Best score/.test(list), "D. Stats lists it under Play together, with no score", list);
+    }
     chk(!faults.size && said && end.played === seats - 1, `E. ${name}: no text is cut, and every seat the game plays says so`, [...faults].slice(0, 5).join("; ") + ` ${end.played} of ${seats - 1}`);
     if (reduced) chk(!moving.size, `F. ${name}: with reduced motion nothing moves`, [...moving].join(", "));
     const p95 = end.costs[Math.floor(end.costs.length * 0.95)];

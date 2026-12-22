@@ -28,6 +28,7 @@ import { FLAG_WPM } from "../engine/limits.js";
 import { reportService, reportTime } from "../service-report.js";
 import { getActive, updateActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
+import { todayIso } from "../util/format.js";
 import { setRunning } from "../util/run-state.js";
 import { saySomething } from "../together/say.js";
 import { menuButton } from "../util/menu-button.js";
@@ -476,6 +477,12 @@ function finish({ won = false, quit = false }) {
       if (won) { m.wins = (m.wins || 0) + 1; if (game.pace) m.topPace = Math.max(m.topPace || 0, pace); }
       by[game.key] = m;
       p.gameStats.rounds = (p.gameStats.rounds || 0) + 1;
+      /* It counts toward the daily goal as any game's round does (the
+         same fields, games/shell.js). */
+      const day = todayIso(), b = ((p.daily = p.daily || {})[day] = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 });
+      b.games = (Number(b.games) || 0) + 1;
+      b.gameMs = (Number(b.gameMs) || 0) + Math.max(0, Math.round(clock.ms));
+      b.gameChars = (Number(b.gameChars) || 0) + right;
       return p;
     });
   }

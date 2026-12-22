@@ -697,6 +697,9 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         {%- endfor -%}
       ]}{% if not loop.last %},{% endif %}
       {%- endfor -%}
+      {%- if site.accounts.enabled -%}
+      ,{"id":"together","title":"Play together","url":"/games/together/","wins":true,"scores":false,"modes":[{"key":"raid","label":"Boss raid"},{"key":"tug","label":"Tug of War"}]}
+      {%- endif -%}
     ]</script>
   </section>
 </section>
