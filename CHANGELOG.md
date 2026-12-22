@@ -18,6 +18,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 616: several word lists at once (2026-12-22)
+
+The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
+
+- A mix is an id made of its lists' ids, "mix.en-bones.es-1k", in one order (engine/list-mix.js). So an address, a run's record, its best, its repeat, its replay and its shared card all say what was typed, with no new field and no change to the account service.
+- Each list gives one word in each round, so the shares are equal whatever the lengths. A word in two lists stays with the shorter one.
+- Find a list has a checkbox before each name and a bar at its foot. Named mixes are preferences.wordMixes (word-mixes.js), settled one by one between devices (engine/keyed-lists.js).
+- A mix sets personal bests of its own, one for each set of lists. It counts for no achievement about how many lists or languages a person has typed, and for a language in the reports only when every list is in it.
+- The modifier Mixed languages is gone. Its lists become the person's mix, once (carryMixedLanguages); an old address or run that names it opens as the mix; its settings' ids lead to Word list.
+- Only the chosen lists are fetched. One that does not load is left out, the page says so, and the run's record names the lists that were typed.
+- Lists that run both ways go in one test: the text takes its direction from its words and each word keeps its own. Lists in two alphabets are said in the bar.
+- npm run list-mix checks it.
+
 ## Release 615: medicine and the body (2026-12-22)
 
 The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."

@@ -69,10 +69,11 @@ export function oneListName(id, names = {}) {
   return /^own-/.test(id) ? "one of your word lists" : id;
 }
 /* The name of a mix: the one you gave it, or its lists'. `whole` names
-   every list, for a record of what was typed. */
-export function mixName(id, { whole = false, names = {} } = {}) {
+   every list, for a record of what was typed; `given: false` leaves your
+   own name out, for words that go to another person. */
+export function mixName(id, { whole = false, given = true, names = {} } = {}) {
   if (!isMix(id)) return "";
-  const saved = mixesOf(getActive()).find((m) => m.id === id);
+  const saved = given && mixesOf(getActive()).find((m) => m.id === id);
   const all = mixWhole(id, (x) => oneListName(x, names));
   if (saved) return whole ? `${saved.name} (${all.charAt(0).toLowerCase()}${all.slice(1)})` : saved.name;
   return whole ? all : mixShort(id, (x) => oneListName(x, names));

@@ -104,6 +104,7 @@ console.log("\nD. what a person had");
   chk(W.saveMix("", ["en-1k", "es-1k"]).error && W.saveMix("One", ["en-1k"]).error, "a mix needs a name, and two lists");
   const one = W.saveMix("  The   body ", ["en-bones", "en-muscles"]);
   chk(one.mix && one.mix.name === "The body" && W.mixName(one.mix.id) === "The body" && /^The body \(mix of Bones and Muscles\)$/.test(W.mixName(one.mix.id, { whole: true })), "saved, and named by it", W.mixName(one.mix.id, { whole: true }));
+  chk(W.mixName(one.mix.id, { given: false }) === "Bones and Muscles" && /target\.said \|\| target\.label/.test(readFileSync(join(ROOT, "src/assets/js/pages/test-link.js"), "utf8")), "the name you gave a mix is left out of what is shared");
   chk(W.saveMix("the body", ["en-1k", "es-1k"]).error && W.saveMix("Bones and flesh", ["en-bones", "en-muscles", "es-1k"], one.mix.id).mix && W.mixesOf(P.getActive()).length === 1, "two mixes cannot share a name; a change keeps its place");
   const { mergeKeyedList } = await js("engine/keyed-lists.js");
   chk(typeof mergeKeyedList === "function" && (await js("engine/keyed-lists.js")).KEYED_LISTS["preferences.wordMixes"].key(one.mix) === one.mix.id, "mixes are settled one by one when two devices meet");
@@ -199,6 +200,10 @@ if (process.env.BASE_URL) {
     const run = await page.evaluate(async () => { const p = (await import("/assets/js/profiles.js")).getActive(); const s = p.sessions[p.sessions.length - 1] || {}; return { lang: s.lang, link: s.link && s.link.lang, best: Object.keys(p.testBests || {}), said: document.getElementById("tt-results").textContent }; });
     chk(run.lang === "mix.en-1k.es-1k" && run.link === "mix.en-1k.es-1k", "the run's record names the mix", JSON.stringify([run.lang, run.link]));
     chk(/Mix of English 1k and Spanish 1k/.test(run.said), "the results name its lists", run.said.slice(0, 200));
+    await page.goto(at("/practice/?mode=time&duration=30&lang=mix.en-1k.es-1k&shared=1"));
+    await page.waitForFunction(() => window.__tt && window.__tt.target);
+    const shared = await page.evaluate(() => document.getElementById("tt-test-link-name").textContent);
+    chk(shared === "Timed test, 30 seconds, a mix of English 1k and Spanish 1k", "a shared mix opens, and the line above the text names its lists", shared);
     await page.route("**/data/words/fr-1k.json*", (r) => r.abort());
     await page.goto(at("/practice/?mode=words&words=20&lang=mix.en-1k.fr-1k"));
     await page.waitForFunction(() => window.__tt && window.__tt.target);

@@ -8830,18 +8830,20 @@ function pinTarget() {
   /* The practice page's address, from the home page too, so a test
      pinned on either is one pin. */
   const url = "/practice/" + (plain ? "?" + addressFor().split("#")[0].split("?")[1] : location.search);
-  let label = testLabel();
+  let label = testLabel(), said = "";
   /* A drill is named by its id, which is its name in words. */
   if (state.drillId && !state.lessonId) label = `Drill: ${String(state.drillId).replace(/-/g, " ")}`;
   if (plain && WORD_STREAM_MODES.has(barMode())) {
     const sel = document.getElementById("tt-wordlist");
     const name = sel && sel.value === state.language && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : "";
     if (name) label += `, ${name}`;
+    /* What Share says of a mix: its lists, never the name you gave it. */
+    if (isMix(state.language)) said = `${testLabel()}, ${mixName(state.language, { given: false })}`;
   }
   if (rankedParam) label = `Ranked: ${label}`;
   else if (params.get("dictation") === "1") label = `Dictation: ${label}`;
   else if (params.get("endurance") === "1") label = `Endurance: ${label}`;
-  return { url, label };
+  return said ? { url, label, said } : { url, label };
 }
 /* Keep these settings, on the line of a test link (release 228;
    pages/test-link.js): the link's test becomes the visitor's own, as if
@@ -9835,6 +9837,16 @@ try {
   });
 } catch (e) { console.warn("[pins]", e); }
 try { mountTestLink({ target: pinTarget, keep: keepAddressTest }); } catch (e) { console.warn("[test link]", e); }
+/* The line's own script names a list from the menu's markup, which holds
+   no theme and no mix. */
+{
+  const out = document.getElementById("tt-test-link-name");
+  const list = WORD_STREAM_MODES.has(state.mode) ? themedName(state.language) || mixName(state.language, { whole: true, given: false }) : "";
+  if (out && list && document.documentElement.getAttribute("data-test-link") === "test") {
+    const [first, second, ...rest] = out.textContent.split(", ");
+    out.textContent = [first, second, isMix(state.language) ? `a m${list.slice(1)}` : list, ...rest].filter(Boolean).join(", ");
+  }
+}
 
 /* Suggest to a friend (release 57), on the results card since release
    80 (H.2: beside Share, in the card's More), in a build with accounts
