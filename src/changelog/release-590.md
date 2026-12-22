@@ -1,7 +1,7 @@
 ---
-release: RATING-P3
-date: 2026-12-21
-order: RATING-P3-ORDER
+release: 590
+date: 2026-12-22
+order: 618
 title: "Verified runs, and Report for races and duels"
 labels: [compete]
 accounts: true
