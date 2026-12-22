@@ -10,6 +10,12 @@
 const PROMPT_KEY = "tt:pwa-install-dismissed";
 const INSTALLED_KEY = "tt:pwa-installed";
 
+/* Whether the person has begun anything on this page: pressed a button,
+   typed a key or filled a field. A page reloaded behind them would lose
+   it (below). */
+let begun = false;
+for (const ev of ["keydown", "input", "click"]) window.addEventListener(ev, () => { begun = true; }, true);
+
 // ── Service worker registration ──────────────────────────────────
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   // Defer until after first paint so registration doesn't compete
@@ -71,9 +77,10 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
         // took the tab back to the old one (the owner, December 22, 2026:
         // "sometimes when i switch modes it switches then reloads"). So a
         // page being left never reloads, and a hidden one waits a second,
-        // to be sure it is only hidden. Nor does it reload over a run
-        // begun, paused or not, or a results card: the next time it is
-        // hidden without one will do, or the next page.
+        // to be sure it is only hidden. Nor does it reload once anything
+        // is begun on it: a run, paused or not, a results card, a round of
+        // a game, words in a form, a race waiting to start. The next page
+        // brings the new build anyway.
         const hadController = !!navigator.serviceWorker.controller;
         const ownVersion = String(window.__cssVersion || "");
         let didReload = false;
@@ -84,7 +91,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
           try { shells = (await caches.keys()).filter((k) => k.startsWith("gt-shell-")); } catch { /* no caches */ }
           if (ownVersion && shells.length && shells.every((k) => k === "gt-shell-" + ownVersion)) return;
           let left = false, timer = 0;
-          const inUse = () => document.body.hasAttribute("data-running") || !!document.querySelector("#tt-results:not([hidden])");
+          const race = () => /^\/race\//.test(location.pathname) || /[?&](ranked|duel|grouprace|bracket|relay|open|dailyduel|live)=/.test(location.search);
+          const inUse = () => begun || document.body.hasAttribute("data-running") || race();
           const whenHidden = () => {
             clearTimeout(timer);
             if (document.visibilityState !== "hidden") return;

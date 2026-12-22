@@ -240,10 +240,10 @@ if (ONLY.has("A")) {
     async (s) => {
       const o = await open(s);
       await o.ctx.route(/\/data\/quotes/, (r) => r.abort());
-      await bar("quote")(o.p);
+      await byKeys("quote")(o.p);
       await o.p.waitForTimeout(3600);
-      const r = await o.p.evaluate(() => document.getElementById("tt-hint").textContent.trim());
-      chk(/did not load/.test(r), "a text that cannot be fetched: the page says so and what to do", r);
+      const r = await o.p.evaluate(() => { const h = document.getElementById("tt-hint"), a = document.activeElement; return { says: h.textContent.trim(), seen: getComputedStyle(h).visibility === "visible" && h.getClientRects().length > 0, focus: a && a !== document.body ? a.id || a.className : "" }; });
+      chk(/did not load/.test(r.says) && r.seen && r.focus === "tt-mode-pick", "a text that cannot be fetched: the page says so and what to do, and the keyboard stays on the bar", JSON.stringify(r));
       await o.ctx.unroute(/\/data\/quotes/);
       await bar("words")(o.p);
       await o.p.waitForTimeout(500);
@@ -291,6 +291,21 @@ if (ONLY.has("C")) {
     (s) => once("Custom in a menu, 45 seconds", s, { go: link("/practice/?mode=time&custom=duration&length=45"), late: lateScripts, pages: 1, mode: "time", url: /duration=45/, keys: 24, wait: 1800 }),
     (s) => once("Custom in a menu, 40 words", s, { go: link("/practice/?mode=words&custom=words&length=40"), pages: 1, mode: "words", url: /words=40/, keys: 24, wait: 1500 }),
     (s) => once("Custom written by hand, 1m30s", s, { go: link("/practice/?mode=time&custom=duration&length=1m30s"), pages: 1, mode: "time", url: /duration=90/, keys: 24, wait: 1500 }),
+    async (s) => {
+      const o = await open(s);
+      s.late = (p) => (p === "/practice/" ? 8000 : 0);
+      await o.p.evaluate((href) => {
+        const now = (at) => console.debug("SWITCH " + JSON.stringify({ t: 0, k: "held", at, see: getComputedStyle(document.getElementById("tt-text")).visibility, state: document.getElementById("tt-stage").dataset.state, takes: window.__tt._ignoreUntil }));
+        setTimeout(() => {
+          const a = document.createElement("a"); a.href = href; document.querySelector("main").append(a); a.click(); now(0);
+          document.getElementById("tt-input").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); now(1);
+        }, 100);
+      }, W);
+      await sleep(800);
+      const [first, then] = o.log.filter((x) => x.k === "held");
+      chk(first && first.see === "hidden" && then && then.see === "visible" && then.takes === 0 && then.state === "ready", "Escape, which stops a page on its way, gives the test back at once and does not end it", JSON.stringify({ first, then }));
+      await o.ctx.close();
+    },
     (s) => once("Custom in a menu, 0", s, { go: link("/practice/?mode=time&custom=duration&length=0"), pages: 1, mode: "zen", url: /mode=zen/, keys: 24, wait: 1500 }),
     (s) => once("Back", s, { br: browser, before: (p) => ready(p, s, W), go: (p) => p.goBack({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "time", wait: 1800 }),
     (s) => once("Forward", s, { br: browser, before: async (p) => { await ready(p, s, W); await p.goBack({ waitUntil: "load" }); await p.waitForTimeout(600); }, go: (p) => p.goForward({ waitUntil: "commit" }), late: lateScripts, pages: 1, mode: "words", wait: 1800 }),
@@ -316,9 +331,10 @@ if (ONLY.has("C")) {
 /* ---- D ---- */
 if (ONLY.has("D")) {
   console.log("\nD. just after a deploy, a page of the old build open");
-  const deployed = async (s, device) => {
+  const deployed = async (s, device, path) => {
     s.build = BUILD;
     const o = await open(s, { device, worker: "allow" });
+    if (path) await o.p.goto(s.at + path, { waitUntil: "load" });
     await o.p.evaluate(() => navigator.serviceWorker.ready);
     await o.p.waitForTimeout(800);
     await o.p.reload({ waitUntil: "load" });
@@ -351,6 +367,17 @@ if (ONLY.has("D")) {
     chk(live === "visible", `${name}: and its text is on the screen`, live);
     await ctx.close();
   }).concat(async (s) => {
+    /* Words in a form, on a page of the old build left in another tab. */
+    const { ctx, p, log } = await deployed(s, COMPUTER, "/contact/");
+    await p.evaluate(() => { const f = document.createElement("textarea"); f.id = "gate-field"; document.querySelector("main").append(f); });
+    await p.fill("#gate-field", "half a letter");
+    const since = Date.now();
+    await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
+    await p.waitForTimeout(2500);
+    const words = await p.evaluate(() => (document.getElementById("gate-field") || {}).value || "");
+    chk(words === "half a letter" && !log.some((x) => x.k === "page" && x.t >= since), "words typed in a form are kept while its tab is hidden", words);
+    await ctx.close();
+  }, async (s) => {
     const { ctx, p, log } = await deployed(s, COMPUTER);
     await type(p, 6);
     const since = Date.now();

@@ -10362,6 +10362,13 @@ function stayHere() {
   textIsHere();
 }
 window.addEventListener("pagehide", stayHere);
+/* Escape stops a page on its way, so the test is back at once; it does
+   not end the test as well. */
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !leavingTimer) return;
+  e.stopPropagation();
+  stayHere();
+}, true);
 /* On the window, after every handler on the document: a press that one of
    them answers in place goes nowhere, and holds nothing. */
 window.addEventListener("click", (e) => {
@@ -10411,7 +10418,7 @@ async function boot() {
       clearTimeout(slowTimer);
       hintEl.textContent = state._missingText || "";
       if (puzzle && puzzle.refusal) refuseRun();
-      return;
+      return true;
     }
     /* Words in a random order never begin with "/", which opens search
        until a run begins (engine/first-key.js). A lesson's own text
