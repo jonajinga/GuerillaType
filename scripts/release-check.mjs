@@ -145,7 +145,10 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
 /* And release 479's live duel: the accounts-off half holds that the build
    has no live code, link or sentence; the accounts-on half starts the
    Worker with live races on and drives two signed-in browsers. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live"];
+/* And mode-switch (December 22, 2026): both halves switch a test every way
+   and type at once; the accounts-on half also starts the Worker, signs in,
+   and does it with the account's settings on their way. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", "live", "mode-switch"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for
@@ -286,7 +289,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */
-const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "service", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
   "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a

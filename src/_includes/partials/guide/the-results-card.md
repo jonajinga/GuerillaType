@@ -4,15 +4,19 @@ The results card opens when a test or a run ends. It shows your speed and accura
 
 ### What the card shows
 
-At the top, a line names the run, such as "15 seconds · English 1k", the book and its chapter, or who wrote the quote. Your speed is in large type. One line under it says how the run went for you: **New personal best** and what it beat, or how far the run was under or over your usual speed, such as "3.20 wpm over your usual, 68.40 wpm". Within two percent it says "About your usual". Your usual is the middle of your last 10 runs of that test, and the line waits until you have typed 3. Then come your accuracy, your raw speed, and the time of the run. The <strong>i</strong> beside the run's name says what each counts. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one. Under them stand at most two lines, such as a lesson's verdict, a goal met, or a finished mission; any others are in Details, under **This run**.
+At the top, a line names the run, such as "15 seconds · English 1k", the book and its chapter, or who wrote the quote. Your speed is in large type. One line under it says how the run went for you: **Your first result** on the first run of a test, **New personal best** and what it beat when a later run is your fastest, or how far the run was under or over your usual speed, such as "3.20 wpm over your usual, 68.40 wpm". Within two percent it says "About your usual". Your usual is the middle of your last 10 runs of that test, and the line waits until you have typed 3. Then come your accuracy, your raw speed, and the time of the run. The <strong>i</strong> beside the run's name says what each counts. A line of coins, service points and achievements shows what the run earned, with a [supply drop](/guide/supply-drops/) when the run found one. Under them stand at most two lines, such as a lesson's verdict, a goal met, or a finished mission; any others are in Details, under **This run**.
 
-A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**, and its figures are small and gray, as they are on a run that failed.
+Your very first run shows the coins alone. The rest is yours at once, and the card of your second run shows it with its own.
+
+When your speed is far below your raw speed because words were left with a mistake in them, a line says so: "Words with a mistake left in do not count toward your speed." Fix the mistake before the end, and the word counts.
+
+Pressing `Esc` before the first key opens no card. A run you end early shows the same card. One with fewer than 20 keystrokes, or under 5 seconds of typing, says **Too short to count**, and its figures are small and gray, as they are on a run that failed.
 
 ### The buttons
 
 **Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Next drill**, **Next challenge**, **Next pick**, **Next poem** and the like, **Drill again**, **New words**, **Try again** or **Continue**. Where only the same text can come next, it is **Repeat**.
 
-**Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place, or, on a quote, **Add to favorites**. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
+**Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place, or, on a quote, **Add to favorites**. After a run under 25 wpm or 90% accuracy, **Start the lessons** opens the course. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
 **More ways to share**, in the sheet that Share opens, holds **Share this test**, which sends the test and not your run{% if site.accounts.enabled %}, and, signed in, **Suggest to a friend**{% endif %}. **Edit this card**, which opens the card's settings, is the last button in Details. When this tab has a text to go back to, **Previous text** sits after **Share** and types it again; **Shift + Enter** does the same.
 

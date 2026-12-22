@@ -42,6 +42,28 @@ function pct(sorted, p) {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 }
 
+/* In the page: how far the caret stands from where the next letter is typed.
+   That is the letter's own leading edge. The break at the end of a line of
+   verse, or of a paragraph, is a character that is typed and not drawn
+   (.tt-char--paraspace, display:none): it has no box, and its rect is all
+   zeros, which read as a caret hundreds of pixels off (December 22, 2026).
+   There the caret belongs just after the last letter drawn before it, and
+   is held to that as closely. */
+function caretSpot() {
+  const caret = document.querySelector(".tt-caret"), cont = document.querySelector(".tt-text");
+  const chars = [...document.querySelectorAll(".tt-char")].filter((e) => !e.classList.contains("tt-char--extra"));
+  let i = chars.findIndex((e) => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
+  if (i < 0) i = chars.length - 1;
+  let at = i;
+  while (at > 0 && !chars[at].getClientRects().length) at--;
+  const cr = cont.getBoundingClientRect(), box = chars[at].getBoundingClientRect(), ca = caret.getBoundingClientRect();
+  return {
+    caretX: ca.left - cr.left, charX: (at === i ? box.left : box.right) - cr.left,
+    caretY: ca.top - cr.top, charY: box.top - cr.top,
+    tape: cont.classList.contains("tt-text--tape"), idx: i, unseen: at !== i,
+  };
+}
+
 async function runCase(browser, c, { measureLatency = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
@@ -70,22 +92,7 @@ async function runCase(browser, c, { measureLatency = false } = {}) {
     }
     await page.waitForTimeout(400); // let tape interpolation settle
 
-    const r = await page.evaluate(() => {
-      const caret = document.querySelector(".tt-caret");
-      const cont  = document.querySelector(".tt-text");
-      const chars = [...document.querySelectorAll(".tt-char")].filter(e => !e.classList.contains("tt-char--extra"));
-      let i = chars.findIndex(e => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
-      if (i < 0) i = chars.length - 1;
-      const cr = cont.getBoundingClientRect();
-      const ch = chars[i].getBoundingClientRect();
-      const ca = caret.getBoundingClientRect();
-      return {
-        caretX: ca.left - cr.left, charX: ch.left - cr.left,
-        caretY: ca.top - cr.top,   charY: ch.top - cr.top,
-        tape: cont.classList.contains("tt-text--tape"), idx: i,
-        hs: window.__hs || [],
-      };
-    });
+    const r = { ...await page.evaluate(caretSpot), hs: await page.evaluate(() => window.__hs || []) };
     return { ...r, errors };
   } finally {
     await page.close();
@@ -111,6 +118,46 @@ for (const c of CASES) {
     console.log(`  FAIL  ${c.name}  ${e.message.split("\n")[0]}`);
     fail++;
   }
+}
+
+/* The end of every line of a quote in verse, where the next character is not
+   drawn, and the first letter of the line after it. Then the measure itself:
+   a caret put somewhere else at such a place must read as astray. */
+console.log("\ncorrectness — the end of a line of verse");
+{
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  try {
+    await page.goto(`${BASE}/practice/?mode=quote&qid=q-johnson-eternities-before-the-first-born-day-or`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });
+    const { text, breaks } = await page.evaluate(() => {
+      const c = [...document.querySelectorAll(".tt-char")];
+      return { text: c.map((x) => (x.classList.contains("tt-char--space") ? " " : x.textContent)).join(""), breaks: c.flatMap((x, i) => (x.getClientRects().length ? [] : [i])) };
+    });
+    const off = (r) => Math.abs(r.caretX - r.charX) >= 3 || Math.abs(r.caretY - r.charY) >= 12;
+    let typed = 0, places = 0, astray = [], moved = [];
+    const go = async (n) => { await page.keyboard.type(text.slice(typed, n), { delay: 6 }); typed = n; await page.waitForTimeout(400); return page.evaluate(caretSpot); };
+    for (const b of breaks) {
+      const end = await go(b);
+      places++;
+      if (!end.unseen || off(end)) astray.push(`before ${b}: ${JSON.stringify(end)}`);
+      for (const [name, x, y] of [["10 px along", 10, 0], ["the page's left edge", -9999, 0], ["a line down", 0, 40]]) {
+        const r = await page.evaluate(([src, dx, dy]) => {
+          const c = document.querySelector(".tt-caret"), was = c.style.cssText;
+          c.style.transition = "none"; c.style.translate = `${dx === -9999 ? -c.getBoundingClientRect().left : dx}px ${dy}px`;
+          const got = new Function(`return (${src})()`)();
+          c.style.cssText = was;
+          return got;
+        }, [caretSpot.toString(), x, y]);
+        if (!off(r)) moved.push(`${name} at ${b}`);
+      }
+      if (b + 1 < text.length - 5) { const next = await go(b + 1); places++; if (next.unseen || off(next)) astray.push(`after ${b}: ${JSON.stringify(next)}`); }
+    }
+    for (const [ok, name, why] of [
+      [breaks.length > 0 && astray.length === 0, `the caret is after the last letter, then on the next line's first (${places} places)`, astray.join(" | ") || "the quote has no such break"],
+      [breaks.length > 0 && moved.length === 0, "a caret moved from such a place reads as astray", moved.join(", ")],
+    ]) { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : "  " + why.slice(0, 400)}`); ok ? pass++ : fail++; }
+  } catch (e) { console.log(`  FAIL  verse  ${e.message.split("\n")[0]}`); fail++; }
+  await page.close();
 }
 
 console.log("\nlayout reads during typing — the invariant that matters");
@@ -277,15 +324,8 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
     /* The reads are counted as the typing ends, before the check below reads rects itself. */
     const typed = await page.evaluate(() => ({ reads: window.__gbcr, kbReads: window.__kbr, hs: window.__hs.slice(), raf: window.__raf.slice() }));
     await page.waitForTimeout(400);
-    const r = await page.evaluate(() => {
-      const caret = document.querySelector(".tt-caret"), cont = document.querySelector(".tt-text");
-      const chars = [...document.querySelectorAll(".tt-char")].filter((e) => !e.classList.contains("tt-char--extra"));
-      let i = chars.findIndex((e) => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
-      if (i < 0) i = chars.length - 1;
-      const cr = cont.getBoundingClientRect(), ch = chars[i].getBoundingClientRect(), ca = caret.getBoundingClientRect();
-      return { dx: Math.abs((ca.left - cr.left) - (ch.left - cr.left)), tape: cont.classList.contains("tt-text--tape"),
-        marks: document.querySelectorAll(".live-kb__bump").length };
-    });
+    const at = await page.evaluate(caretSpot);
+    const r = { dx: Math.abs(at.caretX - at.charX), tape: at.tape, marks: await page.evaluate(() => document.querySelectorAll(".live-kb__bump").length) };
     const sounds = await page.evaluate(() => window.__snd);
     const glow = await page.evaluate(() => ({ writes: window.__gw, layer: !!document.querySelector("#tt-live-keyboard-svg .live-kb__lights"), under: !!document.querySelector("#tt-live-keyboard .live-kb__under") }));
     const alive = await page.evaluate(() => ({ writes: window.__aw, el: !!document.querySelector("#tt-live-keyboard .live-kb__under--alive, #tt-live-keyboard-svg .live-kb__carriage-head"), kind: (document.getElementById("tt-live-keyboard") || document.body).dataset.alive || "" }));

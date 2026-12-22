@@ -111,6 +111,29 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word strip takes the text's direction, a word in a sentence is isolated, and a keyboard that lacks most of the letters typed is not drawn, on the card or in the replay.
 - countUp ran on nodes that layoutCard had replaced. It starts after the last layout, and not at all when anime.js takes more than 400 ms. The ring is drawn on the card while its hidden heading holds the focus.
 - The chart's summary and the replay's end already gave the card's speed, since the clock keeps whole milliseconds (release 612c); two checks hold it.
+## Release 640: a switch of modes happens once (2026-12-22)
+
+- The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
+- pwa.js: since release 383 an open page of an older build waits until it is hidden, then reloads. A page is hidden, too, as it is left for another, and the back-forward cache keeps it alive: its reload took the tab back from the new mode to the old one. A page being left never reloads now; one that is only hidden waits a second first, and never reloads once anything is begun on it (a run, a round of a game, words in a form) or over a race. No gate saw this, because Playwright starts Chromium with the back-forward cache off.
+- practice-boot.js: a choice in the bar or the phone's sheet changed the bar at once but left the old text live until the new one had been fetched, and what was typed into it was lost. The old text is now set aside at the choice (setTextAside, data-swap on the stage). A link to another test holds the page the same way until the new page comes, for ten seconds at most (holdForLeaving). After three seconds the line under the text says that the test is slow to arrive.
+- practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
+- Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
+- New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+
+## Release 639: a first result that explains itself (2026-12-22)
+
+- The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
+- "Words with a mistake left in do not count toward your speed." shows when a wrong character still stood at the end and the speed is both 3 wpm and a fifth under the raw speed (leftInLine). A mistake that was fixed costs time, not credit, so it does not bring the line.
+- Under 25 wpm or 90% accuracy a plain time or words test offers Start the lessons (Go on with the lessons once one is passed) after Repeat, where Duel stands otherwise, in both builds.
+- The very first run's card shows its coins alone. Its achievements, service points and mission line are saved at once as ever; the card's copy of them is held beside the profile (tt:first-rewards) and added to the second run's card, which says that it has both (holdFirstRewards).
+- Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
+- Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
+- With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
+
+## Release 638: the results card counts every coin a lesson brings (2026-12-22)
+
+- pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
+- check-depot, K: a lesson passed, signed out, signed in, and with a kept balance; the card's coins are the ledger's growth.
 
 ## Release 637: a card before a new key (2026-12-22)
 
@@ -124,7 +147,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
 - check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
 - LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
-
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".

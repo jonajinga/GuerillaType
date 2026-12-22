@@ -682,6 +682,9 @@
 /* Under 600 px tall (320 by 568, release 213): a little less again. */
 @media (max-width:639.98px) and (max-height:600px){
   .results--run .results__side{margin-top:var(--space-1)}
+  /* With Previous text and Duel both on the card, the quiet buttons are
+     three rows, and this keeps the third on the screen. */
+  .results--run .results__late{margin-top:var(--space-1)}
 }
 
 /* Who typed it, and what the run earned (release 201; the owner's

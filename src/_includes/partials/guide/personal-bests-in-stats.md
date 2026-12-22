@@ -20,7 +20,7 @@ Each card names its setup in words, such as "60 seconds · English 1k · punctua
 
 ### What the results card says
 
-A run that sets a best says "New personal best" and then what it beat, such as "2.40 wpm faster than your old best, 68.00 wpm". A test that could set a best and did not says how far it was from your usual speed there, such as "3.20 wpm under your usual, 68.40 wpm", or "About your usual" within two percent. Your usual speed is the middle of your last 10 counted runs of that setup, and it shows once there are 3. **Compared with you**, further down the card, says how far the run was under your best.
+The first run of a test says "Your first result". A run that beats your best says "New personal best" and then what it beat, such as "2.40 wpm faster than your old best, 68.00 wpm". A test that could set a best and did not says how far it was from your usual speed there, such as "3.20 wpm under your usual, 68.40 wpm", or "About your usual" within two percent. Your usual speed is the middle of your last 10 counted runs of that setup, and it shows once there are 3. **Compared with you**, further down the card, says how far the run was under your best.
 
 ### Where the best speed shows elsewhere
 
