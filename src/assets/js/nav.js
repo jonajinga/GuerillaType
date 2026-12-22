@@ -112,19 +112,6 @@ window.addEventListener("hashchange", markCurrent);
 /* The typing page went to another test in place (practice-boot.js). */
 window.addEventListener("gt:test-in-place", markCurrent);
 
-/* The footer's group of this page's section opens on a phone. The build
-   opens it by the path; an address whose query decides the section (a
-   lesson on the practice page is Learn's, a ranked run Compete's) is
-   put right here, once, before anyone has pressed a row. */
-{
-  const here = sectionOf(location.pathname, location.search);
-  const want = here === "compete" ? "play" : here || "site";
-  if (location.search) doc.querySelectorAll(".site-footer__toggle").forEach((b) => {
-    const id = (b.getAttribute("aria-controls") || "").replace("site-footer-list-", "");
-    if (here !== "you") b.setAttribute("aria-expanded", id === want ? "true" : "false");
-  });
-}
-
 /* Settings in the header, pressed on the settings page itself, goes to
    the top of the page rather than loading it again, as a bottom bar
    tab does on its own page. */
