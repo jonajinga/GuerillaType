@@ -1,7 +1,7 @@
 ---
-release: RATING-P6
-date: 2026-12-21
-order: RATING-P6-ORDER
+release: 594
+date: 2026-12-22
+order: 622
 title: "Rated dialogue"
 labels: [compete]
 accounts: true
