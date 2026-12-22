@@ -40,6 +40,7 @@ The owner's standing decisions.
 - Every sentence on the site must be true in both builds, with accounts on (`GT_ACCOUNTS=1`) and off.
 - A sentence that a gate pins changes in the same commit as the gate.
 - Icons are Lucide only. No color emoji anywhere. A drawing that shows something, such as the mascot or a stretch, is a picture and is allowed. For giving, use Lucide's heart beside the words, never alone, and no Ko-fi logo.
+- In games, sounds start on, low, with a switch on every start screen; a stage may keep its own ground and up to five colors; the mascot may act, at first only in Keep the Fire (`docs/rules.md`, December 22, 2026).
 - Avatars and quarters items may take any color a person chooses, and every color offered must read in both themes (`art/STANDARD.md`). The mascot's ink and paper follow the theme; only the bandana and the orangutan's orange hair (#B0521F) keep their color.
 - The beret (release 135) keeps its red and gold. It is sold as a Unique item at 400 coins and traded like any other, as are the olive, navy and sand berets.
 - The repository is public. It names no other typing site, no person and no business, and does not talk about money; `npm run public-clean` checks every file and the built site against `scripts/lib/public-clean-terms.json`. The exceptions:
