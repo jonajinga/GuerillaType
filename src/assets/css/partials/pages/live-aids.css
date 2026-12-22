@@ -87,7 +87,7 @@
   [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key[data-accent]{--kbs-base:var(--kbs-x-f);--kbs-ink:var(--kbs-x-fink)}
   [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key[data-key="_enter"]{--kbs-base:var(--kbs-x-f);--kbs-ink:var(--kbs-x-fink)}
   /* Escape has no finger, so no tint lies over it and it keeps its color. */
-  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key[data-accent]:not([data-finger]){--kbs-base:var(--kbs-x);--kbs-ink:var(--kbs-x-ink)}
+  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key[data-accent][data-finger=""]{--kbs-base:var(--kbs-x);--kbs-ink:var(--kbs-x-ink)}
   .live-kb[data-skin] .live-kb__cap{fill:var(--kbs-base);stroke:var(--kbs-edge)}
   .live-kb[data-skin] :is(.live-kb__lbl,.live-kb__sym){fill:var(--kbs-ink)}
   .live-kb[data-skin] .live-kb__case{fill:var(--kbs-case);stroke:var(--kbs-edge)}
