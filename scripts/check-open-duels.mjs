@@ -367,7 +367,7 @@ console.log("\n## P. The run just typed is the duel (the source; release 419, D5
   chk(/engine\/word-numbers\.js"/.test(od) && /engine\/word-numbers\.js"/.test(ds), "the Worker imports the shared module by relative path");
   const make = od.slice(od.indexOf("export async function make"), od.indexOf("/* The duel as `viewer`"));
   chk(/textOfNumbers\(raw\.words\)/.test(od) && /typedText\(raw\)/.test(make) && /"bad_words", "That run cannot be a duel\."/.test(od) && /checkedRun\(board, 0, raw\.log, badWords, text!, env\)/.test(make) && /made: true/.test(make), "make rebuilds the text from the numbers (400 bad_words), replays the log against it, and answers made: true");
-  chk(/maker_wpm, maker_acc, maker_at, created_at, ends_at, words\) VALUES/.test(make) && /kept\.wpm, kept\.acc/.test(make) && /INSERT INTO open_duel_logs \(code, log\)/.test(make), "and keeps the maker's numbers from the replay, the log, and the words");
+  chk(/maker_wpm, maker_acc, maker_ms, maker_at, created_at, ends_at, words\) VALUES/.test(make) && /kept\.wpm, kept\.acc, kept\.ms/.test(make) && /INSERT INTO open_duel_logs \(code, log\)/.test(make), "and keeps the maker's numbers from the replay, the log, and the words");
   chk(/checkedRun\(d\.board, d\.seed, body\.log, gone, targetOf\(d\), env\)/.test(od), "a challenger's replay is against the kept words");
   chk(/out\.text = kept/.test(od) && /seed: d\.seed, \.\.\.\(kept \? \{ text: kept \}/.test(od) && /ends_at, parent, words\) VALUES/.test(od) && /mine\.at, nowIso\(\), ends, d\.code, d\.words/.test(od), "view, ghost and pass carry the text, and pass copies it");
   chk(!/MAX_OPEN|too_many/.test(make), "no limit on how many open duels a person keeps (owner, December 16, 2026)");

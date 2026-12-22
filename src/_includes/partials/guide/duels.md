@@ -26,6 +26,10 @@ Duels is also in the You menu, and on the Compete page. A duel a friend sent you
 
 Every duel and every race, live or recorded, ends only when every letter is right. Typing stops at a mistake: the wrong letter is marked, and the keys after it do nothing until you fix it with Backspace. Your accuracy still counts every wrong key. Everyone types under the same rules, so a duel or a race shows no Options.
 
+### How time is measured
+
+A race and a duel show each time to the thousandth of a second, such as 0:06.802, and so does a ranked run on a words test or a quote. The clock starts at your first key and stops at your last. Your browser notes when each key reaches it, and the service adds up the gaps between them, so the time is exactly what was recorded. A keyboard and a browser are not as exact as that. Between them they can be a hundredth of a second late, or two, and more when the page is busy. Read the last figure as what was recorded, not as what your fingers did.
+
 ### Duel after a test
 
 A saved words or timed test has **Duel** on its results card, and so does a saved quote that has a board of its own. A duel needs an account, so signed out the card offers **Sign in**. Signed in, **Duel** opens a sheet with **Anyone with the link** and your five latest friends. After a plain words test of 10, 25, 50 or 100 words, the sheet reads "This run: 25 words, 87 wpm", and a press makes that run the duel, with no second run. After a quote, the sheet reads "This run:", then "a quote by" and its author, or "this quote" when the site shows no author, then your speed. The same press makes that run the duel on that quote, with no length to choose and no best of three. A quote typed with your own settings for what a key means has no **Duel**, as it has no place on the quote's board. [Open duels](/guide/open-duels/) says what the card shows next.

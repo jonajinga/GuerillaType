@@ -68,8 +68,8 @@ const CREATE = [
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     day TEXT NOT NULL,
     opp_id TEXT REFERENCES users(id) ON DELETE SET NULL,
-    opp_wpm REAL NOT NULL, opp_acc REAL,
-    wpm REAL, acc REAL, won INTEGER,
+    opp_wpm REAL NOT NULL, opp_acc REAL, opp_ms INTEGER,
+    wpm REAL, acc REAL, ms INTEGER, won INTEGER,
     at TEXT NOT NULL,
     PRIMARY KEY (user_id, day)) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS idx_daily_duels_at ON daily_duels(at)`,
@@ -83,10 +83,10 @@ export async function ensureDailyDuels(env: Env): Promise<void> {
 }
 
 interface Row {
-  user_id: string; day: string; opp_id: string | null; opp_wpm: number; opp_acc: number | null;
-  wpm: number | null; acc: number | null; won: number | null; at: string;
+  user_id: string; day: string; opp_id: string | null; opp_wpm: number; opp_acc: number | null; opp_ms?: number | null;
+  wpm: number | null; acc: number | null; ms?: number | null; won: number | null; at: string;
 }
-interface Entry { user_id: string; wpm: number; acc: number; at: string; proof_key: string | null; handle?: string }
+interface Entry { user_id: string; wpm: number; acc: number; ms?: number | null; at: string; proof_key: string | null; handle?: string }
 
 const gone = () => new HttpError(404, "no_duel", "You have no duel of the day to type.");
 const endsAtOf = (day: string): string => new Date(periodEnd(day) ?? Date.parse(day + "T00:00:00Z") + 86_400_000).toISOString();
@@ -119,7 +119,7 @@ export async function setSharing(request: Request, env: Env, ctx: ExecutionConte
 async function eligible(env: Env, me: string, day: string): Promise<Entry[]> {
   await ensureDefaults(env);
   const r = await env.DB.prepare(
-    `SELECT e.user_id, e.wpm, e.acc, e.at, e.proof_key FROM lb_entries e
+    `SELECT e.user_id, e.wpm, e.acc, e.ms, e.at, e.proof_key FROM lb_entries e
       WHERE e.board = ?1 AND e.period = ?2 AND e.proof_key IS NOT NULL AND e.user_id != ?3
         AND ${notOptedOut("e.user_id", "daily_duel")}
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?3 AND b.blocked_id = e.user_id) OR (b.user_id = e.user_id AND b.blocked_id = ?3))
@@ -162,7 +162,7 @@ async function hasLog(env: Env, e: Entry): Promise<boolean> {
 async function entryFor(env: Env, row: Row): Promise<Entry | null> {
   if (!row.opp_id || (await blockedEither(env, row.user_id, row.opp_id))) return null;
   const e = await env.DB.prepare(
-    `SELECT user_id, wpm, acc, at, proof_key FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`,
+    `SELECT user_id, wpm, acc, ms, at, proof_key FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`,
   ).bind(BOARD, row.day, row.opp_id).first<Entry>();
   return e && (await hasLog(env, e)) ? e : null;
 }
@@ -170,10 +170,10 @@ async function entryFor(env: Env, row: Row): Promise<Entry | null> {
 /* The speed and accuracy the opponent's run has now (they may have beaten
    their own best since), kept in the row while it is not typed. */
 async function refresh(env: Env, row: Row, e: Entry): Promise<Row> {
-  if (e.wpm === row.opp_wpm && e.acc === row.opp_acc) return row;
-  await env.DB.prepare(`UPDATE daily_duels SET opp_wpm = ?, opp_acc = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
-    .bind(e.wpm, e.acc, row.user_id, row.day).run();
-  return { ...row, opp_wpm: e.wpm, opp_acc: e.acc };
+  if (e.wpm === row.opp_wpm && e.acc === row.opp_acc && (e.ms ?? null) === (row.opp_ms ?? null)) return row;
+  await env.DB.prepare(`UPDATE daily_duels SET opp_wpm = ?, opp_acc = ?, opp_ms = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
+    .bind(e.wpm, e.acc, e.ms ?? null, row.user_id, row.day).run();
+  return { ...row, opp_wpm: e.wpm, opp_acc: e.acc, opp_ms: e.ms };
 }
 
 const rowOf = (env: Env, userId: string, day: string) =>
@@ -189,9 +189,9 @@ async function viewOf(env: Env, row: Row, viewerId: string) {
   const pics = handle ? await picturesFor(env, viewerId, [handle]) : new Map<string, string | null>();
   const out: Record<string, unknown> = {
     day: row.day, board: BOARD, seed: dailySeed(row.day), typed, endsAt: endsAtOf(row.day),
-    opponent: handle ? { handle, pic: pics.get(handle) ?? null, wpm: row.opp_wpm, acc: row.opp_acc ?? 0 } : null,
+    opponent: handle ? { handle, pic: pics.get(handle) ?? null, wpm: row.opp_wpm, acc: row.opp_acc ?? 0, ms: row.opp_ms ?? null } : null,
   };
-  if (typed) out.me = { wpm: row.wpm, acc: row.acc, won: row.won === 1, tie: row.won !== 1 && Math.abs((row.wpm ?? 0) - row.opp_wpm) < TIE };
+  if (typed) out.me = { wpm: row.wpm, acc: row.acc, ms: row.ms ?? null, won: row.won === 1, tie: row.won !== 1 && Math.abs((row.wpm ?? 0) - row.opp_wpm) < TIE };
   return out;
 }
 
@@ -239,8 +239,8 @@ export async function today(request: Request, env: Env, ctx: ExecutionContext): 
     for (const e of order) { if (await hasLog(env, e)) { pick = e; break; } }
     if (!pick) return json({ none: true, day, endsAt: endsAtOf(day) }, request, env, { headers: NO_STORE });
     await env.DB.prepare(
-      `INSERT INTO daily_duels (user_id, day, opp_id, opp_wpm, opp_acc, at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, day) DO NOTHING`,
-    ).bind(user.id, day, pick.user_id, pick.wpm, pick.acc, nowIso()).run();
+      `INSERT INTO daily_duels (user_id, day, opp_id, opp_wpm, opp_acc, opp_ms, at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, day) DO NOTHING`,
+    ).bind(user.id, day, pick.user_id, pick.wpm, pick.acc, pick.ms ?? null, nowIso()).run();
     /* Two presses at once: the first one's opponent stands. */
     row = (await rowOf(env, user.id, day))!;
   }
@@ -285,14 +285,14 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext): Pr
     if (await rowOf(env, user.id, day)) throw new HttpError(409, "typed", "You have typed today's duel.");
     throw gone();
   }
-  const { wpm, acc, correctChars } = checkedRun(BOARD, dailySeed(open.day), body.log, () => new HttpError(404, "no_board", "That text is not one this version of the site has."), undefined, env);
+  const { wpm, acc, ms, correctChars } = checkedRun(BOARD, dailySeed(open.day), body.log, () => new HttpError(404, "no_board", "That text is not one this version of the site has."), undefined, env);
   /* Against the opponent's run as it stands, if it still does. */
   const e = await entryFor(env, open);
   const theirs = e ? (await refresh(env, open, e)).opp_wpm : open.opp_wpm;
   const gap = wpm - theirs;
   const won = gap >= TIE ? 1 : 0;
-  const done = await env.DB.prepare(`UPDATE daily_duels SET wpm = ?, acc = ?, won = ?, at = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
-    .bind(wpm, acc, won, nowIso(), user.id, open.day).run();
+  const done = await env.DB.prepare(`UPDATE daily_duels SET wpm = ?, acc = ?, ms = ?, won = ?, at = ? WHERE user_id = ? AND day = ? AND wpm IS NULL`)
+    .bind(wpm, acc, ms, won, nowIso(), user.id, open.day).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have typed today's duel.");
   /* A rated run (P5; lb/rating.ts): the Daily is a text a board rates, and counts once with the same text typed on its board. */
   await recordRatedRace(env, user.id, { board: BOARD, seed: dailySeed(open.day), wpm, acc, chars: correctChars, id: `daily:${open.day}` });

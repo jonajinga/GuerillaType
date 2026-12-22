@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 314 new posts, one feature each, oldest first.
+-- 315 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1921,3 +1921,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'race-results-rr0' AND title = 'Races tell the truth more plainly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Times to the thousandth', 'More about this run, on the results card, has the run''s exact time, such as 0:32.145. At the end of a race, each racer''s row shows their time to the thousandth of a second. A ranked run on a words test or a quote says its time too, and on a leaderboard a press on a row shows it. A race''s replay counts tenths while it plays, and shows the exact time when it rests. The guide says how time is measured, and what a thousandth is worth.', 'live', '["compete","typing-test"]', NULL, NULL, 'race-results-rr1', 0, NULL, NULL, '2026-12-22T12:00:00.000Z', '2026-12-22T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'race-results-rr1' AND title = 'Times to the thousandth');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-22T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'race-results-rr1' AND title = 'Times to the thousandth' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

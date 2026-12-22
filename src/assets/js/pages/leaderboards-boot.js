@@ -74,6 +74,7 @@ import { speedUnit, speedValue, speedText, fillUnitLabels } from "../util/speed-
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { icon } from "../util/icons.js";
 import { shownAccuracy } from "../util/number-look.js";
+import { exactTime } from "../util/exact-time.js";
 import { isRatedBoard } from "../engine/rating.js";
 import { verifiedMark } from "../lb/verified.js";
 
@@ -139,6 +140,8 @@ const sheet = {
   speed: $("lb-entry-speed"),
   acc: $("lb-entry-acc"),
   con: $("lb-entry-con"),
+  time: $("lb-entry-time"),
+  timeRow: $("lb-entry-time-row"),
   layoutRow: $("lb-entry-layout-row"),
   layout: $("lb-entry-layout"),
   date: $("lb-entry-date"),
@@ -1046,6 +1049,10 @@ function openEntry(e, total) {
   sheet.speed.textContent = speedValue(e.wpm, UNIT);
   sheet.acc.textContent = `${shownAccuracy(e.acc, true)}%`;
   sheet.con.textContent = `${Math.round(Number(e.consistency) || 0)}%`;
+  /* The exact time, where the board's test has no clock of its own: the
+     board is ordered by speed, so the time is said only here. */
+  sheet.timeRow.hidden = !(Number(e.ms) > 0) || !!(spec() || {}).duration;
+  sheet.time.textContent = sheet.timeRow.hidden ? "" : exactTime(e.ms);
   /* The layout the run was typed on, as its typist's setting said
      (L5). The server cannot check it, and older runs have none. */
   sheet.layoutRow.hidden = !layoutName(e.layout);

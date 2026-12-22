@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR1: exact time (number to come) (2026-12-22)
+
+- Race, duel and ranked results show the run's time to the thousandth, `0:06.802` (`util/exact-time.js`), the service's own figure; a screen reader hears "6.802 seconds". More about this run has it as one line, and a board's row in its sheet. Everything else stays round.
+- The replay's clock shows tenths while it plays and the exact time at rest, ending on the service's time for the slowest racer it plays. On a phone it leaves out the whole, so the bar has room.
+- Migration 0113: duels, open duels and today's duel keep each run's time. The plan said they did; only live races had it. A run typed before has none, and a duel shows times only when both runs have one.
+- On a phone a finish row is two lines, so a codename keeps its width.
+- The guide's Duels article gains How time is measured. The privacy page says the time is kept.
+
 ## Release RR0 (number to come): the faults the races plan found (2026-12-22)
 
 - plans/race-results.md comes in with the owner's answers of December 22: "Build as drawn", exact times as 0:06.802, a tie only at the exact same time, and visitors may race recordings. This is its first release, RR0.

@@ -44,6 +44,7 @@ import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
+import { exactTime } from "../util/exact-time.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
@@ -7197,6 +7198,9 @@ function renderResults(r) {
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
+      /* The run's time to the thousandth (plans/race-results.md, section 2);
+         a timed test's is its clock, and is left out. */
+      state.mode !== "time" && Number(r.ms) > 0 ? detailRow("Exact time", `<span class="results__value tabular" id="results-exact-time">${exactTime(r.ms)}</span>`) : "",
       detailRow("More", `<div class="results__more">${more.join("")}</div>`),
     ],
   };

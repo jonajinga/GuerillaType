@@ -150,7 +150,7 @@ export async function recordResult(
    either log is missing (a duel typed before logs were kept) or when
    either of the two turned off Let others replay my races: a duel has two
    runs, and one alone is not a replay of it. */
-export type PairRun = { userId: string; handle: string; wpm: number; acc: number | null; log: string | null };
+export type PairRun = { userId: string; handle: string; wpm: number; acc: number | null; ms?: number | null; log: string | null };
 export async function pairReplay(
   env: Env, viewer: string,
   o: { kind: string; board: string; seed: number; text?: string | null; endedAt: string; runs: [PairRun, PairRun] },
@@ -165,7 +165,7 @@ export async function pairReplay(
   const sorted = [x, y].sort((p, q) => q.wpm - p.wpm);
   const racers = sorted.map((r, k) => ({
     handle: r.handle, pic: pics.get(r.handle) ?? null, rank: ranks.get(r.handle) ?? null, guest: false,
-    place: tie ? 1 : k + 1, wpm: r.wpm, acc: r.acc, you: r.userId === viewer, shown: true, log: r.log,
+    place: tie ? 1 : k + 1, wpm: r.wpm, acc: r.acc, ms: r.ms ?? null, you: r.userId === viewer, shown: true, log: r.log,
   }));
   return {
     round: 1, rounds: [{ round: 1, endedAt: o.endedAt }], kind: o.kind, board: o.board, seed: o.seed,
