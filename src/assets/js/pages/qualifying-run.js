@@ -220,7 +220,7 @@ export function createQualifying() {
     const mine = ++shown;
     if (!c || !resultsEl || !typedOn(c, r) || qualifyingBoard(setup) !== c.board) return;
     const check = preflight({ board: c.board, text: c.text, result: r, stopped, expiresAt: c.ticket.expiresAt });
-    if (!check.ok) return;
+    if (!check.ok && !check.ruled) return;
     import("./ranked-run.js").then((m) => {
       if (mine !== shown || resultsEl.hidden || resultsEl.querySelector("#tt-ranked-result")) return;
       const run = m.createRankedRun({ board: c.board, quiet: true });

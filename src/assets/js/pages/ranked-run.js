@@ -51,11 +51,12 @@
      account and offers Sign in and the ordinary test. */
 
 import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
-import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
+import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
 import { verifiedMark } from "../lb/verified.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
+import { wholeAccuracy } from "../util/number-look.js";
 import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
@@ -365,12 +366,19 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" data-state="off" data-reason="posting_off">${offHtml(htmlEscape)}</p>`;
     } else if (!check.ok) {
-      const why = check.reason === "ticket_expired" ? `Not posted. ${check.text}` : `Not posted: ${inUnit(check.text, speedUnit())}`;
+      const why = check.ruled ? ruleNote(check) : check.reason === "ticket_expired" ? `Not posted. ${check.text}` : `Not posted: ${inUnit(check.text, speedUnit())}`;
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>`;
     } else {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" role="status" data-state="posting">Posting to ${htmlEscape(spec.hour ? "the weekly hour" : boardPhrase(board))}…</p>`;
+    }
+    /* A test on the main page that the board reads by its own rule. */
+    if (check && check.ok && check.ruled && ticket.posting !== false) {
+      const p = document.createElement("p");
+      p.className = "ranked-result__rule";
+      p.textContent = ruleNote(check, (n) => speedText(n, speedUnit()), wholeAccuracy);
+      box.appendChild(p);
     }
     /* A long fact's source, on the card as it is on the ordinary one. */
     const fact = rankedFactOf(board, text);

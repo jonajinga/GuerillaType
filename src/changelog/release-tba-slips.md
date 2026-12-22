@@ -13,5 +13,5 @@ labels: [typing-test, settings]
 - Better: Space skips words has left the assists, since every test now does what it did.
 - Better: Back on track and From the pit ask for a run at 80% accuracy to come back from, not 60%.
 {% if site.accounts.enabled -%}
-- Better: Ranked runs, live races, and duels are judged as before.
+- Better: Ranked runs, live races, and duels are judged as before. If a board reads your test another way, the results card says so.
 {%- endif %}
