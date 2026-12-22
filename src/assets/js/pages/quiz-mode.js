@@ -39,6 +39,8 @@
 
    A quiz is not a typing test: its runs are not saved to stats. */
 
+import { shareModeTest } from "./test-link.js";
+import { RESULT_ICONS } from "../util/results-card-view.js";
 import {
   quizOf, pickOf, lengthOf, accepts, answerKey, capitalQuestion, elementQuestion, spellingQuestion,
   spellingPool, drawQuestions, quizFigures, quizScore, quizBestKey, clockText, timeWords,
@@ -470,10 +472,12 @@ export function createQuizRun({ resultsEl, stage }) {
     stage.dataset.state = "done";
     const next = resultsEl.querySelector("#tt-quiz-next");
     if (next) next.addEventListener("click", () => arm());
+    const share = resultsEl.querySelector("#tt-quiz-share"), line = resultsEl.querySelector("#tt-setup-line");
+    if (share) share.addEventListener("click", () => shareModeTest(line ? line.textContent : "", share));
     const h = resultsEl.querySelector("#tt-quiz-title");
     if (h) h.focus({ preventScroll: true });
   }
-  const nextBtn = `<div class="results__parts"><div class="results__actions" data-part="actions"><button type="button" class="btn results__btn btn--primary" id="tt-quiz-next" aria-label="Next test" aria-keyshortcuts="Enter"><span class="results__btn-label">Next test</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button></div></div>`;
+  const nextBtn = `<div class="results__parts"><div class="results__actions" data-part="actions"><button type="button" class="btn results__btn btn--primary" id="tt-quiz-next" aria-label="Next test" aria-keyshortcuts="Enter"><span class="results__btn-label">Next test</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button><button type="button" class="btn results__btn" id="tt-quiz-share" data-main aria-label="Share this test">${RESULT_ICONS.share}<span class="results__btn-label">Share this test</span></button></div></div>`;
   function speedOf(ms) {
     const unit = speedUnit();
     const min = ms / 60000;

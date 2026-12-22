@@ -129,10 +129,6 @@ async function typeRun(page, url) {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   return t;
 }
-async function openMore(page) {
-  await page.click("#tt-card-more");
-  await page.waitForSelector("#tt-card-menu:not([hidden])", { timeout: 5000 });
-}
 
 /* ================================================================ off */
 if (!API) {
@@ -585,9 +581,7 @@ try {
      work); the switch and the account service's call went after it. A
      notice still kept is drawn in N. */
   await typeRun(pA, "/practice/?mode=words&words=10");
-  await openMore(pA);
-  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is not in the card's More");
-  await pA.keyboard.press("Escape");
+  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer on the card");
   const sent = await apiCall(pA, "POST", "/inbox/run", { to: b.handle, q: "v=1", f: "v=1" });
   chk(sent.status === 404, "and the account service has no such call", JSON.stringify(sent));
   await inboxRows(pB);

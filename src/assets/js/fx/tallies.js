@@ -2,15 +2,16 @@
    board, approved"): each total the run added to, as a row of its mark,
    the new total and the gain.
 
-     [coin]    1,666                       +5
+     [coin]    1,666 coins                 +5
+               5 from a supply drop.       (Pay book)
      [compass] 62.20 wpm measured speed    +0.40 wpm
                (the level bar, sliding from the speed before the run)
-     [logbook] 52,340 · 2,196 this week    +28
+     [logbook] 52,340 · 2,196 service points this week    +28
      [medal]   Achievements                +2
                Night owl, Speed demon
 
    A row with no gain is left out. Each total carries its words in a
-   tooltip (the site's Tippy, data-tip): "GuerillaCoin balance: 1,661
+   tooltip (the site's Tippy, data-tip), which a tap opens on a phone: "GuerillaCoin balance: 1,661
    before this run, 1,666 now." A screen reader reads the same words, once,
    from a hidden sentence with the final numbers; the figures that move
    are hidden from it.
@@ -43,9 +44,11 @@ function markHtml(node, kind) {
 }
 
 /* One row. `t` is { id, kind, mark, from, to, gain, tip, said, unit,
-   lead, bar, under, attrs, href }: `href` makes the total a link (the
-   coins open the Pay book and the service points the Service book,
-   release 349); `lead` a figure shown before the total (the
+   lead, bar, under, attrs, why, go }: `why` is what the gain was for, in
+   words on the row, and `go`, { href, label }, a small button to its book
+   (release 349). Until December 22, 2026 the total was itself the link
+   and the reasons its tooltip, so a tap on a phone left the page and
+   showed nothing. `lead` is a figure shown before the total (the
    service's all time), `bar` the level bar's two places in percent,
    `under` a line under the row (the new achievements' names). */
 function rowHtml(t) {
@@ -53,11 +56,12 @@ function rowHtml(t) {
   const bar = t.bar ? `<span class="results__tally-bar xp-meter" aria-hidden="true"><span class="xp-meter__fill" data-from="${t.bar.from.toFixed(1)}" style="width:${t.bar.to.toFixed(1)}%"></span></span>` : "";
   return `<div class="results__row results__tally" id="${t.id}" data-tally="${t.kind}"${t.attrs ? " " + t.attrs : ""}>`
     + markHtml(t.mark, t.kind)
-    + (t.href ? `<a class="results__tally-main" href="${esc(t.href)}" data-tip="${esc(t.tip)}">` : `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`)
+    + `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`
     + `<span class="results__tally-fig" aria-hidden="true">${t.label ? `<b class="results__tally-label">${esc(t.label)}</b>` : `${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>`}${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
-    + `<span class="visually-hidden">${esc(t.said)}</span>${t.href ? "</a>" : "</span>"}`
+    + `<span class="visually-hidden">${esc(t.said)}</span></span>`
     + `<span class="results__tally-gain" aria-hidden="true">${t.gainText != null ? esc(t.gainText) : `+${fmt(t.gain)}`}</span>`
     + bar
+    + (t.why || t.go ? `<div class="results__tally-foot">${t.why ? `<span class="results__tally-why">${esc(t.why)}</span>` : ""}${t.go ? `<a class="btn btn--small results__more-btn" href="${esc(t.go.href)}">${esc(t.go.label)}</a>` : ""}</div>` : "")
     + (t.under || "")
     + `</div>`;
 }
@@ -66,11 +70,12 @@ function rowHtml(t) {
    December 14, 2026: a fall shows "the new format with the users profile
    rank", as a rise does): the same row, the rank's insignia, the speed,
    and the change on the right, "\u22120.40 wpm" or "No change"; or, with no
-   speed to show, the short word ("Soon", "Not worked out") in its place.
+   speed to show, a short word ("Not worked out") in its place, and `why`,
+   a line under it that says when it will show.
    The words stay in its tooltip. `speed` is the figure with its unit, as
    the page says it ("61.80 wpm"); the row's `unit` names it. */
-export function xpStillHtml({ speed, gain, label, tip, bar }) {
-  return rowHtml({ id: "results-xp-said", kind: "compass", mark: compassMark(), label: label || speed || null, unit: label ? "" : "measured speed", gainText: label ? "" : gain || "", tip, said: tip, bar });
+export function xpStillHtml({ speed, gain, label, tip, bar, why }) {
+  return rowHtml({ id: "results-xp-said", kind: "compass", mark: compassMark(), label: label || speed || null, unit: label ? "" : "measured speed", gainText: label ? "" : gain || "", tip, said: tip, bar, why });
 }
 
 /* The rows, as HTML, from what the run added:
@@ -87,10 +92,10 @@ export function talliesHtml({ coins, xp, service, honor }) {
   const rows = [];
   const later = (coins && coins.later) || 0;
   if (coins && coins.after + later > coins.before) {
-    const reasons = (coins.reasons || []).filter(Boolean).map((t) => `${t}.`).join(" ");
-    const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${later ? ` ${fmt(later)} more on the way.` : ""}${reasons ? " " + reasons : ""}`;
+    const reasons = (coins.reasons || []).filter(Boolean).join(", ");
+    const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${later ? ` ${fmt(later)} more on the way.` : ""}`;
     const gain = coins.after - coins.before;
-    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", href: "/you/pay/", mark: coinMark(), from: coins.before, to: coins.after, gain, ...(later ? { gainText: `${gain ? `+${fmt(gain)}, ` : ""}+${fmt(later)} on the way` } : {}), tip, said: tip }));
+    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", unit: "coins", why: reasons ? `${reasons}.` : "", go: { href: "/you/pay/", label: "Pay book" }, mark: coinMark(), from: coins.before, to: coins.after, gain, ...(later ? { gainText: `${gain ? `+${fmt(gain)}, ` : ""}+${fmt(later)} on the way` } : {}), tip, said: tip }));
   }
   if (xp && xp.speed && xp.gain) {
     /* Words, not a counted number: a speed has places, and the bar is
@@ -102,7 +107,7 @@ export function talliesHtml({ coins, xp, service, honor }) {
     /* All time leads the row only when it differs from this week: in a
        first week the two are one number, said once (the owner's card
        rules, December 9, 2026). */
-    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", href: "/you/service/", mark: logbookMark(), lead: service.all !== service.week ? { from: service.allBefore, to: service.all } : null, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
+    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", go: { href: "/you/service/", label: "Service book" }, mark: logbookMark(), lead: service.all !== service.week ? { from: service.allBefore, to: service.all } : null, from: service.week - service.gain, to: service.week, unit: "service points this week", gain: service.gain, tip, said: tip }));
   }
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before ${honor.since || "this run"}, ${fmt(honor.after)} now.`;
@@ -117,8 +122,8 @@ export function talliesHtml({ coins, xp, service, honor }) {
       const said = g.kind === "ribbon" ? `A new ${g.family} ribbon` : g.kind === "medal" ? `A ${g.family} medal` : `A ${nth[g.devices - 1] || "new"} ${g.family} device`;
       return `<span class="results__ribbon" data-tip="${esc(said)}">${g.kind === "medal" ? miniSvg(g.id) : ribbonSvg(g.id, g.devices)}<span aria-hidden="true">${esc(g.name)}</span><span class="visually-hidden">${esc(said)}</span></span>`;
     }).join("");
-    const lines = (ribbons ? `<span class="results__ribbons">${ribbons}</span>` : "") + (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}</span>`).join("");
-    const more = honor.more > 0 ? `<a class="results__achievement-more" href="/stats/#achievements">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
+    const lines = (ribbons ? `<span class="results__ribbons">${ribbons}</span>` : "") + (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}${a.count > 1 ? ` <span class="results__achievement-count">(${fmt(a.count)} new)</span>` : ""}</span>`).join("");
+    const more = honor.more > 0 ? `<a class="btn btn--small results__more-btn results__achievement-more" href="/stats/#achievements">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
     rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), label: "Achievements", gain: honor.after - honor.before, tip, said: tip,
       under: lines || more ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${lines}${more}</p>` : "" }));
   }
@@ -157,8 +162,8 @@ export async function playTallies(sec) {
   });
 }
 
-/* Roll the section's tallies the first time it shows: More about this
-   run and the section both open, the section not hidden. */
+/* Roll the section's tallies the first time it shows: Details
+   and the section both open, the section not hidden. */
 export function rollWhenShown(details, sec) {
   if (!details || !sec || !sec.querySelector(".results__tally")) return;
   let done = false;

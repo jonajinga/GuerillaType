@@ -383,7 +383,7 @@
   "day": "2027-01-24",
   "theme": "poll",
   "title": "Poll: Which of the newest games do you play most?",
-  "body": "The games page has 8 games. Here are the four newest.\n\n- Star Shooter\n- Typing Golf\n- Skyline Guard\n- Ciphers\n\nhttps://guerillatype.com/games/\n\nVote, then tell me why in the replies. What made you choose it?",
+  "body": "Here are the four newest games on the games page.\n\n- Typing Golf\n- Ciphers\n- Fireworks\n- Keep the Fire\n\nhttps://guerillatype.com/games/\n\nVote, then tell me why in the replies. What made you choose it?",
   "link": "/games/"
  },
  {
@@ -425,7 +425,7 @@
   "day": "2027-01-30",
   "theme": "thread",
   "title": "Which game do you play most?",
-  "body": "The games page has Catch the Word, Typing Race, Boss Battle, Punctuation Storm, Star Shooter, Typing Golf, Skyline Guard, and Ciphers.\n\nEach plays a different way. Tell me which one you come back to.\n\nhttps://guerillatype.com/games/\n\nWhat is your best round, and in which game?",
+  "body": "The games page has Catch the Word, Typing Race, Boss Battle, Punctuation Storm, Star Shooter, Typing Golf, Ciphers, Fireworks, and Keep the Fire.\n\nEach plays a different way. Tell me which one you come back to.\n\nhttps://guerillatype.com/games/\n\nWhat is your best round, and in which game?",
   "link": "/games/"
  },
  {
@@ -2534,9 +2534,9 @@
  {
   "day": "2027-11-26",
   "theme": "new",
-  "title": "Skyline Guard: keep the words off the cities",
-  "body": "Release 127 brought Skyline Guard. Words fall toward six cities along the ground. Type one and a missile rises from the launcher and bursts it in the sky.\n\nA word that lands knocks down the city under it. Classic lasts until every city is down, and Sprint lasts two minutes.\n\nhttps://guerillatype.com/practice/skyline-guard/\n\nWhich wave did you reach?",
-  "link": "/practice/skyline-guard/"
+  "title": "Guard: keep the words off the towers",
+  "body": "Guard is a mode of Catch the Word. Words fall toward six towers along the ground, and each one you type is caught before it lands.\n\nA word that lands knocks down the tower under it. A round lasts two minutes, or until every tower is down if you choose Endless.\n\nhttps://guerillatype.com/practice/game/?mode=guard\n\nWhich wave did you reach?",
+  "link": "/practice/game/?mode=guard"
  },
  {
   "day": "2027-11-27",

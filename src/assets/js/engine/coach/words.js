@@ -305,7 +305,9 @@ export function runMistakes({ raw, wpm, target, unit }) {
   return {
     name: "Mistakes",
     strong: `${gapFig(raw, wpm, unit)} ${unitOf(unit)}`,
-    rest: "lost",
+    /* Not "lost" or "cost": what mistakes cost is the time spent on them,
+       which the replay works out (engine/metrics.js, mistakeCosts). */
+    rest: "under raw",
     tip: `You typed at ${fig(raw, unit)} ${unitOf(unit)} and scored ${fig(wpm, unit)}.`,
     go: `Test at ${target}%`,
   };

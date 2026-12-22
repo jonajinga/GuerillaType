@@ -501,6 +501,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     </div>
     {{ head("keyboard-heatmap", "Keyboard", "keyboard-heatmap-in-stats", "the keyboard", '<span class="seg kb-layer" id="kb-layer" role="group" aria-label="Keys shown"><button type="button" class="seg__opt" data-layer="abc" aria-pressed="true">abc</button><button type="button" class="seg__opt" data-layer="123" aria-pressed="false">123</button></span>') }}
     <div class="kb"><svg id="kb-svg" role="group" aria-label="Keyboard"></svg></div>
+    {#- Shown only while the key map is drawn as the person's own board. -#}
+    <p class="kb-summary" id="kb-form-note" hidden>The shape is your keyboard. The colors are your numbers.</p>
     <div class="kb-footer">
       <div class="kb-legend" id="kb-legend"><span class="kb-legend__lbl">Fewer errors</span><span class="kb-legend__bar" aria-hidden="true"></span><span class="kb-legend__lbl">More errors</span></div>
       <p class="kb-summary" id="kb-summary"></p>

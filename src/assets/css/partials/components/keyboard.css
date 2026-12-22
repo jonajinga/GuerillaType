@@ -3,6 +3,9 @@
 /* Same reason as .live-kb__svg--numpad: the 10-key pad is a
    compact near-square block, not a wide board. */
 .kb__svg--numpad{max-width:220px;margin:0 auto}
+/* A whole keyboard (stats/viz-keyboard.js): its case, and the keys that type no character. */
+.kb__svg:not([data-skin]) .kb__case{fill:var(--bg-1);stroke:var(--rule);stroke-width:1}
+.kb__mod{fill:var(--bg-1);stroke:var(--rule);stroke-width:1}
 .kb__key{stroke:var(--rule);stroke-width:1;fill:var(--bg-2);transition:fill var(--t-fast) var(--ease)}
 /* The keyboard on your desk (release 306; stats/viz-keyboard.js): its case
    behind the board and its keycap color as a rim round each key. The
@@ -11,6 +14,9 @@
   .kb__svg[data-skin] .kb__case{fill:var(--kbs-case);stroke:var(--kbs-edge);stroke-width:1}
   .kb__svg[data-skin] .kb__rim{fill:var(--kbs-a);stroke:var(--kbs-edge);stroke-width:.5}
   .kb__svg[data-skin] .kb__rim--s{fill:var(--kbs-s)}
+  .kb__svg[data-skin] .kb__rim--m{fill:var(--kbs-m)}
+  .kb__svg[data-skin] .kb__rim--x{fill:var(--kbs-x)}
+  .kb__svg[data-skin] .kb__rim--tall{stroke:var(--kbs-x);stroke-width:3;stroke-linejoin:round}
 }
 .kb__keylabel{font-family:var(--font-mono);font-size:12px;fill:var(--fg-0);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--bg-0);stroke-width:2.5px;stroke-linejoin:round}
 

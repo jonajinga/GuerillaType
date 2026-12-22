@@ -229,13 +229,14 @@ export function resolveBuild(prefs, build, worn) {
 }
 
 /* The look the drawing is made in (keyboardLook()'s three choices), with
-   the build's form in place of Settings' shape where the build chose one. */
+   the build's form in place of Settings' shape where the build chose one, and
+   its board, which has a form of its own (viz/board-forms.js). */
 export function buildLook(prefs, baseLook, build, worn) {
   const r = resolveBuild(prefs, build, worn && worn.desk ? { desk: worn.desk } : undefined);
   /* `worn` is keyboards/parts.js wornOf(): the profile is a part, so it is
      drawn with the keys (a Sculpted or Round cap is shaped when it is made). */
   const profile = worn && worn.values && worn.values.profile;
-  return { ...baseLook, shape: r.form, shifted: r.legend.shifted, position: r.legend.position, profile: profile === "sculpted" || profile === "round" ? profile : "low" };
+  return { ...baseLook, shape: r.form, shifted: r.legend.shifted, position: r.legend.position, board: (worn && worn.form) || "", profile: profile === "sculpted" || profile === "round" ? profile : "low" };
 }
 
 /* Does the active build list any part? (Not whether it is owned: that

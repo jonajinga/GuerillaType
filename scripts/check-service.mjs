@@ -282,7 +282,7 @@ console.log("\n## H. Loose ends of release 311: a race left, the dispatcher's ti
   /* Release 346: the card's Service row is a tally (fx/tallies.js), all
      time and this week from the profile the report just changed, and the
      run's gain. */
-  chk(/_serviceText = failed \? null : got\.text/.test(read("src/assets/js/pages/practice-boot.js")) && /_serviceAll = failed \? null : got\.all/.test(read("src/assets/js/pages/practice-boot.js")) && /id: "results-service-row"/.test(read("src/assets/js/fx/tallies.js")) && /week: counted \? after : null, all: counted \? all : null/.test(read("src/assets/js/service-report.js")), "the results card has the points tally, all time, this week and the run's gain, in More about this run, drawn with the card");
+  chk(/_serviceText = failed \? null : got\.text/.test(read("src/assets/js/pages/practice-boot.js")) && /_serviceAll = failed \? null : got\.all/.test(read("src/assets/js/pages/practice-boot.js")) && /id: "results-service-row"/.test(read("src/assets/js/fx/tallies.js")) && /week: counted \? after : null, all: counted \? all : null/.test(read("src/assets/js/service-report.js")), "the results card has the points tally, all time, this week and the run's gain, in Details, drawn with the card");
   chk(/sentences\(service\.text, service\.line\)/.test(read("src/assets/js/games/shell.js")), "a game's last screen says it");
   chk(/res\._serviceText = got\.text/.test(read("src/assets/js/share/ghost.js")) && /id="tt-service-points"/.test(read("src/assets/js/share/ghost.js")), "a race says it");
   chk(/sentences\(svc\.text, svc\.line\)/.test(read("src/assets/js/pages/dispatcher.js")) && /id="dispatcher-service"/.test(read("src/dispatcher.njk")), "a dispatcher call says it");

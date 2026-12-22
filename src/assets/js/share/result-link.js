@@ -28,8 +28,8 @@
 import { parsePicture } from "../og/picture.js";
 import { shownAccuracy } from "../util/number-look.js";
 import { speedFigure } from "../util/speed-figure.js";
-import { resultImagePath, setLocalCard, setRunCard } from "./share.js";
-export { setRunCard };
+import { resultImagePath, setLocalCard, setRunCard, setRunAlso } from "./share.js";
+export { setRunCard, setRunAlso };
 import { buildFragment, prefsMask } from "./codec.js";
 /* The label maps, from the same file the server-side card renderer
    reads. lib/og is passthrough-copied to /assets/js/og/, so this is
@@ -423,6 +423,7 @@ export function wireResultShare(btn, ctx) {
      cannot leave the PREVIOUS run's text sitting in the renderer. */
   setLocalCard(null);
   setRunCard(null);
+  setRunAlso([]);
   if (!btn) return Promise.resolve(null);
   const c = ctx || {};
   const origin = c.origin || (typeof location !== "undefined" ? location.origin : "");

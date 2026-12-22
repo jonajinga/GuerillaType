@@ -20,7 +20,7 @@
 // The drawings keep their own ink and paper for a mode ("light" or
 // "dark", chosen when one is drawn, keyboards/draw.js), and take every
 // layout the site types from the site's own geometry
-// (src/assets/js/viz/keyboard-geometry.js), which they import from where
+// (src/assets/js/viz/board-forms.js and keyboard-geometry.js), which they import from where
 // it is. A partner's keyboard is never here: it is one definition kept
 // in the account service (CLAUDE.md, partner keyboards).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -40,7 +40,7 @@ const SOURCES = [
   ["parts/mark-points.mjs", "mark-points.js", []],
   ["parts/legends.mjs", "legends.js", []],
   ["parts/qwerty.mjs", "qwerty.js", [["./geom.mjs", "./geom.js"], ["./mark-points.mjs", "./mark-points.js"], ["./legends.mjs", "./legends.js"], ["../tokens.mjs", TOKENS]]],
-  ["keyboards/kit.mjs", "kit.js", [["../../src/assets/js/viz/keyboard-geometry.js", "../../viz/keyboard-geometry.js"], ["../tokens.mjs", TOKENS], ["../parts/qwerty.mjs", "./qwerty.js"]]],
+  ["keyboards/kit.mjs", "kit.js", [["../../src/assets/js/viz/board-forms.js", "../../viz/board-forms.js"], ["../tokens.mjs", TOKENS], ["../parts/qwerty.mjs", "./qwerty.js"]]],
   ["keyboards/hands.mjs", "hands.js", [["../tokens.mjs", TOKENS]]],
   ["keyboards/views.mjs", "views.js", [["./kit.mjs", "./kit.js"], ["../../src/assets/js/viz/keyboard-geometry.js", "../../viz/keyboard-geometry.js"], ["../tokens.mjs", TOKENS], ["./hands.mjs", "./hands.js"]]],
 ];

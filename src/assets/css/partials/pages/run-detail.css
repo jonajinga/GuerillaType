@@ -51,6 +51,7 @@
    way (base.css gives the height), a short word included. */
 html[data-touch="true"] .run-words__word{min-width:44px;text-align:center}
 .run-words__word--err{text-decoration:underline wavy var(--bad);text-decoration-skip-ink:none;text-underline-offset:.15em}
+.run-words__word--fixed{text-decoration:underline dotted 2px var(--fg-1)}
 /* The word the run ended inside. Marked by its dashed border and a
    quieter text colour rather than by fading the whole chip, which took
    its text under 4.5:1 in nine themes. */

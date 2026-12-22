@@ -28,7 +28,7 @@ A time or word run gets fresh words on every run, drawn by the server from the l
 
 ### When a ranked run ends
 
-There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board. Neither does a run under 95% accuracy. Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The results card shows your place, such as "Posted to the 30-second board: 12th this week," or why the server refused the run. With no connection, the run is sent when the connection returns, while the page is open; otherwise the card says it was not posted. A run is posted once.
+There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board. Neither does a run under 95% accuracy. Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The results card shows your place under your speed, such as "12th this week." When your ranked run was not posted to a board, the card says why. On a run that counts toward your rating, a line under the figures says what it added. With no connection, the run is sent when the connection returns, while the page is open; otherwise the card says it was not posted. A run is posted once.
 
 ### Ranked runs and your personal bests
 

@@ -35,7 +35,7 @@ import { bestChipHtml } from "../util/best-chip.js";
 import { numbersRound, NUMBER_CHOICES, seeded } from "../puzzles/numbers.js";
 import { blankSaid } from "../puzzles/blank.js";
 import { morseRound, MORSE_CHOICES, SPEEDS, HOW, saidCode, schedule, scheduleMs } from "../puzzles/morse.js";
-import { mathRound, choicesFromParams, maxAnswerLength, scoreRun, perMinute, timeWords, choicesSaid } from "../puzzles/math.js";
+import { mathRound, choicesFromParams, maxAnswerLength, scoreRun, perMinute, timeWords } from "../puzzles/math.js";
 import { numpadRound, choicesFromParams as padChoicesFromParams, kph, choicesSaid as padSaid } from "../puzzles/numpad.js";
 
 /* Kinds whose results card adds nothing but a shown-words note. */
@@ -386,7 +386,8 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, on
     const one = (x) => String(Math.round((Number(x) || 0) * 10) / 10);
     const sayNum = (x) => (x < 0 ? `negative ${-x}` : String(x));
     const sum = (it) => `<span aria-hidden="true">${esc(it.shown)} = ${esc(it.typed)}</span><span class="sr-only">${esc(it.said)} is ${esc(sayNum(it.answer))}</span>`;
-    const lines = [esc(`${choicesSaid(r.choices)}.`)];
+    /* What the sums were is the line over the figures. */
+    const lines = [];
     lines.push(n ? `<b class="results__fig">${esc(`${m.right} of ${n}`)}</b> ${esc(`${n === 1 ? "problem" : "problems"} right in ${timeWords(m.ms)}.`)}` : esc(`No problem answered in ${timeWords(m.ms)}.`));
     if (m.missed.length) {
       const few = m.missed.slice(0, 8).map(sum).join("; ");
@@ -397,8 +398,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, on
     if (o.best) lines.push(bestChipHtml(o.prevBest ? `A new best for these choices: ${one(o.best.ppm)} problems a minute, past ${one(o.prevBest.ppm)}.` : `Your first best for these choices: ${one(o.best.ppm)} problems a minute.`));
     else if (o.counts && o.prevBest) lines.push(bestChipHtml(`Your best for these choices: ${one(o.prevBest.ppm)} problems a minute.`));
     else if (!o.done) lines.push(esc(r.secs ? "Let the clock run out to set a best." : "Answer every problem to set a best."));
-    return `<section class="results__puzzle" id="tt-puzzle-card" aria-labelledby="tt-puzzle-title" data-kind="math">
-      <h3 class="results__letters-title" id="tt-puzzle-title">Mental math</h3>
+    return `<section class="results__puzzle" id="tt-puzzle-card" aria-label="Mental math" data-kind="math">
       ${lines.map((t, i) => `<p class="results__note"${i === 0 ? ' id="tt-puzzle-reveal"' : ""}>${t}</p>`).join("")}
     </section>`;
   }
