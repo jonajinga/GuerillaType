@@ -291,6 +291,28 @@ const PARTS = {
       await done();
     }
   },
+
+  /* Number 7: your place on the leaderboards, with the gaps and the time
+     left as figures. (check-ranked-cards holds number 4.) */
+  async standing() {
+    if (!ACCOUNTS) return;
+    const { periodOf } = await import("../src/assets/js/engine/ranked.js");
+    const WEEK = periodOf("week", NOW);
+    const row = (rank, handle = `Typist${rank}`) => ({ rank, handle, wpm: 130 - rank * 2, acc: 97, consistency: 80, at: iso(1), layout: "qwerty", rankNo: 3, public: false, pic: null, proof: "p" });
+    const board = (rank) => (u) => ({ board: "time-60", period: u.searchParams.get("period") || WEEK, layout: null, entries: Array.from({ length: 30 }, (_, i) => row(i + 1, i + 1 === rank ? ME : undefined)), total: 41, version: 2, now: iso(), resetsAt: iso(-50.5), ...(rank ? { me: row(rank, ME) } : {}) });
+    for (const width of [320, 390, 1440]) for (const scheme of width === 390 ? ["light", "dark"] : ["light"]) for (const rank of [13, 4, 1, 0]) {
+      const { p, done } = await open("/leaderboards/", { width, scheme, answers: { "/lb/time-60": board(rank), "/lb/mine": { now: iso(), entries: [] } } });
+      await seen(p, "#lb-stand-main:not([hidden])");
+      await p.waitForTimeout(200);
+      const r = await p.evaluate(() => { const v = (e) => { if (!e || !e.getClientRects().length) return false; const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2; }; return { figs: [...document.querySelectorAll("#lb-stand-figs > div")].map((d) => `${d.querySelector("dt").textContent} ${d.querySelector("dd").textContent}`), gap: document.getElementById("lb-stand-gap").textContent, gapSeen: v(document.getElementById("lb-stand-gap")), reset: v(document.getElementById("lb-reset")), said: document.getElementById("lb-reset-said").textContent, wide: document.documentElement.scrollWidth > innerWidth }; });
+      const want = { 13: ["To 12th 2.00 wpm", "To 10th 6.00 wpm", "Time left 2 d 2 h this week"], 4: ["To 3rd 2.00 wpm", "Time left 2 d 2 h this week"], 1: [], 0: [] }[rank];
+      const at = `Leaderboards, ${width} px, ${scheme}, ${rank ? `${rank} of 41` : "no place"}`;
+      chk(r.figs.join("|") === want.join("|"), `${at}: ${want.length ? "the gaps and the time left are figures" : "no figures"}`, r);
+      chk(r.gapSeen === !want.length && r.reset === !want.length && !!r.gap && /^Resets /.test(r.said), `${at}: ${want.length ? "the sentence and the reset stay for a screen reader alone" : "the sentence and the reset are drawn as before"}`, r);
+      chk(!r.wide && (await lines(p, "#lb-stand-figs dd > span")).every((n) => n === 1), `${at}: each figure on one line, nothing wide`);
+      await done();
+    }
+  },
 };
 
 for (const [name, part] of Object.entries(PARTS)) {

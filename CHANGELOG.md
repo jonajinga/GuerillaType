@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): where you stand, in figures (2026-12-22)
+
+- plans/small-details.md, numbers 4 and 7. lb/standing.js gapFigures gives the gaps gapLine says in words. A ranked card draws the first; the leaderboards draw both, with the time left. Both sentences stay for a screen reader.
+- The leaderboards' card for the reset, and the dark card's one line, were drawn by the owner on December 1, 2026; their answer of December 22 changes both. With no place, in first place, or signed out, the page is as it was, the reset on its own card. How the period before finished stands under the card.
+- Ranked runs: the opening paragraph, and the line on each card that says what the run is, are in the information window, which the page had not used before. "Needs you today" is a heavier border to the eye and a sentence to a screen reader.
+- "Resets in 5 d 2 h" on Most improved keeps to one line.
+- Gates: small-details (standing), ranked-cards, leaderboards-hub.
+
 ## Release (to be numbered): scores and a ledger in the inbox (2026-12-22)
 
 - plans/small-details.md, numbers 2 and 5. This changes the owner's words of November 22, 2026, that the field report be "written as a briefing", by their answer of December 22.

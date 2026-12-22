@@ -17,29 +17,31 @@ pageSlug: ranked
   Daily, the Weekly challenge, 60 seconds, 15 seconds, 50 words, the Text
   of the year, and Another run, whose choices of the test, its length
   or, for code, the language, and punctuation and numbers where a ranked
-  run offers it, reach every other run there is. A card says what the
-  run is, how long its board has left, your best run of the period and
-  your place on its board, what the next place takes ("0.84 wpm from
-  11th."), and has two buttons: one starts the run, named for the goal
+  run offers it, reach every other run there is. A card says how
+  long its board has left, and gives three figures: your best run of the
+  period, your place on its board, and how far the next place is
+  (plans/small-details.md, number 4; the sentences stay for a screen
+  reader, and what each run is stands in the information window). It has
+  two buttons: one starts the run, named for the goal
   ("Try for 11th", "Get ranked", "Try again" in first place), and one
   opens its board. The one shared run that needs you today has a heavier
-  border and says so in words. Signed out the first button is Sign in,
+  border. Signed out the first button is Sign in,
   and one line says a ranked run needs an account.
 
   A run begins at /practice/?ranked=<board>, at once. The rules of a
   ranked run are in the guide, behind the information button; the line
   under the cards says the two that keep a run off a board.
 #}
-{%- macro card(id, name, what, href) -%}
+{%- macro card(id, name, href) -%}
       <li class="rk-run ranked__run" id="ranked-{{ id }}" data-ranked-row="{{ id }}">
         <div class="rk-run__head"><h2 class="rk-run__title" id="ranked-{{ id }}-name" data-ranked-name>{{ name }}</h2><p class="rk-run__reset" data-ranked-reset hidden></p></div>
-        <p class="rk-run__what" data-ranked-what>{{ what }}</p>
         {{- caller() if caller }}
         <dl class="rk-run__figs">
-          <div><dt>Your best</dt><dd data-ranked-best>None yet</dd></div>
-          <div><dt>Your place</dt><dd data-ranked-place>Not ranked</dd></div>
+          <div><dt>Your best</dt><dd data-ranked-best>None <small>yet</small></dd></div>
+          <div><dt>Your place</dt><dd data-ranked-place>Not <small>ranked</small></dd></div>
+          <div data-ranked-gap aria-hidden="true" hidden><dt></dt><dd></dd></div>
         </dl>
-        <p class="rk-run__next" data-ranked-next hidden></p>
+        <p class="visually-hidden" data-ranked-next hidden></p>
         <div class="rk-run__acts">
           <a class="btn btn--primary rk-run__go" data-ranked-go href="/practice/?ranked={{ href }}" aria-describedby="ranked-{{ id }}-name">Get ranked</a>
           <a class="btn rk-run__board" data-ranked-board href="/leaderboards/?board={{ href }}" aria-describedby="ranked-{{ id }}-name">See the board</a>
@@ -51,22 +53,21 @@ pageSlug: ranked
     <a class="page-title__back" href="/menu/compete/">{% inlineSvg "chevron-left" %}<span>Compete</span></a>
     <h1 class="page-title__heading" id="ranked-title">Ranked runs</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/ranked-runs/" aria-label="How ranked runs work">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/ranked-runs/" aria-label="How ranked runs work" aria-haspopup="dialog" data-opens="ranked-about">{% inlineSvg "info" %}</a>
     </div>
   </header>
   <div class="cp-stack">
-    <p class="rk-intro">The server picks the text and replays every keystroke, so every place is true. Each card says what the run is, when its board starts again, and where you stand.</p>
     {#- Signed out, the first button is Sign in, and this line says why. -#}
     <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
     <ul class="rk-runs" id="ranked-cards">
-      {{ card("daily", "Daily 50 words", "50 words, the same text for everyone today.", "daily") }}
-      {{ card("weekly", "Weekly challenge", "One passage for the week, the same for everyone.", "weekly") }}
-      {{ card("time-60", "60 seconds", "Fresh words on every run, from the 1,000-word list.", "time-60") }}
-      {{ card("time-15", "15 seconds", "Fresh words on every run, from the 1,000-word list.", "time-15") }}
-      {{ card("words-50", "50 words", "Fresh words on every run, from the 1,000-word list.", "words-50") }}
-      {{ card("year", "Text of the year", "One passage all year. Your best stands until the year ends.", "year") }}
+      {{ card("daily", "Daily 50 words", "daily") }}
+      {{ card("weekly", "Weekly challenge", "weekly") }}
+      {{ card("time-60", "60 seconds", "time-60") }}
+      {{ card("time-15", "15 seconds", "time-15") }}
+      {{ card("words-50", "50 words", "words-50") }}
+      {{ card("year", "Text of the year", "year") }}
       {#- Another run: the choice reaches every other run. -#}
-      {% call card("choice", "2 minutes", "Fresh words on every run, from the 1,000-word list.", "time-120") %}
+      {% call card("choice", "2 minutes", "time-120") %}
         <div class="glist rk-choice">
           <div class="glist__group">
             <div class="glist__rows">
@@ -87,5 +88,17 @@ pageSlug: ranked
     <p class="rk-foot">A run under 95% accuracy, or one ended early, is not posted. Every other run posts itself. Post my runs to the boards, on Account, turns that off.</p>
   </div>
 </div>
+
+{% infoSheet "ranked-about", "How ranked runs work", "ranked-runs" %}
+<p class="info-sheet__lede">The server picks the text and replays every keystroke, so every place is true.</p>
+<dl class="you-help">
+  <div><dt>Daily 50 words</dt><dd>The same text for everyone today.</dd></div>
+  <div><dt>Weekly challenge</dt><dd>One passage for the week, the same for everyone.</dd></div>
+  <div><dt>60 seconds, 15 seconds, 50 words</dt><dd>Fresh words on every run, from the 1,000-word list of your language.</dd></div>
+  <div><dt>Text of the year</dt><dd>One passage all year. Your best stands until the year ends.</dd></div>
+  <div><dt>Another run</dt><dd>Every other length and kind. The server picks the words, the quote, or the passage for each run.</dd></div>
+  <div><dt>The heavy border</dt><dd>The shared run you have not typed yet in its period, the Daily first.</dd></div>
+</dl>
+{% endinfoSheet %}
 
 <script type="module" src="/assets/js/pages/ranked-boot.js?v={{ cssVersion }}"></script>
