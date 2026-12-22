@@ -137,7 +137,7 @@ export async function refreshFromService({ still = () => true } = {}) {
     if (!view || !view.started) { forgetPurse(); return null; }
     /* This browser's new missions and drops, credited once each by the
        service, as opening the Trading Post does. */
-    view = await reportHere(m, view);
+    view = await reportHere(m, view, still);
     if (!still()) return null;
     fold(view);
     return view;
@@ -176,12 +176,14 @@ export const PURSE_WAIT = "Asking your account how many coins you have. One mome
    the view again when any was credited. The service credits at most 400
    new ids a call, so a first report of every achievement (the back pay)
    is sent again while it still credits, three times at most. */
-async function reportHere(m, view) {
+async function reportHere(m, view, still) {
   const here = countHere();
   const earned = earnable(here, view);
   if (!earned.length && !Object.keys(here.drops).length) return view;
   let credited = false;
   for (let i = 0; i < 3; i++) {
+    /* Each part goes only while the same account is signed in. */
+    if (!still()) return view;
     const r = await m.earnTrade({ earned, drops: here.drops }).catch(() => null);
     if (!r || !r.credited) break;
     credited = true;
@@ -220,7 +222,7 @@ export async function openTradingPost({ still = () => true } = {}) {
   if (!still()) return null;
   if (!view.started) view = await m.startTrade(countHere());
   if (!still()) return null;
-  view = await reportHere(m, view);
+  view = await reportHere(m, view, still);
   if (!still()) return null;
   fold(view);
   return view;
