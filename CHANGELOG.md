@@ -18,6 +18,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 904: where the gorilla began (2026-12-22)
+
+- The license page and art/STANDARD.md say in one line that the gorilla began as a machine-made picture that was then drawn over. The picture itself (2 MB, used by no page) moved from src/assets/img/ to design/brand/source/first-picture.png, so it is no longer in the built site.
+- Documents put in step with the owner's decisions: TODO.md no longer orders contributions through the contact forms (they come through GitHub since December 20), CONTRIBUTING.md says that everything starts on and can be turned off, and CLAUDE.md and the working method say that the coordinating session merges to main.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

@@ -71,5 +71,5 @@ The full guide is `plans/copy.md`; `npm run voice` enforces it on the finished a
 
 ## Git
 
-- Work on a `task/<name>` branch, run the gates, then merge to main. Main goes live within a few minutes of a push.
+- Work on a `task/<name>` branch, run the gates the change needs, and push that branch. Only the coordinating session merges to main, with the owner's word, since main goes live within a few minutes of a push.
 - Commit messages explain why, not only what.
