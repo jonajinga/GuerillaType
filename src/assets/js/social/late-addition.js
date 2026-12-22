@@ -23,6 +23,7 @@
 import { getProfiles } from "../profiles.js";
 import { PROFILE_RE } from "../engine/trading-post.js";
 import { countOf, fold, keptPurse } from "./trade-sync.js";
+import { uid as signedInAs } from "./purse-kept.js";
 
 const KEY = "tt:trade-added.v1";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch { return {}; } };
@@ -56,8 +57,16 @@ async function send(result) {
     if (!list.length) return;
     const { addTrade } = await import("../net/trade-api.js");
     for (const { profile, count } of list) {
-      if (!user || user.id !== uid) return;
-      const view = await addTrade({ profile, ...count });
+      /* The session is read again before each is sent: another tab may
+         have signed somebody else in, and the count would go to them. */
+      if (!user || user.id !== uid || signedInAs() !== uid) return;
+      let view;
+      try { view = await addTrade({ profile, ...count }); } catch (e) {
+        /* Refused, this one waits for the next sync and the others go on;
+           with no answer at all, none would. */
+        if (e && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) continue;
+        throw e;
+      }
       const all = read(), st = of(all, uid);
       delete st.wait[profile];
       write({ ...all, [uid]: { ...st, done: [...new Set([...st.done, profile])] } });

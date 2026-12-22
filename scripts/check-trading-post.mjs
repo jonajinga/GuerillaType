@@ -700,6 +700,18 @@ if (B && built && API) {
     await p.waitForTimeout(3600);
     chk(early === 0 && got.length === 2 && got[0].profile === "p-old" && got[1].profile !== "p-old" && got.every((b) => b.earned.length === 40 && Object.keys(b.bought).length === 3) && adds().length === 2,
       "a late addition sends each profile's count once, after a clean sync, a folded one's too", JSON.stringify([early, got.map((b) => b.profile), adds().length]));
+    /* Another tab signed somebody else in, and this one has not heard:
+       nothing of this person's is sent under the other's sign-in. */
+    const other = await p.evaluate(async () => {
+      const k = await import("/assets/js/social/purse-kept.js"), s = JSON.parse(localStorage.getItem("tt:session.v1"));
+      localStorage.removeItem("tt:trade-added.v1");
+      localStorage.setItem("tt:session.v1", JSON.stringify({ ...s, user: { ...s.user, id: "u-2" } }));
+      k.keepPurse(300);
+      return k.uid();
+    });
+    await sync();
+    await p.waitForTimeout(4200);
+    chk(other === "u-2" && adds().length === 2, "and sends nothing once the browser is signed in as somebody else", JSON.stringify([other, adds().length]));
     await ctx.close();
   }
   /* The hand-over by itself, on a page that is not Trades. */

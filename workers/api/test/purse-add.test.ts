@@ -30,12 +30,15 @@ describe("a late addition", () => {
     const late = { profile: "p-laptop", bought: bought("frame-rope", "q:desk-mug", "q:kind-tree"), sold: [{ item: "head-cap", at: ago(30) }], earned: dailies(40, 20), drops: { [ago(50).slice(0, 10)]: { n: 20 } } };
     const r = await post(a, "/trade/add", late);
     expect(r.status).toBe(200);
-    /* 50, then 400 and 20, less 50, 50 and 150 bought and 25 lost in a sale. */
-    expect(r.body.coins).toBe(50 + 420 - 275);
+    /* 50, then 400 and 20, less 50, 50 and 150 bought. What a sale lost
+       is not charged: the service cannot tell this one from a sale it
+       charged at the first count, and to charge one twice takes coins a
+       person earned. */
+    expect(r.body.coins).toBe(50 + 420 - 250);
     expect(await held(a)).toEqual(["frame-rope", "q:desk-mug"]);
     expect(r.body.quarters.map((q: any) => q.key).sort()).toEqual(["q:desk-mug", "q:kind-tree"]);
     const again = await post(a, "/trade/add", { ...late, earned: dailies(100, 20) });
-    expect(again.body.coins).toBe(195);
+    expect(again.body.coins).toBe(220);
   });
 
   it("pays nothing twice: a credit the account has buys nothing more, under any profile's name", async () => {
@@ -72,6 +75,18 @@ describe("a late addition", () => {
     await post(a, "/trade/start", {});
     const r = await post(a, "/trade/add", { profile: "p-laptop", earned: [`race:${ago(1).slice(0, 10)}:1`, "ach:live-race-100", "daily:2099-01-01", "daily:2026-01-01"] });
     expect(r.body.coins).toBe(0);
+  });
+
+  it("does not charge a sale back again: neither one the first count took, nor one the service made", async () => {
+    const a = await signIn(60 * DAY);
+    const sold = [{ item: "frame-rope", at: ago(3) }];
+    await post(a, "/trade/start", { bought: bought("head-cap"), sold, earned: dailies(20) });
+    expect((await view(a)).coins).toBe(125);
+    await post(a, "/trade/add", { profile: "p-1", bought: bought("head-cap"), sold, earned: dailies(21) });
+    expect((await view(a)).coins).toBe(135);
+    expect((await post(a, "/trade/sell", { item: "head-cap" })).status).toBe(200);
+    await post(a, "/trade/add", { profile: "p-2", sold: [...sold, { item: "head-cap", at: ago(0) }], earned: dailies(22) });
+    expect((await view(a)).coins).toBe(170);
   });
 
   it("needs a started purse and a profile's id, and two at once add once", async () => {
