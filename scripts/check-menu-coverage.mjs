@@ -342,6 +342,24 @@ for (const w of WIDTHS) {
   const got = { menu: [], tabs: [], footer: [], logo: [], search: [], header: [] };
   got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
   got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
+  /* On a phone every section of the footer is closed until a person
+     opens it (the owner, December 22, 2026), whatever the address. */
+  if (w.name === "390x844") {
+    const open = [];
+    for (const u of ["/library/", "/library/?status=started", "/practice/?lesson=1", "/read/?quote=q-thousand-miles", "/stats/"]) {
+      await page.goto(B + u, { waitUntil: "load" });
+      await page.waitForTimeout(700);
+      const n = await page.$$eval(".site-footer__toggle", (els) => [els.length, els.filter((e) => e.getAttribute("aria-expanded") !== "false").length, document.querySelectorAll(".site-footer__links a").length && [...document.querySelectorAll(".site-footer__links")].filter((l) => getComputedStyle(l).display !== "none").length]);
+      if (n[0] !== 5 || n[1] || n[2]) open.push(`${u} ${n}`);
+    }
+    chk(open.length === 0, "390x844: every section of the footer starts closed, with a query in the address or without", open.join(" | "));
+    await page.goto(B + "/privacy/", { waitUntil: "load" });
+    const seen = async () => page.$$eval(".site-footer__links", (els) => els.filter((l) => l.getClientRects().length).length);
+    const first = page.locator(".site-footer__toggle").first();
+    await first.click(); const one = await seen();
+    await first.click(); const none = await seen();
+    chk(one === 1 && none === 0, "390x844: a press opens a section, and another closes it", `${one} ${none}`);
+  }
   if (w.how === "panels") {
     /* The header's buttons that are links: Settings, an icon button
        beside You since release 125 (it was in You's panel from N6). */

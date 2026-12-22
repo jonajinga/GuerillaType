@@ -221,6 +221,8 @@ const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of
 /* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
 const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
 const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
+/* The words of science a name stands before ("Euler function"). */
+const SCIENCE_EPONYM = /^(?:theorem|theorems|inequality|lemma|identity|identities|conjecture|formula|equation|equations|algebra|space|spaces|group|groups|number|numbers|function|functions|constant|paradox|transform|integral|series|polynomial|polynomials|matrix|curve|problem|axiom|axioms|effect|distribution|process|graph|surface|tensor|tiling|polyhedron|pentagon|triangle|circle|sphere|solid|scale|unit|units|steel|gold|bronze|alloy|metal|silver|temperature|length|radius|energy|time|law|flask|burner|dish|funnel|tube|apparatus|viscometer|thermometer|calorimeter|crucible|bottle|blue|green|red|violet|yellow|sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
 /* Terms of medicine that are no one's name, found with a false capital
    when the lists were read (release 615), and whole entries written in
    title case. English only; they win over the rules below. */
@@ -246,6 +248,10 @@ const SMALL_TERMS = new Set(`
   spondyloenchondrodysplasia sternopericardiac strabismus subserosa syngnathia taenia taktil taurodontism
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
+/* The same for the sciences: words that are no one's name. */
+const SCIENCE_SMALL = new Set(`lithophysa hypersolvus pozzolan coralline orthoceras veiki sphagnetalia oxycocco-sphagnetea intra-arc lee roaring lake-effect cyclonic roof edition feminist shell loop collage tameness scallop omega-categorical corona crank disc pivot seesaw spherical generalized inverse virtually measurable multivariate restricted cocycle equidistribution matrix analytic mixture-space angle-angle optional continuous endemic nominal global endless vapour recoil encircled median discrete semi-thue quadratic round symmetric contracted hidden scatterplot equidissection rectified floret kisrhombille pseudo-deltoidal centroidal tetrahemihexacron hexahemioctacron planigon perfect inline electro-biochemical wetted-wall pill thermal autosampler homogenizer alumina carbene spinel anthochlor perylene fluorone acetocarmine diarylide azin chlorobactene nigrosene arylide indicaxanthin kumkum turnsole sap phosphor bismuth gum linear deoxidized nephelometric livestock standard metr`.split(" ").filter(Boolean));
+/* A kind of thing, small wherever it stands but first ("Horsham stone"). */
+const KIND_TERMS = new Set("marble stone sandstone slate granite travertine conglomerate breccia quartzite limestone schist phyllite roach measures member grit tuff chert wind winds jet wave gloom glory cloud tomb sinkhole face theorem theorems law conjecture inequality equation equations complexity functions transform summation similarity decomposition invertibility limit central mapping master trace unit units scale pressure deficit size rate stratigraphic age crystal rectangle triangle yellow blue green black brown red white earth steel metal bronze babbitt stellations dodecahedron coefficient number numbers constant".split(" "));
 /* The sources begin some ordinary names of food plants with a capital. A
    fruit's or a vegetable's variety keeps the one it is written with
    ("Discovery", "Beauty of Kent"); these are no variety. */
@@ -253,6 +259,19 @@ const ORDINARY = new Set(("banana|navel orange|chocolate navel orange|exotic fru
   + "napa cabbage|spaghetti squash|ornamental kales and cabbages|potatoes of chiloé|quelite|red leaf lettuce|baby napa cabbage|yellow summer squash|russet potato|open field cucumber|radicchio of verona|radicchio di chioggia|"
   + "melon de guadeloupe|winter greens|arrow-shaft cabbage|melon du quercy|kintoki carrot|napa|orange bell peppers|herbes de provence|banana pepper|chicory from goriška|cherry pepper|paprika of szeged|paprika of kalocsa|lettuce leaf basil|sacred herbs|taco seasoning").split("|"));
 const AS_WRITTEN = {
+  "chandrasekhar limit": "Chandrasekhar limit",
+  "hermite constant": "Hermite constant",
+  "hill tetrahedron": "Hill tetrahedron",
+  "Ferrouranium": "ferrouranium",
+  "Silumin": "silumin",
+  "Morning glory cloud": "morning glory cloud",
+  "chlorophyll A": "chlorophyll a",
+  "chlorophyll B": "chlorophyll b",
+  "chlorophyll C": "chlorophyll c",
+  "chlorophyll D": "chlorophyll d",
+  "chlorophyll F": "chlorophyll f",
+  "Meso-zeaxanthin": "meso-zeaxanthin",
+  "Actinoform cloud": "actinoform cloud",
   "Casparian strip": "Casparian strip",
   "casparian strip": "Casparian strip",
   "Lady of the lake": "Lady of the Lake",
@@ -354,11 +373,14 @@ const insideSmall = (word, lang, family) => word.split(" ").map((w, i, all) => {
    with an adjective's ending before a noun is one; these are not. */
 const DE_KEEP = new Set("aldolase carboxypeptidase computer culture dyschondrosteose exekutive foster germacren glutathiontransferase muskeldystrophie phospholipase platter proteinkinase reverse ribonukleasen sandifer stibophen tyrosinkinase upper achondrogenesie afrikanische amerikanische australische brasilianische boettcherische deutsche europäische japanische norwegische omsker pacchionische siamesische spanisches spanische südamerikanischen südamerikanische venezolanische".split(" "));
 const DE_NAMED = /[^i]sche[rsn]?$/;
-function germanFirst(word) {
+function germanFirst(word, family, slug) {
   const [first, next, ...rest] = word.split(" ");
   const adjectives = /^\p{Ll}[\p{Ll}-]+(?:e|er|es|en)$/u.test(next || "") && rest.some((w) => /^\p{Lu}/u.test(w));
   if (!next || !(adjectives || /^\p{Lu}/u.test(next)) || !/^\p{Lu}[\p{Ll}-]+(?:e|er|es|en)$/u.test(first)) return word;
-  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first)) return word;
+  const person = /^(.+?)(?:i?sch)(?:e|er|es|en)$/.exec(first.toLowerCase());
+  /* "Cetechowitzer Marmor": a stone by its place. */
+  if ((slug === "rocks" && /er$/.test(first) && !/^(?:grauer|roter|gelber|weißer|schwarzer|grüner|blauer|brauner|harter|weicher|.*(?:isch|ig|lich|iert)er)$/i.test(first)) || /(?:meter|liter|kilogramm)$/i.test(first)) return word;
+  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first) || (family === "science" && person && [person[1], person[1] + "i", person[1] + "e"].some((w) => namesInTerms(family).has(w)))) return word;
   return first[0].toLowerCase() + word.slice(1);
 }
 const beginsSmall = (word, lang, family) => {
@@ -393,6 +415,21 @@ function peopleOfNames() {
   if (!people) people = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase()))));
   return people;
 }
+/* The sciences' own habits, language by language, found when the lists were
+   read (December 22, 2026). */
+const FIRST_SMALL = { fr: /^(?:Programme|Pierre|Station|Sonde|Satellite|Navette|Mission|Marbre) (?=\p{L})/u, it: /^(?:Marmo|Pietra|Programma|Stazione|Missione|Sonda) (?=\p{L})/u, pt: /^(?:Missão|Programa|Estação|Sonda|Satélite) (?=\p{L})/u };
+const UNIT_NAMES = /^(?:Einstein|Darcy|Rayleigh|Clausius|Lambert|Poiseuille|Langmuir|Kelvin|Fresnel|Rydberg|Hartree|Pascal|Curie|Gauss|Debye|Gilbert|Newton|Henry|Prony)$/;
+function ofScience(word, theme, lang) {
+  if (theme.family !== "science") return word;
+  /* Dutch minerals and rocks end in "-iet". */
+  if (lang === "nl" && /^(?:minerals|rocks)$/.test(theme.slug)) word = word.replace(/(\p{L}{3,})ite(?=$| )/gu, "$1iet").replace(/^\p{Lu}(?=\p{Ll}+iet$)/u, (c) => c.toLowerCase());
+  /* Polish writes an age small ("lochkow", "późna kreda"). */
+  if (lang === "pl" && theme.slug === "geologic-time") word = word.toLowerCase();
+  if (theme.slug === "units" && lang !== "de" && UNIT_NAMES.test(word)) word = word.toLowerCase();
+  if (lang === "fr") word = word.replace(/(^| )de (?=[aeiouàâéèêëîïôûAEIOUÉÈÎÔ])(?!onz)/gu, "$1d'");
+  const first = FIRST_SMALL[lang];
+  return first && first.test(word) ? word[0].toLowerCase() + word.slice(1) : word;
+}
 /* The word for the animal is small before a breed's name, though the sources
    begin most of them with a capital ("koń huculski", "cheval mongol"). */
 export const HORSE = { pl: /^(?:Koń|Kuc|Walijski kuc)(?= )/u, es: /^Caballo(?= )/u, fr: /^(?:Cheval|Poney|Trotteur)(?= )/u, it: /^(?:Cavallo|Trottatore)(?= )/u };
@@ -402,7 +439,7 @@ export function evenCase(out, theme, lang) {
      names of other plants is no variety. */
   if (theme.varieties && lang !== "en") return lang === "de" ? out : out.map((e) => { const [w] = e.word.split(" "), low = w.toLocaleLowerCase(lang); return smallIn(lang).has(low) || kindsOfFood(lang).has(low) ? { ...e, word: low + e.word.slice(w.length) } : e; });
   if (theme.slug === "plant-families") return out.map((e) => ({ ...e, word: e.word[0].toLocaleUpperCase(lang) + e.word.slice(1) }));
-  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word) }));
+  if (lang === "de" && theme.terms) return out.map((e) => ({ ...e, word: germanFirst(e.word, theme.family, theme.slug) }));
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
@@ -411,13 +448,14 @@ export function evenCase(out, theme, lang) {
   if (lang === "en" && theme.terms) {
     const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
     const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
-    const settled = (whole, w = whole.replace(/^Von (?=\p{Lu})/u, "von ")) => AS_WRITTEN[w] || w.split(" ").map((x) => (SMALL_TERMS.has(x.toLowerCase()) ? x.toLowerCase() : x)).join(" ");
+    const settled = (whole, w = whole.replace(/^Von (?=\p{Lu})/u, "von ")) => AS_WRITTEN[w] || (theme.oneSmall && /^\p{Lu}\p{Ll}+$/u.test(w) && w.toLowerCase())
+      || w.split(" ").map((x, i) => (SMALL_TERMS.has(x.toLowerCase()) || (theme.family === "science" && (SCIENCE_SMALL.has(x.toLowerCase()) || (i && KIND_TERMS.has(x.toLowerCase())))) ? x.toLowerCase() : x)).join(" ");
     return out.map((e) => {
       const src = e.word.split(/([ -])/);
       /* A capital before another name is a name's ("Grey Turner's sign"),
          and so is one before the word a discoverer's name goes with
          ("Cushing reflex"), unless its ending says otherwise. */
-      const named = /^\p{Lu}\p{Ll}/u.test(src[2] || "") || (EPONYM.test(src[2] || "") && !small.has(src[0].toLowerCase()) && !TERM.test(src[0].toLowerCase()));
+      const named = /^\p{Lu}\p{Ll}/u.test(src[2] || "") || ((theme.family === "science" ? SCIENCE_EPONYM : EPONYM).test(src[2] || "") && !small.has(src[0].toLowerCase()) && !TERM.test(src[0].toLowerCase()));
       const parts = src.map((w, i) => (i === 0 && named && /^\p{Lu}/u.test(w) ? w : word(w)));
       if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
       for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();
@@ -472,10 +510,15 @@ export function entries(theme, snap, lang) {
   const mends = new Map([(MEND[lang] || {})["*"], (MEND[lang] || {})[theme.slug]].flatMap((m) => Object.entries(m || {})).map(([was, right]) => [was.toLocaleLowerCase(lang), right]));
   /* A variety that keeps its English name keeps that name's capital
      ("Topaz"), and a dinosaur is its genus alone. */
-  const inEnglish = theme.varieties && lang !== "en" ? new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])) : null;
-  const evened = evenCase(out, theme, lang).map((e) => {
+  const bodies = /^(?:asteroids|moon-craters)$/.test(theme.slug);
+  const inEnglish = (theme.varieties || bodies) && lang !== "en" ? new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])) : null;
+  const evened = evenCase(out, theme, lang).map((x) => ({ ...x, word: ofScience(x.word, theme, lang) })).map((e) => {
     if (theme.slug === "dinosaurs" && /^\p{Lu}\p{Ll}+ \p{Ll}{3,}$/u.test(e.word)) return { ...e, word: e.word.split(" ")[0] };
     const name = inEnglish && inEnglish.get(e.id);
+    /* A body in space that lost its accents takes them back ("Capek" is
+       "Čapek"), and an Arabic word has no Persian letters. */
+    if (bodies && name && name.normalize("NFD").replace(/\p{M}/gu, "") === e.word) return { ...e, word: name };
+    if (lang === "ar") return { ...e, word: e.word.replace(/ی/g, "ي").replace(/ک/g, "ك") };
     return name && /^\p{Lu}/u.test(name) && name.toLowerCase() === e.word.toLowerCase() ? { ...e, word: name } : e;
   });
   const mended = evened.flatMap((e) => {

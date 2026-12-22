@@ -1040,6 +1040,8 @@ export function deleteProfile(id) {
   if (!ps.length) ps = [newProfile("Default")];
   saveProfiles(ps, id);
   if (getActiveId() === id) setActiveId(ps[0].id);
+  /* The library's Continue reading cards (pages/library-shelves.js). */
+  try { if ((JSON.parse(localStorage.getItem("tt:library-reading") || "null") || {}).id === id) localStorage.removeItem("tt:library-reading"); } catch {}
   /* Deleting a profile that is in an account has to reach the account,
      or the next sync would bring it straight back. The deletion is
      queued HERE, in storage, not handed to the sync code: that code is

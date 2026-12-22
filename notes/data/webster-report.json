@@ -7,7 +7,7 @@
   "bytes": 28936640
  },
  "modernCheck": {
-  "standardEbooks": 1558,
+  "standardEbooks": 1557,
   "minBooks": 3,
   "britishSpellings": 1219
  },
@@ -30,14 +30,14 @@
  },
  "before236": {
   "kept": 30780,
-  "sameRuleNow": 30880,
+  "sameRuleNow": 30873,
   "leftOut": {
-   "headword not modern": 71647,
+   "headword not modern": 71656,
    "headword not one word": 3255,
    "only old senses": 2432,
    "no part of speech": 1785,
    "definition word too long": 853,
-   "cross-reference": 448,
+   "cross-reference": 446,
    "definition short": 446,
    "definition long": 356,
    "definition start": 261,

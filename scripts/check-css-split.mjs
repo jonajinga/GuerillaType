@@ -13,7 +13,9 @@
      C. Every bundle keeps CSS_ORDER's order, and carries every
         non-page partial that comes after its first partial, so the
         later rule in CSS_ORDER is still the later rule the browser
-        reads (the cascade is unchanged).
+        reads (the cascade is unchanged). The partials of PAGE_TAIL are
+        in every bundle and not in global.css; a page with no bundle
+        (the offline page) uses none of their classes.
      D. Every built page links global.css and at most one bundle, after
         it, and the bundle it links exists. A page that matches no rule
         gets the "all" bundle.
@@ -41,6 +43,7 @@ for (const m of cfgSrc.split("const PAGE_BUNDLES = {")[1].split("};")[0].matchAl
 }
 const PAGE = new Set(ORDER.filter((f) => f.startsWith("pages/")));
 BUNDLES.all = [...PAGE];
+const TAIL = [...cfgSrc.split("const PAGE_TAIL = new Set([")[1].split("]")[0].matchAll(/"([\w/.-]+\.css)"/g)].map((m) => m[1]);
 
 console.log("\nA. look.css is folded in");
 chk(!existsSync(join(ROOT, "src/assets/css/partials/look.css")), "the file is gone");
@@ -53,7 +56,7 @@ chk(global.length > 1000, "global.css is built", `${global.length} bytes`);
    a class that only a page partial styles (no other partial names it)
    must not appear in global.css. */
 const classesOf = (f) => new Set([...readFileSync(join(ROOT, "src/assets/css/partials", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1]));
-const coreClasses = new Set(ORDER.filter((f) => !PAGE.has(f)).flatMap((f) => [...classesOf(f)]));
+const coreClasses = new Set(ORDER.filter((f) => !PAGE.has(f) && !TAIL.includes(f)).flatMap((f) => [...classesOf(f)]));
 const leaked = [...PAGE].filter((f) => [...classesOf(f)].some((c) => !coreClasses.has(c) && new RegExp(`\\.${c}(?![\\w-])`).test(global)));
 chk(leaked.length === 0, "no page partial's rules are in global.css", leaked.join(", "));
 chk(Object.keys(BUNDLES).length >= 10 && BUNDLES.all.length === PAGE.size, `${Object.keys(BUNDLES).length} bundles; "all" holds every page partial (${PAGE.size})`);
@@ -68,12 +71,20 @@ for (const [name, own] of Object.entries(BUNDLES)) {
   const tail = expected.filter((f) => !PAGE.has(f));
   chk(tail.every((f) => ORDER.indexOf(f) > first), `page-${name}.css repeats the ${tail.length} later non-page partials after its own`, tail.join(", "));
 }
+/* PAGE_TAIL: classes only its partials style. */
+const tailOnly = new Set(TAIL.flatMap((f) => [...classesOf(f)]).filter((c) => !coreClasses.has(c) && ![...PAGE].some((f) => classesOf(f).has(c))));
+const named = (css, c) => new RegExp(`\\.${c}(?![\\w-])`).test(css);
+chk(TAIL.length > 0 && tailOnly.size > 20 && [...tailOnly].every((c) => !named(global, c)), `global.css holds none of ${TAIL.join(" and ")}`, [...tailOnly].filter((c) => named(global, c)).join(", "));
+{
+  const short = Object.keys(BUNDLES).filter((n) => { const f = join(SITE, "assets/css", `page-${n}.css`); const css = existsSync(f) ? readFileSync(f, "utf8") : ""; return [...tailOnly].some((c) => !named(css, c)); });
+  chk(short.length === 0, "and every bundle carries them whole", short.join(", "));
+}
 
 console.log("\nD. every page links global.css and one bundle");
 const pages = [];
 const walk = (d) => { for (const e of readdirSync(d)) { const p = join(d, e); const st = statSync(p); if (st.isDirectory()) { if (!/^(assets|data|og)$/.test(e)) walk(p); } else if (e.endsWith(".html")) pages.push(p); } };
 walk(SITE);
-const bad = [], unknown = [], counts = {};
+const bad = [], unknown = [], bare = [], counts = {};
 for (const p of pages) {
   const html = readFileSync(p, "utf8");
   const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]).filter((t) => /rel="?stylesheet/.test(t))
@@ -81,10 +92,12 @@ for (const p of pages) {
   if (!html.includes("/assets/css/global.css")) continue;   // a redirect stub or a fragment
   const bundles = links.filter((n) => n.startsWith("page-"));
   if (links[0] !== "global" || bundles.length > 1 || (bundles[0] && links.indexOf(bundles[0]) < links.indexOf("global"))) bad.push(p.slice(SITE.length));
+  if (!bundles.length) { const has = new Set([...html.matchAll(/class="?([^">]+)/g)].flatMap((m) => m[1].split(/\s+/))); const uses = [...tailOnly].filter((c) => has.has(c)); if (uses.length) bare.push(`${p.slice(SITE.length)} (${uses.join(" ")})`); }
   for (const b of bundles) { counts[b] = (counts[b] || 0) + 1; if (!existsSync(join(SITE, "assets/css", b + ".css"))) unknown.push(b); }
 }
 chk(pages.length > 1000, `the built pages are read (${pages.length})`);
 chk(bad.length === 0, "each links global.css first and at most one bundle after it", bad.slice(0, 5).join(", "));
+chk(bare.length === 0, "a page with no bundle uses nothing that only the bundles style", bare.slice(0, 5).join(", "));
 chk(unknown.length === 0, "every bundle a page links is built", [...new Set(unknown)].join(", "));
 console.log("        " + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · "));
 

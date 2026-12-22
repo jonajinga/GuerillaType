@@ -11,7 +11,10 @@
                         book; this fills it, or closes it when none of
                         those is a book still to finish (a story, a
                         speech, a book typed to its end). Nothing is
-                        sent or stored.
+                        sent. The cards are kept in this browser
+                        (tt:library-reading), so the next visit draws
+                        them with the page and asks for their covers at
+                        once, not after the lists of books and covers.
      the arrows         on a computer with a mouse, Back and More beside
                         See all move a row by about its width, and each
                         is off at its end.
@@ -34,8 +37,8 @@ let coversAsked = null;
 /* slug -> the cover's address, or "" for a book without one. */
 export function coverFiles() {
   if (!coversAsked) {
-    coversAsked = fetch(`/data/library-covers.json?v=${encodeURIComponent(window.__cssVersion || "")}`)
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    coversAsked = (window.__libraryCovers || fetch(`/data/library-covers.json?v=${encodeURIComponent(window.__cssVersion || "")}`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }))
       .then((d) => (slug) => (d && d.books && d.books[slug] ? `${d.dir}${d.books[slug]}${d.ext}` : ""))
       .catch((e) => { console.warn("[library] covers", e); return () => ""; });
   }
@@ -44,11 +47,21 @@ export function coverFiles() {
 
 /* One card, as partials/shelf.njk writes it. A book's title is in
    italics. */
-export function cardHtml({ slug, title, cover, line, why, cls }) {
+export function cardHtml({ slug, title, cover, line, why, cls, now }) {
   const art = cover
-    ? `<img src="${esc(cover)}" alt="" width="140" height="210" loading="lazy" decoding="async" onerror="this.remove()">`
+    ? `<img src="${esc(cover)}" alt="" width="140" height="210" loading="${now ? "eager" : "lazy"}" decoding="async" onerror="this.remove()">`
     : `<span class="author-book__blank">${esc(title)}</span>`;
   return `<li class="shelf__item${cls ? ` ${cls}` : ""}" data-id="${esc(slug)}"><a class="author-book shelf__card" href="/library/${encodeURIComponent(slug)}/"><span class="author-book__cover" aria-hidden="true">${art}</span><span class="author-book__title shelf__name"><cite class="work">${esc(title)}</cite></span><span class="author-book__line shelf__line">${line}</span>${why ? `<span class="author-book__line shelf__line rec__why">${esc(why)}</span>` : ""}</a></li>`;
+}
+
+const KEPT = "tt:library-reading";
+/* What the page's early script draws on the next visit: the profile, and
+   each card's address, title, cover and length. */
+function keep(profile, cards) {
+  try {
+    if (cards.length) localStorage.setItem(KEPT, JSON.stringify({ id: profile.id, books: cards.map((c) => [c.slug, c.title, c.cover, c.total]) }));
+    else localStorage.removeItem(KEPT);
+  } catch {}
 }
 
 /* The books started and not finished, the latest first: [{ i, done,
@@ -71,14 +84,24 @@ async function fillReading(section, books) {
   let profile = null;
   try { profile = getActive(); } catch {}
   const list = inProgress(profile, books).slice(0, SHOWN);
-  if (!list.length) { section.hidden = true; return; }
+  if (!list.length) { keep(profile, []); section.hidden = true; return; }
   const coverOf = await coverFiles();
   const row = section.querySelector("[data-shelf-row]");
-  row.innerHTML = list.map(({ i, done, total }) => {
+  const cards = list.map(({ i, done, total }, n) => {
     const [slug, title] = books[i];
     const pct = total ? Math.max(1, Math.min(99, Math.floor((done / total) * 100))) : 0;
-    return cardHtml({ slug, title, cover: coverOf(slug), line: pct ? `${pct}% typed` : "Started" });
-  }).join("");
+    return { slug, title, cover: coverOf(slug), total, line: pct ? `${pct}% typed` : "Started", now: n < 4 };
+  });
+  /* The early script's cards stay when they are right, so no cover is
+     drawn twice. A list of covers that did not come changes nothing. */
+  const drawn = [...row.children];
+  const src = (li) => { const img = li.querySelector("img"); return img ? img.getAttribute("src") : ""; };
+  const known = cards.some((c) => c.cover);
+  const same = drawn.length === cards.length && cards.every((c, n) => drawn[n].dataset.id === c.slug
+    && drawn[n].querySelector(".shelf__name").textContent === c.title && drawn[n].querySelector(".shelf__line").textContent === c.line
+    && (!known || src(drawn[n]) === c.cover));
+  if (!same) row.innerHTML = cards.map(cardHtml).join("");
+  if (known) keep(profile, cards);
   section.hidden = false;
   arrowsFor(section);
 }
