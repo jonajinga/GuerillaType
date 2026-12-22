@@ -65,7 +65,7 @@ export const DEEP = 1000;
 export const TOP = 300;
 
 /* The families the themes stand in, in the order /wordlists/ shows them. */
-export const FAMILIES = [["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];
+export const FAMILIES = [["medicine", "Medicine and the body"], ["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];
 
 /* A theme's scientific names are one more list on its page, by this id
    and in no language but Latin's letters. */

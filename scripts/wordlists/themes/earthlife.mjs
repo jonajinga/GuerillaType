@@ -15,19 +15,19 @@ const NOT_MEDICINES = "^(N02A|N07BC|N01AH|G03|G04BE|N05BA|N05CC|N05CD|N05CE|N05C
 
 export default [
   {
-    slug: "diseases", family: "science", name: "Diseases and disorders", short: "Diseases", about: "diseases and disorders",
+    slug: "diseases", family: "medicine", name: "Diseases and disorders", short: "Diseases", about: "diseases and disorders",
     select: known("?i wdt:P31 wd:Q112193867 ."),
     max: 5000, terms: true, noNumerals: true,
     facts: { has: { en: "malaria" }, not: "stethoscope" },
   },
   {
-    slug: "medicines", family: "science", name: "Medicines by generic name", short: "Medicines", about: "medicines by their generic names",
+    slug: "medicines", family: "medicine", name: "Medicines by generic name", short: "Medicines", about: "medicines by their generic names",
     select: known(`?i wdt:P267 ?atc . FILTER(STRLEN(?atc) = 7) FILTER NOT EXISTS { ?i wdt:P267 ?no . FILTER(REGEX(?no, "${NOT_MEDICINES}")) }`, 0),
     max: 5000, terms: true,
     facts: { has: { en: "ibuprofen" }, not: "heroin" },
   },
   {
-    slug: "medical-procedures", family: "science", name: "Medical procedures and tests", short: "Procedures", about: "medical procedures, operations, and tests",
+    slug: "medical-procedures", family: "medicine", name: "Medical procedures and tests", short: "Procedures", about: "medical procedures, operations, and tests",
     /* What Wikidata files under medical procedures and tests, two steps
        down the tree at most (further down it reaches music and whole
        diseases, by way of therapies), and every kind of surgery. */
@@ -36,25 +36,25 @@ export default [
     facts: { has: { en: "biopsy" }, not: "malaria" },
   },
   {
-    slug: "medical-instruments", family: "science", name: "Medical instruments and devices", short: "Medical tools", about: "medical instruments and devices",
+    slug: "medical-instruments", family: "medicine", name: "Medical instruments and devices", short: "Medical tools", about: "medical instruments and devices",
     select: [known("?i wdt:P279+ wd:Q6554101 ."), known("?i wdt:P31/wdt:P279* wd:Q1074814 .")],
     max: 3000, terms: true,
     facts: { has: { en: "stethoscope" }, not: "malaria" },
   },
   {
-    slug: "symptoms", family: "science", name: "Symptoms and signs", short: "Symptoms", about: "symptoms and medical signs",
+    slug: "symptoms", family: "medicine", name: "Symptoms and signs", short: "Symptoms", about: "symptoms and medical signs",
     select: known("VALUES ?c { wd:Q169872 wd:Q1441305 wd:Q1807452 } ?i wdt:P31|wdt:P279 ?c ."),
     max: 2000, terms: true, noNumerals: true,
     facts: { has: { en: "fatigue" }, not: "stethoscope" },
   },
   {
-    slug: "medical-specialties", family: "science", name: "Medical specialties", short: "Specialties", about: "medical specialties",
+    slug: "medical-specialties", family: "medicine", name: "Medical specialties", short: "Specialties", about: "medical specialties",
     select: known("?i wdt:P31 wd:Q930752 ."),
     max: 1000, terms: true,
     facts: { has: { en: "cardiology" }, not: "astronomy" },
   },
   {
-    slug: "anatomy", family: "science", name: "Human anatomy", short: "Anatomy", about: "parts of the human body",
+    slug: "anatomy", family: "medicine", name: "Human anatomy", short: "Anatomy", about: "parts of the human body",
     /* The parts that the anatomists' own lists number: Terminologia
        Anatomica (both editions) and the Foundational Model of Anatomy.
        Substances those lists also number are left to other lists. */
@@ -64,19 +64,19 @@ export default [
     facts: { has: { en: "femur" }, not: "stethoscope" },
   },
   {
-    slug: "muscles", family: "science", name: "Muscles", short: "Muscles", about: "muscles of the body",
+    slug: "muscles", family: "medicine", name: "Muscles", short: "Muscles", about: "muscles of the body",
     select: known("?i wdt:P279+ wd:Q7365 ."),
     max: 1000, terms: true, noNumerals: true,
     facts: { has: { en: "deltoid muscle" }, not: "femur" },
   },
   {
-    slug: "bones", family: "science", name: "Bones", short: "Bones", about: "bones and their kinds",
+    slug: "bones", family: "medicine", name: "Bones", short: "Bones", about: "bones and their kinds",
     select: known("?i wdt:P279+ wd:Q265868 ."),
     max: 1000, terms: true, noNumerals: true,
     facts: { has: { en: "femur" }, not: "deltoid muscle" },
   },
   {
-    slug: "cell-types", family: "science", name: "Types of cells", short: "Cell types", about: "types of cells",
+    slug: "cell-types", family: "medicine", name: "Types of cells", short: "Cell types", about: "types of cells",
     select: known("?i wdt:P31|wdt:P279+ wd:Q189118 ."),
     max: 2000, terms: true,
     facts: { has: { en: "neuron" }, not: "femur" },
