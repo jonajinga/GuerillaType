@@ -1,0 +1,186 @@
+/* Rooms: Boss raid and Tug of War between real browsers and the account
+   service, run on this machine (plans/games.md, section 7). The rules are
+   check-together.mjs's and the room's own refusals are workers/api/test/
+   play.test.ts's; this is what people see.
+
+     A. Making a room, its link, asking a friend, and the friend's inbox.
+     B. A guest joins by the link under a codename made for the visit, and
+        a signed-out visitor is asked before one is made.
+     C. A round starts for everyone at once; a hit by one shows for all; a
+        seat not ready is the game's until its person joins; a page
+        reloaded in mid-round is back in its seat.
+     D. The end: every card tells the same story, and the room plays again.
+     E. Tug of War from the other side: yours is always on the left.
+     G. A camp: its row on Camps, the room its members see, and the way in.
+     F. No text is cut and nothing scrolls sideways, on a phone or a
+        computer, in either theme.
+
+   Needs a build with accounts whose service is http://localhost:8791, and
+   BASE_URL on localhost (127.0.0.1 is another site to a cookie).
+     GT_PLAY_ROOMS=1 when building, while PLAY_ON is "0" (rooms-switch.mjs).
+     BASE_URL=http://localhost:8765 npm run rooms
+     SHOTS=<folder> also keeps pictures. */
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { chromium } from "./lib/gate-browser.mjs";
+import { localService, signIn } from "./lib/local-service.mjs";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url)), B = (process.env.BASE_URL || "").replace(/\/$/, "");
+if (!B || !existsSync(join(ROOT, "_site", "games", "together", "index.html"))) { console.log("SKIP  rooms needs BASE_URL and a build with accounts and rooms: GT_ACCOUNTS=1, and GT_PLAY_ROOMS=1 while PLAY_ON is \"0\""); process.exit(0); }
+let passed = 0, failed = 0;
+const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${typeof seen === "string" ? seen : JSON.stringify(seen)}` : ""}`); };
+const service = await localService(ROOT, B, ["PLAY_ON:1", "LIVE_ON:1"]);
+const browser = await chromium.launch(), errors = [], faults = new Set();
+async function person(name, o = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...o }), p = await ctx.newPage();
+  p.on("pageerror", (e) => errors.push(`${name}: ${e}`));
+  /* What a screen reader is given to say. */
+  await p.addInitScript(() => { window.__heard = []; document.addEventListener("DOMContentLoaded", () => { const l = document.getElementById("tg-live"); if (l) new MutationObserver(() => { if (l.textContent) window.__heard.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); }); });
+  p.name = name;
+  return p;
+}
+const snap = (p) => p.evaluate(() => window.__ttRaid.snapshot());
+const seats = (p) => p.$$eval(".tg-seat", (l) => l.map((e) => [e.querySelector(".tg-seat__name").textContent.trim(), e.querySelector(".tg-seat__note").textContent]));
+const wait = (p, fn, arg, ms = 12000) => p.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+/* What the rest of the gate stands on: without it, it stops and says where. */
+const must = async (p, fn, ms) => { if (!(await wait(p, fn, null, ms))) throw new Error(`${p.name} waited in vain for ${String(fn).slice(6, 160)}`); };
+async function look(p, label) {
+  const out = await p.evaluate(() => {
+    const out = [];
+    if (document.documentElement.scrollWidth > innerWidth) out.push("scrolls sideways");
+    for (const e of document.querySelectorAll("#tg button, .grp .glist__row span, #tg p, #tg th, #tg td, #tg dd, #tg h1, #tg h2, #tg li span")) {
+      if (!e.getClientRects().length || e.closest(".visually-hidden") || !e.textContent.trim()) continue;
+      const r = e.getBoundingClientRect();
+      if ((getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 1) || r.right > innerWidth + 1 || r.left < -1) out.push(`"${e.textContent.trim().slice(0, 30)}"`);
+    }
+    return out;
+  });
+  out.forEach((x) => faults.add(`${p.name}, ${label}: ${x}`));
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, `${label}-${p.name}.png`) });
+}
+const typeWord = async (p) => { const s = await snap(p); if (s.word) for (const ch of [...s.word].slice(s.typed)) await p.keyboard.type(ch, { delay: 60 }); };
+
+async function raid() {
+  const A = await person("maker", { viewport: { width: 1440, height: 900 }, colorScheme: "dark" }), F = await person("friend"), G = await person("guest", { colorScheme: "dark" });
+  const [a, f] = [await signIn(A, B, service.api, "room-a@example.com"), await signIn(F, B, service.api, "room-b@example.com")];
+  for (const [p, h] of [[A, f.handle], [F, a.handle]]) await p.evaluate(async ([u]) => { await fetch(u, { method: "POST", credentials: "include" }); }, [`${service.api}/friends/${h}`]);
+
+  await G.goto(`${B}/games/together/?room=ZZZZ-ZZZ2`);
+  chk(await wait(G, () => document.getElementById("tg-note").textContent === "This room is not open."), "A. a link to no room says so");
+  await A.goto(`${B}/games/together/`);
+  await A.click('[data-tg-seats="3"]');
+  await A.click("#tg-make");
+  await A.waitForSelector("#tg-invite:not([hidden])", { timeout: 15000 });
+  const code = new URL(A.url()).searchParams.get("room");
+  chk(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code || "") && (await A.textContent("#tg-link")).endsWith(`/games/together/?room=${code}`), "A. Invite friends makes a room with a link", A.url());
+  await A.click("#tg-ask-friend");
+  await A.waitForSelector(`[data-ask="${f.handle}"]`);
+  await look(A, "1-ask");
+  await A.click(`[data-ask="${f.handle}"]`);
+  chk(await wait(A, (h) => document.getElementById("tg-note").textContent === `${h} has been asked.`, f.handle), "A. a friend is asked", await A.textContent("#tg-note"));
+  await F.goto(`${B}/you/inbox/`);
+  await F.waitForSelector('#inbox-list [data-kind="play_ask"]', { timeout: 15000 });
+  const line = await F.textContent('#inbox-list [data-kind="play_ask"] .inbox__line');
+  chk(line.trim() === `${a.handle} asks you to play Boss raid now.`, "A. the friend's inbox says who asks, and to what", line);
+  await F.click('#inbox-list [data-kind="play_ask"] .inbox__head');
+  await Promise.all([F.waitForURL(/together/), F.click('#inbox-list [data-kind="play_ask"] [data-action="join"]')]);
+
+  /* Held before it can know who is there, a link offers nothing to press. */
+  await G.addInitScript(() => { window.__offered = []; const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length) window.__offered.push(t.textContent); requestAnimationFrame(see); }; requestAnimationFrame(see); });
+  await G.goto(`${B}/games/together/?room=${code}`);
+  await wait(G, () => document.getElementById("tg-go-text").textContent === "Join as a guest");
+  const offered = await G.evaluate(() => [window.__offered[0], document.getElementById("tg-note").textContent]);
+  chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
+  await look(G, "2-asked");
+  await must(A, () => document.querySelectorAll(".tg-seat__note").length === 3 && [...document.querySelectorAll(".tg-seat__note")].filter((e) => e.textContent !== "Played by the game").length === 2);
+  const before = (await seats(A)).filter((x) => x[1] !== "Played by the game").length;
+  await G.click("#tg-go");
+  const all = await wait(A, () => ![...document.querySelectorAll(".tg-seat__note")].some((e) => e.textContent === "Played by the game"));
+  const list = await seats(A);
+  chk(all && before === 2 && list[0][0] === "You" && list[1][0] === f.handle && / Guest$/.test(list[2][0]), "B. the friend and a guest are seated, and the guest is asked first and marked", list);
+  await F.click("#tg-go");
+  chk(await wait(A, () => document.querySelectorAll(".tg-seat__note")[1].textContent === "Ready") && /Not ready yet/.test(await A.textContent("#tg-note")), "B. the maker sees who is ready and who is not", await A.textContent("#tg-note"));
+  await F.click("#tg-say-btn"); await look(F, "3-say"); await F.click("#tg-say-btn-k1");
+  chk(await wait(A, () => document.querySelector('[data-seat="1"] .tg-seat__said').textContent === "Good luck."), "B. a phrase shows by the seat of whoever said it");
+  await Promise.all([look(A, "4-room"), look(F, "4-room"), look(G, "4-room")]);
+
+  /* Lines are said in turn, a fifth of a second apart. */
+  await wait(A, (x) => window.__heard.join(" ").includes(x), `${f.handle}: Good luck.`, 3000);
+  const heard = (await A.evaluate(() => window.__heard)).join(" ");
+  chk([`${f.handle} has joined.`, `${f.handle} is ready.`, `${f.handle}: Good luck.`].every((x) => heard.includes(x)), "B. who comes, who is ready and what is said are read out in the lobby", heard);
+
+  await A.click("#tg-go");
+  chk((await wait(A, () => window.__ttRaid.state === "play")) && (await wait(F, () => window.__ttRaid.state === "play")), "C. the round starts for everyone who is ready");
+  chk(await wait(G, () => document.getElementById("tg-go-text").textContent === "Join the round"), "C. a person not ready is offered the round under way");
+  await Promise.all([wait(A, () => window.__ttRaid.snapshot().phase === "fight" && window.__ttRaid.snapshot().word), wait(F, () => window.__ttRaid.snapshot().phase === "fight")]);
+  const hp = (await snap(F)).room.hp;
+  await typeWord(A);
+  chk(await wait(F, (h) => window.__ttRaid.snapshot().room.hp < h, hp, 5000), "C. a hit by one shows for all");
+  const was = (await snap(A)).room.seats.map((x) => x[1]);
+  await G.click("#tg-go");
+  chk(was[2] === 1 && (await wait(A, () => window.__ttRaid.snapshot().room.seats[2][1] === 0)) && (await wait(G, () => window.__ttRaid.state === "play")), "C. the game plays the seat until its person joins, in mid-round", was);
+  await F.reload();
+  const seen = await wait(A, () => window.__ttRaid.snapshot().room.seats[1][1] === 0);
+  chk(seen && (await wait(F, () => window.__ttRaid && window.__ttRaid.state === "play" && window.__ttRaid.snapshot().room)), "C. a page reloaded in mid-round is back in its seat, playing");
+  await wait(G, () => window.__ttRaid.snapshot().phase === "fight");
+  await Promise.all([look(A, "5-raid"), look(F, "5-raid"), look(G, "5-raid")]);
+  const same = await Promise.all([A, F, G].map(async (p) => (await snap(p)).room.at));
+  chk(new Set(same).size === 1, "C. everyone fights the same boss", same);
+
+  const over = await Promise.all([A, F, G].map((p) => wait(p, () => window.__ttRaid.state === "end", null, 60000)));
+  const cards = await Promise.all([A, F, G].map((p) => p.$$eval("#tg-end-card tbody tr", (l) => l.map((r) => [...r.querySelectorAll("td")].map((c) => c.textContent).join()))));
+  chk(over.every(Boolean) && new Set(cards.map((c) => c.join("|"))).size === 1 && cards[0].length === 3, "D. left alone the raid is lost, and every card tells the same story", cards);
+  await Promise.all([look(A, "6-end"), look(F, "6-end"), look(G, "6-end")]);
+  await wait(F, () => /starts the round/.test(document.getElementById("tg-end-note").textContent));
+  await F.click("#tg-again"); await A.click("#tg-again");
+  chk((await wait(F, () => window.__ttRaid.state === "play")) && (await wait(A, () => window.__ttRaid.state === "play")), "D. the room plays again");
+  await A.keyboard.press("Escape"); await A.click("#tg-quit");
+  chk(await wait(F, () => window.__ttRaid.snapshot().room && window.__ttRaid.snapshot().room.seats[0][1] === 1), "D. the game takes the seat of a person who leaves the round");
+  await A.click("#tg-change"); await A.click("#tg-out");
+  chk((await wait(A, () => !document.getElementById("tg-make").hidden)) && !/room=/.test(A.url()), "D. Leave room goes back to the start");
+
+}
+/* Two others, at the same time, on the rope. */
+async function tug() {
+  const A = await person("puller", { viewport: { width: 1440, height: 900 } }), F = await person("rival", { colorScheme: "dark" });
+  const [a, f] = [await signIn(A, B, service.api, "room-c@example.com"), await signIn(F, B, service.api, "room-d@example.com")];
+  const ask = (p, method, path, body) => p.evaluate(async ([u, m, b]) => { const r = await fetch(u, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined }), j = await r.json(); if (!r.ok) throw new Error(`${m} ${u}: ${r.status} ${JSON.stringify(j)}`); return j; }, [service.api + path, method, body]);
+  await ask(A, "POST", `/friends/${f.handle}`); await ask(F, "POST", `/friends/${a.handle}`);
+  const made = await ask(A, "POST", "/groups", {}), camp = made.id;
+  await ask(A, "POST", `/groups/${camp}/invite`, { to: f.handle }); await ask(F, "POST", `/groups/${camp}/join`, {});
+  await A.goto(`${B}/camps/`);
+  await Promise.all([A.waitForURL(/together/), A.click('[data-group-action="play"]')]);
+  await must(A, () => document.getElementById("tg-make-text").textContent === "Invite the camp" && !document.getElementById("tg-make").hidden);
+  chk(/^Everyone in .+ will see the room you open\.$/.test(await A.textContent("#tg-note")), "G. from a camp's page, the room is offered to the camp", await A.textContent("#tg-note"));
+  await A.click('[data-tg-game="tug"]'); await look(A, "8-camp"); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
+  await F.goto(`${B}/camps/`);
+  const open = await wait(F, () => { const v = document.querySelector('[data-group-action="play"] .glist__value'); return v && v.textContent === "A room is open"; });
+  await look(F, "8-camp"); await Promise.all([F.waitForURL(/together/), F.click('[data-group-action="play"]')]);
+  await must(F, () => document.getElementById("tg-go-text").textContent === "I am ready" && !document.getElementById("tg-go").hidden);
+  chk(open && new URL(F.url()).searchParams.get("room") === new URL(A.url()).searchParams.get("room"), "G. another member sees that a room is open, and goes straight in", [open, F.url()]);
+  await F.click("#tg-go"); await must(A, () => document.querySelectorAll(".tg-seat__note")[1].textContent === "Ready"); await A.click("#tg-go");
+  await Promise.all([A, F].map((p) => must(p, () => window.__ttRaid.state === "play" && window.__ttRaid.snapshot().pair, 20000)));
+  /* The friend lands every word and the maker none: the rope goes the
+     friend's way, which on the friend's own screen is left. */
+  for (const end = Date.now() + 26000; Date.now() < end;) {
+    const s = await snap(F);
+    if (s.state !== "play" || (s.room && s.room.rope <= -2)) break;
+    if (s.pair && !s.typed) for (const ch of s.pair[0]) await F.keyboard.press(ch, { delay: 90 }); else await F.waitForTimeout(40);
+  }
+  const x = (p) => p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".tw-all")).transform).e);
+  await F.waitForTimeout(500);
+  const [xa, xf] = await Promise.all([x(A), x(F)]);
+  chk(xf < -5 && Math.abs(xa + xf) < 2, "E. each person's own side is on the left, on one rope", [xa, xf]);
+  await Promise.all([look(A, "7-tug"), look(F, "7-tug")]);
+}
+
+try {
+  await Promise.all([raid(), tug()]);
+  chk(!faults.size, "F. no text is cut and nothing scrolls sideways", [...faults].slice(0, 8));
+  chk(!errors.length, "no page error", errors.slice(0, 4));
+} catch (e) { chk(false, "the gate ran to its end", String(e).slice(0, 700) + " | " + errors.slice(0, 3).join(" | ")); }
+await browser.close();
+service.stop();
+console.log(`${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

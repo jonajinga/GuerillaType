@@ -147,7 +147,7 @@ function latinNames() {
    stand in the common names of animals and plants (found December 22, 2026,
    when the Dutch lists were read whole). An entry with one is left out in
    every language. The scientific names are fixed by a code and stay. */
-export const HURTFUL = /kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mental(?:e|er)? retard/iu;
+export const HURTFUL = /kaffer|kafir(?!i)|(?<![\p{L}])caf(?:re|fre)s?(?![\p{L}])|кафрск|hott?entot|hotentot|готтентот|(?<!stej|[cs]e)neger|joo?denvis|judenfisch|jewfish|eskimo|esquimau|esquim[oó](?![\p{L}])|gyps(?:y|ies)|zigeuner|(?<![\p{L}])gitan[oa](?![\p{L}])|(?<![\p{L}])mohren(?!heim)|moriaan|mulat[oa]s?(?![\p{L}])|mulâtre|squaw|harelip|bec-de-lièvre|kannib|mongolo[iï]d|mongolism|монголизм|mental(?:e|er)? retard/iu;
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
   if (!label) return { why: "no label" };
@@ -220,7 +220,9 @@ const ROOTS = [[/oedem/, "edem"], [/(?<![a-np-z])oesoph/, "esoph"], [/oestr/, "e
 const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of ROOTS) w = w.replace(a, b); return w; };
 /* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
 const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
-const EPONYM = /^(?:theorem|theorems|inequality|lemma|identity|identities|conjecture|formula|equation|equations|algebra|space|spaces|group|groups|number|numbers|function|functions|constant|paradox|transform|integral|series|polynomial|polynomials|matrix|curve|problem|axiom|axioms|effect|distribution|process|graph|surface|tensor|tiling|polyhedron|pentagon|triangle|circle|sphere|solid|scale|unit|units|steel|gold|bronze|alloy|metal|silver|temperature|length|radius|energy|time|law|flask|burner|dish|funnel|tube|apparatus|viscometer|thermometer|calorimeter|crucible|bottle|blue|green|red|violet|yellow|sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
+const EPONYM = /^(?:sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
+/* The words of science a name stands before ("Euler function"). */
+const SCIENCE_EPONYM = /^(?:theorem|theorems|inequality|lemma|identity|identities|conjecture|formula|equation|equations|algebra|space|spaces|group|groups|number|numbers|function|functions|constant|paradox|transform|integral|series|polynomial|polynomials|matrix|curve|problem|axiom|axioms|effect|distribution|process|graph|surface|tensor|tiling|polyhedron|pentagon|triangle|circle|sphere|solid|scale|unit|units|steel|gold|bronze|alloy|metal|silver|temperature|length|radius|energy|time|law|flask|burner|dish|funnel|tube|apparatus|viscometer|thermometer|calorimeter|crucible|bottle|blue|green|red|violet|yellow|sign|signs|reflex|syndrome|disease|triad|test|procedure|operation|maneuver|technique|forceps|catheter|scissors|knife|spots?|bodies|body|line|law|phenomenon|clamp|drain|tube|splint|brace|needle|retractor|cell|cells|space|fossa|ligament|nucleus|canal|gland|glands)$/;
 /* Terms of medicine that are no one's name, found with a false capital
    when the lists were read (release 615), and whole entries written in
    title case. English only; they win over the rules below. */
@@ -247,7 +249,7 @@ const SMALL_TERMS = new Set(`
   tourniquet trichomegaly trismus-pseudocamptodactyly tumid unipennate ventriculo-peritoneal warfarin
   wristbrace zygoma`.split(/\s+/).filter(Boolean));
 /* The same for the sciences: words that are no one's name. */
-for (const w of `lithophysa hypersolvus pozzolan coralline orthoceras veiki sphagnetalia oxycocco-sphagnetea intra-arc lee roaring lake-effect cyclonic roof edition feminist shell loop collage tameness scallop omega-categorical corona crank disc pivot seesaw spherical generalized inverse virtually measurable multivariate restricted cocycle equidistribution matrix analytic mixture-space angle-angle optional continuous endemic nominal global endless vapour recoil encircled median discrete semi-thue quadratic round symmetric contracted hidden scatterplot equidissection rectified floret kisrhombille pseudo-deltoidal centroidal tetrahemihexacron hexahemioctacron planigon perfect inline electro-biochemical wetted-wall pill thermal autosampler homogenizer alumina carbene spinel anthochlor perylene fluorone acetocarmine diarylide azin chlorobactene nigrosene arylide indicaxanthin kumkum turnsole sap phosphor bismuth gum linear deoxidized nephelometric livestock standard metr`.split(" ")) SMALL_TERMS.add(w);
+const SCIENCE_SMALL = new Set(`lithophysa hypersolvus pozzolan coralline orthoceras veiki sphagnetalia oxycocco-sphagnetea intra-arc lee roaring lake-effect cyclonic roof edition feminist shell loop collage tameness scallop omega-categorical corona crank disc pivot seesaw spherical generalized inverse virtually measurable multivariate restricted cocycle equidistribution matrix analytic mixture-space angle-angle optional continuous endemic nominal global endless vapour recoil encircled median discrete semi-thue quadratic round symmetric contracted hidden scatterplot equidissection rectified floret kisrhombille pseudo-deltoidal centroidal tetrahemihexacron hexahemioctacron planigon perfect inline electro-biochemical wetted-wall pill thermal autosampler homogenizer alumina carbene spinel anthochlor perylene fluorone acetocarmine diarylide azin chlorobactene nigrosene arylide indicaxanthin kumkum turnsole sap phosphor bismuth gum linear deoxidized nephelometric livestock standard metr`.split(" ").filter(Boolean));
 /* A kind of thing, small wherever it stands but first ("Horsham stone"). */
 const KIND_TERMS = new Set("marble stone sandstone slate granite travertine conglomerate breccia quartzite limestone schist phyllite roach measures member grit tuff chert wind winds jet wave gloom glory cloud tomb sinkhole face theorem theorems law conjecture inequality equation equations complexity functions transform summation similarity decomposition invertibility limit central mapping master trace unit units scale pressure deficit size rate stratigraphic age crystal rectangle triangle yellow blue green black brown red white earth steel metal bronze babbitt stellations dodecahedron coefficient number numbers constant".split(" "));
 /* The sources begin some ordinary names of food plants with a capital. A
@@ -378,7 +380,7 @@ function germanFirst(word, family, slug) {
   const person = /^(.+?)(?:i?sch)(?:e|er|es|en)$/.exec(first.toLowerCase());
   /* "Cetechowitzer Marmor": a stone by its place. */
   if ((slug === "rocks" && /er$/.test(first) && !/^(?:grauer|roter|gelber|weißer|schwarzer|grüner|blauer|brauner|harter|weicher|.*(?:isch|ig|lich|iert)er)$/i.test(first)) || /(?:meter|liter|kilogramm)$/i.test(first)) return word;
-  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first) || (person && [person[1], person[1] + "i", person[1] + "e"].some((w) => namesInTerms(family).has(w)))) return word;
+  if (DE_KEEP.has(first.toLowerCase()) || DE_NAMED.test(first) || (family === "science" && person && [person[1], person[1] + "i", person[1] + "e"].some((w) => namesInTerms(family).has(w)))) return word;
   return first[0].toLowerCase() + word.slice(1);
 }
 const beginsSmall = (word, lang, family) => {
@@ -444,13 +446,13 @@ export function evenCase(out, theme, lang) {
     const word = (w) => { const low = w.toLowerCase(), us = american(low); return us === low ? w : /^\p{Lu}/u.test(w) ? us[0].toUpperCase() + us.slice(1) : us; };
     const plain = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low) || TERM.test(low)); };
     const settled = (whole, w = whole.replace(/^Von (?=\p{Lu})/u, "von ")) => AS_WRITTEN[w] || (theme.oneSmall && /^\p{Lu}\p{Ll}+$/u.test(w) && w.toLowerCase())
-      || w.split(" ").map((x, i) => (SMALL_TERMS.has(x.toLowerCase()) || (i && theme.family !== "medicine" && KIND_TERMS.has(x.toLowerCase())) ? x.toLowerCase() : x)).join(" ");
+      || w.split(" ").map((x, i) => (SMALL_TERMS.has(x.toLowerCase()) || (theme.family === "science" && (SCIENCE_SMALL.has(x.toLowerCase()) || (i && KIND_TERMS.has(x.toLowerCase())))) ? x.toLowerCase() : x)).join(" ");
     return out.map((e) => {
       const src = e.word.split(/([ -])/);
       /* A capital before another name is a name's ("Grey Turner's sign"),
          and so is one before the word a discoverer's name goes with
          ("Cushing reflex"), unless its ending says otherwise. */
-      const named = /^\p{Lu}\p{Ll}/u.test(src[2] || "") || (EPONYM.test(src[2] || "") && !small.has(src[0].toLowerCase()) && !TERM.test(src[0].toLowerCase()));
+      const named = /^\p{Lu}\p{Ll}/u.test(src[2] || "") || ((theme.family === "science" ? SCIENCE_EPONYM : EPONYM).test(src[2] || "") && !small.has(src[0].toLowerCase()) && !TERM.test(src[0].toLowerCase()));
       const parts = src.map((w, i) => (i === 0 && named && /^\p{Lu}/u.test(w) ? w : word(w)));
       if ((plain(parts[0]) && !named) || (theme.lower && /^\p{Lu}\p{Ll}+$/u.test(parts[0]) && !theme.lower.test(parts[0]))) parts[0] = parts[0].toLowerCase();
       for (let i = 2; i < parts.length; i++) if (plain(parts[i]) && !/^\p{Lu}/u.test(parts[0])) parts[i] = parts[i].toLowerCase();

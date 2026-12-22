@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-order: 697
+order: 708
 title: "Fifty thousand living things"
 labels: [typing-test, library]
 ---

@@ -6,7 +6,8 @@
    or more, splits in two, each piece carrying part of the word. An
    asteroid that reaches the ship costs a life.
 
-   Classic has three lives and builds with time; Sprint is 60 seconds
+   Classic has three lives and builds with time; Sprint is 60 seconds,
+   the next asteroid coming as soon as one is gone,
    with no lives. A third mode, Survival, gave way to Keep the Fire
    (plans/games.md): its address leads there (pages/star-shooter-boot.js)
    and its best stays in the profile, under Retired in Stats.
@@ -28,7 +29,7 @@ import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import {
   LIVES, SPRINT_MS, SPLIT_MIN,
-  lengths, gapMs, travelMs, maxOnScreen, points, splitWord, edgeDistance, angleGap,
+  lengths, gapMs, travelMs, maxOnScreen, points, splitWord, edgeDistance, angleGap, sprintDue, placePlates,
 } from "./stars-rules.js";
 
 export const ANIME_URL = "/assets/vendor/animejs-4.5.0/anime.js";
@@ -100,7 +101,7 @@ export default {
     let nextId = 1;
     let target = null;
     let score = 0, combo = 0, bestCombo = 0, destroyed = 0, missed = 0, splits = 0, lives = LIVES, over = false;
-    let spawnIn = 400;
+    let spawnIn = 400, since = 0;
     const ship = { angle: 0 };
     let shots = [], bursts = [], rings = [];
     const fx = { shots: 0, bursts: 0, turns: 0 };
@@ -173,7 +174,7 @@ export default {
         omega: omega != null ? omega : (Math.random() < 0.5 ? -1 : 1) * (0.00002 + Math.random() * 0.00004),
         r: radiusFor(text) * (piece ? 0.8 : 1), shape: makeShape(), rot: Math.random() * TAU,
         spin: (Math.random() < 0.5 ? -1 : 1) * (0.0004 + Math.random() * 0.0006),
-        piece, big: !piece && [...text].length >= SPLIT_MIN, labelW: measure(text), typed: 0,
+        piece, big: !piece && [...text].length >= SPLIT_MIN, labelW: measure(text), typed: 0, side: null, plate: null,
       };
       rocks.push(r);
       return r;
@@ -316,13 +317,25 @@ export default {
       ctx.stroke();
       ctx.restore();
     }
-    /* A word's plate: over its asteroid, and always wholly on the stage,
-       so a word coming in from the side is read in full. */
+    /* A word's plate: beside its asteroid, clear of the other plates, and
+       always wholly on the stage, so a word coming in from the side is
+       read in full (stars-rules.js, placePlates). One that changes sides
+       glides there, and with reduced motion is simply there. */
     const PAD_X = 6;
+    function layPlates(dt = 0) {
+      const at = placePlates(rocks.map((r) => ({ ...posOf(r), r: r.r, w: r.labelW + PAD_X * 2, h: Math.round(fs * 1.45), side: r.side })), { w: W, h: H, ship: shipR() });
+      rocks.forEach((r, i) => {
+        const { x, y } = posOf(r), b = at[i], ox = b.x - x, oy = b.y - y;
+        r.side = b.side;
+        const k = r.plate && !reduced ? 1 - Math.exp(-dt / 45) : 1;
+        r.ox = k === 1 ? ox : r.ox + (ox - r.ox) * k;
+        r.oy = k === 1 ? oy : r.oy + (oy - r.oy) * k;
+        r.plate = { x: Math.max(2, Math.min(W - b.w - 2, x + r.ox)), y: Math.max(2, Math.min(H - b.h - 2, y + r.oy)), w: b.w, h: b.h };
+      });
+    }
     function labelBox(r) {
-      const { x, y } = posOf(r);
-      const h = Math.round(fs * 1.45), w = r.labelW + PAD_X * 2;
-      return { x: Math.max(2, Math.min(W - w - 2, x - w / 2)), y: Math.max(2, Math.min(H - h - 2, y - h / 2)), w, h };
+      if (!r.plate) layPlates();
+      return r.plate;
     }
     function drawLabel(r) {
       const { x: lx, y: ly, w, h } = labelBox(r);
@@ -411,7 +424,7 @@ export default {
         canvas.style.width = W + "px";
         canvas.style.height = H + "px";
         fs = Math.round(Math.max(18, Math.min(26, W / 34)));
-        for (const r of rocks) { r.labelW = measure(r.text); r.r = radiusFor(r.text) * (r.piece ? 0.8 : 1); }
+        for (const r of rocks) { r.labelW = measure(r.text); r.r = radiusFor(r.text) * (r.piece ? 0.8 : 1); r.plate = null; }
         makeDots();
         draw();
       },
@@ -423,8 +436,9 @@ export default {
           if (!reduced) r.rot += dt * r.spin;
           if (r.p >= 1) { reach(r); if (over) return; }
         }
-        spawnIn -= dt;
-        if (spawnIn <= 0) { spawnNext(); spawnIn = gapMs(secs()); }
+        if (sprint) { since += dt; if (sprintDue(rocks.length, since)) { since = 0; spawnNext(); } }
+        else if ((spawnIn -= dt) <= 0) { spawnNext(); spawnIn = gapMs(secs()); }
+        layPlates(dt);
         if (sprint) paintHud();
         draw();
       },
@@ -470,7 +484,7 @@ export default {
           score, destroyed, missed, lives, combo, splits,
           fontPx: fs, target: target ? target.text : null,
           width: W, height: H,
-          rocks: rocks.map((r) => ({ text: r.text, p: r.p, rate: r.rate, piece: r.piece, big: r.big, ...posOf(r), label: labelBox(r) })),
+          rocks: rocks.map((r) => ({ text: r.text, p: r.p, rate: r.rate, piece: r.piece, big: r.big, r: r.r, ...posOf(r), label: labelBox(r) })),
           fx: { ...fx, live: shots.length + bursts.length + rings.length }, anime: !!A,
         };
       },

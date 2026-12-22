@@ -12,12 +12,12 @@ Errors in 200:
 |---|---|---|---|---|---|
 | English | 6 | 6 | 573 mended | 0 | Diseases filed as symptoms, single labels. |
 | Spanish | 11 | 8 | 408 mended | 2 | Misspellings in the source, cells filed as anatomy. |
-| German | 14 | 4 | no | | Capitals on adjectives. |
-| French | 4 | not read again | no | | Medicines without their accents. |
+| German | 14 | 4 | 319 mended | 2 | Capitals on adjectives. |
+| French | 4 | not read again | 571 mended | 1 | Medicines without their accents. |
 | Russian | 1 and 3 | not read again | no | | Single labels. |
 | Italian | 1 | not read again | no | | |
 | Polish | 2 | not read again | no | | |
-| Arabic | 7 | 8 | no | | Medicines spelled out with letters lost, a missing hamza. |
+| Arabic | 7 | 8 | 330 mended | 2 | Medicines spelled out with letters lost, a missing hamza. |
 | Portuguese | 6 | 13 | 399 mended | 1 | A syndrome without its "de", accents, old hyphens. |
 | Dutch | 6 | 16 | 594 mended | 2 | English endings on medicines, English enzyme names, single words. |
 | Turkish | 11 | 17 | 252 mended | 1 | English and Latin spelling kept, names in small letters. |

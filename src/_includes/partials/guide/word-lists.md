@@ -1,6 +1,6 @@
 <h2 id="word-lists">Word lists</h2>
 
-A word list is the set of words a time or words test draws from. You choose one in Options.
+A word list is the set of words a time or words test draws from: words in English, in another language such as French, or in a programming language such as Python. You choose one in Options.
 
 ### How to choose one
 
@@ -65,9 +65,9 @@ The [word lists page](/wordlists/) shows every list with a short note on what it
 - **English, every word:** the largest English list, mostly rare words: the words of the lists above and of the dictionary, up to 14 letters, with their plurals and other forms that books print. Its words are in alphabetical order, not by how common they are, and a test draws from all of them alike.
 - **Themes:** each holds the names of one theme, as Wikidata gives them: diseases, medicines, and the parts of the body; mammals, birds, fish, trees, and flowers; the chemical elements and their symbols; the constellations, musical instruments, sports, and more. Most come in English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Russian, Turkish, Indonesian and Arabic, which the test runs right to left. The best known names come first, and a closed set such as the 118 elements is there whole.
 - **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found. Arabic, Hebrew, Persian and Urdu are written right to left, and the test runs that way for them: the words start at the right, and the cursor moves left.
-- **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
-- **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
-- **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
+- **Code: JavaScript:** the words and signs of the language, such as `function`, `const`, `=>`, `===`, and `Object.keys`.
+- **Code: Python:** its keywords and common names, such as `def`, `lambda`, `import`, and `__init__`.
+- **Code: HTML:** the names of tags and attributes, without their brackets, such as `div`, `section`, `href`, and `aria-label`.
 - **Code: seventeen more:** TypeScript, CSS, SQL, Bash, Rust, Go, C, Java, C#, Kotlin, Swift, PHP, Ruby, Lua, Dart, YAML, and JSON.
 - **Punctuation:** focused drill on `. , ; : ? ! ' " ( ) [ ] { } -`. Use this if your error rate spikes on quotes and parentheses.
 - **Numbers:** focused drill on the digit row. Phone numbers, mixed integers, decimals.
