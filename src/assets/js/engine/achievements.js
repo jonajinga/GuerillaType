@@ -268,7 +268,7 @@ export const GAME_KEYS = {
   catch: ["catch-classic", "catch-sprint", "catch-defuse"],
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
   boss: ["boss-normal", "boss-hard"],
-  storm: ["storm", "storm-prose", "storm-code"],
+  storm: ["storm-mixed-90", "storm-prose-90", "storm-code-90", "storm-numbers", "storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint"],
   golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
@@ -276,6 +276,9 @@ export const GAME_KEYS = {
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
   fire: ["fire-short", "fire-long", "fire-calm"],
 };
+/* Punctuation Storm's four modes, each in either length: 90 seconds, or
+   endless, as every storm was until December 22, 2026. */
+export const STORM_MODES = [["storm", "storm-mixed-90"], ["storm-prose", "storm-prose-90"], ["storm-code", "storm-code-90"], ["storm-numbers"]];
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* The modes of the games that were retired (Word Stack and Word Snake,
    release 127). Their bests stay in a profile as they were saved; their
@@ -1485,11 +1488,11 @@ export const ALL_ACHIEVEMENTS = [
 
   { id: "storm-15", name: "First squall", desc: "Clear 15 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 15, requires: fromGame },
   { id: "storm-60", name: "Storm rider", desc: "Clear 60 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 60, requires: fromGame },
-  { id: "storm-prose-30", name: "Prose storm", desc: "Clear 30 fragments in one Prose round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, ["storm-prose"], "bestCount") >= 30, requires: fromGame },
-  { id: "storm-code-30", name: "Code storm", desc: "Clear 30 fragments in one Code round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, ["storm-code"], "bestCount") >= 30, requires: fromGame },
+  { id: "storm-prose-30", name: "Prose storm", desc: "Clear 30 fragments in one Prose round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, STORM_MODES[1], "bestCount") >= 30, requires: fromGame },
+  { id: "storm-code-30", name: "Code storm", desc: "Clear 30 fragments in one Code round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, STORM_MODES[2], "bestCount") >= 30, requires: fromGame },
   { id: "storm-combo-25", name: "Storm combo", desc: "Reach a combo of 25 in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestStreak") >= 25, requires: fromGame },
   { id: "storm-total-500", name: "Five hundred fragments", desc: "Clear 500 fragments in all in Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameSum(p, GAME_KEYS.storm, "totalCaught") >= 500, requires: fromGame },
-  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(GAME_KEYS.storm.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => playedAll(p, GAME_KEYS.storm), requires: fromGame },
+  { id: "storm-all-modes", name: "Every storm", desc: `Finish a round in each of the ${countWord(STORM_MODES.length)} modes of Punctuation Storm.`, group: "Punctuation Storm", test: (p) => STORM_MODES.every((keys) => gameSum(p, keys, "rounds") > 0), requires: fromGame },
 
   { id: "stars-20", name: "First volley", desc: "Destroy 20 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 20, requires: fromGame },
   { id: "stars-80", name: "Asteroid field", desc: "Destroy 80 asteroids in one round of Star Shooter.", group: "Star Shooter", test: (p) => gameMax(p, STARS_EVER, "bestCount") >= 80, requires: fromGame },

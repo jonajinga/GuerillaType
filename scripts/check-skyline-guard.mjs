@@ -147,10 +147,10 @@ let build = "";
   chk(d.modes.join() === "classic,sprint" && d.howto === await guideHrefAt("skyline-guard", B), "two modes, Classic and Sprint, and How to play in the guide", JSON.stringify(d));
   await p.goto(B + "/games/", { waitUntil: "load" });
   const g = await p.evaluate(() => ({
-    rows: [...document.querySelectorAll('.game-item[data-game-id="skyline"] .game-mode')].map((a) => a.getAttribute("href")),
+    href: document.querySelector('.game-item[data-game-id="skyline"]').getAttribute("href"),
     retired: /Word Snake|Word Stack/.test(document.querySelector("main").textContent) || !!document.querySelector('a[href*="word-snake"], a[href*="word-stack"]'),
   }));
-  chk(g.rows.join() === "/practice/skyline-guard/,/practice/skyline-guard/?mode=sprint" && !g.retired, "the games page lists it, a row for each mode, and not the retired games", JSON.stringify(g));
+  chk(g.href === "/practice/skyline-guard/" && !g.retired, "the games page lists it, and not the retired games", JSON.stringify(g));
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const article = (id) => { const h = document.getElementById(id); let t = "", n = h && h.nextElementSibling; while (n && n.tagName !== h.tagName) { t += " " + n.textContent; n = n.nextElementSibling; } return { h: !!h, text: t }; }; return { ...article("skyline-guard"), retired: /Word Snake|Word Stack/.test(document.querySelector("main").textContent) }; });
   chk(gd.h && gd.text.length > 200 && /city/.test(gd.text) && /wave/.test(gd.text) && !gd.retired, "the guide explains it, and no word of the retired games", JSON.stringify({ h: gd.h, n: gd.text.length, retired: gd.retired }));

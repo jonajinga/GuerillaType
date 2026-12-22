@@ -46,6 +46,25 @@ describe("what a picture wears", () => {
     expect((await following(b))[0].worn).toBeUndefined();
   });
 
+  /* The order a new account goes through (release 657): the picture's list
+     is sent at sign-in, and the browser's count reaches the account some
+     seconds later (social/hand-over.js). The whole list is kept, so the
+     hat shows once the count has come, and nothing is sent again. */
+  it("shows a hat put on before the account's count came, once it has come, with nothing sent again", async () => {
+    const a = await signIn(60 * 86_400_000), b = await signIn();
+    await friends(a, b);
+    await setPic(a, "m:head:grin:teal");
+    expect((await (await setWorn(a, ["head-cap", "neck-tags"])).json<any>()).worn.sort()).toEqual(["head-cap", "neck-tags"]);
+    expect((await following(b))[0].worn).toBeUndefined();
+    const day = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+    const r = await call("POST", "/trade/start", a.h, {
+      bought: { "head-cap": { at: day(2) } },
+      earned: Array.from({ length: 12 }, (_, k) => `daily:${day(k + 1).slice(0, 10)}`),
+    });
+    expect(r.status).toBe(200);
+    expect((await following(b))[0].worn).toEqual(["head-cap"]);
+  });
+
   it("never shows an earned frame, which only the browser can count", async () => {
     const a = await signIn(), b = await signIn();
     await friends(a, b);

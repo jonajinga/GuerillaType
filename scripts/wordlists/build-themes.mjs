@@ -56,6 +56,14 @@ export function loadSnapshot(slug) {
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
   .map((f) => JSON.parse(readFileSync(join(HERE, "hold", f), "utf8"))));
 
+/* What readers mended, one file a language: { theme: { "as the label
+   comes out of the rules": "as it should be", or "" to leave it out } },
+   and under "*" what is mended in every theme that has it.
+   The rules above it mend a cause; this holds the single slips a person
+   found by reading a list from end to end. */
+export const MEND = Object.fromEntries(readdirSync(join(HERE, "mend")).filter((f) => f.endsWith(".json")).sort()
+  .map((f) => [f.replace(".json", ""), JSON.parse(readFileSync(join(HERE, "mend", f), "utf8"))]));
+
 /* A theme's Wikidata items with ITIS's common names joined to them, by the
    species' scientific name: an ITIS name fills an item that has none of
    its own in a language, and a species Wikidata's query did not return
@@ -147,7 +155,7 @@ const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "
 /* British spellings to American ones: VarCon's words, as the site's own
    British spelling setting has them, and the medical roots. */
 const VARCON = new Map(Object.entries(JSON.parse(readFileSync(join(ROOT, "src/data/spelling/en-gb.json"), "utf8")).words).map(([us, gb]) => [gb, us]));
-const ROOTS = [[/oedem/, "edem"], [/oesoph/, "esoph"], [/oestr/, "estr"], [/haem/, "hem"], [/aemi/, "emi"], [/anaesth/, "anesth"], [/paed(?!er)/, "ped"], [/gynaec/, "gynec"], [/leucoc/, "leukoc"], [/leukaem/, "leukem"], [/rrhoea/, "rrhea"], [/tumour/, "tumor"], [/goitre/, "goiter"], [/colour/, "color"], [/labour/, "labor"], [/caec/, "cec"], [/faec/, "fec"], [/foet/, "fet"], [/manoeuvr/, "maneuver"], [/maneuvere$/, "maneuver"], [/sulph/, "sulf"], [/^aluminium$/, "aluminum"], [/algaemia/, "algemia"], [/^grey(ing)?$/, "gray$1"], [/humour$/, "humor"], [/orrhoe/, "orrhe"], [/smoulder/, "smolder"], [/behaviour/, "behavior"], [/^moustache$/, "mustache"], [/^hypocalcemia$/, "hypocalcemia"]];
+const ROOTS = [[/oedem/, "edem"], [/(?<![a-np-z])oesoph/, "esoph"], [/oestr/, "estr"], [/haem/, "hem"], [/aemi/, "emi"], [/anaesth/, "anesth"], [/paed(?!er)/, "ped"], [/gynaec/, "gynec"], [/leucoc/, "leukoc"], [/leukaem/, "leukem"], [/rrhoea/, "rrhea"], [/tumour/, "tumor"], [/goitre/, "goiter"], [/colour/, "color"], [/labour/, "labor"], [/caec/, "cec"], [/faec/, "fec"], [/foet/, "fet"], [/manoeuvr/, "maneuver"], [/maneuvere$/, "maneuver"], [/sulph/, "sulf"], [/^aluminium$/, "aluminum"], [/algaemia/, "algemia"], [/^grey(ing)?$/, "gray$1"], [/humour$/, "humor"], [/orrhoe/, "orrhe"], [/smoulder/, "smolder"], [/behaviour/, "behavior"], [/^moustache$/, "mustache"], [/^hypocalcemia$/, "hypocalcemia"]];
 const american = (low) => { let w = VARCON.get(low) || low; for (const [a, b] of ROOTS) w = w.replace(a, b); return w; };
 /* An ending no name has, in the sciences: "Omentopexy", "Cerebral". */
 const TERM = /(?:tomy|stomy|plasty|pexy|scopy|graphy|metry|ology|lysis|desis|esis|osis|itis|oma|emia|uria|therapy|al|ic|ar|ous|ive|ase|ation|sion|ing|ity|ment|ectasia|algia|pathy|gram|scope|tome|meter|cyte|blast|ite)$/;
@@ -222,6 +230,11 @@ const AS_WRITTEN = {
   "Patient Specific Talus Spacer": "patient-specific talus spacer",
   "Morgan Lens": "Morgan lens",
   "Fakir's Crutch": "fakir's crutch",
+  "Yergason's Test": "Yergason's test",
+  "Post-Intensive Care Unit Rehabilitation": "post-intensive care unit rehabilitation",
+  "OCT Biomicroscopy": "OCT biomicroscopy",
+  "Pre-Descemet's Endothelial Keratoplasty": "pre-Descemet's endothelial keratoplasty",
+  "hayling and Brixton tests": "Hayling and Brixton tests",
   "Cribriforme Fascia": "cribriform fascia",
   "Debakey forceps": "DeBakey forceps",
   "Japanese Meridian Therapy": "Japanese meridian therapy"
@@ -304,6 +317,8 @@ export function evenCase(out, theme, lang) {
   }
   if (theme.terms && lang !== "en") {
     const even = out.map((e) => ({ ...e, word: insideSmall(beginsSmall(e.word, lang), lang) }));
+    /* Portuguese says whose syndrome it is: "síndrome de Omenn". */
+    if (lang === "pt") return even.map((e) => ({ ...e, word: e.word.replace(/^síndrome (?=\p{Lu}\p{Ll}+(?:[ -]|$))(?!Micro$)/u, "síndrome de ") }));
     /* Indonesian and Turkish labels are often in title case. One that still
        has a capital inside, on no name we know, is left out. */
     return lang === "id" || lang === "tr" ? even.filter((e) => !e.word.split(" ").slice(1).some((w) => /^\p{Lu}\p{Ll}+$/u.test(w) && !namesInTerms().has(w.toLowerCase()))) : even;
@@ -345,7 +360,15 @@ export function entries(theme, snap, lang) {
   }
   /* Two spellings of one word are one entry once they are made even. */
   const once = new Set();
-  const even = evenCase(out, theme, lang).filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  /* Found without regard to case, since a capital the rules give may move
+     when another entry goes. */
+  const mends = new Map([(MEND[lang] || {})["*"], (MEND[lang] || {})[theme.slug]].flatMap((m) => Object.entries(m || {})).map(([was, right]) => [was.toLocaleLowerCase(lang), right]));
+  const mended = evenCase(out, theme, lang).flatMap((e) => {
+    const right = mends.get(e.word.toLocaleLowerCase(lang));
+    if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
+    return right ? [{ ...e, word: right }] : [e];
+  });
+  const even = mended.filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
   const kept = even.slice(0, theme.max);
   if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;
   return { kept, dropped };

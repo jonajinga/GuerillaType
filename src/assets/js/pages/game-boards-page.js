@@ -71,7 +71,7 @@ function paintControls() {
   el.heading.textContent = boardName(f);
   el.sub.textContent = WINDOW_NAMES[win];
   /* A game's first mode is its page with no mode in the address. */
-  el.play.href = f.g.url + (f.b.mode === f.g.boards[0].mode ? "" : `?mode=${encodeURIComponent(f.b.mode)}`);
+  el.play.href = f.g.url + (f.b.length ? `?mode=${encodeURIComponent(f.b.mode)}&length=${f.b.length}` : f.b.mode === f.g.boards[0].mode ? "" : `?mode=${encodeURIComponent(f.b.mode)}`);
   el.play.hidden = !!f.b.closed;
   el.how.textContent = f.b.closed ? `${modeName(f.b)} is no longer played. The scores on its board stay.` : HOW[GAME_BOARDS[board].check] || "";
   try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${win !== windows[0] ? `&window=${win}` : ""}`); } catch {}

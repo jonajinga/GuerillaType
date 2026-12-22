@@ -24,14 +24,16 @@ import type { Env } from "../env.js";
    (`standing_duel`, social/standing-duels.ts), and release 482 Let others watch
    my races (`live_watch`, live/routes.ts), and release 483 Let others
    replay my races (`live_replay`, live/routes.ts), and release 484 Show
-   my codename on others' result cards (`live_names`, live/routes.ts).
+   my codename on others' result cards (`live_names`, live/routes.ts), and
+   release RR7 Let visitors race my recordings (`visitor_races`,
+   live/guest-race.ts).
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as
    written since everything started on, so its values are all theirs.
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record" | "daily_duel" | "standing_duel" | "live_watch" | "live_replay" | "live_names" | "live_online" | "challenge_any" | "daily_race" | "live_open";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record" | "daily_duel" | "standing_duel" | "live_watch" | "live_replay" | "live_names" | "live_online" | "challenge_any" | "daily_race" | "live_open" | "visitor_races";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [
