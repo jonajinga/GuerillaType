@@ -60,7 +60,7 @@ export const THEMES = [
     facts: { has: { en: "Orion", es: "Orión", de: "Orion", fr: "Orion", ar: "الجبار" }, not: "Argo Navis" },
   },
   {
-    slug: "planets-moons", name: "Planets, dwarf planets and moons", short: "Planets and moons", about: "planets, dwarf planets and their named moons",
+    slug: "planets-moons", name: "Planets and moons", short: "Planets and moons", about: "planets, dwarf planets and their named moons",
     /* The eight planets, the dwarf planets (Q2199) with an article in at
        least 40 Wikipedias, and the moons of both. A moon still known by
        a number ("Jupiter LII", "S/2004 S 7") is left out. */
