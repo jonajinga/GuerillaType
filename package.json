@@ -215,6 +215,7 @@
     "lesson-caps": "node scripts/check-lesson-caps.mjs",
     "profile-null": "node scripts/check-profile-null.mjs",
     "custom-lesson-progress": "node scripts/check-custom-lesson-progress.mjs",
+    "balance": "node scripts/check-balance.mjs",
     "game-sounds": "node scripts/check-game-sounds.mjs",
     "game-powerups": "node scripts/check-game-powerups.mjs",
     "game-d3": "node scripts/check-game-d3.mjs",

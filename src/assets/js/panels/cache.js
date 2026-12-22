@@ -17,7 +17,8 @@
 
 import { getActive } from "../profiles.js";
 import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
-import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
+import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn, myLedger } from "../social/my-outfit.js";
+import { showWornOn } from "../social/worn.js";
 import { mountItemSheet, sellBackWhereKept, isUsed } from "../social/item-sheet.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { room } from "./quarters-part.js";
@@ -90,6 +91,12 @@ function paint() {
   if (flagRow) {
     flagRow.hidden = !owned.some((id) => itemById(id).country);
     q("[data-cache-flag-toggle]").checked = codenameFlagOn(p);
+  }
+  /* Show what I wear (accounts only): once you own something to wear. */
+  const showRow = q("[data-cache-show]");
+  if (showRow) {
+    showRow.hidden = !gearOwned.length;
+    q("[data-cache-show-toggle]").checked = showWornOn(p);
   }
 
   /* The switch. */
@@ -196,6 +203,12 @@ function start(el, opts, scope) {
   try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch {}
   part = PARTS.includes(opts.part) ? opts.part : part;
   scope.on(root, "change", (e) => {
+    const w = e.target.closest("[data-cache-show-toggle]");
+    if (w) {
+      if (!setShowWorn(w.checked)) { say("This browser could not save that. Try again."); w.checked = !w.checked; return; }
+      say(w.checked ? "Others see your picture as you dressed it." : "Others see your picture without what you wear.");
+      return;
+    }
     const f = e.target.closest("[data-cache-flag-toggle]");
     if (f) {
       if (!setCodenameFlag(f.checked)) { say("This browser could not save that. Try again."); f.checked = !f.checked; return; }

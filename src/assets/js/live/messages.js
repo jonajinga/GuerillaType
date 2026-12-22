@@ -19,7 +19,7 @@ export const PROTOCOL = 1;
 /* B12's two lists, in the plan's order. The gate (scripts/check-live.mjs)
    pins both against the plan. */
 export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave", "watch", "sit"]);
-export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait"]);
+export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "watching", "err", "wait", "look"]);
 
 /* Why a socket is about to close, or why a message was refused (B8, B12). */
 export const ERR_CODES = Object.freeze([
@@ -69,6 +69,11 @@ const seatRow = (v) => !!v && typeof v === "object" && exact(v, {
   pic: (x) => x === null || (typeof x === "string" && x.length <= 80), rank: (x) => x === null || isInt(x, 0, 99),
   guest: isBool, ready: isBool, here: isBool, away: isBool,
 });
+const lookRow = (v) => !!v && typeof v === "object" && exact(v, {
+  handle: (x) => typeof x === "string" && x.length > 0 && x.length <= 40, pic: (x) => x === null || (typeof x === "string" && x.length <= 80),
+  "worn?": (x) => Array.isArray(x) && x.length <= 24 && x.every((id) => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id)),
+  "flagCc?": (x) => typeof x === "string" && /^[a-z]{2}$/.test(x),
+});
 const resultRow = (v) => !!v && typeof v === "object" && exact(v, {
   n: (x) => isInt(x, 0, MAX_SEAT), place: (x) => isInt(x, 0, MAX_SEAT + 1), wpm: (x) => typeof x === "number" && x >= 0 && x < 1000,
   acc: (x) => typeof x === "number" && x >= 0 && x <= 100, ms: (x) => isInt(x, 0, MAX_MS * 4), state: (x) => RESULT_STATES.includes(x),
@@ -89,6 +94,9 @@ const SERVER = {
     /* Race now (release 540): when the room starts by itself, on its clock. */
     "startsAt?": (v) => typeof v === "number" && Number.isFinite(v),
   },
+  /* What the pictures of the people named wear, and the flags they fly,
+     sent just before the room or the arrival it is about (social/worn.js). */
+  look: { list: (v) => Array.isArray(v) && v.length <= MAX_SEAT + 1 && v.every(lookRow) },
   sync: { c: (v) => typeof v === "number" && Number.isFinite(v), s: (v) => typeof v === "number" && Number.isFinite(v) },
   seat: { n: (v) => isInt(v, 0, MAX_SEAT), "join?": seatRow, "ready?": isBool, "here?": isBool, "away?": isBool, "left?": (v) => v === true, "maker?": (v) => v === true },
   start: { board: (v) => typeof v === "string" && v.length <= 40, seed: (v) => isInt(v, 0, 4294967295), at: (v) => typeof v === "number" && Number.isFinite(v) },
