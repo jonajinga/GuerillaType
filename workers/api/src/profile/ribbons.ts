@@ -1,4 +1,4 @@
-import { json } from "../http.js";
+import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
 import { isRibbonId } from "../../../../src/assets/js/engine/ribbons.js";
 
@@ -12,8 +12,10 @@ import { isRibbonId } from "../../../../src/assets/js/engine/ribbons.js";
    held (`rib.h`, sent while Show my achievements is on): the service
    never reads a sync blob, so a person whose page is off is not in the
    count. Every count is the true one, however small. The same for every
-   reader, so it is cached for an hour. */
-export async function rarity(request: Request, env: Env): Promise<Response> {
+   reader, so it is kept for an hour (kept.ts). */
+export const rarity = (request: Request, env: Env): Promise<Response> => keptAnswer(request, env, "ribbons", 3600, () => count(env));
+
+async function count(env: Env) {
   const rows = await env.DB.prepare(`SELECT summary FROM public_profiles WHERE summary LIKE '%"rib":%'`).all<{ summary: string }>();
   const held: Record<string, number> = {};
   let people = 0;
@@ -27,5 +29,5 @@ export async function rarity(request: Request, env: Env): Promise<Response> {
     people++;
     for (const id of ids) held[id] = (held[id] ?? 0) + 1;
   }
-  return json({ people, held }, request, env, { headers: { "Cache-Control": "public, max-age=3600" } });
+  return { people, held };
 }

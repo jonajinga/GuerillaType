@@ -73,7 +73,7 @@ pageSlug: contact
 </header>
 
 {%- if site.accounts.api %}
-<form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
+<form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if siteRelease %} data-release="{{ siteRelease.mark }}"{% endif %}{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>
   <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
   {#- The topics (the owner's answers of 14 November 2026, plans/quiet.md
@@ -322,6 +322,9 @@ pageSlug: contact
     <button type="submit" class="btn btn--primary contact__send">Send</button>
     <p class="contact__status" id="contact-status" role="status" tabindex="-1"></p>
     <p class="contact__privacy">Your words are published only if you tick a box that says so.</p>
+    {%- if siteRelease %}
+    <p class="contact__privacy">The site's release number goes along with your message.</p>
+    {%- endif %}
     {#- The board (release 47, owner, 15 November 2026): linked from here. -#}
     <p class="contact__privacy"><a href="/board/">Feedback</a> shows what others asked for, and what I plan to do.</p>
   </div>

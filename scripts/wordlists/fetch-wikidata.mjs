@@ -4,7 +4,8 @@
 
    For each theme in themes.mjs: one query for the items (their sitelinks,
    and a fixed order, symbol or taxon name where the theme asks), then
-   their labels in English and in every language of src/_data/languages.js,
+   their labels in each language of themes.mjs (LANGS; the first eleven
+   snapshots hold every language of src/_data/languages.js),
    a few hundred items a request. The answer is written, sorted and with
    nothing of the moment in it but the date, to
    scripts/wordlists/snapshots/<slug>.json, with the queries that made it
@@ -16,12 +17,12 @@
    apart, with a User-Agent that names the site and its contact page.
 
    Usage: node scripts/wordlists/fetch-wikidata.mjs [slug ...]   (network) */
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { THEMES, WIKIDATA_CODE } from "./themes.mjs";
-import LANGUAGES from "../../src/_data/languages.js";
+import { THEMES, LANGS } from "./themes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENDPOINT = "https://query.wikidata.org/sparql";
@@ -30,25 +31,30 @@ const PREFIX = "PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http:/
 /* "mul" is Wikidata's label for a name written the same in every
    language ("Python", "C++"); an item that has one often has no label of
    its own in each language, so the build falls back to it. */
-const CODES = ["mul", "en", ...LANGUAGES.map((l) => WIKIDATA_CODE[l.code] || l.code)];
+const CODES = ["mul", ...LANGS];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function sparql(query) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 6; attempt++) {
     const r = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "User-Agent": UA, Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
       body: "query=" + encodeURIComponent(query),
     });
-    if (r.ok) return (await r.json()).results.bindings;
-    if (attempt === 4) throw new Error(`Wikidata answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    await sleep(5000 * attempt);
+    if (r.ok) {
+      /* A slow answer can be cut off half way; it is asked again. */
+      try { return JSON.parse(await r.text()).results.bindings; } catch { if (attempt === 6) throw new Error("Wikidata's answer was cut off"); }
+    } else if (attempt === 6 || r.status === 400) throw new Error(`Wikidata answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    const wait = Number(r.headers.get("retry-after")) || 0;
+    await sleep(Math.max(wait * 1000, 10000 * attempt));
   }
 }
 const qid = (v) => v.replace("http://www.wikidata.org/entity/", "");
 
+/* One query, or one for each part of a theme too large for one. */
 export function itemsQuery(t) {
-  return `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${t.select} }`;
+  const one = (body) => `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${body} }`;
+  return Array.isArray(t.select) ? t.select.map(one) : one(t.select);
 }
 export function labelsQuery(ids) {
   return `${PREFIX} SELECT ?i ?l WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } ?i rdfs:label ?l . FILTER(LANG(?l) IN (${CODES.map((c) => `"${c}"`).join(", ")})) }`;
@@ -59,7 +65,8 @@ const wanted = process.argv.slice(2);
 const today = new Date().toISOString().slice(0, 10);
 mkdirSync(join(HERE, "snapshots"), { recursive: true });
 for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug))) {
-  const rows = await sparql(itemsQuery(t));
+  const rows = [];
+  for (const q of [itemsQuery(t)].flat()) { for (const b of await sparql(q)) rows.push(b); await sleep(2000); }
   const byId = new Map();
   for (const b of rows) {
     const id = qid(b.i.value);
@@ -87,10 +94,15 @@ for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug)))
     retrieved: today,
     itemsQuery: itemsQuery(t),
     labelsQuery: labelsQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>"),
+    langs: LANGS,
     sha256: itemsHash(items),
-    items,
   };
-  writeFileSync(join(HERE, "snapshots", `${t.slug}.json`), JSON.stringify(snap, null, 1) + "\n");
+  /* The items one to a line, so a refreshed snapshot shows what changed. */
+  const text = JSON.stringify(snap, null, 1).replace(/\n\}$/, `,\n "items": [\n${items.map((i) => JSON.stringify(i)).join(",\n")}\n ]\n}\n`);
+  /* Compressed, since a deep theme holds thousands of items in a dozen
+     languages. The SHA-256 is of the items, not of the file. */
+  writeFileSync(join(HERE, "snapshots", `${t.slug}.json.gz`), gzipSync(text, { level: 9 }));
+  rmSync(join(HERE, "snapshots", `${t.slug}.json`), { force: true });
   console.log(`${t.slug}: ${items.length} items, ${items.filter((i) => i.labels.en).length} with an English label`);
   await sleep(3000);
 }

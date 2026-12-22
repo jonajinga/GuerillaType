@@ -187,7 +187,7 @@ console.log("\n## F. The rules in the code");
   chk(/pathname === "\/totals\/event"\) return totals\.tickerEvent/.test(idx) && /pathname === "\/totals\/ticker"\) return totals\.ticker/.test(idx), "the Worker's two routes");
   const routes = read("workers/api/src/totals/routes.ts");
   chk(/if \(rows\.some\(\(\[k\]\) => k === "pb"\)\) writes\.push\(\.\.\.tickerWrites\(env, "pb", ""\)\);/.test(routes), "a personal best comes from the run's record, with nothing more sent");
-  chk(/"Cache-Control": "public, max-age=60"/.test(routes) && /eventRow\(rec\)/.test(routes) && /tickerAnswer/.test(routes), "the service checks with the same rules, and answers the same to everyone");
+  chk(/keptAnswer\(request, env, "ticker", 60,/.test(routes) && /eventRow\(rec\)/.test(routes) && /tickerAnswer/.test(routes), "the service checks with the same rules, and answers the same to everyone");
   const mig = read("workers/api/migrations/0044_ticker.sql");
   chk(/CREATE TABLE IF NOT EXISTS ticker \(\s*m\s+INTEGER NOT NULL,\s*kind TEXT NOT NULL,\s*book TEXT NOT NULL DEFAULT '',\s*PRIMARY KEY \(m, kind\)\s*\) WITHOUT ROWID;/.test(mig), "migration 0044: a minute, a kind and a book, one row a minute and kind");
 }
