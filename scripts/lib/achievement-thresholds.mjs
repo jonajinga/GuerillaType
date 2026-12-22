@@ -448,7 +448,7 @@ gall("stars-all-modes", "a round in each mode of Star Shooter", GAME_KEYS.stars)
 gmax("game-golf-clean", "all nine holes of a round of Typing Golf at par", GAME_KEYS.golf, "bestCount", 9, ["stars-classic"]);
 gmax("golf-par-5", "five holes of a round of Typing Golf at par", GAME_KEYS.golf, "bestCount", 5, ["stars-classic"]);
 gtot("golf-total-100", "100 holes at par in all in Typing Golf", GAME_KEYS.golf, "totalCaught", 100);
-gall("golf-all-modes", "a round on each course of Typing Golf", GAME_KEYS.golf);
+gall("golf-all-modes", "a round on the short and the long course of Typing Golf", ["golf-short", "golf-long"]);
 gmax("skyline-20", "20 words shot down in one round of Skyline Guard", GAME_KEYS.skyline, "bestCount", 20, ["stars-classic"]);
 gmax("skyline-80", "80 words shot down in one round of Skyline Guard", GAME_KEYS.skyline, "bestCount", 80, ["stars-classic"]);
 gmax("skyline-sprint-60", "60 in one Sprint round of Skyline Guard", ["skyline-sprint"], "bestCount", 60, ["skyline-classic"]);

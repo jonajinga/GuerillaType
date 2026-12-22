@@ -4211,27 +4211,29 @@
     "file": "game-golf-computer-dark.webp",
     "width": 1536,
     "height": 480,
-    "bytes": 9662,
-    "sha": "dc18068cc52d8567cea2944f6b94080959f87e28440c3fd3d315efd1c21dd578",
+    "bytes": 9148,
+    "sha": "893aa89f6ed2c27534211cef30f27089e0b6d75f246fa50c7e29fc75e87dcff7",
     "fp": {
       "off": {
-        "hash": "726a453598d7bef86957fba74302fe6d80091e75c441c75b8df50d65b3ba74ab",
-        "n": 23,
+        "hash": "a4ad4245ed9edcc2eaccf176803025ca7f2f250b082718386a39b65095a3d312",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
       },
       "on": {
-        "hash": "726a453598d7bef86957fba74302fe6d80091e75c441c75b8df50d65b3ba74ab",
-        "n": 23,
+        "hash": "a4ad4245ed9edcc2eaccf176803025ca7f2f250b082718386a39b65095a3d312",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
@@ -4242,27 +4244,29 @@
     "file": "game-golf-computer-light.webp",
     "width": 1536,
     "height": 480,
-    "bytes": 10022,
-    "sha": "82d28a8a71587f1700f6afdb769b7a397245a5651f034b1cabf81dbbc5b29e38",
+    "bytes": 9230,
+    "sha": "f975ce1474da15bbfbf46a1c230610943a43c8b486be3ef1831eff3239420573",
     "fp": {
       "off": {
-        "hash": "6661b3882cb37fd8cdc348c55a228c92d34ee5a620566ce181633649ee963160",
-        "n": 23,
+        "hash": "e47b342b35ebc128aad25efd93ed957aa64a545f99d8757384597efacfcd16fd",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
       },
       "on": {
-        "hash": "6661b3882cb37fd8cdc348c55a228c92d34ee5a620566ce181633649ee963160",
-        "n": 23,
+        "hash": "e47b342b35ebc128aad25efd93ed957aa64a545f99d8757384597efacfcd16fd",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
@@ -4273,27 +4277,29 @@
     "file": "game-golf-phone-dark.webp",
     "width": 716,
     "height": 480,
-    "bytes": 8724,
-    "sha": "fdcf75709a23d3273f6c95b8b6e9a9818958dabde6f9db4bfa8e6e70194f5a11",
+    "bytes": 7830,
+    "sha": "3ae2257f83b68d21b271ebc0a2f0c8c8363fa4bf0d6410144ae740137ecc3e1a",
     "fp": {
       "off": {
-        "hash": "44a24a7410428efb7c7e99373a4253ee5edeb4a240699cd1253ec36ff21b4b92",
-        "n": 23,
+        "hash": "d69c7d0f7c035820c3a4278b451146ca70ef047c25f8203dede61584aea4fb49",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
       },
       "on": {
-        "hash": "44a24a7410428efb7c7e99373a4253ee5edeb4a240699cd1253ec36ff21b4b92",
-        "n": 23,
+        "hash": "d69c7d0f7c035820c3a4278b451146ca70ef047c25f8203dede61584aea4fb49",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
@@ -4304,27 +4310,29 @@
     "file": "game-golf-phone-light.webp",
     "width": 716,
     "height": 480,
-    "bytes": 9024,
-    "sha": "dba14c7f5d5231b7048d92b874ff10e8cdc9410897c31ac8620dd75ac0c1708c",
+    "bytes": 8068,
+    "sha": "d4d461756504b1571c7d83db8e02a973d9ede81110586714f09911cb80e11def",
     "fp": {
       "off": {
-        "hash": "f4824f5332d539d48657d829b2812d3ce485049a0412f998643f6c52c8261a24",
-        "n": 23,
+        "hash": "7c132a29e74d21b5424860ee3d125097b725dc1310293a5a4c7bf7b7815762f6",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
       },
       "on": {
-        "hash": "f4824f5332d539d48657d829b2812d3ce485049a0412f998643f6c52c8261a24",
-        "n": 23,
+        "hash": "7c132a29e74d21b5424860ee3d125097b725dc1310293a5a4c7bf7b7815762f6",
+        "n": 25,
         "texts": [
+          "Daily",
           "Games",
-          "Long course",
-          "Short course",
+          "Long",
+          "Short",
           "Start",
           "Typing Golf"
         ]
@@ -4871,12 +4879,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 41220,
-    "sha": "267a060a4559674c8b780f79d84c90aa1677c05d706a77eb685dce8aee710c61",
+    "bytes": 40330,
+    "sha": "f0113ed8690292d69d70c0e1ef5e941747b93819aa99faaf74b82c782741f605",
     "fp": {
       "off": {
-        "hash": "7cac58518d1c89bff24fdd4acb8ad41e454f522405f3b83c25632d17b381727f",
-        "n": 124,
+        "hash": "c1d3011d5f4093ab174abc6be8515a93524534d42dda604a469ee8670ecbfe26",
+        "n": 127,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4891,13 +4899,13 @@
           "Defuse",
           "Games",
           "Hard",
-          "Long course",
+          "Long",
           "Mixed",
           "Normal",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
-          "Short course",
+          "Short",
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
@@ -4908,8 +4916,8 @@
         ]
       },
       "on": {
-        "hash": "4a63fc86a884ca445f8fb4c43ed880eb911bc9d4a7d9c8571a0e40ec1c1f73e5",
-        "n": 123,
+        "hash": "932bb24be8fa03d9bdeda4dcbd1b28b90adb76448bac1cdc775f11046b9efcab",
+        "n": 126,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4921,16 +4929,17 @@
           "Classic",
           "Code",
           "Compete",
+          "Daily",
           "Defuse",
           "Games",
           "Hard",
-          "Long course",
+          "Long",
           "Mixed",
           "Normal",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
-          "Short course",
+          "Short",
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
@@ -4944,19 +4953,19 @@
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 38638,
-    "onSha": "37aaaebca6c5f5670d6da01eb8b022ea36c38287041059bce262ed859f30d009"
+    "onBytes": 37840,
+    "onSha": "81bb66774164982617a6332bece729493cd11281a5f13226c7b8f7e68d67aacc"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 42224,
-    "sha": "f8671a7383968bc05090c613e6cbb5d0d77ccf1aaa1893de29dca57e98e252fc",
+    "bytes": 41324,
+    "sha": "cd5f9b788f0b7fe9077acdbbfdc99b630e596ba75e16902815a0b2c6c133b3d9",
     "fp": {
       "off": {
-        "hash": "b7a6d93275e0e978c234a6a629c11ed48ed49e424cabb210bb67a797896272e2",
-        "n": 124,
+        "hash": "56909e4238eb2f371c1054928e1e9386048a70729f6116cb37f5f25006967e7e",
+        "n": 127,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4971,13 +4980,13 @@
           "Defuse",
           "Games",
           "Hard",
-          "Long course",
+          "Long",
           "Mixed",
           "Normal",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
-          "Short course",
+          "Short",
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
@@ -4988,8 +4997,8 @@
         ]
       },
       "on": {
-        "hash": "247c68c9dadf4383fd112bfe8e3bada4b76d8e32fcf9e44f7d5dafe853b5cecb",
-        "n": 123,
+        "hash": "6d5f7105c9679a7691cf9a12d1ab43346ffa5dc34c9f3ce0b5135af1492fdc65",
+        "n": 126,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -5001,16 +5010,17 @@
           "Classic",
           "Code",
           "Compete",
+          "Daily",
           "Defuse",
           "Games",
           "Hard",
-          "Long course",
+          "Long",
           "Mixed",
           "Normal",
           "Play a random game",
           "Prose",
           "Punctuation Storm",
-          "Short course",
+          "Short",
           "Skyline Guard",
           "Sprint",
           "Star Shooter",
@@ -5024,8 +5034,8 @@
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 39680,
-    "onSha": "afff4ddc51a583f3a00ffdad42e20ec1d25d2c18094bdf3cf29a522d7f032cce"
+    "onBytes": 38866,
+    "onSha": "d6212c8290f05b1eb0a8eb71991b23501a7fc7e26af625e8a9ed7f8bf942669c"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",

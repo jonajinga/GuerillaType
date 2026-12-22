@@ -317,6 +317,9 @@ const BOTH_BUILDS = ["race-first-frame", "pd-year", "texts-remove", "texts-organ
   "skyline-guard",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
+  /* Typing Golf (plans/games.md, G9): the game in both builds, and the
+     camp's card only with accounts, against a stand-in service. */
+  "typing-golf",
   /* The Trading Post (plans/guerrilla-theme.md), as teams and open
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */

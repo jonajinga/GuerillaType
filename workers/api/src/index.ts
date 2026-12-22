@@ -177,6 +177,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/lb/games/ticket") return lbGames.ticket(request, env, ctx);
   if (m === "POST" && pathname === "/lb/games/submit") return lbGames.submit(request, env, ctx);
   if (m === "GET" && pathname === "/lb/games/hub") return lbGames.hub(request, env, ctx);
+  if (m === "GET" && pathname === "/lb/games/golf-daily/camps") return lbGames.golfCamps(request, env, ctx);
   const gameBoard = match(pathname, "/lb/games/:board");
   if (m === "GET" && gameBoard) return lbGames.board(request, env, ctx, gameBoard.board!);
   // The endless runs' boards (plans/boards.md, "Endless runs"). See src/lb/sequences.ts.

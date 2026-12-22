@@ -33,12 +33,16 @@
              as short, the quicker is higher.
 
    `windows` are the board's periods: this week and all time, and for
-   Ciphers' Daily today and all time. `timed` is a mode's length in ms.
+   the daily boards (Ciphers' Daily, Typing Golf's daily course, Word
+   ladder) today and all time. `timed` is a mode's length in ms.
    `perKey` is the most a right key can earn, `bonus` what a round can
    add on top (Boss Battle's win), `max` the most a round can score.
    `unit` is what a score counts when it is not points ("word").
    `over` marks a board whose score is LADDER_TOP less the steps over
    the shortest, shown as steps over (lb/game-post.js scoreText).
+
+   `par` marks Typing Golf's daily course, whose score is DAILY_TOP less
+   the strokes over par (golf-rules.js), shown as "Even" or "+2".
 
    Pure: no imports, nothing that touches a page. */
 
@@ -51,6 +55,9 @@ export const GAME_BOARDS = Object.freeze({
   "ciphers-daily": { game: "ciphers", mode: "daily", check: "replay", windows: DAY, daily: true },
   "golf-short": { game: "golf", mode: "short", check: "replay", windows: WEEK },
   "golf-long": { game: "golf", mode: "long", check: "replay", windows: WEEK },
+  /* The daily course: one round a day an account, all nine holes, by
+     strokes over par (golf-rules.js, dailyScore). */
+  "golf-daily": { game: "golf", mode: "daily", check: "replay", windows: DAY, daily: true, par: true },
   "race-easy": { game: "race", mode: "easy", check: "race", windows: WEEK, ghost: 40, speed: true },
   "race-medium": { game: "race", mode: "medium", check: "race", windows: WEEK, ghost: 60, speed: true },
   "race-hard": { game: "race", mode: "hard", check: "race", windows: WEEK, ghost: 80, speed: true },

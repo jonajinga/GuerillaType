@@ -25,7 +25,7 @@
 .gx-start__go .icon{width:20px;height:20px}
 
 .gx-end{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4));padding:var(--space-6) var(--space-5);border:1px solid var(--rule);border-radius:var(--radius);text-align:center}
-.gx-end__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-medium);margin:0 0 var(--space-3)}
+.gx-end__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-medium);margin:0 0 var(--space-3);text-wrap:balance}
 .gx-end__score{margin:0 0 var(--space-5);font-variant-numeric:tabular-nums}
 .gx-end__big{font-size:var(--fs-display);font-weight:var(--fw-semibold);line-height:1}
 /* The number centers under the title on its own: the unit hangs to its
@@ -273,6 +273,27 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-golf__slot{min-height:2rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:var(--radius-sm);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-0)}
 .gx-golf__slot.is-now{border:2px solid var(--fg-0)}
 .gx-golf__strokes{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+/* The scorecard reads across: a column a hole, and the totals. */
+#gx[data-game="golf"] .gx-end__card{max-width:40rem}
+#gx[data-game="golf"] .gx-end__table{table-layout:auto}
+#gx[data-game="golf"] .gx-end__table caption{font-weight:var(--fw-regular);color:var(--fg-1)}
+#gx[data-game="golf"] .gx-end__table th,#gx[data-game="golf"] .gx-end__table td{padding:var(--space-2) 2px;text-align:center}
+#gx[data-game="golf"] .gx-end__table tr > :first-child{text-align:left;font-weight:var(--fw-regular);color:var(--fg-1)}
+#gx[data-game="golf"] .gx-end__table tr > :last-child{font-weight:var(--fw-semibold);background:var(--bg-1);padding-inline:6px}
+#gx[data-game="golf"] .gx-end__table thead th{font-weight:var(--fw-regular);color:var(--fg-1);border-bottom:2px solid var(--fg-0)}
+#gx[data-game="golf"] .gx-end__table tbody tr:last-child > *{font-weight:var(--fw-semibold)}
+@media (max-width:480px){#gx[data-game="golf"] .gx-end__table{font-size:.8125rem}}
+/* Today's course in the player's camps (social/camp-golf.js). */
+.gx-camp{max-width:28rem;margin:var(--space-5) auto 0;text-align:left}
+.gx-camp__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:0;padding-bottom:var(--space-2);border-bottom:2px solid var(--fg-0)}
+.gx-camp__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
+.gx-camp__pick{min-height:44px;max-width:100%}
+.gx-camp__list{list-style:none;margin:0;padding:0}
+.gx-camp__row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--rule-soft)}
+.gx-camp__row.is-me{background:var(--bg-1)}
+.gx-camp__who{min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium)}
+.gx-camp__over{flex:0 0 auto;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.gx-camp__over.is-none{font-weight:var(--fw-regular);color:var(--fg-1)}
 .gx-arena[data-compact] .gx-golf__by,.gx-arena[data-compact] .gx-golf__card{display:none}
 /* ── Skyline Guard (games/skyline.js): one canvas, drawn in the theme's
    ink and paper, the cities along the ground and the words falling. ── */

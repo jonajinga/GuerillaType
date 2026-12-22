@@ -268,7 +268,7 @@ export const GAME_KEYS = {
   boss: ["boss-normal", "boss-hard"],
   storm: ["storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint", "stars-survival"],
-  golf: ["golf-short", "golf-long"],
+  golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
 };
@@ -1502,7 +1502,9 @@ export const ALL_ACHIEVEMENTS = [
   { id: "snake-all-modes", name: "Both gardens", desc: `Finish a round in each of the ${countWord(RETIRED_GAME_KEYS.snake.length)} modes of Word Snake.`, group: "Word Snake", retired: true, test: (p) => playedAll(p, RETIRED_GAME_KEYS.snake), requires: fromGame },
   { id: "golf-par-5", name: "Five at par", desc: "Play five holes of one round of Typing Golf at par.", group: "Typing Golf", test: (p) => gameMax(p, GAME_KEYS.golf, "bestCount") >= 5, requires: fromGame },
   { id: "golf-total-100", name: "A hundred at par", desc: "Play 100 holes at par in all in Typing Golf.", group: "Typing Golf", test: (p) => gameSum(p, GAME_KEYS.golf, "totalCaught") >= 100, requires: fromGame },
-  { id: "golf-all-modes", name: "Both courses", desc: `Finish a round on each of the ${countWord(GAME_KEYS.golf.length)} courses of Typing Golf.`, group: "Typing Golf", test: (p) => playedAll(p, GAME_KEYS.golf), requires: fromGame },
+  /* The two it has always named: the daily course came later, and
+     nobody part of the way there loses ground to it. */
+  { id: "golf-all-modes", name: "Both courses", desc: "Finish a round on the short course and one on the long course of Typing Golf.", group: "Typing Golf", test: (p) => playedAll(p, ["golf-short", "golf-long"]), requires: fromGame },
   /* Skyline Guard (release 127): bestCount is the words shot down in a
      round, totalCaught their sum over all rounds. */
   { id: "skyline-20", name: "First defense", desc: "Shoot down 20 words in one round of Skyline Guard.", group: "Skyline Guard", test: (p) => gameMax(p, GAME_KEYS.skyline, "bestCount") >= 20, requires: fromGame },

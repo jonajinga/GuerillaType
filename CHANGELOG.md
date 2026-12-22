@@ -18,6 +18,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release tba: Typing Golf's daily course and the camp's card (2026-12-22)
+
+G9 of plans/games.md.
+
+- A third course, Daily (key golf-daily): nine of the short course's ninety proverbs by the UTC date. The pool is shuffled once for each run of ten days and dealt out nine at a time (golf-rules.js, dailyCourse), so the page and the service draw the same nine with nothing stored.
+- As with Ciphers' Daily, the first round finished on a device counts (gt:golf-daily) and a later one is practice; an account has one ticket a day (game_daily, no new column). A course ended early sets no best and is not posted.
+- Its board, golf-daily, is for today and all time, and counts strokes over par, not points, since points stop at two over a hole. The score kept is 10,000 less the strokes over (dailyScore), shown as "Even" or "+2". The service plays the keys again on the day's course and refuses fewer than nine holes (not_finished).
+- The camp's card: GET /lb/games/golf-daily/camps gives each of the viewer's camps with every member's strokes over par, read from the day's board, so nothing new is kept and Post my runs to the boards governs it. A member with no entry shows as "No card yet", since the reason is theirs. It is drawn under the buttons after the round has posted, so nothing a person is about to press moves.
+- The scorecard reads across for all three courses, a column a hole, with E for even, as the boxes in play do: "Even" was wider than its box at 390 px.
+- The achievement Both courses still asks for the short and the long course. Every mode of every game counts the new one; those who have it keep it.
+- The three tabs are Short, Long and Daily, so a third course adds no words to the page or to the games page. It adds one control, which the calm gate counts: 14 on the first screen where the ceiling is 13, and one more on the games page.
+- check-typing-golf runs in both builds from this release (scripts/release-check.mjs): it plays the daily course at both sizes, replays it for practice, ends it early, and, with accounts, reads the camp's card.
+
 ## Release (to be numbered): the games' shared faults (2026-12-22)
 
 - The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.
