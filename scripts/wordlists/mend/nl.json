@@ -1216,12 +1216,14 @@
   "grandidiermangoest": "grandidiermangoeste"
  },
  "branches-of-science": {
-  "verslavingstudie": "verslavingsstudie"
+  "verslavingstudie": "verslavingsstudie",
+  "colloïde chemie": "colloïdchemie"
  },
  "theorems": {
   "japanse stelling": "Japanse stelling",
   "chinese reststelling": "Chinese reststelling",
-  "japanse stelling voor koordenvierhoeken": "Japanse stelling voor koordenvierhoeken"
+  "japanse stelling voor koordenvierhoeken": "Japanse stelling voor koordenvierhoeken",
+  "CAP theorema": "CAP-theorema"
  },
  "math-terms": {
   "kendalls tau": "Kendalls tau"
@@ -1231,7 +1233,9 @@
   "dome": "koepel",
   "grondverzet": "",
   "heilige berg": "",
-  "antarctisch zee-ijs": "Antarctisch zee-ijs"
+  "antarctisch zee-ijs": "Antarctisch zee-ijs",
+  "ploegvoor": "",
+  "glij-oever": "glijoever"
  },
  "shapes": {
   "verhoogde sphenocorona": "verhoogde sfenocorona"
@@ -1239,7 +1243,8 @@
  "dyes-pigments": {
   "saksisch blauw": "Saksisch blauw",
   "egyptisch blauw": "Egyptisch blauw",
-  "keulse aarde": "Keulse aarde"
+  "keulse aarde": "Keulse aarde",
+  "schijtgeel": ""
  },
  "physics-quantities": {
   "absorbance": "absorbantie",
@@ -1265,6 +1270,7 @@
   "gota fria": "gota fría",
   "atlantische orkaan": "Atlantische orkaan",
   "atlantische Niña": "Atlantische Niña",
-  "arctische zeerook": "Arctische zeerook"
+  "arctische zeerook": "Arctische zeerook",
+  "parselena": "paraselene"
  }
 }

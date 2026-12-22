@@ -427,14 +427,16 @@
  },
  "spacecraft": {
   "Maneuverable reentry vehicle": "véhicule de rentrée manœuvrable",
-  "Dépôt de propergols": "dépôt de propergols"
+  "Dépôt de propergols": "dépôt de propergols",
+  "Arctic weather satellite": "Arctic Weather Satellite"
  },
  "landforms": {
   "terrassement": ""
  },
  "dyes-pigments": {
   "Delta-Carotène": "delta-carotène",
-  "kermes": "kermès"
+  "kermes": "kermès",
+  "jaune de plomb étain": "jaune de plomb-étain"
  },
  "lab-equipment": {
   "pipette à vin": ""

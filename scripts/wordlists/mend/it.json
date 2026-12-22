@@ -309,7 +309,8 @@
  "rocks": {
   "basaltoid": "basaltoide",
   "pietra Piasentina": "pietra piasentina",
-  "Plateau basaltico": "plateau basaltico"
+  "Plateau basaltico": "plateau basaltico",
+  "granofiri": "granofiro"
  },
  "lab-equipment": {
   "spatola da cucina": ""
@@ -318,10 +319,13 @@
   "tre cubi composto": "composto di tre cubi"
  },
  "units": {
-  "InHg": ""
+  "InHg": "",
+  "attività deiodinasi periferica": "",
+  "Cotta": "cotta"
  },
  "branches-of-science": {
-  "sviluppo nell'energetica": ""
+  "sviluppo nell'energetica": "",
+  "cybernetyka ekonomiczna": "cibernetica economica"
  },
  "spacecraft": {
   "stazione Spaziale Internazionale": "Stazione Spaziale Internazionale"

@@ -510,10 +510,15 @@ export function entries(theme, snap, lang) {
   const mends = new Map([(MEND[lang] || {})["*"], (MEND[lang] || {})[theme.slug]].flatMap((m) => Object.entries(m || {})).map(([was, right]) => [was.toLocaleLowerCase(lang), right]));
   /* A variety that keeps its English name keeps that name's capital
      ("Topaz"), and a dinosaur is its genus alone. */
-  const inEnglish = theme.varieties && lang !== "en" ? new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])) : null;
+  const bodies = /^(?:asteroids|moon-craters)$/.test(theme.slug);
+  const inEnglish = (theme.varieties || bodies) && lang !== "en" ? new Map(entries(theme, snap, "en").kept.map((e) => [e.id, e.word])) : null;
   const evened = evenCase(out, theme, lang).map((x) => ({ ...x, word: ofScience(x.word, theme, lang) })).map((e) => {
     if (theme.slug === "dinosaurs" && /^\p{Lu}\p{Ll}+ \p{Ll}{3,}$/u.test(e.word)) return { ...e, word: e.word.split(" ")[0] };
     const name = inEnglish && inEnglish.get(e.id);
+    /* A body in space that lost its accents takes them back ("Capek" is
+       "Čapek"), and an Arabic word has no Persian letters. */
+    if (bodies && name && name.normalize("NFD").replace(/\p{M}/gu, "") === e.word) return { ...e, word: name };
+    if (lang === "ar") return { ...e, word: e.word.replace(/ی/g, "ي").replace(/ک/g, "ك") };
     return name && /^\p{Lu}/u.test(name) && name.toLowerCase() === e.word.toLowerCase() ? { ...e, word: name } : e;
   });
   const mended = evened.flatMap((e) => {

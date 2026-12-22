@@ -46,6 +46,9 @@ export default [
   {
     slug: "horse-breeds", family: "nature", name: "Horse and pony breeds", short: "Horse breeds", about: "horse and pony breeds",
     select: `?i wdt:P31 wd:Q1160573; wikibase:sitelinks ?s; ${EN} FILTER(?s >= 1)`,
+    /* The other languages write some breeds large and some small, and wait
+       until their lists have been mended whole. */
+    langs: ["en", "de"],
     max: 5000, facts: { has: "Shetland pony", not: "Hereford" },
   },
 ];

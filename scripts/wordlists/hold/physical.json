@@ -1849,6 +1849,21 @@
    "id": "Q126900030",
    "label": "unit of voltage",
    "why": "not of the theme, or a double, by a reader of the whole list"
+  },
+  {
+   "id": "Q4386115",
+   "label": "500 rubles",
+   "why": "a banknote"
+  },
+  {
+   "id": "Q4467172",
+   "label": "1000 rubles",
+   "why": "a banknote"
+  },
+  {
+   "id": "Q32362164",
+   "label": "2000 rubles",
+   "why": "a banknote"
   }
  ],
  "shapes": [

@@ -777,7 +777,8 @@
   "su ayakizi": "su ayak izi",
   "offset giriş voltajı": "ofset giriş voltajı",
   "API-yoğunluk": "API yoğunluğu",
-  "rüzgar enerjisi": "rüzgâr enerjisi"
+  "rüzgar enerjisi": "rüzgâr enerjisi",
+  "Von Kármán sabiti": "von Kármán sabiti"
  },
  "theorems": {
   "L'Hopital kuralı": "L'Hôpital kuralı",
@@ -860,7 +861,12 @@
   "hsiang-Lawson sanıtı": "Hsiang-Lawson sanıtı",
   "bogoliubov-Parasyuk teoremi": "Bogoliubov-Parasyuk teoremi",
   "myerson-Satterthwaite teoremi": "Myerson-Satterthwaite teoremi",
-  "friedberg-Muchnik teoremi": "Friedberg-Muchnik teoremi"
+  "friedberg-Muchnik teoremi": "Friedberg-Muchnik teoremi",
+  "Von Neumann teoremi": "von Neumann teoremi",
+  "Von Staudt-Clausen teoremi": "von Staudt-Clausen teoremi",
+  "Von Zeipel teoremi": "von Zeipel teoremi",
+  "Von Neumann eşitsizliği": "von Neumann eşitsizliği",
+  "Von Neumann paradoksu": "von Neumann paradoksu"
  },
  "math-terms": {
   "öklid geometrisi": "Öklid geometrisi",

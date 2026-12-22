@@ -429,12 +429,16 @@
   "link de Hopf": "enlace de Hopf"
  },
  "physics-quantities": {
-  "redundante": ""
+  "redundante": "",
+  "cabeça de pressão": "carga de pressão"
  },
  "minerals": {
   "yanomamit": "yanomamite"
  },
  "branches-of-science": {
   "cultura científica": ""
+ },
+ "units": {
+  "Pascal segundo": "pascal segundo"
  }
 }

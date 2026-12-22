@@ -8048,10 +8048,10 @@
      "shipped": true
     },
     "ar-landforms": {
-     "count": 310,
+     "count": 309,
      "floor": 100,
      "dropped": {
-      "held": 90,
+      "held": 91,
       "a mark": 8,
       "no label": 546,
       "another script": 23,
@@ -8061,7 +8061,7 @@
      "shipped": true
     },
     "nl-landforms": {
-     "count": 422,
+     "count": 421,
      "floor": 100,
      "dropped": {
       "held": 156,
@@ -8070,15 +8070,15 @@
       "the English name": 23,
       "too long": 1,
       "a mark": 2,
-      "left out by a reader": 1
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "fr-landforms": {
-     "count": 526,
+     "count": 525,
      "floor": 100,
      "dropped": {
-      "held": 171,
+      "held": 172,
       "too long": 13,
       "a mark": 4,
       "the English name": 11,
@@ -10068,14 +10068,15 @@
      "shipped": false
     },
     "nl-dyes-pigments": {
-     "count": 128,
+     "count": 127,
      "floor": 100,
      "dropped": {
       "the English name": 4,
       "no label": 216,
       "a mark": 1,
       "a digit": 1,
-      "a duplicate": 2
+      "a duplicate": 2,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -10291,7 +10292,7 @@
      "shipped": true
     },
     "ar-units": {
-     "count": 332,
+     "count": 331,
      "floor": 100,
      "dropped": {
       "a digit": 2,
@@ -10301,7 +10302,7 @@
       "no label": 739,
       "a duplicate": 8,
       "too long": 2,
-      "left out by a reader": 2
+      "left out by a reader": 3
      },
      "shipped": true
     },
@@ -10371,7 +10372,7 @@
      "shipped": true
     },
     "it-units": {
-     "count": 420,
+     "count": 419,
      "floor": 100,
      "dropped": {
       "a digit": 13,
@@ -10383,12 +10384,12 @@
       "a duplicate": 8,
       "a mark": 11,
       "another script": 1,
-      "left out by a reader": 1
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "pl-units": {
-     "count": 402,
+     "count": 401,
      "floor": 100,
      "dropped": {
       "a digit": 2,
@@ -10400,7 +10401,7 @@
       "a mark": 3,
       "too short": 2,
       "a duplicate": 5,
-      "left out by a reader": 1
+      "left out by a reader": 2
      },
      "shipped": true
     },
@@ -10687,10 +10688,10 @@
      "shipped": true
     },
     "ru-physics-quantities": {
-     "count": 964,
+     "count": 961,
      "floor": 100,
      "dropped": {
-      "held": 80,
+      "held": 83,
       "a duplicate": 24,
       "a mark": 18,
       "an acronym alone": 6,
@@ -11326,7 +11327,7 @@
      "shipped": true
     },
     "ar-math-terms": {
-     "count": 494,
+     "count": 493,
      "floor": 100,
      "dropped": {
       "held": 3,
@@ -11335,7 +11336,7 @@
       "a mark": 7,
       "another script": 4,
       "a duplicate": 1,
-      "left out by a reader": 2
+      "left out by a reader": 3
      },
      "shipped": true
     },
@@ -15784,39 +15785,6 @@
      },
      "shipped": true
     },
-    "ar-horse-breeds": {
-     "count": 74,
-     "floor": 100,
-     "dropped": {
-      "no label": 552,
-      "held": 1,
-      "a mark": 1,
-      "another script": 10
-     },
-     "shipped": false
-    },
-    "nl-horse-breeds": {
-     "count": 276,
-     "floor": 100,
-     "dropped": {
-      "no label": 354,
-      "held": 1,
-      "a mark": 1,
-      "left out by a reader": 6
-     },
-     "shipped": true
-    },
-    "fr-horse-breeds": {
-     "count": 622,
-     "floor": 100,
-     "dropped": {
-      "a hurtful word": 1,
-      "too long": 7,
-      "a duplicate": 2,
-      "no label": 6
-     },
-     "shipped": true
-    },
     "de-horse-breeds": {
      "count": 278,
      "floor": 100,
@@ -15827,82 +15795,6 @@
       "too long": 1
      },
      "shipped": true
-    },
-    "id-horse-breeds": {
-     "count": 28,
-     "floor": 100,
-     "dropped": {
-      "no label": 610
-     },
-     "shipped": false
-    },
-    "it-horse-breeds": {
-     "count": 140,
-     "floor": 100,
-     "dropped": {
-      "no label": 489,
-      "a hurtful word": 1,
-      "a mark": 2,
-      "a duplicate": 2,
-      "too long": 1,
-      "left out by a reader": 3
-     },
-     "shipped": true
-    },
-    "pl-horse-breeds": {
-     "count": 183,
-     "floor": 100,
-     "dropped": {
-      "no label": 442,
-      "a mark": 7,
-      "held": 1,
-      "a duplicate": 3,
-      "too long": 1,
-      "left out by a reader": 1
-     },
-     "shipped": true
-    },
-    "pt-horse-breeds": {
-     "count": 68,
-     "floor": 100,
-     "dropped": {
-      "no label": 564,
-      "a hurtful word": 1,
-      "a mark": 5
-     },
-     "shipped": false
-    },
-    "ru-horse-breeds": {
-     "count": 117,
-     "floor": 100,
-     "dropped": {
-      "a mark": 3,
-      "a duplicate": 1,
-      "held": 1,
-      "no label": 504,
-      "too long": 1,
-      "another script": 11
-     },
-     "shipped": true
-    },
-    "es-horse-breeds": {
-     "count": 133,
-     "floor": 100,
-     "dropped": {
-      "a mark": 3,
-      "no label": 499,
-      "held": 1,
-      "too long": 2
-     },
-     "shipped": true
-    },
-    "tr-horse-breeds": {
-     "count": 46,
-     "floor": 100,
-     "dropped": {
-      "no label": 592
-     },
-     "shipped": false
     }
    },
    "coverage": {
@@ -19134,20 +19026,6 @@
       "left out by a reader": 6
      },
      "shipped": true
-    },
-    "tr-fruits": {
-     "count": 95,
-     "floor": 100,
-     "dropped": {
-      "the Latin name": 27,
-      "no label": 2434,
-      "a mark": 42,
-      "too long": 6,
-      "a duplicate": 1,
-      "the English name": 9,
-      "a digit": 6
-     },
-     "shipped": false
     }
    },
    "coverage": {

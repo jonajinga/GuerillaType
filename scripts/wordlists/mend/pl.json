@@ -2,7 +2,8 @@
  "_about": "Slips a reader found, each as the label comes out of the rules and as it should be. An empty form leaves the entry out.",
  "units": {
   "myriametr": "miriametr",
-  "cucha": ""
+  "cucha": "",
+  "równoważnik elektrochemiczny": ""
  },
  "landforms": {
   "średniogórze Środkowoeuropejskie": "",
