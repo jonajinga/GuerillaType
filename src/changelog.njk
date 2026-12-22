@@ -13,9 +13,9 @@ eleventyImport:
 
    One entry per release, from src/changelog/ (the collection whatsNew,
    eleventy.config.js), newest first. Each is a row of the shared list
-   controls (partials/list-controls.njk): the date, the title, its lines,
-   each with New, Better or Fixed before it, and its labels
-   (src/_data/changeLabels.js). Filters, one level down in the shared sheet,
+   controls (partials/list-controls.njk): the date with its labels
+   (src/_data/changeLabels.js) on one line, the title, and its lines,
+   each with New, Better or Fixed before it. Filters, one level down in the shared sheet,
    choose a label and a kind; with no script the list is whole. An entry
    about something only the build with accounts has is not in the other
    build at all. scripts/check-changelog.mjs holds the entries to their
@@ -50,10 +50,9 @@ eleventyImport:
   {%- for e in entries %}
   <li class="changelog__entry{% if loop.first %} changelog__entry--lead{% endif %} lc-row" id="{{ e.fileSlug }}" data-id="{{ e.fileSlug }}"{% if e.data.release %} data-release="{{ e.data.release }}"{% endif %} data-date="{{ e.date | htmlDateString }}" data-f-label="{{ e.data.labels | join(' ') }}" data-f-kind="{{ e.content | whatsNewKinds }}" data-s-oldest="{{ e.data.order }}">
     <div class="lib-item__main">
-      <p class="changelog__date"><time datetime="{{ e.date | htmlDateString }}">{{ e.date | readableDate }}</time></p>
+      <p class="changelog__date"><time datetime="{{ e.date | htmlDateString }}">{{ e.date | readableDate }}</time> <span class="changelog__labels"><span class="visually-hidden">Labels: </span>{% for l in e.data.labels %}<span class="changelog__tag">{{ l | labelName }}</span>{% endfor %}</span></p>
       <h2 class="changelog__title">{{ e.data.title }}</h2>
       {{ e.content | whatsNewLines | safe }}
-      <p class="changelog__labels"><span class="visually-hidden">Labels: </span>{% for l in e.data.labels %}<span class="changelog__tag">{{ l | labelName }}</span>{% endfor %}</p>
     </div>
   </li>
   {%- endfor %}
