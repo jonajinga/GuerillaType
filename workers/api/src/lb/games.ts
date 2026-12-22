@@ -8,7 +8,7 @@ import { ensureCamps } from "../social/groups.js";
 import { campColor } from "../../../../src/assets/js/social/camps.js";
 import { dailyOver } from "../../../../src/assets/js/games/golf-rules.js";
 import { periodEnd, periodOf, utcDay } from "../../../../src/assets/js/engine/ranked.js";
-import { GAME_BOARDS, GAME_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } from "../../../../src/assets/js/games/game-boards.js";
+import { GAME_BOARDS, OPEN_BOARD_IDS, GAME_TICKET_MS, gameBoard, openWindow } from "../../../../src/assets/js/games/game-boards.js";
 import { judgeOf } from "../judge.js";
 import { checkRound } from "../../../../src/assets/js/games/game-check.js";
 import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools.js";
@@ -137,6 +137,8 @@ export async function ticket(request: Request, env: Env, ctx: ExecutionContext):
 export async function issueGameTicket(env: Env, userId: string, board: string, nowMs: number) {
   const spec = gameBoard(board);
   if (!spec) throw new HttpError(400, "bad_board", "No such game board.");
+  /* A round begun before its board closed may still post, on its ticket. */
+  if ("closed" in spec && spec.closed) throw new HttpError(410, "board_closed", "This mode is no longer played. The scores on its board stay.");
   await ensureGameTables(env);
   const day = utcDay(nowMs);
   /* Ciphers' Daily, Typing Golf's daily course and Word ladder's: one round a day for each account,
@@ -359,7 +361,7 @@ interface HubRow { board: string; period: string; handle: string; score: number;
 
 /* GET /lb/games/hub -> { now, version, boards: [{ board, period, total, leader: { rank, handle, score } | null, me? }] }
 
-   Every game board in the period it opens on (this week; Daily today),
+   Every game board still played, in the period it opens on (this week; Daily today),
    in one request, for the leaderboards hub and the games page: how many
    are on it, its leader and, signed in, your place. As the test boards'
    hub (lb/hub.ts): the people you blocked are passed over for the
@@ -387,14 +389,14 @@ export async function hub(request: Request, env: Env, ctx: ExecutionContext): Pr
      UNION ALL
      SELECT board, period, handle, score, place, n, 1 AS mine FROM placed WHERE user_id = ?1`,
   ).bind(me, week, day).all<HubRow>();
-  const open = new Map(GAME_BOARD_IDS.map((b) => [b, openWindow(b) === "day" ? day : week]));
+  const open = new Map(OPEN_BOARD_IDS.map((b) => [b, openWindow(b) === "day" ? day : week]));
   const leaders = new Map<string, HubRow>(), mine = new Map<string, HubRow>(), totals = new Map<string, number>();
   for (const r of results ?? []) {
     if (open.get(r.board) !== r.period) continue;
     totals.set(r.board, r.n);
     (r.mine ? mine : leaders).set(r.board, r);
   }
-  const boards = GAME_BOARD_IDS.map((b) => {
+  const boards = OPEN_BOARD_IDS.map((b) => {
     const l = leaders.get(b), m = mine.get(b);
     return {
       board: b, period: open.get(b)!, total: totals.get(b) ?? 0,

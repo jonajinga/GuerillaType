@@ -34,7 +34,7 @@ Words get longer every 20 seconds, and asteroids come more often and move faster
 {% for g in games %}{% if g.id == "stars" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
 {% endfor %}{% endif %}{% endfor %}
 
-Star Shooter once had a third mode, Survival. [Keep the Fire](/guide/keep-the-fire/) has taken its place, and an old link to Survival leads there. If you played it, your best is still in [Stats](/stats/), under Games, in the group named Retired.
+Star Shooter once had a third mode, Survival. [Keep the Fire](/guide/keep-the-fire/) has taken its place, and an old link to Survival leads there. If you played it, your best is still in [Stats](/stats/), under Games, in the group named Retired.{% if site.accounts.enabled %} The scores on its [board](/leaderboards/games/?board=stars-survival) can still be read.{% endif %}
 
 ### The keys in Star Shooter
 

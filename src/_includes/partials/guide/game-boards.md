@@ -6,10 +6,10 @@ The [game boards](/leaderboards/games/), under Compete, hold a leaderboard for e
 
 | Game | Boards |
 |---|---|
-{% for g in gameBoards %}| {{ g.title }} | {% for b in g.boards %}{{ b.label }}{% if not loop.last %}, {% endif %}{% endfor %} |
+{% for g in gameBoards %}| {{ g.title }} | {% for b in g.boards %}{{ b.label }}{% if b.closed %} (no longer played){% endif %}{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
 
-Each board is kept for this week and for all time. Ciphers' Daily and Typing Golf's daily course are kept for today and for all time. Typing Race's **Your best** has no board, since each person's ghost there is their own. Word chain and Word ladder are modes of the typing test, and each has a board of its own: see [More modes](/guide/more-modes/).
+Each board is kept for this week and for all time. Ciphers' Daily and Typing Golf's daily course are kept for today and for all time. Typing Race's **Your best** has no board, since each person's ghost there is their own. Word chain and Word ladder are modes of the typing test, and each has a board of its own: see [More modes](/guide/more-modes/). Star Shooter's **Survival** is no longer played, and its board keeps its scores of all time.
 
 ### How a round gets onto a board
 

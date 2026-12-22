@@ -480,3 +480,21 @@ describe("tickets and the switch", () => {
     expect(await env.DB.prepare("SELECT 1 FROM game_entries WHERE user_id = ?").bind(u.id).first()).toBeNull();
   });
 });
+
+describe("a closed board: Star Shooter's Survival", () => {
+  it("gives no ticket, stays out of the hub, and still shows its scores of all time", async () => {
+    const { u, h } = await signIn();
+    await call("GET", "/lb/games/hub", h);
+    await env.DB.prepare("INSERT INTO game_entries (board, period, user_id, score, ms, acc, at) VALUES ('stars-survival', 'all', ?, 4321, 90000, 97, '2026-12-01T10:00:00.000Z')").bind(u.id).run();
+    const t = await ticketCall(h, "stars-survival");
+    expect(t.status).toBe(410);
+    expect((await t.json<any>()).error).toBe("board_closed");
+    const hub = await (await call("GET", "/lb/games/hub", h)).json<any>();
+    expect(hub.boards.some((x: any) => x.board === "stars-survival")).toBe(false);
+    const b = await (await call("GET", "/lb/games/stars-survival", h)).json<any>();
+    expect(b.window).toBe("all");
+    expect(b.entries.map((e: any) => [e.handle, e.score])).toEqual([[u.handle, 4321]]);
+    expect(b.me.rank).toBe(1);
+    expect((await call("GET", "/lb/games/stars-survival?window=week", h)).status).toBe(400);
+  });
+});
