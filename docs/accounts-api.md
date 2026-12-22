@@ -84,6 +84,9 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/lb/:board` | The top entries of one board, and the caller's own place when signed in. Public and cached for a minute when signed out. |
 | GET | `/lb/:board/proof/:handle` | An entry's stored keystroke log, seed and text. |
 | GET | `/lb/:board/spread` | How a board's entries spread across speeds. |
+| GET | `/lb/find` | One person's place on a board, with the two places above and the two below. |
+| GET | `/lb/flags` | The Flags board: each flag flown by someone with a rating, with how many people and their average. |
+| GET | `/lb/flags/:cc` | The people who fly one flag, by rating. |
 | GET | `/lb/games/:board` | One game board. |
 | GET | `/lb/games/hub` | Every game board at once: its count and its leader. |
 | POST | `/lb/games/submit` | Sends a game run's log. The service replays it and ranks the score. |
@@ -110,6 +113,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/leagues` | Turns the caller's league play on or off. |
 | GET | `/rating` | The season's rating board. |
 | GET | `/rating/me` | The caller's rating, points and place for a season. |
+| GET | `/rating/of` | The ratings of the people named, for a race's lobby and results. Anyone who hides theirs is left out. |
 | PUT | `/rating/public` | Turns the rating's public listing on or off. |
 | GET | `/service` | The Service board for a week or a day. |
 | POST | `/service/run` | Posts one run's active time for the Service effort board. The service works out the points itself. |
@@ -249,6 +253,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/live/daily-switch` | Whether the daily race reminder is on. |
 | PUT | `/live/daily-switch` | Turns it on or off. |
 | POST | `/live/guest` | A guest token, so a person without an account can join a race. |
+| GET | `/live/mine` | Your averages over your last races, and how many you raced today. |
 | GET | `/live/names-switch` | Whether the codename shows on others' result cards. |
 | PUT | `/live/names-switch` | Turns that on or off. |
 | POST | `/live/now` | Race now: finds or makes a race. |
@@ -473,6 +478,8 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/desk/planner/:day` | Saves an edit to a day's draft. |
 | DELETE | `/desk/planner/:day/posted` | Unmarks it. |
 | POST | `/desk/planner/:day/posted` | Marks a day posted. |
+| GET | `/desk/reports` | Lists the runs people reported. |
+| POST | `/desk/reports` | Decides a reported run. |
 | GET | `/desk/review` | Runs held for review. |
 | POST | `/desk/review/:id` | Clears a held run onto the boards, or removes it. |
 | GET | `/desk/review/:id/proof` | A held run's proof, to watch. |
