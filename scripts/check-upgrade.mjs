@@ -361,7 +361,7 @@ const cardShape = await ev(() => {
   const c = document.getElementById("tt-results");
   return c ? { layout: c.dataset.layout || null, title: (c.querySelector(".results__head .results__title") || {}).dataset?.measure || null, side: [...c.querySelectorAll(".results__head .results__metric")].map((m) => m.dataset.measure).join(",") } : null;
 });
-chk(!!cardShape && cardShape.layout === "standard" && cardShape.title === "speed" && cardShape.side === "accuracy,time", "D. and it is the Standard card, as before the layout could be changed", JSON.stringify(cardShape));
+chk(!!cardShape && cardShape.layout === "standard" && cardShape.title === "speed" && cardShape.side === "accuracy,raw,time", "D. and it is the Standard card, with the figures Standard puts beside the speed", JSON.stringify(cardShape));
 
 const staleJs = [...new Set(used.filter((u) => u.url.startsWith("/assets/js/") && !u.url.includes(`v=${NEW_VERSION}`)).map((u) => u.url))];
 chk(staleJs.length === 0, "E. every script the new pages ran carries this build's version", staleJs.slice(0, 6).join(" "));
