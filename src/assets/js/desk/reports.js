@@ -98,6 +98,7 @@ export async function mountReports(msgs, say = () => {}) {
             : `It comes off its board now, and out of ${r.handle}'s rating at the next Monday count. This cannot be undone.`,
           confirmLabel: "Remove",
           danger: true,
+          typed: "remove",
         });
         if (ok) remove(b);
       });
