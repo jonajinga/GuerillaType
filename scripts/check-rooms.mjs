@@ -96,6 +96,8 @@ async function raid() {
   chk(await wait(A, () => document.querySelector('[data-seat="1"] .tg-seat__said').textContent === "Good luck."), "B. a phrase shows by the seat of whoever said it");
   await Promise.all([look(A, "4-room"), look(F, "4-room"), look(G, "4-room")]);
 
+  /* Lines are said in turn, a fifth of a second apart. */
+  await wait(A, (x) => window.__heard.join(" ").includes(x), `${f.handle}: Good luck.`, 3000);
   const heard = (await A.evaluate(() => window.__heard)).join(" ");
   chk([`${f.handle} has joined.`, `${f.handle} is ready.`, `${f.handle}: Good luck.`].every((x) => heard.includes(x)), "B. who comes, who is ready and what is said are read out in the lobby", heard);
 

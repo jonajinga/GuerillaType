@@ -29,7 +29,7 @@ import { reportService, reportTime } from "../service-report.js";
 import { getActive, updateActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
 import { setRunning } from "../util/run-state.js";
-import { sayButton } from "../live/say.js";
+import { saySomething } from "../together/say.js";
 import { menuButton } from "../util/menu-button.js";
 import { icon } from "../util/icons.js";
 import { ruleText, speedUnit } from "../util/speed-unit.js";
@@ -245,7 +245,7 @@ $("tg-share").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(url); note("Link copied."); } catch { note("The link could not be copied."); }
 });
 document.addEventListener("visibilitychange", () => { if (info()) net.send({ t: "away", on: document.hidden }); });
-for (const id of ["tg-say", "tg-end-say"]) $(id).append(sayButton({ id: `${id}-btn`, phrases: SAYS, onSay: (k) => { if (net) { net.send({ t: "say", k }); said.set(myN(), k); showSaid(myN(), k); setTimeout(() => { said.delete(myN()); showSaid(myN(), null); }, 6000); } } }).el);
+for (const id of ["tg-say", "tg-end-say"]) $(id).append(saySomething({ id: `${id}-btn`, onSay: (k) => { if (net) { net.send({ t: "say", k }); said.set(myN(), k); showSaid(myN(), k); setTimeout(() => { said.delete(myN()); showSaid(myN(), null); }, 6000); } } }));
 menuButton($("tg-ask-friend"), $("tg-friends"), { async onOpen() {
   const box = $("tg-friends");
   box.innerHTML = '<p class="tg-friends__line">Looking.</p>';
