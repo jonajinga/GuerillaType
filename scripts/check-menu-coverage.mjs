@@ -1628,8 +1628,11 @@ const dir = nav.directory || [];
 const siteGroup = dir.find((g) => g.id === "site");
 chk(JSON.stringify(dir.map((g) => g.label)) === JSON.stringify(["Practice", site.accounts.enabled ? "Play and Compete" : "Play", "Library", "Learn", "The site"])
   && siteGroup && JSON.stringify(siteGroup.items.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
-  && JSON.stringify(desk.footer) === JSON.stringify(dir.flatMap((g) => g.items.map((i) => i.href))),
+  && JSON.stringify(desk.footer.slice(0, -1)) === JSON.stringify(dir.flatMap((g) => g.items.map((i) => i.href))),
   `G. the footer is a directory of five groups, Practice, ${site.accounts.enabled ? "Play and Compete" : "Play"}, Library, Learn and The site (the owner's order, release 188), every link of each on the page`, desk.footer.join(" "));
+/* One link more ends the closing line: the release number (release 617),
+   to its entry in What's new; check-changelog holds which number. */
+chk(/^\/changelog\/#release-\d+$/.test(desk.footer.at(-1) || ""), "G. and after them one link more, the release number, to its entry in What's new", String(desk.footer.at(-1)));
 chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x) => x.href === i.href))),
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)

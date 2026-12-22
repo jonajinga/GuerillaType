@@ -236,6 +236,60 @@ export async function putNotice(env: Env, to: string, from: string, kind: Kind, 
   return id;
 }
 
+/* An ask that waits for an answer: a second one to the same person takes
+   the first one's place. The notice keeps its id, so a notification
+   already on a phone still opens it, and it comes back unread with the
+   new ask's duel or race. Their devices are told again only when the
+   first ask is older than `quietMs`. An ask they have answered is left as
+   it is, and the next is a notice of its own.
+
+   `waiting` is SQL for an ask not yet answered, over the notice `n`. Each
+   step is one statement or one batch, so of many asks at once one makes
+   the notice and the rest take its place. Returns the ref of the ask that
+   was replaced, or null. */
+async function putAskInPlace(env: Env, to: string, from: string, kind: Kind, data: unknown, ref: string,
+  o: { waiting: string; binds: unknown[]; quietMs: number; now?: boolean }): Promise<string | null> {
+  const find = `SELECT n.id FROM notices n WHERE n.user_id = ? AND n.from_id = ? AND n.kind = ? AND ${o.waiting} ORDER BY n.at DESC LIMIT 1`;
+  const who = [to, from, kind, ...o.binds];
+  for (let i = 0; ; i++) {
+    const [had] = await env.DB.batch<{ id: string; ref: string; at: string }>([
+      env.DB.prepare(`SELECT id, ref, at FROM notices WHERE id = (${find})`).bind(...who),
+      env.DB.prepare(`UPDATE notices SET ref = ?, data = ?, at = ?, seen = 0 WHERE id = (${find})`).bind(ref, JSON.stringify(data), nowIso(), ...who),
+    ]);
+    const old = had?.results?.[0];
+    if (old) {
+      if (Date.now() - Date.parse(old.at) >= o.quietMs) await pushNotice(env, { id: old.id, user_id: to, from_id: from, kind, data, ref, now: !!o.now });
+      return old.ref;
+    }
+    const id = randomToken(12);
+    const put = await env.DB.prepare(
+      `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (${find})`,
+    ).bind(id, to, from, kind, JSON.stringify(data), ref, nowIso(), ...who).run();
+    if (put.meta.changes) {
+      await pushNotice(env, { id, user_id: to, from_id: from, kind, data, ref, now: !!o.now });
+      return null;
+    }
+    if (i > 2) return null;
+  }
+}
+
+/* An ask to race now (live/routes.ts, live/again.ts), answered once they
+   have typed that race. The site shows an ask for two minutes, and so long
+   is a second one quiet. */
+export const LIVE_ASK_MS = 2 * 60_000;
+export const putLiveAsk = (env: Env, to: string, from: string, code: string) =>
+  putAskInPlace(env, to, from, "live_duel", {}, code, {
+    waiting: `NOT EXISTS (SELECT 1 FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE l.code = n.ref AND r.user_id = n.user_id)`,
+    binds: [], quietMs: LIVE_ASK_MS, now: true,
+  });
+
+/* A rematch waits while its duel is open and neither has typed it, nor
+   answered its handicap. One that is waiting is never sent twice. */
+export const WAITING_REMATCH = `json_extract(n.data, '$.rematch') = 1 AND EXISTS (SELECT 1 FROM duels w WHERE w.id = n.ref
+  AND w.a_at IS NULL AND w.b_at IS NULL AND w.ends_at > ? AND (COALESCE(w.handicap, 0) = 0 OR w.b_ok IS NULL))`;
+export const putRematch = (env: Env, to: string, from: string, data: unknown, duel: string) =>
+  putAskInPlace(env, to, from, "duel", data, duel, { waiting: WAITING_REMATCH, binds: [nowIso()], quietMs: Infinity });
+
 const speed = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= MAX_WPM ? Math.round(x * 100) / 100 : null);
 const percent = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100 ? Math.round(x * 100) / 100 : null);
 

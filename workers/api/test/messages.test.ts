@@ -44,11 +44,11 @@ let browserSeq = 0;
 const newBrowser = () => `browser-${String(++browserSeq).padStart(4, "0")}-abcdefghij`;
 
 const IDEA = { idea: "A word list for Welsh. Its double letters would make a good drill.", why_it_helps: "I write Welsh at work." };
-const sendIdea = (opts: { h?: Record<string, string>; browser?: string; fields?: Record<string, unknown>; topic?: string; challenge?: string; envOver?: Record<string, unknown>; hp?: string } = {}) =>
+const sendIdea = (opts: { h?: Record<string, string>; browser?: string; fields?: Record<string, unknown>; topic?: string; challenge?: string; envOver?: Record<string, unknown>; hp?: string; release?: unknown } = {}) =>
   call("POST", "/messages", {
     h: opts.h,
     envOver: opts.envOver,
-    body: { topic: opts.topic ?? "idea", fields: opts.fields ?? IDEA, browser: opts.browser ?? newBrowser(), challenge: opts.challenge ?? "pass", ...(opts.hp ? { hp: opts.hp } : {}) },
+    body: { topic: opts.topic ?? "idea", fields: opts.fields ?? IDEA, browser: opts.browser ?? newBrowser(), challenge: opts.challenge ?? "pass", ...(opts.hp ? { hp: opts.hp } : {}), ...(opts.release !== undefined ? { release: opts.release } : {}) },
   });
 
 beforeEach(async () => {
@@ -100,8 +100,9 @@ describe("sending and reading, signed out", () => {
     // No address and nothing about the browser is kept.
     // `security` is the owner's mark on the desk (release 47, migration 0027);
     // `archived_at` and `owner_read_at` are the desk's archive and when the
-    // owner last opened it (release 77, migration 0048).
-    expect(Object.keys(row).sort()).toEqual(["archived_at", "closed_at", "created_at", "fields", "id", "key_hash", "owner_read_at", "ref", "security", "status", "topic", "updated_at", "user_id", "visited_at"]);
+    // owner last opened it (release 77, migration 0048); `site_release` is
+    // the release of the page it was sent from (release 617, migration 0110).
+    expect(Object.keys(row).sort()).toEqual(["archived_at", "closed_at", "created_at", "fields", "id", "key_hash", "owner_read_at", "ref", "security", "site_release", "status", "topic", "updated_at", "user_id", "visited_at"]);
     expect(JSON.stringify(row)).not.toMatch(/203\.0\.|browser-/);
 
     const opened = await call("POST", `/messages/${id}/open`, { body: { key } });
@@ -113,6 +114,24 @@ describe("sending and reading, signed out", () => {
     expect((await call("POST", `/messages/${id}/open`, { body: {} })).status).toBe(404);
     const someone = await signIn();
     expect((await call("POST", `/messages/${id}/open`, { h: someone.h, body: {} })).status).toBe(404);
+  });
+
+  it("the page's release number is kept with the message, and shown on the desk only", async () => {
+    const sent = await sendIdea({ release: 610 });
+    expect(sent.status).toBe(200);
+    const { id, key } = sent.body;
+    expect((await env.DB.prepare("SELECT site_release FROM messages WHERE id = ?").bind(id).first<any>()).site_release).toBe(610);
+    const h = await ownerHeaders();
+    expect((await call("GET", `/desk/messages/${id}`, { h })).body.message.release).toBe(610);
+    expect((await call("POST", `/messages/${id}/open`, { body: { key } })).body.message).not.toHaveProperty("release");
+  });
+
+  it("a message from an old page with no number, or with a bad one, still goes through, without it", async () => {
+    for (const release of [undefined, null, "", "610", "610; DROP TABLE messages", 0, -5, 6.5, 100000, 1e21, true, [610], { n: 610 }]) {
+      const sent = await sendIdea({ release });
+      expect(sent.status).toBe(200);
+      expect((await env.DB.prepare("SELECT site_release FROM messages WHERE id = ?").bind(sent.body.id).first<any>()).site_release).toBeNull();
+    }
   });
 
   it("read lists the messages this browser holds keys for, and names the ones that are gone", async () => {

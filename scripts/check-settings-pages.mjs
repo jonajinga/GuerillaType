@@ -572,7 +572,7 @@ try {
         if (!row) return null;
         const c = row.querySelector("input[type=checkbox]:not(:disabled), select:not(:disabled)");
         if (c.type === "checkbox") c.checked = !c.checked;
-        else { const o = [...c.options].find((x) => x.value !== c.value && !x.disabled); if (!o) return null; c.value = o.value; }
+        else { const o = [...c.options].find((x) => x.value !== c.value && !x.disabled && x.getAttribute("data-find") !== ""); if (!o) return null; c.value = o.value; }
         c.dispatchEvent(new Event("input", { bubbles: true }));
         c.dispatchEvent(new Event("change", { bubbles: true }));
         return c.id;

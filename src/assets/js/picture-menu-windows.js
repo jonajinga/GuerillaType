@@ -24,6 +24,7 @@
 import { getActive } from "./profiles.js";
 import { changeSetting, readSetting } from "./command-line.js";
 import { writePreference, applyPreference } from "./util/pref-write.js";
+import { themeOption } from "./engine/themed-lists.js";
 import { modeNow } from "./util/theme-pair.js";
 import { keepTabInside } from "./picture-menu.js";
 
@@ -87,6 +88,7 @@ async function paint(win) {
     sel.disabled = !row;
     if (row) {
       const v = readSetting(row);
+      if (row.id === "set-language") themeOption(sel, v);
       if (v != null && sel.value !== String(v)) sel.value = String(v);
     }
   }

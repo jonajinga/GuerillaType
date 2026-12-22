@@ -16,11 +16,13 @@ description: "Every word list on GuerillaType: English by frequency, other langu
 {% infoSheet "wordlists-about", "About the word lists", "typing-test-settings" %}
 <p class="info-sheet__lede">{{ L.rows.length | num }} lists of words to practice on: English, other languages, code, and more.</p>
 <p>A word list is the pool of words a timed or word test draws from. Choose one for what you want to practice: the commonest words for speed, a language you are learning, or code.</p>
+<p>A theme, such as the chemical elements or birds of prey, comes in several languages: choose one on its page, or under Filters here.</p>
 <p>Open a list to see its words, and its own i says what it holds and where its words come from. Search finds a list by what it holds, too.</p>
 {% endinfoSheet %}
 
 {# The word lists, one group after another (English, other languages,
-   code, drills and collections; src/_data/wordlists.js), one row each:
+   themes by family, code and drills; engine/mode-lists.js, foldsOf), one
+   row each, and one for each theme, whatever its languages:
    the list's name, linked to its page, its size, your best, and
    Practice. The list controls (partials/list-controls.njk; the owner's
    request of 8 November 2026) search, filter and sort them; any sort
@@ -38,25 +40,40 @@ description: "Every word list on GuerillaType: English by frequency, other langu
    shows (pages/wordlists-boot.js). What each list is (its summary) is
    in its own page's i box, and still found by the search (data-more). #}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
-{{ lc.bar(cfg) }}
+{% call lc.bar(cfg) %}
+{#- One of the lists shown, at random (release 614): in Filters, since it
+    draws from what the filters leave. -#}
+<button type="button" class="btn" id="wordlists-random">{% inlineSvg "shuffle" %}<span>Open a list at random</span></button>
+{% endcall %}
+{#- Your lists (release 614): the favorites, then the five typed last,
+    filled by pages/wordlists-boot.js and left out while there are none. -#}
+<section class="wordlist-yours" id="wordlists-yours" aria-labelledby="wordlists-yours-title" hidden>
+<h2 class="wordlist-group__title lc-group__title" id="wordlists-yours-title">Your lists</h2>
+<ul class="lib-list wordlist-grid" id="wordlists-yours-rows"></ul>
+</section>
 <div class="lc-results lc-results--folds" data-lc-results>
 {{ lc.wait(cfg) }}
 <div class="lc-groups" data-lc-groups>
 {%- for g in L.groups %}
 <details class="wordlist-group lc-group lc-fold" data-lc-group data-group-fold="{{ g.key }}">
 <summary class="lc-fold__sum"><span class="lc-fold__words"><h2 class="wordlist-group__title lc-group__title" id="group-{{ g.label | slugify }}">{{ g.label }}</h2><span class="lc-fold__count">{{ g.rows.length }} {{ "list" if g.rows.length == 1 else "lists" }}</span></span><span class="lc-fold__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
-<ul class="lib-list lc-list wordlist-grid" aria-labelledby="group-{{ g.label | slugify }}">
-  {%- for r in g.rows %}
-  <li class="lib-item lc-row wordlist-row" data-id="{{ r.id }}" data-list-id="{{ r.id }}" data-f-lang="{{ r.lang }}" data-f-kind="{{ r.kind }}" data-f-size="{{ r.size }}" data-s-size="{{ r.count }}" data-more="{{ r.line }}">
+{%- for part in g.parts %}
+<section class="wordlist-part" data-list-part>
+{%- if g.parts.length > 1 %}<h3 class="wordlist-part__title" id="group-{{ part.label | slugify }}">{{ part.label }}</h3>{% endif %}
+<ul class="lib-list lc-list wordlist-grid" aria-labelledby="group-{{ part.label | slugify }}">
+  {%- for r in part.rows %}
+  <li class="lib-item lc-row wordlist-row" data-id="{{ r.id }}" data-list-id="{{ r.id }}" data-f-lang="{{ r.lang }}" data-f-kind="{{ r.kind }}" data-f-size="{{ r.size }}" data-s-size="{{ r.count }}" data-more="{{ r.line }}"{% if r.versions %} data-versions="{{ r.versions }}"{% endif %}>
     <div class="lib-item__main">
       <a class="lib-item__title wordlist-row__title" id="wl-{{ r.id }}" href="{{ r.href }}">{{ r.name }}</a>
-      <p class="lc-meta"><span class="lc-row__stage">{{ g.label }}</span><span class="wordlist-row__count" data-count-for="{{ r.id }}">{{ r.count | num }} words</span></p>
+      <p class="lc-meta"><span class="lc-row__stage">{{ part.label }}</span><span class="wordlist-row__count" data-count-for="{{ r.id }}">{{ r.count | num }} words</span></p>
     </div>
     <span class="lc-row__progress" data-lc-progress></span>
     <a class="btn btn--small lib-item__type" href="{{ r.practice }}" aria-describedby="wl-{{ r.id }}">Practice</a>
   </li>
   {%- endfor %}
 </ul>
+</section>
+{%- endfor %}
 </details>
 {%- endfor %}
 </div>

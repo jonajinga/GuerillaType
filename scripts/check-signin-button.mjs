@@ -28,6 +28,9 @@
         there was no You tab).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
+     E. The check that a person is asking, at email sign-in: loaded only
+        once the email field is opened, and what the page says when it
+        passes, asks, is blocked, or the day's links are spent.
    E. (release 407) Signed out, each ranked quick choice, in Compete's
       panel and on /menu/compete/, opens an ordinary test (its
       data-unranked-href as its href), "Sign in to get ranked" shows and
@@ -294,6 +297,116 @@ if (!ON) {
     "release 185: every mode the Practice menu names is Practice's, at its address in the typing test, and so is the list of every mode");
   chk(sectionOf("/games/") === "play" && sectionOf("/practice/star-shooter/") === "play" && sectionOf("/practice/race/") === "play" && sectionOf("/camps/") === "you" && sectionOf("/classes/") === "you" && sectionOf("/families/") === "you" && sectionOf("/you/rival/") === "compete" && sectionOf("/d/") === "compete" && sectionOf("/menu/play/") === "play" && sectionOf("/menu/compete/") === "compete" && sectionOf("/menu/play/together/") === null,
     "release 125: the games are Play's, groups, classes and families You's (22 November 2026), your rival and the open duel Compete's, each with its page; an old group page's address is no section's");
+}
+
+if (ON) {
+  /* E. The check at email sign-in (util/person-check.js). The build here
+     has no site key, so the page is given one on its way, and the check's
+     script is stood in for: it passes, asks the person, or is blocked. */
+  console.log("\nE. the check that a person is asking for a link");
+  const NAMES = "Google, GitHub or a passkey";
+  async function open({ mode = "pass", reply = { status: 200, body: { ok: true } }, theme = "light", width = 390, key = true } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("tt:age13", "yes"); localStorage.setItem("tt:theme", t); } catch {} }, theme);
+    const seen = { script: 0, sent: [], errors: [] };
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => seen.errors.push(String(e).slice(0, 160)));
+    await p.route((u) => u.pathname === "/you/account/", async (route) => {
+      const r = await route.fetch();
+      const html = await r.text();
+      await route.fulfill({ response: r, body: key ? html.replace(/(<form\b[^>]*id="?signin-email-form"?)/, '$1 data-turnstile="test-key"') : html });
+    });
+    await p.route("https://challenges.cloudflare.com/**", (route) => {
+      seen.script++;
+      if (mode === "blocked") return route.abort();
+      return route.fulfill({ contentType: "text/javascript", body: `window.turnstile = { n: 0,
+        render(box, o) { window.__check = { theme: o.theme, look: o.appearance, key: o.sitekey }; this.o = o; this.go(box); return "w1"; },
+        go(box) { const o = this.o, k = ++this.n;
+          if (${JSON.stringify(mode)} === "ask") { o["before-interactive-callback"](); if (box) { const b = document.createElement("button"); b.type = "button"; b.id = "stand-in"; b.textContent = "I am a person"; b.style.cssText = "width:300px;height:65px"; b.onclick = () => o.callback("token-" + k); box.append(b); } }
+          else setTimeout(() => o.callback("token-" + k), 50); },
+        reset() { this.go(null); } }; window.gtTurnstileReady();` });
+    });
+    await p.route("**/auth/email", (route) => {
+      const h = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type" };
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: h });
+      seen.sent.push(JSON.parse(route.request().postData()));
+      return route.fulfill({ status: reply.status, headers: h, contentType: "application/json", body: JSON.stringify(reply.body) });
+    });
+    await p.goto(B + "/you/account/", { waitUntil: "load" });
+    await p.waitForSelector("#signin-email", { state: "visible", timeout: 15000 });
+    await p.waitForTimeout(500);
+    const said = async (ms = 14000) => {
+      const h = await p.waitForFunction(() => { const v = (id) => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent ? e.textContent.trim() : ""; }; const t = v("account-error") || v("account-status"); return t && !/^Checking/.test(t) ? t : null; }, null, { timeout: ms }).catch(() => null);
+      return h ? h.jsonValue() : "";
+    };
+    return { ctx, p, seen, said };
+  }
+  {
+    const { ctx, p, seen, said } = await open();
+    chk(seen.script === 0, "nothing of the check is loaded before the email field is opened", String(seen.script));
+    await p.focus("#signin-email");
+    await p.waitForFunction(() => !!window.__check, null, { timeout: 5000 }).catch(() => {});
+    const c = await p.evaluate(() => window.__check);
+    chk(seen.script === 1 && c && c.key === "test-key" && c.look === "interaction-only" && c.theme === "light", "opening it loads the check once, drawn only when it is unsure, in the page's theme", JSON.stringify(c));
+    await p.keyboard.type("a@example.com");
+    await p.keyboard.press("Enter");
+    const t = await said();
+    chk(seen.sent.length === 1 && seen.sent[0].token === "token-1" && /^If a@example\.com can receive mail, a sign-in link is on its way\./.test(t), "by keyboard, the link is asked for with the check's token", JSON.stringify([seen.sent, t]));
+    await p.fill("#signin-email", "b@example.com");
+    await p.click("#signin-email-send");
+    await p.waitForTimeout(1200);
+    chk(seen.sent.length === 2 && seen.sent[1].token === "token-2", "a second link asks for a second token", JSON.stringify(seen.sent));
+    chk(!seen.errors.length, "no page error", seen.errors.join(" | "));
+    await ctx.close();
+  }
+  for (const theme of ["light", "dark"]) {
+    const { ctx, p, seen, said } = await open({ mode: "ask", theme });
+    await p.focus("#signin-email");
+    await p.waitForSelector("#stand-in", { timeout: 5000 }).catch(() => {});
+    await p.keyboard.type("a@example.com");
+    await p.keyboard.press("Enter");
+    const t = await said();
+    chk(seen.sent.length === 0 && t === "Answer the check under your email address, then press Email me a link again.", `${theme}: someone asked to answer is told so, and nothing is sent yet`, t);
+    chk((await p.evaluate(() => window.__check.theme)) === theme, `${theme}: the check is drawn in the page's theme`);
+    const box = await p.evaluate(() => { const r = document.getElementById("stand-in").getBoundingClientRect(); return { l: r.left, r: r.right, w: innerWidth, wide: document.documentElement.scrollWidth }; });
+    chk(box.l >= 0 && box.r <= box.w && box.wide <= box.w, `${theme}: it fits a phone, with nothing cut`, JSON.stringify(box));
+    /* From the field, Tab to the button, then Tab to the check. */
+    await p.focus("#signin-email");
+    await p.keyboard.press("Tab"); await p.keyboard.press("Tab");
+    chk((await p.evaluate(() => document.activeElement.id)) === "stand-in", `${theme}: the check is the next stop after the button`);
+    await p.keyboard.press("Enter");
+    await p.click("#signin-email-send");
+    await p.waitForTimeout(1200);
+    chk(seen.sent.length === 1 && !!seen.sent[0].token, `${theme}: answered, the link is asked for`, JSON.stringify(seen.sent));
+    await ctx.close();
+  }
+  const REFUSED = { status: 400, body: { error: "challenge", message: `The check that you are a person did not finish. Reload the page and try again, or sign in with ${NAMES}.` } };
+  /* Blocked in this browser, or a page from before the check: the service
+     decides. While its switch is off the link is sent; while it is on, the
+     page shows the service's own words, aloud. */
+  for (const [what, o] of [["a browser that blocks the check", { mode: "blocked" }], ["a page with no check", { key: false }]]) {
+    for (const on of [false, true]) {
+      const { ctx, p, seen, said } = await open({ ...o, ...(on ? { reply: REFUSED } : {}) });
+      await p.fill("#signin-email", "a@example.com");
+      await p.click("#signin-email-send");
+      const t = await said();
+      const role = await p.evaluate(() => { const e = document.getElementById("account-error"); return e.getAttribute("role") || e.getAttribute("aria-live"); });
+      chk(seen.sent.length === 1 && seen.sent[0].token === "" && (on ? t === REFUSED.body.message && role === "alert" : /a sign-in link is on its way/.test(t)),
+        `${what}, with the service's switch ${on ? "on, is told to reload the page or sign in another way" : "off, still gets its link"}`, JSON.stringify([t, seen.sent]));
+      await ctx.close();
+    }
+  }
+  for (const [what, reply, want] of [
+    ["little of the day's mail is left", { status: 200, body: { ok: true, limited: true } }, /^New accounts cannot be made by email for the rest of today\. If a@example\.com already has an account, a sign-in link is on its way\./],
+    ["a network's day is spent", { status: 403, body: { error: "network_limit", message: `Too many sign-in links were asked for from your network today. Try again tomorrow, or sign in with ${NAMES}.` } }, /from your network today/],
+  ]) {
+    const { ctx, p, said } = await open({ reply });
+    await p.fill("#signin-email", "a@example.com");
+    await p.click("#signin-email-send");
+    const t = await said();
+    chk(want.test(t), `when ${what}, the page says so and what to do next`, t);
+    await ctx.close();
+  }
 }
 
 await browser.close();

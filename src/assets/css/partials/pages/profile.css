@@ -132,6 +132,10 @@
 .signin-age__q{margin:0 0 var(--space-3);font-size:var(--fs-400);color:var(--fg-0)}
 .glist__group.signin-under,.glist__group.signin-ways{display:none}
 html[data-age13="yes"] .signin-ways{display:flex}
+/* The check at email sign-in (util/person-check.js) fills this only for
+   someone it is unsure of; its own frame is 300 px at the narrowest. */
+.signin-check{margin-top:var(--space-3)}
+.signin-check:empty{display:none}
 html[data-age13="yes"] .signin-age,html[data-age13="no"] .signin-age{display:none}
 html[data-age13="no"] .signin-under{display:flex}
 
