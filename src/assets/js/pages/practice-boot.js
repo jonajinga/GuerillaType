@@ -1439,7 +1439,10 @@ const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam
 /* A live duel (release 479, L2): /practice/?live=<code>, run by
    pages/live-run.js, which is imported only when the address asks for it. */
 const liveParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam || dailyDuelParam ? null : params.get("live");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam ? "live" : null);
+/* Race now without an account (release RR7): /practice/?race=now, the same
+   page with live/solo-race.js in the room's place. */
+const soloParam = !params.get("ranked") && !duelParam && !groupRaceParam && !bracketParam && !relayParam && !openParam && !dailyDuelParam && !liveParam && params.get("race") === "now";
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam || soloParam ? "live" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1453,6 +1456,7 @@ async function loadRanked() {
     else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
     else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
     else if (liveParam) ranked = (await import("./live-run.js")).createLiveRun({ id: liveParam, stage, hintEl });
+    else if (soloParam) ranked = (await import("./live-run.js")).createLiveRun({ solo: true, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -4940,7 +4944,7 @@ function handleFinish(result) {
      kind of their own. A live race is "live"; every recorded duel (a
      friend's, an open one, the daily duel, a group race, a bracket's,
      a relay's) is "duel". */
-  result.vs = liveParam ? "live" : rankedParam && rankedParam !== params.get("ranked") ? "duel" : null;
+  result.vs = liveParam || soloParam ? "live" : rankedParam && rankedParam !== params.get("ranked") ? "duel" : null;
   /* For the skill model (engine/skill.js): the keys, whether a touch
      screen typed them, and whether an input method did, which a phone
      reports on every tap and so only counts on a keyboard. */
@@ -7128,7 +7132,7 @@ function renderResults(r) {
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
   const plainRun = !r.failed && !r._notSaved
-    && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
+    && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !soloParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest()
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
@@ -8936,7 +8940,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam || liveParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam || liveParam || soloParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };

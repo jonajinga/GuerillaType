@@ -253,6 +253,8 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/live/daily-switch` | Whether the daily race reminder is on. |
 | PUT | `/live/daily-switch` | Turns it on or off. |
 | POST | `/live/guest` | A guest token, so a person without an account can join a race. |
+| POST | `/live/guest-race` | A race against recordings for someone who is not signed in. Keeps a day's count and nothing else. |
+| POST | `/live/guest-race/run` | Replays that race's run and answers its place. |
 | GET | `/live/mine` | Your averages over your last races, and how many you raced today. |
 | GET | `/live/names-switch` | Whether the codename shows on others' result cards. |
 | PUT | `/live/names-switch` | Turns that on or off. |
@@ -279,6 +281,8 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/live/replay/:id` | A finished race, to play back. |
 | GET | `/live/status` | Answers yes when live races are on. Every live route answers 404 when they are off. |
 | GET | `/live/today` | Today's count and any race on now. |
+| GET | `/live/visitors-switch` | Whether visitors may race the account's posted runs. |
+| PUT | `/live/visitors-switch` | Turns that on or off. |
 | GET | `/live/watch` | Whether others may watch the account's races. |
 | PUT | `/live/watch` | Turns that on or off. |
 

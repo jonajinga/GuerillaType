@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release RR7: Race now without an account (number to come) (2026-12-22)
+
+- `workers/api/src/live/guest-race.ts`: POST /live/guest-race answers a text, up to three recordings with their logs, and a signed note good for ten minutes; POST /live/guest-race/run replays the run against the note and places it. No room and no row for the race. The candidates are read once in five minutes.
+- `workers/api/src/guests/rules.ts` holds the visitor's rules and knows nothing of races: 60 a day for one network, and past 5,000 a day for the site (`GUEST_RACE_DAILY`, wrangler.jsonc) the contact form's check, never a closed door. Counts are in help_counts under a hashed key.
+- `live/solo-race.js` stands where the room and its routes stand, so the race page draws a visitor's race as any other: the track, the results page, the chart and the replay. The countdown is three seconds.
+- Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
+- The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
+
 ## Release 648: the race track (2026-12-22)
 
 - `live/track.js`, loaded when a live race starts: lanes for four racers or fewer from 640 px, one strip otherwise. Marks move by transform, only when they moved half a pixel; the width is read when it changes, never in a frame; with reduced motion they step twice a second. Hidden from screen readers, whose place list is as it was.
