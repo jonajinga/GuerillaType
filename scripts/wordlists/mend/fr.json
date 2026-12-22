@@ -1,0 +1,15 @@
+{
+ "_about": "Slips a reader found in the French lists, each as the label comes out of the rules and as it should be. An empty form leaves the entry out.",
+ "*": {
+  "amazone de Três Marias": "amazone des Tres Marias",
+  "aport": "Aport",
+  "beurre salé": "",
+  "synangium": "synange",
+  "polémoine de Van-Brunt": "polémoine de Van Brunt",
+  "pangasius sutchi": ""
+ },
+ "herbs-spices": {
+  "Vegeta": "",
+  "ciguë aquatique": ""
+ }
+}

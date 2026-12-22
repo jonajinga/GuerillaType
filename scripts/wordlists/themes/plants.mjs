@@ -108,6 +108,8 @@ export default [
   {
     slug: "herbs-spices", family: "nature", name: "Herbs and spices", short: "Herbs, spices", about: "herbs, spices, and seasonings",
     select: "VALUES ?c { wd:Q42527 wd:Q207123 } ?i wdt:P279+ ?c; wikibase:sitelinks ?s . ?i rdfs:label ?en . FILTER(LANG(?en) = \"en\") FILTER(?s >= 1 && !REGEX(?en, \"PDO|PGI|IGP| PAT$|^(dried|canned|frozen|deep-frozen|powdered|sliced|minced) |tomato|cannabis\", \"i\")) OPTIONAL { ?i wdt:P225 ?taxon }",
+    /* Salts are minerals, and these words name no herb. */
+    drop: /\bsalts?\b|sel gris|fleur de sel|kala namak|jugyeom|asín tibuok|^(?:aromatic plant|culinary herb|strewing herb|wild herb|sacred herbs|spice mix|herb vinegar|spinach|lemon powder|vanilla sugar|cinnamon sugar)$/i,
     max: 5000, common: true, terms: true, varieties: true,
     facts: { has: { en: "cinnamon" }, not: "carrot" },
   },
