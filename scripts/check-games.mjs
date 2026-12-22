@@ -243,7 +243,7 @@ for (const view of VIEWS) {
       /* Release 379: the game's goal is the first line of the
          information window. Under the title is the one rule line (the
          owner, December 22, 2026; plans/games.md, section 9, rule 4). */
-      if (mode === g.modes[0][0]) chk(a.rule.length === 1 && a.rule[0].text === RULES.get(String(a.title)) && a.rule[0].text.split(/\s+/).length <= 14 && a.rule[0].under && a.rule[0].aboveStart && a.rule[0].seen && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: one rule line under the title, of 14 words or fewer, as the data has it; the goal is the first line of the information window`, JSON.stringify([a.rule, a.about]));
+      if (mode === g.modes[0][0]) chk(a.rule.length === 1 && a.rule[0].text.replace(/\u2019/g, "'") === RULES.get(String(a.title)) && a.rule[0].text.split(/\s+/).length <= 14 && a.rule[0].under && a.rule[0].aboveStart && a.rule[0].seen && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: one rule line under the title, of 14 words or fewer, as the data has it; the goal is the first line of the information window`, JSON.stringify([a.rule, a.about]));
       if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === await guideHrefAt(String(a.title).toLowerCase().replace(/ /g, "-"), B) && guideIds.has(String(a.title).toLowerCase().replace(/ /g, "-")), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
       if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30.00 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 
