@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-22
-order: 704
+order: 708
 title: "Guard, in Catch the Word"
 labels: [games]
 ---
