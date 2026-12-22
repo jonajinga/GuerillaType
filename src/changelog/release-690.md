@@ -1,6 +1,7 @@
 ---
+release: 690
 date: 2026-12-22
-order: 708
+order: 722
 title: "Fifty thousand living things"
 labels: [typing-test, library]
 ---
