@@ -70,8 +70,14 @@ for a sign-in redirect, so that matters.
 - **Rate limiting.** `/auth/*`: 20 requests a minute per client network (the
   address for IPv4, the /64 for IPv6). `/sync`: 60 a minute per account.
 - **Sign-in mail is budgeted.** 3 unused links per address per 15 minutes,
-  5 per day, and `MAIL_DAILY_LIMIT` (90) mails a day in total, below the
-  mail provider's free quota; past that, asking answers 503.
+  5 per day, `MAIL_NETWORK_DAILY` (15) links a day per client network, and
+  `MAIL_DAILY_LIMIT` (90) mails a day in total, below the mail provider's
+  free quota; past that, asking answers 503. With `EMAIL_CHECK_ON` at
+  `"1"` and `TURNSTILE_SECRET` set, asking needs the page's check that a
+  person is asking.
+- **Public reads are kept.** An answer that is the same for everyone is
+  kept in the Cache API (`src/kept.ts`), and one that is not there yet
+  counts toward `READ_LIMIT`, 60 a minute per client network.
 - **One account's storage is bounded.** 50 profiles, 20 browsers per
   profile, 200 synced copies, 32 MB in all, 8 MB per upload, 200 deletion
   records. Past a bound, an upload is refused with 413 and a message the

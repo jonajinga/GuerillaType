@@ -192,7 +192,7 @@ console.log("\n## F. The rules in the code");
   const routes = read("workers/api/src/totals/routes.ts");
   chk(/const add = bookCount\(rec, counts\)/.test(routes) && (routes.match(/INSERT INTO site_book/g) || []).length === 1 && /if \(add\) \{\s*await env\.DB\.prepare\(`INSERT INTO site_book/.test(routes),
     "the service adds to the book only through bookCount, in one place");
-  chk(/return json\(progressOf\(rows\), request, env/.test(routes) && /SELECT ch, n, runs FROM site_book WHERE season = \?/.test(routes), "and answers only with progressOf, from the season's rows");
+  chk(/keptAnswer\(request, env, "book:" \+ key, 60, async \(\) => \{[\s\S]{0,300}return progressOf\(rows\);\n  \}\);/.test(routes) && /SELECT ch, n, runs FROM site_book WHERE season = \?/.test(routes), "and answers only with progressOf, from the season's rows");
   chk(/pathname === "\/totals\/book"\) return totals\.book\(/.test(read("workers/api/src/index.ts")), "GET /totals/book is routed");
   chk(existsSync("workers/api/migrations/0036_site_book.sql") && /CREATE TABLE IF NOT EXISTS site_book/.test(read("workers/api/migrations/0036_site_book.sql")), "migration 0036 makes the table, also made on first use");
   const data = read("src/site-book.11tydata.js");
