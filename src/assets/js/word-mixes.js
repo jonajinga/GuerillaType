@@ -13,7 +13,6 @@ import { getActive, updateActive } from "./profiles.js";
 import { isMix, mixId, mixShort, mixWhole } from "./engine/list-mix.js";
 import { themedName, themeOption } from "./engine/themed-lists.js";
 import { getWordList } from "./engine/own-lists.js";
-import { Analytics } from "./analytics.js";
 
 export const MIX_NAME_MAX = 40;
 export const MIXES_MAX = 50;
@@ -96,6 +95,5 @@ export function carryMixedLanguages() {
     if (isMix(id)) q.settings = { ...(q.settings || {}), language: id };
     return q;
   });
-  Analytics.prefToggled({ key: "mix-carried", value: true });
   return true;
 }

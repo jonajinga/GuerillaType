@@ -755,7 +755,7 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
    lists found as rows of the shared grouped list. A name wraps, never
    cut; its size stays beside it. */
 .wordlist-find .dialog__body { display: grid; gap: var(--space-3, 12px); }
-.wordlist-find__bar { display: grid; gap: var(--space-2); position: sticky; top: 0; z-index: 1; background: var(--bg-0); padding-bottom: var(--space-2); }
+.wordlist-find__bar { display: grid; gap: var(--space-2); position: sticky; top: calc(var(--tap-target) + 2 * var(--space-2)); z-index: 1; background: var(--bg-0); padding-bottom: var(--space-2); }
 .wordlist-find__search { width: 100%; }
 .wordlist-find__groups { display: grid; gap: var(--space-5); }
 .wordlist-find__select { flex: 0 1 auto; max-width: 60%; min-height: 44px; border: 0; background: transparent; color: var(--fg-2); font: inherit; text-align: right; text-align-last: right; cursor: pointer; }
@@ -778,9 +778,10 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 .wordlist-mix { position: sticky; bottom: 0; z-index: 2; display: grid; gap: var(--space-2); padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left)); border-top: 1px solid var(--rule-soft); background: var(--bg-0); font-family: var(--font-sans); font-size: var(--fs-300); }
 .wordlist-mix[hidden], .wordlist-mix [hidden] { display: none; }
 .wordlist-mix__count { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-2); min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--fg-0); font: inherit; font-weight: var(--fw-semibold); text-align: start; cursor: pointer; }
-.wordlist-mix__count .icon { width: 18px; height: 18px; color: var(--fg-2); }
+.wordlist-mix__count { overflow: visible; white-space: normal; }
+.wordlist-mix__count .icon { flex: none; width: 18px; height: 18px; color: var(--fg-2); }
 .wordlist-mix__count[aria-expanded="true"] .icon { transform: rotate(180deg); }
-.wordlist-mix__list { display: flex; flex-wrap: wrap; gap: var(--space-2); max-height: 30vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.wordlist-mix__list { display: flex; flex-wrap: wrap; gap: var(--space-2); max-height: 45vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .wordlist-mix__one { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: 0; padding: 6px var(--space-3); border: 0; border-radius: var(--radius); background: var(--bg-2); color: var(--fg-0); font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
 .wordlist-mix__one .icon { flex: none; width: 16px; height: 16px; color: var(--fg-2); }
 .wordlist-mix__line { margin: 0; color: var(--fg-2); font-size: var(--fs-200); line-height: 1.4; overflow-wrap: anywhere; }
