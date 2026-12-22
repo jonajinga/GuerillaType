@@ -12,6 +12,15 @@ The same choice is in [Settings, Typing test](/settings/typing-test/#set-languag
 
 In **Find a list**, the checkbox before a list's name adds that list to a mix, and you can check up to ten, of any kind and any language. A bar at the foot of the sheet says how many you have chosen. Press the count to see them and take one out, then press **Type these lists**. A press on a list's name still chooses that one list alone.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "list-mix", "phone", "Find a list on a phone: the language menu and the search field, list names with a checkbox before each, Muscles and Bones checked, and a bar at the foot that reads 2 lists chosen, with Clear, Save as a mix, and Type these 2 lists.", "Two lists checked in Find a list, on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "list-mix", "computer", "Find a list on a computer: the language menu and the search field, list names with a checkbox before each, Muscles and Bones checked, and a bar at the foot that reads 2 lists chosen, with Clear, Save as a mix, and Type these 2 lists.", "Two lists checked in Find a list, on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 Each list gives the same share of the words, however long it is, so five thousand diseases do not crowd out two hundred bones. A word in two of the lists comes up no more often than any other, and no word comes twice in a row. If one of the lists cannot be loaded, the test says so and uses the rest.
 
 **Save as a mix** keeps the lists under a name, at the top of **Find a list**. **Change** beside a saved mix lets you rename it, check other lists, delete it, or copy a link to it. The link holds the lists and not the name. A mix with a word list of your own cannot be shared.
