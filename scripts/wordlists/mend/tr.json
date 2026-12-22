@@ -65,7 +65,7 @@
   "goldenhar syndrom": "Goldenhar sendromu",
   "sigara kullanımı ve hamilelik": "",
   "Pierre-Robin sequence": "Pierre Robin sekansı",
-  "sibirya histerisi": "Sibirya histerisi",
+  "sibirya histerisi": "",
   "Parry Romberg sendromu": "Parry-Romberg sendromu",
   "Erdheim Chester hastalığı": "Erdheim-Chester hastalığı",
   "cherubism": "kerubizm",
@@ -126,7 +126,8 @@
   "glass sendromu": "Glass sendromu",
   "weyers acrofacial dysostosis": "Weyers akrofasiyal dizostozu",
   "even-Plus sendromu": "EVEN-plus sendromu",
-  "glossopalatine ankylosis sendromu": "glossopalatin ankiloz sendromu"
+  "glossopalatine ankylosis sendromu": "glossopalatin ankiloz sendromu",
+  "Sibirya histerisi": ""
  },
  "medicines": {
   "oleum ricini": "hint yağı",
@@ -170,7 +171,9 @@
   "dudak dolgunlaştma": "dudak dolgunlaştırma",
   "Norwood ameliyathanesi": "Norwood ameliyatı",
   "pet mr": "PET-MR",
-  "interplevral basınç": ""
+  "interplevral basınç": "",
+  "idrar sondası": "",
+  "engelleme terapisi": ""
  },
  "symptoms": {
   "ptosis": "ptozis",
