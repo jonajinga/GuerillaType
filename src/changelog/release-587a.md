@@ -1,7 +1,7 @@
 ---
-release: CIPHSAID
+release: 587a
 date: 2026-12-22
-order: CIPHSAID-ORDER
+order: 615
 title: "Every line of a game is read aloud"
 labels: [games, accessibility]
 ---

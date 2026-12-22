@@ -18,7 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release CIPHSAID: Every line of a game is read aloud (2026-12-22)
+## Release 587a: Every line of a game is read aloud (2026-12-22)
 
 - The games' one live region (games/shell.js, say) waited 30 ms before it wrote a line, and a line that came in that time took its place, so the first was never read. In Ciphers a letter that finished a dispatch always lost its line to "Decoded: ...", and a key pressed just after a dispatch began could lose the dispatch with its cipher. A line that comes in that time now joins the one waiting, and words once written stay 150 ms before others follow. The round's last line still takes the place of what waits, since it says it all.
 - check-ciphers failed on it now and then. It now counts every line of a round: five dispatches, each letter found or shown, five sentences decoded.
