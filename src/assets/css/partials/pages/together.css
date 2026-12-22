@@ -1,4 +1,4 @@
-/* Play together (pages/together-page.js). The arena, the start and the
+/* Play together (pages/play-together-page.js). The arena, the start and the
    end card are the games' (game.css); here is the party. */
 .tg-seats{list-style:none;margin:0;padding:0}
 .tg-seat{display:flex;align-items:center;gap:var(--space-3);min-height:52px;border-bottom:1px solid var(--rule-soft)}

@@ -1,4 +1,4 @@
-/* Boss raid, as Play together's page holds it (pages/together-page.js). */
+/* Boss raid, as Play together's page holds it (pages/play-together-page.js). */
 import game from "../games/boss.js";
 import { HEARTS } from "../games/boss-rules.js";
 import { SEATS } from "../games/raid-rules.js";
