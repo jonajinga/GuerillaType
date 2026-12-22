@@ -384,6 +384,20 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
 }
 
 /* ---------------------------------------------------------------- C3 */
+{
+  /* The price paid, and what a sale brought, are kept with each: a price that changes later changes nobody's coins. */
+  const day = (n) => new Date(Date.UTC(2026, 10, n)).toISOString();
+  const base = { depot: { bought: { "head-cap": { at: day(1), price: 30 }, "frame-rope": { at: day(1), price: 80 } }, sold: { "frame-rope": { item: "frame-rope", at: day(2), coins: 40 } }, trades: { tr0000: { at: day(1), in: [], out: [], coins: 1000 } } } };
+  const l = D.ledgerOf(base, new Date(day(5)));
+  chk(l.spentTotal === 110 && l.soldTotal === 40 && l.balance === 930, "a purchase counts at the price paid, and a sale back at what it brought, whatever the Shop asks today", JSON.stringify([l.spentTotal, l.soldTotal, l.balance]));
+  const old = { depot: { ...base.depot, bought: { ...base.depot.bought, "frame-rope": { at: day(1), price: 90 } }, sold: { "frame-rope": { item: "frame-rope", at: day(2) } } } };
+  chk(D.ledgerOf(old, new Date(day(5))).soldTotal === 45, "a sale from before that was kept counts at half of what was paid");
+  const m = D.mergeDepot(base.depot, old.depot), m2 = D.mergeDepot(old.depot, base.depot);
+  chk(m.sold["frame-rope"].coins === 40 && m2.sold["frame-rope"].coins === 40, "and two devices keep it whichever syncs first");
+  const s = D.sellBack({ depot: { bought: { "head-cap": { at: day(1), price: 50 } } } }, "head-cap", new Date(day(3)));
+  chk(s.ok && s.profile.depot.sold["head-cap"].coins === s.coins, "a sale back is written with its coins");
+}
+
 console.log("\n## C3. Room things sell back by the same rule (release 302, WQ5; the owner's answer 5)");
 {
   const Q = await import("../src/assets/js/engine/quarters.js");

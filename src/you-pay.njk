@@ -83,6 +83,10 @@
   <template data-mark="depot">{% inlineSvg "store" %}</template>
   <template data-mark="quarters">{% inlineSvg "house" %}</template>
   <template data-mark="trade">{% inlineSvg "arrow-left-right" %}</template>
+  {%- if site.accounts.enabled %}
+  <template data-mark="way">{% inlineSvg "clock" %}</template>
+  <template data-mark="count">{% inlineSvg "check" %}</template>
+  {%- endif %}
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 
   {%- set payHelp = [

@@ -632,6 +632,11 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (one-balance): one balance everywhere (2026-12-22)
+
+- Number 6 of the build order. social/my-coins.js is the one figure: the account service's last word once it keeps the coins, else this browser's own count. The Shop, the Pay book, the head of You, the picture menu and the results card read it. The line that says what is on the way is release 612b's.
+- The Pay book's balance is the account's. What has not arrived is one entry at the top, and so is any difference between the two counts ("Set right by your account"), so the running balances still add up.
+- A sale back counts at the coins it brought, kept with it from now on, as release 612b counts a purchase at the price paid.
 ## Release TBA (coins-at-once): coins from a trade arrive at once (2026-12-22)
 
 - The owner's words of December 22, 2026: nobody "should need to wait to get coins from trades". The coins of a trade reach the trader's purse in the trade's own batch. What still waited from older trades is given at the account's next request, or by the hourly sweep, whatever day it was due. The first count of a new account is another matter and stays as it is.

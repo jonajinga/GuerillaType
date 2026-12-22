@@ -166,6 +166,18 @@ const pcsv = BK.payCsv(pb.entries).trim().split("\n");
 chk(pcsv[0] === "Date,Time,Kind,What,Detail,Coins,Balance after" && pcsv.length === pb.entries.length + 1, "the Pay book's CSV: its columns, and one row an entry", pcsv[0]);
 chk(BK.payCsv([{ at: "", kind: "trade", what: 'A, "b"', sub: "", coins: 1, bal: 1 }]).includes('"A, ""b"""'), "a CSV cell with a comma or a quote is quoted");
 
+/* One balance everywhere: once the account service keeps the coins, its figure is the balance, what has not arrived is an entry, and so is any difference, so the list still adds up. */
+{
+  const runs = (b) => b.entries.every((e, i) => e.bal === b.summary.balance - b.entries.slice(0, i).reduce((a, x) => a + x.coins, 0));
+  const same = BK.payBook(P, NOW, { account: { coins: L.balance, way: 0 } });
+  chk(same.summary.balance === L.balance && same.entries.length === pb.entries.length && !same.summary.way, "an account that agrees adds no entry");
+  const held = BK.payBook(P, NOW, { account: { coins: L.balance - 150, way: 150 } });
+  chk(held.summary.balance === L.balance - 150 && held.summary.way === 150 && held.entries.length === pb.entries.length + 1 && held.entries[0].what === "On the way" && held.entries[0].coins === -150 && held.entries[0].bal === L.balance - 150 && held.entries[1].bal === L.balance && runs(held), "coins on the way are one entry at the top, and the balance is the account's", JSON.stringify(held.entries.slice(0, 2)));
+  const off = BK.payBook(P, NOW, { account: { coins: L.balance + 20, way: 0 } });
+  chk(off.summary.balance === L.balance + 20 && off.entries[0].what === "Set right by your account" && off.entries[0].coins === 20 && runs(off), "a difference between the two counts is said, once, at the top", JSON.stringify(off.entries[0]));
+  chk([held, off].every((b) => b.entries.every((e) => BK.kindName(e.kind))), "every entry has a kind's name in the CSV");
+}
+
 /* ------------------------------------------------------------ B */
 console.log("\n## B. The Service book");
 const sb = BK.serviceBook(P, +NOW);

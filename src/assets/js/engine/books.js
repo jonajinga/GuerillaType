@@ -51,7 +51,7 @@ export const PAY_KINDS = Object.freeze([
   ["depot", "Shop"], ["quarters", "Room"], ["trade", "Trades"],
 ]);
 /* One kind's name in a CSV row. */
-const KIND_ONE = Object.freeze({ mission: "Mission", achievement: "Achievement", drop: "Supply drop", service: "Service milestone", depot: "Shop", quarters: "Room", trade: "Trade" });
+const KIND_ONE = Object.freeze({ mission: "Mission", achievement: "Achievement", drop: "Supply drop", service: "Service milestone", depot: "Shop", quarters: "Room", trade: "Trade", race: "Live race", way: "On the way", count: "Set right" });
 export const kindName = (k) => KIND_ONE[k] || "";
 
 /* "Time 60s", "Words 50", "Quote": what a run was, in a few words. */
@@ -126,8 +126,12 @@ const weekShort = (week) => { const s = weekStart(week); if (s == null) return "
    `entries` newest first, each { key, kind, at (ISO, or "" for an
    undated one, which comes last), coins (signed), what, sub, href, bal
    (the balance after it), run (the run's id, for a drop) }.
+   `account` is { coins, way } once the account service keeps the coins
+   (social/my-coins.js): its figure is the balance, and one entry at the
+   top says what is on the way, and another where its count and this
+   browser's differ, so the list always adds up to it.
    `names` maps an achievement's id to its name. `modeName` names a mode. */
-export function payBook(profile, now = new Date(), { names = {}, modeName } = {}) {
+export function payBook(profile, now = new Date(), { names = {}, modeName, account = null } = {}) {
   const p = obj(profile);
   const l = ledgerOf(p, now);
   const dep = depotOf(p);
@@ -203,11 +207,19 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
 
   /* Newest first; an undated entry last. Entries at the same moment keep
      a fixed order, so a reload lists them the same way. */
-  const rank = { trade: 0, quarters: 1, depot: 2, drop: 3, achievement: 4, service: 5, race: 6, mission: 7 };
+  const rank = { way: -2, count: -1, trade: 0, quarters: 1, depot: 2, drop: 3, achievement: 4, service: 5, race: 6, mission: 7 };
   out.sort((a, b) => (a.at === b.at ? (rank[a.kind] - rank[b.kind]) || (a.key < b.key ? -1 : 1) : !a.at ? 1 : !b.at ? -1 : a.at < b.at ? 1 : -1));
   let bal = l.balance;
+  if (account) {
+    const way = Math.max(0, Math.round(account.way) || 0);
+    const off = Math.round(account.coins) + way - l.balance;
+    const at = new Date(now).toISOString();
+    if (off) out.unshift({ key: "account", kind: "count", at, coins: off, what: "Set right by your account", sub: "Its count of your coins and this browser's differ", href: "", run: "" });
+    if (way) out.unshift({ key: "way", kind: "way", at, coins: -way, what: "On the way", sub: "Yours, and not yet arrived", href: "/you/trades/", run: "" });
+    bal = Math.round(account.coins);
+  }
   for (const e of out) { e.bal = bal; bal -= e.coins; }
-  return { summary: { balance: l.balance, earned: l.earnedTotal, spent: l.spentTotal, traded: l.traded + l.soldTotal }, entries: out };
+  return { summary: { balance: account ? Math.round(account.coins) : l.balance, way: account ? Math.max(0, Math.round(account.way) || 0) : 0, earned: l.earnedTotal, spent: l.spentTotal, traded: l.traded + l.soldTotal }, entries: out };
 }
 
 /* The Service book, as of `nowMs`:

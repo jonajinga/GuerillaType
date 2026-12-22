@@ -393,7 +393,7 @@ export async function sellBackWhereKept(it) {
         try {
           const v = await api.sellTrade(it.id);
           m.fold(v);
-          recordSold(it.id);
+          recordSold(it.id, v.sold ? v.sold.coins : undefined);
           return { ok: true, coins: v.sold ? v.sold.coins : 0, balance: v.coins };
         } catch (e) { return { ok: false, reason: "service", text: api.tradeErrorText(e) }; }
       } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }

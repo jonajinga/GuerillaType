@@ -274,6 +274,9 @@ export function purchasesOf(dep) {
   }
   return out;
 }
+/* What a sale back brought, kept with it; one from before it was kept, at
+   half of what that copy cost. */
+const saleCoins = (r, half) => { const c = Number(obj(r).coins); return Number.isInteger(c) && c >= 0 && c <= 1e6 ? c : half; };
 /* The sales back that stand: each names a purchase (or a trade's copy)
    of its own item, and is no earlier than it. */
 export function salesOf(dep) {
@@ -283,10 +286,10 @@ export function salesOf(dep) {
     const at = atOf(r), item = obj(r).item;
     if (!at || typeof item !== "string" || !itemById(item)) continue;
     const b = buys.get(key);
-    if (b) { if (b.id === item && at >= b.at) out.push({ key, id: item, at, coins: Math.floor(b.price * SELL_SHARE) }); continue; }
+    if (b) { if (b.id === item && at >= b.at) out.push({ key, id: item, at, coins: saleCoins(r, Math.floor(b.price * SELL_SHARE)) }); continue; }
     const m = /^t:([A-Za-z0-9_-]{4,64}):([a-z0-9-]+)$/.exec(key);
     const t = m && cleanTrade(m[1], dep.trades[m[1]]);
-    if (t && m[2] === item && t.in.includes(item) && at >= t.at) out.push({ key, id: item, at, coins: refundOf(itemById(item)) });
+    if (t && m[2] === item && t.in.includes(item) && at >= t.at) out.push({ key, id: item, at, coins: saleCoins(r, refundOf(itemById(item))) });
   }
   return out;
 }
@@ -652,7 +655,7 @@ export function sellBack(profile, id, now = new Date()) {
   const dep = depotOf(profile);
   for (const f of l.fresh) dep.banked[f] = bankStamp(now);
   const at = new Date(Math.max(+new Date(now), Date.parse(s.at) || 0)).toISOString();
-  dep.sold[s.key] = { item: id, at };
+  dep.sold[s.key] = { item: id, at, coins: s.coins };
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, coins: s.coins, balance: l.balance + s.coins };
 }
 
@@ -803,7 +806,9 @@ export function mergeDepot(a, b) {
     for (const [key, r] of Object.entries(src.buys)) if (!out.buys[key]) out.buys[key] = { item: obj(r).item, at: atOf(r), price: Number(obj(r).price) || 0 };
     for (const [key, r] of Object.entries(src.sold)) {
       const cur = out.sold[key], at = atOf(r);
-      if (!cur || (at && at < cur.at)) out.sold[key] = { item: obj(r).item, at };
+      const coins = Number.isInteger(obj(r).coins) ? r.coins : cur && Number.isInteger(cur.coins) ? cur.coins : null;
+      const first = !cur || (at && at < cur.at);
+      out.sold[key] = { item: first ? obj(r).item : cur.item, at: first ? at : cur.at, ...(coins != null ? { coins: first || !Number.isInteger(cur.coins) ? coins : cur.coins } : {}) };
     }
     for (const [id, v] of Object.entries(src.banked)) if (v) out.banked[id] = earlierBank(out.banked[id], v);
     /* A swap is made once: kept on every device, at its earlier time. */

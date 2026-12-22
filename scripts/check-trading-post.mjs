@@ -677,7 +677,7 @@ if (B && built && API) {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-shop-${width}.png` });
     await p.goto(`${B}/you/pay/`, { waitUntil: "load" });
     await p.waitForSelector("[data-pay-coming]", { timeout: 8000 }).catch(() => {});
-    chk(await txt(p, "[data-pay-coming]") === `You can spend 1,000 now. ${full}`, `${width}: so does the Pay book, whose balance counts all that was earned`, await txt(p, "[data-pay-coming]"));
+    chk(await txt(p, "[data-pay-coming]") === full && await txt(p, '[data-fig="balance"]') === "1,000", `${width}: so does the Pay book, whose balance is the same figure`, await txt(p, "[data-pay-coming]"));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/coming-pay-${width}.png` });
     /* With no runs the head shows no counts, so no line; with a run, both. */
     await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
