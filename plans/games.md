@@ -195,7 +195,7 @@ Three games on one new room, for two to eight people. The session planning races
 
 The race room (`workers/api/src/live/room.ts`) relays positions and decides a race afterward from each racer's key log. It keeps no game state and runs no clock. A game needs a referee: who is down, how much health the boss has, where the rope is. So games get a room of their own, `GameRoom`, a second Durable Object class that shares with `RaceRoom` everything that is not a race: seats and seat tokens, the hello and the takeover by a second socket, reconnection, away, mute, blocks, the set phrases, the strikes for a noisy socket, the guest's token, and the alarm that clears a room. Those parts move into a shared base in the first release, with the race room's own tests proving it unchanged. Bending the race room itself to hold games would put the races at risk for no gain.
 
-**What the service decides, in every game:** who sits where, the seed, the start time, the state every player must agree on (the boss's health, the rope, who is down, the letters found), and the result. **What the browser decides:** what the player typed, drawn at once. The browser tells the room what happened in small messages; the room bounds each by what a person can type (the limit the races use) and by the clock, and refuses the rest. When the round ends each browser sends its key log over HTTP, as a race does, and the room's result stands only for seats whose log replays to what they claimed. A seat whose log does not replay keeps its place in the picture and earns nothing.
+**What the service decides, in every game:** who sits where, the seed, the start time, the state every player must agree on (the boss's health, the rope, who is down, the letters found), and the result. **What the browser decides:** what the player typed, drawn at once. The browser tells the room what happened in small messages; the room bounds each by what a person can type (the limit the races use) and by the clock, and refuses the rest. **No key log is sent** (December 22, 2026; this replaces the replay first planned here). A race replays each log because its result is ranked and kept. Nothing uses the result of these games: they have no board, feed no XP, and the room forgets the round ten minutes after it ends. So nothing more is sent or kept, and the bounds above are the whole of the check.
 
 **Clocks without a tick.** Everything that happens on a clock (a boss's strike, a heave's beat) is worked out from the seed and the start time, which every browser has. The room sends no ticks; it only checks that a guard or a landed word arrived before its moment, with two seconds of grace.
 
@@ -211,7 +211,7 @@ The race room (`workers/api/src/live/room.ts`) relays positions and decides a ra
 
 **Words between people.** The site's set phrases only, with a few added for games at the end of the list (the order is fixed): "Guard", "Well hit", "I am down", "In step", "Try the third word", "I have this one". No text field anywhere.
 
-**Boards.** None across the site for these games: a camp's week counts them, and each person keeps bests of their own. With nothing ranked, there is little to gain by cheating.
+**Boards.** None, for a camp or across the site. The time typed counts in a camp's week as any game's does, and each person keeps bests of their own. With nothing ranked, there is little to gain by cheating.
 
 **Cost.** On the plan the service runs on, a day allows 100,000 requests to Durable Objects, with incoming socket messages counted twenty to one, 13,000 gigabyte-seconds of their running time, and 100,000 rows written. The races use almost none of it today (1 to 73 requests a day when last measured). Estimates for one full round, taking the worst case that the room stays awake for the whole of it:
 
@@ -244,7 +244,7 @@ The owner's second tier, "camp tug-of-war". Two rules failed before this one, an
 - **Different speeds.** Measured against a mixed camp: a 25, a 50 and a 90 wpm player won 53, 61 and 74 percent alone; 45, 45 and 62 percent two a side; 51, 45 and 57 percent four a side. On one camp the 25 wpm player pulled 0.90 a heave and the 90 wpm player 0.99. Grip settles in one to four heaves, and the first three heaves of a match move the grip and pull nothing.
 - **Still weak.** The choice between short and long. Over many heaves they average the same, so the choice is nerve more than judgment. It may be enough, with the beat and the camp; it may not. Hands must say, and Tug of War is built after the raid for that reason.
 - **The service decides** the seed, the beat, the rope and the pulls. **The browser** sends one message a heave: which word, and whether it landed.
-- **A recording** can fill a seat honestly: a recorded round is its list of heaves, about 200 bytes, kept from rounds whose logs replayed.
+- **A recording** can fill a seat honestly: a recorded round is its list of heaves, about 200 bytes, which would have to be sent and kept for it. Not built: the game plays the seat and says so.
 - **Not playable by ear,** and the page will say so.
 
 ### Ciphers for two
@@ -288,7 +288,7 @@ Not asked: games still feed no XP; nothing is sold; nothing asks a person to com
 - A gate for each new game, as each game has one now: every mode played to its end at two sizes, reduced motion, the live region, frame cost under 4 ms at the 95th percentile.
 - `game-sounds`, new: every sound renders offline under 0.9 at its peak and above 0.05, within its stated length; the switch and the mute silence all; nothing plays before a key.
 - `balance`, new and node-only: each game's rules run with a scripted typist at 0.85, 1 and 1.15 of a pace, and the win rate at each stays inside a band written beside the rules, so a change to a constant that breaks a game fails before a person meets it. This is the measuring of this plan, kept.
-- Worker tests for `GameRoom`: seats, a drop and return, a leaver, a message past the bounds refused, a log that does not replay earning nothing; and the race room's tests unchanged after the shared base is drawn out.
+- Worker tests for `GameRoom`: seats, a drop and return, a leaver, a message past the bounds refused; and the race room's tests unchanged after the shared base is drawn out.
 - `voice`, `calm`, `changelog` and `public-clean` for every release's words, as always.
 
 ## 11. Decisions open
