@@ -18,6 +18,7 @@
 import site from "../src/_data/site.js";
 import { inviteDue } from "../src/assets/js/social/account-invite.js";
 import { chromium } from "./lib/gate-browser.mjs";
+import { engineReady } from "./lib/settled.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 240) : ""}`); };
@@ -54,8 +55,13 @@ async function run(ctx) {
   await p.clock.install({ time: new Date("2026-11-21T12:00:00Z") });
   await p.goto(B + "/practice/?mode=words&words=10&lang=en-1k", { waitUntil: "load" });
   await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  /* The words are drawn before the test can take a key: typed then, the
+     run lost its first letters and never ended. */
+  await engineReady(p);
   await typeTheTest(p);
-  await p.waitForTimeout(300);
+  /* The card's last part, the offer, comes a moment after the card; a
+     check that there is none reads after the same moment. */
+  await p.waitForSelector("#tt-account-invite", { timeout: ON ? 3000 : 300 }).catch(() => {});
   return p;
 }
 const card = (p) => p.evaluate(() => {

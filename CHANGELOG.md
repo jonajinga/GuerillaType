@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 905: checks that fit the work (2026-12-22)
+
+- `release-check -- --changed`, and so the check on a pull request, chooses a gate by what it opens, reads and imports (scripts/lib/pick-gates.mjs), not by a changed file's bare name found anywhere in its source. Nine files, the privacy page among them, choose 97 gates where such a change chose 218. About fifty of those hold a sentence of that page. A page that everyone opens and a file that everyone uses count only for the gates that say they are about them. package.json chooses the gates whose commands changed, not all of them. check-gate-picker holds it.
+- `--shard=2/3` takes a share of the gates chosen, dealt out by how long each takes; the pull request check runs three shares on three machines.
+- results-card, one gate that typed for 25 to 40 minutes, is five that run side by side: results-card, results-card-screens, results-card-layout, results-card-best and results-card-whole. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the five fails if a part is taken by none of them or by two.
+- Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
+- No What's new entry: a visitor sees nothing new.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

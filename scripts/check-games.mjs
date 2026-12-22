@@ -57,11 +57,15 @@ import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The guide's ids, for the information button on each start screen. */
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
-const ONLY = (process.env.GAMES || "").split(",").filter(Boolean);
+/* Part I times frames, so it runs by itself, with nothing beside it on the
+   machine (check-games-frames.mjs, and ALONE in release-check): in the
+   pool with other gates it timed them too, and failed for their work. */
+const FRAMES = process.env.GAMES_PART === "frames";
+const ONLY = FRAMES ? ["frames"] : (process.env.GAMES || "").split(",").filter(Boolean);
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
 
-const GAMES = [
+const ALL_GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
@@ -80,7 +84,8 @@ const GAMES = [
      check-ciphers.mjs. Five dispatches take a while, so Classic is ended
      from the pause menu too; Daily is one dispatch. */
   { id: "ciphers", url: "/practice/ciphers/", modes: [["classic", "ciphers-classic"], ["sprint", "ciphers-sprint"], ["daily", "ciphers-daily"]], quit: true },
-].filter((g) => !ONLY.length || ONLY.includes(g.id));
+];
+const GAMES = ALL_GAMES.filter((g) => !ONLY.length || ONLY.includes(g.id));
 const VIEWS = [
   { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   { name: "computer", viewport: { width: 1280, height: 800 } },
@@ -387,9 +392,9 @@ if (!ONLY.length || ONLY.includes("catch")) {
 
 /* I: frame time under a slowed CPU. */
 for (const gid of ["catch", "storm"]) {
-  if (ONLY.length && !ONLY.includes(gid)) continue;
+  if (!FRAMES) continue;
   console.log(`\nframes, ${gid}`);
-  const g = GAMES.find((x) => x.id === gid);
+  const g = ALL_GAMES.find((x) => x.id === gid);
   const { ctx, p } = await newPage(VIEWS[0]);
   /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
   await openGame(p, g, gid === "catch" ? "sprint" : "mixed");

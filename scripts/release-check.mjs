@@ -14,6 +14,9 @@
  *                   gates run beside them, two at a time)
  *   --only=a,b      just these gates (builds and servers as needed)
  *   --skip=a,b      leave these out (reported as skipped)
+ *   --shard=2/3     the second of three shares of the gates chosen, dealt
+ *                   out by how long each takes, so three machines can take
+ *                   one share each (.github/workflows/checks.yml)
  *   --no-build      use the _site and accounts build already on disk
  *   --no-upgrade    leave out check-upgrade (never in a release run)
  *   --ports=A-B     the ports it may use (default 8800-8819, or the
@@ -72,6 +75,7 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
 import { get as httpGet } from "node:http";
 import { availableParallelism } from "node:os";
+import { createPicker, gatesOfPackage } from "./lib/pick-gates.mjs";
 import { syncTree, linkModules as linkMirrorModules } from "./lib/tree-mirror.mjs";
 import { TEST_API_ORIGIN_OFF, testApiOriginOn, testBuildEnv } from "./lib/test-identity.mjs";
 
@@ -92,7 +96,7 @@ const opt = (name) => {
   return a.includes("=") ? a.slice(a.indexOf("=") + 1) : true;
 };
 for (const a of args) {
-  if (!/^--(changed|jobs|only|skip|no-build|no-upgrade|ports|list|help)(=.*)?$/.test(a)) {
+  if (!/^--(changed|jobs|only|skip|shard|no-build|no-upgrade|ports|list|help)(=.*)?$/.test(a)) {
     console.error(`release-check: unknown option ${a}. See the top of scripts/release-check.mjs.`);
     process.exit(2);
   }
@@ -121,7 +125,9 @@ for (let p = PORT_LO + 3; p <= PORT_HI; p++) gatePorts.push(p);
 const ALL = readdirSync(join(ROOT, "scripts"))
   .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter(Boolean).sort();
 const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8");
-const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
+/* A gate kept in parts opens the browser in its part (results-card). */
+const libOf = (g) => [...src(g).matchAll(/import\s*\(\s*["']\.\/([\w./-]+)["']/g)].map((m) => { try { return readFileSync(join(ROOT, "scripts", m[1]), "utf8"); } catch { return ""; } }).join("\n");
+const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g) + (/^await import\(/m.test(src(g)) ? libOf(g) : ""));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
 const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap", "rival"];
@@ -397,8 +403,8 @@ const BOTH_BUILDS = ["race-first-frame", "pd-year", "texts-remove", "texts-organ
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf"];
+/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; quarters-perf slows the CPU four times and times the picture's draw) */
+const ALONE = ["typing-perf", "quarters-perf", "games-frames"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
@@ -410,11 +416,11 @@ const NETWORK = {
    (release 247), the screen reader
    tour, the menus, the results card, the copy rules, and calm (the whole
    site held to its ceilings: plans/quiet.md). */
-const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "voice", "calm"];
+const CORE = ["course", "lesson-keys", "screen-reader", "menu-coverage", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole", "voice", "calm"];
 
 /* ── choosing gates for --changed ─────────────────────────────────── */
+const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
 function changedFiles(ref) {
-  const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8" });
   const base = git("merge-base", ref, "HEAD");
   if (base.status !== 0) { console.error(`release-check: git does not know ${ref}.`); process.exit(2); }
   const out = new Set();
@@ -425,18 +431,25 @@ function changedFiles(ref) {
   return [...out];
 }
 
-function gatesFor(files) {
+/* `at` reads a file as it was where the branch left the other ref. */
+function gatesFor(files, at = () => "") {
   const picked = new Set(CORE);
   const why = new Map();
   const add = (g, reason) => { if (ALL.includes(g)) { picked.add(g); if (!why.has(g)) why.set(g, reason); } };
-  const texts = Object.fromEntries(ALL.map((g) => [g, src(g)]));
+  const picker = createPicker(ROOT);
   for (const f of files) {
     let m;
-    if ((m = /^scripts\/check-(.+)\.mjs$/.exec(f))) { add(m[1], f); continue; }
+    if ((m = /^scripts\/check-(.+)\.mjs$/.exec(f))) { add(m[1], f); for (const [g, reason] of picker.forFile(f)) add(g, `${f}: ${reason}`); continue; }
     /* calm's pages, measure and ceilings are calm's alone (a ceilings
        file named settings.json is not every gate that names settings). */
     if (/^scripts\/lib\/calm\//.test(f)) { add("calm", f); continue; }
     /* Whole-site inputs: every gate. */
+    if (f === "package.json") {
+      /* Only its commands changed: the gates they run. */
+      let mine = null;
+      try { mine = gatesOfPackage(JSON.parse(at(f)), JSON.parse(readFileSync(join(ROOT, f), "utf8"))); } catch { /* no older copy to compare: every gate, below */ }
+      if (mine) { for (const g of mine) add(g, f); continue; }
+    }
     if (/^(eleventy\.config\.js|package(-lock)?\.json|src\/_includes\/layouts\/|src\/_data\/site\.js|scripts\/lib\/gate-browser\.mjs)/.test(f)) {
       for (const g of ALL) add(g, f);
       continue;
@@ -460,22 +473,11 @@ function gatesFor(files) {
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
     /* Every script and stylesheet must minify (release-check gate "minify"). */
     if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);
-    /* Otherwise: every gate whose source names this file, or the page it
-       builds. A module's name ("practice-boot", "settings.js") or a page's
-       path ("/stats/") in a gate is how a gate says what it covers. */
-    /* A part of a page kept in parts (scripts/lib/page-source.mjs)
-       chooses what its page chooses: partials/settings/look.njk is
-       settings.njk, not every gate with "look" in it. */
-    const page = /^src\/_includes\/partials\/(?:(settings)|practice\/(shell)|(guide))\//.exec(f);
-    const base = page ? (page[1] || (page[2] && "typing-shell") || page[3]) : f.split("/").pop().replace(/\.(m?js|css|njk|md|json|html)$/, "");
-    const needles = [];
-    if (base && base !== "index" && base.length > 3) needles.push(base);
-    if ((m = /^src\/([^_/][^/]*)\//.exec(f)) && !["assets", "data"].includes(m[1])) needles.push(`/${m[1]}/`);
-    /* A page's scripts are named for it: pages/settings-boot.js runs /settings/. */
-    if ((m = /^src\/assets\/js\/pages\/([a-z]+)/.exec(f))) needles.push(`/${m[1]}/`);
-    for (const g of ALL) {
-      if (needles.some((n) => texts[g].includes(n))) add(g, f);
-    }
+    /* What is new for visitors: its own gate and the voice (above). */
+    if (/^(src\/changelog\/|CHANGELOG\.md$)/.test(f)) add("changelog", f);
+    /* Everything else: the gates that open the page the file builds, or
+       name the file by its path (scripts/lib/pick-gates.mjs). */
+    for (const [g, reason] of picker.forFile(f)) add(g, `${f}: ${reason}`);
   }
   return { picked, why };
 }
@@ -606,11 +608,11 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   child.stderr.on("data", (d) => (out += d));
   /* 15 minutes a gate; quarters gets 20. Its sections M and M2 (the outsides, a page each) run four pages at a time since December 10,
      2026: alone it takes about 700 s, where it took 1,085 s one page at a time (it timed out twice at 1,200 s on a loaded machine). */
-  /* results-card holds every part and section at 320 to 1440 px in three kinds of run since release 366: about 25 minutes alone,
-     and section T (release 599, going back to a text) adds about 3 minutes, so it has 40. */
+  /* results-card, which ran an hour's allowance until December 22, 2026,
+     is five gates now, and each fits the 15 minutes. */
   /* guide-media visits every guide article at two widths since the guide became a wiki (release 506): about 17 minutes alone. */
   /* shop-previews opens about 2,350 Shop sheets in four views at once (release 531): 735 s alone without accounts, under 25 minutes with. */
-  const LONG = { quarters: 20, "results-card": 60, "guide-media": 25, "shop-previews": 25 };
+  const LONG = { quarters: 20, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));
@@ -632,7 +634,7 @@ let reasons = new Map();
 if (CHANGED) {
   const ref = CHANGED === true ? "origin/main" : CHANGED;
   const files = changedFiles(ref);
-  const { picked, why } = gatesFor(files);
+  const { picked, why } = gatesFor(files, (f) => git("show", `${git("merge-base", ref, "HEAD").stdout.trim()}:${f}`).stdout);
   selected = [...picked];
   reasons = why;
   stamp(`--changed: ${files.length} files differ from ${ref}; ${selected.length} gates chosen`);
@@ -641,6 +643,23 @@ if (CHANGED) {
   for (const g of selected) if (!ALL.includes(g)) { console.error(`release-check: no gate named ${g}.`); process.exit(2); }
 } else {
   selected = [...ALL];
+}
+/* --shard: longest first, each to the share with the least so far, so the
+   shares end close together. The same gates give the same shares on every
+   machine, and together the shares are the whole. */
+if (opt("shard")) {
+  const m = /^([1-9]\d*)\/([1-9]\d*)$/.exec(String(opt("shard")));
+  if (!m || Number(m[1]) > Number(m[2])) { console.error("release-check: --shard is a share of the gates, such as 2/3."); process.exit(2); }
+  let took = {};
+  try { took = JSON.parse(readFileSync(SEED_TIMINGS, "utf8")); } catch { /* no timings: twenty seconds each */ }
+  const shares = Array.from({ length: Number(m[2]) }, () => ({ s: 0, gates: [] }));
+  for (const g of [...selected].sort((a, b) => (took[b] ?? 20) - (took[a] ?? 20) || (a < b ? -1 : 1))) {
+    const least = shares.reduce((a, b) => (b.s < a.s ? b : a));
+    least.gates.push(g);
+    least.s += took[g] ?? 20;
+  }
+  selected = shares[Number(m[1]) - 1].gates;
+  stamp(`--shard=${m[0]}: ${selected.length} of the gates chosen`);
 }
 const skipped = [];
 for (const g of [...selected]) {
