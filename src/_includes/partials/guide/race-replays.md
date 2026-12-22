@@ -14,9 +14,15 @@ Anyone who could have watched the race, and the people who raced it. A race that
 
 **Play** or **Pause**, the bar, and the time sit on one line under the text. The time shows tenths while the race plays and the exact time when it rests. [How time is measured](/guide/duels/#how-time-is-measured) says what that is worth. A button sets the speed to 0.5x, 1x, or 2x. <kbd>Space</kbd> plays and pauses, and the left and right arrow keys step five seconds. A race with more than one round shows a button for each round.
 
+### Where the race was won
+
+Above the chart, one line says who led and from which word, counting the racers who finished. **Play from there** opens the replay two seconds before it. When one racer led all the way and the next was within half a second, the button is **Watch the finish**, which plays the last five seconds at half speed. When a mistake of yours took longer to notice and fix than the time you finished behind, the line says so. A race with a recording in it, or a tie, has no such line.
+
 ### Your run in the race
 
-Under the chart, or beside it on a wide screen, **Your run** has your speed, raw speed, accuracy, time, and longest clean stretch, which is how many letters in a row you typed without a mistake. **Mistakes** lists each one with the time to notice it, the time to fix it, and what it cost; press one and the replay opens a second before it. **Keyboard** shades your keys by speed and names the slowest three. All three come from your own keystrokes, and only you see them.
+Under the chart, or beside it on a wide screen, **Your run** has your speed, raw speed, accuracy, time, start, and longest clean stretch, which is how many letters in a row you typed without a mistake. **Mistakes** lists each one with the time to notice it, the time to fix it, and what it cost; press one and the replay opens a second before it. **Keyboard** shades your keys by speed and names the slowest three. All three are your own run, and nobody else sees them on their page.
+
+**Start** is the time from Go to a racer's first key, as the service saw it arrive. It counts the trip over the network, so it is shown to a tenth of a second, and it decides nothing: each racer's clock begins at their own first key. On a wide screen the list has everyone's.
 
 A racer who did not finish is listed last, with how many words they had typed when your page last saw them move.
 

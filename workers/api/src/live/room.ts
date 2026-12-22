@@ -797,7 +797,9 @@ export class RaceRoom extends DurableObject<Env> {
     this.ctx.waitUntil((async () => {
       const stmts = [this.env.DB.prepare(`UPDATE live_races SET ended_at = ? WHERE id = ?`).bind(nowIso(), raceId)];
       for (const { x, s } of inOrder) {
-        stmts.push(this.env.DB.prepare(`UPDATE live_race_runs SET place = ? WHERE race_id = ? AND handle = ?`).bind(x.place, raceId, s.handle));
+        /* Go to their first key, by the room's clock (RR5b). */
+        const start = s.first_at == null ? null : Math.max(0, s.first_at - r.at);
+        stmts.push(this.env.DB.prepare(`UPDATE live_race_runs SET place = ?, start_ms = ? WHERE race_id = ? AND handle = ?`).bind(x.place, start, raceId, s.handle));
       }
       await this.env.DB.batch(stmts);
       /* A duel between two signed-in people goes into their record as an

@@ -192,7 +192,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
        the end of this text, with their tracks made. */
     rn: null,
     /* Between races (S5): the line for a signed-in racer, "" until it is read. */
-    between: "", betweenEnd: "", betweenAt: 0,
+    starts: new Map(), between: "", betweenEnd: "", betweenAt: 0,
     /* A racer moved to watching for 20 seconds without a key (S5). */
     idleNote: "",
   };
@@ -1060,6 +1060,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     closeReplay(false);
     dropChart();
     S.tracks = new Map();
+    S.starts = new Map();
+    ownRun = null;
     S.result = null;
     S.own = null;
     S.send = null;
@@ -1128,7 +1130,28 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   const chartHost = el("div", "live-chart-host");
   chartHost.id = `${P}-chart-host`;
   let chart = null, story = null, asked = null;
-  function dropChart() { if (chart) chart.destroy(); chart = null; story = null; asked = null; chartHost.replaceChildren(); }
+  /* Where the race was won, between the buttons and the chart (RR5b). */
+  const wonHost = el("div", "race-won-host");
+  wonHost.id = `${P}-won-host`;
+  let ownCosts = null;
+  async function paintWon() {
+    const [{ wonAt }, { wonLine }] = await Promise.all([import("../live/race-data.js"), import("../live/won-line.js")]);
+    const list = S.result && !S.replayPageOn ? S.result : [];
+    const w = story && wonLine({ won: wonAt(story), story, some: list.some((r) => r.state === "did not finish"), costs: ownCosts });
+    if (!w) { wonHost.replaceChildren(); return; }
+    const row = el("div", "race-won");
+    const p = el("p", "race-won__text", w.text);
+    p.id = `${P}-won`;
+    row.append(p);
+    if (w.button) {
+      const b = btn(`${P}-won-play`, w.button, "btn race-won__play");
+      b.setAttribute("aria-describedby", p.id);
+      b.addEventListener("click", () => playFrom(w.at, true, w.rate));
+      row.append(b);
+    }
+    wonHost.replaceChildren(row);
+  }
+  function dropChart() { if (chart) chart.destroy(); chart = null; story = null; asked = null; ownCosts = null; chartHost.replaceChildren(); wonHost.replaceChildren(); }
   /* The marks worn on this page, by codename. */
   const wornMark = (r) => (r.you && S.me >= 0 ? 0 : ([...S.seats.values(), ...((S.rn && S.rn.recs) || [])].filter((x) => x.handle === r.handle).map((x) => markOf(x.n))[0]));
   /* The latest round's answer, or `round`'s; the service writes a race's
@@ -1165,6 +1188,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     });
     chartHost.replaceChildren(chart.el);
     chart.redraw();
+    paintStarts(data);
+    await paintWon();
   }
   /* At a finish: a moment after the result, once for each round. Quiet when
      there is nothing to draw; the finish stands without it. */
@@ -1203,9 +1228,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (refocus) { const b = replayButtons()[0]; if (b) b.focus({ preventScroll: true }); }
   }
   /* Play the race from a moment: a mistake pressed, a word of the chart. */
-  async function playFrom(t, play = true) {
+  async function playFrom(t, play = true, rate = 1) {
     if (!rview) await openReplay(S.replayRound || undefined);
     if (!rview) return;
+    rview.setRate(rate);
     rview.seek(Math.max(0, t));
     rview.play(play);
     replayHost.scrollIntoView({ block: "nearest" });
@@ -1300,6 +1326,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     asked = data;
     S.replayRound = data.round;
     S.text = data.text;
+    paintStarts(data);
     const me = data.racers.find((r) => r.you);
     const rows = markTies(data.racers.map((r) => ({ n: r.n, place: r.place, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, mark: r.mark, you: !!r.you, rec: !!r.rec, wpm: r.wpm, acc: r.acc, ms: r.ms, startMs: r.startMs, counted: true })));
     const words = data.text.split(" ").length;
@@ -1346,7 +1373,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       out.push(videoRow(), link(`${P}-duel`, `/d/${encodeURIComponent(S.code)}`, "The recorded duel"));
       return { rows: out };
     }));
-    box.append(eyebrow, verdict, gapNode(rows), list, row, note, replayHost, partsNode());
+    box.append(eyebrow, verdict, gapNode(rows), list, row, note, wonHost, replayHost, partsNode());
     panel.append(box);
     panel.hidden = false;
     stage.hidden = true;
@@ -1376,17 +1403,21 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function resultList(rows) {
     const ol = finishList(rows);
     ol.classList.add("place-list--finish");
+    /* A race just run has its starts a moment later, and an old one none. */
+    const started = !S.replayPageOn || S.starts.size > 0;
     ol.querySelectorAll(".place-list__row").forEach((li, k) => {
       const r = rows[k];
       if (!r) return;
       if (Number.isInteger(r.n)) li.dataset.n = String(r.n);
+      const sub = started && li.querySelector(".place-list__sub");
+      if (sub) { sub.append(el("small", "place-list__start")); writeStart(li, r); }
       if (!r.rec) return;
       li.append(recMark());
       li.setAttribute("aria-label", li.getAttribute("aria-label").replace(/^((?:Tied for )?\w+, [^,]+(?:, [a-z ]+)?)/, "$1, recording"));
     });
     const head = el("div", "place-head");
     head.setAttribute("aria-hidden", "true");
-    for (const t of ["", "Racer", "Speed", "Accuracy", "Time"]) head.append(el("span", "", t));
+    for (const t of ["", "Racer", "Speed", "Accuracy", "Time", ...(started ? ["Start"] : [])]) head.append(el("span", "", t));
     return [...(rows.some((r) => r.verified) ? [verifiedMark({ link: false })] : []), head, ol];
   }
   function gapNode(rows) {
@@ -1409,6 +1440,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const parts = document.getElementById(`${P}-parts`);
     if (!parts) return;
     const m = await import("../live/race-results.js");
+    const mineAt = S.starts.get(true);
+    if (startMs === undefined || startMs === null) startMs = mineAt === undefined ? null : mineAt;
     const typed = entries || (await import("../share/codec.js").then((c) => c.decodeLog(c.fromBase64Url(log)).entries));
     const facts = m.runFacts({ entries: typed, text: S.text, ms });
     const onAt = (t) => playFrom(t - 1000);
@@ -1416,6 +1449,30 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const kb = m.keysBySpeed({ id: `${P}-keys`, facts });
     parts.querySelector(".race-folds").replaceChildren(m.mistakes({ id: `${P}-mistakes`, facts, onAt }), ...(kb ? [kb] : []));
     if (chart) chart.redraw();
+    ownCosts = facts.costs;
+    if (story) await paintWon();
+    ownRun = { wpm, acc, ms, entries: typed, more };
+  }
+  /* Start, from Go to each racer's first key, comes with the kept race a
+     moment after the result: into its column, each row's label, and Your
+     run. A recording has none. */
+  let ownRun = null;
+  const startOf = (r) => (r.rec ? undefined : S.starts.get(r.you ? true : r.handle));
+  function writeStart(li, r) {
+    const t = startOf(r);
+    const cell = li.querySelector(".place-list__start");
+    if (!cell || t === undefined || cell.textContent) return;
+    import("../live/race-results.js").then((m) => {
+      if (cell.textContent) return;
+      cell.textContent = m.startText(t);
+      li.setAttribute("aria-label", `${li.getAttribute("aria-label")}, ${m.startWords(t)}`);
+    }).catch(() => {});
+  }
+  function paintStarts(data) {
+    S.starts = new Map(data.racers.filter((r) => Number.isFinite(r.startMs) && r.startMs !== null && !r.rec && (r.you || r.handle !== "A racer")).map((r) => [r.you ? true : r.handle, r.startMs]));
+    if (S.replayPageOn) return;
+    document.querySelectorAll(`#${P}-list .place-list__row`).forEach((li, k) => { if (finishRows[k]) writeStart(li, finishRows[k]); });
+    if (ownRun && S.starts.has(true)) showRun(ownRun).catch(() => {});
   }
   /* More: one icon button, whose sheet says the rest. */
   function moreButton(items) {
@@ -2242,7 +2299,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }));
     (box.querySelector(".live-between") || box.querySelector(`#${P}-list`)).after(row);
     const parts = box.querySelector(`#${P}-parts`);
-    row.after(replayHost);
+    row.after(wonHost, replayHost);
     if (parts) replayHost.after(parts);
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;

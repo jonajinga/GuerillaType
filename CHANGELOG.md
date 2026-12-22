@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR5b: the start, and where the race was won (number to come) (2026-12-22)
+
+- Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
+- Start is a column from 768 px and a figure in Your run. It comes with the kept race a moment after the result, never in the room's own message, which an older page would refuse whole.
+- `engine/race-story.js` wonAt and `live/won-line.js`: one line on who led and from which word, with Play from there or Watch the finish. Left out for a tie, a recording, or a racer with no line; with somebody who did not finish it speaks only of those who did.
+- The privacy page says the start is kept.
+
 ## Release RR5a: a race's results page (number to come) (2026-12-22)
 
 - One page for a race just ended and for a past one (`pages/live-run.js`): the verdict and the gap, the list with named columns from 768 px, one row of buttons, the chart with Your run beside it, then Mistakes and Keyboard, closed. `live/race-results.js` draws your own run from its log and `live/race-more.js` the More sheet; both load at a finish or a past race, never with the typing page.

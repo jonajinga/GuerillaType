@@ -56,6 +56,16 @@
   .live-result .live-actions .btn{flex:none;padding-inline:var(--space-5)}
   .live-result .live-actions .live-actions__more{padding:0}
 }
+.place-list__start{display:none}
+@media (min-width:48em){
+  .live-result .place-head:has(> :nth-child(6)),.live-result .place-head:has(> :nth-child(6)) + .place-list--finish .place-list__row{grid-template-columns:1.5rem minmax(0,1fr) 8rem 6rem 7rem 4rem}
+  .live-result .place-list--finish .place-list__start{display:block;grid-row:1;grid-column:6;text-align:right;font-size:var(--fs-300);color:var(--fg-1);white-space:nowrap}
+}
+/* Where the race was won, and the button that plays it. */
+.race-won-host:empty{display:none}
+.race-won{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin-top:var(--space-4)}
+.race-won__text{margin:0;flex:0 1 auto;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.race-won__play{min-height:44px;flex:none}
 /* The replay, in place: the text, and its controls under it. */
 .live-replay-host:empty{display:none}
 .live-result .live-replay-host{margin:var(--space-4) 0 0;padding:var(--space-3) var(--space-4) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}

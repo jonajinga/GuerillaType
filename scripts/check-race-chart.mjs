@@ -34,7 +34,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { if (ok) pass++; else fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok && extra !== "" ? `  ${String(extra).slice(0, 400)}` : ""}`); };
-const { raceStory, wordEnds, drawnInFull, niceSpan } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/race-story.js")).href);
+const { raceStory, wonAt, wordEnds, drawnInFull, niceSpan } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/race-story.js")).href);
 
 console.log("\n## A. The figures");
 {
@@ -55,6 +55,18 @@ console.log("\n## A. The figures");
   const level = raceStory({ text, racers: [{ n: 1, wpm: 1, tl: A }, { n: 2, wpm: 1, tl: { ...A } }] });
   chk(level.leaders.join() === "1,1,1" && !level.changes.length, "two level all the way: the lead never changes hands");
   chk(raceStory({ text: "", racers: [{ n: 1, tl: A }] }).racers.length === 0, "no text, no lines");
+  /* Where the race was won (RR5b). */
+  const three = s.racers, two = raceStory({ text, racers: [{ n: 1, wpm: 137, ms: 700, handle: "CedarHeron219", tl: A }, { n: 2, wpm: 74, ms: 1300, you: true, handle: "x", tl: B }] });
+  chk(three.length === 3 && wonAt(s) === null && wonAt(level) === null && wonAt(raceStory({ text, racers: [{ n: 1, wpm: 1, tl: A, rec: true }, { n: 2, wpm: 1, tl: B }] })) === null, "nothing is said of where a race was won with a racer who has no line, a tie, or a recording");
+  const w = wonAt(two);
+  chk(JSON.stringify(w) === '{"n":1,"word":1}' && JSON.stringify(wonAt(raceStory({ text, racers: [{ n: 1, wpm: 1, tl: A }, { n: 4, wpm: 1, tl: G }] }))) === '{"n":1,"word":null}', "the word the lead was taken at for good, or led from the first", JSON.stringify(w));
+  const { wonLine } = await import(pathToFileURL(join(ROOT, "src/assets/js/live/won-line.js")).href);
+  const costs = { list: [{ word: "cde", notice: 400, fix: 300 }] };
+  const l1 = wonLine({ won: w, story: two, costs }), l2 = wonLine({ won: w, story: two, some: true, costs: { list: [{ word: "cde", notice: 100, fix: 0 }] } });
+  chk(l1.text === "CedarHeron219 led from word 2, cde. Your mistake on cde cost 0.700 s." && l1.button === "Play from there" && l1.at === 0 && l1.rate === 1, "the line says who led and from which word, and your mistake when it took longer than you finished behind", JSON.stringify(l1));
+  chk(l2.text === "Of those who finished, CedarHeron219 led from word 2, cde.", "with somebody who did not finish it speaks of those who did", l2.text);
+  const close = raceStory({ text, racers: [{ n: 1, wpm: 1, ms: 700, you: true, tl: A }, { n: 4, wpm: 1, ms: 900, handle: "x", tl: G }] }), l3 = wonLine({ won: wonAt(close), story: close });
+  chk(l3.text === "You led from the first word." && l3.button === "Watch the finish" && l3.rate === 0.5, "led all the way and close at the end: Watch the finish, at half speed", JSON.stringify(l3));
 }
 
 console.log("\n## B. What is drawn");

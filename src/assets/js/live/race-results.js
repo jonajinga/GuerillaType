@@ -40,6 +40,10 @@ export function gapLine(rows) {
   return `${gapTime(Math.abs(mine.ms - other.ms))} ${word} ${other.handle}`;
 }
 
+/* Go to the first key, as the room saw it: "0.6 s", and as it is said. */
+export const startText = (ms) => secs(ms);
+export const startWords = (ms) => `started ${secs(ms).replace(" s", "")} seconds after Go`;
+
 /* The run's own figures. `entries` is the log ([key, ms] pairs). */
 export function runFacts({ entries, text, ms }) {
   const o = { mode: "words", ms };

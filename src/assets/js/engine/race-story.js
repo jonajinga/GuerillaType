@@ -84,6 +84,20 @@ export function raceStory({ text, racers }) {
   return { words, from: Math.min(FIRST_SHOWN, Math.max(0, last)), racers: lines, missing, leaders, changes };
 }
 
+/* Where the race was won, or null when it cannot be said: a racer with no
+   line may have led, a recording was not typed in this race, and a tie has
+   no winner. { n, word }: who won, and the word at which they took the lead
+   for good, or word null when they led from the first. */
+export function wonAt(story) {
+  const { racers, missing, leaders, changes } = story;
+  if (racers.length < 2 || missing.length || racers.some((r) => r.rec)) return null;
+  const last = leaders.length - 1;
+  const level = racers.filter((r) => r.gap[last] === 0);
+  if (level.length !== 1) return null;
+  const at = changes.length ? changes[changes.length - 1] : null;
+  return { n: level[0].n, word: at ? at.word : null };
+}
+
 /* The racers drawn in full when there are more than `full` lines: yours,
    the winner's, and the two on either side of you. The rest are thin until
    pointed at. With no racer as you, the first four. */

@@ -1895,6 +1895,31 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await fetchReplay("not a code")).status).toBe(404);
   });
 
+  it("keeps each racer's start: Go to their first position, by the room's clock, and none where no position came", async () => {
+    const x = await startDuel();
+    const ra = runOf(x.text, x.board, 1), rb = runOf(x.text, x.board, 2);
+    tick(640);
+    send(x.A, { t: "p", i: 1, ms: 12, e: 0 });
+    await x.B.next("p");
+    /* A later position moves nothing. */
+    tick(ra.ms);
+    send(x.A, { t: "p", i: 5, ms: ra.ms, e: 0 });
+    await x.B.next("p");
+    send(x.A, { t: "done", ms: 1 });
+    tick(Math.max(0, rb.ms - ra.ms));
+    send(x.B, { t: "done", ms: 1 });
+    expect(await submit(x.code, x.a, ra.log)).toMatchObject({ status: 200 });
+    expect(await submit(x.code, x.b, rb.log)).toMatchObject({ status: 200 });
+    const res = await x.A.next("result");
+    /* Not in the room's result: a page from before this would refuse it. */
+    expect(res.list.every((r: any) => !("startMs" in r))).toBe(true);
+    await settle();
+    const r = await fetchReplay(x.code, x.a);
+    const by = Object.fromEntries(r.body.racers.map((q: any) => [q.handle, q.startMs]));
+    expect(by[x.a.u.handle]).toBe(690);
+    expect(by[x.b.u.handle]).toBe(null);
+  });
+
   it("holds several rounds, the latest by default, each by its number", async () => {
     const x = await replayed();
     /* A second round's row, as Race again writes it. */

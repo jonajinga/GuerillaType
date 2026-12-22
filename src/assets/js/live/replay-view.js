@@ -575,6 +575,8 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     el: root,
     ready,
     play: setPlaying,
+    /* The speed, as its button sets it: the finish at half speed. */
+    setRate(v) { pop.set(String(v)); rate = v; root.dataset.rate = String(v); },
     /* Share the race's video, from the page's More. */
     openVideo() { vbox.hidden = false; vbox.scrollIntoView({ block: "nearest" }); if (!make.hidden) make.focus({ preventScroll: true }); },
     seek,

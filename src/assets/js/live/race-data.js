@@ -10,7 +10,7 @@
    racer already wears on the page.
    storyOf(data) -> engine/race-story.js raceStory's answer. */
 import { timelineOf } from "./replay-plan.js";
-import { raceStory } from "../engine/race-story.js";
+import { raceStory, wonAt } from "../engine/race-story.js";
 import { rankedText } from "../engine/ranked.js";
 import { ensureBoardTexts } from "../engine/board-texts.js";
 import { marksFor } from "../util/racer-mark.js";
@@ -33,6 +33,7 @@ export async function prepareRace(data, marks = null) {
   return data;
 }
 
+export { wonAt };
 export const storyOf = (data) => raceStory({ text: data.text, racers: data.racers });
 
 /* The word a racer had finished `t` ms into the shared clock, or null
