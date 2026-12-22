@@ -44,6 +44,7 @@ import { pageMeta } from "./lib/page-meta.js";
 import { pdFill } from "./src/assets/js/engine/public-domain.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { offSite, outDir, outRoot, R2_DIR, DATA_DIRS, COVER_DIR, dataOrigin, manifestOf, versionOf, setDataVersion, dataVersion } from "./lib/data-origin.js";
+import { SMALL, smallEb1911Dir } from "./lib/small.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
@@ -687,6 +688,9 @@ export default function (eleventyConfig) {
       const speechesSrc = path.join(src, "speeches");
       const playsSrc = path.join(src, "plays");
       const heldSrc = path.join(src, "held");
+      /* The small build (lib/small.js) copies its sample of the
+         encyclopedia, below, and not the whole of it. */
+      const ebSrc = path.join(src, "eb1911");
       fs.rmSync(path.join(dest, "held"), { recursive: true, force: true });
       fs.cpSync(src, dest, {
         recursive: true,
@@ -698,12 +702,19 @@ export default function (eleventyConfig) {
            The stories are written below, the same way. */
         /* src/data/held waits for its own release (src/_data/held.js)
            and is never published. */
-        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && from !== playsSrc && from !== heldSrc && !(SMALL && from === ebSrc) && !(from.startsWith(bookFile) && from.endsWith(".json")) && !(OFF && ["books", "eb1911", "dictionary"].some((d) => from === path.join(src, d))),
       });
       /* The encyclopedia and the dictionary, copied as they are, to the
          data host's folder instead. */
       if (OFF) {
-        for (const d of ["eb1911", "dictionary"]) fs.cpSync(path.join(src, d), outDir(`data/${d}`), { recursive: true, force: true });
+        for (const d of ["eb1911", "dictionary"]) if (!(SMALL && d === "eb1911")) fs.cpSync(path.join(src, d), outDir(`data/${d}`), { recursive: true, force: true });
+      }
+      /* The small build's sample of the encyclopedia (lib/small.js), in
+         place of the whole of it, wherever this build writes it. */
+      const ebSmall = smallEb1911Dir();
+      if (ebSmall) {
+        fs.rmSync(outDir("data/eb1911"), { recursive: true, force: true });
+        fs.cpSync(ebSmall, outDir("data/eb1911"), { recursive: true });
       }
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
@@ -961,7 +972,10 @@ export default function (eleventyConfig) {
   });
 
   // Plugins
-  if (process.env.NODE_ENV !== "development") {
+  /* The small build (lib/small.js) leaves the HTML as written: minifying
+     the pages is most of a build's time, and a first build has no cache
+     of it to look in. */
+  if (process.env.NODE_ENV !== "development" && !SMALL) {
     /* HTML_MIN_CACHE=<dir> (set by scripts/release-check.mjs) looks a page
        up instead of minifying it again when its text is unchanged; the
        output is the same bytes (scripts/lib/html-min-cache.mjs). A bare

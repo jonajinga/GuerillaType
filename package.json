@@ -2,12 +2,17 @@
   "name": "guerillatype",
   "version": "0.1.0",
   "private": true,
-  "description": "GuerillaType: an adaptive typing tutor. Local-first; optional accounts are on the roadmap.",
+  "description": "A free, all-in-one typing site. Everything it made is in the public domain.",
   "homepage": "https://guerillatype.com",
   "author": "GuerillaType contributors",
   "type": "module",
   "license": "CC0-1.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/test.mjs",
     "start": "eleventy --serve",
     "dev": "eleventy --serve",
     "build": "eleventy && node scripts/version-js-imports.mjs",
@@ -328,6 +333,7 @@
     "voice": "node scripts/check-voice.mjs",
     "library-extras": "node scripts/check-library-extras.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
+    "licenses": "node scripts/check-licenses.mjs",
     "typed-text": "node scripts/check-typed-text.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",
