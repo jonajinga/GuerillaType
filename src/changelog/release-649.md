@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 649
 date: 2026-12-22
-order: 909
+order: 681
 title: "A daily course in Typing Golf"
 labels: [games]
 ---

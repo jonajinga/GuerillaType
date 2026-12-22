@@ -17,6 +17,44 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 651: Keep the Fire (2026-12-22)
+
+G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
+
+- A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
+- Balance, 200 nights a cell without the lean the sketch had: at the pace dawn comes in 48 to 64 percent of nights from 15 to 130 wpm, wide and phone, short and long. The slope is steeper than the plan's: 1 to 10 percent at 0.85 of the pace and 88 to 100 percent at 1.15, where the plan had 14 to 30 and 75 to 89. Seven changes to the rules were tried and none softened it without the lean.
+- Star Shooter's Survival is retired. Its address leads to Keep the Fire (pages/star-shooter-boot.js), its best stays in gameStats and is listed under Retired in Stats, its board is closed (`closed` in games/game-boards.js: no ticket, not in the hub, its scores of all time still on the game boards page), and its power-ups are gone from the code.
+- Achievements: Survivor is marked retired and kept by whoever holds it. "Every flight" now asks for the two modes left. Survival's rounds still count toward Star Shooter's totals and the games' rounds (RETIRED_MODE_KEYS).
+- Three achievements of its own: a dawn, ten dawns, and a night in each mode. In the build without accounts, it too is reached through All games. A monthly mission from February 2027 names it.
+- New gate, keep-the-fire: the rules, the cards, the balance at eight paces, that a night does not lean, and One at a time in Node; whole nights, by ear, the frame, reduced motion and a phone in a browser. star-shooter now checks the way from Survival.
+
+## Release 650: Fireworks (2026-12-22)
+
+G10 of plans/games.md, under rule 2 (a stage may keep a ground of its own in both themes, with up to five stage colors).
+
+- A ninth game, /practice/fireworks/, in the shared shell: three places as modes, each with a pace. games/fireworks-rules.js holds the rules with no page in them, fireworks-sky.js the canvas (a pool of 1,200 sparks, batched), fireworks-places.js the skylines, fireworks-shapes.js the bursts in dots, fireworks-lines.js the 126 sentences, and fireworks-sounds.js its twelve sounds.
+- Changed from the sketch, by measuring: a wrong key loses the held volley at once, where the sketch waited for the word's end and Enter could save it; a lapse keeps a quarter, not a half; the multiplier grows by 0.2 a rocket and stops at 3, so ten rockets is the most worth waiting for; and the fuse is nearly all in step with the pace. Waiting for the fuse to run low now earns 39 to 61 percent of the best plan at every pace, where on the sketch's slower settings it did about as well as any.
+- The pace's weight counts only for rockets that joined in time. With it on every rocket, a 25 wpm typist scored most by naming pace 130. Now the best pace is close to one's own speed: naming a higher one gains 11 percent at the most.
+- A show has no loss. One finished at its pace or faster counts as won there, which keeps topPace and offers the next.
+- Twelve shells, kept in gameStats.fireworks with what counts toward them and merged across devices by union and by the higher count (sync/merge.js). None is for a day or a streak.
+- The shell gains two small things a game may use: summary().keep(profile), run as a kept round is saved, and afterEnd({ mode, root }), called once the end card is drawn.
+- New gate, fireworks: the rules, the balance at eight paces, the sentences, the drawings and colors in Node; a whole show in each place, the frame, reduced motion, a phone and the screen reader in a browser.
+- Three achievements, as every game has its own: four shells, all twelve, and a show in each place. In the build without accounts, it is reached through All games and by search, since a block of Play's menu holds four rows. A monthly mission from February 2027 names it.
+- It has no game board: the plan names none.
+
+## Release 649: Typing Golf's daily course and the camp's card (2026-12-22)
+
+G9 of plans/games.md.
+
+- A third course, Daily (key golf-daily): nine of the short course's ninety proverbs by the UTC date. The pool is shuffled once for each run of ten days and dealt out nine at a time (golf-rules.js, dailyCourse), so the page and the service draw the same nine with nothing stored.
+- As with Ciphers' Daily, the first round finished on a device counts (gt:golf-daily) and a later one is practice; an account has one ticket a day (game_daily, no new column). A course ended early sets no best and is not posted.
+- Its board, golf-daily, is for today and all time, and counts strokes over par, not points, since points stop at two over a hole. The score kept is 10,000 less the strokes over (dailyScore), shown as "Even" or "+2". The service plays the keys again on the day's course and refuses fewer than nine holes (not_finished).
+- The camp's card: GET /lb/games/golf-daily/camps gives each of the viewer's camps with every member's strokes over par, read from the day's board, so nothing new is kept and Post my runs to the boards governs it. A member with no entry shows as "No card yet", since the reason is theirs. It is drawn under the buttons after the round has posted, so nothing a person is about to press moves.
+- The scorecard reads across for all three courses, a column a hole, with E for even, as the boxes in play do: "Even" was wider than its box at 390 px.
+- The achievement Both courses still asks for the short and the long course. Every mode of every game counts the new one; those who have it keep it.
+- The three tabs are Short, Long and Daily, so a third course adds no words to the page or to the games page. It adds one control, which the calm gate counts: 14 on the first screen where the ceiling is 13, and one more on the games page.
+- check-typing-golf runs in both builds from this release (scripts/release-check.mjs): it plays the daily course at both sizes, replays it for practice, ends it early, and, with accounts, reads the camp's card.
+
 ## Release 648: the race track (2026-12-22)
 
 - `live/track.js`, loaded when a live race starts: lanes for four racers or fewer from 640 px, one strip otherwise. Marks move by transform, only when they moved half a pixel; the width is read when it changes, never in a frame; with reduced motion they step twice a second. Hidden from screen readers, whose place list is as it was.
@@ -58,44 +96,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A seat keeps its mark while it is there, whoever comes or goes.
 
 ## Release 642: Pace, and the end card's line and strip (2026-12-22)
-## Release tba: Keep the Fire (2026-12-22)
-
-G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
-
-- A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
-- Balance, 200 nights a cell without the lean the sketch had: at the pace dawn comes in 48 to 64 percent of nights from 15 to 130 wpm, wide and phone, short and long. The slope is steeper than the plan's: 1 to 10 percent at 0.85 of the pace and 88 to 100 percent at 1.15, where the plan had 14 to 30 and 75 to 89. Seven changes to the rules were tried and none softened it without the lean.
-- Star Shooter's Survival is retired. Its address leads to Keep the Fire (pages/star-shooter-boot.js), its best stays in gameStats and is listed under Retired in Stats, its board is closed (`closed` in games/game-boards.js: no ticket, not in the hub, its scores of all time still on the game boards page), and its power-ups are gone from the code.
-- Achievements: Survivor is marked retired and kept by whoever holds it. "Every flight" now asks for the two modes left. Survival's rounds still count toward Star Shooter's totals and the games' rounds (RETIRED_MODE_KEYS).
-- Three achievements of its own: a dawn, ten dawns, and a night in each mode. In the build without accounts, it too is reached through All games. A monthly mission from February 2027 names it.
-- New gate, keep-the-fire: the rules, the cards, the balance at eight paces, that a night does not lean, and One at a time in Node; whole nights, by ear, the frame, reduced motion and a phone in a browser. star-shooter now checks the way from Survival.
-
-## Release tba: Fireworks (2026-12-22)
-
-G10 of plans/games.md, under rule 2 (a stage may keep a ground of its own in both themes, with up to five stage colors).
-
-- A ninth game, /practice/fireworks/, in the shared shell: three places as modes, each with a pace. games/fireworks-rules.js holds the rules with no page in them, fireworks-sky.js the canvas (a pool of 1,200 sparks, batched), fireworks-places.js the skylines, fireworks-shapes.js the bursts in dots, fireworks-lines.js the 126 sentences, and fireworks-sounds.js its twelve sounds.
-- Changed from the sketch, by measuring: a wrong key loses the held volley at once, where the sketch waited for the word's end and Enter could save it; a lapse keeps a quarter, not a half; the multiplier grows by 0.2 a rocket and stops at 3, so ten rockets is the most worth waiting for; and the fuse is nearly all in step with the pace. Waiting for the fuse to run low now earns 39 to 61 percent of the best plan at every pace, where on the sketch's slower settings it did about as well as any.
-- The pace's weight counts only for rockets that joined in time. With it on every rocket, a 25 wpm typist scored most by naming pace 130. Now the best pace is close to one's own speed: naming a higher one gains 11 percent at the most.
-- A show has no loss. One finished at its pace or faster counts as won there, which keeps topPace and offers the next.
-- Twelve shells, kept in gameStats.fireworks with what counts toward them and merged across devices by union and by the higher count (sync/merge.js). None is for a day or a streak.
-- The shell gains two small things a game may use: summary().keep(profile), run as a kept round is saved, and afterEnd({ mode, root }), called once the end card is drawn.
-- New gate, fireworks: the rules, the balance at eight paces, the sentences, the drawings and colors in Node; a whole show in each place, the frame, reduced motion, a phone and the screen reader in a browser.
-- Three achievements, as every game has its own: four shells, all twelve, and a show in each place. In the build without accounts, it is reached through All games and by search, since a block of Play's menu holds four rows. A monthly mission from February 2027 names it.
-- It has no game board: the plan names none.
-
-## Release tba: Typing Golf's daily course and the camp's card (2026-12-22)
-
-G9 of plans/games.md.
-
-- A third course, Daily (key golf-daily): nine of the short course's ninety proverbs by the UTC date. The pool is shuffled once for each run of ten days and dealt out nine at a time (golf-rules.js, dailyCourse), so the page and the service draw the same nine with nothing stored.
-- As with Ciphers' Daily, the first round finished on a device counts (gt:golf-daily) and a later one is practice; an account has one ticket a day (game_daily, no new column). A course ended early sets no best and is not posted.
-- Its board, golf-daily, is for today and all time, and counts strokes over par, not points, since points stop at two over a hole. The score kept is 10,000 less the strokes over (dailyScore), shown as "Even" or "+2". The service plays the keys again on the day's course and refuses fewer than nine holes (not_finished).
-- The camp's card: GET /lb/games/golf-daily/camps gives each of the viewer's camps with every member's strokes over par, read from the day's board, so nothing new is kept and Post my runs to the boards governs it. A member with no entry shows as "No card yet", since the reason is theirs. It is drawn under the buttons after the round has posted, so nothing a person is about to press moves.
-- The scorecard reads across for all three courses, a column a hole, with E for even, as the boxes in play do: "Even" was wider than its box at 390 px.
-- The achievement Both courses still asks for the short and the long course. Every mode of every game counts the new one; those who have it keep it.
-- The three tabs are Short, Long and Daily, so a third course adds no words to the page or to the games page. It adds one control, which the calm gate counts: 14 on the first screen where the ceiling is 13, and one more on the games page.
-- check-typing-golf runs in both builds from this release (scripts/release-check.mjs): it plays the daily course at both sizes, replays it for practice, ends it early, and, with accounts, reads the camp's card.
-
 ## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
 
 - plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.

@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 651
 date: 2026-12-22
-order: 911
+order: 683
 title: "Keep the Fire, a new game"
 labels: [games]
 ---
