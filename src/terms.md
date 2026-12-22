@@ -17,7 +17,7 @@ GuerillaType is free, and provided as it is, with no warranty. Use the site free
 - Texts you upload are yours. You're responsible for having the right to use them.
 - Stats are best-effort; suspect-flagged runs may be excluded from "bests".
 
-## Nothing to pay
+## No cost
 
 Every feature is free for every visitor. Nothing on the site costs money.
 
