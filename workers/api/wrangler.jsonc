@@ -36,7 +36,8 @@
     // Ask the guide (plans/live-help.md, L1; src/help/). "0" stops every
     // model call at once. The model key is the secret MODEL_KEY; unset,
     // the guide says it is not ready and the button hides itself.
-    "GUIDE_ON": "1",
+    // Off while the site hides the guide (site.help); "1" when it returns.
+    "GUIDE_ON": "0",
     "GUIDE_MODEL": "claude-haiku-5-5",
     // Questions a day: each account, each browser signed out, and all of
     // them together. Past the total, answers are links to the pages
