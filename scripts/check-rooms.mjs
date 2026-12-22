@@ -20,15 +20,14 @@
      GT_PLAY_ROOMS=1 when building, while PLAY_ON is "0" (rooms-switch.mjs).
      BASE_URL=http://localhost:8765 npm run rooms
      SHOTS=<folder> also keeps pictures. */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { chromium } from "./lib/gate-browser.mjs";
 import { localService, signIn } from "./lib/local-service.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url)), B = (process.env.BASE_URL || "").replace(/\/$/, "");
-if (!B || !existsSync(join(ROOT, "_site", "games", "together", "index.html"))) { console.log("SKIP  rooms needs BASE_URL and a build with accounts"); process.exit(0); }
-if (!/data-rooms/.test(readFileSync(join(ROOT, "_site", "games", "together", "index.html"), "utf8"))) { console.log("SKIP  this build has no rooms: build it with GT_PLAY_ROOMS=1"); process.exit(0); }
+if (!B || !existsSync(join(ROOT, "_site", "games", "together", "index.html"))) { console.log("SKIP  rooms needs BASE_URL and a build with accounts and rooms: GT_ACCOUNTS=1, and GT_PLAY_ROOMS=1 while PLAY_ON is \"0\""); process.exit(0); }
 let passed = 0, failed = 0;
 const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}${!ok && seen !== "" ? `: ${typeof seen === "string" ? seen : JSON.stringify(seen)}` : ""}`); };
 const service = await localService(ROOT, B, ["PLAY_ON:1", "LIVE_ON:1"]);

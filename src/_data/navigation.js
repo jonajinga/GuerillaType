@@ -116,6 +116,7 @@
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
+import { ROOMS_ON } from "../../scripts/lib/rooms-switch.mjs";
 import site from "./site.js";
 import support from "./support.js";
 import lessons from "./lessons.js";
@@ -404,6 +405,7 @@ const sections = [
              search and on All games, and are kept off Compete's page
              and its panel (searchOnly), so the group stays four rows. */
           ...GAME_ROWS.map(({ big, panel, at, ...g }, n) => (n < 2 ? { ...g, panel: "Games", at: n + 1 } : { ...g, searchOnly: true })),
+          ...(ROOMS_ON ? [{ label: "Play together", href: "/games/together/", icon: "users", searchOnly: true, keywords: "boss raid tug of war play with friends multiplayer co-op team camp game together rope" }] : []),
           { label: "All games", href: "/games/", panel: "Games", at: 3, icon: "gamepad-2", keywords: "every game mini-games play games" },
         ],
       },

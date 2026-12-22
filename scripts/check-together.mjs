@@ -12,8 +12,8 @@
         hands; a pair's first keys differ; every match ends.
      C. The same messages at the same times give the same room, so two
         browsers never disagree.
-   Browser half, with BASE_URL and GT_ACCOUNTS=1 (the page is built only
-   with accounts):
+   Browser half, with BASE_URL and a build that has the page (accounts, and
+   rooms: scripts/lib/rooms-switch.mjs):
      D. Each game played to its end with real keys, on a phone with its
         keyboard up and on a computer, with no page error.
      E. No text is cut, nothing scrolls sideways, and what is typed stays
@@ -26,6 +26,7 @@
         the typing field on Start, on Stay when asked about leaving, and
         on Play again at the end, whose result is a heading and whose
         table names its rows and columns. */
+import { existsSync } from "node:fs";
 import { makeRaid, raidState, strikeAt, SETTLE_MS as RAID_SETTLE } from "../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS, HEARTS } from "../src/assets/js/games/boss-rules.js";
 import { makeTug, tugState, wordsOf, lengths, measure, newMeasure, BEAT_MS, SETTLE_MS, WARM } from "../src/assets/js/games/tug-rules.js";
@@ -76,7 +77,7 @@ const chk = (ok, what, seen = "") => { ok ? passed++ : failed++; console.log(`${
 }
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
-if (!B || process.env.GT_ACCOUNTS !== "1") console.log("(the page's half needs BASE_URL and GT_ACCOUNTS=1, and is skipped)");
+if (!B || !existsSync(new URL("../_site/games/together/index.html", import.meta.url))) console.log("(the page's half needs BASE_URL and a build with accounts and rooms: GT_PLAY_ROOMS=1 while PLAY_ON is \"0\". It is skipped)");
 else {
   const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();

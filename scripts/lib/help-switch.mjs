@@ -9,6 +9,7 @@
    <meta name="gt-help" content="on"> in every page's head when the guide
    is in it (layouts/base.njk). */
 import site from "../../src/_data/site.js";
+import { ROOMS_ON } from "./rooms-switch.mjs";
 
 export const HELP_SHOWN = !!(site.help && site.help.shown);
 export const helpOn = (accounts = process.env.GT_ACCOUNTS === "1") => HELP_SHOWN && !!accounts;
@@ -31,5 +32,6 @@ export const quartersInBuilt = metaOn("gt-quarters");
 
 /* A guide article, a group or a control of Settings marked `help` is in
    this build only when the guide is; one marked `coachAsk` only when
-   Ask the coach is; one marked `quarters` only when Your room is. */
-export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)) && (!x.quarters || QUARTERS_SHOWN));
+   Ask the coach is; one marked `quarters` only when Your room is;
+   one marked `rooms` only when friends can play together (rooms-switch.mjs). */
+export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)) && (!x.quarters || QUARTERS_SHOWN) && (!x.rooms || ROOMS_ON));

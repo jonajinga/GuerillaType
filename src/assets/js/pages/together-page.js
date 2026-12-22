@@ -43,8 +43,6 @@ const root = $("tg");
 let marks = new Map();
 const mark = (n) => { marks = marksFor(Array.from({ length: ROOMS[game.id].seats(size) }, (_, i) => i), myN(), marks); return markNode(marks.get(n), "tg-mark").outerHTML; };
 const GAMES = [raid, tug];
-/* Whether friends can play here yet; the build knows (site.playRooms). */
-const ROOMS_OPEN = root.hasAttribute("data-rooms");
 let game = GAMES.find((g) => g.id === new URLSearchParams(location.search).get("game")) || raid;
 /* ---- the room of other people, when there is one ---- */
 /* `joining` is the code of a link just opened; `asked` is true once the page
@@ -119,8 +117,8 @@ function paintRoom() {
   $("tg-pace-in").disabled = play;
   $("tg-invite").hidden = !room || i.seats.length >= ROOMS[game.id].seats(size);
   $("tg-ask-friend").parentElement.hidden = !signed;
-  $("tg-make").hidden = !ROOMS_OPEN || room || asked || busy || !signed;
-  $("tg-signin").hidden = !ROOMS_OPEN || signed || room || busy;
+  $("tg-make").hidden = room || asked || busy || !signed;
+  $("tg-signin").hidden = signed || room || busy;
   $("tg-out").hidden = !room;
   $("tg-say").hidden = $("tg-end-say").hidden = !room || i.seats.length < 2;
   const label = asked ? "Join as a guest" : !room ? "Start" : play ? "Join the round" : making() ? "Start" : mine.ready ? "Ready" : "I am ready";
@@ -287,10 +285,10 @@ $("tg-friends").addEventListener("click", async (e) => {
   try { await (await api_()).askFriendToPlay(net.code, b.dataset.ask); note(`${b.dataset.ask} has been asked.`); } catch (x) { note(errorText(x)); }
 });
 (async () => {
-  const code = ROOMS_OPEN ? new URLSearchParams(location.search).get("room") : null;
+  const code = new URLSearchParams(location.search).get("room");
   if (code) { joining = code; paintStart(); }
   try { account = await import("../account.js"); const s = await account.bootAccount(); signed = !!(account.getAccount() || (s && s.state === "signed-in")); } catch { signed = false; }
-  const from = ROOMS_OPEN && signed ? new URLSearchParams(location.search).get("camp") : null;
+  const from = signed ? new URLSearchParams(location.search).get("camp") : null;
   if (code) await comeIn(code); else if (from) await fromCamp(from); else paintRoom();
 })();
 paintStart();
