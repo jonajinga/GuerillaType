@@ -69,8 +69,8 @@ function randomSeed(): number {
 
 interface DuelRow {
   id: string; a_id: string; b_id: string; board: string; seed: number; created_at: string; ends_at: string;
-  a_wpm: number | null; a_acc: number | null; a_at: string | null;
-  b_wpm: number | null; b_acc: number | null; b_at: string | null;
+  a_wpm: number | null; a_acc: number | null; a_at: string | null; a_ms?: number | null;
+  b_wpm: number | null; b_acc: number | null; b_at: string | null; b_ms?: number | null;
   handicap: number; a_avg: number | null; a_avg_replayed: number | null;
   b_avg: number | null; b_avg_replayed: number | null; b_ok: number | null;
   words: string | null;
@@ -326,8 +326,8 @@ function view(d: DuelRow, me: string, other: string | null, pic: string | null =
     with: other,
     /* The friend's picture, always (release 41b, social/pictures.ts). */
     pic: other ? pic : null,
-    mine: mineAt ? { wpm: a ? d.a_wpm : d.b_wpm, acc: a ? d.a_acc : d.b_acc } : null,
-    theirs: both ? { wpm: a ? d.b_wpm : d.a_wpm, acc: a ? d.b_acc : d.a_acc } : null,
+    mine: mineAt ? { wpm: a ? d.a_wpm : d.b_wpm, acc: a ? d.a_acc : d.b_acc, ms: (a ? d.a_ms : d.b_ms) ?? null } : null,
+    theirs: both ? { wpm: a ? d.b_wpm : d.a_wpm, acc: a ? d.b_acc : d.a_acc, ms: (a ? d.b_ms : d.a_ms) ?? null } : null,
     theyTyped: !!theirsAt,
     handicap: handicapView(d, me),
   };
@@ -405,8 +405,8 @@ async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", b
   const { wpm, acc, ms, correctChars, entries } = c;
   const at = nowIso();
   const done = await env.DB.prepare(
-    `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
-  ).bind(wpm, acc, at, id).run();
+    `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_ms = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
+  ).bind(wpm, acc, ms, at, id).run();
   if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
   /* A run counts once (release 246, lb/fairness.ts): a log accepted
      before, here or on a board, adds nothing more. */
@@ -446,7 +446,7 @@ export async function replay(request: Request, env: Env, ctx: ExecutionContext, 
   const run = (side: "a" | "b") => ({
     userId: side === "a" ? d.a_id : d.b_id,
     handle: (side === "a") === meA ? user.handle : other,
-    wpm: (side === "a" ? d.a_wpm : d.b_wpm)!, acc: side === "a" ? d.a_acc : d.b_acc,
+    wpm: (side === "a" ? d.a_wpm : d.b_wpm)!, acc: side === "a" ? d.a_acc : d.b_acc, ms: (side === "a" ? d.a_ms : d.b_ms) ?? null,
     log: logs.get(side === "a" ? d.a_id : d.b_id) ?? null,
   });
   const out = await pairReplay(env, user.id, {

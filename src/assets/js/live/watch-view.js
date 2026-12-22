@@ -32,6 +32,7 @@ import { icon } from "../util/icons.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { liveSpeed, nobodyLeads } from "./replay-plan.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { spokenTime } from "../util/exact-time.js";
 import { popupButton } from "../util/popup-button.js";
 
 /* Drawn behind the newest position, so a cursor moves and does not jump. */
@@ -234,7 +235,7 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
          The result keeps the run's own figure, to the person's places. */
       const shown = none ? "" : r.final ? speed(r.wpm) : runningSpeed(r.wpm);
       if (wEl) wEl.textContent = shown;
-      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}`);
+      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}${r.final && Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}`);
       if (r.rec) li.append(recMarkNode());
       if (r.gone) {
         const w = el("span", "live-seat__state");

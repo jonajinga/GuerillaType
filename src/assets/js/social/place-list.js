@@ -4,10 +4,12 @@
    the two finishes look alike, and nothing in it is a duel's own word.
 
    placeList(rows) -> <ol class="place-list">. A row is
-     { place, handle, pic, rankNo, you, wpm, acc, won, note, rating }
+     { place, handle, pic, rankNo, you, wpm, acc, ms, won, note, rating }
    `place` is the number (a tie gives both rows 1; 0 is no place yet), `you` marks the
    viewer's own row with the word "You", `won` puts the trophy on the
-   row, and `note` is one short line under the row, or nothing.
+   row, `ms` is the run's time as the service keeps it, shown to the
+   thousandth ("0:06.802"; left out where there is none), and `note` is
+   one short line under the row, or nothing.
    `rating` is the person's season rating when it is known and shown
    (social/ratings-of.js): a small line, "Rating 2,180", under the
    codename, and ", rating 2,180" in the row's label. The
@@ -25,6 +27,7 @@
 import { discNode } from "./person.js";
 import { setCodename } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 
 /* 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */
@@ -61,7 +64,7 @@ export function placeList(rows) {
     if (r.won) li.dataset.won = "";
     const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
     const ratedText = rated ? rated.toLocaleString("en-US") : "";
-    li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${r.verified ? ", verified" : ""}`);
+    li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}${r.verified ? ", verified" : ""}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";
@@ -99,7 +102,18 @@ export function placeList(rows) {
     const acc = document.createElement("small");
     acc.className = "place-list__acc";
     acc.textContent = accText(r.acc);
-    figures.append(wpm, acc);
+    /* The accuracy, and the exact time where the run has one, on one line
+       under the speed. */
+    const sub = document.createElement("span");
+    sub.className = "place-list__sub";
+    sub.append(acc);
+    if (Number(r.ms) > 0) {
+      const time = document.createElement("small");
+      time.className = "place-list__time";
+      time.textContent = exactTime(r.ms);
+      sub.append(time);
+    }
+    figures.append(wpm, sub);
 
     li.append(place, who, figures);
     if (r.won) {
