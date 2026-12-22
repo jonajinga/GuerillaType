@@ -25,18 +25,6 @@
     "text": "I celebrate myself, and sing myself,\nAnd what I assume you shall assume,\nFor every atom belonging to me as good belongs to you.\n\nI loafe and invite my soul,\nI lean and loafe at my ease observing a spear of summer grass."
   },
   {
-    "id": "po-shakespeare-18",
-    "title": "Sonnet 18",
-    "author": "William Shakespeare",
-    "year": 1609,
-    "source": "Shakespeare's Sonnets",
-    "tags": [
-      "love",
-      "summer"
-    ],
-    "text": "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate.\nRough winds do shake the darling buds of May,\nAnd summer’s lease hath all too short a date.\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm’d."
-  },
-  {
     "id": "po-keats-thing",
     "title": "Endymion (opening)",
     "author": "John Keats",
@@ -74,17 +62,6 @@
     "text": "Does the road wind up-hill all the way?\n   Yes, to the very end.\nWill the day’s journey take the whole long day?\n   From morn to night, my friend.\n\nBut is there for the night a resting-place?\n   A roof for when the slow dark hours begin.\nMay not the darkness hide it from my face?\n   You cannot miss that inn."
   },
   {
-    "id": "po-poe-raven",
-    "title": "The Raven (opening)",
-    "author": "Edgar Allan Poe",
-    "year": 1845,
-    "source": "The Raven and Other Poems",
-    "tags": [
-      "gothic"
-    ],
-    "text": "Once upon a midnight dreary, while I pondered, weak and weary,\nOver many a quaint and curious volume of forgotten lore,\nWhile I nodded, nearly napping, suddenly there came a tapping,\nAs of some one gently rapping, rapping at my chamber door.\n“’Tis some visitor,” I muttered, “tapping at my chamber door—\n            Only this, and nothing more.”"
-  },
-  {
     "id": "p-wordsworth-daffodils",
     "title": "I Wandered Lonely as a Cloud",
     "author": "William Wordsworth",
@@ -96,19 +73,6 @@
       "joy"
     ],
     "text": "I wandered lonely as a cloud\nThat floats on high o’er vales and hills,\nWhen all at once I saw a crowd,\nA host, of golden daffodils;\nBeside the lake, beneath the trees,\nFluttering and dancing in the breeze.\n\nContinuous as the stars that shine\nAnd twinkle on the milky way,\nThey stretched in never-ending line\nAlong the margin of a bay:\nTen thousand saw I at a glance,\nTossing their heads in sprightly dance.\n\nThe waves beside them danced; but they\nOut-did the sparkling waves in glee:\nA poet could not but be gay,\nIn such a jocund company:\nI gazed—and gazed—but little thought\nWhat wealth the show to me had brought:\n\nFor oft, when on my couch I lie\nIn vacant or in pensive mood,\nThey flash upon that inward eye\nWhich is the bliss of solitude;\nAnd then my heart with pleasure fills,\nAnd dances with the daffodils."
-  },
-  {
-    "id": "po-shakespeare-29",
-    "title": "Sonnet 29",
-    "author": "William Shakespeare",
-    "year": "1609",
-    "source": "Shakespeare's Sonnets",
-    "tags": [
-      "sonnet",
-      "love",
-      "despair"
-    ],
-    "text": "When, in disgrace with fortune and men’s eyes,\nI all alone beweep my outcast state,\nAnd trouble deaf heaven with my bootless cries,\nAnd look upon myself, and curse my fate,\nWishing me like to one more rich in hope,\nFeatured like him, like him with friends possess’d,\nDesiring this man’s art and that man’s scope,\nWith what I most enjoy contented least;\nYet in these thoughts myself almost despising,\nHaply I think on thee, and then my state,\nLike to the lark at break of day arising\nFrom sullen earth, sings hymns at heaven’s gate;\nFor thy sweet love remember’d such wealth brings\nThat then I scorn to change my state with kings."
   },
   {
     "id": "po-shakespeare-116",
@@ -215,18 +179,6 @@
     "text": "In Xanadu did Kubla Khan\nA stately pleasure-dome decree:\nWhere Alph, the sacred river, ran\nThrough caverns measureless to man\n  Down to a sunless sea.\nSo twice five miles of fertile ground\nWith walls and towers were girdled round;\nAnd there were gardens bright with sinuous rills,\nWhere blossomed many an incense-bearing tree;\nAnd here were forests ancient as the hills,\nEnfolding sunny spots of greenery."
   },
   {
-    "id": "po-tennyson-ulysses",
-    "title": "Ulysses (closing)",
-    "author": "Alfred, Lord Tennyson",
-    "year": "1842",
-    "source": "Poems",
-    "tags": [
-      "adventure",
-      "aging"
-    ],
-    "text": "Tho’ much is taken, much abides; and tho’\nWe are not now that strength which in old days\nMoved earth and heaven, that which we are, we are;\nOne equal temper of heroic hearts,\nMade weak by time and fate, but strong in will\nTo strive, to seek, to find, and not to yield."
-  },
-  {
     "id": "po-tennyson-charge",
     "title": "The Charge of the Light Brigade (opening)",
     "author": "Alfred, Lord Tennyson",
@@ -302,7 +254,7 @@
   {
     "id": "po-yeats-innisfree",
     "title": "The Lake Isle of Innisfree",
-    "author": "William Butler Yeats",
+    "author": "W. B. Yeats",
     "year": "1888",
     "source": "The Countess Kathleen and Various Legends and Lyrics",
     "tags": [
@@ -314,7 +266,7 @@
   {
     "id": "p-yeats-second-coming",
     "title": "The Second Coming",
-    "author": "W.B. Yeats",
+    "author": "W. B. Yeats",
     "year": 1920,
     "source": "The Dial",
     "tags": [
@@ -449,7 +401,7 @@
   {
     "id": "p-housman-loveliest-of-trees",
     "title": "Loveliest of Trees",
-    "author": "A.E. Housman",
+    "author": "A. E. Housman",
     "year": 1896,
     "source": "A Shropshire Lad",
     "tags": [
@@ -555,7 +507,7 @@
   {
     "id": "po-yeats-when-old",
     "title": "When You Are Old",
-    "author": "William Butler Yeats",
+    "author": "W. B. Yeats",
     "year": "1893",
     "source": "The Countess Kathleen and Various Legends and Lyrics",
     "tags": [
@@ -567,7 +519,7 @@
   {
     "id": "po-yeats-aedh",
     "title": "Aedh Wishes for the Cloths of Heaven",
-    "author": "William Butler Yeats",
+    "author": "W. B. Yeats",
     "year": "1899",
     "source": "The Wind Among the Reeds",
     "tags": [
@@ -726,7 +678,7 @@
   {
     "id": "po-yeats-sailing",
     "title": "Sailing to Byzantium (opening)",
-    "author": "William Butler Yeats",
+    "author": "W. B. Yeats",
     "year": "1928",
     "source": "The Tower",
     "tags": [
@@ -940,7 +892,7 @@
   {
     "id": "po-yeats-easter",
     "title": "Easter, 1916 (closing)",
-    "author": "William Butler Yeats",
+    "author": "W. B. Yeats",
     "year": "1916",
     "source": "Michael Robartes and the Dancer",
     "tags": [
@@ -1240,7 +1192,7 @@
   {
     "id": "po-yeats-coole",
     "title": "The Wild Swans at Coole (opening)",
-    "author": "William Butler Yeats",
+    "author": "W. B. Yeats",
     "year": "1917",
     "source": "The Wild Swans at Coole",
     "tags": [
@@ -1398,7 +1350,10 @@
       "beauty",
       "time"
     ],
-    "text": "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer’s lease hath all too short a date:\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm’d;\nAnd every fair from fair sometime declines,\nBy chance or nature’s changing course untrimm’d;\nBut thy eternal summer shall not fade,\nNor lose possession of that fair thou owest;\nNor shall Death brag thou wander’st in his shade,\nWhen in eternal lines to time thou growest:\nSo long as men can breathe or eyes can see,\nSo long lives this and this gives life to thee."
+    "text": "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer’s lease hath all too short a date:\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm’d;\nAnd every fair from fair sometime declines,\nBy chance or nature’s changing course untrimm’d;\nBut thy eternal summer shall not fade,\nNor lose possession of that fair thou owest;\nNor shall Death brag thou wander’st in his shade,\nWhen in eternal lines to time thou growest:\nSo long as men can breathe or eyes can see,\nSo long lives this and this gives life to thee.",
+    "was": [
+      "po-shakespeare-18"
+    ]
   },
   {
     "id": "p-shakespeare-sonnet-29",
@@ -1411,7 +1366,10 @@
       "redemption",
       "sonnet"
     ],
-    "text": "When in disgrace with fortune and men’s eyes\nI all alone beweep my outcast state,\nAnd trouble deaf heaven with my bootless cries,\nAnd look upon myself, and curse my fate,\nWishing me like to one more rich in hope,\nFeatured like him, like him with friends possess’d,\nDesiring this man’s art and that man’s scope,\nWith what I most enjoy contented least;\nYet in these thoughts myself almost despising,\nHaply I think on thee, and then my state,\nLike to the lark at break of day arising\nFrom sullen earth, sings hymns at heaven’s gate;\n  For thy sweet love remember’d such wealth brings\n  That then I scorn to change my state with kings."
+    "text": "When in disgrace with fortune and men’s eyes\nI all alone beweep my outcast state,\nAnd trouble deaf heaven with my bootless cries,\nAnd look upon myself, and curse my fate,\nWishing me like to one more rich in hope,\nFeatured like him, like him with friends possess’d,\nDesiring this man’s art and that man’s scope,\nWith what I most enjoy contented least;\nYet in these thoughts myself almost despising,\nHaply I think on thee, and then my state,\nLike to the lark at break of day arising\nFrom sullen earth, sings hymns at heaven’s gate;\n  For thy sweet love remember’d such wealth brings\n  That then I scorn to change my state with kings.",
+    "was": [
+      "po-shakespeare-29"
+    ]
   },
   {
     "id": "p-poe-raven-excerpt",
@@ -1424,7 +1382,10 @@
       "mourning",
       "gothic"
     ],
-    "text": "Once upon a midnight dreary, while I pondered, weak and weary,\nOver many a quaint and curious volume of forgotten lore—\nWhile I nodded, nearly napping, suddenly there came a tapping,\nAs of some one gently rapping, rapping at my chamber door.\n“’Tis some visitor,” I muttered, “tapping at my chamber door—\n            Only this and nothing more.”\n\nAh, distinctly I remember it was in the bleak December;\nAnd each separate dying ember wrought its ghost upon the floor.\nEagerly I wished the morrow;—vainly I had sought to borrow\nFrom my books surcease of sorrow—sorrow for the lost Lenore—\nFor the rare and radiant maiden whom the angels name Lenore—\n            Nameless here for evermore."
+    "text": "Once upon a midnight dreary, while I pondered, weak and weary,\nOver many a quaint and curious volume of forgotten lore—\nWhile I nodded, nearly napping, suddenly there came a tapping,\nAs of some one gently rapping, rapping at my chamber door.\n“’Tis some visitor,” I muttered, “tapping at my chamber door—\n            Only this and nothing more.”\n\nAh, distinctly I remember it was in the bleak December;\nAnd each separate dying ember wrought its ghost upon the floor.\nEagerly I wished the morrow;—vainly I had sought to borrow\nFrom my books surcease of sorrow—sorrow for the lost Lenore—\nFor the rare and radiant maiden whom the angels name Lenore—\n            Nameless here for evermore.",
+    "was": [
+      "po-poe-raven"
+    ]
   },
   {
     "id": "p-tennyson-ulysses-excerpt",
@@ -1437,7 +1398,10 @@
       "old-age",
       "striving"
     ],
-    "text": "Tho’ much is taken, much abides; and tho’\nWe are not now that strength which in old days\nMoved earth and heaven; that which we are, we are;\nOne equal temper of heroic hearts,\nMade weak by time and fate, but strong in will\nTo strive, to seek, to find, and not to yield."
+    "text": "Tho’ much is taken, much abides; and tho’\nWe are not now that strength which in old days\nMoved earth and heaven; that which we are, we are;\nOne equal temper of heroic hearts,\nMade weak by time and fate, but strong in will\nTo strive, to seek, to find, and not to yield.",
+    "was": [
+      "po-tennyson-ulysses"
+    ]
   },
   {
     "id": "p-emerson-concord-hymn",

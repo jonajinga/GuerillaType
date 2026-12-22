@@ -20,7 +20,7 @@ Everything GuerillaType made is dedicated to the public domain under [CC0 1.0 Un
 
 A file that came from others and is under ShareAlike says so inside itself. `npm run licenses` checks that it still does, that every library sent to browsers has its license file, that every package the build installs carries a license the project accepts, and that every recording and picture has its credit.
 
-**Public domain means the United States.** Every text here is free in the United States by its date. In countries that count from the author's death, some of these authors are still in copyright. If you run a copy of the site outside the United States, check the texts against your country's law.
+**Public domain means the United States.** Every text here is free in the United States: most by its date, some as works of the United States government, and some later books because their copyright was not renewed. Each later book has its reason in `src/data/library.json`, under `basis` (`docs/data.md`, "Later books"). In countries that count from the author's death, some of these authors are still in copyright. If you run a copy of the site outside the United States, check the texts against your country's law.
 
 ## The name, and patents
 

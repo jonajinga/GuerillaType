@@ -35,4 +35,8 @@ Your level still moves with your speed, and when it is in another rank than your
 
 ### How your rank shows beside your codename
 
-Signed in, your rank has its own line above your codename on You, on your public page and in your picture's menu, comes before it in the inbox and in duels, beside it in friends lists, and after it on the leaderboards. Its insignia shows once: before the rank's name, or as a patch at the lower left of your picture. Your account keeps the highest rank your devices and your ranked runs on the boards have earned, and your devices take it from it, so every device shows the same one. Beside your codename it is that rank, or, before your account has kept one, the rank of the level the server measured from your ranked runs, or of the level your public page shows. With none of these, your codename shows alone.{% endif %}
+Signed in, your rank has its own line above your codename on You, on your public page and in your picture's menu, comes before it in the inbox and in duels, beside it in friends lists, and after it on the leaderboards. Its insignia shows once: before the rank's name, or as a patch at the lower left of your picture. Your account keeps the highest rank your devices and your ranked runs on the boards have earned, and your devices take it from it, so every device shows the same one. A new rank shows to others at once. When it is more than one rank above the last, it shows to them after a day for each rank more, and your own page says which day.
+
+### Verified ranks
+
+A rank comes from your own practice; Verified means the service replayed the runs. Leaderboards, the rating, leagues, duels, and live races show the rank your ranked runs have earned, by the same ten runs, and your codename shows alone there until they have earned one. Your public page shows both when they differ. Your own rank stays as it is.{% endif %}

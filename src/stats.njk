@@ -360,8 +360,10 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   {#- Lessons (release 255, C4): one row a lesson, most recent first,
       with its latest result, its best, whether it is passed, and an
       arrow for the way its speed is going (stats/viz-lesson-trends.js).
-      "lesson-trends-svg" was the chart's id, and leads here. -#}
-  <section class="stats-section" id="lesson-trends" data-alias="lesson-trends-svg">
+      "lesson-trends-svg" was the chart's id, and leads here. Hidden
+      until there is a lesson to show, so with none it never shows for
+      the moment before the script has come. -#}
+  <section class="stats-section" id="lesson-trends" data-alias="lesson-trends-svg" hidden>
     {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lessons") }}
     <p class="stats-section__note" id="lesson-trends-empty"></p>
     <div class="glist" id="lesson-trends-box" hidden><ul class="glist__rows lesson-rows" id="lesson-trends-list"></ul></div>
@@ -651,6 +653,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="stats-fig"><dt>Time</dt><dd data-lib="time">0 min</dd></div>
   </dl>
   <p class="stats-section__lede stats-lib__longest" id="lib-longest" hidden></p>
+  <p class="stats-section__lede stats-lib__longest" id="lib-gone" hidden></p>
   <section class="stats-section" id="typed-to-the-end">
     {{ head("typed-to-the-end-title", "Typed to the end") }}
     <p class="stats-report__empty" data-report-empty="library-stats"></p>

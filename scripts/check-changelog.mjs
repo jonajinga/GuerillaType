@@ -67,7 +67,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /* The lettered releases that are live, from TODO.md, section 00. A new
    one is added here in the commit that adds its entry. */
-const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b"];
+const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b", "612c", "612d"];
 
 /* Releases built after later numbers: 51 and 52 were built (16 November
    2026) before 47 to 50, the board, its votes, the roadmap and similar
@@ -112,7 +112,7 @@ const WAITING = [268, 615, 616];
    the thresholds of suspicion from the account service's
    (plans/open-source.md): the live site reads as before. 611 builds the
    same pages in less time. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611];
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611, 905];
 
 /* Numbers that were never used. None at present: every placeholder is
    renumbered at ship (git log, "Renumber at ship"). */

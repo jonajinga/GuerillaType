@@ -164,9 +164,9 @@ let stamps = 0;
    (social/my-outfit.js), drawn over the mark's head by lib/og/outfit.js,
    which is loaded only when something is worn. The disc's size decides
    what shows: gear that breaks the circle only from 96 px up. */
-export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = false } = {}) {
+export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = false, proven = false } = {}) {
   if (!el) return;
-  rankNo = rankFor(handle, rankNo);
+  rankNo = rankFor(handle, rankNo, { proven });
   if (patch) patchOff.delete(el); else patchOff.set(el, true);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
@@ -277,10 +277,10 @@ export function setDiscPatch(el, on) {
 
 /* A new disc. It says nothing to a screen reader: the handle beside it
    does. `patch: false` where the caller writes the rank beside it. */
-export function discNode(handle, extra = "", pic, rankNo, { patch = true } = {}) {
+export function discNode(handle, extra = "", pic, rankNo, { patch = true, proven = false } = {}) {
   const s = document.createElement("span");
   s.className = "disc" + (extra ? " " + extra : "");
   s.setAttribute("aria-hidden", "true");
-  fillDisc(s, handle, pic, rankNo, undefined, { patch });
+  fillDisc(s, handle, pic, rankNo, undefined, { patch, proven });
   return s;
 }

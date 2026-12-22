@@ -116,7 +116,7 @@ console.log("\nB. zen is practice: no personal best, no board");
   chk(Q.qualifyingBoard({ ...plain, mode: "time", duration: 60 }) !== null && Q.qualifyingBoard({ ...plain, mode: "zen" }) === null && Q.qualifyingBoard({ ...plain, mode: "zen", duration: 60, words: 25 }) === null,
     "a zen run never qualifies for a board, though the same setup as a 60-second test does");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/read\.zen\) \{ inp\.value = ""; applyChoice\(\{ mode: "zen" \}/.test(boot) && /asked && asked\.zen\) \{ applyChoice\(\{ mode: "zen" \}/.test(boot) && /read\.zen \? "\/practice\/\?mode=zen"/.test(read("src/assets/js/menu-custom.js")),
+  chk(/read\.zen\) \{ inp\.value = ""; applyChoice\(\{ mode: "zen" \}/.test(boot) && /if \(asked\.zen\) state\.mode = "zen";/.test(boot) && /read\.zen \? "\/practice\/\?mode=zen"/.test(read("src/assets/js/menu-custom.js")),
     "0 opens the site's own zen, as the mode list does, from the test's field, from an address and from the menu: no second endless kind");
   chk(!/alert\(/.test(read("src/assets/js/menu-custom.js")) && !/alert\(/.test(read("src/assets/js/engine/custom-length.js")), "no alert anywhere in the custom fields");
 }
@@ -196,7 +196,7 @@ console.log("\nC. the test's Custom field");
   const end = await page.evaluate(async () => {
     const runs = (await import("/assets/js/profiles.js")).getActive().sessions || [];
     const card = document.getElementById("tt-results");
-    return { card: !card.hidden, best: /New personal best/.test(card.textContent), posted: /Posted to|on the board/i.test(card.textContent), runs: runs.length, mode: runs[0] && runs[0].mode, pb: runs[0] && (runs[0].pb || runs[0].newBest || false), noBest: runs[0] && runs[0].noBest };
+    return { card: !card.hidden, best: /New personal best|Your first result/.test(card.textContent), posted: /Posted to|on the board/i.test(card.textContent), runs: runs.length, mode: runs[0] && runs[0].mode, pb: runs[0] && (runs[0].pb || runs[0].newBest || false), noBest: runs[0] && runs[0].noBest };
   });
   chk(end.card && end.runs === before + 1 && end.mode === "zen" && !end.best && !end.pb && !end.posted,
     "Escape ends it: the run is saved as zen, and claims no personal best and no board", JSON.stringify(end));

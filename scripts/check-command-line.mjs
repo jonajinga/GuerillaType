@@ -184,6 +184,8 @@ console.log("\nB. queries");
     ["caps lock", "Caps Lock warning: off"],
     ["mirror", "Turn on modifier: Mirrored"],
     ["shortcuts", "Show the keyboard shortcuts"],
+    /* The cursor, and not the pace cursor, whose name holds the same words. */
+    ["block cursor", "Cursor style: Block"],
     ["45", "Start a 45-second test"],
     ["45 words", "Start a 45-word test"],
   ];

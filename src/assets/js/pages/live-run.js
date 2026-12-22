@@ -85,14 +85,15 @@ import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
 import { placeList, ordinal, placeWord } from "../social/place-list.js";
-import { nobodyLeads, settlePlaces } from "../engine/places.js";
-import { setCodename } from "../social/rank-tag.js";
+import { markTies, nobodyLeads, placeRows } from "../engine/places.js";
+import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
 import { duelUrl } from "../social/open-duels.js";
 import { normalizeInvite } from "../social/invites.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { speedFigure } from "../util/speed-figure.js";
+import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
 import { sayButton, SAID_MS } from "../live/say.js";
@@ -395,8 +396,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     const who = el("span", "live-seat__who");
     const name = el("span", "live-seat__name");
-    setCodename(name, s.handle, s.rank || undefined);
-    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false }), name);
+    setCodename(name, s.handle, s.rank || undefined, PROVEN);
+    who.append(discNode(s.handle, "live-seat__disc", s.pic, s.rank || undefined, { patch: false, proven: true }), name);
     if (n === S.me) name.append(el("span", "live-seat__you", " (you)"));
     wantOf(s);
     const pts = ratingOf(s);
@@ -1582,7 +1583,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
           const list = r && Array.isArray(r.recs) ? r.recs : [];
           S.rn.recs = list.filter((x) => x && typeof x.log === "string" && Number.isFinite(x.wpm)).slice(0, 7).map((x, i) => ({
             n: REC_N + i, handle: typeof x.handle === "string" && x.handle ? x.handle : "A racer", pic: x.handle ? x.pic || null : null,
-            rank: x.handle && x.rankNo ? x.rankNo : null, wpm: Number(x.wpm), acc: Number(x.acc) || 0, log: x.log, rec: true, here: true,
+            rank: x.handle && x.rankNo ? x.rankNo : null, wpm: Number(x.wpm), acc: Number(x.acc) || 0, ms: Number(x.ms) || 0, log: x.log, rec: true, here: true,
           }));
           if (r && r.past && typeof r.past === "object") S.rn.past = { of: typeof r.past.of === "string" ? r.past.of : null, round: Number.isInteger(r.past.round) ? r.past.round : null, day: typeof r.past.day === "string" ? r.past.day : "", hidden: Math.max(0, Number(r.past.hidden) || 0) };
           if (S.view === "lobby") paintLobby();
@@ -1760,27 +1761,24 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   let verdict = null;
 
   /* Race now (release 540): the room's result and the recordings, in one
-     list by speed, a run that did not count or finish last. */
+     list, by the room's own rule (engine/places.js). */
   function rowsWithRecs() {
     const real = rowsFromResult();
-    const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: false, wpm: r.wpm, acc: r.acc, rec: true, rating: ratingFor(r.handle) }));
+    const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: false, wpm: r.wpm, acc: r.acc, ms: r.ms, rec: true, rating: ratingFor(r.handle) }));
     wantRatings(recs.map((r) => r.handle), redrawRatings);
-    const all = [...real, ...recs];
-    const ok = all.filter((r) => r.figures !== false).sort((a, b) => b.wpm - a.wpm || (a.you ? -1 : b.you ? 1 : 0));
-    const rest = all.filter((r) => r.figures === false);
-    return settlePlaces([...ok, ...rest].map((r, k) => ({ ...r, place: k + 1, counted: r.figures !== false })));
+    return placeRows([...real, ...recs].map((r) => ({ ...r, counted: r.figures !== false })));
   }
   function rowsFromResult() {
     const list = S.result || [];
-    /* The places, ties and winner are engine/places.js's, and the verdict
-       reads them from these rows, so the two cannot disagree. */
-    return settlePlaces(list.map((r) => ({ ...r, counted: r.state === "counted" }))).map((r) => {
+    /* The places are the room's (engine/places.js), and the verdict reads
+       them from these rows, so the two cannot disagree. */
+    return markTies(list.map((r) => ({ ...r, counted: r.state === "counted" }))).map((r) => {
       const s = seatOf(r.n);
       wantOf(s);
       const row = {
         n: r.n, place: r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
-        rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc,
-        won: r.won,
+        rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc, ms: r.state === "counted" ? r.ms : 0,
+        won: r.won, tied: r.tied,
         rating: ratingOf(s),
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
@@ -1814,7 +1812,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function ownRow(note) {
     const m = meSeat();
     const own = S.own || {};
-    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, note, rating: ratingOf(m) };
+    return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: own.wpm || 0, acc: own.acc || 0, ms: own.ms || 0, note, rating: ratingOf(m) };
   }
 
   function renderFinish() {
@@ -1829,14 +1827,14 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
         if (!rows[k] || !rows[k].rec) return;
         li.append(recMark());
-        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}${ratingTail(rows[k])}, recording, ${speed(rows[k].wpm)}`);
+        li.setAttribute("aria-label", `${rows[k].tied ? "Tied for " : ""}${ordinal(rows[k].place)}, ${rows[k].handle}${ratingTail(rows[k])}, recording, ${speed(rows[k].wpm)}${rows[k].ms > 0 ? `, ${spokenTime(rows[k].ms)}` : ""}`);
       });
       const mine = (S.result || []).find((r) => r.n === S.me);
       const myRow = rows.find((r) => r.you);
       if (mine) {
         verdict.textContent = mine.state === "counted"
-          ? (S.rn && S.rn.past && myRow ? `You would have finished ${ordinal(myRow.place)} of ${rows.length}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
-            : `You finished ${ordinal((myRow || mine).place)} of ${rows.length}.`)
+          ? (S.rn && S.rn.past && myRow ? `You would have ${myRow.tied ? "tied for" : "finished"} ${ordinal(myRow.place)} of ${rows.length}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
+            : `You ${(myRow || mine).tied ? "tied for" : "finished"} ${ordinal((myRow || mine).place)} of ${rows.length}.`)
           : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
         if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }
       }
@@ -2148,6 +2146,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
         S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
         endSaid(S.own);
         cardSpeedFrom(resultsEl, out.wpm);
+        const exact = resultsEl.querySelector("#results-exact-time");
+        if (exact && out.ms > 0) exact.textContent = exactTime(out.ms);
         if (!S.result) verdict.textContent = "Sent. Waiting for the result.";
         renderFinish();
       } catch (e) {

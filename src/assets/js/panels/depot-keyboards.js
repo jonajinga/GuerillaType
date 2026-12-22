@@ -12,9 +12,10 @@
 
    A PART (a set of keycaps, a case, a voice, a mat and the rest) is not a
    keyboard and is never put in use as one: its sheet leads to the
-   workbench, where a build wears it (keyboards/parts.js). Until December
-   2026 a part offered "Use this keyboard" too, so a person may still have
-   one where a keyboard goes; its sheet then offers to take it back out.
+   workbench, where a build wears it (keyboards/parts.js). A whole keyboard
+   is the board of a build: Use it makes that build the one you
+   type on, and one just bought arrives as a build of its own
+   (social/my-keyboard.js).
 
    The groups follow the keyboards' own kinds: Boards, Keycaps, Cases,
    Artisan keys, Cables and Wrist rests (engine/keyboard-catalog.js).
@@ -29,10 +30,10 @@
 import { getActive } from "../profiles.js";
 import { mount as mountDepot } from "./depot.js";
 import { partnerItems, partnerDef } from "../engine/partner-keyboards.js";
-import { ITEMS, itemById, priceOf as depotPrice, ownedIds, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
+import { ITEMS, itemById, priceOf as depotPrice, ownedIds, forSale, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
-import { kindOf, stepOf, STEPS, placesOf } from "../engine/quarters.js";
-import { placeThing, myKeyboards } from "../social/my-quarters.js";
+import { kindOf, stepOf, STEPS } from "../engine/quarters.js";
+import { boardNow, useBoard, boardArrived } from "../social/my-keyboard.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
@@ -84,9 +85,9 @@ export const priceOf = (e) => depotPrice(itemById(e.key));
 /* Where a keyboard is: on the desk, or in the cache. A part is in use while
    the build you type on wears it. */
 export function stateOf(e, p = getActive()) {
-  const on = placesOf(p, myKeyboards(p), countryWorn(p)).keyboard === e.id;
   const part = partOf(e.id);
-  if (part && !on) { const fitted = wornFor(p).ids[part.kind] === e.id; return { placed: fitted, fitted, text: fitted ? "On your keyboard" : "Not on your keyboard" }; }
+  if (part) { const on = wornFor(p).ids[part.kind] === e.id; return { placed: on, text: on ? "On your keyboard" : "Not on your keyboard" }; }
+  const on = boardNow(p) === e.id;
   if (!quartersShown()) return { placed: on, text: on ? "In use" : "Not in use" };
   return { placed: on, text: on ? "On your desk" : "Not on your desk" };
 }
@@ -119,8 +120,8 @@ export function openKeyboard(e, ctx, said = "") {
     spec.state = st.text;
     const R = quartersShown();
     const part = partOf(e.id);
-    if (part) spec.buttons.push({ label: st.fitted ? "Open the workbench" : "Fit it on the workbench", href: `/keyboard/#wb-part-${part.kind}` });
-    if (!part || (st.placed && !st.fitted)) spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use it", act: "place" });
+    if (part) spec.buttons.push({ label: st.placed ? "Open the workbench" : "Fit it on the workbench", href: `/keyboard/#wb-part-${part.kind}` });
+    else spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use it", act: "place" });
     spec.line = said || deskLine(p);
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
@@ -167,7 +168,7 @@ export function openKeyboard(e, ctx, said = "") {
       return;
     }
     if (act === "place" || act === "away") {
-      const ok = placeThing("keyboard", act === "place" ? e.id : null);
+      const ok = useBoard(act === "place" ? e.id : null);
       ctx.say(ok ? (act === "place" ? (quartersShown() ? `The ${low(e.name)} is on your desk.` : `The ${low(e.name)} is your keyboard now.`) : (quartersShown() ? "Your desk is clear." : `You stopped using the ${low(e.name)}.`)) : "This browser could not save that. Try again.");
       core.close();
       if (ctx.changed) await ctx.changed();
@@ -178,6 +179,7 @@ export function openKeyboard(e, ctx, said = "") {
     let r;
     try { r = await ctx.buy(it, { waiting: (t) => core.set({ line: t, focus: "[data-act=buy]" }) }); } finally { busy = false; }
     if (r.ok) {
+      if (isBoard(e.id)) boardArrived(e.id);
       /* In the Depot a keyboard bought leaves the shelf: say where it is. */
       ctx.say(`Bought: the ${low(e.name)}. It is in Your items.`);
       if (ctx.changed) await ctx.changed();

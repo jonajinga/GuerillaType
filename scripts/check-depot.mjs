@@ -48,6 +48,8 @@
         crate under a parachute and the coin with "+N", on the card's axis
         in a stage that holds its height; with reduced motion drawn open
         at once; one sentence for a screen reader.
+     K. A lesson's coins on the results card: every coin the ledger gained,
+        the achievements its best earns included, signed out and in.
 
    Run: node scripts/check-depot.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-depot.mjs
@@ -490,7 +492,7 @@ const words = pages.map((f) => strip(read(f)));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];
 chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "money is named only to say no coin is sold for it", money.join(" | "));
-chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "").replace(/What each mission pays/g, "").replace(/\bPay book\b/g, "").replace(/\]\([^)]*\)/g, "]")), "no other word of payment (the page's name, Pay book, is the one exception, and the address a link goes to is not a word)");
+chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/What each mission pays/g, "").replace(/\bPay book\b/g, "").replace(/\]\([^)]*\)/g, "]")), "no other word of payment (the page's name, Pay book, is the one exception, and the address a link goes to is not a word)");
 chk(!/\bsession\b/i.test(words.slice(0, 3 + guideParts.length).join(" ")), "test or run, never session");
 const helpDepot = read("src/you-depot.njk");
 chk(/\["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10\. Each counts once\./.test(helpDepot), "the Shop's help names the rewards the ledger pays");
@@ -558,6 +560,7 @@ if (B && built) {
           for (let k = 0; k < runs; k++) x.sessions.push({ id: `s_${n}_${k}`, at: new Date(Math.min(d.getTime() + k * 60000, now.getTime() - 60000 * (k + 1))).toISOString(), mode: k % 2 ? "quote" : "time", wpm: 38 + ((n + k) % 7), raw: 44, acc: 96 + (k % 3), cons: 80, chars: 600, correctChars: 590, errors: 3, ms: 120000, layout: "qwerty" });
         }
         x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
+        x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
         x.preferences = { ...(x.preferences || {}), picture: who === "gorilla" ? "m:head:grin:teal" : `m:head:grin:teal:${who}`, outfit: worn };
         x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {}, trades: { tr0000: { at: "2026-11-01T00:00:00Z", in: [], out: [], coins: 1000 } } };
         /* A fixed 1,000 coins, so the balance never depends on the date: the coins daily missions pay change from day to day, and on some days fell short of a 150-coin price. */
@@ -684,7 +687,7 @@ if (B && built) {
           uniqueBuys: ["daylight", "carriage", "rhythm"].map((a) => (document.querySelector(`[data-buy-k="keyboard-alive-${a}"]`) || {}).ariaLabel || ""),
         }));
         chk(kb.bench === "Build your keyboard|Free|/keyboard/|true", "the Keyboards part ends with one row, Build your keyboard, that opens the workbench, a 44 px target (D25, item 1)", kb.bench);
-        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats" && kb.cards === 46 && kb.art === 49 && kb.buys, "Keyboards holds ten shelves and 46 keyboards on sale, each drawn, each Buy named for its price, and three earned things drawn under See all", JSON.stringify(kb));
+        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Mats" && kb.cards === 46 && kb.art === 49 && kb.buys, "Keyboards holds ten shelves and 46 keyboards on sale, each drawn, each Buy named for its price, and three earned things drawn under See all", JSON.stringify(kb));
         /* Release K8: three Unique keyboards at 400, and three things earned, never sold, each with how to earn it and no Buy. */
         chk(kb.uniqueBuys.every((l) => /for 400 GuerillaCoin$/.test(l)) && kb.uniqueBuys.length === 3 && kb.earnedBuy === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with a 100-day streak|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));
         /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
@@ -705,7 +708,7 @@ if (B && built) {
           if (API) await pk.p.waitForSelector("#depot-sec-k-partners .depot-item", { timeout: 5000 }).catch(() => {});
           shelf.cards = await pk.p.evaluate(() => { const sec = document.getElementById("depot-sec-k-partners"); return sec ? sec.querySelectorAll(".depot-item").length : 0; });
           if (API) {
-            chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
+            chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Mats|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
             chk(!/Example Keyworks/.test(shelf.text), "the maker's name is not on the shelf or the card", shelf.text.slice(0, 200));
             await pk.p.evaluate(() => { const sec = document.getElementById("depot-sec-k-partners"); sec.open = true; });
             await pk.p.waitForSelector('#depot-sec-k-partners .kb-art svg', { timeout: 10000 }).catch(() => {});
@@ -751,7 +754,7 @@ if (B && built) {
           await none.p.click('#depot-part [data-part="keyboards"]');
           await none.p.waitForTimeout(500);
           const failed = await none.p.evaluate(() => [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent).join("|"));
-          chk(failed === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats", "a list that cannot be read shows no partner shelf and leaves the other ten as they were", failed);
+          chk(failed === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Mats", "a list that cannot be read shows no partner shelf and leaves the other ten as they were", failed);
           await pk.ctx.close(); await none.ctx.close();
         }
         await p.click('#depot-part [data-part="you"]');
@@ -1298,6 +1301,42 @@ if (B && built) {
     const keys = await q.evaluate(() => Object.keys(localStorage));
     chk(keys.length === 0, "J. a plain visit to Settings stores nothing in localStorage", JSON.stringify(keys));
     await ctx2.close();
+  }
+
+  /* K. A lesson's coins on the card. A lesson's
+     best is written after the run is recorded, and the achievements that
+     read it are judged after that; the card must count what they pay too.
+     The ledger either side of the run is the measure, signed out and, with
+     accounts, signed in and with the balance the account service keeps. */
+  for (const who of API ? ["signed out", "signed in", "a kept balance"] : ["signed out"]) {
+    const { ctx, p } = await open("/privacy/");
+    await p.evaluate((who) => {
+      if (who === "signed out") localStorage.removeItem("tt:session.v1");
+      if (who === "a kept balance") localStorage.setItem("tt:trade-purse", JSON.stringify({ uid: "u-1", coins: 500, at: new Date().toISOString() }));
+    }, who);
+    if (API && who === "signed out") await p.route(`${API}/auth/me`, (r) => json(r, { error: "unauthenticated" }, 401));
+    await p.goto(`${B}/practice/?lesson=1`, { waitUntil: "load" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 30000 });
+    await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent), null, { timeout: 60000 });
+    const held = () => p.evaluate(async () => {
+      const d = await import("/assets/js/engine/depot.js"), a = (await import("/assets/js/profiles.js")).getActive();
+      const kept = JSON.parse(localStorage.getItem("tt:trade-purse") || "null");
+      return { earned: d.ledgerOf(a).earnedTotal, kept: kept && kept.coins, cleared: (a.achievements || []).includes("lesson-first") };
+    });
+    const was = await held();
+    await p.click(".tt-stage").catch(() => {});
+    const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    for (const ch of text) await p.keyboard.type(ch, { delay: 85 });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+    await p.waitForSelector("#tt-coins", { state: "attached", timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const now2 = await held();
+    const card = await p.evaluate(() => ({ line: Number((document.getElementById("tt-coins") || { dataset: {} }).dataset.coins), row: (document.querySelector("#results-coins-row .results__tally-gain") || {}).textContent || "" }));
+    const grew = now2.earned - was.earned;
+    chk(!was.cleared && now2.cleared && grew > 0 && card.line === grew && card.row === `+${grew.toLocaleString("en-US")}`,
+      `K. a lesson passed, ${who}: the card counts every coin the lesson brought, its first pass included`, JSON.stringify({ was, now: now2, grew, card }));
+    if (who === "a kept balance") chk(now2.kept - was.kept === grew, "K. and the kept balance grows by the same", JSON.stringify({ was, now: now2 }));
+    await ctx.close();
   }
 
   chk(!errors.length, "no page errors", errors.slice(0, 4).join(" | "));

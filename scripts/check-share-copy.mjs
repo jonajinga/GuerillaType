@@ -436,7 +436,9 @@ const MUST = [
      share/share-handle.js). */
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, a version number for the link format, and a public content id", "off"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, your picture unless you chose No picture, your codename and rank when you share signed in, a version number for the link format, and a public content id", "on"],
-  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture, and the page it opens shows them, with Add friend.", "on"],
+  ["/privacy/", "Signed in, a run you share names you by default: its link carries your codename, your rank and your picture. The page it opens shows your codename and your picture, with Add friend, and says the run was shared under that name and that the name has not been checked.", "on"],
+  ["/privacy/", "It says you typed the run, and shows your rank, only when the account service keeps that run on a leaderboard under your codename.", "on"],
+  ["/privacy/", "the page asks the account service for that run, by its codename, its board and its dates, to check it.", "on"],
   ["/privacy/", "To share without your name, turn on Share without my name on the share sheet; it stays on in this browser until you turn it off, and the link then carries your picture alone.", "on"],
   ["/privacy/", "Signed out, a run carries your picture, unless you chose No picture, and no name.", "on"],
   ["/privacy/", "A run you share carries your picture, unless you chose No picture, and no name, and the page it opens shows it.", "off"],

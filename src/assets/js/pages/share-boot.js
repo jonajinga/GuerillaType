@@ -17,6 +17,13 @@
                not be helped to. Nothing here puts it in a fetch, an
                analytics call or an intent URL.
 
+   Where the figures come from (release 612c). The keystrokes are the
+   run itself, so with them in the link the speed, the accuracy and the
+   counts are worked out from them (share/run-facts.js), and agree with
+   the replay below. A codename is stated as the typist's when the
+   account service keeps that run under it; otherwise the page says it
+   was shared under that name and that the name has not been checked.
+
    An invalid query is a plain sentence, not a crash and not an empty
    card: a link that got cut in half by a chat app is the normal way
    this page is reached in error.
@@ -37,13 +44,13 @@ import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
 import { resolveSrc } from "../og/resolve.js";
 import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
-import { unpackLog, prefsFromMask, MARK_END } from "../share/codec.js";
+import { unpackLog, prefsFromMask } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay, reachedText } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
-import { localeForList } from "../engine/case-fold.js";
 import { moralCredit } from "../engine/moral-credit.js";
 import { goneQuoteIds, GONE_MESSAGE } from "../engine/gone-quotes.js";
+import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
 /* targetFromPiece and runMsFor moved to share/run-link.js, which the
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
@@ -52,9 +59,9 @@ import { CODE_RE, SHORT_PATH, WORD_STREAM_MODES } from "../og/short-run.js";
 import { noteForCode } from "../engine/modifiers.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { parsePicture } from "../og/picture.js";
-import { rankByNo } from "../engine/rank.js";
-import { wholeAccuracy } from "../util/number-look.js";
-const rankName = (n) => (rankByNo(n) || { name: "" }).name;
+import { shownAccuracy, wholeAccuracy } from "../util/number-look.js";
+import { speedFigure } from "../util/speed-figure.js";
+import { keptRunOf, numbersFromLog, readingOf, vouchedRun } from "../share/run-facts.js";
 
 /* The sharer's picture (release 38; since release 41b also with no handle
    beside it), kept only when it is one of the site's own. */
@@ -177,12 +184,19 @@ function setText(role, value) {
   if (el) el.textContent = value;
 }
 
+/* The figures: a run's numbers, from the keystrokes when the link holds
+   them, else as the address gives them. While the keystrokes are being
+   read, `null` holds their places empty, so no number is shown and then
+   changed. */
 function paintNumbers(model) {
   /* In the reader's own unit (util/speed-unit.js): wpm for a new
      visitor, whatever the sharer used. The link and its preview image
      stay in wpm. */
   const unit = speedUnit();
   fillUnitLabels(cardEl, unit);
+  const head = cardEl.querySelector(".results__head"), grid = cardEl.querySelector(".results__grid");
+  for (const el of [head, grid]) if (el) { if (model) el.removeAttribute("aria-busy"); else el.setAttribute("aria-busy", "true"); }
+  if (!model) { for (const role of ["wpm", "wpm2", "raw", "acc", "con"]) setText(role, "\u00A0"); return; }
   const wpm = speedValue(model.wpm, unit);
   setText("wpm", wpm);
   setText("wpm2", wpm);
@@ -193,6 +207,20 @@ function paintNumbers(model) {
   setText("acc", model.acc == null ? "n/a" : `${wholeAccuracy(model.acc)}%`);
   setText("con", model.con == null ? "n/a" : `${Math.round(model.con)}%`);
 
+  /* The keystrokes, when the link counts them. Nothing about what the
+     link holds (release 41a, part 2). */
+  const sub = $("#tt-shared-sub");
+  if (sub) {
+    const n = model.n == null ? null : Math.round(model.n);
+    const e = model.err == null ? null : Math.round(model.err);
+    sub.textContent = n == null ? "" : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}.`;
+    sub.hidden = n == null;
+  }
+}
+
+/* What the run was: its mode, length, list, layout and date, and its
+   marks. */
+function paintAbout(model) {
   const meta = [];
   if (model.modeLabel) meta.push(model.modeLabel);
   if (model.mode === "words" && model.w) meta.push(`${model.w} words`);
@@ -217,16 +245,19 @@ function paintNumbers(model) {
     ok.classList.toggle("results__challenge--fail", !model.ok);
     ok.hidden = false;
   }
+}
 
-  /* The keystrokes, when the link counts them. Nothing about what the
-     link holds (release 41a, part 2). */
-  const sub = $("#tt-shared-sub");
-  if (sub) {
-    const n = model.n == null ? null : Math.round(model.n);
-    const e = model.err == null ? null : Math.round(model.err);
-    sub.textContent = n == null ? "" : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}.`;
-    sub.hidden = n == null;
-  }
+/* The address with a run's own numbers in it, for Share this: the same
+   link, but for the figures its keystrokes give another value. */
+export function withNumbers(params, facts) {
+  const q = new URLSearchParams(params);
+  const put = (k, v) => { if (q.has(k) && Number(q.get(k)) !== v) q.set(k, String(v)); };
+  put("wpm", Math.min(400, Number(speedFigure(facts.wpm).replace(/,/g, ""))));
+  put("raw", Math.min(600, Number(speedFigure(facts.raw).replace(/,/g, ""))));
+  put("acc", Number(shownAccuracy(facts.acc, false)));
+  put("n", facts.n);
+  put("err", facts.err);
+  return q;
 }
 
 /* The words on screen. Three possible sources, in this order:
@@ -259,6 +290,14 @@ async function paintText(model, fragText) {
     box.textContent = GONE_MESSAGE;
     box.hidden = false;
     if (label) { label.textContent = `What they typed: ${(KIND_EYEBROW.quote || "Quote").toLowerCase()}`; label.hidden = false; }
+    return "";
+  }
+  /* The same for a page of a book withdrawn from the library
+     (engine/gone-books.js). */
+  if (!piece && model.src.prefix === "bk" && goneBook(model.src.parts[0])) {
+    box.textContent = GONE_BOOK;
+    box.hidden = false;
+    if (label) { label.textContent = "What they typed: a page of a book"; label.hidden = false; }
     return "";
   }
   if (!piece) return "";
@@ -329,14 +368,25 @@ async function boot() {
 
   cardEl.hidden = false;
   invalidEl.hidden = true;
-  paintNumbers(model);
-  /* Whose run it is, when the link names them and this build shows
-     handles (release 41b): the heading names them, and "Someone typed
-     this" stays for a run that names nobody. */
+  const carriesLog = !!(frag && (frag.get("r") || frag.get("ru")) && (fragText || model.src));
+  paintNumbers(carriesLog ? null : model);
+  paintAbout(model);
+  /* Whose run it is, when the link names somebody and this build shows
+     handles (release 41b). Until the account service says it keeps this
+     run under that name, the page says only that it was shared under it
+     (release 612c); "Someone typed this" stays for a run that names
+     nobody. */
   const byShown = !!(model.by && document.getElementById("tt-shared-by"));
+  const sayUnchecked = (alsoNumbers) => {
+    const line = $("#tt-shared-unchecked");
+    if (!line) return;
+    line.textContent = alsoNumbers ? "This name and these numbers have not been checked." : "This name has not been checked.";
+    line.hidden = false;
+  };
   if (byShown) {
     const h = $("#tt-shared-heading");
-    if (h) h.textContent = `${model.rk ? `${rankName(model.rk)} ` : ""}${model.by} typed this`;
+    if (h) h.textContent = `Shared under the name ${model.by}`;
+    sayUnchecked(!carriesLog);
   }
   if (modsCode) {
     const meta = byRole("meta");
@@ -360,9 +410,14 @@ async function boot() {
      included, because that is where the text and the replay live and
      a reshare that dropped them would hand on an emptier link than the
      one that arrived. */
-  const meta = rMeta(params, { origin: location.origin });
-  const canon = canonicalQuery(params) || params.toString();
-  const short = `${location.origin}/r/?${canon}`;
+  let meta = null, canon = "", short = "", runUrl = location.href;
+  const setAddress = (q) => {
+    meta = rMeta(q, { origin: location.origin });
+    canon = canonicalQuery(q) || q.toString();
+    short = `${location.origin}/r/?${canon}`;
+    runUrl = q === params || q.toString() === params.toString() ? location.href : `${location.origin}/r/?${q.toString()}${location.hash}`;
+  };
+  setAddress(params);
   /* Opened from a short link (functions/s/[code].js adds its code to
      the fragment as `s`): the run is kept on this site, so Share this
      hands on the short link rather than the long one. A long link
@@ -390,8 +445,8 @@ async function boot() {
         title: meta.title,
         text: `${meta.title} · GuerillaType`,
         shortUrl: short,
-        fullUrl: shortLink || location.href,
-        runUrl: location.href,
+        fullUrl: shortLink || runUrl,
+        runUrl,
         sharedShort: !!shortLink,
         imageUrl: location.origin + resultCardPath(model.mode),
         kind: "result",
@@ -424,6 +479,15 @@ async function boot() {
      whole text and cuts it the same way, so its share of the whole still
      reads as the typist saw it. A words or timed test keeps its text:
      its length is the test's. The link preview is untouched. */
+  /* The run's numbers, from its own keystrokes (release 612c). The
+     address's are shown only for a link with nothing to work them out
+     from. */
+  let facts = null;
+  try { facts = numbersFromLog({ model, entries: log ? log.entries : null, target: replayText, prefs }); } catch (err) { console.warn("[share] numbers", err); }
+  if (facts) setAddress(withNumbers(params, facts));
+  if (carriesLog) paintNumbers(facts ? { ...model, ...facts } : model);
+  if (byShown && carriesLog && !facts) sayUnchecked(true);
+
   let typedText = replayText;
   if (log && log.entries && replayText && !WORD_STREAM_MODES.has(model.mode)) {
     try { typedText = reachedText({ entries: log.entries, text: replayText, prefs, model }) || replayText; } catch { typedText = replayText; }
@@ -470,13 +534,8 @@ async function boot() {
       mountRunDetail($("#tt-run-detail"), {
         keylog: log.entries,
         target: typedText,
-        ms: runMsFor(model, log.entries),
-        /* A timed test the clock ended is as long as its bell, to the
-           millisecond, as the card and the replay count it. */
-        deadline: (model.mode === "time" || model.mode === "tape") && !log.entries.some((e) => Array.isArray(e) && e[0] === MARK_END) ? (Number(model.dur) || 0) * 1000 : 0,
-        prefs,
-        locale: localeForList(model.lang),
-        mode: model.mode,
+        /* Read exactly as the numbers above are. */
+        ...readingOf(model, log.entries, prefs),
       });
     }
   } catch (err) {
@@ -493,9 +552,10 @@ async function boot() {
   const body = $("#tt-shared-body");
   const actions = $("#tt-shared-actions");
   let ghost = null;
-  /* `name`: the typist's handle, where the page shows it, so the race's
-     comparison names them (release 41b). */
-  const ghostRun = { model, entries: log ? log.entries : [], target: typedText, prefs, mods: modsCode, name: byShown ? model.by : "" };
+  /* `name`: the typist's handle, once the account service has vouched for
+     the run (below), so the race's comparison names them (release 41b);
+     until then they are "they". */
+  const ghostRun = { model, entries: log ? log.entries : [], target: typedText, prefs, mods: modsCode, name: "" };
   const canType = !!(typeBtn && ghostRoot && typedText
     && testFromLink({ model, target: typedText, entries: ghostRun.entries }));
   /* The blocks under the test step aside while it is in use. By style
@@ -540,7 +600,23 @@ async function boot() {
      a handle (builds with accounts only; social/run-by.js). Otherwise the
      picture alone, when the link carries one (release 41b), in both
      builds: a run shared signed out, or without a name. */
-  if (byShown) import("../social/run-by.js").then((m) => m.mountRunBy(model.by, RUN_PIC, model)).catch(() => {});
+  if (byShown) {
+    /* Does the account service keep this very run under this name? Asked
+       only of a link that says where it is kept (Watch on a public
+       page), and never for one typed under settings a board's run cannot
+       have. */
+    const vouched = modsCode ? Promise.resolve(null) : vouchedRun({ by: model.by, kept: keptRunOf(frag), log, target: replayText, mask: Number(frag && frag.get("o")) || 0 });
+    vouched.then((v) => {
+      if (!v) return;
+      const h = $("#tt-shared-heading");
+      if (h) h.textContent = `${model.by} typed this`;
+      const line = $("#tt-shared-unchecked");
+      if (line) line.hidden = true;
+      ghostRun.name = model.by;
+      paintNumbers({ ...model, ...(facts || {}), ...v });
+    }).catch(() => {});
+    import("../social/run-by.js").then((m) => m.mountRunBy(model.by, RUN_PIC, model, vouched.then((v) => !!v, () => false))).catch(() => {});
+  }
   else if (RUN_PIC) {
     const disc = $("#tt-shared-pic");
     if (disc) import("../social/person.js").then((m) => { m.fillDisc(disc, "", RUN_PIC); disc.hidden = false; }).catch(() => {});

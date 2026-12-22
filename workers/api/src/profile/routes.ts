@@ -6,6 +6,7 @@ import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
 import { cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
+import { ranksByHandle } from "../social/ranks.js";
 export { PICTURE_RE, cleanPicture } from "../social/common.js";
 import { placesFor, proofPath } from "../lb/routes.js";
 import { deletePlaceDays, placeHistory } from "../lb/history.js";
@@ -19,7 +20,7 @@ import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
 import { shownOf } from "../social/holds.js";
 import { cleanPublicBuild } from "../../../../src/assets/js/keyboards/public-build.js";
-import { partOf } from "../../../../src/assets/js/keyboards/parts.js";
+import { pieceOf } from "../../../../src/assets/js/keyboards/parts.js";
 import { cleanPublicRibbons } from "../../../../src/assets/js/engine/ribbons.js";
 import type { Env } from "../env.js";
 
@@ -247,7 +248,7 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
      build's own schema and the parts the site sells. Whether they are the
      person's to show is asked at each read (onlyHeld, below). */
   if (out.show?.keyboard) {
-    const build = cleanPublicBuild(s.build, partOf as (id: string) => { kind: string } | null);
+    const build = cleanPublicBuild(s.build, pieceOf as (id: string) => { kind: string } | null);
     if (build) out.build = build;
   }
   const pic = cleanPicture(s.pic);
@@ -314,7 +315,7 @@ export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: bo
   if (out.keyboard && !may.has(out.keyboard)) delete out.keyboard;
   if (out.build && !out.build.parts.every((id) => may.has(id))) {
     /* Cleaned again, so a light that came with a part goes with it. */
-    const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, partOf as (id: string) => { kind: string } | null);
+    const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, pieceOf as (id: string) => { kind: string } | null);
     if (build) out.build = build; else delete out.build;
   }
   if (out.quarters && inRoom.some((id) => !may.has(id))) {
@@ -462,7 +463,7 @@ export async function publicService(env: Env, userId: string, nowMs: number): Pr
   } catch { return undefined; }
 }
 
-/* GET /u/:handle -> { handle, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal?, service? }
+/* GET /u/:handle -> { handle, provenNo?, since, updatedAt, summary, verified, badges, pic, ranks?, placesOver?, rating?, honors?, honorsTotal?, service? }
 
    summary.skill may carry the measured speed, `wpm`, and rating (release
    P2) carries the season's kinds, acc, best run and the place by flag.
@@ -503,8 +504,12 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
   const honors = await publicHonors(env, row.id);
   /* Service points (release 323), only while Show my service points is on. */
   const service = summary.show?.service ? await publicService(env, row.id, nowMs) : undefined;
+  /* The rank ranked runs earned; the one by practice goes beside the
+     codename as everywhere (social/ranks.ts). */
+  const provenNo = (await ranksByHandle(env, [row.handle], true).catch(() => null))?.get(row.handle);
   return json({
     handle: row.handle,
+    ...(provenNo ? { provenNo } : {}),
     since: row.created_at.slice(0, 10),
     updatedAt: row.updated_at,
     summary,

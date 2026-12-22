@@ -366,7 +366,7 @@ if (!B) {
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => { try { localStorage.clear(); } catch {} });
   const one = await typeRun(110, { slip: true });
-  chk(one.pr === "New personal best" && !one.gain && !one.usual, "a first best says New personal best, with nothing it beat", JSON.stringify(one));
+  chk(one.pr === "Your first result" && !one.gain && !one.usual, "a first run of a setup says Your first result, with nothing it beat", JSON.stringify(one));
   chk(one.fixed === "1 fixed", "Details: under Mistakes, how many were fixed", JSON.stringify(one));
   const two = await typeRun(160);
   const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => (b.nc != null && b.ms > 0 ? b.nc / 5 / (b.ms / 60000) : b.wpm)); });
