@@ -17,6 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 660: the Games page, one link for each game (2026-12-22)
+
+- The owner's decision (December 22, 2026). A link for every mode made 48 controls of ten games at 1440 px, over the page's ceiling of 40; one link for each game makes 19. A mode's best shows on the game's own start screen, and the search still finds each mode by its name.
+- Everything in Compete names Games once instead of every game, so it no longer grows with each new one; its Find field still answers to each game's name.
+
+## Release 659: Punctuation Storm, a fair first minute (2026-12-22)
+
+- plans/games.md, G6. The storm asked a 40 wpm typist for 5.4 keys a second from its first second, and they were out in 16 to 19. Its rules are now games/storm-rules.js: one short fragment at a time for 20 seconds, its hardest key shown beside it with the hand that reaches it, then more and faster by the round's pace.
+- What a fragment costs counts the moment to read it as well as its keys, since that does not shrink with speed. The spare time in a fall is an amount, not a multiple, since a typist who falls behind falls behind by the same seconds at any speed.
+- A storm ends after 90 seconds, and whoever still has a shield has won. Until now it could only be lost, so a pace had nothing to offer next. These rounds have keys and boards of their own (storm-mixed-90, storm-prose-90, storm-code-90). Points are worth the pace, and the board takes its bound times the pace's weight.
+- Endless, the other choice in Length under the tabs, is the storm as it was, curve and all (makeEndless). It keeps the old keys and boards (storm, storm-prose, storm-code), so every best kept until now is an endless best and is compared with nothing else. No best was changed or moved. The page remembers the length last chosen (preferences.gameLength), and opens on Endless for a person whose only bests here are endless.
+- Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
+- No ligatures on any game's stage or line, in the drills' lists of keys, or on the keyboard page's typing line (the typing test and every drill had none already): the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
+- The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
+
 ## Release 658: links between modes change in place (2026-12-22)
 
 - On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
