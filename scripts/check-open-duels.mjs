@@ -199,7 +199,7 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(!/words: 25/.test(od), "no answer of the open duels says 25 words by rote: each is the board's own length");
   const boot = read("src/assets/js/pages/practice-boot.js");
   /* Race me (release 548; plans/races-more.md, change 12). */
-  chk(/wrap\(ICONS\.swords, "Race me", \{ attrs: `id="tt-duel" type="button" data-race-me=""` \}/.test(boot) && /const RACE_ME_GAIN = 1\.05;/.test(boot) && /meta\.newBest && Number\(meta\.prevBest\) > 0/.test(boot), "after a run over an earlier best or 5 percent over the recent average, signed in, the button reads Race me (release 548)");
+  chk(/wrap\(ICONS\.swords, "Race me", \{ attrs: `id="tt-duel" type="button" data-race-me="" data-signed-in-only` \}/.test(boot) && /const RACE_ME_GAIN = 1\.05;/.test(boot) && /meta\.newBest && Number\(meta\.prevBest\) > 0/.test(boot), "after a run over an earlier best or 5 percent over the recent average, signed in, the button reads Race me (release 548)");
   chk(/wrap\(ICONS\.swords, "Duel", \{ attrs: `id="tt-duel"/.test(boot) && /Challenge a friend, or anyone with a link, to the same length of test\./.test(boot), "the card's quiet row has Duel, with the swords");
   chk(/includes\(`id="tt-repeat"`\)[\s\S]{0,200}at \+ 1/.test(boot), "right after Repeat");
   chk(/const plainRun = !r\.failed && !r\._notSaved/.test(boot) && /const duelBase = plainRun && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");

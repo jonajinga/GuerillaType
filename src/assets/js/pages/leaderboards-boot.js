@@ -60,6 +60,7 @@ import { kindById, kindOfBoard, boardOfChoice, isLanguage, periodTabs, optionNam
 import { mountSearch } from "../lb/search-ui.js";
 import { mountPicker, leftShort, links } from "../lb/picker-ui.js";
 import { myPicture } from "../social/my-picture.js";
+import { forgetOwn } from "../lb/percentile.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
 import { setCount } from "../util/count.js";
 import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
@@ -1208,6 +1209,7 @@ async function removeMine() {
   try {
     const lb = await loadApi();
     const res = await lb.removeMyEntries();
+    forgetOwn();
     const n = (res && res.removed) || 0;
     await load();
     say(n === 1 ? "Removed 1 entry." : `Removed ${n} entries.`);

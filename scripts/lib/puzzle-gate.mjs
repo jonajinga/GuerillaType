@@ -79,7 +79,8 @@ export async function card(p) {
   await p.waitForSelector("#tt-puzzle-card", { timeout: 15000 });
   return p.evaluate(() => ({
     kind: document.getElementById("tt-puzzle-card").dataset.kind,
-    title: document.getElementById("tt-puzzle-title").textContent,
+    title: (document.getElementById("tt-puzzle-title") || {}).textContent || "",
+    setup: (document.getElementById("tt-setup-line") || {}).textContent || "",
     notes: [...document.querySelectorAll("#tt-puzzle-card .results__note")].map((x) => x.textContent),
     credit: (document.getElementById("tt-puzzle-credit") || {}).textContent || "",
     creditLink: (document.querySelector("#tt-puzzle-credit a") || {}).href || "",

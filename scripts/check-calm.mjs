@@ -648,12 +648,12 @@ console.log("\nF. the menus");
      bar (Compete, All games, the game); the site's search reaches each
      in one step, and check-menu-coverage holds that each is on Games.
      They are exactly the items marked searchOnly, and exactly the games
-     of src/_data/games.js after the first two (without accounts, the two
+     of src/_data/games.js after the first two (without accounts, the one
      past the fourth row of a block of Play's menu); nothing else may be
      farther than two presses. */
   const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
   const viaGames = all.filter((i) => i.searchOnly);
-  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => ["fireworks", "fire"].includes(g.id)).map((g) => g.url);
+  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : games.filter((g) => g.id === "fireworks").map((g) => g.url);
   const gamesHeld = !viaGames.length || presses.get("/games/") <= 2;
   chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
     `the links search alone names in a menu are ${sixGames.length ? `the games the menu leaves to All games, which is two presses away at most (${sixGames.length})` : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));

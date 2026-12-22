@@ -2,7 +2,7 @@
    plans/keyboards.md, "Settings keys").
 
    The workbench draws a key called Fn on the bottom row, left of the space
-   bar. While it is held, or while the workbench's switch is on, the number
+   bar, or takes the board's own Fn key where it has one. While it is held, or while the workbench's switch is on, the number
    row shows second legends, and each of its first eight keys changes one
    setting at once:
 
@@ -60,24 +60,37 @@ export function mountFnLayer(env) {
     if (fn) fn.setAttribute("data-held", on ? "true" : "false");
   };
 
+  /* The layer is open while this key is held. */
+  function holds(g) {
+    g.addEventListener("pointerdown", (e) => { e.preventDefault(); held = true; try { g.setPointerCapture(e.pointerId); } catch {} apply(); env.onHold && env.onHold(true); });
+    const up = () => { if (!held) return; held = false; apply(); env.onHold && env.onHold(false); };
+    g.addEventListener("pointerup", up);
+    g.addEventListener("pointercancel", up);
+    g.addEventListener("lostpointercapture", up);
+  }
+
   /* Draw the key and the second legends, after the keyboard is drawn. */
   function paint() {
-    svg.querySelectorAll(".live-kb__fn, .live-kb__fnlbl").forEach((n) => n.remove());
-    const space = svg.querySelector('.live-kb__key--space .live-kb__cap, [data-key="_space"] .live-kb__cap');
+    svg.querySelectorAll(".live-kb__fnlbl").forEach((n) => n.remove());
+    svg.querySelectorAll(".live-kb__fn").forEach((n) => { if (n.dataset.own === undefined) n.remove(); });
+    /* A whole keyboard has an Fn key of its own: it is the one that holds the layer. */
+    const own = svg.querySelector('[data-key="_fn"]:not(.live-kb__fn)');
+    if (own) { own.classList.add("live-kb__fn"); own.dataset.own = ""; own.setAttribute("data-held", shown ? "true" : "false"); holds(own); }
+    const space = own || svg.querySelector('[data-key="_fn"]') ? null : svg.querySelector('.live-kb__key--space .live-kb__cap, [data-key="_space"] .live-kb__cap');
     if (space) {
       const x = +space.getAttribute("x"), y = +space.getAttribute("y"), w = +space.getAttribute("width"), h = +space.getAttribute("height");
       const keyW = 56, left = x - keyW - 6;
       if (left >= 0) {
-        const g = el("g", { class: "live-kb__key live-kb__key--mod live-kb__fn", "data-key": "_fn", "data-finger": "L_pinky", "data-hand": "left", "data-held": shown ? "true" : "false" });
+        const g = el("g", { class: "live-kb__key live-kb__key--mod live-kb__fn", "data-key": "_fn", "data-finger": "", "data-hand": "left", "data-held": shown ? "true" : "false" });
+        /* turned with the space bar beside it (Alice) */
+        const turn = space.parentNode.getAttribute("transform");
+        if (turn) g.setAttribute("transform", turn);
         g.appendChild(el("rect", { x: left, y, width: keyW, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
         const t = el("text", { x: left + keyW / 2, y: y + h / 2 + 1, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--mod" });
         t.textContent = "Fn";
+        t.dataset.room = String(keyW - 6);
         g.appendChild(t);
-        g.addEventListener("pointerdown", (e) => { e.preventDefault(); held = true; try { g.setPointerCapture(e.pointerId); } catch {} apply(); env.onHold && env.onHold(true); });
-        const up = () => { if (!held) return; held = false; apply(); env.onHold && env.onHold(false); };
-        g.addEventListener("pointerup", up);
-        g.addEventListener("pointercancel", up);
-        g.addEventListener("lostpointercapture", up);
+        holds(g);
         svg.appendChild(g);
       }
     }

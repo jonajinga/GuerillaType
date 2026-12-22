@@ -80,6 +80,14 @@ const ALIASES = {
      words alone); its address leads to the fireworks beside it. */
   "pref-cardMascot": "pref-bestFireworks",
   "pref-cardMascot-name": "pref-bestFireworks",
+  /* December 22, 2026: Coaching has one switch, Keys is a row of Coaching,
+     and Missions a part of Earned. */
+  "pref-coachCard": "pref-cardSection-coaching",
+  "pref-coachCard-name": "pref-cardSection-coaching",
+  "pref-cardSection-keys": "pref-cardSection-coaching",
+  "pref-cardSection-keys-name": "pref-cardSection-coaching",
+  "pref-cardSection-missions": "pref-cardSection-earned",
+  "pref-cardSection-missions-name": "pref-cardSection-earned",
   /* Release 653: Mixed languages, a modifier, gave way to choosing up to
      ten lists in Word list, and its settings' addresses lead there. */
   "pref-modList1": "set-language",

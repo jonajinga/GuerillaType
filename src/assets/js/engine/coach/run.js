@@ -3,7 +3,9 @@
    figure, the sentence behind the figure (its tooltip) and one press.
 
    `run` is the record the session recorder saves; `runKeys` is what the
-   card already works out for each key, [{ k, ms, n, missed }]. No item
+   card already works out for each key, [{ k, ms, n, missed }]. `words` is
+   false for a run that typed no words (mental math, the number pad): every
+   finding here answers with a test or a drill of words. No item
    for a failed run, a run that does not count (under 15 seconds or 10
    words, engine/run-counts.js), or a lesson's run, where the lesson's
    own advice stands. The findings read nothing of the profile's history:
@@ -35,14 +37,14 @@ export const RUN_KEYS_NAMED = 3;
 const at = (x) => `/practice/?${x}`;
 const finite = (x) => x !== null && x !== "" && Number.isFinite(Number(x));
 
-export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys = null } = {}) {
+export function runCoaching(run, profile, { now, layout, unit = "wpm", runKeys = null, words = true } = {}) {
   if (!run || typeof run !== "object" || run.failed) return [];
   /* The week's plan, when this run is one of its steps (plan.js): last,
      and kept whatever else is shown. A lesson's run has no findings, only
      this. */
   const plan = Number.isFinite(now) && profile && typeof profile === "object" ? planCoaching(run, profile, { now }) : null;
   const items = [];
-  if (run.mode === "lesson" || !countsAsRun(run)) return plan ? [plan] : [];
+  if (run.mode === "lesson" || !words || !countsAsRun(run)) return plan ? [plan] : [];
 
   if (finite(run.raw) && finite(run.wpm)) {
     const gap = Number(W.gapFig(Number(run.raw), Number(run.wpm), "wpm"));

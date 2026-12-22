@@ -289,9 +289,8 @@ const readSession = (pg) => pg.evaluate(() => {
   await runToTheEnd();
   /* Since the board's card (plans/apple-sitewide.md, phase 3) Share is
      the second of the card's two main buttons, beside Next test, and
-     More about this run, a heading of its own under the buttons, opens
-     Details. More holds Share this test and Edit this card. */
-  chk(await page.isVisible("#tt-results .results__actions > #tt-share") && !(await page.$("#tt-card-menu #tt-share")) && await page.isVisible("#tt-card-more"), "B. the results card has Share, beside Next test, and More");
+     Details, a heading of its own under the buttons, opens the rest. */
+  chk(await page.isVisible("#tt-results .results__actions > #tt-share") && !(await page.$("#tt-card-more")), "B. the results card has Share, beside Next test, and no More menu");
 
   /* B0. The card takes the keyboard when it appears, and Tab walks it.
      Nothing here uses page.focus(): a user cannot call that, and using
@@ -326,7 +325,7 @@ const readSession = (pg) => pg.evaluate(() => {
   chk(JSON.stringify(walked) === JSON.stringify(cardOrder),
     "B. Tab alone walks every action in the card, in order",
     `walked ${JSON.stringify(walked)} wanted ${JSON.stringify(cardOrder)}`);
-  chk(walked.includes("card/tt-card-more") && walked.includes("card/tt-share"), "B. Share and More are reachable by Tab alone", JSON.stringify(walked));
+  chk(walked.includes("card/SUMMARY:Details") && walked.includes("card/tt-share"), "B. Share and Details are reachable by Tab alone", JSON.stringify(walked));
   chk(walked.some((k) => /^card\/.*(Next test|Continue|Next quote|Back to|All )/.test(k)),
     "B. and so is the next/back action", JSON.stringify(walked));
   chk(walked.every((k) => k.startsWith("card/")), "B. and Tab never left the card", JSON.stringify(walked));
@@ -401,24 +400,24 @@ const readSession = (pg) => pg.evaluate(() => {
   await Promise.race([page.evaluate(() => window.__sheetClosed), page.waitForTimeout(5000)]);
   await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
 
-  // B4. Enter on More about this run opens Details, and Tab then reaches Send feedback,
+  // B4. Enter on Details opens it, and Tab then reaches Send feedback,
   //     which Enter presses. Send feedback lives in Details since the
   //     results card of 31 October, and opens the contact page with the
   //     test filled in since the contact page of the same day.
   const fbSel = '#tt-results button[onclick*="openFeedbackModal"]';
   chk(!(await page.isVisible(fbSel)), "B. Send feedback is not on the first screen, with Details closed");
-  /* From Share, which still has focus after Escape: Tab reaches More
-     about this run, the heading of Details, and Enter opens it. */
-  await tabTo("card/SUMMARY:More about this run");
-  chk((await active()).key === "card/SUMMARY:More about this run", "B. Tab reaches More about this run", JSON.stringify((await active()).key));
+  /* From Share, which still has focus after Escape: Tab reaches
+     Details, and Enter opens it. */
+  await tabTo("card/SUMMARY:Details");
+  chk((await active()).key === "card/SUMMARY:Details", "B. Tab reaches Details", JSON.stringify((await active()).key));
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
-  chk(await page.evaluate(() => document.getElementById("tt-results-details").open), "B. Enter on More about this run opens Details");
-  chk((await active()).key === "card/SUMMARY:More about this run", "B. and focus is on its heading", JSON.stringify((await active()).key));
+  chk(await page.evaluate(() => document.getElementById("tt-results-details").open), "B. Enter on Details opens it");
+  chk((await active()).key === "card/SUMMARY:Details", "B. and focus is on its heading", JSON.stringify((await active()).key));
   /* Its sections start closed: Send feedback is in This run, which Tab
      reaches and Enter opens. */
   cardOrder = await tabStops();
-  at = cardOrder.indexOf("card/SUMMARY:More about this run");
+  at = cardOrder.indexOf("card/SUMMARY:Details");
   await tabTo("card/SUMMARY:This run");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
