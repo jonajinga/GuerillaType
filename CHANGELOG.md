@@ -55,6 +55,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
 - The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
 - A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
+## Release tba: Typing Race, three lines on a phone and the race drawn (2026-12-22)
+
+G8 of plans/games.md.
+
+- Under 480 px the tape's cells are laid as lines of whole words, three in view, the one being typed in the middle (linesOf in games/race-look.js). It showed 17 characters ahead of the cursor; now it shows the rest of the line and all of the next. A stage too short for three lines keeps the tape.
+- The end card draws the race: your place and the ghost's against the time, with how far apart you were at the end, in the place of the shell's strip of speeds (chase, in the same file).
+- The one speed on the end card, item 1 of the plan, came with G1. The record, item 4, waits for the session that plans the races.
+
+## Release tba: Star Shooter, a full Sprint and plates beside the asteroids (2026-12-22)
+
+G12 of plans/games.md.
+
+- Sprint no longer runs on the clock: three asteroids are kept in the sky, the next coming a quarter second after the last at the soonest (SPRINT_KEEP and SPRINT_GAP_MS in games/stars-rules.js). With a scripted typist, 60 rounds a cell: 40, 70 and 110 wpm score 1,486, 2,859 and 4,317, where they scored 1,279, 2,181 and 2,510; the idle time at 110 wpm goes from 24 seconds of the minute to none; and at 15 wpm 14 asteroids get through where 22 did. Four or five at once made no one faster and cost a slow typist hits.
+- A word stands beside its asteroid, not over it (placePlates, pure, so the gate places plates in Node). Eight sides are weighed; a plate keeps its side until another is clearly better, and glides when it changes.
+- Sprint's board and best keep their keys. A key still earns what it did, so the board's bound holds, but a quick typist will now beat scores set on the old clock.
 
 ## Release 660: the Games page, one link for each game (2026-12-22)
 

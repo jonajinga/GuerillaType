@@ -94,3 +94,58 @@ export function angleGap(a, b) {
   const d = Math.abs(((a - b) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
   return d;
 }
+
+/* Sprint keeps this many asteroids in the sky: as soon as one is gone the
+   next comes, so the minute is full and the score follows the typist. On
+   the clock, 110 wpm waited 24 of the 60 seconds and scored little more
+   than 70. Four or five at once only cost a slow typist hits.
+   SPRINT_GAP_MS is the least time between two arrivals, so that short
+   words shot down in a row do not bring several at once. */
+export const SPRINT_GAP_MS = 250;
+export const SPRINT_KEEP = 3;
+/* Whether another comes in Sprint: `there` asteroids in the sky, `since`
+   the time since the last came. */
+export const sprintDue = (there, since) => there < SPRINT_KEEP && since >= SPRINT_GAP_MS;
+
+/* Where each word's plate stands: beside its asteroid, wholly on the
+   stage, clear of the other plates, and clear of the asteroids and the
+   ship where there is room. A plate keeps its side until another is
+   clearly better, so a word does not hop about under the eye.
+
+   items: [{ x, y, r, w, h, side }], a rock's middle and radius, its
+          plate's size and the side it had (an index of SIDES, or null)
+   -> [{ x, y, w, h, side }], each plate's top left corner */
+const GAP = 4;
+export const SIDES = Object.freeze([[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]);
+const shared = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+export function placePlates(items, { w, h, ship = 0 }) {
+  const rockOf = (i, k) => ({ x: i.x - i.r * k, y: i.y - i.r * k, w: i.r * 2 * k, h: i.r * 2 * k });
+  const own = items.map((i) => rockOf(i, 0.85)), rocks = items.map((i) => rockOf(i, 0.7));
+  const mid = { x: w / 2 - ship, y: h / 2 - ship, w: ship * 2, h: ship * 2 };
+  const boxAt = (i, side) => {
+    const [dx, dy] = SIDES[side], far = i.r * (dx && dy ? 0.75 : 1) + GAP;
+    const x = i.x + dx * (far + i.w / 2) - i.w / 2, y = i.y + dy * (far + i.h / 2) - i.h / 2;
+    return { x: Math.max(2, Math.min(w - i.w - 2, x)), y: Math.max(2, Math.min(h - i.h - 2, y)), w: i.w, h: i.h, side };
+  };
+  const out = items.map(() => null);
+  const best = (n) => {
+    const i = items[n], area = i.w * i.h;
+    let pick = null, low = Infinity;
+    for (let side = 0; side < SIDES.length; side++) {
+      const b = boxAt(i, side);
+      const grown = { x: b.x - 2, y: b.y - 2, w: b.w + 4, h: b.h + 4 };
+      let cost = (side === i.side ? 0 : 0.12) + (side > 3 ? 0.06 : 0) + side * 0.001 + (6 * shared(b, own[n]) + 2 * shared(b, mid)) / area;
+      for (let k = 0; k < items.length; k++) {
+        if (k === n) continue;
+        if (out[k]) { const s = shared(grown, out[k]); if (s) cost += 3 + (20 * s) / area; }
+        cost += (1.5 * shared(b, rocks[k])) / area;
+      }
+      if (cost < low) { low = cost; pick = b; }
+    }
+    return pick;
+  };
+  /* The nearest the ship first, then each again beside the others. */
+  const order = items.map((_, n) => n).sort((a, b) => Math.hypot(items[a].x - w / 2, items[a].y - h / 2) - Math.hypot(items[b].x - w / 2, items[b].y - h / 2));
+  for (let pass = 0; pass < 3; pass++) for (const n of order) { out[n] = null; out[n] = best(n); }
+  return out;
+}
