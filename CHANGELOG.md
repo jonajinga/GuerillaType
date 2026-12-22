@@ -23,11 +23,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
-## Release (to be numbered): Race now, before the daily race (2026-12-22)
-
-- The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
-- The live gate can fail on this in those ten minutes alone, and one run did fail as this fault would make it. A Worker test holds the clock in the lobby's ten minutes.
-
 ## Release (to be numbered): Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
@@ -42,6 +37,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 675: Race now, before the daily race (2026-12-22)
+
+- The daily race's lobby is a row of race_now for its ten minutes (16:50 to 17:00 UTC), and POST /live/now took it for a waiting Race now, so a person who pressed Race now waited for the daily race, with no recording if none of the day's runs was kept. It is left out by race_daily, as a race of a past race is by race_past. It has been so since release 542.
+- The live gate can fail on this in those ten minutes alone, and one run did fail as this fault would make it. A Worker test holds the clock in the lobby's ten minutes.
 
 ## Release 674: fifty long facts about the sea (2026-12-22)
 

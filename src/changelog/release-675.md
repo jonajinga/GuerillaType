@@ -1,7 +1,7 @@
 ---
-release: rnow
+release: 675
 date: 2026-12-22
-order: 704
+order: 707
 title: "Race now, before the daily race"
 labels: [compete]
 accounts: true
