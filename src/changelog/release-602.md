@@ -1,7 +1,7 @@
 ---
-release: WORDLISTS-P1
-date: 2026-12-21
-order: WORDLISTS-P1-ORDER
+release: 602
+date: 2026-12-22
+order: 630
 title: "Themed word lists"
 labels: [typing-test, library]
 ---
