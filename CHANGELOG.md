@@ -19,12 +19,35 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release (to be numbered): living things (2026-12-22)
 
-- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,182 English entries, 56,231 of them different, 290 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
+- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,182 English entries, 56,231 of them different, 288 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
 - A common-name list holds common names. Latin ones are dropped, not put in their place; they have lists of their own.
 - One rule for capitals in English: every word small but a name's (living-case.mjs, living-names.mjs, and proper-names.json, made from Wikidata's places and demonyms). In the other languages the first word is small unless it is a name (livingFirst); German keeps its large nouns.
 - A search in Find a list puts the list with more of a word first: "eagle" finds Birds of prey before Birds.
 - Every language was read by sample, and Spanish, French, Italian, Dutch, Turkish and Indonesian from end to end; in English every word used once or not among the common ones was read in its place (notes/word-list-readings.md, scripts/wordlists/mend). Names built on a slur are out in every language, and the check holds them out. Salts are out of the herbs and spices, and Latin names spelled in Arabic letters are out of the Arabic lists.
 - Not here: insects, moths, beetles, spiders, and mollusks, whose queries timed out; mushrooms, with only twenty English names; palms and nuts, too few.
+
+## Release 664: what a ranked run earns waits for its answer (2026-12-22)
+
+- A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
+- Leaving the page, starting again, a lost connection or a slow answer ends the wait, and the run is saved and earns as any run does.
+- The service moves an account's service clock past such a run (lb/service.ts, passService).
+
+## Release 663: the chart on a duel (2026-12-22)
+
+- `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one. The list above then wears the lines' marks (`duel-chart` on the box, `pages/duel-run.js`), since a phone's chart names no line.
+- A camp's race has no chart: it keeps no keystrokes (migration 0022), and the plan now says so.
+## Release 662: the old test is held before the sheet closes (2026-12-22)
+
+- Found by mode-switch, once in several runs. In the phone's sheet, a mode with a page of its own (mental math, a proverb and the rest) closed the sheet, waited for the history to settle (44 ms in the middle, 213 at the longest, on a slowed processor), and only then stopped the old test, which took a key in between: 3 of 36 slowed trials lost one, and 0 of 36 after. holdForLeaving comes first now (practice-boot.js, chooseModeRow), and mode-switch, C, reads the page at the moment the sheet closes.
+
+## Release 661: Race now without an account (2026-12-22)
+
+- `workers/api/src/live/guest-race.ts`: POST /live/guest-race answers a text, up to three recordings with their logs, and a signed note good for ten minutes; POST /live/guest-race/run replays the run against the note and places it. No room and no row for the race. The candidates are read once in five minutes.
+- `workers/api/src/guests/rules.ts` holds the visitor's rules and knows nothing of races: 60 a day for one network, and past 5,000 a day for the site (`GUEST_RACE_DAILY`, wrangler.jsonc) the contact form's check, never a closed door. Counts are in help_counts under a hashed key.
+- `live/solo-race.js` stands where the room and its routes stand, so the race page draws a visitor's race as any other: the track, the results page, the chart and the replay. The countdown is three seconds.
+- Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
+- The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
+- A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
 
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
@@ -45,7 +68,6 @@ The owner's choice of December 22, 2026, of two drawings.
 - Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
 - No ligatures on any game's stage or line, in the drills' lists of keys, or on the keyboard page's typing line (the typing test and every drill had none already): the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
 - The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
-
 ## Release 658: links between modes change in place (2026-12-22)
 
 - On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
@@ -90,6 +112,7 @@ The owner's choice of December 22, 2026, of two drawings.
 - The batch flight-1, signed off by the owner on December 22, 2026 (notes/long-facts/flight-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/flight-1.js behind a board of its own, fact-flight-1. No migration.
 - Flight is a topic of its own wherever a fact's topic is named: the Facts page, the reader, the search, and the guide. check-long-facts, section D, fails if a long fact's topic is missing from one of them.
 - The Long list on the Facts page was one run of every batch. It is now a fold for each topic with its count, the first one open, as on Lessons and Dialogue.
+- Before the batch went live, each fact was compared with its Wikipedia article as well as its source. Where the two gave different figures, the figure was left out: five facts changed, listed in notes/long-facts/flight-1.md, and the frozen file was written again. `npm run long-facts -- --compare=<batch>` prints the comparison, which is now a step for every batch, before the owner's sample (plans/rating-and-competition.md).
 
 ## Release 653: several word lists at once (2026-12-22)
 
@@ -168,6 +191,7 @@ G9 of plans/games.md.
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
 - The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
 - Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
+- Before the batch went live, each fact was compared with its Wikipedia article as well as its source. Where the two gave different figures, the figure was left out: eleven facts changed, listed in notes/long-facts/earth-1.md, and the frozen file was written again.
 ## Release 646: the start, and where the race was won (2026-12-22)
 
 - Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
@@ -214,6 +238,8 @@ G9 of plans/games.md.
 - practice-boot.js: each boot takes a turn, and one that a later choice overtook draws nothing, so a late quote no longer replaces the words chosen after it.
 - Custom in a menu: the length is read before the first text is drawn (early-data.njk for a plain number, takeAskedLength for the rest), where it used to be applied afterward over a test already begun.
 - New gate, mode-switch, in both builds: it switches every way with late replies, types at once, and holds that one page is opened at most, the text is drawn once, and no key is lost. Its part D runs Chromium with the back-forward cache on.
+- Added after the owner's report ("custom cursors from the shop don't align properly", the Brass cursor, in races and in standard tests): a Shop cursor is worn over the shape chosen before it, and that shape's transform, clip-path, mask and hiding reached it. Over Underline, Dot, Wedge and Spark it hung about 35 px low, Bracket masked its middle, Wedge and Spark cut it, None hid it. The Shop cursor's rule in typing-surface.css now clears all four, and cursor-fit has part H, every shape under the Brass cursor, in lines and on the tape.
+- live-run.js: "with 1 other", where it said "with 1 others".
 
 ## Release 639: a first result that explains itself (2026-12-22)
 
@@ -313,8 +339,9 @@ G9 of plans/games.md.
 
 - `release-check -- --changed`, and so the check on a pull request, chooses a gate by what it opens, reads and imports (scripts/lib/pick-gates.mjs), not by a changed file's bare name found anywhere in its source. Nine files, the privacy page among them, choose 97 gates where such a change chose 218. About fifty of those hold a sentence of that page. A page that everyone opens and a file that everyone uses count only for the gates that say they are about them. package.json chooses the gates whose commands changed, not all of them. check-gate-picker holds it.
 - `--shard=2/3` takes a share of the gates chosen, dealt out by how long each takes; the pull request check runs three shares on three machines.
-- results-card, one gate that typed for 25 to 40 minutes, is five that run side by side: results-card, results-card-screens, results-card-layout, results-card-best and results-card-whole. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the five fails if a part is taken by none of them or by two.
+- results-card, one gate that typed for 25 to 40 minutes, is six that run side by side: results-card, results-card-screens, results-card-layout, results-card-best, results-card-whole and results-card-back. The checks are the same, word for word, in scripts/lib/results-card/parts.mjs, which says which gate takes which part. Each of the six fails if a part is taken by none of them or by two.
 - Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
+- calm failed now and then on the results card's Details at 390 px, five controls against four. A font whose request failed left the card in the fallback, where the speed is 22 px shorter, and Chart, whose row is a third of a pixel short of half in view, was counted. A page whose font did not load is now opened once more, and a font that fails twice is reported by name. No ceiling moved, and nothing is measured another way.
 - No What's new entry: a visitor sees nothing new.
 
 ## Release 627: the board is the first row of the build (2026-12-22)
