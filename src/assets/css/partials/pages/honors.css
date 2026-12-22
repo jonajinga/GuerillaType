@@ -14,7 +14,7 @@
 .rib-cell--off{background:transparent;border:1px dashed var(--rule)}
 .rib-cell--off :is(.rib,.medal){opacity:.38;filter:grayscale(.6)}
 .rib-cell--off .rib-cell__name{color:var(--fg-2);font-weight:var(--fw-regular,400)}
-.rib-cell:focus-visible,.rib-rack__item:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rib-cell:focus-visible,.rib-rack__item:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .rib-panel{padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 .rib-rack{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,84px);gap:0 var(--space-4);justify-content:center}
 /* Each ribbon worn is a 44 px target for its tooltip. */
@@ -39,7 +39,7 @@
    row with 2 px between, a short last row centered, no panel; the rack
    is one 44 px stop for a keyboard. */
 .rib-rack--wear{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2px;width:132px;min-height:44px;margin:0 auto;padding:6px 10px;border-radius:var(--radius)}
-.rib-rack--wear:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rib-rack--wear:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .rib-rack__rib{display:block;line-height:0}
 .rib-rack--wear .rib{width:36px}
 /* The rack of every ribbon, inside All ribbons: on the panel, so a cell
@@ -54,7 +54,7 @@
 .medal{display:block;width:48px;height:auto;aspect-ratio:3/4}
 .rib-dress{margin:0 0 var(--space-2)}
 .dress{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:44px;margin:0 auto;border-radius:var(--radius)}
-.dress:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dress:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .dress__mini{display:block;line-height:0}
 .dress .mini{display:block;width:20px;height:auto;aspect-ratio:5/7}
 .dress--big{gap:var(--space-3)}

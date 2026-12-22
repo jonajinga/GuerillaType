@@ -1,6 +1,6 @@
 # Motion: smooth transitions, and what draws them
 
-Written December 11, 2026, on `task/motion-plan`. Nothing here is built. The board with recordings and working prototypes is a private page; its link is in the day's handoff.
+Written December 11, 2026, on `task/motion-plan`. Since then all three of its releases have shipped: the Motion switch (release 427), one feel (release 441) and the page change (release 442, without the reading on a real phone that section 1 asks for). `plans/motion-2.md` (December 22, 2026) judges every motion as it now stands. What follows is kept as it was written. The board with recordings and working prototypes is a private page; its link is in the day's handoff.
 
 The owner's request (December 11, 2026): "Should we incorporate Motion into the website for smooth transitions? I feel it would be a nice addition." Motion is an animation library, MIT licensed, the successor of Framer Motion for plain JavaScript.
 

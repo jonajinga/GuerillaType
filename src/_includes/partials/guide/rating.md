@@ -45,19 +45,19 @@ A season is a calendar quarter, and every rating starts at nothing on its first 
 
 ### Show or hide your rating
 
-Show my rating, on [Your public page](/you/page/), starts on: the Rating page lists your codename and rating for the season, your rating shows beside your codename in a race's lobby and results and in a duel's results, and your public page shows its Performance card. Turn it off and all of them are hidden again within a minute. Remove my entries, under More on the leaderboards page, deletes your rating with your entries.
+Show my rating, on [Your public page](/you/page/), starts on: the Rating page lists your codename and rating for the season, your rating shows beside your codename in a race's lobby and results and in a duel's results, and your public page shows your rating, with what makes it. Turn it off and all of them are hidden again within a minute. Remove my entries, under More on the leaderboards page, deletes your rating with your entries.
 
-### The Performance card
+### Your season on your public page
 
-The Performance card on your public page gathers the numbers of your season:
+Your public page holds the numbers of your season. Your rating is in its head, beside your best speed and your streak. Under **Standing**:
 
-- **Rating:** your rating, and under it your best run this season, with its points, its board, and its day. When the server still keeps that run's keystrokes, the run opens its replay.
-- **Measured speed:** your speed on the language's own reference text, as your level measures it, so an easy or a hard text does not move it, and under it your personal best. Both are as recorded in your browser.
+- **Measured speed:** your speed on the language's own reference text, as your level measures it, so an easy or a hard text does not move it, and the keyboard layout it is on. It is as recorded in your browser.
 - **Accuracy:** your average accuracy over the runs your rating counts.
-- **Place:** your place this season, as above.
-- **Place by flag:** while you fly a flag beside your codename, your place among the people flying the same flag. A flag is an item anyone may fly from the Shop, and it says nothing about where a person lives.
+- **Place:** your place this season, as above. While you fly a flag beside your codename, your place among the people flying the same flag is under it. A flag is an item anyone may fly from the Shop, and it says nothing about where a person lives.
 
-Under the card, What makes the rating lists each kind of run, with its points and how many of its runs count.
+- **Service this week:** your service points, while Show my service points is on.
+
+Press **All standing** for the rest. What makes the rating names your best run this season, with its points, its board, and its day, and lists each kind of run, with its points and how many of its runs count. When the server still keeps the keystrokes of your best run, it opens its replay.
 
 ### What posts a run
 

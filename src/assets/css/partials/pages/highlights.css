@@ -51,7 +51,7 @@
 .hl-bar__btn[hidden]{display:none}
 .hl-bar__btn .icon{width:18px;height:18px}
 .hl-bar__btn:hover{background:var(--bg-1)}
-.hl-bar__btn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-bar__btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .hl-bar__style[aria-pressed="true"]{border-color:var(--fg-0);background:var(--bg-1)}
 .hl-bar__attach{margin:0 4px}
 .hl-bar__attach[hidden]{display:none}
@@ -78,7 +78,7 @@
 }
 .hl-note-mark .icon{width:.8em;height:.8em}
 .hl-note-mark:hover{color:var(--fg-0);background:var(--bg-1)}
-.hl-note-mark:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-note-mark:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 @media (pointer:coarse){.hl-note-mark{width:1.6em;height:1.6em}}
 
 /* The reader's row: how many there are. */
@@ -142,7 +142,7 @@
 a.hl-item__quote{text-decoration:none}
 .hl-item__quote:hover:not(:disabled){background:var(--bg-1)}
 .hl-item__quote:disabled{cursor:default;color:var(--fg-1)}
-.hl-item__quote:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.hl-item__quote:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .hl-item__quote .hl-swatch{flex:none;margin-top:.25em}
 .hl-item__note{margin:var(--space-1) 0 0 calc(1.1em + var(--space-2) + var(--space-1))}
 .hl-item__actions{display:flex;flex-wrap:wrap;gap:var(--space-1);margin:var(--space-2) 0 0 calc(1.1em + var(--space-2) + var(--space-1))}

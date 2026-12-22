@@ -27,6 +27,9 @@
   .u-bests__src-inline{display:block;width:max-content;margin-top:.2rem}
 }
 
+/* What a verified run was: its difficulty and its length. */
+.u-bests__facts{display:block;margin-top:.15rem;font-size:var(--fs-200);color:var(--fg-2)}
+
 /* Achievements as badges, by group, and the library with its covers. */
 .u-ach__group{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2);margin:var(--space-4) 0 var(--space-2)}
 .u-ach__group:first-child{margin-top:0}

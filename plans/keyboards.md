@@ -38,6 +38,8 @@ The keyboard is built at the **workbench**, one page (`/keyboard/`) reached from
 
 A person keeps up to six **builds** (a name chosen from the site's list, as pets' names are) and picks one to type on. A whole keyboard bought from the Depot arrives as a build of its own.
 
+**Rebuilt, December 22, 2026.** Where this section differs from the list below, this is how it stands. The keyboard and its line are held in view while the rows scroll. The rows are Board, Case, Keycaps (with Profile), Legends, Single keys, Lights, Voice, Extras, and Feel, and their choices are pictures. A thing not owned is a choice too: it is tried on the keyboard, seen and heard on this page alone and never saved, under one line with its price, Buy, and Put back. The sheet behind the build's name makes, renames, starts over, pictures and deletes a build, and asks its question in place.
+
 ### The Apple way
 
 The owner approved this plan on December 5, 2026, on the condition that the workbench and every place a keyboard shows follow the site's Apple design standard: plans/apple-sitewide.md and the quiet standard of plans/quiet.md, section 3, built from the shared parts in partials/apple.njk and held by `check-apple` and `calm`. So:

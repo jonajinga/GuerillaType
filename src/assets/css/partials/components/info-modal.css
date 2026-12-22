@@ -50,7 +50,7 @@
   font-size:var(--fs-300);font-family:var(--font-sans);
 }
 .info-modal__input:focus{border-color:var(--fg-0)}
-.info-modal__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.info-modal__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 /* Typed confirmation (util/modal.js): the box, and the line that says
    why the button does not work yet. The line keeps its height, so the
    dialog does not jump when it changes. */

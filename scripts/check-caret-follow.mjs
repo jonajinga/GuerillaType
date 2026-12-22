@@ -102,7 +102,10 @@ for (const [name, url] of MODES) {
     const keys = (await p.$$eval(".tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)))).slice(0, 900);
     let out = 0, n = 0, hi = -1e9;
     for (let i = 0; i < keys.length; i++) {
-      await p.keyboard.type(keys[i], { delay: 1 });
+      /* 12 ms a key, about 900 wpm. At 1 ms the first four lines went by
+         in less time than the page takes to glide down one, so the check
+         measured the glide and not the place it comes to rest. */
+      await p.keyboard.type(keys[i], { delay: 12 });
       if (i % 30 !== 0 || i === 0) continue;
       const y = await p.evaluate(() => { const c = document.querySelector(".tt-caret"); return c ? Math.round(c.getBoundingClientRect().bottom) : null; });
       if (y === null) continue;

@@ -68,6 +68,7 @@ import { discNode } from "./person.js";
 import { setCodename } from "./rank-tag.js";
 import { signedInHandle } from "./add-friend.js";
 import { icon } from "../util/icons.js";
+import { afterClose } from "../util/close-after-fade.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { DUEL_LIST, numbersOf, boardOfNumbers } from "../engine/word-numbers.js";
 import { verifyRun } from "../engine/verify.js";
@@ -206,7 +207,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
   d.querySelector("[data-closes]").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   d.addEventListener("close", () => {
-    d.remove();
+    afterClose(d, () => d.remove());
     try { if (opener && opener.focus) opener.focus({ preventScroll: true }); } catch { /* the page keeps its place */ }
   });
   document.body.append(d);

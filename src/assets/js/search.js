@@ -53,6 +53,7 @@
 import { pageEntry, pagesOf, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low, stem } from "./search-core.js";
 import { getActive } from "./profiles.js";
 import { icon } from "./util/icons.js";
+import { afterClose } from "./util/close-after-fade.js";
 import { dataUrl, dataBase } from "./engine/data-url.js";
 
 /* How many results the dialog lists; the search page lists them all. */
@@ -364,9 +365,10 @@ function build() {
        emptied the field for it already. */
     if (el.open) return;
     settleFocus();
-    input.value = "";
     active = -1; drawnQ = null; chosen = false;
-    render();
+    /* The list is not redrawn under the fade; a search opened again
+       meanwhile keeps what it has (plans/motion-2.md, fault 11). */
+    afterClose(el, () => { if (el.open) return; input.value = ""; render(); });
     document.documentElement.style.removeProperty("--search-vh");
   });
   listbox.addEventListener("scroll", () => { listScrolled = listbox.scrollTop > 0; }, { passive: true });

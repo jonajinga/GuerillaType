@@ -304,3 +304,21 @@ export function withoutBuild(kb, id) {
   const builds = k.builds.filter((b) => b.id !== id);
   return { active: k.active === id ? builds[0].id : k.active, builds };
 }
+/* The names a build may take: the one it has, then those no other build holds. */
+export function namesFor(kb, id) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  const mine = (k.builds.find((b) => b.id === id) || {}).name, used = new Set(k.builds.map((b) => b.name));
+  return [...(mine ? [mine] : []), ...BUILD_NAMES.filter((n) => !used.has(n))];
+}
+export function withName(kb, id, name) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  if (!namesFor(k, id).includes(name)) return null;
+  return cleanKeyboard({ active: k.active, builds: k.builds.map((b) => (b.id === id ? { ...b, name } : b)) });
+}
+/* A build started over: its name and its place stay, and everything on it is
+   the site's own again. What it wore is still the person's. */
+export function startedOver(kb, id) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  if (!k.builds.some((b) => b.id === id)) return null;
+  return cleanKeyboard({ active: k.active, builds: k.builds.map((b) => (b.id === id ? { ...b, parts: [], settings: {} } : b)) });
+}

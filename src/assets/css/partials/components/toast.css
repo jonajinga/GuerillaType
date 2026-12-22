@@ -10,12 +10,16 @@
 .toast:not([hidden]){display:flex;align-items:center;gap:.625rem}
 .toast[data-show="true"]{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:no-preference){.toast[data-show="true"]{transition:opacity var(--t-enter) var(--ease-spring), transform var(--t-enter) var(--ease-spring)}}
+/* Where it rises from. toast() shows the bar and marks it in one step, and
+   nothing can ease out of display:none, so until this was written the
+   rise above never played (plans/motion-2.md, fault 6). */
+@media (prefers-reduced-motion:no-preference){@starting-style{.toast[data-show="true"]:not([hidden]){opacity:0;transform:translateX(-50%) translateY(var(--move-far))}}}
 .toast__mark{flex:none;width:18px;height:18px}
 .toast__text{flex:1 1 auto;min-width:0;padding-block:.5rem}
 /* With Undo: the button can be pressed, and is as large as any target. */
 .toast--action{padding-right:.375rem;pointer-events:auto}
 .toast__action{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 .875rem;border:0;border-radius:var(--radius);background:transparent;color:inherit;font:inherit;font-weight:var(--fw-semibold);cursor:pointer}
 .toast__action:hover{background:color-mix(in srgb, currentColor 14%, transparent)}
-.toast__action:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.toast__action:focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.toast{transform:translateX(-50%);transition:opacity var(--t-exit)}}
 :root[data-motion="off"] .toast{transform:translateX(-50%);transition:opacity var(--t-exit)}

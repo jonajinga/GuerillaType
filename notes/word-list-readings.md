@@ -50,6 +50,33 @@ The Dutch reader found names built on slurs for a people ("kaffer-", "hottentot-
 
 "Herbs and spices" holds named blends, since its page calls them seasonings; salts are out, and so is a language whose list then fell under 100 entries.
 
+## The earth, physical science, and mathematics, December 22, 2026
+
+Errors in 200. The first two readings left out the names of stars, asteroids, and craters; the third took them in.
+
+| Language | First | Second | Third | How it was mended |
+|---|---|---|---|---|
+| English | not sampled | 1 | 1 | Read whole first. |
+| Spanish | not sampled | 3 | 0 | Read whole first. |
+| Turkish | not sampled | 2 | 2 | Read whole first. |
+| Indonesian | not sampled | 5 | 4 | Read whole first. |
+| German | 8 | 5 | 1 | By cause. |
+| French | 7 | 7 | 2 | By cause. |
+| Italian | 8 | 7 | 4 | By cause. |
+| Portuguese | 5 | 4 | 2 | By cause. |
+| Dutch | 13 | 8 | 6 | By cause: minerals in "-iet", adjectives of place. |
+| Russian | 5 | 5 | 2 | By cause. |
+| Polish | 14 | 2 | 1 | By cause: ages are small. |
+| Arabic | 10 | 8 | 5 | By cause. |
+
+What the third reading found was mended after it, with its causes searched for in every list, and that mending was not measured. A few entries of the third sample had been in an earlier one: 20 in Arabic, 9 or fewer elsewhere.
+
 ## What a reading is for
 
 A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. `npm run wordlist-themes` fails if a form a reader struck comes back, as it might when a snapshot is read again.
+
+## Breeds of dog, cat, and horse, December 22, 2026
+
+A fresh reading of the horse breeds after release 690 found 33 errors in 183 in Polish, 9 in 133 in Spanish, 8 in 140 in Italian, and 5 in 200 in French, most of them capitals. The dog and cat breeds, live since earlier releases, had the same fault. Two proofreaders read the lists whole in seven languages, and the reader who had found the fault then read 200 of each: Spanish 2, French 0, Italian 3, Portuguese 1, Polish 2, Russian 0, Dutch 2. Those are mended, with the same lost accents wherever else they stood.
+
+A sample drawn from all the lists of a language holds only a few entries of a small list, so a fault in a small list can pass unseen. A small list needs a sample of its own.

@@ -38,7 +38,7 @@
 [data-theme="dark"] .next-hero .next-hero__go,[data-theme="dark"] .next-hero a.next-hero__go:visited{background:var(--fg-0);color:var(--bg-0)}
 .next-hero a.next-hero__go:hover,.next-hero a.next-hero__go:focus-visible{background:var(--card-soft);color:var(--fg-0)}
 [data-theme="dark"] .next-hero a.next-hero__go:hover,[data-theme="dark"] .next-hero a.next-hero__go:focus-visible{background:var(--fg-1);color:var(--bg-0)}
-.next-hero__go:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.next-hero__go:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:3px}
 /* Drills, one plain link under the card. */
 .learn-front__more{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2)}
 .learn-front__link{display:flex;align-items:center;min-height:var(--tap-target);min-width:var(--tap-target);width:fit-content;font-size:var(--fs-400);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
@@ -80,7 +80,7 @@ a.endurance__plan,a.endurance__plan:visited,a.endurance__plan:hover{position:rel
 .endurance__plan .endurance__step{width:10px;height:18px;background:color-mix(in oklab, var(--card-ink) 24%, transparent)}
 .endurance__plan .endurance__step[data-done]{background:var(--card-ink)}
 .endurance__plan .endurance__step[data-next]{background:var(--card-soft)}
-a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+a.endurance__plan:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:3px}
 @media (hover:hover){a.endurance__plan:hover .next-hero__go{background:var(--card-soft)}[data-theme="dark"] a.endurance__plan:hover .next-hero__go{background:var(--fg-1)}}
 /* More modes as one grouped list (src/modes.njk, release 185; board A
    of art/more-modes/plan.md): each row an icon, the mode's name (its

@@ -422,7 +422,7 @@ if (B && built) {
       await p.goto(`${B}/u/BrassKestrel482/`, { waitUntil: "load" });
       await p.waitForFunction(() => /BrassKestrel482/.test(document.querySelector("#u-handle")?.textContent || ""), null, { timeout: 15000 }).catch(() => {});
       await p.waitForTimeout(400);
-      return p.evaluate(() => { const s = document.querySelector("#u-standing-h").closest("section"), row = document.querySelector("#u-rank-row"); return { head: document.querySelector("#u-handle").textContent.trim(), shown: !s.hidden && !row.hidden, rank: row.querySelector("dd").textContent.trim(), icon: !!row.querySelector("svg"), note: document.querySelector("#u-standing-note").textContent }; });
+      return p.evaluate(() => { const s = document.querySelector("#u-standing-h").closest("section"), row = document.querySelector("#u-rank-row"); return { head: document.querySelector("#u-handle").textContent.trim(), shown: !s.hidden && !row.closest("section").hidden, rank: row.querySelector("dd").textContent.trim(), icon: !!row.querySelector("svg"), note: document.querySelector("#u-standing-note").textContent }; });
     };
     const two = await standing();
     chk(/^Commander BrassKestrel482/.test(two.head) && two.shown && two.rank === "Scout Verified" && two.icon && two.note === "Rank by practice: Commander. Verified in ranked runs: Scout.", "a public page shows both ranks when they differ, the proven one with the Verified mark", JSON.stringify(two));

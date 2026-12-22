@@ -62,7 +62,7 @@
 .lb__table td.lb__who{width:32%;overflow-wrap:anywhere}
 /* The handle is the row's control; the row takes its press too. */
 .lb__open{appearance:none;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);text-align:left;cursor:pointer;overflow-wrap:anywhere}
-.lb__open:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.lb__open:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 .lb__you{color:var(--fg-2)}
 .lb__table td.lb__wpm{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .lb__acc-word{display:none}
@@ -174,7 +174,7 @@
 .lb__me:has(> .lb__me-row){position:relative;bottom:auto;z-index:auto;padding:0;margin:var(--space-2) 0 var(--space-4)}
 .lb__me .lb__me-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--space-4);min-height:0;padding:var(--space-4) var(--space-5);border-radius:calc(var(--radius) * 2.25);background:var(--bg-1)}
 @media (hover:hover){.lb__me button.lb__me-row:hover{background:var(--bg-2)}}
-.lb__me button.lb__me-row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lb__me button.lb__me-row:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .lb__disc--me{width:3.25rem;height:3.25rem;margin:0;font-size:var(--fs-500)}
 .lb__me-row .lb__disc--me{background:var(--fg-0);color:var(--bg-0)}
 .lb__me-row .lb__disc--me[data-pic]{background-color:var(--bg-2)}
@@ -234,7 +234,7 @@
 .lb__gap td{height:var(--tap-target);padding:0;border-bottom:0;text-align:center}
 .lb__gap-btn{appearance:none;width:100%;min-height:var(--tap-target);padding:0;border:0;border-radius:var(--radius);background:none;color:var(--fg-2);font:inherit;letter-spacing:.2em;cursor:pointer}
 @media (hover:hover){.lb__gap-btn:hover{background:var(--bg-1);color:var(--fg-0)}}
-.lb__gap-btn:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb__gap-btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .lb__more-rows{margin:var(--space-2) 0 0;max-width:none}
 .lb__me:not(:has(> .lb__me-row)){margin:var(--space-2) 0 0}
 .lb__sub{margin:var(--space-3) 0 0;font-size:var(--fs-200)}
@@ -306,12 +306,12 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-search__icon{position:absolute;left:12px;top:0;height:var(--tap-target);display:flex;align-items:center;color:var(--fg-2);pointer-events:none}
 .lb-search__icon .icon{width:18px;height:18px}
 .lb-search .lb-search__box{width:100%;min-height:var(--tap-target);padding:0 12px 0 40px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
-.lb-search__box:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.lb-search__box:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:1px}
 .lb-search__results{display:flex;flex-direction:column;margin:var(--space-1) 0 0;padding:var(--space-1);border:1px solid var(--rule-soft);border-radius:var(--radius);background:var(--bg-0);list-style:none}
 .lb-search__results[hidden]{display:none}
 .lb-search__hit{display:flex;align-items:center;width:100%;min-height:var(--tap-target);padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-300);text-align:left;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
 @media (hover:hover){.lb-search__hit:hover{background:var(--bg-1)}}
-.lb-search__hit:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb-search__hit:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .lb__controls{gap:var(--space-3)}
 .lb__field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .lb__field[hidden]{display:none}
@@ -323,7 +323,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-list__item.is-shown .lb-list__name{font-weight:var(--fw-semibold)}
 .lb-list__main{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
 .lb-list__name{align-self:flex-start;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-size:var(--fs-300);font-weight:var(--fw-medium);text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
-.lb-list__name:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.lb-list__name:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px;border-radius:var(--radius-sm)}
 .lb-list__facts{margin:0;max-width:none;font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .lb-list__go{flex:none;min-height:var(--tap-target)}
 
@@ -335,7 +335,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-tabs[hidden]{display:none}
 .lb-tab{flex:none;min-height:var(--tap-target);margin:0;padding:0 14px;border:0;border-radius:calc(var(--radius) - 2px);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-300);white-space:nowrap;cursor:pointer}
 .lb-tab[aria-selected="true"]{background:var(--bg-0);color:var(--fg-0);font-weight:var(--fw-semibold);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
-.lb-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb-tab:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .lb__tabs-bar .lb__filters-open{margin-left:auto}
 .lb-grid{font-size:var(--fs-400)}
 .lb-grid thead th{padding:.5rem .75rem;border-bottom:1px solid var(--rule);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2);white-space:normal}
@@ -364,7 +364,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb__fold td{height:var(--tap-target);padding:0;border-bottom:1px solid var(--rule-soft);text-align:center}
 .lb__fold-btn{appearance:none;width:100%;min-height:var(--tap-target);padding:0 var(--space-3);border:0;background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-300);cursor:pointer}
 @media (hover:hover){.lb__fold-btn:hover{background:var(--bg-1);color:var(--fg-0)}}
-.lb__fold-btn:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lb__fold-btn:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .lb__fold-text{display:block;padding:var(--space-2) var(--space-3);font-size:var(--fs-300);color:var(--fg-2)}
 /* Under 640 px: When leaves the row, and an action is its icon, its
    words still its name; under 480 px the action leaves too (below).
@@ -438,7 +438,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb-stand__act{display:flex;flex-direction:column;gap:var(--space-2);flex:0 1 auto;min-width:0;margin-left:auto}
 .lb-stand__go.btn{min-height:48px;padding-inline:var(--space-5);border-color:var(--bg-0);background:var(--bg-0);color:var(--fg-0);font-size:var(--fs-400);font-weight:var(--fw-bold)}
 @media (hover:hover){.lb-stand__go.btn:hover{border-color:var(--bg-2);background:var(--bg-2);color:var(--fg-0)}}
-.lb-stand__go.btn:focus-visible{outline:2px solid var(--bg-0);outline-offset:2px}
+.lb-stand__go.btn:focus-visible{outline:2px solid var(--ring,var(--bg-0));outline-offset:2px}
 .lb-stand__note{margin:0;max-width:none;font-size:var(--fs-200);text-align:center;color:var(--card-dim)}
 .lb-stand__side{display:flex;flex-direction:column;justify-content:center;gap:var(--space-1);flex:1 1 14rem;min-width:0;padding:var(--space-4) var(--space-5);border:1px solid var(--bg-3);border-radius:calc(var(--radius) * 1.5);background:var(--bg-0)}
 .lb-stand__when{margin:0;max-width:none;font-size:var(--fs-300);color:var(--fg-2)}
@@ -559,4 +559,4 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .lb__table tr.is-found,.lb-find__block tr.is-found,.glist__rows li.is-found .glist__row,.glist__rows li.is-found:not(:has(.glist__row)){background:var(--bg-2)}
 .lb__table tr.is-found > :first-child,.glist__rows li.is-found .glist__row{box-shadow:inset 3px 0 0 var(--fg-0)}
 .lb__table tr.is-found > *{background:var(--bg-2)}
-.lb-find__block [tabindex="-1"]:focus-visible,.lb-findname ~ * [tabindex="-1"]:focus-visible,[tabindex="-1"].is-found:focus-visible,[tabindex="-1"].is-me:focus-visible{outline:2px solid var(--fg-0);outline-offset:-2px}
+.lb-find__block [tabindex="-1"]:focus-visible,.lb-findname ~ * [tabindex="-1"]:focus-visible,[tabindex="-1"].is-found:focus-visible,[tabindex="-1"].is-me:focus-visible{outline:2px solid var(--ring,var(--fg-0));outline-offset:-2px}

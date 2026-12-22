@@ -149,7 +149,7 @@ export const removeMyEntries = () => apiFetch("/lb/me", { method: "DELETE" });
 export const reportEntry = ({ board, period, handle, reason }) =>
   apiFetch("/lb/report", { method: "POST", body: JSON.stringify({ board, period, handle, reason }) });
 
-/* POST /lb/report for a run off the boards -> { ok }: kind "race" (id is
+/* POST /lb/report for a run off the boards or a public page -> { ok }: kind "page" (no id), "race" (id is
    the race's id or its room's code) or "duel" (id is the duel's id), with
    the codename of the person whose run it is. */
 export const reportRun = ({ kind, id, handle, reason }) =>

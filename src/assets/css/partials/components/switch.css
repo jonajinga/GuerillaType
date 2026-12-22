@@ -50,7 +50,7 @@
 [aria-checked="true"] > .switch__track::after{transform:translateX(18px);background:var(--bg-0)}
 /* The checkbox is invisible, so its focus is shown on the track. */
 .switch input:focus-visible + .switch__track,
-.toggle input:focus-visible + .toggle__track{outline:2px solid var(--focus);outline-offset:2px}
+.toggle input:focus-visible + .toggle__track{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .switch input:disabled + .switch__track,
 .toggle input:disabled + .toggle__track{opacity:.5}
 .switch:has(input:disabled),.toggle:has(input:disabled){cursor:not-allowed}
