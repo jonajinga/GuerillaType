@@ -361,6 +361,9 @@ export function runGame(game) {
     /* The round's draws: seeded by the board's ticket, or Math.random. */
     rand: null,
     ticketDay: "",
+    /* No round in this mode just now: `id` is the mode to choose, `line`
+       what the start screen says. create() then returns null. */
+    instead(id, line) { instead = { id, line }; },
     /* A dispatch or a hole begun, for the board's log. */
     mark() { logEvent(MARK, "-"); },
   };
@@ -677,7 +680,11 @@ export function runGame(game) {
         else if (t === late) boardStart = boardStart.then((s) => (s ? { error: "no_ticket", me: s.me } : null));
       }
     }
+    instead = null;
     round = await game.create(api, mode);
+    /* A round that could not be had (Typing Race's record): back to the
+       start screen, with another mode chosen and the reason said. */
+    if (!round) { backToStart(); return; }
     if (round.resize) round.resize(stageW, stageH);
     paintLine();
     setRunning(true);
@@ -738,6 +745,21 @@ export function runGame(game) {
     setTimeout(() => { if (state === "pause") el.resumeBtn.focus({ preventScroll: true }); }, 0);
   }
   let pausedFromCount = false;
+  let instead = null;
+  function backToStart() {
+    unmountKeyboard();
+    clock = null; log = null; boardStart = null;
+    document.documentElement.classList.remove("gx-lock");
+    el.arena.hidden = true;
+    el.start.hidden = false;
+    state = "start";
+    root.dataset.state = "start";
+    try { el.input.blur(); } catch {}
+    if (instead) choose(tabOf(instead.id)); else paintModes();
+    if (instead) { el.modeLine.textContent = instead.line; el.modeLine.hidden = false; }
+    el.startBtn.focus({ preventScroll: true });
+    el.start.scrollIntoView({ block: "start" });
+  }
   function resume() {
     if (state !== "pause") return;
     sounds.play("resume");
@@ -1023,7 +1045,7 @@ export function runGame(game) {
     mountVirtualKeyboard({
       input: el.input,
       layout: s.layout || "qwerty",
-      needed: game.needed || "abcdefghijklmnopqrstuvwxyz",
+      needed: (typeof game.needed === "function" ? game.needed(mode) : game.needed) || "abcdefghijklmnopqrstuvwxyz",
       lights: "next",
       onClose: () => { vkbd = false; layout(); },
     });

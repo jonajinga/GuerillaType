@@ -725,7 +725,7 @@ const NEW = [
   ["123", "Typing Golf: as few strokes as you can", ["Release 123 brought Typing Golf. A round is nine holes, each a proverb or a quote. A hole's par is its number of characters, and every Backspace is a stroke over par.", "There is no clock. A scorecard ends the round."], "/practice/typing-golf/", "What was your score for nine holes?"],
   ["124", "Many more achievements", ["Release 124 added many more achievements: for each game and its modes, More modes, dictation, languages and layouts, each stage of the course, and endurance runs.", "There are achievements for the days and hours you practice, and for coming back after time away. Stats lists them all."], "/stats/#achievements", "Which achievement took you longest?"],
   ["125", "Every menu link two presses away", ["Since release 125, every link in a menu is two presses from the bar: the tab, then the link.", "On a phone, a section's page lists all of its links under their groups, as buttons of one size, and each page fits on one screen."], "/menu/practice/", "Which menu link do you use most?"],
-  ["127", "Skyline Guard: keep the words off the cities", ["Release 127 brought Skyline Guard. Words fall toward six cities along the ground. Type one and a missile rises from the launcher and bursts it in the sky.", "A word that lands knocks down the city under it. Classic lasts until every city is down, and Sprint lasts two minutes."], "/practice/skyline-guard/", "Which wave did you reach?"],
+  ["127", "Guard: keep the words off the towers", ["Guard is a mode of Catch the Word. Words fall toward six towers along the ground, and each one you type is caught before it lands.", "A word that lands knocks down the tower under it. A round lasts two minutes, or until every tower is down if you choose Endless."], "/practice/game/?mode=guard", "Which wave did you reach?"],
 ];
 
 function newPost(n) {
@@ -824,7 +824,7 @@ const POLLS = [
   ["What do you practice most?", "Everything counts toward your stats, measured speed, and streak, but we all have a favorite.", ["Timed tests", "Quotes", "Lessons and drills", "Books and your texts"], "/practice/"],
   ["What is the best length for a typing test?", "The mode bar offers 15, 30, 60 and 120 seconds, or a length of your own.", ["15 seconds", "30 seconds", "60 seconds", "120 seconds or more"], "/practice/?mode=time"],
   ["Do you fix mistakes as you go?", "Some fix every wrong key, some type on and accept the cost.", ["I always fix them", "Only when I notice", "I type on", "It depends on the test"], "/guide/all/#mistakes"],
-  ["Which of the newest games do you play most?", `The games page has ${games.length} games. Here are the four newest.`, games.slice(-4).map((g) => g.title), "/games/"],
+  ["Which of the newest games do you play most?", "Here are the four newest games on the games page.", games.slice(-4).map((g) => g.title), "/games/"],
   ["Light theme or dark?", "Alt and T switches between them, and Settings has many of each.", ["Light", "Dark", "Whatever my system says", "I switch with the time of day"], "/settings/look/"],
   ["Do you type with sound on?", "The site has key sounds, error sounds and background sound, each with its own volume.", ["Key sounds on", "Background sound only", "Both", "Silence"], "/settings/sound/"],
   ["When do you practice?", "Habits, in Stats, shows when you are fastest. This is about when you actually type.", ["Morning", "Afternoon", "Evening", "Late at night"], "/stats/#habits"],

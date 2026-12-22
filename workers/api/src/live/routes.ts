@@ -18,6 +18,7 @@ import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "../social/replay.js";
 import { getVisitorsSwitch, guestRace, guestRun, setVisitorsSwitch } from "./guest-race.js";
+import { record } from "./record.js";
 import { recordRatedRace } from "../lb/rating.js";
 import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
@@ -78,6 +79,8 @@ import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendD
      POST /live/guest-race and /live/guest-race/run, and GET and PUT
        /live/visitors-switch: Race now for someone not signed in, and Let
        visitors race my recordings (release RR7, guest-race.ts).
+     POST /live/record: a ranked text and the fastest run on it, for
+       Typing Race's ghost The record (record.ts).
      GET  /live/status -> { on: true }
        (L2.) Whether live races are on, for the Duel sheet, which asks it
        once. It answers as an unknown route does while LIVE_ON is not "1".
@@ -520,6 +523,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "POST" && parts.length === 2 && parts[1] === "guest") return guest(request, env);
   if (m === "POST" && parts.length === 2 && parts[1] === "guest-race") return guestRace(request, env);
   if (m === "POST" && parts.length === 3 && parts[1] === "guest-race" && parts[2] === "run") return guestRun(request, env);
+  if (m === "POST" && parts.length === 2 && parts[1] === "record") return record(request, env, ctx);
   if (parts.length === 2 && parts[1] === "visitors-switch" && m === "GET") return getVisitorsSwitch(request, env, ctx);
   if (parts.length === 2 && parts[1] === "visitors-switch" && m === "PUT") return setVisitorsSwitch(request, env, ctx);
   if (m === "GET" && parts.length === 2 && parts[1] === "status") return status(request, env);

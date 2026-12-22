@@ -324,6 +324,9 @@ const BOTH_BUILDS = ["share-page", "race-first-frame", "pd-year", "texts-remove"
   "library-shelves",
   /* Guard, once Skyline Guard (release 127), is checked in both builds, as asked. */
   "guard",
+  /* The record, Typing Race's ghost: a race against a stand-in service with
+     accounts, and nothing of it without them. */
+  "race-record",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
