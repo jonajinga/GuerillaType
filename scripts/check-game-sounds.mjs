@@ -97,6 +97,8 @@ console.log("\nC. in a round");
   await stateIs(p, "play");
   const h0 = await heard(p);
   chk(h0.on && h0.played === 0 && h0.contexts === 0, "on, and silent through the countdown until a key is typed", JSON.stringify(h0));
+  /* The first boss walks in before it can be hit. */
+  await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight");
   await p.keyboard.press("#");
   const h1 = await heard(p);
   chk(h1.played === 1 && h1.last === "wrong", "a wrong key makes the soft tick", JSON.stringify(h1));

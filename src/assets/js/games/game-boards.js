@@ -76,8 +76,12 @@ export const GAME_BOARDS = Object.freeze({
   "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: ["all"], perKey: 31, closed: true },
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
-  "boss-normal": { game: "boss", mode: "normal", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
-  "boss-hard": { game: "boss", mode: "hard", check: "bounds", windows: WEEK, perKey: 20, bonus: 3300, max: 5820 },
+  /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a
+     board of its own and shares none with the modes before it. Before the
+     weight a right key earns at most 90 and its share of a counter, and a
+     win adds 5,100 for the hearts and the time. One at a time keeps a
+     person's own best and has no board. */
+  "boss-battle": { game: "boss", mode: "battle", check: "bounds", windows: WEEK, perKey: 100, bonus: 5100, max: 18400, paced: true },
   /* The endless storms keep the boards they always had; the storms of 90
      seconds have their own. `paced`: a point is worth more at a higher
      pace (games/pace.js), so the round claims its pace, the bound is
@@ -99,6 +103,10 @@ export const GAME_BOARDS = Object.freeze({
 
 export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));
 export const gameBoard = (id) => (typeof id === "string" && Object.prototype.hasOwnProperty.call(GAME_BOARDS, id) ? GAME_BOARDS[id] : null);
+/* A board that was replaced, by the one its address leads to now. Its
+   entries stay in the database, and no round posts to it. */
+export const REPLACED_BOARDS = Object.freeze({ "boss-normal": "boss-battle", "boss-hard": "boss-battle" });
+export const currentBoard = (id) => (Object.prototype.hasOwnProperty.call(REPLACED_BOARDS, id) ? REPLACED_BOARDS[id] : id);
 /* The board of a game's mode, or null. */
 export const boardOfMode = (game, mode) => GAME_BOARD_IDS.find((id) => GAME_BOARDS[id].game === game && GAME_BOARDS[id].mode === mode) || null;
 /* The window a board opens on: today for Daily, of all time for a closed
