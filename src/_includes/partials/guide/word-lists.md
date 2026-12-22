@@ -58,9 +58,9 @@ Quote, your-text, lesson, drill, and challenge modes ignore the word list: they 
 
 ### Themes in other languages
 
-A theme has one page. **Language**, under its name, puts the words of another language in place of the English ones, and **Practice this list** types them. Your choice is kept for the next theme and for **Find a list**. On the word lists page, choose a language under **Filters** and each theme opens in it. A theme is offered in a language when at least 100 of its names are known there, or most of a closed set. **Report a word**, under a theme's words, tells me of one that is wrong or missing.
+A theme has one page. The language menu, under its name, puts the words of another language in place of the English ones, and **Practice this list** types them. Your choice is kept for the next theme and for **Find a list**. On the word lists page, choose a language under **Filters** and each theme opens in it. A theme is offered in a language when at least 100 of its names are known there, or most of a closed set. **Report a word**, under a theme's words, tells me of one that is wrong or missing.
 
-A theme's page shows its first 240 names, and **Show all** under them brings the rest. A theme with more than a thousand names, such as Diseases and disorders, opens on the 300 best known. **Words** chooses **All** of them. In **Find a list** the two are listed apart.
+A theme's page shows its first 240 names, and **More** under them brings the rest. A theme with more than a thousand names, such as Diseases and disorders, opens on the 300 best known. The menu under its name chooses **All words**. In **Find a list** the two are listed apart.
 
 ### Your favorite lists
 

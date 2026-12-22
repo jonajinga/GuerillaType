@@ -32,15 +32,15 @@ eleventyComputed:
   {%- set deep = [] %}{% for v in list.versions or [] %}{% if v.top %}{% set deep = (deep.push(v), deep) %}{% endif %}{% endfor %}
   {%- if deep.length %}
   <label class="wordlist-detail__lang lc-field" id="wordlist-depth-row">
-    <span class="lc-field__label">Words</span>
+    <span class="visually-hidden">Words</span>
     <select class="lib-select" id="wordlist-depth" autocomplete="off">
-      <option value="top">Best known</option><option value="all">All</option>
+      <option value="top">Best known words</option><option value="all">All words</option>
     </select>
   </label>
   {%- endif %}
   {%- if list.versions and list.versions.length > 1 %}
   <label class="wordlist-detail__lang lc-field">
-    <span class="lc-field__label">Language</span>
+    <span class="visually-hidden">Language</span>
     <select class="lib-select" id="wordlist-lang" autocomplete="off">
       {%- for v in list.versions %}<option value="{{ v.code }}">{{ v.name }}</option>{% endfor %}
     </select>
@@ -122,7 +122,7 @@ eleventyComputed:
     {% for w in (list.words | head(list.versions[0].top) if list.versions and list.versions[0].top else list.words) %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
   {%- if list.theme %}
-  <button type="button" class="btn btn--quiet wordlist-detail__more" id="wordlist-more"{% if shownNow <= 240 %} hidden{% endif %}><span>Show all <span id="wordlist-more-n">{{ shownNow | num }}</span> words</span></button>
+  <button type="button" class="btn btn--quiet wordlist-detail__more" id="wordlist-more"{% if shownNow <= 240 %} hidden{% endif %} aria-label="More: show all {{ shownNow | num }} words"><span>More</span>{% inlineSvg "chevron-down" %}</button>
   <noscript><style>.wordlist-detail__list[data-folded] .wordlist-detail__word{display:list-item}.wordlist-detail__more{display:none}</style></noscript>
   {%- endif %}
   {#- In plain sight under a themed list's words (the owner, December 22,

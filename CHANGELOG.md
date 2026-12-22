@@ -29,7 +29,7 @@ The owner, today: the medical words were 203, "surely we could come up with THOU
 - Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
 - /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
 - Report a word is under every themed list's words, beside an empty search, and in About as before.
-- A theme's page shows its first 240 names and a Show all button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
+- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
 - The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
 
 ## Release 614: one page for each theme (2026-12-22)
