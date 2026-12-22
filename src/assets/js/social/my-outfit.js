@@ -121,8 +121,8 @@ export function recordBought(id, price, now = new Date()) {
 }
 
 /* The item off your picture and out of every kit (each kit keeps the
-   rest), for a sale back. */
-function takeOffEverywhere(p, id) {
+   rest), for a sale back or a trade. */
+export function takeOffEverywhere(p, id) {
   const prefs = { ...(p.preferences || {}) };
   if (Array.isArray(prefs.outfit)) prefs.outfit = prefs.outfit.filter((x) => x !== id);
   if (Array.isArray(prefs.kits)) prefs.kits = prefs.kits.map((k) => (k && Array.isArray(k.worn) ? { ...k, worn: k.worn.filter((x) => x !== id) } : k));

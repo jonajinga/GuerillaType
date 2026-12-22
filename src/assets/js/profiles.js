@@ -139,7 +139,7 @@ const DEFAULT_PREFERENCES = {
   liveColor: "accent",        // accent | text | faint
   liveFade: 100,              // 100 | 75 | 50 | 25 percent
   /* Whether the person has chosen a strength. Until then the quiet
-     screen shows the timer and the live numbers at half strength while
+     screen shows the timer and the live numbers at three quarters strength while
      a run goes (pages/practice.css); once chosen, the strength always
      applies, 100% included. Set by updateActive (noteLiveFadeChoice,
      below) whenever liveFade changes, wherever it is changed: Settings,

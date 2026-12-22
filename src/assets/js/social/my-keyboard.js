@@ -1,0 +1,89 @@
+/* Your keyboard, kept in the open profile (keyboards/parts.js says what it
+   is), in both builds: the one place that writes preferences.keyboard. The
+   workbench, a whole keyboard's sheet in the Shop and in Your items, and the
+   desk of a room all change it through here, so the active build's board is
+   always copied to where a page from before boards looks for it
+   (mirrorBoard), and Undo puts back both. */
+
+import { getActive, updateActive } from "../profiles.js";
+import { settledKeyboard, mirrorBoard, boardIn, withBoard, wornFor } from "../keyboards/parts.js";
+import { BUILDS_MAX, buildsOf, defaultBuild, nextName, withActive, withNewBuild } from "../keyboards/build.js";
+
+/* The event the desk of a room listens for (social/my-quarters.js). */
+const announce = () => { try { window.dispatchEvent(new CustomEvent("gt:quarters")); } catch { /* no window */ } };
+const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+
+/* The builds as they stand, the one default build where there are none. */
+export const buildsNow = (p = getActive()) => settledKeyboard(p) || buildsOf({});
+/* The board of the build you type on: an id you own, or "". */
+export const boardNow = (p = getActive()) => wornFor(p).ids.board || "";
+
+/* What Undo needs to put things back: the builds and the old place. */
+export function keyboardMark(p = getActive()) {
+  const prefs = (p && p.preferences) || {};
+  return { keyboard: copy(prefs.keyboard), place: ((prefs.quarters || {}).places || {}).keyboard };
+}
+export function restoreKeyboard(mark) {
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    if (mark.keyboard === undefined) delete p.preferences.keyboard; else p.preferences.keyboard = copy(mark.keyboard);
+    const q = p.preferences.quarters || {}, places = { ...(q.places || {}) };
+    if (places.keyboard !== mark.place) {
+      if (mark.place === undefined) delete places.keyboard; else places.keyboard = mark.place;
+      p.preferences.quarters = { ...q, places };
+    }
+    return p;
+  });
+  if (saved) announce();
+  return !!saved;
+}
+
+/* Keep a map of builds (from the pure changes of build.js and parts.js).
+   `also` may change the preferences in the same write. true when kept. */
+export function saveKeyboard(next, also) {
+  if (!next) return false;
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences.keyboard = next;
+    mirrorBoard(p.preferences);
+    if (also) also(p.preferences);
+    return p;
+  });
+  if (saved) announce();
+  return !!saved;
+}
+
+const untouched = (b) => !b.parts.length && !Object.keys(b.settings).length;
+/* A build of its own for a board: { kb, id }, or null when six are kept.
+   Everything but the board is as it came. */
+function buildFor(k, id) {
+  const made = withNewBuild(k, k.active);
+  if (!made) return null;
+  const builds = made.kb.builds.map((b) => (b.id === made.id ? { ...defaultBuild(), id: made.id, name: nextName(k.builds), parts: [id] } : b));
+  return { kb: { active: k.active, builds }, id: made.id };
+}
+
+/* Type on a whole keyboard, or on the plain one (null). The build that has
+   it becomes the one in use; with none, it gets a build of its own, or, when
+   six are kept, it goes on the build in use. Choosing one puts Use the plain
+   keyboard aside, since a person who asks for it wants to see it. */
+export function useBoard(id) {
+  const k = buildsNow(), now = k.builds.find((b) => b.id === k.active);
+  if (!id) return saveKeyboard(withBoard(k, k.active, null));
+  let next;
+  const has = boardIn(now) === id ? now : k.builds.find((b) => boardIn(b) === id);
+  if (has) next = withActive(k, has.id);
+  else if (untouched(now)) next = withBoard(k, now.id, id);
+  else { const made = buildFor(k, id); next = made ? withActive(made.kb, made.id) : withBoard(k, now.id, id); }
+  return saveKeyboard(next, (prefs) => { if (prefs.plainKeyboard === true) prefs.plainKeyboard = false; });
+}
+
+/* A whole keyboard just bought arrives as a build of its own, ready to type
+   on; the build in use is not changed. Nothing when a build has it already,
+   or when six are kept: it is then among the boards of every build. */
+export function boardArrived(id) {
+  const k = buildsNow();
+  if (k.builds.some((b) => boardIn(b) === id) || k.builds.length >= BUILDS_MAX) return false;
+  const made = buildFor(k, id);
+  return made ? saveKeyboard(made.kb) : false;
+}

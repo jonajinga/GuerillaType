@@ -55,6 +55,9 @@
 .u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
 .u-tiles{width:100%;margin:var(--space-4) 0 0;text-align:left}
 .u-head .ap-tiles.u-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* A figure is never broken across two lines: the number stays whole, and its unit goes under it where the two do not fit. */
+.u-tiles .ap-tile__value{overflow-wrap:normal;word-break:normal}
+@media (min-width:1024px){.u-tiles .ap-tile{padding:var(--space-4)}.u-tiles .ap-tile__value{font-size:var(--fs-600)}}
 .u-fig[hidden]{display:none}
 .u-fig dt{white-space:nowrap}
 .u-fig dt .u-fig__check{vertical-align:-2px;margin-left:2px}
@@ -465,7 +468,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-page [hidden]:not(#account-signed-in),.trading-sheet [hidden]{display:none !important}
 
 .cache-kit{display:flex;align-items:center;gap:var(--space-2)}
-.cache-kit__wear{flex:1}
+.cache-kit__wear{flex:1 1 0;min-width:0}
+/* Wear stays whole on its one line; the kit's name and what is in it take the lines they need beside it. */
+.cache-kit__wear .glist__label{flex:1 1 0;min-width:0}
+.cache-kit__wear .glist__value{flex:none;white-space:nowrap}
 .cache-kits__save{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
 .cache-kits__save input{flex:1 1 12rem;min-height:44px;padding:0 var(--space-3);border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit}
 /* ---- Compete the Apple way (family E; plans/boards.md, "The Apple
@@ -645,15 +651,14 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .kb-art svg{display:block;width:100%;height:100%}
 .cache-row__art--kb{width:48px;height:48px}
 .trading-row__art .trading-row__kb{width:100%;height:100%}
-.u-keyboard{margin:var(--space-2) 0 0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
-.u-keyboard__art{width:min(100%,24rem)}
-.u-keyboard__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
 /* The build on the workbench (release K7): a still frame of the active build
    under its name, the run typed out under it while Play is on. The box keeps
    its room before the drawing arrives. */
 .u-build__fig{margin:var(--space-2) 0 0;display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .u-build__board.live-kb{margin-top:0;min-height:8rem}
-.u-build__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
+.u-build__name{display:flex;flex-direction:column;gap:2px;color:var(--fg-0);font-size:var(--fs-300);font-weight:var(--fw-semibold);text-align:center;overflow-wrap:anywhere}
+.u-build__what{color:var(--fg-1);font-size:var(--fs-200);font-weight:var(--fw-regular,400)}
+.u-build__what[hidden]{display:none}
 .u-build__typed{margin:var(--space-2) 0 0;font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
 .u-build__typed[hidden]{display:none}
 /* The heading's end: a swap button (shuffle) or a tip, then the reward.

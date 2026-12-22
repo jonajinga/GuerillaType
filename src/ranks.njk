@@ -35,6 +35,7 @@ pageSlug: ranks
         <span class="ranks-you__line" data-ranks-you-level></span>
         <span class="ranks-you__line" data-ranks-you-next></span>
         <span class="ranks-you__line" data-ranks-you-held hidden></span>
+        {% if site.accounts.enabled %}<span class="ranks-you__line" data-ranks-you-wait hidden></span>{% endif %}
       </span>
       <a class="info-btn" href="/guide/xp-and-levels/" aria-label="About your rank" data-tip="About your rank" aria-haspopup="dialog" data-opens="ranks-card-about">{% inlineSvg "info" %}</a>
     </div>

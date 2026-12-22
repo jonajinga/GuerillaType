@@ -85,7 +85,7 @@ else {
       const hidden = /aria-hidden="?true/.test(tag), named = /role="?img/.test(tag) && /aria-label=("[^"]+"|[^\s>]+)/.test(tag);
       if (!(hidden || named) || !/focusable="?false/.test(tag)) bad.push(`${f.slice(SITE.length)}: ${tag.slice(0, 90)}`);
     }
-    const ids = [...html.matchAll(/ id="?(fc\d+-lb\d+|hg\d+[a-z]-h\d+)/g)].map((x) => x[1]);
+    const ids = [...html.matchAll(/ id="?((?:fc\d+-lb\d+|hg\d+[a-z]-h\d+)[^\s">]*)/g)].map((x) => x[1]);
     if (new Set(ids).size !== ids.length) bad.push(`${f.slice(SITE.length)}: an id twice`);
   }
   chk(marks > 0 && pages > 0, "the build draws the mark", `${marks} on ${pages} pages`);

@@ -8,7 +8,7 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 
 | Switch | What a visitor sees |
 |---|---|
-| Show my best runs | Your best speed for timed and word-count tests, each with the accuracy of that run |
+| Show my best runs | Your best speed for timed and word-count tests, each with the accuracy of that run. Your entries on the leaderboards stay there when this is off |
 | Show my endurance | Your best speed for each length from 1 minute to 1 hour |
 | Show my leaderboard places | Your places on the leaderboards |
 | Show my activity | How many runs you typed on each of the last 365 days |
@@ -17,7 +17,7 @@ Under **Show on my page** on [Your public page](/you/page/), you choose the rest
 | Show my favorites | The favorites you choose: a book, a layout, a language and up to three test modifiers |
 | Show my library | The books you typed in |
 {% if site.quarters.on %}| Show my room | Your room, with its trophy shelf and library shelf |
-{% endif %}| Show my keyboard | The keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} and the build you type on |
+{% endif %}| Show my keyboard | The build you type on, with its board and its parts |
 | Show my service points | This week's and all time's service points |
 
 ### Verified, and recorded here

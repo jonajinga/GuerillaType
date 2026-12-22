@@ -25,7 +25,8 @@
    Controls, one line under the text that wraps on a narrow screen and cuts
    nothing off: Play or Pause, a bar to move through the race (a range with
    an accessible name and a value in words, "9 seconds of 17"), the time
-   written 0:09 / 0:17, and a pop-up button for the speed (0.5x, 1x, 2x).
+   written 0:09.4 / 0:17.214 while it plays and 0:09.412 / 0:17.214 when it
+   rests (replay-plan.js, replayClock), and a pop-up button for the speed (0.5x, 1x, 2x).
    Space plays and pauses; the left and right arrow keys step five seconds.
    With reduced motion the cursors step and do not glide. The place list's
    changes are said at most once every 10 seconds (the watching view does
@@ -46,12 +47,13 @@
    a browser that cannot record is told in the run's own sentence. */
 
 import { createWatchRace } from "./watch-view.js";
-import { timelineOf, positionAt, standings, totalOf, clockLine, clockWords } from "./replay-plan.js";
+import { timelineOf, positionAt, standings, totalOf, replayClock, endOf, clockWords } from "./replay-plan.js";
 import { rankedText } from "../engine/ranked.js";
 import { ensureBoardTexts } from "../engine/board-texts.js";
 import { popupButton } from "../util/popup-button.js";
 import { icon } from "../util/icons.js";
 import { ordinal } from "../social/place-list.js";
+import { markTies } from "../engine/places.js";
 import { videoTiming } from "../share/video-common.js";
 
 const SPEEDS = [{ value: "0.5", label: "0.5x" }, { value: "1", label: "1x" }, { value: "2", label: "2x" }];
@@ -123,8 +125,9 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   range.setAttribute("aria-label", "Move through the race");
   const scrub = el("label", "live-replay__scrub");
   scrub.append(range);
-  const time = el("span", "live-replay__time tabular", "0:00 / 0:00");
+  const time = el("span", "live-replay__time tabular", "0:00.000 / 0:00.000");
   time.id = `${id}-time`;
+  time.replaceChildren(el("span", "", "0:00.000"), el("span", "live-replay__time-end", " / 0:00.000"));
   const pop = popupButton({ name: "Speed", options: SPEEDS, value: "1", onChange: (v) => { rate = Number(v) || 1; root.dataset.rate = String(rate); } });
   pop.button.id = `${id}-speed`;
   pop.el.classList.add("live-replay__speed");
@@ -270,13 +273,13 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   /* While a replay is open the phone's tab bar steps aside (nav.js, the
      reason "replay") and the controls take its place (release 565). */
   document.body.classList.add("has-replay-dock");
-  /* On a phone the controls are drawn at the foot of the page itself, so
-     no box of the finish can hold them away from the bottom edge; on a
-     computer they go back under the text. */
+  /* On a phone the controls sit between the text and the racers' rows, and
+     stay at the foot of the screen while the text is longer than it, so
+     they never cover a row; on a computer they go under the rows. */
   const dockQuery = window.matchMedia ? window.matchMedia("(max-width: 767.98px) and (min-height: 500px)") : null;
   const dockPlace = () => {
     if (!root.isConnected && !bar.isConnected) return;
-    if (dockQuery && dockQuery.matches) { if (bar.parentNode !== document.body) document.body.append(bar); }
+    if (dockQuery && dockQuery.matches) { if (bar.parentNode !== wv.el) wv.textEl.after(bar); }
     else if (bar.parentNode !== root) wv.el.after(bar);
   };
   if (dockQuery) dockQuery.addEventListener("change", dockPlace);
@@ -284,6 +287,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   let racers = [];
   let text = "";
   let total = 0;
+  let end = 0;
   let t = 0;
   let rate = 1;
   let playing = false;
@@ -304,7 +308,9 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
   };
 
   function paintClock() {
-    time.textContent = clockLine(t, total);
+    const [at, of] = replayClock(t, total, playing, end).split(" / ");
+    time.firstChild.textContent = at;
+    time.lastChild.textContent = ` / ${of}`;
     range.value = String(Math.round(t));
     range.setAttribute("aria-valuetext", clockWords(t, total));
     root.dataset.t = String(Math.round(t));
@@ -326,7 +332,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     if (t >= total && !spoke) {
       spoke = true;
       const first = [...racers].sort((a, b) => a.place - b.place)[0];
-      if (first) say(`The replay is over. ${first.handle} finished ${ordinal(first.place)}: ${speed(first.wpm)}.`);
+      if (first) say(`The replay is over. ${first.handle} ${first.tied ? "tied for" : "finished"} ${ordinal(first.place)}: ${speed(first.wpm)}.`);
     }
   }
 
@@ -532,8 +538,10 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     })));
     if (!alive) return;
     dockPlace();
-    racers = built;
+    /* The list ends as the finish did, ties and all (engine/places.js). */
+    racers = markTies(built.map((r) => ({ ...r, counted: true })));
     total = Math.max(totalOf(racers), 1);
+    end = endOf(racers, total);
     wv.beginDriven(text);
     range.max = String(Math.round(total));
     range.setAttribute("aria-valuemin", "0");
@@ -553,7 +561,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
       if (tries > 0) requestAnimationFrame(() => settle(tries - 1));
     };
     requestAnimationFrame(() => settle(60));
-    if (!racers.some((r) => r.tl)) { total = 1; t = 1; draw(true); play.disabled = true; range.disabled = true; }
+    if (!racers.some((r) => r.tl)) { total = 1; t = 1; end = 0; draw(true); play.disabled = true; range.disabled = true; }
     root.dataset.state = "paused";
     paintPlay();
     setupVideo();

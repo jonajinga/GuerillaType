@@ -166,10 +166,10 @@ const say = (route, sentence) => {
   if (html === null) { chk(false, `${route} was built`, "missing"); return; }
   chk(text(html).includes(asBuilt(sentence)), `${route} says "${sentence.slice(0, 64)}${sentence.length > 64 ? "..." : ""}"`);
 };
-say("/terms/", "Every feature is free for every visitor. The site takes no payments of any kind.");
-say(GUIDE_ALL, "Free, with no payments of any kind. Every feature is there for every visitor, and there is no advertising.");
+say("/terms/", "Every feature is free for every visitor. Nothing on the site costs money.");
+say(GUIDE_ALL, "Free, and nothing costs money. Every feature is there for every visitor, and there is no advertising.");
 say(GUIDE_ALL, "The best support is feedback.");
-say("/why-contribute/", "Nothing is held back, and there are no payments of any kind.");
+say("/why-contribute/", "Nothing is held back, and nothing costs money.");
 
 console.log("\nD. the license");
 const lic = page("/license/") || "";

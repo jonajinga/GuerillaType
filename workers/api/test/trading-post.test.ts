@@ -55,20 +55,19 @@ describe("the one import", () => {
       earned: [...dailies(10), "daily:2099-01-01", "bonus:1", "daily:2001-01-01"],
       drops: { [day(2)]: { n: 20 }, [day(3)]: { n: 900 } },
     });
-    // 10 dailies (100) and a drop of 20, less two Standard items (100)
-    // and the brass frame, Unique at 400 (every grade but Revolutionary is
-    // sold): never below zero.
+    // 10 dailies (100) and a drop of 20 pay for two Standard items (100);
+    // the brass frame, Unique at 400, they do not (release 612b).
     expect(v.started).toBe(true);
-    expect(v.coins).toBe(0);
-    expect(v.items.map((i: any) => i.id).sort()).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
+    expect(v.coins).toBe(20);
+    expect(v.items.map((i: any) => i.id).sort()).toEqual(["frame-rope", "neck-tags"]);
     const p = await env.DB.prepare("SELECT imported_at, imported_coins, imported_items FROM trade_purses WHERE user_id = ?").bind(a.u.id).first<any>();
-    expect(p.imported_coins).toBe(0);
-    expect(p.imported_items).toBe(3);
+    expect(p.imported_coins).toBe(20);
+    expect(p.imported_items).toBe(2);
     expect(typeof p.imported_at).toBe("string");
     // A second start reads nothing: the import trusted the browser once.
     const again = await start(a, { bought: { "head-cap": { at: longAgo(3) } }, earned: dailies(300) });
-    expect(again.coins).toBe(0);
-    expect(await holdings(a)).toEqual(["frame-brass", "frame-rope", "neck-tags"]);
+    expect(again.coins).toBe(20);
+    expect(await holdings(a)).toEqual(["frame-rope", "neck-tags"]);
   });
 
   it("counts what your quarters cost, so the coins carried over are the device's (engine/quarters.js)", async () => {
@@ -310,9 +309,9 @@ describe("ownership the service checks", () => {
   });
 
   it(`caps open listings at ${LISTING_CAP} a person`, async () => {
-    const a = await signIn();
+    const a = await signIn(60 * DAY);
     const six = ["frame-rope", "head-cap", "neck-tags", "neck-scarf", "face-grass", "face-toothpick", "frame-bamboo", "frame-brass", "head-boonie", "head-beanie", "neck-compass"];
-    await start(a, { bought: Object.fromEntries(six.map((id) => [id, { at: longAgo(4) }])), earned: dailies(40) });
+    await start(a, { bought: Object.fromEntries(six.map((id) => [id, { at: longAgo(4) }])), earned: dailies(120) });
     for (const id of six.slice(0, LISTING_CAP)) expect((await listIt(a, id, { coins: 10 })).status).toBe(200);
     const sixth = await listIt(a, six[LISTING_CAP]!, { coins: 10 });
     expect(sixth.status).toBe(409);
@@ -479,7 +478,7 @@ describe("quarters things (release 302)", () => {
       expect((await sell(a, key)).status).toBe(409);
       expect((await listIt(a, key, { coins: 30 })).status).toBe(400);
     }
-    expect(importPlan({ bought: { "q:kind-tree": { at: longAgo(1) } } }, Date.now()).quarters.map((q: any) => q.id)).toEqual(["q:kind-tree"]);
+    expect(importPlan({ bought: { "q:kind-tree": { at: longAgo(1) } }, earned: dailies(15) }, Date.now()).quarters.map((q: any) => q.id)).toEqual(["q:kind-tree"]);
     expect(tradable("q:desk-mug") && tradable("q:frame-oak") && !tradable("q:kind-tree") && !tradable("q:step-2") && !tradable("q:frame-wood")).toBe(true);
     // Wanting one that cannot change hands is refused.
     await buyQ(a, "q:desk-mug");

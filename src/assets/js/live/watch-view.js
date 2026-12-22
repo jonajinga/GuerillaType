@@ -26,12 +26,13 @@
    worked out. The view runs no clock of its own then: live/replay-view.js
    owns the replay's clock and plays the kept keystroke logs through it. */
 
-import { placeList, ordinal } from "../social/place-list.js";
+import { placeList, placeWord } from "../social/place-list.js";
 import { discNode } from "../social/person.js";
 import { icon } from "../util/icons.js";
 import { speedFigure } from "../util/speed-figure.js";
-import { liveSpeed } from "./replay-plan.js";
+import { liveSpeed, nobodyLeads } from "./replay-plan.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { spokenTime } from "../util/exact-time.js";
 import { popupButton } from "../util/popup-button.js";
 
 /* Drawn behind the newest position, so a cursor moves and does not jump. */
@@ -49,6 +50,10 @@ const el = (tag, cls, text) => {
   if (text !== undefined) n.textContent = text;
   return n;
 };
+
+/* A speed so far. A letters-a-second unit keeps its two places, since a
+   whole number of those says nothing. */
+const runningSpeed = (wpm) => { const u = speedUnit(); return speedText(wpm, u, u === "wps" || u === "cps" ? 2 : 0); };
 
 /* How many characters a racer has typed, `t` ms into their own run. */
 export function charsAt(tr, t, total) {
@@ -177,6 +182,7 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
       return { n: s.n, handle: s.handle, pic: s.pic, rankNo: s.rank || undefined, wpm, i: chars, gone: s.here === false, fin: tr.fin };
     });
     out.sort((a, b) => b.i - a.i || a.n - b.n);
+    if (nobodyLeads(out)) return out.map((r) => ({ ...r, place: 0 }));
     let p = 0, prev = null;
     out.forEach((r, k) => { if (prev === null || r.i !== prev) p = k + 1; prev = r.i; r.place = p; });
     return out;
@@ -224,11 +230,12 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
       /* No speed yet: the cell is empty, and said as "no speed yet". */
       const none = r.wpm === null || r.wpm === undefined;
       const wEl = li.querySelector(".place-list__wpm");
-      /* Every speed follows Show decimals, the replay's as the finish's,
-         so the two always agree (release 565; the owner, December 19,
-         2026: two decimals in both). */
-      if (wEl) wEl.textContent = none ? "" : r.final ? wEl.textContent : speedText(r.wpm, speedUnit());
-      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : speed(r.wpm)}`);
+      /* A speed while the race runs is a whole number (liveSpeed), and is
+         written as one: "64 wpm", not "64.00 wpm" beside a result of 63.49.
+         The result keeps the run's own figure, to the person's places. */
+      const shown = none ? "" : r.final ? speed(r.wpm) : runningSpeed(r.wpm);
+      if (wEl) wEl.textContent = shown;
+      li.setAttribute("aria-label", `${r.tied ? "Tied for " : ""}${placeWord(r.place)}${r.handle}${r.rec ? ", recording" : ""}, ${fin ? "finished, " : ""}${none ? "no speed yet" : shown}${r.final && Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}`);
       if (r.rec) li.append(recMarkNode());
       if (r.gone) {
         const w = el("span", "live-seat__state");
@@ -332,8 +339,8 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
     if (r) {
       const none = r.wpm === null || r.wpm === undefined;
       stats.textContent = r.fin !== null && r.fin !== undefined
-        ? `${r.handle}: finished${none ? "" : `, ${speedText(r.wpm, speedUnit())}`}.`
-        : none ? `${r.handle}: no speed yet.` : `${r.handle}: ${speedText(r.wpm, speedUnit())}, ${r.i} of ${text.length} characters.`;
+        ? `${r.handle}: finished${none ? "" : `, ${runningSpeed(r.wpm)}`}.`
+        : none ? `${r.handle}: no speed yet.` : `${r.handle}: ${runningSpeed(r.wpm)}, ${r.i} of ${text.length} characters.`;
     }
   }
 
@@ -422,6 +429,9 @@ export function createWatchRace({ id, speed, racers, say, goAt, follow = false }
       places.replaceChildren();
       spots = [];
     },
+    /* The text and the place list, for a caller that sets something
+       between them (the replay's controls on a phone). */
+    get textEl() { return textEl; },
     /* Where every letter sits, measured again; true once there is a
        layout to measure (the view is on the page). */
     layout() { measure(); return spots.length > 0; },

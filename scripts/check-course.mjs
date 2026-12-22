@@ -25,7 +25,9 @@
    In a browser (BASE_URL and a built _site; skipped, and said so,
    without them):
      F. The practice page names the open lesson, its keys and its rule.
-     G. Passing the Right hand offers Next lesson to Shift (id 15); the
+     G. Passing the Right hand offers Next lesson to Shift (id 15), first
+        and on Enter, with Repeat after it; a lesson not passed is offered
+        again first; a fifth lesson leads with Review; the
         card says which half of the rule a run missed.
      H. With auto-advance on, passing it opens id 15, and the strip says
         so; after every fifth lesson a review comes first.
@@ -198,6 +200,14 @@ if (!B) {
     note: ((document.getElementById("tt-lesson-advice") || {}).textContent || "").trim(),
   }));
   chk(card.next.length === 1 && card.next[0] === "/practice/?lesson=15", "Next lesson goes to id 15", JSON.stringify(card.next));
+  const actions = () => page.evaluate(() => [...document.querySelectorAll("#tt-results .results__actions .results__btn")].map((b) => ({ label: b.getAttribute("aria-label") || b.textContent.trim(), enter: b.getAttribute("aria-keyshortcuts") === "Enter" })));
+  {
+    const a = await actions();
+    const labels = a.map((b) => b.label);
+    chk(labels[0] === "Next lesson" && a[0].enter && a.filter((b) => b.enter).length === 1, "Next lesson is the first button and has Enter", JSON.stringify(a));
+    chk(labels.filter((l) => l === "Repeat").length === 1 && labels.indexOf("Repeat") > 0, "Repeat stands after it", labels.join(", "));
+    chk(labels.filter((l) => l === "New words").length === 1 && labels.indexOf("New words") > labels.indexOf("Repeat"), "New words, for a lesson that draws its text, comes after Repeat", labels.join(", "));
+  }
   chk(/^Lesson passed\. You are ready for the next one\.$/.test(card.note), "and the card says it was passed", card.note);
   {
     /* A run that misses: the card names the half, accuracy first. */
@@ -209,6 +219,31 @@ if (!B) {
     await page.waitForTimeout(1500);
     const miss = await page.evaluate(() => ((document.getElementById("tt-lesson-advice") || {}).textContent || "").trim());
     chk(new RegExp(`^Accuracy was [\\d.]+%\\. Slow down until it reaches ${R9.acc}%\\.$`).test(miss), "a run under the accuracy says so and asks to slow down", miss);
+    const a = await actions();
+    chk(["Repeat", "New words"].includes(a[0].label) && a[0].enter && a.some((b) => b.label === "Repeat") && a.some((b) => b.label === "Next lesson"), "a lesson not passed is offered again first, and Next lesson is still there", JSON.stringify(a));
+    /* Enter on a pass opens the next lesson; a lesson that sets its text
+       has no New words; every fifth lesson's first button is Review. */
+    const f1 = order[0];
+    await page.goto(B + `/practice/?lesson=${f1}`, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    await passLesson();
+    const first = (await actions()).map((b) => b.label);
+    chk(first[0] === "Next lesson" && first.includes("Repeat"), `Lesson 1, passed: ${first.join(", ")}`);
+    await page.keyboard.press("Enter");
+    await page.waitForURL(new RegExp(`[?&]lesson=${order[1]}\\b`), { timeout: 10000 }).catch(() => {});
+    chk(new RegExp(`[?&]lesson=${order[1]}\\b`).test(page.url()), "Enter opens Lesson 2", page.url());
+    const fifth = order[course.REVIEW_EVERY - 1];
+    await page.goto(B + `/practice/?lesson=${fifth}`, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    await passLesson();
+    const fa = await actions();
+    chk(fa[0].label === "Review" && fa[0].enter && !fa.some((b) => b.label === "Next lesson"), `Lesson ${course.REVIEW_EVERY}, passed: Review first`, JSON.stringify(fa));
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/[?&]review=/, { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    await passLesson();
+    const ra = await actions();
+    chk(ra[0].label === "Next lesson" && ra[0].enter, "a finished review: Next lesson first", JSON.stringify(ra));
   }
 
   console.log("\nH. auto-advance follows the course");
@@ -419,10 +454,22 @@ if (!B) {
     });
     chk(!!pc && pc.text === `${Letters.COURSE_LATIN} Start training` && pc.links.length === 1 && pc.links[0][1] === "/practice/?mode=letters" && /btn--primary/.test(pc.links[0][2]) && !pc.keys, `${lay}: a lesson opened there says the same, with Start training`, JSON.stringify(pc));
   }
+  for (const [lay, says] of [["dvorak", true], ["colemak", true], ["azerty", true], ["qwerty-uk", false]]) {
+    await setProfile("p.settings.layout = a;", lay);
+    await page.goto(B + "/lessons/", { waitUntil: "load" });
+    const q = await page.evaluate(() => {
+      const el = document.getElementById("course-qwerty");
+      const r = el.getBoundingClientRect();
+      const hero = document.getElementById("next-lesson").getBoundingClientRect();
+      const link = el.querySelector("a");
+      return { shown: r.height > 0, line: el.textContent.trim(), above: r.bottom <= hero.top, href: link.getAttribute("href"), lessons: document.querySelectorAll(".lesson-row").length };
+    });
+    chk(q.shown === says && q.lessons > 400 && (!says || (q.line === "The course follows QWERTY. Training suits your layout." && q.above && q.href === "/lessons/?view=training")), says ? `${lay}: a line over the next lesson says the course follows QWERTY and links Training` : `${lay}: its letters are where QWERTY has them, so nothing is said`, JSON.stringify(q));
+  }
   await setProfile("p.settings.layout = 'qwerty';");
   await page.goto(B + "/lessons/", { waitUntil: "load" });
   await page.waitForTimeout(500);
-  const back = await page.evaluate(() => ({ hidden: document.getElementById("course-latin").hidden, cards: document.querySelectorAll(".lesson-row").length }));
+  const back = await page.evaluate(() => ({ hidden: document.getElementById("course-latin").hidden && document.getElementById("course-qwerty").hidden, cards: document.querySelectorAll(".lesson-row").length }));
   chk(back.hidden && back.cards > 400, "on QWERTY the Course lists its lessons and says nothing of it", JSON.stringify(back));
 
   chk(errors.length === 0, "no page errors", errors.join(" | "));

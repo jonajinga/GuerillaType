@@ -62,10 +62,10 @@
       {#- Pace (the owner, December 22, 2026; plans/games.md, section 9,
           rule 5): one stepper, shown in a mode that has a pace. -#}
       <div class="gx-pace" id="gx-pace" hidden>
-        <label class="gx-pace__name" for="gx-pace-in">Pace</label>
+        <span class="gx-pace__name" id="gx-pace-name">Pace</span>
         <div class="gx-pace__box">
           <span class="gx-pace__step" data-gx-pace-step="-1" aria-hidden="true">{% inlineSvg "minus" %}</span>
-          <span class="gx-pace__mid"><input type="range" class="gx-pace__in" id="gx-pace-in" min="15" max="130" step="5" value="40"><output class="gx-pace__out" id="gx-pace-out" for="gx-pace-in" aria-hidden="true">40 wpm</output></span>
+          <span class="gx-pace__mid"><input type="range" class="gx-pace__in" id="gx-pace-in" aria-labelledby="gx-pace-name" min="15" max="130" step="5" value="40"><output class="gx-pace__out" id="gx-pace-out" for="gx-pace-in" aria-hidden="true">40 wpm</output></span>
           <span class="gx-pace__step" data-gx-pace-step="1" aria-hidden="true">{% inlineSvg "plus" %}</span>
         </div>
         <p class="gx-pace__top" id="gx-pace-top" hidden></p>
