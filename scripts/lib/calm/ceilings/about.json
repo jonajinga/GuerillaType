@@ -2,11 +2,11 @@
   "page": "/about/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 8, "screens": 9.5, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 97, "first": 8, "screens": 9.5, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 119, "first": 8, "screens": 6.7, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 8, "screens": 9.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 108, "first": 8, "screens": 9.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
     "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 135, "first": 8, "screens": 7.1, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }
