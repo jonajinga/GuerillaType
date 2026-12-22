@@ -25,5 +25,21 @@
   "Hirschhornsalz": "",
   "Zitronengelb": "",
   "Wasserschierling": ""
+ },
+ "theorems": {
+  "Satz von Erdös-Ko-Rado": "Satz von Erdős-Ko-Rado"
+ },
+ "spacecraft": {
+  "Relativistische Rakete": "relativistische Rakete"
+ },
+ "dyes-pigments": {
+  "ockerfarben": "Ocker"
+ },
+ "geologic-time": {
+  "Kapitalozän": ""
+ },
+ "physics-quantities": {
+  "Planck-Konstante": "",
+  "Boltzmann-Konstante": ""
  }
 }

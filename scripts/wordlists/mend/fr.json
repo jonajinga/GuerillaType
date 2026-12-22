@@ -112,5 +112,12 @@
  "herbs-spices": {
   "Vegeta": "",
   "ciguë aquatique": ""
+ },
+ "physics-quantities": {
+  "vecteur vitesse rotationelle": "vecteur vitesse rotationnelle"
+ },
+ "units": {
+  "vinchon": "",
+  "retty": ""
  }
 }

@@ -1,0 +1,18 @@
+{
+ "_about": "Slips a reader found, each as the label comes out of the rules and as it should be. An empty form leaves the entry out.",
+ "units": {
+  "myriametr": "miriametr",
+  "cucha": ""
+ },
+ "landforms": {
+  "średniogórze Środkowoeuropejskie": ""
+ },
+ "lab-equipment": {
+  "palnik Mécera": "palnik Mékera",
+  "moździerz kuchenny": ""
+ },
+ "physics-quantities": {
+  "elektrownia pływowa": "",
+  "stała Rydberga": ""
+ }
+}

@@ -292,5 +292,22 @@
   "apollo": "Apollo",
   "bella di Boskoop": "Bella di Boskoop",
   "bella di Cerignola": "Bella di Cerignola"
+ },
+ "minerals": {
+  "ferrocarpholite": "ferrocarfolite",
+  "ferripyrophyllite": "ferripirofillite"
+ },
+ "rocks": {
+  "basaltoid": "basaltoide",
+  "pietra Piasentina": "pietra piasentina"
+ },
+ "lab-equipment": {
+  "spatola da cucina": ""
+ },
+ "shapes": {
+  "tre cubi composto": "composto di tre cubi"
+ },
+ "units": {
+  "InHg": ""
  }
 }

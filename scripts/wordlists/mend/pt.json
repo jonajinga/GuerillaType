@@ -419,5 +419,8 @@
   "dicer": "Dicer",
   "deuterolysin": "deuterolisina",
   "ADN polimerase epsilon": "ADN polimerase épsilon"
+ },
+ "theorems": {
+  "integral Gaussiana": "integral gaussiana"
  }
 }

@@ -1,0 +1,19 @@
+{
+ "_about": "Slips a reader found, each as the label comes out of the rules and as it should be. An empty form leaves the entry out.",
+ "weather": {
+  "кали Андхи": "кали-андхи"
+ },
+ "alloys": {
+  "сталь низкоуглеродистая": "низкоуглеродистая сталь",
+  "стальной профиль": ""
+ },
+ "shapes": {
+  "трижды наращённая шестиугольная призма": "трижды наращенная шестиугольная призма"
+ },
+ "spacecraft": {
+  "МАС": ""
+ },
+ "landforms": {
+  "священная гора": ""
+ }
+}
