@@ -350,13 +350,13 @@
    when the whole board is a few hundred pixels wide. */
 @media (max-width:639.98px){
   .live-kb{margin-top:var(--space-3);padding:var(--space-2)}
-  /* 38 units: drawn at about 12.7 px on a 390 px phone, where the board
+  /* 39 units: drawn at about 13 px on a 390 px phone, where the board
      is a third of its own size, so a letter on a key (an Arabic or
      Hebrew one too) is as readable as the text above it. */
   .live-kb__lbl{font-size:39px}
   .live-kb__lbl--big{font-size:28px}
   .live-kb__lbl--mod{font-size:19px}
-  [data-key="_space"] .live-kb__lbl--mod{font-size:38px}
+  [data-key="_space"] .live-kb__lbl--mod{font-size:39px}
   /* 12 px (it was 11). The gap is closer and the tracking gone so that
      five names still fit a line at 360 px in the site's font and in its
      stand-in alike; on the edge, the legend took three lines until the

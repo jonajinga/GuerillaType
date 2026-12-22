@@ -244,8 +244,6 @@ await p.locator('#wb-part-board [data-v="staggered"]').click();
 await p.waitForTimeout(100);
 const vb2 = await attr(p, "#tt-live-keyboard-svg", "viewBox");
 chk(vb1 !== vb2, "F. the keyboard is drawn again in the form", `${vb1} | ${vb2}`);
-const ft = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
-chk(typeof ft.kv === "string" && ft.kv === vb2, "F. the first paint's box for the typing page follows the form", JSON.stringify(ft));
 for (const f of ["split", "matrix", "split-matrix", "alice", "steno", "steno-matrix", "staggered"]) {
   await p.locator(`#wb-part-board [data-v="${f}"]`).click();
   await p.waitForTimeout(40);
@@ -428,12 +426,19 @@ await open(p, "legends");
 await p.locator('#wb-part-legends [data-v="large"]').click();
 await open(p, "lights");
 await p.locator('#wb-part-lights [data-v="trail"]').click();
+/* Pressed once with the way out held, to read what it writes down for the first paint. */
+await p.locator("#wb-type").evaluate((a) => a.addEventListener("click", (e) => e.preventDefault(), { once: true }));
+await p.locator("#wb-type").click();
+const ftBefore = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
 await p.locator("#wb-type").click();
 await p.waitForURL(/\/practice\//);
 await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
 const pr = await prefsOf(p);
 chk(pr.showVirtualKeyboard === true && pr.keyboard.active === pr.keyboard.builds[0].id, "J. Type on it makes the build the one in use, puts the keyboard on and goes to Practice", JSON.stringify(pr.keyboard.active));
 const under = await p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return { hidden: h.hidden, feel: h.dataset.feel, light: h.dataset.light, size: h.dataset.legendSize, rows: new Set([...h.querySelectorAll(".live-kb__key")].map((g) => g.querySelector(".live-kb__cap").getAttribute("y"))).size, down: h.style.getPropertyValue("--kb-down") }; });
+/* The box written down here is the one the typing page draws: the workbench itself also draws the mat and the rest round it. */
+const boxes = { before: ftBefore.kv, drawn: await attr(p, "#tt-live-keyboard-svg", "viewBox") };
+chk(typeof boxes.before === "string" && boxes.before === boxes.drawn, "J. the first paint's box, written down by the workbench, is the box the typing page draws", JSON.stringify(boxes));
 chk(!under.hidden && under.feel === "clicky" && under.light === "trail" && under.size === "large" && under.down === "45ms", "J. the typing page draws its feel, light and legend size", JSON.stringify(under));
 const shape = await p.evaluate(() => { const svg = document.getElementById("tt-live-keyboard-svg"); const xs = [...svg.querySelectorAll('[data-code="KeyQ"],[data-code="KeyA"]')].map((g) => +g.querySelector(".live-kb__cap").getAttribute("x")); return xs; });
 chk(shape.length === 2 && shape[0] === shape[1], "J. and its form (straight columns: Q and A line up)", JSON.stringify(shape));
@@ -541,7 +546,7 @@ const wornNow = await p.evaluate(() => {
     skin: h.getAttribute("data-skin"), caseVar: h.style.getPropertyValue("--kbs-case"), profile: h.dataset.profile,
     walls: svg.querySelectorAll(".live-kb__wall").length, caps: svg.querySelectorAll(".live-kb__cap").length,
     artisan: !!(bq && bq.querySelector(".live-kb__artisan svg, .live-kb__artisan path, .live-kb__artisan circle")), artisanKey: bq && bq.getAttribute("data-artisan"),
-    cable: !!h.querySelector(".wb-cable path"), rest: !!h.querySelector(".wb-rest"), mat: h.dataset.mat, matColor: h.style.getPropertyValue("--wb-mat"),
+    cable: !!svg.querySelector(".live-kb__cable"), rest: !!svg.querySelector(".live-kb__rest"), mat: !!svg.querySelector(".live-kb__mat"), matColor: h.style.getPropertyValue("--kb-mat"),
     desc: document.getElementById("wb-describe").textContent,
   };
 });
@@ -549,7 +554,7 @@ chk(wornNow.values.slice(4).join("|") === "Olive and sand|Walnut with dovetails|
 chk(!!wornNow.skin && /light-dark/.test(wornNow.caseVar), "M. the keycaps and case show on the keyboard as colors", JSON.stringify([wornNow.skin, wornNow.caseVar]));
 chk(wornNow.profile === "sculpted" && wornNow.walls > 40 && wornNow.walls <= wornNow.caps, "M. the profile shapes the caps: each stands on a wall", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps]));
 chk(wornNow.artisan && wornNow.artisanKey === "gorilla", "M. the artisan key is drawn on the key in Escape's place", JSON.stringify([wornNow.artisan, wornNow.artisanKey]));
-chk(wornNow.cable && wornNow.rest && wornNow.mat === "navy" && /#2F4A78/i.test(wornNow.matColor), "M. the cable, the wrist rest and the mat are drawn round the keyboard", JSON.stringify([wornNow.cable, wornNow.rest, wornNow.mat, wornNow.matColor]));
+chk(wornNow.cable && wornNow.rest && wornNow.mat && /#2F4A78/i.test(wornNow.matColor), "M. the cable, the wrist rest and the mat are drawn round the keyboard", JSON.stringify([wornNow.cable, wornNow.rest, wornNow.mat, wornNow.matColor]));
 chk(/parts: /.test(wornNow.desc) && /mat navy/.test(wornNow.desc), "M. the text equivalent names the parts", wornNow.desc);
 const bumps = await p.evaluate(async () => {
   const m = await import("/assets/js/keyboards/voice.js");
@@ -719,7 +724,7 @@ console.log("\nN. Lights, all of them (release K6)");
   const glow = await p.evaluate(() => {
     const svg = document.getElementById("tt-live-keyboard-svg"), layer = svg.querySelector(".live-kb__lights");
     const ops = [...layer.querySelectorAll(".live-kb__glow")].map((g) => parseFloat(g.style.fillOpacity) || 0);
-    return { first: svg.firstElementChild === layer, max: Math.max(...ops), caps: svg.querySelectorAll(".live-kb__cap").length };
+    return { first: !!(layer.compareDocumentPosition(svg.querySelector(".live-kb__cap")) & Node.DOCUMENT_POSITION_FOLLOWING) && [...layer.parentNode.children].slice(0, [...layer.parentNode.children].indexOf(layer)).every((e) => !e.querySelector(".live-kb__cap")), max: Math.max(...ops), caps: svg.querySelectorAll(".live-kb__cap").length };
   });
   chk(glow.first && glow.max > 0 && glow.max <= 0.451, "N. the layer lies under every cap and no glow is over 45 percent", JSON.stringify(glow));
   /* Sold away, the build reads as Steady and keeps its id. */
@@ -871,7 +876,7 @@ console.log("\nO. The showcase (release K7)");
   const w = bytes.readUInt32BE(16), hgt = bytes.readUInt32BE(20);
   chk(w >= 1400 && hgt > 300 && w / hgt > 2.5, "O. at twice the drawing's size", `${w}x${hgt}`);
   const svgText = await p.evaluate(async () => (await import("/assets/js/keyboards/picture.js")).pictureSvg(document.getElementById("tt-live-keyboard"), document.getElementById("tt-live-keyboard-svg")));
-  chk(/viewBox="-24 -24 /.test(svgText) && !/class="live-kb__/.test(svgText) && /fill:\s*rgb/.test(svgText), "O. it is the same SVG with the colors the page resolved written into it, and no stylesheet needed", svgText.slice(0, 160));
+  chk(/viewBox="-\d+ -\d+ /.test(svgText) && !/class="live-kb__/.test(svgText) && /fill:\s*rgb/.test(svgText), "O. it is the same SVG with the colors the page resolved written into it, and no stylesheet needed", svgText.slice(0, 160));
   chk(await p.evaluate(() => !document.getElementById("tt-live-keyboard").hasAttribute("data-snap") && !!document.querySelector("#tt-live-keyboard-svg .live-kb__key.is-next")), "O. and the page is as it was after: the next key still marked, nothing left set");
   chk(!/keyboards\/(showcase|picture|local-best)/.test(read("src/assets/js/pages/practice-boot.js") + read("src/assets/js/viz/live-keyboard.js")), "O. the typing page loads none of it");
 }
