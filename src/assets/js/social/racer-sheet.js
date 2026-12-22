@@ -18,6 +18,7 @@
 import { setCodename, PROVEN } from "./rank-tag.js";
 import { discNode } from "./person.js";
 import { icon } from "../util/icons.js";
+import { afterClose } from "../util/close-after-fade.js";
 
 export function openRacerSheet({ id, handle, rankNo, pic, actions = [], mute = null, href = "", opener = document.activeElement }) {
   const old = document.getElementById(id);
@@ -75,7 +76,7 @@ export function openRacerSheet({ id, handle, rankNo, pic, actions = [], mute = n
   d.querySelector("[data-closes]").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   d.addEventListener("close", () => {
-    d.remove();
+    afterClose(d, () => d.remove());
     /* The row may have been drawn again while the sheet was open (Show
        their phrases redraws the list): the button of the same id. */
     const back = opener && (opener.isConnected ? opener : opener.id && document.getElementById(opener.id));

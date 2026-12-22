@@ -911,7 +911,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (rem <= 0) { go(); return; }
     const n = rem <= 3000 ? Math.ceil(rem / 1000) : 0;
     const text = n ? String(n) : "";
-    if (overlay.textContent !== text) overlay.textContent = text;
+    if (overlay.textContent !== text) {
+      overlay.textContent = text;
+      /* The pop plays once for each digit, on the digit, as the games'
+         count does (plans/motion-2.md, fault 12). */
+      overlay.classList.remove("is-tick");
+      void overlay.offsetWidth;
+      overlay.classList.add("is-tick");
+    }
     stage.dataset.liveCount = String(Math.ceil(rem / 1000));
     S.ticker = setTimeout(tickCountdown, Math.max(30, Math.min(200, rem % 1000 || 200)));
   }

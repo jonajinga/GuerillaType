@@ -424,6 +424,9 @@ html[data-bg-sound] .test-bar__sound{display:none}
   .mode-bar .mode-bar__select option:checked{background:var(--bg-2);font-weight:var(--fw-semibold)}
   .mode-bar .mode-bar__select option::checkmark{display:none}
   @media (prefers-reduced-motion:reduce){.mode-bar select.mode-bar__select::picker-icon{transition:none}}
+  /* The Motion switch too: the global rule names * and its ::before and
+     ::after, and does not reach this part (plans/motion-2.md, fault 3). */
+  :root[data-motion="off"] .mode-bar select.mode-bar__select::picker-icon{transition:none}
 }
 
 /* ---- The phone button: "Time · 30 s" ---- */

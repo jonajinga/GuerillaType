@@ -16,7 +16,16 @@ button{background:transparent;border:0;cursor:pointer;color:inherit}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}
 ul,ol{list-style:none}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:0}
+/* Less motion. An animation is cut to .01 ms, not to nothing, because
+   scripts wait for animationend (the picture menu's closing). A
+   transition is cut to nothing at all (plans/motion-2.md, fault 2): no
+   script waits for a transition to end, and at .01 ms every element on
+   the page, whose transition-property is "all" unless a rule says
+   otherwise, still starts one for each property that changes. A change
+   of theme then started some 3,000 on the library page and held the
+   page for over a second on a slow phone. The dimming behind a sheet
+   (::backdrop) is named too, since * does not reach it. */
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*::before,*::after,*::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
 }
-:root[data-motion="off"],:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+:root[data-motion="off"],:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after,:root[data-motion="off"] *::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
