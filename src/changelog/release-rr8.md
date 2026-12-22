@@ -1,4 +1,5 @@
 ---
+release: rr8
 date: 2026-12-22
 order: 696
 title: "Your duel, word by word"
