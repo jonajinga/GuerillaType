@@ -17,12 +17,54 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release TBA (long-facts-oceans): fifty long facts about the sea (2026-12-22)
+## The games gate in four parts (2026-12-22)
+
+- games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
+- The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
+- K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
+- No What's new entry: a visitor sees nothing new.
+## Release TBA (long-facts-plants): fifty long facts about plants (2026-12-22)
+
+- The batch plants-1, the first read and signed by the coordinating session (notes/long-facts/plants-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/plants-1.js behind a board of its own, fact-plants-1. No migration.
+- 2 short, 36 medium and 12 long. Its sources are pages of the National Park Service and of NASA.
+- On the Facts page the comma after a source's link could fall alone at the start of the next line. The icon after the link is taken out of the line there (apple.css), so the last word, the icon and the comma stay together.
+- Its What's new entry is held for the next batch, to be one entry for both.
+
+## Release (to be numbered): Tug of War (2026-12-22)
+
+- plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
+- Measured against a typist at 50 wpm: 15 to 130 wpm win 40 to 54 percent alone and 35 to 51 in teams, and typing slowly on purpose wins at most 53. A match lasts about 140 seconds.
+- The rope's sides are turned for a person on the second side, whose own side is always on the left.
+
+## Release (to be numbered): Boss raid, and the room for games (2026-12-22)
+
+- plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched here.
+- The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
+- It needs a Durable Object class (migration tag play-v1), migration 0122 and the var PLAY_ON. PLAY_ON is "0" for now: every route answers as an unknown one, and the build, which reads the same line (scripts/lib/rooms-switch.mjs), leaves out the Play together page, its two guide articles and every link to it until then.
+- Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
+- No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
+- New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
+## Release 674: fifty long facts about the sea (2026-12-22)
 
 - The batch oceans-1, approved by the owner on December 22, 2026 (notes/long-facts/oceans-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/oceans-1.js behind a board of its own, fact-oceans-1. No migration.
 - 7 short, 32 medium and 11 long. Its sources are pages of the National Ocean Service, the fisheries service, the National Park Service and the National Archives.
 - The comparison with the articles now covers causes and origins as well as figures. From the next batch on, the coordinating session reads the sample and signs, by the owner's standing answer of the same day (plans/rating-and-competition.md, "The read").
 
+## Release 673: Settings answers at once (2026-12-22)
+
+- On /settings/, "/" opened the site's search until pages/settings-find.js had run: the head's early script (base.njk) took it before any script came, and shortcuts.js took it after that. A script beside the field (settings.njk) now has it first, by the same rule (window.__gtSlashSearch), and leaves it alone when search has been asked for already.
+- An Enter in Find a setting before /data/settings.json has come did nothing. It is kept, and the first match opens.
+- At any speed, a link to a modifier (190 addresses) landed on a closed group, and a link to a row that waits for another choice reached nothing. reveal (settings-page.js) opens the group, and standIn finds the setting the row waits for. A link to part of a section now scrolls to that part, where it scrolled to the section, and gives focus to something that is drawn.
+- check-settings-page: section P holds the scripts back and slows them; ready() waits for the page's own sign (data-mounted), so the gate can be run against a slow site.
+
+## Release 672: the guide, put right (2026-12-22)
+
+- Faults found while the board's posts were checked against the code. The guide: a scanned PDF is read (since 513), HTML tags stay in a paste, a plain text and a Markdown file, the code lists hold words and signs and no blocks of code, a parable's row has a picture only where there is one, the daily race counts toward the rating, and Earned holds coins, measured speed, service points and achievements.
+- How ranking works and Quotes count the quotes with a board from the data (quoteFacets.boards): the boards' list has been frozen since release 37, so a quote added later has none.
+- Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
+- Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
+- Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
 ## Release 671: five facts on space, corrected (2026-12-22)
 
 - Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.

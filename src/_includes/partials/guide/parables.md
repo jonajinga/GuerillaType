@@ -15,7 +15,7 @@ The [parables](/parables/) page lists {{ parables.length | num }} parables and f
 
 The page opens on a shelf of fable pictures. A search or a filter puts the shelf away and shows the list alone. Search reads the title, the moral, and the topic words. **Filters** keep one length (under 600 characters, 600 to 1,499, or 1,500 or more) or the parables you have typed, not typed yet, or read in the reader. The list sorts by name, by length either way, or by what you typed last.
 
-Each row has a small picture, the parable's title, where it comes from, and how long it takes to type.
+Each row has the parable's title, a small picture where there is one for that fable, where it comes from, and how long it takes to type.
 
 ### A parable's page and its moral
 

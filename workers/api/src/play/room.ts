@@ -1,0 +1,238 @@
+import type { Env } from "../env.js";
+import { judgeOf } from "../judge.js";
+import { CLEAR_AFTER_MS, LOBBY_ALONE_MS, RECONNECT_GRACE_MS } from "../live/limits.js";
+import { GAMES, PLAYS, SAYS, parseClient } from "../../../../src/assets/js/together/messages.js";
+import { ACTS } from "../../../../src/assets/js/together/acts.js";
+import { SeatRoom, type Att, type Seat } from "./seats.js";
+
+/* A game played together (plans/games.md, section 7): the referee. One
+   GameRoom for each room, named by its code. It decides who sits where,
+   the seed, the start, the state everyone must agree on and the result;
+   the rules are the site's own modules (together/acts.js), which the
+   page draws from and the balance gate plays.
+
+   NO TICK. A strike and a beat are worked out from the seed and the start.
+   The rules are carried on to the present when a message comes, and the
+   one alarm is the next moment something falls due with nobody typing.
+
+   EVERY SEAT IS PLAYED. A seat with nobody in it, a person who has not
+   said they are ready, and one whose connection dropped are all played by
+   the game, and shown so. The person takes the seat over the moment they
+   are ready or back, in the middle of a round or not, so nobody waits for
+   another's connection and nobody arrives too late.
+
+   WHAT IT KEEPS. The seats and a copy of the state, at most one each five
+   seconds, so that a room put to sleep in mid-round wakes where it was.
+   All of it goes ten minutes after the last round. Nothing is written
+   anywhere else: these games feed no board. */
+
+export type GameId = "raid" | "tug";
+type Info = { code: string; game: GameId; size: number; maker: string; state: "lobby" | "play" | "finished"; seed: number; at: number; order: number[]; round: number; won: boolean };
+type Rules = {
+  s: { version: number; over: string }; to(t: number): void; wake(): number | null; save(): unknown;
+  give(n: number, game: boolean, t: number, pace?: number): void;
+};
+type Act = { order(seed: number, won: boolean): number[]; make(o: unknown): Rules; state(r: Rules): unknown; act(r: Rules, n: number, m: unknown, t: number): boolean };
+const acts = ACTS as unknown as Record<GameId, Act>;
+const games = GAMES as unknown as Record<GameId, { sizes: number[]; seats(size: number): number; side(n: number, size: number): number }>;
+export const LEAD_MS = 4_000;
+export const SAVE_MS = 5_000;
+
+export class GameRoom extends SeatRoom {
+  private info: Info | null | undefined;
+  private live: Rules | null = null;
+  private told = -1;
+  private savedAt = 0;
+  private alarmAt = 0;
+
+  /* ---- for the base ---- */
+  private get i(): Info | null { return this.info === undefined ? (this.info = this.read<Info>("info")) : this.info; }
+  private set(patch: Partial<Info>) { this.info = { ...this.i!, ...patch }; this.put("info", this.info); }
+  protected isOpen() { return !!this.i; }
+  protected seatCap() { return games[this.i!.game].seats(this.i!.size); }
+  protected tokenName(key: string) { return `play-seat:${this.i!.code}:${key}`; }
+  protected parse(raw: string, max: number) { return parseClient(raw, max); }
+  protected phrases() { return SAYS.length; }
+  protected makerKey() { return this.i!.maker; }
+  protected setMaker(key: string) { this.set({ maker: key }); }
+
+  /* ---- calls from the Worker ---- */
+  async open(o: { code: string; game: GameId; size: number; maker: string }): Promise<boolean> {
+    if (this.i) return false;
+    this.makeTables();
+    this.info = { ...o, state: "lobby", seed: 0, at: 0, order: [], round: 0, won: false };
+    this.put("info", this.info);
+    await this.wakeAt(this.now() + LOBBY_ALONE_MS);
+    return true;
+  }
+  async facts(user = ""): Promise<{ open: boolean; game: GameId | null; size: number; free: number }> {
+    if (!this.i || (await this.blocked(user))) return { open: false, game: null, size: 0, free: 0 };
+    return { open: true, game: this.i.game, size: this.i.size, free: this.seatCap() - this.seats().length };
+  }
+  async seated(key: string): Promise<boolean> { return !!this.i && this.seats().some((s) => s.key === key); }
+
+  /* ---- what everyone is told ---- */
+  private async tell(ws: WebSocket, att: Att, seats = this.seats()) {
+    const i = this.i!;
+    this.to(ws, {
+      t: "room", game: i.game, size: i.size, state: i.state, maker: seats.find((s) => s.key === i.maker)?.n ?? -1,
+      you: { n: att.n, token: await this.token(att.key) },
+      seats: seats.map((s) => ({ n: s.n, handle: s.handle, pic: s.pic, rank: s.rank, guest: !!s.guest, ready: !!s.ready, here: this.isHere(s.n), away: !!s.away, pace: s.pace })),
+      round: i.round, seed: i.seed, at: i.at, order: i.order,
+    });
+  }
+  protected async tellAll() {
+    const seats = this.seats();
+    for (const s of this.socks()) if (s.att.n >= 0) await this.tell(s.ws, s.att, seats);
+  }
+  private tellState(ws?: WebSocket) {
+    const m = { t: "st", r: this.i!.round, s: acts[this.i!.game].state(this.rules()!) };
+    if (ws) this.to(ws, m); else this.toAll(m);
+  }
+
+  /* ---- the round ---- */
+  private rules(): Rules | null {
+    const i = this.i;
+    if (!i || i.state === "lobby") return null;
+    if (this.live) return this.live;
+    this.live = this.make(this.read("save"));
+    return this.live;
+  }
+  private make(saved: unknown): Rules {
+    const i = this.i!, seats = this.seats(), g = games[i.game];
+    return acts[i.game].make({
+      seed: i.seed, start: i.at, order: i.order, saved, keysPerSec: (judgeOf(this.env).flagWpm * 5) / 60,
+      seats: Array.from({ length: g.seats(i.size) }, (_, n) => {
+        const s = seats.find((x) => x.n === n);
+        return { side: g.side(n, i.size), pace: s ? s.pace : this.partyPace(seats), game: !s || !this.playing(s) };
+      }),
+    });
+  }
+  /* A seat with nobody in it types at the middle of the party's paces. */
+  private partyPace(seats: Seat[]): number {
+    const p = seats.map((s) => s.pace).sort((a, b) => a - b);
+    return p[Math.floor((p.length - 1) / 2)] ?? 40;
+  }
+  private playing(s: Seat) { return !!s.ready && this.isHere(s.n); }
+
+  private async start() {
+    const now = this.now();
+    /* A block made since they sat down holds from this round on: the maker
+       stays, and then whoever sat down first. */
+    const kept: Seat[] = [], mk = this.makerKey();
+    for (const s of this.seats().sort((a, b) => Number(b.key === mk) - Number(a.key === mk) || a.n - b.n)) {
+      if (!(await this.blocked(s.user, kept.map((k) => k.user)))) { kept.push(s); continue; }
+      this.clearSeat(s.n);
+      for (const x of this.socks()) if (x.att.n === s.n) { x.att.n = -1; x.ws.serializeAttachment(x.att); this.err(x.ws, "not_open", 4404); }
+    }
+    const i = this.i!, seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+    this.set({ state: "play", seed, at: now + LEAD_MS, order: acts[i.game].order(seed, i.won), round: i.round + 1 });
+    this.live = this.make(null);
+    this.told = -1;
+    this.save(true);
+    await this.tellAll();
+    await this.carryOn();
+  }
+  private save(now = false) {
+    if (!now && this.now() - this.savedAt < SAVE_MS) return;
+    this.savedAt = this.now();
+    this.put("save", this.live!.save());
+  }
+  /* The rules brought to the present, everyone told what changed, and the
+     next alarm set. */
+  private async carryOn() {
+    const r = this.rules();
+    if (!r || this.i!.state !== "play") return;
+    const now = this.now();
+    r.to(now);
+    if (r.s.version !== this.told) { this.told = r.s.version; this.tellState(); this.save(); }
+    if (r.s.over) { await this.finish(r); return; }
+    await this.wakeAt(Math.max(now + 20, r.wake() ?? now + 20));
+  }
+  private async finish(r: Rules) {
+    this.save(true);
+    this.set({ state: "finished", won: this.i!.won || (this.i!.game === "raid" && r.s.over === "won") });
+    this.run(`UPDATE seat SET ready = 0`);
+    this.sweepGone();
+    await this.tellAll();
+    await this.wakeAt(this.now() + CLEAR_AFTER_MS);
+  }
+  private async wakeAt(t: number) {
+    if (Math.abs(t - this.alarmAt) < 5) return;
+    this.alarmAt = t;
+    await this.ctx.storage.setAlarm(t);
+  }
+
+  /* ---- people ---- */
+  private give(n: number) {
+    const r = this.rules(), s = this.seat(n);
+    if (r && this.i!.state === "play") r.give(n, !s || !this.playing(s), this.now(), s ? s.pace : undefined);
+  }
+  protected async onSeat(n: number, what: "new" | "back" | "gone" | "left") {
+    const i = this.i!;
+    if (i.state !== "play") this.sweepGone();
+    /* A room everyone has left is over at once. */
+    if (what === "left" && !this.seats().some((s) => this.isHere(s.n)) && i.state !== "play") { await this.close("closed"); this.forget(); return; }
+    this.give(n);
+    await this.tellAll();
+    if (i.state === "play") {
+      await this.carryOn();
+      for (const x of this.socks()) if (x.att.n === n) this.tellState(x.ws);
+    } else if (i.state === "finished") {
+      for (const x of this.socks()) if (x.att.n === n) this.tellState(x.ws);
+    }
+  }
+
+  protected async on(ws: WebSocket, att: Att, m: Record<string, unknown> & { t: string }) {
+    const i = this.i!;
+    if (m.t in PLAYS) {
+      const r = this.rules();
+      /* Refused, or for a round that has ended: told how things stand. No
+         strike, since a slow connection does this to honest people. */
+      const took = r && i.state === "play" && (PLAYS as Record<string, string>)[m.t] === i.game && acts[i.game].act(r, att.n, m, this.now());
+      await this.carryOn();
+      if (!took && r) this.tellState(ws);
+      return;
+    }
+    if (m.t === "ready") {
+      this.run(`UPDATE seat SET ready = ? WHERE n = ?`, m.on ? 1 : 0, att.n);
+      this.give(att.n);
+      await this.tellAll();
+      return this.carryOn();
+    }
+    if (i.state === "play") { this.err(ws, "busy"); return; }
+    if (m.t === "pace") { this.run(`UPDATE seat SET pace = ? WHERE n = ?`, m.p, att.n); return this.tellAll(); }
+    if (m.t === "move") {
+      const n = m.n as number;
+      if (n >= this.seatCap() || this.seat(n)) { this.err(ws, "no_seat"); return; }
+      this.run(`UPDATE seat SET n = ? WHERE n = ?`, n, att.n);
+      att.n = n;
+      ws.serializeAttachment(att);
+      return this.tellAll();
+    }
+    if (m.t === "start") {
+      this.sweepGone();
+      if (this.seat(att.n)?.key !== this.makerKey()) { this.err(ws, "not_maker"); return; }
+      this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, att.n);
+      await this.ctx.blockConcurrencyWhile(() => this.start());
+    }
+  }
+
+  private forget() { this.info = null; this.live = null; this.alarmAt = 0; this.told = -1; }
+
+  async alarm(): Promise<void> {
+    this.alarmAt = 0;
+    const i = this.i;
+    if (!i) return;
+    const here = this.seats().filter((s) => this.isHere(s.n)).length;
+    if (i.state === "play") {
+      /* Nobody here for longer than a dropped connection takes to return. */
+      const gone = this.seats().every((s) => !this.isHere(s.n) && (s.gone_at ?? 0) < this.now() - RECONNECT_GRACE_MS);
+      if (!gone) return this.carryOn();
+    } else if (i.state === "lobby" && here >= 2) {
+      return this.wakeAt(this.now() + LOBBY_ALONE_MS);
+    }
+    await this.close(i.state === "lobby" ? "lobby_timeout" : "closed");
+    this.forget();
+  }
+}

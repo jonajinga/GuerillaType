@@ -1,5 +1,6 @@
 import { SELF, env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
+import { roomInMinute } from "./minute.js";
 import { resolveUser } from "../src/db.js";
 import { mintSession } from "../src/auth/session.js";
 
@@ -356,6 +357,7 @@ describe("what one account can hold", () => {
     const a = await signIn("a@example.com", "1");
     const b = await signIn("b@example.com", "2");
     const statuses: number[] = [];
+    await roomInMinute();
     for (let i = 0; i < 62; i++) statuses.push((await SELF.fetch("https://api.test/sync", { headers: a.h })).status);
     expect(statuses.slice(0, 60).every((s) => s === 200)).toBe(true);
     expect(statuses.slice(60)).toEqual([429, 429]);

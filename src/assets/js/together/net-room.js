@@ -1,0 +1,104 @@
+/* The browser's end of a game room (workers/api/src/play/room.ts). It
+   follows the live races' client (live/client.js): what arrives is checked
+   before it is believed, the room's clock is learned from the fastest of
+   three answers, and a connection that drops is tried again for thirty
+   seconds with the seat's token. Meanwhile the game plays the seat.
+
+     const net = netRoom({ code, url, pace, storage })
+     net.on("room" | "st" | "say" | "err" | "status", fn)
+     net.round()   the round under way, shaped as local-room.js's room is:
+                   { seed, order, start, now, n, begin, send, leave }
+
+   Status: "connecting", "open", "reconnecting", "lost", "closed". */
+import { PROTOCOL, isServerMessage } from "./messages.js";
+
+export const BACKOFF = Object.freeze([500, 1000, 2000, 4000, 5000]);
+export const RETRY_FOR_MS = 30_000;
+const SYNCS = 3, SYNC_GAP_MS = 400;
+/* After these the room is done with us, and asking again would not help. */
+const FINAL = new Set([1000, 4400, 4403, 4404, 4408, 4409, 4413]);
+
+export function netRoom({ code, url, pace, storage = null, Sock = WebSocket }) {
+  const key = `gt-play-seat:${code}`, fns = {};
+  let ws = null, status = "connecting", wanted = true, tries = 0, down = 0, timer = 0, syncing = 0, token = null, best = null, info = null, st = null, why = "", hear = null;
+  try { token = storage && storage.getItem(key); } catch { /* none kept */ }
+  const fire = (name, x) => (fns[name] || []).forEach((fn) => fn(x));
+  const set = (s) => { if (s !== status) { status = s; fire("status", s); } };
+  const write = (m) => { if (!ws || ws.readyState !== 1) return false; try { ws.send(JSON.stringify(m)); return true; } catch { return false; } };
+
+  function sync() {
+    clearTimeout(syncing);
+    let n = 0, was = best;
+    best = null;
+    const ask = () => { if (n++ < SYNCS && write({ t: "sync", c: Date.now() })) syncing = setTimeout(ask, SYNC_GAP_MS); };
+    ask();
+    if (!best) best = was && { ...was, rtt: 1e6 };
+  }
+  function got(m) {
+    if (m.t === "sync") {
+      const back = Date.now(), rtt = back - m.c;
+      if (rtt >= 0 && rtt < 10_000 && (!best || rtt < best.rtt)) best = { rtt, offset: m.s + rtt / 2 - back };
+      return;
+    }
+    if (m.t === "room") {
+      const first = !info || status !== "open";
+      info = m; token = m.you.token; tries = 0; down = 0;
+      try { if (storage) storage.setItem(key, token); } catch { /* kept in memory */ }
+      set("open");
+      if (first) sync();
+    } else if (m.t === "st") {
+      if (st && m.r === st.r && m.s.v < st.s.v) return;
+      st = m;
+      if (hear && info && m.r === hear.round) hear.fn(m.s);
+    } else if (m.t === "err") why = m.code;
+    fire(m.t, m);
+  }
+  function open() {
+    if (!wanted) return;
+    let s;
+    try { s = new Sock(url); } catch { return again(); }
+    ws = s;
+    s.onopen = () => { if (ws === s) write({ t: "hello", v: PROTOCOL, seat: token, pace }); };
+    s.onmessage = (e) => {
+      if (ws !== s || typeof e.data !== "string") return;
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (isServerMessage(m)) got(m);
+    };
+    s.onclose = (e) => {
+      if (ws !== s) return;
+      ws = null; clearTimeout(syncing);
+      if (!wanted || FINAL.has(e.code)) { wanted = false; set("closed"); } else again();
+    };
+  }
+  function again() {
+    if (!down) down = Date.now();
+    if ((!info && tries >= 2) || Date.now() - down > RETRY_FOR_MS) { wanted = false; set("lost"); return; }
+    set(info ? "reconnecting" : "connecting");
+    timer = setTimeout(open, BACKOFF[Math.min(tries++, BACKOFF.length - 1)]);
+  }
+  const now = () => Date.now() + (best ? best.offset : 0);
+  open();
+  return {
+    code, now,
+    on(name, fn) { (fns[name] = fns[name] || []).push(fn); return this; },
+    get status() { return status; }, get info() { return info; }, get why() { return why; }, get state() { return st && info && st.r === info.round ? st.s : null; },
+    send: write,
+    round() {
+      const r = info.round;
+      return {
+        seed: info.seed, order: info.order, start: info.at, n: info.you.n, now,
+        begin(fn) { hear = { fn, round: r }; if (st && st.r === r) fn(st.s); },
+        send: write,
+        leave() { hear = null; },
+      };
+    },
+    leave() {
+      write({ t: "leave" });
+      wanted = false; clearTimeout(timer); clearTimeout(syncing);
+      try { if (storage) storage.removeItem(key); } catch { /* none kept */ }
+      if (ws) { const s = ws; ws = null; try { s.close(1000); } catch { /* gone */ } }
+      set("closed");
+    },
+  };
+}

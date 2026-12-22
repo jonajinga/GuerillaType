@@ -27,6 +27,8 @@ export default defineConfig({
           // tests do not depend on it. The one test of the off switch
           // passes its own env.
           LIVE_ON: "1",
+          // Off in wrangler.jsonc until the rooms open (src/play/).
+          PLAY_ON: "1",
           // The tests of the limit by the minute ask for more links than a
           // network has in a day; test/service-limits.test.ts tests the
           // day's limit with an env of its own.

@@ -18,9 +18,9 @@ Some of the flowers in the Great Smoky Mountains live their whole year in about 
 
 ## 2. The log across the road (lf-plants-0002)
 
-Late in 1937 a giant sequoia, 275 feet tall, fell across a road in Sequoia National Park. The next summer a tunnel was cut through the log, 17 feet wide and 8 feet high, and cars have driven through it ever since. The tree was probably more than 2,000 years old when it came down.
+Late in 1937 a giant sequoia, 275 feet tall, fell across a road in Sequoia National Park. The next summer a tunnel was cut through the log, 17 feet wide and 8 feet high, and cars have driven through it since. The tree was probably more than 2,000 years old when it came down.
 
-- Length: short, 280 characters, 56 words.
+- Length: short, 275 characters, 55 words.
 - Article: "Sequoia National Park", revision 1380469701.
 - Source: The Myth of the Tree You Can Drive Through: Sequoia & Kings Canyon National Parks, National Park Service, https://www.nps.gov/seki/faqtunnel.htm
 - Numbers: all 5 found in that source.
@@ -88,9 +88,9 @@ For wood to turn to stone, it must first be kept from rotting. That is what happ
 
 ## 9. The moss at the bottom of the lake (lf-plants-0029)
 
-Moss grows on the bottom of Crater Lake, in Oregon, far below the reach of any swimmer. It lives all around the edge of the lake at depths of 25 to 140 meters, on top of the moss that died before it. In some places the dead moss lies 40 yards thick, and the lower layers are thousands of years old. There are pits and tunnels in it, some of them many yards across, and no one knows what made them.
+Moss grows on the bottom of Crater Lake, in Oregon, far below the reach of any swimmer. It lives all around the edge of the lake at depths of 25 to 150 yards, on top of the moss that died before it. In some places the dead moss lies 40 yards thick, and the lower layers are thousands of years old. There are pits and tunnels in it, some of them many yards across, and no one knows what made them.
 
-- Length: medium, 397 characters, 81 words.
+- Length: medium, 396 characters, 81 words.
 - Article: "Moss", revision 1387425847.
 - Source: The aquatic moss of Crater Lake: Crater Lake National Park, National Park Service, https://www.nps.gov/crla/learn/nature/the-aquatic-moss-of-crater-lake.htm
 - Numbers: all 3 found in that source.
@@ -128,9 +128,9 @@ In 1881, a tunnel was cut through a living giant sequoia in Yosemite, wide enoug
 
 ## 13. Rings of trees (lf-plants-0008)
 
-Sometimes redwoods stand in a perfect circle with nothing in the middle, and people call it a fairy ring. An old tree once grew there, and when it fell or was cut, new trunks sprouted from the lumpy wood around its foot. A redwood can grow from a seed as well, but more of them begin this way, as shoots from a tree that is already there.
+Sometimes redwoods stand in a ring with nothing in the middle, and people call it a fairy ring. An old tree once grew there, and when it fell or was cut, new trunks sprouted from the lumpy wood around its foot. A redwood can grow from a seed as well, but more of them begin this way, as shoots from a tree that is already there.
 
-- Length: medium, 338 characters, 67 words.
+- Length: medium, 328 characters, 66 words.
 - Article: "Sequoia sempervirens", revision 1391789315.
 - Source: Coast Redwood, National Park Service, https://www.nps.gov/articles/000/coast-redwood.htm
 - Numbers: none.
