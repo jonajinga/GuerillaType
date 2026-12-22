@@ -15,6 +15,13 @@
    face's middle), one line or two. The words as bars stay inside the
    face and are centered too.
 
+   The words read. In both themes every line stands 4.5:1 or better from
+   the worst point of the plate it lies on, its shade, seams and rules
+   included: the plate is painted without its words, and every pixel under
+   a line is measured against that line's color. No line is under 12 px.
+   Every plate's edge or body stands 6:1 from the page and from the
+   results card.
+
    Node only for the drawings; the browser half needs BASE_URL.
    Run: BASE_URL=http://127.0.0.1:8765 npm run nameplate-fit */
 
@@ -26,6 +33,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 const { nameplateSvg } = await import(join(ROOT, "lib/og/item-views.js"));
 
+const lum = (c) => { const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 let fails = 0, passes = 0;
 const chk = (ok, name, extra = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok && extra ? "  " + String(extra).slice(0, 600) : ""}`);
@@ -73,6 +82,16 @@ for (const p of plates) {
   }
 }
 
+/* the edge: the plate's line, or its body where the body itself stands 6:1 */
+{
+  const { color } = await import(join(ROOT, "art/depot/items1/kit.mjs")), { GROUNDS, contrast } = await import(join(ROOT, "art/tokens.mjs"));
+  const BODY = { brass: "plateBrass", ribbon: "plateTeal", crate: "plateWood", dogtag: "plateIron", stencil: "plateOlive", tape: "plateTape", typewriter: "plateSlip" };
+  for (const p of plates) for (const th of ["light", "dark"]) {
+    const v = Math.min(...["page", "card"].map((g) => Math.max(contrast(color(BODY[p], "ln", th), GROUNDS[th][g]), contrast(color(BODY[p], "", th), GROUNDS[th][g]))));
+    chk(v >= 6, `${p}: its edge stands 6:1 from the page and the card, ${th}`, v.toFixed(2));
+  }
+}
+
 if (!B) {
   console.log("\n(browser half skipped: no BASE_URL)");
 } else {
@@ -91,7 +110,7 @@ if (!B) {
         const svg = nameplateSvg(art[p], { width: 264, rank: rk, handle: hd, seed: "yp" });
         const res = await page.evaluate(async ({ svg, face, mid }) => {
           const host = document.createElement("div");
-          host.style.cssText = "position:absolute;left:20px;top:20px;width:264px;font-size:16px";
+          host.style.cssText = "position:fixed;left:20px;top:20px;width:264px;font-size:16px;z-index:2147483647";
           host.innerHTML = svg;
           document.body.appendChild(host);
           await document.fonts.ready;
@@ -117,6 +136,33 @@ if (!B) {
           return { before: bad(before), after: bad(after), n: before.length, sizes, sizesAfter, two: !!el.querySelector("[data-line]"), matched: new Set(sizesAfter).size === 1 };
         }, { svg, face: FACE[p], mid: CENTER[p] });
         const tag = `${p}: ${rk} ${hd}`;
+        /* the words against what they lie on */
+        const inks = await page.evaluate(() => {
+          const el = document.body.lastChild.querySelector("svg"), out = [];
+          for (const t of el.querySelectorAll("text")) for (const s of t.querySelectorAll("tspan")) {
+            const b = s.getBoundingClientRect(), fs = +t.getAttribute("font-size") * el.getBoundingClientRect().width / 264, mid = (b.top + b.bottom) / 2;
+            out.push({ c: getComputedStyle(s).fill, x: b.left, y: mid - 0.42 * fs, w: b.width, h: 0.84 * fs, fs, copy: [...el.querySelectorAll("text")].indexOf(t) });
+          }
+          for (const t of el.querySelectorAll("text")) t.style.visibility = "hidden";
+          return out;
+        });
+        const top = inks.filter((k) => k.copy === Math.max(...inks.map((z) => z.copy)));
+        const worst = [];
+        for (const k of top) {
+          const shot = await page.screenshot({ clip: { x: k.x, y: k.y, width: k.w, height: k.h } });
+          const px = await page.evaluate(async (b64) => {
+            const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+            const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+            const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+            const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
+            for (let i = 0; i < d.length; i += 4) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+            return [...seen];
+          }, shot.toString("base64"));
+          const ink = k.c.match(/[\d.]+/g).slice(0, 3).map(Number);
+          worst.push(Math.min(...px.map((v) => ratio(ink, [v >> 16, (v >> 8) & 255, v & 255]))));
+        }
+        chk(worst.length === 2 && worst.every((v) => v >= 4.5), `${tag}: the rank and the codename stand 4.5:1 from the plate at its worst point`, worst.map((v) => v.toFixed(2)).join(" "));
+        chk(top.every((k) => k.fs >= 11.99), `${tag}: no word under 12 px`, top.map((k) => k.fs).join(" "));
         chk(res.before.length === 0, `${tag}: inside the face and centered as drawn (${res.two ? "two lines" : "one line"}, size ${res.sizes[0]})`, JSON.stringify(res.before));
         chk(res.after.length === 0, `${tag}: inside the face and centered after fitting (size ${res.sizesAfter[0]})`, JSON.stringify(res.after));
         chk(res.matched, `${tag}: the plate's copies match`, res.sizesAfter.join(" "));

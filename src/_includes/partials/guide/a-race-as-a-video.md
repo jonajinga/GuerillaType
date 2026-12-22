@@ -1,10 +1,10 @@
 ## A race as a video
 
-Under a replay, **Share** holds the race's link and **Record the video**, which draws the race as a video. It shows the text, every cursor, and the list of who is ahead, and it ends on the result.
+A race can be made into a video: **Make a video**, under **More** on a race's result, opens **Record the video**. Under a duel's replay it is behind **Share**. It shows the text, every cursor, and the list of who is ahead, and it ends on the result.
 
 ### How to make one
 
-Open [a replay](/guide/race-replays/) and press **Share**. Choose **Wide**, **Square**, or **Story**, then press **Record the video**. When it is done, you can play it there, and **Save the video** keeps it on your device. Where your browser offers it, **Share the video** is there too.
+Open a race's result, press **More** and then **Make a video**. Choose **Wide**, **Square**, or **Story**, then press **Record the video**. When it is done, you can play it there, and **Save the video** keeps it on your device. Where your browser offers it, **Share the video** is there too.
 
 ### How long it takes
 

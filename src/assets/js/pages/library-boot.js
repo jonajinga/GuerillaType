@@ -24,6 +24,10 @@ import { typeRowHtml } from "../util/time-text.js";
 import { fillTimes } from "../util/time-fill.js";
 import { mountShelves } from "./library-shelves.js";
 
+/* An old link to a book withdrawn from the library lands here with
+   ?gone=1 (src/_redirects, engine/gone-books.js), and the page says so. */
+if (new URLSearchParams(location.search).has("gone")) { const line = document.getElementById("library-gone"); if (line) line.hidden = false; }
+
 const root = document.querySelector('[data-lc="library"]');
 const results = document.querySelector("[data-lc-results]");
 const list = document.getElementById("library-list");

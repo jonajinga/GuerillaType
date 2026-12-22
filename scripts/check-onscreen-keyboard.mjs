@@ -951,6 +951,9 @@ console.log("G. The keyboard on the desk, under the text");
   const plain = {};
   for (const layout of ["qwerty", "dvorak", "colemak", "azerty"]) { await own("keyboard-caps-navy", true); await open(layout); plain[layout] = await read(); }
   chk(Object.values(plain).every((r) => r.skin === null && !r.kept), "G. with Use the plain keyboard on, the keyboard under the text has no skin and none is kept, with a keyboard on the desk", JSON.stringify(Object.values(plain).map((r) => r.skin)));
+  /* A part put in a keyboard's place before boards is that part, on the plain
+     keyboard (keyboards/parts.js settledKeyboard), and its skin is named so. */
+  const skinId = (id) => id.replace(/^keyboard-(caps|case)-/, "plain-");
   const weak = [], moved = [], gone = [];
   let looked = 0;
   for (const id of ["keyboard-caps-navy", "keyboard-caps-white", "keyboard-caps-retro", "keyboard-case-walnut", "keyboard-form-60", "keyboard-case-acrylic"]) {
@@ -964,7 +967,7 @@ console.log("G. The keyboard on the desk, under the text");
           const r = await read();
           looked++;
           const tag = `${id} ${layout} ${theme} fingers ${fingers}`;
-          if (r.skin !== id) { gone.push(`${tag}: skin ${r.skin}`); continue; }
+          if (r.skin !== skinId(id)) { gone.push(`${tag}: skin ${r.skin}`); continue; }
           if (r.n !== plain[layout].n || r.vb !== plain[layout].vb || r.box[0] !== plain[layout].box[0]) moved.push(`${tag}: ${r.n} caps ${r.vb} ${r.box} against ${plain[layout].n} ${plain[layout].vb} ${plain[layout].box}`);
           const worst = Math.min(...r.caps.filter((c) => c.text && c.fill && c.label).map((c) => ratio(c.fill, c.label)));
           if (worst < 4.5) weak.push(`${tag}: legend ${worst.toFixed(2)}`);
@@ -994,7 +997,7 @@ console.log("G. The keyboard on the desk, under the text");
   await painted.goto(BASE + "/practice/?mode=time&duration=30");
   const early = await painted.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return { skin: h.getAttribute("data-skin"), case: h.style.getPropertyValue("--kbs-case"), hidden: h.hidden }; });
   await painted.close();
-  chk(!!kept && early.skin === "keyboard-caps-olive" && /^light-dark\(/.test(early.case), "G. the first paint puts the kept colors on the keyboard's box before any script has loaded", JSON.stringify(early));
+  chk(!!kept && early.skin === skinId("keyboard-caps-olive") && /^light-dark\(/.test(early.case), "G. the first paint puts the kept colors on the keyboard's box before any script has loaded", JSON.stringify(early));
   /* No keyboard on the desk, and the switch. */
   await own(null);
   await open("qwerty");

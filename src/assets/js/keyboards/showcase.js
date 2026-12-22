@@ -29,7 +29,8 @@ import { KB_LOOK_DEFAULTS } from "../viz/keyboard-geometry.js";
 import { getLayout } from "../engine/layouts.js";
 import { resolveBuild, buildLook, describeBuild } from "./build.js";
 import { cleanPublicBuild, buildOfPublic } from "./public-build.js";
-import { wornOf, partOf, PART_KINDS, PART_NAMES } from "./parts.js";
+import { wornOf, partOf, pieceOf, PART_KINDS, PART_NAMES } from "./parts.js";
+import { keyboardInfo, boardName } from "./draw.js";
 import { skinOfValues } from "./skin.js";
 import { caseKindOf } from "./voice.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, decodeLog, fromBase64Url } from "../share/codec.js";
@@ -40,12 +41,25 @@ export const GAP_MAX = 1000;
 export const HOLD_MS = 70;
 
 /* A public build, checked again here: or null. */
-export const checked = (raw) => cleanPublicBuild(raw, partOf);
+export const checked = (raw) => cleanPublicBuild(raw, pieceOf);
 
 /* What a keyboard on the page is drawn from: { build, worn, r }. */
 export function wearOf(pub) {
   const build = buildOfPublic(pub), worn = wornOf(build, new Set(pub.parts));
   return { build, worn, r: resolveBuild({}, build, worn) };
+}
+
+/* What it is made of, for the line under its name: "75 percent board, olive
+   and sand keycaps, walnut case with dovetails.", or "" for the plain one. */
+const AFTER = { keycaps: "keycaps", case: "case", profile: "profile", artisan: "on Escape", cable: "cable", rest: "wrist rest", mat: "mat", voice: "voice" };
+/* "walnut with dovetails" and "case" are "walnut case with dovetails". */
+const withNoun = (t, noun) => { const i = t.indexOf(" with "); return i > 0 ? `${t.slice(0, i)} ${noun}${t.slice(i)}` : `${t} ${noun}`; };
+export function madeOf(pub) {
+  const { worn } = wearOf(pub), info = worn.ids.board && keyboardInfo(worn.ids.board), out = [];
+  if (info) { const t = boardName(info); out.push(/\bboard$|keyboard$/i.test(t) ? t : `${t} board`); }
+  for (const k of PART_KINDS) if (worn.ids[k]) out.push(withNoun(partOf(worn.ids[k]).name.replace(/^[^,]+,\s*/, ""), AFTER[k]));
+  const t = out.join(", ");
+  return t ? `${t.charAt(0).toUpperCase()}${t.slice(1)}.` : "";
 }
 
 /* Draw the build in the box the page holds (#tt-live-keyboard with its svg).
@@ -60,10 +74,12 @@ export async function drawBuild(pub, { layout = "qwerty", moving = false, keepSt
   setKeyboardBuild(r);
   setKeyboardSize(1);
   setKeyboardStill(keepStill || !moving);
-  const skin = await skinOfValues(worn.values);
+  const skin = await skinOfValues({ ...worn.values, board: r.keycaps === "ink" ? "" : worn.values.board });
   if (mine === run) setKeyboardSkin(skin);
   showLiveKeyboard(true);
   const names = PART_KINDS.filter((k) => worn.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${partOf(worn.ids[k]).name.replace(/^[^,]+,\s*/, "").toLowerCase()}`);
+  const info = worn.ids.board && keyboardInfo(worn.ids.board);
+  if (info) names.unshift(`board ${boardName(info).toLowerCase()}`);
   return describeBuild(r, { parts: names });
 }
 export const setMoving = (on, keepStill) => setKeyboardStill(keepStill || !on);
@@ -74,7 +90,8 @@ async function engine() { return (sounds ||= await import("../engine/sounds.js")
 /* What a key of this build sounds like: { feel, material, tone }. */
 export function heardOf(pub) {
   const { worn, r } = wearOf(pub);
-  return { feel: r.feel, material: worn.values.case ? caseKindOf({ case: { material: worn.values.case } }) : "plastic", tone: worn.values.voice || "" };
+  const info = worn.ids.board && keyboardInfo(worn.ids.board);
+  return { feel: r.feel, material: worn.values.case ? caseKindOf({ case: { material: worn.values.case } }) : caseKindOf(info && info.def), tone: worn.values.voice || "" };
 }
 /* Make the page ready to sound keys (a person's press has asked for it):
    the volume they keep, or half. Nothing is written to their profile. */

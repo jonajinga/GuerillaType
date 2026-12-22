@@ -6,10 +6,15 @@ import { judgeOf } from "../judge.js";
 import { PHRASES } from "../../../../src/assets/js/social/phrases.js";
 import { parseClient } from "../../../../src/assets/js/live/messages.js";
 import { recordResult } from "../social/duel-record.js";
+import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import {
   CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
   RECONNECT_GRACE_MS, RUN_GRACE_MS, STRIKES, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
 } from "./limits.js";
+
+/* engine/places.js has no types of its own. */
+type Placeable = { wpm: number; ms: number; counted: boolean; rec?: boolean };
+const placed = placeRows as <T extends Placeable>(rows: T[]) => (T & { place: number })[];
 
 /* One live race's room (plans/duels-and-live-races.md, B13): a RaceRoom
    for each race, named by the duel's code, so "Race again" keeps it.
@@ -766,13 +771,14 @@ export class RaceRoom extends DurableObject<Env> {
     if (racers.length && racers.every((s) => DONE_STATES.includes(s.state))) await this.finish();
   }
 
-  /* The results, from the replays, listed best first: counted by speed,
-     then not counted, then did not finish. */
+  /* The results, from the replays, listed best first: counted by time,
+     to the millisecond (engine/places.js), then not counted, then did not
+     finish. Two with the same time share a place. */
   private resultList() {
     const order = (st: string) => (st === "counted" ? 0 : st === "not counted" ? 1 : 2);
-    return this.seats().filter((s) => s.racer)
-      .sort((a, b) => order(a.state) - order(b.state) || (b.wpm ?? 0) - (a.wpm ?? 0) || (a.ms ?? 0) - (b.ms ?? 0) || a.n - b.n)
-      .map((s, idx) => ({ n: s.n, place: idx + 1, wpm: s.wpm ?? 0, acc: s.acc ?? 0, ms: s.ms ?? 0, state: s.state }));
+    const rows = this.seats().filter((s) => s.racer).sort((a, b) => order(a.state) - order(b.state) || a.n - b.n)
+      .map((s) => ({ n: s.n, wpm: s.wpm ?? 0, acc: s.acc ?? 0, ms: s.ms ?? 0, state: s.state, counted: s.state === "counted" }));
+    return placed(rows).map((r) => ({ n: r.n, place: r.place, wpm: r.wpm, acc: r.acc, ms: r.ms, state: r.state }));
   }
 
   private async finish() {
@@ -787,23 +793,24 @@ export class RaceRoom extends DurableObject<Env> {
     /* The race is over: racers see who watched. */
     this.announceWatching(undefined, false, true);
     const raceId = r.raceId;
-    const placed = list.filter((x) => x.state === "counted").map((x) => ({ x, s: racers.find((s) => s.n === x.n)! }));
+    const inOrder = list.filter((x) => x.state === "counted").map((x) => ({ x, s: racers.find((s) => s.n === x.n)! }));
     this.ctx.waitUntil((async () => {
       const stmts = [this.env.DB.prepare(`UPDATE live_races SET ended_at = ? WHERE id = ?`).bind(nowIso(), raceId)];
-      for (const { x, s } of placed) {
-        stmts.push(this.env.DB.prepare(`UPDATE live_race_runs SET place = ? WHERE race_id = ? AND handle = ?`).bind(x.place, raceId, s.handle));
+      for (const { x, s } of inOrder) {
+        /* Go to their first key, by the room's clock (RR5b). */
+        const start = s.first_at == null ? null : Math.max(0, s.first_at - r.at);
+        stmts.push(this.env.DB.prepare(`UPDATE live_race_runs SET place = ?, start_ms = ? WHERE race_id = ? AND handle = ?`).bind(x.place, start, raceId, s.handle));
       }
       await this.env.DB.batch(stmts);
       /* A duel between two signed-in people goes into their record as an
          open duel's does (duel-record.ts): both counted, both accounts,
          and nothing kept for a guest. The record itself keeps nothing for
          a blocked pair or for anyone who turned Keep my duel record off. */
-      if (r.kind === "duel" && placed.length === 2 && placed.every((p) => p.s.user && !p.s.guest)) {
-        const [first, second] = placed;
-        const gap = first!.x.wpm - second!.x.wpm;
+      if (r.kind === "duel" && inOrder.length === 2 && inOrder.every((p) => p.s.user && !p.s.guest)) {
+        const [first, second] = inOrder;
         await recordResult(this.env, {
           a: first!.s.user, b: second!.s.user, aWpm: first!.x.wpm, bWpm: second!.x.wpm,
-          winner: Math.abs(gap) < 0.5 ? "tie" : "a", kind: "duel", src: "live", ref: r.code,
+          winner: first!.x.place === second!.x.place ? "tie" : "a", kind: "duel", src: "live", ref: r.code,
         }).catch((e) => console.error("[guerillatype-api] live: the duel record failed", e));
       }
     })().catch((e) => console.error("[guerillatype-api] live: the results row failed", e)));

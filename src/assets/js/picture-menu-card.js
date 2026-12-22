@@ -29,7 +29,7 @@ import { myWorn } from "./social/my-outfit.js";
 import { ownShown } from "./engine/kept-rank.js";
 import { setCodename } from "./social/rank-tag.js";
 import { ledgerOf } from "./engine/depot.js";
-import { keptPurse } from "./social/trade-sync.js";
+import { comingLine, keptPurse } from "./social/trade-sync.js";
 import { totalsOf } from "./engine/service.js";
 import { weekLine } from "./util/service-line.js";
 
@@ -117,6 +117,16 @@ export function paintCard(root = document) {
   try {
     const purse = keptPurse();
     n = purse ? purse.coins : (p ? ledgerOf(p).balance : 0);
+    /* Coins still on their way, under the count (release 612b). */
+    const text = comingLine(purse, { short: true });
+    let line = card.querySelector("[data-pm-coming]");
+    if (text && !line) {
+      line = document.createElement("p");
+      line.className = "pm-card__sub";
+      line.setAttribute("data-pm-coming", "");
+      coins.closest("div").after(line);
+    }
+    if (line) { line.textContent = text; line.hidden = !text; }
   } catch {}
   coins.textContent = Number(n || 0).toLocaleString("en-US");
   card.setAttribute("data-painted", "");

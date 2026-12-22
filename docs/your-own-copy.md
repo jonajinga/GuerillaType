@@ -45,7 +45,7 @@ The name GuerillaType is free for anyone to use; no trademark is claimed in it. 
 
 ## The texts
 
-Every book, poem and other text here is in the public domain **in the United States**, by its date. In countries that count from the author's death, some of these authors are still in copyright. If you run a copy outside the United States, check the texts against your country's law. `THIRD-PARTY-NOTICES.md` lists where each comes from.
+Every book, poem and other text here is in the public domain **in the United States**: most by its date, some because it is a work of the United States government, and some later books because their copyright was not renewed. `docs/data.md`, "Later books", says where each of those has its reason. In countries that count from the author's death, some of these authors are still in copyright. If you run a copy outside the United States, check the texts against your country's law. `THIRD-PARTY-NOTICES.md` lists where each comes from.
 
 ## Accounts on your own copy
 

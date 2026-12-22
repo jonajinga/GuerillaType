@@ -22,7 +22,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $, $$, htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, itemById } from "../engine/depot.js";
-import { GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
+import { GRADE_NAMES, LISTING_CAP, arrivesText, audienceText, cooldownText, daysUntil, numberText, ready, termsText, tradable } from "../engine/trading-post.js";
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
@@ -108,7 +108,7 @@ function start(root, opts, scope) {
     return `<span class="depot-grade">${mark(it.grade)}<span>${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}</span></span>`;
   };
   /* Everything of yours that is held, gear and quarters things alike. */
-  const heldAll = () => [...((box && box.items) || []), ...(((box && box.things) || []).map((t) => ({ id: t.key, gotAt: t.gotAt, readyAt: t.readyAt, how: t.how, listed: t.listed })))];
+  const heldAll = () => [...((box && box.items) || []), ...(((box && box.things) || []).map((t) => ({ id: t.key, gotAt: t.gotAt, readyAt: t.readyAt, how: t.how, listed: t.listed, waits: t.waits })))];
   const termsHtml = (t) => (t && t.coins ? `<span class="depot-price">${mark("coin")}<span>${n(t.coins)}</span></span>` : htmlEscape(termsText(t)));
 
   let box = null;
@@ -203,7 +203,7 @@ function start(root, opts, scope) {
         wayRows.append(li);
       };
       for (const a of box.arriving || []) coinRow(a.coins, "From a trade", a.due);
-      if (box.carried && box.carried.coins > 0) coinRow(box.carried.coins, `Carried over from this browser, ${n(box.carried.perDay)} a day`, box.carried.due);
+      if (box.carried && box.carried.coins > 0) coinRow(box.carried.coins, `Coins you earned, ${n(box.carried.perDay)} a day while your account is new`, box.carried.due);
       way.hidden = !wayRows.children.length;
     }
     q("[data-trading-open]").textContent = n((box.mine || []).length);
@@ -325,8 +325,12 @@ function start(root, opts, scope) {
     const c = Math.round(Number(num.value));
     return Number.isInteger(c) && c >= 1 ? { coins: c } : null;
   };
-  /* Your items that can go now: owned, past the cooldown, not listed. */
-  const readyItems = (except) => heldAll().filter((h) => known(h.id) && h.id !== except && ready(h.gotAt) && !h.listed);
+  /* Your items that can go now: owned, past the cooldown, not waiting
+     for a new account's days (release 612b), not listed. */
+  const waitDays = (h) => (h.waits ? daysUntil(h.waits) : 0);
+  const canGo = (h) => ready(h.gotAt) && !waitDays(h);
+  const inDays = (d) => `in ${d} ${d === 1 ? "day" : "days"}`;
+  const readyItems = (except) => heldAll().filter((h) => known(h.id) && h.id !== except && canGo(h) && !h.listed);
   const options = (sel, ids, blank) => {
     sel.textContent = "";
     if (blank) sel.append(new Option(blank, ""));
@@ -486,16 +490,18 @@ function start(root, opts, scope) {
     const items = heldAll().filter((h) => known(h.id) && !h.listed);
     for (const h of items) {
       const o = new Option(nameOf(h.id), h.id);
-      if (!ready(h.gotAt)) { o.disabled = true; o.textContent = `${nameOf(h.id)} (${cooldownText(h.gotAt).replace(/^Just received\. It can be traded /, "").replace(/\.$/, "")})`; }
+      if (waitDays(h)) { o.disabled = true; o.textContent = `${nameOf(h.id)} (${inDays(waitDays(h))})`; }
+      else if (!ready(h.gotAt)) { o.disabled = true; o.textContent = `${nameOf(h.id)} (${cooldownText(h.gotAt).replace(/^Just received\. It can be traded /, "").replace(/\.$/, "")})`; }
       sel.append(o);
     }
-    const first = items.find((h) => ready(h.gotAt));
-    if (first) sel.value = (typeof preselect === "string" && items.some((h) => h.id === preselect && ready(h.gotAt))) ? preselect : first.id;
+    const first = items.find(canGo);
+    if (first) sel.value = (typeof preselect === "string" && items.some((h) => h.id === preselect && canGo(h))) ? preselect : first.id;
     const wantSel = $("#trading-new-want");
     options(wantSel, CATALOG, "");
     pickWant();
     const note = newForm.querySelector("[data-new-note]");
     note.textContent = !items.length ? `You have nothing to list yet. The Shop sells ${QUARTERS ? "gear and things for your room" : "gear and keyboards"} for the coins your missions earn.`
+      : items.some(waitDays) ? "Items with a number of days beside them came from your browser. Your account is new, so each can be listed once its days are up."
       : "";
     newForm.querySelector('button[type="submit"]').disabled = !first;
     open(newSheet);

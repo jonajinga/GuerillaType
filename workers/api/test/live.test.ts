@@ -1116,6 +1116,25 @@ describe("a signed-out guest", () => {
     expect([eleventh.status, eleventh.body.error]).toEqual([429, "daily_limit"]);
     expect((await call("POST", "/live/guest", { h: { "CF-Connecting-IP": "203.0.113.10" }, body: { code } })).status).toBe(200);
   });
+
+  it("counts a signed-out browser by its network, so a fresh address on one IPv6 network is the same visitor", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const over = { LIVE_GUEST_DAILY: "2" };
+    const from = (ip: string) => call("POST", "/live/guest", { h: { "CF-Connecting-IP": ip }, body: { code }, envOver: over });
+    expect((await from("2001:db8:5:6::1")).status).toBe(200);
+    expect((await from("2001:db8:5:6:aaaa::2")).status).toBe(200);
+    expect((await from("2001:db8:5:6:bbbb:1:2:3")).status).toBe(429);
+    expect((await from("2001:db8:5:7::1")).status).toBe(200);
+  });
+
+  it("tells whose duel a room is to a session that asks, and nothing of it to anyone else", async () => {
+    const a = await signIn(), b = await signIn();
+    const { code } = await makeRoom(a);
+    expect((await call("GET", `/live/race/${code}`, { h: a.h })).body.mine).toBe(true);
+    expect((await call("GET", `/live/race/${code}`, { h: b.h })).body.mine).toBe(false);
+    expect("mine" in (await call("GET", `/live/race/${code}`)).body).toBe(false);
+  });
 });
 
 describe("sockets are let in by the Worker", () => {
@@ -1261,6 +1280,33 @@ describe("L2: the duel record", () => {
     expect(rowA).toHaveLength(1);
     expect(rowA[0]).toMatchObject({ handle: b.u.handle, mine: 1, theirs: 0, ties: 0 });
     expect(await recordOf(b)).toMatchObject([{ handle: a.u.handle, mine: 0, theirs: 1 }]);
+  });
+
+  /* The exact same time is a tie; a thousandth apart is not (the owner,
+     December 22, 2026). The second log is the first with one gap moved. */
+  it("ties only at the exact same time, and says each racer's place", async () => {
+    const run = async (extra: number) => {
+      const a = await signIn(), b = await signIn();
+      const { code, board } = await makeRoom(a);
+      const A = (await seated(code, a)).s, B = (await seated(code, b)).s;
+      send(A, { t: "ready", on: true }); send(B, { t: "ready", on: true });
+      const start = await A.next("start");
+      t = start.at + 50;
+      const one = runOf(rankedText(board, start.seed), board, 3);
+      const two = one.log.map((e: any, k: number) => (k === 12 ? [e[0], e[1] + 40] : k === 15 ? [e[0], e[1] - 40 + extra] : e));
+      send(A, { t: "done", ms: one.ms }); send(B, { t: "done", ms: one.ms + extra });
+      tick(one.ms + extra);
+      expect((await submit(code, a, one.log)).status).toBe(200);
+      expect((await submit(code, b, two)).status).toBe(200);
+      const list = (await A.next("result")).list as any[];
+      await settle();
+      const kept = await env.DB.prepare(`SELECT outcome FROM duel_results WHERE ref = ?`).bind(code).first<any>();
+      return { places: list.map((r) => r.place), gap: list[1].ms - list[0].ms, first: list[0].n, row: (await recordOf(a))[0], outcome: kept.outcome };
+    };
+    const tie = await run(0);
+    expect([tie.places, tie.gap, tie.row.ties, tie.outcome]).toEqual([[1, 1], 0, 1, "tie"]);
+    const hair = await run(1);
+    expect([hair.places, hair.gap, hair.first, hair.row.mine, hair.row.ties]).toEqual([[1, 2], 1, 0, 1, 0]);
   });
 
   it("keeps nothing for someone who turned Keep my duel record off", async () => {
@@ -1859,6 +1905,31 @@ describe("L5, second half: replays (B4a)", () => {
     expect((await fetchReplay(x.code, undefined, "?round=x")).status).toBe(404);
     expect((await fetchReplay("ZZZZ-ZZZ2")).status).toBe(404);
     expect((await fetchReplay("not a code")).status).toBe(404);
+  });
+
+  it("keeps each racer's start: Go to their first position, by the room's clock, and none where no position came", async () => {
+    const x = await startDuel();
+    const ra = runOf(x.text, x.board, 1), rb = runOf(x.text, x.board, 2);
+    tick(640);
+    send(x.A, { t: "p", i: 1, ms: 12, e: 0 });
+    await x.B.next("p");
+    /* A later position moves nothing. */
+    tick(ra.ms);
+    send(x.A, { t: "p", i: 5, ms: ra.ms, e: 0 });
+    await x.B.next("p");
+    send(x.A, { t: "done", ms: 1 });
+    tick(Math.max(0, rb.ms - ra.ms));
+    send(x.B, { t: "done", ms: 1 });
+    expect(await submit(x.code, x.a, ra.log)).toMatchObject({ status: 200 });
+    expect(await submit(x.code, x.b, rb.log)).toMatchObject({ status: 200 });
+    const res = await x.A.next("result");
+    /* Not in the room's result: a page from before this would refuse it. */
+    expect(res.list.every((r: any) => !("startMs" in r))).toBe(true);
+    await settle();
+    const r = await fetchReplay(x.code, x.a);
+    const by = Object.fromEntries(r.body.racers.map((q: any) => [q.handle, q.startMs]));
+    expect(by[x.a.u.handle]).toBe(690);
+    expect(by[x.b.u.handle]).toBe(null);
   });
 
   it("holds several rounds, the latest by default, each by its number", async () => {

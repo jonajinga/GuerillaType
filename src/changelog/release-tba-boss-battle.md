@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-22
-order: 650
+order: 679
 title: "Boss Battle, rebuilt"
 labels: [games]
 ---
