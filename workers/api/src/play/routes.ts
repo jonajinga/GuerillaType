@@ -11,6 +11,7 @@ import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/
 import { GAMES } from "../../../../src/assets/js/together/messages.js";
 import type { Env } from "../env.js";
 import type { GameId } from "./room.js";
+import { isSpent, spendPlay, spentError } from "./limits.js";
 import { campFor, campRoom, get as campGet, keepCampRoom } from "./camps.js";
 
 /* Games played together (plans/games.md, section 7), all under /play/.
@@ -35,7 +36,9 @@ import { campFor, campRoom, get as campGet, keepCampRoom } from "./camps.js";
    members. A person whom a block
    stands between, and anyone in the room, is told what a closed room
    tells everyone. While PLAY_ON is not "1" every one of these answers as
-   an unknown route does. */
+   an unknown route does. Past the day's rooms (limits.ts), or when the
+   service has done all it may in a day, the answer says so and says that
+   playing alone still works. */
 
 const MAX_BODY = 512;
 const notOpen = () => new HttpError(404, "not_open", "This room is not open.");
@@ -75,6 +78,7 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const camp = campId === undefined ? null : await campFor(env, campId, user.id);
   const there = camp && (await campRoom(env, camp.id, user.id));
   if (there) return json({ code: there.code }, request, env, { headers: NO_STORE });
+  await spendPlay(env, "u:" + user.id, "play_room");
   /* A code already in use is as good as never drawn; try once more. */
   for (let n = 0; n < 3; n++) {
     const code = randomInvite();
@@ -148,6 +152,9 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, raw: strin
 
 export async function route(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
   if (!playOn(env)) return null;
+  try { return await answer(request, env, ctx, pathname); } catch (e) { throw !(e instanceof HttpError) && isSpent(e) ? spentError() : e; }
+}
+async function answer(request: Request, env: Env, ctx: ExecutionContext, pathname: string): Promise<Response | null> {
   const m = request.method, [, what, code, act, more] = pathname.split("/").filter(Boolean);
   if (more) return null;
   if (m === "POST" && what === "room" && !code) return make(request, env, ctx);

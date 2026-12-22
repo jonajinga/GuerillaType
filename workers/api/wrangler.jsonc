@@ -71,6 +71,11 @@
     // as unknown ones and leaves the page out (docs/runbook.md). A guest's
     // rooms are counted with their live races, by LIVE_GUEST_DAILY.
     "PLAY_ON": "1",
+    // Rooms opened and rounds started in a day, across the site. Together
+    // they hold the rooms to half of what the service may do in a day
+    // (src/play/limits.ts; test/play-cost.test.ts does the sum).
+    "PLAY_ROOMS_DAILY": "250",
+    "PLAY_ROUNDS_DAILY": "330",
     // Live races (plans/duels-and-live-races.md, B17; src/live/). "0" keeps
     // every /live/ route answering as an unknown route and opens no room;
     // "1" opens them. LIVE_GUEST_DAILY is the rooms a signed-out browser
