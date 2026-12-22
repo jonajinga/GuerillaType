@@ -30,6 +30,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release 706: fifteen faults of motion (2026-12-22)
+
+- The evaluation of the site's motion (plans/motion-2.md) found sixteen plain faults; fifteen are mended here and one was withdrawn (the replay cursor's glide is meant). Changes of look, M2 and after, wait for the owner.
+- Sheets: a sheet swiped away reopened off the screen (util/sheet-swipe.js clears its own place now); the test sheet left in one frame; others were emptied before they had faded (util/close-after-fade.js, in eight places).
+- Less motion, by the device or the Motion switch: transitions are cut to 0 s and not .01 ms (a change of theme started about 3,000), ::backdrop is named, the pace cursor and the ghost step by the word, and three motions obey the switch that did not.
+- Speed: no blur behind a dialog; the games' strip changes its text in place; the tape and the page's follow go by time and not by frames.
+- Races and games: the countdown pops once for each digit, a rival's first place is no longer taken for a speed, fireworks end when the next run begins, and a paused boss is still.
+- Gates: motion waits for Settings to fill its switches after a reload; open-duels waits for the sheet's fade; leaderboards-hub pins the shared reducedMotion.
+
 ## Release 705: no outline after a click (2026-12-22)
 
 - The owner's report: a blue outline stayed on a button or a link after a click. The styles used :focus-visible alone, and some browsers match it on whatever a script focuses, whatever the person used; about 460 places in the site's scripts move focus.

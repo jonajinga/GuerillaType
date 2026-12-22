@@ -16,6 +16,19 @@ import { reducedMotion } from "../util/motion.js";
 export const FIREWORKS_URL = "/assets/vendor/fireworks-2.10.8/fireworks.js";
 
 let running = null;
+/* Counts the calls to stopFireworks(), so a burst asked for before the
+   library arrived does not begin after the person has moved on. */
+let stops = 0;
+
+/* Ends the burst at once and takes its layer away. A new run calls it
+   first (plans/motion-2.md, fault 13): "never while a run goes" was the
+   rule above, but nothing stopped a burst when Next test was pressed, so
+   it played on over the words being typed. */
+export function stopFireworks() {
+  stops++;
+  if (running) { try { running.stop(true); } catch {} running = null; }
+  document.querySelectorAll(".tt-fireworks").forEach((e) => e.remove());
+}
 
 function wanted(prefs) {
   try {
@@ -29,8 +42,10 @@ function wanted(prefs) {
 export async function celebrateBest({ prefs = null, ms = 3200 } = {}) {
   if (!wanted(prefs)) return false;
   let mod = null;
+  const asked = stops;
   try { mod = await import(FIREWORKS_URL); } catch { return false; }
   if (!mod || !mod.Fireworks) return false;
+  if (asked !== stops) return false;
   if (running) { try { running.stop(true); } catch {} running = null; }
   document.querySelectorAll(".tt-fireworks").forEach((e) => e.remove());
   const box = document.createElement("div");

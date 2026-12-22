@@ -19,6 +19,7 @@
 import { setCodename, PROVEN } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
+import { afterClose } from "../util/close-after-fade.js";
 
 const api = () => import("../net/inbox-api.js");
 const speed = (w) => speedText(Number(w) || 0, speedUnit());
@@ -110,7 +111,7 @@ export function openRecordSheet(r, { rankNo, opener = document.activeElement } =
   d.querySelector("[data-closes]").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
   d.addEventListener("close", () => {
-    d.remove();
+    afterClose(d, () => d.remove());
     try { if (opener && opener.focus) opener.focus({ preventScroll: true }); } catch { /* the page keeps its place */ }
   });
   document.body.append(d);

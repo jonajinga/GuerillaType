@@ -566,14 +566,20 @@ export class Renderer {
     }
     if (this._followHandle) return;
     this._followFrames = 0;
-    const step = () => {
+    let last = 0;
+    const step = (now) => {
+      /* By time passed, as the tape is, and the backstop counts 60 Hz
+         frames for the same reason (plans/motion-2.md, fault 10). */
+      const dt = last ? Math.min(now - last, 100) : this._frameMs || 16.667;
+      if (last) this._frameMs = dt;
+      last = now;
       const target = this._wantScrollY;
       const cur = window.scrollY || window.pageYOffset || 0;
       const d = target - cur;
-      const next = Math.abs(d) < 0.5 ? target : cur + d * 0.3;
+      const next = Math.abs(d) < 0.5 ? target : cur + d * (1 - Math.pow(1 - 0.3, dt / 16.667));
       window.scrollTo(0, next);
       const after = window.scrollY || window.pageYOffset || 0;
-      this._followFrames++;
+      this._followFrames += dt / 16.667;
       /* Done when we landed, or when the document refuses to scroll
          any further (target beyond the page end), or as a backstop. */
       const stuck = Math.abs(after - cur) < 0.01 && Math.abs(d) >= 0.5;
@@ -1822,8 +1828,21 @@ export class Renderer {
      smooth because there's no CSS transition to restart -- the
      same animation just retargets each frame. */
   _startTapeAnim() {
+    /* With less motion the tape steps to its place at once, as the page
+       follow does (plans/motion-2.md, fault 10). */
+    if (reducedNow()) {
+      if (this._tapeAnimHandle) { cancelAnimationFrame(this._tapeAnimHandle); this._tapeAnimHandle = null; }
+      this._paintTape(this._tapeTarget || 0);
+      return;
+    }
     if (this._tapeAnimHandle) return; // already running
-    const step = () => {
+    let last = 0;
+    const step = (now) => {
+      /* The share of the gap follows the time passed, so a fast screen
+         does not ease faster than a 60 Hz one (plans/motion-2.md, fault 10). */
+      const dt = last ? Math.min(now - last, 100) : this._frameMs || 16.667;
+      if (last) this._frameMs = dt;
+      last = now;
       const target = this._tapeTarget || 0;
       const current = this._tapeShift || 0;
       const delta = target - current;
@@ -1833,13 +1852,8 @@ export class Renderer {
       // forever (sub-pixel rendering blurs the text).
       let next;
       if (Math.abs(delta) < 0.5) next = target;
-      else next = current + delta * 0.28;
-      this._tapeShift = next;
-      this.inner.style.transform = next !== 0 ? `translateX(${-next}px)` : "";
-      // Caret tracks the typed char's POST-transform viewport x.
-      const caretX = (this._tapeCaretContentX || 0) - next;
-      this.caret.style.left = caretX + "px";
-      if (this._tapeAnchorTop != null) this.caret.style.top = this._tapeAnchorTop + "px";
+      else next = current + delta * (1 - Math.pow(1 - 0.28, dt / 16.667));
+      this._paintTape(next);
       if (next === target) {
         this._tapeAnimHandle = null;
         return;
@@ -1847,6 +1861,17 @@ export class Renderer {
       this._tapeAnimHandle = requestAnimationFrame(step);
     };
     this._tapeAnimHandle = requestAnimationFrame(step);
+  }
+
+  /* One place for the eased step and the step taken at once
+     (plans/motion-2.md, fault 10). */
+  _paintTape(next) {
+    this._tapeShift = next;
+    this.inner.style.transform = next !== 0 ? `translateX(${-next}px)` : "";
+    // Caret tracks the typed char's POST-transform viewport x.
+    const caretX = (this._tapeCaretContentX || 0) - next;
+    this.caret.style.left = caretX + "px";
+    if (this._tapeAnchorTop != null) this.caret.style.top = this._tapeAnchorTop + "px";
   }
 
   destroy() {

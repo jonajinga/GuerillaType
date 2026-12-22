@@ -337,7 +337,9 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet[data-page="mode"] .mode-sheet__page{transform:none;visibility:visible}
 .mode-sheet[data-page="mode"] .mode-sheet__main{transform:translateX(-100%)}
 @media (prefers-reduced-motion:no-preference){
-  .mode-sheet:not([data-still]){transition:height 250ms var(--ease)}
+  /* The sheet's own height is not eased (plans/motion-2.md, fault 4): a
+     transition here outranked the shared closing fade of sheet.css, so the
+     sheet people open most left in one frame, and it moved layout. */
   .mode-sheet:not([data-still]) .mode-sheet__main{transition:transform 250ms var(--ease)}
   .mode-sheet:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s 250ms}
   .mode-sheet[data-page="mode"]:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s}
@@ -848,7 +850,8 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-count:empty{display:none}
 @media (prefers-reduced-motion:no-preference){
   .tt-stage.is-live-hold #tt-text{transition:opacity 200ms var(--ease)}
-  .live-count{animation:live-count-pop 900ms var(--ease) infinite}
+  /* Once for each digit, not on a loop of its own (plans/motion-2.md, fault 12). */
+  .live-count.is-tick{animation:live-count-pop var(--t-enter) var(--ease-spring)}
 }
 @keyframes live-count-pop{from{transform:scale(1.15);opacity:.6}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){

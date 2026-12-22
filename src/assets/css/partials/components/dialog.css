@@ -39,7 +39,12 @@
    of its own (the confirmations of util/modal.js add theirs in
    info-modal.css). */
 dialog{padding:0;border:0;border-radius:calc(var(--radius) * 2);background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);max-width:min(640px,92vw);width:100%}
-dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+/* No blur behind a dialog (plans/motion-2.md, fault 7). Sheets, notes and
+   the picture menu had already turned it off; where it was left (search,
+   the settings panel, Share, the picture viewer) it blurred the whole page
+   on every frame: with it, a third of the frames ran long while a person
+   typed in search, and with it gone, none did. */
+dialog::backdrop{background:rgba(0,0,0,.6)}
 
 .dialog,.rules-dialog,.shortcuts-overlay{
   width:min(32rem, 92vw);max-height:min(90vh, 52rem);padding:0;

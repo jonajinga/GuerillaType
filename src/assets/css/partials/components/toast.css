@@ -10,6 +10,10 @@
 .toast:not([hidden]){display:flex;align-items:center;gap:.625rem}
 .toast[data-show="true"]{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:no-preference){.toast[data-show="true"]{transition:opacity var(--t-enter) var(--ease-spring), transform var(--t-enter) var(--ease-spring)}}
+/* Where it rises from. toast() shows the bar and marks it in one step, and
+   nothing can ease out of display:none, so until this was written the
+   rise above never played (plans/motion-2.md, fault 6). */
+@media (prefers-reduced-motion:no-preference){@starting-style{.toast[data-show="true"]:not([hidden]){opacity:0;transform:translateX(-50%) translateY(var(--move-far))}}}
 .toast__mark{flex:none;width:18px;height:18px}
 .toast__text{flex:1 1 auto;min-width:0;padding-block:.5rem}
 /* With Undo: the button can be pressed, and is as large as any target. */
