@@ -165,7 +165,7 @@ const WORDS_TOO = { id: new Set("batu bukit gunung sungai manta marca major para
 const PLACE_ID = new Set("enggano ladakh rote indocina etiopia nubia hatinh kerinci krakatau sahul arfak britania inggris belanda jawa sumatera sumatra sulawesi kalimantan maluku papua bali flores timor lombok sumba sumbawa eropa afrika amerika asia australia filipina jepang cina tiongkok india jerman rusia siberia melayu malaya malaysia thailand vietnam kuba jamaika brazil peru chili meksiko madagaskar selandia hawaii halmahera sangihe tanimbar bangka peleng kalao mentawai nias simeulue buru seram aru ambon biak yapen borneo tenggara irian christmas tenasserim assam himalaya nepal tibet kongo gabon kenya tanzania angola ethiopia somalia mesir arab persia turki kaspia mediterania atlantik pasifik kanada alaska kalifornia florida texas kolombia venezuela guyana ekuador bolivia argentina paraguay galapagos lompobattang manchuria korea taiwan formosa hainan kashmir burma myanmar laos kamboja andaman nikobar seychelles komoro karibia haiti bahama georgia".split(" "));
 const PLACE_TR_MORE = new Set("seyşeller tasmanya formoza balear gürcü türkmen türkistan hispanyola serrado kap gat nikobar andaman sulavesi seram buru halmahera tanimbar yemen umman mozambik angola zanzibar kanarya azor korsika sardinya sicilya balkan alp karpat ural sahra yeniçağ".split(" "));
 /* Dutch adjectives of a place that a source writes small. */
-const NL_PLACES = new Set("egeïsche europese aziatische afrikaanse amerikaanse chinese japanse indische australische siberische perzische turkse griekse spaanse franse duitse engelse italiaanse russische mexicaanse braziliaanse canadese noorse zweedse arabische".split(" "));
+const NL_PLACES = new Set("egeïsche europese aziatische afrikaanse amerikaanse chinese japanse indische australische siberische perzische turkse griekse kaapse westamerikaanse spaanse franse duitse engelse italiaanse russische mexicaanse braziliaanse canadese noorse zweedse arabische".split(" "));
 export function livingFirst(entry, lang, small = new Set(), people = null) {
   if (lang === "es") entry = entry.replace(/^(\p{L}+)-de /u, "$1 de ");
   if (lang === "de") return entry;
@@ -175,10 +175,10 @@ export function livingFirst(entry, lang, small = new Set(), people = null) {
   if (/^\p{Lu}/u.test(first) && !/\p{Lu}\p{Lu}/u.test(first)) {
     const low = first.toLocaleLowerCase(lang), plain = lang === "nl" && /^(?:valse|oosterse|westerse|noordse|rosse|inheemse|uitheemse|bosse|losse|trotse|kruise|paarse|grijze)$/.test(low), stem = low.split("-")[0], alone = words.length === 1;
     /* One Dutch word is a kind, a place inside it or not ("canadagans"). */
-    const keeps = plain ? false : lang === "nl" ? /-\p{Lu}/u.test(first) || (!alone && (/(?:'s?|s)$/.test(first) || /(?:[^e]se|aanse|ische)(?:$|-)/.test(low) || NAMES.has(stem)))
+    const keeps = plain ? false : lang === "nl" ? /-\p{Lu}/u.test(first) || (!alone && (/(?:'s?|s)$/.test(first) || /(?:se|aanse|ische)(?:$|-)/.test(low) || NAMES.has(stem)))
       : lang === "tr" && (NAMES.has(stem) || PLACE_TR.has(stem) || /'/.test(first));
     if (!keeps) head = first[0].toLocaleLowerCase(lang) + first.slice(1);
-  } else if (lang === "nl" && words.length > 1 && NL_PLACES.has(first)) head = upper(first);
+  } else if (lang === "nl" && words.length > 1 && (NL_PLACES.has(first) || /^\p{Ll}{3,}ese$/u.test(first))) head = upper(first);
   /* Inside a name, a capital only on a name: not one that the same
      language writes small elsewhere, unless "de" and the like come before. */
   if (["es", "pt", "fr", "it", "pl"].includes(lang)) for (let i = 1; i < words.length; i++) {

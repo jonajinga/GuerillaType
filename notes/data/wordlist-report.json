@@ -7562,7 +7562,7 @@
      "shipped": true
     },
     "nl-mammals": {
-     "count": 2087,
+     "count": 2085,
      "floor": 100,
      "dropped": {
       "the Latin name": 10581,
@@ -7573,12 +7573,13 @@
       "too long": 11,
       "a digit": 2,
       "another script": 1,
-      "no label": 321
+      "no label": 321,
+      "left out by a reader": 2
      },
      "shipped": true
     },
     "fr-mammals": {
-     "count": 900,
+     "count": 899,
      "floor": 100,
      "dropped": {
       "the Latin name": 11707,
@@ -8032,14 +8033,15 @@
      "shipped": true
     },
     "nl-primates": {
-     "count": 280,
+     "count": 278,
      "floor": 100,
      "dropped": {
       "the Latin name": 655,
       "the English name": 11,
       "a digit": 1,
       "held": 2,
-      "no label": 22
+      "no label": 22,
+      "left out by a reader": 2
      },
      "shipped": true
     },
@@ -8942,7 +8944,7 @@
      "shipped": true
     },
     "nl-birds": {
-     "count": 8191,
+     "count": 8190,
      "floor": 100,
      "dropped": {
       "the Latin name": 1217,
@@ -8952,7 +8954,8 @@
       "a duplicate": 13,
       "too long": 2,
       "another script": 3,
-      "no label": 2324
+      "no label": 2324,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -9663,7 +9666,7 @@
      "shipped": true
     },
     "fr-fish": {
-     "count": 956,
+     "count": 955,
      "floor": 100,
      "dropped": {
       "the Latin name": 3255,
@@ -9673,7 +9676,7 @@
       "a mark": 3,
       "a duplicate": 3,
       "no label": 5320,
-      "left out by a reader": 1
+      "left out by a reader": 2
      },
      "shipped": true
     },
@@ -10584,7 +10587,7 @@
      "shipped": true
     },
     "nl-amphibians": {
-     "count": 333,
+     "count": 332,
      "floor": 100,
      "dropped": {
       "the Latin name": 9540,
@@ -10592,7 +10595,8 @@
       "too long": 7,
       "held": 6,
       "a mark": 2,
-      "no label": 10
+      "no label": 10,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -11416,12 +11420,13 @@
      "shipped": false
     },
     "nl-horse-breeds": {
-     "count": 282,
+     "count": 281,
      "floor": 100,
      "dropped": {
       "no label": 354,
       "held": 1,
-      "a mark": 1
+      "a mark": 1,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -11636,7 +11641,7 @@
      "shipped": true
     },
     "nl-flowering-plants": {
-     "count": 1970,
+     "count": 1966,
      "floor": 100,
      "dropped": {
       "the Latin name": 5254,
@@ -11644,12 +11649,13 @@
       "a mark": 8,
       "the English name": 20,
       "a duplicate": 1,
-      "no label": 17048
+      "no label": 17048,
+      "left out by a reader": 4
      },
      "shipped": true
     },
     "fr-flowering-plants": {
-     "count": 1525,
+     "count": 1524,
      "floor": 100,
      "dropped": {
       "the Latin name": 5794,
@@ -11659,7 +11665,8 @@
       "the English name": 3,
       "a duplicate": 2,
       "a digit": 1,
-      "no label": 16936
+      "no label": 16936,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -11880,13 +11887,14 @@
      "shipped": true
     },
     "nl-trees": {
-     "count": 188,
+     "count": 187,
      "floor": 100,
      "dropped": {
       "the Latin name": 2843,
       "the English name": 2,
       "a mark": 18,
-      "no label": 88
+      "no label": 88,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -12765,13 +12773,14 @@
      "shipped": true
     },
     "nl-legumes": {
-     "count": 114,
+     "count": 113,
      "floor": 100,
      "dropped": {
       "the Latin name": 1646,
       "the English name": 3,
       "a mark": 1,
-      "no label": 1208
+      "no label": 1208,
+      "left out by a reader": 1
      },
      "shipped": true
     },
@@ -14503,7 +14512,7 @@
    "items": 2620,
    "lists": {
     "en-fruits": {
-     "count": 2426,
+     "count": 2424,
      "floor": 100,
      "dropped": {
       "the Latin name": 14,
@@ -14515,7 +14524,7 @@
       "another language": 13,
       "a digit": 7,
       "another script": 5,
-      "left out by a reader": 49
+      "left out by a reader": 51
      },
      "shipped": true
     },
@@ -14548,7 +14557,7 @@
      "shipped": true
     },
     "fr-fruits": {
-     "count": 518,
+     "count": 513,
      "floor": 100,
      "dropped": {
       "the Latin name": 21,
@@ -14559,7 +14568,8 @@
       "a duplicate": 3,
       "the word filter": 1,
       "another script": 5,
-      "a digit": 8
+      "a digit": 8,
+      "left out by a reader": 5
      },
      "shipped": true
     },
@@ -14686,74 +14696,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 2426,
-     "of": 2426,
+     "labels": 2424,
+     "of": 2424,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
      "labels": 398,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 2,
      "sameAsEnglish": 235
     },
     "pt": {
      "labels": 212,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 6,
      "sameAsEnglish": 122
     },
     "fr": {
      "labels": 486,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 5,
      "sameAsEnglish": 278
     },
     "de": {
      "labels": 537,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 4,
      "sameAsEnglish": 270
     },
     "it": {
      "labels": 264,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 6,
      "sameAsEnglish": 144
     },
     "nl": {
      "labels": 187,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 8,
      "sameAsEnglish": 73
     },
     "pl": {
      "labels": 125,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 8,
      "sameAsEnglish": 25
     },
     "tr": {
      "labels": 87,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 7,
      "sameAsEnglish": 13
     },
     "id": {
      "labels": 126,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 7,
      "sameAsEnglish": 64
     },
     "ru": {
      "labels": 190,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
      "labels": 132,
-     "of": 2426,
+     "of": 2424,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -14764,7 +14774,7 @@
    "items": 357,
    "lists": {
     "en-vegetables": {
-     "count": 255,
+     "count": 254,
      "floor": 100,
      "dropped": {
       "the Latin name": 7,
@@ -14772,7 +14782,7 @@
       "held": 64,
       "a duplicate": 4,
       "too long": 3,
-      "left out by a reader": 19
+      "left out by a reader": 20
      },
      "shipped": true
     },
@@ -14804,7 +14814,7 @@
      "shipped": false
     },
     "fr-vegetables": {
-     "count": 124,
+     "count": 108,
      "floor": 100,
      "dropped": {
       "the Latin name": 6,
@@ -14813,7 +14823,8 @@
       "no label": 196,
       "a mark": 2,
       "held": 3,
-      "too long": 4
+      "too long": 4,
+      "left out by a reader": 16
      },
      "shipped": true
     },
@@ -14924,74 +14935,74 @@
    },
    "coverage": {
     "en": {
-     "labels": 255,
-     "of": 255,
+     "labels": 254,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "es": {
      "labels": 74,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 7
     },
     "pt": {
      "labels": 50,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 5
     },
     "fr": {
      "labels": 106,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 14
     },
     "de": {
      "labels": 113,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 14
     },
     "it": {
      "labels": 88,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 6
     },
     "nl": {
      "labels": 80,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 7
     },
     "pl": {
      "labels": 56,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 4
     },
     "tr": {
      "labels": 49,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 2
     },
     "id": {
      "labels": 55,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 1
     },
     "ru": {
      "labels": 71,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 0
     },
     "ar": {
      "labels": 76,
-     "of": 255,
+     "of": 254,
      "sharedName": 0,
      "sameAsEnglish": 0
     }
@@ -15050,7 +15061,7 @@
      "shipped": false
     },
     "fr-herbs-spices": {
-     "count": 113,
+     "count": 112,
      "floor": 100,
      "dropped": {
       "not of the theme": 18,
@@ -15062,7 +15073,7 @@
       "too long": 1,
       "a mark": 13,
       "a digit": 1,
-      "left out by a reader": 2
+      "left out by a reader": 3
      },
      "shipped": true
     },
