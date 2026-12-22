@@ -1,4 +1,6 @@
 import { wornByHandle } from "../social/worn.js";
+import { uncounted } from "../../../../src/assets/js/engine/paid.js";
+import { passService } from "../lb/service.js";
 import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
@@ -281,6 +283,8 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   } catch (e) {
     /* No result, and the seat is listed as not counted. */
     await room.refuse(who.key);
+    /* A run that earns nothing (engine/paid.js) brings no service points. */
+    if (who.user && !who.guest && uncounted((e as { flag?: string }).flag)) await passService(env, who.user, Date.now());
     throw e;
   }
   /* The run is kept before the room hears of it: the last run in ends the

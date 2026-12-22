@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 664a (placeholder): what a live race's run earns (2026-12-22)
+
+- The rule of 664 for live races, by the browser's own replay, before the run is saved (pages/live-run.js, judge): nobody waits. The service moves its clock past a run it refuses for the same reasons (live/routes.ts).
+- What is left as it was, and why: plans/duels-and-live-races.md, B19a.
+
 ## The games gate in four parts (2026-12-22)
 
 - games, one gate that took 14 minutes alone and more than 15 beside others, is four that run side by side: games (Catch the Word and Boss Battle), games-words (Typing Race, the language of the words, the games page and the guide), games-sky (Punctuation Storm, Star Shooter and Skyline Guard) and games-more (Typing Golf, Ciphers, Fireworks and Keep the Fire). Side by side they take between three and a half and four and a half minutes each. games-frames still runs alone.
@@ -131,6 +136,7 @@ G12 of plans/games.md.
 - Word by word: a word shows the letters held after it, a stray space where it was struck, and what was typed of a word left early; two words run together say so in place of a speed. Kinds of mistake: a space left out is a letter missed, a stray or a second space one too many, and each slip is counted once.
 - Words to practice: a letter too many marks the word it follows, and a word is never marked for keys that were meant for its neighbor. A missed space marks no word.
 - The adaptive model learns a word at a time in such a run, when its space falls (typing-engine.js, _feedWord). One letter too many or too few used to blame every letter after it. Sounds, the ticker and the keyboard still follow every key (`onKey`).
+
 ## Release 664: what a ranked run earns waits for its answer (2026-12-22)
 
 - A ranked run is posted before its results are saved, and waits up to a second for the answer (pages/ranked-run.js, judge). One that is not counted is kept with `un: 1` and earns nothing; missions, achievements and coins read the profile through engine/paid.js, paidView. History, stats, the level and the streak are as before.
