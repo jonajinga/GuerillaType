@@ -1,7 +1,7 @@
 ---
-release: tba-results-faults
+release: 678
 date: 2026-12-22
-order: 9101
+order: 710
 title: "A results card you can trust"
 labels: [typing-test, accessibility]
 ---

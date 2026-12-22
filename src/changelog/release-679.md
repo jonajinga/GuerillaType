@@ -1,7 +1,7 @@
 ---
-release: tba-results-verdict
+release: 679
 date: 2026-12-22
-order: 9102
+order: 711
 title: "Was that good, for you?"
 labels: [typing-test]
 ---

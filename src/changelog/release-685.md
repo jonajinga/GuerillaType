@@ -1,7 +1,7 @@
 ---
-release: tba-results-modes
+release: 685
 date: 2026-12-22
-order: 9108
+order: 717
 title: "Every card says what you typed"
 labels: [typing-test, library, lessons, games]
 ---

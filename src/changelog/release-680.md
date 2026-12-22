@@ -1,7 +1,7 @@
 ---
-release: tba-results-first-screen
+release: 680
 date: 2026-12-22
-order: 9103
+order: 712
 title: "A calmer results card"
 labels: [typing-test, sharing]
 ---

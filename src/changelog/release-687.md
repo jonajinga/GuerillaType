@@ -1,7 +1,7 @@
 ---
-release: tba-results-sharing
+release: 687
 date: 2026-12-22
-order: 9110
+order: 719
 title: "The picture you share, in the card's own words"
 labels: [sharing]
 ---

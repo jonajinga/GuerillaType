@@ -1,7 +1,7 @@
 ---
-release: tba-results-settings
+release: 686
 date: 2026-12-22
-order: 9109
+order: 718
 title: "A Minimal card that is minimal"
 labels: [settings, typing-test]
 ---

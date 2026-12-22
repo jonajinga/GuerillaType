@@ -1,7 +1,7 @@
 ---
-release: tba-results-ranked
+release: 688
 date: 2026-12-22
-order: 9111
+order: 720
 title: "Your place, under your speed"
 labels: [compete, sharing]
 accounts: true

@@ -1,7 +1,7 @@
 ---
-release: tba-results-replay-tags
+release: 684
 date: 2026-12-22
-order: 9107
+order: 716
 title: "Tags on one button, and a quieter replay"
 labels: [typing-test, accessibility]
 ---

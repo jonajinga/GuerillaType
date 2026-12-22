@@ -1,7 +1,7 @@
 ---
-release: tba-results-earned
+release: 681
 date: 2026-12-22
-order: 9104
+order: 713
 title: "What a run earned, on one button"
 labels: [typing-test]
 ---

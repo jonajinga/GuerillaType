@@ -1,7 +1,7 @@
 ---
-release: tba-results-words
+release: 683
 date: 2026-12-22
-order: 9106
+order: 715
 title: "Your slow words, by name"
 labels: [typing-test]
 ---

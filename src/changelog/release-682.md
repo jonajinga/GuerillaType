@@ -1,7 +1,7 @@
 ---
-release: tba-results-details
+release: 682
 date: 2026-12-22
-order: 9105
+order: 714
 title: "Details, in the order you would ask"
 labels: [typing-test, settings]
 ---
