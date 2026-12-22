@@ -15,7 +15,9 @@
        has not yet faded. Ripple, and every mode when the page is hidden or
        motion is reduced, runs no loop at rest; Ripple's last frame is one
        fade (at most 1.5 seconds) after the last press.
-     - It draws at 30 frames a second, since every mode here is slow.
+     - It draws at 30 frames a second, since most modes here are slow; Ripple
+       and Afterglow, which answer a press, at the screen's own rate while the
+       device draws them quickly.
      - The keydown handler only hands over the key (press()) and asks for a
        frame; the glow is worked out in the frame.
      - It reads no layout (no getBoundingClientRect): every position was
@@ -56,7 +58,10 @@ export const RIPPLE = {
   medium: { v: 380, life: 1200 },
   fast: { v: 560, life: 900 },
 };
-const RING_W = 78;
+const RING_W = 104;
+/* The ring goes out fast and slows as it fades: how far it has gone at a
+   share `u` of its life, in shares of its reach. */
+const reach = (u) => 1 - (1 - u) ** 2.2;
 const MAX_RIPPLES = 8;
 /* Afterglow (release K8, earned with a spotless run at 80 wpm): the key you
    press, and a little of its neighbors, hold a warm gold and fade over
@@ -65,6 +70,10 @@ const MAX_RIPPLES = 8;
    brightens a little: the glow never goes dark between presses. */
 export const AFTERGLOW = { life: 3800, near: 84, rgb: [226, 175, 60], max: 40 };
 const FRAME_MS = 1000 / 30;
+/* Ripple and Afterglow answer a press, so they are drawn at the screen's own
+   rate; the slow modes keep to 30 frames a second. On a device where a
+   drawing takes more than this many ms, they keep to 30 as well. */
+const DRAW_MS = 3;
 /* A key's glow rises in 120 ms and falls in 300 ms, so a ripple front is a
    swell and not a flicker. */
 const RISE = 1 / 120, FALL = 1 / 300, HOLD_FALL = 1 / 900;
@@ -121,6 +130,7 @@ export function createLights(env) {
   let cfg = { mode: "off", still: false, under: null, underMode: "steady" };
   let ripples = [];              // { x, y, t0 }
   let pending = [];              // caps pressed since the last frame
+  let cost = 0;                 // what a drawing has taken lately, in ms
   let raf = 0, last = 0, prevT = 0, alive = false, stillTimers = new Set();
   let heat = {};
   let amax = alphaOf("medium");
@@ -248,9 +258,9 @@ export function createLights(env) {
     for (const k of keys) {
       let raw = 0;
       for (const r of ripples) {
-        const age = now - r.t0, fade = Math.pow(1 - age / sp.life, 1.5);
+        const age = now - r.t0, u = age / sp.life, fade = Math.pow(1 - u, after ? 1.5 : 1.3);
         const d = Math.hypot(k.cx - r.x, k.cy - r.y);
-        const v = after ? (d < 1 ? 1 : d < AFTERGLOW.near ? 0.34 : 0) * fade : Math.exp(-(((d - (sp.v * age) / 1000) / RING_W) ** 2)) * fade;
+        const v = after ? (d < 1 ? 1 : d < AFTERGLOW.near ? 0.34 : 0) * fade : Math.exp(-(((d - (sp.v * sp.life * reach(u)) / 1000) / RING_W) ** 2)) * fade;
         if (v > raw) raw = v;
       }
       let target = 0;
@@ -276,10 +286,13 @@ export function createLights(env) {
   function loop(t) {
     raf = 0;
     if (!moving()) return;
-    if (t - last >= FRAME_MS - 2) {
+    const eager = (cfg.mode === "ripple" || cfg.mode === "afterglow") && cost < DRAW_MS;
+    if (eager || t - last >= FRAME_MS - 2) {
       last = t;
       if (pending.length) takePending(t);
+      const began = performance.now();
       render(t);
+      cost += (performance.now() - began - cost) / 8;
     }
     raf = requestAnimationFrame(loop);
   }
