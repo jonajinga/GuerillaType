@@ -682,6 +682,24 @@ try {
     chk(mid.runs === was.runs && now.runs === was.runs + 1, "a page left in the wait has saved the run", JSON.stringify([was, mid, now]));
     standIn = null;
   }
+  {
+    /* Back in the wait, then Forward: the browser may keep the page or
+       load it again, and the run is there once either way. */
+    await pa.goto(`${B}/privacy/`, { waitUntil: "load" });
+    const t = await startRanked(pa, "words-10"), was = await kept();
+    holdAnswer();
+    await typeHonestly(pa, rankedText("words-10", t.seed).slice(0, -1), { seed: 38 });
+    await pa.keyboard.type(rankedText("words-10", t.seed).slice(-1));
+    await pa.goBack({ waitUntil: "load" });
+    const away = await kept(), at = new URL(pa.url()).pathname;
+    await pa.goForward({ waitUntil: "load" });
+    await pa.waitForTimeout(2500);
+    const now = await kept(), life = await pa.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].lifetime.sessions);
+    await pa.waitForTimeout(5000);
+    const later = await kept(), lifeLater = await pa.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].lifetime.sessions);
+    chk(at === "/privacy/" && away.runs === was.runs + 1 && now.runs === was.runs + 1 && later.runs === was.runs + 1 && now.id === away.id && later.id === away.id && life === lifeLater, "Back in the wait and Forward again has the run once, and the late answer changes nothing", JSON.stringify([at, was, away, now, later, life, lifeLater]));
+    standIn = null;
+  }
   const lost = await judged(null, 34, { lost: true });
   chk(lost.kept && lost.now.un === undefined && lost.now.svc > lost.was.svc, "and so does a run whose answer never comes", JSON.stringify([lost.now, lost.verdict]));
 

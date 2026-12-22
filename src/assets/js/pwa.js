@@ -90,6 +90,10 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
           let shells = [];
           try { shells = (await caches.keys()).filter((k) => k.startsWith("gt-shell-")); } catch { /* no caches */ }
           if (ownVersion && shells.length && shells.every((k) => k === "gt-shell-" + ownVersion)) return;
+          /* The typing page changes modes in place (practice-boot.js,
+             goInPlace), but not a page of an older build: its next link,
+             or Back, loads a page, and the new build with it. */
+          window.__gtOldBuild = true;
           let left = false, timer = 0;
           const race = () => /^\/race\//.test(location.pathname) || /[?&](ranked|duel|grouprace|bracket|relay|open|dailyduel|live)=/.test(location.search);
           const inUse = () => begun || document.body.hasAttribute("data-running") || race();
