@@ -197,7 +197,7 @@ console.log("\n## G. Find a list, in the typing test and in Settings");
   const shownIds = ALL_LISTS.filter((l) => !l.hidden && !l.runtime).map((l) => l.id);
   const missing = shownIds.filter((id) => !all.some((r) => r.id === id));
   chk(missing.length === 0 && all.length === shownIds.length, `the search indexes, one for each of ${idx.length} languages, hold every list the site offers (${all.length})`, few(missing));
-  chk(all.filter((r) => r.theme).every((r) => r.words.length === r.count), "and every word of each themed list, so a word finds its theme");
+  chk(all.filter((r) => r.theme).every((r) => r.words.length === Math.min(300, r.count)), "and the first 300 words of each themed list, so a word finds its theme");
   const { search, readied } = await import("../src/assets/js/pages/wordlist-find.js");
   const rows = Object.fromEntries(idx.map((x) => [x.code, readied(x.lists)]));
   const first = (lang, q) => (search(rows[lang], q)[0] || {}).id;

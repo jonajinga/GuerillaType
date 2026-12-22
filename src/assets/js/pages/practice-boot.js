@@ -49,7 +49,7 @@ import { createSpeaker, speechPrefs, levelFor, guessLang } from "../a11y/speech.
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList, dirOfText } from "../engine/text-direction.js";
-import { themedName, themedTag, themeOption } from "../engine/themed-lists.js";
+import { themedName, themedTag, themeOption, wordsFor } from "../engine/themed-lists.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { kindOf as ownKindOf, typedChapters, indentsOf } from "../engine/text-kind.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, customBookSlug, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
@@ -1519,14 +1519,16 @@ async function loadWordlist(id) {
     return own.items;
   }
   if (wordlistCache[id]) return wordlistCache[id];
-  const res = await fetch(`/data/words/${id}.json`, { cache: "default" });
+  /* The best known of a deep themed list are the head of its file. */
+  const { file, top } = wordsFor(id);
+  const res = await fetch(`/data/words/${file}.json`, { cache: "default" });
   if (!res.ok) throw new Error(`Failed to load wordlist ${id}`);
   // A list under ShareAlike carries its licence beside the words:
   // { licence, ..., words } (lib/word-sources.js).
   const json = await res.json();
   const list = Array.isArray(json) ? json : (json && Array.isArray(json.words) ? json.words : []);
-  wordlistCache[id] = list;
-  return list;
+  wordlistCache[id] = top ? list.slice(0, top) : list;
+  return wordlistCache[id];
 }
 
 /* British spelling (Settings > Typing test; plans/options.md, sections 6

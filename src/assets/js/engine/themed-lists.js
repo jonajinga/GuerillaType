@@ -8,12 +8,26 @@
    with its languages on it (?in=es).
 
    Pure but for themeOption, and the build reads it too. */
-import { THEMES, FAMILIES, LIST_LANGS } from "./theme-names.js";
-export { THEMES, FAMILIES, LIST_LANGS };
+import { THEMES, FAMILIES, LIST_LANGS, TOP } from "./theme-names.js";
+export { THEMES, FAMILIES, LIST_LANGS, TOP };
 
-/* { slug, code, name, family } for a themed list's id, or null. */
+/* The best known of a deep list: its first TOP entries, under its id and
+   "-top". One file serves both (topOf, wordsFor). */
+const deepIn = (slug, code) => Object.hasOwn(THEMES, slug) && (THEMES[slug][3] || "").split(" ").includes(code);
+export const isDeep = (id) => { const t = themedList(id); return !!t && deepIn(t.slug, t.code); };
+/* { file, top }: the list whose file holds this one's words, and how many of them. */
+export function wordsFor(id) {
+  const t = themedList(id);
+  return t && t.top ? { file: String(id).slice(0, -4), top: TOP } : { file: String(id), top: 0 };
+}
+
+/* { slug, code, name, family, top } for a themed list's id, or null. */
 export function themedList(id) {
   const s = String(id || "");
+  if (s.endsWith("-top")) {
+    const t = themedList(s.slice(0, -4));
+    return t && !t.top && deepIn(t.slug, t.code) ? { ...t, name: `${t.name}, best known`, top: true } : null;
+  }
   const at = s.indexOf("-");
   const code = s.slice(0, at), slug = s.slice(at + 1);
   if (Object.hasOwn(THEMES, s) && !THEMES[s][2]) return { slug: s, code: "", name: THEMES[s][0], family: THEMES[s][1] };

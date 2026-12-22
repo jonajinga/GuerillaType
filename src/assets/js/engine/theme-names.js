@@ -1,6 +1,8 @@
 /* Written by scripts/wordlists/build-themes.mjs. Do not edit by hand.
    Each themed word list: its name, its family and the languages it comes
-   in (engine/themed-lists.js). */
+   in, then the languages whose list is deep enough to be offered by its
+   best known too (engine/themed-lists.js). */
+export const TOP = 300;
 export const FAMILIES = [["science","Science"],["nature","Living things"],["culture","Culture"]];
 export const LIST_LANGS = {"en":"English","ar":"Arabic","nl":"Dutch","fr":"French","de":"German","id":"Indonesian","it":"Italian","pl":"Polish","pt":"Portuguese","ru":"Russian","es":"Spanish","tr":"Turkish","sci":"Scientific names"};
 export const THEMES = {

@@ -57,6 +57,12 @@ import first from "./themes/first.mjs";
 export const LANGS = ["en", "ar", "nl", "fr", "de", "id", "it", "pl", "pt", "ru", "es", "tr"];
 export const LANG_NAMES = { en: "English", ar: "Arabic", nl: "Dutch", fr: "French", de: "German", id: "Indonesian", it: "Italian", pl: "Polish", pt: "Portuguese", ru: "Russian", es: "Spanish", tr: "Turkish" };
 
+/* A list past DEEP entries is offered twice from one file: the best known,
+   its first TOP entries, under the id "<id>-top", and all of it (owner,
+   December 22, 2026). */
+export const DEEP = 1000;
+export const TOP = 300;
+
 /* The families the themes stand in, in the order /wordlists/ shows them. */
 export const FAMILIES = [["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];
 

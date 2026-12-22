@@ -10,7 +10,7 @@
    (/data/wordlists-index/<code>.json). With nothing typed, the sheet
    shows your lists, the favorites and the ones typed last, then the
    language's lists by family. A search matches a list by its name, its
-   family and its words (every word of a themed list), forgiving case and
+   family and its words (the first 300 of a themed list), forgiving case and
    accents: "eleve" finds élève, "eagle" finds Birds of prey. It is the
    shared dialog (components/dialog.css, a sheet under 640 px) and its
    rows the shared grouped list (glist), so it adds no new look. */
@@ -25,7 +25,9 @@ let langs = null;
 let dialog = null;
 
 /* The rows of one language's index, ready to search. */
-export const readied = (rows) => rows.map((r) => ({ ...r, _name: foldText(r.name), _meta: foldText(`${r.group} ${r.theme ? "theme themes" : ""}`), _words: (r.words || []).map(foldText) }));
+/* A deep list is two rows, its best known and all of it. */
+const both = (rows) => rows.flatMap((r) => (r.top ? [{ ...r, id: `${r.id}-top`, name: `${r.name}, best known`, count: r.top }, r] : [r]));
+export const readied = (rows) => both(rows).map((r) => ({ ...r, _name: foldText(r.name), _meta: foldText(`${r.group} ${r.theme ? "theme themes" : ""}`), _words: (r.words || []).map(foldText) }));
 
 function getJson(url) {
   return fetch(url, { credentials: "same-origin" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });

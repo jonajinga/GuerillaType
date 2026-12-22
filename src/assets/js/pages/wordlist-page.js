@@ -46,14 +46,25 @@ export function mountWordlistPage({ id }) {
   paintFav();
 
   /* The languages of a theme. */
-  const sel = $("wordlist-lang"), data = $("wordlist-versions");
-  if (!sel || !data) return;
+  const data = $("wordlist-versions");
+  if (!data) return;
+  /* A deep theme in English alone has no language to choose. */
+  const sel = $("wordlist-lang") || { value: "en", addEventListener() {} };
   const versions = JSON.parse(data.textContent);
   const byCode = new Map(versions.map((v) => [v.code, v]));
+  /* A deep list opens on its best known, its first entries; Words chooses
+     all of it (?words=all). */
+  const depth = $("wordlist-depth"), depthRow = $("wordlist-depth-row");
+  const first = versions[0];
+  now = first.top ? `${first.id}-top` : first.id;
+  paintFav();
   let turn = 0;
   async function show(code, { said = false } = {}) {
     const v = byCode.get(code);
-    if (!v || v.id === now) { list.style.visibility = ""; return true; }
+    const top = v && v.top && depth && depth.value === "top" ? v.top : 0;
+    if (depthRow) depthRow.hidden = !(v && v.top);
+    const id = v && (top ? `${v.id}-top` : v.id);
+    if (!v || id === now) { list.style.visibility = ""; return true; }
     const mine = ++turn;
     let words;
     try {
@@ -65,7 +76,8 @@ export function mountWordlistPage({ id }) {
       return false;
     }
     if (mine !== turn) return true;
-    now = v.id;
+    now = id;
+    if (top) words = words.slice(0, top);
     const frag = document.createDocumentFragment();
     for (const w of words) {
       const li = document.createElement("li");
@@ -80,22 +92,29 @@ export function mountWordlistPage({ id }) {
     list.style.visibility = "";
     folded = null;
     filter();
-    const address = location.pathname + (code === "en" ? "" : `?in=${code}`);
-    $("wordlist-size").textContent = fmt(v.count);
+    const q = [code === "en" ? "" : `in=${code}`, v.top && !top ? "words=all" : ""].filter(Boolean).join("&");
+    const address = location.pathname + (q ? `?${q}` : "");
+    $("wordlist-size").textContent = fmt(words.length);
     $("wordlist-summary").textContent = v.summary;
-    $("wordlist-practice").href = `/practice/?mode=words&words=25&lang=${encodeURIComponent(v.id)}`;
+    $("wordlist-practice").href = `/practice/?mode=words&words=25&lang=${encodeURIComponent(id)}`;
     const report = $("wordlist-report");
     if (report) report.href = `/contact/?about=problem&page=${encodeURIComponent(address)}`;
     try { history.replaceState(history.state, "", address + location.hash); } catch {}
     paintFav();
     return true;
   }
-  const asked = new URLSearchParams(location.search).get("in");
+  const params = new URLSearchParams(location.search);
+  const asked = params.get("in");
+  if (depth) depth.value = params.get("words") === "all" ? "all" : "top";
   sel.value = byCode.has(asked) ? asked : listLangNow(versions.map((v) => v.code));
-  show(sel.value).then((ok) => { if (!ok) sel.value = "en"; });
+  let shown = sel.value;
+  show(sel.value).then((ok) => { if (!ok) shown = sel.value = "en"; });
+  if (depth) depth.addEventListener("change", async () => {
+    if (!(await show(sel.value, { said: true }))) depth.value = depth.value === "top" ? "all" : "top";
+  });
   sel.addEventListener("change", async () => {
-    const was = [...byCode.values()].find((v) => v.id === now).code;
-    if (await show(sel.value, { said: true })) keepListLang(sel.value);
+    const was = shown;
+    if (await show(sel.value, { said: true })) { keepListLang(sel.value); shown = sel.value; }
     else sel.value = was;
   });
 }

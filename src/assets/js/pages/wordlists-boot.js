@@ -13,7 +13,9 @@ import { mountListControls, fromHistory, whenText, foldsFollowFilters } from "..
 /* A theme's row in the language chosen under Filters, English's until
    one is: its count, its page and its Practice. `data-versions` is
    "es:es-elements:118 ..." (engine/mode-lists.js). */
-const versionsOf = (row) => new Map((row.dataset.versions || "").split(" ").filter(Boolean).map((v) => { const [code, id, n] = v.split(":"); return [code, { id, n: Number(n) }]; }));
+const versionsOf = (row) => new Map((row.dataset.versions || "").split(" ").filter(Boolean).map((v) => { const [code, id, n, top] = v.split(":"); return [code, { id, n: Number(n), top: Number(top) || 0 }]; }));
+/* "?in=es", with "words=all" for the whole of a deep list. */
+const addressOf = (t, v) => { const q = [t.code === "en" ? "" : `in=${t.code}`, v && v.top && !t.top ? "words=all" : ""].filter(Boolean).join("&"); return q ? `?${q}` : ""; };
 const practiceUrl = (id) => `/practice/?mode=words&words=25&lang=${encodeURIComponent(id)}`;
 let shownIn = "en";
 function inLanguage(code) {
@@ -23,7 +25,7 @@ function inLanguage(code) {
     const all = versionsOf(row), v = all.get(code) || all.get("en");
     const a = row.querySelector(".wordlist-row__title");
     a.setAttribute("href", a.getAttribute("href").split("?")[0] + (all.has(code) && code !== "en" ? `?in=${code}` : ""));
-    row.querySelector(".lib-item__type").setAttribute("href", practiceUrl(v.id));
+    row.querySelector(".lib-item__type").setAttribute("href", practiceUrl(v.top ? `${v.id}-top` : v.id));
     row.querySelector("[data-count-for]").textContent = `${v.n.toLocaleString("en-US")} words`;
   }
 }
@@ -89,11 +91,11 @@ if (root) {
     const a = document.createElement("a");
     a.className = "lib-item__title";
     a.id = `wl-yours-${id}`;
-    a.href = from.getAttribute("href").split("?")[0] + (t && t.code && t.code !== "en" ? `?in=${t.code}` : "");
+    a.href = from.getAttribute("href").split("?")[0] + (t && t.code ? addressOf(t, v) : "");
     a.textContent = t ? t.name : from.textContent;
     const meta = document.createElement("p");
     meta.className = "lc-meta";
-    meta.textContent = v ? `${v.n.toLocaleString("en-US")} words` : row.querySelector("[data-count-for]").textContent;
+    meta.textContent = v ? `${(t.top ? v.top : v.n).toLocaleString("en-US")} words` : row.querySelector("[data-count-for]").textContent;
     main.append(a, meta);
     const type = document.createElement("a");
     type.className = "btn btn--small lib-item__type";

@@ -19,14 +19,25 @@ eleventyComputed:
   <h1 class="page-title__heading">{{ list.name }}</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
-    <p><span id="wordlist-size">{{ list.count | num }}</span> words · {{ list.flavor }}</p>
+    <p><span id="wordlist-size">{{ (list.versions[0].top if list.versions and list.versions[0].top else list.count) | num }}</span> words · {{ list.flavor }}</p>
   </div>
   <div class="wordlist-detail__actions">
-    <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}">Practice this list</a>
+    <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}{% if list.versions and list.versions[0].top %}-top{% endif %}">Practice this list</a>
   </div>
   {#- One page for a theme, whatever its languages (plans/word-lists.md,
       5.7): the words below are the chosen language's, kept for the next
       theme and for Find a list (pages/wordlist-page.js). -#}
+  {#- A deep theme (over 1,000 entries) opens on its best known; All of it
+      is read when it is asked for (release 615). -#}
+  {%- set deep = [] %}{% for v in list.versions or [] %}{% if v.top %}{% set deep = (deep.push(v), deep) %}{% endif %}{% endfor %}
+  {%- if deep.length %}
+  <label class="wordlist-detail__lang lc-field" id="wordlist-depth-row">
+    <span class="lc-field__label">Words</span>
+    <select class="lib-select" id="wordlist-depth" autocomplete="off">
+      <option value="top">Best known</option><option value="all">All</option>
+    </select>
+  </label>
+  {%- endif %}
   {%- if list.versions and list.versions.length > 1 %}
   <label class="wordlist-detail__lang lc-field">
     <span class="lc-field__label">Language</span>
@@ -103,11 +114,11 @@ eleventyComputed:
   {%- set wide = (list.lang or "") in ["zh", "ja", "ko"] or (list.lang or "").startsWith("zh") %}
   {%- set per = 1.1 if wide else 0.75 %}
   <ul class="wordlist-detail__list" id="wordlist-words" translate="no"{% if list.lang %} lang="{{ list.lang }}"{% endif %}{% if list.dir %} dir="{{ list.dir }}"{% endif %}>
-    {% for w in list.words %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
+    {% for w in (list.words | head(list.versions[0].top) if list.versions and list.versions[0].top else list.words) %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
 </section>
 
-{%- if list.versions and list.versions.length > 1 %}
+{%- if list.versions and (list.versions.length > 1 or list.versions[0].top) %}
 <script type="application/json" id="wordlist-versions">{{ list.versions | dump | safe }}</script>
 {#- An address that names a language (?in=es) shows no English first: the
     words wait, in their own room, for the script, four seconds at most. -#}

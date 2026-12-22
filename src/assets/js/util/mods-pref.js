@@ -39,7 +39,10 @@ export function knownIds() {
     for (const o of document.querySelectorAll("#tt-wordlist option, #set-language option")) if (o.value) lists.add(o.value);
   } catch {}
   /* The themed lists are not in the picker (engine/themed-lists.js). */
-  if (lists.size) for (const [slug, [, , langs]] of Object.entries(THEMES)) for (const l of langs ? langs.split(" ") : [""]) lists.add(l ? `${l}-${slug}` : slug);
+  if (lists.size) for (const [slug, [, , langs, deep]] of Object.entries(THEMES)) {
+    for (const l of langs ? langs.split(" ") : [""]) lists.add(l ? `${l}-${slug}` : slug);
+    for (const l of deep ? deep.split(" ") : []) lists.add(`${l}-${slug}-top`);
+  }
   knownCache = { layouts, lists: lists.size ? lists : undefined };
   return knownCache;
 }
