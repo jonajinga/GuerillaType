@@ -27,14 +27,16 @@
      A. The tokens, in node (no browser; runs without BASE_URL). The
         stylesheets in src/assets/css/partials are read as text. The
         tokens file defines the durations (--t-fast, --t-enter, --t-exit,
-        --t-page) and the curves (--ease, --ease-exit, --ease-spring, the
-        last as a linear() inside @supports), and not --t-med or --t-slow,
-        which nothing uses. In the interface files (INTERFACE below)
+        --t-page, --t-count) and the curves (--ease, --ease-exit,
+        --ease-spring, the last as a linear() inside @supports), and not
+        --t-med, --t-slow, --ease-elastic or --move-near, which nothing
+        uses. In every stylesheet but those in OWN, each with its reason,
         every animation and transition that lasts takes its duration from
-        a --t- token and its curve from --ease..., linear or nothing,
-        none animates a layout property (or "all"), with these left out:
-        0s, 0ms and .01ms, anything in a reduced-motion block or under
-        [data-motion="off"], and the EXEMPT list (selector, reason).
+        a --t- token, or from a time named in the rule (NAMED), and its
+        curve from --ease... or linear, and neither it nor a keyframe
+        moves a layout property (or "all"). Left out: 0s, 0ms and .01ms,
+        and anything in a reduced-motion block or under
+        [data-motion="off"].
 
      B. Nothing new moves during a typing run. On /practice/ the words are
         typed at about 12 keys a second, all but the last three
@@ -121,6 +123,12 @@
         sheet's top edge where it was. Settings opened over a page fades the
         page out and never leaves the screen blank; and search on a phone,
         which is the whole screen, comes with its ground.
+     T. What changes at once (plans/motion-2.md, M6), with motion on. A
+        change of theme starts no transition, so no link keeps the old
+        theme's color on the new ground; a search of the lessons, which
+        opens every stage together, turns no chevron; and the preview in
+        Settings slides its cursor as the typing test does, at the speed
+        chosen, by a transform.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -137,7 +145,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,Q,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,Q,T,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -603,6 +611,51 @@ async function partQ(browser) {
   }));
 }
 
+/* ---- T. what changes at once ---- */
+async function partT(browser) {
+  console.log("T. What changes at once");
+  await attempt("T. the theme", () => withPage(browser, SIZES[0], async (p) => {
+    await p.goto(`${BASE}/library/`, { waitUntil: "load" });
+    await p.waitForFunction(() => typeof window.setTheme === "function", null, { timeout: 15000 });
+    await p.waitForTimeout(500);
+    for (const theme of ["dark", "light"]) {
+      await resetStarts(p);
+      await p.evaluate((t) => window.setTheme(t), theme);
+      const s = await takeStarts(p);
+      const now = await p.evaluate(() => document.documentElement.getAttribute("data-theme"));
+      chk(now === theme && !s.length, `T. a change of theme (to ${theme}) starts no transition`, `${s.length}${s.length ? `, such as ${s[0].what} on ${s[0].on}` : ""}`);
+    }
+    await p.waitForTimeout(200);
+    chk(await p.evaluate(() => !document.querySelector("[data-no-ease]")), "T. and motion is allowed again after it");
+  }));
+  await attempt("T. the lessons", () => withPage(browser, SIZES[0], async (p) => {
+    await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+    await p.waitForSelector("[data-lc-q]", { state: "visible", timeout: 15000 });
+    await p.waitForTimeout(500);
+    const before = await p.evaluate(() => document.querySelectorAll("details[data-lc-group][open]").length);
+    await resetStarts(p);
+    await p.fill("[data-lc-q]", "home");
+    await p.waitForFunction((n) => document.querySelectorAll("details[data-lc-group][open]").length > n, before, { timeout: 15000 });
+    const s = (await takeStarts(p)).filter((r) => /icon|chevron|summary/.test(r.on));
+    chk(!s.length, "T. a search that opens every stage of the lessons turns no chevron", `${s.length}`);
+  }));
+  await attempt("T. the preview", () => withPage(browser, SIZES[0], async (p) => {
+    await p.goto(`${BASE}/settings/while-you-type/`, { waitUntil: "load" });
+    await p.waitForSelector(".settings-preview__play", { state: "visible", timeout: 15000 });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => new Promise((done) => {
+      const seen = new Set(), t0 = performance.now(), c = document.querySelector(".settings-preview__text .tt-caret");
+      document.querySelector(".settings-preview__play").click();
+      const read = () => {
+        for (const a of c.getAnimations()) if (a.effect.getKeyframes().some((k) => "transform" in k)) seen.add(a.effect.getTiming().duration); else if (a.transitionProperty) seen.add(a.transitionProperty);
+        if (performance.now() - t0 < 2000) requestAnimationFrame(read); else done([...seen]);
+      };
+      requestAnimationFrame(read);
+    }));
+    chk(r.length === 1 && r[0] === 80, "T. the preview's cursor slides by a transform, in the 80 ms of Fast", JSON.stringify(r));
+  }));
+}
+
 /* ---- E. focus moves at once ---- */
 /* The page's own measure: from the key's event, two frames, then what has focus. */
 const armFocus = (p, key, inside, closedCss) => p.evaluate(({ key, inside, closedCss }) => {
@@ -952,10 +1005,18 @@ async function partC(browser) {
 /* ---- A. the tokens, in node ---- */
 const CSS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../src/assets/css");
 const PARTIALS = join(CSS_DIR, "partials");
-/* The interface files: panels, sheets, search, toasts, modals, navigation and the results card. */
-const INTERFACE = ["components/sheet.css", "components/panel.css", "components/site-search.css", "components/toast.css", "components/info-modal.css", "components/share-sheet.css", "navigation.css", "pages/results-card.css"];
-/* Things in those files that keep their own timing: { sel: part of a selector, why }. Empty until the owner of the stylesheets says what stays. */
-const EXEMPT = [];
+/* Every stylesheet is read. These keep their own times, each for its reason. */
+const OWN = {
+  "tokens.css": "it defines the set",
+  "components/modifiers.css": "the test modifiers that sway and spin the text are the challenge",
+  "pages/quarters-art.css": "pictures that move", "pages/quarters.css": "the room's sky, a drawn scene",
+  "pages/game.css": "the games are drawn scenes", "pages/game-boss.css": "the games are drawn scenes", "pages/together.css": "the games are drawn scenes",
+  "pages/live-aids.css": "the on-screen keyboard has times of its own, one for a key going down and one for it coming up",
+};
+/* A time outside the set has a name in the rule that uses it, and only these: a
+   rhythm (the cursor's blink), a time to read by, and the step between two
+   places a script writes. */
+const NAMED = /var\(--(blink|read|step)(,[^)]*)?\)/;
 const LAYOUT = /^(all|width|height|top|left|right|bottom|margin(-[\w-]+)?|padding(-[\w-]+)?|inset(-[\w-]+)?|font-size|(max|min)-(width|height))$/;
 
 /* Comments out, line breaks kept, so a line number is the file's. */
@@ -1039,6 +1100,7 @@ function faults(d) {
   const isCurve = d.prop === "animation-timing-function" || d.prop === "transition-timing-function";
   if (isShort || isDur) for (const item of splitTop(d.value)) {
     if (/^(none|initial|inherit|unset|revert)$/.test(item)) continue;
+    if (NAMED.test(item)) continue;
     const t = times(item);
     const usesToken = /var\(\s*--t-/.test(item);
     if (!usesToken && t.length && t[0] > 0.01) out.push(`duration ${t[0]}ms is a literal, not a var(--t-...) token  [${item}]`);
@@ -1047,6 +1109,9 @@ function faults(d) {
   if (isShort || isCurve) for (const item of splitTop(d.value)) {
     if (isCurve && /^var\(\s*--ease/.test(item)) continue;
     if (isCurve && /^linear$/.test(item)) continue;
+    /* The blink is a rhythm, and its curve is part of it. */
+    if (/var\(--blink/.test(item)) continue;
+    if (d.prop === "transition" && /var\(\s*--t-/.test(item) && !/var\(\s*--[a-z-]*ease|linear|allow-discrete|\b0s\b|^none$/.test(item)) out.push(`no curve is given, so it is the browser's own  [${item}]`);
     const bad = isCurve ? (/^var\(\s*--ease|^linear$/.test(item) ? "" : item) : NOCURVE(item);
     if (bad) out.push(`curve ${bad} is not var(--ease...) or linear  [${item}]`);
   }
@@ -1066,17 +1131,17 @@ function partA() {
   try { tokens = read(join(PARTIALS, "tokens.css")); } catch (err) { chk(false, "A. tokens.css can be read", err.message); return; }
   const rules = parseCss(tokens);
   const defined = new Set(rules.flatMap((r) => r.decls.map((d) => d.prop)));
-  const want = ["--t-fast", "--t-enter", "--t-exit", "--t-page", "--ease", "--ease-exit", "--ease-spring"];
+  const want = ["--t-fast", "--t-enter", "--t-exit", "--t-page", "--t-count", "--ease", "--ease-exit", "--ease-spring"];
   const missing = want.filter((n) => !defined.has(n));
-  chk(missing.length === 0, "A. tokens.css defines --t-fast, --t-enter, --t-exit, --t-page, --ease, --ease-exit and --ease-spring", missing.join(" "));
+  chk(missing.length === 0, "A. tokens.css defines --t-fast, --t-enter, --t-exit, --t-page, --t-count, --ease, --ease-exit and --ease-spring", missing.join(" "));
   const spring = rules.some((r) => r.ctx.some((c) => /^@supports/.test(c)) && r.decls.some((d) => d.prop === "--ease-spring" && /linear\(/.test(d.value)));
   chk(spring, "A. --ease-spring has a linear( value inside an @supports block");
   const old = [];
   for (const file of walk(CSS_DIR)) {
     const lines = read(file).split("\n");
-    lines.forEach((l, i) => { if (/--t-(med|slow)\b/.test(stripComments(l))) old.push(`${relative(CSS_DIR, file)}:${i + 1}  ${l.trim().slice(0, 240)}`); });
+    lines.forEach((l, i) => { if (/--(t-(med|slow)|ease-elastic|move-near)\b/.test(stripComments(l))) old.push(`${relative(CSS_DIR, file)}:${i + 1}  ${l.trim().slice(0, 240)}`); });
   }
-  chk(old.length === 0, `A. --t-med and --t-slow are not defined and no stylesheet uses them (${old.length} found)`, old.length ? "listed below" : "");
+  chk(old.length === 0, `A. --t-med, --t-slow, --ease-elastic and --move-near are not defined and no stylesheet uses them (${old.length} found)`, old.length ? "listed below" : "");
   for (const l of old) console.log(`        ${l}`);
   /* The page change's rule (release 451). */
   try {
@@ -1089,29 +1154,38 @@ function partA() {
     const njk = read(resolve(CSS_DIR, "../../_includes/layouts/base.njk"));
     chk(/<style id="gt-page-change" media="\(prefers-reduced-motion: no-preference\)">\s*@view-transition\s*\{\s*navigation\s*:\s*auto\s*\}\s*<\/style>/.test(njk), "A. layouts/base.njk has the gt-page-change style element, with media (prefers-reduced-motion: no-preference)");
   } catch (err) { chk(false, "A. the page change's rule could not be read", err.message); }
-  for (const rel of INTERFACE) {
+  const every = walk(PARTIALS).map((f) => relative(PARTIALS, f).replace(/\\/g, "/")).sort();
+  const gone = Object.keys(OWN).filter((f) => !every.includes(f));
+  chk(!gone.length, "A. every stylesheet with times of its own is there", gone.join(", "));
+  let timed = 0;
+  const wrong = [];
+  for (const rel of every) {
+    if (OWN[rel]) continue;
     let text;
     try { text = read(join(PARTIALS, rel)); } catch (err) { chk(false, `A. ${rel} can be read`, err.message); continue; }
     const found = [];
     let seen = 0;
     for (const r of parseCss(text)) {
       if (quiet(r)) continue;
-      const ex = EXEMPT.find((e) => r.selector.includes(e.sel));
-      if (ex) continue;
+      const frame = r.ctx.find((c) => /^@keyframes/.test(c)) || (/^@keyframes/.test(r.selector) ? r.selector : "");
       for (const d of r.decls) {
+        /* What a keyframe moves is not the layout either. */
+        if (frame && LAYOUT.test(d.prop)) found.push(`${rel}:${d.line}  ${frame} { ${d.prop} }  =>  a keyframe moves the layout`);
         if (!/^(animation|transition)(-duration|-timing-function|-property)?$/.test(d.prop)) continue;
         seen++;
         for (const f of faults(d)) found.push(`${rel}:${d.line}  ${r.selector} { ${d.prop}: ${d.value} }  =>  ${f}`);
       }
     }
-    chk(found.length === 0, `A. ${rel}: ${seen} animation and transition declarations, each from the tokens, no curve of its own, no layout property (${found.length} faults)`, found.length ? "listed below" : "");
-    for (const l of found) console.log(`        ${l}`);
+    timed += seen;
+    wrong.push(...found);
   }
+  chk(timed > 80 && !wrong.length, `A. ${every.length - Object.keys(OWN).length} stylesheets, ${timed} animation and transition declarations: each from the tokens, no curve of its own, no layout property (${wrong.length} faults)`, wrong.length ? "listed below" : "");
+  for (const l of wrong) console.log(`        ${l}`);
 }
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["Q", partQ], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["Q", partQ], ["T", partT], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();

@@ -107,7 +107,7 @@ function baseProps(el) {
     theme: "guerilla",
     trigger: "mouseenter focus",
     delay: [80, 60],
-    duration: [120, 80],
+    duration: [150, 130],   // --t-fast, --t-exit
     maxWidth: 280,
     offset: [0, 8],
     interactive: false,

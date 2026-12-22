@@ -187,8 +187,8 @@ html[data-text-indent="on"] .reader:not(:is([data-kind="poem"], [data-kind="song
 .reader__single[hidden]{display:none}
 .reader__single .btn--icon:disabled{opacity:.4;cursor:default}
 .reader__single-line{flex:1 1 auto;height:2px;border-radius:1px;background:var(--rule-soft, var(--rule));overflow:hidden}
-.reader__single-fill{display:block;width:0;height:100%;background:var(--fg-2)}
-@media (prefers-reduced-motion:no-preference){.reader__single-fill{transition:width var(--t-fast, .15s) ease}}
+.reader__single-fill{display:block;width:100%;transform:scaleX(0);transform-origin:left;height:100%;background:var(--fg-2)}
+@media (prefers-reduced-motion:no-preference){.reader__single-fill{transition:transform var(--t-fast) var(--ease)}}
 .reader__single-all{margin-left:var(--space-1)}
 @media (pointer:coarse){.reader__single .btn--icon{width:44px;height:44px}}
 /* The bar holds to the foot of the screen, so Previous, the line, Next
@@ -238,7 +238,7 @@ html[data-zen][data-zen-awake] .reader__zen-exit,
 html[data-zen] .reader__zen-exit:focus{opacity:1;pointer-events:auto}
 html[data-zen] .reader__zen-exit:hover{background:var(--bg-1)}
 html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
-@media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast, .15s) ease}}
+@media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast) var(--ease)}}
 /* On a phone the corners' buttons sit over the text's column, so a band
    as tall as them stays clear at the top of the screen: the text starts
    below it and scrolls out of sight under it, never under a button
@@ -284,7 +284,7 @@ html[data-zen][data-zen-awake] .bg-corner,
 html[data-zen] .bg-corner:hover,
 html[data-zen] .bg-corner:focus{opacity:1}
 html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
-@media (prefers-reduced-motion:no-preference){html[data-zen] .bg-corner{transition:opacity var(--t-fast, .15s) ease}}
+@media (prefers-reduced-motion:no-preference){html[data-zen] .bg-corner{transition:opacity var(--t-fast) var(--ease)}}
 @media (forced-colors:active){html[data-zen] .bg-corner{opacity:1}}
 @media print{.reader__bg,.bg-corner{display:none !important}}
 

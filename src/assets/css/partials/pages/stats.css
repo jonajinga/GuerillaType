@@ -94,7 +94,7 @@
   padding:.3rem .7rem;border:1px solid var(--rule);
   border-radius:var(--radius);background:transparent;
   color:var(--fg-1);cursor:pointer;
-  transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
+  transition:color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .missed-d3__sort:hover, .chart-table__sort:hover{
   color:var(--fg-0);background:var(--bg-2);border-color:var(--fg-3);
@@ -189,7 +189,6 @@ td .session-row__link{justify-content:flex-end}
 }
 .chart-table__bar-fill{
   display:block;height:100%;
-  transition:width var(--t-enter) var(--ease);
 }
 .chart-table__bar-val{
   font-size:var(--fs-100);color:var(--fg-2);min-width:3em;text-align:right;

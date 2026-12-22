@@ -20,7 +20,7 @@
 .tt-text.tt-text--measuring{transform:none !important}
 
 /* Words fade: a word fades away once the cursor has left it. */
-.tt-text[data-mods~="fade"] .tt-word{transition:opacity .6s var(--ease)}
+.tt-text[data-mods~="fade"] .tt-word{--gone:.6s;transition:opacity var(--gone) var(--ease)}
 .tt-text[data-mods~="fade"] .tt-word--past{opacity:0}
 
 /* Next words hidden: nothing after the word you are on, but as many
@@ -40,7 +40,7 @@
 .tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"][data-read="3"] .tt-word--current + .tt-word + .tt-word{visibility:hidden}
 
 /* Memory: the words show, then every word not yet typed hides. */
-.tt-text[data-mods~="memory"] .tt-word{transition:opacity .4s var(--ease)}
+.tt-text[data-mods~="memory"] .tt-word{transition:opacity var(--t-enter) var(--ease)}
 .tt-text[data-mods~="memory"][data-memory="gone"] .tt-word:not(.tt-word--past){opacity:0}
 
 @media (prefers-reduced-motion:reduce){
@@ -117,20 +117,20 @@
 @keyframes gt-mod-drift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes gt-mod-breathe{0%,100%{scale:1}50%{scale:1.035}}
 @keyframes gt-mod-wave{0%,100%{translate:0 0}50%{translate:0 -.14em}}
-.tt-text[data-mods~="sway"]{animation:gt-mod-sway 6s ease-in-out infinite}
-.tt-text[data-mods~="spin"]{animation:gt-mod-spin 30s linear infinite}
-.tt-text[data-mods~="shake"]{animation:gt-mod-shake .45s linear infinite}
+.tt-text[data-mods~="sway"]{--turn:6s;animation:gt-mod-sway var(--turn) ease-in-out infinite}
+.tt-text[data-mods~="spin"]{--turn:30s;animation:gt-mod-spin var(--turn) linear infinite}
+.tt-text[data-mods~="shake"]{--turn:.45s;animation:gt-mod-shake var(--turn) linear infinite}
 .tt-text[data-mods~="spinLetters"] .tt-char:not(.tt-char--space){display:inline-block}
-.tt-text[data-mods~="spinLetters"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){animation:gt-mod-letter 4s linear infinite}
-.tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n+2){animation-duration:5s;animation-direction:reverse}
-.tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n){animation-duration:6.5s}
-.tt-text[data-mods~="drift"]{background-image:linear-gradient(120deg, color-mix(in oklab, var(--accent) 14%, transparent), transparent 35%, color-mix(in oklab, var(--fg-0) 8%, transparent) 60%, transparent 80%, color-mix(in oklab, var(--accent) 12%, transparent));background-size:300% 300%;animation:gt-mod-drift 24s ease-in-out infinite;border-radius:var(--radius-sm)}
+.tt-text[data-mods~="spinLetters"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){--turn:4s;animation:gt-mod-letter var(--turn) linear infinite}
+.tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n+2){--turn:5s;animation-direction:reverse}
+.tt-text[data-mods~="spinLetters"] .tt-char:nth-child(3n){--turn:6.5s}
+.tt-text[data-mods~="drift"]{background-image:linear-gradient(120deg, color-mix(in oklab, var(--accent) 14%, transparent), transparent 35%, color-mix(in oklab, var(--fg-0) 8%, transparent) 60%, transparent 80%, color-mix(in oklab, var(--accent) 12%, transparent));background-size:300% 300%;--turn:24s;animation:gt-mod-drift var(--turn) ease-in-out infinite;border-radius:var(--radius-sm)}
 /* Release 111: breathing text scales the text box (scale, which keeps
    the other turns), and wavy letters lift each letter not typed yet,
    each a little after the one before it. */
-.tt-text[data-mods~="breathe"]{animation:gt-mod-breathe 8s ease-in-out infinite}
+.tt-text[data-mods~="breathe"]{--turn:8s;animation:gt-mod-breathe var(--turn) ease-in-out infinite}
 .tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space){display:inline-block}
-.tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){animation:gt-mod-wave 2.4s ease-in-out infinite}
+.tt-text[data-mods~="wave"] .tt-char:not(.tt-char--space):not(.tt-char--correct):not(.tt-char--incorrect){--turn:2.4s;animation:gt-mod-wave var(--turn) ease-in-out infinite}
 .tt-text[data-mods~="wave"] .tt-char:nth-child(4n+2){animation-delay:-.6s}
 .tt-text[data-mods~="wave"] .tt-char:nth-child(4n+3){animation-delay:-1.2s}
 .tt-text[data-mods~="wave"] .tt-char:nth-child(4n){animation-delay:-1.8s}

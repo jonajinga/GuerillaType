@@ -30,6 +30,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (M6): one set of times (2026-12-22)
+
+- plans/motion-2.md, M6 and its section 5. --t-count (600 ms) joins the set and --ease-elastic and --move-near leave it. Every hand-written time in the interface's stylesheets takes a token; the blink, a time to read by, and the step between two places a script writes have names (--blink, --read, --step) in the rule that uses them. Twenty-four transitions that gave no curve take --ease.
+- Bars grow by a transform and not by their width: challenges, the storage bar in Settings, one paragraph at a time in the reader, and the level bar in Earned.
+- engine/caret-glide.js holds the cursor's glide for the test and for the preview in Settings, which eased left and top at times of its own.
+- util/theme-css.js, setThemeAttr: a change of theme starts no transition (363 on the library page before), so no link keeps the old color on the new ground. util/list-controls.js: a search that opens every group turns no chevrons. Both by data-no-ease (reset.css).
+- The on-screen keyboard (live-aids.css) is left to its own branch, and the games to M8.
+- Gate: motion's part A reads all the stylesheets, and what a keyframe moves, where it read eight; OWN names the eight with times of their own and why. Part T is new.
+
 ## Release TBA (M5): the menus are one (2026-12-22)
 
 - plans/motion-2.md, M5. components/sheet.css has the dialogs' rule for menus that use the hidden attribute: Mode, Options, a More menu (New here? among them) and a narrow section's panel. Mode, Options and Pinned had no motion, and New here? had half of one.

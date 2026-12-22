@@ -297,7 +297,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   min-height:var(--tap-target);margin:0 0 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
-  transition:color var(--t-fast),background var(--t-fast);
+  transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
 }
 .tt-back-link .icon{flex:none;width:18px;height:18px}
 .tt-back-link__label{min-width:0;overflow-wrap:anywhere}
@@ -450,7 +450,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Smooth scrolling between lines: the three-line window slides. Not on
    tape, which the renderer eases itself, nor on a text shown whole,
    which never slides. */
-.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 240ms cubic-bezier(.25,.46,.45,.94)}
+.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform var(--t-fast) var(--ease)}
 /* Flipped colors: the text still to type is bright, the typed text dim. */
 .tt-stage[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
 .tt-stage[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}
@@ -485,14 +485,14 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Delete on error (typing-engine.js): an outline in the error color
    flashes round the cursor when a wrong key is taken back. Two names for one flash, so a
    second one straight after starts again. */
-.tt-stage[data-erased="1"] .tt-caret{animation:ttErased1 .28s ease-out}
-.tt-stage[data-erased="2"] .tt-caret{animation:ttErased2 .28s ease-out}
+.tt-stage[data-erased="1"] .tt-caret{animation:ttErased1 var(--t-enter) var(--ease-exit)}
+.tt-stage[data-erased="2"] .tt-caret{animation:ttErased2 var(--t-enter) var(--ease-exit)}
 @keyframes ttErased1{from{outline:2px solid var(--bad);outline-offset:1px}to{outline:2px solid transparent;outline-offset:1px}}
 @keyframes ttErased2{from{outline:2px solid var(--bad);outline-offset:1px}to{outline:2px solid transparent;outline-offset:1px}}
 /* Typed letters. Fade: each letter eases into its typed color. Glow:
    each right letter glows in the accent for a moment. */
-.tt-stage[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
-.tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow 420ms ease-out}
+.tt-stage[data-look~="fx-fade"] .tt-char{transition:color var(--t-enter) var(--ease-exit)}
+.tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow var(--t-enter) var(--ease-exit)}
 @keyframes ttTypedGlow{from{text-shadow:0 0 .35em var(--accent)}to{text-shadow:0 0 0 transparent}}
 /* Finished words (Settings > How the text looks > Finished words;
    engine/word-effects.js). The effect's name is on the stage, in
@@ -504,7 +504,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    cleared at once under it. A word with a mistake keeps its error
    color and, where the others vanish, stays faintly in view. */
 .tt-text__inner{position:relative}
-[data-word-fx] .tt-word{transition:opacity .3s ease-out}
+[data-word-fx] .tt-word{transition:opacity var(--t-enter) var(--ease-exit)}
 [data-word-fx="fade"] .tt-word--done{opacity:.35}
 [data-word-fx="hide"] .tt-word--done,
 [data-word-fx="burn"] .tt-word--done,
@@ -518,7 +518,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Play on: Each letter (24 November 2026). A right letter, once typed,
    ends as the word would: dimmed, cleared, or a dot. A wrong one is
    never finished, so it stays as typed. */
-[data-word-fx="fade"] .tt-char--done{opacity:.35;transition:opacity .3s ease-out}
+[data-word-fx="fade"] .tt-char--done{opacity:.35;transition:opacity var(--t-enter) var(--ease-exit)}
 :is([data-word-fx="hide"],[data-word-fx="burn"],[data-word-fx="explode"],[data-word-fx="float"],[data-word-fx="shrink"],[data-word-fx="balloon"],[data-word-fx="firecracker"],[data-word-fx="gravity"],[data-word-fx="ice"],[data-word-fx="sand"]) .tt-char--done{opacity:0;transition:none}
 [data-word-fx="dots"] .tt-char--done:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
 /* The words a resumed run left behind (renderer.js setText) are drawn
@@ -663,7 +663,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
   width:2px;height:1.2em;
   background:var(--c);
   top:.18em;
-  animation:tt-blink 1.05s steps(1) infinite;
+  animation:tt-blink var(--blink,1.05s) steps(1) infinite;
   pointer-events:none;
   z-index:0;
 }
@@ -674,9 +674,9 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    still: a blink says "type here now". It holds still while you type,
    too (renderer.js sets data-typing on each key and takes it off after
    a second's pause), and for a system set to reduce motion. */
-[data-cursor-look~="blink-slow"] .tt-caret{animation-duration:1.6s}
-[data-cursor-look~="blink-fast"] .tt-caret{animation-duration:.6s}
-[data-cursor-look~="blink-fade"] .tt-caret{animation:tt-blink-fade 1.2s ease-in-out infinite}
+[data-cursor-look~="blink-slow"] .tt-caret{--blink:1.6s}
+[data-cursor-look~="blink-fast"] .tt-caret{--blink:.6s}
+[data-cursor-look~="blink-fade"] .tt-caret{--blink:1.2s;animation:tt-blink-fade var(--blink) ease-in-out infinite}
 [data-cursor-look~="blink-off"] .tt-caret{animation:none}
 .tt-stage[data-focused="false"] .tt-caret,
 .tt-caret[data-typing]{animation:none}
@@ -883,7 +883,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    must be able to see, so it never blurs them. */
 html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="false"]:not([data-state="done"]):not([data-look~="sharp"]):not([data-reading="true"]) > .tt-text{filter:blur(6px)}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="false"]:not([data-state="done"]):not([data-look~="sharp"]):not([data-reading="true"]) > .tt-text{transition:filter .18s ease-out}
+  html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="false"]:not([data-state="done"]):not([data-look~="sharp"]):not([data-reading="true"]) > .tt-text{transition:filter var(--t-fast) var(--ease)}
 }
 
 /* Mobile sizing. The 4-line clamp is scoped to short-text standard

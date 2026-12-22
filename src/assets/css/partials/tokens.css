@@ -308,14 +308,13 @@
   /* Motion (plans/motion.md): one spring for what opens, a short fade for
      what closes. */
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --ease-elastic: cubic-bezier(.34, 1.56, .64, 1); /* pictures and games only */
   --ease-exit: ease-out;
   --ease-spring: cubic-bezier(.22, 1, .36, 1); /* the fallback where linear() is not known */
   --t-fast: 150ms;   /* a state changing in place */
   --t-enter: 350ms;  /* something arriving, on --ease-spring */
   --t-exit: 130ms;   /* the same thing leaving: a plain fade */
+  --t-count: 600ms;  /* a quantity growing to its value: a count, a bar, a ring; on --ease */
   --t-page: 180ms;   /* a page change (release to come) */
-  --move-near: 4px;
   --move-far: 8px;
 
   /* Targets (plans/quiet.md, standard 2): every control is at least

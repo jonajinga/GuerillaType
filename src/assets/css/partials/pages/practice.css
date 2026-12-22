@@ -340,9 +340,9 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   /* The sheet's own height is not eased (plans/motion-2.md, fault 4): a
      transition here outranked the shared closing fade of sheet.css, so the
      sheet people open most left in one frame, and it moved layout. */
-  .mode-sheet:not([data-still]) .mode-sheet__main{transition:transform 250ms var(--ease)}
-  .mode-sheet:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s 250ms}
-  .mode-sheet[data-page="mode"]:not([data-still]) .mode-sheet__page{transition:transform 250ms var(--ease),visibility 0s}
+  .mode-sheet:not([data-still]) .mode-sheet__main{transition:transform var(--t-enter) var(--ease)}
+  .mode-sheet:not([data-still]) .mode-sheet__page{transition:transform var(--t-enter) var(--ease),visibility 0s var(--t-enter)}
+  .mode-sheet[data-page="mode"]:not([data-still]) .mode-sheet__page{transition:transform var(--t-enter) var(--ease),visibility 0s}
 }
 .mode-sheet__pagetop{flex:none;position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 var(--space-2)}
 .mode-sheet__pagetitle{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-bold);line-height:1.25}
@@ -456,7 +456,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    tour's offer step aside in library-extras.css, the phone's bottom bar
    in navigation.css). Only opacity changes, so nothing on the page moves.
 
-   From 768 px they fade out (200 ms, at once with reduced motion) and
+   From 768 px they fade out (150 ms, at once with reduced motion) and
    take no clicks. A mouse move brings them all back until the next key
    (nav.js marks the header awake), as does focus in the header or the
    bar; a faded control that takes focus comes back by itself (Tab from
@@ -465,7 +465,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    buttons in its row) goes faint, as the board draws it, and every
    button in it still takes a press; a press on it brings it back. The
    run's end, Pause and Esc bring everything back. */
-:is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:opacity 200ms var(--ease)}
+:is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer,#tt-live,.tt-progress){transition:opacity var(--t-fast) var(--ease)}
 /* In the run's own line a switch that is on stays muted, like the
    buttons beside it; its icon says whether it is on. Sound is on from
    the first visit since the games have sounds (December 22, 2026), and
@@ -794,7 +794,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-replay__unnamed[hidden]{display:none}
 .live-replay__clip{display:block;width:100%;max-height:360px;object-fit:contain;background:var(--bg-1);border-radius:var(--radius)}
 .live-replay__clip[hidden]{display:none}
-.live-watch--driven .live-watch__cursor{transition:transform .1s linear}
+.live-watch--driven .live-watch__cursor{--step:100ms;transition:transform var(--step) linear}
 .live-watch__cursor[data-wrong="1"]{border-left-width:5px;border-left-style:dotted}
 @media (prefers-reduced-motion:reduce){
   .live-watch--driven .live-watch__cursor{transition:none}
@@ -849,7 +849,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font-family:var(--font-sans);font-size:clamp(4rem,18vw,9rem);font-weight:var(--fw-bold);line-height:1;color:var(--fg-0);font-variant-numeric:tabular-nums}
 .live-count:empty{display:none}
 @media (prefers-reduced-motion:no-preference){
-  .tt-stage.is-live-hold #tt-text{transition:opacity 200ms var(--ease)}
+  .tt-stage.is-live-hold #tt-text{transition:opacity var(--t-fast) var(--ease)}
   /* Once for each digit, not on a loop of its own (plans/motion-2.md, fault 12). */
   .live-count.is-tick{animation:live-count-pop var(--t-enter) var(--ease-spring)}
 }

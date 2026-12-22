@@ -52,3 +52,17 @@ export function loadThemeCss(id) {
   pending.set(id, p);
   return p;
 }
+
+/* Put a theme's name on the page with nothing easing in between
+   (plans/motion-2.md, M6). A link or a button eases its color for a hover,
+   and through a change of theme it kept the old theme's color for some
+   70 ms, unreadable on the new ground. The new colors are read once while
+   no transition may start; then every transition is as it was. */
+export function setThemeAttr(id) {
+  const root = document.documentElement;
+  if (root.getAttribute("data-theme") === id) return;
+  root.setAttribute("data-no-ease", "");
+  root.setAttribute("data-theme", id);
+  void getComputedStyle(root).color;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute("data-no-ease")));
+}

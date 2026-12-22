@@ -15,7 +15,7 @@
   min-height:36px;padding:.3rem .7rem;
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);
   background:transparent;border:1px solid var(--rule);border-radius:0;cursor:pointer;
-  transition:background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 .tag-chip:hover{border-color:var(--fg-0);color:var(--fg-0)}
 .tag-chip:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}

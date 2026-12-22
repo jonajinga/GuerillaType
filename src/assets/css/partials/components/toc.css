@@ -59,7 +59,7 @@
   color:var(--fg-1);text-decoration:none;
   border-left:2px solid transparent;
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;
-  transition:color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+  transition:color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .article-toc__list a:hover{color:var(--fg-0);border-left-color:var(--rule);background:var(--bg-2)}
 .article-toc__list a.is-active{color:var(--fg-0);font-weight:var(--fw-semibold);border-left-color:var(--fg-0);background:transparent}

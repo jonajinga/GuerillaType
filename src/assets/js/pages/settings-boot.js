@@ -1333,7 +1333,7 @@ export async function mountSettings({ signal } = {}) {
   const pct = Math.min(100, (used / cap) * 100);
   const usedKb = (used / 1024).toFixed(1);
   if (hint) hint.textContent = `${usedKb} KB used · ${pct.toFixed(2)}% of ~5 MB cap`;
-  if (fill) fill.style.width = Math.max(1.5, pct) + "%";
+  if (fill) fill.style.transform = `scaleX(${Math.max(1.5, pct) / 100})`;
 
   // Danger zone
   $("#reset-settings")?.addEventListener("click", async () => {

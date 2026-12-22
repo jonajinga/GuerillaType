@@ -12,7 +12,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { liftCustomTheme, isCustomThemeChoice } from "./custom-theme.js";
 import { rememberSide, modeNow } from "./theme-pair.js";
-import { loadThemeCss } from "./theme-css.js";
+import { loadThemeCss, setThemeAttr } from "./theme-css.js";
 import { Analytics } from "../analytics.js";
 
 /* Save the theme as the profile's choice and put it on now. Its file
@@ -32,7 +32,7 @@ export function putOnTheme(id) {
     return p;
   });
   liftCustomTheme();
-  root.setAttribute("data-theme", id);
+  setThemeAttr(id);
   try { localStorage.setItem("tt:theme", id); } catch {}
   /* The side left behind keeps its theme, as when the light and dark
      button switches, and this theme becomes its own side's choice: the
