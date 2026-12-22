@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 638: the results card counts every coin a lesson brings (2026-12-22)
+
+- pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
+- check-depot, K: a lesson passed, signed out, signed in, and with a kept balance; the card's coins are the ledger's growth.
+
 ## Release 637: a card before a new key (2026-12-22)
 
 - viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.
@@ -29,11 +34,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 46 were not renewed: the source edition says that a renewal was looked for and not found, or the renewal records from 1958 to 1978, as Project Gutenberg transcribed them, hold none under the title. 3 are older works with a later printing's year. For 12, Project Gutenberg gives its edition as in the public domain in the United States, without the reason.
 - check-later-books fails when a later work has no basis, and when the 12 grow in number. The importer carries the basis over. The index sent to browsers leaves it out, so no page is heavier.
 - LICENSES.md, docs/your-own-copy.md, docs/data.md and the license page say this in place of "by its date".
-## Release TBA (lesson-coins): the results card counts every coin a lesson brings (2026-12-22)
-
-- pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
-- check-depot, K: a lesson passed, signed out, signed in, and with a kept balance; the card's coins are the ledger's growth.
-
 ## Release 635: the coins on the results card match the Shop's (2026-12-22)
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".

@@ -1,7 +1,7 @@
 ---
-release: tba-lesson-coins
+release: 638
 date: 2026-12-22
-order: 9003
+order: 670
 title: "Every coin on the results card"
 labels: [typing-test, profiles]
 ---
