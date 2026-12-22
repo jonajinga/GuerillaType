@@ -131,15 +131,22 @@ export function clean(label, lang, item, theme) {
    come both ways too ("osprey", "Golden Eagle"), so there each word goes
    small when English 50k, which holds no names, has it ("golden eagle",
    "Egyptian vulture"), but for the few words that are also a place. */
-const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "mandarin", "guinea"]);
+const PLACES = new Set(["cape", "china", "java", "jersey", "polish", "manila", "mandarin", "guinea", "reunion", "ascension", "christmas", "easter", "canary", "solomon", "society"]);
+/* The first half of a two-word place: "New Zealand", "Central American". */
+const HALVES = new Set(["new", "central", "north", "south", "east", "west", "papua", "san", "santa", "saint", "costa", "puerto", "la", "el", "los", "sierra", "rio", "great", "lord", "sri"]);
+const ALSO_SMALL = new Set(["grey", "western", "owlet", "caracara", "imperial", "cinereous", "lappet", "turkey", "merlin", "gyrfalcon", "secretarybird", "bateleur"]);
 const ENGLISH = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-50k.json"), "utf8")).words);
 export function evenCase(out, theme, lang) {
   if (!(theme.terms || theme.common) || lang === "de") return out;
   const small = new Set();
   for (const { word } of out) for (const w of word.split(/[ -]/)) if (w && w === w.toLocaleLowerCase(lang)) small.add(w);
   if (lang === "en" && theme.common) {
-    const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || small.has(low)) ? low : w; };
-    return out.map((e) => ({ ...e, word: e.word.split(/([ -])/).map(easy).join("") }));
+    const easy = (w) => { const low = w.toLowerCase(); return /^\p{Lu}\p{Ll}+$/u.test(w) && !PLACES.has(low) && (ENGLISH.has(low) || ALSO_SMALL.has(low) || small.has(low)) ? low : w; };
+    return out.map((e) => {
+      const parts = e.word.split(/([ -])/), done = parts.map(easy);
+      for (let i = 0; i < parts.length; i++) if (done[i] !== parts[i] && HALVES.has(done[i]) && parts[i + 1] === " " && done[i + 2] === parts[i + 2]) done[i] = parts[i];
+      return { ...e, word: done.join("") };
+    });
   }
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
