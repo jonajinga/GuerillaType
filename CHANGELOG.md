@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-replay-tags): the replay and the tags (2026-12-22)
+
+- Release E of the results card's evaluation, last of three. marks-ui.js, mountRunTags: a pop-up button (util/menu-button.js) in place of eight chips; its rows are button[data-tag][aria-pressed] with data-keep-open, so several can be chosen. The tab bar steps aside for the list on a phone.
+- share/replay.js, for the card's own replay (`own`): the live figures come after the controls and are hidden until the replay moves, and the sentence of shortcuts is behind an i with the tint's meaning. /r/ keeps both, since it draws no tooltips.
+- The replay's spoken names are its written ones: "Play this run", "0.5x speed", "Restart", and each mistake's own words and then "Go to this mistake".
+- icons.js has Lucide's tag.
+- check-results-details, G and H, are new. Changed with it: check-social, check-tags-saving, check-settings-effects, check-results-faults, B; check-share-replay, S; and check-results-card, E.
+
 ## Release TBA (results-words): Words and Chart answer first (2026-12-22)
 
 - Release E of the results card's evaluation, second of three. Words: missed words by name with Practice my mistakes, the three slowest with Practice slow words, the characters with the count of mistakes first, then every word, folded behind "All N words" over 50. Practice slow words is at the foot of the card only while the Words section is hidden.

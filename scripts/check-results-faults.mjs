@@ -155,6 +155,9 @@ const parts = {
     await card(p);
     await section(p, "run");
     const at = () => p.evaluate(() => ({ tag: document.activeElement && document.activeElement.dataset.tag, on: document.activeElement && document.activeElement.getAttribute("aria-pressed"), card: !document.getElementById("tt-results").hidden }));
+    /* Since December 22, 2026 the tags are in a pop-up button's list. */
+    const pop = await p.$("#tt-run-tags .run-tags__btn");
+    if (pop) { await pop.focus(); await p.keyboard.press("Enter"); }
     await p.focus("#tt-run-tags [data-tag]");
     await p.keyboard.press("Enter");
     const one = await at();

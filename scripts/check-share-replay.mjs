@@ -1540,7 +1540,7 @@ console.log("\nS. what each mistake cost, the speed colors and the keyboard");
         total: sec ? sec.querySelector("p")?.textContent.replace(/\u00a0/g, " ") : "",
         shown: items.filter((li) => !li.hidden).length, all: items.length,
         first: items[0]?.textContent.replace(/\u00a0/g, " ") || "",
-        labelled: items.every((li) => (li.querySelector("button")?.getAttribute("aria-label") || "").startsWith("Go to your mistake in ")),
+        labelled: items.every((li) => (li.querySelector("button")?.getAttribute("aria-label") || "").endsWith(". Go to this mistake")),
         more: more ? { text: more.textContent, exp: more.getAttribute("aria-expanded"), ctl: !!document.getElementById(more.getAttribute("aria-controls")) } : null,
         kb: !!kb, kbHidden: kb && kb.getAttribute("aria-hidden") === "true", keys: lbls.length, smallest: px.length ? Math.min(...px) : 0,
         wide: document.documentElement.scrollWidth > innerWidth + 1,

@@ -22,6 +22,12 @@
         name, each with the run that practices them beside it; the words
         of a long run fold behind a button; and a mistake put right is
         marked apart from one left in.
+     G. The replay shows no figures of its own until it moves, says what
+        its tint and keys mean behind an i, and each of its controls is
+        spoken as it is written.
+     H. Tags are one button, Add a tag, that says the run's tags once it
+        has some, and opens their list from the keyboard; Escape closes
+        it, and the card stays.
 
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-details */
 import { existsSync, readFileSync } from "node:fs";
@@ -216,6 +222,31 @@ await Promise.all([
     await type(p, { delay: 60 });
     const best = await card(p);
     chk(best.pr === "New personal best" && !best.best && best.points === 5, "D. a new best is said under the speed, and not again here", JSON.stringify(best));
+    /* G and H, on this card. */
+    await p.evaluate(() => { document.getElementById("tt-results-details").open = true; for (const id of ["replay", "run"]) document.getElementById(`results-sec-${id}`).open = true; });
+    await p.waitForSelector("#tt-results-replay [data-replay-surface] .tt-char", { state: "attached", timeout: 15000 });
+    const film = () => p.evaluate(() => {
+      const root = document.getElementById("tt-results-replay"), t = (e) => e.textContent.replace(/\s+/g, " ").trim();
+      return { live: root.querySelector("[data-replay-live]").checkVisibility(), hint: !!root.querySelector(".replay__hint"), i: (root.querySelector(".info-btn") || { getAttribute: () => "" }).getAttribute("data-tip"),
+        names: [...root.querySelectorAll("button:not(.info-btn)")].filter((b) => t(b) && b.getAttribute("aria-label")).map((b) => [t(b), b.getAttribute("aria-label")]) };
+    });
+    const still = await film();
+    chk(!still.live && !still.hint && /tint/.test(still.i) && /Space plays or pauses/.test(still.i), "G. at rest the replay has no figures and no sentence of help, and an i that says what it means", JSON.stringify(still));
+    chk(still.names.length >= 6 && still.names.every(([seen, said]) => said.toLowerCase().replace(/\u00a0/g, " ").includes(seen.toLowerCase().replace(/\.$/, ""))), "G. each control is spoken as it is written", JSON.stringify(still.names));
+    await p.focus("#tt-replay-play"); await p.keyboard.press("ArrowRight");
+    chk((await film()).live, "G. its figures show once it moves");
+    const tags = () => p.evaluate(() => { const b = document.querySelector("#tt-run-tags button"), l = document.querySelector("#tt-run-tags .run-tags__list"); return { text: b.textContent.trim(), said: b.getAttribute("aria-label"), open: b.getAttribute("aria-expanded"), shown: !!l && l.checkVisibility(), focus: document.activeElement === b ? "button" : document.activeElement.dataset.tag || "", buttons: [...document.querySelectorAll("#tt-run-tags button")].filter((e) => e.checkVisibility()).length, card: !document.getElementById("tt-results").hidden }; });
+    const none = await tags();
+    chk(none.text === "Add a tag" && none.buttons === 1 && !none.shown, "H. a run with no tag has one button, Add a tag", JSON.stringify(none));
+    await p.focus("#tt-run-tags button"); await p.keyboard.press("Enter");
+    const list = await tags();
+    chk(list.shown && list.open === "true" && !!list.focus && list.focus !== "button", "H. it opens the list, with the first tag in hand", JSON.stringify(list));
+    await p.keyboard.press("Enter"); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Space");
+    const two = await tags();
+    chk(two.shown && two.text.split(", ").length === 2 && two.said === `Tags on this run: ${two.text}`, "H. the list stays while two are chosen, and the button says them", JSON.stringify(two));
+    await p.keyboard.press("Escape");
+    const shut = await tags();
+    chk(!shut.shown && shut.focus === "button" && shut.card, "H. Escape closes the list, back on the button, and the card stays", JSON.stringify(shut));
     chk(p.errs.length === 0, "1440: no page errors", p.errs.join("; "));
     await p.context().close();
   })(),

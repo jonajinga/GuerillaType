@@ -403,17 +403,20 @@
 
 /* Tags for the run (marks-ui.js), laid out as a row of Details. */
 .results__row--tags:empty{display:none}
-.results .results__row--tags.run-tags{display:grid;margin:0}
-.results .results__row--tags > .run-tags__label{grid-column:1;padding-top:.45rem}
-.results .results__row--tags > .tag-chips,
-.results .results__row--tags > .run-tags__note{grid-column:2;margin:0}
-@media (max-width:639.98px){
-  .results .results__row--tags > .tag-chips,
-  .results .results__row--tags > .run-tags__note{grid-column:1}
+.results .results__row--tags.run-tags{display:grid;gap:var(--space-2) var(--space-4);align-items:center;margin:0}
+.results .run-tags .pop-anchor{position:relative;display:inline-flex;max-width:100%}
+.results .run-tags__btn{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);max-width:100%;padding-block:.35rem}
+.results .run-tags__btn .icon{flex:none;width:18px;height:18px}
+.results .run-tags__btn .pop-btn__text{min-width:0;white-space:normal;text-align:left;overflow-wrap:break-word}
+.results .run-tags__btn .pop-btn__chev{display:inline-flex;flex:none;color:var(--fg-2)}
+.results .run-tags__list [aria-pressed="true"] .more-menu__check{visibility:visible}
+@media (min-width:640px){
+  .results .run-tags__list{right:auto;left:0;max-height:min(24rem,60dvh)}
 }
-.results .tag-chip{min-height:var(--tap-target);padding:.3rem .9rem;color:var(--fg-1);background:var(--bg-2);border:0;border-radius:var(--radius-pill)}
-.results .tag-chip:hover{background:var(--bg-3);color:var(--fg-0)}
-.results .tag-chip[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+/* On a phone the list rises from the bottom, in the tab bar's place. */
+@media (max-width:639.98px){
+  body:has(.run-tags__list:not([hidden])) .tab-bar{visibility:hidden}
+}
 .results .quote-marks{margin:0}
 
 /* The replay of the run (share/replay.js), as on /r/, on the paper. */
@@ -433,7 +436,9 @@
 .results__replay .live-stats__label{margin-top:.2em;font-weight:var(--fw-medium);text-transform:none;letter-spacing:normal}
 .results__replay .replay__speed{min-width:var(--tap-target);min-height:var(--tap-target);border:0;border-radius:var(--radius-sm);background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans)}
 .results__replay .replay__speed[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
-.results__replay .replay__hint{color:var(--fg-2)}
+.results__replay .replay__live[hidden]{display:none}
+.results__replay .replay__head{margin-top:var(--space-3)}
+.results__replay .replay__head:has(.replay__live[hidden]){display:none}
 
 /* Every other action the card offers. */
 .results__more{display:flex;flex-wrap:wrap;gap:var(--space-2)}

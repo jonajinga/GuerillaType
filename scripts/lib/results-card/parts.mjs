@@ -528,7 +528,7 @@ for (const size of [
       xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / measured speed$/.test(t || "")) || "",
       words: d.querySelectorAll(".run-words__word").length,
       weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys to work on" && e.checkVisibility()),
-      tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
+      tags: d.querySelectorAll("#tt-run-tags .run-tags__list [data-tag]").length,
       replay: drawn("[data-replay]") && drawn("#tt-replay-play"),
       more,
       remembered: !!(prof.preferences && prof.preferences.resultDetailsOpen === true),
@@ -553,7 +553,7 @@ for (const size of [
     ? det.xp && det.xpGain === `+${xpN} wpm` && det.xpBar && /^Measured speed on .+: [\d.,]+ wpm before this run, [\d.,]+ wpm now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip) && !/\bXP\b/.test(det.xpTip)
     : !det.xp, `E. ${size.name}: the measured speed tally, with its level bar and its words, when the run raised it, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
   chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247), under Coaching`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
-  chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
+  chk(det.tags > 0, `E. ${size.name}: the run's tags, in one button's list`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
   for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys", "Edit this card"]) {
     chk(det.more.includes(a), `E. ${size.name}: ${a} is in Details`, JSON.stringify(det.more));
