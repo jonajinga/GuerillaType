@@ -16,6 +16,16 @@ You need not wait: **Next step anyway** goes on at once. **Back a step** returns
 
 One letter in each group has to wait for its place. The page names it, and it is always the one you type least. Marks, and letters that only one of the two layouts has, move in the last step.
 
+### A layout of your own
+
+**Make a layout of your own** begins with any layout and lets two keys trade places at a time: press one on the keyboard, then the other. The page says what your layout asks of your hands, worked out from the pairs of letters you type most: how much you type on the home row, how many pairs fall to one finger, and how far your fingers go in 1,000 letters. It does not say how fast you would be, since no one can know that.
+
+**What would help most?** offers one trade at a time, with its reason. Take it, or ask for another. When you like what you have, learn it a few letters at a time, or type on it at once.
+
+**Marks on a held key** gives your letters a second mark. Hold a key of your choice, press a letter, and it types a bracket, a dash, or a number, so your hands stay where they are. Choose the key to hold on [the workbench](/guide/the-workbench/).
+
+Runs you type on your own layout count as any other, since each press still types one letter.
+
 ### Stopping
 
 **Stop** puts you back on the layout you began with. Runs you typed on a step keep the step's name, so you can tell them from the others.

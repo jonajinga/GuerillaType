@@ -30,7 +30,8 @@ const LETTER = /^\p{L}$/u;
 export const MARK = "~";
 export const isStep = (id) => typeof id === "string" && id.includes(MARK);
 export function readStep(id) {
-  const m = /^([a-z0-9-]+)~([a-z0-9-]+)~(\d{1,2})$/.exec(String(id || ""));
+  /* The way may also lead to a layout of the person's own (engine/own-layout.js). */
+  const m = /^([a-z0-9-]+)~([a-z0-9-]+(?:~own~[a-zA-Z]+)?)~(\d{1,2})$/.exec(String(id || ""));
   return m && m[1] !== m[2] ? { from: m[1], to: m[2], n: Number(m[3]) } : null;
 }
 export const stepId = (from, to, n) => [from, to, n].join(MARK);

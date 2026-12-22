@@ -43,6 +43,7 @@ import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
+import { heldMark } from "../keyboards/jobs-keys.js";
 import { fingerForKey, keyCellFor, layoutTitle } from "../engine/layouts.js";
 import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
 import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
@@ -4138,7 +4139,7 @@ function startEngine(target) {
     /* As the run is configured (runConfig): a challenge turns both off. */
     ignoreCapitalization: rc.ignoreCapitalization,
     skipPunctuation: rc.skipPunctuation,
-    ...modKeys(layoutInputOptions(), modIds),
+    ...heldKeys(modKeys(layoutInputOptions(), modIds)),
     adaptive: adaptiveStream,
     onTick: onEngineTick,
     /* A wrong key shows on the on-screen keyboard (viz/live-keyboard.js,
@@ -8615,6 +8616,12 @@ const WORD_STREAM_MODES = new Set(["time", "words", "zen", "adaptive", "letters"
    "i" typed for "I" was right on the card and wrong in its counts. */
 function runLocale() {
   return WORD_STREAM_MODES.has(state.mode) ? localeForList(state.language) : undefined;
+}
+/* The second layer: a mark typed with the hold key down (keyboards/jobs-keys.js). */
+function heldKeys(opts) {
+  const k = ((getActive() || {}).preferences || {}).keyJobs, inner = opts.emulateKey;
+  if (!k || !k.hold || !k.types) return opts;
+  return { ...opts, emulateKey: (e) => (!e.ctrlKey && !e.metaKey && !e.altKey && heldMark(e.code)) || (inner ? inner(e) : null) };
 }
 function layoutInputOptions() {
   const fresh = (getActive() || {}).preferences || {};

@@ -6,8 +6,10 @@ import { getActive } from "../profiles.js";
 import { writePreference, writeSetting } from "../util/pref-write.js";
 import { LAYOUT_LIST, LAYOUT_FAMILIES, getLayout } from "../engine/layouts.js";
 import { canCross, stepsBetween, stepId, isStep } from "../engine/bridge.js";
+import { baseOf } from "../engine/own-layout.js";
 import { bridgeOf, begin, newLetters, waitingLetters, standing, stepReady, toStep, PRESSES } from "../engine/bridge-progress.js";
 import { mountLiveKeyboard, showLiveKeyboard } from "../viz/live-keyboard.js";
+import { mountOwn } from "./own-layout-page.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
 
 const $ = (id) => document.getElementById(id);
@@ -50,7 +52,7 @@ function picker(id, label, choices, value, onPick) {
   return h("div", { class: "br-field" }, h("label", { for: id, text: label }), sel);
 }
 function drawStart(focus) {
-  if (!from) { const l = layoutNow(); from = getLayout(l) && !isStep(l) && crossable(l).length ? l : "qwerty"; }
+  if (!from) { const l = baseOf(layoutNow()); from = getLayout(l) && !isStep(l) && crossable(l).length ? l : "qwerty"; }
   const choices = crossable(from);
   if (!choices.some((l) => l.id === to)) to = (choices.find((l) => l.id === "colemak") || choices.find((l) => l.id === "dvorak") || choices[0]).id;
   const steps = stepsBetween(getLayout(from), getLayout(to));
@@ -66,8 +68,19 @@ function drawStart(focus) {
       picker("br-from", "You type on", LAYOUT_LIST.filter((l) => getLayout(l.id) && crossable(l.id).length), from, (v) => { from = v; at = 0; drawStart("br-from"); }),
       picker("br-to", "You want to type on", choices, to, (v) => { to = v; at = 0; drawStart("br-to"); })),
     h("button", { type: "button", class: "btn btn--primary br-main", id: "br-start", text: "Start with the first step", on: ["click", () => { if (keep(begin(from, to), stepId(from, to, 1))) draw(); }] }));
+  room.append(h("button", { type: "button", class: "btn br-main", id: "br-own", text: "Make a layout of your own", on: ["click", () => drawOwn()] }));
   line();
   if (focus) $(focus).focus({ preventScroll: true });
+}
+
+/* ---- a layout of the person's own (pages/own-layout-page.js) ---- */
+function drawOwn() {
+  mountOwn({
+    h, room, say, board, short, title, from: from || "qwerty",
+    back: () => drawStart("br-own"),
+    type: (id) => { if (writeSetting("layout", id)) { patchKeyboardBox(); return true; } say(NO_ROOM); return false; },
+    cross: (a, b) => { if (keep(begin(a, b), stepId(a, b, 1))) draw(); },
+  });
 }
 
 /* ---- during one ---- */

@@ -18,12 +18,16 @@ const running = () => document.body.hasAttribute("data-running");
 const doJobs = (list) => doer ? doer(list) : import("./jobs-run.js").then((m) => m.runJobs(list, { running: running() })).catch(() => {});
 
 const elsewhere = (t) => !!document.querySelector("dialog[open]") || (!!t && !(t.dataset && t.dataset.kbTry !== undefined) && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "")));
+/* What a key types with the hold key down, or "". The typing input asks for each key (pages/practice-boot.js). */
+export const heldMark = (code) => (down && map && map.types[code]) || "";
 /* True when the key was taken. */
 export function jobKey(e) {
   if (!map) { if (running()) return false; readKeyJobs(); }
   const code = e.code;
   if (!code || e.ctrlKey || e.metaKey || e.altKey) return false;
   if (code === map.hold) { if (!down) { down = true; if (watcher) watcher(true); } e.preventDefault(); e.stopImmediatePropagation(); return true; }
+  /* A mark of the second layer is typed, not done: the typing input asks heldMark(). */
+  if (down && map.types[code]) return false;
   const list = map.keys[code];
   if (!list || !(down || shown || actsAlone(code))) return false;
   /* With the layer shown by its switch, a letter meant for a field, a list or

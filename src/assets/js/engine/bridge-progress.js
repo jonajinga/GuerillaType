@@ -14,6 +14,7 @@
    Pure: no DOM, no storage. */
 import { addPress } from "./letters.js";
 import { getLayout } from "./layouts.js";
+import { isOwn } from "./own-layout.js";
 import { canCross, stepsBetween, stepId, readStep } from "./bridge.js";
 
 export const PRESSES = 20, RIGHT = 0.95, SLOWER = 1.35;
@@ -24,7 +25,7 @@ const LETTER = /^\p{L}$/u;
 /* The record as it can be trusted, or null when there is no crossing. */
 export function bridgeOf(prefs) {
   const b = obj(obj(prefs).bridge), a = getLayout(b.from), z = getLayout(b.to);
-  if (typeof b.from !== "string" || typeof b.to !== "string" || b.from.includes("~") || b.to.includes("~") || !canCross(a, z)) return null;
+  if (typeof b.from !== "string" || typeof b.to !== "string" || b.from.includes("~") || (b.to.includes("~") && !isOwn(b.to)) || !canCross(a, z)) return null;
   const steps = stepsBetween(a, z), n = Math.max(1, Math.min(steps.length, Math.floor(Number(b.n)) || 1)), keys = {};
   for (const [c, w] of Object.entries(obj(b.keys)).slice(0, 60)) if (LETTER.test(c) && win(w)) keys[c] = win(w);
   return { from: b.from, to: b.to, n, keys, rest: win(b.rest) || [0, 0, 0, 0], steps, id: stepId(b.from, b.to, n) };

@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (own layout): a layout of your own, judged by your own typing (2026-12-22)
+
+- engine/own-layout.js: a layout with keys that traded places has an address, "qwerty~own~adfj", from which engine/layouts.js makes it anywhere, as it makes a step of the bridge. The same layout has one address only. The bridge can lead to it.
+- engine/layout-judge.js counts what a layout asks of the hands, from the person's own pairs of letters, or from common English until there are 1,500 of them, and finds the single trade that would help most. It never says what speed anyone would reach.
+- Marks on a held key: keyJobs.types gives a key a mark to type with the hold key down. One press types one mark. The practice page asks for it only when a person has one.
+- New gate: own-layout.
+
 ## Release TBA (free board): a board built key by key, and one shaped to your hands (2026-12-22)
 
 - viz/free-board.js keeps a board as one line of places, at most 4 KB, in preferences.freeBoards, six at most. viz/board-forms.js draws it like any other form, in any layout. A build wears it by its id, and a page from before it keeps the id and draws the plain keyboard, so no release has to come first.

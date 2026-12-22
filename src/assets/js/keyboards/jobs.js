@@ -4,7 +4,8 @@
    theme, a new text. A person gives a key up to four, done one after another.
    They are kept in preferences.keyJobs,
 
-     { keys: { "<code>": ["<job>", ...] }, hold: "<code>", knob: "<what>" }
+     { keys: { "<code>": ["<job>", ...] }, hold: "<code>", knob: "<what>",
+       types: { "<code>": "<mark>" } }
 
    where a code is the browser's name for a physical key (KeyboardEvent.code).
    `keys` holds only what the person changed: a key not in it does what
@@ -16,6 +17,10 @@
    other key (F1 to F24, a media key, Menu, Pause) does its job on its own. So
    typing is never disturbed. While a run is going only the jobs marked `run`
    are done (keyboards/jobs-run.js).
+
+   `types` is the second layer of a layout: with the hold key down, a key types
+   a mark of its own (engine/own-layout.js, pages/own-layout-page.js). It is one
+   press and one mark, chosen from HOLD_MARKS, and it wins over a job.
 
    No job types a letter, and none is given to a key from the start but those
    of the layer, which nothing shows until it is asked for.
@@ -43,6 +48,8 @@ export const LAYER_JOBS = Object.freeze({
 /* What the knob of a 75 percent board can turn. */
 export const KNOBS = { volume: "Volume", bg: "Background sound", text: "Text size", light: "Brightness of the lights" };
 
+/* The marks a key can type with the hold key down. */
+export const HOLD_MARKS = ".,;:!?'\"-_()[]{}<>/\\|@#$%^&*+=~`0123456789";
 export const MAX_JOBS = 4, MAX_KEYS = 120;
 const CODE = /^[A-Z][A-Za-z0-9]{0,23}$/;
 /* Keys that type, edit, or move about the page: they need the layer. */
@@ -64,13 +71,16 @@ export function cleanKeyJobs(raw) {
   const out = { keys };
   if (canHold(r.hold)) out.hold = r.hold;
   if (Object.hasOwn(KNOBS, r.knob)) out.knob = r.knob;
+  const types = {};
+  for (const [code, m] of Object.entries(obj(r.types)).slice(0, MAX_KEYS)) if (isKey(code) && NEEDS_LAYER.test(code) && typeof m === "string" && m.length === 1 && HOLD_MARKS.includes(m)) types[code] = m;
+  if (Object.keys(types).length) out.types = types;
   return out;
 }
 /* Every key with a job, as the person has it: { code: [jobs] }. */
 export function keyJobsOf(prefs) {
   const k = cleanKeyJobs(obj(prefs).keyJobs), keys = { ...LAYER_JOBS, ...k.keys };
   for (const c of Object.keys(keys)) if (!keys[c].length || c === k.hold) delete keys[c];
-  return { keys, hold: k.hold || "", knob: k.knob || "volume" };
+  return { keys, hold: k.hold || "", knob: k.knob || "volume", types: k.types || {} };
 }
 /* The preference with one key's jobs changed. A key put back to what the
    layer gives it leaves the list. */

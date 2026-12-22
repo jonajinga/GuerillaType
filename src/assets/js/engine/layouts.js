@@ -13,6 +13,7 @@
 
 import { REGISTRY, LAYOUT_FAMILIES } from "./layout-registry.js";
 import { isStep, readStep, stepsBetween } from "./bridge.js";
+import { isOwn, readOwn, mapOf, ownId } from "./own-layout.js";
 
 export { LAYOUT_FAMILIES };
 
@@ -145,7 +146,8 @@ export function getLayout(id) {
    person chooses from, and it needs layout emulation, since no computer has
    it. Null for an address that names no step. */
 function stepLayout(id) {
-  const s = readStep(id), a = s && BUILT[s.from], b = s && BUILT[s.to];
+  if (isOwn(id)) return ownLayout(id);
+  const s = readStep(id), a = s && BUILT[s.from], b = s && getLayout(s.to);
   if (!a || !b) return null;
   const step = stepsBetween(a, b)[s.n - 1];
   if (!step) return null;
@@ -156,6 +158,19 @@ function stepLayout(id) {
   }
   const last = step.marks ? b : a;
   BUILT[id] = { ...last, id, name: `${shortName(a)} to ${shortName(b)}, step ${s.n}`, note: "", form: codes.IntlBackslash && codes.IntlBackslash.base ? "iso" : last.form, codes };
+  RAW[id] = rowsOf(id);
+  return BUILT[id];
+}
+/* A PERSON'S OWN LAYOUT (engine/own-layout.js): a layout with keys that traded
+   places. Only its one shortest address names it. */
+function ownLayout(id) {
+  const o = readOwn(id), a = o && BUILT[o.base];
+  if (!a) return null;
+  const at = mapOf(o.swaps);
+  if (ownId(o.base, at) !== id) return null;
+  const codes = {};
+  for (const [code, k] of Object.entries(a.codes)) { const from = a.codes[at[code]]; if (!from) return null; codes[code] = { ...k, base: from.base, shift: from.shift }; }
+  BUILT[id] = { ...a, id, name: `Your own, from ${shortName(a)}`, note: "", codes };
   RAW[id] = rowsOf(id);
   return BUILT[id];
 }

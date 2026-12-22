@@ -199,7 +199,7 @@ export default {
       {
         slug: "change-your-layout", title: "Change your layout",
         summary: "How to move from one keyboard layout to another a few letters at a time, and keep typing at every step.",
-        asks: ["learn dvorak", "learn colemak", "switch keyboard layout", "change layout a few keys at a time", "learn a new layout without losing speed", "stop learning a layout"],
+        asks: ["learn dvorak", "learn colemak", "switch keyboard layout", "change layout a few keys at a time", "learn a new layout without losing speed", "stop learning a layout", "make my own layout", "swap two keys", "type brackets on the home row", "keyboard layer"],
         covers: ["page:/lessons/layout/"],
         also: ["keyboard-layouts", "emulate-a-layout", "on-screen-keyboard", "training"],
         open: [{ label: "Change your layout", href: "/lessons/layout/" }],

@@ -180,3 +180,9 @@
 .br-small{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .br-small .btn{min-height:var(--tap-target)}
 .br-bar{width:100%;height:.5rem;accent-color:var(--accent)}
+.br-note{margin:0;color:var(--fg-2)}
+.br-offer{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.br-offer p{margin:0}
+.br-sum{display:flex;align-items:center;min-height:var(--tap-target);font-weight:var(--fw-semibold);cursor:pointer}
+.br-letters .btn{min-height:var(--tap-target)}
+.bridge .live-kb__key[data-code]{cursor:pointer}
