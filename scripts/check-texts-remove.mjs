@@ -497,6 +497,20 @@ await p.waitForSelector("dialog[open]");
 await p.keyboard.press("Escape");
 await p.waitForFunction(() => !document.querySelector("dialog[open]"));
 eq(await focusId(p), "delete-for-good", "O. Escape from the question returns to Delete");
+/* The question gives focus back as it closes, and its close event comes a
+   moment later. A press in between must keep where it went: focus pulled
+   back to Delete then would make the next Enter ask again. */
+await p.keyboard.press("Enter");
+await p.waitForSelector("dialog[open]");
+const place = await p.evaluate(async () => {
+  document.querySelector("dialog[open]").close();
+  const back = document.activeElement.dataset.action;
+  document.querySelector('#removed-list [data-action="put-back"]').focus();
+  await new Promise((r) => setTimeout(r, 200));
+  return { back, now: document.activeElement.dataset.action };
+});
+chk(place.back === "delete-for-good" && place.now === "put-back", "O. moving on as the question closes keeps the new place", JSON.stringify(place));
+await p.focus('#removed-list [data-action="delete-for-good"]');
 await p.keyboard.press("Shift+Tab");
 await p.keyboard.press("Enter");
 await p.waitForSelector("#removed-empty", { timeout: 8000 });
