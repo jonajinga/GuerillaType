@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-storm", "phone", "The Punctuation Storm start screen on a phone: a Games link, the title on two lines with a pin button and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a phone." %}
+{% guideShot "game-storm", "phone", "The Punctuation Storm start screen on a phone: a Games link, the title on two lines with a pin button, a speaker button, and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-storm", "computer", "The Punctuation Storm start screen on a computer: a Games link, the title with a pin button and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a computer." %}
+{% guideShot "game-storm", "computer", "The Punctuation Storm start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

@@ -22,9 +22,9 @@
          sheet has a Pinned and recent row that opens it, the header
          having no room for the button (batch 6a). Pause
          and End test are the run's own controls. Search, Settings and
-         the guide are in the main menu. With accounts, Suggest to a
-         friend is in the results card's More, after Share; without
-         them it is nowhere.
+         the guide are in the main menu. Suggest to a friend is in
+         the sheet the results card's Share opens, so a run too short
+         to share has it nowhere.
      H.3 A computer, during a run: at the first key the site's header,
          the mode bar, the run's own buttons (Restart, Pause, End test
          and sound, in the muted grey, in the line above the text), the
@@ -295,13 +295,11 @@ console.log("\nThe computer at 1440 px");
   chk(!ended.running && ended.header === 1 && ended.bar === 1, "H.4 Esc ends the run, and the run's end brings everything back", JSON.stringify(ended));
   chk((await shift(p)) - s0 === 0, "H.4 and nothing shifted as they came and went", `${(await shift(p)) - s0} ${await shiftBy(p)}`);
   // H.2: the run's own Pause and End test; Suggest on the card.
-  /* A run this short shares nothing (it does not count), so Share may be
-     missing; where it is there, Suggest comes after it. */
-  /* Share is one of the card's two main buttons since the board's card
-     (plans/apple-sitewide.md, phase 3); Suggest is in More, after it. */
-  const card = await p.evaluate(() => { const s = document.querySelector("#tt-card-menu #tt-suggest"), sh = document.querySelector("#tt-results .results__actions > #tt-share"); return { api: !!document.querySelector('meta[name="gt-api"]'), suggest: !!s, share: !!sh, after: !sh || (!!s && !!(sh.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING)) }; });
-  if (card.api) chk(card.suggest && card.after, "H.2 with accounts, Suggest to a friend is in the card's More, after Share", JSON.stringify(card));
-  else chk(!card.suggest && !(await p.evaluate(() => !!document.getElementById("tt-suggest"))), "H.2 without accounts, Suggest to a friend is nowhere", JSON.stringify(card));
+  /* Suggest to a friend is in the sheet the card's Share opens, since
+     December 22, 2026. A run this short shares nothing (it does not
+     count), so here it is nowhere, in either build; check-suggest-handicap
+     presses it. */
+  chk(await p.evaluate(() => !document.getElementById("tt-share") && !document.getElementById("tt-suggest")), "H.2 a run too short to share suggests nothing either");
   await ctx.close();
 }
 {

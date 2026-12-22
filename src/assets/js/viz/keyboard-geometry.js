@@ -7,7 +7,12 @@
      keyboardCaps(layout, look) every cap to draw, in key widths;
      viewBoxFor(layout, look)   the drawing's box, which the first paint
                                 needs before the drawing exists;
-     boxKey(layout, look)       what that box depends on (tt:first-test kl).
+     boxKey(layout, look)       what that box depends on (tt:first-test kl);
+     drawnLook(look)            the look as this screen has room for it.
+
+   A WHOLE KEYBOARD (look.board, one of board-forms.js BOARD_FORMS) is drawn
+   in its own form, inside its case. On a screen too narrow to read one, the
+   typing page draws its typing keys alone (drawnLook), as it always did.
 
    The caps come from layoutRows() in engine/layouts.js, the same table
    layout emulation types from, so a drawing cannot show a character
@@ -48,6 +53,7 @@
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
 import { REGISTRY } from "../engine/layout-registry.js";
+import { BOARD_FORMS, boardCaps, casesOf, shapeOfForm } from "./board-forms.js";
 
 export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
 export const KB_LABELS = ["lower", "upper", "blank", "shift", "fading"];
@@ -85,9 +91,22 @@ export function drawnLayout(prefs, typingLayout) {
    (kv), so a box kept for one board is never used for another. */
 export function boxKey(layout, look) {
   const id = layout || "qwerty";
-  const l = look || KB_LOOK_DEFAULTS;
+  const l = drawnLook(look || KB_LOOK_DEFAULTS);
+  if (id !== "numpad" && l.board) return `${id}~board-${l.board}`;
   if (id === "numpad" || (l.shape === "staggered" && l.keys === "numbers")) return id;
   return `${id}~${l.shape}~${l.keys}`;
+}
+
+/* The look as this screen has room for it. A whole keyboard under the typing
+   text needs NARROW px to be read; on less, its typing keys are drawn, in its
+   own shape, with the keys the person chose. `stage` (the workbench, a public
+   page) always shows the whole of it: there it is a picture. */
+export const NARROW = 640;
+export const narrowScreen = () => typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < NARROW;
+export function drawnLook(look, narrow = narrowScreen()) {
+  if (!look || !BOARD_FORMS.includes(look.board)) return look && look.board ? { ...look, board: "" } : look;
+  if (look.stage || !narrow) return look;
+  return { ...look, board: "", shape: shapeOfForm(look.board), round: look.board === "typewriter" };
 }
 
 /* Drawing units: a cap 64 wide and 56 tall, 6 apart. */
@@ -313,11 +332,39 @@ export function viewBoxFor(layoutId, look) {
     const pad = 12, cols = 4, rowCount = 5, w = 60, h = 52, g = 6;
     return `0 0 ${cols * (w + g) - g + pad * 2} ${rowCount * (h + g) - g + pad * 2}`;
   }
-  const { width, height, box } = keyboardCaps(layoutId, look);
+  const l = drawnLook(look);
+  if (l && (l.board || l.stage)) return stageOf(layoutId, l).box.join(" ");
+  const { width, height, box } = keyboardCaps(layoutId, l);
   if (box) return box.join(" ");
   const W = Math.round(width * PITCH_X * 100) / 100;
   const H = (height - 1) * PITCH_Y + CELL_H + 24;
   return `0 0 ${W} ${H}`;
+}
+
+/* The caps of a look: a whole keyboard's, or the typing keys'. */
+export const capsOf = (layoutId, look) => (look && look.board ? boardCaps(look.board, layoutId) : keyboardCaps(layoutId, look));
+
+/* THE STAGE: a keyboard drawn with its case, and with what lies round it, in
+   drawing units: { box, cases, mat, rest, cable }. A whole keyboard has its
+   case wherever it is drawn. `look.stage`, on the workbench and on a public
+   page, adds the extras a build wears: { mat, rest, cable }, each true or
+   not. The box holds all of it, so a saved picture has it too. */
+export const CASE_PAD = 16;
+export function stageOf(layoutId, look) {
+  const got = capsOf(layoutId, look), st = look.stage || {}, r = (v) => Math.round(v * 100) / 100;
+  const inner = look.board ? [0, 0, got.width * PITCH_X - GAP, got.height * PITCH_Y - GAP]
+    : got.box ? [got.box[0], got.box[1], got.box[2], got.box[3] - 24] : [0, 0, got.width * PITCH_X - GAP, (got.height - 1) * PITCH_Y + CELL_H];
+  const cases = look.board ? casesOf(look.board, got).map((c) => ({ x: r(c.x * PITCH_X - CASE_PAD), y: -CASE_PAD, w: r(c.w * PITCH_X - GAP + 2 * CASE_PAD), h: r(c.h * PITCH_Y - GAP + 2 * CASE_PAD) }))
+    : [{ x: r(inner[0] - CASE_PAD), y: r(inner[1] - CASE_PAD), w: r(inner[2] + 2 * CASE_PAD), h: r(inner[3] + 2 * CASE_PAD) }];
+  let x0 = Math.min(...cases.map((c) => c.x)), y0 = cases[0].y, x1 = Math.max(...cases.map((c) => c.x + c.w)), y1 = y0 + cases[0].h;
+  const w = x1 - x0, out = { cases };
+  if (st.cable) { out.cable = { x: r(x0 + w * 0.62), y: y0, to: 0 }; y0 -= 46; }
+  if (st.rest) { out.rest = { x: r(x0 + w * 0.19), y: r(y1 + 16), w: r(w * 0.62), h: 30 }; y1 += 16 + 30; }
+  if (st.mat) { x0 -= 44; x1 += 44; y0 -= st.cable ? 8 : 40; y1 += st.rest ? 22 : 40; out.mat = { x: r(x0), y: r(y0), w: r(x1 - x0), h: r(y1 - y0) }; }
+  if (out.cable) out.cable.to = r(x1);
+  /* a pixel of room for the edge lines */
+  out.box = [r(x0 - 3), r(y0 - 3), r(x1 - x0 + 6), r(y1 - y0 + 6)];
+  return out;
 }
 
 /* HOME ROW BUMPS (release 304). A hardware keyboard has a small ridge

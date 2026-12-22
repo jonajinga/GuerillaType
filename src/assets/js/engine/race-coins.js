@@ -33,12 +33,13 @@ export const raceIdDay = (id) => { const m = RE.exec(String(id || "")); return m
 export const raceIdN = (id) => { const m = RE.exec(String(id || "")); return m ? Number(m[2]) : 0; };
 
 /* The ids a profile's saved runs earn: for each UTC day, one for each
-   live race finished, up to the day's most. */
+   live race finished, up to the day's most. A run that earns nothing
+   (engine/paid.js) is none. */
 export function raceIdsEarned(profile) {
   const runs = profile && Array.isArray(profile.sessions) ? profile.sessions : [];
   const byDay = new Map();
   for (const s of runs) {
-    if (!s || s.vs !== "live" || typeof s.at !== "string") continue;
+    if (!s || s.vs !== "live" || s.un === 1 || typeof s.at !== "string") continue;
     const day = s.at.slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
     byDay.set(day, (byDay.get(day) || 0) + 1);

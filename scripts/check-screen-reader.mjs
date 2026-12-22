@@ -253,7 +253,7 @@ if (!B) {
   await liveMatches(/^Test finished: /);
   await until(() => document.activeElement && document.activeElement.tagName === "H2");
   s = await sr();
-  chk(/^Test finished: \d+\.\d\d words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
+  chk(/^Test finished: \d+\.\d\d words per minute, \d+\.\d percent accuracy\.( New personal best\.)?$/.test(s.live || "") && s.live.includes(await page.$eval('#tt-results [data-measure="accuracy"] .results__value', (e) => e.textContent.replace("%", " percent"))) && /New personal best/.test(s.live) === !!(await page.$("#tt-results .results__pr")), "the end says the speed and the accuracy as the card shows them, and a best when there is one", JSON.stringify(s.live));
   const focus = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, cls: a && a.className, text: a && a.textContent.trim() }; });
   chk(focus.tag === "H2" && /results__heading/.test(focus.cls), "the results card's heading takes focus", `${focus.tag} ${focus.text}`);
 
@@ -333,7 +333,7 @@ if (!B) {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await liveMatches(/^Test (finished|ended)/);
   s = await sr();
-  chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
+  chk(/^Test (finished: \d+ words per minute, \d+(\.\d)? percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
   const again = await page.$("#tt-results .results__actions .btn--primary");
   chk(!!again, "the card has a button for the next test");
   if (again) {
@@ -428,7 +428,7 @@ if (!B) {
       };
     });
     chk(ed.list === "OL" && ed.listName === "Parts", "the parts are an ordered list named Parts", JSON.stringify([ed.list, ed.listName]));
-    chk(ed.switches.length === 8 && ed.switches.every((n) => / on the results card$/.test(n)), "each part's switch is named for the part on the results card", JSON.stringify(ed.switches.slice(0, 3)));
+    chk(ed.switches.length === 9 && ed.switches.every((n) => / on the results card$/.test(n)), "each part's switch is named for the part on the results card", JSON.stringify(ed.switches.slice(0, 3)));
     chk(ed.arrows.every((a) => /^Move .+ up \/ Move .+ down$/.test(a)) && ed.grips, "each part has two named arrows; the drag handle is hidden", JSON.stringify(ed.arrows.slice(0, 2)));
     chk(ed.previewHidden && ed.previewIds === 0, "the preview is hidden from a screen reader, out of reach, and names nothing", JSON.stringify([ed.previewHidden, ed.previewIds]));
     chk(ed.status === "status" && /^First number in the results card['’]s top row$/.test(ed.heads[0]), "moves are said in a status line; the top row's lists say where they are", JSON.stringify(ed.heads[0]));
@@ -436,23 +436,22 @@ if (!B) {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(250);
     const mv = await page.evaluate(() => ({ status: document.getElementById("card-editor-status").textContent, focus: document.activeElement.getAttribute("aria-label"), preset: document.getElementById("pref-resultsCard").value }));
-    chk(/^Raw speed, \d+ of 8(, hidden)?\.$/.test(mv.status) && mv.focus === "Move Raw speed down" && mv.preset === "custom", "Move Raw speed down: said in the status line, focus stays on the arrow, the layout is Custom", JSON.stringify(mv));
+    chk(/^Raw speed, \d+ of 9(, hidden)?\.$/.test(mv.status) && mv.focus === "Move Raw speed down" && mv.preset === "custom", "Move Raw speed down: said in the status line, focus stays on the arrow, the layout is Custom", JSON.stringify(mv));
     await open("/practice/?mode=words&words=10", "results");
     const t = await surfaceText();
     await page.keyboard.type(t, { delay: 90 });
     await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-    /* The card's More is a menu button; its menu holds Share this test
-       (release 45: a word test is one a link can set up) and Edit this
-       card (plans/quiet.md, S8). Share is a button of its own beside Next
-       test, and More about this run opens Details (the board's card,
-       plans/apple-sitewide.md, phase 3). */
+    /* Share is a button of its own beside Next test. Since December 22,
+       2026 there is no More menu: Edit this card is a link in Details,
+       and one i by the test's name says what the figures count. */
     chk(await page.getByRole("button", { name: "Share", exact: true }).and(page.locator("#tt-results .results__actions > #tt-share")).count() === 1, "the card's Share is a button named Share, beside Next test");
-    const more = page.getByRole("button", { name: "More", exact: true }).and(page.locator("#tt-card-more"));
-    chk(await more.count() === 1 && await more.getAttribute("aria-haspopup") === "menu" && await more.getAttribute("aria-expanded") === "false", "the card's More is a button that says it opens a menu, closed");
-    await more.click();
-    const menu = page.getByRole("menu", { name: "More" }).and(page.locator("#tt-card-menu"));
-    const edit = menu.getByRole("menuitem", { name: "Edit this card" });
-    chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
+    chk(await page.locator("#tt-results [role='menu'], #tt-results [aria-haspopup='menu']").count() === 0, "the card has no menu");
+    const what = page.getByRole("button", { name: "What the figures mean" }).and(page.locator("#tt-results .info-btn"));
+    chk(await what.count() === 1, "its one i is a button that says what it explains");
+    await page.locator("#tt-results-details > summary").click();
+    await page.locator("#results-sec-run > summary").click();
+    const edit = page.getByRole("link", { name: "Edit this card" }).and(page.locator("#tt-results-details a"));
+    chk(await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "Edit this card, in Details, is a link to the card's layout in Settings");
   }
 
   console.log("\nQ. Your room, the flat picture");

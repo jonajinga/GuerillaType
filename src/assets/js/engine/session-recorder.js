@@ -18,7 +18,7 @@ import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { ensureZenBests, applyZenRun } from "./zen-bests.js";
 import { addTextRun, ensureTextStats, missesOf, addTextMisses } from "./text-stats.js";
-import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
+import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS, PARAMS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
 import { keptStep } from "./rank.js";
 import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
@@ -195,6 +195,9 @@ function skillStep(p, entry, result, now) {
       if (!rb.provisional) { xpBefore = rb.xp; if (langChanged) { levelBefore = rb.level; wpmBefore = curOf(rb, before.at).w; } }
     }
     const r = reading(t, ref, undefined, { prevLevel: levelBefore });
+    /* No level yet: about how many more runs of 30 seconds, at the pace
+       of this one, bring the presses it needs. */
+    if (r.provisional) out.runsLeft = Math.max(1, Math.ceil((PARAMS.PROVISIONAL_KEYS - r.speed.keys) / Math.max(20, (Number(result.raw) || 0) * 2.5)));
     if (!r.provisional) {
       t = { ...t, cur: curOf(r, t.at) };
       const report = before ? runReport(before, run.keys, cellFor) : null;

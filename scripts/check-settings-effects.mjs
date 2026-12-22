@@ -1060,8 +1060,8 @@ await category("After a run", async () => {
     await openPractice("/practice/?mode=words&words=10");
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t, { delay: 4 });
-    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) .tag-chip", { timeout: 8000 }).catch(() => {});
-    const offered = await page.evaluate(() => [...document.querySelectorAll("#tt-results .tag-chip")].map((b) => b.dataset.tag));
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-run-tags [data-tag]", { state: "attached", timeout: 8000 }).catch(() => {});
+    const offered = await page.evaluate(() => [...document.querySelectorAll("#tt-run-tags [data-tag]")].map((b) => b.dataset.tag));
     chk(offered.includes(off) && !offered.includes(on), "Result tags: the results card offers the tags chosen, and not the one switched off", offered.join(","));
   }
 });

@@ -9,15 +9,15 @@
                        on a phone it opens the test's sheet, where the
                        panel is always shown. It does nothing when they
                        can already be pressed.
-   openCardMore(page)  Share this test (#tt-share-test), Send and Suggest
-                       to a friend, and Edit this card (#tt-card-edit) are
-                       in the results card's More menu. This opens it.
+   openShareAlso(page) Share this test (#tt-share-test) and Suggest to a
+                       friend are at the end of More ways to share, in the
+                       sheet the results card's Share opens. This opens it.
    pressShare(page)    Share (#tt-share) is one of the card's two main
                        buttons since the board's card (plans/apple-
                        sitewide.md, phase 3). This presses it once the
                        card is armed; { tap: true } taps it.
-   openDetails(page)   Opens the card's Details section by pressing More
-                       about this run, its heading, unless it is open
+   openDetails(page)   Opens the card's Details section by pressing its
+                       heading, unless it is open
                        already. */
 
 export async function openOptions(page) {
@@ -36,16 +36,16 @@ export async function openOptions(page) {
   }
 }
 
-export async function openCardMore(page) {
-  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-card-more", { timeout: 15000 }).catch(() => {});
-  const open = await page.evaluate(() => { const m = document.getElementById("tt-card-menu"); return !!m && !m.hidden; });
-  if (!open) await page.click("#tt-card-more");
-}
-
 export async function pressShare(page, { tap = false } = {}) {
   await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-share", { timeout: 15000 }).catch(() => {});
   if (tap) await page.tap("#tt-share");
   else await page.click("#tt-share");
+}
+
+export async function openShareAlso(page) {
+  if (!(await page.evaluate(() => { const d = document.getElementById("share-sheet"); return !!d && d.open; }))) await pressShare(page);
+  await page.waitForSelector("#share-sheet[open]", { timeout: 15000 });
+  await page.evaluate(() => { const b = document.querySelector("#share-sheet [data-share-more]"); if (b.getAttribute("aria-expanded") !== "true") b.click(); });
 }
 
 export async function openDetails(page) {
@@ -55,7 +55,7 @@ export async function openDetails(page) {
     await page.click("#tt-results-details > summary");
     await page.waitForFunction(() => document.getElementById("tt-results-details").open, null, { timeout: 5000 }).catch(() => {});
   }
-  /* More about this run is six sections (December 7, 2026); a window under
+  /* Details is six sections (December 7, 2026); a window under
      720 px starts them closed, so the helper opens each, as a person
      reading the card would. */
   await page.evaluate(() => { for (const s of document.querySelectorAll("#tt-results-details .results__section")) if (!s.open) s.open = true; });

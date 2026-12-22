@@ -150,11 +150,11 @@ console.log("\nD. the games' word pools");
      they share (games/words.js). */
   const dir = join(ROOT, "src/assets/js/games");
   const files = readdirSync(dir).filter((g) => g.endsWith(".js"));
-  /* Skyline Guard: release 127 (Word Stack and Word Snake, releases 121
-     and 122, were retired then). */
-  const games = ["catch", "race", "boss", "storm", "stars", "skyline", "fire"].filter((g) => files.includes(`${g}.js`));
+  /* Word Stack and Word Snake were retired in release 127, and Skyline
+     Guard became a mode of Catch the Word on December 22, 2026. */
+  const games = ["catch", "race", "boss", "storm", "stars", "fire"].filter((g) => files.includes(`${g}.js`));
   const bad = files.map((g) => [g, f.blockedIn(unname(strings(readFileSync(join(dir, g), "utf8"))))]).filter(([, h]) => h.length).map(([g, h]) => `${g}: ${h.join(",")}`);
-  chk(games.length === 7 && !files.some((g) => /^(stack|snake)/.test(g)) && files.includes("words.js") && bad.length === 0, `no game's own words are blocked (${games.length} games, in ${files.length} modules)`, bad.join(" | "));
+  chk(games.length === 6 && !files.some((g) => /^(stack|snake|skyline)/.test(g)) && files.includes("words.js") && bad.length === 0, `no game's own words are blocked (${games.length} games, in ${files.length} modules)`, bad.join(" | "));
 
   /* Since 8 November 2026 Catch the Word, Typing Race and Boss Battle
      draw from the language of the person's word list. The filter the
@@ -178,11 +178,11 @@ console.log("\nD. the games' word pools");
     if (hit.length) dirty.push(`${lang}: ${hit.join(",")}`);
     // A language written right to left plays in English (loadWords, "rtl").
     if (RTL_LANGS.has(lang)) continue;
-    for (const game of ["catch", "race", "boss", "stars", "skyline", "fire"]) if (!G.fits(pool, game)) small.push(`${lang} ${game}`);
+    for (const game of ["catch", "race", "boss", "stars", "fire"]) if (!G.fits(pool, game)) small.push(`${lang} ${game}`);
   }
   chk(langs.length > 30 && dirty.length === 0, `every language a game can draw from is clean (${langs.length} languages)`, dirty.join(" | "));
   chk(small.join() === "vi catch,vi fire", "every language serves every game but Vietnamese, whose short words leave Catch the Word and Keep the Fire in English (Star Shooter and, since Release 668, Boss Battle ask for words short enough to play in Vietnamese)", small.join(", "));
-  chk(G.fits(G.cleanWords(words("en-1k")), "catch") && G.fits(G.cleanWords(words("en-1k")), "boss") && G.fits(G.cleanWords(words("en-1k")), "race") && G.fits(G.cleanWords(words("en-1k")), "stars") && G.fits(G.cleanWords(words("en-1k")), "skyline"), "English 1k, the fallback, serves every game");
+  chk(G.fits(G.cleanWords(words("en-1k")), "catch") && G.fits(G.cleanWords(words("en-1k")), "boss") && G.fits(G.cleanWords(words("en-1k")), "race") && G.fits(G.cleanWords(words("en-1k")), "stars"), "English 1k, the fallback, serves every game");
   chk(G.listLang("es-5k") === "es" && G.listLang("no-1k") === "no" && G.listLang("en-advanced") === "en" && G.listLang("code-js") === "en" && G.listLang("numbers") === "en" && G.listLang(undefined) === "en", "a list's language is its prefix; a list that is not a language's is English");
 }
 

@@ -386,7 +386,7 @@ console.log("F. runCoaching");
   const run = { id: "s_x", at: new Date(NOW).toISOString(), mode: "time", duration: 60, wpm: 74.19, raw: 78.15, acc: 94.9, cons: 80, chars: 390, errors: 20, ms: 60000, eh: [200, 4, 190, 3] };
   const items = runCoaching(run, {}, { now: NOW });
   const m = items.find((i) => i.id === "mistakes");
-  chk(m && m.name === "Mistakes" && m.strong === "4 wpm" && m.rest === "lost" && m.tip === "You typed at 78 wpm and scored 74.", "F. raw 78.15, speed 74.19: Mistakes, 4 wpm, lost", JSON.stringify(m));
+  chk(m && m.name === "Mistakes" && m.strong === "4 wpm" && m.rest === "under raw" && m.tip === "You typed at 78 wpm and scored 74.", "F. raw 78.15, speed 74.19: Mistakes, 4 wpm under raw", JSON.stringify(m));
   chk(runCoaching({ ...run, raw: 75.4 }, {}, {}).every((i) => i.id !== "mistakes"), "F. a gap under 3 gives no Mistakes item");
   const keys = [{ k: "d", ms: 200, n: 7, missed: 1 }, { k: "a", ms: 150, n: 9, missed: 1 }, { k: "z", ms: 400, n: 3, missed: 2 }, { k: "b", ms: 180, n: 8, missed: 1 }, { k: "c", ms: 170, n: 6, missed: 1 }];
   const key = runCoaching(run, {}, { runKeys: keys }).find((i) => i.id === "key");
@@ -1281,11 +1281,11 @@ else {
     const secs = [...document.querySelectorAll("#tt-results .results__section")].filter((s) => !s.hidden);
     const sec = document.getElementById("results-sec-coaching");
     const items = sec && !sec.hidden ? [...sec.querySelectorAll(".coaching__item")].map((li) => ({ name: li.querySelector(".coaching__name").textContent, fig: li.querySelector(".coaching__fig").textContent.replace(/\s+/g, " ").trim(), tip: li.querySelector(".coaching__fig").getAttribute("data-tip"), label: li.querySelector(".coaching__fig").getAttribute("aria-label"), go: li.querySelector(".coaching__go").getAttribute("href"), goText: li.querySelector(".coaching__go").textContent.trim() })) : [];
-    const keys = [...document.querySelectorAll("#results-sec-keys .results__weakkey")].map((k) => /'(.)': (?:(\d+) ms, )?(?:missed (\d+) of (\d+)|(\d+) typed)/.exec(k.getAttribute("data-tip") || "")).filter(Boolean)
+    const keys = [...document.querySelectorAll("#results-keys-row .results__weakkey")].map((k) => /'(.)': (?:(\d+) ms, )?(?:missed (\d+) of (\d+)|(\d+) typed)/.exec(k.getAttribute("data-tip") || "")).filter(Boolean)
       .map((x) => ({ k: x[1], ms: Number(x[2] || 0), n: Number(x[4] || x[5] || 0), missed: Number(x[3] || 0) }));
     const rec = p.sessions[0];
     const want = runCoaching(rec, p, { unit: speedUnit(p), runKeys: keys }).map((i) => ({ name: i.name, fig: `${i.strong} ${i.rest}`, tip: i.tip, go: i.go.href, goText: i.go.label }));
-    return { first: secs[0] && secs[0].dataset.section, open: !!(sec && sec.open), has: !!(sec && !sec.hidden), items, want };
+    return { first: secs[0] && secs[0].dataset.section, open: !!(sec && sec.open), has: !!(sec && !sec.hidden && items.length), acc: rec.acc, items, want };
   });
 
   for (const [size, mobile, tag] of [[{ width: 390, height: 844 }, true, "390"], [{ width: 1440, height: 900 }, false, "1440"]]) {
@@ -1345,7 +1345,7 @@ else {
       const { ctx, page, errs } = await open(size, mobile);
       await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
       const c = await card(page);
-      chk(c.has && c.first === "coaching" && !c.open, `H. ${tag}: a run with mistakes has Coaching, first and closed (the owner, December 12, 2026)`, JSON.stringify({ has: c.has, first: c.first, open: c.open }));
+      chk(c.has && c.first === "coaching" && c.acc >= 90 && !c.open, `H. ${tag}: a run with mistakes at 90% accuracy or better has Coaching, first and closed (the owner, December 12, 2026)`, JSON.stringify({ has: c.has, first: c.first, open: c.open, acc: c.acc }));
       /* Closed, its items are not drawn on screen: open it to measure them. */
       await page.locator("#results-sec-coaching > summary").click();
       await page.waitForTimeout(250);
@@ -1575,7 +1575,7 @@ else {
         const { ctx, page } = await open(size, mobile);
         await typeRun(page, "/practice/?mode=words&words=25", { slip: false, delay: 40, mobile });
         const c = await card(page);
-        chk(!c.has && c.first !== "coaching", "H. a run typed without a mistake has no Coaching section", JSON.stringify({ has: c.has, first: c.first, items: c.items.length }));
+        chk(!c.has, "H. a run typed without a mistake has nothing in Coaching but its slow keys, if any", JSON.stringify({ has: c.has, first: c.first, items: c.items.length }));
         await ctx.close();
       }
       {
@@ -1584,14 +1584,14 @@ else {
         await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.coachCard = false; return p; }); });
         await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
         const c = await card(page);
-        chk(!c.has && c.first !== "coaching", "H. with Coaching on the results card off, no section", JSON.stringify({ has: c.has, first: c.first }));
+        chk(!c.has, "H. Coaching on the results card, turned off before the two switches were one, is still off", JSON.stringify({ has: c.has, first: c.first }));
         await ctx.close();
       }
       {
         const { ctx, page } = await open(size, mobile);
         await typeRun(page, `/practice/?lesson=${lessonId}`, { slip: true, delay: 140, mobile });
         const c = await card(page);
-        chk(!c.has && c.first !== "coaching", "H. a lesson's card has no Coaching section", JSON.stringify({ has: c.has, first: c.first }));
+        chk(!c.has, "H. a lesson's card has no advice from Coaching", JSON.stringify({ has: c.has, first: c.first }));
         await ctx.close();
       }
     }
