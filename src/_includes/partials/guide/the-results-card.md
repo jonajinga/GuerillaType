@@ -10,28 +10,28 @@ A run you end early shows the same card. One with fewer than 20 keystrokes, or u
 
 ### The buttons
 
-**Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Drill again**, **New words**, **Try again** or **Continue**. Where only the same text can come next, it is **Repeat**.
+**Next test**, the first button, is the one `Enter` presses. On another kind of run it says what comes next: **Next quote**, **Next passage**, **Next word**, **Next lesson**, **Next drill**, **Next challenge**, **Next pick**, **Next poem** and the like, **Drill again**, **New words**, **Try again** or **Continue**. Where only the same text can come next, it is **Repeat**.
 
 **Share** makes a link, a picture and, for some runs, a video; see [Sharing a run](/guide/sharing-a-run/). **Repeat** types the same words again. **Practice my mistakes** is a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place. [Practice my mistakes](/guide/practice-my-mistakes/) tells the rest.
 
-**More** holds **Edit this card**, which opens the card's settings, and other actions such as **Practice weak keys**. When this tab has a text to go back to, **Previous text** sits after **Next** and types it again; **Shift + Enter** does the same.
+**More** holds **Edit this card**, which opens the card's settings, and **Share this test** where a link can set the test up. When this tab has a text to go back to, **Previous text** sits after **Share** and types it again; **Shift + Enter** does the same.
 
 ### More about this run
 
-Press **More about this run** under the buttons. Its sections open one at a time, and the card keeps them open on later runs if you leave them open.
+Press **More about this run** under the buttons. Open as many of its sections as you like: the card opens them again on later runs, and keeps closed the ones you closed. Only Coaching starts closed each time.
 
 The sections, in order:
 
 | Section | What it shows |
 | --- | --- |
-| **Coaching** | Your most missed key in the run, with a button to drill it. |
+| **Coaching** | Up to three things to work on, each with a button to practice it: how far mistakes kept you under your raw speed, the key you missed most, mistakes that came late, or a finish slower than the start. |
 | **Earned** | The coins, service points and achievements the run earned, and what each was for. |
 | **Missions** | How far the run moved your missions. |
 | **Words** | Your mistakes and characters, the speed of each word, and the words you missed. |
 | **Chart** | Your speed through the run, with the raw line and the mistakes marked. |
-| **Keys** | The keys that slowed you down, on a keyboard. The warmer the key, the slower it was; a dashed edge means you missed it. |
-| **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your recent average once you have enough runs{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
-| **This run** | A replay you can play at 0.5x to 4x, tags for the run, and more actions. |
+| **Keys** | The keys that slowed you down, on a keyboard. A key is warm because it was slow or because you missed it; a dashed edge means you missed it. |
+| **Compared with you** | The run against your own runs of the same test: the gap to your personal best, and your speed and accuracy against your usual, the middle of your last 10 runs, once you have 3{% if site.accounts.enabled %}, with lines about other typists{% endif %}. |
+| **This run** | A replay you can play at 0.5x to 4x, tags for the run, a quote's heart and stars, where the text comes from, and more actions, such as **Practice weak keys**. |
 
 The replay colors each letter by how fast you typed it against the rest of the run; Replay speed colors, in Settings under After a run, switches it to whole words. Under the text, a keyboard warms as keys are pressed, and a list of your mistakes shows what each one cost you; press one to jump the replay to it.
 

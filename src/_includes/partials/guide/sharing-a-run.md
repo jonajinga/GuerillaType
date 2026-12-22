@@ -13,7 +13,7 @@ Sharing a run sends someone a link to it, a picture of its card, or a video of i
 {% endguideTab %}
 {% endguideTabs %}
 
-Press **Share** and a sheet opens with the card as others will see it: your speed and the other numbers, the test, and your picture, and your name unless you share without it. Choose **Wide**, **Square** or **Story**, the tall size for a story, which also carries a QR code to the run. **More ways to share** holds **Copy link**, **Copy the image**, **Save the image**, and **Make a video** for a run with a replay. On a phone, **Share** opens your phone's own share menu with the card.
+Press **Share** and a sheet opens with the card as others will see it: your speed and the other numbers, the test, and your picture, and your name unless you share without it. Choose **Wide**, **Square** or **Story**, the tall size for a story, which also carries a QR code to the run. **More ways to share** holds **Copy link**, **Copy the image**, **Save the image**, and **Make a video** for a run with a replay. On a phone, **Share…** in the sheet opens your phone's own share menu with the card.
 
 Whoever opens the link sees the run's card, and can watch the run typed again. **Type this test** types the same words, with the sharer's cursor as a ghost, when the link carries the text. When it does not, **Try this yourself** opens a test of the same kind. **More** holds **Share this** and **Your own stats**.
 

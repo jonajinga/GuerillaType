@@ -4,7 +4,7 @@ A tag says how a run went, a pin keeps something you start so you can start it a
 
 ### Tags on a run
 
-On a results card, open **More about this run**, and under **This run** press a tag to put it on that run. Press it again to take it off. Tags are words such as warm-up, focused, tired or new keyboard, for the things that explain a slow day or a fast one. A run can carry up to 8. In your stats you can filter your history by a tag.
+On a results card, open **More about this run**, and under **This run** press a tag to put it on that run. Press it again, or press <kbd>Enter</kbd> or <kbd>Space</kbd> on it, to take it off. Tags are words such as warm-up, focused, tired or new keyboard, for the things that explain a slow day or a fast one. A run can carry up to 8. In your stats you can filter your history by a tag.
 
 **Result tags**, in [Settings, After a run](/settings/after-a-run/), chooses which tags are offered, up to 16 of them.
 

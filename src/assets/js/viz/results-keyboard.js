@@ -55,14 +55,18 @@ export function slowKeyboardHtml(keys, layoutId) {
   /* A key is told by the character it was typed as: its own, or the
      Shift character of the cap ("E" is the e key). */
   const byCap = new Map();
+  let found = 0;
   for (const k of keys) {
     const cap = caps.find((c) => c.kind === "char" && (c.base === k.ch || c.shift === k.ch));
     if (!cap) continue;
+    found++;
     const have = byCap.get(cap);
     if (!have) byCap.set(cap, { score: k.score, missed: k.missed });
     else { have.score = Math.max(have.score, k.score); have.missed += k.missed; }
   }
-  if (!byCap.size) return "";
+  /* Most of the keys have no cap here (an Arabic run on a Latin layout):
+     no picture, rather than one that leaves them out. */
+  if (!byCap.size || found * 2 < keys.length) return "";
   const top = Math.max(...[...byCap.values()].map((v) => v.score), 0);
   const heat = (v) => { const t = top > 0 ? v.score / top : 1; return t >= 0.75 ? 3 : t >= 0.4 ? 2 : 1; };
   const parts = caps.map((cap) => {

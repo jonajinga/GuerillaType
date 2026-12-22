@@ -117,14 +117,14 @@ const CSS = `
 .replay__eyebrow{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:600;color:var(--fg-1)}
 .replay__stage{margin:var(--space-3) auto;padding:var(--space-3) 0;min-height:4em}
 .replay__controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}
-.replay__speeds{display:flex;gap:.25rem}
+.replay__speeds{display:flex;flex-wrap:wrap;gap:.25rem}
 .replay__speed{min-width:3rem;min-height:2.5rem;padding:.3rem .5rem;font-family:var(--font-mono);font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:0;border-radius:var(--radius);cursor:pointer}
 .replay__speed[aria-pressed="true"]{background:var(--accent);color:var(--bg-0);border-color:var(--accent)}
-.replay__scrub{flex:1 1 12rem;display:flex;align-items:center;gap:var(--space-2);min-width:8rem}
+.replay__scrub{flex:1 1 min(12rem,100%);display:flex;align-items:center;gap:var(--space-2);min-width:min(8rem,100%)}
 /* 44 px of vertical hit area, which is the smallest target worth
    shipping for a finger, without touching the track's look: a range
    input draws its track centred in whatever box it is given. */
-.replay__scrub input{flex:1 1 auto;width:100%;height:44px;margin:0;cursor:pointer}
+.replay__scrub input{flex:1 1 auto;min-width:0;width:100%;height:44px;margin:0;cursor:pointer}
 .replay__count{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap}
 .replay__badge{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
 .replay__verdict{margin:var(--space-3) 0 0;font-size:var(--fs-200)}
@@ -626,7 +626,11 @@ export class ReplayPlayer {
         const counts = new Array(kb.caps.length).fill(0);
         for (const c of this.capOf) if (c >= 0) counts[c]++;
         this.kbTop = counts.reduce((m, n) => Math.max(m, n), 0);
-        if (this.kbTop > 0) this.kb = kb;
+        /* A keyboard that lacks most of the letters typed (an Arabic run on
+           a Latin layout) would warm at the space bar alone: none is drawn. */
+        const letters = this.events.filter((e) => !markers.includes(e[0]) && /\S/.test(e[0]));
+        const found = letters.filter((e) => capFor(e[0]) >= 0).length;
+        if (this.kbTop > 0 && found * 2 >= letters.length) this.kb = kb;
       }
     } catch { this.kb = null; }
   }
@@ -818,7 +822,11 @@ export class ReplayPlayer {
       b.setAttribute("data-replay-cost", String(m.k));
       /* A figure keeps its unit on its line: "3.2 wpm", never "3.2" above "wpm". */
       const nb = (t) => String(t).replace(/ /g, "\u00a0");
-      b.textContent = `${m.word}: ${nb(secs(m.notice))} to notice, ${nb(secs(m.fix))} to fix, ${nb(speedText(m.cost, this.unit, 1))}.`;
+      /* The word stands apart, so one written from the right does not turn
+         the figures after it around. */
+      const word = doc.createElement("bdi");
+      word.textContent = m.word;
+      b.append(word, `: ${nb(secs(m.notice))} to notice, ${nb(secs(m.fix))} to fix, ${nb(speedText(m.cost, this.unit, 1))}.`);
       /* Every replay control says what it does (check-share-replay, B). */
       b.setAttribute("aria-label", `Go to your mistake in ${m.word}: ${secs(m.notice)} to notice, ${secs(m.fix)} to fix, ${speedText(m.cost, this.unit, 1)}`);
       b.addEventListener("click", () => { this.pause(); this.seek(m.k); });

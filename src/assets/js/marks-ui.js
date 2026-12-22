@@ -66,12 +66,15 @@ export function mountRunTags(el, sessionId) {
       b.textContent = tagLabel(id);
       b.addEventListener("click", () => {
         const cur = new Set(cleanTags((run() || {}).tags));
+        const on = !cur.has(id);
         if (cur.has(id)) cur.delete(id);
         else if (cur.size >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags.`); return; }
         else cur.add(id);
         if (!setSessionTags(sessionId, [...cur])) { say(NOT_SAVED); return; }
         say("");
-        paint();
+        /* The button itself changes. Drawn again, it left the page with the
+           keyboard's focus, and the next Enter was the card's own. */
+        b.setAttribute("aria-pressed", String(on));
       });
       box.append(b);
     }

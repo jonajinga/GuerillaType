@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (results-faults): the results card's faults (2026-12-22)
+
+- Release A of the results card's evaluation (December 22, 2026). check-results-faults types each run and failed before every mend.
+- startWordPractice lent the test's mode and length to the practice run and never took them back. They are kept in state._practiceFrom and come back in endWordPractice: before a new test, and before a choice in the bar. A Repeat of the practice run is still that run.
+- marks-ui.js drew every tag again on each press, so the focused one left the page and the next Enter was the card's own. The button changes in place. Turn saving on hands its focus to the line that takes its place.
+- No word practice after the modes of puzzle-run.js, and runCoaching takes `words: false` for them: only the week's plan may stand there. Practice weak keys is not offered on its own card.
+- "wpm lost" in Coaching is "wpm under raw": raw less speed is not what the replay calls the cost. "Usual" is the median in comparedRows too, where it was the mean.
+- The word strip takes the text's direction, a word in a sentence is isolated, and a keyboard that lacks most of the letters typed is not drawn, on the card or in the replay.
+- countUp ran on nodes that layoutCard had replaced. It starts after the last layout, and not at all when anime.js takes more than 400 ms. The ring is drawn on the card while its hidden heading holds the focus.
+- The chart's summary and the replay's end already gave the card's speed, since the clock keeps whole milliseconds (release 612c); two checks hold it.
+
 ## Release 637: a card before a new key (2026-12-22)
 
 - viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.

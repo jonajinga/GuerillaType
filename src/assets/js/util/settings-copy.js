@@ -2061,7 +2061,7 @@ const AFTER_A_RUN = {
         },
         "pref-coachCard": {
           label: "Coaching on the results card",
-          hint: "A section in More about this run that says what a run's mistakes cost you and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",
+          hint: "A section in More about this run that says how far a run's mistakes kept you under your raw speed and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

@@ -6760,8 +6760,11 @@ function renderResults(r) {
   const moreBtn = (label, attrs) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""}>${label}</${attrs.tag || "a"}>`;
   /* A row of the card's More menu. */
   const menuItem = menuItemHtml;
+  /* Nor after a mode of its own (mental math, the number pad, a cipher):
+     its "words" are numbers and answers, not words to practice. */
+  const ownMode = !!(puzzle && puzzle.owns(state.mode));
   const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
-    && !state.customId && state.mode !== "custom" && !state._customLessonId;
+    && !state.customId && state.mode !== "custom" && !state._customLessonId && !ownMode;
   const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
   /* The first action names what comes next in the words of the test
      (the owner's request of 1 November 2026): another quote, idiom,
@@ -7051,7 +7054,7 @@ function renderResults(r) {
         row.push(wrap(ICONS.timer, "Practice slow words", { attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
       }
     }
-    if (plain || ranked) {
+    if ((plain || ranked) && state.mode !== "adaptive") {
       more.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
     }
     /* Drills from your own mistakes (release 260; engine/confusions.js):
@@ -7202,7 +7205,7 @@ function renderResults(r) {
   try {
     const rec = earnedOk && r._sessionId && resultPrefs().coachCard !== false
       ? ((getActive() || profile || {}).sessions || []).find((x) => x && x.id === r._sessionId) : null;
-    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
+    if (rec) coachItems = runCoaching(rec, getActive() || profile, { now: Date.now(), unit: unitNow, words: !ownMode, runKeys: weak.map((k) => ({ k: k.ch, ms: k.ms, n: k.n, missed: k.missed })) });
   } catch { coachItems = []; }
   /* XP in Earned (the owner, December 12, 2026): a rise is its tally
      above; any other outcome is one row, a short figure with the words
@@ -7446,11 +7449,6 @@ function renderResults(r) {
   cardArmed = false;
   resultsEl.hidden = false;
   resultsShownAt = performance.now();
-  /* The card's numbers count up as it opens (the owner, 22 November
-     2026: "apply the anime.js count up across all games, results cards"):
-     the large speed, the numbers beside it and the row of measures. Not
-     with reduced motion; a screen reader hears the final values. */
-  countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"));
   /* The coin line plays, and a supply drop falls and opens, once, as
      the card first shows. */
   playCoinLine(resultsEl.querySelector("#tt-coins"), !!r._coinsShown);
@@ -7558,6 +7556,13 @@ function renderResults(r) {
      empty chart takes no room, so the personal best can sit by the
      speed. */
   layoutCard();
+  /* The card's numbers count up as it opens (the owner, 22 November
+     2026: "apply the anime.js count up across all games, results cards"):
+     the large speed, the numbers beside it and the row of measures. Not
+     with reduced motion; a screen reader hears the final values. After
+     the last layout, which draws the numbers afresh: started before it,
+     they counted on nodes that had left the page. */
+  countUp(resultsEl.querySelectorAll(".results__title-num, .results__head .results__value, .results__numbers .results__value"), { within: 400 });
   const charsRow = document.getElementById("results-chars-row");
   if (charsRow) charsRow.hidden = !detail;
   const wordsRow = document.getElementById("results-words-row");
@@ -8200,9 +8205,13 @@ function bestUsualLine(r, meta) {
   const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s, unitNow));
   const best = `Your best here: ${spv(prev)}.`;
   if (speeds.length < USUAL_MIN) return best;
-  const a = speeds.sort((x, y) => x - y), m = a.length >> 1;
-  const usual = a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-  return `${best} Usual: ${spv(usual)}.`;
+  return `${best} Usual: ${spv(middleOf(speeds))}.`;
+}
+/* What "usual" means everywhere on the card: the middle of the runs, so
+   one bad day does not move it. */
+function middleOf(list) {
+  const a = list.slice().sort((x, y) => x - y), m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
 }
 
 /* Compared with you (December 8, 2026): this run against your own runs
@@ -8228,30 +8237,29 @@ function comparedRows(r, meta, detailRow) {
     const decimals = showDecimals(resultPrefs());
     const speeds = recent.map((s) => runWpm(s, unitNow));
     const accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
-    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
     const parts = [];
     const bar = (what, vals, now, fmt) => {
       const lo = Math.min(...vals, now), hi = Math.max(...vals, now);
       const at = (v) => (hi > lo ? (v - lo) / (hi - lo) : 0.5).toFixed(4);
-      const avg = mean(vals);
-      const label = `${what} of your last ${vals.length} runs, from ${fmt(Math.min(...vals))} to ${fmt(Math.max(...vals))}, averaging ${fmt(avg)}. This run: ${fmt(now)}.`;
+      const avg = middleOf(vals);
+      const label = `${what} of your last ${vals.length} runs, from ${fmt(Math.min(...vals))} to ${fmt(Math.max(...vals))}, usually ${fmt(avg)}. This run: ${fmt(now)}.`;
       return `<span class="results__range"><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(lo))}</span><span class="results__range-bar" role="img" aria-label="${htmlEscape(label)}"><span class="results__range-span" style="--from:${at(Math.min(...vals))};--to:${at(Math.max(...vals))}"></span><span class="results__range-avg" style="--at:${at(avg)}"></span><span class="results__range-now" style="--at:${at(now)}"></span></span><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(hi))}</span></span>`;
     };
     {
-      const now = exactWpm(r), avg = mean(speeds), d = now - avg;
+      const now = exactWpm(r), avg = middleOf(speeds), d = now - avg;
       const flat = sp(Math.abs(d)) === sp(0);
-      const text = flat ? `Speed: level with your recent average of ${spv(avg)}.` : `Speed: ${sp(Math.abs(d))} ${d > 0 ? "above" : "below"} your recent average of ${spv(avg)}.`;
+      const text = flat ? `Speed: level with your usual ${spv(avg)}.` : `Speed: ${sp(Math.abs(d))} ${d > 0 ? "over" : "under"} your usual ${spv(avg)}.`;
       parts.push(`<div class="results__compare" id="tt-compare-speed"><p class="results__note">${htmlEscape(text)}</p>${bar("Speed", speeds, now, sp)}</div>`);
     }
     if (accs.length >= USUAL_MIN) {
-      const now = Number(r.accuracy) || 0, avg = mean(accs), d = now - avg;
+      const now = Number(r.accuracy) || 0, avg = middleOf(accs), d = now - avg;
       const shown = (v) => `${shownAccuracy(v, decimals)}%`;
       const gap = decimals ? Math.abs(d).toFixed(1) : String(Math.round(Math.abs(d)));
       const flat = Number(gap) === 0;
-      const text = flat ? `Accuracy: level with your recent average of ${shown(avg)}.` : `Accuracy: ${gap} ${gap === "1" ? "point" : "points"} ${d > 0 ? "above" : "below"} your recent average of ${shown(avg)}.`;
+      const text = flat ? `Accuracy: level with your usual ${shown(avg)}.` : `Accuracy: ${gap} ${gap === "1" ? "point" : "points"} ${d > 0 ? "over" : "under"} your usual ${shown(avg)}.`;
       parts.push(`<div class="results__compare" id="tt-compare-accuracy"><p class="results__note">${htmlEscape(text)}</p>${bar("Accuracy", accs, now, shown)}</div>`);
     }
-    rows.push(detailRow("Recent average", `${parts.join("")}<p class="results__note results__note--quiet">Your last ${recent.length} runs of this test.</p>`, `id="results-recent-row"`));
+    rows.push(detailRow("Your usual", `${parts.join("")}<p class="results__note results__note--quiet">Your last ${recent.length} runs of this test.</p>`, `id="results-recent-row"`));
   }
   return rows;
 }
@@ -8260,10 +8268,21 @@ function startWordPractice(list) {
   if (!list || !list.length) return;
   const text = practiceTextFrom(list);
   activeChallenge = null;
+  state._practiceFrom = state._practiceFrom || { mode: state.mode, words: state.words };
   state.mode = "words";
   state.words = text.split(" ").length;
   state._oneShotText = text;
   window.ttRestart();
+}
+/* The test a short run of your words was made from comes back after it:
+   its kind and its length are lent to the practice run, not given up. A
+   Repeat of the practice run is still that run. Called before any new
+   test, and before a choice in the test bar is applied to one. */
+function endWordPractice() {
+  const from = state._practiceFrom;
+  if (!from || state._oneShotText || state._repeatTarget != null) return;
+  state._practiceFrom = null;
+  Object.assign(state, from);
 }
 
 window.ttRepeat = () => {
@@ -8337,6 +8356,7 @@ function syncDecorButtons() {
 window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (key !== "punctuation" && key !== "numbers") return;
   if (!decorApplies()) return;
+  endWordPractice();
   const keep = viaKeyboard ? document.activeElement : null;
   /* From what the test shows, which may be the address's choice. The
      person's choice is stored, and the address's gives way to it. */
@@ -9472,6 +9492,7 @@ function refuseRun() {
    mode, duration, words, quote or language. */
 async function applyChoice(change, { viaKeyboard = false } = {}) {
   flushStarted();
+  endWordPractice();
   const keep = viaKeyboard ? document.activeElement : null;
   // Whatever the page was showing, it is now a plain test.
   activeChallenge = null;
@@ -10470,6 +10491,7 @@ function keepQuoteOnRestart() {
 
 window.ttRestart = (why) => {
   if (restartRefused(why)) return;
+  endWordPractice();
   /* Next on the card, after Previous text: the text that came after this
      one, before any new draw (textHist). */
   if (!why && stage.dataset.state === "done" && textHistOn() && textHist.sig === textHistSig() && textHist.pos < textHist.items.length - 1) {

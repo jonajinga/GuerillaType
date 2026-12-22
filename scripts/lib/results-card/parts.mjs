@@ -1123,10 +1123,10 @@ if (want("Q")) {
       title: [...document.querySelectorAll("#results-sec-compared .results__row-title")].map((e) => e.textContent.trim()),
     };
   });
-  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Recent average"]', "Q. with earlier runs, Compared with you has Personal best and Recent average", JSON.stringify(c.title));
+  chk(c.shown && JSON.stringify(c.title) === '["Personal best","Your usual"]', "Q. with earlier runs, Compared with you has Personal best and Your usual", JSON.stringify(c.title));
   chk(/^\d+\.\d\d wpm under your best of 400\.00$/.test(c.best || ""), "Q. the personal best row says how far under the best this run was, in the person's unit and decimals", c.best);
-  chk(/^Speed: \d+\.\d\d wpm (above|below) your recent average of \d+\.\d\d\.$/.test(c.speed || "") && /^Accuracy: .* your recent average of \d+\.\d%\.$/.test(c.acc || ""), "Q. the recent average row has a line for speed and one for accuracy", JSON.stringify([c.speed, c.acc]));
-  chk(c.bars.length === 2 && c.bars.every((b) => b.role === "img" && /of your last \d+ runs, from .* to .*, averaging .*\. This run: /.test(b.label)), "Q. each has a bar with a text alternative: the range, the average and this run", JSON.stringify(c.bars));
+  chk(/^Speed: \d+\.\d\d wpm (over|under) your usual \d+\.\d\d\.$/.test(c.speed || "") && /^Accuracy: .* your usual \d+\.\d%\.$/.test(c.acc || ""), "Q. the Your usual row has a line for speed and one for accuracy", JSON.stringify([c.speed, c.acc]));
+  chk(c.bars.length === 2 && c.bars.every((b) => b.role === "img" && /of your last \d+ runs, from .* to .*, usually .*\. This run: /.test(b.label)), "Q. each has a bar with a text alternative: the range, the usual and this run", JSON.stringify(c.bars));
   chk(c.replayIn && !c.replayInCompared, "Q. the replay is in This run, not in Compared with you");
   await ctx.close();
 }

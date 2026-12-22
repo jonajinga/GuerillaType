@@ -33,9 +33,9 @@ These settings change what happens when a run ends: what the results card shows,
 | **[Chart smoothing](/settings/after-a-run/#pref-cardChartSmooth)** | How much the raw line is evened out. | Off: each second as it was; Light: averaged over three seconds; Strong: averaged over seven seconds. Starts at Light. |
 | **[Chart height](/settings/after-a-run/#pref-cardChartHeight)** | How tall the chart is. | Short; Medium; Tall. Starts at Medium. |
 | **[Coaching](/settings/after-a-run/#pref-cardSection-coaching)** | Shows or hides the Coaching section of More about this run. | On or off. Starts on. |
-| **[Earned](/settings/after-a-run/#pref-cardSection-earned)** | Shows or hides the Earned section: what the run did to your measured speed. | On or off. Starts on. |
+| **[Earned](/settings/after-a-run/#pref-cardSection-earned)** | Shows or hides the Earned section: the coins, service points and achievements the run earned, and your measured speed. | On or off. Starts on. |
 | **[Missions](/settings/after-a-run/#pref-cardSection-missions)** | Shows or hides the Missions section. | On or off. Starts on. |
-| **[Words](/settings/after-a-run/#pref-cardSection-words)** | Shows or hides the Words section: how many words had a wrong key. | On or off. Starts on. |
+| **[Words](/settings/after-a-run/#pref-cardSection-words)** | Shows or hides the Words section: your mistakes, the words you missed, and the speed of each word. | On or off. Starts on. |
 | **[Chart](/settings/after-a-run/#pref-cardSection-chart)** | Shows or hides the Chart section. | On or off. Starts on. |
 | **[Keys](/settings/after-a-run/#pref-cardSection-keys)** | Shows or hides the Keys section. | On or off. Starts on. |
 | **[Compared with you](/settings/after-a-run/#pref-cardSection-compared)** | Shows or hides the Compared with you section. | On or off. Starts on. |
@@ -75,7 +75,7 @@ Each part also has arrows, or a handle to drag, that move it.
 | **[Results in the console](/settings/after-a-run/#pref-glarses)** | Hides your speed, accuracy and chart on the card and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. | On or off. Starts off. |
 | **[Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks)** | A few seconds of fireworks over the page whenever a test, an endurance length, a mode or a game sets a new personal best.{% if site.accounts.enabled %} They go off too when a ranked run takes first place on its board.{% endif %} They never come while you type or when your device asks for less motion. | On or off. Starts on. |
 | **[Replay speed colors](/settings/after-a-run/#pref-replayColors)** | How the replay colors your speed: each letter, or each whole word, by how fast you typed it against the rest of the run. | Letters or Words. Starts on Letters. |
-| **[Coaching on the results card](/settings/after-a-run/#pref-coachCard)** | A section of More about this run that says what a run's mistakes cost you and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. | On or off. Starts on. |
+| **[Coaching on the results card](/settings/after-a-run/#pref-coachCard)** | A section of More about this run that says how far a run's mistakes kept you under your raw speed and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. | On or off. Starts on. |
 
 ### Your daily goal and result tags
 

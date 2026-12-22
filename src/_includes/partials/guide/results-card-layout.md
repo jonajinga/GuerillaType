@@ -12,7 +12,7 @@ Press **Results card** in Settings, After a run. You can also press **Edit this 
 
 | Layout | Top row | Parts shown |
 | --- | --- | --- |
-| Minimal | Speed, accuracy | Personal best, speed, accuracy, actions |
+| Minimal | Speed, accuracy | Personal best, speed, accuracy, actions, and what the run earned |
 | Standard | Speed, accuracy, raw speed, time | Personal best, speed, accuracy, raw speed, time, actions, details |
 | Everything | Speed, accuracy, time, mistakes | Every part |
 | Custom | Your own | Your own |
@@ -48,7 +48,7 @@ The chart shows your run second by second. [Speed line on the chart](/settings/a
 
 ### Show or hide the sections of More about this run
 
-**More about this run** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout shows the same sections. [The results card](/guide/the-results-card/) tells what each holds.
+**More about this run** has eight sections, and a switch for each shows or hides it. They are not part of a layout: every layout that shows Details shows the same sections. Minimal leaves Details out. [The results card](/guide/the-results-card/) tells what each holds.
 
 | Section | Switch |
 | --- | --- |

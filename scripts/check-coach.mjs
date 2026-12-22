@@ -386,7 +386,7 @@ console.log("F. runCoaching");
   const run = { id: "s_x", at: new Date(NOW).toISOString(), mode: "time", duration: 60, wpm: 74.19, raw: 78.15, acc: 94.9, cons: 80, chars: 390, errors: 20, ms: 60000, eh: [200, 4, 190, 3] };
   const items = runCoaching(run, {}, { now: NOW });
   const m = items.find((i) => i.id === "mistakes");
-  chk(m && m.name === "Mistakes" && m.strong === "4 wpm" && m.rest === "lost" && m.tip === "You typed at 78 wpm and scored 74.", "F. raw 78.15, speed 74.19: Mistakes, 4 wpm, lost", JSON.stringify(m));
+  chk(m && m.name === "Mistakes" && m.strong === "4 wpm" && m.rest === "under raw" && m.tip === "You typed at 78 wpm and scored 74.", "F. raw 78.15, speed 74.19: Mistakes, 4 wpm under raw", JSON.stringify(m));
   chk(runCoaching({ ...run, raw: 75.4 }, {}, {}).every((i) => i.id !== "mistakes"), "F. a gap under 3 gives no Mistakes item");
   const keys = [{ k: "d", ms: 200, n: 7, missed: 1 }, { k: "a", ms: 150, n: 9, missed: 1 }, { k: "z", ms: 400, n: 3, missed: 2 }, { k: "b", ms: 180, n: 8, missed: 1 }, { k: "c", ms: 170, n: 6, missed: 1 }];
   const key = runCoaching(run, {}, { runKeys: keys }).find((i) => i.id === "key");
