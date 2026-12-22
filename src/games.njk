@@ -59,7 +59,7 @@ document.querySelectorAll("[data-game-keys]").forEach((tile) => {
   const best = Math.max(0, ...tile.dataset.gameKeys.split(" ").map((k) => Number((byMode[k] || {}).highScore) || 0));
   if (!best) return;
   const el = tile.querySelector("[data-game-top]");
-  el.textContent = `Your best: ${tile.hasAttribute("data-game-speed") ? speedText(best, unit) : `${best.toLocaleString()} ${best === 1 ? "point" : "points"}`}`;
+  el.textContent = `Best ${tile.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString()}`;
   el.hidden = false;
 });
 const cards = Array.from(document.querySelectorAll(".game-item"));
