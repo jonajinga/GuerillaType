@@ -40,7 +40,7 @@ import type { Env } from "../env.js";
    The text and the recordings. The service keeps the keystroke log of
    every counted leaderboard run (lb_entries.proof_key, in the SYNC
    bucket), with the seed of its text. Every such run on today's Daily, or
-   on a words board of 10, 25 or 50 in the last 30 days, is a candidate,
+   on a quote, the Weekly or 50 words in the last 30 days, is a candidate,
    unless its owner turned off Post my runs to the boards (`boards`) or,
    for the Daily, Let others duel my daily run (`daily_duel`), or a block
    stands between the two. The candidates are grouped by their text
@@ -48,11 +48,11 @@ import type { Env } from "../env.js";
    speed wins, then the wide band, then the nearest; a text you have a
    run on yourself is skipped. Up to RECS of its runs, the nearest to your
    speed, one for each person, are the recordings. With no candidate at
-   all, the race is on a fresh 25-word text with no recordings.
+   all, the race is on a fresh 50-word text with no recordings.
 
    The band is 15 percent of your speed, at least 6 wpm either way; the
-   wide band, 30 percent. Race now spends one of the day's RACE_NOW_DAILY
-   (50, a var) and none of the rooms a person may open. */
+   wide band, 30 percent. Race now has no daily limit (the owner,
+   December 16, 2026). */
 
 export const SEATS = 4;
 export const WAIT_MS = 10_000;
@@ -313,7 +313,7 @@ export async function waitLonger(request: Request, env: Env, ctx: ExecutionConte
   return json({ startsAt: r.startsAt, more: !!r.more }, request, env, { headers: NO_STORE });
 }
 
-/* Rows of Race now go with their rooms, a day after they were made. */
+/* The sweep's call for Race now's rows, which are kept. */
 export async function sweepRaceNow(env: Env): Promise<number> {
   try {
     /* Kept as long as the race's replay, which is kept (the owner,

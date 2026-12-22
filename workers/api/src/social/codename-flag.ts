@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { HANDLE_RE, limitUser, readJsonObject } from "./common.js";
 import { COUNTRIES } from "../../../../src/assets/js/engine/countries.js";
 import { FLAG_PREFIX } from "../../../../lib/og/flags.js";
+import { mayShowSql } from "./holds.js";
 import type { Env } from "../env.js";
 
 /* A country flag beside a codename (release flags; plans/guerrilla-
@@ -24,9 +25,9 @@ import type { Env } from "../env.js";
    Owned. Once the Trading Post keeps an account's gear (trade_purses),
    a flag shows only while that account holds it, so a flag traded away
    leaves the codename with it. Before then the browser's own count is
-   the only record, as it is for wearing any gear, and the flag is
-   believed: every country flag is Standard and sold to everyone the year
-   round, so nothing scarce can be claimed.
+   the only record, and social/holds.ts says what is shown. PUT keeps the
+   flag of such an account either way, since its browser may hand its
+   items over a moment later; what is shown is decided at each read.
 
    It never fails an answer: if the lookup fails (the column missing
    before its migration, say), the answer goes out without flags. */
@@ -75,16 +76,15 @@ export async function flagsByHandle(env: Env, handles: Iterable<string>): Promis
     const part = list.slice(i, i + CHUNK);
     stmts.push(env.DB.prepare(
       `SELECT u.handle AS handle, u.flag AS flag,
-              EXISTS (SELECT 1 FROM trade_purses p WHERE p.user_id = u.id) AS purse,
-              EXISTS (SELECT 1 FROM trade_holdings h WHERE h.user_id = u.id AND h.item = '${FLAG_PREFIX}' || u.flag) AS held
+              ${mayShowSql("u.id", `'${FLAG_PREFIX}' || u.flag`)} AS shows
          FROM users u
         WHERE u.flag IS NOT NULL AND u.flag <> '' AND u.handle IN (${part.map(() => "?").join(", ")})`,
     ).bind(...part));
   }
-  const res = await env.DB.batch<{ handle: string; flag: string; purse: number; held: number }>(stmts);
+  const res = await env.DB.batch<{ handle: string; flag: string; shows: number }>(stmts);
   for (const r of res) {
     for (const row of r.results ?? []) {
-      if (isCountry(row.flag) && (!row.purse || row.held)) out.set(row.handle, row.flag);
+      if (isCountry(row.flag) && row.shows) out.set(row.handle, row.flag);
     }
   }
   return out;

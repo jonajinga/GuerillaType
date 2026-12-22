@@ -530,7 +530,7 @@ Eleven recorded sets in Settings -> Sound theme (the "Recorded" group): four add
 | Set (file) | Source page | Author | Licence | Checked |
 |---|---|---|---|---|
 | Mechanical keyboard (`mechanical-1.mp3`) | https://opengameart.org/content/mechanical-keyboard-sound ("Mechanical keyboard sound", posted 2016-05-25; "My mechanical code keyboard recorded.") | bluszcz | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | 2026-11-01 |
-| Office keyboard (`office-1.mp3`) | https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes ("Keyboard Soundpack #1 [Typing and Single Keystrokes]", posted 2021-02-12; keyboard used: Cherry KC 1000; readme: "Free to use however you like.") | unicaegames | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | 2026-11-01 |
+| Office keyboard (`office-1.mp3`) | https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes ("Keyboard Soundpack #1 [Typing and Single Keystrokes]", posted 2021-02-12; readme: "Free to use however you like.") | unicaegames | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | 2026-11-01 |
 | Typewriter (`typewriter-1.mp3`) | https://opengameart.org/content/typewriter-sounds ("Typewriter sounds", posted 2025-09-06) | Cassie-OrbitGames | CC0 1.0 | 2026-11-01 |
 | Laptop (`laptop-1.mp3`) | https://opengameart.org/content/typing-soundeffect ("typing soundeffect", posted 2026-05-23; "the sound of someone typing on a laptop") | johndekale | CC0 1.0 | 2026-11-01 |
 | Switches (`switches-1.mp3`) | https://kenney.nl/assets/ui-audio ("UI Audio", 50 sounds of buttons, switches and clicks) | Kenney | CC0 1.0 | 2026-11-02 |

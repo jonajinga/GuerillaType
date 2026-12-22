@@ -251,7 +251,7 @@ console.log("\n## F. The words");
   const guide = guideText();
   const has = (text, bits) => bits.every((b) => text.includes(b));
   chk(has(run, ['"Ready"', '"Not ready"', '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '"Did not finish"']), "the lobby's buttons and lines: Ready, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
-  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You finished ${ordinal(mine.place)} of ${S.result.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
+  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You finished ${ordinal((myRow || mine).place)} of ${rows.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
   chk(has(run, ["The live race could not open", "Nothing has gone wrong."]) && /Type it now" : "Open the duel"/.test(run) && !run.includes("Live races need an account"), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; a signed-out visitor is no longer sent away to sign in");
   chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{liveCaps\(env\)\.guestRooms\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
   const say = read("src/assets/js/live/say.js");
@@ -377,6 +377,13 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
       chk(mid.map((r) => r.handle).join() === "A,B" && mid[0].place === 1 && end.map((r) => r.handle).join() === "A,B,C" && end.map((r) => r.place).join() === "1,2,3" && end.every((r) => r.final) && end[2].wpm === 40, "the list reorders as it runs, shows the cursors only, and ends on the result with every row, the result-only one included");
       const lead = plan2.standings([{ ...A, tl: tl([0, 400], [5, 10]), place: 2 }, { ...B, tl: tl([0, 100, 450], [5, 7, 10]), place: 1 }], 120, 450);
       chk(lead.map((r) => r.handle).join() === "B,A", "the order mid-run is who stands furthest, not the service's place");
+      const level = (n, at) => ({ ...A, n, handle: "L" + n, tl: tl(at, [1, 5, 10]) });
+      const zero = plan2.standings([level(1, [0, 300, 900]), level(2, [0, 200, 800])], 0, 900), led = plan2.standings([level(1, [0, 300, 900]), level(2, [0, 200, 800])], 210, 900);
+      chk(zero.every((r) => r.place === 0) && led.map((r) => `${r.handle}${r.place}`).join() === "L21,L12", "no racer has a place until someone leads", JSON.stringify([zero.map((r) => r.place), led.map((r) => r.place)]));
+      const P2 = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/places.js")).href);
+      const of = (list) => P2.settlePlaces(list.map(([wpm, counted = true], k) => ({ place: k + 1, wpm, counted }))).map((r) => `${r.place}${r.won ? "w" : ""}`).join();
+      chk(of([[80], [79.6], [70]]) === "1,1,3" && of([[80], [79.4], [70]]) === "1w,2,3" && of([[80], [79.7], [79.6]]) === "1,1,1" && of([[80], [0, false]]) === "1,2" && P2.settlePlaces([{ place: 2, wpm: 70, counted: true }, { place: 3, wpm: 69.9, counted: true }]).map((r) => r.place).join() === "2,3", "places, ties and the winner come from one function: within half a wpm of the leader is first, a run that did not count wins nothing, and a leader left out makes no tie");
+      chk((run.match(/settlePlaces\(/g) || []).length === 2 && !/< 0\.5/.test(run), "both finish lists take their places from it, and the page works out no tie of its own");
       chk(plan2.clockLine(9400, 17000) === "0:09 / 0:17" && plan2.clockWords(9400, 17000) === "9 seconds of 17" && plan2.clockLine(17000, 17000) === "0:17 / 0:17" && plan2.clockWords(1000, 17000) === "1 second of 17" && plan2.clockLine(75000, 75000) === "1:15 / 1:15", "the time reads 0:09 / 0:17 and the bar's value reads 9 seconds of 17");
     }
   }
@@ -1181,10 +1188,24 @@ async function browserHalf() {
         const back = document.getElementById("tt-lr-replay-close");
         const ctl = document.getElementById("tt-lr-replay-controls").getBoundingClientRect();
         const bar = document.getElementById("tab-bar");
-        return { heads, back: back && back.textContent.trim(), finishHidden: !vis(document.getElementById("tt-lr-actions")), fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position, bottom: Math.round(innerHeight - ctl.bottom), bar: !!bar && !vis(bar) };
+        return { heads, back: back && back.textContent.trim(), finishHidden: !vis(document.getElementById("tt-lr-actions")), fixed: getComputedStyle(document.getElementById("tt-lr-replay-controls")).position, bottom: Math.round(innerHeight - ctl.bottom), order: ctl.top >= document.getElementById("tt-lr-replay-race-text").getBoundingClientRect().top && document.getElementById("tt-lr-replay-controls").nextElementSibling === document.getElementById("tt-lr-replay-race-places"), bar: !!bar && !vis(bar) };
       });
       chk(r565.heads === 1 && r565.back === "Result" && r565.finishHidden, "the replay has one heading and the way back, Result, and stands in the finish's place (release 565)", JSON.stringify(r565));
-      chk(r565.fixed === "fixed" && r565.bottom >= 0 && r565.bottom <= 40 && r565.bar, "on a phone its controls take the tab bar's place, on screen, and the bar steps aside", JSON.stringify(r565));
+      chk(r565.fixed === "sticky" && r565.bottom >= 0 && r565.order && r565.bar, "on a phone its controls stand between the text and the racers' rows, on screen, and the tab bar steps aside", JSON.stringify(r565));
+      const over = await pK.evaluate(async () => {
+        const ctl = document.getElementById("tt-lr-replay-controls"), rows = [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")];
+        const y0 = scrollY; let hit = 0;
+        for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 40) {
+          scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => requestAnimationFrame(r));
+          const c = ctl.getBoundingClientRect();
+          if (rows.some((r) => { const b = r.getBoundingClientRect(); return b.top < c.bottom - 1 && b.bottom > c.top + 1; })) hit++;
+        }
+        scrollTo({ top: y0, behavior: "instant" });
+        return { rows: rows.length, hit };
+      });
+      chk(over.rows === 2 && over.hit === 0, "and wherever the page is scrolled they never cover a racer's row", JSON.stringify(over));
+      const start = await pK.evaluate(() => [...document.querySelectorAll("#tt-lr-replay-race-places .place-list__row")].map((r) => ({ place: r.querySelector(".place-list__place").textContent, medal: r.querySelector(".place-list__place").hasAttribute("data-medal"), label: r.getAttribute("aria-label") })));
+      chk(start.length === 2 && start.every((r) => r.place === "" && !r.medal && !/^\d/.test(r.label)), "before it plays nobody leads, so no row has a place or a medal", JSON.stringify(start));
       await pK.setViewportSize({ width: 1440, height: 900 });
       await pK.waitForTimeout(300);
       /* The owner, December 20, 2026: in the page's column the text was

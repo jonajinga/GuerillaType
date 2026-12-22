@@ -49,6 +49,7 @@ import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 import { setProfileShare } from "../share/profile-share.js";
 import { fillDisc } from "../social/person.js";
 import { setCodename } from "../social/rank-tag.js";
+import { noteFlags } from "../social/name-flags.js";
 import { rankByNo } from "../engine/rank.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
@@ -119,6 +120,9 @@ function tag(kind) {
 }
 
 function paint(data) {
+  /* A profile that came inside the page never passed through net/api.js,
+     which notes the flags of every other answer. */
+  try { noteFlags(data); } catch { /* the page stands without it */ }
   const s = data.summary || {};
   /* The rank before the codename, when the account service knows it
      (rankNo; plans/guerrilla-theme.md). */

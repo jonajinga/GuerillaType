@@ -782,8 +782,10 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 /* The replay (release 565; the duels and race board, December 19, 2026).
    One heading, with the way back above it on a finish; while it is open
    it stands in the finish's place, in one column at every width. On
-   a phone the controls take the tab bar's place (nav.js steps the bar
-   aside for the body's has-replay-dock), one line, in the same capsule. */
+   a phone the controls stand between the text and the racers' rows, one
+   line, in the tab bar's capsule. While the text is longer than the screen
+   they stay at its foot, where the tab bar was (nav.js steps the bar aside
+   for the body's has-replay-dock), so they never cover a row. */
 .live-result.is-replaying > :not(.live-replay-host){display:none!important}
 /* On the race's own link the recorded duel is The duel under the replay, so
    the panel's own row stays hidden until there is no replay. */
@@ -809,9 +811,9 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    the race's own page. So the heading, the racers, the text, the
    controls and the actions stand one under another, the full width. */
 @media (max-width:767.98px) and (min-height:500px){
-  body > .live-replay__controls{
-    position:fixed;z-index:var(--z-bar);margin:0;
-    left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+  .live-watch > .live-replay__controls{
+    position:sticky;order:1;z-index:var(--z-bar);margin:0;
+    bottom:calc(10px + env(safe-area-inset-bottom));
     padding:6px 10px 6px 6px;border:1px solid var(--sep);border-radius:32px;
     background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
     box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);

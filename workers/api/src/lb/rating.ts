@@ -1,3 +1,4 @@
+import { mayShowSql } from "../social/holds.js";
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { HANDLE_RE, boardHeaders, cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
@@ -379,8 +380,7 @@ export async function publicRating(env: Env, userId: string, nowMs = Date.now())
 async function flagPlace(env: Env, userId: string, season: string): Promise<{ cc: string; place: number; of: number } | null> {
   try {
     await ensureDefaults(env);
-    const shows = (u: string) => `u.flag IS NOT NULL AND u.flag <> '' AND (NOT EXISTS (SELECT 1 FROM trade_purses p WHERE p.user_id = ${u}.id)
-        OR EXISTS (SELECT 1 FROM trade_holdings h WHERE h.user_id = ${u}.id AND h.item = '${FLAG_PREFIX}' || u.flag))`;
+    const shows = (u: string) => `u.flag IS NOT NULL AND u.flag <> '' AND ${mayShowSql(`${u}.id`, `'${FLAG_PREFIX}' || u.flag`)}`;
     const me = await env.DB.prepare(`SELECT u.flag AS flag FROM users u WHERE u.id = ? AND ${shows("u")}`).bind(userId).first<{ flag: string }>();
     if (!me) return null;
     const { results } = await env.DB.prepare(

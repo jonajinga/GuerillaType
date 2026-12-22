@@ -43,6 +43,11 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
   <p><a class="btn btn--primary" href="/practice/?mode=letters">Start training</a></p>
 </div>
 
+{# On a Latin layout whose letters are not where QWERTY has them (Dvorak,
+   Colemak, AZERTY and the like; src/_data/course.js, offQwerty), one line
+   says so. The line after the list shows it before the page is drawn. #}
+<p class="course-qwerty" id="course-qwerty" hidden>The course follows QWERTY. <a href="/lessons/?view=training">Training</a> suits your layout.</p>
+
 {#- The front, the Apple way (plans/guerrilla-theme.md, item 13; the
     board's D1, approved on 23 November 2026): one large card for the
     next lesson, then the course itself, its stages folded below
@@ -123,7 +128,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 </details>
 {%- endfor %}
 </div>
-<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }},d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}var b=(p&&p.lessonBests)||{},rs=(p&&p.lessonResults)||[],n=0,any=0,nx=null,rv=null,ask=new URLSearchParams(location.search).get("stage");
+<script>(function(){try{var C={{ L.groups | lessonPath | safe }},T={{ L.rows.length }},d=document,g=function(x){return d.getElementById(x)},f=function(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,",")};var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=null;try{id=JSON.parse(localStorage.getItem("tt:active-profile"))}catch(e){}var p=null;if(ps&&ps.length){for(var i=0;i<ps.length;i++)if(ps[i]&&ps[i].id===id)p=ps[i];p=p||ps[0]}if({{ course.offQwerty | dump | safe }}.indexOf(((p&&p.settings)||{}).layout)>=0)g("course-qwerty").hidden=false;var b=(p&&p.lessonBests)||{},rs=(p&&p.lessonResults)||[],n=0,any=0,nx=null,rv=null,ask=new URLSearchParams(location.search).get("stage");
 /* A lesson failed on an earlier day and not passed since comes back as
    a review, offered before the next lesson (release 247): its newest
    result is a miss, from before today. Read from the lesson record, so

@@ -84,7 +84,8 @@ import { verifiedMark } from "../lb/verified.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 import { createLiveClient } from "../live/client.js";
-import { placeList, ordinal } from "../social/place-list.js";
+import { placeList, ordinal, placeWord } from "../social/place-list.js";
+import { nobodyLeads, settlePlaces } from "../engine/places.js";
 import { setCodename } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
 import { ratingFor, wantRatings } from "../social/ratings-of.js";
@@ -173,7 +174,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   const P = "tt-lr";
   /* Everything the run knows. */
   const S = {
-    code, client: null, text: "", board: "", words: 25, mine: false, mineKnown: false,
+    code, client: null, text: "", board: "", words: 25, mine: false,
     seats: new Map(), me: -1, roomState: "connecting", startSeq: 0, consumed: 0, start: null, waiters: [],
     view: "connecting", closedWhy: "", asked: false, note: sessionGet(NOTE_KEY) || "",
     tracks: new Map(), makerN: -1, kind: "duel", cap: 0, sat: false, racers: null, result: null, own: null, doneSent: false, againFrom: -1,
@@ -968,6 +969,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });
     }
     rows.sort((a, b) => b.i - a.i || (a.you ? -1 : b.you ? 1 : a.n - b.n));
+    if (nobodyLeads(rows)) return rows.map((r) => ({ ...r, place: 0 }));
     let place = 0, prev = null;
     rows.forEach((r, k) => { if (prev === null || r.i !== prev) place = k + 1; prev = r.i; r.place = place; });
     return rows;
@@ -992,7 +994,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
       const r = shown[k];
-      li.setAttribute("aria-label", `${ordinal(r.place)}, ${r.handle}${ratingTail(r)}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
+      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${ratingTail(r)}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
       /* On its own line under the name, beside the speed, so a codename
          keeps the row's width (the owner, December 20, 2026). */
       if (r.rec) li.append(recMark());
@@ -1005,7 +1007,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     });
     places.replaceChildren(ol);
     const mine = rows.find((r) => r.you);
-    if (mine && S.lastPlace !== mine.place) {
+    if (mine && mine.place > 0 && S.lastPlace !== mine.place) {
       const first = S.lastPlace === 0;
       const t = performance.now();
       /* Said only when the person's own place changes, at most once every
@@ -1563,14 +1565,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (!S.api) S.api = await import("../net/live-api.js");
     if (new URLSearchParams(location.search).get("replay") === "1") { await replayPage(); return null; }
     if (!S.client) {
-      /* Whose duel it is, for Type it now; and a 404 from the service
-         means live races are off, which is the recorded duel. A guest has
-         no duel of their own. */
-      if (who) inbox().then((m) => m.getOpenDuel(S.code)).then((d) => { S.mine = !!(d && d.mine); S.mineKnown = true; if (S.view === "closed") closedView(S.closedWhy || "fallback"); else paintLobby(); }, () => { S.mineKnown = true; });
-      else S.mineKnown = true;
+      /* The room's facts say whose duel it is, for Type it now. They used
+         to come from the duel itself, which is its maker's alone until the
+         maker has typed it, so everyone else's page asked for a 404. */
       /* A 404 means no such room or live races off: the recorded duel, with no socket tried. */
       let gone = false, facts = null;
-      try { facts = await S.api.getLiveFacts(S.code); } catch (e) { gone = !!(e && e.status === 404); }
+      try { facts = await S.api.getLiveFacts(S.code, { mine: !!who }); } catch (e) { gone = !!(e && e.status === 404); }
+      S.mine = !!(facts && facts.mine);
       if (facts && Number.isInteger(facts.cap) && facts.cap > 0) S.cap = facts.cap;
       if (facts && facts.kind === "group") S.kind = "group";
       /* Race now (release 540): the room starts by itself, and the
@@ -1767,24 +1768,19 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const all = [...real, ...recs];
     const ok = all.filter((r) => r.figures !== false).sort((a, b) => b.wpm - a.wpm || (a.you ? -1 : b.you ? 1 : 0));
     const rest = all.filter((r) => r.figures === false);
-    const rows = [...ok, ...rest];
-    rows.forEach((r, k) => { r.place = k + 1; r.won = k === 0 && ok.length >= 2 && r.figures !== false; });
-    return rows;
+    return settlePlaces([...ok, ...rest].map((r, k) => ({ ...r, place: k + 1, counted: r.figures !== false })));
   }
   function rowsFromResult() {
     const list = S.result || [];
-    const counted = list.filter((r) => r.state === "counted");
-    /* Within half a wpm of the leader is a tie: those rows are all first and
-       nobody takes the trophy. */
-    const tie = counted.length >= 2 && Math.abs(counted[0].wpm - counted[1].wpm) < 0.5;
-    return list.map((r) => {
+    /* The places, ties and winner are engine/places.js's, and the verdict
+       reads them from these rows, so the two cannot disagree. */
+    return settlePlaces(list.map((r) => ({ ...r, counted: r.state === "counted" }))).map((r) => {
       const s = seatOf(r.n);
       wantOf(s);
-      const level = r.state === "counted" && tie && Math.abs(counted[0].wpm - r.wpm) < 0.5;
       const row = {
-        n: r.n, place: level ? 1 : r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
+        n: r.n, place: r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
         rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc,
-        won: r.state === "counted" && counted.length >= 2 && !tie && r.place === 1,
+        won: r.won,
         rating: ratingOf(s),
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
@@ -1840,7 +1836,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       if (mine) {
         verdict.textContent = mine.state === "counted"
           ? (S.rn && S.rn.past && myRow ? `You would have finished ${ordinal(myRow.place)} of ${rows.length}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
-            : S.rn && myRow ? `You finished ${ordinal(myRow.place)} of ${rows.length}.` : `You finished ${ordinal(mine.place)} of ${S.result.length}.`)
+            : `You finished ${ordinal((myRow || mine).place)} of ${rows.length}.`)
           : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
         if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }
       }
@@ -2099,6 +2095,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     } catch { /* the card keeps the browser's figure */ }
   }
 
+  /* What a screen reader hears at the end of the run (practice-boot.js),
+     held until the service answers: its figure, or this browser's own when
+     the run was not sent or not counted. Said once. */
+  let sayEnd = null;
+  const endSaid = (own) => { const f = sayEnd; sayEnd = null; if (f) f(own); };
+
   function decorateResults(resultsEl, r, { stopped } = {}) {
     if (!resultsEl || !S.text) return;
     S.phase = "finished";
@@ -2126,6 +2128,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const v = verifyRun({ target: S.text, log: keylog, board: S.board, fix: true });
     const bad = stopped || v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"));
     if (bad) {
+      endSaid(null);
       verdict.textContent = "Not sent: only a run typed to the end counts. The race goes on without you.";
       if (S.client) { S.client.leave(); S.client = null; S.roomState = "connecting"; S.me = -1; }
       box.append(link("", "/practice/", "Take a test", "btn btn--primary"));
@@ -2143,11 +2146,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       try {
         const out = await S.api.sendLiveRun(S.code, toBase64Url(encodeLog(keylog, { quantum: 1 })), S.guest && S.guest.token);
         S.own = { wpm: out.wpm, acc: out.acc, ms: out.ms };
+        endSaid(S.own);
         cardSpeedFrom(resultsEl, out.wpm);
         if (!S.result) verdict.textContent = "Sent. Waiting for the result.";
         renderFinish();
       } catch (e) {
         S.own = { ...S.own, refused: true };
+        endSaid(null);
         verdict.textContent = e && (e.code === "refused" || e.status === 422 || e.status === 400)
           ? "Your run was not counted."
           : S.api.liveErrorText(e);
@@ -2166,6 +2171,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     /* With the board's rule for accented letters, as the server's replay
        reads it (ranked.js boardPlainLetters). */
     ghost, applyState, engineConfig: () => ({ ...RACE_ENGINE, plainLetters: boardPlainLetters(S.board) }), nextText, started, decorateResults,
+    holdFinish: (f) => { sayEnd = f; },
   };
 }
 
