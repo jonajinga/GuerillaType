@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): the release number, where it leads (2026-12-22)
+
+- plans/small-details.md, numbers 6, 14 and 15. The footer's plate and the plate on What's new are one rule in navigation.css. The newest entry wears it, and so does an entry its own address leads to (:target); every other entry has its number, plain, at the end of the date's line. The word Release is there for a screen reader on all of them.
+- The two sentences at the top of What's new are gone; list-controls.njk takes a `summaryButton`, and Roadmap is the first.
+- The roadmap's line "What's new: title" is a small button, "Release 617", beside the day. Its name for a screen reader keeps the entry's title.
+- reader.js: on the last chapter, Next is hidden and The end stands in its place.
+- Gates: small-details (releases, end), roadmap.
+
 ## Release (to be numbered): places in a column, and buttons that look like buttons (2026-12-22)
 
 - plans/small-details.md, numbers 1 and 3. lb/place-cell.js sets a place on Rating, Most improved and the weekly leagues: the number drawn from data-n, medals for the first three (P5), the name beside it. A screen reader still hears "4th". The row that is yours is marked as the main boards mark it.

@@ -81,6 +81,8 @@ body:is([data-page="drills"]) .corpus-suggest-cta{max-width:var(--col-list);marg
 /* How many, quietly, and a way to clear while a search or a filter is
    on. */
 .lc-summary{margin-bottom:var(--space-1)}
+/* A way on from a list, at the end of the count's line. */
+.lc-summary__btn{margin-left:auto}
 /* The list keeps at least a screen's height, so what follows it (a
    way to suggest a piece, the footer) starts below the fold whatever a
    filter leaves, and never moves into view as a page opens. */

@@ -110,7 +110,7 @@ chk(/href="\/board\/\?status=live"/.test(tpl), "Everything live, under Live late
 chk(!/"\/roadmap\/"/.test((/const REMOVED = \[[\s\S]*?\];/.exec(src("scripts/check-menu-coverage.mjs")) || [""])[0]), "menu-coverage no longer counts /roadmap/ as removed");
 const nav = (await mod("src/_data/navigation.js")).default;
 chk(!nav.footer.some((i) => i.href === "/roadmap/"), "the footer does not link the roadmap (49.2 A)", nav.footer.map((i) => i.href).join(" "));
-chk(/href="\/roadmap\/"/.test(src("src/changelog.njk")) && /href="\/roadmap\/"/.test(src("src/board.njk")) && /\]\(\/roadmap\/\)/.test(src("src/_includes/partials/guide/contact-and-suggestions.md")),
+chk(/href: "\/roadmap\/", label: "Roadmap"/.test(src("src/changelog.njk")) && /href="\/roadmap\/"/.test(src("src/board.njk")) && /\]\(\/roadmap\/\)/.test(src("src/_includes/partials/guide/contact-and-suggestions.md")),
   "What's new, the board and the guide link the roadmap (49.2 A)");
 chk(existsSync(join(ROOT, "src/changelog/release-49.md")), "49 has its entry for What's new");
 
@@ -152,7 +152,7 @@ chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
 /* Battle Plans since 22 November 2026 (the owner's rename): the page's
    title and heading say so, and the links to it in the site's words. */
 chk(/<h1 class="?page-title__heading"?>Roadmap<\/h1>/.test(read("roadmap/index.html") || "") && /<title>Roadmap/.test(read("roadmap/index.html") || ""), "the page is Roadmap, in its title and its heading");
-chk(/>roadmap<\/a>/.test(read("changelog/index.html") || "") && /<a href="?\/roadmap\/"?[^>]*>what I build next<\/a>/.test(board || ""), "What's new links it as the roadmap, and the board's line links it as what I build next (the owner, 22 November 2026)");
+chk(/<a\b[^>]*href="?\/roadmap\/"?[^>]*>Roadmap<\/a>/.test(read("changelog/index.html") || "") && /<a href="?\/roadmap\/"?[^>]*>what I build next<\/a>/.test(board || ""), "What's new links it with a button, Roadmap, and the board's line links it as what I build next (the owner, 22 November 2026)");
 chk(/id="?release-49"?/.test(read("changelog/index.html") || ""), "49's entry is on What's new");
 
 if (!BASE) {
@@ -218,7 +218,7 @@ console.log("\n## L. The latest, from a stand-in");
   chk([...g.planned, ...g.building, ...g.live].every((r) => r.hrefs[0] === `/board/${r.n}/`), "every row opens its post");
   chk(/25 votes, 27 following/.test(g.planned[0]?.text || "") && /1 vote, 1 following/.test(g.planned[1]?.text || "") && !/vote|following/.test(g.building[0]?.text || ""),
     "votes and follows show from 1, under the title; a post with none shows no count (release 92)", JSON.stringify(g.planned));
-  chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && /What.s new: /.test(g.live[0]?.text || ""), "a Live post links to its What's new entry", JSON.stringify(g.live));
+  chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && /Release 47/.test(g.live[0]?.text || ""), "a Live post links to its What's new entry, by the release's number", JSON.stringify(g.live));
   chk(!/M-1111|Quiet-Otter-123|msgstandin01/.test(await p.textContent("main")), "nothing the stand-in adds about a sender is shown");
   chk(asked.length > 0 && asked.every((a) => a.path === "/board" && !a.cookie), "it asks GET /board, with no cookie", JSON.stringify(asked));
   chk(await p.isVisible("#roadmap-all"), "with more live than the list shows, Everything live is there");

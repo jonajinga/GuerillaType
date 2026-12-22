@@ -45,9 +45,9 @@
       <ul class="glist__rows" id="roadmap-{{ g.id }}" aria-labelledby="roadmap-h-{{ g.id }}">
         {%- for p in groups[g.id] %}
         <li class="roadmap-row" data-id="{{ p.n }}">
-          <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set sub = p | roadmapSub %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
-          {%- if p.changelog and entryTitles[p.changelog] %}
-          <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">What's new: {{ entryTitles[p.changelog] }}</a>
+          <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set entry = entryTitles[p.changelog] if p.changelog else "" %}{% set sub = (p | roadmapLabels) if entry else (p | roadmapSub) %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          {%- if entry %}
+          <div class="roadmap-row__foot"><span class="roadmap-row__day">{{ p | roadmapDay }}</span><a class="btn btn--small roadmap-row__entry" href="/changelog/#{{ p.changelog }}" aria-label="{{ p.changelog | entryButton }}: {{ entry }}">{{ p.changelog | entryButton }}</a></div>
           {%- endif %}
         </li>
         {%- endfor %}

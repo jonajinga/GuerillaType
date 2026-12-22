@@ -75,7 +75,8 @@
 
 /* Everything live, the last row under the list, with the rows' hairline. */
 .roadmap__all::before{content:"";position:absolute;top:0;left:var(--space-4);right:0;height:1px;background:var(--sep);pointer-events:none}
-.roadmap-row__entry{display:flex;align-items:center;min-height:var(--tap-target);padding:0 var(--space-3) 0 var(--space-4);font-size:var(--fs-200)}
+.roadmap-row__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:0 var(--space-3) var(--space-3) var(--space-4);font-size:var(--fs-200);color:var(--fg-2)}
+.roadmap-row:has(> .roadmap-row__foot) > .glist__row{padding-bottom:0}
 
 /* The Apple way (family G, 23 November 2026; artboard G1): the four
    boards as the segmented switch under the title, one quiet line at

@@ -158,6 +158,53 @@ const PARTS = {
       }
     }
   },
+
+  /* Numbers 6 and 14: the release's number, on What's new and the
+     roadmap, as the footer names it. */
+  async releases() {
+    for (const width of [390, 1440]) for (const scheme of ["light", "dark"]) {
+      const { p, done } = await open("/changelog/", { width, scheme });
+      await seen(p, ".changelog__entry .changelog__no");
+      const look = (sel) => p.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const w = e.querySelector("span"), c = getComputedStyle(w), r = e.getBoundingClientRect(), n = e.querySelector("b"); return { word: w.textContent, bg: c.backgroundColor, ink: c.color, caps: c.textTransform, size: getComputedStyle(n).fontSize, h: Math.round(r.height), shown: w.getBoundingClientRect().width > 20, n: n.textContent, right: Math.round(r.right) }; }, sel);
+      const foot = await look(".site-footer__release"), lead = await look(".changelog__entry--lead .changelog__no"), next = await look(".changelog__entry:not(.changelog__entry--lead):not([hidden]) .changelog__no");
+      const same = (a, b) => a && b && ["word", "bg", "ink", "caps", "size", "h", "shown"].every((k) => a[k] === b[k]);
+      chk(same(foot, lead), `What's new, ${width} px, ${scheme}: the newest entry wears the footer's plate`, { foot, lead });
+      chk(next && !next.shown && /^\d+[a-z]?$/.test(next.n), `What's new, ${width} px, ${scheme}: an older one a plain number`, next);
+      chk((await lines(p, ".changelog__entry--lead .changelog__no b"))[0] === 1 && !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `What's new, ${width} px, ${scheme}: nothing runs wide`);
+      const old = await p.$$eval(".changelog__entry[data-release]", (els) => els[4].id);
+      await p.goto("about:blank");
+      await p.goto(`${B}/changelog/#${old}`, { waitUntil: "load" });
+      await p.waitForTimeout(400);
+      chk(same(foot, await look(`#${old} .changelog__no`)), `What's new, ${width} px, ${scheme}: an entry its address leads to wears the plate`);
+      await done();
+    }
+    for (const width of [390, 1440]) {
+      const post = (n, status, changelog) => ({ n, board: "ideas", title: `Stand-in post ${n}`, summary: "A summary.", status, labels: ["languages"], response: null, responseAt: null, changelog, at: iso(48), updated: iso(48), updates: [{ at: iso(48), status, body: null }] });
+      const { p, done } = await open("/roadmap/", { width, answers: { "/board": { posts: [post(1, "planned", null), post(2, "live", "release-47"), post(3, "live", "release-612c")] } } });
+      await p.waitForFunction(() => document.querySelector("[data-roadmap]")?.dataset.roadmapLoaded, null, { timeout: 12000 }).catch(() => {});
+      const r = await p.$$eval(".roadmap-row__entry", (els) => els.map((e) => ({ t: e.textContent.trim(), said: e.getAttribute("aria-label"), href: e.getAttribute("href"), btn: e.classList.contains("btn") })));
+      chk(r.length > 0 && r.every((x) => x.btn && (x.t === "What's new" || x.href === `/changelog/#release-${x.t.replace("Release ", "")}`) && x.said.startsWith(`${x.t}: `) && x.said.length > x.t.length + 4), `The roadmap, ${width} px: each release is a button that says its number, and its entry's title to a screen reader`, r.slice(0, 3));
+      chk((await lines(p, ".roadmap-row__entry")).every((n) => n === 1), `The roadmap, ${width} px: each on one line`);
+      await done();
+    }
+  },
+
+  /* Number 15: the last chapter says The end where Next stood. */
+  async end() {
+    for (const width of [390, 1440]) {
+      const { p, done } = await open("/read/?book=pinocchio&ch=35", { width });
+      await seen(p, ".reader__pager");
+      const at = () => p.evaluate(() => { const v = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; return { next: v(".reader__next"), fin: v(".reader__fin"), text: document.querySelector(".reader__fin")?.textContent, of: document.querySelector(".reader__count")?.textContent }; });
+      await p.waitForFunction(() => /36 of 36/.test(document.querySelector(".reader__count")?.textContent || ""), null, { timeout: 12000 }).catch(() => {});
+      const a = await at();
+      chk(a.fin && !a.next && a.text === "The end", `The reader, ${width} px: the last chapter ends with The end, and no button that cannot be pressed`, a);
+      await p.click(".reader__prev");
+      await p.waitForFunction(() => /35 of 36/.test(document.querySelector(".reader__count")?.textContent || ""), null, { timeout: 12000 }).catch(() => {});
+      const b = await at();
+      chk(b.next && !b.fin, `The reader, ${width} px: the chapter before it has Next`, b);
+      await done();
+    }
+  },
 };
 
 for (const [name, part] of Object.entries(PARTS)) {
