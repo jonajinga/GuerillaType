@@ -114,9 +114,10 @@ const WAITING = [268];
    same pages in less time. */
 const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611, 905];
 
-/* Numbers that were never used. None at present: every placeholder is
-   renumbered at ship (git log, "Renumber at ship"). */
-const UNUSED = [];
+/* Numbers that were never used: 615 and 616 were promised to the word
+   lists and the list mixes, which shipped later as 652 and 653. Every
+   other placeholder is renumbered at ship (git log, "Renumber at ship"). */
+const UNUSED = [615, 616];
 
 /* Words of the machinery and of the work behind it. An entry says what a
    visitor sees and does; these belong in CHANGELOG.md. */

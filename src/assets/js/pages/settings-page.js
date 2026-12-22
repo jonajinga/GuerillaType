@@ -80,7 +80,7 @@ const ALIASES = {
      words alone); its address leads to the fireworks beside it. */
   "pref-cardMascot": "pref-bestFireworks",
   "pref-cardMascot-name": "pref-bestFireworks",
-  /* Release 616: Mixed languages, a modifier, gave way to choosing up to
+  /* Release 653: Mixed languages, a modifier, gave way to choosing up to
      ten lists in Word list, and its settings' addresses lead there. */
   "pref-modList1": "set-language",
   "pref-modList2": "set-language",
