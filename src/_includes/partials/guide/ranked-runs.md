@@ -16,7 +16,7 @@ A test on the main page can go on a board too, as [Ranked tests on the main page
 
 ### Another run
 
-The seventh card, Another run, starts at 2 minutes. Its choices reach every other run. **Test** is Time, Words, Quote, Dialogue, Long facts, Songs, or Code. **Length** is 15, 30 and 60 seconds, 2, 5 and 10 minutes; 10, 25, 50, 100, 200 and 500 words; a short, a medium or a long quote or dialogue passage; for Songs, one board and no length; for Long facts, the topic of a batch of facts, Space, Earth, or Flight; or, for code, the language of the code. For 60 seconds, a switch, **Punctuation and numbers**, adds them. The page remembers your last choice on this device.
+The seventh card, Another run, starts at 2 minutes. Its choices reach every other run. **Test** is Time, Words, Quote, Dialogue, Long facts, Songs, or Code. **Length** is 15, 30 and 60 seconds, 2, 5 and 10 minutes; 10, 25, 50, 100, 200 and 500 words; a short, a medium or a long quote or dialogue passage; for Songs, one board and no length; for Long facts, the topic of a batch of facts, Space, Earth, Flight, Animals, or History; or, for code, the language of the code. For 60 seconds, a switch, **Punctuation and numbers**, adds them. The page remembers your last choice on this device.
 
 ### What each card says
 

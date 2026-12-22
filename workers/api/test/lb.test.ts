@@ -1,9 +1,10 @@
 import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { rankedText, utcDay, dailySeed, periodOf, shiftPeriod, useRankedWords } from "../../../src/assets/js/engine/ranked.js";
 import PL_WORDS from "../../../src/assets/js/engine/ranked-words/pl.js";
 import RANKED_PASSAGES from "../../../src/assets/js/engine/ranked-passages.js";
+import RANKED_FACTS from "../../../src/assets/js/engine/ranked-facts/all.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url } from "../../../src/assets/js/share/codec.js";
 import { analyseRun } from "../../../src/assets/js/engine/metrics.js";
@@ -937,5 +938,45 @@ describe("deleting an account and closed seasons", () => {
     expect(mine.n).toBe(0);
     const theirs = await env.DB.prepare("SELECT COUNT(*) AS n FROM lb_entries WHERE user_id = ?").bind(other.u.id).first<any>();
     expect(theirs.n).toBe(1);
+  });
+});
+
+/* The five facts of space-1 corrected on December 22, 2026, in the words
+   their board had before. A page opened before the change types these. */
+const OLD_SPACE = {
+  "lf-space-0011": "In 2022, the Hubble Space Telescope measured the largest icy comet nucleus ever seen. The solid core of comet C/2014 UN271 is about 80 miles wide, bigger than the state of Rhode Island and about 50 times the size of a typical comet's heart. Its closest pass by the Sun, in 2031, will still be 1 billion miles away.",
+  "lf-space-0016": "Cassini took a long and winding road to Saturn. After its launch from Florida on October 15, 1997, it swung past Venus twice and then past Earth on August 18, 1999, at a height of 727 miles. A pass by Jupiter on December 30, 2000, came next, and each flyby added speed. It finally reached Saturn on July 1, 2004, and on December 24 that year it let go of the Huygens probe, which landed on the hazy moon Titan on January 14, 2005.",
+  "lf-space-0027": "On December 7, 1995, a probe released by the Galileo spacecraft fell into the atmosphere of Jupiter and opened a parachute. The probe weighed 743 pounds and had been let go by the main spacecraft on July 13, 1995, when the two were still about 50 million miles from Jupiter. It sent back data for 58 minutes. Just after it hit the air, it slowed so hard that it felt 228 times the pull of gravity at Earth's surface, and the heat outside reached about 16,000 degrees Celsius.",
+  "lf-space-0038": "On September 26, 2022, NASA flew its DART spacecraft into Dimorphos, a small asteroid that circles a larger one called Didymos, to see whether a hit could change an asteroid's path. Before the crash, Dimorphos took 11 hours and 55 minutes to go around its partner. Afterward the trip took 11 hours and 23 minutes, a change of 32 minutes. NASA had set a change of 73 seconds as the mark of success, so DART beat it by more than 25 times.",
+  "lf-space-0050": "Thousands of scientists, engineers, and technicians from 14 countries helped build and test the James Webb Space Telescope. Of the 258 companies, agencies, and universities that took part, 142 were American, 12 were Canadian, and 104 came from 12 nations in Europe."
+};
+
+describe("a long fact typed in the words it had before", () => {
+  it("is refused with a sentence that asks for a reload, and the words of today are taken", async () => {
+    const { u, h } = await signIn();
+    for (const [id, text] of Object.entries(OLD_SPACE)) {
+      const at = RANKED_FACTS["space-1"].findIndex((f: { id: string }) => f.id === id);
+      const was = text.replace(/'/g, "\u2019");
+      expect(rankedText("fact-space-1", at)).not.toBe(was);
+      for (const errRate of [0, 0.01]) {
+        /* A ticket's seed is drawn at random; here it is the fact's place. */
+        const draw = crypto.getRandomValues.bind(crypto);
+        const spy = vi.spyOn(crypto, "getRandomValues").mockImplementation(((a: Uint32Array) => (a instanceof Uint32Array && a.length === 1 ? a.fill(at) : draw(a))) as typeof crypto.getRandomValues);
+        const t = await ticketFor(u.id, "fact-space-1");
+        spy.mockRestore();
+        expect(t.seed).toBe(at);
+        const log = typeRun(was, "fact-space-1", { errRate });
+        const v = verifyRun({ target: was, log, board: "fact-space-1" });
+        expect(v.flags).toEqual([]);
+        const r = await submit(h, { ticket: t.ticket, log: pack(log), claimed: { wpm: v.wpm, raw: v.raw, acc: v.acc, ms: v.ms } });
+        const b = await r.json<any>();
+        expect([id, r.status, b.error]).toEqual([id, 409, "old_text"]);
+        expect(b.message).toBe("It was typed on a page from another version of the site. Reload the page and type it again.");
+      }
+    }
+    /* Another person, since ten posts in a minute reach the limit. */
+    const other = await signIn();
+    const s = await honestSubmission(other.u.id, "fact-space-1");
+    expect((await (await submit(other.h, s.body)).json<any>()).accepted).toBe(true);
   });
 });

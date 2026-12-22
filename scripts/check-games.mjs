@@ -875,14 +875,16 @@ const TARGETS = { catch: [".gx-fall", 2], storm: [".gx-fall", 2], boss: [".gx-bl
   golf: [".gx-golf__c:not(.is-space)", 2],
   /* Fireworks: the letters of the line under the sky. */
   fireworks: [".gx-fw__w:not(.is-done) span:not(.is-cur)", 2],
-  /* Ciphers: the cipher letters, the puzzle itself. */
-  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2] };
+  /* Ciphers: the cipher letters, the puzzle itself. They are small, and
+     drawn whole an I has 9 pixels of ink, an L 13 and a J 14, under the
+     15 asked for below, so the letters measured are the first others. */
+  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"] };
 for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g of GAMES) {
   /* Star Shooter and Skyline Guard draw their words on a canvas, which
      has no elements to measure; their own gates read the ink from the
      pixels. */
   if (!TARGETS[g.id]) continue;
-  const [sel, need] = TARGETS[g.id];
+  const [sel, need, thin = ""] = TARGETS[g.id];
   const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
   const p = await ctx.newPage();
   await openGame(p, g, g.modes[0][0]);
@@ -899,33 +901,35 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g o
      word had left its box. */
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await p.waitForTimeout(100);
-  const items = await p.evaluate(([sel]) => {
+  const items = await p.evaluate(([sel, thin]) => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
     const ar = document.getElementById("gx-arena").getBoundingClientRect();
     const stage = document.getElementById("gx-stage").getBoundingClientRect();
     const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
-    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].slice(0, 4).map((e) => {
+    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].filter((e) => !thin || !thin.includes(e.textContent.trim())).slice(0, 4).map((e) => {
       const r = e.getBoundingClientRect();
       let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
       const cs = getComputedStyle(e);
       return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
         inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
     });
-  }, [sel]);
+  }, [sel, thin]);
   const tag = `${g.id} (${view.name}, ${scheme})`;
   const shown = items.filter((i) => i.inside && i.op > 0.9 && i.vis === "visible" && ratio(i.color, i.bg) >= 4.5 && ratio(i.color, i.arenaBg) >= 4.5);
   chk(items.length >= need && shown.length >= need, `K. ${tag}: ${need} or more targets inside the arena, opaque, at 4.5:1 against it`, JSON.stringify(items.map((i) => ({ t: i.text, inside: i.inside, op: i.op, c: +ratio(i.color, i.bg).toFixed(1), a: +ratio(i.color, i.arenaBg).toFixed(1) }))));
   /* The pixels: in each target's box, ink at 3:1 or more from its own background. */
   let inked = 0;
+  const inks = [];
   for (const i of shown.slice(0, need)) {
     const buf = await p.screenshot({ clip: { x: Math.max(0, i.x), y: Math.max(0, i.y), width: Math.max(1, Math.min(i.w, view.viewport.width - i.x)), height: Math.max(1, i.h) } });
     const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
     let n = 0;
     for (let k = 0; k < data.length; k += info.channels) if (ratio([data[k], data[k + 1], data[k + 2]], i.bg) >= 3) n++;
     if (n >= 15) inked++;
+    inks.push(`${i.text} ${n}`);
   }
-  chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}`);
+  chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}: ${inks.join(", ")} pixels`);
   await ctx.close();
 }
 
