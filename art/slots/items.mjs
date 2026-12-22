@@ -25,7 +25,7 @@ export const KEYBOARD = [
   ...["silver", "graphite", "red", "blue"].map((c) => kb(`case-${c}`, `Case, ${CASES[c].name.toLowerCase()}`, "rare", { case: c, colorway: "white" }, "Case")),
   kb("case-acrylic", "Case, clear acrylic", "rare", { case: "acrylic", colorway: "white" }, "Case"),
   kb("case-walnut", "Case, walnut with dovetails", "unique", { case: "walnut", colorway: "retro" }, "Case"),
-  kb("artisan-gorilla", "Artisan key, the gorilla", "unique", { artisan: "gorilla", colorway: "olive" }, "Artisan key"),
+  kb("artisan-gorilla", "Artisan key, your picture", "unique", { artisan: "gorilla", colorway: "olive" }, "Artisan key"),
   kb("artisan-banana", "Artisan key, a banana", "rare", { artisan: "banana", colorway: "olive" }, "Artisan key"),
   kb("artisan-coin", "Artisan key, a GuerillaCoin", "rare", { artisan: "coin", colorway: "navy" }, "Artisan key"),
   kb("artisan-leaf", "Artisan key, a jungle leaf", "standard", { artisan: "leaf", colorway: "matcha" }, "Artisan key"),
