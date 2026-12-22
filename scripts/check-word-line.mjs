@@ -307,6 +307,10 @@ console.log("\n## F2. What the page sends (lb/boards.js preflight)");
   const v1 = asDuel(d1), v2 = asDuel(d2);
   chk(!v1.flags.some((f) => f !== "accuracy") && near(v1.wpm, d1.wpm), "a run just typed, its slips fixed as they came, can still be a duel, at the speed on its card", `${v1.flags} ${v1.wpm} ${d1.wpm}`);
   chk(v2.flags.includes("held"), "one with a slip typed past cannot", String(v2.flags));
+  /* A ranked run is checked twice, once for what it earns and once for its
+     card, and each check needs the ticket's own rule. */
+  const calls = ["ranked-run", "qualifying-run"].flatMap((f) => [...readFileSync(new URL(`../src/assets/js/pages/${f}.js`, import.meta.url), "utf8").matchAll(/\bpreflight\(\{[^}]*\}\)/g)].map((m) => m[0]));
+  chk(calls.length >= 3 && calls.every((c) => /lines: !!(?:c\.)?ticket\.lines/.test(c)), "every check of a ranked run is told the ticket's rule", calls.filter((c) => !/ticket\.lines/.test(c)).join(" | "));
   const sheet = readFileSync(new URL("../src/assets/js/social/duel-sheet.js", import.meta.url), "utf8");
   chk(/const keylog = withoutRule\(typed\);/.test(sheet) && /"held"\]/.test(sheet), "and Duel sends such a run without its mark");
 }

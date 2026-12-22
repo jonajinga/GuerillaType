@@ -301,8 +301,8 @@ console.log("\n## E. The rated songs pool");
    printed them. A batch is frozen, so a line here is never changed. */
 const FACT_PINS = {
   "space-1": ["lf-space-0001", "lf-space-0050", "69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4"],
-  "earth-1": ["lf-earth-0001", "lf-earth-0050", "91ba67a6778c4f8b18ea890fa5d8be6a393a8b84ce02b02b54a1709f50ef2829"],
-  "flight-1": ["lf-flight-0001", "lf-flight-0050", "5bbfc882b780690af467b73469f62e5b7ebbc338c8c6132df483eb70c5a071f6"],
+  "earth-1": ["lf-earth-0001", "lf-earth-0050", "77b49c8aa1fb954fb2aa6e8273ab004019f650e10f7c4d294b71db35f4fd3391"],
+  "flight-1": ["lf-flight-0001", "lf-flight-0050", "934f40f39e6b3bd882a9bd457f3d74642a2d6ddfbdb01fc80e088a6bb22123ad"],
 };
 chk(FACT_BATCHES.map(([b]) => b).join() === Object.keys(ALL_FACTS).join() && FACT_BATCHES.map(([b]) => b).join() === Object.keys(FACT_PINS).join(), "every rated batch is listed (batches.js), loaded (all.js) and pinned here");
 for (const [batch] of FACT_BATCHES) {

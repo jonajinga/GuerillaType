@@ -243,7 +243,7 @@ export default {
         slug: "race-now", title: "Race now", accounts: true,
         summary: "How Race now finds people near your speed, what a recording is, the finish, and whose runs can be recordings.",
         asks: ["race now", "race someone at my speed", "quick race", "what is a recording", "race against recordings", "nobody to race", "the race page"],
-        covers: ["page:/race/"],
+        covers: ["page:/race/", "setting:privacy-visitors"],
         also: ["online-now", "live-duels", "live-group-races"],
         open: [{ label: "Open Race", href: "/race/" }],
       },
@@ -287,7 +287,7 @@ export default {
       },
       {
         slug: "racing-signed-out", title: "Racing signed out", accounts: true,
-        summary: "How to join a live duel without an account, the codename you are given, and what does not count.",
+        summary: "How to race recordings or join a live duel without an account, what is kept, and what does not count.",
         asks: ["race without an account", "join a live race signed out", "join the race", "guest codename", "race without signing in", "signed out race limit"],
         also: ["live-duels", "accounts", "watching-a-race", "say-in-a-race"],
         open: [SIGN_IN],
