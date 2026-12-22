@@ -15,6 +15,11 @@
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the
    rest now, and the mark is kept for whatever names the newest game. */
+import site from "./site.js";
+/* The record needs the account service, so the build without accounts has
+   no such mode and says nothing of it. */
+const ACCOUNTS = site.accounts.enabled;
+
 export default [
   {
     id: "catch",
@@ -71,6 +76,9 @@ export default [
       { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The ghost types at 80 wpm." },
       { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The ghost types at 100 wpm." },
       { id: "best", key: "race-best", label: "Your best", line: "The ghost types at the speed of your fastest win." },
+      /* `accounts`: a mode only the build with accounts has, so the
+         achievements that ask for every mode leave it out. */
+      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The ghost is the fastest run posted on a ranked text, played back key for key." }] : []),
     ],
     aliases: {},
     howto: [
@@ -78,6 +86,7 @@ export default [
       "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
       "Finish first to win. Your speed in a win is your personal best for that ghost if it is your fastest.",
       "Your best races a ghost at the speed of your fastest win, so there is always one race you have not won yet.",
+      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The ghost is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
   },
   {

@@ -59,7 +59,7 @@ The numbers are those of your run and of that lesson, and speeds show in your ow
 
 ### The buttons after a lesson
 
-After a pass, the first button is **Next lesson**, and `Enter` presses it. **Repeat** types the same text again, and **New words** draws a fresh one where the lesson has no set passage. After a run that did not pass, the lesson comes first again, and **Next lesson** is still there if you want to move on.
+When a lesson is not passed, the first button is **Try again**. After a pass, the first button is **Next lesson**, and `Enter` presses it. **Repeat** types the same text again, and **New words** draws a fresh one where the lesson has no set passage. After a run that did not pass, the lesson comes first again, and **Next lesson** is still there if you want to move on.
 
 ### Where your pass is kept
 

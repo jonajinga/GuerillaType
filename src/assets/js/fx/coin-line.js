@@ -12,6 +12,7 @@
    (window.__ttCoin), as the supply drop does. */
 
 import { reducedMotion } from "../util/motion.js";
+import { icon } from "../util/icons.js";
 import { ANIME_URL } from "./count-up.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { ownRankNo } from "../social/rank-tag.js";
@@ -81,10 +82,11 @@ export function honorMark() {
   return holder;
 }
 
-/* What the run earned, as a row of figures (release 344; the owner,
-   December 8, 2026: no "Earned" and no nouns):
+/* What the run earned, as one button (release 344; named by the word
+   Earned and ended by a chevron since December 22, 2026, so the numbers
+   say what they are and that they open):
 
-     [coin] 34   [compass] 48   [logbook] 12   [medal] 2
+     Earned  [coin] 34   [compass] 48   [logbook] 12   [medal] 2  >
 
    Each figure is a number beside its mark, the coin for GuerillaCoin, the
    logbook for service points, the compass for the measured speed and the brass medal
@@ -158,13 +160,17 @@ export function earnedLine(p) {
   line.id = "tt-coins";
   line.dataset.coins = String(coins);
   /* The line is the control: pressing it opens the Earned section of
-     More about this run (pages/practice-boot.js). A hidden sentence says
+     Details (pages/practice-boot.js). A hidden sentence says
      what it does. */
   const link = document.createElement("button");
   link.type = "button";
   link.className = "results__earned-link";
   link.setAttribute("aria-describedby", "tt-earned-hint");
   link.setAttribute("aria-label", sentence(p));
+  const word = document.createElement("span");
+  word.className = "results__earned-word";
+  word.textContent = "Earned";
+  link.append(word);
   if (coins > 0) {
     const mark = coinMark();
     const svg = mark && mark.firstElementChild;
@@ -183,11 +189,12 @@ export function earnedLine(p) {
   more.className = "results__earned-more";
   writeFigures(more, p);
   link.append(more);
+  link.insertAdjacentHTML("beforeend", `<span class="results__earned-chevron" aria-hidden="true">${icon("chevron-right")}</span>`);
   line.append(link);
   const hint = document.createElement("span");
   hint.className = "visually-hidden";
   hint.id = "tt-earned-hint";
-  hint.textContent = "Shows what each was for, in More about this run.";
+  hint.textContent = "Shows what each was for, in Details.";
   box.append(line, hint);
   return box;
 }

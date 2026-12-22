@@ -1,19 +1,20 @@
+{% set raceTabs = "six mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, Your best, and The record" if site.accounts.enabled else "five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best" %}
 ## Typing Race
 
 [Typing Race](/practice/race/) pits you against a ghost that types at a speed you choose, and you finish the same text before it does. It trains you to hold a speed for a whole passage.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-race", "phone", "The Typing Race start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a phone." %}
+{% guideShot "game-race", "phone", "The Typing Race start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, " + raceTabs + " with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-race", "computer", "The Typing Race start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a computer." %}
+{% guideShot "game-race", "computer", "The Typing Race start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, " + raceTabs + " with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
 ### What you do in Typing Race
 
-You and the ghost type the same 30 words, a car for each of you on its own lane. Your car moves with every right key. The ghost types at exactly its speed, counting five characters as a word, as every speed on the site does, and it never makes a mistake. On a computer the text runs along one line under your cursor. On a phone it is three lines, with the one you are typing in the middle and the next under it.
+You and the ghost type the same text, 30 words from your word list, a car for each of you on its own lane. Your car moves with every right key. The ghost types at exactly its speed, counting five characters as a word, as every speed on the site does, and it never makes a mistake. On a computer the text runs along one line under your cursor. On a phone it is three lines, with the one you are typing in the middle and the next under it.
 
 ### How a round of Typing Race begins and ends
 
@@ -32,7 +33,15 @@ Your score is your speed over the whole race, so the time before your first key 
 
 **Your best** stays closed until you have won a race, and then it races a ghost at the speed of your fastest win in any mode. Each win there can raise it, so there is always one race you have not yet won.
 
-### The keys in Typing Race
+{% if site.accounts.enabled %}### The record in Typing Race
+
+**The record** gives you a quote that someone has typed for the [leaderboards](/leaderboards/), with its capitals and marks. The ghost is the fastest run posted on that quote, played back key for key, so it speeds up, slips, and goes back where that person did. It is marked Recording, with the codename and speed of whoever typed it, or yours if the record is your own.
+
+The race is practice. Your run is not posted, and a win sets your best for The record alone. Another quote comes next time, while there is one. If no quote has a run, the text is the day's Daily or a test of 50 words that someone has posted. If nothing has a record to race, the page says so and chooses **Your best** for you, or the 40 wpm ghost if you have not won a race yet.
+
+You need no account to race it. A person who has blocked you, or whom you have blocked, is passed over while you are signed in. To keep your own runs out of it, turn off [Post my runs to the boards](/you/account/#post-runs), or, for people who are not signed in, **Let visitors race my recordings** in Settings, under Privacy.
+
+{% endif %}### The keys in Typing Race
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

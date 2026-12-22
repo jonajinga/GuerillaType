@@ -216,13 +216,14 @@ async function practiceReady(p, url = "/practice/?mode=words&words=10") {
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
 }
-/* Ten words at 75 ms a key, well under the flag. */
+/* Ten words at 75 ms a key or slower, well under the flag: six seconds at
+   least, since a run under five has no chart. */
 async function typeRun(p) {
   await p.click(".tt-stage").catch(() => {});
   const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   const seen = [];
   for (let i = 0; i < t.length; i++) {
-    await p.keyboard.type(t[i], { delay: 75 });
+    await p.keyboard.type(t[i], { delay: Math.max(75, Math.ceil(6000 / t.length)) });
     if (i === Math.floor(t.length / 2)) seen.push(await p.evaluate(() => ({ v: document.querySelector("#tt-live [data-live='wpm']").textContent, l: document.querySelector("#tt-live .live-stats__metric--wpm .live-stats__label").textContent })));
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });

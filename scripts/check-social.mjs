@@ -201,16 +201,19 @@ try {
   chk(onAfter.length === 9 && onAfter.includes("coffee"), "the choice survives a reload", onAfter.join());
 
   await typeRun(page, "/practice/?mode=words&words=10");
-  await page.waitForSelector("#tt-run-tags .tag-chip", { timeout: 5000 });
-  const cardChips = await page.$$eval("#tt-run-tags .tag-chip", (els) => els.map((b) => b.dataset.tag));
+  await page.waitForSelector("#tt-run-tags .run-tags__btn", { timeout: 5000 });
+  chk(await page.$eval("#tt-run-tags .run-tags__btn", (b) => b.textContent.trim()) === "Add a tag" && await page.$eval("#tt-run-tags .run-tags__list", (e) => e.hidden), "the card has one button for tags, Add a tag, and its list is closed");
+  await page.click("#tt-run-tags .run-tags__btn");
+  const cardChips = await page.$$eval("#tt-run-tags [data-tag]", (els) => els.map((b) => b.dataset.tag));
   chk(cardChips.length === 9 && cardChips.includes("coffee"), "the results card offers the tags switched on", cardChips.join());
-  await page.click('#tt-run-tags .tag-chip[data-tag="tired"]');
-  await page.click('#tt-run-tags .tag-chip[data-tag="coffee"]');
+  await page.click('#tt-run-tags [data-tag][data-tag="tired"]');
+  await page.click('#tt-run-tags [data-tag][data-tag="coffee"]');
   let pR = await profileOf(page);
   const run = pR.sessions[0];
   chk(JSON.stringify(run.tags) === JSON.stringify(["tired", "coffee"]) && /^\d{4}-/.test(run.tagsAt || ""), "pressing them files the tags on that run, with a time", JSON.stringify({ tags: run.tags, tagsAt: run.tagsAt }));
-  chk(await page.$eval('#tt-run-tags .tag-chip[data-tag="tired"]', (b) => b.getAttribute("aria-pressed")) === "true", "the chip shows it is on");
-  await page.click('#tt-run-tags .tag-chip[data-tag="coffee"]');
+  chk(await page.$eval('#tt-run-tags [data-tag][data-tag="tired"]', (b) => b.getAttribute("aria-pressed")) === "true", "the row shows it is on");
+  chk(await page.$eval("#tt-run-tags .run-tags__btn", (b) => `${b.textContent.trim()} | ${b.getAttribute("aria-label")}`) === "tired, after coffee | Tags on this run: tired, after coffee", "and the button says the run's tags", await page.$eval("#tt-run-tags .run-tags__btn", (b) => b.outerHTML.replace(/<svg.*?<\/svg>/g, "")));
+  await page.click('#tt-run-tags [data-tag][data-tag="coffee"]');
   pR = await profileOf(page);
   chk(JSON.stringify(pR.sessions[0].tags) === JSON.stringify(["tired"]) && pR.sessions[0].tagsAt >= run.tagsAt, "pressing one again takes it off, with a new time", JSON.stringify(pR.sessions[0].tags));
   chk(pR.lifetime.sessions === 1 && pR.sessions.length === 1, "tagging changes the run, it does not add one");

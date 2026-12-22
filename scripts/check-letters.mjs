@@ -467,7 +467,7 @@ if (!B) {
   await typeAll(3);
   const card = await p.evaluate(() => {
     const s = document.getElementById("tt-letters-card");
-    /* Release 201 (the owner's approval of 28 November 2026): the block is a title, the letters and one short line; what the "Each letter" toggle held, and the old lines, are the Letters row of More about this run. */
+    /* Release 201 (the owner's approval of 28 November 2026): the block is a title, the letters and one short line; what the "Each letter" toggle held, and the old lines, are the Letters row of Details. */
     const row = document.getElementById("results-letters-row");
     return s && row ? { line: row.querySelector("#tt-letters-next").textContent, short: s.querySelector("#tt-letters-line").textContent, title: s.querySelector("#tt-letters-title").textContent, cols: getComputedStyle(s.querySelector(".letter-strip")).gridTemplateColumns.split(" ").length, summary: (row.querySelector("#tt-letters-summary") || {}).textContent || "", next: ((document.querySelector(".results__actions .btn--primary .results__btn-label") || {}).textContent || "").trim(), keys: s.querySelectorAll(".letter-strip__key").length, rows: row.querySelectorAll("tbody tr").length, link: !!row.querySelector('a[href="/settings/#letters"]'), toggle: !!s.querySelector("details"), centered: getComputedStyle(s).alignItems === "center" } : null;
   });

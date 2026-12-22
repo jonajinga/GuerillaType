@@ -446,6 +446,42 @@ const P0 = await import("../src/assets/js/keyboards/parts.js");
   chk(PB.cleanPublicBuild({ name: "Everyday", settings: {}, parts: [board, other, caps] }, P.pieceOf).parts.join() === `${board},${caps}`, "one board to a build");
 }
 
+/* ---- K. every form, in every layout (December 2026) ----
+   A board draws its own form wherever it shows (viz/board-forms.js), and
+   every layout the site offers must show rightly on it: each key that types
+   a character is there once, with that layout's characters, no key lies on
+   another, and each is inside a case. */
+{
+  const F = await import("../src/assets/js/viz/board-forms.js");
+  const G = await import("../src/assets/js/viz/keyboard-geometry.js");
+  const { LAYOUT_LIST } = await import("../src/assets/js/engine/layouts.js");
+  const PK = await import("../src/assets/js/keyboards/parts.js");
+  const layouts = LAYOUT_LIST.map((l) => l.id || l).filter((l) => l !== "numpad");
+  const missing = [], over = [], out = [];
+  let pairs = 0;
+  for (const form of F.BOARD_FORMS) for (const layout of layouts) {
+    pairs++;
+    const site = G.keyboardCaps(layout, { shape: F.shapeOfForm(form), labels: "lower", keys: "full" });
+    const b = F.boardCaps(form, layout), at = `${form} ${layout}`;
+    for (const c of site.caps.filter((x) => x.kind === "char")) {
+      const got = b.caps.filter((x) => x.kind === "char" && x.code === c.code && x.base === c.base && x.shift === c.shift);
+      if (got.length !== 1) missing.push(`${at} ${c.code} ${got.length}`);
+    }
+    const E = 1e-6, cases = F.casesOf(form, b);
+    b.caps.forEach((a, i) => {
+      if (!cases.some((c) => a.x >= c.x - E && a.y >= c.y - E && a.x + a.w <= c.x + c.w + E && a.y + a.h <= c.y + c.h + E)) out.push(`${at} ${a.id}`);
+      for (const z of b.caps.slice(i + 1)) if (!a.notch && !z.notch && a.x + a.w > z.x + E && z.x + z.w > a.x + E && a.y + a.h > z.y + E && z.y + z.h > a.y + E) over.push(`${at} ${a.id}/${z.id}`);
+    });
+    if (!b.caps.some((c) => c.kind === "space")) missing.push(`${at} space`);
+  }
+  chk(pairs === 7 * layouts.length && layouts.length > 50 && !missing.length, `each of the seven forms has every key of all ${layouts.length} layouts once, with that layout's characters`, missing.slice(0, 5).join("; "));
+  chk(!over.length, "no key lies on another", over.slice(0, 5).join("; "));
+  chk(!out.length, "every key is inside a case", out.slice(0, 5).join("; "));
+  chk(F.casesOf("split", F.boardCaps("split", "qwerty")).length === 2, "a split board has a case for each hand");
+  const formless = PK.BOARDS.filter((b) => !F.BOARD_FORMS.includes(PK.formOf(b.id)));
+  chk(PK.BOARDS.length > 0 && !formless.length, `each of the ${PK.BOARDS.length} whole keyboards has one of the seven forms`, formless.map((b) => b.id).join());
+}
+
 /* ---- I. the account service bundles no browser code (after release 327) ----
    The account service imports some of the site's own modules (the catalog,
    the parts, a public build). Its bundler follows every import, an import

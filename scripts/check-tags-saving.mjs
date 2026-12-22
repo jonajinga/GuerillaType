@@ -152,9 +152,9 @@ chk(run1 && JSON.stringify(run1.tags) === JSON.stringify(["tired", "~Left hand"]
 /* ---- C ---- */
 console.log("\nC. the card and Stats");
 await openDetails(page);
-await page.waitForSelector("#tt-run-tags .tag-chip", { timeout: 5000 });
-const chip = await page.$$eval("#tt-run-tags .tag-chip", (els) => els.map((b) => ({ id: b.dataset.tag, on: b.getAttribute("aria-pressed"), text: b.textContent })));
-chk(chip.some((c) => c.id === "~Left hand" && c.on === "true" && c.text === "Left hand"), "the card's tag row offers your own tag, pressed", JSON.stringify(chip.filter((c) => c.on === "true")));
+await page.waitForSelector("#tt-run-tags [data-tag]", { state: "attached", timeout: 5000 });
+const chip = await page.$$eval("#tt-run-tags [data-tag]", (els) => els.map((b) => ({ id: b.dataset.tag, on: b.getAttribute("aria-pressed"), text: b.textContent })));
+chk(chip.some((c) => c.id === "~Left hand" && c.on === "true" && c.text === "Left hand"), "the card's list of tags offers your own tag, pressed", JSON.stringify(chip.filter((c) => c.on === "true")));
 await page.evaluate(async () => {
   const prof = await import("/assets/js/profiles.js");
   prof.updateActive((p) => {

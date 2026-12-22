@@ -14,7 +14,7 @@ The [dialogue page](/dialogue/), in the Practice and Library menus, lists every 
 
 ### After the run
 
-**More about this run** on the results card, under This run, names the book or story, its author and its chapter, with a link that opens the reader at the passage, where it reads in its scene. **Next passage** brings another of the same length, and so does a restart.
+**Details** on the results card, under This run, names the book or story, its author and its chapter, with a link that opens the reader at the passage, where it reads in its scene. **Next passage** brings another of the same length, and so does a restart.
 
 A dialogue test keeps a personal best for each length, by the length of the passage you typed. [Personal bests](/guide/personal-bests/) tells the rules.
 
