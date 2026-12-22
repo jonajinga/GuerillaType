@@ -32,7 +32,7 @@ import { shownAccuracy } from "../util/number-look.js";
 export const TEST_GROUPS = [
   ["Time", ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600"]],
   ["Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
-  ["Texts", ["quote-short", "quote-medium", "quote-long", "dialogue-short", "dialogue-medium", "dialogue-long", "song", "daily", "weekly", "year"]],
+  ["Texts", ["quote-short", "quote-medium", "quote-long", "dialogue-short", "dialogue-medium", "dialogue-long", "fact-space-1", "song", "daily", "weekly", "year"]],
   ["Other", ["time-60-pn", ...CODE_LISTS.map((c) => `code-${c}`)]],
 ];
 /* Every run, in that order. */
@@ -51,6 +51,7 @@ export const HUB_GROUPS = [
   ["words", "Words", ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"]],
   ["quotes", "Quotes", ["quote-short", "quote-medium", "quote-long"]],
   ["dialogue", "Dialogue", ["dialogue-short", "dialogue-medium", "dialogue-long"]],
+  ["longfacts", "Long facts", ["fact-space-1"]],
   ["songs", "Songs", ["song"]],
   ["code", "Code", CODE_LISTS.map((c) => `code-${c}`)],
   /* Release 88: two boards that are not of one test. Time typed counts
@@ -105,6 +106,9 @@ const NAMES = {
   "dialogue-short": { short: "Short dialogue", long: "Short dialogue" },
   "dialogue-medium": { short: "Medium dialogue", long: "Medium dialogue" },
   "dialogue-long": { short: "Long dialogue", long: "Long dialogue" },
+  /* A long facts board is named for its batch's topic: "Space" under the
+     kind's own heading, "Long facts, space" wherever it stands alone. */
+  "fact-space-1": { short: "Long facts, space", long: "Long facts, space", option: "Space" },
   "song": { short: "Songs", long: "Songs" },
   "daily": { short: "Daily", long: "Daily 50 words" },
   "weekly": { short: "Weekly challenge", long: "Weekly challenge" },
@@ -115,6 +119,9 @@ const NAMES = {
   /* Each code list: "Code: Python", "60 seconds of Python". */
   ...Object.fromEntries(CODE_LISTS.map((c) => [`code-${c}`, { short: `Code: ${CODE_LIST_NAMES[c]}`, long: `60 seconds of ${CODE_LIST_NAMES[c]}` }])),
 };
+/* What a board is called inside its kind's own list, where the kind's
+   name already says what it is ("Space" under Long facts), or null. */
+export const optionLabel = (test) => (NAMES[test] && NAMES[test].option) || null;
 /* "Polish": the language of any board ("English" for one that names none). */
 export function boardLanguage(board) {
   const l = boardLang(board);
@@ -435,7 +442,7 @@ export async function watchUrl(proof, origin = "") {
      plain letter types an accented one, as it did on the page and in the
      server's replay (ranked.js boardPlainLetters): a quote board's as a
      quote, the weekly passage, a song's stanza and the year's text as a book. */
-  q.set("mode", boardPlainLetters(p.board) ? (spec.list === "passage" || spec.yearly ? "book" : spec.list === "dialogue" ? "dialogue" : spec.list === "song" ? "book" : "quote") : spec.mode);
+  q.set("mode", boardPlainLetters(p.board) ? (spec.list === "passage" || spec.yearly ? "book" : spec.list === "dialogue" ? "dialogue" : spec.list === "song" || spec.list === "fact" ? "book" : "quote") : spec.mode);
   q.set("lang", spec.lang ? `${spec.lang}-1k` : "en-1k");
   const day = localDay(p.at);
   if (day) q.set("d", day);

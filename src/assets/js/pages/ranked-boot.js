@@ -72,6 +72,7 @@ const TESTS = [
   { id: "words", name: "Words", lengths: kindById("words").tests, label: "Number of words" },
   { id: "quote", name: "Quote", lengths: kindById("quotes").tests, label: "Length" },
   { id: "dialogue", name: "Dialogue", lengths: kindById("dialogue").tests, label: "Length" },
+  { id: "fact", name: "Long facts", lengths: kindById("longfacts").tests, label: "Topic" },
   { id: "song", name: "Songs", lengths: kindById("songs").tests, label: "Length" },
   { id: "code", name: "Code", lengths: kindById("code").tests, label: "Language" },
 ];
@@ -124,7 +125,8 @@ function paintChoice() {
   el.lengthName.textContent = t.label;
   fill(el.length, t.lengths.map((x) => ({ value: x, name: optionName(x) })), state.length);
   words(el.length);
-  /* Songs has one board, so there is no length to choose. */
+  /* Songs has one board, so there is no length to choose; Long facts has
+     one a topic, and shows the choice once it has two. */
   const lenRow = el.length.closest(".glist__row");
   if (lenRow) lenRow.hidden = t.lengths.length < 2;
   const pn = t.id === "time" && state.length === PN_LENGTH;
@@ -174,6 +176,7 @@ function whatText(id, test, b) {
   if (/^quote-/.test(test)) return "A quote the server picks for each run.";
   if (/^dialogue-/.test(test)) return "A passage of spoken lines the server picks for each run.";
   if (test === "song") return "A verse of a song the server picks for each run.";
+  if (/^fact-/.test(test)) return "A long fact the server picks for each run.";
   if (/^code-/.test(test)) return "Fresh words on every run, from the code word list.";
   const list = b === test ? "the 1,000-word list" : `the ${languageName(language())} 1,000-word list`;
   return test === "time-60-pn" ? `Fresh words on every run, from ${list}, with punctuation and numbers.` : `Fresh words on every run, from ${list}.`;

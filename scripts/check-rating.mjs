@@ -23,6 +23,11 @@
         song and its text the song's own, none left out by the read, the
         first id, the last id and the checksum pinned (the pool is not
         frozen until the read is done).
+     F. The rated long facts batch (P8, engine/ranked-facts/space-1.js):
+        its facts are exactly the signed batch's, in order, as the site
+        builds them; every text typeable; the board rates as Long facts
+        and the seed picks the fact; the file pinned by its first id,
+        its last id and its checksum.
 
    Build (with _site): the page is built only with accounts.
 
@@ -41,7 +46,7 @@ import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
   lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
-import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes, useRankedSongs } from "../src/assets/js/engine/ranked.js";
+import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes, useRankedFacts, useRankedSongs } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
 import DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
 import { dialoguePieces } from "../src/assets/js/engine/dialogue.js";
@@ -50,6 +55,8 @@ import { workExchanges } from "./lib/dialogue.mjs";
 import { readLeftOut } from "./lib/rated-dialogue-left-out.mjs";
 import SONGS from "../src/assets/js/engine/ranked-songs.js";
 import { readLeftOut as readSongsLeftOut } from "./lib/rated-songs-left-out.mjs";
+import FACTS from "../src/assets/js/engine/ranked-facts/space-1.js";
+import { batchNames, buildShards, signOff } from "./import-long-facts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -63,6 +70,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 useRankedQuotes(QUOTES);
 useRankedDialogue(DIALOGUE);
 useRankedSongs(SONGS);
+useRankedFacts("space-1", FACTS);
 
 /* The sentence the Rating page shows to everyone (the plan, P1). */
 const RULE = "Your best 250 runs count. Each counts a little less than the one before it, and none counts less than a hundredth.";
@@ -138,7 +146,7 @@ console.log("\n## A. The worked numbers");
 
 console.log("\n## B. The rated boards");
 {
-  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Dialogue,Songs,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Dialogue, Songs, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5; dialogue, P6; songs, P7)", RATED_KINDS.map((k) => k.name).join());
+  chk(RATED_KINDS.map((k) => k.name).join() === "Quotes and passages,Dialogue,Long facts,Songs,Tests,Punctuation and numbers,Code,Races and duels", "the kinds rated so far: Quotes and passages, Dialogue, Long facts, Songs, Tests, Punctuation and numbers, Code, and Races and duels (release 579, P5; dialogue, P6; songs, P7; long facts, P8)", RATED_KINDS.map((k) => k.name).join());
   chk(raceKindOf("words-50") === "races" && raceKindOf("daily") === "races" && raceKindOf("quote-short") === "races" && raceKindOf("q-anthony-failure") === "races" && raceKindOf("weekly") === "races"
     && raceKindOf("words-10") === null && raceKindOf("words-25") === null && raceKindOf("words-100") === null && raceKindOf("") === null,
     "a race or a duel is rated on the texts a board rates, as Races and duels, and on no other (P5)");
@@ -151,6 +159,8 @@ console.log("\n## B. The rated boards");
   chk(dlg.every((b, i) => rankedText(b, 7).length > 0 && rankedText(b, 7) === DIALOGUE[["short", "medium", "long"][i]][7 % 400].text), "a dialogue board's seed picks a passage of the pool, the seed modulo 400");
   chk(kindOf("song") === "songs" && isRatedBoard("song") && raceKindOf("song") === "races" && !isFreshBoard("song") && boardPlainLetters("song"), "the song board is rated, each run of one a fixed text, as the kind Songs");
   chk(rankedText("song", 7) === SONGS[7].text && rankedText("song", 1207) === SONGS[7].text, "the song board's seed picks a stanza of the pool, the seed modulo 1,200");
+  chk(kindOf("fact-space-1") === "longfacts" && isRatedBoard("fact-space-1") && raceKindOf("fact-space-1") === "races" && !isFreshBoard("fact-space-1") && boardPlainLetters("fact-space-1"), "a long facts board is rated, each run of one a fixed text, as the kind Long facts");
+  chk(rankedText("fact-space-1", 7) === FACTS[7].text && rankedText("fact-space-1", 57) === FACTS[7].text, "a long facts board's seed picks a fact of its batch, the seed modulo the batch's size");
   chk(kindOf("time-60-pn") === "pn" && kindOf("time-60-pn-pl") === "pn" && kindOf("code-js") === "code" && kindOf("code-sql") === "code", "punctuation and numbers, and each code list, are kinds of their own");
   const unrated = ["time-30", "time-120", "words-10", "words-25", "words-100", "time-600", "time-30-pl", "q-no-such-quote", ""];
   chk(unrated.every((b) => !isRatedBoard(b)), "a board outside the rated kinds is not rated", unrated.filter(isRatedBoard).join());
@@ -270,6 +280,35 @@ console.log("\n## E. The rated songs pool");
   chk(!SONGS.some((e) => leftS.has(e.id)), `none of the ${leftS.size} stanzas left out by the read is in the pool (notes/rated-songs-left-out.md)`, SONGS.filter((e) => leftS.has(e.id)).map((e) => e.id).join(", "));
   const shaS = createHash("sha256").update(JSON.stringify(SONGS)).digest("hex");
   chk(SONGS[0].id === FIRST && SONGS[1199].id === LAST && shaS === SHA, "the file is the pool as built: its first and last ids and its checksum are pinned (frozen once the read is done)", `${SONGS[0].id} ${SONGS[1199].id} ${shaS}`);
+}
+
+console.log("\n## F. The rated long facts batch (space-1)");
+{
+  /* A batch is frozen once the owner has signed off its sample
+     (scripts/build-ranked-facts.mjs): its board replays stored proofs
+     against these texts, so the three pins below never move. */
+  const FIRST = "lf-space-0001", LAST = "lf-space-0050";
+  const SHA = "69d3af2ca0e803b13ee3450f7a56226242c87dbca68edc8b358c159c6bf47ca4";
+  chk(batchNames().includes("space-1") && signOff("space-1").ok, "the batch is the owner's signed one (notes/long-facts/space-1.md)");
+  /* The facts as the site builds them from the signed batch, in id order. */
+  const built = {};
+  for (const shard of buildShards(["space-1"])) Object.assign(built, shard);
+  const want = Object.values(built).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  chk(Array.isArray(FACTS) && FACTS.length === 50 && FACTS.length === want.length, "50 facts in one list", String(FACTS.length));
+  const strayedF = FACTS.filter((e, i) => {
+    const w = want[i];
+    return !w || e.id !== w.id || e.text !== w.text || e.topic !== w.topic || e.band !== w.band
+      || e.source.title !== w.source.title || e.source.publisher !== w.source.publisher || e.source.url !== w.source.url
+      || Object.keys(e).join() !== "id,topic,band,text,source" || Object.keys(e.source).join() !== "title,publisher,url";
+  }).map((e) => e.id);
+  chk(strayedF.length === 0, "the facts are exactly the signed batch's, in id order, each with its topic, band, text and source", strayedF.slice(0, 3).join());
+  chk(FACTS.every((e) => typedOk(e.text) && !/\n/.test(e.text) && !/^ | $|  /.test(e.text)), "every character is typeable (typedOk), single spaces, no line break",
+    FACTS.filter((e) => !typedOk(e.text)).slice(0, 3).map((e) => e.id).join());
+  chk(FACTS.every((e) => e.text.length >= 200 && e.text.length <= 550), "every fact is 200 to 550 characters", FACTS.filter((e) => e.text.length < 200 || e.text.length > 550).map((e) => e.id).join());
+  chk(new Set(FACTS.map((e) => e.id)).size === 50 && new Set(FACTS.map((e) => e.text)).size === 50, "no id and no text twice");
+  chk(/^https:\/\//.test(FACTS[0].source.url) && FACTS.every((e) => /^https:\/\/\S+$/.test(e.source.url) && e.source.title && e.source.publisher), "every fact names its source: a title, a publisher and an https address");
+  const shaF = createHash("sha256").update(JSON.stringify(FACTS)).digest("hex");
+  chk(FACTS[0].id === FIRST && FACTS[49].id === LAST && shaF === SHA, "the file is the frozen batch: its first and last ids and its checksum are pinned", `${FACTS[0].id} ${FACTS[49].id} ${shaF}`);
 }
 
 /* ================================================================ build */

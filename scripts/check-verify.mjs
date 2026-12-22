@@ -20,13 +20,14 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { verifyRun, timingFlags, VERIFY_LIMITS } from "../src/assets/js/engine/verify.js";
-import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, boardPlainLetters, useRankedWords, useRankedQuotes, useRankedPassages, useRankedDialogue, useRankedSongs } from "../src/assets/js/engine/ranked.js";
+import { BOARDS, BOARD_IDS, RANKED_PREFS, rankedText, rankedWords, dailySeed, weeklySeed, periodFor, periodsFor, isSeed, boardSpec, isQuoteBoard, boardPlainLetters, useRankedWords, useRankedQuotes, useRankedPassages, useRankedDialogue, useRankedSongs, useRankedFacts } from "../src/assets/js/engine/ranked.js";
 import ALL_RANKED from "../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../src/assets/js/engine/ranked-words/code-all.js";
 import RANKED_PASSAGES from "../src/assets/js/engine/ranked-passages.js";
 import RANKED_QUOTES from "../src/assets/js/engine/ranked-quotes.js";
 import RANKED_DIALOGUE from "../src/assets/js/engine/ranked-dialogue.js";
 import RANKED_SONGS from "../src/assets/js/engine/ranked-songs.js";
+import RANKED_FACTS_SPACE_1 from "../src/assets/js/engine/ranked-facts/space-1.js";
 /* Every language's boards (release 22 and 31), the code board and the
    quote boards, as the account service has them. */
 for (const [lang, list] of Object.entries(ALL_RANKED)) useRankedWords(lang, list);
@@ -35,6 +36,7 @@ useRankedPassages(RANKED_PASSAGES);
 useRankedQuotes(RANKED_QUOTES);
 useRankedDialogue(RANKED_DIALOGUE);
 useRankedSongs(RANKED_SONGS);
+useRankedFacts("space-1", RANKED_FACTS_SPACE_1);
 import { RANKED_WORDS } from "../src/assets/js/engine/ranked-words.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, encodeLog, decodeLog, toBase64Url, fromBase64Url, prefsMask } from "../src/assets/js/share/codec.js";
 
@@ -78,6 +80,8 @@ console.log("\n## ranked.js is deterministic per seed");
       chk(RANKED_QUOTES[spec.bucket].some((q) => q.text === a), `${board}: a frozen quote of its length`);
     } else if (spec.list === "dialogue") {
       chk(RANKED_DIALOGUE[spec.bucket].some((q) => q.text === a), `${board}: a frozen dialogue passage of its length`);
+    } else if (spec.list === "fact") {
+      chk(RANKED_FACTS_SPACE_1.some((q) => q.text === a), `${board}: a frozen long fact of its batch`);
     } else if (spec.list === "song") {
       chk(RANKED_SONGS.some((q) => q.text === a), `${board}: a frozen stanza of a song`);
     } else if (spec.list === "passage") {
