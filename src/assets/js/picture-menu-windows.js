@@ -198,7 +198,7 @@ function wire(win) {
       if (opener.getClientRects().length) opener.focus({ preventScroll: true });
     }
   });
-  window.addEventListener("gt:profiles-saved", () => { if (win.open) repaint(); });
+  for (const ev of ["gt:profiles-saved", "gt:purse"]) window.addEventListener(ev, () => { if (win.open) repaint(); });
 }
 
 /* Light and Dark: Follow my system goes off, and the side is switched

@@ -28,6 +28,7 @@ import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
 import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
 import { OUTFIT_EVENT, takeOffEverywhere } from "./my-outfit.js";
 
+export { purseStale, PURSE_EVENT } from "./purse-kept.js";
 export { keptPurse, keepPurse, forgetPurse, comingLine };
 
 /* What this browser counts, for the import and for each later credit:
@@ -127,15 +128,17 @@ const loadApi = () => (api ||= import("../net/trade-api.js"));
    another device shows here at once. Signed in, once the ledger has
    started; otherwise nothing is asked and nothing changes. Returns the
    view, or null. */
-export async function refreshFromService() {
+export async function refreshFromService({ still = () => true } = {}) {
   if (!uid()) return null;
   try {
     const m = await loadApi();
     let view = await m.getTrade();
+    if (!still()) return null;
     if (!view || !view.started) { forgetPurse(); return null; }
     /* This browser's new missions and drops, credited once each by the
        service, as opening the Trading Post does. */
     view = await reportHere(m, view);
+    if (!still()) return null;
     fold(view);
     return view;
   } catch { return null; }
@@ -207,12 +210,18 @@ export async function buyQuartersHere(key) {
 }
 
 /* Open the Trading Post: the import the first time, then this browser's
-   new credits, then the view. Returns the view. */
-export async function openTradingPost() {
+   new credits, then the view. Returns the view. `still` says whether the
+   account it is for is still the one signed in, in any tab: it is asked
+   after each answer, before anything more is sent or kept, and null is
+   returned once it is not (social/hand-over.js). */
+export async function openTradingPost({ still = () => true } = {}) {
   const m = await loadApi();
   let view = await m.getTrade();
+  if (!still()) return null;
   if (!view.started) view = await m.startTrade(countHere());
+  if (!still()) return null;
   view = await reportHere(m, view);
+  if (!still()) return null;
   fold(view);
   return view;
 }
