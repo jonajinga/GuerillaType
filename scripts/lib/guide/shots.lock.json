@@ -5160,9 +5160,9 @@
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
     "width": 760,
-    "height": 314,
-    "bytes": 5088,
-    "sha": "93c4fb7eaa73b2cbf23a86626d70449265398a06f3544fa69756150e145da1b8",
+    "height": 316,
+    "bytes": 5150,
+    "sha": "4ac1b2c2db57e00e1abc836f1d6dabed3d148143b16025b0b13439d6357efb9f",
     "fp": {
       "off": {
         "hash": "4a864842d4957eba457258d3f103f5004ec2862a7a1d44079f119b4eaf6b8e9e",
@@ -5183,9 +5183,9 @@
   "hand-guide-computer-light": {
     "file": "hand-guide-computer-light.webp",
     "width": 760,
-    "height": 314,
-    "bytes": 5408,
-    "sha": "063b3dfb7e13b024dab60553cfab603f98d8c049c4178090405b223f56a897b9",
+    "height": 316,
+    "bytes": 5394,
+    "sha": "801ef7645399cd42367f40ee414a46c57123b33bce742384c6d86b47e630acf8",
     "fp": {
       "off": {
         "hash": "28e66a829092af30824a79ae813bf264ce0e473204d56370f6df252d6e00a03e",
@@ -5207,8 +5207,8 @@
     "file": "hand-guide-phone-dark.webp",
     "width": 520,
     "height": 218,
-    "bytes": 3414,
-    "sha": "c4893103b8852160018656dd64403cf7c65abd501a6d43e47ad88320b9c0d638",
+    "bytes": 3402,
+    "sha": "8d5846cbffd5c39917f2b8db07fd401be4f989fc12c9d3b4daed0f40641424bf",
     "fp": {
       "off": {
         "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
@@ -5230,8 +5230,8 @@
     "file": "hand-guide-phone-light.webp",
     "width": 520,
     "height": 218,
-    "bytes": 3580,
-    "sha": "43bd14e93daa94f36db96e731b155776f045e2b7d3736b539182bba0117699b4",
+    "bytes": 3548,
+    "sha": "a3f0af68049e755af3eb2bc714496c665e9396b6993f073c4c7e179857d107e8",
     "fp": {
       "off": {
         "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
@@ -5693,31 +5693,33 @@
     "file": "lesson-page-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 25466,
-    "sha": "c502cf5bd2ed7bdb211188572e639ee3db022f0dbddc41794dc17f6db7653be1",
+    "bytes": 27486,
+    "sha": "55916ad6c8e6eefe8fdd40cb9e4bb3067b98bf90a0d97f73ae6e6660d024c0fb",
     "fp": {
       "off": {
-        "hash": "3c3afe0f3e2f0eb5045acb6ad1a184aa19b6d302fc087d6f5617516e86d54484",
-        "n": 200,
+        "hash": "ed4a7682c6e66a2cadf5b39dc461be3b0abb5f403f788bfd011ced65bde95730",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "1e13ef8736d206e608a70e58b85bd7303272c7ee8d5262cec1fd83a691966170",
-        "n": 200,
+        "hash": "222393e4e95b31435aafd3d314fba0c0baf513d2bcb94995c66bb2a351d5ccc4",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -5726,31 +5728,33 @@
     "file": "lesson-page-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 26078,
-    "sha": "1cdda3a64e6e8fbe4be6ee767d15efce82b00700c7c51ae089cfd60072028251",
+    "bytes": 28570,
+    "sha": "7da5e0767c08b4f9eaa8465bebeb1c56feb56af5ae4e4e5e263223ad8e899e88",
     "fp": {
       "off": {
-        "hash": "fd9b079d34df3a07277163df57a871254b6a300a6fc61621ecb948149bdf6900",
-        "n": 200,
+        "hash": "e42bd6af0de7e09e6661e970b75cf54f10f3224c6425793052ee91b713b6b0cb",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "cd0397e59ce3dc13f433b84623b0f0b25206dc89991e03ae30bbeaebed0ad224",
-        "n": 200,
+        "hash": "3fb376c7caa449dbd3e79990b07775fa33189efa407a0765522b95182b9112a0",
+        "n": 260,
         "texts": [
           "Back to lessons",
           "Lesson 1: F key drill",
           "Options",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -5759,27 +5763,29 @@
     "file": "lesson-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17514,
-    "sha": "c552f61b9ab291c37ab6a6cc1175df102a8f8cc65cba9c72963b156eaf6c1df4",
+    "bytes": 22396,
+    "sha": "301c0f95197503d9d676de4909412ddb4c52af0a1f16845a1174d2c55dad9a21",
     "fp": {
       "off": {
-        "hash": "3a9c41c7cdaff3d814bad6e46296d24d1d02b3e76fc67c66901b90266778dbb4",
-        "n": 178,
+        "hash": "374261bb0df4788a9ede6efa1a017b1d9ea284f3e0616e6b89ef50204f188993",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "3a9c41c7cdaff3d814bad6e46296d24d1d02b3e76fc67c66901b90266778dbb4",
-        "n": 178,
+        "hash": "374261bb0df4788a9ede6efa1a017b1d9ea284f3e0616e6b89ef50204f188993",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
@@ -5788,27 +5794,29 @@
     "file": "lesson-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 17884,
-    "sha": "f4c15f1c5c035e12a3b80d613a3f4b2eeefefd753705303a24ae82cca76dac47",
+    "bytes": 23282,
+    "sha": "efd02c794ef7288b1c3346016b6a91ddfe9a6e94890819d8e145e9520a434f55",
     "fp": {
       "off": {
-        "hash": "180a431628aa96fc43eb695fb4dc56bc39c1299b225f869239a5130adc62b573",
-        "n": 178,
+        "hash": "3c281bac5630242c485221054f91509210691a2bc3990a03076bcb5c2a437b28",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       },
       "on": {
-        "hash": "180a431628aa96fc43eb695fb4dc56bc39c1299b225f869239a5130adc62b573",
-        "n": 178,
+        "hash": "3c281bac5630242c485221054f91509210691a2bc3990a03076bcb5c2a437b28",
+        "n": 282,
         "texts": [
           "Lesson 1: F key drill",
           "Pass at 12 wpm and 95% accuracy.",
           "Type: f. Next: f.",
-          "f"
+          "f",
+          "space"
         ]
       }
     }
