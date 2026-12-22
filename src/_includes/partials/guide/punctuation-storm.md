@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-storm", "phone", "The Punctuation Storm start screen on a phone: a Games link, the title on two lines with a pin button and an information button, three mode tabs named Mixed, Prose, and Code with Mixed chosen, and a wide Start button.", "The Punctuation Storm start screen on a phone." %}
+{% guideShot "game-storm", "phone", "The Punctuation Storm start screen on a phone: a Games link, the title on two lines with a pin button and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-storm", "computer", "The Punctuation Storm start screen on a computer: a Games link, the title with a pin button and an information button, three mode tabs named Mixed, Prose, and Code with Mixed chosen, and a wide Start button.", "The Punctuation Storm start screen on a computer." %}
+{% guideShot "game-storm", "computer", "The Punctuation Storm start screen on a computer: a Games link, the title with a pin button and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -17,13 +17,15 @@ Fragments such as `("wait,")` and `x = {a: 1};` fall in lanes. Type one exactly 
 
 ### How a round of Punctuation Storm begins and ends
 
-Choose a mode and press **Start**. After the countdown the first fragment falls. A fragment that reaches the gutter costs a shield, and you have 3. When the third is gone the storm wins and the round ends. Pause, then **End round**, ends it early.
+Choose a mode and a pace, and press **Start**. After the countdown the first fragment falls. For 20 seconds they come one at a time, and short, with the hardest key shown large beside each. A fragment that reaches the gutter costs a shield, and you have 3. When the third is gone the storm wins and the round ends. Keep one for 90 seconds and you have outlasted the storm. Pause, then **End round**, ends it early.
 
 ### How Punctuation Storm is scored
 
 A fragment scores 10 points for each punctuation mark and 1 for each character, and 10% more for each fragment already in your combo. A wrong key, or a fragment that reaches the gutter, breaks the combo.
 
-The storm builds with time alone: fragments come more often and fall faster the longer you last, for about a minute and a half, and then it holds. How well you play changes nothing about it.
+The pace is the typing speed the storm is made for, from 15 to 130 wpm. It starts near your own speed, and you can change it before each round. A point is worth more at a higher pace, and outlasting a storm offers you the next one.
+
+After its opening the storm builds with time alone: fragments come more often and fall faster the longer you last. How well you play changes nothing about it.
 
 ### The modes of Punctuation Storm
 

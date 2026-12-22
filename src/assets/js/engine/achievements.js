@@ -266,7 +266,7 @@ export const GAME_KEYS = {
   catch: ["catch-classic", "catch-sprint", "catch-defuse"],
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
   boss: ["boss-normal", "boss-hard"],
-  storm: ["storm", "storm-prose", "storm-code"],
+  storm: ["storm", "storm-prose", "storm-code", "storm-numbers"],
   stars: ["stars-classic", "stars-sprint", "stars-survival"],
   golf: ["golf-short", "golf-long"],
   skyline: ["skyline-classic", "skyline-sprint"],

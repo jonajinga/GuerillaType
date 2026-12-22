@@ -83,7 +83,7 @@ const GAMES = [
   { id: "catch", url: "/practice/game/", modes: [["classic", "catch-classic"], ["sprint", "catch-sprint"], ["defuse", "catch-defuse"]] },
   { id: "race", url: "/practice/race/", modes: [["easy", "race-easy"], ["medium", "race-medium"], ["hard", "race-hard"], ["pro", "race-pro"], ["best", "race-best"]] },
   { id: "boss", url: "/practice/boss/", modes: [["normal", "boss-normal"], ["hard", "boss-hard"]] },
-  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"]] },
+  { id: "storm", url: "/practice/storm/", modes: [["mixed", "storm"], ["prose", "storm-prose"], ["code", "storm-code"], ["numbers", "storm-numbers"]], rate: 8 },
   /* Release 110; its own gate is check-star-shooter.mjs. */
   { id: "stars", url: "/practice/star-shooter/", modes: [["classic", "stars-classic"], ["sprint", "stars-sprint"], ["survival", "stars-survival"]] },
   /* Release 123; its own gate is check-typing-golf.mjs. Nine holes take

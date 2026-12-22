@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release (to be numbered): Punctuation Storm, a fair first minute (2026-12-22)
+
+- plans/games.md, G6. The storm asked a 40 wpm typist for 5.4 keys a second from its first second, and they were out in 16 to 19. Its rules are now games/storm-rules.js: one short fragment at a time for 20 seconds, its hardest key shown beside it with the hand that reaches it, then more and faster by the round's pace.
+- What a fragment costs counts the moment to read it as well as its keys, since that does not shrink with speed. The spare time in a fall is an amount, not a multiple, since a typist who falls behind falls behind by the same seconds at any speed.
+- The storm ends after 90 seconds, and whoever still has a shield has won. Until now it could only be lost. Points are worth the pace, and the board takes its bound times the pace's weight; a round that claims no pace counts at one.
+- Numbers is a fourth mode, with its own best and board (storm-numbers). Every storm now asks for a round in each of four modes; it stays earned by whoever has it.
+- The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
+
 ## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
 
 - plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.

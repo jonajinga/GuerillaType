@@ -271,6 +271,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* ── Punctuation Storm ───────────────────────────────────────── */
 .gx-storm{--lanes:2}
 .gx-storm__lanes{position:absolute;inset:0;background:repeating-linear-gradient(to right, transparent 0, transparent calc(100% / var(--lanes) - 1px), var(--rule-soft) calc(100% / var(--lanes) - 1px), var(--rule-soft) calc(100% / var(--lanes)))}
+.gx-storm__hint{position:absolute;left:0;top:0;display:flex;align-items:center;gap:var(--space-2);white-space:nowrap;font-size:var(--fs-200);color:var(--fg-1);will-change:transform}
+.gx-storm__hint kbd{display:grid;place-items:center;min-width:48px;height:48px;padding:0 var(--space-2);border:2px solid var(--fg-0);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-family:var(--font-typing);font-size:1.75rem;line-height:1}
 .gx-storm__gutter{position:absolute;left:0;right:0;bottom:0;height:var(--gx-gutter,44px);border-top:2px solid var(--fg-0);background:var(--bg-1)}
 .gx-storm__gutter.is-hit{animation:gx-gutter .5s ease-out}
 @keyframes gx-gutter{from{border-top-color:var(--bad);border-top-width:5px}to{border-top-color:var(--fg-0);border-top-width:2px}}
