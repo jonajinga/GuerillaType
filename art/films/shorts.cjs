@@ -23,7 +23,7 @@ async function film(name, fn) {
   await film('lesson', async ({ p, go, take }) => {
     await go('/lessons/'); await take('a', async () => { await p.waitForTimeout(2200); await glide(p, 420, 1400); await p.waitForTimeout(1400); });
     await go('/practice/?lesson=81'); await L.ready(p);
-    await take('b', async (p, mark) => { await p.waitForTimeout(1200); await L.typeTarget(p, { ms: 135, maxMs: 40000 }); mark('done'); await p.waitForTimeout(5000); });
+    await take('b', async (p, mark) => { await p.waitForTimeout(4200); const start = p.getByRole('button', { name: 'Start', exact: true }); if (await start.count()) await start.first().click().catch(() => {}); await p.waitForTimeout(700); mark('typing'); await L.typeTarget(p, { ms: 135, maxMs: 40000 }); mark('done'); await p.waitForTimeout(5000); });
   });
   await film('themes', async ({ p, go, take }) => {
     await go('/settings/look/'); await p.click('#settings-theme-open'); await p.waitForTimeout(900);

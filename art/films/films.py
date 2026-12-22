@@ -38,10 +38,11 @@ FILMS = {
     ('Race a friend, live, on the same words.', [('s10-race', 0.2, 1.4), ('s10-race', (G, -0.6), (F, 0.3))]),
     ('See who finished first.', [('s10-race', (F, 0.3), (F, 3.4))]),
     ('Then watch the replay.', [('s10-race', (R, 1.7), (R, 6.2))])]),
-  'lesson': ('Your first lesson', True, [
-    ('Learn to touch type, one key at a time.', [('lesson-a', 0.3, 4.6)]),
-    ('Each lesson shows which finger to use.', [('lesson-b', 0.6, 7.6)]),
-    ('It tells you what it takes to pass, and when you have.', [('lesson-b', (D, -1.5), (D, 4.2))])]),
+  'lesson': ('Your first lesson', False, [
+    ('Learn to touch type, one key at a time.', [('lesson-a', 0.3, 4.2)]),
+    ('The first lesson shows where your hands go.', [('lesson-b', 0.3, ('typing', -0.4))]),
+    ('Each lesson shows which finger to use.', [('lesson-b', ('typing', 0.2), ('typing', 6.0))]),
+    ('Pass it, and the next lesson is one key away.', [('lesson-b', (D, -1.5), (D, 4.2))])]),
   'public': ('Free, and in the public domain', True, [
     ('Everything the site made is in the public domain.', [('public-a', 0.3, 3.6)]),
     ('The code, the words, the name, and the gorilla.', [('public-a', 3.6, None)]),
