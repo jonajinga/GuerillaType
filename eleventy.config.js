@@ -4,6 +4,7 @@ import nunjucks from "nunjucks";
 import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
+import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import { drawingIds } from "./lib/drawing-ids.js";
 import * as lightningcss from "lightningcss";
@@ -1010,6 +1011,22 @@ export default function (eleventyConfig) {
       eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, "", () => BUILD_VERSION));
     }
   }
+
+  /* The release number (lib/release.js), put into each page after it is
+     minified, so a new number empties nothing from the minifier's cache.
+     A plugin, because Eleventy adds a plugin's transforms after the
+     config's own and in order: this one runs after the minifier's. It
+     runs in every build, the dev server's too, and reads the entries
+     again each time. */
+  let siteRelease = null;
+  const readSiteRelease = () => { siteRelease = readRelease("./src/changelog", process.env.GT_ACCOUNTS === "1"); };
+  readSiteRelease();
+  eleventyConfig.on("eleventy.before", readSiteRelease);
+  eleventyConfig.addGlobalData("siteRelease", () => (siteRelease ? { ...siteRelease, mark: RELEASE_MARK } : null));
+  eleventyConfig.addPlugin((config) => {
+    config.addTransform("release-number", (content, outputPath) =>
+      (typeof content === "string" && String(outputPath || "").endsWith(".html") ? withRelease(content, siteRelease) : content));
+  });
 
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */

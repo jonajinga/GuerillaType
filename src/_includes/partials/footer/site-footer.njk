@@ -35,7 +35,11 @@
     </div>
   </nav>
   <div class="site-footer__end">
-    <p class="site-footer__line">GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!</p>
+    <p class="site-footer__line">GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!
+      {%- if siteRelease %} <a class="site-footer__release" href="/changelog/#release-{{ siteRelease.mark }}">Release {{ siteRelease.mark }}</a>{% endif %}</p>
+    {#- The release number ends the closing line, so it adds no line of its
+        own (release 617). It is the newest numbered entry of What's new in
+        this build, and links that entry (lib/release.js). -#}
     {#- People online, on the home page only (TODO.md, section 5a): Umami's
         count of visitors on the site now, from /api/online
         (functions/api/online.js), filled in by assets/js/online.js. Under
