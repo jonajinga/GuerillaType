@@ -4,6 +4,14 @@ Where the work stands on the evening of December 5, 2026. It sits beside the Qua
 
 The owner is away until the morning of December 6 and accepted all recommendations in advance ("I will accept all of your recommendations going forward"). Choices made in their place are listed under "Decided while the owner was away".
 
+## Queued by the owner for after every tracked release (December 22, 2026)
+
+Once every release now tracked has shipped (586, the images, Quarters, rating P2 to P8, polish S1 to S6, word lists P1 and P2, OS1 to OS8, question 8 and the badge), start one Fable session. The owner gave permission for this one in these words: "run a fable agent who will run teams of agents to conduct a full evaluation of this project". Its work:
+
+1. A full evaluation, run through teams of agents, to make sure every part is world class and best in class: the rules, CLAUDE.md, the checks and gates, the UI and UX, the features, games, modes and settings. It writes findings and recommendations for the owner. It builds nothing without the owner's word.
+2. An introduction video for new visitors. It walks through the site's features, and the owner can share it on social media to draw interest. It is drawn from the real site, holds no other site's name, and follows the voice rules.
+3. An evaluation of the open-source and public-domain stance: CC0, no trademark claim, the data host, the history rewrite, and the move to an organization.
+
 ## Where it stands: December 8, 2026
 
 - **Live:** 343, the results card's chart, Compared with you and Replay in their sections (a6c07f6ce).
