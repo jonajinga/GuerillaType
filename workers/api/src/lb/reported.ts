@@ -278,7 +278,7 @@ async function decideRun(request: Request, env: Env, kind: "race" | "duel" | "op
     const o = stands as { code: string; board: string; seed: number; words: string | null; maker_id: string; maker_wpm: number | null; taker_wpm: number | null };
     if (o.maker_id === userId) {
       await env.DB.batch([
-        env.DB.prepare(`UPDATE open_duels SET maker_wpm = NULL, maker_acc = NULL, maker_at = NULL, ends_at = ? WHERE code = ?`).bind(at, o.code),
+        env.DB.prepare(`UPDATE open_duels SET maker_wpm = NULL, maker_acc = NULL, maker_ms = NULL, maker_at = NULL, ends_at = ? WHERE code = ?`).bind(at, o.code),
         env.DB.prepare(`DELETE FROM open_duel_logs WHERE code = ?`).bind(o.code),
       ]);
       await removeResults(env, "open", o.code);

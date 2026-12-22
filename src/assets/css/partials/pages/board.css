@@ -15,6 +15,9 @@
 /* A post: its tags, the response at the top, then the summary and the
    dated updates, newest first. */
 .board-post{display:grid;gap:var(--space-4)}
+/* In a grid the title's auto margins shrink it to its words and center
+   it, away from the text below: it takes the whole column (release 613). */
+.board-post > .page-title,.board-vote-page > .page-title{width:100%}
 .board-post__tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}
 .board-tag{
   display:inline-flex;align-items:center;

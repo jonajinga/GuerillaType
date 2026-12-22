@@ -78,7 +78,7 @@ export default [
     why: "It trains you to stay accurate with a clock running, to keep an even rhythm, and to judge how long a word will take.",
     modes: [
       { id: "battle", key: "boss-battle", label: "Battle", pace: true, line: "Three hearts. Each boss strikes on its own clock." },
-      { id: "calm", key: "boss-calm", label: "One at a time", line: "No clock and no hearts. Every word waits for you, and nothing can be lost." },
+      { id: "calm", key: "boss-calm", label: "One at a time", short: "Untimed", line: "No clock and no hearts. Every word waits for you, and nothing can be lost." },
     ],
     aliases: { normal: "battle", hard: "battle" },
     howto: [

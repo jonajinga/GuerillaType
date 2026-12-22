@@ -38,3 +38,12 @@
 .u-badge__desc{font-size:var(--fs-200);color:var(--fg-1)}
 .u-badge--pinned .u-badge__mark{width:2.75rem;height:2.75rem}
 .u-lib .lib-item{grid-template-columns:auto 1fr}
+/* On a phone the label may take two lines and Watch is its mark alone (its
+   name is still spoken), so the four columns fit the sheet. */
+@media (max-width:560px){
+  .u-bests .u-tag{white-space:normal}
+  .u-bests__src-inline{width:auto;max-width:max-content}
+  .u-bests th,.u-bests td{padding-inline:.35rem}
+  .u-bests .u-bests__watch{min-width:44px;min-height:44px;padding:0;justify-content:center}
+  .u-bests .u-bests__watch > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

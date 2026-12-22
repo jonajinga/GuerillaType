@@ -1,6 +1,6 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
+Missions, campaigns, achievements, [Service](/guide/service/) milestones,{% if site.accounts.enabled %} live races,{% endif %} and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and nothing on the site costs money. They buy gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %} in the [Shop](/you/shop/), in You, and nothing they buy changes how the site works.
 
 ### How coins are earned
 

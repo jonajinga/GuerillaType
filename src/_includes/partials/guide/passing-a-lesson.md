@@ -14,10 +14,10 @@ Above the text, the page names the lesson, such as "Lesson 1: F key drill". A le
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "lesson-page", "phone", "The first lesson on a phone: the title Lesson 1: F key drill, a line of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, and two hands with the left index finger lit.", "The first lesson on a phone." %}
+{% guideShot "lesson-page", "phone", "The first lesson on a phone: the title Lesson 1: F key drill, a line of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, a keyboard with F alone labeled and marked, and two hands with the left index finger lit.", "The first lesson on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "lesson-page", "computer", "The first lesson on a computer: the title Lesson 1: F key drill, two lines of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, and two hands with the left index finger lit.", "The first lesson on a computer." %}
+{% guideShot "lesson-page", "computer", "The first lesson on a computer: the title Lesson 1: F key drill, two lines of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, and a keyboard with F alone labeled and marked.", "The first lesson on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -57,13 +57,17 @@ The strip on the results card says whether the lesson passed, and a line under i
 
 The numbers are those of your run and of that lesson, and speeds show in your own unit.
 
+### The buttons after a lesson
+
+After a pass, the first button is **Next lesson**, and `Enter` presses it. **Repeat** types the same text again, and **New words** draws a fresh one where the lesson has no set passage. After a run that did not pass, the lesson comes first again, and **Next lesson** is still there if you want to move on.
+
 ### Where your pass is kept
 
 Passing keeps your fastest passing run of the lesson, and the lessons page shows it beside the lesson. A run that fails keeps nothing there. A run flagged as faster than a person types, which is over {{ site.flagWpm }} wpm, sets no lesson best. Passing lessons earns achievements, including one for each stage you clear. A lesson is practice, so it sets no personal best for a test. See [Runs that set no best](/guide/runs-that-set-no-best/).
 
 ### Reviews and missed lessons
 
-After every fifth lesson of the course, the card offers **Review** in place of **Next lesson**. A review is a short text built when you type it, from the keys taught so far, with more of the ones you miss most. It passes no lesson and counts toward no stage. When it is done, **Next lesson** follows.
+After every fifth lesson of the course, the card's first button is **Review** in place of **Next lesson**. A review is a short text built when you type it, from the keys taught so far, with more of the ones you miss most. It passes no lesson and counts toward no stage. When it is done, **Next lesson** follows.
 
 A lesson you missed on an earlier day and have not passed since comes back. The [lessons page](/lessons/) marks it **Review** and puts it in the large card before your next lesson, with the line "You missed it on an earlier day, so try it again first."
 

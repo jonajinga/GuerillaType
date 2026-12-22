@@ -21,7 +21,7 @@ export const FORM_ITEMS = FORM_IDS.map((id) => ({ id: `keyboard-form-${id}`, kin
 const ADD = KEYBOARD.filter((k) => !["keyboard-60", "keyboard-75", "keyboard-blank", "keyboard-stand"].includes(k.id));
 export const ADDON_ITEMS = ADD.map((k) => ({ id: k.id, kind: k.kind, name: k.name, tier: k.tier, price: k.price, def: { form: "60", keycaps: { colorway: k.cfg.colorway || null }, case: k.cfg.case ? { material: k.cfg.case } : undefined, artisan: k.cfg.artisan ? { shape: k.cfg.artisan } : undefined, cable: k.cfg.cable, rest: k.cfg.rest } }));
 /* Parts sold beside the boards (release K5): a keycap profile, a voice and a
-   desk mat, each a keyboard definition that draws it on a 60 percent board
+   mat, each a keyboard definition that draws it on a 60 percent board
    (a profile in ink and paper, a voice with its sound mark, a light with its
    glow, a mat under the board). Low, the free profile, is the site's own and is not sold. Profiles,
    voices and lights are Rare (150); a mat is Standard (50). */
@@ -30,7 +30,7 @@ export const PART_ITEMS = [
   ...["sculpted", "round"].map((p) => ({ id: `keyboard-profile-${p}`, kind: "Profile", name: `Keycap profile, ${p}`, tier: "rare", price: PRICE.rare, note: PROFILES[p].note, def: { ...PLAIN, profile: p } })),
   ...["deep", "quiet", "typewriter"].map((v) => ({ id: `keyboard-voice-${v}`, kind: "Voice", name: `Voice, ${v}`, tier: "rare", price: PRICE.rare, note: VOICES[v].note, def: { ...PLAIN, voice: v } })),
   ...Object.keys(LIGHTS).filter((m) => !LIGHTS[m].earned).map((m) => ({ id: `keyboard-lights-${m}`, kind: "Lights", name: `Lights, ${LIGHTS[m].name.toLowerCase()}`, tier: "rare", price: PRICE.rare, note: LIGHTS[m].note, def: { ...PLAIN, lights: { mode: m } } })),
-  ...Object.keys(MATS).map((m) => ({ id: `keyboard-mat-${m}`, kind: "Desk mat", name: `Desk mat, ${MATS[m].name.toLowerCase()}`, tier: "standard", price: PRICE.standard, def: { ...PLAIN, mat: m } })),
+  ...Object.keys(MATS).map((m) => ({ id: `keyboard-mat-${m}`, kind: "Mat", name: `Mat, ${MATS[m].name.toLowerCase()}`, tier: "standard", price: PRICE.standard, def: { ...PLAIN, mat: m } })),
 ];
 export const HAND_DEPOT = Object.entries(HAND_ITEMS).map(([id, h]) => ({ id: `hands-${id}`, kind: "Hands", name: h.name, tier: h.grade, price: PRICE[h.grade], note: h.note, season: h.season, item: id }));
 /* The feel of a keyboard's press (the live keyboard's motion and the

@@ -16,7 +16,7 @@
 
 import { ordinal, boardName } from "../lb/boards.js";
 import { verifiedMark } from "../lb/verified.js";
-import { codenameBits } from "../social/rank-tag.js";
+import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
@@ -136,7 +136,7 @@ function boardRow(e) {
   row.className = "glist__row";
   const label = document.createElement("span");
   label.className = "glist__label";
-  label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo));
+  label.append(`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN));
   const value = document.createElement("span");
   value.className = "glist__value";
   value.textContent = whole(e.points);

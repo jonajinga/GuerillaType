@@ -214,7 +214,7 @@ console.log("\nG. a zen run ended with Escape");
     const c = document.getElementById("tt-results");
     const z = document.getElementById("tt-zen-best");
     const badge = c.querySelector(".results__pr");
-    return { shown: !c.hidden, badge: badge ? badge.textContent.trim() : "", line: z ? z.textContent : "", pb: /New personal best/.test(c.textContent),
+    return { shown: !c.hidden, badge: badge ? badge.textContent.trim() : "", line: z ? z.textContent : "", pb: /New personal best|Your first result/.test(c.textContent),
       clipped: z ? (z.scrollWidth > z.clientWidth + 1 || getComputedStyle(z).textOverflow === "ellipsis") : null };
   });
   const p = await active();
@@ -232,7 +232,7 @@ console.log("\nG. a zen run ended with Escape");
   await page.keyboard.press("Escape");
   await page.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
   const card2 = await page.evaluate(() => ({ zen: !!document.getElementById("tt-zen-best"), text: document.getElementById("tt-results").textContent }));
-  chk(!card2.zen && !/New zen best|New personal best/.test(card2.text), "a run that beats no zen best says nothing of one");
+  chk(!card2.zen && !/New zen best|New personal best|Your first result/.test(card2.text), "a run that beats no zen best says nothing of one");
 }
 
 /* ── H. Stats ─────────────────────────────────────────────────────── */

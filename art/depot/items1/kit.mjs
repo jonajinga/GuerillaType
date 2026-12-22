@@ -43,15 +43,18 @@ const fromHsl = ([h, s, l]) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c 
    place: the base mixed toward white, half way or as far as it takes to
    stand 3.2:1 from both dark grounds. */
 export const EDGE = "#3A2E12";
-function edge(base, th) {
+function edge(base, th, stand = 3, reach = 3.2) {
   if (th === "light") return EDGE;
-  if (contrast(base, G.dark.page) >= 3 && contrast(base, G.dark.card) >= 3) return EDGE;
+  if (contrast(base, G.dark.page) >= stand && contrast(base, G.dark.card) >= stand) return EDGE;
   for (let t = 0.5; t <= 1; t += 0.05) {
     const c = mix(base, "#FFFFFF", t);
-    if (contrast(c, G.dark.page) >= 3.2 && contrast(c, G.dark.card) >= 3.2) return c;
+    if (contrast(c, G.dark.page) >= reach && contrast(c, G.dark.card) >= reach) return c;
   }
   return "#FFFFFF";
 }
+/* A nameplate carries words and is seen on its own, so it stands 6:1 from
+   the page and the card, by its body or by its edge. */
+const isPlate = (name) => /^plate[A-Z]/.test(name);
 export const QUIET = { light: [0.9, 0.8, 0.68, 0.54, 0.38], dark: [0.88, 0.8, 0.7, 0.62, 0.57] };
 export function color(name, v, th) {
   const t = theme(th);
@@ -71,7 +74,7 @@ export function color(name, v, th) {
   const [hh, ss, ll] = toHsl(base);
   if (v === "hi") return fromHsl([hh, ss, ll + (1 - ll) * 0.18]);
   if (v === "lo") return fromHsl([hh, ss, ll * 0.78]);
-  if (v === "ln") return edge(base, th);
+  if (v === "ln") return isPlate(name) ? edge(base, th, 6, 6) : edge(base, th);
   if (v === "dk") return fromHsl([hh, ss, ll * 0.55]);   // a deep detail: a hole, a slot
   throw new Error(`no variant ${v}`);
 }

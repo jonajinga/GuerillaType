@@ -87,7 +87,7 @@ export async function codeFiles() {
    (gloves, wraps, a watch, rings, mittens) are not keyboards and have no
    place on the desk, so they wait for the live keyboard that will show
    them (plans/keyboards.md, WQ7). */
-const GROUP = { Keyboard: "boards", "Keycap set": "keycaps", Case: "cases", "Artisan key": "artisan", Cable: "cables", "Wrist rest": "rests", Profile: "profiles", Voice: "voices", Lights: "lights", "Desk mat": "mats" };
+const GROUP = { Keyboard: "boards", "Keycap set": "keycaps", Case: "cases", "Artisan key": "artisan", Cable: "cables", "Wrist rest": "rests", Profile: "profiles", Voice: "voices", Lights: "lights", Mat: "mats" };
 export const GROUPS = [
   { id: "boards", head: "Boards", note: "A whole keyboard in the shape you choose: from 60 percent to full size, split, ortholinear, and the typewriter." },
   { id: "keycaps", head: "Keycaps", note: "A set of keycaps for your keyboard." },
@@ -98,7 +98,7 @@ export const GROUPS = [
   { id: "profiles", head: "Profiles", note: "The shape of the keycaps: Sculpted, with each row set at its own height, and Round, tall with round tops." },
   { id: "voices", head: "Voices", note: "How your keyboard sounds: deep, quiet, or a typewriter's strike." },
   { id: "lights", head: "Lights", note: "How your keyboard glows: a ring from each key, a wave of two colors, or a slow cycle of color." },
-  { id: "mats", head: "Desk mats", note: "A mat under the keyboard, in a color that reads on light and dark." },
+  { id: "mats", head: "Mats", note: "A mat under the keyboard, in a color that reads on light and dark." },
 ];
 export async function catalogFile() {
   const I = await import(join(ART, "keyboards/items.mjs"));

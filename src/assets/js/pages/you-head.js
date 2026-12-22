@@ -267,7 +267,21 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       try { n = p ? ledgerOf(p).balance : 0; } catch {}
       coins.textContent = Number(n || 0).toLocaleString("en-US");
       if (document.documentElement.hasAttribute("data-signed-in")) {
-        import("../social/trade-sync.js").then((m) => { const purse = m.keptPurse(); if (purse) coins.textContent = Number(purse.coins).toLocaleString("en-US"); }).catch(() => {});
+        import("../social/trade-sync.js").then((m) => { 
+          const purse = m.keptPurse();
+          if (purse) coins.textContent = Number(purse.coins).toLocaleString("en-US");
+          /* Coins still on their way, under the two counts (release 612b). */
+          const text = m.comingLine(purse);
+          let line = head.querySelector("[data-you-coming]");
+          if (text && !line) {
+            line = document.createElement("p");
+            line.className = "you-head__sub";
+            line.setAttribute("data-you-coming", "");
+            coins.closest(".you-head__pair").after(line);
+          }
+          /* The counts show once there are runs, and the line with them. */
+          if (line && (line.textContent !== text || line.hidden !== (!text || !runs))) { line.textContent = text; line.hidden = !text || !runs; }
+        }).catch(() => {});
       }
     }
     paintRack(head, p);

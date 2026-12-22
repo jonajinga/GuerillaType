@@ -21,7 +21,7 @@ The audit and the plan are in [navigation.md](navigation.md), written by an agen
 
 The owner's decision: the full mark (the gorilla carrying the keyboard that makes the G), black and white, not red, and not the face alone. This also settles decision 1 of the design system plan, as decision 33 began to.
 
-- `scripts/gen-favicons.mjs` draws every icon from one clean mask of the mark, cut from `src/assets/img/Guerilla Type Favicon.png` without the watermark in its corner.
+- `scripts/gen-favicons.mjs` draws every icon from one clean mask of the mark, cut from `design/brand/source/first-picture.png` without the watermark in its corner.
 - Browser tabs: 16, 32 and 48 pixel PNGs and a `/favicon.ico`, black on a white tile with rounded corners, so the mark shows on dark tab bars too. There was no `/favicon.ico` before, and browsers that ask for it got a 404.
 - iOS home screen: a 180 pixel full white square (iOS rounds it).
 - Installed app: 192 and 512 pixel icons for purpose "any" (rounded tile) and, separately, for purpose "maskable" (the mark inside the safe circle Android crops to). The manifest used to mark one face crop as both, which is discouraged.

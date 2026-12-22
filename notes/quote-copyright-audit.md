@@ -538,3 +538,16 @@ The corpus credits 180 authors. These authors have two or more quotes, all with 
 These 29 authors are split and need a look line by line: Albert Einstein (5 Remove, 1 Keep); Aldous Huxley (2 Remove, 1 Keep); Arthur Schopenhauer (1 Check, 1 Keep); Bertrand Russell (3 Remove, 2 Keep); Blaise Pascal (1 Check, 2 Keep); Buddha (1 Remove, 1 Check); Carl Jung (3 Remove, 1 Keep); Carl Sagan (9 Remove, 1 Keep); Carl Sandburg (2 Remove, 1 Keep); Cicero (1 Remove, 1 Check); Emily Dickinson (2 Remove, 3 Keep); Ernest Hemingway (3 Remove, 2 Keep); F. Scott Fitzgerald (3 Remove, 2 Keep); Friedrich Nietzsche (4 Remove, 1 Check, 3 Keep); Fyodor Dostoevsky (1 Remove, 2 Keep); George Bernard Shaw (1 Remove, 1 Keep); Helen Keller (1 Remove, 1 Check, 4 Keep); Henry James (1 Remove, 1 Keep); Lao Tzu (4 Remove, 4 Keep); Leo Tolstoy (1 Remove, 4 Check, 1 Keep); Leonardo da Vinci (1 Remove, 2 Keep); Marcus Aurelius (2 Remove, 3 Check, 1 Keep); Mark Twain (1 Remove, 5 Keep); Nikola Tesla (1 Remove, 1 Keep); Plato (1 Check, 2 Keep); Plutarch (1 Check, 1 Keep); Robert Frost (2 Remove, 5 Keep); Seneca (1 Remove, 3 Check, 4 Keep); Virginia Woolf (1 Remove, 2 Keep).
 
 The other 86 authors have one quote each: 35 under Remove, 14 under Check and 37 under Keep.
+
+## Removed on December 22, 2026
+
+Not for copyright: for the words. Each of these had a note in `src/data/quote-sources.json` saying that the credit or the wording was not right. Seven more like them were put into their author's own words, and `npm run quotes` now fails when a source note speaks against the quote it belongs to.
+
+| Quote | Why it went |
+| --- | --- |
+| `q-carl-sagan-the-absence-of-evidence-is-not-evidence-` | A saying in print by 1895; the person credited did not say it first, and the site names no quote as anonymous. |
+| `q-rising-1` | A later wording of `q-confucius-our-greatest-glory`, which has the author's own. |
+| `q-wilde-nothing-prepare` | A slip for `q-wilde-nothing`, which has the play's words. |
+| `q-aristotle-quality-is-not-an-act-it-is-a-habit` | A misquotation of `q-excellence-habit`. |
+| `q-james-joyce-mistakes-are-the-portals-of-discovery` | Cut down from `q-joyce-a-man-of-genius-makes-no-mistakes-his-er`. |
+| `q-helen-keller-the-best-and-most-beautiful-things-in-th` | A rewording of a line in `q-keller-if-the-light-were-not-in-your-eyes-dear`. |
