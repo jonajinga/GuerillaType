@@ -67,6 +67,7 @@ export const DEFAULTS = {
   "pref-paceCaretTag": MARKUP,
   "pref-paceRepeat": false,
   "pref-crowdGhosts": true,
+  "pref-raceTrack": "lanes",
   "pref-helpButton": true,     // Ask the guide's button, in the build with accounts (plans/live-help.md, L1)
   "pref-askCoach": true,       // The coach's field on /coach/, in the build with accounts (plans/coach.md, section 5)
   "pref-breakReminder": "25",    // release 247: on, every 25 minutes of typing (the owner, November 30, 2026)
@@ -419,6 +420,7 @@ export const KEYWORDS = {
   "pref-helpButton": "help guide ask question chat button bottom corner gorilla answer",
   "pref-askCoach": "coach ask question answer stats summary privacy field model advice",
   "pref-crowdGhosts": "ghosts crowd daily text faint cursors earlier runs race",
+  "pref-raceTrack": "race track lanes strip live duel racers progress bar",
   "pref-breakReminder": "break breaks rest stretch stretches pause eyes reminder wrists",
   "pref-smoothLines": "scroll smooth lines slide",
   "pref-highlightWord": "highlight current word next words band ahead",

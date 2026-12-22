@@ -435,6 +435,7 @@ export async function mountSettings({ signal } = {}) {
     /* M7a look and feel. */
     "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
     /* Test behaviour card. */
+    "raceTrack",  // the track in a live race (RR6)
     "difficulty", "confidenceMode", "indicateTypos", "quickRestart", "paragraphRestart",
     /* Delete on error: off, the letter, or the word (typing-engine.js). */
     "deleteOnError",

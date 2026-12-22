@@ -415,6 +415,15 @@ console.log("\n## F3. Replays (L5, second half, release 483)");
   const css = read("src/assets/css/partials/pages/practice.css");
   const cssBlock = css.slice(css.indexOf(".live-replay{"), css.indexOf(".tt-pace-caret__who{"));
   chk(/\.live-replay__controls\{display:flex;flex-wrap:wrap/.test(cssBlock) && !/text-overflow:ellipsis/.test(cssBlock) && /prefers-reduced-motion:reduce\)\{\s*\.live-watch--driven \.live-watch__cursor\{transition:none\}/.test(cssBlock) && /\[data-wrong="1"\]\{border-left-width:5px;border-left-style:dotted\}/.test(cssBlock), "the replay's controls wrap and nothing is cut, with no ellipsis; reduced motion has no glide; a mistake is told by a heavier dotted line");
+  /* The track (RR6). */
+  {
+    const T = read("src/assets/js/live/track.js"), scp = read("src/assets/js/util/settings-copy.js");
+    const fn = new Function(`${T.slice(T.indexOf("export const TRACK_CHOICES"), T.indexOf("const MARK")).replace(/export /g, "")}; return trackForm;`)();
+    chk(fn("lanes", 4, true) === "lanes" && fn("lanes", 5, true) === "strip" && fn("lanes", 2, false) === "strip" && fn("strip", 2, true) === "strip" && fn("off", 2, true) === "" && fn(undefined, 2, true) === "lanes" && fn("lanes", 1, true) === "", "the track: lanes for four or fewer on a wide screen, the strip otherwise, and none when it is off");
+    chk(/import\("\.\.\/live\/track\.js"\)/.test(run) && !/from "\.\.\/live\/track\.js"/.test(run) && !/style\.(left|width|top)/.test(T) && /translateX/.test(T) && /setAttribute\("aria-hidden", "true"\)/.test(T), "it loads with a race alone, moves by transform alone, and is hidden from a screen reader");
+    chk(/tr\.fin !== null && ms >= tr\.fin\) \{ trk\.finish\(t\.n, tr\.fin\)/.test(run) && /room - SHORT/.test(T), "a rival takes the flag only when the room has said they finished, and stands short of it until then");
+    chk(/"pref-raceTrack": \{\s+label: "Race track"[^}]*accountsOnly: true/.test(scp) && /raceTrack: "lanes"/.test(read("src/assets/js/profiles.js")), "Race track starts on Lanes, in the build with accounts");
+  }
   chk(!/tt-lr-replay[^"']*ellipsis/.test(run) && /\.js-replay-open/.test(run), "the replay's page ids keep the tt-lr prefix");
 }
 
@@ -807,6 +816,11 @@ async function browserHalf() {
     chk(s1.every((x) => x && x.who) && s1[0].t !== s2[0].t && s1[1].t !== s2[1].t, "each sees the other's cursor move, with the other's picture on it", JSON.stringify([s1, s2]));
     const mid = await pA.evaluate(() => ({ rows: [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((r) => r.getAttribute("aria-label")), you: document.querySelectorAll("#tt-lr-places [data-you]").length, barLeave: !!document.getElementById("tt-lr-leave-race") }));
     chk(mid.rows.length === 2 && mid.you === 1 && mid.barLeave && mid.rows.every((r) => /^\d(st|nd|rd|th), .+, ([\d.]+ wpm|no speed yet)$/.test(r)), "the place list has two rows, each in words, with Leave beside it", JSON.stringify(mid));
+    /* The track (RR6; live/track.js). */
+    const trackOf = (p) => p.evaluate(() => { const t = document.getElementById("tt-lr-track"); if (!t) return null; const l = t.querySelector(".race-track__line").getBoundingClientRect(); return { strip: t.classList.contains("race-track--strip"), hidden: t.getAttribute("aria-hidden"), h: Math.round(t.getBoundingClientRect().height), marks: [...t.querySelectorAll(".race-track__mark")].map((m) => ({ x: Math.round(m.getBoundingClientRect().left - l.left), in: m.getBoundingClientRect().right <= l.right + 1 })), figure: t.querySelector(".race-track__figure").textContent, above: t.getBoundingClientRect().bottom <= document.getElementById("tt-text").getBoundingClientRect().top + 1 }; });
+    const k1 = await trackOf(pA); await sleep(900); const k2 = await trackOf(pA);
+    chk(k1 && k1.strip && k1.hidden === "true" && k1.h <= 44 && k1.marks.length === 2 && k1.above && /^\d+ wpm$/.test(k1.figure), "on a phone the track is one strip above the text, with both marks and your speed, and a screen reader is spared it", JSON.stringify(k1));
+    chk(k2 && k1.marks.every((m, i) => k2.marks[i].x > m.x && m.in), "and each mark moves toward the flag", JSON.stringify([k1, k2]));
     chk((await fits(pA, "#tt-stage")).length === 0, "the race fits at 390 px with nothing cut off", (await fits(pA, "#tt-stage")).join(", "));
     await Promise.all([typingA, typingB]);
 

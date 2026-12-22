@@ -22,6 +22,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
 - The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
 - Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
+## Release RR6: the race track (number to come) (2026-12-22)
+
+- `live/track.js`, loaded when a live race starts: lanes for four racers or fewer from 640 px, one strip otherwise. Marks move by transform, only when they moved half a pixel; the width is read when it changes, never in a frame; with reduced motion they step twice a second. Hidden from screen readers, whose place list is as it was.
+- A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
+- Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
+- While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
 
 ## Release 646: the start, and where the race was won (2026-12-22)
 
