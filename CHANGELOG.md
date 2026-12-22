@@ -18,6 +18,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release 612c: one run, one speed (2026-12-22)
+
+- A run's log kept each gap between keys rounded to a millisecond on its own, and the roundings added up, so the time the replay and the account service read from the log was not the card's: one run could show 125.72 and 125.81. engine/typing-engine.js `_klog` now rounds the time since the start and logs the difference of two of those, and the run's own time is the same whole millisecond, so speed, raw, accuracy, and consistency are the same numbers everywhere. A run that a skip ends is timed to the skip, where its log ends. Logs made before read as they did.
+- share/codec.js encodeLog had the same rounding at its coarser steps (2, 4, and 8 ms, for a long run in a link). The whole is now within half a step. The wire format is unchanged.
+- /r/ works out the speed, raw, accuracy, and counts from the keystrokes in the link (share/run-facts.js), as the chart and the word strip under them do, and holds their places empty until it has. Share this and the video of a run use the same numbers. A link with no replay shows the numbers it was shared with.
+- With accounts, /r/ says "Shared under the name X" and "This name has not been checked." It says X typed the run, with the rank the account service gives, only when the service keeps that run under that name. Watch on a public page names the board and period after the `#`, and the page compares the kept run's keys and text with the link's (GET /lb/:board/proof/:handle, as it was; no change to the Worker). The preview's title and description say shared under the name, not checked, and leave the rank out; the card drawn on demand says "shared as".
+- The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
+- check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.
