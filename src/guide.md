@@ -137,7 +137,8 @@ crumbs:
 {% include "partials/guide/ciphers.md" %}
 {% include "partials/guide/why-games.md" %}
 {% include "partials/guide/game-bests.md" %}
-{% if site.accounts.enabled %}{% include "partials/guide/game-boards.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/boss-raid.md" %}
+{% include "partials/guide/game-boards.md" %}
 {% endif %}
 {% include "partials/guide/library.md" %}
 {% include "partials/guide/plays.md" %}

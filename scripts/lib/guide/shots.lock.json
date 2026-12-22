@@ -3822,30 +3822,36 @@
   "game-boss-computer-dark": {
     "file": "game-boss-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 8632,
-    "sha": "5f953fc1718000881da5e1cd32d30c396351caa8e56f6f49638d0fbb1bc0b53d",
+    "height": 700,
+    "bytes": 14466,
+    "sha": "7ca6d3adf31472c16d3c6ff17ffa5a11bb14e440bbb8ad794c91e32c99ffb81a",
     "fp": {
       "off": {
-        "hash": "ebdd6285cffae86436a93117e57ddaff99a5e3aaffa2809c20b0de35717e7e44",
-        "n": 23,
+        "hash": "b932a15a31c3b4503f18dc4767f6efa30fcbcc4a02d84c2796484ab14d218643",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "ebdd6285cffae86436a93117e57ddaff99a5e3aaffa2809c20b0de35717e7e44",
-        "n": 23,
+        "hash": "b932a15a31c3b4503f18dc4767f6efa30fcbcc4a02d84c2796484ab14d218643",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -3853,30 +3859,36 @@
   "game-boss-computer-light": {
     "file": "game-boss-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 8892,
-    "sha": "5007485e9b532f7ce668810e1306ef8986052c4dfa51e5f3dccd37ad1eeb1b6d",
+    "height": 700,
+    "bytes": 15132,
+    "sha": "dce4407b403c1153e78207cf1e3bfc1b778cd5d603a095d8ca77d9b410d95cc7",
     "fp": {
       "off": {
-        "hash": "cee906b3042699f95693652d2be97c1f2033fbe3a662e9179e5d6c8648a94b19",
-        "n": 23,
+        "hash": "b916623100fdc0e2e331102b837c5a91c7c884f679d9d9ac2fe7529c6eef4c62",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "cee906b3042699f95693652d2be97c1f2033fbe3a662e9179e5d6c8648a94b19",
-        "n": 23,
+        "hash": "b916623100fdc0e2e331102b837c5a91c7c884f679d9d9ac2fe7529c6eef4c62",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -3884,30 +3896,36 @@
   "game-boss-phone-dark": {
     "file": "game-boss-phone-dark.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7616,
-    "sha": "b26fe5c4fce660f6baef8898dd7e14595116945c0d878fabe1d2800ec47128f4",
+    "height": 700,
+    "bytes": 13076,
+    "sha": "0ca7a137acc19ae1c7133876beac7f10e940c87eafc5698aa22dbde08175300a",
     "fp": {
       "off": {
-        "hash": "c0aa917e71ad9b0057b9964fb334affe8ed2fa16c27c11c0437efbd5963efdad",
-        "n": 23,
+        "hash": "dc9a207b788734a31b1ee05d3bd01643ef66098e573d60125679436214321867",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "c0aa917e71ad9b0057b9964fb334affe8ed2fa16c27c11c0437efbd5963efdad",
-        "n": 23,
+        "hash": "dc9a207b788734a31b1ee05d3bd01643ef66098e573d60125679436214321867",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       }
     }
@@ -3915,30 +3933,36 @@
   "game-boss-phone-light": {
     "file": "game-boss-phone-light.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7792,
-    "sha": "b78053f6c250d78d099671f3f9c4dd272440872bdeff9338ab4fbdd248a8ffa4",
+    "height": 700,
+    "bytes": 13610,
+    "sha": "9973c2254d11fb2de56b0bfa78a4bd8b8e86ff90c33022ecaed2ab0e6921e454",
     "fp": {
       "off": {
-        "hash": "d13a8bf99eeb55d9fc9e11bf0e4f327ea415209181cc04060a6f7efb72e98955",
-        "n": 23,
+        "hash": "1b09a7d7d6335c6f595ed7b809436b371e61b96af10356c6be2f835169d6d30c",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       },
       "on": {
-        "hash": "d13a8bf99eeb55d9fc9e11bf0e4f327ea415209181cc04060a6f7efb72e98955",
-        "n": 23,
+        "hash": "1b09a7d7d6335c6f595ed7b809436b371e61b96af10356c6be2f835169d6d30c",
+        "n": 39,
         "texts": [
+          "40 wpm",
+          "Battle",
           "Boss Battle",
           "Games",
-          "Hard",
-          "Normal",
-          "Start"
+          "One at a time",
+          "Pace",
+          "Start",
+          "Type to hit. Guard or counter."
         ]
       }
     }

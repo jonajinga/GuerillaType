@@ -66,6 +66,12 @@ export default {
         open: [{ label: "Open Ciphers", href: "/practice/ciphers/" }, { label: "Open today's dispatch", href: "/practice/ciphers/?mode=daily" }] },
     ] },
     { title: "Around the games", articles: [
+      { slug: "boss-raid", title: "Boss raid", accounts: true,
+        summary: "How two to four people beat the five bosses together, how to bring someone back, and what the game's seats do.",
+        asks: ["boss raid", "play a game together", "multiplayer game", "rally a friend", "co-op typing game", "play with friends"],
+        covers: ["page:/games/together/"],
+        also: ["boss-battle", "games", "game-bests"],
+        open: [{ label: "Open Boss raid", href: "/games/together/" }] },
       { slug: "why-games", title: "Why games",
         summary: "What each game trains, why the games bring back your missed words, and how to suggest a game.",
         asks: ["why play games", "are games good practice", "what does each game train", "suggest a game", "games and missed words", "ask for a game I would like to see"],
