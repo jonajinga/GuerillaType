@@ -122,7 +122,7 @@ eleventyComputed:
     {% for w in (list.words | head(list.versions[0].top) if list.versions and list.versions[0].top else list.words) %}{% set span = ((w.length * per / 6.4) | round(0, "ceil")) %}<li class="wordlist-detail__word{% if span > 1 %} wordlist-detail__word--w{{ 3 if span > 3 else span }}{% endif %}">{{ w }}</li>{% endfor %}
   </ul>
   {%- if list.theme %}
-  <button type="button" class="btn btn--quiet wordlist-detail__more" id="wordlist-more"{% if shownNow <= 240 %} hidden{% endif %}>Show all <span id="wordlist-more-n">{{ shownNow | num }}</span> words</button>
+  <button type="button" class="btn btn--quiet wordlist-detail__more" id="wordlist-more"{% if shownNow <= 240 %} hidden{% endif %}><span>Show all <span id="wordlist-more-n">{{ shownNow | num }}</span> words</span></button>
   <noscript><style>.wordlist-detail__list[data-folded] .wordlist-detail__word{display:list-item}.wordlist-detail__more{display:none}</style></noscript>
   {%- endif %}
   {#- In plain sight under a themed list's words (the owner, December 22,
