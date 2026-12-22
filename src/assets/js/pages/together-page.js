@@ -42,13 +42,18 @@ const mark = (n) => `<svg class="tg-mark tg-mark--${n}" viewBox="0 0 24 24" aria
 const GAMES = [raid, tug];
 let game = GAMES.find((g) => g.id === new URLSearchParams(location.search).get("game")) || raid;
 /* ---- the room of other people, when there is one ---- */
-let net = null, joining = "";
+/* `joining` is the code of a link just opened; `asked` is true once the page
+   knows its visitor is signed out and has asked them. Between the two it
+   offers nothing to press, or a quick hand would join as a guest. */
+let net = null, joining = "", asked = false;
 const info = () => (net ? net.info : null);
 const seatOf = (n) => (info() ? info().seats.find((s) => s.n === n) : null);
 const me = () => (info() ? seatOf(info().you.n) : null);
 const myN = () => (info() ? info().you.n : 0);
 const making = () => !!info() && info().maker === myN();
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* A codename may break between its parts, never inside its number. */
+const parts = (name) => esc(name).replace(/([a-z])(?=[A-Z0-9])/g, "$1<wbr>");
 /* A seat's name: You, a codename, or its number. */
 const who = (n) => (n === myN() ? "You" : (seatOf(n) || {}).handle || `Seat\u00a0${n + 1}`);
 const rate = () => net ? 1 : Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
@@ -100,8 +105,8 @@ function showSaid(n, k) {
 }
 /* The buttons, by where the page stands: alone, asked in, or in a room. */
 function paintRoom() {
-  const i = info(), mine = me(), room = !!i, play = room && i.state === "play", asked = !!joining && !net;
-  const busy = !!net && !i;
+  const i = info(), mine = me(), room = !!i, play = room && i.state === "play";
+  const busy = (!!net && !i) || (!!joining && !asked);
   document.querySelector(".tg-games").hidden = room || asked;
   $("tg-sizes").hidden = room || asked;
   $("tg-seats").hidden = asked || busy;
@@ -169,7 +174,7 @@ const setAddress = (code) => {
 };
 async function api_() { return playApi || (playApi = await import("../net/play-api.js")); }
 function connect(code, guest) {
-  joining = "";
+  joining = ""; asked = false;
   net = netRoom({ code, url: playApi.roomSocketUrl(code, guest), pace, storage: keep });
   $("tg-link").textContent = roomLink().replace(/^https?:\/\//, "");
   $("tg-share").textContent = typeof navigator.share === "function" ? "Share" : "Copy link";
@@ -222,7 +227,7 @@ async function comeIn(code) {
   try { facts = await a.getRoom(code); } catch (e) { joining = ""; setAddress(""); paintStart(); note(e && e.status === 404 ? WHY.not_open : errorText(e)); return; }
   game = GAMES.find((g) => g.id === facts.game); size = facts.size; pace = paceOf(getActive(), game.key);
   const kept = keep.getItem(GUEST + code);
-  if (signed) connect(code); else if (kept) connect(code, kept); else { paintStart(); note("You are asked to play. Join under a codename made for this visit, or sign in."); }
+  if (signed) connect(code); else if (kept) connect(code, kept); else { asked = true; paintStart(); note("You are asked to play. Join under a codename made for this visit, or sign in."); }
 }
 async function joinGuest() {
   const code = joining;
@@ -230,7 +235,8 @@ async function joinGuest() {
 }
 /* Start, Ready, Join: one button, by who presses it and when. */
 function go() {
-  if (joining && !net) return void joinGuest();
+  if (asked) return void joinGuest();
+  if (joining) return;
   if (!net) return void begin();
   const i = info();
   if (!i) return;
@@ -325,7 +331,7 @@ function paintParty(st) {
   const key = JSON.stringify(list);
   if (!list || key === partyWas) return;
   partyWas = key;
-  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${esc(x.name)}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => icon("heart")).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
+  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${parts(x.name)}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => icon("heart")).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
 }
 function hear(st) {
   final = st;

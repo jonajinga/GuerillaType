@@ -41,6 +41,8 @@ async function person(name, o = {}) {
 const snap = (p) => p.evaluate(() => window.__ttRaid.snapshot());
 const seats = (p) => p.$$eval(".tg-seat", (l) => l.map((e) => [e.querySelector(".tg-seat__name").textContent.trim(), e.querySelector(".tg-seat__note").textContent]));
 const wait = (p, fn, arg, ms = 12000) => p.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+/* What the rest of the gate stands on: without it, it stops and says where. */
+const must = async (p, fn, ms) => { if (!(await wait(p, fn, null, ms))) throw new Error(`${p.name} waited in vain for ${String(fn).slice(6, 160)}`); };
 async function look(p, label) {
   const out = await p.evaluate(() => {
     const out = [];
@@ -82,8 +84,12 @@ async function raid() {
   await F.click('#inbox-list [data-kind="play_ask"] .inbox__head');
   await Promise.all([F.waitForURL(/together/), F.click('#inbox-list [data-kind="play_ask"] [data-action="join"]')]);
 
+  /* Held before it can know who is there, a link offers nothing to press. */
+  await G.addInitScript(() => { window.__offered = []; const see = () => { const b = document.getElementById("tg-go"), t = document.getElementById("tg-go-text"); if (b && t && b.getClientRects().length) window.__offered.push(t.textContent); requestAnimationFrame(see); }; requestAnimationFrame(see); });
   await G.goto(`${B}/games/together/?room=${code}`);
   await wait(G, () => document.getElementById("tg-go-text").textContent === "Join as a guest");
+  const offered = await G.evaluate(() => [window.__offered[0], document.getElementById("tg-note").textContent]);
+  chk(offered[0] === "Join as a guest" && /or sign in/.test(offered[1]), "B. a link offers nothing to press until the page knows who opened it", offered);
   await look(G, "2-asked");
   const before = (await seats(A)).filter((x) => x[1] !== "Played by the game").length;
   await G.click("#tg-go");
@@ -138,9 +144,9 @@ async function tug() {
   await signIn(A, B, service.api, "room-c@example.com"); await signIn(F, B, service.api, "room-d@example.com");
   await A.goto(`${B}/games/together/`);
   await A.click('[data-tg-game="tug"]'); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
-  await F.goto(A.url()); await wait(F, () => document.querySelectorAll(".tg-seat").length === 2 && !document.getElementById("tg-go").hidden);
-  await F.click("#tg-go"); await wait(A, () => document.querySelectorAll(".tg-seat__note")[1].textContent === "Ready"); await A.click("#tg-go");
-  await Promise.all([A, F].map((p) => wait(p, () => window.__ttRaid.state === "play" && window.__ttRaid.snapshot().pair)));
+  await F.goto(A.url()); await must(F, () => document.getElementById("tg-go-text").textContent === "I am ready" && !document.getElementById("tg-go").hidden);
+  await F.click("#tg-go"); await must(A, () => document.querySelectorAll(".tg-seat__note")[1].textContent === "Ready"); await A.click("#tg-go");
+  await Promise.all([A, F].map((p) => must(p, () => window.__ttRaid.state === "play" && window.__ttRaid.snapshot().pair, 20000)));
   /* The friend lands every word and the maker none: the rope goes the
      friend's way, which on the friend's own screen is left. */
   for (const end = Date.now() + 26000; Date.now() < end;) {
