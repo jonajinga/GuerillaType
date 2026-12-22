@@ -1,7 +1,7 @@
 ---
 release: 612e
 date: 2026-12-22
-order: 671
+order: 672
 title: "Your gear and coins reach your account by themselves"
 labels: [profiles]
 accounts: true

@@ -89,7 +89,7 @@
 
      check-results-card          A to F, J and K at 320x568 and 360x640
      check-results-card-screens  A to G, J and K at 390x844 and 1440x900
-     check-results-card-layout   L (both sizes), M, N, H and I
+     check-results-card-layout   L (both sizes), M, N, H, I and U (both sizes)
      check-results-card-best     P (every width and theme) and Q
      check-results-card-whole    R (every width and theme), S and T
 
@@ -106,6 +106,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "../gate-browser.mjs";
 import { openCardMore, openDetails } from "../test-bar.mjs";
 
+import { typedOnce } from "../not-first-run.mjs";
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -118,7 +119,7 @@ const PARTS = [
   "first 320x568", "first 360x640", "first 390x844", "first 1440x900",
   "H", "I", "L 1440x900", "L 390x844", "M", "N",
   "P 320 light", "P 360 light", "P 390 light", "P 390 dark", "P 768 light", "P 1280 light", "P 1280 dark", "P 1440 light", "P effect",
-  "Q", "R 320 light", "R 390 dark", "R 768 light", "R 1440 light", "R 1440 dark", "S 390", "S 1440", "T 390", "T 1440",
+  "Q", "R 320 light", "R 390 dark", "R 768 light", "R 1440 light", "R 1440 dark", "S 390", "S 1440", "T 390", "T 1440", "U 390", "U 1440",
 ];
 const partsIn = (text) => ((/RESULTS_CARD_PARTS = "([^"]*)"/.exec(text) || [])[1] || "").split(",").map((t) => t.trim()).filter(Boolean);
 {
@@ -261,6 +262,7 @@ for (const size of [
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+  await typedOnce(p);
 
   // ── Run 1: a new profile's first run ──────────────────────────────
   await typeRun(p);
@@ -405,7 +407,7 @@ for (const size of [
     const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const exp = FMT.runLines(ids, "wpm");
     return { lines: exp.lines.map((l) => l.text), more: exp.more, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()), moreShown: (() => { const m = document.querySelector("#tt-achievements .results__achievement-more"); return m ? Number(m.firstChild.textContent.replace(/\D/g, "")) : 0; })() };
-  }, held1);
+  }, held1.filter((id) => id !== "first-session"));
   chk(JSON.stringify(shape.lines) === JSON.stringify(shape.shown) && shape.more === shape.moreShown, `C. ${size.name}: the lines are the highest tier of each ladder the run climbed and each single, in the families' order, and N counts what they leave out`, JSON.stringify(shape));
   /* Nothing wraps (320 px may wrap but never clips): open the section, measure, put it back. */
   const fit = await p.evaluate(() => {
@@ -453,7 +455,7 @@ for (const size of [
     const card = document.getElementById("tt-results");
     /* Every element whose own words say it, wherever on the card. */
     const sayings = [...card.querySelectorAll("*")].filter((e) => [...e.childNodes]
-      .some((c) => c.nodeType === 3 && /new personal best|new best for this test|personal record/i.test(c.textContent))).length;
+      .some((c) => c.nodeType === 3 && /new personal best|your first result|new best for this test|personal record/i.test(c.textContent))).length;
     const pr = card.querySelectorAll(".results__pr");
     const cs = pr[0] ? getComputedStyle(pr[0]) : null;
     return { prs: pr.length, inHead: pr[0] ? !!pr[0].closest(".results__head .results__lead") : false, text: pr[0] ? pr[0].textContent.trim() : "", sayings,
@@ -463,7 +465,7 @@ for (const size of [
      picture beside them; the source keeps the words, so a screen reader
      reads words, not letters. */
   chk(pb.caps === "uppercase" && pb.spaced && pb.pics === 0, `D. ${size.name}: the personal best is in capitals, a little spaced, with no picture beside it`, JSON.stringify({ caps: pb.caps, spaced: pb.spaced, pics: pb.pics }));
-  chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said in the line over the speed`, JSON.stringify(pb));
+  chk(pb.prs === 1 && pb.inHead && pb.text === "Your first result", `D. ${size.name}: the first run of a setup says Your first result, in the line over the speed`, JSON.stringify(pb));
   chk(pb.sayings === 1, `D. ${size.name}: and said once`, String(pb.sayings));
   /* The owner, November 29, 2026: the personal best has its own line above the test's name, both over the speed; the page order is the picture order. */
   const above = await p.evaluate(() => {
@@ -593,9 +595,11 @@ for (const size of [
   chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
   /* As in A: on a phone under 600 px tall (320 by 568), More about this
      run, under the actions that hold to the foot of the screen, may be
-     one scroll away. */
+     one scroll away. With accounts, a quote with a board of its own has
+     Duel as well, once the board's check has read the run (release 476),
+     so the card must fit with it and without it. */
   const qlowest = Math.max(...Object.entries(s5.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(qlowest <= s5.vh + 1 && s5.labels.filter((l) => l !== "Previous text").length === 4 && (!s5.labels.includes("Previous text") || s5.labels.indexOf("Previous text") === 2) && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
+  chk(qlowest <= s5.vh + 1 && s5.labels.filter((l) => l !== "Previous text" && !(s5.api && l === "Duel")).length === 4 && (!s5.labels.includes("Previous text") || s5.labels.indexOf("Previous text") === 2) && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {
@@ -1011,7 +1015,7 @@ for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, 
   });
   await typeRun(p, { wrong: false });
   const a = await lineOf();
-  chk(a && a.text === "New personal best" && a.oneLine && a.boxes.every((b) => b.in && b.clip && !b.ell) && a.page <= 0, `P. ${tag}: a first best is one line, whole, inside the card`, JSON.stringify(a));
+  chk(a && a.text === "Your first result" && a.oneLine && a.boxes.every((b) => b.in && b.clip && !b.ell) && a.page <= 0, `P. ${tag}: a first result is one line, whole, inside the card`, JSON.stringify(a));
   /* Wear a Coin shower, then beat it: the label, and under it what it beat. */
   await p.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
@@ -1364,6 +1368,74 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
   const back = await tf();
   chk(back === "none" || back === "matrix(1, 0, 0, 1, 0, 0)", `T. ${size.name}: the first key brings the text back to the start at once`, back);
   chk(errs.length === 0, `T. ${size.name}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* ── U. A first run, and what a beginner is told ────────────────────────
+   The first run of a setup is Your first result, and a later best is a
+   New personal best with its gain (D and P above). The very first run of
+   a profile shows one line of rewards, the coins; its service points and
+   achievements are in the profile at once and on the second run's card,
+   which says so. A run well under its raw speed because words were left
+   wrong says why. Under 25 wpm or 90% accuracy the lessons stand where
+   Duel does. And Escape before the first key opens no card. */
+console.log("\nU. the first run, a slow run, and Escape before the first key");
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  if (!want(`U ${w}`)) continue;
+  const phone = w < 640;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const go = async () => {
+    await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  };
+  const type = async (wrong, delay) => {
+    await p.click(".tt-stage").catch(() => {});
+    const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await p.keyboard.type([...t].map((c, i) => (wrong && i % 8 === 3 && c !== " " ? (c === "x" ? "q" : "x") : c)).join(""), { delay });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+  };
+  const read = () => p.evaluate(async () => {
+    const pr = (await import("/assets/js/profiles.js?v=" + (window.__cssVersion || ""))).getActive() || {};
+    const box = document.querySelector("#tt-results .results__earned-link") || document.getElementById("tt-coins");
+    const q = (s) => document.querySelector(s);
+    return {
+      badge: (q("#tt-results .results__pr") || {}).textContent || "", said: box ? box.getAttribute("aria-label") || box.textContent : "",
+      rows: ["results-service-row", "results-achievements-row", "results-sec-missions", "tt-mission-note", "tt-ach-quiet", "tt-drop"].filter((id) => document.getElementById(id)),
+      withFirst: (document.getElementById("tt-with-first") || {}).textContent || "", tip: (q("#results-achievements-row .results__tally-main") || { getAttribute: () => "" }).getAttribute("data-tip") || "",
+      left: (document.getElementById("tt-left-in") || {}).textContent || "",
+      buttons: [...document.querySelectorAll("#tt-results .results__actions .results__btn")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()),
+      lessons: (q("#tt-lessons") || { getAttribute: () => "" }).getAttribute("href"), held: (pr.achievements || []).length, points: Number((pr.serviceLast || {}).points) || 0,
+      wait: localStorage.getItem("tt:first-rewards"), sideways: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  await go();
+  await p.waitForTimeout(300);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(1500);
+  const esc = await p.evaluate(() => ({ card: !document.getElementById("tt-results").hidden, state: document.getElementById("tt-stage").dataset.state, out: document.activeElement !== document.getElementById("tt-input") }));
+  chk(!esc.card && esc.state === "ready" && esc.out, `U. ${w}px: Escape before the first key opens no card, and lets go of the text`, JSON.stringify(esc));
+  await type(true, 420);
+  const a = await read();
+  chk(a.badge === "Your first result", `U. ${w}px: the first run says Your first result`, a.badge);
+  chk(/^Earned [\d,]+ coins?\.$/.test(a.said) && !a.rows.length && a.held > 0 && !!a.wait, `U. ${w}px: it shows one line of rewards, the coins, while the profile holds the rest`, JSON.stringify(a));
+  chk(a.left === "Words with a mistake left in do not count toward your speed.", `U. ${w}px: far under its raw speed, it says why`, a.left);
+  chk(a.buttons.includes("Start the lessons") && a.lessons === "/lessons/" && !a.buttons.includes("Duel") && a.buttons.indexOf("Start the lessons") === a.buttons.indexOf("Repeat") + 1, `U. ${w}px: Start the lessons stands after Repeat, where Duel does`, JSON.stringify(a.buttons));
+  chk(a.sideways <= 0, `U. ${w}px: nothing runs sideways`, String(a.sideways));
+  await go();
+  await type(false, 80);
+  const b = await read();
+  const n = Number((/([\d,]+) achievements?/.exec(b.said) || [0, "0"])[1].replace(/,/g, ""));
+  chk(n === b.held && b.held >= a.held && !b.wait && /first run\.$/.test(b.withFirst) && /before your first run/.test(b.tip), `U. ${w}px: the second run's card has every achievement of both, and says so`, JSON.stringify(b));
+  chk(b.badge === "New personal best" && !b.left && !b.buttons.includes("Start the lessons"), `U. ${w}px: a quick clean run is a New personal best, with no line and no lessons`, JSON.stringify([b.badge, b.left, b.buttons]));
+  await p.click("#tt-repeat");
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await type(false, 80);
+  const c = await read();
+  chk(!c.withFirst && (!c.tip || /before this run/.test(c.tip)), `U. ${w}px: and a third run's card is its own again`, JSON.stringify([c.withFirst, c.tip]));
+  chk(errs.length === 0, `U. ${w}px: no page errors`, errs.join(" | "));
   await ctx.close();
 }
 
