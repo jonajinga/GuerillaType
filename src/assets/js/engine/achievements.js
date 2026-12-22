@@ -11,6 +11,7 @@ import { STAGES, COURSE_STAGES, stageIds, RETIRED_LESSONS } from "./course.js";
 import { KINDS as PUZZLE_KIND_MAP } from "../puzzles/kinds.js";
 import { quoteAuthor } from "./quote-authors.js";
 import { countsAsRun, fairSpeed, tallySum, tallyField } from "./run-counts.js";
+import { paidView } from "./paid.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 /* Runs completed, for the run-count tiers: the runs less those too
@@ -267,7 +268,7 @@ const runIn = (from, to) => (s) => { const h = hourOfRun(s); return h >= 0 && (f
 export const GAME_KEYS = {
   catch: ["catch-classic-90", "catch-sprint", "catch-defuse-90", "catch-classic", "catch-defuse"],
   race: ["race-easy", "race-medium", "race-hard", "race-pro", "race-best"],
-  boss: ["boss-normal", "boss-hard"],
+  boss: ["boss-battle", "boss-calm"],
   storm: ["storm-mixed-90", "storm-prose-90", "storm-code-90", "storm-numbers", "storm", "storm-prose", "storm-code"],
   stars: ["stars-classic", "stars-sprint"],
   golf: ["golf-short", "golf-long", "golf-daily"],
@@ -295,9 +296,11 @@ export const RETIRED_GAME_KEYS = {
   snake: ["snake-classic", "snake-calm"],
 };
 /* A mode that was retired while its game stayed: Star Shooter's Survival,
-   which gave way to Keep the Fire. What was done in it still counts
-   toward its game's bests and totals. */
-export const RETIRED_MODE_KEYS = { stars: ["stars-survival"] };
+   which gave way to Keep the Fire, and Boss Battle's Normal and Hard, which
+   its rebuilding replaced. What was done in one still counts toward its
+   game's bests and totals; no achievement asks for it. */
+export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"] };
+const keysOfGame = (id) => [...GAME_KEYS[id], ...(RETIRED_MODE_KEYS[id] || [])];
 const STARS_EVER = [...GAME_KEYS.stars, ...RETIRED_MODE_KEYS.stars];
 const GAME_KEYS_EVER = [...ALL_GAME_KEYS, ...Object.values(RETIRED_MODE_KEYS).flat()];
 /* A count in a sentence: a word under ten, figures from ten. */
@@ -1127,8 +1130,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => raceWon(p, "race-pro"), requires: fromGame },
   { id: "game-boss-win", name: "Gauntlet", desc: "Defeat all five bosses in Boss Battle.", group: "Boss Battle",
     test: (p) => gameModes(p, /^boss-/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
-  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle on Hard.", group: "Boss Battle",
-    test: (p) => gameModes(p, /^boss-hard$/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
+  { id: "game-boss-hard", name: "Hard gauntlet", desc: "Defeat all five bosses in Boss Battle at pace 70 or higher.", group: "Boss Battle",
+    /* A win on Hard, before the pace took its place, is one too. */
+    test: (p) => gameSum(p, ["boss-hard"], "wins") > 0 || gameMax(p, ["boss-battle"], "topPace") >= 70, requires: fromGame },
   { id: "game-storm-30", name: "Storm chaser", desc: "Clear 30 fragments in one round of Punctuation Storm.", group: "Punctuation Storm",
     test: (p) => gameModes(p, /^storm/).some(([, m]) => (Number(m.bestCount) || 0) >= 30), requires: fromGame },
   /* Star Shooter (release 110): the pieces of a split asteroid count. */
@@ -1464,7 +1468,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "games-rounds-50", name: "Fifty rounds", desc: "Finish 50 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 50, requires: fromGame },
   { id: "games-rounds-250", name: "Two hundred fifty rounds", desc: "Finish 250 rounds of the games.", group: "Games", test: (p) => gameSum(p, GAME_KEYS_EVER, "rounds") >= 250, requires: fromGame },
   { id: "games-every-game", name: "Every game", desc: `Finish a round of each of the ${countWord(Object.keys(GAME_KEYS).length)} games.`, group: "Games",
-    test: (p) => Object.entries(GAME_KEYS).every(([g, keys]) => gameSum(p, g === "catch" ? [...keys, ...GUARD_KEYS] : keys, "rounds") > 0), requires: fromGame },
+    test: (p) => Object.keys(GAME_KEYS).every((id) => gameSum(p, id === "catch" ? [...keysOfGame(id), ...GUARD_KEYS] : keysOfGame(id), "rounds") > 0), requires: fromGame },
   { id: "games-every-mode", name: "Every mode of every game", desc: `Finish a round in each of the ${ALL_MODES.length} modes of the games.`, group: "Games",
     test: (p) => playedEach(p, ALL_MODES), requires: fromGame },
   { id: "games-days-7", name: "A week of games", desc: "Play the games on 7 different days.", group: "Games", test: (p) => gameDays(p) >= 7, requires: fromGame },
@@ -1488,12 +1492,14 @@ export const ALL_ACHIEVEMENTS = [
   { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 50, requires: fromGame },
   { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "rounds") >= 25, requires: fromGame },
 
-  { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestCount") >= 1, requires: fromGame },
-  { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestCount") >= 3, requires: fromGame },
-  { id: "boss-wins-5", name: "Five gauntlets", desc: "Defeat all five bosses in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, GAME_KEYS.boss, "wins") >= 5, requires: fromGame },
-  { id: "boss-hard-5", name: "Five hard gauntlets", desc: "Defeat all five bosses on Hard in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, ["boss-hard"], "wins") >= 5, requires: fromGame },
-  { id: "boss-combo-30", name: "Combo of 30", desc: "Reach a combo of 30 in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, GAME_KEYS.boss, "bestStreak") >= 30, requires: fromGame },
-  { id: "boss-rounds-25", name: "Twenty-five battles", desc: "Finish 25 rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, GAME_KEYS.boss, "rounds") >= 25, requires: fromGame },
+  { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 1, requires: fromGame },
+  { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 3, requires: fromGame },
+  { id: "boss-wins-5", name: "Five gauntlets", desc: "Defeat all five bosses in five rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, keysOfGame("boss"), "wins") >= 5, requires: fromGame },
+  { id: "boss-hard-5", name: "Five hard gauntlets", desc: "Defeat all five bosses at pace 70 or higher in five rounds of Boss Battle.", group: "Boss Battle",
+    /* A win on Hard, as Boss Battle was until its rebuilding, counts too. */
+    test: (p) => gameSum(p, ["boss-hard"], "wins") + gameSum(p, ["boss-battle"], "hardWins") >= 5, requires: fromGame },
+  { id: "boss-combo-30", name: "Combo of 30", desc: "Reach a combo of 30 in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestStreak") >= 30, requires: fromGame },
+  { id: "boss-rounds-25", name: "Twenty-five battles", desc: "Finish 25 rounds of Boss Battle.", group: "Boss Battle", test: (p) => gameSum(p, keysOfGame("boss"), "rounds") >= 25, requires: fromGame },
 
   { id: "storm-15", name: "First squall", desc: "Clear 15 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 15, requires: fromGame },
   { id: "storm-60", name: "Storm rider", desc: "Clear 60 fragments in one round of Punctuation Storm.", group: "Punctuation Storm", test: (p) => gameMax(p, GAME_KEYS.storm, "bestCount") >= 60, requires: fromGame },
@@ -1624,7 +1630,9 @@ export function earnedCount(list, profile) {
    brought them back again (achievements survey, 2026-10-15).
    `added` is what is new in this pass, celebrated or not, so the caller
    can date it; `earned` is the part of it to celebrate. */
-export function evaluate(profile, currentSession, before = null) {
+export function evaluate(whole, currentSession, before = null) {
+  /* Without the runs that earn nothing (engine/paid.js). */
+  const profile = paidView(whole);
   const have = new Set((profile.achievements || []).filter((id) => typeof id === "string"));
   const unlockedSet = new Set(have);
   const addedSet = new Set();
@@ -1694,7 +1702,8 @@ export function evaluate(profile, currentSession, before = null) {
    just before a run or a round is saved and handed to evaluate() as
    `before`. Whatever is in it was earned by the history: by runs typed
    before the catalog grew, or by a pin made between two runs. */
-export function passing(profile) {
+export function passing(whole) {
+  const profile = paidView(whole);
   const have = new Set(((profile && profile.achievements) || []).filter((id) => typeof id === "string"));
   for (const [old, kept] of Object.entries(ALIASES)) if (have.has(old)) have.add(kept);
   const out = new Set();

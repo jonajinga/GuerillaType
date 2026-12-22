@@ -37,7 +37,8 @@ chk(has("src/library.njk", "library-shelves"), "the library's page chooses the l
 
 console.log("\nB. helpers");
 chk(has("scripts/lib/settled.mjs", "keyboard-paths", "screen-reader") && hasNot("scripts/lib/settled.mjs", "poetry"), "a helper chooses the gates that import it");
-chk(has("scripts/lib/results-card/parts.mjs", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole") && of("scripts/lib/results-card/parts.mjs").length === 5, "a gate's parts choose the gates made of them");
+chk(has("scripts/lib/results-card/parts.mjs", "results-card", "results-card-screens", "results-card-layout", "results-card-best", "results-card-whole", "results-card-back") && of("scripts/lib/results-card/parts.mjs").length === 6, "a gate's parts choose the gates made of them");
+chk(["games", "games-words", "games-sky", "games-more", "games-frames"].every((g) => of("scripts/check-games.mjs").includes(g)), "the games gate chooses the gates made of its parts");
 chk(of("scripts/lib/gate-browser.mjs").length > 200 && has("scripts/lib/gate-browser.mjs", "results-card"), "the browser's helper chooses every gate with a browser, through its parts too");
 
 console.log("\nC. package.json");

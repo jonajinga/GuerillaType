@@ -739,10 +739,11 @@ console.log("\n## K. Games: each game and mode, from gameStats");
     "catch-classic": { highScore: 4210, bestStreak: 18, rounds: 7, totalCaught: 160, bestCount: 41, lastPlayedAt: at, bestAcc: 96.4 },
     "race-medium": { highScore: 72, rounds: 3, wins: 2, bestCount: 30, lastPlayedAt: at, bestAcc: 98.04 },
     "race-pro": { highScore: 0, rounds: 1, wins: 0, bestCount: 12, lastPlayedAt: at, bestAcc: 91 },
-    "boss-hard": { highScore: 3120, rounds: 2, wins: 1, bestCount: 5, lastPlayedAt: at },
+    "boss-battle": { highScore: 3120, rounds: 2, wins: 1, bestCount: 5, lastPlayedAt: at },
+    "boss-hard": { highScore: 2900, rounds: 3, wins: 1, bestCount: 5 },
     "hangman": { highScore: 999, rounds: 4 },
   };
-  await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_g", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }]; x.gameStats = { rounds: 17, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: arg };`, byMode);
+  await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_g", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }]; x.gameStats = { rounds: 20, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: arg };`, byMode);
   await p.waitForFunction(() => document.querySelector("#game-stats-root table"), null, { timeout: 15000 }).catch(() => {});
   const v = await p.evaluate(() => ({
     games: [...document.querySelectorAll("#game-stats-root [data-game]")].map((g) => ({
@@ -758,12 +759,12 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   /* Since release 242 a retired game's rounds are listed last, under
      Retired, so the table adds up to the Games row. */
   chk(v.games.map((x) => x.id).join() === "catch,race,boss,stars,retired", "the games played are shown, in the games' order, then Retired; Punctuation Storm, never played, is not", v.games.map((x) => x.id).join());
-  chk(g("retired").title === "Retired" && g("retired").href === null && JSON.stringify(g("retired").rows.map((r) => r.slice(0, 4))) === JSON.stringify([["hangman", "Hangman", "999", "4"]]), "Hangman, retired, is listed under Retired with its rounds, and links nowhere", JSON.stringify(g("retired")));
+  chk(g("retired").title === "Retired" && g("retired").href === null && JSON.stringify(g("retired").rows.map((r) => r.slice(0, 4))) === JSON.stringify([["boss-hard", "Boss Battle, hard", "2,900", "3"], ["hangman", "Hangman", "999", "4"]]), "Hangman, retired, and Boss Battle's Hard, a mode before its pace, are listed under Retired with their rounds, and link nowhere", JSON.stringify(g("retired")));
   chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
   chk(g("stars").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("catch").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
   chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic, endless", "4,210", "7", "0", day]]), "Catch the Word's endless Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
   chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "Ghost at 60 wpm", "72.00 wpm", "3", "2", day], ["race-pro", "Ghost at 100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
-  chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-hard", "Hard", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
+  chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-battle", "Battle", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
   const i = v.order.indexOf("games");
   chk(i > 0 && v.order[i - 1] === "by-work" && v.order[i - 2] === "library-stats" && v.order[i + 1] === "achievements", "Games comes after Library and By work, and before Achievements", v.order.join(","));
   chk(v.contents.includes("#games=Games") && v.contents.indexOf("#games=Games") === v.contents.indexOf("#achievements=Achievements") - 1, "and the list of reports has it there", v.contents.join(" | "));

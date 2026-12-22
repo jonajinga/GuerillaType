@@ -291,7 +291,7 @@
    "numbers": []
   },
   "lf-space-0011": {
-   "text": "2298c0315e6ab0d34242dfe83a52192ad6a363c1c1461b10c5cc0f848f7905be",
+   "text": "c4c074391467a02d27db5cca503ab14cac58cbdb0d0ce985f8834a07838c8f04",
    "revision": "1392461383",
    "article": "f43ed63e73feec0df805745778e3cbe73d78c8500f88e9b3ad6f3039f9c41e2e",
    "source": "4cc9a51cc9265a132059a1b61fb0f78e2d5864f28c7c37801bc0a1b200f72d6f",
@@ -308,10 +308,6 @@
     {
      "in": "80 miles",
      "quote": "big! With a diameter of approximately 80 miles across, it’s about 50 times larger"
-    },
-    {
-     "in": "50",
-     "quote": "Rhode Island. The nucleus is about 50 times larger than found at the"
     },
     {
      "in": "2031",
@@ -420,7 +416,7 @@
    ]
   },
   "lf-space-0016": {
-   "text": "6d82a2a81eb5e55315f309960e4dd99318af0b4dc940133c8eaae6ee2c5f57d0",
+   "text": "a130f93839ce56dd3d3610d747bb40cb327024d70a4f6e3ef764397c87c16897",
    "revision": "1388209805",
    "article": "8d36d5ba5b32a9ac6f795cf796224fec56e8c5ec7b3bb05954698a84f5eed21c",
    "source": "d97a14cdb075f9b865cf41d1a20c65bbd69f0e56636542966eca2911cfbce02c",
@@ -460,11 +456,7 @@
     },
     {
      "in": "2004",
-     "quote": "Huygens Probe: Titan Release Dec. 24, 2004; Titan Descent Jan. 14, 2005 CASSINI"
-    },
-    {
-     "in": "24",
-     "quote": "PDT) Huygens Probe: Titan Release Dec. 24, 2004; Titan Descent Jan. 14, 2005"
+     "quote": "a.m. EST Saturn arrival: July 1, 2004, UTC (June 30, 2004 PDT) Huygens"
     },
     {
      "in": "14",
@@ -747,7 +739,7 @@
    ]
   },
   "lf-space-0027": {
-   "text": "232a9535cbeb2b9ee516bf2c71045b4b81f72189873dd4c341514225406f23b7",
+   "text": "e4b98b8892cc8fdac1be8859385093ba11727499fee87326cafc805c9b0d71c1",
    "revision": "1390011994",
    "article": "bcf14953c749e751372ecfd2be6c5885cc3f10ceb812883b33be672deec9ab48",
    "source": "85a2ed31230b7ca85af8bd54688747d5c605ac755fe0c41b3b528e50beebbf20",
@@ -760,10 +752,6 @@
     {
      "in": "1995",
      "quote": "probe that was released July 13, 1995, when the main spacecraft was still"
-    },
-    {
-     "in": "743",
-     "quote": "Galileo Jupiter Atmospheric Probe Spacecraft Mass 743 pounds (337 kilograms) Mission Design and"
     },
     {
      "in": "13",
@@ -1082,7 +1070,7 @@
    ]
   },
   "lf-space-0038": {
-   "text": "b7c2dabd7cefb688bc9aba919f8753cc4104e693c47b06cb8dd859538677f6bf",
+   "text": "e5af44db1f6b9c8f180e1d50aa2fdc7768f5c4efd32f4425b2490daa69e193a4",
    "revision": "1391658918",
    "article": "e4935439a633980f6b29446874f0b6cb500d5e44291430550af2bab11fd20898",
    "source": "34a4e8cd18536fe0fb925c5b83635a25f7739d1196aa8af9cd096fa300308354",
@@ -1095,26 +1083,6 @@
     {
      "in": "2022",
      "quote": "in Space Roxana Bardan Oct 11, 2022 RELEASE 22-105 This imagery from NASA’s"
-    },
-    {
-     "in": "11",
-     "quote": "to DART’s impact, it took Dimorphos 11 hours and 55 minutes to orbit"
-    },
-    {
-     "in": "55",
-     "quote": "it took Dimorphos 11 hours and 55 minutes to orbit its larger parent"
-    },
-    {
-     "in": "11",
-     "quote": "to DART’s impact, it took Dimorphos 11 hours and 55 minutes to orbit"
-    },
-    {
-     "in": "23",
-     "quote": "55-minute orbit to 11 hours and 23 minutes. This measurement has a margin"
-    },
-    {
-     "in": "32",
-     "quote": "altered Dimorphos’ orbit around Didymos by 32 minutes, shortening the 11 hour and"
     },
     {
      "in": "73",
@@ -1398,16 +1366,12 @@
    ]
   },
   "lf-space-0050": {
-   "text": "5f72928535d7f143199b28c1749f0bf04d1292ff4bc3d532b6080486f098c3af",
+   "text": "cb50dc018bd35f23f8fe8e5f7a3b2752ccf7655649bb67e3d0b31194213c5846",
    "revision": "1390692397",
    "article": "85d252b9ec6db1040334b46f13836ad21fb0b1063f30334629cf00defb0969ff",
    "source": "62e3534157fe08ab784974106edcbdf21a07430ea333a73e531336737b26024d",
    "shared8": 0,
    "numbers": [
-    {
-     "in": "14",
-     "quote": "of scientists, engineers, and technicians from 14 countries, 29 U.S. states, and Washington,"
-    },
     {
      "in": "258",
      "quote": "test, and integrate Webb. In total, 258 distinct companies, agencies, and universities participated"

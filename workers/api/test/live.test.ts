@@ -407,6 +407,11 @@ describe("542: the daily race", () => {
 
 /* Let what the sockets sent settle: the room answers before the next turn. */
 const settle = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5)); };
+/* Wait until what a test looks for has come, and then look. On a loaded
+   machine a room's answer can take longer than settle() gives it, so a
+   test that expects something to have ARRIVED waits for it here; settle()
+   is for expecting that nothing did. */
+const until = (has: () => unknown) => vi.waitFor(() => { if (!has()) throw new Error("it has not come yet"); }, { timeout: 10_000, interval: 5 });
 const room = (code: string) => env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(code));
 
 beforeEach(async () => {
@@ -799,7 +804,7 @@ describe("watching, seats and the dropped socket", () => {
       const w = await socket(`/live/race/${code}?g=${tok}`);
       send(w, { t: "hello", v: 1 });
       watchers.push(w);
-      await settle();
+      await until(() => i < 20 ? w.seen.some((m) => m.t === "room") : w.closed());
     }
     expect(watchers.slice(0, 20).every((w) => w.seen.some((m) => m.t === "room" && m.you === null && m.seats.length === 2))).toBe(true);
     expect(watchers[20]!.seen.map((m) => m.t)).toEqual(["err"]);
@@ -850,10 +855,10 @@ describe("watching, seats and the dropped socket", () => {
   it("frees a lobby seat whose person stayed away past the grace, and keeps it inside it", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     const { code } = await makeRoom(a);
-    await seated(code, a);
+    const A = (await seated(code, a)).s;
     const B = await seated(code, b);
     B.s.ws.close(1000, "bye");
-    await settle();
+    await until(() => A.seen.some((m) => m.t === "seat" && m.n === 1 && m.here === false));
     tick(RECONNECT_GRACE_MS - 1000);
     const C1 = await join(code, c);
     send(C1, { t: "hello", v: 1 });
@@ -908,12 +913,16 @@ describe("phrases, muting and blocking", () => {
     tick(1000);
     send(A, { t: "say", k: 3 });
     expect((await A.next("err")).code).toBe("rate");
+    /* Two sockets keep no order between them, so B's own answer comes first. */
+    const heard = async () => { send(B, { t: "snap" }); await B.next("room"); };
     send(B, { t: "mute", n: 0, on: true });
+    await heard();
     tick(3000);
     send(A, { t: "say", k: 4 });
     await settle();
     expect(B.seen.filter((m) => m.t === "say")).toHaveLength(1);
     send(B, { t: "mute", n: 0, on: false });
+    await heard();
     tick(3000);
     send(A, { t: "say", k: 5 });
     expect((await B.next("say")).k).toBe(5);
@@ -961,8 +970,32 @@ describe("limits (B11)", () => {
     const A = (await seated(code, a)).s;
     send(A, JSON.stringify({ t: "snap", pad: "x".repeat(MAX_FRAME_BYTES) }));
     expect((await A.next("err")).code).toBe("too_big");
-    await settle();
+    await until(() => A.closed());
     expect(A.closed()?.code).toBe(4413);
+  });
+
+  /* The clock is the test's own and only `tick` moves it, so these prove
+     the limit itself. The answers still take real time to arrive, longer on
+     a busy machine, so each test waits for the answer it names and not for
+     a few milliseconds. The room answers in order, so once a later answer
+     is here, an earlier one that is missing was never sent. */
+  const waitsFor = (what: () => boolean) => vi.waitFor(() => expect(what()).toBe(true), { timeout: 10_000, interval: 5 });
+
+  it("drops the fifth message in a second, and takes one a second later", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const A = (await seated(code, a)).s; /* hello is the first of the four */
+    for (let i = 0; i < 3; i++) send(A, { t: "sync", c: i });
+    tick(999);
+    send(A, { t: "sync", c: 50 });
+    await waitsFor(() => A.seen.some((m) => m.t === "err"));
+    expect(A.seen.filter((m) => m.t === "sync").map((m) => m.c)).toEqual([0, 1, 2]);
+    expect(A.seen.filter((m) => m.t === "err").map((m) => m.code)).toEqual(["rate"]);
+    tick(1);
+    send(A, { t: "sync", c: 60 });
+    await waitsFor(() => A.seen.some((m) => m.t === "sync" && m.c === 60));
+    expect(A.seen.filter((m) => m.t === "sync").map((m) => m.c)).toEqual([0, 1, 2, 60]);
+    expect(A.closed()).toBeNull();
   });
 
   it("drops what comes past 4 a second and closes the socket at the third offence", async () => {
@@ -971,7 +1004,7 @@ describe("limits (B11)", () => {
     const A = (await seated(code, a)).s;
     for (let i = 0; i < 4; i++) send(A, { t: "sync", c: i });
     for (let i = 0; i < 3; i++) send(A, { t: "sync", c: 100 + i });
-    await settle();
+    await waitsFor(() => !!A.closed());
     expect(A.seen.filter((m) => m.t === "sync")).toHaveLength(3);
     expect(A.seen.filter((m) => m.t === "err").map((m) => m.code)).toEqual(["rate", "rate", "too_many_bad"]);
     expect(A.closed()?.code).toBe(4408);
@@ -986,6 +1019,7 @@ describe("limits (B11)", () => {
     send(A, { t: "free text", body: "hi" });
     tick(1000);
     send(A, { t: "say", k: 1, text: "hello" });
+    await until(() => A.closed());
     await settle();
     expect(A.seen.filter((m) => m.t === "err").map((m) => m.code)).toEqual(["bad_message", "bad_message", "too_many_bad"]);
     expect(A.closed()?.code).toBe(4408);
@@ -1000,6 +1034,7 @@ describe("limits (B11)", () => {
     send(x.A, { t: "p", i: 400, ms: 1000, e: 0 });
     tick(1000);
     send(x.A, { t: "p", i: 300, ms: 2000, e: 0 });
+    await until(() => x.A.seen.filter((m) => m.t === "err").length >= 3);
     await settle();
     expect(x.A.seen.filter((m) => m.t === "err").map((m) => m.code)).toEqual(["bad_message", "bad_message", "too_many_bad"]);
     expect(x.B.seen.some((m) => m.t === "p")).toBe(false);
@@ -1278,7 +1313,7 @@ describe("L2: asking a friend to race now", () => {
 
 describe("L2: the duel record", () => {
   const recordOf = async (p: Person) => ((await call("GET", "/duels/record", { h: p.h })).body.rows as any[]);
-  async function raceThrough(a: Person, b: Person) {
+  async function raceThrough(a: Person, b: Person, recorded = true) {
     const { code, board } = await makeRoom(a);
     const A = (await seated(code, a)).s, B = (await seated(code, b)).s;
     send(A, { t: "ready", on: true });
@@ -1293,6 +1328,8 @@ describe("L2: the duel record", () => {
     expect((await submit(code, b, slow.log)).status).toBe(200);
     await A.next("result");
     await settle();
+    /* The record is written after the result is told. */
+    if (recorded) await vi.waitFor(async () => expect(await env.DB.prepare("SELECT 1 FROM duel_results WHERE ref = ?").bind(code).first()).toBeTruthy(), { timeout: 10_000 });
   }
 
   it("records a finished live duel between two signed-in people, as an open duel's is", async () => {
@@ -1321,8 +1358,11 @@ describe("L2: the duel record", () => {
       expect((await submit(code, a, one.log)).status).toBe(200);
       expect((await submit(code, b, two)).status).toBe(200);
       const list = (await A.next("result")).list as any[];
-      await settle();
-      const kept = await env.DB.prepare(`SELECT outcome FROM duel_results WHERE ref = ?`).bind(code).first<any>();
+      const kept = await vi.waitFor(async () => {
+        const row = await env.DB.prepare(`SELECT outcome FROM duel_results WHERE ref = ?`).bind(code).first<any>();
+        expect(row).toBeTruthy();
+        return row;
+      }, { timeout: 10_000 });
       return { places: list.map((r) => r.place), gap: list[1].ms - list[0].ms, first: list[0].n, row: (await recordOf(a))[0], outcome: kept.outcome };
     };
     const tie = await run(0);
@@ -1334,7 +1374,7 @@ describe("L2: the duel record", () => {
   it("keeps nothing for someone who turned Keep my duel record off", async () => {
     const a = await signIn(), b = await signIn();
     await call("PUT", "/duels/recording", { h: b.h, body: { on: false } });
-    await raceThrough(a, b);
+    await raceThrough(a, b, false);
     expect(await recordOf(a)).toHaveLength(0);
     expect(await recordOf(b)).toHaveLength(0);
   });
@@ -1461,7 +1501,7 @@ describe("L4: the live group race", () => {
     expect((await A.next("err")).code).toBe("too_few");
     send(D, { t: "again" });
     expect(await A.next("again")).toEqual({ t: "again", n: 3 });
-    await settle();
+    await until(() => A.seen.some((m) => m.t === "seat" && m.n === 3 && m.ready === true));
     expect(A.seen.some((m) => m.t === "seat" && m.n === 3 && m.ready === true)).toBe(true);
     send(A, { t: "start" });
     const second = await A.next("start");
@@ -1491,7 +1531,7 @@ describe("L4: the live group race", () => {
     const g = await group(3);
     const [A, B, C] = g.socks as [Sock, Sock, Sock];
     send(A, { t: "leave" });
-    await settle();
+    await until(() => madeMaker(B, 1) && madeMaker(C, 1));
     expect(madeMaker(B, 1) && madeMaker(C, 1)).toBe(true);
     expect((await call("GET", `/live/race/${g.code}`)).body.open).toBe(true);
     send(C, { t: "snap" });
@@ -1514,7 +1554,7 @@ describe("L4: the live group race", () => {
     t = start.at + 50;
     const text = rankedText(g.board, start.seed);
     send(A, { t: "leave" });
-    await settle();
+    await until(() => madeMaker(B, 1));
     expect(madeMaker(B, 1)).toBe(true);
     const fast = runOf(text, g.board, 3), slow = runOf(text, g.board, 9, (r) => 150 + Math.floor(r() * 260));
     tick(slow.ms);
@@ -1547,7 +1587,7 @@ describe("L4: the live group race", () => {
     const res = await B.next("result");
     expect(res.list).toHaveLength(3);
     send(A, { t: "leave" });
-    await settle();
+    await until(() => madeMaker(B, 1) && madeMaker(C, 1));
     expect(madeMaker(B, 1) && madeMaker(C, 1)).toBe(true);
     expect((await call("GET", "/live/race/" + g.code)).body.state).toBe("finished");
     send(C, { t: "again" });
@@ -1653,6 +1693,7 @@ describe("L5: watching", () => {
     await settle();
     const W2 = await watcher(code);
     expect((await W2.next("room")).watching).toBe(2);
+    await until(() => [A, B, W1].every((s) => counts(s).at(-1) === 2));
     await settle();
     expect(counts(A)).toEqual([1, 2]);
     expect(counts(B)).toEqual([1, 2]);
@@ -1672,6 +1713,7 @@ describe("L5: watching", () => {
     await W3.next("room");
     const W4 = await watcher(x.code);
     await W4.next("room");
+    await until(() => counts(W3).at(-1) === 2);
     await settle();
     expect(counts(x.A)).toEqual([]);
     expect(counts(x.B)).toEqual([]);
@@ -1688,8 +1730,9 @@ describe("L5: watching", () => {
     await seated(code, a); await seated(code, b);
     const watchers: Sock[] = [];
     for (let i = 0; i < 21; i++) {
-      watchers.push(await watcher(code));
-      await settle();
+      const w = await watcher(code);
+      watchers.push(w);
+      await until(() => i < 20 ? w.seen.some((m) => m.t === "room") : w.closed());
     }
     expect(watchers.slice(0, 20).every((w) => w.seen.some((m) => m.t === "room" && m.you === null))).toBe(true);
     expect(watchers[19]!.seen.find((m) => m.t === "room").watching).toBe(20);
@@ -1697,7 +1740,7 @@ describe("L5: watching", () => {
     expect((await call("GET", `/live/race/${code}`)).body.watching).toBe(20);
     /* One leaves, and the next may come in. */
     send(watchers[0]!, { t: "leave" });
-    await settle();
+    await until(() => counts(watchers[19]!).at(-1) === 19);
     const again = await watcher(code);
     expect((await again.next("room")).watching).toBe(20);
   });
@@ -1708,11 +1751,11 @@ describe("L5: watching", () => {
     const A = (await seated(code, a)).s, B = (await seated(code, b)).s;
     const C = await watcher(code, c);
     expect((await C.next("room")).watch).toBe(true);
-    await settle();
+    await until(() => counts(A).length === 1);
     expect(counts(A)).toEqual([1]);
     send(A, { t: "watch", on: false });
     expect((await C.next("err")).code).toBe("no_watch");
-    await settle();
+    await until(() => C.closed());
     expect(C.closed()?.code).toBe(4403);
     /* The seats are told, and the count is back to none. */
     const roomA = A.seen.filter((m) => m.t === "room").pop();
@@ -1722,7 +1765,7 @@ describe("L5: watching", () => {
     /* A new arrival, signed in or not, is told it is not open to watch. */
     for (const D of [await watcher(code, await signIn()), await watcher(code)]) {
       expect((await D.next("err")).code).toBe("no_watch");
-      await settle();
+      await until(() => D.closed());
       expect(D.closed()?.code).toBe(4403);
     }
     /* Seats still take part: the people in the race are not watchers. */
@@ -1821,13 +1864,13 @@ describe("L5: watching", () => {
     expect((await C.next("err")).code).toBe("no_seat");
     /* One leaves, and the watcher takes the seat. */
     send(x.B, { t: "leave" });
-    await settle();
+    await until(() => x.A.seen.some((m) => m.t === "seat" && m.left === true));
     tick(1100);
     send(C, { t: "sit" });
     const room = await C.next("room");
     expect(isServerMessage(room)).toBe(true);
     expect([room.you.n, room.seats.map((s: any) => s.handle).sort()]).toEqual([1, [x.a.u.handle, c.u.handle].sort()]);
-    await settle();
+    await until(() => x.A.seen.some((m) => m.t === "seat" && m.join && m.join.handle === c.u.handle));
     expect(x.A.seen.some((m) => m.t === "seat" && m.left === true)).toBe(true);
     const joined = x.A.seen.filter((m) => m.t === "seat" && m.join).pop();
     expect([joined.n, joined.join.handle]).toEqual([1, c.u.handle]);

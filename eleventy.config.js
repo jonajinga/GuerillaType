@@ -201,6 +201,7 @@ const CSS_ORDER = [
   "pages/changelog.css",
   "pages/contribution-grid.css",
   "pages/game.css",
+  "pages/game-boss.css",
   "pages/games.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
@@ -382,7 +383,7 @@ const PAGE_BUNDLES = {
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
   keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
-  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css"],
+  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);

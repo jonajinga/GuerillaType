@@ -17,7 +17,8 @@
 
 import { typist, play, noPage, keysOf } from "./lib/typist.mjs";
 import { mulberry32 } from "../src/assets/js/util/rng.js";
-import { analyseRun } from "../src/assets/js/engine/metrics.js";
+import { analyseRun, mistakeCosts } from "../src/assets/js/engine/metrics.js";
+import { errorKinds, KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { verifyRun } from "../src/assets/js/engine/verify.js";
 import { activeMsOfLog } from "../src/assets/js/engine/active-time.js";
 import { rankedText } from "../src/assets/js/engine/ranked.js";
@@ -265,6 +266,58 @@ console.log("\n## F. The judge");
   const plain = run(T, keys), v1 = verifyRun({ target: T, log: plain.keylog, board, lines: true }), v2 = verifyRun({ target: T, log: withoutRule(plain.keylog), board });
   chk(v1.flags.length === 0 && JSON.stringify(v1) === JSON.stringify(v2), "a clean run is judged the same by both", `${JSON.stringify(v1)} ${JSON.stringify(v2)}`);
   chk(verifyRun({ target: T, log: [...plain.keylog.slice(1, 9), [MARK_RULE, 0], ...plain.keylog.slice(9)], board, lines: true }).flags.includes("bad_log"), "a mark in the middle is refused");
+}
+
+console.log("\n## G. What a run says of its words and its mistakes");
+{
+  const T = "the quick fox can jump over a lazy dog now";
+  const at = (s) => { const r = run(T, s); return { r, a: analyseRun(r.keylog, T, { ms: r.ms }) }; };
+  const say = (a) => a.words.filter((w) => w.how || !w.clean || w.errors).map((w) => `${w.word}:${w.typed}:${w.errors}:${w.how || ""}`).join(" ");
+  const rows = [
+    ["an extra", "the", "thee", "the:thee:1:", "extra", "the"],
+    ["an extra inside", "quick", "quuick", "quick:quuick:4:", "doubled", "quick"],
+    ["a missed letter", "quick", "quik", "quick:quik:2:early", "missed", "quick"],
+    ["a word left early", "quick", "qu", "quick:qu:1:early", "missed", "quick"],
+    ["a stray space", "quick", "qui ck", "quick:qui ck:1:stray", "extra", "quick"],
+    ["a space for a letter", "quick", "qu ck", "quick:qu ck:1:stray", "missed", "quick"],
+    ["a missed space", "the ", "the", "the:the:0:joined quick:quick:0:after", "missed", ""],
+    ["space twice", "the ", "the  ", "", "extra", ""],
+    ["a wrong letter", "quick", "quivk", "quick:quivk:1:", "next", "quick"],
+  ];
+  const wordsOf = (r) => [...new Set(r.erroredCursors.map((c) => { let i = c, j = c; while (i > 0 && T[i - 1] !== " ") i--; while (j < T.length && T[j] !== " ") j++; return T.slice(i, j); }))].join(" ");
+  for (const [name, w, typed, want, kind, missed] of rows) {
+    const { r, a } = at(T.replace(w, typed)), ek = errorKinds(r.keylog, T, { ms: r.ms }), kinds = KINDS.filter((_, i) => ek.ek && ek.ek[i]);
+    chk(say(a) === want && kinds.join() === kind && ek.ek.reduce((x, y) => x + y, 0) === 1, `${name}: its word, and one mistake of the kind "${kind}"`, `${say(a)} | ${kinds.join()}`);
+    chk(wordsOf(r) === missed, `  and the word to practice is ${missed ? `"${missed}"` : "none"}`, wordsOf(r));
+  }
+  const cost = mistakeCosts(run(T, "thee< quick fox can jump over a lazy dog now").keylog, T);
+  chk(cost.list.length === 1 && cost.list[0].word === "the" && cost.notice === 150 && cost.fix === 150, "a fixed extra letter is one mistake with its cost", JSON.stringify(cost));
+}
+
+console.log("\n## H. What the adaptive model learns");
+{
+  const T = "the quick fox can jump";
+  const learn = (s) => {
+    const seen = [];
+    const r = run(T, s, { adaptive: { onChar: (p, c, ok, ms, p2) => seen.push([p2, p, c, ok, ms]) } });
+    return { r, seen, wrong: seen.filter((x) => !x[3]).map((x) => x[2]).join(""), right: seen.filter((x) => x[3]).length };
+  };
+  const plain = learn(T);
+  chk(plain.right === 22 && plain.wrong === "" && plain.seen.map((x) => x[2]).join("") === T && plain.seen.every((x, i) => x[1] === (T[i - 1] || null) && x[0] === (T[i - 2] || null)), "a clean run teaches every key once, with the two before it");
+  const rows = [
+    ["quuick", "i", "an extra letter blames the place it was typed at, and no letter after it"],
+    ["quik", "c", "a missed letter blames that letter alone"],
+    ["quickk", " ", "a letter past the end blames the space"],
+    ["quivk", "c", "a wrong letter blames its place"],
+    ["qui ck", "c", "a stray space blames the letter it stood on, and nothing in the next word"],
+    ["qu", "i", "a word left early blames the first letter missed"],
+  ];
+  for (const [s, wrong, name] of rows) { const l = learn(T.replace("quick", s)); chk(l.wrong === wrong, name, l.wrong); }
+  const joined = learn(T.replace("the ", "the"));
+  chk(joined.wrong === " " && joined.right === 20, "a missed space blames the space, and the next word's letters are right", `${JSON.stringify(joined.wrong)} ${joined.right}`);
+  const keys = [];
+  run(T, T.replace("quick", "quik"), { adaptive: { onChar() {}, onKey: (c, ok) => keys.push(ok) } });
+  chk(keys.length === 21, "every key is still heard as it falls", keys.length);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -1463,7 +1463,10 @@ const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam
 /* A live duel (release 479, L2): /practice/?live=<code>, run by
    pages/live-run.js, which is imported only when the address asks for it. */
 const liveParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam || dailyDuelParam ? null : params.get("live");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam ? "live" : null);
+/* Race now without an account (release RR7): /practice/?race=now, the same
+   page with live/solo-race.js in the room's place. */
+const soloParam = !params.get("ranked") && !duelParam && !groupRaceParam && !bracketParam && !relayParam && !openParam && !dailyDuelParam && !liveParam && params.get("race") === "now";
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : liveParam || soloParam ? "live" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1477,6 +1480,7 @@ async function loadRanked() {
     else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
     else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
     else if (liveParam) ranked = (await import("./live-run.js")).createLiveRun({ id: liveParam, stage, hintEl });
+    else if (soloParam) ranked = (await import("./live-run.js")).createLiveRun({ solo: true, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -2051,6 +2055,11 @@ function saveSpotOfRun() {
     saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen, state._skipBefore);
   } catch {}
 }
+/* A finished ranked run that waits for its answer (handleFinish) is
+   saved at once when the page is left or hidden, so none is lost. */
+const settleRun = () => { if (ranked && ranked.settleNow) ranked.settleNow(); };
+addEventListener("pagehide", settleRun);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") settleRun(); });
 addEventListener("pagehide", saveSpotOfRun);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
 
@@ -2141,7 +2150,7 @@ function reportRunTime(result, { failed = false } = {}) {
   if (failed && !result.suspect && rest.ms > 0) sendRecord({ outcome: "time", active: rest.ms / 1000 });
   if (!(rest.ms > 0)) { if (!failed && result._runId) markRunPoints(result._runId, sent.pts || 0, runProfileId || undefined); return; }
   /* A saved run keeps its points with it (release 349): this part's and its pieces'. */
-  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined, runId: failed ? "" : result._runId || "", sentPts: sent.pts || 0 });
+  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even || !!result.uncounted, run: true, profileId: runProfileId || undefined, runId: failed ? "" : result._runId || "", sentPts: sent.pts || 0 });
   result._service = got.b;
   result._serviceLine = failed ? null : got.line;
   result._serviceText = failed ? null : got.text;
@@ -3915,6 +3924,11 @@ function startEngine(target) {
       if (!ok) e.missed++;
       if (ms > 0 && ms <= KEY_PAUSE_MS) { e.timed++; e.sumMs += ms; }
     }
+  };
+  /* Every key as it falls: what is seen and heard. What is learned from
+     it comes through onCharShared, which a run that lines up at each space
+     calls a word at a time (engine/typing-engine.js, _feedWord). */
+  const onKeyShared = (ch, ok, ms) => {
     recordKeystroke(ok, ms);
     // The last-run strip belongs to the gap between runs; the first
     // keystroke of the new one clears it.
@@ -3943,7 +3957,7 @@ function startEngine(target) {
   };
 
   const adaptiveStream = state.mode === "adaptive" || state.mode === "zen" ? {
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n, modPicker());
       const more = moreOfMix(n);
@@ -3956,14 +3970,14 @@ function startEngine(target) {
   } : state.mode === "time" && activeChallenge && state._challengePool ? {
     /* A timed challenge streams its own list's words (or symbols), as a
        timed test streams the bar's list. */
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
     nextWords: (n) => testText(state._challengePool, n),
   } : state.mode === "time" && !activeChallenge && !ranked ? {
     /* A timed test streams more words as the cursor nears the end, so a
        120-second test (or a custom hour) never runs out of text. The
        same draw as its first words: the list, shuffled, with
        punctuation and numbers if they are on. */
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
     nextWords: (n) => {
       if (changesWords(state._mods)) return modText(n);
       const more = moreOfMix(n);
@@ -3976,7 +3990,7 @@ function startEngine(target) {
       return engine && engine.target ? testText(engine.target.split(" "), n) : null;
     },
   } : {
-    onChar: onCharShared,
+    onChar: onCharShared, onKey: onKeyShared,
   };
 
   const rc = runConfig();
@@ -4646,6 +4660,13 @@ function handleFinish(result) {
     Promise.all(skillLangs().map((l) => skillRef.loadReference(l))).then(() => handleFinish(result), () => handleFinish(result));
     return;
   }
+  /* A ranked run is posted first, and waits a moment to hear whether it
+     counts, so that all it earns is settled once (engine/paid.js). */
+  if (ranked && ranked.judge && !result._judged && !result.failed && savingOn()) {
+    result._judged = true;
+    ranked.judge(result, { stopped: !!(engine && engine._stopped), layout: state.layout }, (no) => { result.uncounted = no; handleFinish(result); });
+    return;
+  }
   /* Where this run stopped in the whole text, for Read (below): the
      start of the text when it was typed to the end. */
   {
@@ -5010,7 +5031,7 @@ function handleFinish(result) {
      kind of their own. A live race is "live"; every recorded duel (a
      friend's, an open one, the daily duel, a group race, a bracket's,
      a relay's) is "duel". */
-  result.vs = liveParam ? "live" : rankedParam && rankedParam !== params.get("ranked") ? "duel" : null;
+  result.vs = liveParam || soloParam ? "live" : rankedParam && rankedParam !== params.get("ranked") ? "duel" : null;
   /* For the skill model (engine/skill.js): the keys, whether a touch
      screen typed them, and whether an input method did, which a phone
      reports on every tap and so only counts on a keyboard. */
@@ -6527,6 +6548,27 @@ function armCardWhenQuiet() {
   if (cardGuarded()) { setTimeout(armCardWhenQuiet, 100); return; }
   delete resultsEl.dataset.guard;
 }
+/* While a finished ranked run waits for its answer, the text stands as
+   it was typed and a key does nothing. The keys that restart a test
+   (Tab then Enter, or the one chosen as Quick restart) are kept, and
+   start the next one when the card shows, once the run is saved. */
+let keysKept = "";
+const restartKept = () => {
+  const keys = keysKept;
+  keysKept = "";
+  const one = { tab: "Tab", esc: "Escape", enter: "Enter" }[testConfig(getActive() || profile).quickRestart];
+  return !!keys && (one ? keys.includes(one) : keys.includes("Tab Enter"));
+};
+document.addEventListener("keydown", (e) => {
+  if (!(ranked && ranked.waiting && ranked.waiting()) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest("dialog")) return;
+  if (!(typeof e.key === "string" && (e.key.length === 1 || ["Enter", "Tab", "Escape", "Backspace"].includes(e.key)))) return;
+  lastInputAt = performance.now();
+  if (!e.shiftKey && !e.repeat) keysKept += `${e.key} `;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
 /* The key guard decides by the previous input's time, then notes this
    key's, even when it holds the key back. */
 document.addEventListener("keydown", (e) => {
@@ -7199,7 +7241,7 @@ function renderResults(r) {
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
   const plainRun = !r.failed && !r._notSaved
-    && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
+    && !rankedParam && !ranked && !duelParam && !openParam && !liveParam && !soloParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest()
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
@@ -7571,6 +7613,7 @@ function renderResults(r) {
   cardArmed = false;
   resultsEl.hidden = false;
   resultsShownAt = performance.now();
+  if (restartKept()) setTimeout(() => window.ttRestart(), 0);
   /* The card's numbers count up as it opens (the owner, 22 November
      2026: "apply the anime.js count up across all games, results cards"):
      the large speed, the numbers beside it and the row of measures. Not
@@ -9007,7 +9050,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam || liveParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam || liveParam || soloParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };
@@ -9352,8 +9395,11 @@ async function chooseModeRow(id, href, viaKeyboard) {
   if (isSeqMode(id)) return chooseSeq({ mode: id }, { viaKeyboard });
   if (isQuizMode(id)) return chooseQuiz({ mode: id }, { viaKeyboard });
   if (PLAIN_MODES.has(id)) return applyChoice({ mode: id }, { viaKeyboard });
+  /* Before the sheet has closed: closing waits for the history to settle,
+     a moment in which the old test was on the screen and took a key. */
+  if (href) holdForLeaving();
   await closeModeSheet();
-  if (href) { holdForLeaving(); location.assign(href); }
+  if (href) location.assign(href);
 }
 document.getElementById("tt-mode-page-list")?.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-mode-row]");
@@ -10723,6 +10769,7 @@ window.addEventListener("pageshow", (e) => { if (e.persisted) onEntry(); });
 
 /* Draws the test chosen. False when a later choice overtook it. */
 async function boot() {
+  settleRun();
   flushStarted();
   /* A test link's line goes once its run is over (pages/test-link.js). */
   syncTestLink();

@@ -1,5 +1,6 @@
 import { env, createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
+import { roomInMinute } from "./minute.js";
 import worker from "../src/index.js";
 import { placeLeagues } from "../src/lb/leagues.js";
 import { correlation, REVIEW_WPM } from "../src/lb/fairness.js";
@@ -256,6 +257,7 @@ describe("submits are limited per account and board (F3)", () => {
     const { u, h } = await signIn();
     let last: Response | null = null;
     let ticket = "";
+    await roomInMinute();
     for (let i = 0; i < 11; i++) {
       const t = await ticketFor(u.id, "words-10");
       ticket = t.ticket;
@@ -384,5 +386,32 @@ describe("fair trades (F13)", () => {
     await env.DB.prepare("UPDATE trade_arrivals SET due = ? WHERE user_id = ?").bind(new Date(Date.now() - 1).toISOString(), a.u.id).run();
     expect((await call("POST", `/trade/listings/${cl}/offer`, a.h, { give: { coins: 200 } })).status).toBe(200);
     expect(await purse(a)).toBe(100);
+  });
+});
+
+describe("a run that is not counted brings no service points", () => {
+  const post = (h: Record<string, string>, ms: number, at: number) => call("POST", "/service/run", h, { ms, acc: 98, keys: Math.round(ms / 200), even: false, at: new Date(at).toISOString() });
+  const points = async (id: string) => (await env.DB.prepare("SELECT pts FROM service_points WHERE period = 'all' AND user_id = ?").bind(id).first<{ pts: number }>())?.pts ?? 0;
+
+  it("for the time up to the refusal, and the next run's count", async () => {
+    const { u, h } = await signIn();
+    const s = await honestSubmission(u.id, "daily");
+    expect((await (await submit(h, s.body)).json<any>()).accepted).toBe(true);
+    const t = await ticketFor(u.id, "daily");
+    const again = await (await submit(h, { ticket: t.ticket, log: pack(s.log), claimed: claimFor(s.log, "daily", t.seed) })).json<any>();
+    expect(again.reason).toBe("copied");
+    expect(await (await post(h, 30_000, Date.now())).json<any>()).toMatchObject({ ok: false, reason: "overlap" });
+    expect(await points(u.id)).toBe(0);
+    await env.DB.prepare("UPDATE service_clock SET until = until - 60000 WHERE user_id = ?").bind(u.id).run();
+    expect((await (await post(h, 30_000, Date.now())).json<any>()).ok).toBe(true);
+    expect(await points(u.id)).toBeGreaterThan(0);
+  });
+
+  it("but one refused for any other reason leaves the clock alone", async () => {
+    const { u, h } = await signIn();
+    const s = await honestSubmission(u.id, "time-60");
+    const res = await (await submit(h, { ...s.body, prefs: 1 })).json<any>();
+    expect(res.reason).toBe("settings");
+    expect((await (await post(h, 30_000, Date.now())).json<any>()).ok).toBe(true);
   });
 });

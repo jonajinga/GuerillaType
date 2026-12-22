@@ -1,6 +1,6 @@
 <h2 id="word-lists">Word lists</h2>
 
-A word list is the set of words a time or words test draws from. You choose one in Options.
+A word list is the set of words a time or words test draws from: words in English, in another language such as French, or in a programming language such as Python. You choose one in Options.
 
 ### How to choose one
 

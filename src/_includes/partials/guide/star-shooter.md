@@ -13,7 +13,7 @@
 
 ### What you do in Star Shooter
 
-Your ship sits in the middle, and each asteroid carries a word. The first letter you type picks the asteroid whose word starts with it, and your ship turns to it. No two asteroids on screen start with the same letter. Each right key fires a shot, and the last letter destroys the asteroid.
+Your ship sits in the middle, and each asteroid has a word on a plate beside it. The first letter you type picks the asteroid whose word starts with it, and your ship turns to it. No two asteroids on screen start with the same letter. Each right key fires a shot, and the last letter destroys the asteroid.
 
 A word of 7 letters or more is a big asteroid. Destroyed, it usually splits into two smaller ones that each carry part of the word.
 
@@ -25,7 +25,7 @@ Choose a mode and press **Start**. After the countdown the asteroids come. In Cl
 
 Each asteroid scores 10 points a letter, times your combo: 1.5 from 5 in a row, 2 from 10, and 3 from 20. A wrong key, or an asteroid that reaches your ship, breaks the combo.
 
-Words get longer every 20 seconds, and asteroids come more often and move faster the longer you last.
+Words get longer every 20 seconds, and asteroids move faster the longer you last. In Classic they also come more often. In Sprint there are always three to shoot at: as soon as one is gone the next comes, so a faster typist is given more and scores more.
 
 ### The modes of Star Shooter
 
