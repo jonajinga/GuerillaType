@@ -21,7 +21,7 @@ export default games
     boards: g.modes
       .map((m) => ({ m, board: boardOfMode(g.id, m.id) }))
       .filter((x) => x.board)
-      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) })),
+      .map(({ m, board }) => ({ board, mode: m.id, label: m.label, ...(m.length ? { length: m.length } : {}), ...(m.ghost ? { ghost: m.ghost } : {}), ...(gameBoard(board).daily ? { daily: true } : {}) })),
   }))
   .filter((g) => g.boards.length)
   .concat([{ id: "chain", title: "Word chain", url: "/modes/word-chain/", icon: "puzzle", boards: [{ board: "chain", mode: "chain", label: "Longest chain", only: true }] }])

@@ -10,7 +10,8 @@
    whose words come from the language of the person's word list
    (games/words.js); a mode's `pace: true` gives it the stepper
    (games/pace.js), and `endlessOf` makes it the endless form of another,
-   chosen by the switch under the tabs instead of a tab of its own; `wins` one whose rounds can be won; `newest` the
+   chosen by the switch under the tabs instead of a tab of its own (`length` is what a
+   link to the timed form adds, `&length=90`); `wins` one whose rounds can be won; `newest` the
    one game that came last. /games/ showed it large until December 10,
    2026 (the owner: no large card for any game); it is a tile like the
    rest now, and the mark is kept for whatever names the newest game. */
@@ -101,9 +102,9 @@ export default [
     hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
     why: "It trains the punctuation keys.",
     modes: [
-      { id: "mixed", pace: true, key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
-      { id: "prose", pace: true, key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations and sentences." },
-      { id: "code", pace: true, key: "storm-code-90", label: "Code", line: "Braces, operators and paths, as code writes them." },
+      { id: "mixed", pace: true, length: "90", key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
+      { id: "prose", pace: true, length: "90", key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations and sentences." },
+      { id: "code", pace: true, length: "90", key: "storm-code-90", label: "Code", line: "Braces, operators and paths, as code writes them." },
       { id: "numbers", pace: true, key: "storm-numbers", label: "Numbers", line: "Sums, times, prices, fractions and dates, for the top row." },
       /* The storm as it was, with no end, chosen beside 90 seconds: the
          keys, and so the bests and boards, are the ones it always had. */

@@ -173,8 +173,21 @@ export function runGame(game) {
   const tabOf = (id) => modeOf(id).endlessOf || id;
   const endlessOf = (id) => (data.modes.find((m) => m.endlessOf === tabOf(id)) || {}).id || null;
   const lengthBox = $("gx-length");
-  let endless = !!modeOf(mode).endlessOf;
+  /* Which form opens: the one the address names (an endless mode, or
+     length=90); else the one last chosen (preferences.gameLength, by
+     game); else endless for a person whose only bests here are endless, so
+     that theirs is in view; else 90 seconds. */
+  function firstLength() {
+    if (modeOf(mode).endlessOf) return true;
+    if (params.get("length") === "90") return false;
+    const p = getActive() || {}, kept = ((p.preferences || {}).gameLength || {})[game.id];
+    if (kept === "endless" || kept === "90") return kept === "endless";
+    const has = (m) => ((((p.gameStats || {}).byMode || {})[m.key]) || {}).highScore > 0;
+    return data.modes.some((m) => m.endlessOf && has(m)) && !data.modes.some((m) => !m.endlessOf && has(m));
+  }
+  let endless = firstLength();
   const formOf = (tab) => (endless && endlessOf(tab)) || tab;
+  mode = formOf(tabOf(mode));
   const keyOf = (id) => modeOf(id).key;
 
   /* Save results (release 517): off, a round is shown and then
@@ -243,6 +256,8 @@ export function runGame(game) {
 
   if (lengthBox) lengthBox.querySelectorAll("[data-gx-length]").forEach((b) => b.addEventListener("click", () => {
     endless = b.dataset.gxLength === "endless";
+    const kept = ((getActive() || {}).preferences || {}).gameLength;
+    writePreference("gameLength", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: endless ? "endless" : "90" }, { quiet: true });
     choose(tabOf(mode));
   }));
   el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
@@ -251,6 +266,8 @@ export function runGame(game) {
     paintModes();
     const u = new URL(location.href);
     if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
+    /* So a pin or a bookmark opens the form it was made on. */
+    if (endlessOf(mode) && !modeOf(mode).endlessOf) u.searchParams.set("length", "90"); else u.searchParams.delete("length");
     history.replaceState(history.state, "", u);
   }
   paintModes();

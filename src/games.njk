@@ -22,7 +22,7 @@ pageSlug: games
 {%- macro modes(g) -%}
 <ul class="game-modes" aria-label="{{ g.title }} modes">
   {%- for m in g.modes %}
-  <li{% if m.endlessOf %} data-game-row hidden{% endif %}><a class="game-mode" href="{{ g.url }}{% if not loop.first %}?mode={{ m.id }}{% endif %}"><span class="game-mode__name">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="game-mode__best" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span></a></li>
+  <li{% if m.endlessOf %} data-game-row hidden{% endif %}><a class="game-mode" href="{{ g.url }}{% if m.length %}?mode={{ m.id }}&amp;length={{ m.length }}{% elif not loop.first %}?mode={{ m.id }}{% endif %}"><span class="game-mode__name">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="game-mode__best" data-game-best="{{ m.key }}"{% if g.id == "race" %} data-game-speed{% endif %}></span></a></li>
   {%- endfor %}
 </ul>
 {%- endmacro %}

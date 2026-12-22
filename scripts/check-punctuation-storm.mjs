@@ -101,9 +101,10 @@ const until = async (p, fn, ms) => { const t0 = Date.now(); while (Date.now() - 
 console.log("\n## 1. The page");
 {
   const { ctx, p, resp } = await game("mixed", { start: false });
-  const d = await p.evaluate(() => ({ title: document.title, slug: document.body.dataset.page, modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode), game: window.__ttGame.id }));
+  const d = await p.evaluate(() => ({ title: document.title, slug: document.body.dataset.page, modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode), length: document.querySelector('[data-gx-length][aria-pressed="true"]').textContent, game: window.__ttGame.id }));
   chk(resp.status() === 200 && /Punctuation Storm/.test(d.title) && d.slug === "practice-storm" && d.game === "storm", "/practice/storm/ is the storm, in the games' shell", JSON.stringify(d));
   chk(d.modes.join() === "mixed,prose,code,numbers", "four modes: Mixed, Prose, Code and Numbers", d.modes.join());
+  chk(d.length === "90 seconds", "someone new gets 90 seconds", d.length);
   await ctx.close();
 }
 
@@ -319,13 +320,34 @@ console.log("\n## 11. Endless");
   await p.goto(B + "/practice/storm/", { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame);
   const face = () => p.evaluate(() => ({ best: document.querySelector('[data-gx-mode="mixed"] [data-gx-best]').textContent, on: document.querySelector('[data-gx-mode][aria-pressed="true"]').dataset.gxMode, length: document.querySelector('[data-gx-length][aria-pressed="true"]').textContent, shown: !document.getElementById("gx-length").hidden, pace: !document.getElementById("gx-pace").hidden, h: Math.min(...[...document.querySelectorAll("[data-gx-length]")].map((b) => b.getBoundingClientRect().height)), url: location.search }));
+  const back = await face();
+  chk(back.length === "Endless" && /5,120/.test(back.best) && !back.pace, "a person whose only bests are endless finds Endless chosen, with their best in view", JSON.stringify(back));
+  await p.tap('[data-gx-length=""]');
   const a = await face();
+  await p.reload({ waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame);
+  const again = await face();
+  await p.goto(B + "/practice/storm/", { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame);
+  const plain = await face();
+  chk(again.length === "90 seconds" && plain.length === "90 seconds" && a.url === "?length=90", "90 seconds, once chosen, is remembered", JSON.stringify({ again, plain, url: a.url }));
   await p.tap('[data-gx-length="endless"]');
   const b = await face();
+  await p.goto(B + "/practice/storm/", { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame);
+  chk((await face()).length === "Endless", "and so is Endless", JSON.stringify(await face()));
+  await p.goto(B + "/practice/storm/?mode=prose&length=90", { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame);
+  const named = await face();
+  await p.goto(B + "/practice/storm/?mode=prose", { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame);
+  const kept = await face();
+  chk(named.length === "90 seconds" && named.on === "prose" && kept.length === "Endless" && kept.on === "prose", "a link that names 90 seconds opens it, and one that names only a mode opens the length you chose", JSON.stringify({ named: named.length, kept: kept.length }));
+  await p.tap('[data-gx-mode="mixed"]');
   await p.tap('[data-gx-mode="numbers"]');
   const n = await p.evaluate(() => ({ mode: window.__ttGame.mode, hidden: document.getElementById("gx-length").hidden }));
   await p.tap('[data-gx-mode="mixed"]');
-  chk(a.length === "90 seconds" && a.pace && a.best === "" && a.h >= 44, "90 seconds is chosen first, and an old best is not shown as one of its own", JSON.stringify(a));
+  chk(a.length === "90 seconds" && a.pace && a.best === "" && a.h >= 44, "under 90 seconds, an old best is not shown as one of its own", JSON.stringify(a));
   chk(b.length === "Endless" && b.on === "mixed" && !b.pace && /5,120/.test(b.best) && b.url === "?mode=mixed-endless", "Endless shows the old best, and has no pace", JSON.stringify(b));
   chk(n.mode === "numbers" && n.hidden, "Numbers has no endless form, and offers none", JSON.stringify(n));
   await p.evaluate(() => { window.__ttGameRate = 4; });
