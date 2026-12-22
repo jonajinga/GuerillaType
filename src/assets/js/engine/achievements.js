@@ -300,9 +300,14 @@ export const RETIRED_GAME_KEYS = {
    its rebuilding replaced. What was done in one still counts toward its
    game's bests and totals; no achievement asks for it. */
 export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"] };
-const keysOfGame = (id) => [...GAME_KEYS[id], ...(RETIRED_MODE_KEYS[id] || [])];
+/* The record, Typing Race's ghost that is the fastest run posted on a text.
+   Only the build with accounts has it, so it stands apart: no achievement
+   asks for it, and a round or a win there counts toward Typing Race's. */
+export const RECORD_KEY = "race-record";
+const RACE_EVER = [...GAME_KEYS.race, RECORD_KEY];
+const keysOfGame = (id) => id === "race" ? RACE_EVER : [...GAME_KEYS[id], ...(RETIRED_MODE_KEYS[id] || [])];
 const STARS_EVER = [...GAME_KEYS.stars, ...RETIRED_MODE_KEYS.stars];
-const GAME_KEYS_EVER = [...ALL_GAME_KEYS, ...Object.values(RETIRED_MODE_KEYS).flat()];
+const GAME_KEYS_EVER = [...ALL_GAME_KEYS, RECORD_KEY, ...Object.values(RETIRED_MODE_KEYS).flat()];
 /* A count in a sentence: a word under ten, figures from ten. */
 const countWord = (n) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] || n.toLocaleString("en-US");
 const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
@@ -1487,10 +1492,10 @@ export const ALL_ACHIEVEMENTS = [
   { id: "race-40", name: "Ghost at 40", desc: "Beat the 40 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-easy"), requires: fromGame },
   { id: "race-80", name: "Ghost at 80", desc: "Beat the 80 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-hard"), requires: fromGame },
   { id: "race-best", name: "Faster than yourself", desc: "Beat the ghost of your fastest win in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-best"), requires: fromGame },
-  { id: "race-120", name: "A win at 120 wpm", desc: "Win a race in Typing Race at 120 wpm or faster.", group: "Typing Race", test: (p) => gameMax(p, GAME_KEYS.race, "highScore") >= 120, requires: fromGame },
-  { id: "race-wins-10", name: "Ten wins", desc: "Win 10 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 10, requires: fromGame },
-  { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "wins") >= 50, requires: fromGame },
-  { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, GAME_KEYS.race, "rounds") >= 25, requires: fromGame },
+  { id: "race-120", name: "A win at 120 wpm", desc: "Win a race in Typing Race at 120 wpm or faster.", group: "Typing Race", test: (p) => gameMax(p, RACE_EVER, "highScore") >= 120, requires: fromGame },
+  { id: "race-wins-10", name: "Ten wins", desc: "Win 10 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "wins") >= 10, requires: fromGame },
+  { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "wins") >= 50, requires: fromGame },
+  { id: "race-rounds-25", name: "Twenty-five races", desc: "Finish 25 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "rounds") >= 25, requires: fromGame },
 
   { id: "boss-first", name: "First boss down", desc: "Defeat a boss in Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 1, requires: fromGame },
   { id: "boss-three", name: "Three bosses down", desc: "Defeat three bosses in one round of Boss Battle.", group: "Boss Battle", test: (p) => gameMax(p, keysOfGame("boss"), "bestCount") >= 3, requires: fromGame },
