@@ -90,6 +90,7 @@ const DEFAULT_PREFERENCES = {
   confidenceMode: "off",      // off | on | max
   lazyMode: false,
   strictSpace: false,
+  strictMatching: false,      // each key against the text one place at a time, as before S3 of plans/slips.md
   /* The input extras (plans/options.md, sections 6 and 12), each off.
      Opposite-hand Shift: a capital counts only when typed with the
      Shift on the other hand (a "strict" test, engine/test-rules.js).
@@ -334,6 +335,7 @@ export function testConfig(profile) {
     confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
+    strictMatching: prefs.strictMatching === true,
     ignoreLeadSpace: prefs.ignoreLeadSpace === true,
     lockCorrectWords: prefs.lockCorrectWords === true,
     quickEnd: prefs.quickEnd !== false,

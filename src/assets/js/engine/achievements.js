@@ -685,10 +685,10 @@ export const ALL_ACHIEVEMENTS = [
   // unrelated sessions.)
 
   // Recovery -- celebration only fires on the comeback session.
-  { id: "recover-bad-session", name: "Back on track", desc: "After a run at 60% accuracy or less, reach 95% within 3 runs.", group: "Recovery",
+  { id: "recover-bad-session", name: "Back on track", desc: "After a run at 80% accuracy or less, reach 95% within 3 runs.", group: "Recovery",
     /* In the order typed. The runs are kept newest first, and this
        looked at the three runs BEFORE the bad one. */
-    test: (p) => afterBad(p, (a) => a <= 60, 95),
+    test: (p) => afterBad(p, (a) => a <= 80, 95),
     // The session list is unshifted (newest first), so the current
     // session is at index 0. Comeback fires when the current session
     // is the high-accuracy follow-up to a recent bad-accuracy run.
@@ -696,9 +696,11 @@ export const ALL_ACHIEVEMENTS = [
       if ((s.acc || 0) < 95) return false;
       const arr = runList(p);
       // Look at the next 3 entries (index 1..3, i.e., the 3 sessions
-      // before this one in time) for a ≤60% acc session.
+      // before this one in time) for a run at 80% or
+      // less (60% until typing lined up at each space: one slip no longer
+      // spoils a whole run, so few runs fall that low).
       for (let i = 1; i <= 3 && i < arr.length; i++) {
-        if ((arr[i].acc || 0) <= 60) return true;
+        if ((arr[i].acc || 0) <= 80) return true;
       }
       return false;
     } },
@@ -1069,9 +1071,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => libraryProgress(p).length >= 5 },
 
   // ── Streak recovery + comebacks ────────────────────────────────
-  { id: "from-the-pit", name: "From the pit", desc: "After a run under 60% accuracy, reach 90% within three runs.", group: "Recovery",
+  { id: "from-the-pit", name: "From the pit", desc: "After a run under 80% accuracy, reach 90% within three runs.", group: "Recovery",
     test: (p) => {
-      return afterBad(p, (a) => a < 60, 90);
+      return afterBad(p, (a) => a < 80, 90);
     } },
 
   // ── Easter eggs (revealed only when unlocked) ───────────────────

@@ -315,16 +315,21 @@ export function preflight({ board, text, result, stopped, expiresAt, now = Date.
   if (!spec) return no("board");
   if (stopped) return no("stopped");
   const r = result || {};
-  const keylog = Array.isArray(r.keylog) ? r.keylog : [];
+  /* A quote typed on the practice page lines up at each space; its board
+     does not yet, so the run is read for the board as the board reads
+     every run, one place at a time, and the board's figures are claimed. A
+     run whose slips were all put right reads the same by both. */
+  const marked = linesUp(r.keylog);
+  const keylog = withoutRule(r.keylog);
   const v = verifyRun({ target: text, log: keylog, board });
   if (v.flags.length) {
     const first = v.flags.find((f) => f.startsWith("bot_")) ? "bot" : v.flags[0];
     return no(first, { flags: v.flags, computed: v });
   }
   const claimed = {
-    wpm: Number(r.wpm) || 0,
-    raw: Number(r.raw) || 0,
-    acc: Number(r.accuracy) || 0,
+    wpm: (marked ? v.wpm : Number(r.wpm)) || 0,
+    raw: (marked ? v.raw : Number(r.raw)) || 0,
+    acc: (marked ? v.acc : Number(r.accuracy)) || 0,
     ms: Math.round(Number(r.ms) || 0),
   };
   if (spec.mode === "time") {
@@ -479,6 +484,8 @@ export const RANKED_ENGINE = Object.freeze({
   confidenceMode: "off",
   lazyMode: RANKED_PREFS.lazyMode,
   strictSpace: RANKED_PREFS.strictSpace,
+  /* One place at a time, until the boards' own day (plans/slips.md, S5). */
+  lineUp: false,
   spaceSkipsWords: RANKED_PREFS.spaceSkipsWords,
   forgiveErrors: RANKED_PREFS.forgiveErrors,
   ignoreCapitalization: RANKED_PREFS.ignoreCapitalization,

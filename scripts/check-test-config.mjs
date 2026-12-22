@@ -317,11 +317,11 @@ for (const lazy of [false, true]) {
 // ================================================================== G
 console.log("\nG. strict space");
 for (const strict of [false, true]) {
-  await open(WORDS, { spaceSkipsWords: true, strictSpace: strict });
+  await open(WORDS, { strictSpace: strict });
   await setText("alpha beta gamma");
   await type("al ");
   const cur = await eng("e.cursor");
-  chk(strict ? cur === 3 : cur === 6, strict ? "G. on: a space mid-word is a mistake on that letter, no jump" : "G. off (space skips words): the space jumps to the next word", `cursor=${cur}`);
+  chk(strict ? cur === 3 : cur === 6, strict ? "G. on: a space mid-word is a mistake on that letter, no jump" : "G. off: the space goes on to the next word", `cursor=${cur}`);
 }
 
 // ================================================================== H

@@ -71,7 +71,7 @@ import { icon } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { DUEL_LIST, numbersOf, boardOfNumbers } from "../engine/word-numbers.js";
 import { verifyRun } from "../engine/verify.js";
-import { encodeLog, toBase64Url } from "../share/codec.js";
+import { encodeLog, toBase64Url, withoutRule } from "../share/codec.js";
 import { rankedText } from "../engine/ranked.js";
 
 export const DUEL_LENGTHS = [10, 25, 50, 100];
@@ -105,7 +105,7 @@ export const boardForWords = (words) => `words-${DUEL_LENGTHS.includes(Number(wo
 const wordsOf = (board) => Number(board.slice(6));
 
 /* What keeps a run from counting (workers/api/src/social/replay.ts). */
-const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor"]);
+const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor", "held"]);
 
 /* The run just typed as a duel (D5): { numbers, log, wpm }, or null when
    it cannot be one and Duel makes a fresh text, as before. It can when
@@ -115,10 +115,14 @@ const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "pause
    with settings that change what a key means reads differently and so
    falls back here. `text` is the text that was typed, `keylog` its
    keystrokes and `wpm` the card's speed. */
-export function duelRunOf({ text, keylog, wpm } = {}) {
+export function duelRunOf({ text, keylog: typed, wpm } = {}) {
   try {
+    /* A duel stops at a mistake, so a run that could be one passed none,
+       and reads the same whether or not it lined up at each space. It is
+       sent as a duel's runs are, with no mark. */
+    const keylog = withoutRule(typed);
     const numbers = numbersOf(String(text || ""));
-    if (!numbers || !Array.isArray(keylog) || !keylog.length) return null;
+    if (!numbers || !keylog.length) return null;
     /* A duel ends only when every letter is right (December 16, 2026):
        a run left with a mistake is not the duel, and a fresh text is. */
     const v = verifyRun({ target: text, log: keylog, board: boardOfNumbers(numbers), fix: true });

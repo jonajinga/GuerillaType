@@ -50,6 +50,7 @@ import { speedUnit, speedValue, speedNumber } from "../util/speed-unit.js";
 import { lookTokens, readableAccent, highlightOf } from "../util/text-look.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { HeadlessRun, reachTimes } from "./replay.js";
+import { runLinesUp } from "../engine/word-line.js";
 import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
 import { testFromLink, testLabel, TIMED } from "./run-link.js";
@@ -288,7 +289,6 @@ export class GhostTest {
       /* Not in a link's mask, but the comparison replays the viewer's
          own run, so it needs every setting that run was typed with. */
       deleteOnError: cfg.deleteOnError,
-      spaceSkipsWords: !!prefs.spaceSkipsWords,
       forgiveErrors: !!prefs.forgiveErrors,
       ignoreCapitalization: !!prefs.ignoreCapitalization,
       skipPunctuation: !!prefs.skipPunctuation,
@@ -302,7 +302,6 @@ export class GhostTest {
        (practice-boot.js, runConfig). */
     if (this.viewerPrefs.stopOnError === "letter" || cfg.deleteOnError !== "off") {
       this.viewerPrefs.forgiveErrors = false;
-      this.viewerPrefs.spaceSkipsWords = false;
     }
     const t = this.test;
     const lang = this.run.model && this.run.model.lang;
@@ -370,7 +369,9 @@ export class GhostTest {
       /* And your own Finished words: these are your keys. */
       wordEffect: prefs.wordEffect || "keep",
       wordEffectOn: prefs.wordEffectOn || "word",
-      spaceSkipsWords: this.viewerPrefs.spaceSkipsWords,
+      /* The viewer's run lines up at each space unless they chose Strict
+         matching; the sharer's cursor moves by the rule of its own log. */
+      lineUp: runLinesUp({ strict: cfg.strictMatching }),
       forgiveErrors: this.viewerPrefs.forgiveErrors,
       ignoreCapitalization: this.viewerPrefs.ignoreCapitalization,
       skipPunctuation: this.viewerPrefs.skipPunctuation,

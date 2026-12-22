@@ -72,7 +72,6 @@ export const DEFAULTS = {
   "pref-stopOnError": false,
   "pref-ruleLevel": "standard",   // shown from the rules below, and sets them (pages/settings-typing.js); Reset brings back Standard
   "pref-forgiveErrors": false,
-  "pref-spaceSkipsWords": false,
   "pref-ignoreCapitalization": false,
   "pref-skipPunctuation": false,
   "pref-stopOnErrorMode": "off",
@@ -84,6 +83,7 @@ export const DEFAULTS = {
   "pref-confidenceMode": "off",
   "pref-lazyMode": false,
   "pref-strictSpace": false,
+  "pref-strictMatching": false,
   "pref-oppositeShift": false,
   "pref-deleteOnError": "off",
   "pref-britishSpelling": false,
@@ -380,6 +380,7 @@ export const KEYWORDS = {
   "pref-skipPunctuation": "punctuation",
   "pref-lazyMode": "accents diacritics lazy mode",
   "pref-strictSpace": "space strict space",
+  "pref-strictMatching": "strict space skips words line up place slip extra missed letter old",
   "pref-oppositeShift": "shift opposite hand capitals uppercase strict left right",
   "pref-deleteOnError": "delete erase wrong key mistake retype backspace stop on error",
   "pref-britishSpelling": "british english uk spelling colour organise centre american",

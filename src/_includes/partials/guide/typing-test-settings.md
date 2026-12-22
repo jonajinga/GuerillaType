@@ -18,7 +18,6 @@ These settings decide what you type and how strict a test is, from the word list
 |---|---|---|
 | **[Level](/settings/typing-test/#pref-ruleLevel)** | The level a test is typed at, from Standard to Master. Each level keeps personal bests of its own. | [Rule levels](/guide/rule-levels/) |
 | **[Forgive errors](/settings/typing-test/#pref-forgiveErrors)** | You miss a letter and type the next one; the test counts the miss and carries on. | [Assists](/guide/assists/) |
-| **[Space skips words](/settings/typing-test/#pref-spaceSkipsWords)** | A space typed in the middle of a word jumps to the start of the next word. | [Assists](/guide/assists/) |
 | **[Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization)** | A capital and its small letter count as the same key. | [Assists](/guide/assists/) |
 | **[Skip punctuation](/settings/typing-test/#pref-skipPunctuation)** | The punctuation marks in the text are passed over for you. | [Assists](/guide/assists/) |
 | **[Accents optional](/settings/typing-test/#pref-lazyMode)** | A plain letter counts for its accented one. | [Assists](/guide/assists/) |
@@ -45,11 +44,12 @@ These rows sit on pages that open from the rows above.
 |---|---|---|
 | **[Hide mistakes while typing](/settings/typing-test/#pref-blindMode)** | Gives no right or wrong coloring while you type. The mistakes are still counted. | [Mistakes](/guide/mistakes/) |
 | **[Backspace](/settings/typing-test/#pref-confidenceMode)** | Whether Backspace is allowed, stops at the start of the word, or is off. | [Mistakes](/guide/mistakes/) |
-| **[Space inside a word is a mistake](/settings/typing-test/#pref-strictSpace)** | Makes a space typed inside a word a mistake on that letter. | [Mistakes](/guide/mistakes/) |
+| **[Strict matching](/settings/typing-test/#pref-strictMatching)** | Compares each key with the text one place at a time, and does not line up again at a space. | [Mistakes](/guide/mistakes/) |
+| **[Space inside a word is a mistake](/settings/typing-test/#pref-strictSpace)** | Makes a space typed inside a word a mistake on that letter, and keeps the cursor in the word. | [Mistakes](/guide/mistakes/) |
 | **[Ignore a space before a word](/settings/typing-test/#pref-ignoreLeadSpace)** | Makes a space typed before a word's first letter do nothing. Off, it is a mistake. | [Mistakes](/guide/mistakes/) |
 | **[Lock words typed right](/settings/typing-test/#pref-lockCorrectWords)** | Stops Backspace at the start of a word when the word before it was typed right, so you can go back only into a word with a mistake in it. | [Mistakes](/guide/mistakes/) |
 | **[End on the last letter](/settings/typing-test/#pref-quickEnd)** | Finishes a test as soon as you type its last letter, right or wrong. Off, a last word with a mistake in it keeps the cursor at the end. | [Mistakes](/guide/mistakes/) |
-| **[Hide extra letters](/settings/typing-test/#pref-hideExtraLetters)** | Stops a letter typed where a space belongs from being drawn under the space. The mistake still counts. | [Mistakes](/guide/mistakes/) |
+| **[Hide extra letters](/settings/typing-test/#pref-hideExtraLetters)** | Stops a letter typed past the end of a word from being shown. The mistake still counts. | [Mistakes](/guide/mistakes/) |
 | **[Minimum speed](/settings/typing-test/#pref-minWpm)** | A test that drops under this speed ends and fails. Empty is off. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 | **[Minimum accuracy (%)](/settings/typing-test/#pref-minAcc)** | A test that drops under this accuracy ends and fails. Empty is off. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |
 | **[Minimum burst](/settings/typing-test/#pref-minBurst)** | A test fails when a single word is typed slower than this. Empty is off. | [Difficulty and minimums](/guide/difficulty-and-minimums/) |

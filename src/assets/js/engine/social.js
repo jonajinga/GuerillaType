@@ -228,7 +228,7 @@ export const PRESET_PREFERENCES = [
   "stopOnError", "forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation",
   "typingFont", "fontSize", "maxLineWidth", "showLiveAccuracy", "showLiveBurst", "timerStyle",
   "caretSmoothSpeed", "paceCaret", "paceCaretWpm",
-  "difficulty", "minWpm", "minAcc", "minBurst", "confidenceMode", "lazyMode", "strictSpace",
+  "difficulty", "minWpm", "minAcc", "minBurst", "confidenceMode", "lazyMode", "strictSpace", "strictMatching",
   "blindMode", "indicateTypos", "quickRestart", "paragraphRestart", "repeatQuotes",
   /* The small settings of 1 November 2026 (plans/options.md, section 1),
      every one of them part of what a test is like: the readouts, what

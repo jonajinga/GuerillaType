@@ -22,7 +22,7 @@ import { wholeAccuracy } from "../util/number-look.js";
    is pure -- no DOM, no imports of its own -- so this costs the
    practice page nothing but the fetch. */
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, MARK_RULE } from "../share/codec.js";
-import { WordLine, LINES_UP } from "./word-line.js";
+import { WordLine } from "./word-line.js";
 import { sentenceEnd } from "./sentences.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { FLAG_WPM } from "./limits.js";
@@ -330,12 +330,11 @@ export class TypingEngine {
        end it (the owner, December 16, 2026). */
     this.fixToFinish = opts.fixToFinish === true;
     /* Does typing line up again at each space (engine/word-line.js;
-       plans/slips.md)? What the page asks, or LINES_UP when it says
-       nothing; and never where no wrong key is passed (Stop on error,
+       plans/slips.md)? Only when the page asks it to; and never where no wrong key is passed (Stop on error,
        Letter; Delete on error; a race or a duel), or where the place is
        the answer (enterBreaks, the number pad): there one place at a time
        is the same or is right, and the log needs no mark. */
-    this.lineUp = (opts.lineUp !== undefined ? !!opts.lineUp : LINES_UP)
+    this.lineUp = opts.lineUp === true
       && this.freedom && this.deleteOnError === "off" && !this.fixToFinish && !opts.enterBreaks;
     this.wl = null;
     this.underscoreSpace = !!opts.underscoreSpace;

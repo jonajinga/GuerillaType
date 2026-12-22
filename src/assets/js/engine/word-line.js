@@ -28,7 +28,15 @@
 /* Do new runs line up? The one switch, and the way back: false, every
    new run is typed one place at a time and carries no mark, and runs
    typed meanwhile still read by their own mark. */
-export const LINES_UP = false;
+export const LINES_UP = true;
+
+/* Does a run line up? `strict` is the person's Strict matching (Settings,
+   Typing test, Mistakes, Advanced); `kind` a mode of /modes/ (puzzles/
+   kinds.js) or nothing. Where the text is hidden and typed from a prompt,
+   or is figures ended with Enter, the place is the answer. The pages ask
+   this for every run but a ranked one, a race and a duel, whose rule is
+   the board's (lb/boards.js). */
+export const runLinesUp = ({ strict = false, kind = null } = {}) => LINES_UP && !strict && !(kind && (kind.hides || kind.enter));
 
 /* A word holds this many extras, or as many as the look-back may need. */
 export const MIN_HELD = 8;
@@ -418,4 +426,4 @@ export class WordLine {
   }
 }
 
-export default { LINES_UP, WordLine };
+export default { LINES_UP, runLinesUp, WordLine };

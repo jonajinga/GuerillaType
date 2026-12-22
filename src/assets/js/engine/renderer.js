@@ -93,6 +93,10 @@ const LAZY_AHEAD = 2000;
 /* The text made past the cursor is kept to about this much, so a chapter of
    hundreds of paragraphs never has all its letters on the page at once. */
 const LAZY_WINDOW = 14000;
+/* After a letter is held or let go, this many letters past the cursor are
+   measured at once, and the rest once no key has fallen for NEAR_REST ms. */
+const NEAR = 400;
+const NEAR_REST = 250;
 
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
@@ -624,10 +628,10 @@ export class Renderer {
     this._wide = hit;
   }
 
-  _measure(from = 0) {
-    const n = this.chars.length;
+  _measure(from = 0, upTo = Infinity) {
+    const n = Math.min(this.chars.length, upTo);
     if (!n) { this._posCount = 0; this._dirty = false; return; }
-    this._ensureCapacity(n);
+    this._ensureCapacity(this.chars.length);
 
     /* A mirrored or upside-down text (test modifiers, engine/
        modifiers.js) is drawn through a transform on the container,
@@ -769,7 +773,21 @@ export class Renderer {
 
   _sync() {
     if (this._dirty) this._measure(0);
-    else if (this._posCount < this.chars.length) this._measure(this._posCount);
+    else if (this._posCount < this.chars.length) {
+      if (!this._moved) { this._measure(this._posCount); return; }
+      /* Letters held after a word (setExtras) moved everything after them,
+         and on a chapter that is thousands of letters to measure on one
+         key. Only those near the cursor are read now; the rest when the
+         keys rest. */
+      const all = this.chars.length, near = Math.min(all, this.cursor + NEAR);
+      if (this._posCount < Math.min(all, this.cursor + NEAR / 2)) this._measure(this._posCount, near);
+      clearTimeout(this._movedTimer);
+      if (this._posCount >= all) this._moved = false;
+      else this._movedTimer = setTimeout(() => {
+        this._moved = false;
+        if (!this._dirty && this._posCount < this.chars.length) this._measure(this._posCount);
+      }, NEAR_REST);
+    }
   }
 
   /* `before` (optional): the text a resumed run leaves behind
@@ -880,6 +898,8 @@ export class Renderer {
     this._slide(0);
     /* A new text is placed in view again (_keepLinesInView). */
     this._keepAt = null;
+    this._moved = false;
+    clearTimeout(this._movedTimer);
     this._pitch = 0;
     // Every span is new, so every cached position is meaningless.
     // _measure (via moveCaretTo -> _sync) does its own reads, which
@@ -888,6 +908,8 @@ export class Renderer {
     // reflow-forcer is no longer needed.
     this._dirty = true;
     this._posCount = 0;
+    this._moved = false;
+    clearTimeout(this._movedTimer);
     this._zeroWidth = false;   // new passage, re-derive it
     /* A new text is not a key: the cursor keeps blinking. It is not a
        move either: with the smooth cursor on, the cursor would glide to
@@ -1244,6 +1266,7 @@ export class Renderer {
     let w = i;
     while (w > 0 && this.chars[w - 1] && !this.chars[w - 1].isSpace) w--;
     if (w < this._posCount) this._posCount = w;
+    this._moved = true;
   }
 
   /* The cursor's glide (Smooth cursor motion). The cursor is placed with
@@ -1852,6 +1875,7 @@ export class Renderer {
   destroy() {
     this._lazyStop();
     this.resetFollow();
+    clearTimeout(this._movedTimer);
     if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
     if (this.fx) { this.fx.destroy(); this.fx = null; }
     this._trailPool = null;

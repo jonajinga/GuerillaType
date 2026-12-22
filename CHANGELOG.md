@@ -18,6 +18,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release TBA (slips S3): a slip spoils only its own word (2026-12-22)
+
+- The owner's decision of December 22, 2026 (plans/slips.md). In tests and practice, lessons and letter practice included, typing lines up again at each space. `LINES_UP` in engine/word-line.js is on; false is the way back, and needs nothing else.
+- An extra letter shows in the line, after its word. Hide extra letters, and Show a wrong key at Color only, tint the space instead. On a chapter only the letters near the cursor are measured on the key that moved them, and the rest when the keys rest.
+- Strict matching (Settings, Typing test, Mistakes, Advanced; `strictMatching`) is the rule before this. It has no level of its own. Space skips words left the assists; its address leads to Strict matching, and an old profile that has it on is no longer Assisted for it.
+- One place at a time still: ranked runs, until January 1, 2027; races and duels, which stop at a mistake; the number pad, mental math, Morse code, riddles, and numbers in words. A quote typed on the practice page is read for its own board as the board reads every run, and a run sent as a duel goes without its mark.
+- Back on track and From the pit ask for a run at 80% to come back from (60% before): one slip no longer brings a run that low.
+
 ## Release TBA (slips S2): what a run says of its slips, under both rules (2026-12-22)
 
 - Still nothing a visitor sees: no new run lines up yet. What the site makes of a run that does is now right, so S3 can turn it on.
