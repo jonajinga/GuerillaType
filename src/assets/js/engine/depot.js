@@ -155,7 +155,8 @@ export const GEAR_SLOTS = Object.freeze(["head", "face", "neck", "back", "flag"]
 export const MAX_GEAR = 4;
 
 /* The catalog, then the keyboards made with partners (engine/partner-keyboards.js; none unless the account service has told this page of them). */
-export const itemById = (id) => ITEMS.find((it) => it.id === id) || partnerItem(id);
+const BY_ID = new Map(ITEMS.map((it) => [it.id, it]));
+export const itemById = (id) => BY_ID.get(id) || partnerItem(id);
 export const priceOf = (it) => (it && PRICES[it.grade] != null ? PRICES[it.grade] : null);
 /* Nothing in the catalog is held back by name: the owner's red and gold
    beret joined the Depot as a Unique item, and the olive, navy and sand
@@ -370,7 +371,7 @@ export function setsOf(profile) {
   return [...sets.values()].map((s) => ({ ...s, done: s.have === s.of }));
 }
 /* "Head, 17 of 17. Complete." */
-export const setText = (name, s) => `${name}, ${s.have.toLocaleString("en-US")} of ${s.of.toLocaleString("en-US")}.${s.done ? " Complete." : ""}`;
+export const setText = (name, s) => `${name}, ${s.have.toLocaleString("en-US")} of ${s.of.toLocaleString("en-US")}${s.done ? ". Complete." : ""}`;
 /* The Revolutionary items this profile has earned. */
 export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));
 

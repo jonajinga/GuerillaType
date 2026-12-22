@@ -53,3 +53,9 @@ The Dutch reader found names built on slurs for a people ("kaffer-", "hottentot-
 ## What a reading is for
 
 A sample measures a list; it does not mend one. Where a sample finds more than 5 errors in 200, a reader goes through the whole list, writes what is wrong and how it should be, and the file goes in `scripts/wordlists/mend/<language>.json`. Then someone else reads 200 fresh entries. `npm run wordlist-themes` fails if a form a reader struck comes back, as it might when a snapshot is read again.
+
+## Breeds of dog, cat, and horse, December 22, 2026
+
+A fresh reading of the horse breeds after release 690 found 33 errors in 183 in Polish, 9 in 133 in Spanish, 8 in 140 in Italian, and 5 in 200 in French, most of them capitals. The dog and cat breeds, live since earlier releases, had the same fault. Two proofreaders read the lists whole in seven languages, and the reader who had found the fault then read 200 of each: Spanish 2, French 0, Italian 3, Portuguese 1, Polish 2, Russian 0, Dutch 2. Those are mended, with the same lost accents wherever else they stood.
+
+A sample drawn from all the lists of a language holds only a few entries of a small list, so a fault in a small list can pass unseen. A small list needs a sample of its own.

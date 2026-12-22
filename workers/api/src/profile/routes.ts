@@ -74,9 +74,9 @@ export interface Skill {
 
 export interface Summary {
   skill?: Skill;
-  streakDays: number;
+  streakDays?: number;
   bests: Record<string, { wpm: number; acc: number }>;
-  achievements: number;
+  achievements?: number;
   activity: Record<string, number>;
   /* Release 23: which parts the page shows, and the parts that are on.
      Every one is ids from the site's own lists and numbers: a book slug,
@@ -119,7 +119,7 @@ export interface Summary {
    frame of the list, and how often the art changes. */
 export interface PetLook { name: string; coat: string; home: string; cloth: string; collar: string }
 export interface QuartersArt { pieces: string[]; frame: string; every: string }
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"] as const;
+export const SHOW_PARTS = ["level", "records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard", "service"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
 export const MAX_PLACES = 24;
@@ -197,8 +197,13 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   if (isPlainObject(s.show)) {
     const show = {} as Record<(typeof SHOW_PARTS)[number], boolean>;
     for (const k of SHOW_PARTS) show[k] = s.show[k] === true;
+    /* The level and streak had no switch before December 22, 2026, so a
+       page kept from then says nothing of it, and shows them. */
+    if (s.show.level === undefined) show.level = true;
     out.show = show;
     /* A part that is off carries nothing, whatever was sent. */
+    if (!show.level) { delete out.skill; delete out.streakDays; }
+    if (!show.achievements) delete out.achievements;
     if (!show.records) out.bests = {};
     if (!show.activity) out.activity = {};
     if (show.library && Array.isArray(s.library)) {

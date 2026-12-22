@@ -100,7 +100,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/lb/mine` | The account's entries on every board, in the period each board is on. |
 | GET | `/lb/posting` | Whether Post my runs to the boards is on. |
 | PUT | `/lb/posting` | Turns Post my runs to the boards on or off. |
-| POST | `/lb/report` | Reports a leaderboard entry. Ten a day. |
+| POST | `/lb/report` | Reports a leaderboard entry, a race or duel run, or a public page. Ten a day. |
 | GET | `/lb/sequences/:board` | One sequence board. |
 | GET | `/lb/sequences/hub` | Every sequence board at once: its count and its leader. |
 | POST | `/lb/sequences/submit` | Sends a sequence run's log for replay and ranking. |
@@ -277,6 +277,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/live/race/:id/open` | Opens or closes the room to anyone. |
 | POST | `/live/race/:id/run` | Sends a run. The service replays it, then tells the room. |
 | GET | `/live/recent` | Races to watch. |
+| POST | `/live/record` | A ranked text and the fastest posted run on it that the asker may race, for Typing Race. Keeps a visitor's count for the day and nothing else. |
 | GET | `/live/replay-switch` | Whether others may replay the account's races. |
 | PUT | `/live/replay-switch` | Turns that on or off. |
 | GET | `/live/replay/:id` | A finished race, to play back. |

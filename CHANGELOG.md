@@ -23,6 +23,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+
 ## Release (to be numbered): Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
@@ -38,9 +39,78 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 696: Your items is a fitting page (2026-12-22)
+
+- src/you-cache.njk and panels/cache.js, rebuilt. The picture is a column that stays in view from 1024 px, and a slim bar under the header below that, which takes no room in the page, so nothing moves as it comes and goes. Then Wearing now, In use, Kits as cards, one line of Find, Kind and Sort, and the collection in groups by kind.
+- A tile is one press (aria-pressed); its information button opens the shared sheet. Every change of outfit goes through one function that keeps what was worn, for Put it back, which stays until the next press.
+- A press no longer draws the list again: tiles are marked, and the collection is built only when what is owned or asked for has changed. With every item owned a press took 0.4 seconds; it takes 16 ms. Most of it was asking for each keyboard in turn whether it is in use (usedNow asks once) and looking up items by walking the list (itemById has a map).
+- A group shows its first twelve and Show all; groups off screen are not laid out. With everything owned the page is 14 phone screens, from 31.
+- The sheet says what a thing would take the place of before the press, and the sale question says whether it is worn and which kits hold it. A thing listed in Trades says Listed, and offers neither sale nor a second listing.
+- Both switches on what others see moved to the foot. The switch of You and Keyboards is gone: a keyboard is one of the kinds. With the room shown, a switch of You and Room comes back.
+- Gates: depot, section H, reads the new page; workbench finds a part without the switch.
+
+## Release 695: public pages, put in order (2026-12-22)
+
+- /u/: the head has the picture at 160 px (200 on a computer) and up to three figures; the rating is there and nowhere else. Standing is four tiles and All standing, one dialog that holds the table of best runs (with each run's difficulty and length), what makes the rating with its best run, the verified rank, endurance, the places and how the best one moved. Honors joins the season honors and the achievements. Trophies as a row of its own is gone: it showed the pins twice.
+- u-boot.js draws every part, then settles: a heading with nothing under it goes, and a page with nothing says so with the day its owner joined.
+- The owner's bar says when others see less than the owner does. A block shows on every visit (GET /blocks, asked only when the service leaves the person out of its answer), with Unblock; Race is no longer offered there.
+- Report uses the window races and duels have. POST /lb/report takes kind "page": one report for each reporter and page, in lb_flags with no new column, ten a day with the rest, on the desk while the page is on, with Open and Clear.
+- /you/page/: See your page on top, then four groups. Show my flag and Show what I wear are the profile's own switches, the same as in Your items. With the page off, only the four switches that reach past it show.
+- A heavy page falls from 6.2 phone screens to 3.4.
+- Gates: public-profile, add-friend, ranks, xp-levels and no-cut follow what moved; add-friend gains the block, the report, the owner's bar and the empty page.
+
+Your public page keeps to its switches:
+
+- A new part, "level" (engine/public-summary.js, SHOW_PARTS; profile/routes.ts): Show my level and streak covers the level, its measured speed and the streak. Off, the browser does not send them and the service drops them if they come. A page kept from before says nothing of the part, and shows them.
+- With Show my achievements off, the count goes with the list: it was sent and drawn whatever the switch said.
+- /u/ draws no tile and no row for a figure it was not sent. The link preview (lib/og/u-meta.js) speaks of practice numbers only when it holds one.
+- The privacy page said that nobody you blocked sees your picture. A page that opens without an account cannot tell who is looking, so it now names the places a block covers and the ones it does not. The guide says the same of the public page.
+- Gates: public-profile turns every part off and reads the answer and the preview; xp and the service's tests hold the new part; share-copy pins the new sentence.
+
+What a person wears, by name:
+
+- /u/ has a Wearing section over the keyboard (social/wearing.js): a row for each thing the account service lists beside the picture, with its drawing, name and grade; past five, four and "All 6". A press opens the shared item sheet to read, with rows to the Shop and Trades. An earned thing says how it is earned and has neither row.
+- The sheet takes `rows` (social/item-sheet.js), places to go drawn as a list, and itemName is shared.
+- Show what I wear is on Your public page too: the same preference as in Your items, sent the same way.
+- Gate: public-profile, G6.
+
+People, with every button whole:
+
+- On You, Friends, People, the flag on its pole and a long codename pushed the row's three dots past its edge on a phone, and a codename could break inside a word. The two buttons keep together now and go under the codename where they do not fit beside it (account-panel.js, .friends__acts). add-friend reads a row at 390 and 320 px.
+
+## Release 694: breeds, mended whole (2026-12-22)
+
+- The breed lists of dogs, cats, and horses in Spanish, French, Italian, Portuguese, Polish, Russian, and Dutch were read whole by proofreaders, about 4,460 entries (scripts/wordlists/mend). Most of the changes are capitals: the sources write "Percheron" and "percheron" as they please, and a breed is a common noun. A place or a person inside a name keeps its capital, and so does a Dutch adjective of place.
+- Left out: crosses, show classes, types of work, mongrels, and names built on a hurtful word for a people.
+- The horse breeds that release 690 held back are in again.
+- The builder follows a mend of a mend to its end, so a later reader's correction reaches a name an earlier one had changed (build-themes.mjs).
+
+## Release 693: fifty long facts about plants (2026-12-22)
+
+- The batch plants-1, the first read and signed by the coordinating session (notes/long-facts/plants-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/plants-1.js behind a board of its own, fact-plants-1. No migration.
+- 2 short, 36 medium and 12 long. Its sources are pages of the National Park Service and of NASA.
+- On the Facts page the comma after a source's link could fall alone at the start of the next line. The icon after the link is taken out of the line there (apple.css), so the last word, the icon and the comma stay together.
+- The next batch, inventions-1, is in the repository unsigned and unbuilt: its first reading found two faults (notes/long-facts/inventions-1.md). notes/writing-long-facts.md is new, for whoever writes the next one.
+
+## Release 692: the last word counts in consistency (2026-12-22)
+
+- plans/consistency-last-word.md; the owner said yes on December 22, 2026. typing-engine.js (_scoreLastWord) and verify.js (engineWordWpm) time the last word of a text typed to its end to its last letter. metrics.js does the same for a run that lines up (wordSpeeds). A run that ends inside a word is as it was, so timed runs are too.
+- Runs already kept are not worked out again. A page says lastWord in its claim (lb/boards.js, preflight), and the account service judges a run from a page that does not by the older rule (lb/routes.ts), so the board has the figure the card showed.
+- The words left are none at the end of the text (_wordsLeft): the replay of a words test stopped on "1 word left".
+- Checks: check-engine-math, 14, new, with 800 runs driven through the engine and the judge under both rules of typing; and lb.test.ts.
+
+## Release 691: The record, a ghost of Typing Race (2026-12-22)
+
+- plans/games.md, G15. `POST /live/record` (workers/api/src/live/record.ts) answers a ranked text and the fastest counted run on it that the asker may race: the text, and the run's codename, speed, time and log, with no picture and no rank. No migration. A visitor's asks are counted for the day in help_counts, 60 for one network.
+- The texts are the short and medium quotes, wherever a run on them was posted (the length's board or the quote's own, any window, any age), then the day's Daily and 50 words while no quote has a run. The switches are Race now's, and a run left out by a switch or a block gives its place to the next fastest.
+- games/race-record.js plays the log once through the typing engine (live/replay-plan.js) and the ghost reads where the cursor stood. The end card draws that line in place of a straight one.
+- The mode is in the build with accounts alone (`accounts` in src/_data/games.js). Its key, race-record, counts toward Typing Race's rounds and wins, no achievement asks for it, and its best does not set the speed of Your best, since a quote is not words.
+- A game may now decline to start a round (`api.instead` in games/shell.js): the start screen comes back with another mode chosen and the reason said.
+- The planner's drafts say Guard where they said Skyline Guard, and no longer state how many games there are.
+
 ## Release 690: living things (2026-12-22)
 
-- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,181 English entries, 56,230 of them different, 288 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks.
+- Eighteen themes of animals and eighteen of plants (scripts/wordlists/themes/animals.mjs, plants.mjs): 72,181 English entries, 56,230 of them different, 282 lists in all. Wikidata's own labels (CC0), and ITIS (CC0) for the common names it lacks. Horse breeds are in English and German alone until the other languages' capitals are mended.
 - A common-name list holds common names. Latin ones are dropped, not put in their place; they have lists of their own.
 - One rule for capitals in English: every word small but a name's (living-case.mjs, living-names.mjs, and proper-names.json, made from Wikidata's places and demonyms). In the other languages the first word is small unless it is a name (livingFirst); German keeps its large nouns.
 - A search in Find a list puts the list with more of a word first: "eagle" finds Birds of prey before Birds.
@@ -310,6 +380,7 @@ The owner's choice of December 22, 2026, of two drawings.
 - Show what I wear, in Your items, starts on (preferences.showWorn). The privacy page and the guide say what is sent, to whom, and how to stop it.
 - Weight: only the drawings worn are loaded, and the header keeps its finished drawing, so it loads none on most pages. A long list measures its discs together and draws four at a time (person.js): fifty dressed pictures on a phone slowed four times hold the page 173 ms at the longest, and scroll at 60 frames a second.
 - The share card draws the picture dressed, but for a country flag, which is a file of its own. Link previews show no person's picture, and did not before.
+- The room around You's picture stays while a kept picture is drawn again (social/person.js, clearRoom). It was given up for a moment, so the head moved 43 px and back on every visit after the first. The ribbons gate found it.
 
 ## Release 656: gear and coins reach the account by themselves (2026-12-22)
 
@@ -648,7 +719,7 @@ G9 of plans/games.md.
 ## Release TBA (long-goals): sets, and marks earned by use (2026-12-22)
 
 - Number 19 of the build order for the Shop, the profile, Your items, Trades and keyboards. The time typed on each whole keyboard in use is kept with the profile (boardTime, engine/board-time.js), summed across devices, and its sheet marks 10, 50 and 100 hours. Nothing is paid for a mark.
-- setsOf in engine/depot.js counts what is held of each kind; Your items says so under a group once a kind is complete, and says nothing of one that is not.
+- setsOf in engine/depot.js counts what is held of each kind, and setText says it, for Your items (release 696) and the gates.
 - The promise of numbered runs is withdrawn from the guide and the code: nothing is scarce on purpose.
 
 ## Release TBA (coins): how coins are earned (2026-12-22)

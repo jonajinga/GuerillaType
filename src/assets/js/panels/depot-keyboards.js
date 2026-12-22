@@ -92,6 +92,10 @@ export function stateOf(e, p = getActive()) {
   if (!quartersShown()) return { placed: on, text: on ? "In use" : "Not in use" };
   return { placed: on, text: on ? "On your desk" : "Not on your desk" };
 }
+/* Every keyboard thing in use, asked once for a page that draws them all. */
+export function usedNow(p = getActive()) {
+  return new Set([boardNow(p), ...Object.values(wornFor(p).ids)].filter(Boolean));
+}
 /* The words for what the desk shows now: a line, when the room has no desk yet. */
 function deskLine(p) {
   if (!quartersShown()) return "";

@@ -1,5 +1,5 @@
-import { DurableObject } from "cloudflare:workers";
-import { hmacSha256, nowIso, sha256Hex, timingSafeEqual } from "../crypto.js";
+import { nowIso, sha256Hex, timingSafeEqual } from "../crypto.js";
+import { RoomBase, send, type Person } from "../rooms/base.js";
 import type { Env } from "../env.js";
 import { rankedText } from "../../../../src/assets/js/engine/ranked.js";
 import { judgeOf } from "../judge.js";
@@ -9,7 +9,7 @@ import { recordResult } from "../social/duel-record.js";
 import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import {
   CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
-  RECONNECT_GRACE_MS, RUN_GRACE_MS, STRIKES, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
+  RECONNECT_GRACE_MS, RUN_GRACE_MS, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
 } from "./limits.js";
 
 /* engine/places.js has no types of its own. */
@@ -40,16 +40,14 @@ const placed = placeRows as <T extends Placeable>(rows: T[]) => (T & { place: nu
    A seat is one account (B8): a second socket for the same person takes
    the seat over and the first becomes a watcher. */
 
-const OPEN = 1;
 type Role = "pending" | "seat" | "watch";
 /* What a socket remembers across hibernation, kept small. */
 type Att = {
   role: Role; n: number;
-  key: string; user: string; handle: string; pic: string | null; rank: number | null; guest: boolean;
   /* What the picture wears, ids joined by commas, and its country flag. */
   worn?: string; flag?: string;
   w: number; c: number; bad: number; phr: number;
-};
+} & Person;
 type Phase = "lobby" | "countdown" | "racing" | "finished";
 type Race = {
   code: string; kind: "duel" | "group"; cap: number; board: string; maker: string;
@@ -81,10 +79,9 @@ const SEAT = `SELECT s.*, l.worn AS worn, l.flag AS flag FROM seat s LEFT JOIN l
 export type SeatView = { n: number; handle: string; pic: string | null; rank: number | null; guest: boolean; ready: boolean; here: boolean; away: boolean };
 export type Joined = { code: string; kind: "duel" | "group"; cap: number; board: string; maker: string; watch?: boolean; now?: { seed: number; startsAt: number; onHour?: boolean } };
 
-const send = (ws: WebSocket, data: unknown) => { try { ws.send(JSON.stringify(data)); } catch { /* gone */ } };
 const DONE_STATES = ["counted", "not counted", "did not finish"];
 
-export class RaceRoom extends DurableObject<Env> {
+export class RaceRoom extends RoomBase<Att> {
   private raceCache: Race | null | undefined;
   /* Positions are in memory only; a room that slept has forgotten them,
      and the next ones come within half a second. */
@@ -118,12 +115,6 @@ export class RaceRoom extends DurableObject<Env> {
 
   /* ----------------------------------------------------------- storage */
 
-  private rows<T>(query: string, ...binds: unknown[]): T[] {
-    return this.ctx.storage.sql.exec(query, ...(binds as never[])).toArray() as T[];
-  }
-  private run(query: string, ...binds: unknown[]) { this.ctx.storage.sql.exec(query, ...(binds as never[])); }
-  private now() { return Date.now(); }
-
   private race(): Race | null {
     if (this.raceCache !== undefined) return this.raceCache;
     const kv = this.rows<{ k: string; v: string }>(`SELECT k, v FROM race`);
@@ -145,13 +136,6 @@ export class RaceRoom extends DurableObject<Env> {
 
   /* ------------------------------------------------------------ sockets */
 
-  private socks(): { ws: WebSocket; att: Att }[] {
-    return this.ctx.getWebSockets().filter((ws) => ws.readyState === OPEN)
-      .map((ws) => ({ ws, att: ws.deserializeAttachment() as Att }));
-  }
-  private isHere(n: number, except?: WebSocket): boolean {
-    return this.socks().some((s) => s.ws !== except && s.att.role === "seat" && s.att.n === n);
-  }
   private watching(except?: WebSocket): number {
     return this.socks().filter((s) => s.ws !== except && s.att.role === "watch").length;
   }
@@ -186,7 +170,7 @@ export class RaceRoom extends DurableObject<Env> {
   }
 
   private async tokenFor(r: Race, key: string): Promise<string> {
-    return hmacSha256(this.env.STATE_SECRET, `live-seat:${r.code}:${key}`);
+    return this.sign(`live-seat:${r.code}:${key}`);
   }
 
   /* The whole state, as a viewer may see it (B12 `room`). */
@@ -241,20 +225,6 @@ export class RaceRoom extends DurableObject<Env> {
     const under = this.phase(r) === "countdown" || this.phase(r) === "racing";
     const racers = new Set(under ? this.seats().filter((s) => s.racer).map((s) => s.n) : []);
     this.fanout({ t: "watching", count: n }, null, except, (a) => a.role === "watch" || (a.role === "seat" && !racers.has(a.n)));
-  }
-
-  private err(ws: WebSocket, code: string, close = 0) {
-    send(ws, { t: "err", code });
-    if (close) { try { ws.close(close, code); } catch { /* gone */ } }
-  }
-
-  /* A message that was refused: counted against the socket, and the third
-     closes it (B8, B12). */
-  private strike(ws: WebSocket, att: Att, code: string) {
-    att.bad++;
-    ws.serializeAttachment(att);
-    if (att.bad >= STRIKES) { this.err(ws, "too_many_bad", 4408); return; }
-    this.err(ws, code);
   }
 
   /* ----------------------------------------------- calls from the Worker */
@@ -361,28 +331,13 @@ export class RaceRoom extends DurableObject<Env> {
 
   /* ------------------------------------------------------------- the socket */
 
-  async fetch(request: Request): Promise<Response> {
-    if (request.headers.get("Upgrade") !== "websocket") return new Response(null, { status: 404 });
-    const h = request.headers;
-    const text = (k: string) => { try { return decodeURIComponent(h.get(k) || ""); } catch { return ""; } };
-    const rank = Number(h.get("X-Live-Rank"));
-    const att: Att = {
-      role: "pending", n: -1, key: text("X-Live-Key"), user: text("X-Live-User"), handle: text("X-Live-Handle").slice(0, 40),
-      pic: text("X-Live-Pic").slice(0, 80) || null, rank: Number.isInteger(rank) && rank > 0 && rank < 100 ? rank : null,
-      guest: h.get("X-Live-Guest") === "1",
-      worn: /^[a-z0-9,-]{1,600}$/.test(text("X-Live-Worn")) ? text("X-Live-Worn") : "", flag: /^[a-z]{2}$/.test(text("X-Live-Flag")) ? text("X-Live-Flag") : "", w: 0, c: 0, bad: 0, phr: 0,
+  protected isOpen() { return !!this.race(); }
+  protected attOf(who: Person, header: (name: string) => string): Att {
+    const worn = header("X-Live-Worn"), flag = header("X-Live-Flag");
+    return {
+      role: "pending", n: -1, ...who, worn: /^[a-z0-9,-]{1,600}$/.test(worn) ? worn : "", flag: /^[a-z]{2}$/.test(flag) ? flag : "",
+      w: 0, c: 0, bad: 0, phr: 0,
     };
-    const pair = new WebSocketPair();
-    const [client, server] = [pair[0], pair[1]];
-    if (!att.key || !att.handle || !this.race()) {
-      /* Accepted and told, so the browser reads why, then closed. */
-      server.accept();
-      this.err(server, "not_open", 4404);
-      return new Response(null, { status: 101, webSocket: client });
-    }
-    this.ctx.acceptWebSocket(server);
-    server.serializeAttachment(att);
-    return new Response(null, { status: 101, webSocket: client });
   }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
@@ -856,8 +811,6 @@ export class RaceRoom extends DurableObject<Env> {
     this.run(`UPDATE seat SET gone_at = ? WHERE n = ?`, this.now(), att.n);
     this.fanout({ t: "seat", n: att.n, here: false }, att.n, ws);
   }
-
-  async webSocketError(ws: WebSocket): Promise<void> { await this.webSocketClose(ws, 1011); }
 
   /* The room is over: every socket is told why and closed, and everything
      the room kept is cleared. */

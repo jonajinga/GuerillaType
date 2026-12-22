@@ -199,6 +199,14 @@
   }
 }
 
+/* On the Facts page a comma follows the link to a source, and a line
+   could break between the icon and the comma. There the icon takes no
+   place in the line, so nothing can break; the link keeps room for it. */
+@media screen{
+  .short-row .lib-item__line a[href^="http"]{position:relative;padding-right:1.1em}
+  .short-row .lib-item__line a[href^="http"]:not(.btn)::after{position:absolute;margin-top:calc((1lh - .8em) / 2)}
+}
+
 /* Release 204 (the owner, November 28, 2026): Light and Dark, the
    defaults, are the high-contrast look, where a quiet button has a solid
    fill and a visible edge. Every other theme keeps it quiet. */

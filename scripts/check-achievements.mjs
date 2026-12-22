@@ -435,13 +435,13 @@ console.log("\nJ. each new check does what its sentence says");
 console.log("\nK. the catalog agrees with what it counts");
 {
   const games = (await mod("src/_data/games.js")).default;
-  const fromData = Object.fromEntries(games.map((g) => [g.id, g.modes.filter((m) => !m.counts).map((m) => m.key)]));
+  const fromData = Object.fromEntries(games.map((g) => [g.id, g.modes.filter((m) => !m.counts && !m.accounts).map((m) => m.key)]));
   chk(JSON.stringify(fromData) === JSON.stringify(GAME_KEYS), "the games' modes are those of src/_data/games.js", JSON.stringify(fromData));
   /* Guard, Catch the Word's mode that was Skyline Guard, has achievements
      of its own, so its keys are listed apart. */
   const guard = games.flatMap((g) => g.modes.filter((m) => m.counts === "skyline").map((m) => m.key)).sort();
   chk(guard.join() === [...GUARD_KEYS].sort().join(), "and Guard's are apart, with the keys they had as Skyline Guard's", guard.join());
-  chk(ALL_MODES.flat().length === new Set(ALL_MODES.flat()).size && ALL_MODES.flat().sort().join() === [...Object.values(GAME_KEYS).flat(), ...GUARD_KEYS].sort().join() && ALL_MODES.length === games.reduce((n, g) => n + g.modes.filter((m) => !m.endlessOf).length, 0), "every mode is counted once, a mode of two lengths as one", String(ALL_MODES.length));
+  chk(ALL_MODES.flat().length === new Set(ALL_MODES.flat()).size && ALL_MODES.flat().sort().join() === [...Object.values(GAME_KEYS).flat(), ...GUARD_KEYS].sort().join() && ALL_MODES.length === games.reduce((n, g) => n + g.modes.filter((m) => !m.endlessOf && !m.accounts).length, 0), "every mode is counted once, a mode of two lengths as one", String(ALL_MODES.length));
   chk(games.every((g) => offered(ALL_ACHIEVEMENTS).filter((a) => a.group === g.title).length >= 2), "each game has its own group, named for it, of two or more", games.map((g) => g.title).join(", "));
   const { KINDS } = await mod("src/assets/js/puzzles/kinds.js");
   /* A mode marked badges: false (Number pad, release 217) has none of its own yet. */
