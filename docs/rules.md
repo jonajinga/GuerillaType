@@ -33,7 +33,7 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **The repository names no person and no business, and does not talk about money.** *Why:* the project is about typing, and a public repository is read by everyone. *Checked by:* `npm run public-clean`, with its terms in `scripts/lib/public-clean-terms.json`. (CLAUDE.md: "The repository is public")
 
-**Keyboards are earned with coins, never money.** A keyboard maker may partner with the site, but its keyboard is bought with the site's coins and is open to everyone, and no partner's name is written into the repository. *Why:* the same rule as above: free, and no talk of money. *Checked by:* review. (CLAUDE.md: "Partner keyboards (owner, 28 November")
+**Keyboards are earned with coins, never money.** A keyboard maker may partner with the site, but its keyboard is bought with the site's coins and is open to everyone, and no partner's name is written into the repository. *Why:* the same rule as above: free, and no talk of money. *Checked by:* review. (CLAUDE.md: "Partner keyboards are bought")
 
 **The G board is the one in the gorilla.** A keyboard a person owns sits on their desk and skins the live keyboard; the gorilla always holds the G board. *Why:* it is the one that looks right there. *Checked by:* the art gates. (CLAUDE.md: "Keyboards are owned, not worn")
 
@@ -41,9 +41,9 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **One way to reach the owner.** The contact form, and live chat while the founder is online. No email address on the site, ever. *Why:* one place to answer keeps the answers kept. *Checked by:* `npm run contact`. (CLAUDE.md: "The contact form and live")
 
-**Everything the project made is in the public domain.** The code, the words, the name and the pictures are CC0; what came from others keeps its license. Speak only to GuerillaType's own features and what they do. *Why:* the owner's wish, and the clearest way to let anyone build on the work. *Checked by:* `npm run licenses`, `npm run public-clean`. (CLAUDE.md: "Open to contributors (owner, December")
+**Everything the project made is in the public domain.** The code, the words, the name and the pictures are CC0; what came from others keeps its license. Speak only to GuerillaType's own features and what they do. *Why:* the owner's wish, and the clearest way to let anyone build on the work. *Checked by:* `npm run licenses`, `npm run public-clean`. (CLAUDE.md: "Open to contributors")
 
-**The word filter stops at literature.** It cleans word lists, lessons, drills and games, and never touches public-domain books, quotes, poems or a person's own texts. *Why:* a filter has no business rewriting Dickens or your own words. *Checked by:* `npm run word-filter`. (CLAUDE.md: "The word filter (`src/assets/js/engine/wordfilter.js`)")
+**The word filter stops at literature.** It cleans word lists, lessons, drills and games, and never touches public-domain books, quotes, poems or a person's own texts. *Why:* a filter has no business rewriting Dickens or your own words. *Checked by:* `npm run word-filter`. (CLAUDE.md: "The word filter applies")
 
 **Some things are never public.** The owner's desk, internal figures and the owner's notes stay off the public site and out of the repository. Please do not propose adding them.
 
@@ -60,3 +60,21 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 **A browser that used the site keeps working after a release.** *Checked by:* `npm run upgrade`.
 
 **How each gate measures.** A gate that seems wrong can be argued in an issue. A gate is never weakened in a pull request to make that pull request pass.
+
+## How the decisions changed
+
+The rules above are how things stand. These are the ones that replaced an earlier rule, and when.
+
+- **November 14, 2026.** A drawing that shows something, such as a stretch or the mascot, is a picture and not an icon, so it is allowed.
+- **November 15, 2026.** The roadmap and What's new became public pages.
+- **November 22, 2026.** Before a push, only the gates the change needs are run.
+- **November 23, 2026.** Everything starts on, with a switch for each. Until then nothing was public by default.
+- **November 24, 2026.** The beret, until then kept for the owner, joined the shop as a Unique item at 400 coins.
+- **November 28, 2026.** Keyboards moved from the gorilla's body to the person's desk, and keyboard makers may partner with the site.
+- **November 29, 2026.** Text is never cut off.
+- **December 1, 2026.** Avatars and the things in a person's quarters may take any color. Until then an avatar's ink and paper followed the viewer's theme, as the mascot's still do.
+- **December 8 and 9, 2026.** The contact form and live chat became the only ways to reach the owner. The privacy page names the model provider behind Ask the guide.
+- **December 10, 2026.** One gift link and one campaign a year. Until then the rule was no payments of any kind. The campaign's banner is the one thing without a switch. The privacy page names the browsers' speech services.
+- **December 13 and 16, 2026.** The comparison pages may name what they compare, and they are in the site map.
+- **December 20, 2026.** Everything the project made is in the public domain, its name included, and anyone may contribute.
+- **December 22, 2026.** The owner's GitHub account name may stand in the files. Coins from a trade are to arrive at once; until the release that brings it, they wait three days.
