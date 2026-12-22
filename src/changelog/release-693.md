@@ -1,7 +1,7 @@
 ---
-release: tba-long-facts-plants
+release: 693
 date: 2026-12-22
-order: 9010
+order: 725
 title: "Long facts about plants"
 labels: [library, compete]
 ---
