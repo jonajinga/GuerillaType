@@ -157,11 +157,13 @@ export default {
         cw = Math.ceil(tapeFs * 0.6);
         typed.style.setProperty("--gx-tape", tapeFs + "px");
         roadW = Math.max(40, (road.clientWidth || W - 80) - 34);
-        cols = Math.max(1, Math.floor((typed.clientWidth || W) / cw));
+        const three = W < 480 && arena.clientHeight >= 340;
+        /* Lines keep 8 px clear at each side of the box. */
+        cols = Math.max(1, Math.floor(((typed.clientWidth || W) - (three ? 16 : 0)) / cw));
         typed.style.setProperty("--gx-cell", cw + "px");
         typed.style.setProperty("--gx-cols", String(cols));
         typed.style.setProperty("--gx-lh", lineH + "px");
-        layLines(W < 480 && arena.clientHeight >= 340);
+        layLines(three);
         moveTape(); moveCars();
       },
       frame() {
