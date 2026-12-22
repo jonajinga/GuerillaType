@@ -257,11 +257,37 @@ export function runGame(game) {
   }
 
   /* ---- the screen reader ---- */
-  let sayTimer = 0;
-  function say(text) {
-    clearTimeout(sayTimer);
+  /* Every line said is said. The region is emptied and written a moment
+     later, so the same words twice are read twice; a line that comes in
+     that moment joins the one waiting (a letter that finishes a dispatch,
+     then the dispatch), where it used to take its place and the first was
+     never read. Once written, words stay long enough for a screen reader
+     to take them. `only`: the end of the round, which says it all and
+     waits for nothing. */
+  const SAY_WAIT = 30, SAY_STAYS = 150;
+  let sayTimer = 0, sayLines = [], saidAt = -Infinity;
+  function writeLines() {
+    sayTimer = 0;
+    saidAt = performance.now();
+    sayLines.forEach((text, i) => {
+      if (i) el.live.append(" ");
+      const s = document.createElement("span");
+      s.textContent = text;
+      el.live.append(s);
+    });
+    sayLines = [];
+  }
+  function emptyThenWrite() {
     el.live.textContent = "";
-    sayTimer = setTimeout(() => { el.live.textContent = text; }, 30);
+    sayTimer = setTimeout(writeLines, SAY_WAIT);
+  }
+  function say(text, { only = false } = {}) {
+    if (only) { clearTimeout(sayTimer); sayTimer = 0; sayLines = []; }
+    sayLines.push(text);
+    if (sayTimer) return;
+    const stays = only ? 0 : saidAt + SAY_STAYS - performance.now();
+    if (stays > 0) sayTimer = setTimeout(emptyThenWrite, stays);
+    else emptyThenWrite();
   }
 
   /* ---- the arena's size ---- */
@@ -720,7 +746,7 @@ export function runGame(game) {
       el.endQuiet.hidden = !(quiet && lib && lib.quietHtml);
       el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
     }
-    say(`${title}. ${el.endScore.textContent.trim()}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
+    say(`${title}. ${el.endScore.textContent.trim()}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`, { only: true });
     /* The numbers count up from zero (the owner, 22 November 2026), after
        the live region has said the final ones. */
     countUp([el.endScore.querySelector(".gx-end__big"), ...el.endStats.querySelectorAll("dd")]);
