@@ -1,7 +1,7 @@
 ---
-release: tba-nameplates
+release: 619
 date: 2026-12-22
-order: 900
+order: 651
 title: "Nameplates you can read"
 labels: [profiles, look-and-sound, accessibility]
 ---

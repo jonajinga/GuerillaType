@@ -18,7 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
-## Release TBA: a public page that looks right (2026-12-22)
+## Release 622: the next lesson comes first (2026-12-22)
+
+- After a passed lesson the card's first button, and Enter, is Next lesson, as the next challenge and the next drill have been since December 13 (practice-boot.js, lessonStep). A fifth lesson leads with Review, and a finished review leads with Next lesson. Repeat stands where Next stood, and New words follows it for a lesson that draws its text. A lesson not passed is offered again first, as before.
+- The lessons page has one line for a Latin layout with a letter somewhere other than QWERTY has it (src/_data/course.js, offQwerty, worked out from the layouts themselves): "The course follows QWERTY. Training suits your layout." It is shown by the line after the list, before the page is drawn, so nothing moves.
+- check-course holds the order of the buttons after a pass, a miss, a fifth lesson and a review, Enter on a pass, and the line on four layouts. check-results-card's first action of a passed lesson is now Next lesson. The guide's Lessons and Passing a lesson follow.
+
+## Release 621: a public page that looks right (2026-12-22)
 
 - The flag on a public page: its pole was drawn and then clipped, because social.css's .disc[data-pic] comes after apple.css's .disc[data-pole] in every page bundle. The pole's rule now wins by naming the class twice. Every picture drawn with a pole and no rank patch gains by it. A profile that comes inside the page, as it does on the live site, never told the page its flag; pages/u-boot.js reads it now.
 - The build on a public page was solid black: the profile bundle never carried the live keyboard's stylesheet. /u/ has a bundle of its own now, public, with live-aids.css, and with the room's two sheets only while the room is shown. The reader's own finger colors no longer tint somebody else's keyboard (main.js).
@@ -26,6 +32,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Your items: a cursor, an effect, a nameplate and a background are used, not worn (In use, Use it, Stop using it). A keyboard part no longer offers to be the whole keyboard; its button opens the workbench. A part chosen as the keyboard before this still says In use and can be put down. A kit's Wear stays on one line at 390 px.
 - A thing traded away leaves the stored outfit and the kits when the trade comes into the profile, as a thing sold back does (trade-sync.js). An id the browser only does not know of yet is kept, since it may come with the next sync.
 - check-public-profile reads colors now: each legend against its cap in both themes, the pole, the figures and the sheet. check-depot and check-trading-post hold the rest.
+
+## Release 620: a part is fitted, not used (2026-12-22)
+
+- Every part of a keyboard offered "Use this keyboard" in Your items. Pressed on a mat or a set of keycaps, it put the part where a keyboard goes and put the person's own keyboard aside. A part's sheet now says whether it is on your keyboard and leads to its row on the workbench, which opens. One already put there by mistake can be taken back out.
+- On Trades, a part's sheet no longer calls it a whole keyboard.
+- One recorded key sound's note named a keyboard maker, and so did its line in THIRD-PARTY-NOTICES.md. Both are gone, and public-clean knows the phrases.
+- check-workbench presses a part's sheet, a whole keyboard's, and the way to the workbench.
+
+## Release 619: words that read on every plate (2026-12-22)
+
+- Measured before: of 42 lines of words across the seven plates, two themes and two sizes, 32 stood under 4.5:1, brass the worst at 1.76. Each plate now has one set of colors for both themes (art/tokens.mjs, "the nameplates"), and its edge line, or its body, stands 6:1 from the page and the results card.
+- The crate's seam is cut short of the words. No line of words is set under 12 units, and the results card draws the plate at its full 264 px, on a line of its own where a phone is too narrow for it beside the picture.
+- check-nameplate-fit paints each plate without its words and holds every pixel under a line to 4.5:1 against that line's color, in both themes, and holds the 12 px and the edge.
 
 ## Release 618: the faults the races plan found (2026-12-22)
 
@@ -93,19 +112,6 @@ The rest of phase 2 of plans/word-lists.md.
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.
 - The rating's line on the results card had a width of 62ch and no auto margins, so it stood at the left. Verified is set on the baseline of its line, not its middle. The picture and nameplate count the flag's 18 px overhang, so the three are centered together.
 - check-mode-bar holds both: the panel inside the window and under its button, and the ranked lines on the card's axis.
-
-## Release TBA (nameplates): words that read on every plate (2026-12-22)
-
-- Measured before: of 42 lines of words across the seven plates, two themes and two sizes, 32 stood under 4.5:1, brass the worst at 1.76. Each plate now has one set of colors for both themes (art/tokens.mjs, "the nameplates"), and its edge line, or its body, stands 6:1 from the page and the results card.
-- The crate's seam is cut short of the words. No line of words is set under 12 units, and the results card draws the plate at its full 264 px, on a line of its own where a phone is too narrow for it beside the picture.
-- check-nameplate-fit paints each plate without its words and holds every pixel under a line to 4.5:1 against that line's color, in both themes, and holds the 12 px and the edge.
-
-## Release TBA (keyboard parts): a part is fitted, not used (2026-12-22)
-
-- Every part of a keyboard offered "Use this keyboard" in Your items. Pressed on a mat or a set of keycaps, it put the part where a keyboard goes and put the person's own keyboard aside. A part's sheet now says whether it is on your keyboard and leads to its row on the workbench, which opens. One already put there by mistake can be taken back out.
-- On Trades, a part's sheet no longer calls it a whole keyboard.
-- One recorded key sound's note named a keyboard maker, and so did its line in THIRD-PARTY-NOTICES.md. Both are gone, and public-clean knows the phrases.
-- check-workbench presses a part's sheet, a whole keyboard's, and the way to the workbench.
 
 ## Release 611: a build that stays under the limit (2026-12-22)
 
