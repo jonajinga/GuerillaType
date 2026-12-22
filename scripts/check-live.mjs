@@ -162,7 +162,7 @@ console.log("\n## B. The messages (B12)");
   const fromBrowser = types(b12.slice(0, split)), fromRoom = types(b12.slice(split));
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
-  chk(fromRoom.length === 12 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's twelve types are B12's (ten, L5's watching, and release 552's wait), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
+  chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
   const keysOf = (s) => Object.fromEntries([...s.matchAll(/^\| `([a-z]+)` \|\s*([^|]*?)\s*\|/gm)].filter((m) => m[1] !== "t").map((m) => [m[1], [...m[2].matchAll(/`([a-z]+)`/g)].map((k) => k[1])]));
   const planBrowser = keysOf(b12.slice(0, split));
   const shapes = mod.clientShapes();

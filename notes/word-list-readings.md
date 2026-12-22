@@ -10,8 +10,8 @@ Errors in 200:
 
 | Language | First reading | Second | Read whole | After that | What was wrong |
 |---|---|---|---|---|---|
-| English | 6 | 6 | under way | | Diseases filed as symptoms, single labels. |
-| Spanish | 11 | 8 | under way | | Misspellings in the source, cells filed as anatomy. |
+| English | 6 | 6 | 573 mended | 0 | Diseases filed as symptoms, single labels. |
+| Spanish | 11 | 8 | 408 mended | 2 | Misspellings in the source, cells filed as anatomy. |
 | German | 14 | 4 | no | | Capitals on adjectives. |
 | French | 4 | not read again | no | | Medicines without their accents. |
 | Russian | 1 and 3 | not read again | no | | Single labels. |
@@ -24,6 +24,10 @@ Errors in 200:
 | Indonesian | 19 | 14 | 287 mended | 1 | The same, and Spanish endings on medicines. |
 
 A second reading does not measure the first mending alone: the reader's standard grew stricter between the two (a Portuguese syndrome without its "de" was doubtful the first time and an error the second).
+
+"Mended" counts entries respelled and entries left out. One or two errors in 200, or none, does not mean the list has none: the true rate could still be 2 to 4 in 100.
+
+A search by word had said that no entry named self-harm but two. The whole reading found a third, a syndrome known by a character's name. A search finds only what it is told to look for.
 
 ## What a reading is for
 

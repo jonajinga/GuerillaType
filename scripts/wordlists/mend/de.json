@@ -1,0 +1,29 @@
+{
+ "_about": "Slips a reader found in the German lists, each as the label comes out of the rules and as it should be. An empty form leaves the entry out.",
+ "*": {
+  "Jungfern Halbfingergecko": "Jungfern-Halbfingergecko",
+  "Jeju Pony": "Jeju-Pony",
+  "Altér Real": "Alter Real",
+  "Gulkand": "",
+  "Cheesman Rennmaus": "Cheesman-Rennmaus",
+  "Stachelrand Landschildkröte": "Stachelrand-Landschildkröte",
+  "Weissflecken Katzennatter": "Weißflecken-Katzennatter",
+  "Borneo Langschwanzagame": "Borneo-Langschwanzagame",
+  "Oman Sandrasselotter": "Oman-Sandrasselotter",
+  "Cradock Dickfingergecko": "Cradock-Dickfingergecko",
+  "Blauaugen Winkelkopfagame": "Blauaugen-Winkelkopfagame",
+  "Kap Zwerggecko": "Kap-Zwerggecko",
+  "Andamanen Bronzenatter": "Andamanen-Bronzenatter",
+  "Sundevall Schaufelnasennatter": "Sundevall-Schaufelnasennatter",
+  "Hundskopf Wassertrugnatter": "Hundskopf-Wassertrugnatter",
+  "Senegal Rennfrosch": "Senegal-Rennfrosch",
+  "Hochland Chorfrosch": "Hochland-Chorfrosch",
+  "Tenasserim Weißlippenfrosch": "Tenasserim-Weißlippenfrosch"
+ },
+ "herbs-spices": {
+  "Vegeta": "",
+  "Hirschhornsalz": "",
+  "Zitronengelb": "",
+  "Wasserschierling": ""
+ }
+}

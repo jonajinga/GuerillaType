@@ -232,6 +232,7 @@ if (menu && button) {
   /* Widened or narrowed past a phone, it is placed again. */
   wide.addEventListener("change", () => { if (menu.open) place(); });
   window.addEventListener("resize", () => { if (menu.open) place(); }, { passive: true });
+  window.addEventListener("gt:purse", () => { if (cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
   window.addEventListener("gt:profiles-saved", () => { if (menu.open) paintSound(); if (cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
   /* The card, picture and all, is painted once the page is idle, from
      this browser alone, so it is whole when the menu opens and not

@@ -1520,6 +1520,31 @@
    "label": "Masochizm",
    "why": "unfit for a classroom",
    "lang": "pl"
+  },
+  {
+   "id": "Q3508664",
+   "label": "Lasthenie de Ferjol syndrome",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q2686385",
+   "label": "factitious disorder",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q1414765",
+   "label": "factitious disorder imposed on another",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q1641328",
+   "label": "factitious hypoglycemia",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q5428701",
+   "label": "factitious diarrhea",
+   "why": "names self-harm, or harm done to feign an illness"
   }
  ],
  "medicines": [

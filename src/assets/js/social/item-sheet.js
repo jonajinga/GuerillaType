@@ -59,10 +59,10 @@ const USED = new Set(["background", "cursor", "nameplate", "effect"]);
 export const isUsed = (it) => !!it && USED.has(it.slot);
 /* Where each kind of gear goes, in a line. */
 const WHERE = {
-  head: "Goes on your head. Gear shows on pictures of 96 pixels and up.",
+  head: "Goes on your head. It shows wherever your picture does.",
   face: "Goes on your face, and shows on every picture.",
-  neck: "Goes at your neck. Gear shows on pictures of 96 pixels and up.",
-  back: "Goes on your back. Gear shows on pictures of 96 pixels and up.",
+  neck: "Goes at your neck. It shows wherever your picture does.",
+  back: "Goes on your back. It shows wherever your picture does.",
   flag: "Flies beside your picture, in place of any other flag.",
   frame: "Frames your picture.",
   bandana: "Ties on your picture.",

@@ -79,7 +79,7 @@ export const THEMES = {
   "lilies": ["Lilies and bulbs","nature","en ar de pl ru sci","sci"],
   "fruits": ["Fruits and their varieties","nature","en ar nl fr de id it pl pt ru es","en"],
   "vegetables": ["Vegetables","nature","en fr de it"],
-  "herbs-spices": ["Herbs and spices","nature","en ar nl fr de ru"],
+  "herbs-spices": ["Herbs and spices","nature","en fr de ru"],
   "plant-parts": ["Parts of a plant","nature","en ar nl fr de id it pl pt ru es"],
   "plant-families": ["Plant families","nature","en ar de pl ru"],
   "element-symbols": ["Element symbols","science",""],
