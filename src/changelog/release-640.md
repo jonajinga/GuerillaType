@@ -2,12 +2,11 @@
 release: 640
 date: 2026-12-22
 order: 672
-title: "Switching modes, once"
-labels: [typing-test]
+title: "Fifty thousand living things"
+labels: [typing-test, library]
 ---
-- Fixed: After an update to the site, choosing another mode could open it and then take you back to the one you left. It stays where you sent it now.
-- Fixed: When you choose another test, the old text goes at once and takes no more letters. Before, on a slow connection, you could begin typing it and then see it replaced.
-- Fixed: If you choose two tests quickly, the last one stays.
-- Better: When a test is slow to arrive, the page says so.
-- Fixed: A custom length chosen in a menu starts once, at that length.
-- Fixed: A test left paused in another tab is still there when you come back, even after an update to the site.
+- New: Thirty-six word lists of living things, with more than 56,000 different names in English.
+- New: Animals are in eighteen lists, from mammals, birds, and fish to snakes, butterflies, dinosaurs, and breeds of horse.
+- New: Plants are in eighteen more, from flowers, trees, and ferns to fruits, vegetables, herbs, and the parts of a plant.
+- New: Most come in other languages wherever enough of the names are known, and most have a list of the scientific names beside them.
+- New: The long ones open on the 300 best known names, and the menu above them chooses all.
