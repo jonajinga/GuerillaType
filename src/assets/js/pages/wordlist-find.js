@@ -1,35 +1,54 @@
 /* Find a list (plans/word-lists.md, phase 2; the owner's answer to
-   question 5, December 21, 2026): a search over every word list, opened
-   from the first option of the word list menu in the typing test.
+   question 5, December 21, 2026): every word list, a language at a time,
+   opened from the first option of the word list menu, in the typing test
+   and in Settings.
 
    The menu stays the one control in Options, so every run mode, Settings
    and the gates still read and set the native select; this sheet only
-   chooses a value for it. It reads /data/wordlists-index.json once, when
-   first opened, and matches a list by its name, its group, and its words
-   (every word of a themed list), forgiving case and accents: "eleve"
-   finds élève, "eagle" finds Birds of prey. It is the shared dialog
-   (components/dialog.css, a sheet under 640 px) and its rows the shared
-   grouped list (glist), so it adds no new look. */
+   chooses a value for it. Language, kept as a theme's page keeps it
+   (util/list-lang.js), chooses the index to read
+   (/data/wordlists-index/<code>.json). With nothing typed, the sheet
+   shows your lists, the favorites and the ones typed last, then the
+   language's lists by family. A search matches a list by its name, its
+   family and its words (the first 300 of a themed list), forgiving case and
+   accents: "eleve" finds élève, "eagle" finds Birds of prey. It is the
+   shared dialog (components/dialog.css, a sheet under 640 px) and its
+   rows the shared grouped list (glist), so it adds no new look. */
+import { FAMILIES, themedName } from "../engine/themed-lists.js";
+import { yourLists } from "../engine/your-lists.js";
+import { listLangNow, keepListLang } from "../util/list-lang.js";
+import { getActive } from "../profiles.js";
+import { foldText } from "../util/fold.js";
 
-let index = null;
+const cache = new Map();
+let langs = null;
 let dialog = null;
 
-const fold = (s) => String(s || "").normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase();
+/* The rows of one language's index, ready to search. */
+/* A deep list is two rows, its best known and all of it. */
+const both = (rows) => rows.flatMap((r) => (r.top ? [{ ...r, id: `${r.id}-top`, name: `${r.name}, best known`, count: r.top }, r] : [r]));
+export const readied = (rows) => both(rows).map((r) => ({ ...r, _name: foldText(r.name), _meta: foldText(`${r.group} ${r.theme ? "theme themes" : ""}`), _words: (r.words || []).map(foldText) }));
 
-function loadIndex() {
-  if (!index) {
-    index = fetch("/data/wordlists-index.json", { credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((rows) => rows.map((r) => ({ ...r, _name: fold(r.name), _meta: fold(`${r.group} ${r.theme ? "theme themes" : ""}`), _words: (r.words || []).map(fold) })))
-      .catch(() => { index = null; return []; });
+function getJson(url) {
+  return fetch(url, { credentials: "same-origin" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+}
+function loadIndex(code) {
+  if (!cache.has(code)) {
+    const p = getJson(`/data/wordlists-index/${code}.json`).then(readied);
+    p.catch(() => cache.delete(code));
+    cache.set(code, p);
   }
-  return index;
+  return cache.get(code);
+}
+function loadLangs() {
+  if (!langs) { langs = getJson("/data/wordlists-langs.json"); langs.catch(() => { langs = null; }); }
+  return langs;
 }
 
 /* Lists that match every word of the query, best first: a name that
-   starts with it, then a name that holds it, then a group, then words. */
+   starts with it, then a name that holds it, then a family, then words. */
 export function search(rows, query, limit = 40) {
-  const terms = fold(query).split(/\s+/).filter(Boolean);
+  const terms = foldText(query).split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   const scored = [];
   for (const r of rows) {
@@ -40,6 +59,7 @@ export function search(rows, query, limit = 40) {
       else if (r._name.includes(t)) s = 30;
       else if (r._meta.includes(t)) s = 20;
       else if (r._words.some((w) => w === t)) s = 15;
+      else if (r._words.some((w) => w.split(/[ -]/).includes(t))) s = 13;
       else if (r._words.some((w) => w.includes(t))) s = 10;
       if (!s) { ok = false; break; }
       score += s;
@@ -58,62 +78,105 @@ function build() {
   dialog.innerHTML = `
     <div class="dialog__head">
       <h2 class="dialog__title" id="tt-find-title">Find a list</h2>
-      <button type="button" class="dialog__close" id="tt-find-close" aria-label="Close"></button>
+      <button type="button" class="dialog__close" id="tt-find-close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="dialog__body">
-      <label class="lib-search wordlist-find__search">
-        <span class="visually-hidden">Search the word lists</span>
-        <input type="search" id="tt-find-input" placeholder="A list, a theme or a word" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
+      <div class="wordlist-find__bar">
+        <label class="glist__rows wordlist-find__lang"><span class="glist__row"><span class="glist__label">Language</span><select class="wordlist-find__select" id="tt-find-lang"></select></span></label>
+        <label class="lib-search wordlist-find__search">
+          <span class="visually-hidden">Search the word lists</span>
+          <input type="search" id="tt-find-input" placeholder="A list, a theme or a word" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+      </div>
       <p class="wordlist-find__note" id="tt-find-note" aria-live="polite"></p>
-      <div class="glist"><div class="glist__group"><div class="glist__rows" id="tt-find-rows" role="list"></div></div></div>
+      <div class="wordlist-find__groups" id="tt-find-rows"></div>
     </div>`;
-  const x = document.querySelector("#tt-rules-close svg");
-  if (x) dialog.querySelector("#tt-find-close").appendChild(x.cloneNode(true));
   document.body.appendChild(dialog);
   dialog.querySelector("#tt-find-close").addEventListener("click", () => dialog.close());
   return dialog;
+}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/* One group: a heading and its rows, each a button that chooses a list. */
+function group(title, rows, pick) {
+  const g = el("section", "glist__group");
+  if (title) g.append(el("h3", "glist__title", title));
+  const box = el("ul", "glist__rows");
+  for (const r of rows) {
+    const li = el("li");
+    const b = el("button", "glist__row wordlist-find__row");
+    b.type = "button";
+    b.dataset.id = r.id;
+    b.append(el("span", "glist__label", r.name));
+    if (r.count) b.append(el("span", "glist__value", `${r.count.toLocaleString("en-US")} words`));
+    b.addEventListener("click", () => pick(r.id));
+    li.append(b);
+    box.append(li);
+  }
+  g.append(box);
+  return g;
+}
+
+/* The name of one of your lists, whatever its language: a themed list's
+   from its id, any other from the menu the sheet was opened from. */
+function nameOf(id) {
+  const themed = themedName(id);
+  if (themed) return themed;
+  for (const o of document.querySelectorAll("#tt-wordlist option, #set-language option")) if (o.value === id) return o.textContent.trim();
+  return "";
 }
 
 /* Opens the sheet; `choose(id)` is called with the list picked. */
 export async function openFind(choose) {
   const d = dialog || build();
   const input = d.querySelector("#tt-find-input");
-  const rowsEl = d.querySelector("#tt-find-rows");
+  const sel = d.querySelector("#tt-find-lang");
+  const out = d.querySelector("#tt-find-rows");
   const note = d.querySelector("#tt-find-note");
+  const pick = (id) => { d.close(); choose(id); };
   input.value = "";
-  rowsEl.textContent = "";
-  note.textContent = "Type the name of a list, a theme such as birds, or a word it holds.";
+  out.textContent = "";
+  note.textContent = "";
   d.showModal();
-  input.focus();
-  const rows = await loadIndex();
-  const draw = () => {
-    const found = search(rows, input.value);
-    rowsEl.textContent = "";
-    if (!input.value.trim()) { note.textContent = "Type the name of a list, a theme such as birds, or a word it holds."; return; }
-    note.textContent = found.length ? `${found.length === 40 ? "The first 40" : found.length} ${found.length === 1 ? "list" : "lists"}` : "No list holds that. Try a shorter word.";
-    for (const r of found) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "glist__row wordlist-find__row";
-      b.setAttribute("role", "listitem");
-      b.dataset.id = r.id;
-      const name = document.createElement("span");
-      name.className = "glist__label";
-      name.textContent = r.name;
-      const size = document.createElement("span");
-      size.className = "glist__value";
-      size.textContent = `${r.count.toLocaleString("en-US")} words`;
-      b.append(name, size);
-      b.addEventListener("click", () => { d.close(); choose(r.id); });
-      rowsEl.appendChild(b);
+  const failed = () => { note.textContent = "The lists did not load. Check your connection, then open this again."; };
+  let all;
+  try { all = await loadLangs(); } catch { failed(); return; }
+  if (!sel.options.length) for (const [code, name] of all) sel.add(new Option(name, code));
+  sel.value = listLangNow(all.map(([code]) => code));
+
+  const yours = yourLists(getActive()).map((x) => ({ id: x.id, name: nameOf(x.id) })).filter((x) => x.name);
+  let turn = 0;
+  const draw = async () => {
+    const mine = ++turn;
+    let rows;
+    try { rows = await loadIndex(sel.value); } catch { if (mine === turn) { out.textContent = ""; failed(); } return; }
+    if (mine !== turn) return;
+    out.textContent = "";
+    const q = input.value.trim();
+    const lang = sel.selectedOptions[0].textContent;
+    if (q) {
+      const found = search(rows, q);
+      note.textContent = found.length ? `${found.length === 40 ? "The first 40" : found.length} ${found.length === 1 ? "list" : "lists"}` : `No list under ${lang} holds that. Try a shorter word, or another language.`;
+      if (found.length) out.append(group("", found, pick));
+      return;
     }
+    note.textContent = "";
+    if (yours.length) out.append(group("Your lists", yours, pick));
+    const order = [...new Set(rows.map((r) => r.group))];
+    const last = FAMILIES.map(([, name]) => name);
+    order.sort((a, b) => last.indexOf(a) - last.indexOf(b));
+    for (const g of order) out.append(group(g === "Other languages" ? "By how common the words are" : g, rows.filter((r) => r.group === g), pick));
   };
-  input.oninput = draw;
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") {
-      const first = rowsEl.querySelector("button");
-      if (first) { e.preventDefault(); first.click(); }
-    }
+  let timer = 0;
+  input.oninput = () => { clearTimeout(timer); timer = setTimeout(draw, 60); };
+  input.onkeydown = async (e) => {
+    if (e.key !== "Enter" || !input.value.trim()) return;
+    e.preventDefault();
+    clearTimeout(timer);
+    await draw();
+    const first = out.querySelector("button");
+    if (first) first.click();
   };
+  sel.onchange = () => { keepListLang(sel.value); draw(); };
+  await draw();
 }

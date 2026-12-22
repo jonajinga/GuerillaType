@@ -16,6 +16,7 @@ import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
+import { themedName, wordsFor } from "../engine/themed-lists.js";
 import { ownListName } from "../engine/own-lists.js";
 import { Analytics } from "../analytics.js";
 import { listLessonPinned } from "../engine/custom-text.js";
@@ -1307,7 +1308,7 @@ part("#mode-bests", () => {
     const twoLayouts = new Set([...rows, ...qrows].map((r) => r.s.layout)).size > 1;
     const layoutName = (id) => (names.layouts && names.layouts[id]) || id;
     const label = (s) => setupWords(s, {
-      listName: (id) => (names.lists && names.lists[id]) || ownListName(id) || id,
+      listName: (id) => (names.lists && names.lists[id]) || themedName(id) || ownListName(id) || id,
       layout: twoLayouts,
       layoutName,
     });
@@ -1756,7 +1757,7 @@ part("#summary-svg", () => {
   {
     const lang = String(((profile.settings || {}).language) || "en-1k");
     if (/^[a-z0-9-]+$/.test(lang)) {
-      fetch(`/data/words/${lang}.json`, { cache: "default" })
+      fetch(`/data/words/${wordsFor(lang).file}.json`, { cache: "default" })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => { const w = Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : null; if (w && w.length) paintNext(listKeys(w)); })
         .catch(() => {});

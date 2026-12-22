@@ -38,6 +38,8 @@
                 `common`, a label of two words or more that is the
                 English one unchanged is dropped from another language:
                 it is almost always a gap filled with English.
+     itis       the clades, by scientific name, whose common names ITIS
+                adds (fetch-itis.mjs); needs ?taxon.
      scientific true where the taxa's Latin names make a list of their
                 own (SCIENTIFIC), with the binomials, best known first.
      family     the family the theme stands in (FAMILIES).
@@ -55,6 +57,12 @@ import earthlife from "./themes/earthlife.mjs";
    that its labels carry far enough. */
 export const LANGS = ["en", "ar", "nl", "fr", "de", "id", "it", "pl", "pt", "ru", "es", "tr"];
 export const LANG_NAMES = { en: "English", ar: "Arabic", nl: "Dutch", fr: "French", de: "German", id: "Indonesian", it: "Italian", pl: "Polish", pt: "Portuguese", ru: "Russian", es: "Spanish", tr: "Turkish" };
+
+/* A list past DEEP entries is offered twice from one file: the best known,
+   its first TOP entries, under the id "<id>-top", and all of it (owner,
+   December 22, 2026). */
+export const DEEP = 1000;
+export const TOP = 300;
 
 /* The families the themes stand in, in the order /wordlists/ shows them. */
 export const FAMILIES = [["science", "Science"], ["nature", "Living things"], ["culture", "Culture"]];

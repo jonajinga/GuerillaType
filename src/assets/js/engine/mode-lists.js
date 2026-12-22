@@ -278,20 +278,31 @@ export function listKind(l) {
   return l.group === "Code" ? "code" : l.group === "Drills and collections" ? "drill" : l.theme ? "theme" : "language";
 }
 
-/* `lists` is src/_data/wordlists.js; `groups` the group order;
+/* The groups of lists as the page folds them: [the fold, [its groups]]. */
+export function foldsOf(groups) {
+  const own = ["English", "Other languages"], code = ["Code", "Drills and collections"];
+  return [
+    ...own.map((g) => [g, [g]]),
+    ["Themes", groups.filter((g) => !own.includes(g) && !code.includes(g))],
+    ["Code and drills", code],
+  ];
+}
+
+/* `lists` is src/_data/wordlistPages.js; `groups` the group order;
    `languages` src/_data/languages.js (the names of the languages). */
 export function wordlistList(lists, groups, languages) {
   const nameOf = { en: "English" };
   for (const l of languages || []) nameOf[l.code] = l.name;
+  /* A theme is one row, with every language it comes in. */
   const rows = lists.map((l, i) => ({
-    id: l.id, name: l.name, line: l.summary, href: l.permalink, practice: l.practiceUrl, count: l.count,
-    group: l.group, kind: listKind(l), lang: l.lang || "", size: listSize(l.count || 0), added: i,
+    ...(l.versions ? { versions: l.versions.map((v) => `${v.code}:${v.id}:${v.count}${v.top ? `:${v.top}` : ""}`).join(" ") } : {}), id: l.id, name: l.name, line: l.summary, href: l.permalink, practice: l.practiceUrl + (l.versions && l.versions[0].top ? "-top" : ""), count: l.count,
+    group: l.group, kind: listKind(l), lang: l.versions ? l.versions.filter((v) => v.code !== "sci").map((v) => v.lang).join(" ") : l.lang || "", size: listSize(l.count || 0), added: i,
   }));
-  const langs = [...new Set(rows.map((r) => r.lang).filter(Boolean))]
+  const langs = [...new Set(rows.flatMap((r) => r.lang.split(" ")).filter(Boolean))]
     .map((code) => [code, nameOf[code] || code]).sort((a, b) => (a[0] === "en" ? -1 : b[0] === "en" ? 1 : a[1].localeCompare(b[1])));
   return {
     key: "wordlists", one: "word list", many: "word lists",
-    search: "Search word lists", placeholder: "Search word lists",
+    search: "Search word lists", placeholder: "Search lists",
     filters: [
       { key: "lang", label: "Language", all: "Any language", options: langs },
       { key: "kind", label: "Kind", all: "All kinds", options: LIST_KINDS },
@@ -299,7 +310,13 @@ export function wordlistList(lists, groups, languages) {
       { key: "status", label: "Progress", all: "Practiced or not", options: [["done", "Practiced"], ["todo", "Not practiced yet"]] },
     ],
     sorts: SORTS(["", "Default order"], ["name"], ["size", "Largest first", -1], ["size-asc", "Smallest first"], ["best"], ["recent"]),
-    groups: groups.map((g, gi) => ({ key: `g${gi + 1}`, label: g, rows: rows.filter((r) => r.group === g) })).filter((g) => g.rows.length),
+    /* Four folds, however many families there are: the themes in one,
+       with their families as headings in it (`parts`), and the code lists
+       with the drills. */
+    groups: foldsOf(groups).map(([label, names], gi) => {
+      const parts = names.map((n) => ({ label: n, rows: rows.filter((r) => r.group === n) })).filter((x) => x.rows.length);
+      return { key: `g${gi + 1}`, label, parts, rows: parts.flatMap((x) => x.rows) };
+    }).filter((g) => g.rows.length),
     rows,
   };
 }

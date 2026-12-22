@@ -289,9 +289,9 @@
                         control however many lists there are. Its empty
                         value is never a list. -#}
                     <option value="" data-find>Find a list</option>
-                    {% for g in wordlistGroups %}
+                    {% for g in wordlistPlainGroups %}
                     <optgroup label="{{ g }}">
-                      {% for w in wordlists %}{% if w.group == g %}
+                      {% for w in wordlistsPlain %}{% if w.group == g %}
                       <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}" data-credit-kind="{{ w.source.type }}"{% endif %}>{{ w.name }}</option>
                       {% endif %}{% endfor %}
                     </optgroup>

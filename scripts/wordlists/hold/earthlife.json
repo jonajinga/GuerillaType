@@ -1194,6 +1194,26 @@
    "id": "Q141756608",
    "label": "voyeuristic disorder",
    "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q472664",
+   "label": "cretinism",
+   "why": "a dated or unkind word"
+  },
+  {
+   "id": "Q1072716",
+   "label": "Mongolian spot",
+   "why": "a dated or unkind word"
+  },
+  {
+   "id": "Q18026348",
+   "label": "Megalocornea-mental retardation syndrome",
+   "why": "a dated or unkind word"
+  },
+  {
+   "id": "Q3381802",
+   "label": "Pthirus pubis infestation",
+   "why": "unfit for a classroom screen"
   }
  ],
  "medicines": [
@@ -1511,6 +1531,376 @@
    "id": "Q95355413",
    "label": "Betulae cortex",
    "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1997",
+   "label": "carbon dioxide",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q153",
+   "label": "ethanol",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q37525",
+   "label": "glucose",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q47512",
+   "label": "acetic acid",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q2409",
+   "label": "hydrochloric acid",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q2314",
+   "label": "sodium chloride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q122043",
+   "label": "keto-D-fructose",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q159683",
+   "label": "citric acid",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q132501",
+   "label": "glycerol",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q620730",
+   "label": "glycine",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q188543",
+   "label": "ammonium chloride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q190527",
+   "label": "alum",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q187045",
+   "label": "orthoboric acid",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q211737",
+   "label": "sodium sulfate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q66589593",
+   "label": "galactose",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q207843",
+   "label": "nitric oxide",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q107184",
+   "label": "cupric sulfate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q16392",
+   "label": "isopropyl alcohol",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q202218",
+   "label": "diethyl ether",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q245280",
+   "label": "D-sorbitol",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q314036",
+   "label": "aluminum chloride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q139857",
+   "label": "fumaric acid",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q407204",
+   "label": "sodium hypochlorite",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q421894",
+   "label": "Prussian blue",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q14985",
+   "label": "propyl alcohol",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q127450",
+   "label": "trypsin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q339940",
+   "label": "sodium acetate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q422423",
+   "label": "bromide",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q279055",
+   "label": "sulfur hexafluoride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q422434",
+   "label": "potassium perchlorate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q204714",
+   "label": "zinc chloride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q407867",
+   "label": "ferrous chloride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q409133",
+   "label": "chloroethane",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q908663",
+   "label": "kaolin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q143200",
+   "label": "mercuric chloride",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q409199",
+   "label": "potassium acetate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q18745",
+   "label": "potassium hydrogen tartrate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q411294",
+   "label": "sodium chlorite",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q422637",
+   "label": "eosin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q420705",
+   "label": "crystal violet",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q383836",
+   "label": "chymotrypsin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q423005",
+   "label": "malathion",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q412024",
+   "label": "cypermethrin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q422257",
+   "label": "deltamethrin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q409501",
+   "label": "trisodium phosphate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q415612",
+   "label": "dibutyl phthalate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q423551",
+   "label": "dimethyl phthalate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q415635",
+   "label": "cholinesterase",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q412082",
+   "label": "invert sugar",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q415507",
+   "label": "sodium perborate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q419430",
+   "label": "succinimide",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q419488",
+   "label": "sodium selenate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q424314",
+   "label": "trolamine",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q900534",
+   "label": "lavender oil",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q423846",
+   "label": "hypromellose",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q411955",
+   "label": "polydimethylsiloxane",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q416312",
+   "label": "methyl cellulose",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q416365",
+   "label": "calcium silicate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q419503",
+   "label": "aluminium phosphate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q407125",
+   "label": "aluminum hydroxide",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q900961",
+   "label": "colloidal gold",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q911332",
+   "label": "flaxseed",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q208413",
+   "label": "botulinum toxin group",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q24779410",
+   "label": "lysozyme family",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q84590794",
+   "label": "combinations of different antibiotics",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q76603507",
+   "label": "protein hydrolysates",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q116907",
+   "label": "glutathione",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q3249706",
+   "label": "sodium phosphates",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q1947702",
+   "label": "Quassia",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q21124841",
+   "label": "arginine vasopressin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q410529",
+   "label": "potassium hydrogen carbonate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q420130",
+   "label": "sodium propionate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q27895276",
+   "label": "phenylmercuric borate",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
+  },
+  {
+   "id": "Q2102184",
+   "label": "Bioallethrin",
+   "why": "a plain chemical, a food or a body's own substance, not the name of a medicine"
   }
  ],
  "medical-procedures": [
@@ -2123,6 +2513,106 @@
    "id": "Q141828129",
    "label": "Sonohysterosalpingography",
    "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q750195",
+   "label": "tracheal intubation g",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q112217556",
+   "label": "Surgery in ancient Rome",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q7256463",
+   "label": "Psychopathic Personality Inventory",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q275157",
+   "label": "blood glucose",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q311213",
+   "label": "glycated haemoglobin",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q269829",
+   "label": "placebo",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q188504",
+   "label": "alternative medicine",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q1816730",
+   "label": "probiotics",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q216685",
+   "label": "orthopedics",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q376680",
+   "label": "traumatology",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q126888",
+   "label": "artificial heart",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q754230",
+   "label": "breathalyzer",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q30612",
+   "label": "clinical trial",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q1154589",
+   "label": "genealogical DNA test",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q467590",
+   "label": "hypsarrhythmia",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q5347942",
+   "label": "eggs per gram",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q1732992",
+   "label": "hospital treatment",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q179661",
+   "label": "therapy",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q2164782",
+   "label": "secondary prevention",
+   "why": "not a procedure or a test"
+  },
+  {
+   "id": "Q9062587",
+   "label": "tertiary prevention",
+   "why": "not a procedure or a test"
   }
  ],
  "medical-instruments": [
@@ -2940,6 +3430,101 @@
    "id": "Q138989136",
    "label": "ShangRing",
    "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q369939",
+   "label": "mitral valve",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q616071",
+   "label": "aortic valve",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1344255",
+   "label": "tricuspid valve",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1552748",
+   "label": "pulmonary valve",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q215620",
+   "label": "heart valve",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q389201",
+   "label": "valve of coronary sinus",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1615191",
+   "label": "cardiac catheterization",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1482382",
+   "label": "coronarography",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1349700",
+   "label": "prosthodontics",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1481473",
+   "label": "fixed prosthodontics",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q7315739",
+   "label": "resonance frequency analysis",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q2649060",
+   "label": "Allgower-Donati suture",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q7920328",
+   "label": "ventriculostomy",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q1431093",
+   "label": "neuroprosthetics",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q125314111",
+   "label": "orphan device",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q5889084",
+   "label": "Home medical equipment",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q11784834",
+   "label": "Wet Wrap Therapy",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q17988317",
+   "label": "ACSIVE",
+   "why": "not an instrument or a device a person uses"
+  },
+  {
+   "id": "Q3817820",
+   "label": "Megallium",
+   "why": "not an instrument or a device a person uses"
   }
  ],
  "symptoms": [
@@ -3157,6 +3742,51 @@
    "id": "Q126810878",
    "label": "Acute scrotum",
    "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q186529",
+   "label": "narcissism",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q131191",
+   "label": "body mass index",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q10537347",
+   "label": "IsoBMI",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q4927820",
+   "label": "Blood lipid",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q2466723",
+   "label": "gummatous syphilis",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q169251",
+   "label": "sadness",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q12538660",
+   "label": "gargoylism",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q1707292",
+   "label": "Asymptomatic",
+   "why": "not a sign or a symptom"
+  },
+  {
+   "id": "Q3030775",
+   "label": "distraction",
+   "why": "not a sign or a symptom"
   }
  ],
  "medical-specialties": [
@@ -4606,6 +5236,36 @@
    "id": "Q139329717",
    "label": "human breast",
    "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q8495",
+   "label": "milk",
+   "why": "not a part of the human body"
+  },
+  {
+   "id": "Q41500",
+   "label": "root",
+   "why": "not a part of the human body"
+  },
+  {
+   "id": "Q7868",
+   "label": "cell",
+   "why": "not a part of the human body"
+  },
+  {
+   "id": "Q3503092",
+   "label": "perspiration",
+   "why": "not a part of the human body"
+  },
+  {
+   "id": "Q1568153",
+   "label": "pronation",
+   "why": "not a part of the human body"
+  },
+  {
+   "id": "Q23852",
+   "label": "human body",
+   "why": "not a part of the human body"
   }
  ],
  "muscles": [
@@ -5014,6 +5674,21 @@
    "id": "Q22327449",
    "label": "ferritin complex",
    "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q12646458",
+   "label": "Semenogelase",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q12646483",
+   "label": "spermosin",
+   "why": "unfit for a classroom screen"
+  },
+  {
+   "id": "Q12646483",
+   "label": "Spermosin",
+   "why": "unfit for a classroom screen"
   }
  ],
  "rocks": [

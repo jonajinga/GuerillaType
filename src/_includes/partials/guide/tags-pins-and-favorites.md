@@ -38,6 +38,6 @@ The lettered presets of before are pins now; see [Pinned and recent setups](/gui
 
 ### Favorites and ratings
 
-A quote's results card, the reader's More, and the More on a poem's, an idiom's or a parable's page have a heart. Press it to add the text to your favorites. The stars rate the text from 1 to 5; press the same star again to clear it. A poem, an idiom or a parable keeps a heart in its list too.
+A quote's results card, the reader's More, and the More on a poem's, an idiom's or a parable's page have a heart. Press it to add the text to your favorites. The stars rate the text from 1 to 5; press the same star again to clear it. A poem, an idiom or a parable keeps a heart in its list too. A word list has a heart behind its information button, and your favorites lead [Find a list](/guide/word-lists/).
 
 The quotes page's **Favorites** filter and **Type my favorites** hold quotes only. See [Quote test](/guide/quote-test/).

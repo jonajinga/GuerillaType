@@ -751,7 +751,11 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
    lists found as rows of the shared grouped list. A name wraps, never
    cut; its size stays beside it. */
 .wordlist-find .dialog__body { display: grid; gap: var(--space-3, 12px); }
+.wordlist-find__bar { display: grid; gap: var(--space-2); position: sticky; top: 0; z-index: 1; background: var(--bg-0); padding-bottom: var(--space-2); }
 .wordlist-find__search { width: 100%; }
+.wordlist-find__groups { display: grid; gap: var(--space-5); }
+.wordlist-find__select { flex: 0 1 auto; max-width: 60%; min-height: 44px; border: 0; background: transparent; color: var(--fg-2); font: inherit; text-align: right; text-align-last: right; cursor: pointer; }
+.wordlist-find__note:empty { display: none; }
 .wordlist-find__note { margin: 0; color: var(--text-muted); font-size: var(--fs-300, 0.9375rem); }
 .wordlist-find__row { width: 100%; text-align: start; }
 .wordlist-find__row .glist__label { white-space: normal; overflow-wrap: anywhere; }

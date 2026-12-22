@@ -22,6 +22,7 @@
 
 import { mainTrack, daysSince, masteryTarget, parseTrackId, keyMastery, listMastery, describeChanges, listLanguage, langScript, runTrack, trackLang, PARAMS } from "../engine/skill.js";
 import { isOwnList, getWordList, ownListName } from "../engine/own-lists.js";
+import { themedName, wordsFor } from "../engine/themed-lists.js";
 import { loadReference, referenceList } from "../engine/skill-ref.js";
 import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed, languageName } from "./xp-view.js";
 import { speedText, speedValue, speedUnit, ruleText } from "../util/speed-unit.js";
@@ -157,9 +158,10 @@ function loadWords(id) {
   /* One of your word lists is in this browser, not on the site. */
   if (isOwnList(id)) { const l = getWordList(id); return l ? Promise.resolve(l.items) : Promise.reject(new Error("not here")); }
   if (!wordCache.has(id)) {
-    const p = fetch(`/data/words/${id}.json`, { cache: "default" })
+    const p = fetch(`/data/words/${wordsFor(id).file}.json`, { cache: "default" })
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then((j) => (Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : []));
+      .then((j) => (Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : []))
+      .then((words) => { const { top } = wordsFor(id); return top ? words.slice(0, top) : words; });
     p.catch(() => wordCache.delete(id));
     wordCache.set(id, p);
   }
@@ -172,7 +174,7 @@ function listNamer(root) {
     const el = (root && root.ownerDocument || document).getElementById("mode-bests-names");
     names = (JSON.parse(el.textContent) || {}).lists || {};
   } catch {}
-  return (id) => names[id] || ownListName(id) || id;
+  return (id) => names[id] || themedName(id) || ownListName(id) || id;
 }
 
 /* Fill the section. `root` is the <section>; returns a promise that
