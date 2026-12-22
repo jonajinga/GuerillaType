@@ -12,15 +12,24 @@ import site from "../../src/_data/site.js";
 
 export const HELP_SHOWN = !!(site.help && site.help.shown);
 export const helpOn = (accounts = process.env.GT_ACCOUNTS === "1") => HELP_SHOWN && !!accounts;
-export const helpInBuilt = (html) => /<meta\s+name="?gt-help"?\s+content="?on"?/.test(String(html || ""));
+/* The minifier may write content before name, so a meta is read in either order. */
+const metaOn = (name) => (html) => new RegExp(`<meta\\b(?=[^>]*\\bname=["']?${name}["'\\s>])(?=[^>]*\\bcontent=["']?on["'\\s>])[^>]*>`, "i").test(String(html || ""));
+export const helpInBuilt = metaOn("gt-help");
 
 /* Ask the coach's switch (site.coach.ask; put away on December 15, 2026),
    read the same two ways: <meta name="gt-coach-ask" content="on">. */
 export const COACH_ASK = !!(site.coach && site.coach.ask);
 export const coachAskOn = (accounts = process.env.GT_ACCOUNTS === "1") => COACH_ASK && !!accounts;
-export const coachAskInBuilt = (html) => /<meta\s+name="?gt-coach-ask"?\s+content="?on"?/.test(String(html || ""));
+export const coachAskInBuilt = metaOn("gt-coach-ask");
+
+/* Your room's switch (site.quarters.shown; put away on December 20,
+   2026), in both builds: <meta name="gt-quarters" content="on">.
+   GT_QUARTERS=1 builds with it shown. */
+export const QUARTERS_SHOWN = !!(site.quarters && site.quarters.shown);
+export const quartersOn = () => QUARTERS_SHOWN;
+export const quartersInBuilt = metaOn("gt-quarters");
 
 /* A guide article, a group or a control of Settings marked `help` is in
    this build only when the guide is; one marked `coachAsk` only when
-   Ask the coach is. */
-export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)));
+   Ask the coach is; one marked `quarters` only when Your room is. */
+export const helpShows = (x, accounts) => !x || ((!x.help || helpOn(accounts)) && (!x.coachAsk || coachAskOn(accounts)) && (!x.quarters || QUARTERS_SHOWN));

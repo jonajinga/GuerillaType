@@ -21,7 +21,7 @@
  * A new kind of page gets a line here, and `CALM_WRITE=1 npm run calm`
  * in each build writes its ceilings. */
 
-import { HELP_SHOWN } from "../help-switch.mjs";
+import { HELP_SHOWN, QUARTERS_SHOWN } from "../help-switch.mjs";
 
 export const BOTH = ["off", "on"];
 export const ON = ["on"];
@@ -229,10 +229,12 @@ export const PAGES = [
   { slug: "you-cache", url: "/you/items/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
-  { slug: "you-quarters", url: "/you/room/", builds: BOTH },
+  /* Left out while Your room is put away (site.quarters.shown false; December 20, 2026), as Ask the guide's are: its address
+     is then a title, one line and a link, which has nothing to measure. The ceilings stay for when it returns. */
+  { slug: "you-quarters", url: "/you/room/", builds: QUARTERS_SHOWN ? BOTH : [] },
   /* The inside, opened by its address (#inside): the flat picture of the room. It has its own ceiling, held to the page's
      first screen. */
-  { slug: "you-quarters-inside", url: "/you/room/#inside", builds: BOTH },
+  { slug: "you-quarters-inside", url: "/you/room/#inside", builds: QUARTERS_SHOWN ? BOTH : [] },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trades/", builds: ON },
@@ -269,6 +271,8 @@ export const PAGES = [
      boards row. Its entries come from the account service, which calm
      never meets, so it measures the page with an empty board. */
   { slug: "game-boards", url: "/leaderboards/games/", builds: ON },
+  /* The Flags board (owner, December 20, 2026): with an empty list, as calm never meets the service. */
+  { slug: "flags-board", url: "/leaderboards/flags/", builds: ON },
   /* The endless runs' boards: an empty board, as the game boards'. */
   { slug: "endless-boards", url: "/leaderboards/endless/", builds: ON },
   /* Service, the effort board (release 311): your week from the
@@ -535,7 +539,7 @@ export const STATES = [
   { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/shop/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
   /* How your room works: the information button's sheet, one press. */
-  { slug: "open-quarters-help", name: "How your room works", url: "/you/room/", builds: BOTH, scope: "#quarters-help",
+  { slug: "open-quarters-help", name: "How your room works", url: "/you/room/", builds: QUARTERS_SHOWN ? BOTH : [], scope: "#quarters-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
   /* Trying on (release 196, the Depot redesign board, B11 to B15): a
      section opened, then a card pressed. */

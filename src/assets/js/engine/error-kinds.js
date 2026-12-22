@@ -32,7 +32,7 @@
    never a word. Runs typed before this was written keep none of these,
    and Stats says its kinds are counted from then on. */
 
-import { analyseRun } from "./metrics.js";
+import { analyseRun, mistakeCosts } from "./metrics.js";
 import { keyCellFor } from "./layouts.js";
 import { runSlowWords } from "./slow-words.js";
 
@@ -115,6 +115,12 @@ export function errorKinds(keylog, target, opts = {}) {
   if (run.ms >= Q4_MIN_MS && run.totalKeys >= Q4_MIN_KEYS && Array.isArray(run.quarters)) out.q4 = run.quarters.slice();
   if (ek.some((x) => x > 0)) out.ek = ek;
   if (ex.length) out.ex = ex;
+  /* What the run's fixed mistakes cost (plans/race-and-replay-polish.md,
+     S2): the time spent noticing and the time spent fixing, in ms, and
+     the speed lost, wpm to one decimal. A run with none keeps three
+     zeros, so the Coach counts it. */
+  const costs = mistakeCosts(keylog, target, opts);
+  out.mc = [Math.round(costs.notice), Math.round(costs.fix), Math.round(costs.total * 10) / 10];
   /* Two things the recorder adds to the profile and does not keep on the
      run (release 256): `tx`, the keys typed in place of each key, and
      `sw`, the run's slow and quick words (engine/slow-words.js). */
@@ -151,6 +157,13 @@ const oneChar = (c) => (typeof c === "string" ? Array.from(c).slice(0, 1).join("
 export function runQ4(s) {
   const q = s && typeof s === "object" ? s.q4 : null;
   return Array.isArray(q) && q.length === 4 && q.every((x) => Number.isInteger(x) && x >= 0 && x <= Q4_MAX) ? q : null;
+}
+
+/* A stored run's cost of mistakes, [notice ms, fix ms, wpm lost], when it
+   holds exactly those three numbers; null for a run from before. */
+export function runCosts(s) {
+  const m = s && typeof s === "object" ? s.mc : null;
+  return Array.isArray(m) && m.length === 3 && Number.isInteger(m[0]) && m[0] >= 0 && Number.isInteger(m[1]) && m[1] >= 0 && Number.isFinite(m[2]) && m[2] >= 0 ? m : null;
 }
 
 /* A stored run's three fields, checked: what a record from another

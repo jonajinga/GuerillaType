@@ -32,6 +32,7 @@ import { icon } from "../util/icons.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { liveSpeed } from "./replay-plan.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { popupButton } from "../util/popup-button.js";
 
 /* Drawn behind the newest position, so a cursor moves and does not jump. */
 const LAG_MS = 250;
@@ -69,8 +70,15 @@ export function charsAt(tr, t, total) {
      speed   (wpm) -> "58 wpm", in the person's own unit
      racers  () -> [{ n, handle, pic, rank, here }], the seats racing
      say     (text) -> the page's polite region
-     goAt    () -> the start, as this browser's own clock (Date.now), or 0 */
-export function createWatchRace({ id, speed, racers, say, goAt }) {
+     goAt    () -> the start, as this browser's own clock (Date.now), or 0
+     follow  true for a live race that is watched (release S5, item 9): a
+             Follow control of the racers' codenames, a segmented control for
+             three or fewer and a pop-up button for more. The text scrolls
+             with the followed racer's cursor and a line beside the control
+             gives that racer's speed and place in the text. It starts on the
+             leader, and holds still when the lead changes. A replay does not
+             follow: it shows every cursor on a text that fits. */
+export function createWatchRace({ id, speed, racers, say, goAt, follow = false }) {
   const root = el("section", "live-watch");
   root.id = id;
   root.setAttribute("aria-label", "The race");
@@ -84,6 +92,26 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
   count.setAttribute("aria-hidden", "true");
   const places = el("div", "live-places live-watch__places");
   places.id = `${id}-places`;
+  /* Follow (S5, item 9). */
+  const followEl = el("div", "live-follow");
+  followEl.id = `${id}-follow`;
+  followEl.hidden = true;
+  const followLabel = el("span", "live-follow__label", "Follow");
+  followLabel.id = `${id}-follow-label`;
+  const followHold = el("div", "live-follow__ctl");
+  const stats = el("p", "live-follow__stats");
+  stats.id = `${id}-follow-stats`;
+  followEl.append(followLabel, followHold, stats);
+  let followN = null;
+  let followLocked = false;
+  let followSig = "";
+  if (follow) {
+    root.classList.add("live-watch--follow");
+    textEl.tabIndex = 0;
+    textEl.setAttribute("role", "group");
+    textEl.setAttribute("aria-label", "The race's text");
+    root.append(followEl);
+  }
   root.append(textEl, places, count);
 
   let text = "";
@@ -158,7 +186,9 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
     const now = performance.now();
     if (!force && now - lastList < LIST_GAP_MS) return;
     lastList = now;
-    paintRows(rows());
+    const rs = rows();
+    paintRows(rs);
+    updateFollow(rs);
   }
 
   /* The place list for these rows (in order, with `place` set). Redrawn
@@ -217,6 +247,96 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
     }
   }
 
+  /* The control, built again only when the racers change. A segmented
+     control (a radio group, arrow keys choose) for three or fewer; a
+     pop-up button, labeled Follow, for more. */
+  function chooseFollow(n) {
+    followN = n;
+    followLocked = true;
+    paintFollow();
+    drawList(true);
+    scrollToFollow(charsNow(n));
+  }
+  let pop = null;
+  function buildFollow(list) {
+    followHold.replaceChildren();
+    pop = null;
+    if (list.length <= 3) {
+      const g = el("div", "seg seg--full live-follow__seg");
+      g.setAttribute("role", "radiogroup");
+      g.setAttribute("aria-labelledby", followLabel.id);
+      for (const s of list) {
+        const b = el("button", "seg__opt", s.handle);
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.dataset.n = String(s.n);
+        b.addEventListener("click", () => chooseFollow(s.n));
+        b.addEventListener("keydown", (e) => {
+          const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+          let k = keys[e.key];
+          if (k === undefined && e.key !== "Home" && e.key !== "End") return;
+          e.preventDefault();
+          const at = list.findIndex((x) => x.n === s.n);
+          const to = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : (at + k + list.length) % list.length;
+          chooseFollow(list[to].n);
+          const nb = g.querySelector(`[data-n="${list[to].n}"]`);
+          if (nb) nb.focus();
+        });
+        g.append(b);
+      }
+      followHold.append(g);
+    } else {
+      pop = popupButton({
+        name: "Follow",
+        options: list.map((s) => ({ value: String(s.n), label: s.handle })),
+        value: String(followN),
+        onChange: (v) => chooseFollow(Number(v)),
+      });
+      followHold.append(pop.el);
+    }
+  }
+  function paintFollow() {
+    for (const b of followHold.querySelectorAll(".seg__opt")) {
+      const on = Number(b.dataset.n) === followN;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    if (pop) pop.set(String(followN));
+  }
+  const charsNow = (n) => charsAt(track(n), runClock(track(n)), text.length);
+  /* Keep the followed cursor in view: the text scrolls by lines, only
+     when the cursor nears an edge. Text that fits does not scroll. */
+  function scrollToFollow(chars) {
+    if (!follow || textEl.scrollHeight <= textEl.clientHeight + 1 || !spots.length) return;
+    const s = spots[Math.max(0, Math.min(spots.length - 1, Math.floor(chars)))];
+    if (!s) return;
+    const view = textEl.clientHeight, top = textEl.scrollTop, h = s.h || 24;
+    if (s.y < top + h || s.y + 2 * h > top + view) textEl.scrollTop = Math.max(0, s.y - view * 0.35);
+  }
+  function updateFollow(rs) {
+    if (!follow) return;
+    const list = racers().slice().sort((a, b) => a.n - b.n);
+    if (!list.length) { followEl.hidden = true; return; }
+    if (!followLocked) {
+      /* The leader, once anyone has typed; until then the first racer. */
+      const lead = rs.find((r) => r.i > 0);
+      followN = lead ? lead.n : list[0].n;
+      if (lead) followLocked = true;
+    }
+    if (!list.some((s) => s.n === followN)) followN = list[0].n;
+    const sig = list.map((s) => `${s.n}:${s.handle}`).join("|");
+    if (sig !== followSig) { followSig = sig; buildFollow(list); }
+    paintFollow();
+    followEl.hidden = false;
+    const r = rs.find((x) => x.n === followN);
+    if (r) {
+      const none = r.wpm === null || r.wpm === undefined;
+      stats.textContent = r.fin !== null && r.fin !== undefined
+        ? `${r.handle}: finished${none ? "" : `, ${speedText(r.wpm, speedUnit())}`}.`
+        : none ? `${r.handle}: no speed yet.` : `${r.handle}: ${speedText(r.wpm, speedUnit())}, ${r.i} of ${text.length} characters.`;
+    }
+  }
+
   function tick() {
     frame = 0;
     if (done) return;
@@ -228,7 +348,9 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
     if (count.textContent !== label) count.textContent = label;
     for (const s of racers()) {
       const c = cursorFor(s);
-      place(c.node, holding ? 0 : charsAt(track(s.n), runClock(track(s.n)), text.length));
+      const at = holding ? 0 : charsAt(track(s.n), runClock(track(s.n)), text.length);
+      place(c.node, at);
+      if (follow && s.n === followN) scrollToFollow(at);
     }
     drawList(false);
     frame = requestAnimationFrame(tick);
@@ -245,6 +367,10 @@ export function createWatchRace({ id, speed, racers, say, goAt }) {
       lastLead = -1;
       lastList = 0;
       done = false;
+      followN = null;
+      followLocked = false;
+      followSig = "";
+      textEl.scrollTop = 0;
       textEl.replaceChildren();
       for (let k = 0; k < text.length; k++) textEl.append(el("span", "live-watch__ch", text[k]));
       places.replaceChildren();

@@ -66,6 +66,31 @@ function quoteBoardSpec(id) {
     list: "quote-one", ttlMin: 10,
   });
 }
+/* The dialogue boards' frozen passages, { short, medium, long }
+   (ranked-dialogue.js, rating plan P6), registered the same way: the
+   account service registers them, the browser only for a dialogue run. */
+let DIALOGUE = {};
+export function useRankedDialogue(d) {
+  if (d && typeof d === "object") DIALOGUE = d;
+}
+export const hasRankedDialogue = () => !!(DIALOGUE.short && DIALOGUE.short.length);
+/* The song board's frozen stanzas, one list of 1,200 (ranked-songs.js,
+   rating plan P7), registered the same way. */
+let SONGS = [];
+export function useRankedSongs(list) {
+  if (Array.isArray(list)) SONGS = list;
+}
+export const hasRankedSongs = () => SONGS.length > 0;
+/* The long facts' frozen batches (ranked-facts/<batch>.js, rating plan
+   P8), one list a batch, registered the same way. Each batch has a board
+   of its own, so a later batch never changes the texts an older board's
+   runs replay against. */
+/** @type {Record<string, readonly any[]>} */
+const FACTS = {};
+export function useRankedFacts(batch, list) {
+  if (typeof batch === "string" && Array.isArray(list)) FACTS[batch] = list;
+}
+export const hasRankedFacts = (batch) => Object.prototype.hasOwnProperty.call(FACTS, batch) && FACTS[batch].length > 0;
 /* The weekly challenge's passages, registered the same way. */
 let PASSAGES = [];
 export function useRankedPassages(list) {
@@ -99,7 +124,12 @@ export const RANKED_LIST_VERSION = 1;
             "quote": a quote of `bucket` length, picked by the seed from
             a frozen list (ranked-quotes.js); "passage": a passage from a
             book of the library (ranked-passages.js), the weekly
-            challenge's.
+            challenge's; "dialogue": a passage of spoken lines of
+            `bucket` length, picked by the seed from a frozen list
+            (ranked-dialogue.js); "song": one stanza of a song, picked by
+            the seed from a frozen list of 1,200 (ranked-songs.js); "fact":
+            one long fact of the frozen batch named by `batch`, picked by
+            the seed from that batch's list (ranked-facts/<batch>.js).
    ttlMin   how long a ticket lasts, in minutes: ten, or more for a
             long run, which must fit inside it.
 
@@ -136,6 +166,12 @@ export const TESTS = Object.freeze({
   "quote-medium": T("words", 0, { list: "quote", bucket: "medium", english: true }),
   "quote-long": T("words", 0, { list: "quote", bucket: "long", english: true, ttlMin: 15 }),
   "daily": T("words", 50, { fixed: "day" }),
+  "dialogue-short": T("words", 0, { list: "dialogue", bucket: "short", english: true }),
+  "dialogue-medium": T("words", 0, { list: "dialogue", bucket: "medium", english: true }),
+  "dialogue-long": T("words", 0, { list: "dialogue", bucket: "long", english: true, ttlMin: 15 }),
+  "song": T("words", 0, { list: "song", english: true, ttlMin: 15 }),
+  /* One board a rated batch of long facts, named for it. */
+  "fact-space-1": T("words", 0, { list: "fact", batch: "space-1", english: true, ttlMin: 15 }),
   "weekly": T("words", 0, { list: "passage", fixed: "week", english: true, ttlMin: 15 }),
   /* From 2027 the year's text is 380 to 480 words (release 275), so its
      ticket lasts as long as 500 words' does. */
@@ -161,6 +197,7 @@ function specOf(test, lang) {
     ...(t.decor ? { decor: t.decor } : {}),
     ...(t.list ? { list: t.list } : {}),
     ...(t.bucket ? { bucket: t.bucket } : {}),
+    ...(t.batch ? { batch: t.batch } : {}),
     ...(t.code ? { code: t.code } : {}),
     ...(lang ? { lang } : {}),
     ttlMin: t.ttlMin || 10,
@@ -209,8 +246,8 @@ export function boardSpec(board) {
 
 /* A library board (plans/rating-and-competition.md, P1; the owner,
    December 20, 2026): a board whose text is a quote or a passage from a
-   book, the quote boards, each quote's own board, the weekly challenge
-   and the year's text. There a plain letter types its accented form (e
+   book, the quote boards, each quote's own board, the dialogue boards,
+   the song board, the long facts' boards, the weekly challenge and the year's text. There a plain letter types its accented form (e
    types é), as it does in the library modes on the practice page
    (plain-keys.js LIBRARY_MODES). A word board, in any language, is not
    one: there the accent is the thing practised. Curly quotes and dashes
@@ -221,7 +258,7 @@ export function boardSpec(board) {
    run scores the same in all of them. */
 export function boardPlainLetters(board) {
   const s = boardSpec(board);
-  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "passage" || !!s.yearly);
+  return !!s && (s.list === "quote" || s.list === "quote-one" || s.list === "dialogue" || s.list === "song" || s.list === "fact" || s.list === "passage" || !!s.yearly);
 }
 
 /* The settings a ranked run is typed with: the defaults, every one of
@@ -406,6 +443,23 @@ export function rankedWords(board, seed) {
     if (!list || !list.length) throw new Error("the ranked quotes are not loaded");
     return String(list[seed % list.length].text).split(" ");
   }
+  /* A dialogue board: the seed picks one passage of the length. */
+  if (spec.list === "dialogue") {
+    const list = DIALOGUE[spec.bucket];
+    if (!list || !list.length) throw new Error("the ranked dialogue is not loaded");
+    return String(list[seed % list.length].text).split(" ");
+  }
+  /* The song board: the seed picks one stanza of the 1,200. */
+  if (spec.list === "song") {
+    if (!SONGS.length) throw new Error("the ranked songs are not loaded");
+    return String(SONGS[seed % SONGS.length].text).split(" ");
+  }
+  /* A long facts board: the seed picks one fact of its batch. */
+  if (spec.list === "fact") {
+    const list = FACTS[spec.batch];
+    if (!list || !list.length) throw new Error("the ranked long facts are not loaded");
+    return String(list[seed % list.length].text).split(" ");
+  }
   /* The weekly challenge: the seed (the week's) picks a passage. */
   if (spec.list === "passage") {
     if (!PASSAGES.length) throw new Error("the ranked passages are not loaded");
@@ -462,6 +516,14 @@ function decorate(words, rng) {
    @returns {string} */
 export function rankedText(board, seed) {
   return rankedWords(board, seed).join(" ");
+}
+
+/* The long fact a run of a long facts board typed, with its source for
+   the results card, or null for any other board or text. */
+export function rankedFactOf(board, text) {
+  const spec = boardSpec(board);
+  const list = spec && spec.list === "fact" ? FACTS[spec.batch] : null;
+  return (list && list.find((f) => f.text === text)) || null;
 }
 
 /* The year's board: the year its seed names, and that year's passage. */

@@ -287,7 +287,7 @@ const MUST = [
   ["/privacy/", "Signed in, your profiles, word lists and texts also go to your own account", "on"],
   /* The rating (release 37, Q10): what it keeps and who sees it. */
   ["/privacy/", "For each season the server keeps, for each text you typed, your best run on it: its board, layout, speed, accuracy, length, difficulty, points and time, and the rating worked out from them.", "on"],
-  ["/privacy/", "Turn it off and only you see your rating;", "on"],
+  ["/privacy/", "Turn Show my rating off and only you see your rating;", "on"],
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and their picture of you. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
@@ -306,7 +306,7 @@ const MUST = [
      says the same list in its own words, behind its information button. */
   ["/privacy/", "A public profile starts on: once you sign in, your browser publishes a short summary of the profile you have open", "on"],
   ["/privacy/", "the service keeps that you turned it off, so no device of yours publishes it again until you turn it back on.", "on"],
-  ["/privacy/", "Your level with the keyboard layout it is on, and its XP, your current streak, and how many achievements you have.", "on"],
+  ["/privacy/", "Your level with the keyboard layout it is on, your measured speed, the speed your level is worked out from, a skill number that comes with them and that the page does not show, your current streak, and how many achievements you have.", "on"],
   /* Rank over time (release 36, the later part): what is kept, and for
      how long. */
   ["/privacy/", "The server keeps each day's places for a year, or until you turn them off.", "on"],
@@ -345,7 +345,7 @@ const MUST = [
      answer 2): what that request is, and that nothing of it is kept. */
   ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen: its entries.", "on"],
   ["/privacy/", "Signed out, each request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
-  ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
+  ["/privacy/", "Report on someone's entry, or on someone's race run, duel run or open duel run, sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can
      send which, the daily limit, and how long a notice lasts. */
@@ -518,7 +518,7 @@ const MUST = [
      could lose something. Each fact a screen gave up stays here. */
   ["/privacy/", "If you add a passkey, the site stores its id and public key, a name taken from your browser, such as Chrome on Windows, and the dates it was added and last used.", "on"],
   ["/privacy/", "Under You → Inbox, the account service keeps notices for you, and only you see them.", "on"],
-  ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own. It records who reported which entry, the reason and the time, and only the site's owner sees it.", "on"],
+  ["/privacy/", "Report on someone's entry, or on someone's race run, duel run or open duel run, sends one of three fixed reasons, never words of your own. It records who reported which entry or run, the reason and the time, and only the site's owner sees it.", "on"],
   ["/privacy/", "Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web."],
   ["/privacy/", "The passages you highlight and the notes you write are kept in this browser's IndexedDB storage"],
   ["/privacy/", "Nobody else can see them."],

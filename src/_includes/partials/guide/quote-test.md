@@ -10,7 +10,7 @@ Press **Mode** and choose **Quote**. Then pick a length: **Short**, **Medium**, 
 
 ### Next, previous and search
 
-The results card's **Next quote** types another quote of your length, or the quote you had after this one if you went back. **Previous quote**, in the card's More, goes back through the quotes you have had in this tab. A restart also picks another quote of your length.
+The results card's **Next quote** types another quote of your length, or the quote you had after this one if you went back. **Previous text**, on the card, or **Shift + Enter**, goes back through the quotes you have had in this tab. A restart also picks another quote of your length.
 
 To find a particular quote, open Search from a quote test and choose **Search quotes**. It finds a quote by its words, its author, its work or its year, with a length filter and **Only my favorites**. Choose one and it starts at once. From the box, Down moves into the list, Up and Down move along it, `Enter` types the quote, and `Esc` closes. The [quotes page](/quotes/) lists every quote.
 

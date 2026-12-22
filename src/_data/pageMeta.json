@@ -196,6 +196,11 @@
   "description": "See who reached furthest in endless runs such as Pi, this week and of all time, with every run checked by the server.",
   "accounts": true
  },
+ "/leaderboards/flags/": {
+  "title": "Flags",
+  "description": "The flags people fly beside their codenames, with how many fly each and their average rating this season.",
+  "accounts": true
+ },
  "/leaderboards/games/": {
   "title": "Game boards",
   "description": "Find the leaderboard for each game and mode, this week and of all time.",
@@ -203,7 +208,7 @@
  },
  "/leagues/": {
   "title": "Weekly leagues",
-  "description": "Join a weekly board of typists near your speed, in leagues from Bronze to Diamond, where the top move up and the bottom move down.",
+  "description": "Join a weekly board of typists near your rating, in leagues from Lowland to Summit, where the top move up and the bottom move down.",
   "accounts": true
  },
  "/lessons/": {
@@ -911,7 +916,7 @@
  },
  "/you/shop/": {
   "title": "Shop",
-  "description": "Spend the GuerillaCoin you earn on gear for your picture and your room, from country flags to rare and unique items."
+  "description": "Spend the GuerillaCoin you earn on gear for your picture and keyboards, from country flags to rare and unique items."
  },
  "/you/friends/": {
   "title": "Your friends",
@@ -962,10 +967,6 @@
   "title": "Share my progress",
   "description": "Make a read-only link to your weakest keys, speed, and accuracy for a teacher, a parent, or a friend, and withdraw it any time.",
   "accounts": true
- },
- "/you/room/": {
-  "title": "Your room",
-  "description": "Build a place of your own in five steps as you practice, and furnish it with things you buy with GuerillaCoin."
  },
  "/you/rival/": {
   "title": "Your rival",

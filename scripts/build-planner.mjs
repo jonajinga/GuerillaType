@@ -310,7 +310,7 @@ const TIPS = [
     "/stats/", "What did your heatmap show you?"],
   ["Your level measures skill, not time spent",
     ["Your level is your effective speed: how fast you would type everyday text in your language, with each mistake counted as the time it takes to fix. Each level is 5 wpm wide.",
-      "XP rises when you improve and falls when you slip. Time away changes nothing."],
+      "Your measured speed rises when you improve and falls when you slip. Time away changes nothing."],
     "/stats/#level-and-xp", "What level are you now, and what was your first?"],
   ["A personal best for each setup",
     ["Each setup keeps its own personal best: the test, its length, its word list, punctuation and numbers, its rules, and your keyboard layout.",
@@ -821,7 +821,7 @@ const HOUR = {
 const POLLS = [
   ["How many fingers do you type with?", "No wrong answers. Count the fingers that actually press keys.", ["All ten", "Six to nine", "Five or fewer", "I have never counted"], "/lessons/"],
   ["Which keyboard layout do you type on?", "The site trains every layout it has, from QWERTY to Canary.", ["QWERTY", "Dvorak", "Colemak or Colemak-DH", "Something else"], "/settings/keyboard/"],
-  ["What do you practice most?", "Everything counts toward your stats, XP and streak, but we all have a favorite.", ["Timed tests", "Quotes", "Lessons and drills", "Books and your texts"], "/practice/"],
+  ["What do you practice most?", "Everything counts toward your stats, measured speed, and streak, but we all have a favorite.", ["Timed tests", "Quotes", "Lessons and drills", "Books and your texts"], "/practice/"],
   ["What is the best length for a typing test?", "The mode bar offers 15, 30, 60 and 120 seconds, or a length of your own.", ["15 seconds", "30 seconds", "60 seconds", "120 seconds or more"], "/practice/?mode=time"],
   ["Do you fix mistakes as you go?", "Some fix every wrong key, some type on and accept the cost.", ["I always fix them", "Only when I notice", "I type on", "It depends on the test"], "/guide/all/#mistakes"],
   ["Which of the newest games do you play most?", `The games page has ${games.length} games. Here are the four newest.`, games.slice(-4).map((g) => g.title), "/games/"],

@@ -32,13 +32,16 @@ const CREATE = `CREATE TABLE IF NOT EXISTS lb_runs (
   board   TEXT NOT NULL,
   week    TEXT NOT NULL,
   wpm     REAL NOT NULL,
-  at      TEXT NOT NULL
+  at      TEXT NOT NULL,
+  points  REAL
 )`;
 let made = false;
 /* The table is made on first use as well as by migration 0030, so a
    Worker deployed before the migration is applied neither fails a
    submission nor answers the board with an error. Weekly leagues
-   (release 55, lb/leagues.ts) read the same runs, so it is theirs too. */
+   (release 55, lb/leagues.ts) read the same runs, so it is theirs too.
+   A table made before migration 0107 has no `points` column; the
+   callers that write or read it meet that (recordRun, lb/leagues.ts). */
 export async function ensureTable(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch([
@@ -55,14 +58,32 @@ export async function ensureTable(env: Env): Promise<void> {
    boards' windows. A run of a board that does not count is not kept, and
    a row is only written while the account exists. Never throws: a
    failure here must not cost a run its place on the boards. */
-export async function recordRun(env: Env, userId: string, board: string, wpm: number, startMs: number, nowMs: number): Promise<boolean> {
+export const noColumn = (e: unknown) => /no such column|has no column named/i.test(String((e as Error)?.message ?? e));
+
+/* `points` is what the rated board gave the run (lb/rating.ts, runPoints),
+   which the weekly leagues score by; null for a board that is not rated.
+   Before migration 0107 the column is missing, and the run is kept
+   without it. */
+export async function recordRun(
+  env: Env, userId: string, board: string, wpm: number, startMs: number, nowMs: number, points: number | null = null,
+): Promise<boolean> {
   if (!isImprovedBoard(board) || !(wpm > 0)) return false;
   try {
     await ensureTable(env);
-    const r = await env.DB.prepare(
-      `INSERT INTO lb_runs (user_id, board, week, wpm, at)
-       SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)`,
-    ).bind(userId, board, weekOf(startMs), wpm, new Date(nowMs).toISOString(), userId).run();
+    const at = new Date(nowMs).toISOString();
+    let r;
+    try {
+      r = await env.DB.prepare(
+        `INSERT INTO lb_runs (user_id, board, week, wpm, at, points)
+         SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)`,
+      ).bind(userId, board, weekOf(startMs), wpm, at, points != null && points > 0 ? points : null, userId).run();
+    } catch (e) {
+      if (!noColumn(e)) throw e;
+      r = await env.DB.prepare(
+        `INSERT INTO lb_runs (user_id, board, week, wpm, at)
+         SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)`,
+      ).bind(userId, board, weekOf(startMs), wpm, at, userId).run();
+    }
     return (r.meta.changes ?? 0) > 0;
   } catch (e) {
     console.error("[guerillatype-api] could not keep a run for Most improved", e);

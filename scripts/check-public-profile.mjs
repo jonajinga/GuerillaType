@@ -10,8 +10,8 @@
        switch shows on. Turned off, the service refuses every such
        publish until the person presses the switch again.
      - WHAT IS PUBLISHED IS EXACTLY THE LIST. Numbers only (and a layout
-       id from the site's list): the level with its layout, its XP,
-       streak, timed and word-count bests, an achievement count, sessions
+       id from the site's list): the level with its layout, its measured
+       speed (and the skill number the server still holds with it), streak, timed and word-count bests, an achievement count, sessions
        per day. Never the profile's name, never a word.
      - EVERY NUMBER IS LABELLED. What the server replayed itself is
        "Verified"; everything else is "As recorded in the owner's
@@ -82,6 +82,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { settingsPagesHtml } from "./lib/settings-pages.mjs";
+import { quartersInBuilt } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -100,6 +101,10 @@ const statusOf = async (url) => { const r = await fetch(url); await r.text(); re
 
 const SETTINGS = join(ROOT, "_site", "settings", "index.html");
 if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first: OG_SKIP=1 npm run build");
+/* Your room's switch, read from the build (site.quarters.shown; put away on December 20, 2026). With it off a public page
+   has no room, the room's part is not sent, Show my room is not among the switches, and the trophies and the reading rows
+   stand alone as "Trophies" and "Reading". */
+const QON = existsSync(join(ROOT, "_site", "index.html")) && quartersInBuilt(readFileSync(join(ROOT, "_site", "index.html"), "utf8"));
 const apiOf = (html) => {
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
   if (!tag) return null;
@@ -203,14 +208,14 @@ const um = await mod("lib/og/u-meta.js");
 {
   chk(um.handleFromPath("/u/AmberFox123") === "AmberFox123" && um.handleFromPath("/u/AmberFox123/") === "AmberFox123", "a handle is read from /u/<handle>, with or without the slash");
   chk([ "/u/", "/u", "/u/a/b", "/u/x", "/u/%3Cscript%3E", "/u/a%20b", "/r/AmberFox123"].every((p) => um.handleFromPath(p) === null), "anything else is no handle at all");
-  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
+  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", wpm: 61.2 }, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
   const m = um.uMeta(sample, { origin: "https://example.test" });
   chk(m.ok && m.title === "AmberFox123 on GuerillaType", "the title is the handle", m.title);
-  chk(/^Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 81\.25 wpm \(60 s\) · Early adopter\./.test(m.description), "the description is the level with its layout, the numbers, and only known badges", m.description);
+  chk(/^Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 81\.25 wpm \(60 s\) · Early adopter\./.test(m.description), "the description is the level with its layout, the numbers, and only known badges", m.description);
   const old = um.uMeta({ ...sample, summary: { xp: 1234, level: 6, streakDays: 3 } }, {});
   chk(/^3-day streak · Early adopter\./.test(old.description) && !/Level|XP/.test(old.description), "an old summary's XP and level (a count of practice, removed) are never shown", old.description);
-  const touch = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "dvorak", input: "touch" } } }, {});
-  chk(/^Level 4 on Dvorak on a touch screen · 1,800 XP/.test(touch.description), "a touch screen's level says so", touch.description);
+  const touch = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "dvorak", input: "touch", wpm: 22.4 } } }, {});
+  chk(/^Level 4 on Dvorak on a touch screen · 22\.40 wpm measured speed/.test(touch.description) && !/XP/.test(m.description + touch.description), "a touch screen's level says so, and no description says XP", touch.description);
   const cyr = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "qwerty", input: "keyboard", script: "cyrl" } } }, {});
   const cyrOwn = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "russian", input: "keyboard", script: "cyrl" } } }, {});
   const odd = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "qwerty", input: "keyboard", script: "zzzz" } } }, {});
@@ -421,6 +426,7 @@ try {
     localStorage.setItem("tt:meta", JSON.stringify({ version: 6 }));
   }, [seededProfile()]);
   const expected = withQuarters(buildSummary(seededProfile(), now), seededProfile());
+  if (!QON) delete expected.quarters;
 
   /* Your public page (the switch was on the Account card of Settings). */
   const openSettings = async () => {
@@ -471,15 +477,15 @@ try {
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["auto","profileId","summary"]' && putBody.auto === true && putBody.profileId === PROFILE_ID, "it carries the profile id, the summary and that it is the browser's own publish, nothing else", Object.keys(putBody).join(","));
   /* A profile that never chose a picture carries the default one, like a
      chosen picture (release 151, util/default-picture.js). */
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]', "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["achievements","activity","bests","pic","quarters","show","skill","streakDays"]' : '["achievements","activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), and none of the old XP", Object.keys(putBody.summary || {}).join(","));
   chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
-  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
+  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its layout, its kind of input, its measured speed and the skill number the server still holds", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
   chk(apiCalls.filter((c) => c.path === "/me/public" && c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
-  chk(/your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
-    && /Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, your places on the leaderboards, and your room\. Each starts on, and each has its own switch to turn it off\./.test(st.text)
+  chk(/your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself\./.test(st.text)
+    && st.text.includes("Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + (QON ? "your places on the leaderboards, and your room" : "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off.")
     && /Your page starts on when you sign in, with every part on\. Turn off Public page to delete it; it stays off, on every device, until you turn it on again\./.test(st.text)
     && /A profile name, an email address, or text you typed\./.test(st.text), "the list behind the information button says exactly what is published, and that it starts on");
 
@@ -520,7 +526,7 @@ try {
   const pub = await pubRes.json();
   chk(pubRes.status === 200 && pub.handle === handle, "GET /u/<handle> answers", pubRes.status);
   chk(/max-age=60/.test(pubRes.headers.get("cache-control") || ""), "cached for a minute", pubRes.headers.get("cache-control"));
-  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, streak and achievements are the profile's", JSON.stringify(pub.summary));
+  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, measured speed, streak and achievements are the profile's", JSON.stringify(pub.summary));
   chk(!("xp" in pub.summary) && !("level" in pub.summary), "and the old XP and level are not there");
   /* A browser still on the old site publishes the old XP and level: the
      server keeps neither, so an old count never reaches the page. */
@@ -555,7 +561,7 @@ try {
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
   /* Level 13 published: Marksman, before the codename (ranks). */
   chk(titleOf(fnOut.html) === `Marksman ${handle} on GuerillaType`, "the title is rewritten to the rank and codename", titleOf(fnOut.html));
-  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
+  chk(metaContent(fnOut.html, "property", "og:title") === `Marksman ${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 61\.20 wpm measured speed · 3-day streak · best 88\.50 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
   chk(metaContent(fnOut.html, "property", "og:url") === `${B}/u/${handle}`, "og:url is the profile's address", metaContent(fnOut.html, "property", "og:url"));
   chk(!/noindex/.test(fnOut.headers.get("x-robots-tag") || "") && /max-age=60/.test(fnOut.headers.get("cache-control") || ""), "open to search engines (the owner, December 16, 2026), and a minute of cache", `${fnOut.headers.get("x-robots-tag")} ${fnOut.headers.get("cache-control")}`);
@@ -589,7 +595,7 @@ try {
     }));
     return {
       handle: q("#u-handle").textContent,
-      level: q('[data-u="level"]').textContent, xp: q('[data-u="xp"]').textContent,
+      level: q('[data-u="level"]').textContent, xpRow: !!document.querySelector('[data-u="xp"]'),
       streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').textContent,
       into: q('[data-u="into"]').textContent,
       selfLabel: q('[data-u="self-label"]').textContent,
@@ -610,7 +616,7 @@ try {
   });
   let v = await view();
   chk(v.handle === `Marksman ${handle}`, "the rank and the codename", v.handle);
-  chk(v.level === "13" && v.xp === "7,400" && v.streak === "3" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
+  chk(v.level === "13" && !v.xpRow && v.streak === "3" && v.achievements === "3", "level, streak and achievements, and no XP row", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
   /* Release 151: a profile that never chose shows the default picture,
      sent like a chosen one, where the handle's first letter used to be. */
   chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
@@ -618,8 +624,8 @@ try {
   chk(v.short.length === 1 && v.short[0].key === "time-60" && v.short[0].speed === "88.50", "the page lists the verified run, and only it", JSON.stringify(v.short));
   chk(v.best === "88.50" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);
   chk(v.bars === 52 && v.barsOn >= 1 && v.barsOn <= 2, "the year is 52 weekly bars, and only the weeks with runs stand up (P2)", `${v.bars} ${v.barsOn}`);
-  chk(v.into === "on QWERTY (US)", "the layout the level is on", v.into);
-  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, XP, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
+  chk(v.into === "on QWERTY (US), 61.20 wpm measured speed", "the layout the level is on, and the measured speed", v.into);
+  chk(/As recorded in the owner.s browser/.test(v.selfLabel) && /Level, measured speed, streak and achievements are of this kind/.test(v.selfLabel), "and those four are said to be as recorded in the owner's browser, behind the information button", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
   chk(row("verified", "time-60") && row("verified", "time-60").wpm === "88.50" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));
@@ -651,7 +657,7 @@ try {
   v = await view();
   chk(vApi.length === 1 && vApi[0].path === `/u/${handle}`, "without the Function, the page asks the API once, for this profile", vApi.map((c) => c.path).join(" "));
   chk(vApi.every((c) => !c.cookie), "with no cookie: a public read is not told who is asking");
-  chk(v.level === "13" && v.xp === "7,400" && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xp} ${v.rows.length}`);
+  chk(v.level === "13" && !v.xpRow && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xpRow} ${v.rows.length}`);
   // A signed-in visitor: still nothing sent but the read.
   const signedPage = await ctx.newPage();
   const sApi = [];
@@ -825,7 +831,7 @@ try {
   await page.waitForSelector("#account-public-parts:not([hidden])", { timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-pub-fav="layout"]').options.length > 1, null, { timeout: 10000 });
   const partsAt = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-pub-part]")].map((b) => [b.dataset.pubPart, b.checked])));
-  chk(JSON.stringify(partsAt) === '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}', "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
+  chk(JSON.stringify(partsAt) === (QON ? '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"quarters":true,"keyboard":true,"service":true}' : '{"records":true,"curve":false,"ranks":false,"activity":true,"achievements":false,"favorites":false,"library":false,"keyboard":true,"service":true}'), "the parts as this profile chose them before every part started on: best runs and activity on, the rest off; Show my room, Show my keyboard and Show my service points, which came later, start on", JSON.stringify(partsAt));
   /* A part's switch is pressed by its row, which is its label. */
   const putNext = () => page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 });
   await Promise.all([putNext(), page.click('label:has([data-pub-part="achievements"])')]);
@@ -845,10 +851,13 @@ try {
   chk(sent.show && sent.show.achievements && sent.show.favorites && !sent.show.activity && JSON.stringify(sent.activity) === "{}", "the summary says which parts show, and carries no activity once it is off", JSON.stringify(sent.show));
   chk(Array.isArray(sent.ach) && sent.ach.length === 3 && JSON.stringify(sent.pinned) === JSON.stringify([firstAch]) && sent.fav && sent.fav.layout === "dvorak", "the achievements by id, the pin and the favorite layout", JSON.stringify({ ach: sent.ach, pinned: sent.pinned, fav: sent.fav }));
   chk(!("library" in sent), "the library, still off, is not sent");
-  chk(sent.quarters && sent.quarters.step === 1 && sent.quarters.kind === "field" && JSON.stringify(sent.quarters.places) === "{}" && sent.quarters.day === day(0), "your room, as ids and days: the tent, the field quarters, nothing placed, typed today", JSON.stringify(sent.quarters));
+  if (!QON) chk(!("quarters" in sent), "with Your room put away, the room's part is not sent", JSON.stringify(sent.quarters));
+  if (QON) chk(sent.quarters && sent.quarters.step === 1 && sent.quarters.kind === "field" && JSON.stringify(sent.quarters.places) === "{}" && sent.quarters.day === day(0), "your room, as ids and days: the tent, the field quarters, nothing placed, typed today", JSON.stringify(sent.quarters));
   await sleep(1200);
   const v2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const vp = await v2.newPage();
+  const vRequests = [];
+  vp.on("request", (r) => vRequests.push(r.url()));
   const fn2 = await runFunction(`/u/${handle}`);
   await vp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
   await vp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
@@ -861,12 +870,15 @@ try {
     fav: document.getElementById("u-fav").textContent,
     room: !!document.querySelector("#u-quarters-art svg.quarters-room__svg"),
     roomLabel: (document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
-    step: document.getElementById("u-quarters-step").textContent,
+    step: (document.getElementById("u-quarters-step") || { textContent: "" }).textContent,
+    trophyHead: document.getElementById("u-trophies-h").textContent,
+    shelfHead: document.getElementById("u-shelf-h").textContent,
+    roomPart: !!document.getElementById("u-quarters-h") || !!document.querySelector('[data-u-part="quarters"]'),
     trophies: [...document.querySelectorAll("#u-trophy-list .u-badge__name")].map((x) => x.textContent),
     trophiesShown: !document.getElementById("u-trophies").hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"service":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === (QON ? '{"quarters":true,"keyboard":false,"records":true,"standing":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}' : '{"keyboard":false,"records":true,"standing":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}'), "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* Service points (release 323): this week's and all time's, as the
      account service counted them, shown only with Show my service
      points on and a figure from the service. */
@@ -882,7 +894,7 @@ try {
       await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withService(service, on) }));
       await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
       await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
-      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-service-h").closest("section").hidden, week: document.getElementById("u-service-week").textContent, all: document.getElementById("u-service-all").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
+      const out = await pg.evaluate(() => ({ shown: !document.getElementById("u-service-week").closest(".glist__row").hidden && !document.getElementById("u-service-all").closest(".glist__row").hidden, week: document.getElementById("u-service-week").textContent, all: document.getElementById("u-service-all").textContent, wide: document.documentElement.scrollWidth > innerWidth }));
       await pg.close();
       return out;
     };
@@ -891,14 +903,75 @@ try {
     chk(!(await look({ week: 1840, all: 52300 }, false)).shown, "and none with it off, whatever the service sent");
     chk(!(await look(null, true)).shown, "and none from a service that sends none");
   }
+  /* Standing, the Performance card (P2, plans/rating-and-competition.md):
+     the season's rating and what the account service counted with it,
+     beside the measured speed the browser published, only while the
+     service sends a rating. Each tile and each line is hidden when it has
+     nothing, and the whole card with them. */
+  {
+    const rating = { season: "2026-12", points: 2180, runs: 40, place: 4, of: 52, placeText: "top 8%", acc: 97.8,
+      kinds: [{ id: "quotes", name: "Quotes", runs: 25, points: 1400 }, { id: "words", name: "Word lists", runs: 1, points: 780 }],
+      best: { points: 82.14, kind: "quotes", board: "time-60", wpm: 81.3, day: "2026-12-14" }, flag: { cc: "xx", place: 3, of: 11 } };
+    const withRating = (rt, wpm) => fn2.html.replace(/(<script type="application\/json" id="gt-u-data">)([\s\S]*?)(<\/script>)/, (m, a, b, c) => {
+      const d = JSON.parse(b);
+      if (rt) d.rating = rt; else delete d.rating;
+      d.summary = { ...d.summary, skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", ...(wpm ? { wpm } : {}) }, bests: { "time:60": { wpm: 81.3, acc: 97 } } };
+      return a + JSON.stringify(d).replace(/</g, "\\u003c") + c;
+    });
+    const look = async (rt, wpm, width) => {
+      const pg = await v2.newPage();
+      await pg.setViewportSize({ width: width || 1280, height: 900 });
+      await pg.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: withRating(rt, wpm) }));
+      await pg.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await pg.waitForSelector("#u-card:not([hidden])", { timeout: 15000 }).catch(() => {});
+      await pg.waitForTimeout(300);
+      const out = await pg.evaluate(() => {
+        const tile = (id) => { const t = document.getElementById(id); return t.hidden ? null : { dt: t.querySelector("dt").textContent.trim(), icon: !!t.querySelector("dt svg"), value: t.querySelector(".u-perf__value").textContent, line: [...t.querySelectorAll(".u-perf__line")].filter((l) => !l.hidden).map((l) => l.textContent).join("") }; };
+        return {
+          card: !document.getElementById("u-perf").hidden,
+          h3: document.getElementById("u-perf-h").textContent,
+          tiles: Object.fromEntries(["rating", "speed", "acc", "place", "flag"].map((k) => [k, tile("u-perf-" + k)])),
+          kinds: [...document.querySelectorAll("#u-kinds .glist__row")].map((r) => r.textContent.replace(/\s+/g, " ").trim()),
+          note: document.getElementById("u-standing-note").textContent,
+          watch: !!document.querySelector("#u-perf-rating .u-perf__link"),
+          columns: new Set([...document.querySelectorAll(".u-perf__tile:not([hidden])")].map((t) => Math.round(t.getBoundingClientRect().left))).size,
+          wide: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+      await pg.close();
+      return out;
+    };
+    const on = await look(rating, 62.4);
+    chk(on.card && on.h3 === "Performance, this season", "a visitor sees the Performance card, under its heading, while the service sends a rating", JSON.stringify(on.h3));
+    chk(on.tiles.rating && on.tiles.rating.value === "2,180" && on.tiles.rating.icon && /^Best run: 82.1 points, .+, December 14$/.test(on.tiles.rating.line), "the Rating tile: the points with a comma, and the best run beneath it", JSON.stringify(on.tiles.rating));
+    chk(on.tiles.speed && /^62\.4\d? wpm$/.test(on.tiles.speed.value) && on.tiles.speed.icon && /^Personal best: 81\.3\d? wpm, 60 seconds$/.test(on.tiles.speed.line), "the Measured speed tile, with the personal best from the records", JSON.stringify(on.tiles.speed));
+    chk(on.tiles.acc && on.tiles.acc.value === "97.8%" && on.tiles.acc.line === "Over the 40 runs counted", "the Accuracy tile, over the runs counted", JSON.stringify(on.tiles.acc));
+    chk(on.tiles.place && on.tiles.place.value === "Top 8%" && on.tiles.place.line === "4th of 52 this season", "the Place tile: a percent, with the place beneath it", JSON.stringify(on.tiles.place));
+    chk(on.tiles.flag && on.tiles.flag.value === "3rd of 11" && on.tiles.flag.line === "Among people flying this flag" && !/country/i.test(JSON.stringify(on.tiles)), "the Place by flag tile counts flags, and never says country", JSON.stringify(on.tiles.flag));
+    chk(on.kinds.length === 2 && on.kinds[0] === "Quotes 25 runs counted 1,400" && on.kinds[1] === "Word lists 1 run counted 780", "What makes the rating: a row for each kind, in order", JSON.stringify(on.kinds));
+    chk(/The rating counts the season’s best 250 rated runs/.test(on.note) && /Measured speed and the personal best are as recorded/.test(on.note), "the footnote says a sentence for each part shown", on.note);
+    chk(!on.wide && on.columns >= 2, "the tiles sit side by side on a wide page, with no sideways scroll", JSON.stringify({ columns: on.columns, wide: on.wide }));
+    const narrow = await look(rating, 62.4, 390);
+    chk(!narrow.wide && narrow.columns === 1, "and in one column at 390 px", JSON.stringify({ columns: narrow.columns, wide: narrow.wide }));
+    const bare = await look({ season: "2026-12", points: 900, runs: 1, place: 2, of: 5, placeText: "2nd of 5", kinds: [] }, 0);
+    chk(bare.tiles.rating && bare.tiles.rating.line === "" && !bare.tiles.speed && !bare.tiles.acc && !bare.tiles.flag && bare.tiles.place.value === "2nd of 5" && bare.tiles.place.line === "This season" && bare.kinds.length === 0, "with no best run, speed, accuracy or flag, those say nothing, and a place of 2nd of 5 says This season", JSON.stringify(bare.tiles));
+    const none = await look(null, 62.4);
+    chk(!none.card, "and with no rating sent, no card", JSON.stringify(none.card));
+  }
   /* Your quarters (plans/quarters.md, Q2b): the profile has run, so its
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */
-  chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
+  if (!QON) {
+    /* Your room is put away (site.quarters.shown; December 20, 2026): the page has no room section, and the trophies and the reading rows carry
+       their plain headings. The room's script is never asked for. */
+    chk(!seen.room && !seen.roomPart && seen.trophyHead === "Trophies" && seen.shelfHead === "Reading", "with Your room put away a visitor sees no room, and the headings Trophies and Reading in place of Trophy shelf and Library shelf", JSON.stringify({ room: seen.room, part: seen.roomPart, t: seen.trophyHead, s: seen.shelfHead }));
+    chk(!vRequests.some((u) => /\/quarters\//.test(u)), "and the page never asks for the room's code", vRequests.filter((u) => /\/quarters\//.test(u)).join(", "));
+  }
+  if (QON) chk(seen.room && /room, the Tent\./.test(seen.roomLabel) && seen.step === "Tent" && seen.trophyHead === "Trophy shelf" && seen.shelfHead === "Library shelf", "a visitor sees the room at its step, under the figures, with the trophy shelf and the library shelf", JSON.stringify({ label: seen.roomLabel, step: seen.step, t: seen.trophyHead, s: seen.shelfHead }));
   /* The quarters on a profile are the flat picture, as on Your quarters (the owner, December 11, 2026): the room is one
      picture, an img with the words of what stands in it, nothing in it to focus; no canvas, no walking, no house, no turn
      buttons. */
-  {
+  if (QON) {
     const room = await vp.evaluate(() => {
       const art = document.getElementById("u-quarters-art"), svg = art.querySelector("svg.quarters-room__svg");
       return {
@@ -919,7 +992,7 @@ try {
   }
   /* A profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard. An arrangement
      the summary may still carry (an old copy) is ignored. */
-  {
+  if (QON) {
     const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
     const data = JSON.parse(m[1]);
     data.summary = { ...(data.summary || {}), show: { ...((data.summary || {}).show || {}), quarters: true, keyboard: true }, quarters: { kind: "field", step: 3, since: "2026-12-01", places: { pet: "animal-cat", keyboard: "keyboard-form-full" },
@@ -933,7 +1006,39 @@ try {
     chk(got.pet > 0 && got.desk > 0 && / is (asleep|awake)\./.test(got.label) && /On the desk:/.test(got.label), "a profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard", JSON.stringify(got));
     await pv.close();
   }
-  chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off", JSON.stringify(seen.trophies));
+  /* S6: a verified best run shows its difficulty and length under its name, from the
+     account service's own answer. A run with neither shows no line; one with a single
+     character says "1 character". At 390 px the line wraps and is never cut off. */
+  {
+    const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
+    const data = JSON.parse(m[1]);
+    const base = { period: "all", raw: 90, consistency: 90, ms: 60000, at: "2026-02-01T00:00:00.000Z", proof: null };
+    data.verified = {
+      "time-60": { ...base, wpm: 88.5, acc: 97.1, difficulty: 1.04, chars: 272 },
+      "time-15": { ...base, wpm: 80, acc: 96, chars: 1 },
+      "words-50": { ...base, wpm: 70, acc: 95 },
+    };
+    const html = fn2.html.replace(m[0], () => `<script type="application/json" id="gt-u-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`);
+    const pv = await v2.newPage({ viewport: { width: 390, height: 800 } });
+    await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
+    await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+    await pv.waitForSelector("#u-verified > li[data-key]", { timeout: 15000 });
+    const facts = await pv.evaluate(() => {
+      const out = {};
+      for (const li of document.querySelectorAll("#u-verified > li[data-key]")) {
+        const f = li.querySelector(".u-run__facts");
+        const cs = f && getComputedStyle(f);
+        out[li.dataset.key] = f ? { text: f.textContent, cut: f.scrollWidth > f.clientWidth + 1 || cs.textOverflow === "ellipsis" || cs.whiteSpace === "nowrap" || cs.overflow === "hidden", inside: f.getBoundingClientRect().right <= li.getBoundingClientRect().right + 1 } : null;
+      }
+      return { out, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    });
+    chk(facts.out["time-60"] && facts.out["time-60"].text === "Difficulty 1.04, 272 characters", "a best run's row says Difficulty 1.04, 272 characters under its name (S6)", JSON.stringify(facts.out["time-60"]));
+    chk(facts.out["time-15"] && facts.out["time-15"].text === "1 character", "a run with a length and no difficulty shows only the length, singular for one", JSON.stringify(facts.out["time-15"]));
+    chk(facts.out["words-50"] === null, "a run with neither shows no new line", JSON.stringify(facts.out["words-50"]));
+    chk(Object.values(facts.out).every((f) => !f || (!f.cut && f.inside)) && !facts.wide, "at 390 px the line wraps inside its row and is not cut off", JSON.stringify(facts));
+    await pv.close();
+  }
+  chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, (QON ? "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off" : "the trophies' first three, the pin first, with Show my achievements on, and no reading rows with Show my library off"), JSON.stringify(seen.trophies));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */
   chk(seen.pinned.length === 1 && seen.badges === 2, "the pinned achievement on the page, and both real ones as badges in All achievements; an unknown id is left out", JSON.stringify(seen));
@@ -942,6 +1047,7 @@ try {
      visit hangs in its frame inside, named in the room's label; a
      summary from an account service older than the Art place carries no
      art, and the room draws none, with no error. */
+  if (QON) {
   const pubArt = await vp.evaluate(async () => {
     const R = await import("/assets/js/quarters/public-room.js");
     const A = await import("/assets/js/engine/quarters-art.js");
@@ -954,11 +1060,13 @@ try {
   });
   chk(pubArt.frame === "frame-gilt" && pubArt.piece === "alps" && /\/assets\/img\/backgrounds\/thumbs\/alps-\d+\.webp$/.test(pubArt.href) && /On the wall: Panoramic View of the Alps, Les Dents du Midi, by Gustave Courbet, in the gilt frame\./.test(pubArt.label) && pubArt.none,
     "the public room hangs the piece up in its frame and names it; with no art in the summary, none", JSON.stringify(pubArt));
+  }
   /* Release 234 (the owner, November 30, 2026: "let us make quarters
      larger and show outside with ability to go inside here"): the
      quarters across the column, outside first; Go inside and Go outside
      by the keyboard, the focus staying; the door goes in too; nothing to
      change; and no fade with less motion asked for. */
+  if (QON) {
   const qview = (p) => p.evaluate(() => {
     const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"), out = document.getElementById("u-quarters-out"), inn = document.getElementById("u-quarters-art"), t = document.getElementById("u-quarters-toggle");
     const vis = (e) => getComputedStyle(e).visibility === "visible";
@@ -990,6 +1098,7 @@ try {
      later, once that hundredth of a millisecond is over. */
   const still = await vp.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => res({ dur: getComputedStyle(document.getElementById("u-quarters-out")).transitionDuration, op: getComputedStyle(document.getElementById("u-quarters-out")).opacity })))));
   chk(still.dur.split(",").every((d) => parseFloat(d) <= 0.00001) && still.op === "1", "with less motion asked for, the views swap at once", JSON.stringify(still));
+  }
   await v2.close();
 
   /* ---- G3 ---- */
@@ -1024,8 +1133,10 @@ try {
   chk(seen3.ranks.some((t) => /^60-second test (\d+(?:st|nd|rd|th))\/([\d,]+)\1 of \2$/.test(t)), "a visitor sees the place on this week's 60-second board, short (3rd/120) with the words (3rd of 120) for a screen reader", JSON.stringify(seen3.ranks));
   chk(seen3.curveShown === (seen3.curveRows > 0), "the curve shows only with a length to show", JSON.stringify(seen3));
   chk(seen3.timeShown === (seen3.timeRows > 0), "the best place over time shows only with a record to show", JSON.stringify(seen3));
+  if (QON) {
   const ph = await vp3.evaluate(() => { const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"); return { fw: Math.round(fig.getBoundingClientRect().width), sw: Math.round(sec.getBoundingClientRect().width), view: fig.dataset.view, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   chk(ph.fw >= ph.sw - 2 && ph.view === "outside" && ph.over <= 0, "at 390 px the quarters take the full width, outside first, with nothing off the page", JSON.stringify(ph));
+  }
   await v3.close();
 
   /* ---- G4 ---- */

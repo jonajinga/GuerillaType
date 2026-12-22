@@ -4,12 +4,13 @@
    that pages/leagues-boot.js paints. The rules are in engine/leagues.js;
    every number comes from the account service. */
 
-import { LEVELS, SIZE } from "../engine/leagues.js";
+import { SIZE, levelOfId } from "../engine/leagues.js";
 import { ordinal } from "./boards.js";
 
-const levelById = (id) => LEVELS.find((l) => l.id === id) || null;
+/* An id from before the rename still names its league (levelOfId). */
+const levelById = (id) => levelOfId(id);
 
-/* "Silver league": the heading of a member's page. */
+/* "Foothill league": the heading of a member's page. */
 export function leagueName(id) {
   const l = levelById(id);
   return l ? `${l.name} league` : "";
@@ -28,13 +29,13 @@ export function movedText(moved) {
    the service's own numbers. Everyone with an account is in them unless
    they leave (since 23 November 2026). */
 export function introText(up, down) {
-  return `Each Monday I place you on a board of about ${SIZE} typists near your speed. When the week ends, the top ${up} move up a league and the bottom ${down} move down.`;
+  return `Each Monday I place you on a board of about ${SIZE} typists near your rating. When the week ends, the top ${up} move up a league and the bottom ${down} move down.`;
 }
-export const NOTE = "Others on your board see only your rank, your codename and your best speed of the week. Nothing can be sent to you from a board. You can leave in one step.";
+export const NOTE = "Others on your board see only your rank, your codename and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.";
 export const SIGNED_OUT = "Weekly leagues need an account.";
 export const NO_BOARD = "You have no board this week. Each Monday I place everyone who posted a ranked run the week before and has not left the leagues.";
-export const UNLISTED = "You are listed once you post a ranked run this week.";
-export const EMPTY = "Nobody on your board has posted a ranked run this week yet.";
+export const UNLISTED = "You are listed once you post a rated run this week.";
+export const EMPTY = "Nobody on your board has posted a rated run this week yet.";
 export const LEFT = "You left weekly leagues.";
 
 /* The three groups of a board (55.2 A), in order. */
@@ -46,6 +47,14 @@ export function groupsOf(entries) {
   const out = { up: [], stay: [], down: [] };
   for (const e of entries || []) (out[e && e.move] || out.stay).push(e);
   return out;
+}
+
+/* A row's score: the week's best rated run in points, one decimal. A
+   service from before points answers `speed` instead, shown as it was,
+   by the `speed` function given (the reader's unit). */
+export function scoreText(e, speed) {
+  if (e && Number.isFinite(Number(e.points)) && e.points !== null) return `${Number(e.points).toFixed(1)} points`;
+  return speed(e && e.speed);
 }
 
 /* A row's label: "3rd QuietOtter", or "3rd You" for your own. */

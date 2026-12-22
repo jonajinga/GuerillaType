@@ -30,6 +30,7 @@
    Pure: no DOM, no storage. scripts/check-books.mjs tests it in node. */
 
 import { ledgerOf, depotOf, itemById, bankedAt, cleanTrade, paidOf } from "./depot.js";
+import { quartersShown } from "../util/quarters-switch.js";
 import { purchasesQ, salesQ, priceOfKey, thingById, kindById, styleById, frameById, PREFIX as Q } from "./quarters.js";
 import { weeksOf, weekOf, weekStart, totalsOf, milestonesOf, weekCoins, nextMilestone, parseServiceId, MILESTONE_POINTS, MILESTONE_COINS, WEEK_COIN_CAP, MILESTONES_A_WEEK } from "./service.js";
 import { localDayIso } from "../util/format.js";
@@ -63,6 +64,11 @@ export function runName(s, modeName = (m) => m) {
   if (r.mode === "words" && words) return `${name} ${words}`;
   return name;
 }
+
+/* site.quarters.shown (put away on December 20, 2026): a past room purchase
+   or sale stays as a line, a true record, but with the room away it
+   links nowhere. */
+const roomHref = () => (quartersShown() ? "/you/room/" : "");
 
 /* A quarters key's name: a thing's, a kind's, a style's or a frame's. */
 function quartersName(key) {
@@ -172,13 +178,13 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     if (!price) return;
     seenQ.add(key);
     const n = quartersName(item);
-    push({ key: `buy:${key}`, kind: "quarters", at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), what: n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, href: "/you/room/", item: n.step ? "" : item });
+    push({ key: `buy:${key}`, kind: "quarters", at: typeof obj(r).at === "string" ? r.at : "", coins: -paidOf(r, price), what: n.step ? `Built step ${n.step} of your room` : `Bought ${the(n.name)} for your room`, href: roomHref(), item: n.step ? "" : item });
   };
   for (const [k, r] of Object.entries(dep.bought)) if (k.startsWith(Q)) qBuy(k, k, r);
   for (const b of purchasesQ(p)) if (b.key !== b.id && !seenQ.has(b.key)) qBuy(b.key, b.id, dep.buys[b.key]);
   for (const x of salesQ(p)) {
     const n = quartersName(x.id);
-    push({ key: `sold:${x.key}`, kind: "quarters", at: x.at, coins: x.coins, what: `Sold back ${the(n.name)} from your room`, href: "/you/room/", item: x.id });
+    push({ key: `sold:${x.key}`, kind: "quarters", at: x.at, coins: x.coins, what: `Sold back ${the(n.name)} from your room`, href: roomHref(), item: x.id });
   }
   /* Trades that moved coins (the Trading Post, with accounts). */
   for (const [tid, raw] of Object.entries(dep.trades)) {

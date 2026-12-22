@@ -58,6 +58,8 @@
     "self-talk": "node scripts/check-self-talk.mjs",
     "source-links": "node scripts/check-source-links.mjs",
     "facts": "node scripts/check-facts.mjs",
+    "long-facts": "node scripts/import-long-facts.mjs",
+    "long-facts-check": "node scripts/check-long-facts.mjs",
     "rhymes": "node scripts/check-rhymes.mjs",
     "tongue-twisters": "node scripts/check-tongue-twisters.mjs",
     "short-stories": "node scripts/check-short-stories.mjs",
@@ -383,7 +385,8 @@
     "settings-copy": "node scripts/check-settings-copy.mjs",
     "coach": "node scripts/check-coach.mjs",
     "custom-lengths": "node scripts/check-custom-lengths.mjs",
-    "zen-bests": "node scripts/check-zen-bests.mjs"
+    "zen-bests": "node scripts/check-zen-bests.mjs",
+    "wordlist-themes": "node scripts/check-wordlist-themes.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

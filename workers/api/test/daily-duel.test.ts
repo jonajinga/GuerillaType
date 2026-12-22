@@ -45,6 +45,18 @@ const fast = (r: () => number) => 40 + Math.floor(r() * 80);
 const slow = (r: () => number) => 180 + Math.floor(r() * 240);
 const mine = (gap: (r: () => number) => number, seed = 3) => pack(typeRun(TEXT(), "daily", { seed, gap, errRate: 0 }));
 
+describe("the duel of the day is rated (P5)", () => {
+  it("rates a typed run of the Daily as Races and duels, once for that text", async () => {
+    await entryAt(62.5);
+    const me = await signIn();
+    await ask(me, 60);
+    const r = await call("POST", "/duels/daily/run", me.h, { log: mine(fast) });
+    expect(r.status).toBe(200);
+    const rows = (await env.DB.prepare("SELECT kind, board FROM rating_runs WHERE user_id = ?").bind(me.u.id).all<any>()).results ?? [];
+    expect(rows).toEqual([{ kind: "races", board: "daily" }]);
+  });
+});
+
 describe("choosing an opponent", () => {
   it("takes the entry nearest 1.05 times the average inside the band", async () => {
     const [a, b, c, d, e] = [await entryAt(40), await entryAt(62.5), await entryAt(64), await entryAt(70), await entryAt(90)];

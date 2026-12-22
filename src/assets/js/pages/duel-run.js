@@ -45,6 +45,9 @@ import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
 import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
 import { placeList, placeTwo } from "../social/place-list.js";
+import { ratingFor, wantRatings } from "../social/ratings-of.js";
+import { raceKindOf } from "../engine/rating.js";
+import { verifiedMark } from "../lb/verified.js";
 import { whenText } from "../lb/countdown.js";
 import { browserAverage } from "../social/my-average.js";
 
@@ -124,7 +127,7 @@ const DUEL = {
   details: (d) => handicapDetails(d) + seriesDetails(d),
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
-  after: (d, box, loadApi) => { duelNext(d, box, loadApi); duelReplay(d, box, loadApi); },
+  after: (d, box, loadApi) => { duelNext(d, box, loadApi); duelReplay(d, box, loadApi); duelReportRun(d, box); },
   /* Report (release 419): a friend's duel made from the other's run
      has a text the other chose, and can be reported, by the one who is
      not its maker. */
@@ -133,7 +136,9 @@ const DUEL = {
      of you, the faster first, in place of the sentence. A handicap duel
      keeps its line, scored by shares, not by speed. */
   places: (d) => (d.mine && d.theirs && !d.handicap
-    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc }, tie: 0.005 } : null),
+    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc }, tie: 0.005,
+      /* Rated and replayed (P5): a duel on a quote's board or 50 words, not one made from a run's own words. */
+      verified: !d.text && raceKindOf(d.board) !== null } : null),
   /* Shared achievements (release 62): what finishing the duel earned you
      and your friend, said on the result to the one who finished it; the
      other hears in the inbox (62.1 A). */
@@ -220,6 +225,33 @@ function duelNext(d, box, loadApi) {
 function duelReplay(d, box, loadApi) {
   if (!d || !box || !d.id || !d.mine || !d.theirs) return;
   import("../social/duel-replay.js").then((m) => m.offerDuelReplay(box, async () => (await loadApi()).getDuelReplay(d.id), { id: "tt-duel-replay" })).catch(() => {});
+}
+
+/* Report their run (P3 of the rating plan): once both have typed a
+   friends' duel, the other person's run can be reported, by the one who
+   typed against it, with the three reasons the leaderboards use
+   (social/report-run.js). Never for your own run, which is not on this
+   card, nor for a handle the service hid. */
+function duelReportRun(d, box, as = { kind: "duel", id: d && d.id, them: d && d.with, ready: !!(d && d.mine && d.theirs) }) {
+  const them = as.them;
+  if (!d || !box || !as.id || !as.ready || !HANDLE_RE.test(String(them || ""))) return;
+  if (box.querySelector("#tt-duel-report-run")) return;
+  const p = document.createElement("p");
+  p.className = "ranked-result__note";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "tt-duel-report-run";
+  b.className = "btn";
+  b.textContent = "Report their run";
+  b.setAttribute("aria-label", `Report ${them}'s run`);
+  const say = document.createElement("span");
+  say.setAttribute("role", "status");
+  b.addEventListener("click", async () => {
+    const m = await import("../social/report-run.js");
+    m.openReportRun({ kind: as.kind, id: as.id, handle: them, say: (t) => { say.textContent = t; }, opener: b });
+  });
+  p.append(b, " ", say);
+  box.append(p);
 }
 
 /* Add friend on a duel's result (release 83): the one you dueled, with
@@ -461,7 +493,9 @@ const OPEN = {
   sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
   /* The finish (D4): the two of you, the faster first. A run not counted
      says so in one line under the list. */
-  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: openThem(d), tie: 0.5, notCounted: d.me.counted === false } : null),
+  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: openThem(d), tie: 0.5, notCounted: d.me.counted === false,
+      /* Rated and replayed (P5): not a duel made from a run's own words. */
+      verified: d.me.counted !== false && !d.text && raceKindOf(d.board) !== null } : null),
   /* Signed out: the same list, from this browser's own replay. */
   localPlaces: (v, d) => ({ me: { wpm: v.wpm, acc: v.acc }, them: openThem(d), tie: 0.5 }),
   /* The maker's run, sent: the card is the place to share it (D1). */
@@ -472,7 +506,11 @@ const OPEN = {
   above: (d, ctx) => openWho(d, ctx),
   /* After the run: Pass it on, Rematch and Add friend, or signed out,
      Type it again and Sign in to be counted. */
-  after: (d, box, loadApi, fin) => { openNext(d, box, loadApi, fin); openReplay(d, box, loadApi); },
+  after: (d, box, loadApi, fin) => {
+    openNext(d, box, loadApi, fin); openReplay(d, box, loadApi);
+    /* The maker's run, reported by a counted taker (P3 and P5). */
+    if (d && !d.mine && d.me && d.me.counted !== false && d.maker) duelReportRun(d, box, { kind: "open", id: d.code, them: d.maker.handle, ready: true });
+  },
   /* Report (release 419): the text of a duel made from a run, by anyone
      but its maker. */
   reportPath: (d) => (d && d.text && !d.mine && d.code ? `/d/${encodeURIComponent(d.code)}` : ""),
@@ -644,7 +682,7 @@ const DAILY = {
     : ["You have typed today's duel", `A new one opens ${whenText(Date.parse(d.endsAt))}.`]),
   name: () => "Today's duel",
   sent: (d) => `Sent. You typed ${speed(d.me && d.me.wpm)}${d.opponent ? `; ${d.opponent.handle} typed ${speed(d.opponent.wpm)}` : ""}.`,
-  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: dailyThem(d), tie: 0.5 } : null),
+  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: dailyThem(d), tie: 0.5, verified: raceKindOf(d.board || "daily") !== null } : null),
   ghostOf: async (m, d, text) => {
     let g = null;
     try { g = await m.getDailyDuelGhost(); } catch { g = null; }
@@ -761,7 +799,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       show(title, body, backOf(d), kind.details ? kind.details(d) : "");
       /* The duel of the day, typed: the same list the finish ends on. */
       const p = kind.closedList && kind.places ? kind.places(d) : null;
-      if (p) { const { rows } = await placeRows(p); panel.querySelector(".ranked-panel__body").after(placeList(rows)); }
+      if (p) { const { rows } = await placeRows(p); drawList(panel.querySelector(".ranked-panel__body"), p, rows); }
       if (kind.after) kind.after(d, panel, loadApi);
       return null;
     }
@@ -829,16 +867,33 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       me = acct.signedInHandle();
       pic = mp.shownPicture();
     } catch { /* the letter will do */ }
-    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc };
-    const rows = placeTwo(you, p.them, p.tie);
+    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc, rating: me ? ratingFor(me) : undefined, verified: !!p.verified };
+    const rows = placeTwo(you, { ...p.them, rating: ratingFor(p.them.handle), verified: !!p.verified }, p.tie);
     const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
     return { rows, faster };
+  }
+  /* The list after `anchor`, and drawn again when the two season ratings
+     (social/ratings-of.js) arrive after it, so a name shows its rating
+     without the finish waiting for it. */
+  function drawList(anchor, p, rows) {
+    let ol = placeList(rows);
+    anchor.after(ol);
+    wantRatings(rows.filter((r) => !(r.you && r.handle === "You")).map((r) => r.handle), async () => {
+      if (!ol.isConnected) return;
+      const next = placeList((await placeRows(p)).rows);
+      if (!ol.isConnected) return;
+      ol.replaceWith(next);
+      ol = next;
+    });
+    return ol;
   }
   async function showPlaces(box, verdict, p, local) {
     const { rows, faster } = await placeRows(p);
     verdict.classList.add("visually-hidden");
     verdict.textContent = faster === "tie" ? "Dead even." : faster === "me" ? "You were faster." : `${p.them.handle} was faster.`;
-    verdict.after(placeList(rows));
+    const ol = drawList(verdict, p, rows);
+    /* Verified, once at the list's head; each row says it too. */
+    if (p.verified) ol.before(verifiedMark({ link: false }));
     if (p.notCounted) {
       const n = document.createElement("p");
       n.className = "ranked-result__note";

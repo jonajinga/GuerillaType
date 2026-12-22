@@ -16,6 +16,10 @@ A book, a poem, a parable, an idiom, a myth, a recipe, a letter, and one of your
 
 `Tab` then `Enter` restarts the whole text, and a second `Tab` moves on through the page. [Restart keys](/guide/restart-keys/) tells the rest, and [Restart paragraph](/settings/typing-test/#pref-paragraphRestart) in Settings can give `Tab` back to Quick restart.
 
+### Reading ahead
+
+Before your first key, you can scroll a long text with the wheel, a swipe, or the arrow keys to read ahead, and your first key brings it back to the start.
+
 ### Where the buttons are
 
 Each action is a button beside Restart in the test bar. On a phone, they are in a row under the text, with **Options**. A message over the text says what happened, such as "Sentence skipped. It counts toward nothing."

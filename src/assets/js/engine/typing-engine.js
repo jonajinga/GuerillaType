@@ -1474,6 +1474,9 @@ export class TypingEngine {
   }
 
   beginRunning(ts) {
+    /* A text scrolled ahead to read comes back to the start with the
+       first key (renderer.js, peekBy). */
+    if (this.renderer && this.renderer.resetPeek) this.renderer.resetPeek();
     this.running = true;
     this.startTs = ts;
     this.lastKeyTs = ts;

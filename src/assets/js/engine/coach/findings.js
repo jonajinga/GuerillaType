@@ -44,6 +44,10 @@ export const KIND_MIN = 30;
 export const LATE_RATIO = 1.5;
 export const LATE_RUNS = 20;
 export const LATE_KEYS = 200;
+/* notice-late: runs that kept what their mistakes cost, the least needed,
+   and the least the cost a run may be (wpm, to one decimal). */
+export const NOTICE_RUNS = 20;
+export const NOTICE_COST = 0.1;
 /* fades: the last quarter's mean this much (percent) under the first's,
    over at least FADE_MIN runs (summary.js) that hold the speed of each
    quarter. */
@@ -76,7 +80,7 @@ export const FATIGUE_RUNS = 2;
    it only against its neighbors' own spread, never past the one above. */
 export const WEIGHTS = {
   "review-due": 1, "welcome-back": 1, "new-layout": 0.97, "next-lesson": 0.95,
-  "mistakes-cost": 0.9, "weak-keys": 0.8, "late-mistakes": 0.7, fades: 0.66, "mix-ups": 0.62, "kind-of-mistake": 0.55,
+  "mistakes-cost": 0.9, "weak-keys": 0.8, "late-mistakes": 0.7, fades: 0.66, "mix-ups": 0.62, "kind-of-mistake": 0.55, "notice-late": 0.5,
   plateau: 0.49, "mode-gap": 0.44, unsteady: 0.39, "short-runs": 0.35, "few-days": 0.31, hesitation: 0.27,
   "weak-pairs": 0.24, fatigue: 0.21, rising: 0.18, slipping: 0.18,
 };
@@ -84,7 +88,7 @@ export const WEIGHTS = {
 const AIM_LIFT = {
   keys: ["weak-keys", "weak-pairs", "mix-ups", "hesitation", "next-lesson", "review-due"],
   speed: ["plateau", "rising", "slipping", "short-runs", "mode-gap", "fatigue", "fades"],
-  accuracy: ["mistakes-cost", "kind-of-mistake", "late-mistakes", "mix-ups"],
+  accuracy: ["mistakes-cost", "kind-of-mistake", "late-mistakes", "notice-late", "mix-ups"],
   steadiness: ["unsteady", "hesitation", "late-mistakes"],
 };
 
@@ -213,6 +217,16 @@ export function lateMistakes(summary, profile, ctx) {
   return make("late-mistakes", (ctx.late - LATE_RATIO) / 1.5, ctx, w, test(30, "late-mistakes"), "early-and-late", { id: "late-ratio", value: r1(ctx.late) });
 }
 
+/* Time spent noticing a mistake is more than time spent fixing it, over
+   the recent runs that kept both (summary.js, `noticing`): the cost a run
+   is the mean of what each run's mistakes took from its speed. */
+export function noticeLate(summary, profile, ctx) {
+  const n = ctx.noticing;
+  if (!n || n.runs < NOTICE_RUNS || !(n.notice > n.fix) || n.cost == null || !(r1(n.cost) >= NOTICE_COST)) return null;
+  const w = W.noticeLate({ cost: n.cost, notice: n.notice / n.runs, fix: n.fix / n.runs, runs: n.runs, unit: ctx.unit });
+  return make("notice-late", Math.min(1, (n.notice / Math.max(1, n.fix) - 1) / 2), ctx, w, test(60, "notice-late"), "error-kinds", { id: "notice-cost", value: r1(n.cost) });
+}
+
 /* Speed that falls over an ordinary test. When mistakes also rise late,
    late-mistakes speaks of both and this stays quiet: one cause, one
    finding. Endurance runs are left to fatigue. */
@@ -326,7 +340,7 @@ export function newLayout(summary, profile, ctx) {
 /* One rule for each finding id. */
 export const RULES = {
   "mistakes-cost": mistakesCost, "weak-keys": weakKeys, "weak-pairs": weakPairs, "mix-ups": mixUps,
-  "kind-of-mistake": kindOfMistake, "late-mistakes": lateMistakes, fades, hesitation, unsteady, plateau, rising, slipping,
+  "kind-of-mistake": kindOfMistake, "late-mistakes": lateMistakes, "notice-late": noticeLate, fades, hesitation, unsteady, plateau, rising, slipping,
   "short-runs": shortRuns, "few-days": fewDays, "mode-gap": modeGap, fatigue, "review-due": reviewDue,
   "next-lesson": nextLesson, "welcome-back": welcomeBack, "new-layout": newLayout,
 };

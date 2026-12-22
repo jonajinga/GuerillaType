@@ -521,6 +521,32 @@ console.log("\n## F4. A race as a video (release 484)");
   chk(/id=\$\{id\}|`\$\{id\}-video/.test(rview) || /`\$\{id\}-video-make`/.test(rview), "the video's ids follow the replay's, under the tt-lr prefix");
 }
 
+/* S5 (plans/race-and-replay-polish.md, items 6, 8 and 9): between races, an idle racer, and Follow. */
+console.log("\n## F3. Between races, an idle racer, and Follow (S5)");
+{
+  const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "");
+  const lim = read("workers/api/src/live/limits.ts");
+  const room = strip(read("workers/api/src/live/room.ts"));
+  const run = read("src/assets/js/pages/live-run.js");
+  const wv = strip(read("src/assets/js/live/watch-view.js"));
+  const css = read("src/assets/css/partials/pages/practice.css");
+  const bw = await import(pathToFileURL(join(ROOT, "src/assets/js/live/between-races.js")).href).catch(() => null);
+  chk(/export const IDLE_MS = 20_000;/.test(lim) && /IDLE_MS/.test(room) && /this\.err\(ws, "idle"\)/.test(room) && /state = 'did not finish'/.test(room), "an idle racer: 20 seconds in limits.ts beside the others, and the room ends the run as did not finish, with the reason sent");
+  const msg = await import(pathToFileURL(join(ROOT, "src/assets/js/live/messages.js")).href);
+  chk(msg.ERR_CODES.includes("idle") && msg.isServerMessage({ t: "err", code: "idle" }), "idle is one of the messages' named reasons");
+  chk(run.includes('"You were moved to watching after 20 seconds without a key."') && /m\.code === "idle"/.test(run), "the page says in one line: You were moved to watching after 20 seconds without a key.");
+  chk(!!bw && bw.betweenLine({ last: [{ n: 10, wpm: 68.2 }, { n: 25, wpm: 67 }, { n: 50, wpm: 66.1 }], today: 7 }, "wpm") === "Your last 10 races: 68.20 wpm. Last 25: 67.00. Last 50: 66.10. Today: 7 races.", "between races: the line names the last 10, 25 and 50 and today's count, the unit once, to the person's places");
+  chk(!!bw && bw.betweenLine({ last: [{ n: 4, wpm: 61 }], today: 2 }, "wpm") === "Your last 4 races: 61.00 wpm. Today: 2 races." && bw.betweenLine({ last: [{ n: 1, wpm: 61 }], today: 0 }, "wpm") === "Your last race: 61.00 wpm." && bw.betweenLine({ last: [], today: 0 }, "wpm") === "", "and leaves out what does not exist: no Last 25 or 50 under 25 races, no Today at none, and nothing at all with no race");
+  chk(/parts\[1\] === "mine"/.test(read("workers/api/src/live/routes.ts")) && /live_race_runs/.test(read("workers/api/src/live/mine.ts")), "GET /live/mine reads the races the service kept (live_race_runs), signed in only, and no migration is made for it");
+  chk(!readdirSync(join(ROOT, "workers/api/migrations")).some((f) => /mine|between|idle/.test(f)), "no migration for between races or the idle rule");
+  chk(/betweenOn\(\)/.test(run) && /\$\{P\}-between-finish/.test(run) && /\$\{P\}-between`/.test(run) && /!S\.guest && !S\.watchOnly && !!signedInHandle\(\)/.test(run), "the line stands on the Race now lobby and on the finish, for a signed-in person only");
+  chk(/follow = false/.test(wv) && /follow: true/.test(run) && /list\.length <= 3/.test(wv) && /setAttribute\("role", "radiogroup"\)/.test(wv) && /setAttribute\("role", "radio"\)/.test(wv) && /name: "Follow"/.test(wv) && /el\("span", "live-follow__label", "Follow"\)/.test(wv) && /aria-labelledby/.test(wv), "Follow: a radio group of codenames for three racers or fewer, a pop-up button named Follow for more, labeled Follow, on a watched race only");
+  chk(/followN = lead \? lead\.n : list\[0\]\.n/.test(wv) && /scrollToFollow/.test(wv) && /live-follow__stats/.test(wv), "Follow starts on the leader, the text scrolls with that racer's cursor, and the line beside it is theirs");
+  const fcss = css.slice(css.indexOf(".live-follow{"), css.indexOf(".live-between{"));
+  chk(fcss.length > 100 && !/text-overflow:ellipsis/.test(fcss) && /white-space:normal/.test(fcss) && /overflow-wrap:anywhere/.test(fcss), "Follow's codenames wrap and nothing is cut, with no ellipsis");
+  chk(/\.live-watch--follow \.live-watch__text\{max-height/.test(css), "the followed text scrolls inside a window, and text that fits does not scroll");
+}
+
 console.log("\n## G. The browser half (two signed-in browsers against wrangler dev)");
 await browserHalf();
 
@@ -1533,7 +1559,18 @@ async function browserHalf() {
        lobby, races it, and is placed among it at the finish. */
     {
       const sqlj = (q) => { const r = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--json", "--command", q]); try { return JSON.parse(r.stdout)[0].results; } catch { return null; } };
-      const row = (sqlj(`SELECT r.user_id, r.wpm, r.acc, r.ms, r.log, l.board, l.seed FROM live_race_runs r JOIN live_races l ON l.id = r.race_id WHERE r.user_id IS NOT NULL AND l.board IN ('words-10', 'words-25', 'words-50') ORDER BY l.started_at LIMIT 1`) || [])[0];
+      /* Race now draws only rated texts (release 584, P5): 50 words is the words
+         test the rating rates, and the races above are 10 words, so the kept
+         run is a typist's run of 50 words, made here, in a racer's name. */
+      const base = (sqlj(`SELECT r.user_id FROM live_race_runs r WHERE r.user_id IS NOT NULL ORDER BY r.race_id LIMIT 1`) || [])[0];
+      let row = null;
+      if (base) {
+        const { rankedText } = await import("../src/assets/js/engine/ranked.js");
+        const { encodeLog, toBase64Url } = await import("../src/assets/js/share/codec.js");
+        const keys = Array.from(rankedText("words-50", 1)).map((c, k) => [c, k ? 120 : 0]);
+        const ms = 120 * (keys.length - 1);
+        row = { user_id: base.user_id, wpm: keys.length / 5 / (ms / 60000), acc: 100, ms, log: toBase64Url(encodeLog(keys, { quantum: 1 })), board: "words-50", seed: 1 };
+      }
       if (!row) console.log("  SKIP  no kept run to make a recording of");
       else {
         const file = join(stateDir, "rec.bin");

@@ -18,7 +18,7 @@ Some runs count toward no achievement, or toward no speed achievement:
 
 ### What you get
 
-Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. The results card counts them in its row of what a run earned, beside the coins, XP, and service points, and says it in words to a screen reader, such as "Earned 34 coins, 48 XP, 12 service points, and 2 achievements." See [GuerillaCoin](/guide/guerillacoin/).
+Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. The results card counts them in its row of what a run earned, beside the coins, measured speed, and service points, and says it in words to a screen reader, such as "Earned 34 coins, 0.40 wpm measured speed, 12 service points, and 2 achievements." See [GuerillaCoin](/guide/guerillacoin/).
 
 Your first achievement in a family also gives you its ribbon: see [Ribbons and medals](/guide/ribbons-and-medals/).
 
@@ -45,4 +45,4 @@ Hover or focus a card, a mark or a line to see what it asks for and the day you 
 
 ### Where else they show
 
-Your achievements stand on the trophy shelf in your [room](/guide/your-quarters/).{% if site.accounts.enabled %} Your public page lists how many you have, and your friends see yours from the last 14 days under **What friends did**, while Show my achievements and Share with friends are on.{% endif %}
+{% if site.quarters.on %}Your achievements stand on the trophy shelf in your [room](/guide/your-quarters/).{% if site.accounts.enabled %} Your public page lists how many you have, and your friends see yours from the last 14 days under **What friends did**, while Show my achievements and Share with friends are on.{% endif %}{% elif site.accounts.enabled %}Your public page lists how many you have and shows your trophies in a plain row headed **Trophies**, and your friends see yours from the last 14 days under **What friends did**, while Show my achievements and Share with friends are on.{% endif %}

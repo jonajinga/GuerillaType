@@ -24,6 +24,7 @@ import { getActive } from "../profiles.js";
 import { codenameBits } from "../social/rank-tag.js";
 import { ordinal } from "../lb/game-post.js";
 import { leftShort } from "../lb/reset-text.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -100,34 +101,36 @@ function captionText(data) {
   if (n > 0) out += ` \u00b7 ${num(n)} ${n === 1 ? "typist" : "typists"}`;
   return out;
 }
+/* A place on the board; `mine` marks your own. */
+function boardRow(e, mine) {
+  const tr = document.createElement("tr");
+  tr.dataset.handle = e.handle;
+  const who = cell("lb__who", codenameBits(e.handle, e.rankNo));
+  if (mine) {
+    tr.className = "is-me";
+    tr.setAttribute("aria-current", "true");
+    const you = document.createElement("span");
+    you.className = "lb__you";
+    you.textContent = " (you)";
+    who.append(you);
+  }
+  /* On a phone the time typed goes under the codename, in place of its
+     own column (owner, December 16, 2026), so the row fits the screen. */
+  const sub = document.createElement("span");
+  sub.className = "svc__sub";
+  sub.textContent = `${typedText(e.ms)} typed`;
+  who.append(sub);
+  tr.append(
+    cell("lb__rank", ordinal(e.rank)),
+    who,
+    cell("lb__num lb__wpm", num(e.points)),
+    cell("lb__num", typedText(e.ms)),
+  );
+  return tr;
+}
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  el.rows.replaceChildren(...entries.map((e) => {
-    const tr = document.createElement("tr");
-    const mine = !!(data.me && e.rank === data.me.rank);
-    const who = cell("lb__who", codenameBits(e.handle, e.rankNo));
-    if (mine) {
-      tr.className = "is-me";
-      tr.setAttribute("aria-current", "true");
-      const you = document.createElement("span");
-      you.className = "lb__you";
-      you.textContent = " (you)";
-      who.append(you);
-    }
-    /* On a phone the time typed goes under the codename, in place of its
-       own column (owner, December 16, 2026), so the row fits the screen. */
-    const sub = document.createElement("span");
-    sub.className = "svc__sub";
-    sub.textContent = `${typedText(e.ms)} typed`;
-    who.append(sub);
-    tr.append(
-      cell("lb__rank", ordinal(e.rank)),
-      who,
-      cell("lb__num lb__wpm", num(e.points)),
-      cell("lb__num", typedText(e.ms)),
-    );
-    return tr;
-  }));
+  el.rows.replaceChildren(...entries.map((e) => boardRow(e, !!(data.me && e.rank === data.me.rank))));
   el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "last" ? "Nobody was on last week's board." : win === "day" ? "Nobody is on today's board yet. Be the first." : "Nobody is on this week's board yet. Be the first.";
   el.empty.hidden = entries.length > 0;
   el.board.hidden = false;
@@ -181,7 +184,35 @@ async function load() {
   }
 }
 
+/* Find a codename (lb/find-field.js). */
+function mountFind() {
+  mountFindField({
+    host: $("svc-find"),
+    watch: el.rows,
+    mine: () => el.rows.querySelector("tr.is-me"),
+    find: async (name) => {
+      const api = await import("../net/lb-api.js");
+      return api.find("service", name, { period: win, anonymous: !signedIn() });
+    },
+    draw: (d, into) => {
+      const table = document.createElement("table");
+      table.className = "lb__table";
+      const cap = document.createElement("caption");
+      cap.className = "visually-hidden";
+      cap.textContent = "Found codename and the places around it";
+      const head = $("svc-table").querySelector("thead").cloneNode(true);
+      const body = document.createElement("tbody");
+      const rows = d.entries.map((e) => boardRow(e, !!(account && account.getAccount() && e.handle === account.getAccount().user.handle)));
+      body.append(...rows);
+      table.append(cap, head, body);
+      into.append(table);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
+}
+
 async function boot() {
+  mountFind();
   el.seg.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-win]");
     if (!b || !SERVICE_WINDOWS.includes(b.dataset.win) || b.dataset.win === win) return;

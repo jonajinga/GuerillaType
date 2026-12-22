@@ -67,6 +67,8 @@
         all time and this week, as the profile counts them, and the run's
         gain, with the words in its tooltip, drawn with the card, not
         added after; a run that earned none has no row.
+     S. Move to the results off (polish S1): the page stays put, and a
+        line at the foot of the window leads to the card.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -99,7 +101,7 @@ const browser = await chromium.launch();
    the engine flags a run), with one wrong key, fixed, in the second
    word, so the run has a mistake to practice. */
 let lastRun = null;
-async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {
+async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true, delay = 75 } = {}) {
   if (go) await p.goto(B + url, { waitUntil: "networkidle" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
@@ -118,8 +120,8 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
   lastRun = { t, slip, word: t.slice(t.lastIndexOf(" ", slip) + 1).split(" ")[0],
     keysShown: Object.values(tally).filter((n) => n >= 5).length >= 3 };
   for (let i = 0; i < t.length; i++) {
-    if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
-    await p.keyboard.type(t[i], { delay: 75 });
+    if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(t[i], { delay });
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
@@ -458,7 +460,7 @@ for (const size of [
       xpTip: ((d.querySelector("#results-xp-row .results__tally-main") || { getAttribute: () => "" }).getAttribute("data-tip") || ""),
       xpGain: ((d.querySelector("#results-xp-row .results__tally-gain") || {}).textContent || "").trim(),
       xpBar: !!d.querySelector("#results-xp-row .xp-meter__fill"),
-      xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / XP$/.test(t || "")) || "",
+      xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / measured speed$/.test(t || "")) || "",
       words: d.querySelectorAll(".run-words__word").length,
       weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
       tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
@@ -475,13 +477,13 @@ for (const size of [
   chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
   chk(det.raw, `E. ${size.name}: raw speed and consistency`, JSON.stringify(det.raw));
   chk(det.timeRow === 0 && /today$/.test(det.today), `E. ${size.name}: This run has no Time row; the time typed today is under the time on the card (release 346)`, JSON.stringify([det.timeRow, det.today]));
-  /* XP measures skill (engine/skill.js): a run that raised it has the XP
-     tally, its gain the earned line's, and its words the level and band;
+  /* The measured speed is what skill measures (engine/skill.js): a run that raised it has the
+     tally, its rise the earned line's, and its words the speed before and after and the level and band;
      a run that did not has none. */
-  const xpN = Number((det.xpFace.match(/^([\d,]+) XP$/) || [])[1]?.replace(/,/g, "")) || 0;
-  chk(xpN > 0
-    ? det.xp && det.xpGain === `+${xpN.toLocaleString("en-US")}` && det.xpBar && /^XP on .+: [\d,]+ before this run, [\d,]+ now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip)
-    : !det.xp, `E. ${size.name}: the XP tally, with its level bar and its words, when the run raised XP, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
+  const xpN = (det.xpFace.match(/^([\d.,]+) wpm measured speed$/) || [])[1] || "";
+  chk(xpN
+    ? det.xp && det.xpGain === `+${xpN} wpm` && det.xpBar && /^Measured speed on .+: [\d.,]+ wpm before this run, [\d.,]+ wpm now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip) && !/\bXP\b/.test(det.xpTip)
+    : !det.xp, `E. ${size.name}: the measured speed tally, with its level bar and its words, when the run raised it, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
   chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247)`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
@@ -538,7 +540,7 @@ for (const size of [
      run, under the actions that hold to the foot of the screen, may be
      one scroll away. */
   const lowest = Math.max(...Object.entries(s4.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(lowest <= s4.vh + 1 && s4.labels.length === (s4.api ? 5 : 4) && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
+  chk(lowest <= s4.vh + 1 && s4.labels.filter((l) => l !== "Previous text").length === (s4.api ? 5 : 4) && (!s4.labels.includes("Previous text") || s4.labels.indexOf("Previous text") === 2) && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
 
   // ── K. A quote's Repeat: two more lines, still one screen ────────
   await typeRun(p, { url: "/practice/?mode=quote&qid=q-emerson-friend" });
@@ -556,7 +558,7 @@ for (const size of [
      run, under the actions that hold to the foot of the screen, may be
      one scroll away. */
   const qlowest = Math.max(...Object.entries(s5.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(qlowest <= s5.vh + 1 && s5.labels.length === 4 && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
+  chk(qlowest <= s5.vh + 1 && s5.labels.filter((l) => l !== "Previous text").length === 4 && (!s5.labels.includes("Previous text") || s5.labels.indexOf("Previous text") === 2) && !!s5.parts.More && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {
@@ -1156,12 +1158,168 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
     chk(a.broken.length === 0, `R. ${w} px ${theme}, ${kind}: no word on the card breaks inside itself`, JSON.stringify(a.broken));
     if (w >= 390) chk(a.twoLine.length === 0, `R. ${w} px ${theme}, ${kind}: every name and row title is one line`, JSON.stringify(a.twoLine));
     chk(!a.sideways, `R. ${w} px ${theme}, ${kind}: the page does not scroll sideways`);
-    chk(a.xp.said <= 1 && a.xp.inEarned && !a.xp.face, `R. ${w} px ${theme}, ${kind}: XP is said once at most, in Earned, and not on the card's face`, JSON.stringify(a.xp));
+    chk(a.xp.said <= 1 && a.xp.inEarned && !a.xp.face, `R. ${w} px ${theme}, ${kind}: the measured speed is said once at most, in Earned, and not on the card's face`, JSON.stringify(a.xp));
     chk(a.missed.inWords && a.missed.shown && /^\d+\/\d+$/.test(a.missed.fig) && (/^No word had a wrong key\.$/.test(a.missed.tip) || / words had a wrong key: .+\.$/.test(a.missed.tip)) && !a.missed.face,
       `R. ${w} px ${theme}, ${kind}: Missed words is in Words, a count such as 4/15 with the words in its tooltip, and not on the card's face`, JSON.stringify(a.missed));
     chk(a.svcOnce, `R. ${w} px ${theme}, ${kind}: the service tally says a total once`, a.svcText);
   }
   chk(errs.length === 0, `R. ${w} px ${theme}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* S. Move to the results off (plans/race-and-replay-polish.md, S1): the
+   page stays where it is when the run ends, focus still lands on the
+   card's heading, and while the heading is out of view one line at the
+   foot of the window, "Results below" or "Results above", leads to it;
+   followed, it brings the card into view and goes. */
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.resultsJump = false; return pr; }); });
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await p.keyboard.type(t.slice(0, -1), { delay: 40 });
+  /* The practice page fits one screen during a run, so a tall block under
+     it lets the window go far enough down that the card arrives out of view. */
+  await p.evaluate(() => { const d = document.createElement("div"); d.id = "s-spacer"; d.style.height = "3000px"; document.body.append(d); window.scrollTo(0, document.documentElement.scrollHeight); });
+  /* What the person was looking at keeps its place on the screen (the card
+     grows above it, and the browser keeps the view anchored). */
+  const spot = () => p.evaluate(() => Math.round(document.getElementById("s-spacer").getBoundingClientRect().top));
+  const before = await spot();
+  await p.keyboard.type(t.slice(-1));
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await p.waitForTimeout(1200);
+  const a = await p.evaluate(() => {
+    const head = document.querySelector("#tt-results .results__heading");
+    const r = document.getElementById("tt-results").getBoundingClientRect();
+    const ptr = document.getElementById("results-pointer");
+    const pr = ptr && !ptr.hidden ? ptr.getBoundingClientRect() : null;
+    const bar = document.getElementById("tab-bar");
+    const br = bar ? bar.getBoundingClientRect() : null;
+    const said = [...document.querySelectorAll('[role="status"]')].map((x) => x.textContent).filter((x) => /^Results (below|above)\./.test(x));
+    return { y: Math.round(window.scrollY), inView: r.bottom > 0 && r.top < innerHeight, focus: document.activeElement === head,
+      ptr: !!pr, text: ptr ? ptr.textContent : "", tall: pr ? Math.round(pr.height) : 0,
+      clearOfBar: !pr || !br || br.height === 0 || pr.bottom <= br.top, oneLine: !pr || pr.height < 60, said: said.length };
+  });
+  const after = await spot();
+  chk(Math.abs(after - before) <= 2, `S. ${w} px, off: the page stays where it is when the run ends`, `${before} -> ${after}`);
+  chk(a.focus, `S. ${w} px, off: focus is on the card's heading`);
+  chk(!a.inView && a.ptr && /^Results (below|above)$/.test(a.text) && a.tall >= 44, `S. ${w} px, off: with the card out of view, one line leads to it, 44 px tall`, JSON.stringify(a));
+  chk(a.clearOfBar, `S. ${w} px, off: the line sits above the bottom tab bar`, JSON.stringify(a));
+  chk(a.said === 1, `S. ${w} px, off: it is said once, politely`, JSON.stringify(a));
+  if (a.ptr) {
+    await p.click("#results-pointer");
+    await p.waitForTimeout(600);
+    const b = await p.evaluate(() => {
+      const r = document.querySelector("#tt-results .results__heading").getBoundingClientRect();
+      const ptr = document.getElementById("results-pointer");
+      return { inView: r.bottom > 0 && r.top < innerHeight, gone: !ptr || ptr.hidden };
+    });
+    chk(b.inView && b.gone, `S. ${w} px, off: the line brings the card into view and goes`, JSON.stringify(b));
+  }
+  chk(errs.length === 0, `S. ${w} px: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* T. Back to a skipped text, and scroll ahead (plans/race-and-replay-
+   polish.md, S4), at 390 and 1440 px. Two quotes with Enter between: on
+   the second card Shift + Enter goes back to the first (the same text),
+   Enter goes on to the second again, and the Previous text button does
+   what Shift + Enter does. The same for two word tests, which the page
+   keeps in its own history. Before the first key a text taller than its
+   box moves with the wheel, and the first key brings it back at once. */
+for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440", w: 1440, h: 900, phone: false }]) {
+  console.log(`\nT. back to a text and scroll ahead, ${size.name} px`);
+  const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const textNow = () => p.evaluate(() => window.__tt && window.__tt.target);
+  const ready = (old) => p.waitForFunction((o) => window.__tt && window.__tt.target !== o && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-results").hidden, old, { timeout: 8000 }).catch(() => {});
+  const readyAny = () => p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready" && document.getElementById("tt-results").hidden, null, { timeout: 8000 }).catch(() => {});
+  for (const [kind, url] of [["quote", "/practice/?mode=quote&quote=short"], ["words", "/practice/?mode=words&words=10"]]) {
+    await typeRun(p, { url, wrong: false, delay: 40 });
+    const first = await textNow();
+    chk(!(await p.$("#tt-prev-text")), `T. ${size.name} ${kind}: the first card has no Previous text`);
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Enter");
+    await ready(first);
+    await typeRun(p, { go: false, wrong: false, delay: 40 });
+    const second = await textNow();
+    chk(second !== first, `T. ${size.name} ${kind}: Enter drew a second text`, JSON.stringify([first.slice(0, 30), second.slice(0, 30)]));
+    const prev = await p.evaluate(() => { const b = document.getElementById("tt-prev-text"); return b ? { label: b.getAttribute("aria-label"), text: b.textContent.trim(), tag: b.tagName } : null; });
+    chk(!!prev && prev.label === "Previous text" && prev.tag === "BUTTON", `T. ${size.name} ${kind}: the second card has a Previous text button`, JSON.stringify(prev));
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Shift+Enter");
+    await ready(second);
+    chk((await textNow()) === first, `T. ${size.name} ${kind}: Shift + Enter on the card goes back to the first text`);
+    await typeRun(p, { go: false, wrong: false, delay: 40 });
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Enter");
+    await ready(first);
+    chk((await textNow()) === second, `T. ${size.name} ${kind}: Enter after going back returns the second text, not a new one`);
+    await typeRun(p, { go: false, wrong: false, delay: 40 });
+    await p.waitForTimeout(1100);
+    await p.click("#tt-prev-text");
+    await ready(second);
+    chk((await textNow()) === first, `T. ${size.name} ${kind}: the Previous text button goes back to the first text`);
+    await typeRun(p, { go: false, wrong: false, delay: 40 });
+    await p.waitForTimeout(1100);
+    await p.keyboard.press("Enter");
+    await ready(first);
+    chk((await textNow()) === second, `T. ${size.name} ${kind}: Enter goes on to the second again`);
+  }
+  /* A text with a page of its own (a fact): two pages, then Shift + Enter
+     on the second card returns the first page, and Enter the second. */
+  {
+    await p.goto(B + "/facts/", { waitUntil: "networkidle" });
+    const hrefs = await p.$$eval('a[href^="/practice/?book=fact:"]', (as) => as.slice(0, 1).map((a) => a.getAttribute("href")));
+    if (hrefs.length) {
+      await typeRun(p, { url: hrefs[0], wrong: false, delay: 40 });
+      const firstUrl = await p.evaluate(() => location.pathname + location.search);
+      await p.waitForTimeout(1100);
+      await p.click("#tt-next-page");
+      await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
+      await typeRun(p, { go: false, wrong: false, delay: 40 });
+      const secondUrl = await p.evaluate(() => location.pathname + location.search);
+      chk(secondUrl !== firstUrl && !!(await p.$("#tt-prev-text")), `T. ${size.name} fact: the second page has a Previous text button`, JSON.stringify([firstUrl, secondUrl]));
+      await p.waitForTimeout(1100);
+      await p.keyboard.press("Shift+Enter");
+      await p.waitForFunction((u) => location.pathname + location.search !== u, secondUrl, { timeout: 8000 }).catch(() => {});
+      chk(await p.evaluate(() => location.pathname + location.search) === firstUrl, `T. ${size.name} fact: Shift + Enter on the card returns the first page`);
+      await typeRun(p, { go: false, wrong: false, delay: 40 });
+      await p.waitForTimeout(1100);
+      await p.keyboard.press("Enter");
+      await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
+      chk(await p.evaluate(() => location.pathname + location.search) === secondUrl, `T. ${size.name} fact: Enter then returns the second page`);
+    } else chk(false, `T. ${size.name} fact: the facts list links to a fact`);
+  }
+  /* Scroll ahead: a hundred words are taller than the box at both sizes. */
+  await p.goto(B + "/practice/?mode=words&words=100", { waitUntil: "networkidle" });
+  await readyAny();
+  const tf = () => p.evaluate(() => { const i = document.querySelector("#tt-text .tt-text__inner"); return i ? getComputedStyle(i).transform : "none"; });
+  const before = await tf();
+  await p.hover("#tt-text");
+  await p.mouse.wheel(0, 120);
+  await p.waitForTimeout(150);
+  const moved = await tf();
+  chk((before === "none" || before === "matrix(1, 0, 0, 1, 0, 0)") && moved !== before && moved !== "none" && /matrix\(1, 0, 0, 1, 0, -/.test(moved), `T. ${size.name}: before the first key the wheel moves a long text`, JSON.stringify([before, moved]));
+  await p.click(".tt-stage").catch(() => {});
+  await p.keyboard.press("ArrowDown");
+  await p.waitForTimeout(100);
+  const arrow = await tf();
+  chk(arrow !== moved, `T. ${size.name}: and the Down arrow moves it on`, JSON.stringify([moved, arrow]));
+  const t100 = await p.$$eval("#tt-text .tt-char", (els) => els[0].textContent);
+  await p.keyboard.type(t100, { delay: 40 });
+  await p.waitForTimeout(100);
+  const back = await tf();
+  chk(back === "none" || back === "matrix(1, 0, 0, 1, 0, 0)", `T. ${size.name}: the first key brings the text back to the start at once`, back);
+  chk(errs.length === 0, `T. ${size.name}: no page errors`, errs.join(" | "));
   await ctx.close();
 }
 

@@ -10,34 +10,53 @@
    - On for everyone with an account (the owner, 23 November 2026: every
      feature starts on), and off in one step; Join weekly leagues puts a
      person who left back in.
-   - Five leagues: Bronze, Silver, Gold, Platinum and Diamond, the names
-     the rating's tiers had until release 578, when the rating dropped
-     its tiers. Everyone starts in Bronze.
+   - Five leagues: Lowland, Foothill, Ridge, Highland and Summit (the
+     owner, 21 December 2026, plans/rating-and-competition.md, P4). The
+     names are a climb that shares nothing with the ranks or the speed
+     challenges, which keep Bronze to Diamond. Everyone starts in Lowland.
    - Each Monday (the first hourly sweep of the UTC week) everyone who
      has not left and has a ranked run in the week before is placed: each
-     league's typists sorted by the average speed of last week's runs
-     and cut into boards of about 30 (SIZE).
+     league's typists sorted by their rating this season and cut into
+     boards of about 30 (SIZE). In a season's first week, someone with
+     fewer than MIN_RATED rated runs this season is sorted by last
+     season's final rating instead; someone with no rating either way
+     sorts after everyone who has one.
    - A board would have fewer than 10 (55.5 A): it joins the board
-     nearest to it in speed, so each board has rivals enough to race.
+     nearest to it in rating, so each board has rivals enough to race.
      With fewer than MIN_BOARD in all, everyone is on one board, however
      few (the owner, 22 November 2026: before, there was no board).
-   - A week's score is your best ranked run of the week, as the server
-     replayed it: the same runs Most improved keeps (engine/improved.js,
-     isImprovedBoard), any test and language.
+   - A week's score is your best rated run of the week in points, as the
+     server replayed it, so a hard text is no handicap: the runs Most
+     improved keeps (engine/improved.js, isImprovedBoard) that were on a
+     rated board, any test and language.
    - When the week ends the top 5 move up a league and the bottom 5 move
      down (55.1 A), about one in six each way: on a board with fewer
-     listed, one in six, rounded up. Nobody moves up from Diamond or
-     down from Bronze.
+     listed, one in six, rounded up. Nobody moves up from Summit or
+     down from Lowland.
    - A week with no ranked run (55.4 A): you are not listed, and you keep
      your league. */
 
-import { periodOf, shiftPeriod } from "./ranked.js";
+import { periodOf, periodStart, shiftPeriod } from "./ranked.js";
+import { seasonOf } from "./rating.js";
 
 /* The leagues, lowest first, by id and name. */
 export const LEVELS = Object.freeze([
-  ["bronze", "Bronze"], ["silver", "Silver"], ["gold", "Gold"], ["platinum", "Platinum"], ["diamond", "Diamond"],
+  ["lowland", "Lowland"], ["foothill", "Foothill"], ["ridge", "Ridge"], ["highland", "Highland"], ["summit", "Summit"],
 ].map(([id, name]) => Object.freeze({ id, name })));
 export const TOP_LEVEL = LEVELS.length - 1;
+
+/* The ids the leagues had before the rename, by the number they stood for.
+   The page and the account service deploy separately, so either may still
+   send or read one. This can go one release after the rename ships. */
+const OLD_IDS = Object.freeze(["bronze", "silver", "gold", "platinum", "diamond"]);
+
+/* A league by its id, new or old; null for anything else. */
+export function levelOfId(id) {
+  const i = LEVELS.findIndex((l) => l.id === id);
+  if (i >= 0) return LEVELS[i];
+  const o = OLD_IDS.indexOf(id);
+  return o >= 0 ? LEVELS[o] : null;
+}
 
 /* About this many on a board. */
 export const SIZE = 30;
@@ -51,7 +70,7 @@ export const DOWN = 5;
 export const weekOf = (ms) => periodOf("week", ms);
 export const lastWeekOf = (week) => shiftPeriod(week, -1);
 
-/* A league by its number, 0 for Bronze; null for anything else. */
+/* A league by its number, 0 for Lowland; null for anything else. */
 export function levelAt(n) {
   const i = Number(n);
   return Number.isInteger(i) && i >= 0 && i <= TOP_LEVEL ? LEVELS[i] : null;
@@ -66,8 +85,30 @@ export function moveCount(listed) {
   return Math.min(UP, Math.ceil(n / 6));
 }
 
+/* The rated runs this season that make a rating firm enough to place by.
+   In a season's first week, fewer than this and last season's final
+   rating is used instead. */
+export const MIN_RATED = 5;
+
+/* Whether a time falls in the first seven days of its season. */
+export function inSeasonsFirstWeek(ms) {
+  const start = periodStart(seasonOf(ms));
+  return start != null && ms - start < 7 * 86400000;
+}
+
+/* The rating a person is placed by: this season's, or in a season's first
+   week with fewer than MIN_RATED rated runs, last season's final one. With
+   none, the other of the two; with neither, 0, which sorts after everyone
+   who has one. Arguments are null for a rating that does not exist. */
+export function placingRating(current, currentRuns, previous, firstWeek) {
+  const cur = Number(current) > 0 ? Number(current) : 0;
+  const prev = Number(previous) > 0 ? Number(previous) : 0;
+  if (firstWeek && !((Number(currentRuns) || 0) >= MIN_RATED)) return prev || cur;
+  return cur || prev;
+}
+
 /* One board's standing: rows are { id, handle, level, best, at } with
-   `best` the week's best speed (null or 0 with no run) and `at` when it
+   `best` the week's best rated run in points (null or 0 with none) and `at` when it
    was typed. Only the listed are kept (55.4 A), the fastest first; on a
    tie the earlier best, then the handle, so the order never depends on
    how the rows were read. Each gains `rank` and `move`: "up", "stay" or
@@ -96,34 +137,37 @@ export function movedLevel(level, move) {
   return l;
 }
 
-const middle = (speeds) => {
-  const s = [...speeds].sort((a, b) => a - b);
+const middle = (ratings) => {
+  const s = [...ratings].sort((a, b) => a - b);
   if (!s.length) return 0;
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
 /* The week's boards, from everyone placed: members are { id, level,
-   speed }. Each league is sorted by speed and cut into boards of about
-   SIZE, as even as they can be; then, while a board has fewer than
-   MIN_BOARD and another board is left, the smallest joins the board
-   nearest to it in middle speed, whichever league that is (55.5 A).
-   With fewer than MIN_BOARD in all, that leaves one board of everyone.
+   rating }, the rating they are placed by (placingRating; 0 or missing
+   for none). Each league is sorted by rating and cut into boards of about
+   SIZE, as even as they can be; those with no rating sort after everyone
+   with one when highest comes first, so here they are lowest, in the
+   order of their ids. Then, while a board has fewer than MIN_BOARD and
+   another board is left, the smallest joins the board nearest to it in
+   middle rating, whichever league that is (55.5 A). With fewer than
+   MIN_BOARD in all, that leaves one board of everyone.
 
-   Returns [{ level, ids }], slowest league first and slowest board first
-   in each; `level` is the league the board was cut from, and each
+   Returns [{ level, ids }], lowest league first and lowest-rated board
+   first in each; `level` is the league the board was cut from, and each
    member keeps their own. */
 export function buildBoards(members) {
   const byLevel = new Map();
   for (const m of members || []) {
-    if (!m || !m.id || !(Number(m.speed) > 0)) continue;
+    if (!m || !m.id) continue;
     const l = levelAt(m.level) ? Number(m.level) : 0;
     if (!byLevel.has(l)) byLevel.set(l, []);
-    byLevel.get(l).push({ id: String(m.id), speed: Number(m.speed) });
+    byLevel.get(l).push({ id: String(m.id), rating: Number(m.rating) > 0 ? Number(m.rating) : 0 });
   }
   let boards = [];
   for (const l of [...byLevel.keys()].sort((a, b) => a - b)) {
-    const list = byLevel.get(l).sort((a, b) => a.speed - b.speed || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const list = byLevel.get(l).sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const g = Math.max(1, Math.round(list.length / SIZE));
     let from = 0;
     for (let i = 0; i < g; i++) {
@@ -139,15 +183,15 @@ export function buildBoards(members) {
       if (small < 0 || boards[i].members.length < boards[small].members.length) small = i;
     }
     if (small < 0) break;
-    const mid = middle(boards[small].members.map((m) => m.speed));
+    const mid = middle(boards[small].members.map((m) => m.rating));
     let near = -1, gap = Infinity;
     for (let i = 0; i < boards.length; i++) {
       if (i === small) continue;
-      const d = Math.abs(middle(boards[i].members.map((m) => m.speed)) - mid);
+      const d = Math.abs(middle(boards[i].members.map((m) => m.rating)) - mid);
       if (d < gap) { gap = d; near = i; }
     }
     const into = boards[near];
-    into.members = [...into.members, ...boards[small].members].sort((a, b) => a.speed - b.speed || (a.id < b.id ? -1 : 1));
+    into.members = [...into.members, ...boards[small].members].sort((a, b) => a.rating - b.rating || (a.id < b.id ? -1 : 1));
     boards = boards.filter((_, i) => i !== small);
   }
   return boards.map((b) => ({ level: b.level, ids: b.members.map((m) => m.id) }));

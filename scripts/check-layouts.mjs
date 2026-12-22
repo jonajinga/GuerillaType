@@ -394,9 +394,11 @@ try {
     await page.keyboard.insertText(ch);
   }
   chk(await done(), "and the run can be completed, accents included");
-  const picker = await page.$eval("#tt-wordlist", (s) => ({ n: s.options.length, groups: s.querySelectorAll("optgroup").length, value: s.value, hidden: s.closest("label").hidden }));
-  chk(picker.n === WORDLIST_COUNT && picker.n > 60 && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
-    `the toolbar word-list picker lists all ${WORDLIST_COUNT} registered lists in four groups and shows the current one`, JSON.stringify(picker));
+  /* The first option is Find a list (plans/word-lists.md, phase 2),
+     which opens a search and is never a list. */
+  const picker = await page.$eval("#tt-wordlist", (s) => ({ n: s.querySelectorAll("optgroup option").length, find: s.options[0] && s.options[0].hasAttribute("data-find") && s.options[0].value === "", groups: s.querySelectorAll("optgroup").length, value: s.value, hidden: s.closest("label").hidden }));
+  chk(picker.n === WORDLIST_COUNT && picker.n > 60 && picker.find && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
+    `the toolbar word-list picker opens with Find a list, lists all ${WORDLIST_COUNT} registered lists in four groups and shows the current one`, JSON.stringify(picker));
   /* A list's credit (the owner's request of 7 November 2026): nothing
      about the source shows on the page while its words are typed, and
      the results card's Details names it, with the licence deed, and

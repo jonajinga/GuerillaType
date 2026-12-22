@@ -35,15 +35,14 @@ import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { shortShard as pageShard, SHORTS } from "../src/assets/js/shorts/data.js";
 import { shortShard as cardShard, SHORT_FILES } from "../lib/og/resolve.js";
+import { STALE } from "./lib/stale-words.mjs";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
 const some = (list) => list.slice(0, 3).join(", ") + (list.length > 3 ? ` (+${list.length - 3})` : "");
 
-/* Words that make a fact go stale: a record someone may break, a count
-   or a state of things that changes, a date that moves. */
-const STALE = /\b(currently|nowadays|presently|at present|as of|so far|to date|this year|last year|next year|recent(ly)?|latest|newest|the (largest|biggest|tallest|longest|highest|deepest|fastest|oldest|smallest)|world record|record[- ]holder|holds the record|is the most populous|population|president|prime minister|king of|queen of)\b/i;
+/* STALE, the words that make a fact go stale, is in scripts/lib/stale-words.mjs. */
 
 console.log("\n## A. The list");
 const M = readManifest();

@@ -1684,7 +1684,7 @@ const CARD_NUMBERS = [
   { value: "consistency", label: "Consistency" },
   { value: "errors", label: "Mistakes" },
   { value: "time", label: "Time" },
-  { value: "xp", label: "XP" },
+  { value: "xp", label: "Measured speed" },
 ];
 const AFTER_A_RUN = {
   id: "after-a-run",
@@ -1713,7 +1713,14 @@ const AFTER_A_RUN = {
       title: null,
       sub: null,
       footnote: null,
-      controls: {},
+      controls: {
+        "pref-resultsJump": {
+          label: "Move to the results",
+          hint: "When a run ends, the page scrolls to the results card. Off, the page stays where it is, and while the card is out of view a line at the foot of the window leads to it. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+      },
     },
     {
       id: "results-card",
@@ -2041,6 +2048,16 @@ const AFTER_A_RUN = {
           hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
+        },
+        "pref-replayColors": {
+          label: "Replay speed colors",
+          hint: "How the replay colors your speed: each letter, or each whole word. Letters by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+          choices: [
+            { value: "letters", label: "Letters" },
+            { value: "words", label: "Words" },
+          ],
         },
         "pref-coachCard": {
           label: "Coaching on the results card",

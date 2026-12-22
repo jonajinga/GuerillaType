@@ -50,15 +50,18 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
+import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
+import { kindOf } from "../engine/rating.js";
+import { verifiedMark } from "../lb/verified.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
 import { OFF_TEXT, SWITCH_HREF, offHtml, postingNow, rememberPosting } from "../lb/posting.js";
+import { ratingRunLine } from "../engine/rating.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -76,6 +79,9 @@ function ordinaryUrl(spec) {
   if (spec.daily) return `/practice/?mode=words&words=${spec.words || 50}&lang=${spec.lang || "en"}-1k&daily=${encodeURIComponent(spec.id)}`;
   if (spec.yearly) { const t = yearText(new Date().getUTCFullYear()); if (t) return `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(t.id)}`; }
   if (spec.list === "quote") return `/practice/?mode=quote&quote=${spec.bucket}`;
+  if (spec.list === "dialogue") return `/practice/?mode=dialogue&dialogue=${spec.bucket}`;
+  if (spec.list === "song") return "/songs/";
+  if (spec.list === "fact") return "/facts/";
   return spec.mode === "time"
     ? `/practice/?mode=time&duration=${spec.duration}`
     : `/practice/?mode=words&words=${spec.words}`;
@@ -260,6 +266,18 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
           const m = await import("../engine/ranked-quotes.js");
           useRankedQuotes(m.default);
         }
+        if (spec.list === "dialogue" && !hasRankedDialogue()) {
+          const m = await import("../engine/ranked-dialogue.js");
+          useRankedDialogue(m.default);
+        }
+        if (spec.list === "song" && !hasRankedSongs()) {
+          const m = await import("../engine/ranked-songs.js");
+          useRankedSongs(m.default);
+        }
+        if (spec.list === "fact" && !hasRankedFacts(spec.batch)) {
+          const m = await import(`../engine/ranked-facts/${spec.batch}.js`);
+          useRankedFacts(spec.batch, m.default);
+        }
         if (spec.list === "passage" && !hasRankedPassages()) {
           const m = await import("../engine/ranked-passages.js");
           useRankedPassages(m.default);
@@ -354,6 +372,14 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" role="status" data-state="posting">Posting to ${htmlEscape(spec.hour ? "the weekly hour" : boardPhrase(board))}…</p>`;
     }
+    /* A long fact's source, on the card as it is on the ordinary one. */
+    const fact = rankedFactOf(board, text);
+    if (fact) {
+      const src = document.createElement("p");
+      src.className = "ranked-result__note";
+      src.innerHTML = `Source: <a href="${htmlEscape(fact.source.url)}" rel="noopener">${htmlEscape(fact.source.title)}</a>, ${htmlEscape(fact.source.publisher)}. The fact is in this site's own words.`;
+      box.appendChild(src);
+    }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);
 
@@ -431,10 +457,24 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         const safe = htmlEscape(o.text);
         verdict.innerHTML = safe.includes(place) ? safe.replace(place, `<strong class="ranked-result__place${o.rank === 1 ? " is-first" : ""}">${place}</strong>`) : safe;
       } else verdict.textContent = o.text;
+      /* Verified, the badge beside the word and never alone, leads the
+         line; it links to what the word means (guide, How ranking works). */
+      if (o.verified && o.state === "posted") {
+        verdict.prepend(verifiedMark(), " ");
+      }
       verdict.dataset.state = o.state;
       if (o.state === "posted" || o.state === "refused") verdict.dataset.accepted = o.state === "posted" ? "1" : "0";
       if (o.reason) verdict.dataset.reason = o.reason;
       if (o.rank) verdict.dataset.rank = String(o.rank);
+      /* The rating's line under the verdict, "+14 to your rating, your
+         12th best run" (plans/race-and-replay-polish.md, S1). */
+      if (o.rating && !box.querySelector("#tt-ranked-rating")) {
+        const line = document.createElement("p");
+        line.className = "ranked-result__rating";
+        line.id = "tt-ranked-rating";
+        line.textContent = o.rating;
+        verdict.after(line);
+      }
       /* First on the board with this run: fireworks over the card (the
          owner, 23 November 2026: "if a user gets first on the
          leaderboard fireworks should go off on the results screen"),
@@ -482,19 +522,23 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     }
     /* A very fast run waits for the owner's review (release 246). */
     if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
+    /* A run the server replayed and accepted on a rated board is
+       Verified (rating plan, P3): its numbers are the server's own. A run
+       that waits for review is not yet. */
+    const verified = !!kindOf(board);
     const wpm = (n) => speedText(n, unit);
     /* The weekly hour gives no place until it closes (release 63). */
     if (spec.hour) {
       const closes = Date.parse(res.hour && res.hour.closesAt);
       const when = Number.isFinite(closes) ? ` at ${localTime(closes)}, your time` : "";
-      return { state: "posted", text: `Posted to the weekly hour, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.` };
+      return { state: "posted", verified, text: `Posted to the weekly hour, with ${wpm((res.computed || {}).wpm)}. The results appear when the hour closes${when}.` };
     }
     const w = shownWindow(res);
     const when = whenOf(w.period);
     const best = w.best || res.best || {};
     const place = w.rank ? ordinal(w.rank) : "";
-    if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
-    return { state: "posted", rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
+    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, text: `Posted to ${boardPhrase(board)}: ${place} ${when}.` };
+    return { state: "posted", verified, rank: w.rank, text: `Posted to ${boardPhrase(board)}. Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}.` };
   }
 
   /* Send one run, once (posts, below). `onWait` hears what the card
@@ -511,7 +555,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         }
         try {
           const lb = await loadApi();
-          return outcomeOf(await lb.submitRun(body));
+          const res = await lb.submitRun(body);
+          const out = outcomeOf(res);
+          /* The rated run's line (S1): what it added to the rating. */
+          if (out.state === "posted" && res && res.rating) out.rating = ratingRunLine(res.rating);
+          return out;
         } catch (err) {
           const code = err && err.code;
           /* Gone offline on the way: wait for the connection. Online

@@ -10,6 +10,7 @@ import * as profile from "./profile/routes.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
 import * as lbReview from "./lb/review.js";
+import * as lbReported from "./lb/reported.js";
 import * as lbStars from "./lb/stars.js";
 import * as invites from "./social/invites.js";
 import * as openDuels from "./social/open-duels.js";
@@ -24,6 +25,8 @@ import * as leagues from "./lb/leagues.js";
 import * as lbPosting from "./lb/posting.js";
 import * as lbGames from "./lb/games.js";
 import * as lbSeq from "./lb/sequences.js";
+import * as lbFind from "./lb/find.js";
+import * as lbFlags from "./lb/flags.js";
 import * as timeSkill from "./lb/time-skill.js";
 import * as service from "./lb/service.js";
 import * as social from "./social/routes.js";
@@ -201,6 +204,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/leagues") return leagues.put(request, env, ctx);
   // The rating and its seasons (release 37, rebuilt in release 578). See src/lb/rating.ts.
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
+  if (m === "GET" && pathname === "/rating/of") return rating.ratingsOf(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/rating/public") return rating.setPublic(request, env, ctx);
   // How rare each ribbon is (ribbons and devices). See src/profile/ribbons.ts.
@@ -208,6 +212,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Season honors (release 270). See src/lb/honors.ts.
   if (m === "GET" && pathname === "/honors/me") return honors.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/honors/public") return honors.setPublic(request, env, ctx);
+  // Find a codename on a board, and the Flags board (plans/race-and-replay-polish.md, S3).
+  // Before the generic /lb/:board, so "find" and "flags" are not read as board ids.
+  if (m === "GET" && pathname === "/lb/find") return lbFind.find(request, env, ctx);
+  if (m === "GET" && pathname === "/lb/flags") return lbFlags.board(request, env, ctx);
+  const flagPeople = match(pathname, "/lb/flags/:cc");
+  if (flagPeople && m === "GET") return lbFlags.people(request, env, ctx, flagPeople.cc!);
   const spread = match(pathname, "/lb/:board/spread");
   if (spread && m === "GET") return lb.spread(request, env, spread.board!);
   const board = match(pathname, "/lb/:board");
@@ -597,6 +607,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskSecurity && m === "POST") return messages.deskSecurity(request, env, ctx, deskSecurity.id!);
   // Runs to review (release 246; lb/review.ts): very fast runs wait here.
   if (m === "GET" && pathname === "/desk/review") return lbReview.list(request, env, ctx);
+  // Reported runs (P3 of the rating plan; lb/reported.ts): board entries people reported.
+  if (m === "GET" && pathname === "/desk/reports") return lbReported.list(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/reports") return lbReported.decide(request, env, ctx);
   const deskReviewProof = match(pathname, "/desk/review/:id/proof");
   if (deskReviewProof && m === "GET") return lbReview.proof(request, env, ctx, deskReviewProof.id!);
   const deskReview = match(pathname, "/desk/review/:id");

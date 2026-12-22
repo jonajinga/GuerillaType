@@ -21,7 +21,7 @@ The page opens on three counts (Articles, Typed, and Begun), a search box, and t
 
 The whole article is typed a section at a time, a page at a time within each, and your place is kept to the character. A long article with no headings of its own is typed in parts.
 
-A run of an article is its own kind, Encyclopedia, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best.
+A run of an article is its own kind, Encyclopedia, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>What is here, and what is left out</summary>

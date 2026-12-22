@@ -5,6 +5,7 @@ import { ensureDefaults, optedOut } from "../social/defaults.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice } from "../social/inbox.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
+import { raceKindOf } from "../../../../src/assets/js/engine/rating.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
 import { KEEP_DAYS, liveCaps, seatsFor, spendDaily } from "./limits.js";
 import type { Env } from "../env.js";
@@ -53,7 +54,7 @@ export async function raceAgain(request: Request, env: Env, ctx: ExecutionContex
   if (!pick) throw gone;
 
   const others = (await env.DB.prepare(
-    `SELECT DISTINCT user_id FROM live_race_runs WHERE race_id = ? AND user_id IS NOT NULL AND user_id != ?`,
+    `SELECT DISTINCT user_id FROM live_race_runs WHERE race_id = ? AND user_id IS NOT NULL AND user_id != ? AND removed_at IS NULL`,
   ).bind(pick.id, user.id).all<{ user_id: string }>()).results ?? [];
   const ask: string[] = [];
   for (const o of others) {
@@ -67,7 +68,8 @@ export async function raceAgain(request: Request, env: Env, ctx: ExecutionContex
 
   const kind: "duel" | "group" = ask.length === 1 ? "duel" : "group";
   const cap = Math.max(seatsFor(kind).min, ask.length + 1);
-  const board = isDuelBoard(pick.board) ? pick.board : "words-25";
+  /* A rated text stays rated, a quote's too, and a fresh seed draws another quote from its length (P5). */
+  const board = isDuelBoard(pick.board) || raceKindOf(pick.board) !== null ? pick.board : "words-25";
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
   const watch = !(await optedOut(env, user.id, "live_watch"));
   const now = Date.now();

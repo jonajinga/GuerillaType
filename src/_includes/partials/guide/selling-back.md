@@ -21,7 +21,7 @@ The item leaves your items, your picture and your kits, and there is no undo: bu
 
 ### What you can sell back
 
-A keyboard, a thing, or a frame you bought sells back the same way, for half its price, and leaves its place. Gear earned by a feat is never sold back. A kind, a style, and anything earned is never sold back.{% if site.accounts.enabled %} An item listed or offered in Trades, or received in a trade less than a day ago, waits until it is free.{% endif %}
+{% if site.quarters.on %}A keyboard, a thing, or a frame you bought sells back the same way, for half its price, and leaves its place. Gear earned by a feat is never sold back. A kind, a style, and anything earned is never sold back.{% else %}A keyboard you bought sells back the same way, for half its price, and stops being the one in use. Gear earned by a feat is never sold back. Anything earned is never sold back.{% endif %}{% if site.accounts.enabled %} An item listed or offered in Trades, or received in a trade less than a day ago, waits until it is free.{% endif %}
 
 ### Where a sale shows
 

@@ -45,7 +45,7 @@ export const PRACTICE_IDS = ["drill-keys", "drill-pairs", "mix-ups", "slow-words
 /* The measures a week's outcome reads (plan.js). */
 export const MEASURE_IDS = ["keys-acc", "acc", "speed", "late", "mixups"];
 export const FINDING_IDS = [
-  "mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "fades", "hesitation", "unsteady",
+  "mistakes-cost", "weak-keys", "weak-pairs", "mix-ups", "kind-of-mistake", "late-mistakes", "notice-late", "fades", "hesitation", "unsteady",
   "plateau", "rising", "slipping", "short-runs", "few-days", "mode-gap", "fatigue", "review-due", "next-lesson",
   "welcome-back", "new-layout",
 ];

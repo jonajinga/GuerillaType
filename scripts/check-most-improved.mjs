@@ -66,7 +66,7 @@ const GUIDE = [
   "The board lists the 20 largest gains of the week by codename, and shows the gains, not anyone's speed, beyond the rank each codename carries. A gain under 1% is not listed.",
 ];
 const PRIVACY = [
-  "For each such run the server keeps the board, the week it was typed in, its own measure of the speed and the time, through that week and the four after it, and then deletes it.",
+  "For each such run the server keeps the board, the week it was typed in, its own measure of the speed, its points toward the rating when its board is rated, and the time, through that week and the four after it, and then deletes it.",
   "The board shows the codename and gain of the 20 largest gains, only for people with an entry on that board, and never anyone's speed, beyond the rank each codename carries.",
   "Remove my entries deletes these runs with your entries, and deleting your account deletes them too.",
   "A run kept for Most improved is deleted within an hour of the end of the fourth week after the week it was typed in, or sooner with Remove my entries.",
@@ -113,8 +113,8 @@ console.log("\n## C. The account service");
 const applyFn = routes.slice(routes.indexOf("export async function applyRun"), routes.indexOf("async function rankOf"));
   const subOnly = sub.slice(0, sub.indexOf("export interface AcceptedRun"));
   const afterRefusals = (s) => { const at = s.indexOf("await applyRun(env, user.id, run,"); return at > s.indexOf('return refuse("too_quick"') && at > s.indexOf('return refuse("copied"') && at > s.indexOf('return refuse("mismatch"') && /if \(v\.flags\.length\) return refuse/.test(s) && /correct: v\.correctChars/.test(s); };
-  chk(afterRefusals(subOnly) && applyFn.includes("await recordRun(env, userId, board, computed.wpm, r.startMs, now)"),
-    "a run is kept only after every refusal, with the Worker's own speed");
+  chk(afterRefusals(subOnly) && applyFn.includes("await recordRun(env, userId, board, computed.wpm, r.startMs, now, rating ? rating.runPoints : null)"),
+    "a run is kept only after every refusal, with the Worker's own speed and, on a rated board, its points");
   chk(/export async function recordRun[\s\S]*?if \(!isImprovedBoard\(board\)/.test(imp), "and only for a board that counts");
   chk(/EXISTS \(SELECT 1 FROM lb_entries e WHERE e\.board = r\.board AND e\.period = 'all' AND e\.user_id = r\.user_id\)/.test(imp), "the board reads only people who hold an entry on it");
   chk(/\.map\(\(r\) => \(\{ rank: r\.rank, handle: r\.handle, gain: gainPercent\(r\.gain\) \}\)\)/.test(imp), "a row on the board is a place, a handle and a gain, never a speed");

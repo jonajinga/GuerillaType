@@ -18,9 +18,19 @@ Search the facts by their words. **Filters** keep one topic, one length, or the 
 {% set topicNames = { "space": "Space", "body": "The human body", "animals": "Animals", "plants": "Plants", "earth": "The earth and weather", "oceans": "Oceans", "physics": "Physics", "chemistry": "Chemistry", "numbers": "Numbers and mathematics", "language": "Language and words", "inventions": "Inventions", "geography": "Geography" } %}{% set topicRows = [] %}{% for k, name in topicNames %}{% if facts.topics[k] %}{% set topicRows = (topicRows.push([name, facts.topics[k]]), topicRows) %}{% endif %}{% endfor %}
 {% guideChart "Facts in each topic", topicRows, "facts", "Topic" %}
 
+{% if facts.long.length -%}
+### Short and long facts
+
+Above the list, **Short** and **Long** switch between the two kinds. The {{ facts.list.length | num }} short facts are one or two sentences. The {{ facts.long.length | num }} long facts are two to four, each with the source it was checked against named under it. A long fact types on the practice page and reads in the reader as a short one does, and its results card names the source.
+
+{% if site.accounts.enabled -%}
+A long fact can also be typed as a ranked run. Choose Long facts under Another run on [Ranked runs](/ranked/). The server picks the fact from a fixed set, so everyone on a board types from the same texts. Each run counts toward your [rating](/guide/rating/), as the kind Long facts.
+
+{% endif -%}
+{%- endif %}
 ### Type or read a fact
 
-A fact has no page of its own. Its text types it on the practice page, and **Read** opens it in the reader, with a link to its source and the day it was checked. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A run of a fact is its own kind, Fact, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best.
+A fact has no page of its own. Its text types it on the practice page, and **Read** opens it in the reader, with a link to its source and the day it was checked. On a phone a row has no **Read** button; on a computer it shows when you point at the row. A run of a fact is its own kind, Fact, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best.
 
 <details class="article-more">
 <summary>How the facts are kept true</summary>

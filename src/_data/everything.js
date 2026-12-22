@@ -150,7 +150,7 @@ const TIPS = {
   "/leaderboards/": "Every board, by test and by period.",
   "/rating/": "Your rating and its seasons.",
   "/most-improved/": "Who gained the most speed this week.",
-  "/leagues/": "A weekly board of people near your speed.",
+  "/leagues/": "A weekly board of people near your rating.",
   "/leaderboards/games/": "The best scores in every game.",
   "/leaderboards/endless/": "The longest endless runs.",
   "/race/": "Race people live, on the same text at the same time.",
@@ -265,6 +265,10 @@ if (ACCOUNTS) {
       group("leaderboards", "Leaderboards", [
         nav("compete", "/leaderboards/"),
         nav("compete", "/rating/"),
+        /* The Flags board (plans/race-and-replay-polish.md, S3), under
+           Leaderboards as the Service board is: Compete's menu rows stay
+           the owner's (check-menu-coverage, G and J). */
+        row("Flags", "/leaderboards/flags/", "flag", "The flags people fly, with their average rating.", { keywords: "flags flag board flown worn rating average people" }),
         nav("compete", "/leagues/"),
         nav("compete", "/most-improved/"),
         nav("compete", "/leaderboards/games/"),

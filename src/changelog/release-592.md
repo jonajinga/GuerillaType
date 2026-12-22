@@ -1,0 +1,15 @@
+---
+release: 592
+date: 2026-12-22
+order: 620
+title: "Measured speed, not XP"
+labels: [stats, typing-test]
+---
+- Better: XP is now called measured speed, what your level measures: "Level 13, 62.40 wpm". Nothing was lost.
+- Better: The results card's Earned section shows how far a run moved it, up or down, such as "+0.40 wpm".
+- Better: In Settings, the card's number once called XP has the new name too.
+- Better: Stats shows the level and its speed, without the sum of points beside them.
+{% if site.accounts.enabled -%}
+- Better: The Skill board now ranks by measured speed, highest first, with your level beside it, so its order may shift.
+- Better: A public profile says the speed in its level line, and the XP row is gone.
+{% endif -%}

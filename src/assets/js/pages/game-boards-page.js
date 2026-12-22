@@ -19,6 +19,7 @@ import { codenameBits } from "../social/rank-tag.js";
 import { ordinal, scoreText } from "../lb/game-post.js";
 import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
 import { wholeAccuracy } from "../util/number-look.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -75,6 +76,8 @@ function paintControls() {
   try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${win !== windows[0] ? `&window=${win}` : ""}`); } catch {}
 }
 
+const myHandle = () => (signedIn() ? account.getAccount().user.handle : null);
+
 function row(label, value) {
   const li = document.createElement("li");
   const r = document.createElement("div");
@@ -90,9 +93,17 @@ function row(label, value) {
   return li;
 }
 
+/* A place on the board; yours is marked. */
+function place(e) {
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], scoreText(board, e.score));
+  li.dataset.handle = e.handle;
+  if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
+  return li;
+}
+
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], scoreText(board, e.score))));
+  el.entries.replaceChildren(...entries.map(place));
   el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "day" ? "Nobody is on today's board yet. Be the first." : "Nobody is on this week's board yet. Be the first.";
   el.empty.hidden = entries.length > 0;
   el.list.hidden = false;
@@ -135,7 +146,30 @@ async function load() {
   }
 }
 
+/* Find a codename (lb/find-field.js). */
+function mountFind() {
+  mountFindField({
+    host: $("lbg-find"),
+    watch: el.entries,
+    mine: () => el.entries.querySelector(".is-me"),
+    find: async (name) => {
+      const lb = await import("../net/lb-api.js");
+      return lb.find(`game:${board}`, name, { period: win, anonymous: !signedIn() });
+    },
+    draw: (d, into) => {
+      const ol = document.createElement("ol");
+      ol.className = "glist__rows";
+      ol.setAttribute("aria-label", "Found codename and the places around it");
+      const rows = d.entries.map(place);
+      ol.append(...rows);
+      into.append(ol);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
+}
+
 async function boot() {
+  mountFind();
   el.board.addEventListener("change", () => {
     if (!gameBoard(el.board.value)) return;
     board = el.board.value;

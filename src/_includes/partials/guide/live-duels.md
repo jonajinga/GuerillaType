@@ -21,6 +21,7 @@ The other person's cursor moves through the same text, with their picture on it.
 - A live duel is for a words test of 10, 25, 50 or 100 words. A quote cannot be raced live.
 - A lobby that stays empty of a second person closes after 15 minutes, and the page says so.
 - A live duel between two signed-in people adds one result to your [duel record](/guide/duels/), unless either of you turned that off.
+- A live duel on 50 words counts toward each signed-in person's [rating](/guide/rating/), as any run does, with nothing extra for winning, and the rows say **Verified**. A duel of 10, 25 or 100 words is not rated.
 - If a lobby cannot open, the page says so and offers the recorded duel instead. Turn **Live** off on the sheet, and any duel is a recorded one.
 
 ### What a live duel keeps

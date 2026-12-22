@@ -1,6 +1,6 @@
 <h2 id="games-report-in-stats">Games report</h2>
 
-The Games report lists, for each game and each of its modes, your best score, the rounds you kept, your wins and the day you last played. Games keep their own bests and add nothing to your level or XP.
+The Games report lists, for each game and each of its modes, your best score, the rounds you kept, your wins and the day you last played. Games keep their own bests and add nothing to your level or measured speed.
 
 ### Where Games is
 

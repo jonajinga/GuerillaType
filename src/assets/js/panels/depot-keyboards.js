@@ -32,6 +32,12 @@ import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
 import { htmlEscape } from "../util/dom.js";
+import { quartersShown } from "../util/quarters-switch.js";
+
+/* site.quarters.shown (put away on December 20, 2026): with the room away,
+   no word here names the desk of your room. A keyboard you choose still
+   skins the keyboard under the typing text and the key map in Stats, and
+   shows on your public page, so these words say "your keyboard" instead. */
 
 const n = (v) => Number(v).toLocaleString("en-US");
 const low = (s) => s.replace(/^./, (c) => c.toLowerCase());
@@ -52,7 +58,7 @@ export function buildNoteOf(id) {
   const d = partnerDef(id);
   if (!d) return "";
   const bits = [d.voice ? "voice" : "", d.lights && d.lights.mode ? "lights" : ""].filter(Boolean);
-  return bits.length ? `Its ${bits.join(" and ")} ${bits.length > 1 ? "play" : "plays"} when it is on your desk. You do not need to buy ${bits.length > 1 ? "them" : "it"} separately.` : "";
+  return bits.length ? `Its ${bits.join(" and ")} ${bits.length > 1 ? "play" : "plays"} when ${quartersShown() ? "it is on your desk" : "you use it"}. You do not need to buy ${bits.length > 1 ? "them" : "it"} separately.` : "";
 }
 const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.maker}.` : "") || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";
 
@@ -71,10 +77,12 @@ export const priceOf = (e) => depotPrice(itemById(e.key));
 /* Where a keyboard is: on the desk, or in the cache. */
 export function stateOf(e, p = getActive()) {
   const on = placesOf(p, myKeyboards(p), countryWorn(p)).keyboard === e.id;
+  if (!quartersShown()) return { placed: on, text: on ? "In use" : "Not in use" };
   return { placed: on, text: on ? "On your desk" : "Not on your desk" };
 }
 /* The words for what the desk shows now: a line, when the room has no desk yet. */
 function deskLine(p) {
+  if (!quartersShown()) return "";
   const step = stepOf(p);
   if (step >= DESK_FROM) return "";
   const kind = kindOf(p);
@@ -99,7 +107,8 @@ export function openKeyboard(e, ctx, said = "") {
   if (e.mine) {
     const st = stateOf(e, p);
     spec.state = st.text;
-    spec.buttons.push(st.placed ? { label: "Take off your desk", act: "away" } : { label: "Put on your desk", act: "place" });
+    const R = quartersShown();
+    spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use this keyboard", act: "place" });
     spec.line = said || deskLine(p);
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
@@ -129,7 +138,7 @@ export function openKeyboard(e, ctx, said = "") {
       const placed = stateOf(e, getActive()).placed;
       core.show({
         ...spec, state: "Sell it back?", price: null, priceText: "", links: [], note: "",
-        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? " and your desk" : ""}. Buying it again costs ${n(price)}.`,
+        line: `Sell back the ${low(e.name)} for ${n(sale.coins)} GuerillaCoin? It leaves your items${placed ? (quartersShown() ? " and your desk" : " and your keyboard") : ""}. Buying it again costs ${n(price)}.`,
         buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
       });
       return;
@@ -147,7 +156,7 @@ export function openKeyboard(e, ctx, said = "") {
     }
     if (act === "place" || act === "away") {
       const ok = placeThing("keyboard", act === "place" ? e.id : null);
-      ctx.say(ok ? (act === "place" ? `The ${low(e.name)} is on your desk.` : "Your desk is clear.") : "This browser could not save that. Try again.");
+      ctx.say(ok ? (act === "place" ? (quartersShown() ? `The ${low(e.name)} is on your desk.` : `The ${low(e.name)} is your keyboard now.`) : (quartersShown() ? "Your desk is clear." : `You stopped using the ${low(e.name)}.`)) : "This browser could not save that. Try again.");
       core.close();
       if (ctx.changed) await ctx.changed();
       return;

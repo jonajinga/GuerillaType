@@ -24,6 +24,11 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
 import { skinOf, deskKeyboardId, aliveOf } from "../keyboards/skin.js";
+import { quartersShown } from "../util/quarters-switch.js";
+/* site.quarters.shown (put away on December 20, 2026): with the room away,
+   the words name "your keyboard" and not the desk of your room. What the
+   keyboard does is the same: it skins the keyboard under your typing. */
+const DESK_WORDS = quartersShown();
 import { deskBuildOf, lentWords } from "../keyboards/desk-build.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import {
@@ -250,7 +255,7 @@ function partRows(kind, r) {
   if (kind === "keycaps") {
     const onDesk = !!deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true;
     row("Ink and paper", "ink", !w && !onDesk, () => wear("keycaps", "ink", "Keycaps: ink and paper."));
-    if (deskId) row("Desk keyboard", "desk", !w && onDesk, () => wear("keycaps", "desk", "Keycaps: the keyboard on your desk."));
+    if (deskId) row(DESK_WORDS ? "Desk keyboard" : "Your keyboard", "desk", !w && onDesk, () => wear("keycaps", "desk", DESK_WORDS ? "Keycaps: the keyboard on your desk." : "Keycaps: the keyboard you use."));
   } else row(OWN_NAMES[kind], "own", !w, () => wear(kind, null, `${PART_NAMES[kind]}: ${OWN_NAMES[kind].toLowerCase()}.`));
   const items = partsOfKind(kind);
   for (const p of items.filter((x) => owned.has(x.id))) row(short(p), p.id, w === p.id, () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`));
@@ -267,8 +272,8 @@ for (const kind of PART_KINDS) {
     value: (r) => {
       const w = worn().ids[kind];
       if (w) return short(partsOfKind(kind).find((p) => p.id === w));
-      if (kind === "keycaps") return deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true ? "Desk keyboard" : "Ink and paper";
-      if (kind === "voice" && deskBuild && deskBuild.voice) { const vp = partsOfKind("voice").find((x) => x.value === deskBuild.voice); if (vp) return `${short(vp)}, from your desk`; }
+      if (kind === "keycaps") return deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true ? (DESK_WORDS ? "Desk keyboard" : "Your keyboard") : "Ink and paper";
+      if (kind === "voice" && deskBuild && deskBuild.voice) { const vp = partsOfKind("voice").find((x) => x.value === deskBuild.voice); if (vp) return `${short(vp)}, from ${DESK_WORDS ? "your desk" : "your keyboard"}`; }
       return OWN_NAMES[kind];
     },
     body: (r) => [
@@ -285,7 +290,7 @@ function drawDeskNote() {
   if (!note) return;
   const lent = lentWords(deskBuild, current().settings, worn());
   note.hidden = !lent.length;
-  note.textContent = lent.length ? `Unset parts follow the ${deskBuild.name} on your desk.` : "";
+  note.textContent = lent.length ? `Unset parts follow the ${deskBuild.name} ${DESK_WORDS ? "on your desk" : "you use"}.` : "";
 }
 
 /* Rows keep their open state while a choice redraws them. */

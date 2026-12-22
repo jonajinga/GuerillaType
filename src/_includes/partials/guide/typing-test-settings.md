@@ -66,7 +66,7 @@ These rows sit on pages that open from the rows above.
 | **[Numbers](/settings/typing-test/#pref-lettersNumbers)** | The stage of numbers, after the letters. | [Letter practice](/guide/letter-practice/) |
 | **[Symbols](/settings/typing-test/#pref-lettersSymbols)** | The stage of symbols, after the letters. | [Letter practice](/guide/letter-practice/) |
 | **[Unlock every letter](/settings/typing-test/#letters-unlock-all)** | Unlocks every letter at once for the word list and layout you are on. | [Letter practice](/guide/letter-practice/) |
-| **[Reset letter progress](/settings/typing-test/#letters-reset)** | Starts letter practice again from the first letters for the word list and layout you are on. You type `reset` to confirm. Your runs, stats and XP stay. | [Letter practice](/guide/letter-practice/) |
+| **[Reset letter progress](/settings/typing-test/#letters-reset)** | Starts letter practice again from the first letters for the word list and layout you are on. You type `reset` to confirm. Your runs, stats, and measured speed stay. | [Letter practice](/guide/letter-practice/) |
 
 <h3 id="modifiers-settings">The modifier rows</h3>
 

@@ -530,7 +530,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
      the new achievements are one line, "3 new achievements", that
      opens to the ones the run earned. */
   /* December 7, 2026: the count is part of the one earned line
-     (fx/coin-line.js), a row of figures named "Earned 34 coins, 48 XP, and 2 achievements." */
+     (fx/coin-line.js), a row of figures named "Earned 34 coins, 0.40 wpm measured speed, and 2 achievements." */
   const coinJs = await (await import("node:fs/promises")).readFile(new URL("../src/assets/js/fx/coin-line.js", import.meta.url), "utf8");
   chk(coinJs.includes('said(num(p.achievements), "achievement", "achievements")') && js.includes("r._achCount = earned.length"),
       "J2 the earned line counts the achievements without a mark or a dash");
@@ -646,7 +646,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     chk(!/[—–]/.test(card.ach), "J3 the earned line carries no dash", JSON.stringify(card.ach));
     chk(/^Earned .*\d+ achievements?\.$/.test(card.ach),
         "J3 the earned row's name ends with N achievement(s)", JSON.stringify(card.ach));
-    chk(card.achFig.length > 0 && card.achFig.every((t) => /^[\d,]+ (GuerillaCoin|XP|service points?|achievements?)$/.test(t)) && /^[\d,]+ achievements?$/.test(card.achFig[card.achFig.length - 1]),
+    chk(card.achFig.length > 0 && card.achFig.every((t) => /^[\d,]+ (GuerillaCoin|service points?|achievements?)$|^[\d,.]+ [a-z]+ measured speed$/.test(t)) && /^[\d,]+ achievements?$/.test(card.achFig[card.achFig.length - 1]),
         "J3 each figure of the earned row has a tooltip of its words, the achievements last", JSON.stringify(card.achFig));
   } else {
     console.log("  note  J3 this run unlocked no achievements; the eyebrow was not rendered");

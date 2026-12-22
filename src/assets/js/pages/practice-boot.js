@@ -130,7 +130,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, mountRunTags, mountQuoteMarks,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks,
   achievementById, achievementsCount, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -155,7 +155,7 @@ function loadLate() {
       for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
-      ({ xpEarnedFigure, xpTallyTip, levelPercent } = xp);
+      ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
       ({ mountRunTags, mountQuoteMarks } = marks);
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
@@ -2277,6 +2277,16 @@ async function buildText() {
     return text;
   }
 
+  /* Previous text, or Next text after one (ttTextStep, textHist): a text
+     of this visit again, with what describes it. One use only. */
+  if (state._histPick) {
+    const h = state._histPick;
+    state._histPick = null;
+    state._histUsed = true;
+    Object.assign(state, h.meta);
+    return h.target;
+  }
+
   /* Practice these, from Stats' slow words (release 256): a short run of
      the words you pause before, the slowest most often, typed as word
      practice, so it sets no best. Once for the address. */
@@ -3544,15 +3554,16 @@ window.addEventListener("gt:outfit", warmWho);
 /* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
 window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
 /* What the run earned, under the numbers, in one line (December 7,
-   2026; fx/coin-line.js): coins, XP, service points and achievements,
+   2026; fx/coin-line.js): coins, measured speed, service points and achievements,
    with a supply drop's crate above it (release 229), its coins counted
    in the line. The same four, itemized, are the Earned section of More
    about this run. */
 function earnedParts(r) {
   const xp = r._meta && r._meta.xp;
-  const gain = xp && !xp.skipped && !xp.pending && !xp.provisional && Number(xp.change) > 0 ? Math.round(Number(xp.change)) : 0;
+  const ch = xp && !xp.skipped && !xp.pending && !xp.provisional && speedChange ? speedChange(xp, unitNow) : null;
+  const gain = ch && ch.up ? { value: speedValue(ch.d, unitNow), unit: unitNow } : null;
   const coins = (r._coins ? r._coins.n : r._drop ? r._drop.n : 0) + (r._milestoneCoins || 0);
-  return { coins, xp: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
+  return { coins, speed: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
 }
 function earnedNode(r) {
   return earnedStackNode(earnedParts(r), r._drop ? r._drop.n : null);
@@ -6991,6 +7002,14 @@ function renderResults(r) {
      (Repeat, Practice my mistakes and the like, and More) is a quiet
      row under the two (results-card.css). */
   if (shareBtn) row.splice(1, 0, shareBtn);
+  /* Previous text, first in the quiet row under Next and Share, so the
+     two main buttons stay a pair (plans/race-and-replay-polish.md, S4). */
+  if (!ranked && (!state.bookSlug || pageTrailOn()) && !state.lessonId && !state.drillId && !activeChallenge && !pickStep && canTextBack()) row.splice(shareBtn ? 2 : 1, 0, wrap(ICONS.prev, "Previous text", { attrs: `id="tt-prev-text" type="button" onclick="window.ttTextStep && window.ttTextStep(-1)"` }, "Type the text you had before this one."));
+  /* With Previous text on the card, Previous quote in More would say the
+     same thing twice. */
+  if (row.some((b) => b.includes(`id="tt-prev-text"`))) {
+    for (let i = more.length - 1; i >= 0; i--) if (more[i].includes(`id="tt-prev-quote-card"`)) more.splice(i, 1);
+  }
   /* Duel (D1; plans/duels-and-live-races.md): right after Repeat, on the
      card of a saved plain test in a build with accounts. Never after a
      failed or unsaved run, a ranked run, a duel, an open duel, the duel of the day, a race, a
@@ -7087,13 +7106,15 @@ function renderResults(r) {
     if (r._milestoneCoins > 0) coinReasons.push(`${r._milestoneCoins.toLocaleString("en-US")} for a service milestone`);
   }
   const xpMeta = meta.xp;
-  const xpUp = earnedOk && xpMeta && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number(xpMeta.change) > 0 && xpTallyTip;
+  /* The measured speed rose by a figure that shows (stats/xp-view.js). */
+  const xpMove = earnedOk && xpMeta && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && speedChange ? speedChange(xpMeta, unitNow) : null;
+  const xpUp = xpMove && xpMove.up && xpTallyTip;
   /* The achievements held, as Stats counts them, once for the run. */
   if (r._achTotal === undefined) { try { r._achTotal = earnedOk && earned.length && achievementsCount ? achievementsCount(getActive()) : null; } catch { r._achTotal = null; } }
   const tallies = earnedOk ? talliesHtml({
     coins: r._purse ? { before: r._purse.before, after: r._purse.after, reasons: coinReasons } : null,
     xp: xpUp ? {
-      before: Math.round(xpMeta.xp - xpMeta.change), after: Math.round(xpMeta.xp), tip: xpTallyTip(xpMeta),
+      speed: sp(xpMeta.wpm), gain: xpMove.text, tip: xpTallyTip(xpMeta, unitNow),
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
     } : null,
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
@@ -7118,14 +7139,14 @@ function renderResults(r) {
   } catch { coachItems = []; }
   /* XP in Earned (the owner, December 12, 2026): a rise is its tally
      above; any other outcome is one row, a short figure with the words
-     in its tooltip, so XP is said once and only here. */
-  const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta) : null;
-  /* Drawn as the XP tally is, with the rank's insignia (the owner,
+     in its tooltip, so the measured speed is said once and only here. */
+  const xpFigure = earnedOk && !xpUp && xpEarnedFigure ? xpEarnedFigure(xpMeta, unitNow) : null;
+  /* Drawn as the rising tally is, with the rank's insignia (the owner,
      December 14, 2026), the change on the right. */
-  const xpSettled = xpFigure && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number.isFinite(Number(xpMeta.xp));
+  const xpSettled = xpFigure && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number.isFinite(Number(xpMeta.wpm));
   const xpRow = xpFigure ? xpStillHtml({
-    xp: xpSettled ? Number(xpMeta.xp) : 0,
-    change: xpSettled ? (xpMeta.change == null ? null : Number(xpMeta.change)) : null,
+    speed: xpSettled ? xpFigure.value : "",
+    gain: xpSettled ? xpFigure.gain : "",
     label: xpSettled ? null : xpFigure.value,
     tip: xpFigure.tip,
     bar: xpSettled && xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: levelPercent(xpMeta.level, xpMeta.wpm), to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
@@ -7224,7 +7245,7 @@ function renderResults(r) {
      their decimals, for its top row and its row of smaller numbers
      (util/results-layout.js lays the card out from these). */
   const xp = meta.xp;
-  const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.xp));
+  const xpKnown = !r.failed && !r._notSaved && xp && !xp.skipped && !xp.pending && !xp.provisional && Number.isFinite(Number(xp.wpm));
   resultsEl._card = {
     /* Each number shows its name; what a name means is in the guide. */
     measures: {
@@ -7242,7 +7263,8 @@ function renderResults(r) {
          the run is saved and so counted in it; with accounts, on every
          device in the account (release 248, see the listener below). */
       time: { value: timeText, label: "time", sub: todayText },
-      xp: xpKnown ? { value: Math.round(Number(xp.xp)).toLocaleString("en-US"), label: "XP", tip: xp.change == null || !Math.round(xp.change) ? "" : `${xp.change > 0 ? "Up" : "Down"} ${Math.abs(Math.round(xp.change)).toLocaleString("en-US")}` } : null,
+      /* The card's number named "xp" in the settings is the measured speed. */
+      xp: xpKnown ? { value: spv(xp.wpm), label: `${unitNow} measured speed`, tip: (() => { const ch = speedChange && speedChange(xp, unitNow); return !ch || ch.none ? "" : `${ch.up ? "Up" : "Down"} ${speedValue(Math.abs(ch.d), unitNow)} ${unitNow}`; })() } : null,
     },
     pbHtml: prBadge,
     /* What the run was, in one short line over the speed, with the
@@ -7547,12 +7569,23 @@ function renderResults(r) {
     const still = reducedMotion();
     window.scrollTo({ top: Math.max(0, top), behavior: still || again ? "auto" : "smooth" });
   };
-  requestAnimationFrame(() => placeCard(false));
-  setTimeout(() => {
-    placeCard(true);
+  /* Move to the results (plans/race-and-replay-polish.md, S1): on, as
+     above; off, the page stays where it is, and a line at the foot of
+     the window leads to the card while it is out of view. */
+  if (resultPrefs().resultsJump === false) {
     window.removeEventListener("wheel", mark);
     window.removeEventListener("touchmove", mark);
-  }, 700);
+    import("../util/results-pointer.js").then((m) => {
+      if (!resultsEl.hidden && resultsEl.isConnected) m.pointToResults(resultsEl, () => placeCard(false));
+    }).catch(() => {});
+  } else {
+    requestAnimationFrame(() => placeCard(false));
+    setTimeout(() => {
+      placeCard(true);
+      window.removeEventListener("wheel", mark);
+      window.removeEventListener("touchmove", mark);
+    }, 700);
+  }
   /* What an account adds, once a week after a good run, signed out (release 106). */
   offerAccount(resultsEl, r);
   /* Fireworks on any new personal best: the test's, an endurance length's
@@ -9529,6 +9562,21 @@ function wireWordlistPicker() {
   if (!sel || sel.dataset.wired) return;
   sel.dataset.wired = "1";
   sel.addEventListener("change", () => {
+    /* Find a list: put the menu back on the list in use, and open the
+       search; the list it picks is chosen as if from the menu. */
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].hasAttribute("data-find")) {
+      sel.value = state.language;
+      /* No sheet opens another (plans/quiet.md, standard 6): the panel,
+         or the phone's sheet, closes first. */
+      closeOptions(false);
+      closeModeSheet().then(() => import("./wordlist-find.js")).then(({ openFind }) => openFind((id) => {
+        if (!id || id === state.language || !sel.querySelector(`option[value="${CSS.escape(id)}"]`)) return;
+        sel.value = id;
+        closeOptions(false);
+        applyChoice({ language: id });
+      }));
+      return;
+    }
     if (!sel.value || sel.value === state.language) return;
     closeOptions(false);
     applyChoice({ language: sel.value });
@@ -10160,6 +10208,8 @@ async function boot() {
       if (!ranked && sameTarget(target, ev.target)) adoptedFirst = true;
     }
     startEngine(target);
+    noteText(target);
+    notePage();
     /* What only the end of a run needs, once the text has been painted. */
     if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLate().catch(() => {}); }, 0));
     if (ranked) ranked.started(engine);
@@ -10293,6 +10343,12 @@ function keepQuoteOnRestart() {
 
 window.ttRestart = (why) => {
   if (restartRefused(why)) return;
+  /* Next on the card, after Previous text: the text that came after this
+     one, before any new draw (textHist). */
+  if (!why && stage.dataset.state === "done" && textHistOn() && textHist.sig === textHistSig() && textHist.pos < textHist.items.length - 1) {
+    textHist.pos++;
+    state._histPick = textHist.items[textHist.pos];
+  }
   resultsEl.hidden = true;
   /* Previous and Next quote come through here too, and go where they
      say whatever Repeat quotes says. */
@@ -10304,6 +10360,44 @@ window.ttRestart = (why) => {
   // results card.
   scrollStageIntoView();
 };
+
+/* Scroll ahead (plans/race-and-replay-polish.md, S4): before the first
+   key, a text taller than its box (four lines on a phone, the lines of
+   a word test) scrolls with the wheel, a swipe or the arrow keys, so a
+   person can read on. The first key brings it back (typing-engine.js,
+   beginRunning). Nothing here runs once a test has begun. */
+(function wirePeek() {
+  const renderer = () => (engine && engine.renderer && engine.renderer.peekBy ? engine.renderer : null);
+  const before = () => !!engine && !engine.running && (stage.dataset.state === "ready" || stage.dataset.state === "idle") && !!renderer();
+  const line = () => parseFloat(getComputedStyle(textEl).lineHeight) || 28;
+  textEl.addEventListener("wheel", (e) => {
+    if (!before() || e.ctrlKey || e.deltaY === 0) return;
+    const r = renderer();
+    const dy = e.deltaMode === 1 ? e.deltaY * line() : e.deltaMode === 2 ? e.deltaY * textEl.clientHeight : e.deltaY;
+    if (r.peekBy(dy)) e.preventDefault();
+  }, { passive: false });
+  let lastY = null;
+  textEl.addEventListener("touchstart", (e) => { lastY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  textEl.addEventListener("touchmove", (e) => {
+    if (lastY == null || e.touches.length !== 1 || !before()) return;
+    const y = e.touches[0].clientY;
+    const moved = renderer().peekBy(lastY - y);
+    lastY = y;
+    if (moved && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  textEl.addEventListener("touchend", () => { lastY = null; }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const k = e.key;
+    if (k !== "ArrowDown" && k !== "ArrowUp" && k !== "PageDown" && k !== "PageUp") return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== inputEl) return;
+    if (!before()) return;
+    const down = k === "ArrowDown" || k === "PageDown";
+    const px = k.startsWith("Page") ? Math.max(line(), textEl.clientHeight - line()) : line();
+    if (renderer().peekBy(down ? px : -px)) e.preventDefault();
+  });
+})();
 
 bindModeBar();
 
@@ -10929,6 +11023,127 @@ window.ttQuoteStep = (dir) => {
   window.ttRestart("quote-step");
   setTimeout(focusText, 0);
 };
+/* Back to a text just skipped (plans/race-and-replay-polish.md, S4). The
+   texts this page drew this visit, in order, for the tests whose Next
+   draws another in the page: words and time tests, dialogue, a
+   dictionary entry, an idiom, a poem and a parable, and the rest that
+   restart for it. Quotes keep their own trail above, which this does
+   not touch. Kept in memory only, so a reload or another test starts
+   it afresh. A text whose Next is a link to the next one in a list (a
+   fact, a song) is a page each time and has its own trail (pageTrailOn). Each entry is the text and what describes it. */
+const TEXT_HIST_MAX = 50;
+const TEXT_HIST_META = ["_customMeta", "_customTitle", "_customLessonId", "_pageParaIds", "_pageParaEnds", "_totalPages", "_bookTitle", "_bookAlone", "_bookAuthor", "_extras", "_dictNext", "_mods", "_modSet", "_wordPractice", "_practiceKind"];
+const textHist = { sig: "", items: [], pos: -1 };
+function textHistOn() {
+  return !ranked && !rankedParam && !activeChallenge && !challengeId && !state.lessonId && !state.drillId && state._reviewAfter == null
+    && !state.bookSlug && !state.customId && state.mode !== "custom" && state.mode !== "quote" && !state._dailyText && !state._hourText
+    && !state._wordPractice && !state._customLessonId && !(puzzle && puzzle.owns(state.mode))
+    && !["in", "did", "iid", "pid", "wid", "qid", "collection", "practice", "daily", "hour"].some((k) => params.has(k));
+}
+function textHistSig() {
+  return [state.mode, state.language, state.words, state.duration, state.dialogue, state.dictionary, state.layout].join("|");
+}
+function noteText(target) {
+  if (state._histUsed) { state._histUsed = false; return; }
+  if (!textHistOn() || state._isRepeat || typeof target !== "string") return;
+  const sig = textHistSig();
+  if (textHist.sig !== sig) { textHist.sig = sig; textHist.items = []; textHist.pos = -1; }
+  const meta = {};
+  for (const k of TEXT_HIST_META) meta[k] = state[k];
+  textHist.items = textHist.items.slice(0, textHist.pos + 1);
+  textHist.items.push({ target, meta });
+  if (textHist.items.length > TEXT_HIST_MAX) textHist.items.splice(0, textHist.items.length - TEXT_HIST_MAX);
+  textHist.pos = textHist.items.length - 1;
+}
+/* The same for a text whose Next opens a page of its own (a fact, a
+   self-talk line, a song): the addresses of the pages typed in this tab,
+   in order, kept in sessionStorage as the quote trail is (and in memory
+   where storage is refused, which a new page loses). It starts afresh
+   when the kind changes. */
+const PAGE_TRAIL_KEY = "gt-page-trail";
+let pageTrailMem = null;
+function pageTrailOn() {
+  return !ranked && !rankedParam && !activeChallenge && !challengeId && !state.lessonId && !state.drillId
+    && !!state.bookSlug && !state._bookMissing && !state.customId && !isCustomBook(state.bookSlug) && !!(shortKind() || isSong())
+    && !todayPick;
+}
+const pageKind = () => (isSong() ? "song" : shortKind() || "");
+function readPageTrail() {
+  let t = null;
+  try { t = JSON.parse(sessionStorage.getItem(PAGE_TRAIL_KEY) || "null"); } catch {}
+  if (!t || !Array.isArray(t.urls)) t = pageTrailMem;
+  if (!t || t.kind !== pageKind() || !Array.isArray(t.urls) || !Number.isInteger(t.pos)) return { kind: pageKind(), urls: [], pos: -1 };
+  return t;
+}
+function writePageTrail(t) {
+  pageTrailMem = t;
+  try { sessionStorage.setItem(PAGE_TRAIL_KEY, JSON.stringify(t)); } catch {}
+}
+function notePage() {
+  if (!pageTrailOn() || state._isRepeat) return;
+  const here = location.pathname + location.search;
+  const t = readPageTrail();
+  if (t.urls[t.pos] === here) return;
+  if (t.urls[t.pos - 1] === here) t.pos--;
+  else if (t.urls[t.pos + 1] === here) t.pos++;
+  else {
+    t.urls = t.urls.slice(0, t.pos + 1);
+    t.urls.push(here);
+    if (t.urls.length > TEXT_HIST_MAX) t.urls.splice(0, t.urls.length - TEXT_HIST_MAX);
+    t.pos = t.urls.length - 1;
+  }
+  writePageTrail(t);
+}
+/* Next on such a card goes on through the pages already visited, in
+   order, before the list's own next. */
+document.addEventListener("click", (e) => {
+  const a = e.target && e.target.closest && e.target.closest("#tt-next-page");
+  if (!a || !pageTrailOn() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  const t = readPageTrail();
+  if (t.pos < 0 || t.pos >= t.urls.length - 1 || t.urls[t.pos] !== location.pathname + location.search) return;
+  e.preventDefault();
+  t.pos++;
+  writePageTrail(t);
+  location.href = t.urls[t.pos];
+}, true);
+
+/* Whether the card can go back one text: through the quote trail for a
+   quote, the page trail for a fact, a line or a song, textHist for the
+   rest. */
+function canTextBack() {
+  if (quoteTest()) return quoteTrail.pos > 0;
+  if (pageTrailOn()) { const t = readPageTrail(); return t.pos > 0 && t.urls[t.pos] === location.pathname + location.search; }
+  return textHistOn() && textHist.sig === textHistSig() && textHist.pos > 0;
+}
+window.ttTextStep = (dir) => {
+  if (dir >= 0) return;
+  if (quoteTest()) { window.ttQuoteStep(-1); return; }
+  if (!canTextBack()) return;
+  if (pageTrailOn()) {
+    const t = readPageTrail();
+    t.pos--;
+    writePageTrail(t);
+    location.href = t.urls[t.pos];
+    return;
+  }
+  textHist.pos--;
+  state._histPick = textHist.items[textHist.pos];
+  window.ttRestart("text-step");
+  setTimeout(focusText, 0);
+};
+/* Shift + Enter on the results card goes back one text, as Enter goes on
+   to the next. Only there: in a book it skips a sentence while typing. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || !e.shiftKey || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (resultsEl.hidden || stage.dataset.state !== "done") return;
+  const a = document.activeElement;
+  const free = !a || a === document.body || a === resultsEl
+    || (resultsEl.contains(a) && !a.closest("a[href], button, input, select, textarea, summary, [role], [contenteditable], [tabindex='0']"));
+  if (!free || !canTextBack()) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  window.ttTextStep(-1);
+}, true);
 /* Search quotes (pages/quote-search.js, loaded on the first press): a
    dialog that finds a quote by its words, author, work or year, and
    types the one chosen here, at once. */

@@ -23,7 +23,7 @@ A poem's page keeps its lines and its stanza breaks. It shows the poem's title, 
 Signed in, **More** also holds **Suggest to a friend**, which sends the poem to a friend's inbox.
 {% endif %}
 
-A run of a poem is its own kind, Poem, in your stats. It counts toward your totals, your streak, and your XP, and sets no personal best. A line is a paragraph in a poem, so [Restart paragraph and Skip sentence](/guide/restart-and-skip-in-a-long-text/) work line by line.
+A run of a poem is its own kind, Poem, in your stats. It counts toward your totals, your streak, and your measured speed, and sets no personal best. A line is a paragraph in a poem, so [Restart paragraph and Skip sentence](/guide/restart-and-skip-in-a-long-text/) work line by line.
 
 <details class="article-more">
 <summary>Suggestions</summary>

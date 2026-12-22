@@ -1,12 +1,13 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { cacheHeaders, limitClient, limitUser, readJsonObject } from "../social/common.js";
-import { ensureTable as ensureRuns } from "./improved.js";
+import { ensureTable as ensureRuns, noColumn } from "./improved.js";
 import { TICKET_TTL_MS } from "./ticket.js";
 import { DAY_MS } from "../crypto.js";
 import { periodEnd, periodStart, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
+import { seasonOf } from "../../../../src/assets/js/engine/rating.js";
 import {
-  DOWN, MIN_BOARD, SIZE, UP, buildBoards, lastWeekOf, levelAt, movedLevel, rankBoard, weekOf,
+  DOWN, MIN_BOARD, SIZE, UP, buildBoards, inSeasonsFirstWeek, lastWeekOf, levelAt, movedLevel, placingRating, rankBoard, weekOf,
 } from "../../../../src/assets/js/engine/leagues.js";
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "../social/defaults.js";
 import type { Env } from "../env.js";
@@ -18,25 +19,27 @@ import type { Env } from "../env.js";
    made a member at the next placing, and PUT /leagues { on: false }
    leaves in one step, deleting everything kept for them here and
    recording the choice (opt_outs, leagues); { on: true } joins again. A
-   member is in a league, one of the rating's tiers (Bronze to Diamond,
-   engine/leagues.js), and starts in Bronze.
+   member is in a league (Lowland to Summit, engine/leagues.js), and
+   starts in Lowland.
 
    Once a week, in the first hourly sweep of the UTC week after last
    week's longest ticket has expired (src/sweep.ts, placeLeagues), the
    Worker claims the week (league_weeks), moves the
    members of last week's boards by their places (the top 5 up, the
    bottom 5 down, 55.1 A), and places every member who has a ranked run
-   in the week before on a board of about 30 near their speed, by
+   in the week before on a board of about 30 near their rating, by
    league (league_places).
 
    The scores are the runs Most improved keeps (lb_runs, lb/improved.ts):
-   each one a ranked run this Worker replayed and accepted, with its own
-   speed. A week's score is the best of them. Nothing a browser claims
-   reaches a board.
+   each one a ranked run this Worker replayed and accepted, with the
+   points its rated board gave it (migration 0107). A week's score is the
+   best of those points, so a hard text is no handicap; a run without
+   points, from a board that is not rated or kept before the migration,
+   does not score. Nothing a browser claims reaches a board.
 
-   A board shows the handles of the members who have a run this week,
-   their place, their best speed of the week and whether they move up,
-   stay or move down; nothing else about anyone. The people you blocked
+   A board shows the handles of the members who have a scoring run this
+   week, their place, their best points of the week and whether they move
+   up, stay or move down; nothing else about anyone. The people you blocked
    are hidden for you (places stay the board's). No route here sends
    anything to anyone: a board is read, never written to by another
    member. */
@@ -79,20 +82,33 @@ async function ensureTables(env: Env): Promise<void> {
 type Row = { id: string; handle: string; level: number; best: number | null; at: string | null };
 type Ranked = Row & { rank: number; move: "up" | "stay" | "down" };
 
-/* One week's board: every member placed on it, with their best run of
-   that week (null with none) and when it was typed. A member who has
-   left the leagues is gone from it. */
+/* Reads rows scored by points. A database from before migration 0107 has
+   no `points` column: nobody has a score there until it is applied, so
+   the same query is run with none, and the Worker answers rather than
+   failing. */
+const SCORE = "MAX(r.points) AS best, r.at AS at";
+const NO_SCORE = "NULL AS best, NULL AS at";
+async function scored<T>(env: Env, sql: (score: string) => string, ...binds: unknown[]): Promise<T[]> {
+  try {
+    return (await env.DB.prepare(sql(SCORE)).bind(...binds).all<T>()).results ?? [];
+  } catch (e) {
+    if (!noColumn(e)) throw e;
+    return (await env.DB.prepare(sql(NO_SCORE)).bind(...binds).all<T>()).results ?? [];
+  }
+}
+
+/* One week's board: every member placed on it, with their best rated run
+   of that week in points (null with none) and when it was typed. A member
+   who has left the leagues is gone from it. */
 async function boardRows(env: Env, week: string, grp: number): Promise<Row[]> {
-  const { results } = await env.DB.prepare(
-    `SELECT p.user_id AS id, u.handle, p.level, MAX(r.wpm) AS best, r.at AS at
+  return scored<Row>(env, (score) =>
+    `SELECT p.user_id AS id, u.handle, p.level, ${score}
        FROM league_places p
        JOIN users u ON u.id = p.user_id
        JOIN league_members m ON m.user_id = p.user_id
        LEFT JOIN lb_runs r ON r.user_id = p.user_id AND r.week = ?1
       WHERE p.week = ?1 AND p.grp = ?2
-      GROUP BY p.user_id`,
-  ).bind(week, grp).all<Row>();
-  return results ?? [];
+      GROUP BY p.user_id`, week, grp);
 }
 
 const round1 = (n: number | null) => (n == null ? null : Math.round(n * 10) / 10);
@@ -109,7 +125,7 @@ async function view(env: Env, me: string | null, nowMs = Date.now()) {
   if (!me) return { ...base, signedIn: false, on: false };
   const m = await env.DB.prepare(`SELECT level, moved_week, moved_from FROM league_members WHERE user_id = ?`)
     .bind(me).first<{ level: number; moved_week: string | null; moved_from: number | null }>();
-  /* Not a member yet: on, in Bronze from the next placing, unless the
+  /* Not a member yet: on, in Lowland from the next placing, unless the
      person turned the leagues off. */
   if (!m) {
     return (await optedOut(env, me, "leagues"))
@@ -133,7 +149,7 @@ async function view(env: Env, me: string | null, nowMs = Date.now()) {
       members: rows.length,
       listed: ranked.some((r) => r.id === me),
       entries: ranked.filter((r) => !hide.has(r.id))
-        .map((r) => ({ rank: r.rank, handle: r.handle, speed: round1(r.best), move: r.move, ...(r.id === me ? { me: true } : {}) })),
+        .map((r) => ({ rank: r.rank, handle: r.handle, points: round1(r.best), move: r.move, ...(r.id === me ? { me: true } : {}) })),
     };
   }
   return { ...base, signedIn: true, on: true, level: level.id, moved, board };
@@ -148,7 +164,7 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext): Pr
 }
 
 /* PUT /leagues { on } -> the view. On: you are placed at the next
-   Monday's placing, in Bronze. Off: your league, your move and your
+   Monday's placing, in Lowland. Off: your league, your move and your
    places are deleted at once, and you leave every board. */
 export async function put(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
@@ -183,8 +199,8 @@ export async function put(request: Request, env: Env, ctx: ExecutionContext): Pr
       a league and the bottom down (55.1 A), by their own league; anyone
       with no run last week keeps theirs (55.4 A).
    2. Every member with a ranked run last week is placed on this week's
-      boards, by league and by the average speed of last week's runs
-      (buildBoards; 55.5 A for a board under MIN_BOARD).
+      boards, by league and by rating (placingRating; buildBoards, 55.5 A
+      for a board under MIN_BOARD).
    Old places go in sweepLeagues, every hour. */
 export async function placeLeagues(env: Env, nowMs = Date.now()): Promise<{ moved: number; placed: number; boards: number } | null> {
   await ensureTables(env);
@@ -204,17 +220,16 @@ export async function placeLeagues(env: Env, nowMs = Date.now()): Promise<{ move
   if ((claim.meta?.changes ?? 0) === 0) return null;
 
   /* 1. Moves, from last week's boards. */
-  const { results: lastRows } = await env.DB.prepare(
-    `SELECT p.user_id AS id, p.grp, u.handle, p.level, MAX(r.wpm) AS best, r.at AS at
+  const lastRows = await scored<Row & { grp: number }>(env, (score) =>
+    `SELECT p.user_id AS id, p.grp, u.handle, p.level, ${score}
        FROM league_places p
        JOIN users u ON u.id = p.user_id
        JOIN league_members m ON m.user_id = p.user_id
        LEFT JOIN lb_runs r ON r.user_id = p.user_id AND r.week = ?1
       WHERE p.week = ?1
-      GROUP BY p.user_id`,
-  ).bind(last).all<Row & { grp: number }>();
+      GROUP BY p.user_id`, last);
   const groups = new Map<number, Row[]>();
-  for (const r of lastRows ?? []) {
+  for (const r of lastRows) {
     if (!groups.has(r.grp)) groups.set(r.grp, []);
     groups.get(r.grp)!.push(r);
   }
@@ -234,20 +249,31 @@ export async function placeLeagues(env: Env, nowMs = Date.now()): Promise<{ move
   for (let k = 0; k < writes.length; k += 50) await env.DB.batch(writes.slice(k, k + 50));
 
   /* 2. This week's boards. Everyone with a ranked run last week who
-     has not turned the leagues off is a member from now, in Bronze. */
+     has not turned the leagues off is a member from now, in Lowland. */
   await env.DB.prepare(
     `INSERT INTO league_members (user_id, level, joined_at)
        SELECT DISTINCT r.user_id, 0, ?2 FROM lb_runs r
         WHERE r.week = ?1 AND ${notOptedOut("r.user_id", "leagues")}
      ON CONFLICT (user_id) DO NOTHING`,
   ).bind(last, new Date(nowMs).toISOString()).run();
+  /* Placed by rating (P4): this season's, or in a season's first week
+     for someone with fewer than five rated runs, last season's final
+     one. Someone with neither is placed after everyone who has one. */
+  const season = seasonOf(nowMs) as string;
+  const firstWeek = inSeasonsFirstWeek(nowMs);
   const { results: pool } = await env.DB.prepare(
-    `SELECT m.user_id AS id, m.level, AVG(r.wpm) AS speed
-       FROM league_members m JOIN lb_runs r ON r.user_id = m.user_id AND r.week = ?
-      GROUP BY m.user_id ORDER BY m.joined_at LIMIT ?`,
-  ).bind(last, MAX_POOL).all<{ id: string; level: number; speed: number }>();
+    `SELECT m.user_id AS id, m.level, cur.points AS cur, cur.texts AS runs, prev.points AS prev
+       FROM league_members m
+       LEFT JOIN ratings cur ON cur.season = ?2 AND cur.user_id = m.user_id
+       LEFT JOIN ratings prev ON prev.season = ?3 AND prev.user_id = m.user_id
+      WHERE EXISTS (SELECT 1 FROM lb_runs r WHERE r.user_id = m.user_id AND r.week = ?1)
+      ORDER BY m.joined_at LIMIT ?4`,
+  ).bind(last, season, shiftPeriod(season, -1), MAX_POOL)
+    .all<{ id: string; level: number; cur: number | null; runs: number | null; prev: number | null }>();
   const levelOf = new Map((pool ?? []).map((p) => [p.id, p.level]));
-  const boards = buildBoards(pool ?? []);
+  const boards = buildBoards((pool ?? []).map((p) => ({
+    id: p.id, level: p.level, rating: placingRating(p.cur, p.runs, p.prev, firstWeek),
+  })));
   const places: D1PreparedStatement[] = [];
   boards.forEach((b, i) => {
     for (const id of b.ids) {

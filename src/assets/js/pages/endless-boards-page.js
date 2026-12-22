@@ -11,6 +11,7 @@ import { codenameBits } from "../social/rank-tag.js";
 import { ordinal } from "../lb/game-post.js";
 import { bestText } from "../sequences/seq-text.js";
 import { seqAddress } from "../sequences/seq-modes.js";
+import { mountFindField, matchIndex } from "../lb/find-field.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -55,6 +56,8 @@ function paintControls() {
   try { history.replaceState(history.state, "", `${location.pathname}?board=${encodeURIComponent(board)}${b.piDay ? `&year=${year}` : win === "all" ? "&window=all" : ""}`); } catch {}
 }
 
+const myHandle = () => (signedIn() ? account.getAccount().user.handle : null);
+
 function row(label, value) {
   const li = document.createElement("li");
   const r = document.createElement("div");
@@ -70,9 +73,17 @@ function row(label, value) {
   return li;
 }
 
+/* A place on the board; yours is marked. */
+function place(e) {
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], figure(e));
+  li.dataset.handle = e.handle;
+  if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
+  return li;
+}
+
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
-  el.entries.replaceChildren(...entries.map((e) => row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo)], figure(e))));
+  el.entries.replaceChildren(...entries.map(place));
   el.empty.textContent = specOf().piDay || win === "all" ? "Nobody is on this board yet." : "Nobody is on this week's board yet. Be the first.";
   el.empty.hidden = entries.length > 0;
   el.list.hidden = false;
@@ -107,7 +118,30 @@ async function load() {
   }
 }
 
+/* Find a codename (lb/find-field.js): Pi Day's period is its year. */
+function mountFind() {
+  mountFindField({
+    host: $("lbs-find"),
+    watch: el.entries,
+    mine: () => el.entries.querySelector(".is-me"),
+    find: async (name) => {
+      const lb = await import("../net/lb-api.js");
+      return lb.find(`seq:${board}`, name, { period: specOf().piDay ? String(year) : win, anonymous: !signedIn() });
+    },
+    draw: (d, into) => {
+      const ol = document.createElement("ol");
+      ol.className = "glist__rows";
+      ol.setAttribute("aria-label", "Found codename and the places around it");
+      const rows = d.entries.map(place);
+      ol.append(...rows);
+      into.append(ol);
+      return rows[matchIndex(d.entries, d.handle)] || null;
+    },
+  });
+}
+
 async function boot() {
+  mountFind();
   const pickBoard = () => {
     const v = el.board.value;
     board = v === "pi-day" ? "pi-day" : boardOf(v, el.rule.value, "qwerty") || v;

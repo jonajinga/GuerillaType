@@ -30,12 +30,18 @@ import { plainKey, baseLetter } from "./plain-keys.js";
 
 /* The kinds a rated run can be, in the order the Rating page lists them
    (the plan's breakdown). Only the kinds with rated boards today are
-   here; dialogue, long facts, songs, and races join as they are rated. */
+   here; each kind joins as it is rated. Races
+   and duels (P5) have no boards of their own: a live race or a duel
+   typed on a rated text is rated, kind "races". */
 export const RATED_KINDS = Object.freeze([
   Object.freeze({ id: "quotes", name: "Quotes and passages" }),
+  Object.freeze({ id: "dialogue", name: "Dialogue" }),
+  Object.freeze({ id: "longfacts", name: "Long facts" }),
+  Object.freeze({ id: "songs", name: "Songs" }),
   Object.freeze({ id: "tests", name: "Tests" }),
   Object.freeze({ id: "pn", name: "Punctuation and numbers" }),
   Object.freeze({ id: "code", name: "Code" }),
+  Object.freeze({ id: "races", name: "Races and duels" }),
 ]);
 
 /* The tests whose runs are rated, in every language they have (release
@@ -47,7 +53,7 @@ export const kindName = (id) => (RATED_KINDS.find((k) => k.id === id) || {}).nam
 
 /* The kind of a board's runs, or null when the board is not rated.
    Quotes and passages: the three quote boards, a quote's own board, and
-   the text of the year. Tests: 15 seconds, 60 seconds, 50 words, the
+   the text of the year. Dialogue: the three dialogue boards. Long facts: each batch's board. Songs: the song board. Tests: 15 seconds, 60 seconds, 50 words, the
    Daily, the Weekly and the weekly hour (decision 12), in every
    language. Punctuation and numbers: its 60-second test. Code: each
    code list's 60-second test. */
@@ -56,6 +62,9 @@ export function kindOf(board) {
   const spec = boardSpec(board);
   if (!spec) return null;
   if (spec.list === "quote" || spec.yearly) return "quotes";
+  if (spec.list === "dialogue") return "dialogue";
+  if (spec.list === "fact") return "longfacts";
+  if (spec.list === "song") return "songs";
   if (spec.list === "code") return "code";
   if (spec.decor === "pn") return "pn";
   if (spec.hour || spec.weekly || spec.daily || RATED_TESTS.includes(spec.test)) return "tests";
@@ -63,13 +72,19 @@ export function kindOf(board) {
 }
 export const isRatedBoard = (board) => kindOf(board) !== null;
 
+/* The kind of a live race's or a duel's run: "races" when it was typed
+   on a rated text (the same boards as above, so a quote raced is the
+   quote a board rates), else null. A race on a text no board rates, such
+   as 10 or 25 words, counts for nothing. */
+export const raceKindOf = (board) => (kindOf(board) !== null ? "races" : null);
+
 /* Is each run of this board its own text? A board that draws fresh words
-   on every run (a timed test, a word count, code) is; a quote, a passage,
-   the Daily, the Weekly, the text of the year, and the weekly hour are
-   one text each. A fresh board's difficulty is learned per board. */
+   on every run (a timed test, a word count, code) is; a quote, a dialogue
+   passage, a long fact, a song's stanza, a book passage, the Daily, the Weekly, the text of the year,
+   and the weekly hour are one text each. A fresh board's difficulty is learned per board. */
 export function isFreshBoard(board) {
   const spec = boardSpec(board);
-  return !!spec && spec.windowed && spec.list !== "quote" && spec.list !== "quote-one";
+  return !!spec && spec.windowed && spec.list !== "quote" && spec.list !== "quote-one" && spec.list !== "dialogue" && spec.list !== "song" && spec.list !== "fact";
 }
 
 /* Does this board's run count toward the 15-second cap? */
@@ -242,6 +257,19 @@ export function placeWeight(n) {
   return Math.max(MIN_WEIGHT, Math.pow(PLACE_FALLOFF, n - 1));
 }
 
+/* A person's rating spread over the runs it counts: the rating divided
+   by the sum of those runs' place weights, in points a run. A typist
+   with a few good runs is matched by what a run of theirs is worth, not
+   by a rating a long history has built (Race now, P5). null for no
+   rating or no runs. */
+export function perRunAverage(rating, counted) {
+  const r = Number(rating), n = Math.floor(Number(counted));
+  if (!(r > 0) || !(n >= 1)) return null;
+  let sum = 0;
+  for (let i = 1; i <= n; i++) sum += placeWeight(i);
+  return r / sum;
+}
+
 /* The runs that count, best first, within the caps: at most 250, at
    most 75 of one kind, and at most 15 from 15-second tests. `runs` is
    one entry per text: { points, kind, short? }. Taking the best run that
@@ -308,6 +336,21 @@ export function placeText(place, of) {
   return `top ${topPercent(p, n)}%`;
 }
 
+/* The results card's line for a rated run (plans/race-and-replay-polish.md,
+   S1), from what POST /lb/submit says of it (lb/rating.ts, recordRated):
+   "+14 to your rating, your 12th best run." A run that a better run of
+   the same text outscored says so; one the service did not rate says
+   nothing. */
+export function ratingRunLine(r) {
+  if (!r || typeof r !== "object") return "";
+  const place = Math.floor(Number(r.runPlace));
+  if (!(place >= 1)) return r.improved === false ? "Your rating keeps your earlier run of this text, which scored more." : "";
+  const added = Math.max(0, Math.floor(Number(r.added) || 0));
+  const best = place === 1 ? "your best run" : `your ${ordinalOf(place)} best run`;
+  if (added >= 1) return `+${added.toLocaleString("en-US")} to your rating, ${best}.`;
+  return `${best[0].toUpperCase()}${best.slice(1)}. It adds less than a point to your rating.`;
+}
+
 /* ---- Seasons and texts ---- */
 
 /* The season a time falls in: a calendar quarter, UTC. */
@@ -324,4 +367,14 @@ export function textKey(text) {
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return "t" + (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/* A text's difficulty as it is printed: two places ("1.04"). */
+export const difficultyText = (d) => (Number(d) > 0 ? (Math.round(Number(d) * 100) / 100).toFixed(2) : "");
+/* What a run's row says under its name: "Difficulty 1.04, 272 characters",
+   with only the part that is known, and "" with neither. */
+export function runFacts(d, chars) {
+  const dt = difficultyText(d), n = Math.round(Number(chars));
+  const len = n > 0 ? `${n.toLocaleString("en-US")} ${n === 1 ? "character" : "characters"}` : "";
+  return [dt ? `Difficulty ${dt}` : "", len].filter(Boolean).join(", ");
 }

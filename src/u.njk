@@ -82,8 +82,9 @@
     {#- The Apple way (family F, 23 November 2026; plans/guerrilla-theme.md,
         item 15): the picture large, the codename after its rank (no patch
         on the picture beside it since release 252: one insignia),
-        then speed and streak as two large numbers; achievements and XP
-        follow as quiet rows. -#}
+        then speed and streak as two large numbers; achievements
+        follows as a quiet row, and the measured speed is in the level
+        line. -#}
     <header class="u-head ap-head">
       <span class="disc disc--huge" id="u-disc" aria-hidden="true"></span>
       <h1 id="u-handle" class="u-head__handle"></h1>
@@ -119,12 +120,13 @@
       <div class="glist u-figs">
         <dl class="glist__rows u-fav">
           <div class="glist__row"><dt class="glist__label">Achievements</dt><dd class="glist__value" data-u="achievements">0</dd></div>
-          <div class="glist__row"><dt class="glist__label">XP</dt><dd class="glist__value" data-u="xp">0</dd></div>
         </dl>
       </div>
     </header>
 
     <div class="u-body glist">
+      {#- Put away on December 20, 2026 (site.quarters.shown, src/_data/site.js): with it off there is no room section here, and the trophies and the reading rows below stand alone as "Trophies" and "Reading" (pages/u-boot.js, paintShelves). -#}
+{%- if site.quarters.on %}
       {#- Your quarters (plans/quarters.md, Q2b; quarters board 1,
           decisions 10, 19 and 26), under the figures: the room at its
           step, then the first three trophies of its shelf (with Show my
@@ -146,8 +148,9 @@
           </div>
         </figure>
       </section>
+{%- endif %}
       {#- Your keyboard (release 303, WQ6; plans/keyboards.md): the keyboard
-          on the desk of their quarters, on its stand, with Show my
+          they put on their desk, on its stand, with Show my
           keyboard on. Drawn by keyboards/draw.js, loaded only when the
           part is there. -#}
       <section class="glist__group" aria-labelledby="u-keyboard-h" data-u-part="keyboard" hidden>
@@ -182,11 +185,11 @@
         <template id="u-build-icons"><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>
       </section>
       <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>
-        <h2 class="glist__title" id="u-trophies-h">Trophy shelf</h2>
+        <h2 class="glist__title" id="u-trophies-h">{{ "Trophy shelf" if site.quarters.on else "Trophies" }}</h2>
         <ul class="u-pins" id="u-trophy-list"></ul>
       </section>
       <section class="glist__group" aria-labelledby="u-shelf-h" id="u-shelf" hidden>
-        <h2 class="glist__title" id="u-shelf-h">Library shelf</h2>
+        <h2 class="glist__title" id="u-shelf-h">{{ "Library shelf" if site.quarters.on else "Reading" }}</h2>
         <div class="glist__rows" id="u-shelf-rows"></div>
       </section>
       <section class="glist__group" aria-labelledby="u-bests-h" data-u-part="records">
@@ -201,17 +204,37 @@
         <p class="glist__footnote" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
       </section>
 
-      {#- Service (release 323; engine/service.js): this week's service
-          points and all time's, as the account service counted them,
-          with Show my service points on. Painted by pages/u-boot.js
-          and hidden without them. -#}
-      <section class="glist__group" aria-labelledby="u-service-h" data-u-part="service" hidden>
-        <h2 class="glist__title" id="u-service-h"><span class="u-mark" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span>Service</h2>
-        <dl class="glist__rows u-fav">
-          <div class="glist__row"><dt class="glist__label">This week</dt><dd class="glist__value" id="u-service-week">0</dd></div>
-          <div class="glist__row"><dt class="glist__label">All time</dt><dd class="glist__value" id="u-service-all">0</dd></div>
+      {#- Standing (the board "Profile", plans/rating-and-competition.md,
+          P2): the Performance card (the season's rating, measured speed,
+          accuracy and place, while the owner has Show my rating on),
+          what makes the rating, then the rank and the service points
+          (release 323; engine/service.js, with Show my service points
+          on). One section where Service stood. Painted by pages/u-boot.js,
+          each part hidden when it has nothing, and the whole section
+          with them. Its part name is its own: the loop that hides a part
+          the owner turned off leaves it to paintStanding. -#}
+      <section class="glist__group u-standing" aria-labelledby="u-standing-h" data-u-part="standing" hidden>
+        <h2 class="glist__title" id="u-standing-h">Standing</h2>
+        <div class="u-standing__part" id="u-perf" hidden>
+          <h3 class="u-standing__sub" id="u-perf-h">Performance, this season</h3>
+          <dl class="u-perf" aria-labelledby="u-perf-h">
+            <div class="u-perf__tile" id="u-perf-rating"><dt>{% inlineSvg "trophy" %}<span>Rating</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line" hidden></dd></div>
+            <div class="u-perf__tile" id="u-perf-speed" hidden><dt>{% inlineSvg "gauge" %}<span>Measured speed</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line" hidden></dd></div>
+            <div class="u-perf__tile" id="u-perf-acc" hidden><dt>{% inlineSvg "target" %}<span>Accuracy</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+            <div class="u-perf__tile" id="u-perf-place" hidden><dt>{% inlineSvg "list-ordered" %}<span>Place</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+            <div class="u-perf__tile" id="u-perf-flag" hidden><dt>{% inlineSvg "flag" %}<span>Place by flag</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line">Among people flying this flag</dd></div>
+          </dl>
+        </div>
+        <div class="u-standing__part" id="u-kinds-part" hidden>
+          <h3 class="u-standing__sub" id="u-kinds-h">What makes the rating</h3>
+          <dl class="glist__rows u-fav" id="u-kinds" aria-labelledby="u-kinds-h"></dl>
+        </div>
+        <dl class="glist__rows u-fav u-standing__rows" id="u-standing-rows">
+          <div class="glist__row" id="u-rank-row" hidden><dt class="glist__label">Rank</dt><dd class="glist__value" id="u-rank-name"></dd></div>
+          <div class="glist__row" id="u-service-week-row" hidden><dt class="glist__label">Service this week</dt><dd class="glist__value" id="u-service-week">0</dd></div>
+          <div class="glist__row" id="u-service-all-row" hidden><dt class="glist__label">Service all time</dt><dd class="glist__value" id="u-service-all">0</dd></div>
         </dl>
-        <p class="glist__footnote">Service points count effort, not speed.</p>
+        <p class="glist__footnote" id="u-standing-note"></p>
       </section>
 
       {#- Release 36, each hidden until its owner turns it on: the
@@ -241,17 +264,6 @@
         <dl class="glist__rows u-fav" id="u-ranks-time"></dl>
         <p class="glist__footnote">The best place on any board each week, or each month once the record is older than six weeks.</p>
         </section>
-
-      {#- Release 37 (Q10), rebuilt in release 578: the season's rating
-          and place, only while its owner has Show my rating on, as it
-          starts, and has a rated run this season. The account service adds it to the profile
-          then, and not otherwise. -#}
-      <section class="glist__group" aria-labelledby="u-rating-h" id="u-rating-part" hidden>
-        <h2 class="glist__title" id="u-rating-h">Rating</h2>
-        <dl class="glist__rows u-fav">
-          <div class="glist__row"><dt class="glist__label">This season</dt><dd class="glist__value" id="u-rating-points"></dd></div>
-        </dl>
-      </section>
 
       {#- Season honors (release 270; plans/coins.md, C2): a place in the
           top three of a ranked board at a season's close, recorded by
@@ -304,7 +316,7 @@
   {% infoSheet "u-help", "About these numbers", "your-public-page" %}
       <dl class="you-help">
         <div><dt>Verified</dt><dd>The server replayed the run keystroke by keystroke before accepting it to a leaderboard.</dd></div>
-        <div><dt>The rest</dt><dd data-u="self-label">As recorded in the owner&rsquo;s browser: the owner&rsquo;s browser published the number and nothing checked it. Level, XP, streak and achievements are of this kind.</dd></div>
+        <div><dt>The rest</dt><dd data-u="self-label">As recorded in the owner&rsquo;s browser: the owner&rsquo;s browser published the number and nothing checked it. Level, measured speed, streak and achievements are of this kind.</dd></div>
         <div><dt>The page</dt><dd>Numbers only, published by its owner, who can turn it off at any time.</dd></div>
         <div id="u-updated-row" hidden><dt>Published</dt><dd id="u-updated"></dd></div>
       </dl>

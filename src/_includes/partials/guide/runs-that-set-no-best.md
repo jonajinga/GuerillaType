@@ -1,6 +1,6 @@
 ## Runs that set no best
 
-A personal best comes only from a test that is finished, long enough, and typed with no modifier. A run that sets none is still saved, and it still counts for stats, XP, and streaks. The results card says why.
+A personal best comes only from a test that is finished, long enough, and typed with no modifier. A run that sets none is still saved, and it still counts for stats, measured speed, and streaks. The results card says why.
 
 ### What a personal best needs
 

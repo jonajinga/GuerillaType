@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+/* Fetch the Wikidata snapshots the themed word lists are built from
+   (plans/word-lists.md, section 7, "The pipeline").
+
+   For each theme in themes.mjs: one query for the items (their sitelinks,
+   and a fixed order, symbol or taxon name where the theme asks), then
+   their labels in English and in every language of src/_data/languages.js,
+   a few hundred items a request. The answer is written, sorted and with
+   nothing of the moment in it but the date, to
+   scripts/wordlists/snapshots/<slug>.json, with the queries that made it
+   and a SHA-256 of its items. The lists are built from these files, never
+   from the live service (build-themes.mjs), so a rebuild gives the same
+   bytes until someone means to refresh a snapshot.
+
+   Wikidata's data is CC0 1.0. Requests go one at a time, a few seconds
+   apart, with a User-Agent that names the site and its contact page.
+
+   Usage: node scripts/wordlists/fetch-wikidata.mjs [slug ...]   (network) */
+import { writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { THEMES, WIKIDATA_CODE } from "./themes.mjs";
+import LANGUAGES from "../../src/_data/languages.js";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ENDPOINT = "https://query.wikidata.org/sparql";
+const UA = "GuerillaTypeWordLists/1.0 (https://guerillatype.com/contact/)";
+const PREFIX = "PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>";
+/* "mul" is Wikidata's label for a name written the same in every
+   language ("Python", "C++"); an item that has one often has no label of
+   its own in each language, so the build falls back to it. */
+const CODES = ["mul", "en", ...LANGUAGES.map((l) => WIKIDATA_CODE[l.code] || l.code)];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function sparql(query) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const r = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "User-Agent": UA, Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded" },
+      body: "query=" + encodeURIComponent(query),
+    });
+    if (r.ok) return (await r.json()).results.bindings;
+    if (attempt === 4) throw new Error(`Wikidata answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    await sleep(5000 * attempt);
+  }
+}
+const qid = (v) => v.replace("http://www.wikidata.org/entity/", "");
+
+export function itemsQuery(t) {
+  return `${PREFIX} SELECT DISTINCT ?i ?s ?n ?sym ?taxon WHERE { ${t.select} }`;
+}
+export function labelsQuery(ids) {
+  return `${PREFIX} SELECT ?i ?l WHERE { VALUES ?i { ${ids.map((id) => "wd:" + id).join(" ")} } ?i rdfs:label ?l . FILTER(LANG(?l) IN (${CODES.map((c) => `"${c}"`).join(", ")})) }`;
+}
+export const itemsHash = (items) => createHash("sha256").update(JSON.stringify(items)).digest("hex");
+
+const wanted = process.argv.slice(2);
+const today = new Date().toISOString().slice(0, 10);
+mkdirSync(join(HERE, "snapshots"), { recursive: true });
+for (const t of THEMES.filter((x) => !wanted.length || wanted.includes(x.slug))) {
+  const rows = await sparql(itemsQuery(t));
+  const byId = new Map();
+  for (const b of rows) {
+    const id = qid(b.i.value);
+    const it = byId.get(id) || { id, sitelinks: 0 };
+    it.sitelinks = Math.max(it.sitelinks, Number(b.s ? b.s.value : 0));
+    if (b.n) it.n = Number(b.n.value);
+    if (b.sym) it.symbol = b.sym.value;
+    if (b.taxon) it.taxon = b.taxon.value;
+    byId.set(id, it);
+  }
+  const ids = [...byId.keys()];
+  for (let k = 0; k < ids.length; k += 300) {
+    await sleep(2000);
+    for (const b of await sparql(labelsQuery(ids.slice(k, k + 300)))) {
+      const it = byId.get(qid(b.i.value));
+      (it.labels ||= {})[b.l["xml:lang"]] = b.l.value;
+    }
+  }
+  const items = [...byId.values()].map((it) => ({ ...it, labels: Object.fromEntries(Object.entries(it.labels || {}).sort(([a], [b]) => a.localeCompare(b))) }))
+    .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  const snap = {
+    theme: t.slug,
+    source: "Wikidata (https://www.wikidata.org), CC0 1.0",
+    endpoint: ENDPOINT,
+    retrieved: today,
+    itemsQuery: itemsQuery(t),
+    labelsQuery: labelsQuery(["<each item>"]).replace("wd:<each item>", "<each item, 300 at a time>"),
+    sha256: itemsHash(items),
+    items,
+  };
+  writeFileSync(join(HERE, "snapshots", `${t.slug}.json`), JSON.stringify(snap, null, 1) + "\n");
+  console.log(`${t.slug}: ${items.length} items, ${items.filter((i) => i.labels.en).length} with an English label`);
+  await sleep(3000);
+}

@@ -2,7 +2,7 @@
   "page": "/rating/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 80, "first": 11, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 112, "first": 11, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 12, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 115, "first": 12, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

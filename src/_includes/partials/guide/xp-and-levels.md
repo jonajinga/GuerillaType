@@ -1,6 +1,6 @@
-## XP and levels
+## Measured speed and levels
 
-Your level measures skill, not time spent. It is your measured speed: how fast you would type everyday text in your language. It comes from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix.
+Your level measures skill, not time spent. Your measured speed is how fast you would type everyday text in your language, and your level is that speed in steps of 5 wpm. It comes from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix.
 
 ### How a level is counted
 
@@ -16,9 +16,9 @@ Every word list, in every language, and also code, books, quotes, lessons and yo
 
 Runs with assists or modifiers, flagged runs, failed runs, runs under 10 seconds, and runs in an alphabet other than Latin, Cyrillic or Greek. Only runs of {{ rankRules.paceSeconds }} seconds or longer set your speed.
 
-### How XP is worked out
+### How measured speed is worked out
 
-XP adds three things: your measured speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). It rises when you improve and falls when you slip. One bad run moves it a little. Time away changes nothing.
+The skill model keeps the pace of your last few thousand key presses, and how much slower or faster each key and each pair of keys is than that pace. From these it works out how fast you would type a fixed text of everyday words in your language, with common words counted most. Your measured speed is that speed. It rises when you improve and falls when you slip. One bad run moves it a little. Time away changes nothing.
 
 ### What a solid key and a mastered word are
 
@@ -28,4 +28,4 @@ A word's speed comes from the pairs of letters in it, so a word you have not typ
 
 ### Where to see your level
 
-[Stats](/stats/#level), under Level and XP, shows what changed in your last run, which keys are solid, and how many words of each list you have mastered. The top of [You](/menu/you/) shows your level on a keycap.
+[Stats](/stats/#level), under Level and measured speed, shows what changed in your last run, which keys are solid, and how many words of each list you have mastered. The top of [You](/menu/you/) shows your level on a keycap.

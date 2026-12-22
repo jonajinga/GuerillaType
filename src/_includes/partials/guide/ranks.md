@@ -19,7 +19,7 @@ Each level has a rank: {% for r in ranks %}{% if loop.last %}and {% endif %}{{ r
 
 ### How you earn a rank
 
-You earn a rank with ten runs at its first level or above, and you keep it for good, even in a slow week. A run counts if it counts toward your level, as [XP and levels](/guide/xp-and-levels/) tells.
+You earn a rank with ten runs at its first level or above, and you keep it for good, even in a slow week. A run counts if it counts toward your level, as [Measured speed and levels](/guide/xp-and-levels/) tells.
 
 ### What the pips under an insignia mean
 

@@ -27,6 +27,7 @@ import { stepOf, kindOf, styleOf, placesOf, artOf, petOfThing, petLookOf, PREFIX
 import { itemById, ownedIds, countryWorn } from "./depot.js";
 import { partOf } from "../keyboards/parts.js";
 import { publicBuildOf } from "../keyboards/public-build.js";
+import { quartersShown } from "../util/quarters-switch.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -81,7 +82,10 @@ export function withQuarters(summary, profile) {
   if (!summary || !summary.show) return summary;
   let out = summary;
   const kb = summary.show.keyboard ? deskKeyboard(profile) : "";
-  if (summary.show.quarters) {
+  /* Your room is put away while site.quarters.shown is false (December
+     20, 2026): its part is not sent, so a public page holds none of it.
+     The profile keeps the room, and it is sent again when the room is back. */
+  if (summary.show.quarters && quartersShown()) {
     const q = quartersPart(profile);
     if (q) {
       if (!summary.show.keyboard) delete q.places.keyboard;

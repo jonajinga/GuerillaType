@@ -134,10 +134,15 @@
         <li><label class="glist__row"><span class="glist__label">Show my library</span><span class="switch"><input type="checkbox" data-pub-part="library"><span class="switch__track"></span></span></label></li>
         {#- Your quarters (plans/quarters.md, Q2b; quarters board 1,
             decision 11): the room, with its trophy shelf and library
-            shelf, on from the start as every part is. -#}
+            shelf, on from the start as every part is. Put away on
+            December 20, 2026 (site.quarters.shown): the switch is in only
+            while the room is shown; what the person chose stays kept
+            (account-panel.js, saveParts). -#}
+        {%- if site.quarters.on %}
         <li><label class="glist__row"><span class="glist__label">Show my room</span><span class="switch"><input type="checkbox" data-pub-part="quarters"><span class="switch__track"></span></span></label></li>
+        {%- endif %}
         {#- Your keyboard (release 303, WQ6; plans/keyboards.md): the one on
-            the desk, on its own card and in the room. On from the start. -#}
+            the desk, on its own card (and in the room, while Your room is shown). On from the start. -#}
         <li><label class="glist__row"><span class="glist__label">Show my keyboard</span><span class="switch"><input type="checkbox" data-pub-part="keyboard"><span class="switch__track"></span></span></label></li>
         {#- Your service points (release 323; engine/service.js), this
             week's and all time's, counted by the account service. On
@@ -197,8 +202,8 @@
   <script type="application/json" id="account-public-langs">{{ uLangNames | dump | safe }}</script>
 
   {{ you.help("page-help", "What your page shows", [
-    ["Always", "Your codename, the date your account was made, any badges, your picture unless you chose No picture, your level with the keyboard layout it is on, its XP, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself."],
-    ["Your choice", "Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, your places on the leaderboards, and your room. Each starts on, and each has its own switch to turn it off."],
+    ["Always", "Your codename, the date your account was made, any badges, your picture unless you chose No picture, your level with the keyboard layout it is on, your measured speed, a skill number that comes with them and that the page does not show, your current streak, how many achievements you have, and any leaderboard runs the server replayed itself."],
+    ["Your choice", "Your best speed and accuracy for timed and word-count tests, how many runs you typed on each of the last 365 days, the books you typed in, your achievements and the ribbons you wear, your favorites, your best speed for each length from 1 minute to 1 hour, " + ("your places on the leaderboards, and your room" if site.quarters.on else "and your places on the leaderboards") + ". Each starts on, and each has its own switch to turn it off."],
     ["Rating", "Your rating and tier for the season, while Show my rating is on."],
     ["Season honors", "Each time you finished in the top three of a ranked board's season, while Show my season honors is on."],
     ["Starts on", "Your page starts on when you sign in, with every part on. Turn off Public page to delete it; it stays off, on every device, until you turn it on again."],

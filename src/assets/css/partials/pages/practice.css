@@ -204,6 +204,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .ranked-result__place{font-weight:var(--fw-bold);color:var(--fg-0)}
 .ranked-result__place.is-first{padding:0 .4em;border-radius:999px;background:color-mix(in oklab, #c9a227 22%, transparent);color:color-mix(in oklab, #8a6a00 70%, var(--fg-0))}
 .ranked-result__verdict{margin:0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
+.ranked-result__rating{margin:var(--space-1) 0 0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
 .ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
 /* The place list (release 405; social/place-list.js): one row for each
    person, the faster first. A row is at least 44 px tall; the codename is
@@ -230,6 +231,15 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .place-list__wpm{font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);white-space:nowrap}
 .place-list__acc{font-size:var(--fs-200);color:var(--fg-2)}
 .place-list__trophy{display:inline-flex;justify-content:center;color:var(--warn)}
+/* The season rating under a codename in a race or a duel (P2): a small
+   muted line that wraps. With one, the picture, name and rating sit in
+   a grid so the line stands under the name, not under the picture. */
+.place-list__rating,.live-seat__rating{font-size:var(--fs-150);line-height:1.3;color:var(--fg-2);overflow-wrap:break-word;min-width:0;font-variant-numeric:tabular-nums}
+.place-list__who:has(> .place-list__rating){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.place-list__who:has(> .place-list__rating) > .place-list__disc{grid-column:1;grid-row:1 / span 2}
+.place-list__who:has(> .place-list__rating) > .place-list__name{grid-column:2;grid-row:1}
+.place-list__who:has(> .place-list__rating) > .place-list__rating{grid-column:2;grid-row:2}
+.place-list__who:has(> .place-list__rating) > :is(.place-list__trophy,.live-seat__state,.live-mute){grid-column:3;grid-row:1}
 .place-list__trophy .icon{width:18px;height:18px}
 .place-list__note{grid-column:2 / -1;font-size:var(--fs-200);color:var(--fg-2)}
 .ranked-result__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
@@ -311,7 +321,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet[open]{display:flex;flex-direction:column;overflow:hidden}
 .mode-sheet__pages{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .mode-sheet__main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
 .mode-sheet[data-page="mode"]{height:min(88vh,88svh)}
 .mode-sheet__page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg-0);transform:translateX(100%);visibility:hidden}
 .mode-sheet[data-page="mode"] .mode-sheet__page{transform:none;visibility:visible}
@@ -361,7 +371,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet[open]{display:flex;flex-direction:column}
   .mode-sheet__top{flex:none}
   .mode-sheet__title{font-size:1.375rem}
-  .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .mode-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
   .mode-sheet .mode-bar{gap:var(--space-2)}
   .mode-sheet .mode-bar__cluster[data-for="time"],
   .mode-sheet .mode-bar__cluster[data-for="words"]{grid-template-columns:repeat(5, minmax(0, 1fr))}
@@ -580,6 +590,10 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-seat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--space-3);row-gap:var(--space-1);min-height:var(--tap-target, 44px);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
 .live-seat__who{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-width:0;max-width:100%}
 .live-seat__empty{color:var(--fg-2)}
+.live-seat__who:has(> .live-seat__rating){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__disc{grid-column:1;grid-row:1 / span 2}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__name{grid-column:2;grid-row:1}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__rating{grid-column:2;grid-row:2}
 .live-seat__disc{width:28px;height:28px;flex:none;font-size:.8rem;margin:0}
 .live-seat__name{color:var(--fg-0);font-weight:var(--fw-semibold);overflow-wrap:anywhere;max-width:100%}
 .live-seat__state{display:inline-flex;align-items:center;color:var(--fg-0)}
@@ -688,6 +702,23 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-panel__watch{margin-top:var(--space-2)}
 .live-watch{position:relative;display:flex;flex-direction:column;gap:var(--space-3);margin:var(--space-3) 0 0;max-width:62ch}
 .live-watch__places{order:2;margin:0}
+/* Follow (release S5, item 9): a control of the racers' codenames above the text, and the followed racer's line beside it. A codename wraps, never cut. */
+.live-follow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:0}
+.live-follow[hidden]{display:none}
+.live-follow__label{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.live-follow__ctl{flex:1 1 14rem;min-width:0}
+.live-follow__seg{overflow-x:visible}
+.live-follow__seg .seg__opt{white-space:normal;overflow-wrap:anywhere;text-align:center;padding-block:.35rem}
+.live-follow .pop-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.live-follow__stats{flex:1 1 100%;margin:0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+/* The followed text scrolls inside a window of about five lines, with the cursor; text that fits does not scroll. */
+.live-watch--follow .live-watch__text{max-height:calc(var(--fs-400, 1.125rem) * 15);overflow-y:auto;overflow-x:hidden;padding-inline:var(--space-2);overscroll-behavior:contain}
+.live-watch--follow .live-watch__text:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .live-watch--follow .live-watch__text{scroll-behavior:smooth}
+}
+.live-between{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2);overflow-wrap:anywhere}
+.live-between[hidden]{display:none}
 .live-watch__text{order:1;position:relative;margin:0;text-align:left;padding:var(--space-4) 0 0;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--fs-400, 1.125rem);line-height:2.1;color:var(--fg-1);white-space:pre-wrap;overflow-wrap:anywhere}
 .live-watch[data-hold="1"] .live-watch__text{opacity:.45}
 .live-watch__cursor{position:absolute;left:0;top:0;width:0;border-left:2px solid hsl(calc(var(--n, 0) * 47 + 200) 65% 45%);pointer-events:none;will-change:transform}

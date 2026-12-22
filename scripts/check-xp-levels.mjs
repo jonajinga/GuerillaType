@@ -36,7 +36,7 @@
      E. Solid keys and mastered words: the stats page's counts are the
         engine's, key by key and word by word, by the rule the page
         states.
-     F. Stats and the public profile show the level and XP the engine
+     F. Stats and the public profile show the level and measured speed the engine
         stored, on the track the engine shows.
    And over each profile:
      G. Every band from level 1 to the top is reached, levels climb and
@@ -102,7 +102,8 @@ const { recordSession } = await mod("src/assets/js/engine/session-recorder.js");
 const { buildSummary } = await mod("src/assets/js/engine/public-summary.js");
 const { setReferenceWords, referenceFor } = await mod("src/assets/js/engine/skill-ref.js");
 const K = await mod("src/assets/js/engine/skill.js");
-const { xpResultHtml, trackLabel } = await mod("src/assets/js/stats/xp-view.js");
+const { xpResultHtml, trackLabel, speedChange, effSpeed } = await mod("src/assets/js/stats/xp-view.js");
+const { speedValue, speedUnit } = await mod("src/assets/js/util/speed-unit.js");
 const { skillLines, listsFor } = await mod("src/assets/js/stats/skill-view.js");
 const { levelWords } = await mod("lib/og/u-meta.js");
 const S = await mod("scripts/xp-model/sim.mjs");
@@ -204,7 +205,10 @@ function step(res, expect) {
     every("D. a first reading shows no change", m.change === null, m);
   }
   const html = xpResultHtml(m);
-  const head = m.change == null ? `XP ${fmt(m.xp)}.` : m.change > 0 ? `XP ${fmt(m.xp)}<span class="results__xp-change">, up ${fmt(m.change)}</span>.` : m.change < 0 ? `XP ${fmt(m.xp)}, down ${fmt(-m.change)}.` : `XP ${fmt(m.xp)}, no change.`;
+  /* The card says the measured speed and how far it moved, not the sum (plans/rating-and-competition.md, P4). */
+  const sc = speedChange(m);
+  const lead = `Measured speed ${effSpeed(m.wpm)}`;
+  const head = !sc ? `${lead}.` : sc.up ? `${lead}<span class="results__xp-change">, up ${speedValue(Math.abs(sc.d), speedUnit())} ${speedUnit()}</span>.` : sc.down ? `${lead}, down ${speedValue(Math.abs(sc.d), speedUnit())} ${speedUnit()}.` : `${lead}, no change.`;
   every("D. the card's words agree with its numbers", html.includes(`<span class="results__xp-gain">${head}</span>`) && html.includes(`data-xp="${m.xp}"`) && html.includes(`Level ${fmt(L)} on ${trackLabel(tid)}`), html.slice(0, 200));
   every("D. a new level, a lost level and a kept one are said as such", m.levelBefore >= 1 && L > m.levelBefore ? html.includes("New level.") : m.levelBefore >= 1 && L < m.levelBefore ? html.includes(`down from level ${fmt(m.levelBefore)}`) : !/New level|down from level/.test(html), { L, before: m.levelBefore });
   every("D. no dashes on the card", !/[–—]/.test(html));
@@ -238,11 +242,11 @@ function step(res, expect) {
   }
   every("E. the mastery heading names the next level and its floor", lines.mastery.head === `At ${target} wpm, the floor of level ${fmt(mt.cur.l + 1)}:`, lines.mastery.head);
   /* F. Stats and the public profile. */
-  every("F. Stats shows the stored level and XP of the track used most lately", lines.track === main && lines.level === mt.cur.l && lines.xp === mt.cur.x && lines.sub.startsWith(`${fmt(mt.cur.x)} XP: `), { main, lines: [lines.level, lines.xp] });
+  every("F. Stats shows the stored level and measured speed of the track used most lately", lines.track === main && lines.level === mt.cur.l && lines.xp === mt.cur.x && lines.wpm === mt.cur.w && /^Last measured /.test(lines.sub) && !/XP/.test(lines.line + lines.sub), { main, lines: [lines.level, lines.xp] });
   const sum = atClock(() => buildSummary(p, new Date(clock)));
   const pt = K.parseTrackId(main);
-  const want = { level: mt.cur.l, xp: mt.cur.x, layout: pt.layout, input: pt.input, ...(pt.script !== "latn" ? { script: pt.script } : {}) };
-  every("F. the public profile publishes the same level, XP and track", same(sum.skill, want), { sum: sum.skill, want });
+  const want = { level: mt.cur.l, xp: mt.cur.x, layout: pt.layout, input: pt.input, ...(mt.cur.w > 0 ? { wpm: mt.cur.w } : {}), ...(pt.script !== "latn" ? { script: pt.script } : {}) };
+  every("F. the public profile publishes the same level, measured speed and track", same(sum.skill, want), { sum: sum.skill, want });
   every("F. and names the track as Stats does", levelWords(sum.skill) === `Level ${fmt(mt.cur.l)} on ${trackLabel(main)}`, levelWords(sum.skill));
   return { m, p, t, lines, km };
 }
@@ -526,7 +530,7 @@ if (B) {
       }
       await p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && !s.hidden && s.dataset.state === "ready"; }, null, { timeout: 30000 }).catch(() => {});
       const v = await readStats();
-      chk(v.level === fmt(want.level) && v.line === want.line && v.sub === want.sub, `${name}, Stats ${how === "page" ? "as a page" : "over the practice page"}: the level, the speed and the XP the engine stored`, `${v.level} | ${v.sub}`);
+      chk(v.level === fmt(want.level) && v.line === want.line && v.sub === want.sub, `${name}, Stats ${how === "page" ? "as a page" : "over the practice page"}: the level and the measured speed the engine stored`, `${v.level} | ${v.sub}`);
       chk(same(v.items, expectItems) && v.heads.includes(want.mastery.head), `${name}, Stats ${how === "page" ? "as a page" : "over the practice page"}: the solid keys, mastered words and other levels the engine counts`, JSON.stringify({ got: v.items.slice(0, 3), want: expectItems.slice(0, 3) }));
     }
     /* /u/, when this build has it: the summary the browser publishes,
@@ -540,8 +544,8 @@ if (B) {
       await p.route(B + "/u/SimTypist-42/", (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
       await p.goto(B + "/u/SimTypist-42/", { waitUntil: "domcontentloaded" });
       await p.waitForFunction(() => { const e = document.querySelector('[data-u="level"]'); return e && e.textContent && !/^\s*1\s*$/.test(e.textContent) && document.getElementById("u-card") && !document.getElementById("u-card").hidden; }, null, { timeout: 15000 }).catch(() => {});
-      const u = await p.evaluate(() => ({ level: (document.querySelector('[data-u="level"]') || {}).textContent, into: (document.querySelector('[data-u="into"]') || {}).textContent, xp: (document.querySelector('[data-u="xp"]') || {}).textContent }));
-      chk(u.level === fmt(mt.cur.l) && u.into === `on ${trackLabel(main)}` && u.xp === fmt(mt.cur.x), `${name}, the public profile: the same level, track and XP`, JSON.stringify(u));
+      const u = await p.evaluate(() => ({ level: (document.querySelector('[data-u="level"]') || {}).textContent, into: (document.querySelector('[data-u="into"]') || {}).textContent, xp: (document.querySelector('[data-u="xp"]') || {}).textContent, xpRow: !!document.querySelector('[data-u="xp"]') }));
+      chk(u.level === fmt(mt.cur.l) && u.into === `on ${trackLabel(main)}, ${speedValue(mt.cur.w, "wpm")} wpm measured speed` && !u.xpRow, `${name}, the public profile: the same level, track and measured speed, and no XP row`, JSON.stringify(u));
       await p.unroute(B + "/u/SimTypist-42/");
     }
   }

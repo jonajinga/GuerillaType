@@ -14,7 +14,7 @@ Press **Play a sample**, or type in the box under the picker, to hear a sound be
 
 ### Your keyboard as a key sound
 
-**Your keyboard** sounds like the keyboard you built in [the workbench](/guide/the-workbench/): a linear, tactile or clicky feel, and a deeper sound for the space bar, Enter, Shift and Backspace. The case your build wears colors the tone, or, without a build, the case of the keyboard on your desk: wood is warm, metal is bright with a short ring, acrylic is bright and hollow, and plastic is as it is. A voice from the [Shop](/guide/supply-depot/) that your build wears, Deep, Quiet or Typewriter, takes the place of the feel's own sound. It plays during a test, with your volume and your error sound.
+**Your keyboard** sounds like the keyboard you built in [the workbench](/guide/the-workbench/): a linear, tactile or clicky feel, and a deeper sound for the space bar, Enter, Shift and Backspace. The case your build wears colors the tone, or, without a build, the case of the keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %}: wood is warm, metal is bright with a short ring, acrylic is bright and hollow, and plastic is as it is. A voice from the [Shop](/guide/supply-depot/) that your build wears, Deep, Quiet or Typewriter, takes the place of the feel's own sound. It plays during a test, with your volume and your error sound.
 
 [**Sound as a key comes up**](/settings/sound/#pref-soundRelease) adds a quieter sound as each key rises. It shows only when Your keyboard is the key sound, and it starts on.
 

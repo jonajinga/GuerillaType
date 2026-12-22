@@ -23,8 +23,8 @@
    There is no daily cap (the owner's word). Windows: Today, This week,
    This month and This year, by the boards' UTC clock.
 
-   SKILL is the standing board of skill XP, per language and layout.
-   Skill XP is worked out in the browser from the profile (skill.js);
+   SKILL is the standing board of measured speed, per language and layout.
+   The measured speed is worked out in the browser from the profile (skill.js);
    the copies the account holds for sync are written by that browser, so
    a script could write one that claims anything. The service therefore
    builds the board only from what it measured itself: the ranked runs
@@ -35,13 +35,14 @@
    takes to fix (raw speed / (1 + 4 x the share missed)). A track's
    speed is the mean of its last 3,000 keystrokes' runs (skill.js
    PACE_CAP), each run counted by its keystrokes, with a run far from
-   the rest damped as skill.js damps one. XP is then weighed as skill.js
-   weighs it: 100 x the speed, 10 x the average key's speed, 10 x the
-   average word's, and 5 x consistency. A replay gives one speed for the
-   whole run, not one per key or word, so the key and word parts are
-   each taken as the run's own speed (at most 150 wpm, as skill.js caps
-   a part). That is the limit to say plainly: the board's XP is close to
-   the XP on your Stats, not the same number. */
+   the rest damped as skill.js damps one. That speed, to two places, is
+   what the board ranks, highest first (the owner, December 21, 2026).
+   The service still stores the sum skill.js weighs from it (the code name
+   xp: 100 x the speed, 10 x the average key's speed, 10 x the average
+   word's, and 5 x consistency), but nothing reads it. A replay gives one
+   speed for the whole run, not one per key or word. That is the limit
+   to say plainly: the board's measured speed is close to the one on your
+   Stats, not the same number. */
 
 import { PARAMS } from "./skill.js";
 import { boardSpec, RANKED_LANGS } from "./ranked.js";
@@ -176,10 +177,8 @@ export function timeText(ms) {
   if (m) return `${m} min ${sec} s`;
   return `${sec} s`;
 }
-/* "7,214 XP". */
-export const xpText = (xp) => `${Math.round(Number(xp) || 0).toLocaleString("en-US")} XP`;
 
 export default {
   TIME_BOARD, SKILL_BOARD, TIME_WINDOWS, TIME_WINDOW_NAMES, FAIR_ACC, countedMs, typedMs, isSkillRun, effectiveWpm, skillOf,
-  timeText, xpText, skillBoardFor, skillLangOf, isTimeSkillBoard,
+  timeText, skillBoardFor, skillLangOf, isTimeSkillBoard,
 };

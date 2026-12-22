@@ -245,9 +245,15 @@ export function analyseRun(keylog, target, opts = {}) {
   let doneAt = -1;
 
   const deadline = Number(opts.deadline) > 0 ? Number(opts.deadline) : 0;
+  /* `k` counts the log entries the replay player keeps (arrays whose
+     first item is a string; share/replay.js), so seek(k) lands just
+     before the key that event came from. */
+  let kSeen = 0;
   for (const entry of log) {
     if (!Array.isArray(entry)) continue;
     const op = entry[0];
+    const k = kSeen;
+    if (typeof op === "string") kSeen++;
     t += Math.max(0, Number(entry[1]) || 0);
     if (op === MARK_PAUSE) continue;
     if (deadline && t > deadline + DEADLINE_SLACK) continue;
@@ -274,7 +280,7 @@ export function analyseRun(keylog, target, opts = {}) {
       if (cursor === 0) continue;
       /* A backspace is no key of speed or accuracy, but it can take
          credit back; the chart's net line must follow it down. */
-      events.push({ t, bs: true, ok: true, pos: cursor, c0: wc.total });
+      events.push({ t, bs: true, ok: true, pos: cursor, c0: wc.total, k });
       let steps = 1;
       if (op === MARK_WORD_BACKSPACE) {
         steps = 0;
@@ -324,7 +330,7 @@ export function analyseRun(keylog, target, opts = {}) {
        marked as a slip, and a key past the end of the text credits
        nothing at all. Counting "keys that were right" instead is how
        the chart's last point came to disagree with the card. */
-    const ev = { t, ok: true, pos: cursor, c0: wc.total };
+    const ev = { t, ok: true, pos: cursor, c0: wc.total, k };
     events.push(ev);
     if (expected === undefined) continue;
 
@@ -421,6 +427,20 @@ export function analyseRun(keylog, target, opts = {}) {
     events[i].credit = (i + 1 < events.length ? events[i + 1].c0 : wc.total) - events[i].c0;
   }
 
+  /* The longest stretch without a mistake (plans/race-and-replay-polish.md,
+     S1): the most right keys in a row with no wrong key among them. A
+     backspace neither adds to the stretch nor ends it; the wrong key
+     before it already did. One key is one character here, since whole-
+     word credit (`credit`) lands on a word's last key. */
+  let cleanNow = 0;
+  let cleanStretch = 0;
+  for (const e of events) {
+    if (e.bs) continue;
+    if (!e.ok) { cleanNow = 0; continue; }
+    cleanNow++;
+    if (cleanNow > cleanStretch) cleanStretch = cleanNow;
+  }
+
   const lastKeyAt = t;
   const longest = Math.max(Number(opts.ms) > 0 ? Number(opts.ms) : 0, lastKeyAt);
   const ms = deadline ? Math.min(longest, deadline) : longest;
@@ -476,9 +496,64 @@ export function analyseRun(keylog, target, opts = {}) {
     words: words.map((w) => describeWord(arr, typed, erroredAt, w)),
     slips,
     freedom,
+    cleanStretch,
     halves: halvesOf(events, ms),
     quarters: quartersOf(events, ms),
+    /* The walk's own events, for mistakeCosts and the like. */
+    ...(opts.keepEvents ? { events } : {}),
   };
+}
+
+/* What each fixed mistake cost. A mistake is an episode: it opens at a
+   wrong key, is noticed at the first Backspace after it, and is fixed
+   when the right key lands in its place. Time to notice and time to fix
+   are taken out of the run's time to say what speed they cost. Episodes
+   left in, or never fixed, are not listed: nothing was spent fixing
+   them. */
+export function mistakeCosts(keylog, target, opts = {}) {
+  const run = analyseRun(keylog, target, { ...opts, keepEvents: true });
+  const ev = run.events;
+  const targetStr = Array.isArray(target) ? target.join(" ") : String(target || "");
+  const list = [];
+  let sumNotice = 0;
+  let sumFix = 0;
+  const wordAt = (pos) => {
+    let p = Math.min(Math.max(0, pos), targetStr.length);
+    /* A space belongs to the word before it. */
+    if (targetStr[p] === " " && p > 0) p--;
+    let a = p;
+    while (a > 0 && targetStr[a - 1] !== " ") a--;
+    let b = p;
+    while (b < targetStr.length && targetStr[b] !== " ") b++;
+    return targetStr.slice(a, b);
+  };
+  const lost = (ms) => Math.max(0, netWpm(run.netChars, run.ms - ms) - run.wpm);
+  for (let i = 0; i < ev.length; i++) {
+    const s = ev[i];
+    if (s.bs || s.ok !== false) continue;
+    let noticeAt = -1;
+    let fixAt = -1;
+    let j = i + 1;
+    for (; j < ev.length; j++) {
+      if (ev[j].bs) { noticeAt = ev[j].t; break; }
+    }
+    /* Never backspaced after it: left in, and so is every later one. */
+    if (noticeAt < 0) break;
+    for (j++; j < ev.length; j++) {
+      if (!ev[j].bs && ev[j].ok === true && ev[j].pos === s.pos) { fixAt = ev[j].t; break; }
+    }
+    /* Left in, while a later mistake was backspaced: skip this one and
+       go on, so the later one is still counted. */
+    if (fixAt < 0) continue;
+    const notice = noticeAt - s.t;
+    const fix = fixAt - noticeAt;
+    sumNotice += notice;
+    sumFix += fix;
+    list.push({ k: s.k, t: s.t, pos: s.pos, word: wordAt(s.pos), notice, fix, cost: lost(notice + fix) });
+    i = j; /* wrong keys between belong to this episode */
+  }
+  list.sort((a, b) => b.cost - a.cost);
+  return { wpm: run.wpm, list, total: lost(sumNotice + sumFix), notice: sumNotice, fix: sumFix };
 }
 
 /* Keys and wrong keys in the first half of the run's time and in the

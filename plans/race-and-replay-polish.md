@@ -65,8 +65,8 @@ Release numbers are the coordinating session's to give.
 
 ### S5. Live races
 
-- **Between races** (item 6), on the Race now lobby and finish: "Your last 10 races: 68.2 wpm. Last 25: 67.0. Last 50: 66.1. Today: 7 races." From the races the service kept (`live_races`), signed in only. Never "session".
-- **Open races show their text** (item 7): the first line of a quote with its author, or the kind and length ("Words, 25 words"), beside the maker and the kind already there.
+- **Between races** (item 6), on the Race now lobby and finish: "Your last 10 races: 68.20 wpm. Last 25: 67.00. Last 50: 66.10. Today: 7 races." (speeds to two places in the person's unit, the site's rule) From the races the service kept (`live_races`), signed in only. Never "session".
+- **Open races show their text** (item 7): the first line of a quote with its author, or the kind and length ("Words, 25 words"), beside the maker and the kind already there. Built as nothing more (coordinating session, December 21, 2026): live races are words races of 10 to 100 words whose text is drawn at the countdown, so a lobby has no text to show, and the list already reads "25 words · 2 of 8 seats taken", the kind and length. A quote's first line waits until quotes can be raced live.
 - **An idle racer moves to watching** (item 8): a racer with no key for 20 seconds after the start, or 20 seconds after their last key, is moved to the watchers, said in one line to them ("You were moved to watching after 20 seconds without a key"), and their run ends unfinished, which counts nowhere. The seat held 30 seconds and Race again by agreement stay as they are.
 - **Follow a racer when watching** (item 9): a segmented control of the racers' codenames (a pop-up button with more than three): the text scrolls with that racer's cursor, and the stats line beside it is theirs. Starts on the leader.
 - Gates: `live`, `race-first-frame`, Worker `live.test.ts`, `screen-reader`, `calm` (race, race-live).

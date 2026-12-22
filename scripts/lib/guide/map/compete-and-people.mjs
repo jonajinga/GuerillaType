@@ -131,14 +131,14 @@ export default {
       {
         slug: "rating", title: "Rating", accounts: true,
         summary: "How a run earns points from its speed, the text's difficulty and its length, and how your best 250 runs make your rating and place each season.",
-        asks: ["what is my rating", "how is rating calculated", "points for a run", "text difficulty", "season rating", "my place", "show my rating", "best 250 runs"],
+        asks: ["what is my rating", "how is rating calculated", "points for a run", "text difficulty", "season rating", "my place", "show my rating", "best 250 runs", "flags board", "average rating of a flag"],
         covers: ["page:/rating/"],
         also: ["ranked-runs", "weekly-leagues", "season-honors", "your-public-page"],
         open: [{ label: "Open Rating", href: "/rating/" }],
       },
       {
         slug: "weekly-leagues", title: "Weekly leagues", accounts: true,
-        summary: "How the weekly leagues place you with typists near your speed, and how you move up or down.",
+        summary: "How the weekly leagues place you with typists near your rating, and how you move up or down.",
         asks: ["leagues", "move up a league", "leave the weekly league", "promotion and demotion", "how are leagues made", "league of thirty"],
         covers: ["page:/leagues/"],
         also: ["rating", "most-improved", "ranked-runs", "leaderboards"],
@@ -162,8 +162,8 @@ export default {
       },
       {
         slug: "time-typed-and-skill", title: "Time typed and skill", accounts: true,
-        summary: "The two boards that rank hours typed and skill XP instead of the speed of one run, and how each is counted.",
-        asks: ["who typed the most", "most hours typed", "skill board", "skill xp leaderboard", "time typed leaderboard", "how is skill ranked"],
+        summary: "The two boards that rank hours typed and measured speed instead of the speed of one run, and how each is counted.",
+        asks: ["who typed the most", "most hours typed", "skill board", "measured speed leaderboard", "time typed leaderboard", "how is skill ranked"],
         also: ["leaderboards", "how-ranking-works", "xp-and-levels", "ranked-runs"],
         open: [LB],
       },

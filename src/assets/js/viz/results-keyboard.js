@@ -18,6 +18,28 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const LOOK = { shape: "staggered", labels: "lower", keys: "numbers" };
 const nameOf = (ch) => (ch === " " ? "space" : ch);
 
+/* One cap of the drawing: a rounded rectangle with its letter. `cls` is
+   the class the cap and its letter are named from; `attrs` goes on the
+   group. */
+function capGroup(cap, attrs, cls) {
+  const x = cap.x * PITCH_X, space = cap.kind === "space";
+  const y = cap.y * PITCH_Y + (space ? 6 : 0);
+  const w = cap.w * PITCH_X - GAP, h = space ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
+  const label = cap.kind === "char" ? cap.base : "";
+  return `<g${attrs}><rect class="${cls}-cap" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ry="3"/>${label ? `<text class="${cls}-lbl" x="${x + w / 2}" y="${y + CELL_H / 2 + 2}">${esc(label)}</text>` : ""}</g>`;
+}
+
+/* The run's keyboard for the replay (share/replay.js): every cap, none
+   marked, for the player to warm as keys are pressed. `caps` is in the
+   order of the groups, so the player finds a cap's group by its index.
+   The numpad has no such drawing. */
+export function pressKeyboard(layoutId) {
+  if (layoutId === "numpad") return null;
+  const { caps } = keyboardCaps(layoutId, LOOK);
+  const svg = `<svg class="replay__kb-svg" viewBox="${viewBoxFor(layoutId, LOOK)}" aria-hidden="true" focusable="false">${caps.map((cap) => capGroup(cap, "", "replay__kb")).join("")}</svg>`;
+  return { caps, svg };
+}
+
 /* What the picture says, in words: each key, its time and its misses. */
 export function slowKeysSentence(keys) {
   const one = (k) => `${nameOf(k.ch)}${k.ms ? `, ${k.ms} ms` : ""}${k.missed ? `, missed ${k.missed} of ${k.n}` : ""}`;
@@ -43,16 +65,10 @@ export function slowKeyboardHtml(keys, layoutId) {
   if (!byCap.size) return "";
   const top = Math.max(...[...byCap.values()].map((v) => v.score), 0);
   const heat = (v) => { const t = top > 0 ? v.score / top : 1; return t >= 0.75 ? 3 : t >= 0.4 ? 2 : 1; };
-  const parts = [];
-  for (const cap of caps) {
-    const x = cap.x * PITCH_X, space = cap.kind === "space";
-    const y = cap.y * PITCH_Y + (space ? 6 : 0);
-    const w = cap.w * PITCH_X - GAP, h = space ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
+  const parts = caps.map((cap) => {
     const mark = byCap.get(cap);
-    const attrs = mark ? ` data-heat="${heat(mark)}"${mark.missed ? ' data-slip="true"' : ""}` : "";
-    const label = cap.kind === "char" ? cap.base : "";
-    parts.push(`<g${attrs}><rect class="results__slowkb-cap" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ry="3"/>${label ? `<text class="results__slowkb-lbl" x="${x + w / 2}" y="${y + CELL_H / 2 + 2}">${esc(label)}</text>` : ""}</g>`);
-  }
+    return capGroup(cap, mark ? ` data-heat="${heat(mark)}"${mark.missed ? ' data-slip="true"' : ""}` : "", "results__slowkb");
+  });
   return `<svg class="results__slowkb" viewBox="${viewBoxFor(layoutId, LOOK)}" role="img" aria-label="${esc(slowKeysSentence(keys))}" focusable="false">${parts.join("")}</svg>`
     + `<p class="results__slowkb-note" id="results-slowkb-note">The warmer the key, the more it slowed you down. A dashed edge means you missed it.</p>`;
 }

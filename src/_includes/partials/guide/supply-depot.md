@@ -1,6 +1,6 @@
 <h2 id="supply-depot">Shop</h2>
 
-The [Shop](/you/shop/), in You, is where your GuerillaCoin buys gear for your picture and things for your room. Nothing it sells changes how the site works.
+The [Shop](/you/shop/), in You, is where your GuerillaCoin buys gear for your picture and {% if site.quarters.on %}things for your room{% else %}keyboards{% endif %}. Nothing it sells changes how the site works.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -17,12 +17,12 @@ Standard gear costs {{ depotPrices.standard | num }} coins, Rare gear {{ depotPr
 
 ### How the Shop is laid out
 
-The Shop opens on your character, with a switch at the top: You, Keyboards, or Room. Each part has its groups, in the same order in the Shop, in your items{% if site.accounts.enabled %}, in Trades{% endif %} and in your room.
+The Shop opens on your character, with a switch at the top: {% if site.quarters.on %}You, Keyboards, or Room{% else %}You or Keyboards{% endif %}. Each part has its groups, in the same order in the Shop, in your items{% if site.quarters.on %}{% if site.accounts.enabled %}, in Trades{% endif %} and in your room{% else %}{% if site.accounts.enabled %} and in Trades{% endif %}{% endif %}.
 
 - **You** holds Head, Face, Neck, Back, Flag and Looks; Your picture holds Frame, Bandana, Background and Nameplate; Typing holds Cursor and Effects.
-- **Keyboards** holds whole keyboards for your desk and the parts of a keyboard: keycaps, cases, artisan keys, cables, wrist rests, profiles, voices, lights and desk mats, which any build in the workbench can wear.
-- **Room** holds Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames.
-
+- **Keyboards** holds whole keyboards {% if site.quarters.on %}for your desk{% else %}to use{% endif %} and the parts of a keyboard: keycaps, cases, artisan keys, cables, wrist rests, profiles, voices, lights and desk mats, which any build in the workbench can wear.
+{% if site.quarters.on %}- **Room** holds Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames.
+{% endif %}
 A shelf with nothing for sale yet is not shown. Open a shelf to see its row of items, and See all for the whole grid and what is not on sale today.
 
 ### How to buy an item
@@ -35,7 +35,7 @@ Besides what your picture wears, the Shop sells backgrounds for the head of the 
 
 ### Keyboards with something alive in them
 
-Of the Unique keyboards, {{ keyboardsGuide.alive }} have something alive in them: lights that follow the time of day on your own clock, a typewriter whose carriage moves as you type and returns at the end of a line with a soft bell when Sound is on, and a board whose edge light beats with the rhythm of your keys. Put one on your desk, and it plays in the workbench and, with Effects on, under the typing text. The Keyboards part also has Build your keyboard, which opens the [workbench](/keyboard/).
+Of the Unique keyboards, {{ keyboardsGuide.alive }} have something alive in them: lights that follow the time of day on your own clock, a typewriter whose carriage moves as you type and returns at the end of a line with a soft bell when Sound is on, and a board whose edge light beats with the rhythm of your keys. {% if site.quarters.on %}Put one on your desk{% else %}Use one{% endif %}, and it plays in the workbench and, with Effects on, under the typing text. The Keyboards part also has Build your keyboard, which opens the [workbench](/keyboard/).
 
 ### What the Shop does not sell
 

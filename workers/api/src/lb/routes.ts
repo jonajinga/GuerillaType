@@ -15,24 +15,30 @@ import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } fro
 import { deleteTimeSkill, recordSkill, recordTime } from "./time-skill.js";
 import { deleteService } from "./service.js";
 import { activeMsOfLog } from "../../../../src/assets/js/engine/active-time.js";
-import { markReportsGone, writeReport } from "./reports.js";
+import { markReportsGone, writeReport, writeRunReport } from "./reports.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
   boardSpec, periodFor, periodsFor, periodOf, periodStart, periodEnd, windowOf, isRankedLayout,
-  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages,
+  rankedText, utcDay, useRankedWords, useRankedQuotes, useRankedPassages, useRankedDialogue, useRankedSongs, useRankedFacts,
 } from "../../../../src/assets/js/engine/ranked.js";
 import ALL_WORDS from "../../../../src/assets/js/engine/ranked-words/all.js";
 import CODE_WORDS from "../../../../src/assets/js/engine/ranked-words/code-all.js";
 import RANKED_QUOTES from "../../../../src/assets/js/engine/ranked-quotes.js";
 import RANKED_PASSAGES from "../../../../src/assets/js/engine/ranked-passages.js";
+import RANKED_DIALOGUE from "../../../../src/assets/js/engine/ranked-dialogue.js";
+import RANKED_SONGS from "../../../../src/assets/js/engine/ranked-songs.js";
+import RANKED_FACTS_SPACE_1 from "../../../../src/assets/js/engine/ranked-facts/space-1.js";
 
 /* Every language's frozen words, for its boards (release 22 and 31),
-   each code board's words, the quote boards' quotes and the weekly
-   challenge's passages. */
+   each code board's words, the quote boards' quotes, the dialogue
+   boards' passages, the song board's stanzas, each long facts batch's facts and the weekly challenge's passages. */
 for (const [lang, list] of Object.entries(ALL_WORDS)) useRankedWords(lang, list as string[]);
 for (const [list, words] of Object.entries(CODE_WORDS)) useRankedWords(list, words as unknown as string[]);
 useRankedQuotes(RANKED_QUOTES);
 useRankedPassages(RANKED_PASSAGES as unknown as unknown[]);
+useRankedDialogue(RANKED_DIALOGUE);
+useRankedSongs(RANKED_SONGS as unknown as unknown[]);
+useRankedFacts("space-1", RANKED_FACTS_SPACE_1 as unknown as unknown[]);
 import { verifyRun, VERIFY_LIMITS } from "../../../../src/assets/js/engine/verify.js";
 import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
 import { postingOff } from "./posting.js";
@@ -88,7 +94,7 @@ const rowBoard = (board: string, layout: string) => (layout ? `${board}~${layout
 
 /* The layout a request names: "" for every layout, else an id from the
    site's own list. */
-function layoutParam(url: URL): string {
+export function layoutParam(url: URL): string {
   const l = url.searchParams.get("layout");
   if (l === null || l === "") return "";
   if (!isRankedLayout(l)) throw new HttpError(400, "bad_layout", "No such keyboard layout.");
@@ -394,8 +400,9 @@ export async function applyRun(env: Env, userId: string, r: AcceptedRun, proof: 
      the group league (social/group-league.ts). */
   await recordGroupLeagueRun(env, userId, r.correct, now);
   /* Every accepted run of a windowed test is also kept for Most
-     improved (release 54), with the Worker's own speed, best or not. */
-  await recordRun(env, userId, board, computed.wpm, r.startMs, now);
+     improved (release 54), with the Worker's own speed, best or not, and
+     the points its rated board gave it, which the weekly leagues score by. */
+  await recordRun(env, userId, board, computed.wpm, r.startMs, now, rating ? rating.runPoints : null);
   /* A shared boss (release 69): a run does damage, its correct
      characters by this replay, to the boss of each group the person is
      in. Since release 246 a quote's own board takes a ticket too, and a
@@ -422,7 +429,7 @@ async function rankOf(env: Env, board: string, period: string, wpm: number, at: 
 /* The period a request names. A test's board takes "all" (when none is
    named, as before release 31) or a week, month or season that has
    begun; the daily boards a day; the year's board a year. */
-function periodParam(url: URL, board: string): string {
+export function periodParam(url: URL, board: string): string {
   const spec = boardSpec(board)!;
   const asked = url.searchParams.get("period");
   const nowMs = Date.now();
@@ -475,6 +482,25 @@ const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, 
      the owner's as anyone's (release 205). */
   pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
+
+/* One person's place on a board and the rows around it, for GET /lb/find
+   (lb/find.ts): the two places above, theirs and the two below, each as
+   the board's own rows are drawn, with the board's own ranks. `hide` holds
+   the people the viewer blocked: their rows are left out and the ranks
+   stay. Null when the person has no entry on this board and period. */
+export async function aroundUser(env: Env, boardId: string, period: string, layout: string, userId: string, hide: Set<string>) {
+  const key = rowBoard(boardId, layout);
+  const own = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? AND e.user_id = ?`).bind(key, period, userId).first<Row>();
+  if (!own) return null;
+  const rank = await rankOf(env, key, period, own.wpm, own.at);
+  const offset = Math.max(0, rank - 3);
+  const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ORDER BY e.wpm DESC, e.at ASC LIMIT ? OFFSET ?`)
+    .bind(key, period, rank - offset + 2, offset).all<Row>();
+  const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_entries WHERE board = ? AND period = ?`).bind(key, period).first<{ n: number }>();
+  const entries = (results ?? []).map((r, i) => ({ r, rank: offset + i + 1 })).filter(({ r }) => !hide.has(r.user_id))
+    .map(({ r, rank: place }) => entryOf(env, r, place, boardId, period, layout));
+  return { rank, entries, total: count?.n ?? entries.length };
+}
 
 /* The GLOB that matches every period of one window, for "first". */
 const WINDOW_GLOB: Record<string, string> = {
@@ -738,26 +764,73 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
 /* POST /lb/report { board, period, handle, reason: "bot"|"impossible"|"other" }
    Writes lb_flags for the owner to look at. One report per reporter per
    entry (repeating it updates it), and at most ten a day per reporter, on
-   top of the request limiter. */
+   top of the request limiter.
+
+   Also { kind: "race" | "duel", id, handle, reason } (P3 of the rating
+   plan): a race run is reported by the race's id (or its room's code, for
+   the racer's latest round there) and its racer's codename, and a duel run by the duel's id and the other person's
+   codename; the run must exist, be the codename's, be counted, and not
+   be the reporter's own. A duel is a friends' duel, and only the other
+   of its two may report it. The same ten a day count across all kinds. */
 export async function report(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const body = await readJsonObject(request, 1024, "Request too large.");
-  const { board: b, period, handle, reason } = body;
-  if (typeof b !== "string" || !boardSpec(b) || isHourBoard(b)) throw new HttpError(400, "bad_board", "No such board.");
-  if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
+  const { board: b, period, handle, reason, kind, id } = body;
   if (typeof reason !== "string" || !REPORT_REASONS.includes(reason)) throw new HttpError(400, "bad_reason", "Reason must be bot, impossible or other.");
   if (typeof handle !== "string") throw new HttpError(400, "bad_handle", "A codename is required.");
+  const capped = async () => {
+    const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_flags WHERE reporter_id = ? AND at > ?`)
+      .bind(user.id, new Date(Date.now() - DAY_MS).toISOString()).first<{ n: number }>();
+    if ((recent?.n ?? 0) >= REPORTS_PER_DAY) throw new HttpError(429, "rate_limited", "That is enough reports for today. Thank you.");
+  };
+  if (kind !== undefined && kind !== "board") {
+    if (kind !== "race" && kind !== "duel" && kind !== "open") throw new HttpError(400, "bad_kind", "Kind must be race, duel or open.");
+    if (typeof id !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(id)) throw new HttpError(404, "not_found", "No such run.");
+    const target = await userIdByHandle(env, handle);
+    if (!target) throw new HttpError(404, "not_found", "No such run.");
+    if (target === user.id) throw new HttpError(400, "self", "You cannot report your own run.");
+    let runId = id;
+    if (kind === "race") {
+      /* The race's id, or its room's code, which the finish of a race
+         has: then the latest round of that room this racer ran. */
+      const run = await env.DB.prepare(
+        `SELECT r.race_id FROM live_race_runs r JOIN live_races l ON l.id = r.race_id
+          WHERE (r.race_id = ?1 OR l.code = ?1) AND r.user_id = ?2 AND r.place IS NOT NULL AND r.removed_at IS NULL
+          ORDER BY (r.race_id = ?1) DESC, l.round DESC LIMIT 1`,
+      ).bind(id, target).first<{ race_id: string }>();
+      if (!run) throw new HttpError(404, "not_found", "No such run.");
+      runId = run.race_id;
+    } else if (kind === "open") {
+      /* An open duel's code, and the codename of its maker or of one of
+         its counted takers; the reporter is the maker or a counted taker
+         too, so only people who saw the results report them. */
+      const stands = (who: string) => env.DB.prepare(
+        `SELECT 1 FROM open_duels d WHERE d.code = ?1 AND ((d.maker_id = ?2 AND d.maker_at IS NOT NULL)
+            OR EXISTS (SELECT 1 FROM open_duel_runs r WHERE r.code = d.code AND r.user_id = ?2))`,
+      ).bind(id, who).first();
+      if (!(await stands(target)) || !(await stands(user.id))) throw new HttpError(404, "not_found", "No such run.");
+    } else {
+      const d = await env.DB.prepare(
+        `SELECT 1 FROM duels WHERE id = ?1 AND removed_at IS NULL AND a_at IS NOT NULL AND b_at IS NOT NULL
+            AND ((a_id = ?2 AND b_id = ?3) OR (a_id = ?3 AND b_id = ?2))`,
+      ).bind(id, user.id, target).first();
+      if (!d) throw new HttpError(404, "not_found", "No such run.");
+    }
+    await capped();
+    await writeRunReport(env, kind, runId, target, user.id, reason);
+    return json({ ok: true }, request, env);
+  }
+  if (typeof b !== "string" || !boardSpec(b) || isHourBoard(b)) throw new HttpError(400, "bad_board", "No such board.");
+  if (typeof period !== "string" || !windowOf(period)) throw new HttpError(400, "bad_period", "Bad period.");
   const target = await userIdByHandle(env, handle);
   if (!target) throw new HttpError(404, "not_found", "No such entry.");
   if (target === user.id) throw new HttpError(400, "self", "You cannot report your own entry.");
   const entry = await env.DB.prepare(`SELECT 1 FROM lb_entries WHERE board = ? AND period = ? AND user_id = ?`)
     .bind(b, period, target).first();
   if (!entry) throw new HttpError(404, "not_found", "No such entry.");
-  const recent = await env.DB.prepare(`SELECT COUNT(*) AS n FROM lb_flags WHERE reporter_id = ? AND at > ?`)
-    .bind(user.id, new Date(Date.now() - DAY_MS).toISOString()).first<{ n: number }>();
-  if ((recent?.n ?? 0) >= REPORTS_PER_DAY) throw new HttpError(429, "rate_limited", "That is enough reports for today. Thank you.");
+  await capped();
   await writeReport(env, b, period, target, user.id, reason);
   return json({ ok: true }, request, env);
 }

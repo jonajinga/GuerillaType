@@ -12,4 +12,4 @@ If you have raced live in the last two weeks, a notice in your inbox says when i
 
 ### What it counts toward
 
-Your run counts as any live race does: toward your speed, your XP, your Service points and Stats.
+Your run counts as any live race does: toward your measured speed, your Service points, and Stats.
