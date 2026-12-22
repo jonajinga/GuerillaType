@@ -208,6 +208,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
 - check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
 
+## Release TBA: a first result that explains itself (2026-12-22)
+
+- The first run of a setup beat nothing, so its badge is "Your first result" (practice-boot.js, firstResult). What it sets is unchanged: it is the best to beat, the fireworks play, and a shared link still carries it.
+- "Words with a mistake left in do not count toward your speed." shows when a wrong character still stood at the end and the speed is both 3 wpm and a fifth under the raw speed (leftInLine). A mistake that was fixed costs time, not credit, so it does not bring the line.
+- Under 25 wpm or 90% accuracy a plain time or words test offers Start the lessons (Go on with the lessons once one is passed) after Repeat, where Duel stands otherwise, in both builds.
+- The very first run's card shows its coins alone. Its achievements, service points and mission line are saved at once as ever; the card's copy of them is held beside the profile (tt:first-rewards) and added to the second run's card, which says that it has both (holdFirstRewards).
+- Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
+- Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
+- With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.
