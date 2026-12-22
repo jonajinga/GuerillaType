@@ -59,7 +59,7 @@ Several gates run their Node half and skip the browser half when `BASE_URL` is n
 A few you will meet often:
 
 - `npm run voice`: the site's words follow the writing guide (`plans/copy.md`).
-- `npm run public-clean`: the repository names no person and no business, and does not talk about money. The terms are in `scripts/lib/public-clean-terms.json`.
+- `npm run public-clean`: the repository names no person and no business, and does not talk about money. The terms are in `scripts/lib/public-clean-terms.json`, the names among them as hashes; a hit prints the file, the line and the words found.
 - `npm run changelog`: every release has its What's new entry.
 - `npm run upgrade`: a browser that used the live site keeps working on this build.
 
