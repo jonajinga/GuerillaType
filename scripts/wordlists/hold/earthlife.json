@@ -1,0 +1,6462 @@
+{
+ "diseases": [
+  {
+   "id": "Q12199",
+   "label": "HIV/AIDS",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q31798",
+   "label": "chancroid",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q41083",
+   "label": "syphilis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q101896",
+   "label": "gonorrhea",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q128581",
+   "label": "breast cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q153356",
+   "label": "chlamydia infection",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q156590",
+   "label": "priapism",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q176671",
+   "label": "persistent genital arousal disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q179399",
+   "label": "infertility",
+   "why": "about sex"
+  },
+  {
+   "id": "Q184627",
+   "label": "human papillomavirus infection",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q184674",
+   "label": "erectile dysfunction",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q208726",
+   "label": "anogenital venereal wart",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q240975",
+   "label": "morphine dependence",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q280156",
+   "label": "male infertility",
+   "why": "about sex"
+  },
+  {
+   "id": "Q293533",
+   "label": "AIDS phobia",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q303555",
+   "label": "hypoactive sexual desire disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q319312",
+   "label": "premature ejaculation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q324464",
+   "label": "testicular cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q337585",
+   "label": "intraductal carcinoma of the breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q339221",
+   "label": "gynecomastia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q382641",
+   "label": "phimosis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q385532",
+   "label": "spermatocele",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q484631",
+   "label": "imperforate anus",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q540850",
+   "label": "orchitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q567694",
+   "label": "anorchia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q676191",
+   "label": "vaginitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q694552",
+   "label": "lymphogranuloma venereum",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q736599",
+   "label": "aspermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q745865",
+   "label": "trichomoniasis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q778502",
+   "label": "vaginal discharge",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q794026",
+   "label": "azoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q804521",
+   "label": "bacterial vaginosis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q863710",
+   "label": "condylomata lata",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q883850",
+   "label": "blepharophimosis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q890167",
+   "label": "giant condyloma acuminatum",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q912344",
+   "label": "ego-dystonic sexual orientation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q924002",
+   "label": "breast hypertrophy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q966052",
+   "label": "cryptorchidism",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q977090",
+   "label": "vulvovaginal candidiasis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1048084",
+   "label": "opisthorchiasis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1049021",
+   "label": "gender dysphoria",
+   "why": "about sex"
+  },
+  {
+   "id": "Q1102300",
+   "label": "clonorchiasis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1137463",
+   "label": "sexual dysfunction",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1138584",
+   "label": "balanitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1169972",
+   "label": "sperm granuloma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1342955",
+   "label": "penile cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1410808",
+   "label": "breast fibroadenoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1414480",
+   "label": "paraphimosis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1416773",
+   "label": "granuloma inguinale",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q1423177",
+   "label": "breast fibrocystic disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1434575",
+   "label": "spermatic cord torsion",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1436099",
+   "label": "nymphomania",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1444550",
+   "label": "arteriosclerotic heart disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1471642",
+   "label": "micropenis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1542466",
+   "label": "vulvitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1571008",
+   "label": "vulvodynia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1572384",
+   "label": "mammary Paget's disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1593114",
+   "label": "spermaturia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1620444",
+   "label": "haematocele of tunica vaginalis testis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1639178",
+   "label": "opioid use disorder",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q1647794",
+   "label": "breast cyst",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1664923",
+   "label": "kraurosis vulvae",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1691618",
+   "label": "vaginal atresia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1807522",
+   "label": "vaginal cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1827380",
+   "label": "pseudogynecomastia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1872899",
+   "label": "vaginal dryness",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1876491",
+   "label": "oligospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1908194",
+   "label": "vulvar cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2007380",
+   "label": "oligoasthenoteratospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2026920",
+   "label": "opioid withdrawal syndrome",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q2153391",
+   "label": "Brucella abortus infection",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q2161625",
+   "label": "teratospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2273662",
+   "label": "pseudohermaphroditism",
+   "why": "about sex"
+  },
+  {
+   "id": "Q2329041",
+   "label": "asthenozoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2466723",
+   "label": "gummatous syphilis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q2500965",
+   "label": "urogenital tuberculosis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2535470",
+   "label": "vulvovaginitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2552225",
+   "label": "HIV wasting syndrome",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q2558350",
+   "label": "cracked nipple",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2626291",
+   "label": "postorgasmic illness syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2701591",
+   "label": "accessory breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2936206",
+   "label": "scrotal cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3047124",
+   "label": "ectopic testis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3077016",
+   "label": "extramammary Paget's disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3144218",
+   "label": "virginal breast hypertrophy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3150712",
+   "label": "sexually transmitted intestinal disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3241252",
+   "label": "female sexual arousal disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3355380",
+   "label": "epididymo-orchitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3378593",
+   "label": "narcomania",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q3435504",
+   "label": "AIDS dementia complex",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q3508714",
+   "label": "Testicular dysgenesis syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3508764",
+   "label": "hand-foot-genital syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3543799",
+   "label": "nipple discharge",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3658398",
+   "label": "breast papillary carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3658404",
+   "label": "breast ductal carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3740798",
+   "label": "rectovaginal fistula",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3743188",
+   "label": "cocaine use disorder",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q3743620",
+   "label": "cannabis dependence",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q3854684",
+   "label": "syphilitic meningitis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q3874171",
+   "label": "fat necrosis of breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3961681",
+   "label": "blepharophimosis-intellectual disability syndrome, Ohdo type",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4007235",
+   "label": "atrophic vaginitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4292658",
+   "label": "Penile myiasis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4651855",
+   "label": "AIDS-related complex",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q4651856",
+   "label": "AIDS-related lymphoma",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q4682248",
+   "label": "adenomyoepithelioma of the breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4850044",
+   "label": "balanitis xerotica obliterans",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4959796",
+   "label": "breast disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4998855",
+   "label": "Buried penis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5032577",
+   "label": "cannabinoid hyperemesis syndrome",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q5097926",
+   "label": "Child sexual abuse accommodation syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5130801",
+   "label": "clear cell adenocarcinoma of the vagina",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5139133",
+   "label": "cocaine intoxication",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q5160454",
+   "label": "congenital syphilis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q5282521",
+   "label": "disorder of sex development",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5446477",
+   "label": "fibrosclerosis of breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5474322",
+   "label": "sex cord-gonadal stromal tumor",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5533230",
+   "label": "genital leiomyoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5629813",
+   "label": "HIV-associated lipodystrophy",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q5922406",
+   "label": "inflammatory breast cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q6549091",
+   "label": "Limb–mammary syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q6742919",
+   "label": "male breast cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q6745785",
+   "label": "mammary myofibroblastoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q6839796",
+   "label": "microorchidism",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7135654",
+   "label": "other specified paraphilic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7240522",
+   "label": "prenatal cocaine exposure",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q7255691",
+   "label": "pseudovaginal perineoscrotal hypospadias",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7429841",
+   "label": "scalp–ear–nipple syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7458487",
+   "label": "sex chromosome disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7458489",
+   "label": "Sex cord tumour with annular tubules",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7458757",
+   "label": "sexual anorexia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7476596",
+   "label": "genital herpes",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7576386",
+   "label": "spermatocytoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7576389",
+   "label": "spermatogenesis arrest",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7685929",
+   "label": "targetoid hemosiderotic hemangioma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7705854",
+   "label": "testicular disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7841334",
+   "label": "Tricyclic antidepressant overdose, opioides, benzodiazepinas, THC.",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q7843332",
+   "label": "triple-negative breast cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7847568",
+   "label": "true hermaphroditism",
+   "why": "about sex"
+  },
+  {
+   "id": "Q7879712",
+   "label": "ulnar-mammary syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7900855",
+   "label": "urogenital neoplasm",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7908507",
+   "label": "vaginal septum",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7943630",
+   "label": "Vulvar childhood pemphigoid",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7943634",
+   "label": "Vulvar vestibulitis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7943637",
+   "label": "Vulvar intraepithelial neoplasia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q10889918",
+   "label": "threatened abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q12656487",
+   "label": "hymenolepiasis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q12778860",
+   "label": "breast malformation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q12831460",
+   "label": "Vaginit",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q13368382",
+   "label": "adrenogenital disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q14594748",
+   "label": "Webbed penis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q16534561",
+   "label": "atherogenic dyslipidemia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q16937724",
+   "label": "Mouth and genital ulcers with inflamed cartilage syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q16999817",
+   "label": "tight hymenal ring",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18211693",
+   "label": "vaginal disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18211695",
+   "label": "vaginal hypoplasia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18211751",
+   "label": "vulvar disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18553668",
+   "label": "vulvar benign neoplasm",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18553810",
+   "label": "breast lipoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18553950",
+   "label": "chylocele of tunica vaginalis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18553956",
+   "label": "sexual masochism disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18554121",
+   "label": "penile neoplasm",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18554788",
+   "label": "rete testis adenocarcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18554819",
+   "label": "blepharophimosis, ptosis, and epicanthus inversus syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18554858",
+   "label": "breast papillomatosis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18554994",
+   "label": "vulval Paget's disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18555117",
+   "label": "opioid dependence",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q18555938",
+   "label": "penis Paget's disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18555947",
+   "label": "breast carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18555996",
+   "label": "breast mucinous carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18556215",
+   "label": "primary syphilis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q18556216",
+   "label": "secondary syphilis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q18556551",
+   "label": "breast secretory carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18556622",
+   "label": "testicular infarct",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18556697",
+   "label": "HIV infection",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q18556834",
+   "label": "penis squamous cell carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18557030",
+   "label": "testis seminoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18557859",
+   "label": "fibroepithelial polyp of the anus",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18557869",
+   "label": "tertiary syphilis",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q18558146",
+   "label": "benign mammary dysplasia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18558272",
+   "label": "heroin dependence",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q18652325",
+   "label": "Furuncle of vulva",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q19000660",
+   "label": "hereditary breast ovarian cancer",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q19587389",
+   "label": "breast abscess",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q20409168",
+   "label": "Testicular azoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q20409189",
+   "label": "posttesticular azoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q20409208",
+   "label": "Pretesticular azoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q20409226",
+   "label": "Idiopathic azoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q23808178",
+   "label": "Breast atrophy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q23929670",
+   "label": "breast neoplasm",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q25091365",
+   "label": "Genetics of infertility",
+   "why": "about sex"
+  },
+  {
+   "id": "Q25381003",
+   "label": "X-linked lissencephaly with abnormal genitalia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q25531259",
+   "label": "cannabis abuse",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q27043982",
+   "label": "globoszoospermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28065631",
+   "label": "X-linked intellectual disability-psychosis-macroorchidism syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28136452",
+   "label": "ureterovaginal fistula",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28439793",
+   "label": "mammary analogue secretory carcinoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q29982081",
+   "label": "Contractures-webbed neck-micrognathia-hypoplastic nipples syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q31841332",
+   "label": "corpus callosum agenesis-abnormal genitalia syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q47512038",
+   "label": "vaginal anomaly",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q48817400",
+   "label": "vaginal melanoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q51788732",
+   "label": "torticollis-keloids-cryptorchidism-renal dysplasia syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q51796304",
+   "label": "X-linked intellectual disability-macrocephaly-macroorchidism syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q52601023",
+   "label": "vulvar neoplasm",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q54944059",
+   "label": "ovotesticular disorder of sex development",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q54946913",
+   "label": "46,XX disorders of sex development",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q54973000",
+   "label": "HIV seropositivity",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q55781693",
+   "label": "blepharophimosis-ptosis-esotropia-syndactyly-short stature syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55781699",
+   "label": "branchioskeletogenital syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55782055",
+   "label": "prominent glabella-microcephaly-hypogenitalism syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55782263",
+   "label": "renal-genital-middle ear anomalies",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55783605",
+   "label": "sudden infant death-dysgenesis of the testes syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55785494",
+   "label": "cryptorchidism-arachnodactyly-intellectual disability syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55787025",
+   "label": "blepharophimosis-intellectual disability syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q55787784",
+   "label": "tumor of testis and paratestis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q56291718",
+   "label": "Vulvar Crohn's disease",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q60824915",
+   "label": "Cannabis-induced psychotic disorder",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q85758765",
+   "label": "Ejaculation disorders",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q85812360",
+   "label": "unspecified paraphilic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q98080401",
+   "label": "Breast hemangioma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q102293358",
+   "label": "breast implant-associated anaplastic large cell lymphoma",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q104205912",
+   "label": "Papillomavirus infections",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q104245339",
+   "label": "embryonic testicular regression syndrome",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q109535915",
+   "label": "Dense breast tissue",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q113518874",
+   "label": "Invasive cribriform carcinoma of the breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q113635350",
+   "label": "Pure apocrine carcinoma of the breast",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q114458323",
+   "label": "Spontaneous orgasm",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q131056276",
+   "label": "Breast implant illness",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q136324965",
+   "label": "sexual sadism disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q136683456",
+   "label": "HIV retinopathy",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q138261193",
+   "label": "syphilis in Africa",
+   "why": "a sexually transmitted disease"
+  },
+  {
+   "id": "Q138382148",
+   "label": "paraphilic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q138504762",
+   "label": "Nonorganic dyspareunia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q140554321",
+   "label": "coercive sexual sadism disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q140915266",
+   "label": "Hallucinogen-Induced Psychotic Disorder",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q141756598",
+   "label": "exhibitionistic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q141756601",
+   "label": "frotteuristic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q141756606",
+   "label": "pedophilic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q141756608",
+   "label": "voyeuristic disorder",
+   "why": "about sex or the genitals, breasts or buttocks"
+  }
+ ],
+ "medicines": [
+  {
+   "id": "Q560",
+   "label": "helium",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q627",
+   "label": "nitrogen",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q629",
+   "label": "oxygen",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1106",
+   "label": "xenon",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1843",
+   "label": "dysprosium",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q5319",
+   "label": "borax",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q8066",
+   "label": "amino acid",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q12144",
+   "label": "nicotine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q26868",
+   "label": "collagen",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q37187",
+   "label": "red blood cell",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q48318",
+   "label": "urea",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q48397",
+   "label": "Mercury",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q79749",
+   "label": "blood plasma",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q81025",
+   "label": "feather",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q101026",
+   "label": "platelet",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q130336",
+   "label": "phenol",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q146439",
+   "label": "silicone",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q158289",
+   "label": "Hypericum perforatum",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q159376",
+   "label": "Ceratonia",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q161249",
+   "label": "DL-lactic acid",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q163648",
+   "label": "DDT",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q174723",
+   "label": "codeine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q177342",
+   "label": "aluminium oxide",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q179254",
+   "label": "gelatin",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q188154",
+   "label": "pectin",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q219626",
+   "label": "(−)-ephedrine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q241150",
+   "label": "(RS)-aminoglutethimide",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q263958",
+   "label": "(+)-pseudoephedrine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q282003",
+   "label": "lindane",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q367994",
+   "label": "calcium cyanamide",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q407241",
+   "label": "phenobarbital",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q407936",
+   "label": "trichloroethene",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q411441",
+   "label": "hydrocodone",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q411697",
+   "label": "mephobarbital",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q415996",
+   "label": "flibanserin",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q416572",
+   "label": "thiram",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q418351",
+   "label": "meprobamate",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q422071",
+   "label": "guar gum",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q422241",
+   "label": "sodium lauryl sulfate",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q422917",
+   "label": "cannabidiol",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q424294",
+   "label": "ipratropium bromide",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q424316",
+   "label": "tiotropium",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q424965",
+   "label": "dapoxetine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q554881",
+   "label": "ethylmorphine",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q909808",
+   "label": "creosote",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q963406",
+   "label": "cimetropium bromide",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q1061596",
+   "label": "Lactobacillus",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1189783",
+   "label": "nicotine replacement therapy",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q1218578",
+   "label": "normethadone",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q2365493",
+   "label": "esketamine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q2787672",
+   "label": "thebacon",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q4673302",
+   "label": "acetyldihydrocodeine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q6817800",
+   "label": "mephentermine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q7115675",
+   "label": "oxitropium bromide",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q7226308",
+   "label": "polyestradiol phosphate",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q10741852",
+   "label": "ipratropium bromide/salbutamol",
+   "why": "a recreational drug or opioid"
+  },
+  {
+   "id": "Q16274676",
+   "label": "copper IUD",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q19272800",
+   "label": "medical uses of silver",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q27289599",
+   "label": "fluoroestradiol f-18",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q28196266",
+   "label": "iodine in medicine",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q28209706",
+   "label": "ethinylestradiol/etonogestrel",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q59627745",
+   "label": "(±)-norephedrine",
+   "why": "recreational, an opioid, a sex hormone, contraceptive or erectile medicine"
+  },
+  {
+   "id": "Q95355413",
+   "label": "Betulae cortex",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  }
+ ],
+ "medical-procedures": [
+  {
+   "id": "Q8452",
+   "label": "abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q28700",
+   "label": "Intracytoplasmic sperm injection",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q58929",
+   "label": "castration",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q83345",
+   "label": "circumcision",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q200117",
+   "label": "in vitro fertilization",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q207122",
+   "label": "artificial insemination",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q208373",
+   "label": "female genital mutilation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q231577",
+   "label": "forced abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q324503",
+   "label": "sterilisation",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q337517",
+   "label": "diagnosis of HIV/AIDS",
+   "why": "about sexually transmitted disease"
+  },
+  {
+   "id": "Q487452",
+   "label": "Hymenotomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q500096",
+   "label": "psychophysics",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q515623",
+   "label": "hysterosalpingography",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q550675",
+   "label": "hysterectomy",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q694381",
+   "label": "involuntary commitment",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q706716",
+   "label": "compulsory sterilization",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q711849",
+   "label": "median lethal dose",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q721654",
+   "label": "self-induced abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q763803",
+   "label": "pelvic examination",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q839171",
+   "label": "castration penalty",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q994507",
+   "label": "breast reconstruction",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q994557",
+   "label": "breast reduction",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1053501",
+   "label": "gender-affirming surgery",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1137446",
+   "label": "episiotomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1196996",
+   "label": "hymenorrhaphy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1255865",
+   "label": "opioid rotation",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q1336483",
+   "label": "chemical castration",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1342132",
+   "label": "unsafe abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q1385621",
+   "label": "clitoris excision",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1501844",
+   "label": "semen analysis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1568549",
+   "label": "vulvectomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1657393",
+   "label": "electroejaculation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1662388",
+   "label": "infibulation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1707435",
+   "label": "clitoridectomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1751597",
+   "label": "oophorectomy",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1764560",
+   "label": "tubal ligation",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1774772",
+   "label": "clitoral hood reduction",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1806228",
+   "label": "orchiectomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1809501",
+   "label": "Lazarus syndrome",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1889215",
+   "label": "phalloplasty",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1974042",
+   "label": "tail docking",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1974238",
+   "label": "erotic massage",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2275655",
+   "label": "in vitro maturation",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q2297001",
+   "label": "rejuvenation",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q2370417",
+   "label": "indirect abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q3089269",
+   "label": "vaginal smear",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3106091",
+   "label": "vasovasostomy",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3470202",
+   "label": "salpingostomy",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3470206",
+   "label": "salpingectomy",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3482590",
+   "label": "neutering",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q3675167",
+   "label": "breast surgery",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3733593",
+   "label": "Testicular sperm extraction",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q3851652",
+   "label": "breast augmentation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4959754",
+   "label": "breast-conserving surgery",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4959785",
+   "label": "breast biopsy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5003075",
+   "label": "buttock augmentation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5032593",
+   "label": "Cannabis drug testing",
+   "why": "about recreational drugs"
+  },
+  {
+   "id": "Q5134463",
+   "label": "clitoroplasty",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5149288",
+   "label": "colpocleisis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5467518",
+   "label": "forced circumcision",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5533233",
+   "label": "genital reconstructive surgery",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5757759",
+   "label": "High vaginal swab",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q5813294",
+   "label": "medical donation",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q6081762",
+   "label": "Islam and abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q6092823",
+   "label": "ovarian puncture",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q7113249",
+   "label": "Ovarian hyperstimulation",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q7113257",
+   "label": "ovarian tissue cryopreservation",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q7234126",
+   "label": "Postcoital test",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7234318",
+   "label": "posthumous sperm retrieval",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7311376",
+   "label": "religious male circumcision",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7449214",
+   "label": "semen collection",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7576384",
+   "label": "spermatocelectomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7835401",
+   "label": "transvaginal oocyte retrieval",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7908510",
+   "label": "vaginal wet mount",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q8038638",
+   "label": "wrongful abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q11002196",
+   "label": "mammaplasty",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q11679626",
+   "label": "surgical abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q12034607",
+   "label": "treatment of paedophilia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q12969054",
+   "label": "penis removal",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q14904808",
+   "label": "abortion on request",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q15748953",
+   "label": "gender-affirmative care",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q16532279",
+   "label": "abortion in animals",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q16968807",
+   "label": "Genital Examination",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q17012654",
+   "label": "Sperm–cervical mucus contact test",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q17014333",
+   "label": "Trans-umbilical breast augmentation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18204564",
+   "label": "Female genital mutilation in the UK",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18354996",
+   "label": "female genital mutilation in the United States",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q18355010",
+   "label": "female genital cutting in Sierra Leone",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q20035814",
+   "label": "energy medicine",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q22905905",
+   "label": "breast imaging",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q23808249",
+   "label": "work of breathing",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q24912942",
+   "label": "circumcision in Africa",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q24950957",
+   "label": "female genital mutilation in New Zealand",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q24962817",
+   "label": "therapeutic abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q24964148",
+   "label": "illegal abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q25091379",
+   "label": "vaginoscopy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q25091551",
+   "label": "vaginal seeding",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q25091564",
+   "label": "Retropubic paravaginal repair",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q25633184",
+   "label": "erectile dysfunction  therapy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28130435",
+   "label": "female genital mutilation in Nigeria",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28406321",
+   "label": "vaginogram",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28455789",
+   "label": "Prophylactic salpingectomy",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q30915962",
+   "label": "vibroejaculation",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q56424918",
+   "label": "circumcision",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q57157980",
+   "label": "Operative vaginal delivery",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q59555074",
+   "label": "female genital mutilation in India",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q60745200",
+   "label": "Sterilization of Latinas",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q60967909",
+   "label": "transvaginal appendectomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q60968935",
+   "label": "day activity",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q67146958",
+   "label": "partial circumcision",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q73484013",
+   "label": "legal abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q73523825",
+   "label": "urogenital surgery",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q82553276",
+   "label": "transvaginal cholecystectomy",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q91945103",
+   "label": "selective abortion",
+   "why": "self-harm or abortion"
+  },
+  {
+   "id": "Q95685869",
+   "label": "female genital mutilation in Indonesia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q104900615",
+   "label": "vaginal douching",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q109002008",
+   "label": "ovarian culture",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q120913172",
+   "label": "Nipple reconstruction surgery",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q125511919",
+   "label": "female genital mutilation in the Gambia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q126951137",
+   "label": "Nipple delay",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q134445655",
+   "label": "transgender voice surgery",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q141828129",
+   "label": "Sonohysterosalpingography",
+   "why": "about sex or reproduction"
+  }
+ ],
+ "medical-instruments": [
+  {
+   "id": "Q12721",
+   "label": "monocle",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q127783",
+   "label": "Vortex flowmeter",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q143720",
+   "label": "crown",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q167078",
+   "label": "beauty mark",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q174952",
+   "label": "pessary",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q198795",
+   "label": "Ziegenhainer",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q467640",
+   "label": "eyewash",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q506002",
+   "label": "crosier",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q523536",
+   "label": "dressing",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q552258",
+   "label": "port",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q605994",
+   "label": "litter",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q667291",
+   "label": "lorgnon",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q697015",
+   "label": "shikomizue",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q749053",
+   "label": "breast implant",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q856425",
+   "label": "papal ferula",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q861052",
+   "label": "Video magnifier",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q861175",
+   "label": "flow meter",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q911211",
+   "label": "Elastoplast",
+   "why": "a brand"
+  },
+  {
+   "id": "Q938994",
+   "label": "Khakkhara",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q960689",
+   "label": "grill",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q994482",
+   "label": "breast prostheses",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q996044",
+   "label": "bridge",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1154477",
+   "label": "quarterstaff",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1225425",
+   "label": "dilator",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1305006",
+   "label": "gas meter",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1328864",
+   "label": "screen reader",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1347864",
+   "label": "walking stick",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1362895",
+   "label": "cycle rickshaw",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1364965",
+   "label": "obstetrical forceps",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1371996",
+   "label": "trekking pole",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1412186",
+   "label": "Intrastromal corneal ring segments",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1455302",
+   "label": "mandrin",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1518188",
+   "label": "polypropylene breast implant",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1555136",
+   "label": "gupti",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1593697",
+   "label": "Hegar dilators",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1622681",
+   "label": "testicular implant",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q1635499",
+   "label": "pilgrim's staff",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q1673202",
+   "label": "douche",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1781014",
+   "label": "compress",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1927779",
+   "label": "vaginal ring",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2006959",
+   "label": "shillelagh",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q2032111",
+   "label": "swordstick",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q2069010",
+   "label": "penile prosthesis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q2262288",
+   "label": "blindfold",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q2322789",
+   "label": "Ovulation test",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q2737652",
+   "label": "Band-Aid",
+   "why": "a brand"
+  },
+  {
+   "id": "Q2839413",
+   "label": "alpenstock",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q2894819",
+   "label": "gold teeth",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q3100591",
+   "label": "Alien implants",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q3149432",
+   "label": "contraceptive implant",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3198662",
+   "label": "kongō-zue",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q3220779",
+   "label": "automail",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q3519042",
+   "label": "fertility monitor",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3632324",
+   "label": "Instruments used in general medicine",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q3754239",
+   "label": "typhlotechnology",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q3906293",
+   "label": "shoe insert",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q3976071",
+   "label": "Penis clamp",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q4033171",
+   "label": "AbioCor",
+   "why": "a brand"
+  },
+  {
+   "id": "Q4868971",
+   "label": "Bath chair",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q4955683",
+   "label": "Braille e-book",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q4955688",
+   "label": "Braille technology",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q4955692",
+   "label": "Braille watch",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q5099515",
+   "label": "sling",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q5099696",
+   "label": "China Girl",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q5158416",
+   "label": "Conception device",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q5265806",
+   "label": "Detoxification foot pads",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q5405556",
+   "label": "Gaita gastoreña",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q5445593",
+   "label": "Fertiloscope",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q5516772",
+   "label": "gag",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q6041983",
+   "label": "instrument used in cardiology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q6041990",
+   "label": "instrument used in gastroenterology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q6041993",
+   "label": "Instruments used in medical laboratories",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q6042005",
+   "label": "instrument used in obstetrics and gynecology",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q6042022",
+   "label": "Instruments used in urology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q6704296",
+   "label": "lung on a chip",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q6806620",
+   "label": "medical tricorder",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q6934841",
+   "label": "multiphase flow meter",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q7039589",
+   "label": "nipple prosthesis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7070620",
+   "label": "NuvaRing",
+   "why": "a brand"
+  },
+  {
+   "id": "Q7101746",
+   "label": "organ-on-a-chip",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q7281374",
+   "label": "Radium Ore Revigator",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q7694654",
+   "label": "Tegaderm",
+   "why": "a brand"
+  },
+  {
+   "id": "Q7808975",
+   "label": "tipstaff",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q7908504",
+   "label": "vaginal photoplethysmograph",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q8060125",
+   "label": "yubi-bo",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q11303410",
+   "label": "Konus Krone",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q11304986",
+   "label": "SABIO",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q11872745",
+   "label": "tactile picture book",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q14333816",
+   "label": "electronic hookah",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q14605764",
+   "label": "Cane gun",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q15059831",
+   "label": "processional pole",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q15630235",
+   "label": "Google Contact Lens",
+   "why": "a brand"
+  },
+  {
+   "id": "Q15694625",
+   "label": "Iron hand",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q15833846",
+   "label": "Margarethenschrank",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q16247944",
+   "label": "Instruments used in endocrinology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q16247950",
+   "label": "Instruments used in oncology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q16879959",
+   "label": "Instruments used in dermatology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q16889439",
+   "label": "tokotoko",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q17001407",
+   "label": "clitoral photoplethysmograph",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q17104316",
+   "label": "Motorized shopping cart",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q17149399",
+   "label": "Instruments used in anesthesiology",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q17990421",
+   "label": "gyokugan",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q18345288",
+   "label": "Cervical pessary",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q18390648",
+   "label": "Microsoft Band",
+   "why": "a brand"
+  },
+  {
+   "id": "Q18393736",
+   "label": "rectal dilator",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q18395715",
+   "label": "Xiaomi Mi Band",
+   "why": "a brand"
+  },
+  {
+   "id": "Q21233185",
+   "label": "Microsoft Band 2",
+   "why": "a brand"
+  },
+  {
+   "id": "Q23766506",
+   "label": "Invisalign",
+   "why": "a brand"
+  },
+  {
+   "id": "Q24891221",
+   "label": "Wavefront",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q24951828",
+   "label": "Mind-controlled wheelchair",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q25038118",
+   "label": "shooting stick",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q25038905",
+   "label": "Xiaomi Mi Band 2",
+   "why": "a brand"
+  },
+  {
+   "id": "Q25091266",
+   "label": "vaginal dilator",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q25113609",
+   "label": "Trishaw",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q25326547",
+   "label": "Dr. Young's Ideal Rectal Dilators",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q26777113",
+   "label": "testicular prosthesis",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q27131454",
+   "label": "Fitbit Flex",
+   "why": "a brand"
+  },
+  {
+   "id": "Q27131532",
+   "label": "Fitbit Zip",
+   "why": "a brand"
+  },
+  {
+   "id": "Q27131550",
+   "label": "Fitbit Ultra",
+   "why": "a brand"
+  },
+  {
+   "id": "Q27131568",
+   "label": "Fitbit Surge",
+   "why": "a brand"
+  },
+  {
+   "id": "Q27131584",
+   "label": "Fitbit Charge HR",
+   "why": "a brand"
+  },
+  {
+   "id": "Q28136157",
+   "label": "Sims' vaginal speculum",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28136816",
+   "label": "Tactile",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q28163634",
+   "label": "progesterone vaginal ring",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q28454955",
+   "label": "Elastics",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q30061488",
+   "label": "boda boda",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q42061229",
+   "label": "husband stitch",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q48699131",
+   "label": "Nokia Steel HR",
+   "why": "a brand"
+  },
+  {
+   "id": "Q52985941",
+   "label": "Sony SmartBand",
+   "why": "a brand"
+  },
+  {
+   "id": "Q55080313",
+   "label": "Xiaomi Mi Band 3",
+   "why": "a brand"
+  },
+  {
+   "id": "Q55647654",
+   "label": "bioinstrumentation",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q56410976",
+   "label": "surgical linen",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q64736697",
+   "label": "Xiaomi Mi Smart Band 4",
+   "why": "a brand"
+  },
+  {
+   "id": "Q66619275",
+   "label": "probes",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q67211962",
+   "label": "urethral dilator",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q85792737",
+   "label": "Penis extender",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q90408960",
+   "label": "Serbian barrel",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q96415689",
+   "label": "Xiaomi Mi Smart Band 5",
+   "why": "a brand"
+  },
+  {
+   "id": "Q96744382",
+   "label": "CoroVent",
+   "why": "a brand"
+  },
+  {
+   "id": "Q103980996",
+   "label": "sports wheelchair",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q104843879",
+   "label": "Dapivirine Ring",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q104900615",
+   "label": "vaginal douching",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q106492826",
+   "label": "Xiaomi Mi Smart Band 6",
+   "why": "a brand"
+  },
+  {
+   "id": "Q106763370",
+   "label": "sleep mask",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q106873820",
+   "label": "vaginal speculum",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q107494568",
+   "label": "AMC-BAL",
+   "why": "a brand"
+  },
+  {
+   "id": "Q108151353",
+   "label": "Insular crosier",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q109116623",
+   "label": "Transvaginal Mesh",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q110388136",
+   "label": "Xiaomi Smart Band series",
+   "why": "a brand"
+  },
+  {
+   "id": "Q112610202",
+   "label": "human bake oven",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q112957819",
+   "label": "Xiaomi Smart Band 7",
+   "why": "a brand"
+  },
+  {
+   "id": "Q118995382",
+   "label": "mobility mat",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q119998850",
+   "label": "Xiaomi Smart Band 8",
+   "why": "a brand"
+  },
+  {
+   "id": "Q120145764",
+   "label": "Testicle support pillow",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q122031157",
+   "label": "The Good Feet Store",
+   "why": "a brand"
+  },
+  {
+   "id": "Q122081363",
+   "label": "Pértiga",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q123922365",
+   "label": "cane of authority",
+   "why": "not a medical instrument, or a class name"
+  },
+  {
+   "id": "Q124035231",
+   "label": "racing wheelchair",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q124043844",
+   "label": "running chair",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q127417929",
+   "label": "Dubost dilator",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q131381840",
+   "label": "Xiaomi Smart Band 9",
+   "why": "a brand"
+  },
+  {
+   "id": "Q138748809",
+   "label": "Roto-Flo flow indicator",
+   "why": "a brand"
+  },
+  {
+   "id": "Q138989136",
+   "label": "ShangRing",
+   "why": "about sex or reproduction"
+  }
+ ],
+ "symptoms": [
+  {
+   "id": "Q179630",
+   "label": "syndrome",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q244913",
+   "label": "vaginal bleeding",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q622527",
+   "label": "self-injury",
+   "why": "self-harm or suicide"
+  },
+  {
+   "id": "Q814207",
+   "label": "illness",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q901433",
+   "label": "uterine rupture",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q942936",
+   "label": "witches' mark",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q944142",
+   "label": "suicidal ideation",
+   "why": "self-harm or suicide"
+  },
+  {
+   "id": "Q1250498",
+   "label": "fetal nuchal edema",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1378430",
+   "label": "Hegar's sign",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1433654",
+   "label": "virilization",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q1663551",
+   "label": "initial symptom",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q1751296",
+   "label": "uterine contraction",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q2051432",
+   "label": "Atmung",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q2117286",
+   "label": "Braxton Hicks contraction",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q2268776",
+   "label": "lying",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q2637419",
+   "label": "Chadwick's sign",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q2729863",
+   "label": "hostility",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q3427345",
+   "label": "reproductive toxicity",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3749492",
+   "label": "sterility",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q3973581",
+   "label": "stigma",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q4159548",
+   "label": "fruit deformation",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q4937608",
+   "label": "boggy uterus",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q5002909",
+   "label": "butterflies in the stomach",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q5583341",
+   "label": "Goodell's sign",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q5803863",
+   "label": "penile discharge",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q6469585",
+   "label": "Ladin's sign",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q6508875",
+   "label": "Leaf spot",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q6742929",
+   "label": "male menstruation",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q7198355",
+   "label": "Piskacek's sign",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q7491270",
+   "label": "shawl scrotum",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q7622511",
+   "label": "strawberry cervix",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q7705857",
+   "label": "testicular nubbin",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q10509856",
+   "label": "nuchal translucency",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q12719169",
+   "label": "Tufse",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q16989722",
+   "label": "hyperspermia",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q19001124",
+   "label": "prolonged labor",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q28136704",
+   "label": "Uterine souffle",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q28439846",
+   "label": "breast tension",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q31836626",
+   "label": "general symptom",
+   "why": "not a symptom or sign"
+  },
+  {
+   "id": "Q108907103",
+   "label": "Blue scrotum sign of Bryant",
+   "why": "about sex or the genitals, breasts or buttocks"
+  },
+  {
+   "id": "Q109042896",
+   "label": "menstruation in transgender people",
+   "why": "about sex or reproduction"
+  },
+  {
+   "id": "Q118849417",
+   "label": "self-cutting",
+   "why": "self-harm or suicide"
+  },
+  {
+   "id": "Q126810878",
+   "label": "Acute scrotum",
+   "why": "about sex or the genitals, breasts or buttocks"
+  }
+ ],
+ "medical-specialties": [
+  {
+   "id": "Q80015",
+   "label": "obstetrics and gynaecology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q335057",
+   "label": "andrology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q351870",
+   "label": "reproductive medicine",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q472607",
+   "label": "mastology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q550675",
+   "label": "hysterectomy",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q1221899",
+   "label": "gynaecology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q1280670",
+   "label": "family planning",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q1784782",
+   "label": "venereology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q2275646",
+   "label": "sexual medicine",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q2760703",
+   "label": "Agada",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q2963982",
+   "label": "gynecological surgery",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q3044046",
+   "label": "Essure",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q3356791",
+   "label": "family planning methods",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q3857553",
+   "label": "Milan Approach",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q5625186",
+   "label": "gynecologic oncology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q6393681",
+   "label": "keraunomedicine",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q7900864",
+   "label": "urogynecology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q11625254",
+   "label": "Rampō",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q11949616",
+   "label": "sexopathology",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q17145564",
+   "label": "reproductive endocrinology and infertility",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q25091402",
+   "label": "pediatric gynecology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q73523825",
+   "label": "urogenital surgery",
+   "why": "about sex or the genitals"
+  },
+  {
+   "id": "Q122463852",
+   "label": "neurosomatics",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q123482960",
+   "label": "syphilidology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q130473795",
+   "label": "meteoropathology",
+   "why": "about sex or reproduction, or not a specialty"
+  },
+  {
+   "id": "Q134547402",
+   "label": "AI Dentistry",
+   "why": "about sex or reproduction, or not a specialty"
+  }
+ ],
+ "anatomy": [
+  {
+   "id": "Q496",
+   "label": "feces",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q497",
+   "label": "anus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q5880",
+   "label": "vagina",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q8054",
+   "label": "protein",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q8124",
+   "label": "human penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q9384",
+   "label": "testicle",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q9386",
+   "label": "urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q9612",
+   "label": "uterus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q9625",
+   "label": "prostate",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q9631",
+   "label": "ovary",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q9715",
+   "label": "semen",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q11358",
+   "label": "carbohydrate",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q11364",
+   "label": "hormone",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q11432",
+   "label": "gas",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q11435",
+   "label": "liquid",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q11438",
+   "label": "solid",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q12716",
+   "label": "helicine branches of deep artery of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q26513",
+   "label": "human fetus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q28350",
+   "label": "lipoprotein",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q36293",
+   "label": "histone",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q40924",
+   "label": "urine",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q42165",
+   "label": "buttocks",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q44946",
+   "label": "point",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q54795",
+   "label": "pubic hair",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q61476",
+   "label": "fatty acid",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q62614",
+   "label": "androgen",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q79447",
+   "label": "immunoglobulin D",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q79448",
+   "label": "immunoglobulin G",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q79451",
+   "label": "immunoglobulin M",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q79453",
+   "label": "immunoglobulin A",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q105499",
+   "label": "perineum",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q120463",
+   "label": "bulbourethral gland",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q133516",
+   "label": "monosaccharide",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q134219",
+   "label": "polysaccharide",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q142149",
+   "label": "deep transverse perineal muscle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q156102",
+   "label": "smegma",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q160184",
+   "label": "flatulence",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q170145",
+   "label": "zygote",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q173600",
+   "label": "disaccharide",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q174471",
+   "label": "scrotum",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q174857",
+   "label": "scoliosis",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q186915",
+   "label": "phospholipids",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q187126",
+   "label": "glycoprotein",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q187526",
+   "label": "melanin",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q188641",
+   "label": "nipple",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q189474",
+   "label": "keratins",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q189961",
+   "label": "mammary gland",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q195614",
+   "label": "Sertoli cell",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q207551",
+   "label": "intron",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q212354",
+   "label": "cytokine",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q213456",
+   "label": "gonad",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q217259",
+   "label": "seminal vesicula",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q227717",
+   "label": "blastocyst",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q271663",
+   "label": "catecholamine",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q320607",
+   "label": "oligosaccharide",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q373027",
+   "label": "exon",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q376687",
+   "label": "dorsal nerve of the penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q409747",
+   "label": "elastin",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q409770",
+   "label": "gonadotropins",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q421804",
+   "label": "lipopolysaccharide",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q422882",
+   "label": "glycolipid",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q423042",
+   "label": "membrane protein",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q427813",
+   "label": "external sphincter muscle of female urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q430758",
+   "label": "superficial external pudendal artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q490195",
+   "label": "perineal raphe",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q496246",
+   "label": "vulval vestibule",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q503427",
+   "label": "clitoral hood",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q503431",
+   "label": "seminiferous tubule",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q549079",
+   "label": "artery of bulb of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q585624",
+   "label": "testicular vein",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q611369",
+   "label": "ischiocavernosus muscle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q629796",
+   "label": "broad ligament of the uterus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q636846",
+   "label": "Leydig cell",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q650891",
+   "label": "glans penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q655042",
+   "label": "preputial gland",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q667636",
+   "label": "sex chromosome",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q673203",
+   "label": "foreskin",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q696698",
+   "label": "pudendal canal",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q707419",
+   "label": "ovarian artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q707489",
+   "label": "internal pudendal artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q707616",
+   "label": "testicular artery",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q707674",
+   "label": "uterine artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q707680",
+   "label": "vaginal artery",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q735505",
+   "label": "vas deferens",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q740900",
+   "label": "spermatic cord",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q790949",
+   "label": "Bartholin's gland",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q843533",
+   "label": "areola",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q873072",
+   "label": "clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q921517",
+   "label": "bulb of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q929017",
+   "label": "uterine cavity",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q949634",
+   "label": "superficial dorsal veins of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q953556",
+   "label": "ovarian follicle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q968032",
+   "label": "tunica albuginea of testis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1046019",
+   "label": "carunculae hymenales",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1061328",
+   "label": "corona of glans penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1063420",
+   "label": "ejaculatory duct",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1081574",
+   "label": "labia majora",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1113124",
+   "label": "uterine venous plexus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1165173",
+   "label": "uterine vein",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1211892",
+   "label": "labia minora",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1233836",
+   "label": "fallopian tube",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1321695",
+   "label": "egg cell",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1433253",
+   "label": "appendix of testis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1455226",
+   "label": "corpus cavernosum penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1494188",
+   "label": "spermatid",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1513669",
+   "label": "superficial transverse perineal muscle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1527057",
+   "label": "round ligament of uterus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1635066",
+   "label": "infundibulum of uterine tube",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1635075",
+   "label": "ampulla of uterine tube",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1637759",
+   "label": "corpus cavernosum clitoridis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1640627",
+   "label": "hymen",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1659799",
+   "label": "vaginal fornix",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1724194",
+   "label": "cremaster muscle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1752822",
+   "label": "artery to the ductus deferens",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1753038",
+   "label": "pudendal nerve",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1757893",
+   "label": "bulbospongiosus muscle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1762220",
+   "label": "Skene's gland",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1772935",
+   "label": "penile frenulum",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1824650",
+   "label": "ovarian ligament",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q1862100",
+   "label": "frenulum of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q1973610",
+   "label": "epididymis",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q2073253",
+   "label": "suspensory ligaments of breast",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2080394",
+   "label": "dorsal artery of the penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2099449",
+   "label": "Uterovaginal plexus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2192288",
+   "label": "vulva",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2462411",
+   "label": "Frenulum of labia minora",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2496436",
+   "label": "fetal hemoglobin",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q2632491",
+   "label": "prostatic utricle",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q2658295",
+   "label": "lactiferous duct",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q2701591",
+   "label": "accessory breast",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2709123",
+   "label": "rete testis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2759368",
+   "label": "superficial dorsal veins of the penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2759543",
+   "label": "deep dorsal vein of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q2914207",
+   "label": "radical feminism",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3099316",
+   "label": "gonadotropic cell",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3241429",
+   "label": "clitoral glans",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3246226",
+   "label": "oocyte",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3258546",
+   "label": "human anus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3323019",
+   "label": "urethral gland",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3486515",
+   "label": "spermatocyte",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3512204",
+   "label": "deep perineal space",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3555262",
+   "label": "ovarian vein",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3683232",
+   "label": "Seminal colliculus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3684643",
+   "label": "anterior commissure of labia majora",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3684644",
+   "label": "posterior commissure of labia majora",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3693643",
+   "label": "uterine horns",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3697092",
+   "label": "urethral crest",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3698785",
+   "label": "crus of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3714502",
+   "label": "prostatic ducts",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3714508",
+   "label": "excretory duct of seminal gland",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3739877",
+   "label": "cremasteric fascia",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3739888",
+   "label": "internal spermatic fascia",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3745573",
+   "label": "fimbriae of uterine tube",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3747274",
+   "label": "fundus of uterus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3748997",
+   "label": "ovarian fossa",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3775363",
+   "label": "actin-binding protein",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q3803865",
+   "label": "isthmus of uterine tube",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3829580",
+   "label": "suspensory ligament of ovary",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3829592",
+   "label": "suspensory ligament of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3853846",
+   "label": "medulla of ovary",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3885823",
+   "label": "internal urethral orifice",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q3885827",
+   "label": "vaginal orifice",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3906673",
+   "label": "vaginal venous plexus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3928649",
+   "label": "root of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3958433",
+   "label": "septum of the penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q3985025",
+   "label": "subcutaneous tissue of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4006434",
+   "label": "Membranous urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4006435",
+   "label": "prostatic urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4115295",
+   "label": "deep dorsal vein of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4115302",
+   "label": "deep artery of the penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4115335",
+   "label": "vein of bulb of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4115390",
+   "label": "cremasteric artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4116887",
+   "label": "prostatic venous plexus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4116893",
+   "label": "internal pudendal veins",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4116896",
+   "label": "posterior scrotal veins",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4117090",
+   "label": "dorsal artery of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4117153",
+   "label": "deep artery of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4117172",
+   "label": "perineal artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4117177",
+   "label": "artery of round ligament of uterus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4117182",
+   "label": "urethral artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4771389",
+   "label": "anterior scrotal nerves",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4771391",
+   "label": "anterior scrotal arteries",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q4787737",
+   "label": "helicine branches of uterine artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q4936942",
+   "label": "body of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q5018802",
+   "label": "calcium-binding proteins",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q5190132",
+   "label": "crus of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q5250373",
+   "label": "muscular branches of perineal nerve",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5250384",
+   "label": "deep external pudendal artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5298796",
+   "label": "dorsal nerve of the clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q5422040",
+   "label": "External pudendal artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5422044",
+   "label": "external pudendal vein",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5422054",
+   "label": "male urethral meatus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5422055",
+   "label": "external orifice of female urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5436630",
+   "label": "fascia of perineum",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q5533224",
+   "label": "genital branch of genitofemoral nerve",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q5533226",
+   "label": "genital corpuscle",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q5560024",
+   "label": "spermatogonium",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q6047943",
+   "label": "internal sphincter muscle of urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q6663904",
+   "label": "lobules of testis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q6806168",
+   "label": "mediastinum testis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7107684",
+   "label": "Ostium of Fallopian tube",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7113250",
+   "label": "Ovarian plexus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7113256",
+   "label": "ovarian branch of uterine artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7126851",
+   "label": "palatovaginal canal",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7162895",
+   "label": "penile artery",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7168569",
+   "label": "perineal body",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7168571",
+   "label": "perineal branches of posterior femoral cutaneous nerve",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7168574",
+   "label": "perineal membrane",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7168576",
+   "label": "perineal nerve",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7234234",
+   "label": "posterior scrotal nerves",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7234235",
+   "label": "posterior scrotal arteries",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7250982",
+   "label": "Prostatic sinus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7303234",
+   "label": "rectovaginal fascia",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7576380",
+   "label": "Spermatic plexus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7579022",
+   "label": "spongy urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7630997",
+   "label": "Subcutaneous tissue of perineum",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7643332",
+   "label": "superficial perineal space",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7649249",
+   "label": "Suspensory ligament of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7831071",
+   "label": "trabeculae of corpora cavernosa of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7831072",
+   "label": "trabeculae of corpus spongiosum of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7850708",
+   "label": "tubal branch of uterine artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7850710",
+   "label": "tubal branches of ovarian artery",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7853102",
+   "label": "tunica albuginea of ovary",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7853103",
+   "label": "tunica albuginea of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7900858",
+   "label": "urogenital peritoneum",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7900860",
+   "label": "urogenital triangle",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7902648",
+   "label": "Uterine gland",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q7908497",
+   "label": "vaginal branches of uterine artery",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q7923217",
+   "label": "vesico-uterine pouch",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q10275061",
+   "label": "primary spermatocyte",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q10542436",
+   "label": "pudendal cleft",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q10683558",
+   "label": "intermammary cleft",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q11722446",
+   "label": "mons pubis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q12334861",
+   "label": "secretion",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q14278973",
+   "label": "inframammary fold",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q14413567",
+   "label": "corpus spongiosum penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q16938766",
+   "label": "recto-uterine fold",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q17001932",
+   "label": "external sphincter muscle of male urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q17011647",
+   "label": "Septa of testis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q17057227",
+   "label": "Prostatic plexus",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q21050507",
+   "label": "plexus of ductus deferens",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q48817238",
+   "label": "pubovaginalis muscle",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q48841497",
+   "label": "ovarian cortex",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q50008082",
+   "label": "Hemoglobin Dimer [extracellular region]",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q63177917",
+   "label": "human embryo",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q65121649",
+   "label": "urogenital hiatus",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66510128",
+   "label": "vaginal vein",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66510971",
+   "label": "male urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q66510973",
+   "label": "female urethra",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q66511411",
+   "label": "body of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66511696",
+   "label": "nipple line",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66513884",
+   "label": "tunica albuginea of corpus cavernosum of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66544235",
+   "label": "vomerovaginal canal",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66563449",
+   "label": "female nipple",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66572237",
+   "label": "fundiform ligament of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66572329",
+   "label": "raphe of scrotum",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66572575",
+   "label": "deep veins of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66572577",
+   "label": "deep veins of penis",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66574596",
+   "label": "fascia of clitoris",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q66590068",
+   "label": "prolactin",
+   "why": "a substance or class, not a part of the body"
+  },
+  {
+   "id": "Q137786734",
+   "label": "veins of prostate",
+   "why": "genitals, breasts, buttocks, sex or waste"
+  },
+  {
+   "id": "Q139329699",
+   "label": "male human breast",
+   "why": "genitals, breasts, buttocks or sex"
+  },
+  {
+   "id": "Q139329717",
+   "label": "human breast",
+   "why": "genitals, breasts, buttocks or sex"
+  }
+ ],
+ "muscles": [
+  {
+   "id": "Q142149",
+   "label": "deep transverse perineal muscle",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q368309",
+   "label": "six pack",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q395299",
+   "label": "agonist",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q440777",
+   "label": "synergist",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q570587",
+   "label": "antagonist",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q611369",
+   "label": "ischiocavernosus muscle",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q1513669",
+   "label": "superficial transverse perineal muscle",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q1640882",
+   "label": "pes anserinus",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q1757893",
+   "label": "bulbospongiosus muscle",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q3216080",
+   "label": "calf",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q7189715",
+   "label": "physiological cross-sectional area",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q7446277",
+   "label": "Segmental stabilizers",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q30681494",
+   "label": "Asynchronous muscles",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q79033736",
+   "label": "Anatomical terms of muscle",
+   "why": "genital area, or not a muscle"
+  },
+  {
+   "id": "Q126107378",
+   "label": "rotator",
+   "why": "genital area, or not a muscle"
+  }
+ ],
+ "bones": [
+  {
+   "id": "Q283127",
+   "label": "oracle bone",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q666115",
+   "label": "carapace",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q798388",
+   "label": "Bucket crusher",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q835986",
+   "label": "baculum",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q1378736",
+   "label": "bone marrow as food",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q1777257",
+   "label": "bone as food",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q5813763",
+   "label": "Aristotle's lantern",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q7622278",
+   "label": "Stratton Parker syndrome",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q10495250",
+   "label": "Filtben",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q11634324",
+   "label": "pork bones",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q12954560",
+   "label": "Oloch",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q13194863",
+   "label": "Ugan",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q13486671",
+   "label": "turtle shell",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q16565454",
+   "label": "arthropods' carapace",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q18414942",
+   "label": "Baubellum",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q19710705",
+   "label": "bare bones",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q56297901",
+   "label": "Scorpiones sterna",
+   "why": "not a bone, or not for this list"
+  },
+  {
+   "id": "Q104420412",
+   "label": "beef bones",
+   "why": "not a bone, or not for this list"
+  }
+ ],
+ "cell-types": [
+  {
+   "id": "Q17145",
+   "label": "sperm",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q74560",
+   "label": "spermatozoon",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q170145",
+   "label": "zygote",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q195614",
+   "label": "Sertoli cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q636846",
+   "label": "Leydig cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q1321695",
+   "label": "egg cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q1494188",
+   "label": "spermatid",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q1890716",
+   "label": "polar body",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q2024775",
+   "label": "oogonium",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q3246226",
+   "label": "oocyte",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q3486515",
+   "label": "spermatocyte",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q4066980",
+   "label": "plant spermatozoid",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q5442771",
+   "label": "female sperm",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q5560024",
+   "label": "spermatogonium",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q6555287",
+   "label": "male egg",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q7278632",
+   "label": "rabbit hybridoma",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q7706297",
+   "label": "tetrad",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q9340221",
+   "label": "spermatium",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q10275061",
+   "label": "primary spermatocyte",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q16677715",
+   "label": "human spermatozoon",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q18344328",
+   "label": "castration cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q27044094",
+   "label": "oogonial stem cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q28000183",
+   "label": "Medlar bodies",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q28455790",
+   "label": "spermatogonial stem cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q70062517",
+   "label": "cellular spheroid",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q122169150",
+   "label": "Bartholin's gland cell",
+   "why": "sex cells, or not a type of cell"
+  },
+  {
+   "id": "Q122169174",
+   "label": "bulbourethral gland cell",
+   "why": "sex cells, or not a type of cell"
+  }
+ ],
+ "enzymes": [
+  {
+   "id": "Q74314",
+   "label": "titin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q208413",
+   "label": "botulinum toxin group",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q331451",
+   "label": "abrin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q381068",
+   "label": "aequorin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q408668",
+   "label": "ricin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q409999",
+   "label": "frataxin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q414050",
+   "label": "Klotho",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q419957",
+   "label": "Glycogenin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q421580",
+   "label": "diphtheria toxin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q422752",
+   "label": "Ceruloplasmin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q424753",
+   "label": "Shiga toxins",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q770102",
+   "label": "Cytoglobin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q2111029",
+   "label": "transport protein",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q3774486",
+   "label": "cytochrome b",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q4253534",
+   "label": "Cannabidiolic acid synthase",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q4253562",
+   "label": "Tetrahydrocannabinolic acid synthase",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q10324630",
+   "label": "cocaine esterase",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q13099956",
+   "label": "Atroxase",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q13561329",
+   "label": "reelin",
+   "why": "not an enzyme, or a toxin"
+  },
+  {
+   "id": "Q22327449",
+   "label": "ferritin complex",
+   "why": "not an enzyme, or a toxin"
+  }
+ ],
+ "rocks": [
+  {
+   "id": "Q20541",
+   "label": "waterproof concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q22657",
+   "label": "concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q332028",
+   "label": "lithic flake",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q370219",
+   "label": "decorative concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q543694",
+   "label": "jet",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q573870",
+   "label": "bi",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q610076",
+   "label": "Roman concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q656535",
+   "label": "grass pavement",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q680835",
+   "label": "sial",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q682083",
+   "label": "Coade stone",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q686478",
+   "label": "live rock",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q746843",
+   "label": "Ductal",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q786316",
+   "label": "autochthon",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q794236",
+   "label": "polished concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q831619",
+   "label": "admixture",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q864446",
+   "label": "ore concentrate",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q928630",
+   "label": "self-consolidating concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1058822",
+   "label": "ready-mix concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1225203",
+   "label": "Diipetes",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1335568",
+   "label": "shotcrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1337283",
+   "label": "suiseki",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1397403",
+   "label": "fiber-reinforced concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1415121",
+   "label": "foam concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1433236",
+   "label": "LiTraCon",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1437073",
+   "label": "Gongshi",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1474139",
+   "label": "high-strength concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1499885",
+   "label": "steel fiber-reinforced shotcrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1823284",
+   "label": "translucent concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q1885268",
+   "label": "papercrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2257016",
+   "label": "heavy concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2257471",
+   "label": "wad",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2329974",
+   "label": "rammed concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2477706",
+   "label": "Ultra High Performance Concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2547687",
+   "label": "roller-compacted concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2724361",
+   "label": "sima",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q2799076",
+   "label": "drill cuttings",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q3045036",
+   "label": "blade",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q3504762",
+   "label": "superplasticizer",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q4211668",
+   "label": "Chinese jade",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q4348394",
+   "label": "pumice concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q4580104",
+   "label": "grout",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q5183072",
+   "label": "Noxer block",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q5259486",
+   "label": "denticulate tool",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q5377795",
+   "label": "engineered cementitious composite",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q5625190",
+   "label": "underwater concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q6374443",
+   "label": "Kashmir gold",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q6445013",
+   "label": "Kunshi",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7193237",
+   "label": "Pig dragon",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7295286",
+   "label": "Rastra",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7448129",
+   "label": "self-leveling concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7597466",
+   "label": "stamped concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7627526",
+   "label": "Studcast",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7636226",
+   "label": "sulfur concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7672986",
+   "label": "tabby",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7708451",
+   "label": "Textile-reinforced materials",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q7978332",
+   "label": "Weaubleau egg",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q8214119",
+   "label": "salt-concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q9338765",
+   "label": "tar concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q11587880",
+   "label": "iwakura",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q11599395",
+   "label": "Bamboo Reinforced Concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q11770779",
+   "label": "sinter",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q12526903",
+   "label": "Agronomic ores",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q13471847",
+   "label": "Mutton-fat jade",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q13672700",
+   "label": "exposed aggregate concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q15788066",
+   "label": "Cement accelerator",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q19806254",
+   "label": "lime concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q21004688",
+   "label": "schokbeton",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q21701230",
+   "label": "perlite concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q25413601",
+   "label": "flower of Barcelona",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q31836102",
+   "label": "carbon concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q42412024",
+   "label": "self-healing concrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q61270797",
+   "label": "calcium silicate brick",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q85787715",
+   "label": "Nanoconcrete",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q104845126",
+   "label": "plasticrust",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q107005958",
+   "label": "concretene",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q124373178",
+   "label": "concrete casting",
+   "why": "a building product, an object or not a rock name"
+  },
+  {
+   "id": "Q124373672",
+   "label": "pouring concrete",
+   "why": "a building product, an object or not a rock name"
+  }
+ ],
+ "landforms": [
+  {
+   "id": "Q44782",
+   "label": "port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q76936",
+   "label": "Frisian Islands",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q88480",
+   "label": "moat",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q91369",
+   "label": "trou de loup",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q91764",
+   "label": "military trench",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q105190",
+   "label": "levee",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q106259",
+   "label": "polder",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q112099",
+   "label": "island country",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q131681",
+   "label": "reservoir",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q179316",
+   "label": "clay pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q188040",
+   "label": "quarry",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q282843",
+   "label": "Treaty Port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q283202",
+   "label": "harbor",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q285562",
+   "label": "Marilyn",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q303874",
+   "label": "ab anbar",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q326872",
+   "label": "Lombard Prealps",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q331367",
+   "label": "submarine base",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q358976",
+   "label": "quarry lake",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q400005",
+   "label": "choke point",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q426875",
+   "label": "Mulberry harbour",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q442987",
+   "label": "Hewitt",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q452020",
+   "label": "submarine pen",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q472577",
+   "label": "retail park",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q504874",
+   "label": "gravel pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q580889",
+   "label": "table",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q670576",
+   "label": "Swiss Prealps",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q721207",
+   "label": "marina",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q783129",
+   "label": "Deserts of Australia",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q863915",
+   "label": "inland port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q892168",
+   "label": "causeway",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q910203",
+   "label": "seasteading",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1051401",
+   "label": "Turkish straits",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1067958",
+   "label": "trapping pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1136599",
+   "label": "Kuril Straits",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1244922",
+   "label": "embankment dam",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1287919",
+   "label": "Roti jala",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1320721",
+   "label": "Munro",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1324633",
+   "label": "naval base",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1345747",
+   "label": "drainage ditch",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1359152",
+   "label": "sea wall",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1400160",
+   "label": "neck ditch",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1406318",
+   "label": "holiday village",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1420027",
+   "label": "fishing port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1431034",
+   "label": "loam pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1433032",
+   "label": "Lourdes grotto",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1434887",
+   "label": "Small Island Developing States",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1437589",
+   "label": "Bavarian Prealps",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1449240",
+   "label": "deep water port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1492817",
+   "label": "french drain",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1498174",
+   "label": "prison island",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1595601",
+   "label": "home port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1623285",
+   "label": "yard",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1745026",
+   "label": "naval arsenal",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1755007",
+   "label": "port of refuge",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q1936555",
+   "label": "minefield",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2047311",
+   "label": "anti-tank trench",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2048319",
+   "label": "ditch",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2064507",
+   "label": "French Prealps",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2091807",
+   "label": "tar pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2122935",
+   "label": "draw",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2137499",
+   "label": "infiltration basin",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2141629",
+   "label": "compost bin",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2470365",
+   "label": "muralt wall",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2472317",
+   "label": "lair",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2560480",
+   "label": "inspection pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2584107",
+   "label": "Windwatt",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2710737",
+   "label": "stockpile",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2791919",
+   "label": "Mud volcanoes in Azerbaijan",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2801925",
+   "label": "saw pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2908753",
+   "label": "Class A river system",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2914758",
+   "label": "Gozan no Okuribi",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2940297",
+   "label": "limestone quarry",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q2984210",
+   "label": "privately owned island",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3134328",
+   "label": "bird cliff",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3305194",
+   "label": "landing zone",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3327930",
+   "label": "Submerged ammunition",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3398594",
+   "label": "commercial port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3538399",
+   "label": "trekking peak",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3744583",
+   "label": "field of fire",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3777137",
+   "label": "Sacred caves of Crete",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3895814",
+   "label": "rocky wall",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3910013",
+   "label": "Prealps of Provence",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q3910015",
+   "label": "Italian Prealps",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4009396",
+   "label": "velma",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4258491",
+   "label": "Inscription from trees",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4358090",
+   "label": "urban runoff",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4380574",
+   "label": "International strait",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4478339",
+   "label": "bench",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4878217",
+   "label": "beaver dam",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q4959757",
+   "label": "breast-shaped hill",
+   "why": "not for a classroom"
+  },
+  {
+   "id": "Q5165313",
+   "label": "Continental Ranges",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5175541",
+   "label": "cottage country",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5365353",
+   "label": "glaciers of New Zealand",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5505899",
+   "label": "front yard",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5507555",
+   "label": "Fujizuka",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5566160",
+   "label": "Glaciers of Bhutan",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5566163",
+   "label": "Glaciers on Mars",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5566166",
+   "label": "Glaciers of Georgia",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q5702145",
+   "label": "desert in Iran",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q6483963",
+   "label": "roost",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q6562281",
+   "label": "valleys of Afghanistan",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q7322441",
+   "label": "ribu",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q7835547",
+   "label": "trap",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q7912387",
+   "label": "valleys of Bhutan",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q7923094",
+   "label": "very large floating structure",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q10593218",
+   "label": "marl pit",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q10971470",
+   "label": "ward",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q11017814",
+   "label": "reservoirs in Ukraine",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q11268410",
+   "label": "natural levee",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q11637431",
+   "label": "military port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q11667022",
+   "label": "kubizuka",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q11821624",
+   "label": "landing area",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q11972429",
+   "label": "Graham",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q13093353",
+   "label": "Grottoes of Mary",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q13403663",
+   "label": "ice-free port",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q13424466",
+   "label": "natural harbor",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q15115254",
+   "label": "stone quarry",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q15709854",
+   "label": "liquefied natural gas terminal",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q16002204",
+   "label": "aircraft cavern",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q16655575",
+   "label": "Levees",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q16938673",
+   "label": "landing",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q17079129",
+   "label": "snow filtration",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q17123626",
+   "label": "hllforts in Britain",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q18603647",
+   "label": "autonomous spaceport drone ship",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q19916717",
+   "label": "Spit of Nizhny Novgorod",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q30889174",
+   "label": "Chongar bridges",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q41597628",
+   "label": "bar",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q64848883",
+   "label": "Prealps",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q66171223",
+   "label": "pekarangan",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q122610852",
+   "label": "Flame deflector",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q123516626",
+   "label": "homestead",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q130458522",
+   "label": "lakes of Island",
+   "why": "not a landform, or made by people, or a proper name"
+  },
+  {
+   "id": "Q132255187",
+   "label": "cat islands in Japan",
+   "why": "not a landform, or made by people, or a proper name"
+  }
+ ],
+ "weather": [
+  {
+   "id": "Q130768",
+   "label": "smoke",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q178446",
+   "label": "april weather",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q264478",
+   "label": "leste",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q649525",
+   "label": "Gas torus",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q909879",
+   "label": "smoke screen",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q943614",
+   "label": "Norte",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q991963",
+   "label": "crust",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q1139860",
+   "label": "Criador",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q1402738",
+   "label": "accretion",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q1740184",
+   "label": "Lips",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q1783472",
+   "label": "convergence",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q1884089",
+   "label": "magic smoke",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q1996324",
+   "label": "jet blast",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q2011267",
+   "label": "humilis",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q2011561",
+   "label": "snow in Brazil",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q2150845",
+   "label": "anticyclonic rotation",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q2289354",
+   "label": "singularity",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q2386268",
+   "label": "tobacco smoke",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q2737100",
+   "label": "Monsoon of South Asia",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q3514893",
+   "label": "smoke composition",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q3735372",
+   "label": "Cloud suck",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q4801060",
+   "label": "artificial cloud",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q5074284",
+   "label": "Charged Aerosol Release Experiment",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q7445068",
+   "label": "Security smoke",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q7777572",
+   "label": "theatrical smoke and fog",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q11571371",
+   "label": "kitsune no yomeiri",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q11659892",
+   "label": "yukigata",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q11878327",
+   "label": "artificial snow",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q11998503",
+   "label": "rotor",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q12036439",
+   "label": "meteor",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q12755259",
+   "label": "Midi",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q13740954",
+   "label": "channel rat",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q16044736",
+   "label": "Weather in Arak",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q16928228",
+   "label": "global temperature",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q28455479",
+   "label": "Surgical smoke",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q50364441",
+   "label": "flash",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q84105477",
+   "label": "Snow in Russia",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q84105710",
+   "label": "Snow in Moscow Oblast",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q116449783",
+   "label": "Fog in higher levels",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q123129905",
+   "label": "weather in New Mexico",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q130405697",
+   "label": "artificial fog",
+   "why": "not a weather word"
+  },
+  {
+   "id": "Q135114588",
+   "label": "snow in Saudi Arabia",
+   "why": "not a weather word"
+  }
+ ],
+ "branches-of-science": [
+  {
+   "id": "Q180933",
+   "label": "cryptozoology",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q217102",
+   "label": "restoration",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q567558",
+   "label": "anomalistics",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q648470",
+   "label": "paralogism",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q1044094",
+   "label": "oligofrenopedagogy",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q1192040",
+   "label": "politics of Europe",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q1402889",
+   "label": "agriculture",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q1754430",
+   "label": "volkerpsychologie",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q1807978",
+   "label": "suicidology",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q1887105",
+   "label": "maledictology",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q2092031",
+   "label": "Cultuurhistorie",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q2210589",
+   "label": "occult science",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q3107858",
+   "label": "gitology",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q3363772",
+   "label": "formalism",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q4275277",
+   "label": "Makarenko studies",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q7186272",
+   "label": "philosophy of love",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q10334603",
+   "label": "Mantike",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q12054298",
+   "label": "Self-defense",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q12323648",
+   "label": "Landinspektørvidenskab",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q15841966",
+   "label": "Regensic science",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q18746443",
+   "label": "AFM-IR",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q19278301",
+   "label": "digital world",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q23582628",
+   "label": "provenance",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q25411523",
+   "label": "diffusionism",
+   "why": "not a member of the theme, or unfit for a classroom screen"
+  },
+  {
+   "id": "Q26885502",
+   "label": "Antiques",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q28666741",
+   "label": "study of Jangar",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q56313174",
+   "label": "wound care",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q102357321",
+   "label": "arts",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q116780261",
+   "label": "Bedrijfshuishoudkunde",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q118711714",
+   "label": "Italian naming conventions",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q120329833",
+   "label": "multiplicity",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q122889015",
+   "label": "Escola Paulística",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q125321110",
+   "label": "Landhuishoudkunde",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q130273447",
+   "label": "Theodism",
+   "why": "not a branch of science"
+  },
+  {
+   "id": "Q131844097",
+   "label": "Permacomputing",
+   "why": "not a branch of science"
+  }
+ ]
+}
