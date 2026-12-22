@@ -22,7 +22,7 @@ pageSlug: ranks
 {% import "partials/apple.njk" as apple %}
 {% import "partials/you/macros.njk" as you %}
 <div class="ranks-page">
-{{ apple.title("Ranks", { back: "You", backHref: "/menu/you/", info: { label: "About the ranks", guide: "xp-and-levels", opens: "ranks-about", tip: true } }) }}
+{{ apple.title("Ranks", { back: "You", backHref: "/menu/you/", info: { label: "About the ranks", guide: "measured-speed-and-levels", opens: "ranks-about", tip: true } }) }}
 
 <div class="glist ap-rows ranks-groups">
   <section class="glist__group" aria-labelledby="ranks-you-title">
@@ -75,6 +75,6 @@ pageSlug: ranks
   ["Rank", "You earn a rank with " + rankRules.keptRuns + " runs at its first level or above, and keep it for good. A pip under the insignia fills for each level you reach in your rank."]
 ] %}
 {%- if whereMore %}{% set about = (about.push(["Where your rank shows", whereMore]), about) %}{% endif %}
-{{ you.help("ranks-about", "About the ranks", about, "", "xp-and-levels", (ranks.length | num) + " ranks, from " + rankRules.first + " to " + rankRules.last + ". Each is a band of levels. Ten runs earn one, and you keep it.") }}
-{{ you.help("ranks-card-about", "About your rank", [["Runs toward the next rank", "The next rank takes " + rankRules.keptRuns + " runs at its first level or above. The card shows how many you have."]], "", "xp-and-levels") }}
+{{ you.help("ranks-about", "About the ranks", about, "", "measured-speed-and-levels", (ranks.length | num) + " ranks, from " + rankRules.first + " to " + rankRules.last + ". Each is a band of levels. Ten runs earn one, and you keep it.") }}
+{{ you.help("ranks-card-about", "About your rank", [["Runs toward the next rank", "The next rank takes " + rankRules.keptRuns + " runs at its first level or above. The card shows how many you have."]], "", "measured-speed-and-levels") }}
 <script type="module" src="/assets/js/pages/ranks-page.js?v={{ cssVersion }}"></script>
