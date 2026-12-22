@@ -12,6 +12,9 @@
   },
 }
 ---
+{#- Drawn only where it is built: its guide articles are not there either
+    until rooms are open. -#}
+{%- if site.accounts.enabled and site.playRooms %}
 {#- The games played together (plans/games.md, section 7): Boss raid.
     Built only with accounts, and only once rooms are
     open (site.playRooms), since a room is the account service's. The
@@ -108,3 +111,4 @@
 </div>
 <script type="application/json" id="tg-abouts">{ "raid": { "line": "Beat the five bosses together, before all of you are down at once.", "href": "{{ 'boss-raid' | guideHref }}" }, "tug": { "line": "Pull the rope over your line twice before they pull it over theirs.", "href": "{{ 'tug-of-war' | guideHref }}" } }</script>
 <script type="module" src="/assets/js/pages/together-page.js?v={{ cssVersion }}"></script>
+{%- endif %}
