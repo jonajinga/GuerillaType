@@ -18,6 +18,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release (to be numbered): Tug of War (2026-12-22)
+
+- plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
+- Measured against a typist at 50 wpm: 15 to 130 wpm win 40 to 54 percent alone and 35 to 51 in teams, and typing slowly on purpose wins at most 53. A match lasts about 140 seconds.
+- The rope's sides are turned for a person on the second side, whose own side is always on the left.
+
+## Release (to be numbered): Boss raid, and the room for games (2026-12-22)
+
+- plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched; it can come to stand on that base in a change of its own.
+- The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
+- It needs a Durable Object class (migration tag play-v1) and the var PLAY_ON, and no D1 migration. PLAY_ON "0" closes every room and answers its routes as unknown ones; the page then still plays against the game's own seats.
+- No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
+- New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
+
 ## Release (to be numbered): Boss Battle rebuilt (2026-12-22)
 
 - plans/games.md, G5. The rules are games/boss-rules.js, with no page and no clock of their own: games/boss.js draws them and scripts/check-balance.mjs plays them. Boss raid is to use the same file.

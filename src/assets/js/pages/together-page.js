@@ -260,10 +260,11 @@ paintStart();
 /* ---- sound ---- */
 const player = gamePlayer({ ...raid.sounds, ...tug.sounds }, prefs);
 function paintSound() {
+  if (!$("tg-sound")) return;
   $("tg-sound").setAttribute("aria-pressed", String(player.on));
   $("tg-sound-icon").innerHTML = icon(player.on ? "volume-2" : "volume-x");
 }
-$("tg-sound").addEventListener("click", () => {
+if ($("tg-sound")) $("tg-sound").addEventListener("click", () => {
   const on = !player.on;
   updateActive((p) => { p.preferences = { ...(p.preferences || {}), gameSounds: on, ...(on ? { soundMuted: false } : {}) }; return p; });
   player.set((getActive() || {}).preferences || {});

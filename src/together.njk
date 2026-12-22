@@ -24,7 +24,9 @@
       <a class="page-title__back" href="/games/">{% inlineSvg "chevron-left" %}<span>Games</span></a>
       <h1 class="page-title__heading" id="tg-title">Boss raid</h1>
       <div class="page-title__actions">
+        {%- if site.gameSounds %}
         <button type="button" class="btn btn--quiet btn--icon" id="tg-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds"><span id="tg-sound-icon">{% inlineSvg "volume-2" %}</span></button>
+        {%- endif %}
         <a class="info-btn" id="tg-info" href="{{ 'boss-raid' | guideHref }}" aria-label="How to play Boss raid" aria-haspopup="dialog" data-opens="tg-about">{% inlineSvg "info" %}</a>
       </div>
     </header>

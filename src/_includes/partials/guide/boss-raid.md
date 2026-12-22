@@ -16,6 +16,14 @@ The raid is won when The Deadline falls. It is lost when all of you are down at 
 
 Each person sets a pace of their own, from 15 to 130. It sizes your guard words, the time you have, and the weight of your hits, so someone at 20 wpm and someone at 90 do about the same harm to the same boss. Set it near your own speed.
 
+### Play a raid with friends
+
+Sign in and choose **Invite friends**. The room has a link to share, and **Ask a friend** puts a Join button in a friend's inbox. A friend with no account can join by the link, under a codename made for the visit.
+
+Each of you presses **I am ready**, and whoever made the room presses **Start**. You need not wait for anyone. Someone who comes late, or was not ready, presses **Join the round** and takes over the seat the game was playing. If your connection drops, the game plays your seat until you are back.
+
+**Say** sends one of a few short phrases. There is no place to write.
+
 ### Seats the game plays
 
 The game plays every empty seat, so a raid can start with one person. Its seats hit, guard, and rally much as a person of your pace would, and each is marked "Played by the game".

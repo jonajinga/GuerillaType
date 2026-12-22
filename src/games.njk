@@ -50,6 +50,15 @@ pageSlug: games
       {{ modes(g) }}
     </section>
     {%- endfor %}
+    {#- Played with other people, so only where there are accounts. -#}
+    {%- if site.accounts.enabled %}
+    <section class="game-tile" aria-labelledby="game-title-raid">
+      <h2 class="game-tile__title"><a href="/games/together/" id="game-title-raid" data-tip="Five bosses, two to four people.">Boss raid</a></h2>
+    </section>
+    <section class="game-tile" aria-labelledby="game-title-tug">
+      <h2 class="game-tile__title"><a href="/games/together/?game=tug" id="game-title-tug" data-tip="Two camps on one rope.">Tug of War</a></h2>
+    </section>
+    {%- endif %}
   </div>
 </div>
 

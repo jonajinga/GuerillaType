@@ -93,6 +93,7 @@ export const PAGES = [
   { slug: "game", url: "/practice/game/", builds: BOTH },
   { slug: "race", url: "/practice/race/", builds: BOTH },
   { slug: "boss", url: "/practice/boss/", builds: BOTH },
+  { slug: "together", url: "/games/together/", builds: ON },
   { slug: "storm", url: "/practice/storm/", builds: BOTH },
   { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
   { slug: "skyline-guard", url: "/practice/skyline-guard/", builds: BOTH },
