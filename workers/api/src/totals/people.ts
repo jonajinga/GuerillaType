@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { nowIso } from "../crypto.js";
 import { limitSync, PROFILE_RE } from "../sync/routes.js";
 import { readJsonObject } from "../social/common.js";
+import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
 import { cleanFacts, answerOf } from "../../../../src/assets/js/engine/profile-totals.js";
 
@@ -99,14 +100,15 @@ export async function deleteFacts(request: Request, env: Env, ctx: ExecutionCont
 const EMPTY = { day: null, people: null, groups: [], achievements: [], books: [], pairs: [] };
 
 export async function readTotals(request: Request, env: Env): Promise<Response> {
-  let body: unknown = EMPTY;
-  try {
-    const r = await env.DB.prepare(`SELECT day, body FROM profile_totals ORDER BY day DESC LIMIT 1`).first<{ day: string; body: string }>();
-    if (r) body = { day: r.day, ...JSON.parse(r.body) };
-  } catch (e) {
-    if (!noTable(e)) throw e;
-  }
-  return json(body, request, env, { headers: { "Cache-Control": "public, max-age=300" } });
+  return keptAnswer(request, env, "profiles", 300, async () => {
+    try {
+      const r = await env.DB.prepare(`SELECT day, body FROM profile_totals ORDER BY day DESC LIMIT 1`).first<{ day: string; body: string }>();
+      if (r) return { day: r.day, ...JSON.parse(r.body) };
+    } catch (e) {
+      if (!noTable(e)) throw e;
+    }
+    return EMPTY;
+  });
 }
 
 /* Once a UTC day, from the hourly sweep: everyone's facts into the one

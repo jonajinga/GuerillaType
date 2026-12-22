@@ -385,6 +385,8 @@
         var wl = d.getElementById("tt-wordlist"), ov = d.getElementById("tt-options-value");
         if (wl && ov) {
           for (var w = 0; w < wl.options.length; w++) if (wl.options[w].value === window.__ttSetup.lang) { wl.selectedIndex = w; ov.textContent = wl.options[w].textContent; break; }
+          /* A themed list is not in the menu's markup: its name is kept beside its id. */
+          if (saved.ln && saved.l === window.__ttSetup.lang) ov.textContent = saved.ln;
         }
         /* The rule level, when it is not standard (practice-boot.js keeps
            it in tt:first-test: u for a test, uz for zen, adaptive and letters,

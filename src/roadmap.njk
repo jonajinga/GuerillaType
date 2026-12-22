@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Roadmap",
-  description: "What I plan to build, what I am building, and what went live in the last 60 days.",
+  description: "What I plan to build, what I am building, and what went live lately.",
   pageSlug: "roadmap",
   permalink: "/roadmap/",
   hideBreadcrumbs: true,
@@ -32,7 +32,7 @@
 <div class="roadmap" data-roadmap data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ copy }}">
 <header class="page-title ap-title">
   <h1 class="page-title__heading">Roadmap</h1>
-  <p class="page-title__lede">What I plan to build, what I am building, and what went live in the last 60 days.</p>
+  <p class="page-title__lede">What I plan to build, what I am building, and what went live lately.</p>
   {#- One line under the title (the tooltip rule of 9 December 2026): the
       Assembly is the last row, Every idea and problem. -#}
 </header>
@@ -52,6 +52,10 @@
         </li>
         {%- endfor %}
       </ul>
+      {%- if g.id == "live" %}
+      {#- Only when the board has more than the list shows. #}
+      <a class="glist__row roadmap__all" id="roadmap-all" href="/board/?status=live"{% if not (boardPosts.posts | roadmapMore) %} hidden{% endif %}><span class="glist__label">Everything live</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
     </div></div>
     <p class="roadmap__empty" id="roadmap-empty-{{ g.id }}"{% if groups[g.id].length or not copy %} hidden{% endif %}>{{ g.empty }}</p>
   </section>

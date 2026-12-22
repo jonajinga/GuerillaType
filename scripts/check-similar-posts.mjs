@@ -64,7 +64,7 @@ console.log("## A. The match");
   chk(index.every((p) => Object.keys(p).sort().join() === "n,status,summary,title"), "the index holds only number, title, summary and status", JSON.stringify(index[0]));
   chk(!index.some((p) => p.n === 9), "the index holds only published posts, as cleanPublicPosts keeps them");
   const long = F.similarIndex([post(8, "Long", "x".repeat(2000))]);
-  chk(long[0].summary.length === 300, "a summary is cut to 300 characters");
+  chk(long[0].summary.length === 140, "a summary is cut to 140 characters");
   const found = F.similarPosts("Welsh words to type, with drills for ll and dd", index);
   chk(found.length > 0 && found.length <= F.SIMILAR_MAX && F.SIMILAR_MAX === 5, "at most five similar posts", found.length);
   chk(found[0] && found[0].n === 1, "the best match first", found.map((p) => p.n).join());

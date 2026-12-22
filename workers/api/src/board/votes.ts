@@ -47,11 +47,12 @@ export async function countsFor(env: Env, ids: number[]): Promise<Map<number, Co
   const out = new Map<number, Counts>();
   for (const id of ids) out.set(id, { votes: 0, followers: 0, asks: 0 });
   if (!ids.length) return out;
-  const marks = ids.map(() => "?").join(",");
+  /* The numbers go as one value, as routes.ts's updatesFor sends them. */
+  const all = JSON.stringify(ids);
   const [v, f, a] = await env.DB.batch([
-    env.DB.prepare(`SELECT post_id, COUNT(*) AS n FROM board_votes WHERE post_id IN (${marks}) GROUP BY post_id`).bind(...ids),
-    env.DB.prepare(`SELECT post_id, COUNT(*) AS n FROM board_follows WHERE post_id IN (${marks}) GROUP BY post_id`).bind(...ids),
-    env.DB.prepare(`SELECT post_id, COUNT(*) AS n FROM board_asks WHERE post_id IN (${marks}) GROUP BY post_id`).bind(...ids),
+    env.DB.prepare(`SELECT post_id, COUNT(*) AS n FROM board_votes WHERE post_id IN (SELECT value FROM json_each(?)) GROUP BY post_id`).bind(all),
+    env.DB.prepare(`SELECT post_id, COUNT(*) AS n FROM board_follows WHERE post_id IN (SELECT value FROM json_each(?)) GROUP BY post_id`).bind(all),
+    env.DB.prepare(`SELECT post_id, COUNT(*) AS n FROM board_asks WHERE post_id IN (SELECT value FROM json_each(?)) GROUP BY post_id`).bind(all),
   ]);
   for (const [rows, key] of [[v, "votes"], [f, "followers"], [a, "asks"]] as const) {
     for (const r of (rows!.results ?? []) as { post_id: number; n: number }[]) {

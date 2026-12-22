@@ -6,9 +6,10 @@
    same set. */
 export const RTL_LANGS = new Set(["ar", "he", "fa", "ur"]);
 
-/* "rtl" for a list in one of those languages ("ar-1k"), else "ltr". */
+/* "rtl" for a list in one of those languages ("ar-1k", "ar-elements"),
+   else "ltr". Two letters before the first hyphen are always a language. */
 export function dirForList(id) {
-  const m = /^([a-z]{2,3})-\d+k$/.exec(String(id || ""));
+  const m = /^([a-z]{2})-/.exec(String(id || ""));
   return m && RTL_LANGS.has(m[1]) ? "rtl" : "ltr";
 }
 

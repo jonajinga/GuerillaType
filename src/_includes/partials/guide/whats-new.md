@@ -4,7 +4,7 @@
 
 ### Where to find What's new
 
-What's new is in the footer of every page, and in the More rows of the menu on a phone. The roadmap is linked from the top of What's new.
+What's new is in the footer of every page, and in the More rows of the menu on a phone. The last line of the footer gives the number of the release you are using, and links to its entry. The roadmap is linked from the top of What's new.
 
 ### What an entry of What's new holds
 
