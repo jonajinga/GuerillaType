@@ -47,9 +47,7 @@ const DAY = ["day", "all"];
 
 export const GAME_BOARDS = Object.freeze({
   "ciphers-classic": { game: "ciphers", mode: "classic", check: "replay", windows: WEEK },
-  /* Sprint's 60 seconds stop while a decoded dispatch is shown, so the
-     round is longer than its clock: the replay holds it to its 60. */
-  "ciphers-sprint": { game: "ciphers", mode: "sprint", check: "replay", windows: WEEK },
+  "ciphers-sprint": { game: "ciphers", mode: "sprint", check: "replay", windows: WEEK, timed: 60000 },
   "ciphers-daily": { game: "ciphers", mode: "daily", check: "replay", windows: DAY, daily: true },
   "golf-short": { game: "golf", mode: "short", check: "replay", windows: WEEK },
   "golf-long": { game: "golf", mode: "long", check: "replay", windows: WEEK },

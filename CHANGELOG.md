@@ -26,6 +26,30 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The modes are Battle (boss-battle) and One at a time (boss-calm). Bests under boss-normal and boss-hard stay in the profile, show in Stats under Retired, and still count toward the achievements. The game board is boss-battle, whose score is weighed by pace; the two before it take no more rounds. The service reads the same list, so it deploys with the site.
 - New gates: `balance` (node only) and `boss` (the rules in node; both modes played to the end in a browser).
 
+## Release (to be numbered): game sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
+
+## Release (to be numbered): a rule line on every game's start screen (2026-12-22)
+
+- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
+- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+
+## Release (to be numbered): the games' shared faults (2026-12-22)
+
+- The first part of plans/games.md, G1. games/shell.js drops every key from the moment a round is over until the end card has been up for 600 ms and the typing has stopped (2 seconds at most), and any key held down since the round. Play again had focus, so a Space or an Enter still being typed pressed it.
+- One speed for all eight games: right keys, five to a word, over the round's time. It was the letters of finished words after their first, over the time from a word's first key to its last, so waits were left out and a round with no word finished read 0. That figure is still worked out, and is held to the flag limit for Service; no card shows it.
+- Typing Race's score is its speed, so its card says it once, exact, with no Speed row. Its best and its board stay in whole wpm. A round as fast as the best to the whole wpm says it is level with it.
+- "New personal best", its gold chip and its fireworks need a best to beat or a round won. The score of a lost first round is still kept as the best to beat.
+- The end card's order is the score, the numbers, the best, the buttons, then the achievements and the table. On a phone Change mode and All games share a row.
+- Typing Race's cells are a whole number of pixels wide and its window a whole number of cells, so no letter is cut at either end.
+- Ciphers' Sprint runs on the round's own clock. The account service's replay (games/ciphers-rules.js) and the board's limit (games/game-boards.js) hold it to 60 seconds in the same commit, so the service must deploy with the site. Scores already kept, on devices and on the board, are as they were.
+- check-games holds each of these (C, M and N), and check-ciphers holds Sprint's length.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

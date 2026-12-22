@@ -264,6 +264,9 @@ export default {
       api.streak(combo);
       destroyed++;
       score += points(r.text, combo);
+      const pan = posOf(r).x / Math.max(1, W) * 1.2 - 0.6;
+      api.sound("shot", { pan });
+      api.sound(r.power ? "power" : r.big ? "destroyBig" : "destroy", { combo, pan });
       burst(r);
       const at = { theta: r.theta, p: r.p, rate: r.rate };
       removeRock(r);
@@ -299,6 +302,7 @@ export default {
         return;
       }
       missed++;
+      api.sound("life", { soft: sprint ? 0.5 : 1 });
       ring("hit");
       if (!sprint) lives--;
       stage.classList.remove("is-hit");
@@ -504,7 +508,7 @@ export default {
       summary(out) {
         const rows = [["Destroyed", String(destroyed)], ["Hits taken", String(missed)], ["Longest combo", String(bestCombo)]];
         if (survival) rows.push(["Power-ups", String(powers)]);
-        return { score, count: destroyed, missed, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
+        return { score, count: destroyed, missed, lost: over, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
       },
       destroy() {
         themeWatch.disconnect();

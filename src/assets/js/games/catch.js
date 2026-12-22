@@ -179,6 +179,9 @@ export default {
       setTimeout(() => f.remove(), 700);
     }
 
+    /* Where a word is across the stage, as a sound's place: -0.6 to 0.6. */
+    const panOf = (w) => (single ? 0 : (w.xf - 0.5) * 1.2);
+
     function catchWord(w) {
       combo++;
       if (combo > bestCombo) bestCombo = combo;
@@ -191,6 +194,7 @@ export default {
         defused++;
       }
       score += gain;
+      api.sound(w.power ? "power" : w.text.length >= 8 ? "destroyBig" : "destroy", { combo, pan: panOf(w) });
       float(w, "+" + gain);
       remove(w, "caught");
       if (w.power === "freeze") {
@@ -221,6 +225,7 @@ export default {
       remove(w, "miss");
       if (wasTarget) api.setBuffer("");
       if (mode !== "sprint") lives--;
+      api.sound("life", { soft: mode === "sprint" ? 0.5 : 1 });
       ground.classList.remove("is-hit");
       if (!api.reduced) { void ground.offsetWidth; ground.classList.add("is-hit"); }
       api.say(mode === "sprint" ? `Missed ${w.text}.` : `Missed ${w.text}. ${lives} ${lives === 1 ? "life" : "lives"} left.`);
@@ -305,7 +310,7 @@ export default {
       },
       summary(out) {
         return {
-          score, count: caught, missed,
+          score, count: caught, missed, lost: over,
           title: out.title || (out.quit ? "Round ended" : "Round over"),
           rows: [["Caught", nWords(caught)], ["Missed", nWords(missed)], ["Longest combo", String(bestCombo)]],
         };
