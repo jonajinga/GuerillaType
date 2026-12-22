@@ -180,7 +180,7 @@ It is drawn by hand as SVG, as the run chart is, with no charting library: `viz/
 
 **Data and cost.** The logs are already kept and already served by one request, the one Replay makes today. The results page makes that request once when the result arrives, and the chart, the replay, the mistakes and the line below all read it. That is one request for each racer who sees a result, and no new storage. The request reads about three D1 rows for each racer and, for a Race now, each recording's proof from R2. The room writes a race's places just after it sends the result, so the page asks a moment later and once more if the race is not there yet. A racer whose switch Let others replay my races is off has no line for others, and the chart says "One racer is not shown."
 
-**Where the same chart goes:** a past race (the same page); a duel, with two lines, since a duel's result already carries both logs; a camp's race, if RR8 finds its logs are kept (not checked for this plan); and later a run against your own best.
+**Where the same chart goes:** a past race (the same page); a duel, with two lines, since a duel's result already carries both logs; a camp's race has none: checked in RR8, it keeps each run's speed and accuracy and not its keystrokes (`workers/api/migrations/0022_group_races.sql`), and keeping them would be a new promise to make on the privacy page; and later a run against your own best.
 
 ### Where the race was won (starting plan E)
 
@@ -246,6 +246,8 @@ Seating a guest in a waiting Race now room with signed-in people is a separate, 
 ## 8. The phases
 
 Small releases, in order. Sizes: S is a day, M two to three, L about a week. Every release runs `voice`, `changelog` and `public-clean`; the gates named are the ones it needs besides.
+
+**Where it stands (December 22, 2026):** RR0 to RR8 are built, each on its own branch, and each takes its release number as it joins main. RR9 waits for the owner's decision, two weeks after RR7 goes live (decision 12). Where a release was built otherwise than written here, the section says "as built".
 
 | Release | What ships | Size | Files | Data and cost | Gates |
 |---|---|---|---|---|---|

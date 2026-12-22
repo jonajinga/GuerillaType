@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release RR8: the chart on a duel (number to come) (2026-12-22)
+
+- `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one.
+- A camp's race has no chart: it keeps no keystrokes (migration 0022), and the plan now says so.
+
 ## Release 661: Race now without an account (number to come) (2026-12-22)
 
 - `workers/api/src/live/guest-race.ts`: POST /live/guest-race answers a text, up to three recordings with their logs, and a signed note good for ten minutes; POST /live/guest-race/run replays the run against the note and places it. No room and no row for the race. The candidates are read once in five minutes.
