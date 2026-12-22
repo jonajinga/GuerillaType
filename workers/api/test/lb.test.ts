@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { roomInMinute } from "./minute.js";
 import { runSweep } from "../src/sweep.js";
 import { rankedText, utcDay, dailySeed, periodOf, shiftPeriod, useRankedWords } from "../../../src/assets/js/engine/ranked.js";
 import PL_WORDS from "../../../src/assets/js/engine/ranked-words/pl.js";
@@ -580,6 +581,7 @@ describe("POST /lb/report", () => {
   it("is behind the per-account request limiter", async () => {
     const me = await signIn();
     let last = 0;
+    await roomInMinute();
     for (let i = 0; i < 61; i++) {
       last = (await call("POST", "/lb/report", me.h, { board: "time-60", period: "all", handle: "NoSuchHandle000", reason: "bot" })).status;
     }
