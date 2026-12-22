@@ -565,7 +565,7 @@ await p.goto(BASE + "/practice/");
 await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
 await p.waitForTimeout(500);
 const under3 = await p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return { hidden: h.hidden, profile: h.dataset.profile, skin: h.getAttribute("data-skin"), artisan: !!h.querySelector(".live-kb__artisan"), artisanKey: h.querySelector('[data-code="Backquote"]') && h.querySelector('[data-code="Backquote"]').getAttribute("data-artisan"), kept: JSON.parse(localStorage.getItem("tt:kb-skin") || "null") }; });
-chk(!under3.hidden && under3.profile === "sculpted" && /walnut/.test(under3.skin || "") && under3.artisanKey === "gorilla" && under3.kept && under3.kept.v === 2 && under3.kept.artisan === "gorilla", "M. the typing page wears the build's keycaps, case, artisan key and profile, and keeps the skin for the first paint", JSON.stringify(under3));
+chk(!under3.hidden && under3.profile === "sculpted" && /walnut/.test(under3.skin || "") && under3.artisanKey === "gorilla" && under3.kept && under3.kept.v === 3 && under3.kept.artisan === "gorilla", "M. the typing page wears the build's keycaps, case, artisan key and profile, and keeps the skin for the first paint", JSON.stringify(under3));
 /* Settings, Use the plain keyboard, turns the colors off */
 await setPrefs(p, { plainKeyboard: true });
 await p.goto(BASE + "/practice/");

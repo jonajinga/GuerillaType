@@ -4338,19 +4338,22 @@ function startEngine(target) {
     setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
     setKeyboardTaught(taughtKeys(prefs));
     setKeyboardHidden(prefs.keyboardHidden === true);
-    /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
+    /* The build's board, as colors (release 306; keyboards/skin.js); its form came with the look:
        the kept skin at once, or worked out and put on when its code has
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
     const wear = skinNow(freshProfile);
     setKeyboardSkin(wear);
     if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
-    /* What is alive in the keyboard on the desk, if it is a Unique one (release K8; keyboards/alive.js). */
+    /* What is alive in the board, if it is a Unique one (release K8; keyboards/alive.js). */
     setKeyboardAlive(aliveOf(freshProfile));
-    /* A partner keyboard on the desk (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when the desk holds a keyboard it does not know, and draws the lights, the colors and the sound again when it arrives. */
+    /* A partner keyboard as the board (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when a build names a board it does not know, and draws its form, the lights, the colors and the sound when it arrives. */
     knowDeskPartner(freshProfile).then((known) => {
       if (!known) return;
       const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs;
-      setKeyboardBuild(resolveBuild(pr, undefined, wornFor(again)));
+      const w = wornFor(again), lk = buildLook(pr, keyboardLook(pr), undefined, w), at = drawnLayout(pr, runLayout());
+      /* never in the middle of a run: the keys do not move under a person's hands */
+      if (lk.board !== look.board && !typingRun()) { mountLiveKeyboard(at, lk); rememberKeyboardBox(boxKey(at, lk)); }
+      setKeyboardBuild(resolveBuild(pr, undefined, w));
       skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {});
       setKeyboardAlive(aliveOf(again));
       refreshKeyboardVoice();
@@ -8840,7 +8843,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr)))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr), undefined, pr.showVirtualKeyboard ? wornFor(p) : undefined))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {

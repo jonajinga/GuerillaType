@@ -31,6 +31,7 @@ import { resolveBuild, buildLook, describeBuild } from "./build.js";
 import { cleanPublicBuild, buildOfPublic } from "./public-build.js";
 import { wornOf, partOf, pieceOf, PART_KINDS, PART_NAMES } from "./parts.js";
 import { keyboardInfo, boardName } from "./draw.js";
+import { stageFor, colorExtras } from "./extras.js";
 import { skinOfValues } from "./skin.js";
 import { caseKindOf } from "./voice.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, decodeLog, fromBase64Url } from "../share/codec.js";
@@ -69,13 +70,13 @@ let run = 0;
 export async function drawBuild(pub, { layout = "qwerty", moving = false, keepStill = false } = {}) {
   const mine = ++run;
   const { build, worn, r } = wearOf(pub);
-  const look = { ...buildLook({}, { ...KB_LOOK_DEFAULTS, labels: "lower", keys: "numbers" }, build, worn) };
+  const look = { ...buildLook({}, { ...KB_LOOK_DEFAULTS, labels: "lower", keys: "numbers" }, build, worn), stage: stageFor(worn.values) };
   mountLiveKeyboard(getLayout(layout) ? layout : "qwerty", look);
   setKeyboardBuild(r);
   setKeyboardSize(1);
   setKeyboardStill(keepStill || !moving);
   const skin = await skinOfValues({ ...worn.values, board: r.keycaps === "ink" ? "" : worn.values.board });
-  if (mine === run) setKeyboardSkin(skin);
+  if (mine === run) { setKeyboardSkin(skin); colorExtras(document.getElementById("tt-live-keyboard"), worn.values); }
   showLiveKeyboard(true);
   const names = PART_KINDS.filter((k) => worn.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${partOf(worn.ids[k]).name.replace(/^[^,]+,\s*/, "").toLowerCase()}`);
   const info = worn.ids.board && keyboardInfo(worn.ids.board);

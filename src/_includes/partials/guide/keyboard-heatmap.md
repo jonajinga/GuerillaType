@@ -8,7 +8,7 @@ A key with fewer than two samples is left unfilled. The legend under the keyboar
 
 Open [Stats](/stats/) and choose **Keys and fingers**. The keyboard is first, headed **Keyboard**. The choices **Speed**, **Errors** and **Mastery** above it color the keys; it opens on **Errors**. It is drawn on the layout you chose in [Settings](/settings/keyboard/#set-layout), and its counts are every press you have ever typed, so it does not follow the time you choose for the summary.
 
-If you own a keyboard and {% if site.quarters.on %}it sits on your desk{% else %}it is in use{% endif %}, the key map takes its case and keycap rims. The colors still mean the same. To keep the key map plain, turn on [Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard). [Keyboards you own](/guide/keyboards-you-own/) tells how a keyboard {% if site.quarters.on %}gets to the desk{% else %}becomes the one in use{% endif %}.
+If you own a keyboard and {% if site.quarters.on %}it sits on your desk{% else %}it is in use{% endif %}, the key map takes its form, its case and its keycap rims. The colors still mean the same. To keep the key map plain, turn on [Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard). [Keyboards you own](/guide/keyboards-you-own/) tells how a keyboard {% if site.quarters.on %}gets to the desk{% else %}becomes the one in use{% endif %}.
 
 ### What Mastery means
 

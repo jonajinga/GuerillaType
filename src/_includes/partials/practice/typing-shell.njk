@@ -959,12 +959,12 @@
           /* Its size (Settings > Visual aids > Keyboard size), so its
              room is the room it keeps. */
           if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
-          /* The keyboard on the desk, as colors (keyboards/skin.js keeps
-             them in tt:kb-skin; version 2 from release K5), so the box has its case from the first
+          /* The board, as colors (keyboards/skin.js keeps
+             them in tt:kb-skin; version 3 since each board has its form), so the box has its case from the first
              frame. Only the skin's own names and plain color words pass. */
           try {
             var skin = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
-            if (skin && skin.v === 2 && skin.vars && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) {
+            if (skin && skin.v === 3 && skin.vars && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) {
               var colored = 0;
               for (var sn in skin.vars) if (/^--kbs-[a-z-]+$/.test(sn) && /^[#a-zA-Z0-9(),. -]+$/.test(String(skin.vars[sn]))) { kb.style.setProperty(sn, skin.vars[sn]); colored++; }
               if (colored) kb.setAttribute("data-skin", skin.id);
@@ -974,8 +974,10 @@
           if (saved.f || (!saved.k && !saved.nf)) d.documentElement.setAttribute("data-finger-colors", "true");
           /* The box it was last drawn in, for its layout (kv, kl). */
           var ksvg = d.getElementById("tt-live-keyboard-svg");
-          if (ksvg && typeof saved.kv === "string" && /^[0-9. ]{7,40}$/.test(saved.kv)) {
+          if (ksvg && typeof saved.kv === "string" && /^[-0-9. ]{7,48}$/.test(saved.kv)) {
             ksvg.setAttribute("viewBox", saved.kv);
+            /* A whole keyboard is drawn inside its case, so the box has no frame. */
+            if (/~board-/.test(saved.kl)) kb.setAttribute("data-cased", "");
             if (saved.kl === "numpad") ksvg.classList.add("live-kb__svg--numpad");
           }
         }

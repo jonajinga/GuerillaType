@@ -120,6 +120,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
 - No What's new entry: a visitor sees nothing new.
 
+## Release TBA (board forms): every keyboard in its own form (2026-12-22)
+
+- A whole keyboard gave only its colors to the keyboard under the text, which kept the plain shape. viz/board-forms.js now sets out each form's keys once, for every layout, and the typing page, Stats, the workbench, the public page and the art (scripts/keyboards-art.mjs) all draw from it. The Shop's pictures are unchanged: 483 pairs of form and layout came out the same.
+- The case is drawn in the picture, so a split board has two. The next key on an ink-on-paper board is turned inside out, since its ring did not show there. No legend is under 12 px (`--kb-min`); a word its key cannot hold at that size is left off.
+- Under the typing text a screen under 640 px draws the board's typing keys alone. The first paint's box and the kept skin (version 3) follow the form, so nothing moves on load.
+- The cable, the wrist rest and the mat are part of the drawing on the workbench, the public page and in a saved picture, and never on the typing page.
+- check-keyboards draws every form in every layout.
+
 ## Release 627: the board is the first row of the build (2026-12-22)
 
 - There were two keyboards: the one placed in Your items (`preferences.quarters.places.keyboard`) and the build (`preferences.keyboard`). A build now holds its board among its `parts`, as an id, with `board-plain` for the plain one chosen on purpose. The account service and older pages keep an id they do not know, so there is no migration.

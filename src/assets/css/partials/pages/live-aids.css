@@ -42,6 +42,28 @@
    the space bar: named in small words, quieter than the characters. */
 .live-kb__lbl--mod{font-family:var(--font-sans);font-size:14px;fill:var(--fg-2);letter-spacing:.04em}
 .live-kb__key--mod .live-kb__cap{fill:var(--bg-1)}
+/* A WHOLE KEYBOARD, drawn inside its case (December 2026; board-forms.js,
+   live-keyboard.js drawStage): the case is in the drawing, so the box round
+   it has no frame, and the line under it is the page's own ink. The mat, the
+   wrist rest and the cable a build wears are pictures (keyboards/extras.js
+   gives them their colors). */
+.live-kb[data-cased]{padding:0;border-color:transparent;border-width:0;background:transparent}
+.live-kb__case{fill:var(--bg-0);stroke:var(--fg-3,var(--rule));stroke-width:2}
+.live-kb__mat{fill:var(--kb-mat,var(--bg-2));stroke:color-mix(in oklab, var(--fg-0) 45%, transparent);stroke-width:2}
+.live-kb__rest{fill:var(--kb-rest,var(--bg-2));stroke:color-mix(in oklab, var(--fg-0) 45%, transparent);stroke-width:2}
+.live-kb__rest-shine{fill:#fff;fill-opacity:.28}
+.live-kb__cable,.live-kb__cable-edge{fill:none;stroke-linecap:round;stroke-width:8;stroke:var(--kb-cable,var(--fg-2))}
+.live-kb__cable-edge{stroke-width:11;stroke:color-mix(in oklab, var(--fg-0) 45%, var(--bg-0))}
+.live-kb__sym{fill:var(--fg-2);pointer-events:none}
+/* No word on a key under 12 px: --kb-min is 12 px in the drawing's units, and
+   a word its key cannot hold at that size is left off (fitLegends). */
+.live-kb[data-cased] .live-kb__key .live-kb__lbl:not(.live-kb__lbl--mod){font-size:max(var(--kb-size,20px), var(--kb-min,0px))}
+.live-kb[data-cased][data-legend-size="small"]{--kb-size:16px}
+.live-kb[data-cased][data-legend-size="large"]{--kb-size:26px}
+.live-kb[data-cased] .live-kb__key .live-kb__lbl--mod{font-size:max(14px, var(--kb-min,0px));letter-spacing:0}
+.live-kb[data-cased] .live-kb__key .live-kb__shifted{font-size:max(12px, var(--kb-min,0px))}
+.live-kb[data-tight] .live-kb__shifted{display:none}
+.live-kb__lbl--mod[data-off]{display:none}
 /* THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js). The
    colors of the keyboard a person keeps on the desk of their quarters,
    as custom properties on the box (--kbs-*), drawn on the same caps: the
@@ -58,20 +80,25 @@
   .live-kb[data-skin] .live-kb__key{--kbs-base:var(--kbs-a);--kbs-ink:var(--kbs-a-ink)}
   .live-kb[data-skin] .live-kb__key--mod{--kbs-base:var(--kbs-m);--kbs-ink:var(--kbs-m-ink)}
   .live-kb[data-skin] .live-kb__key--space{--kbs-base:var(--kbs-s);--kbs-ink:var(--kbs-s-ink)}
-  .live-kb[data-skin] .live-kb__key[data-key="_enter"]{--kbs-base:var(--kbs-x);--kbs-ink:var(--kbs-x-ink)}
-  [data-finger-colors] .live-kb[data-skin] .live-kb__key{--kbs-base:var(--kbs-a-f);--kbs-ink:var(--kbs-a-fink)}
-  [data-finger-colors] .live-kb[data-skin] .live-kb__key--mod{--kbs-base:var(--kbs-m-f);--kbs-ink:var(--kbs-m-fink)}
-  [data-finger-colors] .live-kb[data-skin] .live-kb__key--space{--kbs-base:var(--kbs-s-f);--kbs-ink:var(--kbs-s-fink)}
-  [data-finger-colors] .live-kb[data-skin] .live-kb__key[data-key="_enter"]{--kbs-base:var(--kbs-x-f);--kbs-ink:var(--kbs-x-fink)}
+  .live-kb[data-skin] .live-kb__key:is([data-key="_enter"],[data-accent]){--kbs-base:var(--kbs-x);--kbs-ink:var(--kbs-x-ink)}
+  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key{--kbs-base:var(--kbs-a-f);--kbs-ink:var(--kbs-a-fink)}
+  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key--mod{--kbs-base:var(--kbs-m-f);--kbs-ink:var(--kbs-m-fink)}
+  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key--space{--kbs-base:var(--kbs-s-f);--kbs-ink:var(--kbs-s-fink)}
+  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key[data-accent]{--kbs-base:var(--kbs-x-f);--kbs-ink:var(--kbs-x-fink)}
+  [data-finger-colors] .live-kb[data-skin]:not([data-stage]) .live-kb__key[data-key="_enter"]{--kbs-base:var(--kbs-x-f);--kbs-ink:var(--kbs-x-fink)}
   .live-kb[data-skin] .live-kb__cap{fill:var(--kbs-base);stroke:var(--kbs-edge)}
-  .live-kb[data-skin] .live-kb__lbl{fill:var(--kbs-ink)}
+  .live-kb[data-skin] :is(.live-kb__lbl,.live-kb__sym){fill:var(--kbs-ink)}
+  .live-kb[data-skin] .live-kb__case{fill:var(--kbs-case);stroke:var(--kbs-edge)}
+  .live-kb[data-skin][data-cased]{background:transparent;color:var(--fg-1)}
+  .live-kb[data-skin][data-cased] :is(.live-kb__legend,.live-kb__finger){color:var(--fg-1)}
   .live-kb[data-skin] .live-kb__bump{fill:var(--kbs-ink);opacity:.85}
   /* The next key keeps its cap and its legend (the finger colors keep
      the tint, which the legend was worked out on) and is told by a
      heavier outline in the case's own ink, which reads on the case, and
      a bold legend. */
-  .live-kb[data-skin] .live-kb__key.is-next .live-kb__cap{fill:var(--kbs-base);stroke:var(--kbs-case-ink);stroke-width:3}
-  .live-kb[data-skin] .live-kb__key.is-next .live-kb__lbl{fill:var(--kbs-ink);font-weight:700}
+  .live-kb[data-skin] .live-kb__key.is-next .live-kb__cap{fill:var(--kbs-next,var(--kbs-base));stroke:var(--kbs-case-ink);stroke-width:3}
+  .live-kb[data-skin] .live-kb__key.is-next .live-kb__bump{fill:var(--kbs-next-ink,var(--kbs-ink))}
+  .live-kb[data-skin] .live-kb__key.is-next .live-kb__lbl{fill:var(--kbs-next-ink,var(--kbs-ink));font-weight:700}
 }
 .live-kb__key.is-next .live-kb__cap{
   fill:var(--bg-3);
@@ -326,7 +353,7 @@
   /* 38 units: drawn at about 12.7 px on a 390 px phone, where the board
      is a third of its own size, so a letter on a key (an Arabic or
      Hebrew one too) is as readable as the text above it. */
-  .live-kb__lbl{font-size:38px}
+  .live-kb__lbl{font-size:39px}
   .live-kb__lbl--big{font-size:28px}
   .live-kb__lbl--mod{font-size:19px}
   [data-key="_space"] .live-kb__lbl--mod{font-size:38px}

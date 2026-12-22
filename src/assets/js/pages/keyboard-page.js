@@ -26,6 +26,7 @@ import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, BOARDS, partsOfKind, wor
 import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard } from "../social/my-keyboard.js";
 import { partnerItems } from "../engine/partner-keyboards.js";
 import { boardName } from "../keyboards/draw.js";
+import { stageFor, colorExtras } from "../keyboards/extras.js";
 import { skinOf, aliveOf } from "../keyboards/skin.js";
 import { lentWords } from "../keyboards/desk-build.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
@@ -146,13 +147,14 @@ function switchRow(id, label, on, onChange) {
 
 const PARTS = {
   /* The board, the first row: the plain one and the whole keyboards the
-     person owns, then the ones they do not, each with its price. Under them
-     is the shape of the keys, free, as it always was. */
+     person owns, then the ones they do not, each with its price. Under the
+     plain one is the shape of its keys, free, as it always was. */
   board: {
     value: (r) => (boardId ? boardShort(boardId) : r.form === "staggered" ? OWN_NAMES.board : FORM_NAMES[r.form]),
     body: (r) => [
       h("div", { class: "wb-field", role: "group", "aria-label": "Board" }, h("p", { class: "wb-field__name", text: "Board", "aria-hidden": "true" }), boardRows()),
-      choiceRows(FORMS, r.form, FORM_NAMES, (v) => set({ form: v }, `Shape: ${FORM_NAMES[v]}.`), "Shape"),
+      /* A whole keyboard has a form of its own; the plain one takes any of the seven shapes. */
+      boardId ? null : choiceRows(FORMS, r.form, FORM_NAMES, (v) => set({ form: v }, `Shape: ${FORM_NAMES[v]}.`), "Shape"),
     ],
   },
   legends: {
@@ -354,7 +356,7 @@ function drawKeyboard() {
   const base = keyboardLook(p);
   /* Every legend shows here: the fading keyboard needs a run's learning.
      The number row always shows, since the settings keys live on it. */
-  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, worn()), labels: base.labels === "fading" ? "lower" : base.labels };
+  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, worn()), stage: stageFor(worn().values), labels: base.labels === "fading" ? "lower" : base.labels };
   const layout = drawnLayout(p, layoutNow());
   mountLiveKeyboard(layout, look);
   /* Heat reads the profile's key numbers once, as a run does. */
@@ -368,7 +370,7 @@ function drawKeyboard() {
   skinOf(getActive(), b).then((rec) => { if (run === skinRun) setKeyboardSkin(rec); }).catch(() => {});
   /* What is alive in the board (release K8): it plays here between runs. */
   setKeyboardAlive(aliveOf(getActive(), b));
-  drawExtras();
+  colorExtras($("tt-live-keyboard"), worn().values);
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
   drawFn();
@@ -616,36 +618,6 @@ async function wirePlay() {
       onEnd: (done) => { mark(false); say(done ? "Done." : "Stopped."); highlightChar(LINE[pos] || null); },
     });
   });
-}
-
-/* What the build wears round the keyboard (release K5): a mat under
-   it, a wrist rest in front and a cable at the back, from the build's
-   parts. Pictures only. The colors come from the art's tokens, loaded the
-   first time a build wears one. */
-let extrasArt = null, extrasRun = 0;
-async function drawExtras() {
-  const run = ++extrasRun, board = $("tt-live-keyboard"), w = worn().values;
-  if (!board) return;
-  const clear = () => { board.querySelectorAll(".wb-cable, .wb-rest").forEach((e) => e.remove()); board.removeAttribute("data-mat"); for (const v of ["--wb-mat", "--wb-cable", "--wb-rest"]) board.style.removeProperty(v); };
-  if (!w.cable && !w.rest && !w.mat) { clear(); return; }
-  if (!extrasArt) {
-    try { extrasArt = { tok: await import("../quarters/art/art-tokens.js"), kit: await import("../keyboards/art/kit.js") }; } catch { return; }
-  }
-  if (run !== extrasRun) return;
-  clear();
-  const { tok, kit } = extrasArt, svg = $("tt-live-keyboard-svg");
-  if (w.mat && kit.MATS[w.mat]) { board.dataset.mat = w.mat; board.style.setProperty("--wb-mat", kit.MATS[w.mat].color); }
-  if (w.cable && tok.CABLES[w.cable]) {
-    board.style.setProperty("--wb-cable", tok.CABLES[w.cable]);
-    const NS = "http://www.w3.org/2000/svg", c = document.createElementNS(NS, "svg");
-    c.setAttribute("class", "wb-cable"); c.setAttribute("viewBox", "0 0 100 28"); c.setAttribute("preserveAspectRatio", "none"); c.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS(NS, "path"); path.setAttribute("d", "M50 28C50 8 70 2 100 5"); path.setAttribute("vector-effect", "non-scaling-stroke");
-    c.append(path); board.insertBefore(c, board.firstChild);
-  }
-  if (w.rest && tok.RESTS[w.rest]) {
-    board.style.setProperty("--wb-rest", tok.RESTS[w.rest].color);
-    svg.after(h("span", { class: "wb-rest", "aria-hidden": "true" }));
-  }
 }
 
 /* A partner's keyboard is known once the account service has told the page of

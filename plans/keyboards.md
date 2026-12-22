@@ -57,6 +57,8 @@ The owner approved this plan on December 5, 2026, on the condition that the work
 
 Today's seven shapes stay free. Owned forms add the case around them: 60 percent, 75 percent (with a knob), tenkeyless, full size, split, ortholinear, and the typewriter. Keys always follow the person's layout (QWERTY, Dvorak, Colemak and the other 65), ANSI or ISO.
 
+A whole keyboard draws in its own form (December 22, 2026): 60 percent, 75 percent, tenkeyless, full size, split, straight columns or typewriter, for every layout the site offers. One table, viz/board-forms.js, sets out the keys for the typing page, Stats, the workbench, the public page and the pictures in the Shop. Under the typing text a screen narrower than 640 px gets the board's typing keys alone, and no letter is under 12 px anywhere.
+
 ### Case
 
 Shape (rounded, slab, or the G corner, rounded large as the mark's G), material (silver, graphite, red, blue, walnut, clear acrylic) or a color. Clear acrylic shows the plate and the switches faintly through it. An edge light under the case (underglow) is part of the lights.
@@ -102,7 +104,7 @@ The teaching aids are switches in Settings, Keyboard (rule 5 above); the workben
 
 ### Extras
 
-Cables, wrist rests and desk mats, as items. They show in the workbench, on the Quarters desk and on the public page, and never under the typing text, where only the keyboard is drawn.
+Cables, wrist rests and mats, as items. They show in the workbench, on the Quarters desk, on the public page and in a saved picture, and never under the typing text, where only the keyboard is drawn (`look.stage`, viz/keyboard-geometry.js).
 
 ## Where the keyboard shows
 
@@ -110,7 +112,7 @@ Cables, wrist rests and desk mats, as items. They show in the workbench, on the 
 |---|---|---|---|
 | Under the typing text | the active build | Calm or Effects | under Sound |
 | The workbench | the build being made | every mode | when Sound is on there |
-| Stats key map | caps and case only | none: the colors are data | none |
+| Stats key map | form, caps and case only | none: the colors are data | none |
 | Results | the keys where you slowed or slipped | Heat only | none |
 | Your quarters, the desk | the active build, small | Steady, or the build's mode at dusk | when the room's sound is on |
 | The public page | the active build, with Show my keyboard (on from the start) | a still frame | a sample on request |

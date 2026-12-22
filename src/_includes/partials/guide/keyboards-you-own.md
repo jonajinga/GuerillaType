@@ -21,11 +21,12 @@ The chart counts the {{ keyboardsGuide.earnedCount }} earned things with the res
 A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} shows in these places.
 
 {% if site.quarters.on %}- On the desk in your room.
-{% else %}{% endif %}- Under your typing text, as the colors of the keys and the case. The keys keep the layout you type on, whatever it is: QWERTY, Dvorak, Colemak or any other the site offers.
-- In the key map in [Stats](/stats/), which takes the caps and the case only, so its colors still mean what they did.
-{% if site.accounts.enabled %}- On your [public page](/you/page/), on its own card, while **Show my keyboard** is on.
+{% else %}{% endif %}- Under your typing text, in its own form and colors: a split keyboard is split, and a full size one has its number pad. The keys keep the layout you type on, whatever it is: QWERTY, Dvorak, Colemak or any other the site offers. On a phone, only its typing keys are drawn, so the letters stay large enough to read.
+- In the workbench, and in the picture you save there, with its cable, wrist rest and mat.
+- In the key map in [Stats](/stats/), which takes the form, the caps and the case only, so its colors still mean what they did.
+{% if site.accounts.enabled %}- On your [public page](/you/page/), on its own card, with its cable, wrist rest and mat, while **Show my keyboard** is on.
 {% endif %}
-[Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard's colors off for the keyboard under your typing text and the key map. A part your build wears comes first, then its board, then the plain keyboard.
+[Use the plain keyboard](/settings/keyboard/#pref-plainKeyboard), in Settings, turns the {% if site.quarters.on %}desk {% else %}{% endif %}keyboard off for the keyboard under your typing text and the key map. A part your build wears comes first, then its board, then the plain keyboard.
 
 ### Parts you own
 

@@ -6,8 +6,9 @@
    rack, on the results card for a new personal best and on its Depot
    card. The body always keeps the G board.
 
-   WHERE THE KEYS GO. The main block comes from the site's own geometry,
-   src/assets/js/viz/keyboard-geometry.js keyboardCaps(): the same table
+   WHERE THE KEYS GO. Every key of a form comes from the site's own geometry,
+   src/assets/js/viz/board-forms.js boardCaps(), and its main block from
+   viz/keyboard-geometry.js keyboardCaps(): the same table
    the on-screen keyboard and layout emulation read, so every layout (its
    ids are the site's: qwerty, dvorak, colemak, colemak-dh, workman,
    azerty, qwertz) puts its characters on the same physical keys here as
@@ -33,7 +34,7 @@
    every key against the outline at every size it is shown). */
 
 import { readFileSync } from "node:fs";
-import { keyboardCaps } from "../../src/assets/js/viz/keyboard-geometry.js";
+import { boardCaps } from "../../src/assets/js/viz/board-forms.js";
 import { COLORWAYS, CASES, fixedTones, contrast, mix, theme } from "../tokens.mjs";
 import { artisan as artisanShape } from "../parts/qwerty.mjs";
 
@@ -95,7 +96,6 @@ export const MATS = {
   charcoal: { name: "Charcoal", color: "#3A3D40" },
 };
 
-const SHAPE = { split: "split", ortho: "matrix" };
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
 /* What a character key wears: a letter's capital (the layout's own Shift
    character), a digit where the digit is on Shift (AZERTY's number row),
@@ -106,75 +106,25 @@ export function legendOf(cap) {
   if (/^\d$/.test(s) && !/^\d$/.test(b)) return s;
   return b;
 }
-const MOD_WORD = { _tab: "Tab", _caps: "Caps", "_shift-l": "Shift", "_shift-r": "Shift", _enter: "Enter", _backspace: "Back" };
+/* What a key that types nothing here says in a picture. */
+const MOD_WORD = { _tab: "Tab", _caps: "Caps", "_shift-l": "Shift", "_shift-r": "Shift", _enter: "Enter", _backspace: "Back", _pgup: "PgUp", _pgdn: "PgDn", _npnum: "Num", _npenter: "Enter" };
+const wordOf = (c) => MOD_WORD[c.id] || (c.label ? c.label[0].toUpperCase() + c.label.slice(1) : "");
 
 /* Every cap of a form in a layout: { x, y, w, h, kind ("a" alpha, "m"
-   modifier, "x" accent, "s" space), legend, code, id, notch, round }, in
-   key widths, the block's top left at 0, 0. */
+   modifier, "x" accent, "s" space), legend, code, id, notch, round, sym },
+   in key widths, the block's top left at 0, 0: the site's own table of the
+   forms (viz/board-forms.js), in the kit's words. */
 const CAPS_CACHE = new Map();
 export function capsFor(form = "60", layout = "qwerty") {
   const key = `${form}|${layout}`;
   if (CAPS_CACHE.has(key)) return CAPS_CACHE.get(key);
-  const blank = layout === "blank", lay = blank ? "qwerty" : layout;
-  const site = keyboardCaps(lay, { shape: SHAPE[form] || "staggered", labels: "upper", keys: "full" });
-  const caps = [];
-  const add = (x, y, w, h, kind, legend, extra = {}) => caps.push({ x, y, w, h, kind, legend: blank && kind !== "x" ? "" : legend, ...extra });
-  for (const c of site.caps) {
-    if (c.kind === "space") continue;
-    if (c.kind === "char") add(c.x, c.y, c.w, c.h, form !== "60" && c.code === "Backquote" ? "a" : c.code === "Backquote" ? "x" : "a", legendOf(c), { code: c.code, id: c.id });
-    else add(c.x, c.y, c.w, c.h, c.id === "_enter" ? "x" : "m", MOD_WORD[c.id] || "", { code: c.id, id: c.id, notch: c.notch || 0 });
-  }
-  if (blank) for (const c of caps) if (c.kind === "x") c.legend = "";
-  const sp = (x, w) => add(x, 4, w, 1, "s", "", { code: "Space", id: "_space" });
-  const mods = (list) => list.forEach(([x, w, l, extra]) => add(x, 4, w, 1, "m", l, { code: `_${l || "m"}${x}`, id: `_${(l || "sys").toLowerCase()}`, ...(extra || {}) }));
-  if (form === "split") {
-    mods([[0, 1.25, "Ctrl"], [1.25, 1.25, "", { sym: "diamond" }], [2.5, 1.25, "Alt"]]); sp(3.75, 2.25);
-    sp(7, 4); mods([[11, 1.25, "Alt"], [12.25, 1.25, "Fn"], [13.5, 1.25, "Menu"], [14.75, 1.25, "Ctrl"]]);
-  } else if (form === "ortho") {
-    mods([[0, 1, "Ctrl"], [1, 1, "", { sym: "diamond" }], [2, 1, "Alt"], [3, 1, "Fn"], [4, 1, "Lo"]]); sp(5, 4);
-    mods([[9, 1, "Hi"], [10, 1, "Alt"]]); [["left", 11], ["down", 12], ["right", 13]].forEach(([d, x]) => add(x, 4, 1, 1, "m", "", { sym: d, id: `_${d}`, code: `Arrow${d[0].toUpperCase()}${d.slice(1)}` }));
-  } else if (form === "typewriter") {
-    sp(3, 8);
-  } else if (form === "60") {
-    mods([[0, 1.25, "Ctrl"], [1.25, 1.25, "", { sym: "diamond" }], [2.5, 1.25, "Alt"]]); sp(3.75, 6.25); mods([[10, 1.25, "Alt"], [11.25, 1.25, "Fn"], [12.5, 1.25, "Menu"], [13.75, 1.25, "Ctrl"]]);
-  } else {
-    // 75, tkl and full share the 60's bottom row on the left
-    mods([[0, 1.25, "Ctrl"], [1.25, 1.25, "", { sym: "diamond" }], [2.5, 1.25, "Alt"]]); sp(3.75, 6.25);
-  }
-  if (form === "75") {
-    // the right Shift shortens for the up arrow; the bottom row ends in the arrows
-    const sr = caps.find((c) => c.id === "_shift-r"); sr.w = 14 - sr.x;
-    mods([[10, 1, "Alt"], [11, 1, "Fn"], [12, 1, "Ctrl"]]);
-    const arrow = (d, x, y) => add(x, y, 1, 1, "m", "", { sym: d, id: `_${d}`, code: `Arrow${d[0].toUpperCase()}${d.slice(1)}` });
-    arrow("up", 14, 3); arrow("left", 13, 4); arrow("down", 14, 4); arrow("right", 15, 4);
-    ["Home", "PgUp", "PgDn", "End"].forEach((l, i) => add(15, i, 1, 1, "m", l, { id: `_${l.toLowerCase()}`, code: l }));
-    add(0, -1.25, 1, 1, "x", blank ? "" : "Esc", { id: "_esc", code: "Escape" });
-    for (let i = 0; i < 12; i++) add(1.25 + i + Math.floor(i / 4) * 0.25, -1.25, 1, 1, "m", `F${i + 1}`, { id: `_f${i + 1}`, code: `F${i + 1}` });
-    add(14, -1.25, 1, 1, "m", "Prt", { id: "_prt", code: "PrintScreen" }); add(15, -1.25, 1, 1, "m", "Del", { id: "_del", code: "Delete" });
-  }
-  if (form === "tkl" || form === "full") {
-    mods([[10, 1.25, "Alt"], [11.25, 1.25, "Fn"], [12.5, 1.25, "Menu"], [13.75, 1.25, "Ctrl"]]);
-    add(0, -1.5, 1, 1, "x", blank ? "" : "Esc", { id: "_esc", code: "Escape" });
-    for (let i = 0; i < 12; i++) add(2 + i + Math.floor(i / 4) * 0.5, -1.5, 1, 1, "m", `F${i + 1}`, { id: `_f${i + 1}`, code: `F${i + 1}` });
-    ["Prt", "Scr", "Pse"].forEach((l, i) => add(15.25 + i, -1.5, 1, 1, "m", l, { id: `_${l.toLowerCase()}`, code: l }));
-    [["Ins", "Home", "PgUp"], ["Del", "End", "PgDn"]].forEach((row, r) => row.forEach((l, i) => add(15.25 + i, r, 1, 1, "m", l, { id: `_${l.toLowerCase()}`, code: l })));
-    const arrow = (d, x, y) => add(x, y, 1, 1, "m", "", { sym: d, id: `_${d}`, code: `Arrow${d[0].toUpperCase()}${d.slice(1)}` });
-    arrow("up", 16.25, 3); arrow("left", 15.25, 4); arrow("down", 16.25, 4); arrow("right", 17.25, 4);
-  }
-  if (form === "full") {
-    const P = 18.5, pad = (x, y, l, w = 1, h = 1, kind = "a", code = `Numpad${l}`) => add(P + x, y, w, h, kind, l, { id: `_np${l}`, code });
-    pad(0, 0, "Num", 1, 1, "m", "NumLock"); pad(1, 0, "/"); pad(2, 0, "*"); pad(3, 0, "-");
-    ["7", "8", "9"].forEach((l, i) => pad(i, 1, l)); pad(3, 1, "+", 1, 2);
-    ["4", "5", "6"].forEach((l, i) => pad(i, 2, l));
-    ["1", "2", "3"].forEach((l, i) => pad(i, 3, l)); pad(3, 3, "Enter", 1, 2, "x", "NumpadEnter");
-    pad(0, 4, "0", 2); pad(2, 4, ".");
-  }
-  if (form === "typewriter") for (const c of caps) c.round = true;
-  // the block's top left at 0, 0
-  const y0 = Math.min(...caps.map((c) => c.y)), x0 = Math.min(...caps.map((c) => c.x));
-  for (const c of caps) { c.x -= x0; c.y -= y0; }
-  const W = Math.max(...caps.map((c) => c.x + c.w)), H = Math.max(...caps.map((c) => c.y + c.h));
-  const out = { caps, W, H, form, layout };
+  const blank = layout === "blank", site = boardCaps(form, blank ? "qwerty" : layout, { apart: false });
+  const caps = site.caps.map((c) => ({
+    x: c.x, y: c.y, w: c.w, h: c.h, kind: c.kind === "space" ? "s" : c.accent ? "x" : c.kind === "char" || c.pad ? "a" : "m",
+    legend: blank ? "" : c.kind === "char" ? legendOf(c) : c.kind === "space" ? "" : wordOf(c),
+    code: c.code, id: c.id, ...(c.notch ? { notch: c.notch } : {}), ...(c.sym ? { sym: c.sym } : {}), ...(c.round ? { round: true } : {}),
+  }));
+  const out = { caps, W: site.width, H: site.height, form, layout };
   CAPS_CACHE.set(key, out);
   return out;
 }
