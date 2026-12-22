@@ -19,11 +19,11 @@
 
 import { CODE_LISTS, RANKED_LANGS, boardFor, boardTest, isQuoteBoard, testHasLanguages } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
-import { boardName, hubName, hubBoardFor, boardLanguage } from "./boards.js";
+import { boardName, hubName, hubBoardFor, boardLanguage, optionLabel } from "./boards.js";
 
 /* In the owner's order (December 1, 2026, "Boards, Redesigned"):
    Timed, Words, Service (release 311), Daily, Weekly, Year, Quotes,
-   Dialogue (rating plan, P6), Songs (P7), Code,
+   Dialogue (rating plan, P6), Long facts (P8), Songs (P7), Code,
    Games. Endless, Skill and
    Time typed follow, so that every board stays three choices away. */
 export const KINDS = Object.freeze([
@@ -36,6 +36,7 @@ export const KINDS = Object.freeze([
   { id: "year", name: "Year", tests: ["year"], first: "year" },
   { id: "quotes", name: "Quotes", tests: ["quote-short", "quote-medium", "quote-long"], first: "quote-short" },
   { id: "dialogue", name: "Dialogue", tests: ["dialogue-short", "dialogue-medium", "dialogue-long"], first: "dialogue-short" },
+  { id: "longfacts", name: "Long facts", tests: ["fact-space-1"], first: "fact-space-1" },
   { id: "songs", name: "Songs", tests: ["song"], first: "song" },
   { id: "code", name: "Code", tests: CODE_LISTS.map((c) => `code-${c}`), first: `code-${CODE_LISTS[0]}` },
   { id: "games", name: "Games", link: true },
@@ -69,6 +70,7 @@ export function kindOfBoard(board) {
 export function optionName(test) {
   if (/^code-/.test(test)) return hubName(test);
   if (test === "time-typed" || test === "skill") return hubName(test);
+  if (optionLabel(test)) return optionLabel(test);
   return boardName(test, "short");
 }
 
@@ -138,7 +140,7 @@ export function periodTabs(spec, year) {
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const EXTRA = {
   timed: "time seconds minutes timed test", words: "words word test", daily: "daily today day", weekly: "weekly week challenge",
-  year: "year yearly text of the year", quotes: "quote quotes", songs: "song songs verse lyrics", code: "code programming", skill: "skill xp", "time-typed": "time typed effort",
+  year: "year yearly text of the year", quotes: "quote quotes", longfacts: "long fact facts source", songs: "song songs verse lyrics", code: "code programming", skill: "skill xp", "time-typed": "time typed effort",
 };
 function describe(kind, test, lang) {
   const parts = [kind.name, EXTRA[kind.id] || "", optionName(test), test === "time-60-pn" ? "60 seconds punctuation numbers" : ""];

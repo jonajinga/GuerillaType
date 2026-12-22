@@ -78,7 +78,7 @@ function setupOf(spec) {
 
 console.log("\n## A. The rule, against every board");
 {
-  const offered = Object.values(BOARDS).filter((s) => s.windowed && (s.mode === "time" || s.mode === "words") && s.list !== "quote" && s.list !== "passage" && s.list !== "dialogue" && s.list !== "song");
+  const offered = Object.values(BOARDS).filter((s) => s.windowed && (s.mode === "time" || s.mode === "words") && s.list !== "quote" && s.list !== "passage" && s.list !== "dialogue" && s.list !== "song" && s.list !== "fact");
   const notOffered = Object.values(BOARDS).filter((s) => !offered.includes(s));
   const expectCount = 13 * (1 + RANKED_LANGS.length) + CODE_LISTS.length;
   chk(offered.length === expectCount, `the boards a test from the bar can be: 12 lengths and punctuation and numbers, in English and ${RANKED_LANGS.length} languages, and ${CODE_LISTS.length} code lists (${expectCount})`, offered.length);

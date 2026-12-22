@@ -50,7 +50,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
+import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
@@ -81,6 +81,7 @@ function ordinaryUrl(spec) {
   if (spec.list === "quote") return `/practice/?mode=quote&quote=${spec.bucket}`;
   if (spec.list === "dialogue") return `/practice/?mode=dialogue&dialogue=${spec.bucket}`;
   if (spec.list === "song") return "/songs/";
+  if (spec.list === "fact") return "/facts/";
   return spec.mode === "time"
     ? `/practice/?mode=time&duration=${spec.duration}`
     : `/practice/?mode=words&words=${spec.words}`;
@@ -273,6 +274,10 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
           const m = await import("../engine/ranked-songs.js");
           useRankedSongs(m.default);
         }
+        if (spec.list === "fact" && !hasRankedFacts(spec.batch)) {
+          const m = await import(`../engine/ranked-facts/${spec.batch}.js`);
+          useRankedFacts(spec.batch, m.default);
+        }
         if (spec.list === "passage" && !hasRankedPassages()) {
           const m = await import("../engine/ranked-passages.js");
           useRankedPassages(m.default);
@@ -366,6 +371,14 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     } else {
       box.innerHTML = `${eyebrow}
         <p class="ranked-result__verdict" id="${verdictId}" role="status" data-state="posting">Posting to ${htmlEscape(spec.hour ? "the weekly hour" : boardPhrase(board))}…</p>`;
+    }
+    /* A long fact's source, on the card as it is on the ordinary one. */
+    const fact = rankedFactOf(board, text);
+    if (fact) {
+      const src = document.createElement("p");
+      src.className = "ranked-result__note";
+      src.innerHTML = `Source: <a href="${htmlEscape(fact.source.url)}" rel="noopener">${htmlEscape(fact.source.title)}</a>, ${htmlEscape(fact.source.publisher)}. The fact is in this site's own words.`;
+      box.appendChild(src);
     }
     if (head) head.parentNode.insertBefore(box, head);
     else resultsEl.prepend(box);
