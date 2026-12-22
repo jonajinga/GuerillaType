@@ -1,6 +1,6 @@
 # Sample of 20 from the batch history-1
 
-For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is on the history of the United States: small stories from its records, its monuments, and the lives of its people. It leans to the longer facts, as asked: none short, 34 medium, and 16 long. History would be a new topic on the site. It holds 50 facts, in scripts/lib/long-facts/history-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=history-1`). Nothing from the batch is built or shown on the site until the sign-off.
+For the owner's read and sign-off (plans/rating-and-competition.md, "Long facts"). The batch is on the history of the United States: small stories from its records, its monuments, and the lives of its people. It leans to the longer facts, as asked: none short, 33 medium, and 17 long. History would be a new topic on the site. It holds 50 facts, in scripts/lib/long-facts/history-1.json. These 20 were drawn by a seed taken from the batch's name (`npm run long-facts -- --sample=history-1`). Nothing from the batch is built or shown on the site until the sign-off.
 
 Every fact is written fresh. Each names its Wikipedia article, at the revision it was checked against, and one page that the article cites. Every number in a fact is in that page, and the gate checks it. No source is a page written before the event it tells of. The titles below are for this read only.
 
@@ -88,9 +88,9 @@ In the winter of 1925, sick children in Nome, Alaska, needed medicine that no sh
 
 ## 9. The bear he would not shoot (lf-history-0031)
 
-On November 14, 1902, Theodore Roosevelt went hunting in Mississippi and could not find a bear. His helpers caught one, tied it to a tree, and asked him to shoot it, but he said that it would not be fair and refused. A cartoon about it ran in a newspaper on November 16. Morris Michtom, who kept a candy shop in Brooklyn, saw the cartoon and made a toy bear, and with Roosevelt's leave he called it Teddy's Bear.
+On November 14, 1902, Theodore Roosevelt went hunting in Mississippi and could not find a bear. His helpers caught one, tied it to a tree, and asked him to shoot it, but he said that it would not be fair and refused, though he had it killed to end its pain. A cartoon about it ran in a newspaper on November 16. Morris Michtom, who kept a candy shop in Brooklyn, saw the cartoon and made a toy bear, and with Roosevelt's leave he called it Teddy's Bear.
 
-- Length: medium, 412 characters, 79 words.
+- Length: long, 453 characters, 88 words.
 - Article: "Teddy bear", revision 1391268214.
 - Source: The Story of the Teddy Bear: Theodore Roosevelt Birthplace National Historic Site, National Park Service, https://www.nps.gov/thrb/learn/historyculture/storyofteddybear.htm
 - Numbers: all 3 found in that source.
