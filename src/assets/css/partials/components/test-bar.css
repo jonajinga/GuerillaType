@@ -530,10 +530,6 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
 .more-menu[hidden]{display:none}
 /* An item a test has no use for (Tape in a ranked run) is hidden. */
 .more-menu__item[hidden]{display:none}
-@media (prefers-reduced-motion:no-preference){
-  .more-menu:not([hidden]){animation:more-menu-in var(--t-fast) var(--ease)}
-}
-@keyframes more-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .more-menu__item{
   display:flex;align-items:center;gap:.7rem;min-height:var(--tap-target);padding:0 .75rem;margin:0;
   border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);
@@ -557,15 +553,13 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
    scrolls within itself on a short screen. */
 @media (max-width:639.98px){
   .more-menu{
+    --from:translateY(100%);--from-o:1;--from-ease:var(--ease);
     position:fixed;left:0;right:0;top:auto;bottom:0;min-width:0;
     max-height:calc(100dvh - var(--header-h, 56px) - 8px);
     padding:var(--space-2) max(var(--space-2), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
     border-top:1px solid var(--rule-soft);border-radius:var(--radius) var(--radius) 0 0;
   }
   .more-menu__item{min-height:var(--tap-row)}
-}
-@media (prefers-reduced-motion:no-preference) and (max-width:639.98px){
-  .more-menu:not([hidden]){animation:sheet-in var(--t-fast) var(--ease)}
 }
 
 /* ---- The phone sheet ----
@@ -754,7 +748,6 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
   html[data-bar-in-header] .site-header__slot .test-bar__summary,
   html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{transition:none}
   html[data-bar-in-header] body[data-running] .site-header__slot :is(.test-bar__restart,.test-bar__run){animation:none}
-  .more-menu:not([hidden]){animation:none}
 }
 @media print{
   .test-bar,.mode-sheet,.more-menu{display:none!important}

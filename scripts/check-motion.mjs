@@ -112,6 +112,15 @@
         under 300 ms; and one closed early goes from where it was, with no
         jump of its place or its strength. In the stylesheets every dim is
         the one in dialog.css, bar DIMS.
+     Q. The menus are one (plans/motion-2.md, M5). On a computer Mode,
+        Options, Pinned, New here? and your picture's menu each start clear
+        and a little high, and leave as a fade of under 300 ms, in their
+        place. Moving between two of the header's panels, the new one is
+        whole from its first frame and the old one fades over it. On a
+        phone, Settings opened in the picture menu's place leaves the
+        sheet's top edge where it was. Settings opened over a page fades the
+        page out and never leaves the screen blank; and search on a phone,
+        which is the whole screen, comes with its ground.
      S. The switch. On /settings/accessibility/ it is there, on, with an
         empty note; turning it off sets the attribute and the stored
         value with no reload, the reload keeps it off (and the attribute
@@ -128,7 +137,7 @@ import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
-const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
+const ONLY = new Set((process.env.MOTION_ONLY || "A,B,C,D,E,K,O,Q,S").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean));
 const NOTE = "This device asks for less motion, so motion is off.";
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -501,6 +510,96 @@ async function partO(browser) {
     const shown = e.out.filter((r) => r.seen && r.o > 0.02), after = shown.filter((r) => !r.open);
     const { was, starts } = e.from || { was: {}, starts: null };
     chk(starts !== null && Math.abs(starts - was.o) < 0.02 && after.length > 2 && after.every((r) => Math.abs(r.y - was.y) < 0.5), `${label}: closed while it opens, it fades from where it is`, JSON.stringify({ was, starts, after: after.map((r) => [+r.o.toFixed(2), Math.round(r.y)]) }));
+  }));
+}
+
+/* ---- Q. the menus are one ---- */
+/* Press a control and read an element in every frame of the next 600 ms. */
+const pressAndWatch = (p, press, sels) => p.evaluate(({ press, sels }) => new Promise((done) => {
+  const btn = [...document.querySelectorAll(press)].find((e) => e.getClientRects().length);
+  const out = sels.map(() => []), t0 = performance.now();
+  const read = () => {
+    sels.forEach((s, i) => {
+      const e = document.querySelector(s);
+      if (!e) return;
+      const c = getComputedStyle(e), m = new DOMMatrix(c.transform === "none" ? "" : c.transform);
+      out[i].push({ t: performance.now() - t0, seen: c.display !== "none" && c.visibility !== "hidden", o: +c.opacity, y: m.m42, top: e.getBoundingClientRect().top, z: +c.zIndex || 0 });
+    });
+    if (performance.now() - t0 < 600) requestAnimationFrame(read); else done(out);
+  };
+  btn.click();
+  requestAnimationFrame(read);
+}), { press, sels });
+async function partQ(browser) {
+  console.log("Q. The menus are one");
+  const MENUS = [
+    ["Mode", "/practice/", "#tt-mode-pick", "#tt-mode-panel"], ["Options", "/practice/", ".mode-bar__options-btn", "#tt-options-panel"],
+    ["Pinned", "/practice/", "#tt-pins-btn", "#tt-pins-menu"], ["New here?", "/", ".tt-welcome__button", ".tt-welcome__menu"],
+    ["Your picture", "/lessons/", "#section-button-you", "#picture-menu"],
+  ];
+  await attempt("Q. 1440", () => withPage(browser, SIZES[0], async (p) => {
+    for (const [name, url, btn, menu] of MENUS) await attempt(`Q. ${name}`, async () => {
+      await p.goto(BASE + url, { waitUntil: "load" });
+      await p.waitForFunction((b) => [...document.querySelectorAll(b)].some((e) => e.getClientRects().length), btn, { timeout: 15000 });
+      await p.waitForTimeout(500);
+      const [a] = await pressAndWatch(p, btn, [menu]);
+      const on = a.filter((r) => r.seen);
+      chk(on.length > 3 && on[0].o < 0.5 && on[0].y < 0 && on.at(-1).o === 1 && Math.abs(on.at(-1).y) < 0.5, `Q. ${name}: starts clear and a little high, and comes to rest`, JSON.stringify([on[0], on.at(-1)]));
+      const [b] = await pressAndWatch(p, btn, [menu]);
+      const off = b.filter((r) => r.seen);
+      chk(off.length > 2 && off.at(-1).t < 300 && off.some((r) => r.o > 0 && r.o < 1) && off.every((r) => r.o < 0.02 || Math.abs(r.y) < 0.5), `Q. ${name}: leaves as a fade, in its place`, `${Math.round(off.at(-1)?.t)} ms`);
+    });
+    await attempt("Q. the header's panels", async () => {
+      await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+      await p.waitForTimeout(400);
+      const ids = await p.evaluate(() => [...document.querySelectorAll(".section-nav__button")].filter((b) => document.getElementById(b.getAttribute("aria-controls"))?.classList.contains("section-panel--cols")).slice(0, 2).map((b) => b.getAttribute("aria-controls")));
+      const btn = (id) => `.section-nav__button[aria-controls="${id}"]`;
+      await pressAndWatch(p, btn(ids[0]), [`#${ids[0]}`]);
+      const [was, now] = await pressAndWatch(p, btn(ids[1]), [`#${ids[0]}`, `#${ids[1]}`]);
+      const fading = was.filter((r) => r.seen);
+      chk(now.every((r) => r.seen && r.o === 1) && fading.length > 2 && fading.at(-1).t < 300 && fading.every((r) => r.z > now[0].z), "Q. from one of the header's panels to another, the ground holds and the old one fades over the new", JSON.stringify([fading[0], now[0]]));
+    });
+    await attempt("Q. Settings over a page", async () => {
+      await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+      await p.waitForFunction(() => typeof window.gtOpenPanel === "function", null, { timeout: 15000 });
+      const r = await p.evaluate(() => new Promise((done) => {
+        const out = [], t0 = performance.now(), main = document.querySelector("body > main, body > .site-main") || document.querySelector("main");
+        const top = main.closest("body > *");
+        const read = () => {
+          const d = document.querySelector("dialog.gt-panel"), c = getComputedStyle(top);
+          if (d && d.open) out.push({ page: c.visibility === "hidden" ? 0 : +c.opacity, panel: +getComputedStyle(d).opacity });
+          if (performance.now() - t0 < 700) requestAnimationFrame(read); else done(out);
+        };
+        window.gtOpenPanel("/settings/", null);
+        requestAnimationFrame(read);
+      }));
+      chk(r.length > 3 && r.every((x) => x.page + x.panel > 0.7) && r.at(-1).page === 0 && r.at(-1).panel === 1, "Q. Settings opened over a page is never a blank screen", JSON.stringify(r.slice(0, 5)));
+    });
+  }));
+  await attempt("Q. 390, search", () => withPage(browser, SIZES[1], async (p) => {
+    await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+    await p.waitForFunction(() => typeof window.openSearch === "function", null, { timeout: 15000 });
+    const r = await p.evaluate(() => new Promise((done) => {
+      const out = [], t0 = performance.now();
+      const read = () => {
+        const d = document.querySelector("dialog.site-search");
+        if (d && d.open) out.push([+(+getComputedStyle(d).opacity).toFixed(2), +(+getComputedStyle(d, "::backdrop").opacity).toFixed(2)]);
+        if (performance.now() - t0 < 900) requestAnimationFrame(read); else done(out);
+      };
+      window.openSearch();
+      requestAnimationFrame(read);
+    }));
+    chk(r.length > 3 && r.every(([a, b]) => Math.abs(a - b) < 0.1) && r[0][1] < 0.5 && r.at(-1)[1] === 1, "Q. on a phone search comes with its ground, and no blank screen before it", JSON.stringify(r.slice(0, 5)));
+  }));
+  await attempt("Q. 390", () => withPage(browser, SIZES[1], async (p) => {
+    await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
+    await p.waitForTimeout(500);
+    if (!(await p.locator("#you-tab").count())) { skip("Q. 390", "no You tab in this build"); return; }
+    await pressAndWatch(p, "#you-tab", ["#picture-menu"]);
+    await p.evaluate(() => import("/assets/js/picture-menu-windows.js?v=" + (window.__cssVersion || "")));
+    const at = await p.evaluate(() => document.getElementById("picture-menu").getBoundingClientRect().top);
+    const [m] = await pressAndWatch(p, "#picture-menu [data-pm-window]", ["#picture-menu"]);
+    chk(m.every((r) => r.top <= at + 1), "Q. a window opened in the picture menu's place leaves the sheet's edge where it was", `${Math.round(at)}, then ${[...new Set(m.map((r) => Math.round(r.top)))].join(" ")}`);
   }));
 }
 
@@ -1012,7 +1111,7 @@ function partA() {
 
 /* ---- run ---- */
 if (ONLY.has("A")) attempt("A. part", async () => partA());
-const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["S", partS]].filter(([id]) => ONLY.has(id));
+const BROWSER_PARTS = [["B", partB], ["C", partC], ["D", partD], ["E", partE], ["K", partK], ["O", partO], ["Q", partQ], ["S", partS]].filter(([id]) => ONLY.has(id));
 if (BROWSER_PARTS.length && !process.env.BASE_URL) console.log("\n(no BASE_URL: the browser parts are skipped)");
 else if (BROWSER_PARTS.length) {
   const browser = await chromium.launch();

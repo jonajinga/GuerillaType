@@ -137,18 +137,7 @@
 .section-panel::after{bottom:calc(var(--space-2) * -1);margin-top:calc(var(--space-5) * -1);background:linear-gradient(to top, var(--bg-1), transparent)}
 .section-panel[data-overflowing="true"]:not([data-at-top="true"])::before{opacity:1}
 .section-panel[data-overflowing="true"]:not([data-at-end="true"])::after{opacity:1}
-@media (prefers-reduced-motion:no-preference){
-  .section-panel:not([hidden]){animation:section-panel-in var(--t-enter) var(--ease-spring)}
-}
-/* The narrow panels fade out in 130 ms (release 450). The transition runs
-   only when [hidden] is added, so it does not meet the entry animation. */
-@media (prefers-reduced-motion:no-preference){
-  @supports (transition-behavior:allow-discrete){
-    .section-panel:not(.section-panel--cols){transition:opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete}
-    .section-panel:not(.section-panel--cols)[hidden]{opacity:0;pointer-events:none}
-  }
-}
-@keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* It opens and closes as every menu does (components/sheet.css). */
 
 /* ---- A section's panel, the Apple way ----
    The owner's decision of 22 November 2026 ("navigation the Apple
@@ -451,10 +440,11 @@ html:has(.tab-sheet[open]){overflow:hidden}
 /* ---- Your picture's menu (release 200; partials/nav/picture-menu.njk) ----
    From 768 px it hangs from your picture, 22rem wide (picture-menu.js
    sets its top and right); below, it is a sheet from the bottom. It
-   opens in 350 ms, a fade and a short drop, at once with reduced motion.
+   opens and closes as every dialog does (components/sheet.css).
    Every row is at least 44 px (48 px on a touch screen); a label that
    does not fit wraps and is never cut off (CLAUDE.md). */
 .picture-menu{
+  --from:translateY(calc(-1 * var(--move-far)));
   position:fixed;inset:var(--pm-top, 64px) var(--pm-right, 16px) auto auto;
   width:22rem;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--pm-top, 64px) - 12px);
   margin:0;padding:0;border:0;border-radius:calc(var(--radius) * 1.5);
@@ -463,14 +453,6 @@ html:has(.tab-sheet[open]){overflow:hidden}
 }
 .picture-menu::backdrop{background:transparent;backdrop-filter:none}
 .pm__inner{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2)}
-@keyframes pm-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:no-preference){
-  .picture-menu[open]{animation:pm-in var(--t-enter) var(--ease-spring)}
-  /* A dismissal is a plain fade, in 130 ms (release 450; plans/motion.md). */
-  .picture-menu[open][data-closing]{animation:pm-out var(--t-exit) var(--ease-exit) forwards}
-}
-@keyframes pm-out{to{opacity:0}}
 .pm__top{display:none}
 .pm-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2)}
 .pm-card__pic{display:block;width:44px;height:44px;border-radius:50%}
@@ -570,6 +552,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
      the bottom, the page dimmed above it; what runs longer than the
      screen scrolls inside it, under the grabber and Close. */
   .picture-menu{
+    --from:translateY(100%);--from-o:1;--from-ease:var(--ease);
     inset:auto 0 0 0;width:100%;max-width:none;height:auto;
     max-height:calc(100vh - 8px);max-height:calc(100dvh - env(safe-area-inset-top) - 8px);
     border-radius:calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;background:var(--bg-0);
@@ -585,12 +568,6 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
   .pm-btn,.pm-search{background:var(--bg-1)}
   .pm-row{min-height:var(--tap-row)}
 }
-@media (max-width:767.98px) and (prefers-reduced-motion:no-preference){
-  .picture-menu[open]{animation:pm-sheet-in var(--t-enter) var(--ease-spring)}
-  .picture-menu[open][data-closing]{animation:pm-sheet-out var(--t-exit) var(--ease-exit) forwards}
-}
-/* The sheet fades where a drag left it; it does not travel on the way out. */
-@keyframes pm-sheet-out{from{transform:translateY(var(--pm-from, 0px));opacity:1}to{transform:translateY(var(--pm-from, 0px));opacity:0}}
 @media (forced-colors:active){
   .picture-menu{border:1px solid CanvasText}
   .pm__top::before{background:CanvasText}
@@ -737,24 +714,25 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .section-panel--cols .section-panel__more .section-panel__link svg{width:15px;height:15px;flex:0 0 auto}
 
 /* Opening a menu unrolls it from under the header on the spring (350 ms),
-   and closing rolls it back up in a 130 ms fade (release 450); the panel lies over the page, so nothing
-   under the header moves. Switching to another menu, which is the same
-   height, only crossfades its contents in about 160 ms (nav.js sets
-   data-menu-switch for the moment). The hidden panel stays drawn while it
-   rolls up (display is an allowed discrete transition). With reduced
-   motion it opens and closes at once, with no transition. */
-.section-panel--cols{
-  clip-path:inset(0 -40px -60px -40px);
-  transition:clip-path var(--t-enter) var(--ease-spring), opacity var(--t-enter) var(--ease-spring), display var(--t-enter) allow-discrete;
-}
-.section-panel--cols[hidden]{clip-path:inset(0 -40px 100% -40px);transition:clip-path var(--t-exit) var(--ease-exit), opacity var(--t-exit) var(--ease-exit), display var(--t-exit) allow-discrete}
-@starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
-.section-panel--cols:not([hidden]){animation:none}
-html[data-menu-switch] .section-panel--cols{clip-path:inset(0 -40px -60px -40px);transition:opacity var(--t-fast) var(--ease-exit), display var(--t-fast) allow-discrete}
-html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:none}
-@starting-style{html[data-menu-switch] .section-panel--cols:not([hidden]){clip-path:inset(0 -40px -60px -40px);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  .section-panel--cols,.section-panel--cols[hidden],html[data-menu-switch] .section-panel--cols{transition:none}
+   and closing is the plain fade of every menu (components/sheet.css), at
+   whatever height it had reached; the panel lies over the page, so nothing
+   under the header moves. The hidden panel stays drawn while it fades
+   (display is an allowed discrete transition).
+   Switching to another menu, which is the same height, holds the ground:
+   the new panel is there whole at once, and the old one fades over it
+   (nav.js sets data-menu-switch for the moment), so the page is never seen
+   between them (plans/motion-2.md, M5). With less motion it opens and
+   closes at once, with no transition. */
+.section-panel--cols{clip-path:inset(0 -40px -60px -40px)}
+@media (prefers-reduced-motion:no-preference){
+  .section-panel--cols:not([hidden]){transition:clip-path var(--t-enter) var(--ease-spring)}
+  .section-panel--cols[hidden]{
+    clip-path:inset(0 -40px 100% -40px);opacity:0;pointer-events:none;
+    transition:clip-path 0s var(--t-enter),opacity var(--t-exit) var(--ease-exit),display var(--t-exit) allow-discrete;
+  }
+  @starting-style{.section-panel--cols:not([hidden]){clip-path:inset(0 -40px 100% -40px)}}
+  html[data-menu-switch] .section-panel--cols:not([hidden]){transition:none}
+  html[data-menu-switch] .section-panel--cols[hidden]{z-index:calc(var(--z-popover) + 1)}
 }
 
 /* The menus' contents (the owner, December 10, 2026; plans/menu-overhaul.md,
