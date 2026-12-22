@@ -45,6 +45,7 @@ function set(session, opts) {
   followWithPicture();
   followWithFacts();
   followWithKeptRank();
+  followWithLateAddition();
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
   /* For what follows sign-in without loading this module: the You
      button (social/you-button.js) and the You page's head. */
@@ -91,6 +92,22 @@ function followWithKeptRank() {
     keptRankSync.then((m) => { if (m && current === session) m.startKeptRank(session.user); });
   } else if (keptRankSync) {
     keptRankSync.then((m) => { if (m && !current) m.stopKeptRank(); });
+  }
+}
+
+/* A profile that joins after the account's purse has started adds its own
+   count once (social/late-addition.js, off until its switch is on).
+   Fetched only while somebody is signed in. */
+const SENDS_LATE = false;
+let lateAddition = null;
+function followWithLateAddition() {
+  if (!SENDS_LATE) return;
+  const session = current;
+  if (session) {
+    if (!lateAddition) lateAddition = import("./social/late-addition.js").catch(() => { lateAddition = null; return null; });
+    lateAddition.then((m) => { if (m && current === session) m.startLateAddition(session.user); });
+  } else if (lateAddition) {
+    lateAddition.then((m) => { if (m && !current) m.stopLateAddition(); });
   }
 }
 

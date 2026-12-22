@@ -34,8 +34,9 @@ export { keptPurse, keepPurse, forgetPurse, comingLine };
 /* What this browser counts, for the import and for each later credit:
    `earned` holds the missions, campaigns and achievements (ach:<id>)
    the ledger counts, counted now and banked. */
-export function countHere(now = new Date()) {
-  const p = getActive();
+export const countHere = (now = new Date()) => countOf(getActive(), now);
+/* The same of any profile (late-addition.js). */
+export function countOf(p, now = new Date()) {
   if (!p) return { bought: {}, earned: [], drops: {} };
   const dep = depotOf(p);
   const l = ledgerOf(p, now);

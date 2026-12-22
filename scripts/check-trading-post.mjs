@@ -84,10 +84,26 @@ console.log("\n## A. The rules");
   const dearer = { depot: { bought: { "frame-rope": { at: "2026-11-20T00:00:00Z", price: 30 }, "neck-tags": { at: "2026-11-20T00:00:00Z" }, "q:desk-mug": { at: "2026-11-20T00:00:00Z", price: 20 } }, banked: Object.fromEntries(Array.from({ length: 20 }, (_, k) => [`daily:2026-10-${String(k + 1).padStart(2, "0")}`, 1])), drops: {} } };
   const dl = D.ledgerOf(dearer, new Date(now));
   chk(dl.spentTotal === 30 + 50 + 20 && dl.balance === 100 && D.sellable(dearer, "frame-rope", new Date(now)).coins === 15 && D.sellable(dearer, "neck-tags", new Date(now)).coins === 25, "the browser's ledger counts the price paid, gear and room things alike, or today's where none was kept, and a sale back gives half of it", JSON.stringify([dl.spentTotal, dl.balance]));
-  chk(/await onRecord\(env, user\.id, /.test(read("workers/api/src/social/trading-post.ts")) && (read("workers/api/src/social/trading-post.ts").match(/await onRecord\(/g) || []).length === 2, "the import and every later report ask one check of the service's own records");
+  chk(/await onRecord\(env, user\.id, /.test(read("workers/api/src/social/trading-post.ts")) && (read("workers/api/src/social/trading-post.ts").match(/await onRecord\(/g) || []).length === 3, "the import, a late addition and every later report ask one check of the service's own records");
   const way = T.comingOf({ arriving: [{ coins: 10, due: "2026-11-27T00:00:00Z" }], carried: { coins: 4500, due: "2026-12-12T20:00:00Z" } });
   chk(way.coins === 4510 && T.comingText(way, { nowMs: now }).replace(/\u00a0/g, " ") === `4,510 more coins are on the way. The last arrive by ${new Date(way.due).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.` && /^4,510 more by [A-Z][a-z]+\u00a0\d+,\u00a0\d{4}$/.test(T.comingText(way, { short: true, nowMs: now })) && T.comingOf({ arriving: [], carried: null }) === null && T.comingText(way, { nowMs: Date.parse("2027-01-01") }) === "",
     "the line under a balance counts every coin on the way and the day the last arrives, and ends that day", JSON.stringify(way));
+  /* A late addition, off until its switch is on: who is sent, and when. */
+  {
+    chk(/^const SENDS_LATE = false;$/m.test(read("src/assets/js/account.js")) && /if \(!SENDS_LATE\) return;/.test(read("src/assets/js/account.js")), "a profile that joins later sends nothing yet: the switch is off");
+    const store = new Map();
+    globalThis.localStorage ??= { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+    globalThis.document ??= { querySelector: () => null };
+    globalThis.window ??= { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+    const { lateNow } = await import("../src/assets/js/social/late-addition.js");
+    const full = { earned: ["daily:2026-11-20"], drops: {}, bought: {} }, none = { earned: [], drops: {}, bought: {} };
+    const of = (id, o = {}) => ({ id, sync: { mode: "account", account: "u", ...o } });
+    const now2 = (o) => lateNow({ result: { failed: [], offers: [] }, uid: "u", state: {}, profiles: [of("p1"), of("p2")], count: () => full, ...o }).map((x) => x.profile).join();
+    chk(now2({}) === "p1,p2" && now2({ state: { u: { done: ["p1"], wait: { gone: full } } } }) === "gone,p2" && now2({ state: { other: { done: ["p1"], wait: {} } } }) === "p1,p2"
+      && now2({ profiles: [of("p1", { joining: true }), { id: "p2" }, of("p3", { account: "v" })] }) === "" && now2({ count: () => none }) === ""
+      && now2({ result: { failed: [1], offers: [] } }) === "" && now2({ result: { failed: [], offers: [1] } }) === "" && now2({ result: null }) === "" && now2({ uid: "" }) === "",
+      "it would send each of the account's own profiles once, after a clean sync, with a folded one's kept count first");
+  }
   const holds = T.importHolds([{ id: "frame-brass", price: 400 }, { id: "q:kind-tree", price: 150 }, { id: "neck-tags", price: 50 }, { id: "back-cape", price: 700 }].filter((x) => T.tradable(x.id) || x.id.startsWith("q:")), 600, now, now);
   chk(holds.length >= 1 && holds[0].item === "neck-tags" && holds[0].due === new Date(now + 86400000).toISOString() && !holds.some((h) => h.item === "q:kind-tree") && T.importHolds([{ id: "frame-brass", price: 400 }], 1000, now - 60 * 86400000, now).length === 0,
     "an item from the first count waits for the day the allowance reaches it, in the order bought; an account of some age has no wait", JSON.stringify(holds));
@@ -649,6 +665,33 @@ if (B && built && API) {
       return out;
     });
     chk(JSON.stringify(row) === '["1,020|+20","1,010|+10, +20 on the way","1,010|+10 on the way","1010|530","null"]', "the results card's coin row counts from the account's balance, and says what arrives later", JSON.stringify(row));
+    await ctx.close();
+  }
+  /* A late addition, with its switch on: a folded profile's kept count
+     and the account's own profile are each sent once, after a clean
+     sync, and nothing after a sync with a question open. */
+  {
+    const st = Object.assign(fresh(), { started: true, imported: hoursAgo(72), coins: 300 });
+    const { ctx, p, asked } = await open({ state: st, url: "/privacy/" });
+    const adds = () => asked.filter((a) => a.startsWith("POST /trade/add")).map((a) => JSON.parse(a.slice(16)));
+    const sync = (offers = []) => p.evaluate((o) => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { result: { failed: [], offers: o } } })), offers);
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js"), k = await import("/assets/js/social/purse-kept.js"), l = await import("/assets/js/social/late-addition.js");
+      m.updateActive((x) => { x.sync = { mode: "account", account: "u-1" }; return x; });
+      k.keepPurse(300);
+      l.startLateAddition({ id: "u-1" });
+      window.dispatchEvent(new CustomEvent("gt:profile-joined", { detail: { profile: { ...structuredClone(m.getActive()), id: "p-old", sync: undefined } } }));
+    });
+    await sync([{ id: "x" }]);
+    await p.waitForTimeout(3600);
+    const early = adds().length;
+    await sync();
+    await p.waitForTimeout(4200);
+    const got = adds();
+    await sync();
+    await p.waitForTimeout(3600);
+    chk(early === 0 && got.length === 2 && got[0].profile === "p-old" && got[1].profile !== "p-old" && got.every((b) => b.earned.length === 40 && Object.keys(b.bought).length === 3) && adds().length === 2,
+      "a late addition sends each profile's count once, after a clean sync, a folded one's too", JSON.stringify([early, got.map((b) => b.profile), adds().length]));
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (late-addition): a profile that joins later adds its count (2026-12-22)
+
+- POST /trade/add: a profile that joined an account after its purse had started adds its own count, once (trade_additions, migration 0116, additive, also made on first use). It is checked and paced as the first count is; a credit the account has pays nothing again, and an item it holds is neither charged nor added.
+- The browser's side, social/late-addition.js, is written and off (SENDS_LATE). When 612a's social/hand-over.js is here, HANDS_OVER_EARLY takes its place, so one switch turns on both. The guide's and the privacy page's words, and the What's new entry, go with the switch.
+- sync/engine.js says when a profile is folded into another (gt:profile-joined), before its copy is deleted.
+
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.

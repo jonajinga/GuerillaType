@@ -21,6 +21,7 @@ export async function clearAll(): Promise<void> {
     env.DB.prepare("DELETE FROM trade_arrivals"),
     env.DB.prepare("DELETE FROM trade_import_owed"),
     env.DB.prepare("DELETE FROM trade_import_holds"),
+    env.DB.prepare("DELETE FROM trade_additions"),
     env.DB.prepare("DELETE FROM seq_entries"),
     env.DB.prepare("DELETE FROM seq_tickets"),
     env.DB.prepare("DELETE FROM seq_near_end"),

@@ -5,7 +5,7 @@ import { limitUser, readJsonObject } from "./common.js";
 import { blockedEitherWay, prefsOf, putNotice } from "./inbox.js";
 import { forSale, priceOf, itemById } from "../../../../src/assets/js/engine/depot.js";
 import {
-  AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, SELLBACK_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP,
+  ADDITION_CAP, AUDIENCES, COOLDOWN_HOURS, COOLDOWN_MS, SELLBACK_MS, DEFAULT_AUDIENCE, HOLD_DAYS, HOLD_MS, IMPORT_DAY_COINS, IMPORT_START_COINS, LISTING_CAP, OFFER_CAP, PROFILE_RE,
   cleanTerms, creditOf, earnedPace, importAllowance, importHolds, importPlan, importWaitText, readyAt, sameTerms, sinceImport, tradable,
 } from "../../../../src/assets/js/engine/trading-post.js";
 import { ROOM_SHOWN, isQuartersId } from "../../../../src/assets/js/util/quarters-switch.js";
@@ -149,9 +149,13 @@ const CREATE = [
   `CREATE TABLE IF NOT EXISTS trade_import_holds (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     item TEXT NOT NULL, due TEXT NOT NULL, PRIMARY KEY (user_id, item)) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS trade_additions (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    profile TEXT NOT NULL, coins INTEGER NOT NULL CHECK (coins >= 0), items INTEGER NOT NULL CHECK (items >= 0),
+    at TEXT NOT NULL, PRIMARY KEY (user_id, profile)) WITHOUT ROWID`,
 ];
 let made = false;
-/* Made on first use as well as by migrations 0076 and 0111. */
+/* Made on first use as well as by migrations 0076, 0111 and 0116. */
 async function ensureArrivals(env: Env): Promise<void> {
   if (made) return;
   await env.DB.batch(CREATE.map((x) => env.DB.prepare(x)));
@@ -616,6 +620,75 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
       if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
     }
     await promoteQuarters(env, user.id);
+    return json(await view(env, user.id, nowMs), request, env);
+  });
+}
+
+/* POST /trade/add { profile, bought, sold, earned, drops } -> the view.
+   A profile that joined the account after its purse had started, such as
+   the one of a device used signed out, adds its own count, once. It is
+   checked as the first count is, by the same importPlan, onRecord and
+   prices, and only what is new counts: a credit the account has already
+   pays nothing and buys nothing, and an item it holds already is
+   neither charged nor added. So however many profiles add theirs, an
+   account can never be credited more than one count of the whole
+   calendar would give. What is left joins the coins on their way, within
+   the one allowance (settle), and an item waits until the allowance
+   reaches everything credited before it. */
+export async function add(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const user = await signedIn(request, env, ctx, true);
+  return guarded(async () => {
+    await needPurse(env, user.id);
+    await ensureArrivals(env);
+    const body = await readJsonObject(request, 256 * 1024, "Too much to add.");
+    const profile = typeof body.profile === "string" && PROFILE_RE.test(body.profile) ? body.profile : "";
+    if (!profile) throw new HttpError(400, "bad_profile", "That profile cannot be added.");
+    const nowMs = Date.now(), now = iso(nowMs);
+    const [done, credits, holds, rooms] = await env.DB.batch<any>([
+      env.DB.prepare(`SELECT profile FROM trade_additions WHERE user_id = ?`).bind(user.id),
+      env.DB.prepare(`SELECT ref, coins FROM trade_credits WHERE user_id = ?`).bind(user.id),
+      env.DB.prepare(`SELECT item FROM trade_holdings WHERE user_id = ?`).bind(user.id),
+      env.DB.prepare(`SELECT key FROM trade_quarters WHERE user_id = ?`).bind(user.id),
+    ]);
+    const added = (done!.results ?? []).map((r: any) => r.profile);
+    if (added.includes(profile)) return json(await view(env, user.id, nowMs), request, env);
+    if (added.length >= ADDITION_CAP) throw new HttpError(409, "additions", "This account has added as many profiles as it can.");
+    const have = new Set((credits!.results ?? []).map((r: any) => r.ref));
+    const before = (credits!.results ?? []).reduce((a: number, r: any) => a + (Number(r.coins) || 0), 0);
+    const own = new Set([...(holds!.results ?? []).map((r: any) => r.item), ...(rooms!.results ?? []).map((r: any) => r.key)]);
+    const claimed = (Array.isArray(body.earned) ? body.earned : []).slice(0, 5000).filter((x): x is string => typeof x === "string" && !have.has(x));
+    const refused = await onRecord(env, user.id, claimed);
+    const plan = importPlan(body, nowMs, { counts: (ref: string) => !refused.has(ref) && !have.has(ref), has: (id: string) => own.has(id) });
+    const stmts: D1PreparedStatement[] = [
+      env.DB.prepare(`INSERT INTO trade_additions (user_id, profile, coins, items, at) VALUES (?, ?, ?, ?, ?)`).bind(user.id, profile, plan.coins, plan.items.length, now),
+      ...plan.credits.map((c: any) => env.DB.prepare(`INSERT INTO trade_credits (user_id, ref, coins, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, c.ref, c.coins, now)),
+    ];
+    for (const x of plan.kept) {
+      stmts.push(isSellableKey(x.id) || !x.room
+        ? env.DB.prepare(`INSERT INTO trade_holdings (user_id, item, serial, got_at, how) VALUES (?, ?, NULL, ?, 'import')`).bind(user.id, x.id, x.at)
+        : env.DB.prepare(`INSERT INTO trade_quarters (user_id, key, price, at, how) VALUES (?, ?, ?, ?, 'import')`).bind(user.id, x.id, x.price, x.at));
+    }
+    for (const h of importHolds(plan.kept, before, nowMs - (await ageOf(env, user.id, nowMs)), nowMs)) {
+      stmts.push(env.DB.prepare(`INSERT OR REPLACE INTO trade_import_holds (user_id, item, due) VALUES (?, ?, ?)`).bind(user.id, h.item, h.due));
+    }
+    if (plan.coins > 0) {
+      stmts.push(
+        env.DB.prepare(`INSERT OR IGNORE INTO trade_import_owed (user_id, total, at) SELECT user_id, imported_coins, ? FROM trade_purses WHERE user_id = ?`).bind(now, user.id),
+        env.DB.prepare(`UPDATE trade_import_owed SET total = total + ? WHERE user_id = ?`).bind(plan.coins, user.id),
+      );
+    }
+    try {
+      await env.DB.batch(stmts);
+    } catch (e) {
+      /* The same profile from two tabs, or a credit or a purchase made
+         in this moment: nothing was added. The first is done already;
+         for the others the browser asks again after its next sync. */
+      if (!/UNIQUE|PRIMARY KEY/i.test(String((e as Error)?.message ?? e))) throw e;
+      if (!(await env.DB.prepare(`SELECT 1 FROM trade_additions WHERE user_id = ? AND profile = ?`).bind(user.id, profile).first())) {
+        throw new HttpError(409, "changed", "Something changed just now, so nothing was added. Try again.");
+      }
+    }
+    await settle(env, user.id, nowMs);
     return json(await view(env, user.id, nowMs), request, env);
   });
 }

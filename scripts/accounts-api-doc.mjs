@@ -333,6 +333,7 @@ const DESCRIBE = {
   "GET /trade": "The Trading Post as the account sees it: coins, items, listings, offers and trades.",
   "POST /trade/start": "Starts the account's coin ledger from what the browser holds.",
   "POST /trade/earn": "Credits coins for missions and achievements earned.",
+  "POST /trade/add": "Adds, once, the count of a profile that joined the account after its ledger had started.",
   "POST /trade/buy": "Buys an item from the Supply Depot with coins.",
   "POST /trade/quarters": "Buys a quarters item with coins.",
   "POST /trade/sell": "Sells an item back for coins.",
