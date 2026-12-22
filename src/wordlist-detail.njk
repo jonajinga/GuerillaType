@@ -1,10 +1,10 @@
 ---
 pagination:
-  data: wordlists
+  data: wordlistPages
   size: 1
   alias: list
   addAllPagesToCollections: true
-permalink: "/wordlists/{{ list.id }}/"
+permalink: "{{ list.permalink }}"
 layout: layouts/base.njk
 eleventyComputed:
   title: "{{ list.name }} word list"
@@ -19,11 +19,22 @@ eleventyComputed:
   <h1 class="page-title__heading">{{ list.name }}</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/word-lists/" aria-label="About this list" aria-haspopup="dialog" data-opens="wordlist-about" data-tip="About this list">{% inlineSvg "info" %}</a></div>
   <div class="wordlist-detail__meta">
-    <p>{{ list.count | num }} words · {{ list.flavor }}</p>
+    <p><span id="wordlist-size">{{ list.count | num }}</span> words · {{ list.flavor }}</p>
   </div>
   <div class="wordlist-detail__actions">
-    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
+    <a class="btn btn--primary" id="wordlist-practice" href="{{ list.practiceUrl }}">Practice this list</a>
   </div>
+  {#- One page for a theme, whatever its languages (plans/word-lists.md,
+      5.7): the words below are the chosen language's, kept for the next
+      theme and for Find a list (pages/wordlist-page.js). -#}
+  {%- if list.versions and list.versions.length > 1 %}
+  <label class="wordlist-detail__lang lc-field">
+    <span class="lc-field__label">Language</span>
+    <select class="lib-select" id="wordlist-lang" autocomplete="off">
+      {%- for v in list.versions %}<option value="{{ v.code }}">{{ v.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {%- endif %}
 </header>
 
 {#- The information sheet (release 41a): the list's own words, and More
@@ -31,7 +42,7 @@ eleventyComputed:
 {% infoSheet "wordlist-about", "About " + list.name, "word-lists" %}
   <div class="wordlist-detail__about">
   {%- if list.summary %}
-  <p class="wordlist-detail__summary">{{ list.summary }}</p>
+  <p class="wordlist-detail__summary" id="wordlist-summary">{{ list.summary }}</p>
   {%- endif %}
   <p><span class="wordlist-detail__term">Best for:</span> {{ list.bestFor }}</p>
   {# Attribution the licence asks for, on the page itself (in the
@@ -59,16 +70,20 @@ eleventyComputed:
   {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
   {%- elif src.type == "webster" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765). GuerillaType kept the words that the library’s Standard Ebooks editions still print in lower case, so the dictionary’s 1913 spellings stay out, and those the word filter allows.
   {%- elif src.type == "every" %} the headwords of <cite class="work">Webster’s Revised Unabridged Dictionary</cite> (1913), in the public domain, from the text of <a href="{{ src.homeUrl }}" rel="noopener">Project Gutenberg</a> (ebook #29765); the words of English 20k and 50k, ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>; and the words of English 1k to 10k, counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">tatoeba.org</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>. GuerillaType joined them, keeping a headword, or a plural or other form of any of the words, only when the library’s Standard Ebooks editions print it in lower case, and took out the words the word filter blocks. This list is shared under {{ src.licence }}.
-  {%- elif src.type == "wikidata" %} the names these items carry in <a href="{{ src.homeUrl }}" rel="noopener">Wikidata</a>, by {{ src.attribution }}, read on {{ src.retrieved | readableDate }} and dedicated to the public domain under <a href="{{ src.licenceTextUrl }}" rel="noopener">CC0 1.0</a>. GuerillaType kept the names that pass its checks and put them in order.
+  {%- elif src.type == "wikidata" %} the names these items carry in <a href="{{ src.homeUrl }}" rel="noopener">Wikidata</a>, by {{ src.attribution }}, read on {{ src.retrieved | readableDate }} and dedicated to the public domain under <a href="{{ src.licenceTextUrl }}" rel="noopener">CC0 1.0</a>. {% if src.also %}Common names of species it lacks are from the <a href="{{ src.also.homeUrl }}" rel="noopener">{{ src.also.fullName }}</a> (ITIS), read on {{ src.also.retrieved | readableDate }}, also CC0 1.0. {% endif %}GuerillaType kept the names that pass its checks and put them in order.
   {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
-  {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
+  {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %}</p>{% endif %}
   {#- A themed list (plans/word-lists.md, the owner's decision of
       December 21, 2026): it ships when the automatic checks pass, and a
       reader who finds a wrong or missing word reports it here. The form
       opens on Report a problem with this page filled in. -#}
   {%- if list.report %}
-  <p class="wordlist-detail__report"><a href="/contact/?about=problem&amp;page=/wordlists/{{ list.id }}/">Report a word</a> that is wrong, missing or misspelled.</p>
+  <p class="wordlist-detail__report"><a id="wordlist-report" href="/contact/?about=problem&amp;page={{ page.url }}">Report a word</a> that is wrong, missing or misspelled.</p>
   {%- endif %}
+  {#- Favorite (release 614), kept with the poems' (engine/social.js): it
+      puts the list at the head of Find a list and of /wordlists/. Here,
+      behind the information button, so the page keeps its one button. -#}
+  <button type="button" class="btn quote-marks__fav" id="wordlist-fav" aria-pressed="false">{% inlineSvg "heart" %}<span>Favorite</span></button>
   </div>
 {% endinfoSheet %}
 
@@ -92,26 +107,15 @@ eleventyComputed:
   </ul>
 </section>
 
+{%- if list.versions and list.versions.length > 1 %}
+<script type="application/json" id="wordlist-versions">{{ list.versions | dump | safe }}</script>
+{#- An address that names a language (?in=es) shows no English first: the
+    words wait, in their own room, for the script, four seconds at most. -#}
+<script>(function(){try{var m=/[?&]in=([a-z]+)/.exec(location.search);if(m&&m[1]!=="en"){var u=document.getElementById("wordlist-words");u.style.visibility="hidden";setTimeout(function(){u.style.visibility=""},4000)}}catch(e){}})()</script>
+{%- endif %}
 <script type="module">
   import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
+  import { mountWordlistPage } from "/assets/js/pages/wordlist-page.js?v={{ cssVersion }}";
   wireOpens();
-  const input = document.getElementById("wordlist-filter");
-  const list = document.getElementById("wordlist-words");
-  const count = document.getElementById("wordlist-count");
-  const total = list.children.length;
-  const fmt = (n) => n.toLocaleString("en-US");
-  let timer = null;
-  input.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const q = input.value.trim().toLowerCase();
-      let visible = 0;
-      for (const li of list.children) {
-        const match = !q || li.textContent.toLowerCase().includes(q);
-        li.hidden = !match;
-        if (match) visible++;
-      }
-      count.textContent = q ? `${fmt(visible)} of ${fmt(total)} match` : "";
-    }, 60);
-  });
+  mountWordlistPage({ id: {{ list.id | dump | safe }} });
 </script>

@@ -2,7 +2,7 @@
 /* check-wordlist-themes: the themed word lists are what their snapshots
    and the rules say (plans/word-lists.md, phase 1; sections 7 and 9).
 
-   Node only; reads the repository, never the network or the built site.
+   Reads the repository, never the network; with BASE_URL, the built site too.
 
    A. Rebuilt: scripts/wordlists/build-themes.mjs, run in memory from the
       committed snapshots, gives every list, the catalog, the preview
@@ -12,10 +12,10 @@
       its queries, and its items match its SHA-256; the catalog names the
       same hash.
    C. Provenance: every themed list is registered with the Wikidata
-      source (CC0 1.0, a plain array, no ShareAlike), in the Themes group,
-      with its language's tag and direction, in its language's group (English or Other
-      languages) and marked as a theme for the Kind filter; nothing else in the registry claims a
-      Wikidata source.
+      source (CC0 1.0, a plain array, no ShareAlike), in its theme's
+      family, with its language's tag and direction, and marked as a
+      theme for the Kind filter; nothing else in the registry claims a
+      Wikidata source, and no theme's address is another list's.
    D. The automatic checks the owner set as the bar for shipping (the
       owner's decision of December 21, 2026): every entry NFC, in its
       language's script, with no digit and no mark the theme does not
@@ -25,8 +25,12 @@
       most the theme's maximum.
    E. Facts: each list holds the member its theme names and not the
       non-member; a closed English set is exactly its size.
-   F. Report a word: every themed list's page links the contact form on
-      Report a problem with the list's own address.
+   F. One page for a theme, with every language it comes in; the browser
+      names each list as the registry does and runs it in its own
+      direction; the page links Report a word; the old pages redirect.
+   G. Find a list, its index for each language, and your lists. With
+      BASE_URL, the same in a browser at 390 and 1440 px, and a theme's
+      page and /wordlists/ with a language chosen.
 
    Usage: npm run wordlist-themes */
 import { readFileSync, existsSync } from "node:fs";
@@ -35,9 +39,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
-const { THEMES, SYMBOLS, LANGS: THEME_LANGS, LANG_NAMES } = await import("./wordlists/themes.mjs");
-const { ALL_LISTS } = await import("../lib/wordlist-registry.js");
+const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
+const { THEMES, SYMBOLS, FAMILIES, SCIENTIFIC, MIN } = await import("./wordlists/themes.mjs");
+const { ALL_LISTS, LIST_PAGES } = await import("../lib/wordlist-registry.js");
+const { themedList } = await import("../src/assets/js/engine/themed-lists.js");
+const { dirForList } = await import("../src/assets/js/engine/text-direction.js");
 const { isBlocked } = await import("../src/assets/js/engine/wordfilter.js");
 const { BLOCKED_BY_LANG } = await import("../src/assets/js/engine/wordfilter-langs.js");
 const { LANGS } = await import("../lib/og/labels.js");
@@ -61,7 +67,7 @@ const catalog = JSON.parse(files["lib/wordlist-themes.json"]);
 
 console.log("\n## B. Each snapshot is dated, sourced and intact");
 for (const slug of [...new Set(catalog.map((c) => c.snapshot))]) {
-  const snap = JSON.parse(read(slug));
+  const snap = loadSnapshot(slug.replace(/^.*\/|\.json(\.gz)?$/g, ""));
   const bad = [];
   if (!/Wikidata .*CC0 1\.0/.test(snap.source || "")) bad.push("no source and license");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(snap.retrieved || "")) bad.push("no date");
@@ -75,37 +81,36 @@ console.log("\n## C. Provenance: CC0 from Wikidata, registered as such");
 const byId = new Map(ALL_LISTS.map((l) => [l.id, l]));
 {
   const bad = [];
+  const familyName = Object.fromEntries(FAMILIES);
   for (const c of catalog) {
     const l = byId.get(c.id);
     if (!l) { bad.push(`${c.id} is not registered`); continue; }
     const s = l.source || {};
     if (s.type !== "wikidata" || s.licence !== "CC0 1.0" || s.licenceTextUrl !== "https://creativecommons.org/publicdomain/zero/1.0/") bad.push(`${c.id}: source ${s.type} ${s.licence}`);
-    if (l.group !== (c.lang && c.lang !== "en" ? "Other languages" : "English")) bad.push(`${c.id}: group ${l.group}`);
+    if (l.group !== familyName[c.family]) bad.push(`${c.id}: group ${l.group}, not its family's`);
     if (!l.theme) bad.push(`${c.id}: not marked as a theme, so the Kind filter misses it`);
-    /* A list in the English group is tagged English by the registry, the
-       symbols included. */
-    if ((c.lang || "en") !== (l.lang || "")) bad.push(`${c.id}: lang ${l.lang}`);
+    /* The symbols are tagged English, scientific names Latin. */
+    if ((c.lang === "sci" ? "la" : c.lang || "en") !== (l.lang || "")) bad.push(`${c.id}: lang ${l.lang}`);
     if (["Arab", "Hebr"].includes(SCRIPT_OF[c.lang]) !== (l.dir === "rtl")) bad.push(`${c.id}: direction ${l.dir || "ltr"}`);
     if (!Array.isArray(JSON.parse(read(`src/data/words/${c.id}.json`)))) bad.push(`${c.id} is not a plain array`);
     if (!LANGS[c.id]) bad.push(`${c.id} has no link-preview label`);
     else if (LANGS[c.id].length > 22) bad.push(`${c.id}'s preview label is over 22 characters`);
   }
-  /* The page title is "<name> word list | GuerillaType", and page-meta
-     holds every title to 60 characters. Check each theme in each of its
-     languages, shipped or not, so a list that later passes its floor
-     cannot bring a long title with it. */
-  const longTitles = [];
-  for (const t of [...THEMES, SYMBOLS]) for (const lang of (t === SYMBOLS ? ["en"] : THEME_LANGS)) {
-    const title = `${lang === "en" ? t.name : `${t.name} in ${LANG_NAMES[lang]}`} word list | GuerillaType`;
-    if (title.length > 60) longTitles.push(`${lang}-${t.slug || t.id} (${title.length}) ${title}`);
-  }
-  chk(longTitles.length === 0, "every themed list's page title, in every language, is 60 characters or fewer", few(longTitles));
+  /* A theme has one page (release 614), titled "<name> word list |
+     GuerillaType", and page-meta holds every title to 60 characters. */
+  const longTitles = [...THEMES, SYMBOLS].map((t) => `${t.name} word list | GuerillaType`).filter((t) => t.length > 60);
+  chk(longTitles.length === 0, "every theme's page title is 60 characters or fewer", few(longTitles));
+  /* A theme's slug is its page's address and part of its lists' ids. */
+  const taken = new Set(ALL_LISTS.filter((l) => !l.theme).map((l) => l.id));
+  const slugs = THEMES.map((t) => t.slug);
+  const clash = [...slugs.filter((x, i) => slugs.indexOf(x) !== i), ...slugs.filter((x) => taken.has(x)), ...catalog.filter((c) => taken.has(c.id)).map((c) => c.id), ...THEMES.filter((t) => !familyName[t.family]).map((t) => `${t.slug} has no family`)];
+  chk(clash.length === 0, "no theme shares its address or an id with another list, and each has a family", few(clash));
   chk(bad.length === 0, `all ${catalog.length} themed lists are registered from Wikidata under CC0 1.0, as plain arrays, in their language's group, each with a preview label`, few(bad));
   const stray = ALL_LISTS.filter((l) => l.source && l.source.type === "wikidata" && !catalog.some((c) => c.id === l.id)).map((l) => l.id);
   chk(stray.length === 0, "and nothing else claims a Wikidata source", few(stray));
   const notices = read("THIRD-PARTY-NOTICES.md");
-  const missing = catalog.filter((c) => !notices.includes("`" + c.id + "`")).map((c) => c.id);
-  chk(missing.length === 0, "THIRD-PARTY-NOTICES.md names every themed list", few(missing));
+  const missing = [...new Set(catalog.map((c) => c.theme))].filter((t) => !notices.includes("`" + t + "`"));
+  chk(missing.length === 0, "THIRD-PARTY-NOTICES.md names every theme", few(missing));
 }
 
 console.log("\n## D. The checks a list must pass to ship");
@@ -117,16 +122,19 @@ for (const c of catalog) {
   if (words.some((w) => w !== w.normalize("NFC"))) bad.push("not NFC");
   if (c.id !== SYMBOLS.id) {
     const marks = (t && t.marks) || "";
-    const odd = words.filter((w) => /\p{N}/u.test(w) || [...w].some((ch) => !/[\p{L}\p{M} '-]/u.test(ch) && !marks.includes(ch)) || !SCRIPT_RE[SCRIPT_OF[c.lang]].test(w)
+    const odd = words.filter((w) => /\p{N}/u.test(w) || [...w].some((ch) => !/[\p{L}\p{M} '-]/u.test(ch) && !marks.includes(ch)) || !SCRIPT_RE[SCRIPT_OF[c.lang] || "Latn"].test(w)
       || (SCRIPT_OF[c.lang] === "Arab" && /[\u064b-\u065f\u0670\u0640]/.test(w)));
     if (odd.length) bad.push(`a digit, a mark or another script: ${few(odd, 3)}`);
   } else if (words.some((w) => !/^[A-Z][a-z]{0,2}$/.test(w))) bad.push("a symbol that is not a capital and up to two small letters");
   const keys = words.map((w) => w.toLocaleLowerCase(c.lang || "en"));
   if (new Set(keys).size !== keys.length) bad.push("two entries equal but for case");
-  const blocked = words.filter((w) => (c.lang === "en" || !c.lang) ? isBlocked(w) : isBlocked(w, BLOCKED_BY_LANG[c.lang] || new Set()));
+  const blocked = words.filter((w) => (c.lang === "en" || c.lang === SCIENTIFIC.code || !c.lang) ? isBlocked(w) : isBlocked(w, BLOCKED_BY_LANG[c.lang] || new Set()));
   if (blocked.length) bad.push(`the word filter: ${few(blocked, 3)}`);
-  if (t) {
-    const snap = loadSnapshot(t.slug);
+  if (c.lang === SCIENTIFIC.code) {
+    if (words.some((w) => !/^\p{Lu}\p{Ll}+ \p{Ll}[\p{Ll}-]+$/u.test(w))) bad.push("an entry that is not a genus and a species");
+    if (words.length < MIN || words.length > SCIENTIFIC.max) bad.push(`${words.length} entries`);
+  } else if (t) {
+    const snap = withItis(t, loadSnapshot(t.slug));
     /* By item, not by name: French "alto" is the viola, which stays,
        though the voice of that name is held. */
     const heldIds = new Set((HOLD[t.slug] || []).filter((h) => !h.lang || h.lang === c.lang).map((h) => h.id));
@@ -155,34 +163,53 @@ console.log("\n## E. Facts");
   chk(bad.length === 0, "each list holds its named member and not its non-member; closed English sets are whole and in order", few(bad));
 }
 
-console.log("\n## F. Report a word");
+console.log("\n## F. One page for a theme, with its languages, and Report a word");
 {
+  const pages = LIST_PAGES.filter((l) => l.theme);
+  const themes = [...new Set(catalog.map((c) => c.theme))];
+  const off = themes.filter((t) => { const p = pages.filter((l) => l.theme === t); return p.length !== 1 || p[0].permalink !== `/wordlists/${t}/` || p[0].versions[0].code !== "en" || p[0].versions.map((v) => v.id).sort().join() !== catalog.filter((c) => c.theme === t).map((c) => c.id).sort().join(); });
+  chk(off.length === 0, `each of the ${themes.length} themes has one page, holding every language it comes in, English first`, few(off));
+  /* The table the browser names them by, and the direction each runs in. */
+  const wrong = catalog.filter((c) => { const t = themedList(c.id); return !t || t.name !== c.name || dirForList(c.id) !== (byId.get(c.id).dir || "ltr"); }).map((c) => c.id);
+  chk(wrong.length === 0, "the browser names each themed list as the registry does, and runs it in its own direction", few(wrong));
   const tpl = read("src/wordlist-detail.njk");
-  chk(/list\.report/.test(tpl) && /href="\/contact\/\?about=problem&amp;page=\/wordlists\/\{\{ list\.id \}\}\/">Report a word<\/a>/.test(tpl),
-    "the list page links Report a word to the contact form, on Report a problem, with the list's address");
+  chk(/list\.report/.test(tpl) && /id="wordlist-report" href="\/contact\/\?about=problem&amp;page=\{\{ page\.url \}\}">Report a word<\/a>/.test(tpl),
+    "the page links Report a word to the contact form, on Report a problem, with the page's address");
   const missing = catalog.filter((c) => !(byId.get(c.id) || {}).report).map((c) => c.id);
   chk(missing.length === 0, "every themed list asks for that link", few(missing));
   const contact = read("src/contact.njk");
   chk(/\["problem", "Report a problem"\]/.test(contact) && /data-fill="page"/.test(contact), "and the contact form still has that topic and a page field to fill");
+  /* The pages of 602 and 603, one for each language, lead to the theme's. */
+  const red = read("src/_redirects");
+  const lost = ["es", "de", "fr", "ar"].flatMap((l) => ["elements", "constellations"].map((t) => `${l}-${t}`)).filter((id) => !red.includes(`/wordlists/${id}/ /wordlists/${id.slice(3)}/?in=${id.slice(0, 2)} 301`));
+  chk(lost.length === 0 && red.includes("/wordlists/en-elements/ /wordlists/elements/ 301"), "the pages of releases 602 and 603 redirect to the theme's page, in their language", few(lost));
 }
 
-console.log("\n## G. Find a list, in the typing test");
+console.log("\n## G. Find a list, in the typing test and in Settings");
 {
-  const tpl = read("src/_includes/partials/practice/shell/test-bar.njk");
-  chk(/<select id="tt-wordlist"[^>]*>\s*\{#-[\s\S]*?-#\}\s*<option value="" data-find>Find a list<\/option>/.test(tpl),
-    "the word list menu opens with Find a list, whose empty value is never a list");
-  const idx = (await import("../src/_data/wordlistIndex.js")).default;
+  for (const [p, id] of [["src/_includes/partials/practice/shell/test-bar.njk", "in the test"], ["src/_includes/partials/settings/typing-test.njk", "in Settings"]]) {
+    const tpl = read(p);
+    chk(/<option value="" data-find>Find a list<\/option>\s*\{% for g in wordlistPlainGroups %\}/.test(tpl) && /\{% for w in wordlistsPlain %\}/.test(tpl),
+      `the word list menu ${id} opens with Find a list, whose empty value is never a list, and does not carry the themed lists`);
+  }
+  const idx = (await import("../src/_data/wordlistIndexes.js")).default;
+  const all = idx.flatMap((x) => x.lists);
   const shownIds = ALL_LISTS.filter((l) => !l.hidden && !l.runtime).map((l) => l.id);
-  const missing = shownIds.filter((id) => !idx.some((r) => r.id === id));
-  chk(missing.length === 0 && idx.length === shownIds.length, `the search index holds every list the site offers (${idx.length})`, few(missing));
-  const themeWords = idx.filter((r) => r.theme).every((r) => r.words.length === r.count);
-  chk(themeWords, "and every word of each themed list, so a word finds its theme");
-  const { search } = await import("../src/assets/js/pages/wordlist-find.js");
-  const fold = (s) => String(s || "").normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase();
-  const rows = idx.map((r) => ({ ...r, _name: fold(r.name), _meta: fold(`${r.group} ${r.theme ? "theme themes" : ""}`), _words: (r.words || []).map(fold) }));
-  const first = (q) => (search(rows, q)[0] || {}).id;
-  chk(first("eagle") === "en-birds-of-prey" && first("orion") === "en-constellations" && first("englisch 1k") === undefined && first("english 1k") === "en-1k" && first("oxigeno") === "es-elements",
-    "it finds a list by a word it holds, by its name, and without accents (eagle, orion, english 1k, oxigeno)", [first("eagle"), first("orion"), first("english 1k"), first("oxigeno")].join(", "));
+  const missing = shownIds.filter((id) => !all.some((r) => r.id === id));
+  chk(missing.length === 0 && all.length === shownIds.length, `the search indexes, one for each of ${idx.length} languages, hold every list the site offers (${all.length})`, few(missing));
+  chk(all.filter((r) => r.theme).every((r) => r.words.length === r.count), "and every word of each themed list, so a word finds its theme");
+  const { search, readied } = await import("../src/assets/js/pages/wordlist-find.js");
+  const rows = Object.fromEntries(idx.map((x) => [x.code, readied(x.lists)]));
+  const first = (lang, q) => (search(rows[lang], q)[0] || {}).id;
+  const got = [first("en", "eagle"), first("en", "orion"), first("en", "english 1k"), first("es", "oxigeno"), first("ru", "\u043e\u0440\u0435\u043b")];
+  chk(got[0] === "en-birds-of-prey" && got[1] === "en-constellations" && got[2] === "en-1k" && got[3] === "es-elements" && !!got[4],
+    "it finds a list by a word it holds, by its name, and without accents (eagle, orion, english 1k, oxigeno, \u043e\u0440\u0435\u043b)", got.join(", "));
+  /* Your lists. */
+  const { yourLists } = await import("../src/assets/js/engine/your-lists.js");
+  const run = (lang, at, more = {}) => ({ mode: "words", lang, at, ...more });
+  const mine = yourLists({ itemFavorites: [{ id: "wordlist:es-gods", at: "2026-12-20T00:00:00Z" }, { id: "poem:p-x", at: "2026-12-20T00:00:00Z" }],
+    sessions: [run("en-1k", "2026-12-01T00:00:00Z"), run("es-gods", "2026-12-02T00:00:00Z"), run("fr-1k", "2026-12-03T00:00:00Z"), run("de-1k", "2026-12-04T00:00:00Z", { link: { lessonId: 3 } })] });
+  chk(mine.map((x) => `${x.id}${x.favorite ? "*" : ""}`).join() === "es-gods*,fr-1k,en-1k", "your lists are the favorites, then the lists typed last, each once, and never a lesson's", JSON.stringify(mine));
 }
 if (process.env.BASE_URL) {
   const { chromium } = await import("./lib/gate-browser.mjs");
@@ -208,7 +235,7 @@ if (process.env.BASE_URL) {
     });
     chk(opened && back === "en-1k" && panelShut, `at ${width}: Find a list opens the search alone, with no other sheet open, and the menu stays on the list in use`, JSON.stringify({ opened, back, panelShut }));
     await page.fill("#tt-find-input", "eagle");
-    await page.waitForSelector("#tt-find-rows button", { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => /list/.test(document.getElementById("tt-find-note").textContent), null, { timeout: 5000 }).catch(() => {});
     const top = await page.$eval("#tt-find-rows button", (b) => ({ id: b.dataset.id, h: b.getBoundingClientRect().height, text: b.textContent })).catch(() => ({}));
     chk(top.id === "en-birds-of-prey" && top.h >= 44, `at ${width}: "eagle" puts Birds of prey first, on a row at least 44 px tall`, JSON.stringify(top));
     await page.click("#tt-find-rows button");
@@ -216,6 +243,35 @@ if (process.env.BASE_URL) {
     const chosen = await page.$eval("#tt-wordlist", (s) => s.value);
     const shut = await page.$eval("#tt-find-dialog", (d) => !d.open);
     chk(chosen === "en-birds-of-prey" && shut, `at ${width}: choosing it closes the search and sets the word list`, `${chosen} ${shut}`);
+    /* An Arabic list, chosen in the sheet by its language, runs right to
+       left; the choice of language stays for the theme's page. */
+    await page.click(opener).catch(() => {});
+    await page.waitForTimeout(300);
+    await page.selectOption("#tt-wordlist", "");
+    await page.waitForSelector("#tt-find-rows button", { timeout: 5000 }).catch(() => {});
+    const yours = await page.$eval("#tt-find-rows", (d) => d.innerText.slice(0, 60)).catch(() => "");
+    await page.selectOption("#tt-find-lang", "ar").catch(() => {});
+    await page.waitForSelector('#tt-find-rows [data-id="ar-gods"]', { timeout: 5000 }).catch(() => {});
+    await page.click('#tt-find-rows [data-id="ar-gods"]').catch(() => {});
+    await page.waitForFunction(() => document.getElementById("tt-wordlist").value === "ar-gods", null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const ar = await page.evaluate(() => ({ list: document.getElementById("tt-wordlist").value, name: document.getElementById("tt-wordlist").selectedOptions[0].textContent, dir: (document.querySelector(".tt-progress") || {}).dir }));
+    chk(ar.list === "ar-gods" && ar.name === "Gods of Greece and Rome in Arabic" && ar.dir === "rtl", `at ${width}: Arabic, chosen above the lists, gives the gods in Arabic, right to left`, JSON.stringify({ ...ar, yours }));
+    await page.goto(new URL("/wordlists/birds-of-prey/", process.env.BASE_URL).href);
+    await page.waitForFunction(() => document.getElementById("wordlist-words").lang === "ar", null, { timeout: 5000 }).catch(() => {});
+    const theme = await page.evaluate(() => ({ lang: document.getElementById("wordlist-words").lang, dir: document.getElementById("wordlist-words").dir, sel: document.getElementById("wordlist-lang").value, at: location.search, n: document.getElementById("wordlist-words").children.length, said: document.getElementById("wordlist-size").textContent, go: document.getElementById("wordlist-practice").getAttribute("href") }));
+    chk(theme.lang === "ar" && theme.dir === "rtl" && theme.sel === "ar" && theme.at === "?in=ar" && String(theme.n) === theme.said && /lang=ar-birds-of-prey$/.test(theme.go), `at ${width}: a theme's page opens in the language chosen last, right to left, with its count and its Practice`, JSON.stringify(theme));
+    await page.selectOption("#wordlist-lang", "en");
+    await page.waitForFunction(() => document.getElementById("wordlist-words").lang === "en", null, { timeout: 5000 }).catch(() => {});
+    await page.click("[data-opens='wordlist-about']");
+    await page.click("#wordlist-fav");
+    await page.goto(new URL("/wordlists/?lang=es", process.env.BASE_URL).href);
+    await page.waitForSelector("#wordlists-yours:not([hidden])", { timeout: 5000 }).catch(() => {});
+    const index = await page.evaluate(() => {
+      const row = document.querySelector('.wordlist-row[data-list-id="en-birds-of-prey"]');
+      return { yours: [...document.querySelectorAll("#wordlists-yours-rows .lib-item__title")].map((a) => a.textContent), href: row.querySelector("a").getAttribute("href"), type: row.querySelector(".lib-item__type").getAttribute("href"), bare: [...document.querySelectorAll("[data-list-part]:not([hidden])")].filter((x) => !x.querySelector(".lc-row:not([hidden])")).length };
+    });
+    chk(index.yours[0] === "Birds of prey" && index.href === "/wordlists/birds-of-prey/?in=es" && /lang=es-birds-of-prey$/.test(index.type) && index.bare === 0, `at ${width}: a favorite leads Your lists on /wordlists/, and with Spanish chosen a theme's row opens in Spanish`, JSON.stringify(index));
     chk(errors.length === 0, `at ${width}: no page errors`, errors.join(" | "));
     await page.close();
   }

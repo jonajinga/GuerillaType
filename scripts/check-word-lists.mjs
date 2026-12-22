@@ -68,14 +68,31 @@ const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "r
 const LICENCE_OK = /^(CC BY(-SA)? \d\.\d|CC0( \d\.\d)?|Public domain|MIT|BSD|Apache-2\.0)/i;
 const LICENCE_BAD = /\b(NC|ND|GPL|LGPL|AGPL)\b/;
 
+const { isBlocked } = await import("../src/assets/js/engine/wordfilter.js");
+const { BLOCKED_BY_LANG } = await import("../src/assets/js/engine/wordfilter-langs.js");
+
 console.log("## A. The registry and the files agree");
 const byId = new Map(wordlists.map((l) => [l.id, l]));
-/* Words the site-wide word filter took out of a list after it was built
-   (scripts/filter-words.mjs). A 5k list that lost six is 4,994 long until
-   it is next rebuilt from its corpus, when the builder filters as it ranks
-   and the list is full length again. */
-const REMOVED = existsSync(join(ROOT, "src/_data/wordFilterRemoved.json"))
-  ? JSON.parse(readFileSync(join(ROOT, "src/_data/wordFilterRemoved.json"), "utf8")) : {};
+/* A list whose name states a size holds that many words (owner, December
+   22, 2026: "make sure the 20k, 50k, etc lists actually have that many
+   words in them"): different words, counted after the word filter, so a
+   word added to the filter cannot quietly shorten a list. Until then a
+   list the filter had cut was allowed to be short. The size is read from
+   the id and from the name, held-back lists included. */
+{
+  const short = [], seen = [];
+  for (const l of wordlists) {
+    const m = /(?:^|[ -])(\d+)k$/i.exec(l.id) || /(?:^|\s)(\d+)k$/i.exec(l.name || "");
+    if (!m) continue;
+    const other = BLOCKED_BY_LANG[(/^([a-z]{2})-/.exec(l.id) || [])[1]];
+    const good = new Set(l.words.map((w) => w.normalize("NFC")).filter((w) => !isBlocked(w, other || undefined)));
+    seen.push(l.id);
+    if (good.size !== Number(m[1]) * 1000 || l.words.length !== good.size) short.push(`${l.id}: ${good.size} different words of ${l.words.length}, not ${Number(m[1]) * 1000}`);
+  }
+  chk(seen.length > 60 && short.length === 0, `every list whose name states a size holds exactly that many different words after the filter (${seen.length} lists)`, few(short));
+  const w20 = byId.get("en-20k").words, w50 = byId.get("en-50k").words;
+  chk(w20.every((w, i) => w50[i] === w), "English 20k is the first 20,000 words of English 50k");
+}
 chk(byId.size === wordlists.length, "no list id is registered twice", `${wordlists.length} lists`);
 const missing = wordlists.filter((l) => !existsSync(join("src/data/words", l.id + ".json"))).map((l) => l.id);
 chk(missing.length === 0, "every registered list has its JSON file", few(missing));
@@ -117,8 +134,7 @@ for (const l of LANGUAGES) {
     const reg = byId.get(id);
     if (!reg) { problems.push(`${id} not registered`); continue; }
     const want = id.endsWith("-1k") ? 1000 : id.endsWith("-5k") ? 5000 : null;
-    const removed = REMOVED[id] || 0;
-    if (want && reg.count + removed !== want) problems.push(`${id} has ${reg.count} words${removed ? ` and ${removed} filtered out` : ""}, expected ${want}`);
+    if (want && reg.count !== want) problems.push(`${id} has ${reg.count} words, expected ${want}`);
     if (!reg.lang || reg.script !== l.script) problems.push(`${id} lacks lang/script`);
     const lower = (w) => (["tr", "az"].includes(l.code) ? w.toLocaleLowerCase(l.code) : w.toLowerCase());
     const notLower = reg.words.filter((w) => w !== lower(w));
@@ -194,7 +210,8 @@ for (const w of sourced) {
   if (!LICENCE_OK.test(s.licence || "") || LICENCE_BAD.test(s.licence || "")) problems.push(`licence "${s.licence}" is not on the allowed list`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.retrieved || "")) problems.push("no retrieval date");
   if (s.url && !NOTICES.includes(s.url)) problems.push("source URL not in THIRD-PARTY-NOTICES.md");
-  if (!NOTICES.includes(`\`${w.id}\``)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
+  /* A themed list is named there by its theme, whatever its language. */
+  if (!NOTICES.includes(`\`${w.theme || w.id}\``)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
   /* The licence asks for the credit where the work is offered, and the
      repo is private: the list pages print these fields, so they must be
      there (2026-10-06 licence review). */
@@ -425,7 +442,7 @@ console.log("\nThe page of every list, folded");
     await page.goto(B + "/wordlists/", { waitUntil: "load" });
     f = await folds();
     chk(f.every((x) => !x.open), `a profile on the default list (${ML.defaultList}) sees every group closed too`, JSON.stringify(f));
-    const code = ML.groups.find((g) => g.label === "Code");
+    const code = ML.groups.find((g) => g.label === "Code and drills");
     await page.evaluate(async (id) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((p) => { p.settings = { ...(p.settings || {}), language: id }; return p; });

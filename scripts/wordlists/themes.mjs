@@ -38,6 +38,8 @@
                 `common`, a label of two words or more that is the
                 English one unchanged is dropped from another language:
                 it is almost always a gap filled with English.
+     itis       the clades, by scientific name, whose common names ITIS
+                adds (fetch-itis.mjs); needs ?taxon.
      scientific true where the taxa's Latin names make a list of their
                 own (SCIENTIFIC), with the binomials, best known first.
      family     the family the theme stands in (FAMILIES).

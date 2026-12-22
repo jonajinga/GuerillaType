@@ -1,7 +1,12 @@
 ---
-permalink: /data/wordlists-index.json
+pagination:
+  data: wordlistIndexes
+  size: 1
+  alias: index
+permalink: "/data/wordlists-index/{{ index.code }}.json"
 eleventyExcludeFromCollections: true
 ---
-{#- The word lists' search index (src/_data/wordlistIndex.js), for Find a
-    list in the typing test (pages/wordlist-find.js). -#}
-{{ wordlistIndex | dump | safe }}
+{#- The word lists' search index, one file for each language
+    (src/_data/wordlistIndexes.js), for Find a list
+    (pages/wordlist-find.js). -#}
+{{ index.lists | dump | safe }}
