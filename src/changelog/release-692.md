@@ -1,7 +1,7 @@
 ---
-release: tba-last-word
+release: 692
 date: 2026-12-22
-order: 9120
+order: 724
 title: "The last word counts"
 labels: [typing-test, stats]
 ---
