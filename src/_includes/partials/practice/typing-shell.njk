@@ -1072,7 +1072,14 @@
           tx.className = "tt-text" + (cls ? " " + cls : "");
           if (kind) tx.setAttribute("data-kind", kind); else tx.removeAttribute("data-kind");
           tx.textContent = "";
-          tx.appendChild(inner);
+          /* The still layer that clips and fades the lines, as the renderer
+             builds it. Without it the lines below the box added to the
+             page's height, and a phone's page scrolled until the engine
+             had loaded. */
+          var view = d.createElement("div");
+          view.className = "tt-text__view";
+          view.appendChild(inner);
+          tx.appendChild(view);
           tx.appendChild(caret);
           /* Highlight (data-look "word"): the first word is the current
              one, and the stylesheet bands the words after it. */

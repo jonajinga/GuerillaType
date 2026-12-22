@@ -21,6 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 586: Your picture keeps your latest choice (2026-12-21)
 
 - A disc that wears gear is drawn after its items' drawings load. social/person.js (dress) asked whether its drawing was still wanted before that wait and not after it, so an older drawing that arrived late took the place of a newer choice, and kept the room for the newer one's gear. It now asks again once the drawing is ready. check-gear-room failed now and then on the same fault; it also loaded a second copy of person.js, without the page's version, and now uses the page's own.
+- The typing page's own first drawing of the text (partials/practice/typing-shell.njk) put the lines straight into the box, without the still layer that clips them (.tt-text__view), which only the engine added. Until the engine loaded, up to a second or more, the hidden lines counted in the page's height and a phone's page scrolled by 71 to 178 px. The first drawing now has the layer. It was so before this release; check-overlay-panels failed on it now and then ("/ at 390 px"), and check-early-paint, 8, now holds it.
 - The run chart's styles (pages/run-detail.css) left global.css, 44.1 KB compressed and over its 44 KB, for the bundles of the typing page, Stats, Settings and a shared run, where the results card's already are.
 - Six checks failed for reasons of their own, and none is weaker for the change: share-replay, input-extras, coach, popular-passages, text-rtl and small-settings. Each commit gives its reason.
 
