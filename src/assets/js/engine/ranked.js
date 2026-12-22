@@ -284,6 +284,9 @@ export const RANKED_PREFS = Object.freeze({
    ticket names the rule and the page types by it, so two clocks can never
    disagree about a run. */
 export const RANKED_LINES_FROM = Date.UTC(2027, 0, 1);
+/* And 30 days on, a page open since before is no longer taken: a run on a
+   ticket that names the rule must have been typed by it (S6). */
+export const RANKED_LINES_ONLY = RANKED_LINES_FROM + 30 * 86400000;
 
 /* "YYYY-MM-DD" in UTC for a time in ms. */
 export function utcDay(ms) {

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
-import { RANKED_LINES_FROM, periodOf, rankedText } from "../../../src/assets/js/engine/ranked.js";
+import { RANKED_LINES_FROM, RANKED_LINES_ONLY, periodOf, rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { MARK_RULE, encodeLog, toBase64Url, withoutRule } from "../../../src/assets/js/share/codec.js";
 import { verifyRun } from "../../../src/assets/js/engine/verify.js";
 import { buildJudge } from "../src/judge.js";
@@ -123,5 +123,27 @@ describe("a ticket that names the rule", () => {
     const log = slipped(rankedText("words-50", t.seed));
     const res = await (await submit(h, { ticket: t.ticket, log: pack(log), claimed: claim(mark(log), "words-50", t.seed, true) })).json<any>();
     expect(res.accepted).toBe(false);
+  });
+
+  it("after 30 days, takes only a run typed by it", () => {
+    const j = buildJudge({});
+    expect(RANKED_LINES_ONLY - T0).toBe(30 * 86_400_000);
+    expect(j.linesOnly(RANKED_LINES_ONLY - 1)).toBe(false);
+    expect(j.linesOnly(RANKED_LINES_ONLY)).toBe(true);
+    /* The way back: with the rule off, neither asks for anything. */
+    expect(buildJudge({ JUDGE_LINES_FROM: "8640000000000000", JUDGE_LINES_ONLY: "8640000000000000" }).linesOnly(RANKED_LINES_ONLY)).toBe(false);
+  });
+
+  it("and tells a page from before to reload", async () => {
+    const { u, h } = await signIn();
+    const at = async (ms: number) => {
+      const t = await issueTicket(env, u.id, "words-50", ms);
+      const log: Entry[] = Array.from(rankedText("words-50", t.payload.s)).map((c, i) => [c, i ? gap() : 0]);
+      return (await (await submit(h, { ticket: t.ticket, log: pack(log), claimed: claim(log, "words-50", t.payload.s, false) })).json<any>()).reason;
+    };
+    expect(await at(RANKED_LINES_ONLY + 1000)).toBe("rule");
+    /* The day before, the same run is read (and is only too quick here,
+       since its ticket is from a day that has not come). */
+    expect(await at(RANKED_LINES_ONLY - 86_400_000)).toBe("too_quick");
   });
 });

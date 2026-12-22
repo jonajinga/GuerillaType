@@ -41,7 +41,7 @@ useRankedSongs(RANKED_SONGS as unknown as unknown[]);
 useRankedFacts("space-1", RANKED_FACTS_SPACE_1 as unknown as unknown[]);
 import { verifyRun } from "../../../../src/assets/js/engine/verify.js";
 import { judgeOf } from "../judge.js";
-import { decodeLog, fromBase64Url, toBase64Url } from "../../../../src/assets/js/share/codec.js";
+import { decodeLog, fromBase64Url, toBase64Url, linesUp } from "../../../../src/assets/js/share/codec.js";
 import { postingOff } from "./posting.js";
 import { claimLog, ensureFairness, fingerprint, forgetLogs, limitSubmit, seenBefore } from "./fairness.js";
 import { deleteGameEntries } from "./games.js";
@@ -209,7 +209,9 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   /* The ticket named the rule the run was to be typed by, and the log says
      which it was (share/codec.js, MARK_RULE). A run that lined up counts
      only where the ticket offered that. One that did not is read one place
-     at a time, as it was typed: a page open since before the change. */
+     at a time, as it was typed: a page open since before the change, taken
+     for 30 days after it. */
+  if (t.r === 1 && judge.linesOnly(t.i) && !linesUp(entries)) return refuse("rule", ["rule"]);
   const v = verifyRun({ target, log: entries, board, lines: t.r === 1, limits: judge.verify });
   const computed = {
     wpm: round2(v.wpm), raw: round2(v.raw), acc: round2(v.acc),
