@@ -623,6 +623,10 @@ export function runGame(game) {
   }
 
   async function begin() {
+    /* No burst from the last round over this one (plans/motion-2.md,
+       fault 13). The module is asked for only where a burst can be: once
+       it has been loaded for a best, the browser has it at hand. */
+    if (document.querySelector(".tt-fireworks")) import("../fx/best-fireworks.js").then((m) => m.stopFireworks()).catch(() => {});
     if (game.modeBlocked && game.modeBlocked(mode, { readBest })) return;
     if (state === "loading") return;
     state = "loading";

@@ -9,7 +9,7 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { reducedMotion } from "../util/motion.js";
 import { countUp } from "../fx/count-up.js";
-import { celebrateBest } from "../fx/best-fireworks.js";
+import { celebrateBest, stopFireworks } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
@@ -10971,6 +10971,9 @@ function keepQuoteOnRestart() {
 
 window.ttRestart = (why) => {
   if (restartRefused(why)) return;
+  /* No burst from the last run over the words of this one
+     (plans/motion-2.md, fault 13). */
+  stopFireworks();
   endWordPractice();
   /* Next on the card, after Previous text: the text that came after this
      one, before any new draw (textHist). */
