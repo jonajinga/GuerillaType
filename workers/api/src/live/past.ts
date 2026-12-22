@@ -22,7 +22,7 @@ import type { Env } from "../env.js";
        Let others replay my races, or between whom and you a block stands,
        is left out, and the race says how many were. Race now never seats
        anyone in it (now.ts skips these rooms), so only a person given its
-       code could join. It spends one of the day's Race now presses.
+       code could join. It has no daily limit.
      GET /live/recent -> { races: [{ code, round, board, endedAt, n, wpm,
        racers: [{ handle, pic }] }] }
        Races to watch: up to RECENT finished races of the last RECENT_DAYS
@@ -216,7 +216,7 @@ export async function tellPastRaces(env: Env, now = Date.now()): Promise<number>
   }
 }
 
-/* Rows go 30 days after they were made, as the races they name do. */
+/* The sweep's call for these rows, which are kept. */
 export async function sweepRacePast(env: Env): Promise<number> {
   try {
     await ensureRacePast(env);

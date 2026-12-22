@@ -1,6 +1,6 @@
 # Races and their results
 
-Written December 22, 2026, from a survey of main at release 611, at the owner's request of the same day: a plan for live races and their results page, with design boards before any code. Nothing here is built. The boards are a private page; the coordinating session holds the link. The owner approves the boards before any release below starts.
+Written December 22, 2026, from a survey of main at release 611, at the owner's request of the same day: a plan for live races and their results page, with design boards before any code. The boards are a private page; the coordinating session holds the link. **The owner approved them on December 22, 2026: "Build as drawn."** Section 9 records each answer. One of them, on ties, changed the plan, and section 2 is written to match it.
 
 The plan was attacked by one member of the team before it was sent, and the faults found are mended in it; section 10 lists what changed and why.
 
@@ -33,7 +33,7 @@ Checked against the code on December 22, 2026.
 
 ### Faults found on the way
 
-Each is small and is mended in RR0, before anything new. The first five were found in the code; the last four were seen in a race run locally with accounts on December 22.
+Each is small and is mended in RR0, before anything new. RR0 also mended a tenth: the guide's article on live duels said a race's results are kept for 30 days, and they are kept. The first five were found in the code; the last four were seen in a race run locally with accounts on December 22.
 
 1. **Before a replay plays, every racer wears place 1.** At time zero every racer has typed nothing, so every row has the same standing and takes the first place and its medal (`standings` in `live/replay-plan.js`). The watch view has the same pattern before the first key.
 2. **A tie and its verdict can disagree.** The list calls the top two tied when their speeds are within half a wpm, and shows both as 1; the verdict reads the service's own place and can say "You finished 2nd of 2." beside it. The service's list has no ties at all, the tie looks only at the top two, and Race now's list (with recordings) has no tie rule.
@@ -43,7 +43,7 @@ Each is small and is mended in RR0, before anything new. The first five were fou
 6. **One run, two speeds, on our own finish.** In a local race the finish list read 58.54 wpm and the spoken "Test finished" line 58.56; in a duel, 84.67 and 84.74. The list is the service's figure and the spoken line the browser's. This is the fault release 612c mends at its root; RR0 makes the spoken line wait for the service's figure in a race.
 7. **The replay's speeds end in ".00"** (64.00 beside a result of 63.49), because a whole number is printed to two places. A speed while a replay runs should be a whole number, and the result its own figure.
 8. **On a phone the replay's floating controls cover the racers' rows** beneath the text.
-9. **The second person in a duel gets a 404** from the open duel's address when they join (a console error; the duel still runs). Seen once, locally; to be confirmed.
+9. **The second person in a duel gets a 404** from the open duel's address when they join (a console error; the duel still runs). Confirmed: a duel its maker has not typed is its maker's alone, so the page asked the service for something it always refused. The room's own facts now say whose duel it is.
 
 ## 2. Time to the thousandth
 
@@ -58,11 +58,11 @@ The owner asked for times such as 0:06.802. This section says what such a figure
 | The log | Each gap between keys is rounded to a whole millisecond, each by itself (`_klog`), so a run's time added up from its gaps can differ from its end less its start by several thousandths. That is why one run can show two speeds today. Another session is mending this as release 612c, which is not on main yet and, since it changes the engine, takes the whole release run of its own. | whole thousandths, as logged |
 | The service | Replays the log and keeps the sum of its gaps as whole milliseconds. In a live race the room also checks the claimed time against what it saw pass, within two seconds. | It vouches that the time is the log's own, and that the log passed the bot checks. It cannot vouch for the thousandth itself. |
 
-So a time such as 0:22.214 is **the log's time**: what the racer's browser recorded, exactly kept and exactly replayed. Every time this plan shows is that one figure, the service's sum, so a run has one time whatever release 612c's state; 612c makes the results card agree with it. The figure is true of the fingers to about a hundredth of a second, not a thousandth. The site should show the thousandth, because it is what was recorded and racers want it, and should never decide anything on a difference smaller than the measurement. The guide says this in one paragraph, "How time is measured".
+So a time such as 0:22.214 is **the log's time**: what the racer's browser recorded, exactly kept and exactly replayed. Every time this plan shows is that one figure, the service's sum, so a run has one time whatever release 612c's state; 612c makes the results card agree with it. The figure is true of the fingers to about a hundredth of a second, not a thousandth. The site shows the thousandth, because it is what was recorded and racers want it, and the owner chose that it also decides a race (Ties, below). The guide says what the figure is worth in one paragraph, "How time is measured".
 
 ### One format
 
-- **Exact time:** minutes, seconds and thousandths, `0:18.214` and `1:02.145`, in Inter with tabular figures so a column lines up. One helper, `util/exact-time.js`, writes it everywhere.
+- **Exact time:** minutes, seconds and thousandths, `0:06.802` and `1:02.145`, in Inter with tabular figures so a column lines up. One helper, `util/exact-time.js`, writes it everywhere.
 - **Round time**, as today: `38s`, `1:02`.
 - **A gap or a cost inside a sentence:** seconds with a unit, `0.318 s`, as the mistake costs already read.
 - **Read aloud:** "18.214 seconds", "1 minute 2.145 seconds", in the row's label and the chart's table. A screen reader never hears "zero colon eighteen".
@@ -83,17 +83,17 @@ The rounder figure stays wherever a person reads a time to know roughly how long
 
 ### Ties
 
-Today a tie is "speeds within half a wpm", for the top two only, worked out in the browser. On 25 words at 80 wpm that is more than a tenth of a second, a gap anyone can see on the clock; with thousandths on the page, two rows marked 1 beside 0:18.702 and 0:18.790 would look wrong. But deciding a race on two thousandths would claim more than any keyboard can measure.
+Until this plan a tie was "speeds within half a wpm", for the top two only, worked out in the browser. On 25 words at 80 wpm that is more than a tenth of a second, a gap anyone can see on the clock; with thousandths on the page, two rows marked 1 beside 0:18.702 and 0:18.790 would look wrong.
+
+**The rule (the owner, December 22, 2026: "Only the exact same time").** Racers are ordered by the service's own time, in whole milliseconds. Two racers share a place only when that time is the same, and then the next place is skipped: times of 18.700, 18.700 and 18.701 are 1st, 1st and 3rd. The list says a tie in words ("Tied for 1st"), and nobody takes the trophy. There is no window: 0:18.700 beats 0:18.701. The first draft proposed one of 0.020 s, and the owner chose the bare time. The guide says plainly what a thousandth is worth, and that the site goes by the time it recorded.
 
 Every live race and duel ends only when every letter is right (the owner, December 16, 2026), so every racer the service replayed for a race typed the same characters, and among them order by speed is order by time.
-
-**Recommended rule, for runs replayed for the race:** racers are ordered by time. A racer shares the place of the racer above when their time is less than 0.020 s behind **the first racer of that place**. So times of 18.700, 18.715 and 18.730 give two racers tied for 1st and one 3rd: a chain never stretches a tie past 0.020 s. The list says a tie in words ("Tied for 1st"), and nobody takes the trophy. 0.020 s is two reports of an ordinary keyboard, the least gap the measurement can tell.
 
 **Recordings** were not typed under the race's rule (a leaderboard run may end with a wrong word), so a recording is placed by its speed, as today, ties with another run only at the same speed to two decimals, and no gap in time is ever stated against one; the gap is given in wpm.
 
 **Where the rule lives.** One pure function, `engine/places.js`, called by the room, which sends each racer's place, ties included; the browser stops working out ties for itself, so a list and its verdict cannot disagree.
 
-**Duels.** A recorded duel's result is rederived today from the two speeds and a fixed threshold each time a record is read or mended (`duel-record.ts`), so changing the threshold would silently change old results. So: from the release on, each new duel result stores its outcome (won, lost or tied) when it is judged, under the new rule; results judged before keep the rule they were judged by. Best of three and handicap duels are scored in points and keep their own rules; this plan does not touch them.
+**Duels.** A recorded duel's result is rederived today from the two speeds and a fixed threshold each time a record is read or mended (`duel-record.ts`), so changing the rule would silently change old results. So: from the release on, each new duel result stores its outcome (won, lost or tied) when it is judged, under the new rule; results judged before keep the rule they were judged by. Best of three and handicap duels are scored in points and keep their own rules; this plan does not touch them.
 
 ## 3. Telling racers apart
 
@@ -248,7 +248,7 @@ Small releases, in order. Sizes: S is a day, M two to three, L about a week. Eve
 |---|---|---|---|---|---|
 | RR0 | The faults of section 1: no places in a replay or a watch until someone leads; one speed spoken and shown; whole speeds while a replay runs; the replay's controls clear of the rows on a phone; the duel's 404; the list takes its places and its tie from one place, as the rule stands today; the privacy sentence; the guest limit by network; stale comments | S | `live/replay-plan.js`, `live/watch-view.js`, `pages/live-run.js`, `workers/api/src/live/limits.ts`, `routes.ts`, `now.ts`, `src/privacy.md` | none | `live`, Worker `live.test.ts`, `privacy` |
 | RR1 | Exact time: the helper, the time in race and duel results, the exact line in More about this run, the replay clock in tenths, the spoken form, the guide's paragraph | S to M | `util/exact-time.js` (new, 1 KB), `social/place-list.js`, `pages/live-run.js`, `pages/duel-run.js`, `live/replay-plan.js`, `util/results-card-view.js`, guide parts | none; `ms` is kept already. Does not wait for 612c: every time shown is the service's | `live`, `open-duels`, `daily-duel`, `screen-reader`, `no-cut`, `calm` (race-live, the results card) |
-| RR2 | Places and ties from the room; a duel's outcome stored when judged; "Tied for 1st" | M | `engine/places.js` (new, 1 KB), `workers/api/src/live/room.ts`, `social/duel-record.ts`, `open-duels.ts`, `daily-duel.ts`, `pages/live-run.js`, a migration adding `outcome` to `duel_results` and to the daily duel's rows | one small column a duel; old rows keep their rule | Worker tests for each tie case, the chain, a recording, and an old duel read back unchanged; `live`, `open-duels`, `daily-duel` |
+| RR2 | Places and ties from the room; a duel's outcome stored when judged; "Tied for 1st" | M | `engine/places.js` (new, 1 KB), `workers/api/src/live/room.ts`, `social/duel-record.ts`, `open-duels.ts`, `daily-duel.ts`, `pages/live-run.js`, a migration adding `outcome` to `duel_results` and to the daily duel's rows | one small column a duel; old rows keep their rule | Worker tests for the same time, a thousandth apart, three tied, a recording, and an old duel read back unchanged; `live`, `open-duels`, `daily-duel` |
 | RR3 | Racer marks in the lobby, on cursors, in every list, in the watch view and the replay | M | `util/racer-mark.js` (new, 2 KB), the race's stylesheet part (not the site's tokens), `pages/live-run.js`, `live/watch-view.js`, `social/place-list.js` | none | `live`, a new check of every mark's contrast on every built-in theme, `screen-reader`, `no-cut`, `typing-perf` |
 | RR4 | The race story and the chart at a finish and on a past race, with its table, keys and touch | L | `engine/race-story.js` (new, 6 KB), `viz/race-chart.js` (new, 20 KB), `pages/live-run.js`, `live/replay-view.js`, a stylesheet part | one more request for each racer at a finish; no storage | new `race-chart` gate (node half for the figures, browser half for pointer, keys, touch and table), `screen-reader`, `calm`, `no-cut` |
 | RR5a | The results page's list and layout: time, gap, did not finish with how far, Replay in place, Your run, Mistakes, Keyboard | M | `pages/live-run.js`, `social/place-list.js`, `share/replay.js` (mounted with your log), `workers/api/src/live/room.ts` (how far, in the result) | one number for a racer who did not finish | `live`, `calm` (a new state, the race's result, with its numbers shown to the owner), `screen-reader`, `no-cut`, `keyboard-nav` |
@@ -262,23 +262,23 @@ RR7 touches other files than RR3 to RR6 and can be built beside them. RR6 change
 
 **Script weight, all told:** about 40 KB of new modules before compression, none of it on first load and none on the plain typing test; a race's finish loads the chart and the story, and a race loads the track.
 
-## 9. Decisions for the owner
+## 9. The owner's decisions
 
-Each with a recommendation and its reason.
+**Decided December 22, 2026.** The owner approved the boards ("Build as drawn"), and with them every recommendation below but the third, which they changed. Each is listed with the reason it was recommended.
 
-1. **The time's format.** `0:18.214`, rather than `00:18.214` or `18.214 s`? **Recommend 0:18.214.** It is the replay clock's form already (0:09), it lines up in a column, and it is two characters shorter on a phone.
-2. **Where thousandths show.** Races, duels, ranked results and the replay at rest; round figures everywhere else (the table in section 2)? **Recommend yes.** Exact where two people are compared, round where one person reads how long.
-3. **Ties.** Times within 0.020 s of the first racer of a place share it, for every place, decided by the room; recordings by speed; new duel results store their outcome and old ones keep theirs? **Recommend yes.** Half a wpm calls a visible gap a tie; the bare thousandth claims more than a keyboard measures.
-4. **Start.** Shown from 768 px, to a tenth, as the room saw it, deciding nothing? **Recommend yes.** Racers like it, and a tenth is what the room can vouch for. The other course is to leave Start out.
-5. **The clock still starts at each racer's first key.** **Recommend keeping it.** It is what makes a race fair across slow connections, and the track is drawn on the same clock, so what a racer sees is what the result says.
-6. **Marks.** Four shapes, filled then hollow, with a color that helps, by seat; drawn in code and not counted as icons? **Recommend yes.** Shape decides, so every theme reads, and two racers cannot share a mark.
-7. **The track's default.** Lanes for four or fewer on a screen of 640 px or more, the strip otherwise, with a setting of Lanes, Strip and Off? **Recommend yes,** for the reasons in section 4.
-8. **The chart's second view, Gap.** **Recommend yes.** It is the one picture that shows where a race turned, and it costs one control.
-9. **No zoom and no switches on the chart.** **Recommend none.** A race is 100 words at most, and pointing at a line does the work of both.
-10. **Guests race recordings,** with nothing kept, 60 a day for a network, and a challenge rather than a closed door past 5,000 a day for the site? **Recommend yes.** It needs no room, so it costs least and risks least.
-11. **Whose runs a visitor may race.** A new switch, Let visitors race my recordings, on to begin with, and the block sentence amended; or every recording nameless for visitors? **Recommend the switch.** A named rival is most of the pleasure, and the switch keeps the promise honest.
-12. **Guests among people (RR9).** **Recommend deciding after RR7 has run for two weeks,** on what the counts show.
-13. **The order.** RR0 to RR9 as written, with RR7 built beside RR3 to RR6? **Recommend yes.** True things first, then time, then the page the owner asked for, with the door for guests opening as soon as it is ready.
+1. **The time's format.** Decided: `0:06.802`, rather than `00:06.802` or `6.802 s`, in races, duels and ranked results. It is the replay clock's form already (0:09), it lines up in a column, and it is two characters shorter on a phone.
+2. **Where thousandths show.** Races, duels, ranked results and the replay at rest; round figures everywhere else (the table in section 2). **Decided: yes.** Exact where two people are compared, round where one person reads how long.
+3. **Ties.** Decided, and not as recommended: "Only the exact same time." The plan had recommended that times within 0.020 s share a place, since a keyboard measures no finer. Instead racers are ordered by the service's own time in whole milliseconds and share a place only when it is the same. Recordings are placed by speed; new duel results store their outcome and old ones keep the rule they were judged by.
+4. **Start.** Shown from 768 px, to a tenth, as the room saw it, deciding nothing. **Decided: yes.** Racers like it, and a tenth is what the room can vouch for. The other course is to leave Start out.
+5. **The clock still starts at each racer's first key.** **Decided: kept.** It is what makes a race fair across slow connections, and the track is drawn on the same clock, so what a racer sees is what the result says.
+6. **Marks.** Four shapes, filled then hollow, with a color that helps, by seat; drawn in code and not counted as icons. **Decided: yes.** Shape decides, so every theme reads, and two racers cannot share a mark.
+7. **The track's default.** Lanes for four or fewer on a screen of 640 px or more, the strip otherwise, with a setting of Lanes, Strip and Off. **Decided: yes,** for the reasons in section 4.
+8. **The chart's second view, Gap.** **Decided: yes.** It is the one picture that shows where a race turned, and it costs one control.
+9. **No zoom and no switches on the chart.** **Decided: none.** A race is 100 words at most, and pointing at a line does the work of both.
+10. **Guests race recordings,** with nothing kept, 60 a day for a network, and a challenge rather than a closed door past 5,000 a day for the site. **Decided: yes.** It needs no room, so it costs least and risks least.
+11. **Whose runs a visitor may race.** A new switch, Let visitors race my recordings, on to begin with, and the block sentence amended; or every recording nameless for visitors. **Decided: the switch.** A named rival is most of the pleasure, and the switch keeps the promise honest.
+12. **Guests among people (RR9).** Still open, by the approved recommendation: decide after RR7 has run for two weeks, on what the counts show.
+13. **The order.** RR0 to RR9 as written, with RR7 built beside RR3 to RR6. **Decided: yes.** True things first, then time, then the page the owner asked for, with the door for guests opening as soon as it is ready.
 
 ## 10. What the attack changed
 
@@ -288,7 +288,7 @@ One member of the team was set to find what was wrong with the first draft. What
 |---|---|
 | Release 612c is not on main, and old logs keep their rounding | Every time shown is the service's sum of the log; the plan no longer waits for 612c or calls a time exact beyond "the log's time" |
 | With recordings seated, order by speed and order by time can disagree | Recordings are placed by speed and never given a gap in time |
-| The tie rule chained, and duels rederive old results from a threshold | Ties are measured from the first racer of a place; duel outcomes are stored from the release on |
+| The tie rule chained, and duels rederive old results from a threshold | Ties were measured from the first racer of a place, until the owner chose the exact same time, which cannot chain; duel outcomes are stored from the release on |
 | A start time carried in the log would break the replay, and was a browser's claim | Start is the room's own stamp, to a tenth, on a message of its own |
 | The first screen held some thirteen controls, and Replay had two homes | Rows are not controls, Share sits in More on a phone, Replay opens in one place, and the chart begins on the second screen |
 | A racer who did not finish has no log | No line is drawn for them, and the chart says so |

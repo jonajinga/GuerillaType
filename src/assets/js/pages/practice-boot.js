@@ -4601,7 +4601,11 @@ function handleFinish(result) {
   result._dictation = dictation && dictation.active ? dictation.finish(result) : null;
   /* The modes on /modes/ (release 114 on): the text shows, the best is kept. */
   result._puzzle = puzzle && puzzle.active ? puzzle.finish(result) : null;
-  if (srReader) srReader.finish(result);
+  /* A live race says its end once the service has answered, with the
+     service's figure, so the run is heard and shown at one speed. */
+  const reader = srReader;
+  if (reader && ranked && ranked.holdFinish) ranked.holdFinish((own) => reader.finish(own ? { ...result, _wpmExact: own.wpm, accuracy: own.acc } : result));
+  else if (reader) reader.finish(result);
   result.lang = state.mode === "letters" ? lettersListId() : state.language;
   result.layout = state.layout;
   if (cycle) result.layout = cycle.first;

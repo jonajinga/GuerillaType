@@ -14,6 +14,9 @@
 import { decodeLog, fromBase64Url } from "../share/codec.js";
 import { boardLang, boardPlainLetters } from "../engine/ranked.js";
 import { FLAG_WPM } from "../engine/limits.js";
+import { nobodyLeads } from "../engine/places.js";
+/* For the watching view, which reaches the engine's folder only through here. */
+export { nobodyLeads };
 
 /* A log played to the end: { times, cursors, wrong, end }, or null when it
    cannot be read or does not reach the end of the text (the racer then
@@ -64,7 +67,7 @@ export function positionAt(tl, t) {
    finisher ahead of one still typing and the earlier finish first; and
    when the replay has run its whole length the list is the result's:
    the service's places and figures, and every row, the result-only ones
-   included. Rows have the shape live/watch-view.js draws. */
+   included. Until someone leads, a row has no place (0). Rows have the shape live/watch-view.js draws. */
 /* A speed while a race runs (the owner's report of December 16, 2026: a
    replay showed 12,000 wpm at 0:00). None until SPEED_AFTER_MS have
    passed and SPEED_AFTER_CHARS letters are typed, so a first key over a
@@ -94,6 +97,7 @@ export function standings(racers, t, total) {
     };
   });
   rows.sort((a, b) => b.i - a.i || (a.fin !== null && b.fin !== null ? a.fin - b.fin : 0) || a.n - b.n);
+  if (nobodyLeads(rows)) return rows;
   let place = 0, prev = null;
   rows.forEach((r, k) => {
     const key = `${r.i}:${r.fin}`;

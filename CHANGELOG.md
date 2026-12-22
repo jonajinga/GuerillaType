@@ -18,6 +18,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR0 (number to come): the faults the races plan found (2026-12-22)
+
+- plans/race-results.md comes in with the owner's answers of December 22: "Build as drawn", exact times as 0:06.802, a tie only at the exact same time, and visitors may race recordings. This is its first release, RR0.
+- `engine/places.js` decides places, ties and the winner for the finish, Race now's list and the replay; the verdict reads its place from the same rows. The rule is the old one, half a wpm from the leader; RR2 changes it. Until someone leads, a row has no place: in a replay (whose clock starts at everyone's first key), in the watching view and in the race's own list.
+- A speed while a race is watched or replayed is written whole ("64 wpm"); it was a whole number printed to two places. This replaces the two decimals of release 565, by the approved plan.
+- The spoken "Test finished" line of a live race waits for the service's figure (`holdFinish`, live-run.js). A run not sent or not counted says the browser's.
+- On a phone the replay's controls are sticky between the text and the rows. They were fixed at the foot of the page and lay over the rows. check-live scrolls the whole page and finds no row under them.
+- The room's facts say `mine` to a session that asks, so a duel's second person no longer asks for the duel itself, which is its maker's alone until typed, and answered 404.
+- A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
+- The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
+
 ## Release 610a: the Options menu under its button (2026-12-22)
 
 - From the owner's screenshots of December 22. Options alone at the left of the bar (a ranked run, a quote's link) opened its panel leftward, 24 px past the window's edge at 1440: it now opens to the right (test-bar.css), with a hairline border, since on a black theme the panel had no edge at all.

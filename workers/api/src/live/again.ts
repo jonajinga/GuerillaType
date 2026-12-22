@@ -18,14 +18,14 @@ import type { Env } from "../env.js";
        every other signed-in racer of that round at once, with the
        live_duel notice a friend's ask uses ("CedarHeron219 asks you to
        race now."), delivered live where they listen. Only a person who
-       raced that round may press it, within the 30 days a race is kept.
+       raced that round may press it, within 30 days of the race.
        Asked: each racer between whom and you no block stands, who has
        Duels on, and who is your friend or has Let anyone challenge me on;
        a recording and a signed-out racer are never asked. Two people make
        a duel, more a group race of as many seats, at most eight. The text
        is new, of the same test when a duel may be typed on it, otherwise
-       25 words. It spends one of the day's rooms, as Make a race does,
-       and no daily send: the people asked raced you lately. */
+       25 words. It has no daily limit, and spends no daily send: the
+       people asked raced you lately. */
 
 const DAY_MS = 86_400_000;
 
