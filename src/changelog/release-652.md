@@ -1,7 +1,7 @@
 ---
-release: 615
+release: 652
 date: 2026-12-22
-order: 643
+order: 684
 title: "Medical words by the thousand"
 labels: [typing-test, library]
 ---

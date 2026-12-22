@@ -88,6 +88,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/lb/flags` | The Flags board: each flag flown by someone with a rating, with how many people and their average. |
 | GET | `/lb/flags/:cc` | The people who fly one flag, by rating. |
 | GET | `/lb/games/:board` | One game board. |
+| GET | `/lb/games/golf-daily/camps` | Today's Typing Golf course in each of your camps: every member's strokes over par, or none yet. |
 | GET | `/lb/games/hub` | Every game board at once: its count and its leader. |
 | POST | `/lb/games/submit` | Sends a game run's log. The service replays it and ranks the score. |
 | POST | `/lb/games/ticket` | Starts a ranked game run and returns its signed ticket. |

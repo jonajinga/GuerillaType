@@ -36,6 +36,8 @@ const DEFAULT_PREFERENCES = {
   // A profile made before this keeps the value it has stored.
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
+  gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
+  gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
   showTicker: false,
   reportFrequency: "word",
@@ -285,6 +287,9 @@ const DEFAULT_PREFERENCES = {
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,
+  /* The track above the text in a live race (live/track.js): lanes | strip
+     | off. Lanes are a strip on a small screen or past four racers. */
+  raceTrack: "lanes",
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
@@ -339,6 +344,7 @@ export function testConfig(profile) {
     oppositeShift: prefs.oppositeShift === true,
     deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
+    raceTrack: oneOf(prefs.raceTrack, ["lanes", "strip", "off"], "lanes"),
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),

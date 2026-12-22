@@ -17,6 +17,137 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 655: the site and the account service read runs of both rules (2026-12-22)
+
+- The owner's decision: a slip spoils only its own word (plans/slips.md). This release changes nothing a visitor sees and no figure of any run. It teaches every reader of a keystroke log the rule that comes next, so that a run typed by it can be shared, replayed and judged the day it is switched on. `LINES_UP` in engine/word-line.js is the switch, and is off.
+- engine/word-line.js holds the rule once: the engine, the walk (metrics.js), the judge (verify.js) and a board's link all drive it. A run typed by it begins its log with a mark (share/codec.js, MARK_RULE, version 3 of the log). A log without the mark is read as it always was: 2,700 runs typed by the engine before this change read the same, figure for figure and byte for byte.
+- The judge refuses a marked log unless the rule was offered, and always in a race or a duel. The fingerprint that stops a log being posted twice leaves the mark out.
+- Mended: a stored run's settings were cut at 127, so a run with End on the last letter off (128) was kept as if the seven other settings were on, and its replay from Stats read wrong. A stored 127 is now read as what it was.
+- Mended: the random numbers of twelve gates multiplied past what a number holds and began again after about 15,000 draws. They use util/rng.js now. The made-up year of runs in the Stats and Coach pictures came from one of them, so those eight pictures (the About page and the guide) are taken again. scripts/lib/typist.mjs is a typist who goes on typing after a slip, as a person does; the gates' typists always pressed the key the cursor waited for, which is why none ever saw one extra letter spoil a run.
+- Gate: `npm run word-line`.
+
+## Release 654: fifty long facts on flight (2026-12-22)
+
+- The batch flight-1, signed off by the owner on December 22, 2026 (notes/long-facts/flight-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/flight-1.js behind a board of its own, fact-flight-1. No migration.
+- Flight is a topic of its own wherever a fact's topic is named: the Facts page, the reader, the search, and the guide. check-long-facts, section D, fails if a long fact's topic is missing from one of them.
+- The Long list on the Facts page was one run of every batch. It is now a fold for each topic with its count, the first one open, as on Lessons and Dialogue.
+
+## Release 653: several word lists at once (2026-12-22)
+
+The owner, today: "allow people to choose multiple word lists at a time", and "Yes, up to 10 lists."
+
+- A mix is an id made of its lists' ids, "mix.en-bones.es-1k", in one order (engine/list-mix.js). So an address, a run's record, its best, its repeat, its replay and its shared card all say what was typed, with no new field and no change to the account service.
+- Each list gives one word in each round, so the shares are equal whatever the lengths. A word in two lists stays with the shorter one.
+- Find a list has a checkbox before each name and a bar at its foot. Named mixes are preferences.wordMixes (word-mixes.js), settled one by one between devices (engine/keyed-lists.js).
+- A mix sets personal bests of its own, one for each set of lists. It counts for no achievement about how many lists or languages a person has typed, and for a language in the reports only when every list is in it.
+- The modifier Mixed languages is gone. Its lists become the person's mix, once (carryMixedLanguages); an old address or run that names it opens as the mix; its settings' ids lead to Word list.
+- Only the chosen lists are fetched. One that does not load is left out, the page says so, and the run's record names the lists that were typed.
+- Lists that run both ways go in one test: the text takes its direction from its words and each word keeps its own. Lists in two alphabets are said in the bar.
+- npm run list-mix checks it.
+
+## Release 652: medicine and the body (2026-12-22)
+
+The owner, today: the medical words were 203, "surely we could come up with THOUSANDS", and "expand upon those word lists to really make them larger and more robust."
+
+- Eleven themes in a family of their own (scripts/wordlists/themes/earthlife.mjs): 17,867 English entries, 17,374 of them different, all by Wikidata's own labels (CC0). No source with conditions is used. MeSH, ICD-10-CM and NASA's thesaurus were read and left out. ITIS (CC0) adds common names for living things (fetch-itis.mjs), first to birds of prey.
+- A list past 1,000 entries is offered twice from one file: its first 300, "<id>-top", and all of it (engine/themed-lists.js, wordsFor). A theme's page is built with the 300, and the rest is read when it is asked for.
+- Two hundred random entries of each big list were read and the errors counted, then the causes taken out and a fresh two hundred read. Procedures erred in about one of six at first, for brands, questionnaires and the management of things, and in about one of twenty-two after. The rest were at three or four in a hundred or under. The causes left after that were taken out too. A theme now has `keep` and `drop` patterns on the English name, and hold/ keeps single entries with the reason. Symptoms was read whole.
+- English terms take American spelling (VarCon's map and the medical roots) and a small letter unless they are names. In every language but German a term begins small unless it begins with a person's or a place's name: about one foreign entry in five had a capital that was only Wikidata's habit.
+- Snapshots of the new themes are compressed (.json.gz), and hold the labels of the twelve languages built.
+- /wordlists/#group-medicine-and-the-body opens the family; "medical" in site search finds it.
+- Report a word is under every themed list's words, beside an empty search, and in About as before.
+- A theme's page shows its first 240 names and a More button; a search looks through all of them. Birds of prey went from 251 names to 598, and its page had grown to twice its ceiling (npm run calm).
+- The earth's themes (minerals, rocks, landforms, weather, geologic time, the branches of science) are made and wait for the next release.
+
+## Release 651: Keep the Fire (2026-12-22)
+
+G11 of plans/games.md, under rules 2 (a stage's own ground), 3 (the mascot acts, in this game alone) and decision 5 (a night does not lean).
+
+- A tenth game, /practice/keep-the-fire/, in the shared shell: a short night, a long night, and One at a time. games/fire-rules.js holds the rules with no page in them, fire-scene.js the canvas, fire-lines.js the Elder's phrases, fire-sounds.js its sounds, and fire-typist.js the scripted typist the balance is measured with.
+- Balance, 200 nights a cell without the lean the sketch had: at the pace dawn comes in 48 to 64 percent of nights from 15 to 130 wpm, wide and phone, short and long. The slope is steeper than the plan's: 1 to 10 percent at 0.85 of the pace and 88 to 100 percent at 1.15, where the plan had 14 to 30 and 75 to 89. Seven changes to the rules were tried and none softened it without the lean.
+- Star Shooter's Survival is retired. Its address leads to Keep the Fire (pages/star-shooter-boot.js), its best stays in gameStats and is listed under Retired in Stats, its board is closed (`closed` in games/game-boards.js: no ticket, not in the hub, its scores of all time still on the game boards page), and its power-ups are gone from the code.
+- Achievements: Survivor is marked retired and kept by whoever holds it. "Every flight" now asks for the two modes left. Survival's rounds still count toward Star Shooter's totals and the games' rounds (RETIRED_MODE_KEYS).
+- Three achievements of its own: a dawn, ten dawns, and a night in each mode. In the build without accounts, it too is reached through All games. A monthly mission from February 2027 names it.
+- New gate, keep-the-fire: the rules, the cards, the balance at eight paces, that a night does not lean, and One at a time in Node; whole nights, by ear, the frame, reduced motion and a phone in a browser. star-shooter now checks the way from Survival.
+
+## Release 650: Fireworks (2026-12-22)
+
+G10 of plans/games.md, under rule 2 (a stage may keep a ground of its own in both themes, with up to five stage colors).
+
+- A ninth game, /practice/fireworks/, in the shared shell: three places as modes, each with a pace. games/fireworks-rules.js holds the rules with no page in them, fireworks-sky.js the canvas (a pool of 1,200 sparks, batched), fireworks-places.js the skylines, fireworks-shapes.js the bursts in dots, fireworks-lines.js the 126 sentences, and fireworks-sounds.js its twelve sounds.
+- Changed from the sketch, by measuring: a wrong key loses the held volley at once, where the sketch waited for the word's end and Enter could save it; a lapse keeps a quarter, not a half; the multiplier grows by 0.2 a rocket and stops at 3, so ten rockets is the most worth waiting for; and the fuse is nearly all in step with the pace. Waiting for the fuse to run low now earns 39 to 61 percent of the best plan at every pace, where on the sketch's slower settings it did about as well as any.
+- The pace's weight counts only for rockets that joined in time. With it on every rocket, a 25 wpm typist scored most by naming pace 130. Now the best pace is close to one's own speed: naming a higher one gains 11 percent at the most.
+- A show has no loss. One finished at its pace or faster counts as won there, which keeps topPace and offers the next.
+- Twelve shells, kept in gameStats.fireworks with what counts toward them and merged across devices by union and by the higher count (sync/merge.js). None is for a day or a streak.
+- The shell gains two small things a game may use: summary().keep(profile), run as a kept round is saved, and afterEnd({ mode, root }), called once the end card is drawn.
+- New gate, fireworks: the rules, the balance at eight paces, the sentences, the drawings and colors in Node; a whole show in each place, the frame, reduced motion, a phone and the screen reader in a browser.
+- Three achievements, as every game has its own: four shells, all twelve, and a show in each place. In the build without accounts, it is reached through All games and by search, since a block of Play's menu holds four rows. A monthly mission from February 2027 names it.
+- It has no game board: the plan names none.
+
+## Release 649: Typing Golf's daily course and the camp's card (2026-12-22)
+
+G9 of plans/games.md.
+
+- A third course, Daily (key golf-daily): nine of the short course's ninety proverbs by the UTC date. The pool is shuffled once for each run of ten days and dealt out nine at a time (golf-rules.js, dailyCourse), so the page and the service draw the same nine with nothing stored.
+- As with Ciphers' Daily, the first round finished on a device counts (gt:golf-daily) and a later one is practice; an account has one ticket a day (game_daily, no new column). A course ended early sets no best and is not posted.
+- Its board, golf-daily, is for today and all time, and counts strokes over par, not points, since points stop at two over a hole. The score kept is 10,000 less the strokes over (dailyScore), shown as "Even" or "+2". The service plays the keys again on the day's course and refuses fewer than nine holes (not_finished).
+- The camp's card: GET /lb/games/golf-daily/camps gives each of the viewer's camps with every member's strokes over par, read from the day's board, so nothing new is kept and Post my runs to the boards governs it. A member with no entry shows as "No card yet", since the reason is theirs. It is drawn under the buttons after the round has posted, so nothing a person is about to press moves.
+- The scorecard reads across for all three courses, a column a hole, with E for even, as the boxes in play do: "Even" was wider than its box at 390 px.
+- The achievement Both courses still asks for the short and the long course. Every mode of every game counts the new one; those who have it keep it.
+- The three tabs are Short, Long and Daily, so a third course adds no words to the page or to the games page. It adds one control, which the calm gate counts: 14 on the first screen where the ceiling is 13, and one more on the games page.
+- check-typing-golf runs in both builds from this release (scripts/release-check.mjs): it plays the daily course at both sizes, replays it for practice, ends it early, and, with accounts, reads the camp's card.
+
+## Release 648: the race track (2026-12-22)
+
+- `live/track.js`, loaded when a live race starts: lanes for four racers or fewer from 640 px, one strip otherwise. Marks move by transform, only when they moved half a pixel; the width is read when it changes, never in a frame; with reduced motion they step twice a second. Hidden from screen readers, whose place list is as it was.
+- A rival's mark stops just short of the flag until the room says they finished. After your last key the track stands above the list and the others keep moving until the result.
+- Race track, in While you type, Around the text, Advanced: Lanes, Strip or Off. Only in the build with accounts, as races are.
+- While you wait, the list gives your place among those who have finished, and none to a racer still typing. It had put you first until the result came.
+
+## Release 647: fifty long facts on the Earth (2026-12-22)
+
+- The batch earth-1, signed off by the owner on December 22, 2026 (notes/long-facts/earth-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/earth-1.js behind a board of its own, fact-earth-1. No migration.
+- The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
+- Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
+## Release 646: the start, and where the race was won (2026-12-22)
+
+- Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
+- Start is a column from 768 px and a figure in Your run. It comes with the kept race a moment after the result, never in the room's own message, which an older page would refuse whole.
+- `engine/race-story.js` wonAt and `live/won-line.js`: one line on who led and from which word, with Play from there or Watch the finish. Left out for a tie, a recording, or a racer with no line; with somebody who did not finish it speaks only of those who did.
+- The privacy page says the start is kept.
+
+## Release 645: a race's results page (2026-12-22)
+
+- One page for a race just ended and for a past one (`pages/live-run.js`): the verdict and the gap, the list with named columns from 768 px, one row of buttons, the chart with Your run beside it, then Mistakes and Keyboard, closed. `live/race-results.js` draws your own run from its log and `live/race-more.js` the More sheet; both load at a finish or a past race, never with the typing page.
+- The replay opens in place, in the page, with no heading or list of its own; its standings stay for a screen reader. It no longer replaces the finish.
+- A racer who did not finish shows how many words they had typed, from the positions the page drew. The room's message is unchanged, so a page open from before the release still reads its result.
+- The chart says less: its cross is explained behind the i and nowhere else, and Show as a table is an icon beside the i, so the line under the chart is gone.
+- Calm: the finish and the replay state are the same page now, and their ceilings rise with the chart and the three rows under it. The figures are in the commit.
+
+## Release 644: the race, word by word (2026-12-22)
+
+- `engine/race-story.js` turns the kept logs into each racer's time and speed at each word, their mistakes, the gaps and each change of the lead; `viz/race-chart.js` draws them by hand as SVG, 18 KB, loaded only at a finish or a replay. One stop for the keyboard (a slider), drag by touch, a table.
+- `live/race-data.js`: a race's logs are asked for once, 0.6 seconds after the result, and the chart and the replay read the same answer. That is one more request for each racer who sees a result.
+- The readout has its room under the chart where there is a pointer, so nothing moves; by touch it stands above the chart and the page moves with it. At rest it is empty: how to read the chart is behind the i beside its name (the owner, December 22, 2026: less text on cards).
+- New gate `race-chart`: the figures in node, and the chart in a browser at both sizes and themes, by pointer, keys and touch.
+
+## Release 643: a mark for each racer (2026-12-22)
+
+- `util/racer-mark.js`: eight marks by seat, four shapes filled and then hollow; you are the filled circle in the theme's ink. It knows nothing of races, so a game can use it. The mark takes the picture's place on a cursor and stands beside it in every row, named in the row's label.
+- The seven colors are in `pages/racer-mark.css`, in the practice page's stylesheet alone, each a hue for light themes and one for dark, mixed 30 percent toward the ink. `check-racer-marks` measures them on all 190 themes: 3.06 to 1 at the lowest, on the page and on every panel.
+- A seat keeps its mark while it is there, whoever comes or goes.
+
+## Release 642: Pace, and the end card's line and strip (2026-12-22)
+## Release (to be numbered): Pace, and the end card's line and strip (2026-12-22)
+
+- plans/games.md, G4, under the owner's rule 5 of December 22, 2026: "A game that has a pace shows it as one stepper on the start screen; the page's ceiling of first-screen controls rises by one for it." games/pace.js says at its top how a game uses it. A mode asks for it with `pace: true` in src/_data/games.js; none does yet, so no ceiling rises here.
+- The pace chosen is preferences.gamePace, by the mode's key; the first is the middle of the last ten runs, or 40. A win keeps gameStats.byMode[key].topPace, which merges by the higher value, and the end card offers the next pace beside Play again.
+- The end card says one thing to try next, worked out from the round, and draws the speed through it, with a mark where something was lost (games/end-lines.js). Both come under the buttons.
+
+## Release 641: a rule line on every game's start screen (2026-12-22)
+
+- plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
+- The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
 ## Release 640: a switch of modes happens once (2026-12-22)
 
 - The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
@@ -45,7 +176,6 @@ The number is a placeholder until the release is joined.
 - Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
 - Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
 - With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
-
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
@@ -67,6 +197,16 @@ The number is a placeholder until the release is joined.
 
 - The kept purse has a small module of its own, social/purse-kept.js, which the typing page loads only once a purse has been seen in the browser. The results card's coin row counts from the account's balance, and what the run earned is added to it until the service next answers. What arrives on a later day reads "+10 on the way".
 - A note beside both price lists: before a price is raised, the import must charge what was paid.
+
+## Held, and switched off: game sounds (2026-12-22)
+
+- plans/games.md, G3, under the owner's rule 1 of December 22, 2026: "Game sounds start on, at a low volume, in games only. They begin with the first key after Start, the switch is on every start screen, and the site's mute silences them."
+- Held back until the owner has heard them: GAME_SOUNDS in games/sounds-on.js is false, and with it nothing plays, no switch or setting shows, and the guide does not name them. The What's new entry waits in notes/held/.
+- games/sounds.js makes the shared fifteen sounds as they play, through a limiter, at most twelve at once, each a little off in pitch, a hit rising with the combo. A game calls api.sound(id), and names sounds of its own on its module.
+- The shell plays wrong, countdown, go, pause, resume, win, lose and best. A person's own error sound takes the place of the game's tick, and the site's finish sound plays only with game sounds off.
+- preferences.gameSounds (on) and gameSoundVolume (0.3). Turning game sounds on ends Mute all sounds, as choosing any sound does.
+- The Sound switch in the menu counts the games' sounds: it reads on when anything will play, turns them off with the rest, and brings back what was on. On with nothing to hear at all still chooses Click, and so does the keyboard page's own key for sound.
+- New gate, game-sounds: every sound of every game is rendered and held to its length and loudness.
 
 ## Release 634: the games' shared faults (2026-12-22)
 

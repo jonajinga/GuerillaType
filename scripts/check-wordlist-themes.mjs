@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(ROOT);
-const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD } = await import("./wordlists/build-themes.mjs");
+const { build, withItis, itemsHash, loadSnapshot, floorOf, entries, HOLD, MEND } = await import("./wordlists/build-themes.mjs");
 const { THEMES, SYMBOLS, FAMILIES, SCIENTIFIC, MIN } = await import("./wordlists/themes.mjs");
 const { ALL_LISTS, LIST_PAGES } = await import("../lib/wordlist-registry.js");
 const { themedList } = await import("../src/assets/js/engine/themed-lists.js");
@@ -155,6 +155,27 @@ console.log("\n## D2. The classes that made an entry wrong (two hundred of each 
     for (const w of words) if (/^[\p{Lu}-]{2,}$/u.test(w) || /\p{Lu}\p{Ll}{2,}\p{Lu}\p{Ll}/u.test(w) || /^.$/u.test(w) || w.split(" ").length > 4 || /tumour|anaesth|haem(?!iss)|oedema|oesoph|leukaem/i.test(w)) bad.push(`${c.id}: ${w}`);
   }
   chk(bad.length === 0, "no medical entry is an acronym alone, a brand's run-together name, a single letter, more than four words or a British spelling", `${bad.length}: ${few(bad, 12)}`);
+}
+
+{
+  /* No medical list names self-harm, or reads as an instruction to it
+     (December 22, 2026: two procedures did). In all twelve languages. */
+  const HARM = /suicid|suïcid|selbstmord|selbsttöt|selbstverletz|selbstverstümm|zelfmoord|zelfdoding|zelfverminking|zelfbeschadig|bunuh diri|melukai diri|menyakiti diri|intihar|kendine zarar|kendini yarala|samobój|samookalecz|samouszkodz|самоуб|самоповрежд|самокалеч|суицид|انتحار|إيذاء النفس|إيذاء الذات|تشويه الذات|\bself-?(?:harm|injur|mutilat|enucleat|surger|cut|castrat|amputat|immolat|poison|strangl|asphyx|starv)|\bauto-?(?:mutila|automutil|les[ãioó]|lésion|agres|enucle|castra|amputa|cannibal|canibal|cirug|chirurg|asfi|asphyx)|enucleat|énucléat|enucleaci|enucleaz|enukleat|harakiri|seppuku|euthan|eutan|эвтан|القتل الرحيم|\bhanging\b|strangulation|drowning|overdose|sobredosis|surdose|überdosis|overdosis|alcohol enema|^masochi[sz]\w*$/iu;
+  const found = catalog.filter((c) => c.family === "medicine").flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`]).filter((w) => HARM.test(w)).map((w) => `${c.id}: ${w}`));
+  chk(found.length === 0, "no medical list names self-harm or an instruction to it", few(found, 40));
+  /* A mend that no longer meets its entry mends nothing. */
+  const idle = [];
+  for (const [lang, themes] of Object.entries(MEND)) for (const [slug, list] of Object.entries(themes)) {
+    if (slug[0] === "_") continue;
+    if (slug === "*") {
+      const all = new Set(catalog.filter((c) => c.lang === lang).flatMap((c) => JSON.parse(files[`src/data/words/${c.id}.json`])));
+      for (const [was, right] of Object.entries(list)) if (all.has(was) || (right && !all.has(right))) idle.push(`${lang}: ${was}`);
+      continue;
+    }
+    const words = new Set((catalog.some((c) => c.id === `${lang}-${slug}`) ? JSON.parse(files[`src/data/words/${lang}-${slug}.json`]) : []));
+    for (const [was, right] of Object.entries(list)) if (words.has(was) || (right && !words.has(right))) idle.push(`${lang}-${slug}: ${was}`);
+  }
+  chk(idle.length === 0, "every slip a reader mended is mended in its list", few(idle, 20));
 }
 
 console.log("\n## E. Facts");

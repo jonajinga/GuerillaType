@@ -20,7 +20,7 @@ counts -> high
 high -> best
 - A round ends, by its own rules or because you pressed End round.
 - A round needs at least 10 right keys to be kept. A shorter one is not kept, so it sets no best and adds nothing to your game stats, and the last screen says so.
-- A lost Typing Race, and a Ciphers Daily dispatch played again on the same device, are kept but set no best.
+- A lost Typing Race, and a Ciphers Daily dispatch or a daily course of Typing Golf played again on the same device, are kept but set no best. Neither does a daily course ended before its ninth hole.
 - Any other kept round whose score is higher than your best in that mode sets your best.
 {% endguideFlow %}
 

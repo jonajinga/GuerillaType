@@ -49,7 +49,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TERMS_FILE, escapeRe, matcherOf, wholeOf } from "./lib/public-clean.mjs";
+import { TERMS_FILE, escapeRe, matcherOf, quickCheckOf, wholeOf } from "./lib/public-clean.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -66,8 +66,16 @@ const groups = conf.groups.map((g) => ({
   scope: g.scope,
   exceptIn: new Set(g.exceptIn || []),
   exceptFiles: new Set((g.exceptFiles || []).map((f) => f.path)),
+  hashed: !!g.hashed,
   find: matcherOf(g, conf.salt),
 }));
+/* Whether a file's bytes could hold a hashed term at all: of the "all"
+   groups, which is every group a third-party text or a picture is held
+   to, or of any group. The books are most of what is read here, and
+   nearly every file of them answers no, so no text is made of it. */
+const mayHoldAll = quickCheckOf(conf.groups.filter((g) => g.scope === "all"), conf.salt);
+const mayHoldAny = quickCheckOf(conf.groups, conf.salt);
+const allIsHashed = conf.groups.every((g) => g.scope !== "all" || g.hashed);
 for (const g of conf.groups) {
   for (const s of g.exceptIn || []) if (!["compare", "support"].includes(s)) throw new Error(`${TERMS_FILE}: group "${g.name}" is excepted in "${s}"; only "compare" and "support" may be.`);
   for (const f of g.exceptFiles || []) if (!f.why || /[*?{}]|\/$/.test(f.path)) throw new Error(`${TERMS_FILE}: group "${g.name}": an excepted file must be one file, with why ("${f.path}").`);
@@ -151,10 +159,11 @@ function lineOf(text, index) {
   for (let i = text.indexOf("\n"); i !== -1 && i < index; i = text.indexOf("\n", i + 1)) n++;
   return n;
 }
-function scanText(where, text, { thirdParty, binary, supportFile = false, scopes = [], rel = "" }) {
+function scanText(where, text, { thirdParty, binary, supportFile = false, scopes = [], rel = "", hashed = true }) {
   const clean = blankAllowed(text);
   for (const g of groups) {
     if ((thirdParty || binary) && g.scope !== "all") continue;
+    if (g.hashed && !hashed) continue;
     if (scopes.some((s) => g.exceptIn.has(s)) || g.exceptFiles.has(rel)) continue;
     for (const m of g.find(clean)) {
       if (supportFile && supportFile.some((isTerm) => isTerm(m.text))) continue;
@@ -167,8 +176,10 @@ function scanText(where, text, { thirdParty, binary, supportFile = false, scopes
 }
 function scanFile(label, abs, thirdParty, supportFile = false, scopes = [], rel = "") {
   const buf = readFileSync(abs);
-  const binary = isBinary(buf);
-  scanText(label, binary ? buf.toString("latin1") : buf.toString("utf8"), { thirdParty, binary, supportFile, scopes, rel });
+  const binary = isBinary(buf), few = thirdParty || binary;
+  const hashed = few ? mayHoldAll(buf) : mayHoldAny(buf);
+  if (few && allIsHashed && !hashed) return;
+  scanText(label, binary ? buf.toString("latin1") : buf.toString("utf8"), { thirdParty, binary, supportFile, scopes, rel, hashed });
 }
 /* Which of the two scopes a file falls in, for a group's exceptIn. */
 const scopesOf = (rel, sup, cmp) => [sup.some((re) => re.test(rel)) ? "support" : "", cmp.some((re) => re.test(rel)) ? "compare" : ""].filter(Boolean);

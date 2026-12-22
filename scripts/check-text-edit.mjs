@@ -56,6 +56,7 @@
 
    Usage: node scripts/check-text-edit.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-text-edit.mjs */
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { readFile } from "node:fs/promises";
 import { chromium } from "./lib/gate-browser.mjs";
 import { openText, openAdd, clearTexts, seedTexts, typingTarget } from "./lib/texts-pages.mjs";
@@ -369,7 +370,7 @@ console.log("\n## C. Two million characters");
   time("every paragraph the same", same, same.concat(["one more"]).map((x, i) => (i === 100 ? "changed" : x)), (m) => m.filter((x) => x >= 0).length >= N - 2);
   time("the order reversed", texts, texts.slice().reverse(), (m) => m.every((x, i) => x === N - 1 - i));
   const shuffled = texts.slice();
-  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const rnd = mulberry32(7);
   for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
   time("the paragraphs in a random order", texts, shuffled, (m) => m.every((x, i) => shuffled[x] === texts[i]));
   /* The whole carrier on the same text, marks and a place included. */

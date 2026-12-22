@@ -62,6 +62,14 @@ export function loadSnapshot(slug) {
 export const HOLD = Object.assign({}, ...readdirSync(join(HERE, "hold")).filter((f) => f.endsWith(".json")).sort()
   .map((f) => JSON.parse(readFileSync(join(HERE, "hold", f), "utf8"))));
 
+/* What readers mended, one file a language: { theme: { "as the label
+   comes out of the rules": "as it should be", or "" to leave it out } },
+   and under "*" what is mended in every theme that has it.
+   The rules above it mend a cause; this holds the single slips a person
+   found by reading a list from end to end. */
+export const MEND = Object.fromEntries(readdirSync(join(HERE, "mend")).filter((f) => f.endsWith(".json")).sort()
+  .map((f) => [f.replace(".json", ""), JSON.parse(readFileSync(join(HERE, "mend", f), "utf8"))]));
+
 /* A theme's Wikidata items with ITIS's common names joined to them, by the
    species' scientific name: an ITIS name fills an item that has none of
    its own in a language, and a species Wikidata's query did not return
@@ -287,6 +295,11 @@ const AS_WRITTEN = {
   "Patient Specific Talus Spacer": "patient-specific talus spacer",
   "Morgan Lens": "Morgan lens",
   "Fakir's Crutch": "fakir's crutch",
+  "Yergason's Test": "Yergason's test",
+  "Post-Intensive Care Unit Rehabilitation": "post-intensive care unit rehabilitation",
+  "OCT Biomicroscopy": "OCT biomicroscopy",
+  "Pre-Descemet's Endothelial Keratoplasty": "pre-Descemet's endothelial keratoplasty",
+  "hayling and Brixton tests": "Hayling and Brixton tests",
   "Cribriforme Fascia": "cribriform fascia",
   "Debakey forceps": "DeBakey forceps",
   "Japanese Meridian Therapy": "Japanese meridian therapy"
@@ -407,6 +420,8 @@ export function evenCase(out, theme, lang) {
   }
   if (theme.terms && lang !== "en") {
     const even = out.map((e) => ({ ...e, word: insideSmall(beginsSmall(e.word, lang, theme.family), lang, theme.family) }));
+    /* Portuguese says whose syndrome it is: "síndrome de Omenn". */
+    if (lang === "pt") return even.map((e) => ({ ...e, word: e.word.replace(/^síndrome (?=\p{Lu}\p{Ll})/u, "síndrome de ") }));
     /* Indonesian and Turkish labels are often in title case. One that still
        has a capital inside, on no name we know, is left out. */
     return lang === "id" || lang === "tr" ? even.filter((e) => !e.word.split(" ").slice(1).some((w) => /^\p{Lu}\p{Ll}+$/u.test(w) && !namesInTerms(theme.family).has(w.toLowerCase()))) : even;
@@ -443,7 +458,13 @@ export function entries(theme, snap, lang) {
   }
   /* Two spellings of one word are one entry once they are made even. */
   const once = new Set();
-  const even = evenCase(out, theme, lang).filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
+  const mends = { ...(MEND[lang] || {})["*"], ...(MEND[lang] || {})[theme.slug] };
+  const mended = evenCase(out, theme, lang).flatMap((e) => {
+    const right = mends[e.word];
+    if (right === "") { dropped["left out by a reader"] = (dropped["left out by a reader"] || 0) + 1; return []; }
+    return right ? [{ ...e, word: right }] : [e];
+  });
+  const even = mended.filter((e) => { const k = e.word.toLocaleLowerCase(lang); return !once.has(k) && once.add(k); });
   const kept = even.slice(0, theme.max);
   if (even.length > kept.length) dropped["past the maximum"] = even.length - kept.length;
   return { kept, dropped };

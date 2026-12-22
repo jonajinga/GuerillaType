@@ -235,6 +235,12 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .place-list__who:has(> .place-list__rating) > .place-list__tied{grid-column:2}
 .place-list__sub{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;column-gap:var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
 .place-list__time{font-size:var(--fs-200);white-space:nowrap}
+/* A race's rows wear their racer's mark between the picture and the name. */
+.place-list__who:has(> .place-list__mark):has(> .place-list__rating){grid-template-columns:auto auto minmax(0,1fr) auto}
+.place-list__who:has(> .place-list__mark):has(> .place-list__rating) > .place-list__mark{grid-column:2;grid-row:1}
+.place-list__who:has(> .place-list__mark):has(> .place-list__rating) > .place-list__name{grid-column:3}
+.place-list__who:has(> .place-list__mark):has(> .place-list__rating) > :is(.place-list__rating,.place-list__tied){grid-column:2 / span 2}
+.place-list__who:has(> .place-list__mark):has(> .place-list__rating) > :is(.place-list__trophy,.live-seat__state,.live-mute){grid-column:4;grid-row:1}
 .place-list__trophy{display:inline-flex;justify-content:center;color:var(--warn)}
 /* The season rating under a codename in a race or a duel (P2): a small
    muted line that wraps. With one, the picture, name and rating sit in
@@ -599,10 +605,11 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-seat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--space-3);row-gap:var(--space-1);min-height:var(--tap-target, 44px);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1)}
 .live-seat__who{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-width:0;max-width:100%}
 .live-seat__empty{color:var(--fg-2)}
-.live-seat__who:has(> .live-seat__rating){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.live-seat__who:has(> .live-seat__rating){display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__mark{grid-column:2;grid-row:1}
 .live-seat__who:has(> .live-seat__rating) > .live-seat__disc{grid-column:1;grid-row:1 / span 2}
-.live-seat__who:has(> .live-seat__rating) > .live-seat__name{grid-column:2;grid-row:1}
-.live-seat__who:has(> .live-seat__rating) > .live-seat__rating{grid-column:2;grid-row:2}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__name{grid-column:3;grid-row:1}
+.live-seat__who:has(> .live-seat__rating) > .live-seat__rating{grid-column:2 / -1;grid-row:2}
 .live-seat__disc{width:28px;height:28px;flex:none;font-size:.8rem;margin:0}
 .live-seat__name{color:var(--fg-0);font-weight:var(--fw-semibold);overflow-wrap:anywhere;max-width:100%}
 .live-seat__state{display:inline-flex;align-items:center;color:var(--fg-0)}
@@ -730,7 +737,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-between[hidden]{display:none}
 .live-watch__text{order:1;position:relative;margin:0;text-align:left;padding:var(--space-4) 0 0;font-family:var(--font-mono, ui-monospace, monospace);font-size:var(--fs-400, 1.125rem);line-height:2.1;color:var(--fg-1);white-space:pre-wrap;overflow-wrap:anywhere}
 .live-watch[data-hold="1"] .live-watch__text{opacity:.45}
-.live-watch__cursor{position:absolute;left:0;top:0;width:0;border-left:2px solid hsl(calc(var(--n, 0) * 47 + 200) 65% 45%);pointer-events:none;will-change:transform}
+.live-watch__cursor{position:absolute;left:0;top:0;width:0;border-left:2px solid var(--fg-0);pointer-events:none;will-change:transform}
 .live-watch__count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:var(--font-sans);font-size:clamp(4rem,18vw,9rem);font-weight:var(--fw-bold);line-height:1;color:var(--fg-0);font-variant-numeric:tabular-nums}
 .live-watch__count:empty{display:none}
 @media (min-width:40em){
@@ -804,7 +811,6 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .live-replay__title{font-size:var(--fs-700);font-weight:var(--fw-bold);letter-spacing:-.02em;line-height:1.1}
 .live-replay__close{margin-left:-7px}
 .live-replay .live-watch__text{line-height:3.2;padding-top:var(--space-5)}
-.live-replay .live-watch__text .live-watch__cursor > .disc{width:18px;height:18px;margin:0 0 3px calc(-8px + var(--dx, 0px));box-shadow:0 0 0 2px var(--bg-0)}
 .live-replay__play{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%}
 .live-replay__controls{flex-wrap:nowrap}
 .live-replay__scrub{min-width:0}
@@ -829,8 +835,8 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
   }
   .live-replay__time{font-size:var(--fs-150)}
 }
-/* The other cursor's picture rides on it (16 px), above the letter. */
-.tt-pace-caret .tt-pace-caret__who{position:absolute;left:0;bottom:100%;width:16px;height:16px;margin:0 0 2px -7px;font-size:.75rem;line-height:1;pointer-events:none}
+/* The other cursor's mark stands on it, above the letter. */
+.tt-pace-caret .tt-pace-caret__who{position:absolute;left:0;bottom:100%;margin:0 0 2px -6px;pointer-events:none}
 /* The countdown: the text is dimmed and held, and a large number counts
    3, 2, 1 over it. */
 .tt-stage.is-live-hold #tt-text{opacity:.45}
@@ -898,7 +904,7 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    word). The gap above a line's letters is (line height - letter box) / 2,
    about 17 px at this line height, room for the 14 px picture. */
 .live-watch__text{line-height:3;padding-top:var(--space-3)}
-.live-watch__text .live-watch__cursor > .disc{position:absolute;left:0;bottom:100%;width:14px;height:14px;margin:0 0 1px -6px;font-size:.6rem;line-height:1;pointer-events:none}
+.live-watch__text .live-watch__cursor > .racer-mark{position:absolute;left:0;bottom:100%;margin:0 0 2px calc(-8px + var(--dx, 0px));pointer-events:none}
 
 /* The live lobby (the owner's request of December 16, 2026): one surface
    of seat rows with each state in words, one main button the width of the
@@ -946,7 +952,6 @@ body.is-live-room #tt-options,body.is-live-room #tt-options-panel,body.is-live-r
 /* A cursor's picture never carries a flag's pole: it is smaller than the
    28 px a pole needs, and drawn before its size is known the pole flashed
    over the text (the owner, December 17, 2026). */
-.tt-pace-caret__who .disc__pole,.live-watch__cursor .disc__pole{display:none}
 /* A live race's address before its script has drawn the race (is-live-boot,
    set in the head by partials/practice/early-data.njk): the ordinary test
    is not painted, only the race's own panel (the owner, December 19, 2026). */
@@ -963,6 +968,11 @@ html.is-live-boot #tt-mode-summary,body.is-live-room #tt-mode-summary,html.is-li
   .place-list .place-list__row:has(.place-list__time) > .place-list__figures,
   .place-list .place-list__row:has(.place-list__time) .place-list__sub{display:contents}
   .place-list .place-list__row:has(.place-list__time) > .place-list__who{grid-column:2;grid-row:1}
+  /* The mark takes room from the name, so the trophy stands on the second
+     line, beside the accuracy, and each half of a codename stays whole. */
+  .place-list .place-list__who:has(> .place-list__mark){column-gap:6px}
+  .place-list .place-list__row:has(.place-list__time):has(.place-list__mark){position:relative}
+  .place-list .place-list__row:has(.place-list__time) .place-list__mark ~ .place-list__trophy{position:absolute;inset-inline-start:8.75rem;bottom:calc(var(--space-2) + 1px)}
   .place-list .place-list__row:has(.place-list__time) .place-list__wpm{grid-column:3;grid-row:1;text-align:right}
   .place-list .place-list__row:has(.place-list__time) .place-list__acc{grid-column:2;grid-row:3;text-align:left;padding-inline-start:calc(32px + var(--space-2))}
   .place-list .place-list__row:has(.place-list__time) .place-list__time{grid-column:3;grid-row:3;text-align:right}

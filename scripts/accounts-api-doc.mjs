@@ -94,6 +94,7 @@ const DESCRIBE = {
   "PUT /lb/posting": "Turns Post my runs to the boards on or off.",
   "POST /lb/games/ticket": "Starts a ranked game run and returns its signed ticket.",
   "POST /lb/games/submit": "Sends a game run's log. The service replays it and ranks the score.",
+  "GET /lb/games/golf-daily/camps": "Today's Typing Golf course in each of your camps: every member's strokes over par, or none yet.",
   "GET /lb/games/hub": "Every game board at once: its count and its leader.",
   "GET /lb/games/:board": "One game board.",
   "POST /lb/sequences/ticket": "Starts a sequence run and returns its signed ticket.",

@@ -1,0 +1,330 @@
+#!/usr/bin/env node
+/* Keep the Fire (plans/games.md, section 6; games/fire.js and its rules,
+   scene and lines): gate the game as it is played.
+
+   In Node, with no page:
+     1. The rules: a word scatters its creature; one that reaches the
+        fire takes its logs; no two things on the ground begin with the
+        same key; a letter clears every gnat that carries it; the flare
+        clears the light; the Elder is pushed back; a wrong key breaks
+        the combo and is not typed.
+     2. The cards: each does what it says, no two offered together begin
+        with the same letter, and dare comes once a night at most.
+     3. The balance, at paces from 15 to 130 with a scripted typist, on a
+        wide screen and a phone: at the pace a little over half of nights
+        see dawn, a slower typist sees few and a quicker one most, and a
+        night lasts what its tab says.
+     4. A night never changes with how it is going (decision 5): the
+        creatures' speeds are the pace's and the wave's alone.
+     5. One at a time: one thing at a time, which waits; nothing is ever
+        lost; the slowest typist sees dawn.
+     6. The Elder's phrases pass the word filter; the stage colors are
+        five and each is 3 to 1 or better on its ground.
+   In a browser:
+     7. A short night at 1440 and at 390, in both themes, to its end: the
+        plates are read whole, never over the fire or one another; the
+        cards; the end card; what the profile keeps; no error.
+     8. One at a time by ear: each word, each bunch and each card is said.
+     9. The frame: under 4 ms of the round's own work at the 95th
+        percentile, one night alone.
+    10. Reduced motion: no gorilla and no sparks, and the night still
+        plays.
+    11. A phone with its keyboard up: the cards and the line in view.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-keep-the-fire.mjs */
+import { chromium } from "./lib/gate-browser.mjs";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { dirname, resolve, join } from "node:path";
+import { readFileSync } from "node:fs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
+const R = await mod("src/assets/js/games/fire-rules.js");
+const { typist } = await mod("src/assets/js/games/fire-typist.js");
+const { ELDERS } = await mod("src/assets/js/games/fire-lines.js");
+const { cleanWords } = await mod("src/assets/js/games/words.js");
+const { paceWeight } = await mod("src/assets/js/games/pace.js");
+const { blockedIn } = await mod("src/assets/js/engine/wordfilter.js");
+const { mulberry32 } = await mod("src/assets/js/util/rng.js");
+const avg = (a) => a.reduce((n, x) => n + x, 0) / Math.max(1, a.length);
+
+const raw = JSON.parse(readFileSync(join(ROOT, "src/data/words/en-1k.json"), "utf8"));
+const POOL = cleanWords(Array.isArray(raw) ? raw : raw.words);
+const BY = Object.fromEntries(["moth", "beetle", "boar"].map((k) => [k, POOL.filter((w) => w.length >= R.KINDS[k].letters[0] && w.length <= R.KINDS[k].letters[1])]));
+function nightOf({ seed = 1, on = () => {}, ...o }) {
+  const rand = mulberry32(seed), recent = [];
+  const word = (kind, taken) => { for (let i = 0; i < 60; i++) { const w = BY[kind][Math.floor(rand() * BY[kind].length)]; if (!taken(w) && !recent.includes(w)) { recent.push(w); if (recent.length > 30) recent.shift(); return w; } } return null; };
+  return R.night({ pace: 50, ...o, rand, word, elders: ELDERS, on });
+}
+function play(o, watch = null) {
+  const g = nightOf(o), t = typist(g, o.wpm, mulberry32(o.seed * 7 + 1), o);
+  while (!g.state.over && g.state.t < 3600) { t(1 / 30); g.step(1 / 30); if (watch) watch(g); }
+  return g.state;
+}
+/* A night with one thing on the ground, put there by hand. */
+function bare(o = {}) {
+  const log = [], g = nightOf({ on: (k, d) => log.push([k, d]), ...o }), s = g.state;
+  while (s.phase !== "wave") g.step(1 / 30);
+  s.creatures.length = 0;
+  let id = 900;
+  const put = (kind, text, p = 0.8, extra = {}) => { const c = { id: ++id, kind, text, done: 0, p, at: id, drift: 0, speed: 0.05, clean: true, typedAt: -9, stop: 0, lit: false, seed: 1, ...extra }; s.creatures.push(c); return c; };
+  return { g, s, log, put, type: (t) => [...t].map((c) => g.key(c)) };
+}
+
+console.log("\n## 1. The rules");
+{
+  const a = bare();
+  a.put("moth", "oak"); a.put("beetle", "river");
+  const w = paceWeight(50);
+  chk(a.type("oak").join() === "ok,ok,ok" && a.s.creatures.length === 1 && a.s.score === Math.round(30 * w) && a.s.combo === 1, "a word typed scatters its creature, for 10 points a letter times the pace's weight", a.s.score);
+  a.type("ri");
+  chk(a.g.key("x") === "bad" && a.s.target.done === 2 && a.s.combo === 0 && a.s.wrong === 1, "a wrong key is counted, not typed, and breaks the combo");
+  a.g.letGo();
+  chk(!a.s.target && a.s.creatures[0].done === 0, "Enter lets go of the word");
+  const b = bare();
+  for (const [kind, takes] of [["moth", 1], ["beetle", 1], ["boar", 2]]) { const was = b.s.logs; b.s.creatures.length = 0; b.put(kind, "zebra", 0.0001); b.g.step(1 / 30); chk(was - b.s.logs === takes, `a ${kind} that reaches the fire takes ${takes} ${takes === 1 ? "log" : "logs"}`, `${was} to ${b.s.logs}`); }
+  b.s.creatures.length = 0; b.put("moth", "zebra", 0.0001); b.g.step(1 / 30);
+  chk(b.s.logs === 0 && b.s.phase === "out", "with no logs left, the fire is out");
+  const c = bare();
+  c.put("gnats", "", 0.8, { gnats: ["e", "o", "e"], of: 3 }); c.put("gnats", "", 0.8, { gnats: ["e", "u"], of: 2 });
+  c.g.key("e");
+  chk(c.s.creatures.map((x) => x.gnats.join("")).join() === "o,u" && c.s.scattered === 3, "one letter clears every gnat that carries it, in every bunch");
+  const d = bare();
+  d.put("moth", "oak", 0.3); d.put("moth", "ivy", 0.95); d.put("elder", "bark over bone", 0.3);
+  d.type("flare");
+  chk(d.s.creatures.map((x) => x.kind).join() === "moth,elder" && d.s.creatures[0].text === "ivy" && d.s.creatures[1].p > 0.5 && d.s.flares === 0, "the flare scatters what is in the light, and pushes the Elder back");
+  const e = bare();
+  const el = e.put("elder", "bark over bone", 0.5);
+  e.type("bark ");
+  const back = el.p; e.type("ov"); e.g.letGo();
+  chk(back > 0.55 && el.done === 5, "each word of the Elder's phrase pushes it back, and stays done when let go", JSON.stringify({ back, done: el.done }));
+  let clash = 0, most = 0;
+  const look = (g) => { const keys = g.state.creatures.flatMap((x) => (x.gnats ? [...new Set(x.gnats)].map((k) => k) : [x.text[0] + "*"])); const words = keys.filter((k) => k[1]).map((k) => k[0]); const gn = new Set(keys.filter((k) => !k[1])); if (new Set(words).size !== words.length || words.some((x) => gn.has(x)) || (g.state.flares > 0 && words.includes("f"))) clash++; most = Math.max(most, g.state.creatures.filter((x) => !x.gnats && x.kind !== "elder").length); };
+  for (let i = 1; i <= 12; i++) play({ pace: 90, wpm: 80, seed: i, long: true }, look);
+  chk(clash === 0, "no two things on the ground begin with the same key, and none with the flare's");
+  let phone = 0;
+  for (let i = 1; i <= 12; i++) play({ pace: 60, wpm: 50, seed: i, phone: true }, (g) => { phone = Math.max(phone, g.state.creatures.filter((x) => !x.gnats && x.kind !== "elder").length); if (g.state.creatures.filter((x) => x.gnats).length > 1) phone = 99; });
+  chk(most <= 7 && phone <= 3, "at most seven creatures on a wide screen; three and one bunch of gnats on a phone", `${most}, ${phone}`);
+}
+
+console.log("\n## 2. The cards");
+{
+  const seen = new Set();
+  let twins = 0, dares = 0, late = 0;
+  for (let i = 1; i <= 60; i++) {
+    let last = "", dare = 0;
+    play({ pace: 50, wpm: 70, seed: i, long: true }, (g) => { const s = g.state; if (s.phase !== "rest") { last = ""; return; } const now = s.cards.join(); if (now === last) return; last = now; s.cards.forEach((c) => seen.add(c)); if (s.cards.length !== 3 || new Set(s.cards.map((c) => c[0])).size !== 3) twins++; if (s.cards.includes("dare")) { dare++; if (s.wave < 2) late++; } });
+    if (dare > 1) dares++;
+  }
+  chk(seen.size === Object.keys(R.CARDS).length, `all ${seen.size} cards are offered`, [...seen].join());
+  chk(!twins && !dares && !late, "three at a time, no two of one first letter; dare once a night at most, and not in the first rest", JSON.stringify({ twins, dares, late }));
+  const has = (cards, o) => { const x = bare(o); for (const c of cards) x.s.has[c] = (x.s.has[c] || 0) + 1; return x; };
+  chk(has(["wider"]).g.light() > bare().g.light(), "wider: a larger ring");
+  const st = has(["steady"]), n = bare(), slow = st.put("boar", "mountain", 0.2), plain = n.put("boar", "mountain", 0.2);
+  chk(st.g.speedOf(slow) < n.g.speedOf(plain) && n.g.speedOf(n.put("boar", "remember", 0.9)) > n.g.speedOf(plain), "steady: slower in the light, where all are slower than in the dark");
+  const f = has(["focus"]); const fc = f.put("beetle", "river", 0.6); f.type("ri");
+  chk(f.g.speedOf(fc) === 0, "focus: the creature being typed stands still");
+  const sw = has(["sweep"]); sw.put("beetle", "journey"); sw.put("gnats", "", 0.8, { gnats: ["a", "e"], of: 2 }); sw.type("journey");
+  chk(!sw.s.creatures.length, "sweep: a long word clears the gnats");
+  const sp = has(["split"]); sp.put("beetle", "window"); sp.put("moth", "oak"); sp.type("window");
+  chk(!sp.s.creatures.length, "split: a clean long word scatters the nearest moth too");
+  const em = has(["ember"]); em.s.words = 5; em.put("moth", "oak"); em.put("beetle", "river", 0.3); em.type("oak");
+  chk(!em.s.creatures.length, "ember: the sixth word throws a second spark");
+  const k = bare(); k.g.take("kindle"); const ban = bare(); ban.g.take("bank"); const fl = bare(); fl.g.take("flare");
+  chk(k.s.logs === R.LOGS + 2 && ban.s.logs === R.LOGS + 1 && fl.s.flares === 2, "kindle: two logs; bank: one; flare: one more flare");
+  const da = bare(); const one = da.g.mult(); da.s.dared = da.s.wave;
+  chk(da.g.mult() === one * 2, "dare: worth double");
+}
+
+console.log("\n## 3. The balance");
+{
+  const N = 60;
+  const won = (o) => { const all = Array.from({ length: N }, (_, i) => play({ ...o, seed: i + 1 })); return { p: all.filter((s) => s.phase === "dawn").length / N, mins: avg(all.filter((s) => s.phase === "dawn").map((s) => s.t)) / 60, score: avg(all.map((s) => s.score)) }; };
+  for (const long of [false, true]) for (const phone of [false, true]) {
+    const name = `${long ? "long" : "short"} night, ${phone ? "phone" : "wide screen"}`;
+    const at = R.PACES.map((pace) => won({ pace, wpm: pace, long, phone }));
+    const some = [25, 50, 90], slow = some.map((pace) => won({ pace, wpm: pace * 0.85, long, phone }).p), quick = some.map((pace) => won({ pace, wpm: pace * 1.15, long, phone }).p);
+    const pct = (a) => a.map((x) => Math.round(x * 100)).join(" ");
+    chk(at.every((x) => x.p >= 0.38 && x.p <= 0.72), `${name}: at the pace, dawn in 38 to 72 of 100 nights, from 15 to 130 wpm`, pct(at.map((x) => x.p)));
+    chk(slow.every((x) => x <= 0.3) && quick.every((x) => x >= 0.75), `${name}: at 0.85 of the pace few, at 1.15 of it most`, `${pct(slow)}; ${pct(quick)}`);
+    const [lo, hi] = long ? [5.2, 9] : [3.4, 5.6];
+    chk(at.every((x) => x.mins >= lo && x.mins <= hi), `${name}: a night won lasts ${lo} to ${hi} minutes`, at.map((x) => x.mins.toFixed(1)).join(" "));
+    chk(at.every((x, i) => !i || x.score > at[i - 1].score), `${name}: a harder pace pays more`, at.map((x) => Math.round(x.score)).join(" "));
+  }
+}
+
+console.log("\n## 4. A night does not lean");
+{
+  /* The mean speed of a wave's creatures, beside the kind's own: the
+     same for a typist who loses logs and one who loses none. */
+  const speeds = (wpm) => { const by = {}; for (let i = 1; i <= 40; i++) { const ids = new Set(); play({ pace: 50, wpm, seed: i }, (g) => { for (const c of g.state.creatures) if (!ids.has(c.id)) { ids.add(c.id); if (g.state.dared !== g.state.wave) (by[g.state.wave] = by[g.state.wave] || []).push(c.speed * R.KINDS[c.kind].cross * R.crossOf(50)); } }); } return by; };
+  const poor = speeds(44), good = speeds(90);
+  const off = [1, 2, 3, 4, 5].map((w) => Math.abs(avg(poor[w]) / avg(good[w]) - 1));
+  chk(off.every((x) => x < 0.02), "a wave's creatures come at the same speed whoever is losing", off.map((x) => (x * 100).toFixed(1) + "%").join(" "));
+}
+
+console.log("\n## 5. One at a time");
+{
+  let crowd = 0, lost = 0, dawn = 0;
+  for (let i = 1; i <= 10; i++) { const s = play({ calm: true, wpm: 8, err: 0.2, seed: i }, (g) => { crowd = Math.max(crowd, g.state.creatures.length); lost = Math.max(lost, R.LOGS - g.state.logs); }); if (s.phase === "dawn") dawn++; }
+  chk(crowd === 1 && lost <= 0 && dawn === 10, "at 8 wpm with one key in five wrong: one thing at a time, nothing lost, and dawn every night", JSON.stringify({ crowd, lost, dawn }));
+  const g = nightOf({ calm: true });
+  for (let i = 0; i < 30 * 600; i++) g.step(1 / 30);
+  chk(g.state.creatures.length === 1 && g.state.wave === 1 && g.state.creatures[0].p >= g.light() - 0.001, "left alone for ten minutes, the creature waits at the edge of the light");
+}
+
+console.log("\n## 6. The phrases and the colors");
+{
+  const odd = ELDERS.filter((t) => t.split(" ").length !== 3 || !/^[a-z ]+$/.test(t) || t.length > 24 || blockedIn(t).length);
+  chk(ELDERS.length >= 20 && !odd.length && new Set(ELDERS).size === ELDERS.length, `${ELDERS.length} phrases of three plain words, which the word filter passes`, odd.join(" | "));
+  const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/game.css"), "utf8");
+  const v = Object.fromEntries([...css.matchAll(/--fire-([a-z0-9]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const stage = Object.keys(v).filter((k) => /^\d$/.test(k));
+  const low = stage.flatMap((k) => ["wood", "glow", "dawn"].map((g) => [k, g, ratio(v[k], v[g])])).filter((x) => x[2] < 3);
+  chk(stage.length === 5 && !low.length, "five stage colors, each 3 to 1 or better on the dark, in the light and at dawn", low.map((x) => `${x[0]} on ${x[1]} ${x[2].toFixed(2)}`).join(", ") || stage.map((k) => `${v[k]} ${ratio(v[k], v.wood).toFixed(1)}`).join(", "));
+}
+
+if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+
+const browser = await chromium.launch();
+const WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 };
+const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
+async function open(mode, { view = WIDE, mobile = false, reduced = false, scheme = "light", rate = 1 } = {}) {
+  const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
+  const p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
+  p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  await p.goto(`${B}/practice/keep-the-fire/${mode === "short" ? "" : `?mode=${mode}`}`, { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  await p.evaluate((r) => {
+    window.__ttGameRate = r; window.__gtLive = [];
+    new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(document.getElementById("gx-live"), { childList: true, subtree: true });
+  }, rate);
+  if (mobile) await p.tap("#game-start"); else await p.click("#game-start");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  return { ctx, p, errors };
+}
+/* One step of play with real keys: a card, or the nearest creature. */
+async function turn(p, prefer = []) {
+  const s = await snap(p);
+  if (!s || s.state !== "play") return s;
+  if (s.phase === "rest") { const want = s.card || prefer.find((c) => s.cards.includes(c)) || s.cards[0]; await p.keyboard.type(want.slice(s.card ? s.cardAt : 0)); return s; }
+  const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
+  if (!c) { await p.waitForTimeout(30); return s; }
+  await p.keyboard.type(c.gnats ? c.gnats[0] : c.text.slice(c.done));
+  return s;
+}
+const plates = (p) => p.evaluate(() => {
+  const st = document.getElementById("gx-stage").getBoundingClientRect(), s = window.__ttGame.snapshot();
+  const all = [...document.querySelectorAll(".gx-fire__plate:not(.gx-fire__plate--gnats)")].map((e) => { const r = e.getBoundingClientRect(); return { t: e.textContent, x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height, whole: r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1, font: parseFloat(getComputedStyle(e).fontSize) }; });
+  const hit = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 3 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3;
+  const f = { x: s.fire.x - s.fire.w / 2, y: s.fire.y - s.fire.h / 2, w: s.fire.w, h: s.fire.h };
+  let over = 0;
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (hit(all[i], all[j])) over++;
+  return { n: all.length, over, onFire: all.filter((a) => hit(a, f)).length, cut: all.filter((a) => !a.whole).map((a) => a.t), font: Math.min(99, ...all.map((a) => a.font)) };
+});
+
+console.log("\n## 7. A short night");
+await Promise.all([[WIDE, false, "light"], [PHONE, true, "dark"]].map(async ([view, mobile, scheme]) => {
+  const tag = `${view.width} ${scheme}`, { ctx, p, errors } = await open("short", { view, mobile, scheme, rate: 2 });
+  const sum = { looks: 0, over: 0, onFire: 0, cut: [], font: 99, most: 0 };
+  let rest = null, elder = false, i = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 200000) {
+    const s = await snap(p);
+    if (!s || s.state !== "play" || s.phase === "dawn" || s.phase === "out") break;
+    if (s.phase === "rest" && !rest) rest = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".gx-fire__card")].map((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && e.scrollWidth <= e.clientWidth + 1; }), ask: document.querySelector(".gx-fire__ask").textContent }));
+    if (s.creatures.some((c) => c.kind === "elder")) elder = true;
+    /* Let the wood fill a little, so that the plates have to share it. */
+    if (s.phase === "wave" && s.wave > 1 && s.creatures.length < 4 && s.creatures.every((c) => c.p > 0.55)) { await p.waitForTimeout(40); }
+    else await turn(p, ["kindle", "bank"]);
+    if (++i % 2) { const l = await plates(p); if (l.n) { sum.looks++; sum.over += l.over ? 1 : 0; sum.onFire += l.onFire ? 1 : 0; sum.cut.push(...l.cut); sum.font = Math.min(sum.font, l.font); sum.most = Math.max(sum.most, l.n); } }
+  }
+  const ended = await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 15000 }).then(() => true, () => false);
+  const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, wide: document.documentElement.scrollWidth > innerWidth, kept: (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {} }));
+  const m = (e.kept.byMode || {})["fire-short"] || {};
+  chk(ended && elder && /dawn|personal best/i.test(e.title), `${tag}: a quick typist meets the Elder and sees dawn`, e.title);
+  chk(rest && rest.cards.length === 3 && rest.cards.every(Boolean) && rest.ask === "Type a word to take it", `${tag}: three cards between waves, whole and on the screen`, JSON.stringify(rest));
+  chk(sum.looks > 30 && !sum.cut.length && sum.font >= 20, `${tag}: every word is whole on the stage, at 20 px or more`, JSON.stringify({ looks: sum.looks, most: sum.most, cut: sum.cut.slice(0, 5), font: sum.font }));
+  /* Plates glide apart, so two may touch for a moment as one arrives. */
+  chk(sum.onFire <= sum.looks * 0.02 && sum.over <= sum.looks * 0.05, `${tag}: words stand clear of the fire and of one another`, JSON.stringify({ onFire: sum.onFire, over: sum.over, looks: sum.looks }));
+  chk(/Waves/.test(e.stats) && /Scattered/.test(e.stats) && /Logs left/.test(e.stats) && !e.wide, `${tag}: the card tells the waves, what was scattered and the logs left`, e.stats);
+  chk(m.highScore > 0 && m.rounds === 1 && m.wins === 1 && m.topPace === 40, `${tag}: the profile keeps the score, the win and the pace dawn was seen at`, JSON.stringify(m));
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}));
+
+console.log("\n## 8. One at a time, by ear");
+{
+  const { ctx, p, errors } = await open("calm", { rate: 3 });
+  let crowd = 0, plain = true, cards = null;
+  const t0 = Date.now(), words = new Set();
+  while (Date.now() - t0 < 60000 && words.size < 14) {
+    const s = await turn(p);
+    if (!s || s.state !== "play") break;
+    crowd = Math.max(crowd, s.creatures.length); if (s.creatures[0] && !s.creatures[0].gnats) words.add(s.creatures[0].text);
+    if (s.phase === "rest") cards = s.cards;
+    await p.waitForTimeout(120);
+  }
+  const u = await p.evaluate(() => ({ said: window.__gtLive.slice(), hud: document.querySelector(".gx-hud").textContent, pace: (document.getElementById("gx-pace") || { hidden: true }).hidden }));
+  plain = !/Logs/.test(u.hud) && u.pace !== false;
+  const heard = [...words].filter((w) => u.said.some((t) => new RegExp(`^(A moth|A beetle|A boar|The Elder): ${w}\\.$`).test(t)));
+  chk(crowd === 1 && plain, "one thing at a time, with no logs and no pace shown", JSON.stringify({ crowd, hud: u.hud }));
+  chk(heard.length >= words.size - 1 && words.size >= 10, "each creature is said with its word", `${heard.length} of ${words.size}`);
+  chk(u.said.some((t) => /^Gnats: [a-z](, [a-z])+\.$/.test(t)) && cards && u.said.some((t) => t.startsWith("Wave over.") && cards.every((c) => t.includes(`${c}: `))), "so are a bunch of gnats, and the cards with what each does", JSON.stringify(u.said.filter((t) => /Gnats|Wave over/.test(t)).slice(0, 2)));
+  chk(!errors.length, "no console errors", errors.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 9. The frame, one night alone");
+{
+  const { ctx, p } = await open("short", { rate: 1 });
+  let from = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000) {
+    const s = await snap(p);
+    if (!s || s.state !== "play") break;
+    /* Quick through the first waves; the crowd is measured at true speed. */
+    if (!from) await p.evaluate((w) => { window.__ttGameRate = w < 3 ? 6 : 1; }, s.wave);
+    if (!from && s.wave >= 3 && s.phase === "wave") { from = Date.now(); await p.evaluate(() => window.__ttGame.resetCosts()); }
+    if (from && Date.now() - from > 25000) break;
+    if (s.phase === "wave" && from && s.creatures.length < 5 && s.creatures.every((c) => c.p > 0.5)) await p.waitForTimeout(60); else await turn(p, ["kindle", "bank"]);
+  }
+  const c = await p.evaluate(() => window.__ttGame.frameCosts().sort((x, y) => x - y)), at = (q) => c[Math.floor(c.length * q)];
+  chk(from && c.length > 200 && at(0.95) < 4, "the round's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
+  await ctx.close();
+}
+
+console.log("\n## 10. Reduced motion");
+{
+  const run = async (reduced) => { const { ctx, p, errors } = await open("short", { reduced, rate: 2 }); let sparks = 0; for (let i = 0; i < 12; i++) { await turn(p); await p.waitForTimeout(60); sparks += (await snap(p)).sparks; } const s = await snap(p); await ctx.close(); return { sparks, keeper: s.keeper, scattered: s.scattered, errors }; };
+  const [a, b] = [await run(true), await run(false)];
+  chk(a.sparks === 0 && a.keeper === 0 && a.scattered >= 3 && !a.errors.length, "no sparks and no gorilla, and the night still plays", JSON.stringify(a));
+  chk(b.sparks > 0 && b.keeper > 0, "with motion, both are there", JSON.stringify(b));
+}
+
+console.log("\n## 11. A phone with its keyboard up");
+{
+  const { ctx, p } = await open("short", { view: { width: 390, height: 460 }, mobile: true, rate: 3 });
+  let cut = [], looks = 0, onFire = 0, rest = null;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000 && !rest) {
+    const s = await turn(p, ["kindle"]);
+    if (!s || s.state !== "play") break;
+    const l = await plates(p); if (l.n) { looks++; cut.push(...l.cut); onFire += l.onFire ? 1 : 0; }
+    if ((await snap(p)).phase === "rest") rest = await p.evaluate(() => { const box = document.querySelector(".gx-fire__rest").getBoundingClientRect(), line = document.querySelector(".gx-line, #gx-typed").getBoundingClientRect(); return { names: [...document.querySelectorAll(".gx-fire__cardname")].map((e) => { const r = e.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1; }), line: line.bottom <= innerHeight }; });
+  }
+  chk(looks > 10 && !cut.length && onFire <= looks * 0.05, "every word is whole and clear of the fire", JSON.stringify({ looks, cut: cut.slice(0, 4), onFire }));
+  chk(rest && rest.names.length === 3 && rest.names.every(Boolean) && rest.line, "the three cards' words and the line are in view", JSON.stringify(rest));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

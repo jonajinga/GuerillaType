@@ -89,6 +89,7 @@ export default {
       api.streak(combo);
       cleared++;
       score += scoreFor(f.text, combo);
+      api.sound(f.text.length >= 12 ? "destroyBig" : "destroy", { combo, pan: ((f.lane + 0.5) / lanes - 0.5) * 1.2 });
       live = live.filter((o) => o !== f);
       if (api.reduced) f.el.remove();
       else { f.el.classList.add("is-caught"); setTimeout(() => f.el.remove(), 260); }
@@ -99,6 +100,8 @@ export default {
       f.el.remove();
       leaks++;
       shields--;
+      api.lost(f.text);
+      api.sound("life");
       combo = 0;
       if (api.buffer && f.text.startsWith(api.buffer) && !live.some((o) => o.text.startsWith(api.buffer))) api.setBuffer("");
       if (!api.reduced) { gutter.classList.remove("is-hit"); void gutter.offsetWidth; gutter.classList.add("is-hit"); }
@@ -140,7 +143,7 @@ export default {
       onBuffer(buf) { paintMatch(buf); },
       summary(out) {
         return {
-          score, count: cleared,
+          score, count: cleared, lost: over,
           title: out.title || (out.quit ? "Round ended" : "Round over"),
           rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };
