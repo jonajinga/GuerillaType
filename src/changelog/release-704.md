@@ -1,7 +1,7 @@
 ---
-release: TBA
+release: 704
 date: 2026-12-22
-order: 0
+order: 736
 title: "A quote board's answer stays in its place"
 labels: [compete]
 accounts: true
