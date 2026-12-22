@@ -42,16 +42,18 @@
   Every block starts hidden; nothing here says anything until the data
   has been read and checked.
 
-  The page since the quiet redesign (plans/quiet.md, P1 to P4 and P6):
-  about two phone screens. A centered header: the disc with the
-  handle's first letter, the handle, Follow, and four figures. Then
-  grouped lists: the verified runs, each with Watch at every width; the
-  year as 52 weekly bars; three pinned achievements; favorites; the
-  library. What was a table, a calendar and a wall of badges sits one
-  level down, each in a dialog a row opens: All best runs (where the
-  browser's own bests are), Day by day, All achievements, Library. The
-  two kinds of number are explained once, behind the information
-  button, and the labels stay on every row of All best runs.
+  The page in order (December 22, 2026; it was the quiet redesign's,
+  plans/quiet.md, P1 to P4 and P6). The head answers three questions: who
+  this is (the picture as they dress it, the rank, the codename, the
+  level), how good they are (rating, best speed, streak), and what they
+  have (the ribbons). Then each thing once: Standing, Honors, Wearing,
+  Keyboard, Activity, Reading, Favorites. A part with nothing in it is
+  left out, so a new page holds no zeros. The rest is one level down, in
+  dialogs a row opens: All standing (every best run, what makes the
+  rating, endurance, the places on the boards), Day by day, All
+  achievements, Books typed in. The two kinds of number are explained
+  once, behind the information button, and labeled on every row of the
+  table of best runs.
 
   Add friend (release 83, in Follow's place since P3): a visitor who is
   not signed in sees "Sign in to add friends", a link to Sign in. It is
@@ -79,12 +81,20 @@
   </div>
 
   <article id="u-card" class="u-whole" hidden aria-labelledby="u-handle">
-    {#- The Apple way (family F, 23 November 2026; plans/guerrilla-theme.md,
-        item 15): the picture large, the codename after its rank (no patch
-        on the picture beside it since release 252: one insignia),
-        then speed and streak as two large numbers; achievements
-        follows as a quiet row, and the measured speed is in the level
-        line. -#}
+    {#- On your own page only, shown by u-boot.js: what the page is, and
+        the ways to change it. -#}
+    <nav class="u-owner" id="u-owner" aria-label="Your page" hidden>
+      <p class="u-owner__words" id="u-owner-words">This is your page, as others see it.</p>
+      <div class="u-owner__acts">
+        <a class="btn" href="/you/page/">Edit your page</a>
+        <a class="btn" href="/you/picture/">Change picture</a>
+        <a class="btn" href="/you/items/">Your items</a>
+      </div>
+    </nav>
+    {#- The picture large, the codename under its rank (no patch on the
+        picture beside it since release 252: one insignia), the level, the
+        ribbons, then three figures, none broken across lines. A figure
+        with nothing to say is not drawn. -#}
     <header class="u-head ap-head">
       <span class="disc disc--huge" id="u-disc" aria-hidden="true"></span>
       <h1 id="u-handle" class="u-head__handle"></h1>
@@ -113,19 +123,43 @@
         <button type="button" class="btn btn--icon" id="u-more-btn" aria-label="More" aria-haspopup="dialog" data-opens="u-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>
       <p class="u-head__note" id="u-follow-note" role="status" hidden></p>
-      <dl class="ap-tiles u-tiles">
-        <div class="ap-tile u-fig"><dt>Best speed <span class="u-fig__check" data-u="best-verified" hidden>{% inlineSvg "check" %}<span class="visually-hidden">verified</span></span></dt><dd class="ap-tile__value"><span class="ap-tile__pair"><span data-u="best">0</span> <span class="ap-tile__unit" data-speed-unit>wpm</span></span></dd></div>
-        <div class="ap-tile"><dt>Streak</dt><dd class="ap-tile__value"><span class="ap-tile__pair"><span data-u="streak">0</span> <span class="ap-tile__unit" data-u="streak-unit">days</span></span></dd></div>
-      </dl>
-      <div class="glist u-figs">
-        <dl class="glist__rows u-fav">
-          <div class="glist__row"><dt class="glist__label">Achievements</dt><dd class="glist__value" data-u="achievements">0</dd></div>
-        </dl>
+      {#- Somebody you blocked, said again on every visit, with the way
+          back. The person blocked is told nothing. -#}
+      <div class="u-head__blocked" id="u-blocked" hidden>
+        <p id="u-blocked-words"></p>
+        <button type="button" class="btn" id="u-unblock">Unblock</button>
       </div>
+      <dl class="ap-tiles u-tiles" id="u-figures" hidden>
+        <div class="ap-tile u-fig" id="u-fig-rating" hidden><dt>Rating</dt><dd class="ap-tile__value" data-u="rating"></dd><dd class="ap-tile__sub">this season</dd></div>
+        <div class="ap-tile u-fig" id="u-fig-best" hidden><dt>Best speed</dt><dd class="ap-tile__value" data-u="best"></dd><dd class="ap-tile__sub"><span data-speed-unit>wpm</span> <span class="u-fig__check" data-u="best-verified" hidden>{% inlineSvg "check" %}<span class="visually-hidden">verified</span></span></dd></div>
+        <div class="ap-tile u-fig" id="u-fig-streak" hidden><dt>Streak</dt><dd class="ap-tile__value" data-u="streak"></dd><dd class="ap-tile__sub" data-u="streak-unit">days</dd></div>
+      </dl>
     </header>
 
     <div class="u-body glist">
-      {#- Put away on December 20, 2026 (site.quarters.shown, src/_data/site.js): with it off there is no room section here, and the trophies and the reading rows below stand alone as "Trophies" and "Reading" (pages/u-boot.js, paintShelves). -#}
+      <p class="u-empty" id="u-empty" hidden></p>
+      {#- Standing: how the person types, in four tiles, each shown only
+          when it holds something: measured speed (the browser's own
+          record, with the level), the accuracy of the season's rated runs
+          and the place among them (while the owner has Show my rating
+          on), and this week's service points. Everything behind them is
+          one row down, in All standing. The season's rating is in the
+          head, and only there. Painted by pages/u-boot.js. -#}
+      <section class="glist__group u-standing" aria-labelledby="u-standing-h" data-u-part="standing" hidden>
+        <div class="u-title">
+          <h2 class="glist__title" id="u-standing-h">Standing</h2>
+          <a class="info-btn info-btn--hang" href="/guide/your-public-page/" aria-label="About these numbers" aria-haspopup="dialog" data-opens="u-help">{% inlineSvg "info" %}</a>
+        </div>
+        <dl class="u-perf" id="u-perf" aria-labelledby="u-standing-h" hidden>
+          <div class="u-perf__tile" id="u-perf-speed" hidden><dt>{% inlineSvg "gauge" %}<span>Measured speed</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+          <div class="u-perf__tile" id="u-perf-acc" hidden><dt>{% inlineSvg "target" %}<span>Accuracy</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+          <div class="u-perf__tile" id="u-perf-place" hidden><dt>{% inlineSvg "list-ordered" %}<span>Place</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd><dd class="u-perf__line" id="u-perf-flag" hidden></dd></div>
+          <div class="u-perf__tile" id="u-perf-service" hidden><dt>{% inlineSvg "medal" %}<span>Service this week</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
+        </dl>
+        <div class="glist__rows" id="u-standing-more"><button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-all-standing"><span class="glist__label">All standing</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button></div>
+      </section>
+
+      {#- Put away on December 20, 2026 (site.quarters.shown, src/_data/site.js): with it off there is no room section here, and no trophy shelf; the pinned achievements are under Honors. -#}
 {%- if site.quarters.on %}
       {#- Your quarters (plans/quarters.md, Q2b; quarters board 1,
           decisions 10, 19 and 26), under the figures: the room at its
@@ -148,7 +182,29 @@
           </div>
         </figure>
       </section>
+      <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>
+        <h2 class="glist__title" id="u-trophies-h">Trophy shelf</h2>
+        <ul class="u-pins" id="u-trophy-list"></ul>
+      </section>
 {%- endif %}
+
+      {#- Honors: the season honors (release 270; plans/coins.md, C2), a
+          place in the top three of a ranked board at a season's close,
+          recorded by the account service, while the owner has Show my
+          season honors on; then the pinned achievements, and every one a
+          row down. -#}
+      <section class="glist__group" aria-labelledby="u-honors-h" id="u-honors-all" hidden>
+        <h2 class="glist__title" id="u-honors-h">Honors</h2>
+        <div id="u-honors-part" hidden>
+          <ul class="glist__rows" id="u-honors" aria-label="Season honors"></ul>
+          <p class="glist__footnote" id="u-honors-note">Top three on a ranked board when a season closed, recorded by the account service.</p>
+        </div>
+        <div class="glist__rows u-honors__ach" data-u-part="achievements" hidden>
+          <ul class="u-pins" id="u-pinned" aria-label="Pinned achievements"></ul>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-ach-all"><span class="glist__label" data-u="ach-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+        </div>
+      </section>
+
       {#- Wearing: what the picture above wears, a row each (social/
           wearing.js), as the account service lists it: only what the
           account holds, and only while Show what I wear is on. -#}
@@ -156,6 +212,7 @@
         <h2 class="glist__title" id="u-wearing-h">Wearing</h2>
         <ul class="glist__rows" data-wearing></ul>
       </section>
+
       {#- Their keyboard (release K7, "The showcase"; plans/keyboards.md):
           the build they type on, its board and its parts, as a still frame
           with its name and what it is made of, under Show my keyboard (on
@@ -181,98 +238,6 @@
         <p class="glist__footnote" id="u-build-status" role="status"></p>
         <template id="u-build-icons"><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>
       </section>
-      <section class="glist__group" aria-labelledby="u-trophies-h" id="u-trophies" hidden>
-        <h2 class="glist__title" id="u-trophies-h">{{ "Trophy shelf" if site.quarters.on else "Trophies" }}</h2>
-        <ul class="u-pins" id="u-trophy-list"></ul>
-      </section>
-      <section class="glist__group" aria-labelledby="u-shelf-h" id="u-shelf" hidden>
-        <h2 class="glist__title" id="u-shelf-h">{{ "Library shelf" if site.quarters.on else "Reading" }}</h2>
-        <div class="glist__rows" id="u-shelf-rows"></div>
-      </section>
-      <section class="glist__group" aria-labelledby="u-bests-h" data-u-part="records">
-        <div class="u-title">
-          <h2 class="glist__title" id="u-bests-h">Best runs</h2>
-          <span class="u-title__note">{% inlineSvg "check" %} Verified</span>
-          <a class="info-btn info-btn--hang" href="/guide/your-public-page/" aria-label="About these numbers" aria-haspopup="dialog" data-opens="u-help">{% inlineSvg "info" %}</a>
-        </div>
-        <ul class="glist__rows" id="u-verified">
-          <li data-u-all-bests><button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-all-bests"><span class="glist__label">All best runs</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button></li>
-        </ul>
-        <p class="glist__footnote" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
-      </section>
-
-      {#- Standing (the board "Profile", plans/rating-and-competition.md,
-          P2): the Performance card (the season's rating, measured speed,
-          accuracy and place, while the owner has Show my rating on),
-          what makes the rating, then the rank and the service points
-          (release 323; engine/service.js, with Show my service points
-          on). One section where Service stood. Painted by pages/u-boot.js,
-          each part hidden when it has nothing, and the whole section
-          with them. Its part name is its own: the loop that hides a part
-          the owner turned off leaves it to paintStanding. -#}
-      <section class="glist__group u-standing" aria-labelledby="u-standing-h" data-u-part="standing" hidden>
-        <h2 class="glist__title" id="u-standing-h">Standing</h2>
-        <div class="u-standing__part" id="u-perf" hidden>
-          <h3 class="u-standing__sub" id="u-perf-h">Performance, this season</h3>
-          <dl class="u-perf" aria-labelledby="u-perf-h">
-            <div class="u-perf__tile" id="u-perf-rating"><dt>{% inlineSvg "trophy" %}<span>Rating</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line" hidden></dd></div>
-            <div class="u-perf__tile" id="u-perf-speed" hidden><dt>{% inlineSvg "gauge" %}<span>Measured speed</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line" hidden></dd></div>
-            <div class="u-perf__tile" id="u-perf-acc" hidden><dt>{% inlineSvg "target" %}<span>Accuracy</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
-            <div class="u-perf__tile" id="u-perf-place" hidden><dt>{% inlineSvg "list-ordered" %}<span>Place</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line"></dd></div>
-            <div class="u-perf__tile" id="u-perf-flag" hidden><dt>{% inlineSvg "flag" %}<span>Place by flag</span></dt><dd class="u-perf__value"></dd><dd class="u-perf__line">Among people flying this flag</dd></div>
-          </dl>
-        </div>
-        <div class="u-standing__part" id="u-kinds-part" hidden>
-          <h3 class="u-standing__sub" id="u-kinds-h">What makes the rating</h3>
-          <dl class="glist__rows u-fav" id="u-kinds" aria-labelledby="u-kinds-h"></dl>
-        </div>
-        <dl class="glist__rows u-fav u-standing__rows" id="u-standing-rows">
-          <div class="glist__row" id="u-rank-row" hidden><dt class="glist__label">Rank</dt><dd class="glist__value" id="u-rank-name"></dd></div>
-          {#- The rank ranked runs earned, with the Verified mark; the
-              rank by practice is beside the codename (release 612d). -#}
-          <div class="glist__row" id="u-service-week-row" hidden><dt class="glist__label">Service this week</dt><dd class="glist__value" id="u-service-week">0</dd></div>
-          <div class="glist__row" id="u-service-all-row" hidden><dt class="glist__label">Service all time</dt><dd class="glist__value" id="u-service-all">0</dd></div>
-        </dl>
-        <p class="glist__footnote" id="u-standing-note"></p>
-      </section>
-
-      {#- Release 36, each hidden until its owner turns it on: the
-          speed-duration curve (Stats, Endurance), as recorded in the
-          owner's browser, and their places on the leaderboards, which
-          the account service counts itself. A part with nothing in it
-          stays hidden, and so do the places while the account service
-          is one from before release 36. -#}
-      <section class="glist__group" aria-labelledby="u-curve-h" data-u-part="curve" hidden>
-        <h2 class="glist__title" id="u-curve-h">Endurance</h2>
-        <dl class="glist__rows u-fav" id="u-curve"></dl>
-        <p class="glist__footnote">The best average speed held for each length, as recorded in the owner&rsquo;s browser.</p>
-      </section>
-
-      <section class="glist__group" aria-labelledby="u-ranks-h" data-u-part="ranks" hidden>
-        <h2 class="glist__title" id="u-ranks-h">Leaderboards</h2>
-        <dl class="glist__rows u-fav" id="u-ranks"></dl>
-        <p class="glist__footnote">The best places on the boards as they stand: this week&rsquo;s, today&rsquo;s for a daily board, and this year&rsquo;s for the text of the year.</p>
-      </section>
-
-      {#- Release 36, the later part: how the best place moved, from the
-          account service's daily record, which it keeps only while the
-          places show. Hidden with the places, and while there is no
-          record yet. -#}
-      <section class="glist__group" aria-labelledby="u-ranks-time-h" data-u-part="ranks" hidden>
-        <h2 class="glist__title" id="u-ranks-time-h">Best place over time</h2>
-        <dl class="glist__rows u-fav" id="u-ranks-time"></dl>
-        <p class="glist__footnote">The best place on any board each week, or each month once the record is older than six weeks.</p>
-        </section>
-
-      {#- Season honors (release 270; plans/coins.md, C2): a place in the
-          top three of a ranked board at a season's close, recorded by
-          the account service, while the owner has Show my season honors
-          on, as it starts. Each is its badge and its title. -#}
-      <section class="glist__group" aria-labelledby="u-honors-h" id="u-honors-part" hidden>
-        <h2 class="glist__title" id="u-honors-h">Season honors</h2>
-        <ul class="glist__rows" id="u-honors"></ul>
-        <p class="glist__footnote" id="u-honors-note">Top three on a ranked board when a season closed, recorded by the account service.</p>
-      </section>
 
       <section class="glist__group" aria-labelledby="u-activity-h" data-u-part="activity">
         <div class="u-title">
@@ -285,25 +250,19 @@
         </div>
       </section>
 
-      {#- The parts the owner chose (release 23), each hidden until the
-          summary says it is on. -#}
-      <section class="glist__group" aria-labelledby="u-ach-h" data-u-part="achievements" hidden>
-        <h2 class="glist__title" id="u-ach-h">Achievements</h2>
+      {#- Reading: the book typed in most lately and not to its end, and
+          every book typed in, a row down, while Show my reading is on. -#}
+      <section class="glist__group" aria-labelledby="u-shelf-h" id="u-shelf" data-u-part="library" hidden>
+        <h2 class="glist__title" id="u-shelf-h">Reading</h2>
         <div class="glist__rows">
-          <ul class="u-pins" id="u-pinned" aria-label="Pinned"></ul>
-          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-ach-all"><span class="glist__label">All achievements</span><span class="glist__value" data-u="ach-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          <a class="glist__row" id="u-shelf-now" href="/library/" hidden><span class="glist__label">Reading now</span><span class="glist__value"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-lib-all"><span class="glist__label">Books typed in</span><span class="glist__value" data-u="lib-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
         </div>
       </section>
 
       <section class="glist__group" aria-labelledby="u-fav-h" data-u-part="favorites" hidden>
         <h2 class="glist__title" id="u-fav-h">Favorites</h2>
         <dl class="glist__rows u-fav" id="u-fav"></dl>
-      </section>
-
-      <section class="glist__group" aria-label="Library" data-u-part="library" hidden>
-        <div class="glist__rows">
-          <button type="button" class="glist__row" aria-haspopup="dialog" data-opens="u-lib-all"><span class="glist__label">Library</span><span class="glist__value" data-u="lib-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
-        </div>
       </section>
     </div>
 
@@ -323,16 +282,52 @@
 
   {% include "partials/you/item-sheet.njk" %}
 
-  <dialog class="dialog u-wide" id="u-all-bests" aria-labelledby="u-all-bests-title">
+  {#- All standing: everything behind the figures of the head and the four
+      tiles, each part hidden when it has nothing or its switch is off. -#}
+  <dialog class="dialog u-wide" id="u-all-standing" aria-labelledby="u-all-standing-title">
     <div class="dialog__head">
-      <h2 class="dialog__title" id="u-all-bests-title">All best runs</h2>
+      <h2 class="dialog__title" id="u-all-standing-title">All standing</h2>
       <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
     </div>
-    <div class="dialog__body">
-      <table class="u-bests" id="u-bests">
-        <thead><tr><th scope="col">Test</th><th scope="col" data-speed-unit>wpm</th><th scope="col">Accuracy</th><th scope="col">Source</th></tr></thead>
-        <tbody></tbody>
-      </table>
+    <div class="dialog__body glist glist--inset">
+      <section class="glist__group" aria-labelledby="u-bests-h" data-u-part="records" hidden>
+        <h3 class="glist__title" id="u-bests-h">Best runs</h3>
+        <table class="u-bests" id="u-bests" aria-labelledby="u-bests-h">
+          <thead><tr><th scope="col">Test</th><th scope="col" data-speed-unit>wpm</th><th scope="col">Accuracy</th><th scope="col">Source</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section class="glist__group" aria-labelledby="u-kinds-h" id="u-kinds-part" hidden>
+        <h3 class="glist__title" id="u-kinds-h">What makes the rating</h3>
+        <p class="u-perf__line u-best-run" id="u-best-run" hidden></p>
+        <dl class="glist__rows u-fav" id="u-kinds" aria-labelledby="u-kinds-h"></dl>
+        <p class="glist__footnote">The rating counts the season&rsquo;s best 250 rated runs, each weighed by how hard its text was.</p>
+      </section>
+      {#- The rank ranked runs earned, with the Verified mark; the rank by
+          practice is beside the codename (release 612d). -#}
+      <section class="glist__group" aria-label="Rank" id="u-rank-part" hidden>
+        <dl class="glist__rows u-fav"><div class="glist__row" id="u-rank-row"><dt class="glist__label">Rank</dt><dd class="glist__value" id="u-rank-name"></dd></div></dl>
+        <p class="glist__footnote" id="u-standing-note"></p>
+      </section>
+      <section class="glist__group" aria-labelledby="u-curve-h" data-u-part="curve" hidden>
+        <h3 class="glist__title" id="u-curve-h">Endurance</h3>
+        <dl class="glist__rows u-fav" id="u-curve"></dl>
+        <p class="glist__footnote">The best average speed held for each length, as recorded in the owner&rsquo;s browser.</p>
+      </section>
+      <section class="glist__group" aria-labelledby="u-ranks-h" data-u-part="ranks" hidden>
+        <h3 class="glist__title" id="u-ranks-h">Leaderboards</h3>
+        <dl class="glist__rows u-fav" id="u-ranks"></dl>
+        <p class="glist__footnote">The best places on the boards as they stand: this week&rsquo;s, today&rsquo;s for a daily board, and this year&rsquo;s for the text of the year.</p>
+      </section>
+      {#- Release 36, the later part: how the best place moved, from the
+          account service's daily record, which it keeps only while the
+          places show. Hidden with the places, and while there is no
+          record yet. -#}
+      <section class="glist__group" aria-labelledby="u-ranks-time-h" data-u-part="ranks" hidden>
+        <h3 class="glist__title" id="u-ranks-time-h">Best place over time</h3>
+        <dl class="glist__rows u-fav" id="u-ranks-time"></dl>
+        <p class="glist__footnote">The best place on any board each week, or each month once the record is older than six weeks.</p>
+      </section>
     </div>
   </dialog>
 
@@ -357,7 +352,7 @@
 
   <dialog class="dialog u-wide" id="u-lib-all" aria-labelledby="u-lib-all-title">
     <div class="dialog__head">
-      <h2 class="dialog__title" id="u-lib-all-title">Library</h2>
+      <h2 class="dialog__title" id="u-lib-all-title">Books typed in</h2>
       <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
     </div>
     <div class="dialog__body">
@@ -367,7 +362,7 @@
   </dialog>
 
   {#- Behind the three dots, signed in and on somebody else's page.
-      Report is the contact form. -#}
+      Report opens the window races and duels have (social/report-run.js). -#}
   <dialog class="dialog" id="u-more" aria-labelledby="u-more-title">
     <div class="dialog__head">
       <h2 class="dialog__title person" id="u-more-title"><span class="disc" data-person-disc aria-hidden="true"></span><span data-person-handle></span></h2>
@@ -377,7 +372,7 @@
       <div class="glist glist--inset">
         <div class="glist__rows">
           <button type="button" class="glist__row" id="u-block"><span class="glist__label">Block</span></button>
-          <a class="glist__row" href="/contact/?about=problem"><span class="glist__label">Report</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+          <button type="button" class="glist__row" id="u-report-open"><span class="glist__label">Report</span></button>
         </div>
       </div>
     </div>

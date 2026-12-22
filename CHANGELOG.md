@@ -23,6 +23,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## Release TBA: public pages, put in order (2026-12-22)
+
+- /u/: the head has the picture at 160 px (200 on a computer) and up to three figures; the rating is there and nowhere else. Standing is four tiles and All standing, one dialog that holds the table of best runs (with each run's difficulty and length), what makes the rating with its best run, the verified rank, endurance, the places and how the best one moved. Honors joins the season honors and the achievements. Trophies as a row of its own is gone: it showed the pins twice.
+- u-boot.js draws every part, then settles: a heading with nothing under it goes, and a page with nothing says so with the day its owner joined.
+- The owner's bar says when others see less than the owner does. A block shows on every visit (GET /blocks, asked only when the service leaves the person out of its answer), with Unblock; Race is no longer offered there.
+- Report uses the window races and duels have. POST /lb/report takes kind "page": one report for each reporter and page, in lb_flags with no new column, ten a day with the rest, on the desk while the page is on, with Open and Clear.
+- /you/page/: See your page on top, then four groups. Show my flag and Show what I wear are the profile's own switches, the same as in Your items. With the page off, only the four switches that reach past it show.
+- A heavy page falls from 6.2 phone screens to 3.4.
+- Gates: public-profile, add-friend, ranks, xp-levels and no-cut follow what moved; add-friend gains the block, the report, the owner's bar and the empty page.
+
 ## Release TBA: what a person wears, by name (2026-12-22)
 
 - /u/ has a Wearing section over the keyboard (social/wearing.js): a row for each thing the account service lists beside the picture, with its drawing, name and grade; past five, four and "All 6". A press opens the shared item sheet to read, with rows to the Shop and Trades. An earned thing says how it is earned and has neither row.

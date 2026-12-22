@@ -22,11 +22,11 @@
    83, social/add-friend.js), which asks once where the two stand, and
    Block behind the three dots.
 
-   The page is about two phone screens (the quiet redesign, P1 and P2):
-   the header and four figures, the verified runs, the year as 52 weekly
-   bars, the pinned achievements, the favorites and the library. The
-   whole table of bests, the calendar, every achievement and the books
-   are each in a dialog that a row opens (util/opens.js).
+   The page in order (December 22, 2026): the head and its figures,
+   Standing, Honors, Wearing, Keyboard, Activity, Reading, Favorites, each
+   thing once and nothing that is empty. The whole table of bests with
+   everything else behind the figures, the calendar, every achievement
+   and the books are each in a dialog that a row opens (util/opens.js).
 
    Two kinds of number, and every one of them is labelled with which it
    is. "Verified" is a leaderboard run the server replayed keystroke by
@@ -50,13 +50,13 @@ import { setProfileShare } from "../share/profile-share.js";
 import { fillDisc } from "../social/person.js";
 import { setCodename } from "../social/rank-tag.js";
 import { noteFlags } from "../social/name-flags.js";
-import { noteWorn } from "../social/worn.js";
+import { noteWorn, ownWorn, showWornOn } from "../social/worn.js";
+import { flagCode } from "../og/flags.js";
 import { rankByNo } from "../engine/rank.js";
 import { verifiedMark } from "../lb/verified.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
-import { pointsText } from "../engine/service.js";
 import { runFacts } from "../engine/rating.js";
 import { countHtml } from "../util/count.js";
 import { quartersShown } from "../util/quarters-switch.js";
@@ -139,6 +139,7 @@ function paint(data) {
 
   const since = longDate(data.since), updated = longDate(data.updatedAt);
   $("u-since").textContent = since ? `Since ${since}` : "";
+  $("u-since").hidden = false;
   $("u-updated").textContent = updated;
   $("u-updated-row").hidden = !updated;
 
@@ -155,62 +156,83 @@ function paint(data) {
   }
   ul.hidden = !badges.length;
 
-  /* The level and the measured speed measure skill on one keyboard layout
-     (engine/skill.js), so the layout is said with the level, and the speed
-     after it: "on QWERTY (US), 61.20 wpm measured speed".
-     A profile with no level yet says so. The server has already checked
-     the layout against the site's list; it is checked again here. */
+  /* The level is on one keyboard layout (engine/skill.js), so the layout is
+     said with it; the measured speed is under Standing. A profile with no
+     level yet has no line. The server has already checked the layout
+     against the site's list; it is checked again here. */
   const card = $("u-card");
   const set = (k, v) => { const el = card.querySelector(`[data-u="${k}"]`); if (el) el.textContent = v; };
   const sk = s.skill && typeof s.skill === "object" ? s.skill : null;
   const level = sk ? num(sk.level, 1, 1000) : null;
   const label = level != null && typeof sk.layout === "string" ? trackLabel(trackId(sk.layout, sk.input, sk.script)) : "";
-  if (level != null && label) {
-    set("level", fmt(level));
-    const w = num(sk.wpm, 0.01, 400);
-    set("into", `on ${label}${w != null ? `, ${speedValue(w, UNIT)} ${UNIT} measured speed` : ""}`);
-  } else {
-    set("level", "");
-    set("into", "");
-  }
-  card.querySelector('[data-u="level-line"]').hidden = !(level != null && label);
-  /* Show my level and streak, or Show my achievements, off: the service
-     sends no figure, and the page draws no tile and no row for it. */
-  const streak = num(s.streakDays, 0, 36500), count = num(s.achievements, 0, 10000);
-  card.querySelector('[data-u="streak"]').closest(".ap-tile").hidden = streak == null;
-  card.querySelector('[data-u="achievements"]').closest(".u-figs").hidden = count == null;
-  set("streak", fmt(streak ?? 0));
-  set("streak-unit", streak === 1 ? "day" : "days");
-  set("achievements", fmt(count ?? 0));
+  set("level", label ? fmt(level) : "");
+  set("into", label ? `on ${label}` : "");
+  card.querySelector('[data-u="level-line"]').hidden = !label;
 
   /* Which parts the owner chose (release 23). A summary from before has
      no `show`: it showed best runs and activity, and still does. */
   const sh = s.show && typeof s.show === "object" ? s.show : { records: true, activity: true };
   for (const sec of document.querySelectorAll("[data-u-part]")) sec.hidden = sh[sec.dataset.uPart] !== true;
-  /* Best speed is one of the best runs, so it shows only with them. */
-  card.querySelector('[data-u="best"]').closest(".u-fig").hidden = sh.records !== true;
-  card.querySelector(".u-tiles").hidden = sh.records !== true && streak == null;
-  if (sh.records) paintBests(s.bests || {}, data.verified || {}, data.handle);
-  if (sh.activity) paintActivity(s.activity || {});
-  if (sh.favorites) paintFavorites(s.fav || {}).catch(() => {});
-  if (sh.achievements && s.rib) paintRibbons(s.rib).catch(() => {});
-  if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
-  if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
-  if (sh.curve) paintCurve(s.curve);
+
+  /* The three figures: the season's rating, the best speed and the streak.
+     The service sends no figure whose switch is off, and one of zero says
+     nothing, so neither is drawn. */
+  const rating = data.rating && typeof data.rating === "object" ? num(data.rating.points, 1, 1e7) : null;
+  const streak = num(s.streakDays, 1, 36500);
+  const best = sh.records ? paintBests(s.bests || {}, data.verified || {}, data.handle) : null;
+  set("rating", rating == null ? "" : Math.round(rating).toLocaleString("en-US"));
+  set("best", best ? speedValue(best.wpm, UNIT) : "");
+  card.querySelector('[data-u="best-verified"]').hidden = !(best && best.kind === "verified");
+  set("streak", streak == null ? "" : fmt(streak));
+  set("streak-unit", streak === 1 ? "day" : "days");
+  $("u-fig-rating").hidden = rating == null;
+  $("u-fig-best").hidden = !best;
+  $("u-fig-streak").hidden = streak == null;
+  $("u-figures").hidden = rating == null && !best && streak == null;
+
+  paintStanding(data, s, sh, label);
   const worn = Array.isArray(data.worn) ? data.worn : [], wearing = $("u-wearing");
   wearing.hidden = true;
-  if (worn.length || data.flagCc) import("../social/wearing.js").then((m) => m.paintWearing(wearing, { worn, flagCc: data.flagCc })).catch(() => { wearing.hidden = true; });
-  paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
+  /* Each part draws itself and hides itself when it has nothing; a part
+     that cannot be drawn stays away and never takes the page with it. */
+  const parts = [
+    paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; }),
+    worn.length || data.flagCc ? import("../social/wearing.js").then((m) => m.paintWearing(wearing, { worn, flagCc: data.flagCc })).catch(() => { wearing.hidden = true; }) : null,
+    paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; }),
+    sh.favorites ? paintFavorites(s.fav || {}).catch(() => {}) : null,
+    sh.achievements && s.rib ? paintRibbons(s.rib).catch(() => {}) : null,
+    sh.achievements ? paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {}) : null,
+    sh.library ? paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => { $("u-shelf").hidden = true; }) : null,
+    sh.ranks ? paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; }) : null,
+    sh.ranks ? paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; }) : null,
+  ];
+  if (sh.activity) paintActivity(s.activity || {});
+  if (sh.curve) paintCurve(s.curve);
+  /* The tiles and the best runs are drawn already, so Standing does not
+     wait for the parts that load. */
+  $("u-standing-h").closest("section").hidden = $("u-perf").hidden && !best;
   /* Your room is put away while site.quarters.shown is false (December 20,
-     2026): the room is not drawn and its script never loads, and the
-     trophies and the reading rows show on their own, each behind Show my
-     achievements or Show my library alone. */
-  if (quartersShown()) paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
-  else paintShelves(s, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; });
-  paintStanding(data, s, sh);
-  paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
-  if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
-  if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
+     2026): the room is not drawn and its script never loads. */
+  if (quartersShown()) parts.push(paintQuarters(s, data, sh).catch(() => { $("u-trophies").hidden = true; $("u-quarters-h").closest("section").hidden = true; }));
+  Promise.all(parts).then(() => settle(data, since, Object.values(sh).every((v) => v !== false)));
+}
+
+/* Once every part has drawn: the headings with nothing under them go, and
+   a page with nothing on it says so, with the day its owner joined, in
+   place of a row of zeros. */
+function settle(data, since, all) {
+  const any = (sel) => [...document.querySelectorAll(sel)].some((x) => !x.hidden);
+  $("u-honors-all").hidden = !any("#u-honors-part, .u-honors__ach");
+  const more = any("#u-all-standing .dialog__body > section");
+  $("u-standing-more").hidden = !more;
+  $("u-standing-h").closest("section").hidden = !more && $("u-perf").hidden;
+  const empty = $("u-figures").hidden && !any(".u-body > section");
+  const p = $("u-empty");
+  p.hidden = !empty;
+  if (!empty) return;
+  p.textContent = `${all ? "Nothing here yet." : "Nothing is shown here."}${since ? ` ${data.handle} joined on ${since}.` : ""}`;
+  /* The day is said once. */
+  $("u-since").hidden = true;
 }
 
 /* Their keyboard (release K7, "The showcase"; plans/keyboards.md): the active
@@ -319,14 +341,11 @@ async function paintBuild(s, sh, data) {
 /* Your quarters (plans/quarters.md, Q2b; quarters board 1, decisions
    10, 19 and 26): the room at 320 px, its step and since when; then the
    first three trophies of its shelf, with Show my achievements on too,
-   your pins first; then the library shelf's Reading now (the book typed
-   in most lately and not to its end) and Finished, with Show my library
-   on too. Nothing here unless the part is on and the tent is up. */
+   your pins first. Nothing here unless the part is on and the tent is up. */
 async function paintQuarters(s, data, sh) {
   const sec = $("u-quarters-h").closest("section");
   const q = sh.quarters && s.quarters && typeof s.quarters === "object" ? s.quarters : null;
   $("u-trophies").hidden = true;
-  $("u-shelf").hidden = true;
   sec.hidden = true;
   if (!q) return;
   const { publicRoom, publicOutside, publicParts } = await import("../quarters/public-room.js");
@@ -361,34 +380,19 @@ async function paintQuarters(s, data, sh) {
   const since = longDate(q.since);
   $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
   sec.hidden = false;
-  await paintShelves(s, sh);
+  await paintTrophies(s, sh);
 }
 
-/* The trophies (the first three achievements, your pins first, with Show
-   my achievements on) and the reading rows (Reading now and Finished, with
-   Show my library on). With Your room shown they sit under the room as its
-   trophy shelf and library shelf; while it is put away they stand alone,
-   as "Trophies" and "Reading". */
-async function paintShelves(s, sh) {
-  if (sh.achievements && Array.isArray(s.ach) && s.ach.length) {
-    const { ACHIEVEMENTS } = await import("../engine/achievements.js");
-    const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
-    const pins = (Array.isArray(s.pinned) ? s.pinned : []).filter((id) => by.has(id));
-    const first = [...new Set([...pins, ...s.ach.filter((id) => by.has(id))])].slice(0, 3);
-    $("u-trophy-list").innerHTML = first.map((id) => `<li class="u-badge u-badge--pinned"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
-    $("u-trophies").hidden = !first.length;
-  }
-  if (sh.library && Array.isArray(s.library)) {
-    const { books } = await library();
-    const list = s.library.filter((x) => x && books.has(x.s));
-    const now = list.find((x) => !x.r);
-    const done = list.filter((x) => x.r).length;
-    const rows = [];
-    if (now) rows.push(`<a class="glist__row" href="/library/${encodeURIComponent(now.s)}/"><span class="glist__label">Reading now</span><span class="glist__value"><i>${esc(books.get(now.s)[1])}</i></span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a>`);
-    if (done) rows.push(`<div class="glist__row"><span class="glist__label">Finished</span><span class="glist__value">${done} ${done === 1 ? "book" : "books"}</span></div>`);
-    $("u-shelf-rows").innerHTML = rows.join("");
-    $("u-shelf").hidden = !rows.length;
-  }
+/* The room's trophy shelf: the first three achievements, your pins first,
+   with Show my achievements on. */
+async function paintTrophies(s, sh) {
+  if (!sh.achievements || !Array.isArray(s.ach) || !s.ach.length) return;
+  const { ACHIEVEMENTS } = await import("../engine/achievements.js");
+  const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+  const pins = (Array.isArray(s.pinned) ? s.pinned : []).filter((id) => by.has(id));
+  const first = [...new Set([...pins, ...s.ach.filter((id) => by.has(id))])].slice(0, 3);
+  $("u-trophy-list").innerHTML = first.map((id) => `<li class="u-badge u-badge--pinned"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
+  $("u-trophies").hidden = !first.length;
 }
 
 /* The quarters' two views: one shown, the other hidden from sight and
@@ -402,74 +406,45 @@ function setQuartersView(fig, v) {
   $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
 }
 
-/* Standing (the board "Profile", plans/rating-and-competition.md, P2):
-   one section for the numbers a competitor looks for, in the order a
-   reader looks: the Performance card, what makes the rating, the rank
-   and the service points, and a footnote that says only what is shown.
-   Every part is hidden when it has nothing, and the whole section with
-   them.
+/* Standing (the board "Profile", plans/rating-and-competition.md, P2;
+   rearranged on December 22, 2026): four tiles, each only when it holds
+   something, and behind them All standing.
 
-   The card and its breakdown are present only while the owner has Show
-   my rating on and a rated run this season; the account service counts
-   them (release 37, rebuilt in release 578). Measured speed and the
-   personal best are the browser's own record, so they follow Show my
-   records and the summary. Service points (release 323; engine/
-   service.js) show with Show my service points on, and a service from
-   before sends none. */
-function paintStanding(data, s, sh) {
+   The accuracy and the place are the season's, present only while the
+   owner has Show my rating on and a rated run this season; the account
+   service counts them (release 37, rebuilt in release 578). The measured
+   speed is the browser's own record, with the level. The service points
+   (release 323; engine/service.js) show with Show my service points on. */
+function paintStanding(data, s, sh, label) {
   const r = data.rating && typeof data.rating === "object" ? data.rating : null;
   const pts = r ? num(r.points, 1, 1e7) : null;
-  const shown = { rank: false, rating: pts != null, speed: false, service: false };
-
-  /* The Performance card. */
   const tile = (id, value, line) => {
     const t = $(id);
     t.hidden = value == null;
-    if (value == null) return null;
+    if (value == null) return;
     t.querySelector(".u-perf__value").textContent = value;
     const l = t.querySelector(".u-perf__line");
-    if (line !== undefined) { l.hidden = !line; l.textContent = line || ""; }
-    return t;
+    l.hidden = !line;
+    l.textContent = line || "";
   };
-  $("u-perf").hidden = pts == null;
-  if (pts != null) {
-    const runs = num(r.runs, 0, 1e6);
-    const rt = tile("u-perf-rating", Math.round(pts).toLocaleString("en-US"), "");
-    const best = r.best && typeof r.best === "object" ? r.best : null;
-    const bp = best ? num(best.points, 0, 1e7) : null;
-    if (rt && bp != null && typeof best.board === "string") paintBestRun(rt.querySelector(".u-perf__line"), best, bp, data.handle);
+  const wpm = s.skill && typeof s.skill === "object" ? num(s.skill.wpm, 0.01, 400) : null;
+  tile("u-perf-speed", wpm == null ? null : `${speedValue(wpm, UNIT)} ${UNIT}`, label ? `On ${label}` : "");
+  const acc = pts == null ? null : num(r.acc, 0, 100), runs = pts == null ? null : num(r.runs, 0, 1e6);
+  tile("u-perf-acc", acc == null ? null : fmtAcc(acc), runs == null ? "" : `Over the ${runs.toLocaleString("en-US")} ${runs === 1 ? "run" : "runs"} counted`);
+  const text = pts != null && typeof r.placeText === "string" ? r.placeText.trim().slice(0, 40) : "";
+  const place = pts == null ? null : num(r.place, 1, 1e7), of = pts == null ? null : num(r.of, 1, 1e7);
+  tile("u-perf-place", text ? text.charAt(0).toUpperCase() + text.slice(1) : null, /%/.test(text) && place != null && of != null ? `${ordinal(place)} of ${of.toLocaleString("en-US")} this season` : "This season");
+  const f = pts != null && r.flag && typeof r.flag === "object" ? r.flag : null;
+  const fp = f ? num(f.place, 1, 1e7) : null, fo = f ? num(f.of, 1, 1e7) : null;
+  $("u-perf-flag").hidden = !text || fp == null || fo == null;
+  $("u-perf-flag").textContent = fp == null || fo == null ? "" : `${ordinal(fp)} of ${fo.toLocaleString("en-US")} flying this flag`;
+  const v = sh.service && data.service && typeof data.service === "object" ? data.service : null;
+  const week = v ? num(v.week, 0, 1e9) : null, all = v ? num(v.all, 0, 1e10) : null;
+  tile("u-perf-service", week == null || !all ? null : week.toLocaleString("en-US"), all ? `${all.toLocaleString("en-US")} points in all` : "");
+  $("u-perf").hidden = ![...document.querySelectorAll(".u-perf__tile")].some((t) => !t.hidden);
 
-    /* Measured speed: the skill's speed, as the browser recorded it. */
-    const wpm = s.skill && typeof s.skill === "object" ? num(s.skill.wpm, 0.01, 400) : null;
-    shown.speed = wpm != null;
-    const sp = tile("u-perf-speed", wpm == null ? null : `${speedValue(wpm, UNIT)} ${UNIT}`, "");
-    if (sp && sh.records && s.bests && typeof s.bests === "object") {
-      let top = null;
-      for (const [key, b] of Object.entries(s.bests)) {
-        if (!/^(time|words):\d{1,4}$/.test(key) || !b || num(b.wpm, 0.01, 400) == null) continue;
-        if (!top || b.wpm > top.wpm) top = { key, wpm: b.wpm };
-      }
-      if (top) {
-        const l = sp.querySelector(".u-perf__line");
-        l.hidden = false;
-        l.textContent = `Personal best: ${speedValue(top.wpm, UNIT)} ${UNIT}, ${testName(top.key)}`;
-      }
-    }
-
-    const acc = num(r.acc, 0, 100);
-    tile("u-perf-acc", acc == null ? null : fmtAcc(acc), runs == null ? "" : `Over the ${runs.toLocaleString("en-US")} ${runs === 1 ? "run" : "runs"} counted`);
-
-    const text = typeof r.placeText === "string" ? r.placeText.trim().slice(0, 40) : "";
-    const place = num(r.place, 1, 1e7), of = num(r.of, 1, 1e7);
-    const pct = /%/.test(text) && place != null && of != null;
-    tile("u-perf-place", text ? text.charAt(0).toUpperCase() + text.slice(1) : null, pct ? `${ordinal(place)} of ${of.toLocaleString("en-US")} this season` : "This season");
-
-    const f = r.flag && typeof r.flag === "object" ? r.flag : null;
-    const fp = f ? num(f.place, 1, 1e7) : null, fo = f ? num(f.of, 1, 1e7) : null;
-    tile("u-perf-flag", fp != null && fo != null ? `${ordinal(fp)} of ${fo.toLocaleString("en-US")}` : null);
-  }
-
-  /* What makes the rating: one row for each kind, in the order given. */
+  /* What makes the rating: its best run, then one row for each kind, in
+     the order given. */
   const kinds = pts != null && Array.isArray(r.kinds) ? r.kinds.filter((k) => k && typeof k.name === "string" && k.name && num(k.points, 0, 1e7) != null).slice(0, 12) : [];
   const dl = $("u-kinds");
   dl.textContent = "";
@@ -494,36 +469,19 @@ function paintStanding(data, s, sh) {
     row.append(dt, " ", dd);
     dl.append(row);
   }
-  $("u-kinds-part").hidden = !kinds.length;
+  const run = pts != null && r.best && typeof r.best === "object" ? r.best : null, bp = run ? num(run.points, 0, 1e7) : null;
+  $("u-best-run").hidden = true;
+  if (bp != null && typeof run.board === "string") paintBestRun($("u-best-run"), run, bp, data.handle);
+  $("u-kinds-part").hidden = pts == null;
 
-  /* The rank, and the service points. */
+  /* The rank ranked runs earned, beside the one by practice. */
   const rank = rankByNo(data.provenNo), practice = rankByNo(data.rankNo);
-  shown.rank = !!rank;
-  $("u-rank-row").hidden = !rank;
+  $("u-rank-part").hidden = !rank;
   if (rank) $("u-rank-name").replaceChildren(`${rank.name} `, verifiedMark());
-  const v = data.service;
-  const week = v && typeof v === "object" ? num(v.week, 0, 1e9) : null, all = v && typeof v === "object" ? num(v.all, 0, 1e10) : null;
-  shown.service = !!sh.service && week != null && all != null;
-  $("u-service-week-row").hidden = $("u-service-all-row").hidden = !shown.service;
-  if (shown.service) {
-    $("u-service-week").textContent = pointsText(week);
-    $("u-service-all").textContent = pointsText(all);
-  }
-  $("u-standing-rows").hidden = !shown.rank && !shown.service;
-
-  /* The footnote says one short sentence for each part that shows. */
-  const note = [];
-  if (shown.rank) note.push(practice && practice.n !== rank.n ? `Rank by practice: ${practice.name}. Verified in ranked runs: ${rank.name}.` : "A rank is earned once and kept for good.");
-  if (shown.rating) note.push("The rating counts the season’s best 250 rated runs, each weighed by how hard its text was.");
-  if (shown.speed) note.push("Measured speed and the personal best are as recorded in the owner’s browser; the rating, accuracy, and places are counted by the server from replayed runs.");
-  if (shown.service) note.push("Service points count effort, not speed.");
-  $("u-standing-note").textContent = note.join(" ");
-  $("u-standing-note").hidden = !note.length;
-
-  $("u-standing-h").closest("section").hidden = !(shown.rank || shown.rating || shown.service);
+  $("u-standing-note").textContent = !rank ? "" : practice && practice.n !== rank.n ? `Rank by practice: ${practice.name}. Verified in ranked runs: ${rank.name}.` : "A rank is earned once and kept for good.";
 }
 
-/* "Best run: 82.1 points, long quote, December 14", under the rating.
+/* "Best run: 82.1 points, long quote, December 14", over what makes the rating.
    With the run's proof the words after "Best run: " are a button that
    opens its replay as Watch does (openReplay). The board's name comes
    from lb/boards.js, loaded when the page has the run to name. */
@@ -564,10 +522,9 @@ function paintBestRun(line, best, points, handle) {
 
 /* Season honors (release 270): present only while the owner has Show
    my season honors on, which the account service reads itself. The
-   newest HONORS_SHOWN; the note says how many there are in all. An
-   account service from before release 270 sends none, and the part
-   stays hidden. */
-const HONORS_SHOWN = 5;
+   newest HONORS_SHOWN, and the rest a press away, in place; the note says
+   how many there are in all when the service sent fewer. */
+const HONORS_SHOWN = 3;
 async function paintHonors(list, total) {
   const sec = $("u-honors-part");
   sec.hidden = true;
@@ -575,11 +532,25 @@ async function paintHonors(list, total) {
   const { honorsList, honorRows } = await import("../lb/honors.js");
   const all = honorsList(list);
   if (!all.length) return;
-  const shown = all.slice(0, HONORS_SHOWN);
-  $("u-honors").innerHTML = honorRows(shown, icon("award"), esc);
-  const n = Math.max(all.length, Number.isInteger(total) ? total : 0);
-  $("u-honors-note").textContent = n > shown.length
-    ? `The newest ${shown.length} of ${n.toLocaleString("en-US")}, each a top three place on a ranked board when a season closed.`
+  const ul = $("u-honors");
+  ul.innerHTML = honorRows(all, icon("award"), esc);
+  /* One more than HONORS_SHOWN shows as itself, in the row's place. */
+  if (all.length > HONORS_SHOWN + 1) {
+    const rest = [...ul.children].slice(HONORS_SHOWN);
+    for (const li of rest) li.hidden = true;
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button" class="glist__row" data-honors-all><span class="glist__label">All ${all.length.toLocaleString("en-US")} season honors</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-down")}</span></button>`;
+    ul.append(li);
+    li.firstChild.addEventListener("click", () => {
+      for (const x of rest) x.hidden = false;
+      li.remove();
+      rest[0].tabIndex = -1;
+      rest[0].focus();
+    });
+  }
+  const n = Number.isInteger(total) ? total : 0;
+  $("u-honors-note").textContent = n > all.length
+    ? `The newest ${all.length} of ${n.toLocaleString("en-US")}, each a top three place on a ranked board when a season closed.`
     : "Top three on a ranked board when a season closed, recorded by the account service.";
   sec.hidden = false;
 }
@@ -681,10 +652,18 @@ const coverHtml = (b, sheets) => {
 };
 
 /* The library: each book typed in, with its cover and how far, only
-   books on the library's own list. */
+   books on the library's own list, in Books typed in; and on the page the
+   one typed in most lately and not to its end. */
 async function paintLibrary(list, favBook) {
   const { books, sheets } = await library();
   const rows = list.filter((x) => x && books.has(x.s));
+  $("u-shelf").hidden = !rows.length;
+  const now = rows.find((x) => !x.r && x.n < (Number(books.get(x.s)[6]) || Infinity)), a = $("u-shelf-now");
+  a.hidden = !now;
+  if (now) {
+    a.href = `/library/${encodeURIComponent(now.s)}/`;
+    a.querySelector(".glist__value").innerHTML = `<i>${esc(books.get(now.s)[1])}</i>`;
+  }
   let finished = 0;
   $("u-lib").innerHTML = rows.map((x) => {
     const b = books.get(x.s);
@@ -694,7 +673,7 @@ async function paintLibrary(list, favBook) {
     const how = done ? "Typed to its end" : paras ? `${Math.max(1, Math.floor((x.n / paras) * 100))}% typed` : `${x.n} paragraphs typed`;
     return `<li class="lib-item">${coverHtml(b, sheets)}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(x.s)}/">${esc(b[1])}</a><p class="lib-item__line">${esc(b[2])} · ${how}${x.r ? " · read to its end" : ""}${x.s === favBook ? " · a favorite" : ""}</p></div></li>`;
   }).join("");
-  document.querySelector('[data-u="lib-count"]').textContent = `${rows.length} ${rows.length === 1 ? "book" : "books"}`;
+  document.querySelector('[data-u="lib-count"]').textContent = String(rows.length);
   $("u-lib-sum").textContent = rows.length ? `${rows.length} ${rows.length === 1 ? "book" : "books"} typed in, ${finished} to ${finished === 1 ? "its" : "their"} end.` : "No book typed in yet.";
 }
 
@@ -711,7 +690,8 @@ async function paintAchievements(ids, pinned) {
      for is in All achievements, with the rest. */
   $("u-pinned").innerHTML = pins.map((id) => `<li class="u-badge u-badge--pinned"><span class="u-badge__mark" aria-hidden="true">${icon("trophy")}</span><span class="u-badge__name">${esc(by.get(id).name)}</span></li>`).join("");
   $("u-pinned").hidden = !pins.length;
-  document.querySelector('[data-u="ach-count"]').textContent = String(known.length);
+  document.querySelector(".u-honors__ach").hidden = !known.length;
+  document.querySelector('[data-u="ach-count"]').textContent = known.length === 1 ? "1 achievement" : `All ${known.length.toLocaleString("en-US")} achievements`;
   const groups = new Map();
   for (const id of known) { const a = by.get(id); const g = a.group || "Other"; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(a); }
   $("u-ach").innerHTML = known.length
@@ -781,6 +761,12 @@ function paintBests(bests, verified, handle) {
     const inline = tag(r.kind);
     inline.classList.add("u-bests__src-inline");
     name.append(inline);
+    if (r.facts) {
+      const facts = document.createElement("span");
+      facts.className = "u-bests__facts";
+      facts.textContent = r.facts;
+      name.append(facts);
+    }
     const wpm = document.createElement("td"); wpm.textContent = speedValue(r.wpm, UNIT); wpm.dataset.col = "wpm";
     const acc = document.createElement("td"); acc.textContent = r.acc == null ? "" : fmtAcc(r.acc); acc.dataset.col = "acc";
     const src = document.createElement("td"); src.append(tag(r.kind));
@@ -788,54 +774,12 @@ function paintBests(bests, verified, handle) {
     tr.append(name, wpm, acc, src);
     body.append(tr);
   }
-  table.hidden = !rows.length;
-  $("u-bests-empty").hidden = !!rows.length;
+  table.closest("section").hidden = !rows.length;
 
-  /* On the page itself: the verified runs only, each with Watch where
-     the server kept the keystrokes. The browser's own bests are in All
-     best runs, where every row says which kind it is. */
-  const list = $("u-verified"), all = list.querySelector("[data-u-all-bests]");
-  for (const li of [...list.children]) if (li !== all) li.remove();
-  for (const r of rows.filter((x) => x.kind === "verified")) {
-    const li = document.createElement("li");
-    li.className = "glist__row u-run";
-    li.dataset.key = r.key;
-    const what = document.createElement("span");
-    what.className = "glist__label";
-    what.textContent = r.name;
-    if (r.acc != null) {
-      const sub = document.createElement("span");
-      sub.className = "glist__sub";
-      sub.textContent = `${fmtAcc(r.acc)} accuracy`;
-      what.append(sub);
-    }
-    if (r.facts) {
-      const sub = document.createElement("span");
-      sub.className = "glist__sub u-run__facts";
-      sub.textContent = r.facts;
-      what.append(sub);
-    }
-    const speed = document.createElement("span");
-    speed.className = "u-run__speed";
-    const n = document.createElement("strong");
-    n.textContent = speedValue(r.wpm, UNIT);
-    const u = document.createElement("small");
-    u.textContent = UNIT;
-    speed.append(n, " ", u);
-    li.append(what, speed);
-    if (r.proof && handle) li.append(watchButton(r.proof, handle));
-    list.insertBefore(li, all);
-  }
-  all.hidden = !rows.length;
-  list.hidden = !rows.length;
-
-  /* The figure in the header: the fastest verified run, with its check
-     mark, or with none the fastest the browser recorded, with no mark. */
-  const top = (kind) => rows.filter((x) => x.kind === kind).reduce((m, x) => (m && m.wpm >= x.wpm ? m : x), null);
-  const best = top("verified") || top("self");
-  const card = $("u-card");
-  card.querySelector('[data-u="best"]').textContent = best ? speedValue(best.wpm, UNIT) : "0";
-  card.querySelector('[data-u="best-verified"]').hidden = !(best && best.kind === "verified");
+  /* The head's figure: the fastest verified run, with its check mark, or
+     with none the fastest the browser recorded, with no mark. */
+  const top = (kind) => rows.filter((x) => x.kind === kind && x.wpm > 0).reduce((m, x) => (m && m.wpm >= x.wpm ? m : x), null);
+  return top("verified") || top("self");
 }
 
 /* A verified row is a run the server replayed, and its keystrokes are
@@ -906,6 +850,7 @@ function paintActivity(activity) {
   const sum = days
     ? `${fmt(days)} ${days === 1 ? "day" : "days"}, ${fmt(sessions)} ${sessions === 1 ? "run" : "runs"}`
     : "No runs in the last year";
+  $("u-activity-h").closest("section").hidden = !days;
   $("u-activity-sum").textContent = sum;
   paintWeeks(daily, sum);
 }
@@ -979,7 +924,7 @@ async function boot() {
     return;
   }
   paint(data);
-  paintPeople(data.handle, data.pic);
+  paintPeople(data);
   show("u-card");
 }
 
@@ -992,7 +937,7 @@ async function paintDuelRecord(handle) {
     const sheet = await import("../social/duel-record-sheet.js");
     const r = await sheet.recordWith(handle);
     if (!r || document.getElementById("u-duels")) return;
-    const anchor = document.querySelector(".u-figs");
+    const anchor = $("u-figures");
     if (!anchor) return;
     const box = document.createElement("div");
     box.className = "glist u-figs";
@@ -1052,7 +997,7 @@ async function paintOpenDuel(handle) {
     const standing = r && Array.isArray(r.standing) ? r.standing.filter((x) => x && typeof x.code === "string") : [];
     if ((!d || typeof d.code !== "string") && !standing.length) return;
     if (document.getElementById("u-open-duel")) return;
-    const anchor = $("u-duels") || document.querySelector(".u-figs");
+    const anchor = $("u-duels") || $("u-figures");
     if (!anchor) return;
     const box = document.createElement("div");
     box.className = "glist u-figs";
@@ -1082,6 +1027,17 @@ async function paintOpenDuel(handle) {
   } catch { /* nothing to show */ }
 }
 
+/* Your own page: the bar over it. It says whose page it is and whether
+   others see the picture you see: what you wear shows to them only while
+   Show what I wear is on, and only what your account holds. */
+function paintOwner(data) {
+  const mine = ownWorn().filter((id) => !flagCode(id)), theirs = Array.isArray(data.worn) ? data.worn : [];
+  $("u-owner-words").textContent = !mine.length || mine.every((id) => theirs.includes(id)) ? "This is your page, as others see it."
+    : showWornOn() ? "This is your page. Others see only the gear your account holds."
+    : "This is your page. Others see your picture without what you wear.";
+  $("u-owner").hidden = false;
+}
+
 /* Share, Add friend, and Block.
 
    Share is for anybody: the page is public, and what is shared is its
@@ -1090,10 +1046,11 @@ async function paintOpenDuel(handle) {
 
    Add friend (release 83): signed out it is the link in the page, "Sign
    in to add friends" (P3), and nothing here runs. On your own page there
-   is none. Signed in on somebody else's it is a button (social/
+   is none, and a bar over it leads to the ways to change it. Signed in on somebody else's it is a button (social/
    add-friend.js) that says where the two of you stand, with Block and
    Report behind the three dots. */
-function paintPeople(handle, pic) {
+function paintPeople(data) {
+  const { handle, pic } = data;
   const url = location.origin + "/u/" + encodeURIComponent(handle);
   const share = $("u-share-btn");
   const me = signedInHandle();
@@ -1105,6 +1062,7 @@ function paintPeople(handle, pic) {
     share.dataset.shareTitle = `${handle} on GuerillaType`;
     share.dataset.shareText = `${handle} on GuerillaType.`;
   }
+  if (me === handle) paintOwner(data);
   if (!me || me === handle) return;
   paintDuelRecord(handle);
   paintOpenDuel(handle);
@@ -1115,13 +1073,23 @@ function paintPeople(handle, pic) {
   /* Duel shows while the button beside it says Friends. */
   const showDuel = () => { duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden; };
   new MutationObserver(showDuel).observe(follow, { attributes: true, attributeFilter: ["data-friend-state", "hidden"] });
-  mountAddFriend(follow, handle, note);
+  /* "hidden" is somebody either of you has blocked. One you blocked says
+     so, on every visit; one who blocked you is told apart from nobody. */
+  const standing = mountAddFriend(follow, handle, note);
+  standing.then(async (state) => {
+    if (state !== "hidden") return;
+    try {
+      const { getBlocks } = await import("../net/social-api.js");
+      const r = await getBlocks();
+      if (r && Array.isArray(r.blocked) && r.blocked.includes(handle)) paintBlocked(handle, note);
+    } catch { /* the page stands without it */ }
+  });
   /* Race (release 541): a live race on a fresh 25-word text, and an ask to
      this person; the service says when they take races from friends only. */
   const race = $("u-race");
   if (race) {
-    import("../social/duel-sheet.js").then((m) => m.liveIsOn()).then((on) => {
-      if (!on) return;
+    Promise.all([import("../social/duel-sheet.js").then((m) => m.liveIsOn()), standing]).then(([on, state]) => {
+      if (!on || state === "hidden") return;
       race.hidden = false;
       race.addEventListener("click", async () => {
         const { raceWith } = await import("../social/online-now.js");
@@ -1133,6 +1101,13 @@ function paintPeople(handle, pic) {
   more.querySelector("[data-person-handle]").textContent = handle;
   fillDisc(more.querySelector("[data-person-disc]"), handle, pic);
   $("u-more-btn").hidden = false;
+  /* Report: the window races and duels have, with its three fixed reasons.
+     A dialog never opens over another, so More closes first. */
+  $("u-report-open").addEventListener("click", async () => {
+    more.close();
+    const { openReportRun } = await import("../social/report-run.js");
+    openReportRun({ kind: "page", handle, opener: $("u-more-btn"), say: (t) => { note.textContent = t; note.hidden = !t; } });
+  });
   $("u-block").addEventListener("click", async () => {
     /* A dialog never opens over another: this one closes first. */
     more.close();
@@ -1150,12 +1125,35 @@ function paintPeople(handle, pic) {
       $("u-follow").hidden = true;
       duel.hidden = true;
       if ($("u-race")) $("u-race").hidden = true;
-      note.textContent = `${handle} is blocked. Unblock them under You → Friends → People.`;
+      paintBlocked(handle, note);
+      $("u-unblock").focus();
+      return;
     } catch (e) {
       note.textContent = e && e.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
     }
     note.hidden = false;
   });
+}
+
+/* You blocked this person: the page says so, with the way back, and
+   offers nothing you two could do together. */
+function paintBlocked(handle, note) {
+  for (const id of ["u-follow", "u-duel", "u-race", "u-block"]) $(id).hidden = true;
+  $("u-blocked-words").textContent = `You blocked ${handle}. Their entries are hidden from you on the leaderboards, and neither of you can add the other.`;
+  $("u-blocked").hidden = false;
+  note.hidden = true;
+  $("u-unblock").onclick = async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try {
+      await (await import("../net/social-api.js")).unblockHandle(handle);
+      location.reload();
+    } catch (err) {
+      b.disabled = false;
+      note.textContent = err && err.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
+      note.hidden = false;
+    }
+  };
 }
 
 wireOpens();

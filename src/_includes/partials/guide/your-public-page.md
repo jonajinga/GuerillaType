@@ -4,13 +4,21 @@ Your public page is the one address where anyone can see what you chose to show:
 
 ### Turn it on or off
 
-[Your public page](/you/page/), under You, holds a switch called **Public page**. It starts on when you sign in. Turn it off and the page is deleted at once; it then stays off, on every device, until you turn it on again. **View your page** opens it, and **Share** sends its address and nothing else.
+[Your public page](/you/page/), under You, holds a switch called **Public page**. It starts on when you sign in. Turn it off and the page is deleted at once; it then stays off, on every device, until you turn it on again. **See your page** opens it, and **Share** sends its address and nothing else.
 
 ### What it always shows
 
 It shows your codename with your rank, your picture unless you chose No picture, when you joined, and any badges. Everything else has a switch, and a part you turn off is not sent. Turn them all off and the page, and the preview of a link to it, say nothing more.
 
 The page is open to everyone, without an account, so a person you blocked can open it too. Turn **Public page** off if you want nobody to.
+
+### Your own page
+
+Open your own page while you are signed in and a bar at the top leads to **Edit your page**, **Change picture**, and **Your items**. It also says when others see your picture with less than you wear.
+
+### What you will find on it
+
+The head holds your picture, your rank, your level and your ribbons, then your rating, your best speed and your streak. Under it come your standing, honors, what you wear, your keyboard, your activity, your reading and your favorites. A part with nothing in it is left out. **All standing** opens every best run, what makes your rating, your endurance, and your places on the leaderboards.
 
 ### Which profile it shows
 
@@ -26,7 +34,11 @@ Show my keyboard shows the build you type on, its board and its parts together, 
 
 ### Rating and season honors
 
-Two parts have their own switches, apart from the page's. **Show my rating** puts your rating on the [Rating](/guide/rating/) page, beside your codename in races and duels, and on your public page in its Performance card. **Show my season honors** shows the top three places you held when a season closed. [Show my season honors](/settings/profile-and-data/#privacy-honors) is also in Settings, under Privacy. [Season honors](/guide/season-honors/) says how honors are given.
+Two parts have their own switches, apart from the page's. **Show my rating** puts your rating on the [Rating](/guide/rating/) page, beside your codename in races and duels, and on your public page. **Show my season honors** shows the top three places you held when a season closed. [Show my season honors](/settings/profile-and-data/#privacy-honors) is also in Settings, under Privacy. [Season honors](/guide/season-honors/) says how honors are given.
+
+### Report and Block
+
+On someone else's page, the button with three dots opens **Block** and **Report**. Report sends one of three fixed reasons to the site's owner, and nothing you type. When you have blocked someone, their page says so and offers **Unblock**.
 
 ### Never on it
 

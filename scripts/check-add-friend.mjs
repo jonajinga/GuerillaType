@@ -106,7 +106,7 @@ console.log("\n## B. The site's source");
   const places = {
     /* Since release 420 (Duel from a person's page) the button is held
        in `follow`, which Duel watches, and then mounted. */
-    "a profile": ["src/assets/js/pages/u-boot.js", /const follow = \$\("u-follow"\);[\s\S]{0,400}\n  mountAddFriend\(follow, handle, note\);/],
+    "a profile": ["src/assets/js/pages/u-boot.js", /const follow = \$\("u-follow"\);[\s\S]{0,500}\n  const standing = mountAddFriend\(follow, handle, note\);/],
     "a run": ["src/assets/js/social/run-by.js", /mountAddFriend\(follow, by, note, states \|\| undefined\);/],
     "a leaderboard row's sheet": ["src/assets/js/pages/leaderboards-boot.js", /social\.askFriend\(e\.handle\)/],
     "a group's members": ["src/assets/js/pages/groups-page.js", /friendButton\(p\.handle, states, say\)/],
@@ -186,7 +186,7 @@ if (B && built && API) {
 
   /* `states`: what GET /friends/state answers for each handle (left out:
      blocked or unknown). */
-  async function open(path, { width = 390, signedIn = true, states = {} } = {}) {
+  async function open(path, { width = 390, signedIn = true, states = {}, blocked = [], profile = {} } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
@@ -199,7 +199,7 @@ if (B && built && API) {
       const u = new URL(req.url());
       if (u.pathname === "/auth/me") return signedIn ? json(r, { user: { id: "u-1", handle: ME }, expiresAt: new Date(now + 864e5).toISOString() }) : json(r, { error: "unauthenticated" }, 401);
       asked.push(`${req.method()} ${u.pathname}${u.search}`);
-      if (u.pathname.startsWith("/u/")) return json(r, profileOf(decodeURIComponent(u.pathname.slice(3))));
+      if (u.pathname.startsWith("/u/")) return json(r, { ...profileOf(decodeURIComponent(u.pathname.slice(3))), ...profile });
       if (u.pathname === "/friends/state") {
         const out = {};
         for (const h of (u.searchParams.get("h") || "").split(",")) if (states[h]) out[h] = states[h];
@@ -214,7 +214,9 @@ if (B && built && API) {
       }
       if (/^\/friends\/[^/]+\/decline$/.test(u.pathname)) return json(r, { ok: true });
       if (u.pathname === "/friends") return json(r, { following: [{ handle: "KeenLynx", mutual: true, public: false, pic: null }], followers: [{ handle: "CalmHeron", public: true, pic: null }] });
-      if (u.pathname === "/blocks") return json(r, { blocked: [] });
+      if (u.pathname === "/blocks") return json(r, { blocked });
+      if (/^\/blocks\/[^/]+$/.test(u.pathname) && req.method() === "DELETE") { blocked.splice(0); return json(r, { ok: true }); }
+      if (u.pathname === "/lb/report") { asked.push(req.postData()); return json(r, { ok: true }); }
       if (u.pathname === "/feed") return json(r, { events: [], prefs: { share: false, best: true, book: true, badge: true } });
       if (u.pathname === "/inbox") {
         return json(r, { notices: [{ id: "n-friend-0001", kind: "friend_ask", from: "BraveFinch", pic: null, at: new Date(now).toISOString(), seen: false, data: {}, reply: null, canReply: false }], prefs: { race: true, reactions: false, runs: false, duels: false, suggestions: false, posts: true }, unseen: 1 });
@@ -285,6 +287,31 @@ if (B && built && API) {
     await p.waitForSelector("#u-card:not([hidden])", { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(600);
     chk(!(await btnOf(p, "#u-follow")).shown, "someone blocked either way: no button");
+    chk(await p.evaluate(() => document.getElementById("u-race").hidden && document.getElementById("u-blocked").hidden), "and no Race, and nothing said of a block that is not yours");
+    await ctx.close();
+  }
+  {
+    /* Somebody you blocked: said on every visit, with the way back (December 22, 2026). */
+    const states = {}, blocked = ["SwiftWren"];
+    const { ctx, p, asked } = await open("/u/SwiftWren/", { states, blocked });
+    await p.waitForSelector("#u-blocked:not([hidden])", { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const b = await p.evaluate(() => ({ words: document.getElementById("u-blocked-words").textContent, shown: ["u-follow", "u-duel", "u-race"].filter((id) => !document.getElementById(id).hidden), wide: document.documentElement.scrollWidth - innerWidth }));
+    chk(b.words === "You blocked SwiftWren. Their entries are hidden from you on the leaderboards, and neither of you can add the other." && !b.shown.length && b.wide <= 0, "somebody you blocked: the page says so, and offers no friendship, duel or race", JSON.stringify(b));
+    states.SwiftWren = "none";
+    await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => {}), p.click("#u-unblock")]);
+    await p.waitForSelector("#u-follow:not([hidden])", { timeout: 10000 }).catch(() => {});
+    chk(asked.includes("DELETE /blocks/SwiftWren") && await p.evaluate(() => document.getElementById("u-blocked").hidden) && (await btnOf(p, "#u-follow")).shown, "Unblock takes it back, and Add friend returns", asked.join(", "));
+    /* Report: three fixed reasons, the codename, and nothing typed. */
+    await p.click("#u-more-btn");
+    await p.click("#u-report-open");
+    await p.waitForSelector("#tt-report-run[open]", { timeout: 5000 }).catch(() => {});
+    const r = await p.evaluate(() => { const d = document.getElementById("tt-report-run"); return { over: [...document.querySelectorAll("dialog[open]")].length, title: d.querySelector("h2").textContent, who: d.querySelector("[data-who]").textContent, reasons: [...d.querySelectorAll("input")].map((i) => `${i.type}:${i.value}`).join(), typed: d.querySelectorAll('textarea, input:not([type="radio"])').length }; });
+    chk(r.over === 1 && r.title === "Report this page" && r.who === "SwiftWren's public page." && r.reasons === "radio:bot,radio:impossible,radio:other" && !r.typed, "Report opens on its own, with three fixed reasons and no field", JSON.stringify(r));
+    await p.click('#tt-report-run label:has([value="impossible"])');
+    await p.click("#tt-report-run [data-send]");
+    await p.waitForSelector("#u-follow-note:not([hidden])", { timeout: 5000 }).catch(() => {});
+    chk(asked.includes('{"kind":"page","handle":"SwiftWren","reason":"impossible"}') && await p.evaluate(() => document.getElementById("u-follow-note").textContent === "Thank you. Only the owner reads reports." && document.activeElement.id === "u-more-btn"), "and sends the kind, the codename and the reason, no more, and the focus goes back", asked.filter((a) => /kind/.test(a)).join());
     await ctx.close();
   }
   {
@@ -292,6 +319,17 @@ if (B && built && API) {
     await p.waitForSelector("#u-card:not([hidden])", { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(600);
     chk(!(await btnOf(p, "#u-follow")).shown && !asked.some((a) => a.includes("/friends/state")), "your own profile: no button, and nothing asked", asked.join(", "));
+    const bar = await p.evaluate(() => ({ shown: !document.getElementById("u-owner").hidden, words: document.getElementById("u-owner-words").textContent, links: [...document.querySelectorAll("#u-owner a")].map((a) => `${a.textContent} ${a.getAttribute("href")}`).join(), low: [...document.querySelectorAll("#u-owner a")].filter((a) => a.getBoundingClientRect().height < 44).length, wide: document.documentElement.scrollWidth - innerWidth }));
+    chk(bar.shown && bar.words === "This is your page, as others see it." && bar.links === "Edit your page /you/page/,Change picture /you/picture/,Your items /you/items/" && !bar.low && bar.wide <= 0, "and a bar over it says whose it is, with the ways to change it", JSON.stringify(bar));
+    await ctx.close();
+  }
+  {
+    /* A page with nothing on it holds no zeros. */
+    const none = { since: "2026-12-22", summary: { streakDays: 0, bests: {}, achievements: 0, activity: {}, show: { level: true, records: true, activity: true, achievements: true, library: true, favorites: true, curve: true, ranks: true, keyboard: true, service: true }, library: [], ach: [], pinned: [], fav: {}, curve: {} }, service: { week: 0, all: 0 } };
+    const { ctx, p } = await open("/u/QuietHarbor/", { signedIn: false, profile: none });
+    await p.waitForSelector("#u-empty:not([hidden])", { timeout: 10000 }).catch(() => {});
+    const e = await p.evaluate(() => ({ words: document.getElementById("u-empty").textContent, sections: [...document.querySelectorAll(".u-body > section")].filter((x) => !x.hidden).length, figs: !document.getElementById("u-figures").hidden, zero: /\b0\b/.test(document.getElementById("u-card").innerText) }));
+    chk(e.words === "Nothing here yet. QuietHarbor joined on December 22, 2026." && !e.sections && !e.figs && !e.zero, "a new page says so in a sentence, with no zeros and no empty rows", JSON.stringify(e));
     await ctx.close();
   }
   if (process.env.ADD_FRIEND_SHOTS) {

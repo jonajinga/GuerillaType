@@ -546,7 +546,11 @@ mounted.add(card);
     const shown = on ? pubServer.profileId : null;
     pub.actions.hidden = !(on && shown !== active && profileName(active));
     if (!pub.actions.hidden) pub.switchBtn.querySelector(".glist__label").textContent = `Show “${profileName(active)}” instead`;
-    paintParts(on);
+    /* Before the service has answered, the parts stay as the line in
+       you-page.njk left them, as the two rows above do. */
+    let kept = false;
+    if (session && !pubServer) { try { kept = localStorage.getItem("tt:pub-on") !== "0"; } catch {} }
+    paintParts(on || kept);
     pub.profile.hidden = !on;
     if (on) {
       const name = profileName(shown);
@@ -583,14 +587,17 @@ mounted.add(card);
   }
   function paintParts(on) {
     if (!parts) return;
-    parts.hidden = !on;
-    if (!on) return;
+    /* The page's own parts show while it is on; the four switches that
+       reach past it always do. */
+    for (const li of parts.querySelectorAll("[data-page-only]")) li.hidden = !on;
+    const flag = parts.querySelector("[data-page-flag]"), wear = parts.querySelector("[data-page-wear]");
+    if (flag) flag.checked = ((getActive() || {}).preferences || {}).codenameFlag !== false;
+    if (wear) wear.checked = showWornOn();
+    if (!on) { $("#account-public-pins").hidden = $("#account-public-favs").hidden = true; return; }
     if (!partsFilled) { fillParts(); }
     const pr = (getActive() || {}).preferences || {};
     const show = showOf(pr);
     for (const b of parts.querySelectorAll("[data-pub-part]")) b.checked = !!show[b.dataset.pubPart];
-    const wear = parts.querySelector("[data-page-wear]");
-    if (wear) wear.checked = showWornOn();
     $("#account-public-pins").hidden = !show.achievements;
     $("#account-public-favs").hidden = !show.favorites;
     const pins = Array.isArray(pr.publicPinned) ? pr.publicPinned : [];
@@ -607,13 +614,18 @@ mounted.add(card);
     if (favsN) { const n = chosen("[data-pub-fav]"); favsN.textContent = n ? `${n} chosen` : "None"; }
   }
   async function saveParts(e) {
-    /* Show what I wear is the profile's one switch (social/worn.js), sent
-       on its own (social/picture-account.js), not a part of the summary. */
-    const wear = e && e.target.closest && e.target.closest("[data-page-wear]");
-    if (wear) {
-      const { setShowWorn } = await import("../social/my-outfit.js");
-      if (!setShowWorn(wear.checked)) { wear.checked = !wear.checked; showError("Not saved: this browser has no room left for it."); return; }
-      pubSay(wear.checked ? "Others see your picture as you dressed it." : "Others see your picture without what you wear.");
+    /* The flag and what the picture wears are the profile's own switches,
+       the same as in Your items, sent on their own (social/picture-
+       account.js) and no part of the summary. The rating and the season
+       honors have scripts of their own. */
+    const t = e && e.target;
+    if (t && t.matches("#account-rating-toggle, #account-honors-toggle")) return;
+    if (t && t.matches("[data-page-wear], [data-page-flag]")) {
+      const wear = t.matches("[data-page-wear]");
+      const m = await import("../social/my-outfit.js");
+      if (!(wear ? m.setShowWorn : m.setCodenameFlag)(t.checked)) { t.checked = !t.checked; showError("Not saved: this browser has no room left for it."); return; }
+      pubSay(wear ? (t.checked ? "Others see your picture as you dressed it." : "Others see your picture without what you wear.")
+        : t.checked ? "Your codename shows a country flag while you wear one." : "Your codename shows no flag.");
       return;
     }
     const show = {};
