@@ -123,7 +123,8 @@ const runs = [
   { width: 390, first: false },
 ];
 const ranked = runs.map(async ({ width, first }) => {
-  const p = await open("/practice/?ranked=words-50", { width, first });
+  /* Held well past the second a card waits for it. */
+  const p = await open("/practice/?ranked=words-50", { width, first, wait: 4000 });
   await type(p);
   await p.waitForTimeout(350);
   const a = await places(p);
