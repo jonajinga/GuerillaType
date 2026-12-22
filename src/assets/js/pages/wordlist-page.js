@@ -20,6 +20,24 @@ export function mountWordlistPage({ id }) {
   const input = $("wordlist-filter"), list = $("wordlist-words"), count = $("wordlist-count"), none = $("wordlist-none");
   let now = id;
 
+  /* A long theme shows its first 240 names until the button under them is
+     pressed, or a search looks through them all. */
+  const more = $("wordlist-more");
+  let whole = false;
+  const fold = () => {
+    if (!more) return;
+    const long = !whole && !input.value.trim() && list.children.length > 240;
+    list.toggleAttribute("data-folded", long);
+    more.hidden = !long;
+    $("wordlist-more-n").textContent = fmt(list.children.length);
+  };
+  if (more) more.addEventListener("click", () => {
+    whole = true;
+    fold();
+    const next = list.children[240];
+    if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); }
+  });
+
   /* The search over the words. */
   let timer = 0, folded = null;
   const filter = () => {
@@ -31,6 +49,7 @@ export function mountWordlistPage({ id }) {
       li.hidden = !match;
       if (match) shown++;
     });
+    fold();
     /* A word that is not here is the time to say so. */
     if (none) none.hidden = !q || shown > 0;
     count.textContent = q ? `${fmt(shown)} of ${fmt(list.children.length)} match` : "";
@@ -93,6 +112,7 @@ export function mountWordlistPage({ id }) {
     if (v.dir) list.dir = v.dir; else list.removeAttribute("dir");
     list.style.visibility = "";
     folded = null;
+    whole = false;
     filter();
     const q = [code === "en" ? "" : `in=${code}`, v.top && !top ? "words=all" : ""].filter(Boolean).join("&");
     const address = location.pathname + (q ? `?${q}` : "");

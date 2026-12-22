@@ -53,3 +53,7 @@
 .wordlist-detail__word--w3{grid-column:span 3}
 @media (max-width:480px){.wordlist-detail__word--w2,.wordlist-detail__word--w3{grid-column:1 / -1}}
 .wordlist-detail__word[hidden]{display:none}
+/* The first 240 names of a long theme, until all are asked for. */
+.wordlist-detail__list[data-folded] .wordlist-detail__word:nth-child(n+241){display:none}
+.wordlist-detail__more{margin-top:var(--space-4)}
+.wordlist-detail__more[hidden]{display:none}
