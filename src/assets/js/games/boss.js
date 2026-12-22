@@ -68,7 +68,11 @@ export default {
   ],
   startSay: (mode) => (mode === CALM ? "Type each word. Nothing is timed." : "Type words to hit the boss. When it winds up, finish your word or type the guard word."),
 
-  async create(api, mode) {
+  /* `seat` is a seat in a raid (together/raid-seat.js), which shares this
+     screen: its strikes and order are the room's, it hears everything
+     that happens, and it may put a word of its own where the guard word
+     stands (a rally). */
+  async create(api, mode, seat = null) {
     const calm = mode === CALM;
     const pace = api.pace || PACE.start;
     const { words, lang } = await loadWords("boss");
@@ -128,9 +132,14 @@ export default {
     const battle = makeBattle({
       pace, rand, calm, same, guard, sentences,
       capitals: !phone,
-      order: bossOrder(rand, hasWon()),
+      order: seat ? seat.order : bossOrder(rand, hasWon()),
+      raid: seat ? seat.raid : null,
       word: ({ min, max }) => pick({ min, max }) || "word",
-      on: (name, d) => { if (HAPPENS && HAPPENS[name]) HAPPENS[name](d || {}); },
+      on: (name, d) => {
+        if (!HAPPENS) return;
+        if (HAPPENS[name]) HAPPENS[name](d || {});
+        if (seat) seat.on(name, d || {}, battle);
+      },
     });
     const s = battle.s;
 
@@ -160,6 +169,9 @@ export default {
       fit(wordEl, s.word, W * 0.52, sizeWord);
       const side = Math.min((W - Math.max(5, [...s.word].length) * parseFloat(wordEl.style.fontSize) * 0.602) / 2, 320) - 12;
       guardBox.hidden = !(s.wind && s.guard);
+      const rally = seat && guardBox.hidden && seat.rally();
+      guardBox.firstElementChild.textContent = rally ? "Bring back" : "Guard";
+      if (rally) { guardBox.hidden = false; guardEl.innerHTML = cells(rally.word, rally.typed, true); fit(guardEl, rally.word, side - 20, Math.min(26, sizeWord * 0.72)); }
       if (s.guard) { guardEl.innerHTML = cells(s.guard, s.guarded, true); fit(guardEl, s.guard, side - 20, Math.min(26, sizeWord * 0.72)); }
       line.toggleAttribute("data-guarding", s.target === "guard");
       nextEl.textContent = battle.boss().id === "dead" ? ahead(side) : s.next;
@@ -178,7 +190,8 @@ export default {
       api.hud("combo", `x${mult(s.combo).toFixed(1)}`);
     }
     function nextKey() {
-      const want = s.target === "guard" ? [...s.guard][s.guarded] : [...s.word][s.typed];
+      const rally = seat && !s.wind && seat.rally();
+      const want = rally && rally.typed ? rally.word[rally.typed] : s.target === "guard" ? [...s.guard][s.guarded] : [...s.word][s.typed];
       api.nextKey(want || null);
     }
     function pop(points, big) {
@@ -244,7 +257,7 @@ export default {
         api.lost(s.word);
         if (!api.reduced) { stage.classList.remove("is-struck"); void stage.offsetWidth; stage.classList.add("is-struck"); }
         paintHud();
-        api.say(`${why === "pause" ? "You paused. " : ""}${battle.boss().name} strikes. ${hearts ? `${plural(hearts, "heart")} left. ${spoken(s.word)}` : "No hearts left."}`);
+        api.say(`${why === "pause" ? "You paused. " : ""}${battle.boss().name} strikes. ${hearts ? `${plural(hearts, "heart")} left. ${spoken(s.word)}` : seat ? "You are down." : "No hearts left."}`);
       },
       beaten({ boss, last: end }) {
         pose("fall");
@@ -252,16 +265,21 @@ export default {
         sound("destroyBig");
         api.say(`${boss.name} is beaten.`);
       },
+      down({ up }) { say(up ? "You are back" : "You are down", up ? 1200 : 1e9, up ? "good" : "bad"); paintLine(); paintHud(); },
       over({ won }) { ended = true; api.end({ won }); },
     };
 
     return {
+      battle,
+      tell(name, d) { if (HAPPENS[name]) HAPPENS[name](d || {}); },
       start() { HAPPENS.arrive({ boss: battle.boss(), line: calm && battle.boss().calm ? battle.boss().calm : battle.boss().rule }); },
       resize() { size(); },
       frame(dt) {
         if (ended) return;
         const was = s.stagger > 0, wound = s.wind, typed = s.typed;
+        if (seat) seat.before(battle, dt);
         battle.step(dt);
+        if (seat && seat.changed()) paintLine();
         if (shoutMs > 0 && (shoutMs -= dt) <= 0) shout.hidden = true;
         if (poseMs > 0 && (poseMs -= dt) <= 0 && s.phase === "fight") rest();
         if (was && s.stagger <= 0 && !calm && s.phase === "fight") rest();
@@ -279,7 +297,8 @@ export default {
         if (hand) put(hand, "hand", Math.round(360 * Math.min(1, s.clock / s.span)), (e, v) => { e.style.transform = `rotate(${v}deg)`; });
       },
       key(ch) {
-        const got = battle.key(ch);
+        const took = seat && seat.key(ch, battle);
+        const got = took || battle.key(ch);
         api.streak(s.combo);
         return got;
       },

@@ -779,6 +779,8 @@ if (has("pages")) {
     heights: [...document.querySelectorAll(".game-grid > .game-tile .game-tile__title")].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))),
     tops: Object.fromEntries([...document.querySelectorAll("[data-game-top]")].map((e) => [e.dataset.gameTop, e.textContent])),
     tiles: document.querySelectorAll(".game-grid > .game-tile").length,
+    /* Play together, once rooms are open: one link, and no game of its own. */
+    together: document.querySelectorAll('.game-grid > .game-tile[href="/games/together/"]').length,
     /* Each tile is one link, to its game (the owner, December 22, 2026). */
     links: [...document.querySelectorAll(".game-item")].map((c) => c.getAttribute("href")),
     inside: document.querySelectorAll(".game-grid a a, .game-grid button, .game-grid :not(.game-item) > a").length,
@@ -794,7 +796,7 @@ if (has("pages")) {
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
   chk(unfound.length === 0 && GAMES.every((g) => found.includes(g.url)), "J. the search finds every game, and each of its modes by name", unfound.slice(0, 4).join(" "));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === 0 && j.tiles === GAMES.length && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+  chk(j.feature === 0 && j.tiles === GAMES.length + j.together && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();

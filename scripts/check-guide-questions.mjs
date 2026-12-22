@@ -23,6 +23,7 @@
 
    Usage: GT_ACCOUNTS=1 node scripts/check-guide-questions.mjs   after a build
           SITE=<folder> to read another build */
+import { ROOMS_ON } from "./lib/rooms-switch.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,9 +75,12 @@ const helpSlugs = new Set(MAP.flatMap((t) => t.groups.flatMap((g) => g.articles.
 /* The six articles about Your room are marked `quarters`: asked only while
    site.quarters.shown is true (put away on December 20, 2026). */
 const quartersSlugs = new Set(MAP.flatMap((t) => t.groups.flatMap((g) => g.articles.filter((a) => a.quarters).map((a) => a.slug))));
+/* Boss raid and Tug of War, marked `rooms`, only once friends can play
+   together (scripts/lib/rooms-switch.mjs). */
+const roomsSlugs = new Set(MAP.flatMap((t) => t.groups.flatMap((g) => g.articles.filter((a) => a.rooms).map((a) => a.slug))));
 const allQuestions = JSON.parse(readFileSync(join(ROOT, "scripts", "lib", "guide", "questions.json"), "utf8"));
-const questions = allQuestions.filter((x) => (helpOn() || !helpSlugs.has(x.article)) && (QUARTERS_SHOWN || !quartersSlugs.has(x.article)));
-if (questions.length < allQuestions.length) console.log(`  (${allQuestions.length - questions.length} questions about articles that are put away (Ask the guide, Your room) are left out)`);
+const questions = allQuestions.filter((x) => (helpOn() || !helpSlugs.has(x.article)) && (QUARTERS_SHOWN || !quartersSlugs.has(x.article)) && (ROOMS_ON || !roomsSlugs.has(x.article)));
+if (questions.length < allQuestions.length) console.log(`  (${allQuestions.length - questions.length} questions about articles that are put away (Ask the guide, Your room, rooms for games) are left out)`);
 const guideWiki = (await import(join(ROOT, "src", "_data", "guideWiki.js"))).default;
 const bySlug = new Map(guideWiki.articles.map((a) => [a.slug, a]));
 

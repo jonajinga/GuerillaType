@@ -74,6 +74,7 @@ import * as guide from "./help/guide.js";
 import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
 import * as live from "./live/routes.js";
+import * as play from "./play/routes.js";
 import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
@@ -678,6 +679,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   // Live races (plans/duels-and-live-races.md, B13). See src/live/routes.ts.
   // While LIVE_ON is not "1" this answers null and the 404 below stands.
+  // Games played together (plans/games.md, section 7). See src/play/routes.ts.
+  if (pathname.startsWith("/play/")) {
+    const playResponse = await play.route(request, env, ctx, pathname);
+    if (playResponse) return playResponse;
+  }
   if (pathname.startsWith("/live/")) {
     const liveResponse = await live.route(request, env, ctx, pathname);
     if (liveResponse) return liveResponse;
@@ -731,3 +737,5 @@ export { ChatRoom } from "./chat/room.js";
 export { FounderHub } from "./chat/hub.js";
 /* The live races' Durable Object (plans/duels-and-live-races.md, B13). */
 export { RaceRoom } from "./live/room.js";
+/* The games' (plans/games.md, section 7). */
+export { GameRoom } from "./play/room.js";

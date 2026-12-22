@@ -33,7 +33,7 @@
     week, its quiet totals; Count me in camp totals, at the foot, leaves
     a person's typing out of every camp's totals. -#}
 {% import "partials/you/macros.njk" as you %}
-<div class="you-page" data-account-root data-you-page="groups">
+<div class="you-page" data-account-root data-you-page="groups"{% if site.playRooms %} data-rooms{% endif %}>
   {{ you.title("Camps", "You", "/menu/you/", "groups-help", "How camps work", "camps") }}
 
   {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}

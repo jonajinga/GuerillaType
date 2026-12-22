@@ -117,7 +117,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race", "past_race"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "live_duel", "welcome", "owner_friend", "trade", "chat", "letter", "daily_race", "past_race", "play_ask"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -283,6 +283,11 @@ export const putLiveAsk = (env: Env, to: string, from: string, code: string) =>
     binds: [], quietMs: LIVE_ASK_MS, now: true,
   });
 
+/* A friend asks you to play together (play/routes.ts). One waits at a time
+   from each friend, and a second within two minutes is quiet. */
+export const putPlayAsk = (env: Env, to: string, from: string, code: string, game: string) =>
+  putAskInPlace(env, to, from, "play_ask", { game }, code, { waiting: `n.at >= ?`, binds: [new Date(Date.now() - 15 * 60_000).toISOString()], quietMs: LIVE_ASK_MS, now: true });
+
 /* A rematch waits while its duel is open and neither has typed it, nor
    answered its handicap. One that is waiting is never sent twice. */
 export const WAITING_REMATCH = `json_extract(n.data, '$.rematch') = 1 AND EXISTS (SELECT 1 FROM duels w WHERE w.id = n.ref
@@ -378,6 +383,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* A friend asks you to race now (release 479, live/routes.ts): the
        duel's code, which is the room's. */
     if (r.kind === "live_duel") out.liveDuel = r.ref;
+    if (r.kind === "play_ask") { out.playRoom = r.ref; out.playGame = data.game; }
     if (r.kind === "past_race") out.pastRace = r.ref;
     /* The Trading Post: the offer or listing it is about. */
     if (r.kind === "trade") out.trade = r.ref;

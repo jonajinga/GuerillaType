@@ -388,6 +388,24 @@ export function mountGroups() {
     raceRow.append(rc);
     /* Everyone else has it as the first of the two buttons. */
     if (g.mine) ul.append(raceRow);
+    /* Play together: Boss raid and Tug of War in a room the camp's members
+       see, and whether one is open now. Only where rooms are open. */
+    if (document.querySelector('[data-you-page="groups"][data-rooms]')) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "glist__row";
+      a.href = `/games/together/?camp=${encodeURIComponent(g.id)}`;
+      a.dataset.groupAction = "play";
+      const l = document.createElement("span");
+      l.className = "glist__label";
+      l.textContent = "Play together";
+      const v = document.createElement("span");
+      v.className = "glist__value";
+      a.append(l, v, chevron());
+      li.append(a);
+      ul.append(li);
+      import("../net/play-api.js").then((m) => m.getCampRoom(g.id)).then(({ room }) => { if (room) v.textContent = "A room is open"; }).catch(() => { /* the row still leads there */ });
+    }
     /* The group league (release 67): whether the group is in it, to the
        Group league page, where its maker turns it on. An account service
        from before release 67 sends no `league`, and there is no row. */
