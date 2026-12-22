@@ -6,7 +6,9 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright"), sharp = require("sharp");
 const rd = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
-const J = rd("./icons.json"), X = rd("./extra.json"), BAR_CSS = readFileSync(new URL("./bar.css", import.meta.url), "utf8");
+const J = rd("./icons.json"), X = rd("./extra.json"), MA = rd("./masters.json"), BAR_CSS = readFileSync(new URL("./bar.css", import.meta.url), "utf8");
+/* The masters in the place of the first drawings, the rest of the family as it was. */
+J.master = { ...J.keycap, ...MA }; X.master = X.keycap;
 const B = process.env.BASE_URL || "http://127.0.0.1:8765", OUT = process.argv[2], PART = process.argv[3] || "all";
 mkdirSync(OUT, { recursive: true });
 
@@ -35,6 +37,7 @@ function swap([J, X, st, BY_LABEL, BY_ICON, css, bar]) {
     const px = w >= 24 ? 24 : (sign && w < 20) || w < 17 ? 16 : 20;
     const set = J[st][id]; let d, v = "0 0 24 24";
     if (set && px === 16) { d = set[16]; v = "0 0 16 16"; }
+    else if (set && px === 20 && set[20]) { d = set[on ? "20on" : 20]; v = "0 0 20 20"; }
     else if (set) d = set[on && st !== "stamp" ? "24on" : 24]; else d = X[st][id];
     /* The stamp's mark for the page you are on: the 16 px drawing reversed out of a tile. */
     if (on && st === "stamp" && set && !plain) { d = "M-2.25-4H18.25L20-2.25V18.25L18.25 20H-2.25L-4 18.25V-2.25Z" + set[16]; v = "-4 -4 24 24"; }
@@ -103,6 +106,11 @@ async function bars(t) {
 }
 if (PART === "all" || PART === "screens-light") await theme("light");
 if (PART === "all" || PART === "screens-dark") await theme("dark");
+if (PART === "all" || PART === "masters") await Promise.all(["light", "dark"].map(async (t) => {
+  const p = await page(390, 844, t); await p.goto(B + "/menu/compete/"); await p.waitForTimeout(500); await signed(p); await dress(p, "master", "caps"); await shot(p, `m-menu-${t}`);
+  await p.click("#you-tab"); await p.waitForTimeout(500); await signed(p); await dress(p, "master", "caps"); await shot(p, `m-you-${t}`); await p.context().close();
+  const q = await page(1440, 900, t); await q.goto(B + "/settings/"); await q.waitForTimeout(500); await q.click("#section-button-compete"); await q.waitForTimeout(500); await dress(q, "master"); await shot(q, `m-panel-${t}`, { x: 170, y: 0, width: 1100, height: 412 }); await q.context().close();
+}));
 if (PART === "all" || PART === "hero") for (const t of ["light", "dark"]) { const p = await page(390, 844, t); await p.goto(B + "/menu/compete/"); await p.waitForTimeout(500); await signed(p); await dress(p, "keycap", "caps"); await shot(p, `hero-${t}`); await p.context().close(); }
 if (PART === "all" || PART === "bars-light") await bars("light");
 if (PART === "all" || PART === "bars-dark") await bars("dark");

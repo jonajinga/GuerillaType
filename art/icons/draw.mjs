@@ -63,9 +63,9 @@ export const capA = (x, y, w, h, t) => {
   const m = x + w / 2;
   return union(poly([[x, y + h], [m - t * 0.55, y], [m + t * 0.55, y], [x + w, y + h], [x + w - t * 1.12, y + h], [m, y + t * 1.25], [x + t * 1.12, y + h]]), rect(x + w * 0.24, y + h * 0.58, w * 0.52, t * 0.85));
 };
-const capB = (x, y, w, h, t) => less(union(rect(x, y, w * 0.6, h), rect(x + w * 0.2, y, w * 0.72, h * 0.55, h * 0.275), rect(x + w * 0.2, y + h * 0.45, w * 0.8, h * 0.55, h * 0.275)),
+export const capB = (x, y, w, h, t) => less(union(rect(x, y, w * 0.6, h), rect(x + w * 0.2, y, w * 0.72, h * 0.55, h * 0.275), rect(x + w * 0.2, y + h * 0.45, w * 0.8, h * 0.55, h * 0.275)),
   rect(x + t, y + t * 0.85, w * 0.92 - 2 * t, h * 0.5 - t * 1.25, 0.5), rect(x + t, y + h * 0.5 + t * 0.4, w - 2 * t, h * 0.5 - t * 1.25, 0.5));
-const capC = (x, y, w, h, t) => less(rect(x, y, w, h, w / 2), rect(x + t, y + t * 0.9, w - 2 * t, h - 1.8 * t, w / 2), rect(x + w * 0.62, y + h * 0.34, w, h * 0.32));
+export const capC = (x, y, w, h, t) => less(rect(x, y, w, h, w / 2), rect(x + t, y + t * 0.9, w - 2 * t, h - 1.8 * t, w / 2), rect(x + w * 0.62, y + h * 0.34, w, h * 0.32));
 const lowA = (x, y, r, t) => union(less(circ(x + r, y + r, r), circ(x + r, y + r, r - t)), rect(x + 2 * r - t, y, t, 2 * r));
 const one = (x, y, h, t) => poly([[x + t, y], [x + 2 * t, y], [x + 2 * t, y + h], [x + t, y + h], [x + t, y + t * 1.5], [x, y + t * 2], [x, y + t * 0.9]]);
 

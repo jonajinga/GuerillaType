@@ -12,6 +12,17 @@ The owner, December 22, 2026: "I'm wondering about replacing all icons with cust
 
 The rule set aside for the boards is "Icons are Lucide only". It stands on the site until the owner chooses.
 
+### The twelve masters (second round)
+
+The owner, December 22, 2026, on seven steps to make the family world class: "I want all of those except 5. Because I will review it all. Yes start with those twelve and also consider how we can introduce other world class/best in class standards". Step 5 was a naming test with typists, so there is none: the owner judges every icon.
+
+- `art/icons/versions.mjs` holds three new versions of each of the twelve, and `masters.mjs` the one picked, drawn at 16, 20, 24, and 48 px, at rest and filled.
+- The twelve: Practice (the F and J keys), Compete (a cup made from a key), Library (a field crate of books), Learn (the cap, its board a keycap), You (a key in the bandana), Personal bests (a flag on the summit), Missions (the map, its objective ringed), Today's mission (today's leaf with the same ring), Leaderboards (a podium of three keys), Word lists (A to C), All lessons (a stack of cards), and Shop (the stall).
+- `art/icons/STANDARD.md` is the draft standard, and `check-masters.mjs` measures the drawings against it.
+- Recommended for the first release: the filled form for someone who asks for more contrast, icons that step up a size with larger text, one table of meanings that the build checks, and a record of changes with aliases for names that go.
+- Recommended for later: large drawings of the same family for empty pages, and the installed app's shortcuts.
+- Waiting on the owner: a yes, another version, or a no for each of the twelve; the bar of keys; and the four parts above.
+
 ### The recommendation
 
 1. **Style B, Keycap.** A line of 1.5 px with a foot of 2.75, as a key has a front edge, and a key's round corners. For the page you are on, the cap is filled.
@@ -105,7 +116,7 @@ On press, and only where it says what the press does: the gear turns an eighth, 
 
 ### How to draw the boards again
 
-Install `canvaskit-wasm` outside the repository and name its folder in `GT_CANVASKIT`. Then run `draw.mjs`, `extra.mjs`, `screens.mjs` (over a served build with accounts), and `board.mjs`, all in `art/icons/`.
+Install `canvaskit-wasm` outside the repository and name its folder in `GT_CANVASKIT`. Then run `draw.mjs`, `extra.mjs`, `versions.mjs`, `masters.mjs`, `screens.mjs` (over a served build with accounts), and `board.mjs`, all in `art/icons/`.
 
 ## Where things stand
 
