@@ -498,8 +498,15 @@ const backdropState = (page) => page.evaluate(() => {
   const hint = await page.evaluate(async (guideUrl) => { const d = new DOMParser().parseFromString(await (await fetch(guideUrl)).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, the first card/.test(x.textContent)) || { textContent: "" }).textContent; }, GUIDE_ALL);
   chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded and never synced/.test(hint) && /backups and the settings file leave it out/.test(hint), "D. the guide states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
   /* The grid: Your picture first, an icon until there is one. */
-  await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView());
-  await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 2, null, { timeout: 10000 });
+  /* The cards are drawn as the grid comes into view; under load the
+     first scroll can land before the picker's script is ready, so it
+     scrolls again before waiting on, up to 30 s in all. */
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView());
+    const drawn = await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 2, null, { timeout: 10000 }).then(() => true, () => false);
+    if (drawn) break;
+    if (i === 2) throw new Error("D. the picker's cards were not drawn in 30 s");
+  }
   let grid = await page.evaluate(() => { const cards = [...document.querySelectorAll("#bg-grid .bg-card")]; return { first: cards[0].dataset.backgroundId, second: cards[1].dataset.backgroundId, name: cards[0].querySelector(".bg-card__title").textContent, empty: cards[0].hasAttribute("data-empty"), icon: !!cards[0].querySelector("svg.icon--image") }; });
   chk(grid.first === "own" && grid.second === "" && grid.name === "Your picture" && grid.empty && grid.icon, "D. the grid shows Your picture first, then None; with none kept, an icon", JSON.stringify(grid));
   const before = requests.length;
