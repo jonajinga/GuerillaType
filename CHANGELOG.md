@@ -27,7 +27,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - plans/games.md, G13. The service has a second kind of room, GameRoom (workers/api/src/play/), on a base that holds only seats: tokens, takeover, return, blocks, phrases, strikes. The race room is not touched; it can come to stand on that base in a change of its own.
 - The room runs the site's own rules modules through together/acts.js and decides the seed, the start, the state and the result. It has no tick: one alarm rings at the next strike or beat. A copy of the state is stored at most every five seconds, so a room put to sleep wakes where it was.
-- It needs a Durable Object class (migration tag play-v1) and the var PLAY_ON, and no D1 migration. PLAY_ON "0" closes every room and answers its routes as unknown ones; the page then still plays against the game's own seats.
+- It needs a Durable Object class (migration tag play-v1), migration 0122 and the var PLAY_ON. PLAY_ON is "0" for now: every route answers as an unknown one, and the build, which reads the same line (scripts/lib/rooms-switch.mjs), offers no room, lists no Play together on Games, and says on the page that playing with friends is not open yet.
+- Camps: one room at a time for a camp, seen by its members on the camp's Play together row (src/play/camps.ts, table camp_rooms: the room's code and when, for a day). Nobody is sent anything.
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 

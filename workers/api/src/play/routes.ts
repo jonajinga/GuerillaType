@@ -11,11 +11,14 @@ import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/
 import { GAMES } from "../../../../src/assets/js/together/messages.js";
 import type { Env } from "../env.js";
 import type { GameId } from "./room.js";
+import { campFor, campRoom, get as campGet, keepCampRoom } from "./camps.js";
 
 /* Games played together (plans/games.md, section 7), all under /play/.
 
-     POST /play/room { game, size } -> { code }
-       A new room, its maker signed in.
+     POST /play/room { game, size, camp? } -> { code }
+       A new room, its maker signed in. With `camp`, a camp the maker is
+       in, its members see it; one already open there is answered instead.
+     GET  /play/camp/<id> -> { name, room }: a camp's room (camps.ts).
      GET  /play/room/<code> -> { open, game, size, free }
        What a link's page needs before it asks anyone to join.
      GET  /play/room/<code> as a socket -> the room (room.ts)
@@ -28,7 +31,8 @@ import type { GameId } from "./room.js";
        One friend asked, by someone who has a seat.
 
    There is no list of rooms and no way in for a stranger: a room is
-   reached by its link or by a friend's asking. A person whom a block
+   reached by its link, by a friend's asking, or from a camp by its
+   members. A person whom a block
    stands between, and anyone in the room, is told what a closed room
    tells everyone. While PLAY_ON is not "1" every one of these answers as
    an unknown route does. */
@@ -65,13 +69,19 @@ async function make(request: Request, env: Env, ctx: ExecutionContext): Promise<
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  const { game, size } = await bodyOf(request, ["game", "size"]);
+  const { game, size, camp: campId } = await bodyOf(request, ["game", "size", "camp"]);
   if (typeof game !== "string" || !Object.hasOwn(GAMES, game)) throw new HttpError(400, "bad_game", "There is no such game.");
   if (!(GAMES as unknown as Record<string, { sizes: number[] }>)[game]!.sizes.includes(size as number)) throw new HttpError(400, "bad_size", "That game has no such number of seats.");
+  const camp = campId === undefined ? null : await campFor(env, campId, user.id);
+  const there = camp && (await campRoom(env, camp.id, user.id));
+  if (there) return json({ code: there.code }, request, env, { headers: NO_STORE });
   /* A code already in use is as good as never drawn; try once more. */
   for (let n = 0; n < 3; n++) {
     const code = randomInvite();
-    if (await roomOf(env, code).open({ code, game: game as GameId, size: size as number, maker: "u:" + user.id })) return json({ code }, request, env, { headers: NO_STORE });
+    if (await roomOf(env, code).open({ code, game: game as GameId, size: size as number, maker: "u:" + user.id })) {
+      if (camp) await keepCampRoom(env, camp.id, code);
+      return json({ code }, request, env, { headers: NO_STORE });
+    }
   }
   throw new HttpError(503, "busy", "The room could not be made. Try again.");
 }
@@ -142,6 +152,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (more) return null;
   if (m === "POST" && what === "room" && !code) return make(request, env, ctx);
   if (m === "POST" && what === "guest" && !code) return guest(request, env);
+  if (m === "GET" && what === "camp" && code && !act) return campGet(request, env, ctx, code);
   if (what !== "room" || !code) return null;
   if (m === "GET" && !act) return request.headers.get("Upgrade") === "websocket" ? socket(request, env, ctx, code) : facts(request, env, ctx, code);
   if (m === "POST" && act === "ask") return ask(request, env, ctx, code);

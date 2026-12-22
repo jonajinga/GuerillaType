@@ -7,7 +7,9 @@ const enc = encodeURIComponent;
 const post = (path, body, more = {}) => apiFetch(path, { method: "POST", body: JSON.stringify(body), ...more });
 
 /* -> { code } */
-export const makeRoom = (game, size) => post("/play/room", { game, size });
+export const makeRoom = (game, size, camp) => post("/play/room", camp ? { game, size, camp } : { game, size });
+/* -> { name, room: { code, game, size, free } | null }: a camp you are in. */
+export const getCampRoom = (id) => apiFetch(`/play/camp/${enc(id)}`, { quiet: true });
 /* -> { open, game, size, free }; 404 when the room is not open. */
 export const getRoom = (code) => apiFetch(`/play/room/${enc(code)}`, { quiet: true });
 /* -> { token, handle }: a codename for a signed-out visit. */

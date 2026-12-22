@@ -2,7 +2,7 @@
 {
   layout: "layouts/base.njk",
   title: "Play together",
-  description: "Two typing games to play together: Boss raid, two to four against five bosses, and Tug of War, two camps on one rope.",
+  description: "Two typing games to play together: Boss raid, two to four against five bosses, and Tug of War, two sides on one rope.",
   pageSlug: "together",
   hideBreadcrumbs: true,
   hidePageHeader: true,
@@ -59,7 +59,7 @@
       <p class="tg-note" id="tg-note" role="status">{% if not site.playRooms %}Playing with friends is not open yet. The game plays the other seats.{% endif %}</p>
       <div class="tg-actions">
         <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go" hidden>{% inlineSvg "play" %}<span id="tg-go-text">Start</span></button>
-        <button type="button" class="btn btn--big" id="tg-make" hidden>{% inlineSvg "users" %}Invite friends</button>
+        <button type="button" class="btn btn--big" id="tg-make" hidden>{% inlineSvg "users" %}<span id="tg-make-text">Invite friends</span></button>
         <a class="btn btn--big" id="tg-signin" href="/you/account/" hidden>Sign in</a>
         <span id="tg-say" hidden></span>
         <button type="button" class="btn btn--big" id="tg-out" hidden>Leave room</button>

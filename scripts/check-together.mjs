@@ -19,7 +19,13 @@
      E. No text is cut, nothing scrolls sideways, and what is typed stays
         on the screen; every seat the game plays says so.
      F. With reduced motion nothing on the stage moves.
-     G. A frame's own work is under 4 ms at the 95th percentile. */
+     G. A frame's own work is under 4 ms at the 95th percentile.
+     H. The page as a screen reader meets it: one heading, every control
+        named, the pace a slider that says its value, the drawing hidden;
+        a round that says its start, its strikes and its words; focus in
+        the typing field on Start, on Stay when asked about leaving, and
+        on Play again at the end, whose result is a heading and whose
+        table names its rows and columns. */
 import { makeRaid, raidState, strikeAt, SETTLE_MS as RAID_SETTLE } from "../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS, HEARTS } from "../src/assets/js/games/boss-rules.js";
 import { makeTug, tugState, wordsOf, lengths, measure, newMeasure, BEAT_MS, SETTLE_MS, WARM } from "../src/assets/js/games/tug-rules.js";
@@ -120,10 +126,35 @@ else {
     chk(p95 < 4, `G. ${name}: a frame's own work is under 4 ms at the 95th percentile`, p95);
     await ctx.close();
   }
+  async function heard() {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), p = await ctx.newPage();
+    await p.route("**/totals/run", (r) => r.fulfill({ status: 204, body: "" }));
+    await p.addInitScript(() => { window.__ttGameRate = 3; window.__said = []; document.addEventListener("DOMContentLoaded", () => { const l = document.getElementById("tg-live"); new MutationObserver(() => { if (l.textContent) window.__said.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); }); });
+    await p.goto(`${B}/games/together/`);
+    await p.waitForFunction(() => window.__ttRaid);
+    await p.waitForSelector("#tg-go:not([hidden])");
+    const start = await p.locator("#tg").ariaSnapshot(), unnamed = (t) => t.split("\n").filter((l) => /^\s*- (button|link|slider|textbox|dialog)(:| \[|$)/.test(l));
+    chk((await p.locator("h1").count()) === 1 && /heading "Boss raid" \[level=1\]/.test(start) && !unnamed(start).length && /group "Game"/.test(start) && /button "Boss raid" \[pressed\]/.test(start) && /list "Seats"/.test(start) && /slider "Pace"/.test(start) && (await p.getAttribute("#tg-pace-in", "aria-valuetext")) === "40 wpm", "H. the start: one heading, every control named, the pace says its value", start.slice(0, 900));
+    await p.click("#tg-go");
+    await p.waitForFunction(() => window.__ttRaid.snapshot().phase === "fight");
+    const inField = await p.evaluate(() => document.activeElement.id), round = await p.locator("#tg-arena").ariaSnapshot();
+    chk(inField === "tg-input" && /textbox "Type here"/.test(round) && !unnamed(round).length && (await p.getAttribute("#gx-stage", "aria-hidden")) === "true", "H. a round: focus is in the field, every control is named, the drawing is hidden", round.slice(0, 600));
+    await p.waitForFunction(() => /strikes/.test(window.__said.join(" ")), null, { timeout: 20000 }).catch(() => {});
+    await p.keyboard.press("Escape");
+    const asked = await p.evaluate(() => [document.activeElement.id, document.getElementById("tg-ask").getAttribute("role"), document.getElementById("tg-ask").getAttribute("aria-labelledby")]);
+    chk(asked.join() === "tg-stay,dialog,tg-ask-title", "H. Escape asks, in a named dialog, with focus on Stay", asked);
+    await p.keyboard.press("Enter");
+    const back = await p.evaluate(() => document.activeElement.id);
+    await p.waitForFunction(() => window.__ttRaid.state === "end", null, { timeout: 90000 });
+    const said = (await p.evaluate(() => window.__said)).join(" "), end = await p.locator("#tg-end").ariaSnapshot();
+    chk(back === "tg-input" && /Boss raid\. Type words to hit the boss\./.test(said) && /The Typo/.test(said) && /winds up|Guard/i.test(said) && /strikes\. 2 hearts left/.test(said), "H. a round says its start, its boss, a wind-up and a strike", said.slice(0, 700));
+    chk((await p.evaluate(() => document.activeElement.id)) === "tg-again" && /heading "[^"]+" \[level=2\]/.test(end) && /table "The party"/.test(end) && /columnheader "Damage"/.test(end) && /rowheader "You"/.test(end) && !unnamed(end).length, "H. the end: focus on Play again, the result a heading, the table named", end.slice(0, 700));
+    await ctx.close();
+  }
   const phone = { width: 390, height: 500 }, desk = { width: 1440, height: 900 };
   await Promise.all([
     play("raid, phone", "raid", 4, phone, { reduced: true, theme: "dark" }), play("raid, computer", "raid", 2, desk),
-    play("tug, phone", "tug", 4, { width: 360, height: 500 }, { theme: "dark", reduced: true }), play("tug, computer", "tug", 1, desk),
+    play("tug, phone", "tug", 4, { width: 360, height: 500 }, { theme: "dark", reduced: true }), play("tug, computer", "tug", 1, desk), heard(),
   ]);
   await browser.close();
 }

@@ -173,6 +173,7 @@ const WHY = {
 const errorText = (e) => (e && e.offline ? "The account service could not be reached. Check your connection, then try again." : (e && e.message) || "That did not work. Try again.");
 const setAddress = (code) => {
   const u = new URL(location.href);
+  u.searchParams.delete("camp");
   if (code) { u.searchParams.set("room", code); u.searchParams.delete("game"); } else { u.searchParams.delete("room"); if (game !== raid) u.searchParams.set("game", game.id); }
   history.replaceState(history.state, "", u);
 };
@@ -214,13 +215,27 @@ function connect(code, guest) {
   });
   paintStart();
 }
+/* A camp the page was opened for, from its row on Camps: { id, name }. */
+let camp = null;
 let paceSent = false, begun = -1;
 const roomLink = () => `${location.origin}/games/together/?room=${net.code}`;
 async function makeRoom() {
   if (net) return;
   $("tg-make").disabled = true;
-  try { const { code } = await (await api_()).makeRoom(game.id, size); connect(code); } catch (e) { note(errorText(e)); }
+  try { const { code } = await (await api_()).makeRoom(game.id, size, camp && camp.id); connect(code); } catch (e) { note(errorText(e)); }
   $("tg-make").disabled = false;
+}
+/* From a camp's page: into the room the camp has open, or ready to open
+   one that its members will see. */
+async function fromCamp(id) {
+  try {
+    const { name, room: there } = await (await api_()).getCampRoom(id);
+    if (there) { game = GAMES.find((g) => g.id === there.game); size = there.size; pace = paceOf(getActive(), game.key); return connect(there.code); }
+    camp = { id, name };
+    $("tg-make-text").textContent = "Invite the camp";
+    paintStart();
+    note(`Everyone in ${name} will see the room you open.`);
+  } catch (e) { note(errorText(e)); }
 }
 /* From a link: someone signed in is seated at once; someone signed out
    is asked first, since joining makes them a codename. */
@@ -274,7 +289,8 @@ $("tg-friends").addEventListener("click", async (e) => {
   const code = ROOMS_OPEN ? new URLSearchParams(location.search).get("room") : null;
   if (code) { joining = code; paintStart(); }
   try { account = await import("../account.js"); const s = await account.bootAccount(); signed = !!(account.getAccount() || (s && s.state === "signed-in")); } catch { signed = false; }
-  if (code) await comeIn(code); else paintRoom();
+  const from = ROOMS_OPEN && signed ? new URLSearchParams(location.search).get("camp") : null;
+  if (code) await comeIn(code); else if (from) await fromCamp(from); else paintRoom();
 })();
 paintStart();
 

@@ -11,6 +11,7 @@
         reloaded in mid-round is back in its seat.
      D. The end: every card tells the same story, and the room plays again.
      E. Tug of War from the other side: yours is always on the left.
+     G. A camp: its row on Camps, the room its members see, and the way in.
      F. No text is cut and nothing scrolls sideways, on a phone or a
         computer, in either theme.
 
@@ -49,7 +50,7 @@ async function look(p, label) {
   const out = await p.evaluate(() => {
     const out = [];
     if (document.documentElement.scrollWidth > innerWidth) out.push("scrolls sideways");
-    for (const e of document.querySelectorAll("#tg button, #tg p, #tg th, #tg td, #tg dd, #tg h1, #tg h2, #tg li span")) {
+    for (const e of document.querySelectorAll("#tg button, .grp .glist__row span, #tg p, #tg th, #tg td, #tg dd, #tg h1, #tg h2, #tg li span")) {
       if (!e.getClientRects().length || e.closest(".visually-hidden") || !e.textContent.trim()) continue;
       const r = e.getBoundingClientRect();
       if ((getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 1) || r.right > innerWidth + 1 || r.left < -1) out.push(`"${e.textContent.trim().slice(0, 30)}"`);
@@ -143,10 +144,21 @@ async function raid() {
 /* Two others, at the same time, on the rope. */
 async function tug() {
   const A = await person("puller", { viewport: { width: 1440, height: 900 } }), F = await person("rival", { colorScheme: "dark" });
-  await signIn(A, B, service.api, "room-c@example.com"); await signIn(F, B, service.api, "room-d@example.com");
-  await A.goto(`${B}/games/together/`);
-  await A.click('[data-tg-game="tug"]'); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
-  await F.goto(A.url()); await must(F, () => document.getElementById("tg-go-text").textContent === "I am ready" && !document.getElementById("tg-go").hidden);
+  const [a, f] = [await signIn(A, B, service.api, "room-c@example.com"), await signIn(F, B, service.api, "room-d@example.com")];
+  const ask = (p, method, path, body) => p.evaluate(async ([u, m, b]) => { const r = await fetch(u, { method: m, credentials: "include", headers: b ? { "Content-Type": "application/json" } : {}, body: b ? JSON.stringify(b) : undefined }), j = await r.json(); if (!r.ok) throw new Error(`${m} ${u}: ${r.status} ${JSON.stringify(j)}`); return j; }, [service.api + path, method, body]);
+  await ask(A, "POST", `/friends/${f.handle}`); await ask(F, "POST", `/friends/${a.handle}`);
+  const made = await ask(A, "POST", "/groups", {}), camp = made.id;
+  await ask(A, "POST", `/groups/${camp}/invite`, { to: f.handle }); await ask(F, "POST", `/groups/${camp}/join`, {});
+  await A.goto(`${B}/camps/`);
+  await A.click('[data-group-action="play"]');
+  await must(A, () => document.getElementById("tg-make-text").textContent === "Invite the camp" && !document.getElementById("tg-make").hidden);
+  chk(/^Everyone in .+ will see the room you open\.$/.test(await A.textContent("#tg-note")), "G. from a camp's page, the room is offered to the camp", await A.textContent("#tg-note"));
+  await A.click('[data-tg-game="tug"]'); await look(A, "8-camp"); await A.click("#tg-make"); await A.waitForSelector("#tg-invite:not([hidden])");
+  await F.goto(`${B}/camps/`);
+  const open = await wait(F, () => { const v = document.querySelector('[data-group-action="play"] .glist__value'); return v && v.textContent === "A room is open"; });
+  await look(F, "8-camp"); await F.click('[data-group-action="play"]');
+  await must(F, () => document.getElementById("tg-go-text").textContent === "I am ready" && !document.getElementById("tg-go").hidden);
+  chk(open && new URL(F.url()).searchParams.get("room") === new URL(A.url()).searchParams.get("room"), "G. another member sees that a room is open, and goes straight in", [open, F.url()]);
   await F.click("#tg-go"); await must(A, () => document.querySelectorAll(".tg-seat__note")[1].textContent === "Ready"); await A.click("#tg-go");
   await Promise.all([A, F].map((p) => must(p, () => window.__ttRaid.state === "play" && window.__ttRaid.snapshot().pair, 20000)));
   /* The friend lands every word and the maker none: the rope goes the

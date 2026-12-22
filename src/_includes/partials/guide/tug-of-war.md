@@ -1,6 +1,6 @@
 ## Tug of War
 
-[Tug of War](/games/together/?game=tug) sets two camps of one to four on one rope. Everyone types on the same beat, and each word landed is a pull.
+[Tug of War](/games/together/?game=tug) sets two sides of one to four on one rope. Everyone types on the same beat, and each word landed is a pull.
 
 ### What you do in Tug of War
 
@@ -18,7 +18,7 @@ Nobody says how fast they type. The first three beats of a match pull nothing an
 
 ### How a pull and a match are won
 
-When everyone in a camp lands a word on the same beat, the camp is in step, and pulls a little more. Pull the rope over your line and the pull is yours. After seven beats the lines move in, so every pull ends. The first camp to two pulls wins the match.
+When everyone on a side lands a word on the same beat, the side is in step, and pulls a little more. Pull the rope over your line and the pull is yours. After seven beats the lines move in, so every pull ends. The first side to two pulls wins the match.
 
 {% if site.playRooms -%}
 ### Play Tug of War with friends

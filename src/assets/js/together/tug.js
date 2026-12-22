@@ -1,7 +1,7 @@
 /* Tug of War, as Play together's page holds it (plans/games.md, section
    7; the rules are games/tug-rules.js, the figures tug-art.js).
 
-   WHAT IS DRAWN. The rope and the two camps on the stage; on the line
+   WHAT IS DRAWN. The rope and the two sides on the stage; on the line
    below, the time to the beat, and the two words, the short over the
    long, each with what it pulls. The bar holds two beats: landing early
    brings the next pair at once, and the bar then starts longer, which is
@@ -36,7 +36,7 @@ const SIDES = ["Your side", "Their side"];
 
 export default {
   id: "tug", key: "tug", title: "Tug of War", pace: false, needed: "abcdefghijklmnopqrstuvwxyz ",
-  rule: "Two camps, one rope. Land a word before each beat.",
+  rule: "Two sides, one rope. Land a word before each beat.",
   sizes: [1, 2, 3, 4].map((v) => ({ v, label: `${v} a side` })),
   hud: [["won", "Pulls"], ["heave", "Heave"], ["step", "In step"]],
   sayStart: "Tug of War. Type the short word or the long one before the beat.",

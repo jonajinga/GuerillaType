@@ -6,6 +6,6 @@ title: "Tug of War"
 labels: [games]
 accounts: true
 ---
-- New: In Tug of War two camps of one to four pull on one rope. Before each beat you choose between a short word that pulls 1 and a long one that pulls 2.
+- New: In Tug of War two sides of one to four pull on one rope. Before each beat you choose between a short word that pulls 1 and a long one that pulls 2.
 - New: Your words are sized to your own hands, so a slow typist is a fair match for a fast one.
 - New: Play it with friends in a room of your own, or against seats the game plays.

@@ -140,6 +140,41 @@ describe("the way in", () => {
   });
 });
 
+describe("a camp's room", () => {
+  const camp = async (maker: any, ...members: any[]) => {
+    const id = "camp-" + Math.random().toString(36).slice(2), at = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO friend_groups (id, name, owner_id, created_at) VALUES (?, 'Walnut Ridge', ?, ?)").bind(id, maker.u.id, at).run();
+    for (const p of [maker, ...members]) await env.DB.prepare("INSERT INTO group_members (group_id, user_id, joined, at) VALUES (?, ?, 1, ?)").bind(id, p.u.id, at).run();
+    return id;
+  };
+  it("is seen by the camp's members alone, one at a time, and goes when it closes", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), id = await camp(a, b);
+    expect((await call("GET", `/play/camp/${id}`, a.h)).body).toEqual({ name: "Walnut Ridge", room: null });
+    expect((await call("GET", `/play/camp/${id}`, c.h)).status).toBe(404);
+    expect((await call("GET", `/play/camp/${id}`)).status).toBe(401);
+    expect((await call("POST", "/play/room", c.h, { game: "tug", size: 1, camp: id })).status).toBe(404);
+    const { code } = (await call("POST", "/play/room", a.h, { game: "tug", size: 1, camp: id })).body;
+    const A = await sit(code, a.h);
+    expect((await call("GET", `/play/camp/${id}`, b.h)).body.room).toEqual({ code, game: "tug", size: 1, free: 1 });
+    /* A second one asked for is the first. */
+    expect((await call("POST", "/play/room", b.h, { game: "raid", size: 2, camp: id })).body.code).toBe(code);
+    await A.say({ t: "leave" });
+    expect((await call("GET", `/play/camp/${id}`, b.h)).body.room).toBeNull();
+    await call("DELETE", `/groups/${id}`, a.h);
+    expect(await env.DB.prepare("SELECT 1 FROM camp_rooms WHERE group_id = ?").bind(id).first()).toBeNull();
+  });
+  it("is not named to a member whom a block keeps from someone in it, nor when it is full, but its own people may go back", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn(), id = await camp(a, b, c, d);
+    const { code } = (await call("POST", "/play/room", a.h, { game: "raid", size: 2, camp: id })).body;
+    await sit(code, a.h);
+    await call("POST", `/blocks/${a.u.handle}`, b.h);
+    const seen = async (p: any) => !!(await call("GET", `/play/camp/${id}`, p.h)).body.room;
+    expect([await seen(b), await seen(c)]).toEqual([false, true]);
+    await sit(code, c.h);
+    expect([await seen(d), await seen(c)]).toEqual([false, true]);
+  });
+});
+
 describe("the lobby", () => {
   it("only the maker starts, a seat can be changed for a free one, and phrases are numbers with a pause between", async () => {
     const a = await signIn(), b = await signIn(), code = await make(a, "tug", 2), A = await sit(code, a.h), Bs = await sit(code, b.h);
