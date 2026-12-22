@@ -18,6 +18,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
 
+## Release RR3: a mark for each racer (number to come) (2026-12-22)
+
+- `util/racer-mark.js`: eight marks by seat, four shapes filled and then hollow; you are the filled circle in the theme's ink. It knows nothing of races, so a game can use it. The mark takes the picture's place on a cursor and stands beside it in every row, named in the row's label.
+- The seven colors are in `pages/racer-mark.css`, in the practice page's stylesheet alone, each a hue for light themes and one for dark, mixed 30 percent toward the ink. `check-racer-marks` measures them on all 190 themes: 3.06 to 1 at the lowest, on the page and on every panel.
+- A seat keeps its mark while it is there, whoever comes or goes.
+
 ## Release RR2: places and ties (number to come) (2026-12-22)
 
 - "Only the exact same time" (the owner, December 22): the room orders racers by the service's time in whole milliseconds, and two share a place only when it is the same. The page shows the places it is sent. A recording is placed by its speed, tying at the same speed to two decimals; today's duel, typed against a leaderboard run, is judged the same way.

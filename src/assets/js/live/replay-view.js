@@ -16,6 +16,8 @@
      speed    (wpm) -> "58 wpm", in the person's own unit
      say      (text) -> the page's polite region
      onRound  (round) when a round is chosen; onClose when the replay is shut
+     marks    (racer) -> the mark that racer wears on the page already
+              (util/racer-mark.js), or undefined
      onRace   (round, button, note) for Race this (release 546): given only
               to a person signed in; the button goes beside Play's line
      onAgain  (round, button, note) for Race again with these people
@@ -54,6 +56,7 @@ import { popupButton } from "../util/popup-button.js";
 import { icon } from "../util/icons.js";
 import { ordinal } from "../social/place-list.js";
 import { markTies } from "../engine/places.js";
+import { marksFor } from "../util/racer-mark.js";
 import { videoTiming } from "../share/video-common.js";
 
 const SPEEDS = [{ value: "0.5", label: "0.5x" }, { value: "1", label: "1x" }, { value: "2", label: "2x" }];
@@ -67,7 +70,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "" }) {
+export function createReplayView({ id, data, speed, say, onRound, onClose, onRace, onAgain, back = "Result", title: titled = true, duelHref = "", link = "", marks = null }) {
   const root = el("section", "live-replay");
   root.id = id;
   root.setAttribute("aria-label", "Replay of the race");
@@ -322,7 +325,7 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     for (const r of racers) {
       if (!r.tl) continue;
       const p = positionAt(r.tl, t);
-      wv.setCursor({ n: r.n, handle: r.handle, pic: r.pic, rank: r.rank }, t >= total ? r.length : p.chars, p.wrong && !(t >= total));
+      wv.setCursor({ n: r.n, handle: r.handle, mark: r.mark }, t >= total ? r.length : p.chars, p.wrong && !(t >= total));
     }
     if (force || now - lastPaint >= 250) {
       lastPaint = now;
@@ -539,6 +542,12 @@ export function createReplayView({ id, data, speed, say, onRound, onClose, onRac
     if (!alive) return;
     dockPlace();
     /* The list ends as the finish did, ties and all (engine/places.js). */
+    /* Each racer's mark: the one they wore on the finish it opened from,
+       or, on a race's own link, by the list's order. */
+    const kept = new Map(built.map((r) => [r.n, marks ? marks(r) : undefined]).filter(([, k]) => k !== undefined && k !== null));
+    const mine = built.find((r) => r.you);
+    const worn = marksFor(built.map((r) => r.n), mine ? mine.n : null, kept);
+    for (const r of built) r.mark = worn.get(r.n);
     racers = markTies(built.map((r) => ({ ...r, counted: true })));
     total = Math.max(totalOf(racers), 1);
     end = endOf(racers, total);

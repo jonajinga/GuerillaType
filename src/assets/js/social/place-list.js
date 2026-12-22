@@ -4,12 +4,14 @@
    the two finishes look alike, and nothing in it is a duel's own word.
 
    placeList(rows) -> <ol class="place-list">. A row is
-     { place, handle, pic, rankNo, you, wpm, acc, ms, won, note, rating }
+     { place, handle, pic, rankNo, you, wpm, acc, ms, mark, won, note, rating }
    `place` is the number (a tie gives both rows 1; 0 is no place yet), `you` marks the
    viewer's own row with the word "You", `won` puts the trophy on the
    row, `ms` is the run's time as the service keeps it, shown to the
    thousandth ("0:06.802"; left out where there is none), and `note` is
    one short line under the row, or nothing.
+   `mark` is the racer's mark in a race (util/racer-mark.js), beside the
+   picture and named in the label.
    `rating` is the person's season rating when it is known and shown
    (social/ratings-of.js): a small line, "Rating 2,180", under the
    codename, and ", rating 2,180" in the row's label. The
@@ -27,6 +29,7 @@
 import { discNode } from "./person.js";
 import { setCodename } from "./rank-tag.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
+import { markName, markNode } from "../util/racer-mark.js";
 import { exactTime, spokenTime } from "../util/exact-time.js";
 import { icon } from "../util/icons.js";
 
@@ -37,6 +40,8 @@ export function ordinal(n) {
   const suffix = t >= 11 && t <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[k % 10] || "th";
   return `${k}${suffix}`;
 }
+/* ", square": the racer's mark in a row's label, where the row has one. */
+export const markWord = (r) => (Number.isInteger(r.mark) ? `, ${markName(r.mark)}` : "");
 /* The start of a row's label, "2nd, ", or nothing while nobody leads and
    a row has no place yet (0). */
 export const placeWord = (n) => (n > 0 ? `${ordinal(n)}, ` : "");
@@ -54,6 +59,15 @@ export function placeTwo(a, b, tie, judged = null) {
   return gap > 0 ? [{ ...a, place: 1, won: true }, { ...b, place: 2, won: false }] : [{ ...b, place: 1, won: true }, { ...a, place: 2, won: false }];
 }
 
+/* A codename too long for its row breaks between its words, "Wandering"
+   over "Meridian009", and not inside one. */
+function breakable(el) {
+  const t = el && el.firstChild;
+  if (!t || t.nodeType !== 3) return;
+  const parts = t.textContent.split(/(?<=[a-z])(?=[A-Z])/);
+  if (parts.length > 1) t.replaceWith(...parts.flatMap((p, k) => (k ? [document.createElement("wbr"), p] : [p])));
+}
+
 export function placeList(rows) {
   const ol = document.createElement("ol");
   ol.className = "place-list";
@@ -65,7 +79,7 @@ export function placeList(rows) {
     if (r.won) li.dataset.won = "";
     const rated = Number.isFinite(Number(r.rating)) && Number(r.rating) > 0 ? Math.round(Number(r.rating)) : 0;
     const ratedText = rated ? rated.toLocaleString("en-US") : "";
-    li.setAttribute("aria-label", `${r.tied ? `Tied for ${placeWord(r.place)}` : placeWord(r.place)}${r.handle}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}${r.verified ? ", verified" : ""}`);
+    li.setAttribute("aria-label", `${r.tied ? `Tied for ${placeWord(r.place)}` : placeWord(r.place)}${r.handle}${markWord(r)}${rated ? `, rating ${ratedText}` : ""}, ${speed}, ${accText(r.acc)}${Number(r.ms) > 0 ? `, ${spokenTime(r.ms)}` : ""}${r.verified ? ", verified" : ""}`);
 
     const place = document.createElement("span");
     place.className = "place-list__place";
@@ -78,7 +92,9 @@ export function placeList(rows) {
     const name = document.createElement("span");
     name.className = "place-list__name";
     setCodename(name, r.handle);
+    breakable(name.querySelector(".codename"));
     who.append(discNode(r.handle, "place-list__disc", r.pic, r.rankNo, { patch: true }));
+    if (Number.isInteger(r.mark)) who.append(markNode(r.mark, "place-list__mark"));
     if (r.you) {
       /* "You" where the codename would be; the codename stays in the
          row's label, and in the page, not drawn, for anything that reads it. */

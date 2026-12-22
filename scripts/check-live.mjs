@@ -819,13 +819,16 @@ async function browserHalf() {
       won: document.querySelectorAll("#tt-lr-list [data-won] .place-list__trophy").length,
       verdict: document.getElementById("tt-lr-verdict").textContent, focus: document.activeElement && document.activeElement.id,
     }))));
-    chk(fin[0].list.length === 2 && JSON.stringify(fin[0].list) === JSON.stringify(fin[1].list) && fin[0].won === 1, "both pages end on the same list of two, with the trophy on the winner", JSON.stringify(fin));
+    /* Your own mark is the circle on your own page, so a row's label is the
+       same on both but for the mark. */
+    const unmarked = (l) => l.replace(/, (hollow )?(circle|square|triangle|diamond)(?=,)/, "");
+    chk(fin[0].list.length === 2 && fin.every((f) => f.list.every((l) => unmarked(l) !== l) && f.list[f.you].includes(", circle,")) && JSON.stringify(fin[0].list.map(unmarked)) === JSON.stringify(fin[1].list.map(unmarked)) && fin[0].won === 1, "both pages end on the same list of two, with the trophy on the winner", JSON.stringify(fin));
     chk(/^1st, /.test(fin[0].list[0]) && fin[0].you === 0 && fin[1].you === 1, "the faster typist, A, is first", JSON.stringify(fin.map((f) => f.you)));
     chk(runsA.length === 1 && runsB.length === 1 && Math.abs(parseFloat(fin[0].yourWpm) - runsA[0].wpm) < 0.6 && Math.abs(parseFloat(fin[1].yourWpm) - runsB[0].wpm) < 0.6, "each figure is the replay's, the one the service sent back", JSON.stringify([fin.map((f) => f.yourWpm), runsA, runsB]));
     chk(/^You finished 1st of 2\.$/.test(fin[0].verdict) && /^You finished 2nd of 2\.$/.test(fin[1].verdict), "the verdict is \"You finished 2nd of 2.\", the speed in the list under it (release 564)", JSON.stringify(fin.map((f) => f.verdict)));
     const times = await Promise.all([pA, pB].map((p) => p.$$eval("#tt-lr-list .place-list__row", (rs) => rs.map((r) => ({ time: (r.querySelector(".place-list__time") || {}).textContent, label: r.getAttribute("aria-label") })))));
     const asTime = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
-    chk(JSON.stringify(times[0]) === JSON.stringify(times[1]) && times[0][0].time === asTime(runsA[0].ms) && times[0][1].time === asTime(runsB[0].ms) && times[0].every((r) => /, [\d.]+%, (\d+ minutes? )?\d+\.\d{3} seconds/.test(r.label)), "each row has the service's own time to the thousandth, the same on both pages, and says it in seconds", JSON.stringify([times[0], runsA[0].ms, runsB[0].ms]));
+    chk(JSON.stringify(times[0].map((x) => [x.time, unmarked(x.label)])) === JSON.stringify(times[1].map((x) => [x.time, unmarked(x.label)])) && times[0][0].time === asTime(runsA[0].ms) && times[0][1].time === asTime(runsB[0].ms) && times[0].every((r) => /, [\d.]+%, (\d+ minutes? )?\d+\.\d{3} seconds/.test(r.label)), "each row has the service's own time to the thousandth, the same on both pages, and says it in seconds", JSON.stringify([times[0], runsA[0].ms, runsB[0].ms]));
     chk(fin.every((f) => f.focus === "tt-lr-again"), "Race again has focus", JSON.stringify(fin.map((f) => f.focus)));
     chk((await pA.evaluate(() => window.__said)).some((x) => /^You finished 1st of 2\./.test(x)), "the live region says it");
     chk((await fits(pB, "#tt-lr-result")).length === 0, "the finish fits at 390 px, a codename wrapping rather than cut", (await fits(pB, "#tt-lr-result")).join(", "));
@@ -1548,7 +1551,7 @@ async function browserHalf() {
       return { all: all.length, shown: seen.length, who: seen.every((c) => !!c.querySelector(".tt-pace-caret__who")), size: (seen[0] && seen[0].querySelector(".tt-pace-caret__who") || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width };
     });
     const c3 = await Promise.all(trio.map(carets));
-    chk(c3[0].all === 2 && c3[0].shown === 2 && c3[0].who && Math.round(c3[0].size) === 16, "on a computer both other cursors are drawn, each with its 16 px picture", JSON.stringify(c3[0]));
+    chk(c3[0].all === 2 && c3[0].shown === 2 && c3[0].who && Math.round(c3[0].size) === 14, "on a computer both other cursors are drawn, each under its racer's 14 px mark", JSON.stringify(c3[0]));
     chk(c3[1].all === 2 && c3[1].shown === 2, "on a phone, the one between the others sees the one just ahead and the one just behind", JSON.stringify(c3[1]));
     chk(c3[2].all === 2 && c3[2].shown === 1 && c3[2].who, "on a phone, the last sees only the cursor just ahead, not the leader's", JSON.stringify(c3[2]));
     const list3 = await Promise.all(trio.map((p) => p.evaluate(() => {
@@ -1570,7 +1573,8 @@ async function browserHalf() {
       won: document.querySelectorAll("#tt-lr-list [data-won] .place-list__trophy").length,
       verdict: document.getElementById("tt-lr-verdict").textContent,
     }))));
-    chk(fin3.every((f) => f.list.length === 3 && JSON.stringify(f.list) === JSON.stringify(fin3[0].list) && f.won === 1), "all three pages end on the same list of three, with the trophy on the winner", JSON.stringify(fin3));
+    const unmarked3 = (l) => l.replace(/, (hollow )?(circle|square|triangle|diamond)(?=,)/, "");
+    chk(fin3.every((f) => f.list.length === 3 && JSON.stringify(f.list.map(unmarked3)) === JSON.stringify(fin3[0].list.map(unmarked3)) && f.won === 1), "all three pages end on the same list of three, with the trophy on the winner", JSON.stringify(fin3));
     chk(fin3.map((f) => f.you).join() === "0,1,2" && /^1st, /.test(fin3[0].list[0]) && /^3rd, /.test(fin3[0].list[2]), "placed by speed: the maker, then the first friend, then the second", JSON.stringify(fin3.map((f) => f.you)));
     const lastRun = (r) => r[r.length - 1];
     chk(runsM.length === 1 && runsH.length === 1 && Math.abs(parseFloat(fin3[0].yourWpm) - lastRun(runsM).wpm) < 0.6 && Math.abs(parseFloat(fin3[2].yourWpm) - lastRun(runsH).wpm) < 0.6, "each figure is the replay's, the one the service sent back", JSON.stringify([fin3.map((f) => f.yourWpm), runsM, runsH]));
