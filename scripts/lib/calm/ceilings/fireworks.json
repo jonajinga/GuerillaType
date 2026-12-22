@@ -1,0 +1,12 @@
+{
+  "page": "/practice/fireworks/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 60, "first": 15, "screens": 1.8, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 90, "first": 15, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 67, "first": 15, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 99, "first": 15, "screens": 1.7, "wrapped": 0, "counts": 0, "twice": 0 }
+  }
+}
