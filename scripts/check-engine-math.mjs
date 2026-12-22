@@ -390,6 +390,12 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   });
   chk(wrongMask.length === 0, "a stored run keeps every setting it was typed with, End on the last letter off included", wrongMask.join(", "));
   chk(C.storedMask(127) === 128 && C.storedMask(5) === 5 && C.storedMask(undefined) === 0, "and a mask cut at 127 before this is read as End on the last letter off");
+  /* Which rule a run was typed under: the keys that say so are kept with
+     few runs, so its record says it, and only when a slip spoiled its own
+     word alone. */
+  const keys = [["a", 0], [" ", 100], ["b", 100]];
+  const recorded = [recordSession({ ...res, keylog: [[C.MARK_RULE, 0], ...keys] }, null).id, recordSession({ ...res, keylog: keys }, null).id].map((id) => ((P.getActive().sessions || []).find((x) => x.id === id) || {}).lu);
+  chk(recorded[0] === 1 && recorded[1] === undefined, "a run typed with slips kept to their own words says so in its record, and a run read one place at a time does not", JSON.stringify(recorded));
   const n0 = (P.getActive().sessions || []).length;
   const back = recordSession({ ...res, wpm: 70, raw: 70 }, null);
   const odd = (P.getActive().sessions || []).find((x) => x.id === back.id) || {};

@@ -56,7 +56,7 @@ const off = {
     "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| plateShown\(head\), hold: true \}/,
   "src/assets/js/pages/u-boot.js": /fillDisc\(\$\("u-disc"\), data\.handle, data\.pic, data\.rankNo, undefined, \{ patch: false \}\)/,
   "src/assets/js/social/run-who.js": /\{ patch: !rank \|\| !!plate \}/,
-  "src/assets/js/social/run-by.js": /fillDisc\(box\.querySelector\("\[data-person-disc\]"\), by, pic, rk, undefined, \{ patch: false \}\)/,
+  "src/assets/js/social/run-by.js": /if \(rk\) fillDisc\([^\n]*, rk, undefined, \{ patch: false \}\)[\s\S]*fillDisc\(box\.querySelector\("\[data-person-disc\]"\), by, pic, null, undefined, \{ patch: false \}\)/,
   "src/assets/js/social/partner-line.js": /partner\.rankNo, \{ patch: false \}\)/,
   "src/assets/js/share/share.js": /fillDisc\(disc, c\.handle, pic, rk, undefined, \{ patch: false \}\)/,
   "src/assets/js/pages/account-panel.js": /discNode\(handle, "", pic, rankNo, \{ patch: false \}\)[\s\S]*fillDisc\(fr\.more\.querySelector\("\[data-person-disc\]"\), handle, pic, rankNo, undefined, \{ patch: false \}\)/,
