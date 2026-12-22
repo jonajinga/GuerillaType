@@ -199,6 +199,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The very first run's card shows its coins alone. Its achievements, service points and mission line are saved at once as ever; the card's copy of them is held beside the profile (tt:first-rewards) and added to the second run's card, which says that it has both (holdFirstRewards).
 - Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
 - Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
+- With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
 
 ## Release 617: the release number, shown quietly (2026-12-22)
 
