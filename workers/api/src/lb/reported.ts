@@ -93,7 +93,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
        JOIN users u ON u.id = f.user_id
       WHERE f.run_kind = 'board' AND f.cleared_at IS NULL AND f.entry_gone_at IS NULL
       GROUP BY f.board, f.period, f.user_id
-      ORDER BY reports DESC, last DESC
+      ORDER BY reports DESC, last DESC, MAX(f.rowid) DESC
       LIMIT 200`,
   ).all<Row>();
   const reasonsOf = (r: { bot: number; impossible: number; other: number }) => ({ bot: r.bot ?? 0, impossible: r.impossible ?? 0, other: r.other ?? 0 });
@@ -171,6 +171,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   } catch (e) {
     if (!noColumn(e) && !noTable(e)) throw e;
   }
+  /* Two reports in the same instant keep the order the board's query gave
+     them (the later report first): Array.prototype.sort is stable. */
   runs.sort((a, b) => (b.reports as number) - (a.reports as number) || String(b.last).localeCompare(String(a.last)));
   return json({ runs: runs.slice(0, 200) }, request, env, { headers: NO_STORE });
 }
