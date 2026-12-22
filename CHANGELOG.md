@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release (to be numbered): the words of science (2026-12-22)
 
-- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,318 of them different, 190 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
+- Eighteen themes (scripts/wordlists/themes/earthlife.mjs and physical.mjs): six of the earth and twelve of physics, mathematics and the sky. 23,639 English entries, 23,318 of them different, 191 lists in all, by Wikidata's own labels (CC0). Chemical compounds, acids and bases are left out, as the owner decided; a mineral stays.
 - Read whole in English, Spanish, Turkish and Indonesian, and by two samples of 200 in the other eight languages. The second sample had 1 error in English and 8 at most in any language (notes/word-list-readings.md).
 - What was held out by cause, in every language: landforms people built, constants listed as units, "unit of" entries, rockets and programs among the spacecraft. A political slogan slipped into a Turkish label at the source was found by reading and left out.
 - Each language's habits are in ofScience (build-themes.mjs): Dutch minerals end in "-iet", Polish ages are small, a unit is small when it is named for a person.
