@@ -57,7 +57,7 @@ const KINDS = words(`amazon canary java guinea china goliath mandarin julia paga
 /* Wikidata's names of several words that are only words here ("red river
    hog", "giant forest hog"), and the names it has no page for. */
 const NOT_PHRASES = new Set(["black forest", "black mountain", "black river", "black sea", "bear lake", "crab cay", "giant forest", "red deer", "red river", "white river", "yellow river", "yellow sea", "blue nile", "star mountains", "middle america", "top end", "free state", "old world", "salt range"]);
-const PHRASES = [...snap.items.filter((x) => /[ -]/.test(x)), ...`Free State|Admiralty Island|Atlantic Forest|Barrier Reef|Great Barrier Reef|Great Basin|Great Lakes|Great Nicobar|Great Plains|Ha Long|Ha Giang|
+const PHRASES = [...snap.items.filter((x) => /[ -]/.test(x)), ...`Free State|Cascade golden|Admiralty Island|Atlantic Forest|Barrier Reef|Great Barrier Reef|Great Basin|Great Lakes|Great Nicobar|Great Plains|Ha Long|Ha Giang|
   Lord Howe|Lake Buhi|Lake Chala|Lake Cronin|Lake Eacham|Lake Eustis|Lake Junin|Lake Kurumoi|Lake Lerma|Lake Rukwa|Lake Taal|Lake Tebera|Lake Turkana|Lake Wanam|
   New Britain|New Holland|New Grenada|New World|Old World|Rocky Mountain|Rocky Mountains|Black Hills|Western Ghats|Eastern Ghats|Eastern Cape|Western Cape|Western Australia|
   Western Australian|West Indian|West Indies|East Indies|Port Darwin|Port Phillip|Elizabeth Springs|Hong Kong|Andaman Island|Auckland Islands|Chatham Islands|Izu Islands|
@@ -85,12 +85,22 @@ const DIRECTED = words("american african asian australian european america afric
 /* British spellings the site's VarCon words do not hold in every form. */
 const SPELLING = [[/colour/, "color"], [/^grey/, "gray"], [/grey$/, "gray"], [/armour/, "armor"], [/moustach/, "mustach"], [/harbour/, "harbor"], [/neighbour/, "neighbor"], [/sulphur/, "sulfur"], [/^pigmy/, "pygmy"]];
 /* Slips of the sources, and a letter lost in passing ("Wagnerís"). */
-const SLIPS = { northem: "northern", sourthern: "southern", portugese: "portuguese", russel: "russell", "wagnerís": "wagner's", "wallaceís": "wallace's" };
+const SLIPS = { frigatebrid: "frigatebird", andian: "andean", northem: "northern", sourthern: "southern", portugese: "portuguese", russel: "russell", "wagnerís": "wagner's", "wallaceís": "wallace's" };
 /* Entries no rule of words can write. */
 const WHOLE = { "megamouth shark": "megamouth shark", "chuck-will's-widow": "chuck-will's-widow" };
 
 const upper = (w) => (/^\p{Lu}/u.test(w) ? w : w.replace(/\p{L}/u, (c) => c.toUpperCase()));
 const possessive = (w) => /(?:'s|s')$/iu.test(w);
+
+/* The phrases by their first word, so a name is held against the few that
+   could be in it, in the order they are listed. */
+const byFirst = (list) => {
+  const m = new Map();
+  list.forEach((p, order) => { const at = p.map((w) => w.toLowerCase()); m.set(at[0], [...(m.get(at[0]) || []), { p, at, order }]); });
+  return m;
+};
+const forAnimals = byFirst(PHRASES);
+const forPlants = byFirst([...PHRASES.filter((x) => !NOT_PLANT_PHRASES.has(x.join(" ").toLowerCase())), ...PLANT_PHRASES]);
 
 export function livingCase(entry, american, plant) {
   const whole = WHOLE[entry.toLowerCase()] || (plant && PLANT_WHOLE[entry.toLowerCase()]);
@@ -130,8 +140,8 @@ export function livingCase(entry, american, plant) {
     if (i < n - 1 && DIRECTIONS.has(low[i]) && DIRECTED.has(low[i + 1])) { out[i] = capped(i); out[i + 1] = capped(i + 1); }
     if (i < n - 1 && /^(?:trans|indo|afro)$/.test(low[i]) && NAMES.has(low[i + 1])) out[i] = capped(i);
   }
-  for (const p of plant ? [...PHRASES.filter((x) => !NOT_PLANT_PHRASES.has(x.join(" ").toLowerCase())), ...PLANT_PHRASES] : PHRASES) {
-    const at = p.map((w) => w.toLowerCase());
+  const phrases = plant ? forPlants : forAnimals, here = new Set(low);
+  for (const { p, at } of [...here].flatMap((w) => phrases.get(w) || []).sort((x, y) => x.order - y.order)) {
     for (let i = 0; i + at.length <= n; i++) if (at.every((w, k) => low[i + k] === w)) at.forEach((w, k) => { out[i + k] = (PARTICLES.has(w) && k) || /^\p{Ll}/u.test(p[k]) ? low[i + k] : capped(i + k); });
   }
   if (plant) for (let i = 1; i < n; i++) if (PLANT_HEADS.has(low[i]) && names.has(low[i - 1])) out[i] = capped(i);
@@ -153,14 +163,15 @@ const TR_WORDS = new Set(["ada", "mors"]);
 /* Dutch adjectives of a place that a source writes small. */
 const NL_PLACES = new Set("egeïsche europese aziatische afrikaanse amerikaanse chinese japanse indische australische siberische perzische turkse griekse spaanse franse duitse engelse italiaanse russische mexicaanse braziliaanse canadese noorse zweedse arabische".split(" "));
 export function livingFirst(entry, lang, small = new Set()) {
+  if (lang === "es") entry = entry.replace(/^(\p{L}+)-de /u, "$1 de ");
   if (lang === "de") return entry;
   const words = entry.split(" ");
   const [first] = words;
   let head = first;
   if (/^\p{Lu}/u.test(first) && !/\p{Lu}\p{Lu}/u.test(first)) {
-    const low = first.toLocaleLowerCase(lang), stem = low.split("-")[0], alone = words.length === 1;
+    const low = first.toLocaleLowerCase(lang), plain = lang === "nl" && /^(?:valse|oosterse|westerse|noordse|rosse|inheemse|uitheemse|bosse|losse|trotse|kruise|paarse|grijze)$/.test(low), stem = low.split("-")[0], alone = words.length === 1;
     /* One Dutch word is a kind, a place inside it or not ("canadagans"). */
-    const keeps = lang === "nl" ? /-\p{Lu}/u.test(first) || (!alone && (/(?:'s?|s)$/.test(first) || /(?:[^e]se|aanse|ische)(?:$|-)/.test(low) || NAMES.has(stem)))
+    const keeps = plain ? false : lang === "nl" ? /-\p{Lu}/u.test(first) || (!alone && (/(?:'s?|s)$/.test(first) || /(?:[^e]se|aanse|ische)(?:$|-)/.test(low) || NAMES.has(stem)))
       : lang === "tr" && (NAMES.has(stem) || PLACE_TR.has(stem) || /'/.test(first));
     if (!keeps) head = first[0].toLocaleLowerCase(lang) + first.slice(1);
   } else if (lang === "nl" && words.length > 1 && NL_PLACES.has(first)) head = upper(first);
@@ -168,7 +179,8 @@ export function livingFirst(entry, lang, small = new Set()) {
      language writes small elsewhere, unless "de" and the like come before. */
   if (["es", "pt", "fr", "it", "pl"].includes(lang)) for (let i = 1; i < words.length; i++) {
     const w = words[i], low = w.toLocaleLowerCase(lang), after = /^(?:de|del|des|du|da|do|das|dos|di|la|las|los|san|santa|são|saint|sainte)$/i.test(words[i - 1]);
-    if (/^\p{Lu}\p{Ll}+$/u.test(w) && !after && small.has(low) && !NAMES.has(low)) words[i] = low;
+    if (lang === "es" && /^(?:Sur|Norte|Este|Oeste)$/.test(w) && words[i - 1] === "del") words[i] = low;
+    else if (/^\p{Lu}\p{Ll}+$/u.test(w) && !after && small.has(low) && !NAMES.has(low)) words[i] = low;
     else if (/^\p{Ll}{4,}$/u.test(w) && /^(?:de|del|di|do|da)$/.test(words[i - 1]) && NAMES.has(low) && small.has("^" + low)) words[i] = upper(w);
   }
   return [head, ...words.slice(1)].join(" ");

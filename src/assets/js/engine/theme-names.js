@@ -59,7 +59,7 @@ export const THEMES = {
   "rose-family": ["Roses and their kin","nature","en ar de pl ru sci","sci"],
   "mint-family": ["Mints and their kin","nature","en ar de pl ru sci","sci"],
   "lilies": ["Lilies and bulbs","nature","en ar de pl ru sci","sci"],
-  "fruits": ["Fruits and their varieties","nature","en ar nl fr de id it pl pt ru es tr","en"],
+  "fruits": ["Fruits and their varieties","nature","en ar nl fr de id it pl pt ru es","en"],
   "vegetables": ["Vegetables","nature","en fr de it"],
   "herbs-spices": ["Herbs and spices","nature","en ar nl fr de ru"],
   "plant-parts": ["Parts of a plant","nature","en ar nl fr de id it pl pt ru es"],

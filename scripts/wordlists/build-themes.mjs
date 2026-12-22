@@ -119,13 +119,20 @@ function notEnglish(s, item) {
   if (s.toLowerCase() === "golden shower") return "unfit for a classroom";
   if (!rest.length) return null;
   if (/^(?:anil|bejuco|limoncillo|uvero|paralejo|zarzabacoa|flor|helecho|cascabelillo|manazanilla|tibey|amor|wahini) |(?<!monito) del? (?:monte|san juan|santiago|pasto|cresta|ramón|hoz)$|^(?:palo de|yerba de|achicoria|capim|retama prieta|maçã|castanha|amêndoa|citrinos|ananás|maracujá)/i.test(s)) return "another language";
-  if (/^(?:casia|loto|rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
+  if (/^(?:arnoglossum|sauteur|casia|loto|rana|salamandra|bagre|sardina)$/.test(first)) return "another language";
   const genus = (item.taxon || "").split(" ")[0].toLowerCase();
   if (first === genus && !ENGLISH.has(first) && rest.every((w) => !ENGLISH.has(w) && !kindOfAnimal(w))) return "the Latin name";
   return null;
 }
 
 const PLANTS = new Set(PLANT_THEMES.map((t) => t.slug));
+
+/* The Latin name, in two words, of every living thing here. */
+let latin = null;
+function latinNames() {
+  if (!latin) latin = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.map((i) => (i.taxon || "").toLowerCase().split(" ").slice(0, 2).join(" ")).filter((n) => n.includes(" "))));
+  return latin;
+}
 
 /* One label, cleaned, or the reason it is dropped. */
 export function clean(label, lang, item, theme) {
@@ -163,6 +170,13 @@ export function clean(label, lang, item, theme) {
   /* A genus or a family alone, standing in for the species' name in
      another language ("Nechamandra", "Cephalotaceae"). */
   if (theme.common && lang !== "en" && item.taxon && (/^\p{Lu}\p{Ll}+aceae$/u.test(s) || s.toLowerCase() === item.taxon.split(" ")[0].toLowerCase())) return { why: "the Latin name" };
+  /* Another Latin name of the species, under an older genus, or English
+     left standing in a language that has its own word. */
+  if (theme.common && lang !== "en") {
+    const parts = s.toLowerCase().split(" ");
+    if (parts.length > 1 && latinNames().has(parts.slice(0, 2).join(" "))) return { why: "the Latin name" };
+    if (s.toLowerCase() === (item.labels.en || "").toLowerCase() && /(?:root|wort|fish|bird|grass|weed|berry|flower|vine|bush|tail|cistern|devil)$/i.test(s)) return { why: "the English name" };
+  }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
@@ -319,7 +333,7 @@ function smallIn(lang) {
     if (/^\p{Ll}{3,}$/u.test(w)) small.set(w, (small.get(w) || 0) + 1);
     else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); small.set(k, (small.get(k) || 0) + 1); }
   }
-  for (const [w, n] of small) if (n >= 2 && (w.startsWith("^") || n >= (small.get("^" + w) || 0))) out.add(w);
+  for (const [w, n] of small) if (n >= 2 && (w.startsWith("^") || (n >= 3 || n >= (small.get("^" + w) || 0)))) out.add(w);
   smallWords.set(lang, out);
   return out;
 }

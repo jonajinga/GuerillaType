@@ -3,6 +3,7 @@
    by hand from the words of the lists (December 22, 2026). living-case.mjs
    keeps their capitals. */
 export const HAND_NAMES = `
+  yumbo chaco
   crozet sokoke
   abd aberdare abes abo abrolhos abruzzi acarí aceramarca achilles achoque acmon acoupa adelie admiralty adonis
   adriatic aegean aeolian aesculapian aetherie afep afranius agaupani agdam agrakhan agror aguiguan agulhas
