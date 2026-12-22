@@ -18,7 +18,7 @@
 import { getActive } from "../profiles.js";
 import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
-import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
+import { mountItemSheet, sellBackWhereKept, isUsed } from "../social/item-sheet.js";
 import { quartersShown } from "../util/quarters-switch.js";
 import { room } from "./quarters-part.js";
 import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, stateOf as keyboardState, openKeyboard } from "./depot-keyboards.js";
@@ -79,7 +79,10 @@ function paint() {
   fillDisc(q("[data-cache-preview]"), handle, pic, 0, worn);
   const g = gearCount(worn);
   q("[data-cache-count]").textContent = `Gear ${g} of ${MAX_GEAR}`;
-  q("[data-cache-worn]").textContent = worn.length ? `Wearing ${list(worn.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "Nothing worn.";
+  /* Gear is worn; a cursor, an effect, a nameplate and a background are used. */
+  const said = (verb, ids) => (ids.length ? `${verb} ${list(ids.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "");
+  const on = worn.filter((id) => !isUsed(itemById(id))), using = worn.filter((id) => isUsed(itemById(id)));
+  q("[data-cache-worn]").textContent = [said("Wearing", on) || "Nothing worn.", said("Using", using)].filter(Boolean).join(" ");
   q("[data-cache-nopic]").hidden = !!wearer() || !gearOwned.length;
   /* Show my flag beside my codename (accounts only): once a country
      flag is yours. */
@@ -107,7 +110,7 @@ function paint() {
       return `<li id="${htmlEscape(id)}"><button type="button" class="glist__row cache-row" data-more="${htmlEscape(id)}" aria-haspopup="dialog">`
         + `<span class="cache-row__art" aria-hidden="true">${art}</span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(it.name)}</span>`
-        + `<span class="glist__value cache-row__state">${on ? "Worn" : `<span class="visually-hidden">Not worn</span>`}</span></button></li>`;
+        + `<span class="glist__value cache-row__state">${on ? (isUsed(it) ? "In use" : "Worn") : `<span class="visually-hidden">${isUsed(it) ? "Not in use" : "Not worn"}</span>`}</span></button></li>`;
     }).join("");
     const gid = `cache-${grp.title.toLowerCase().replace(/[^a-z]+/g, "-")}-h`;
     return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(grp.title)}</h2><ul class="glist__rows">${rows}</ul></div></section>`;
@@ -128,7 +131,7 @@ function paint() {
       + mine.map((e) => { const st = keyboardState(e, p); return `<li id="${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-keyboard="${htmlEscape(e.key)}" aria-haspopup="dialog">`
         + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="48" aria-hidden="true"></span>`
         + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
-        + `<span class="glist__value cache-row__state">${st.placed ? (QUARTERS ? "On your desk" : "In use") : `<span class="visually-hidden">${QUARTERS ? "Not on your desk" : "Not in use"}</span>`}</span></button></li>`; }).join("")
+        + `<span class="glist__value cache-row__state">${(QUARTERS ? st.placed : st.text === "In use") ? (QUARTERS ? "On your desk" : "In use") : `<span class="visually-hidden">${QUARTERS ? "Not on your desk" : "Not in use"}</span>`}</span></button></li>`; }).join("")
       + `</ul></div></section>`;
   }).join("");
   q("[data-cache-keyboards-empty]").hidden = mineK.length > 0 || part !== "keyboards";

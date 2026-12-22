@@ -407,6 +407,22 @@ if (B && built && API) {
       chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your items.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
       chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your items shows it", JSON.stringify(owned));
+      /* What a trade takes away leaves the stored outfit and every kit, since the header and the test read the outfit as stored (December 22, 2026). An id this browser only does not know of yet is kept: it may arrive with the next sync. */
+      const left = await p.evaluate(async () => {
+        const prof = await import("/assets/js/profiles.js"), sync = await import("/assets/js/social/trade-sync.js");
+        const was = JSON.parse(JSON.stringify(prof.getActive()));
+        prof.updateActive((q) => {
+          q.depot = { ...q.depot, bought: { ...(q.depot || {}).bought, "neck-scarf": { at: "2026-11-01T00:00:00.000Z", price: 50 } } };
+          q.preferences = { ...q.preferences, outfit: ["neck-scarf", "head-cap", "head-straw"], kits: [{ name: "Patrol", worn: ["neck-scarf", "head-cap"] }] };
+          return q;
+        });
+        const at = new Date().toISOString();
+        sync.fold({ started: true, trades: [{ id: "T1yyyyyyyyyyyyyy", at, handle: "MossyHeron107", in: [], out: ["neck-scarf"], coins: 40 }] });
+        const now = prof.getActive().preferences, out = { outfit: now.outfit, kit: now.kits[0].worn };
+        prof.updateActive((q) => { q.depot = was.depot; q.preferences = was.preferences; return q; });
+        return out;
+      });
+      chk(JSON.stringify(left) === '{"outfit":["head-cap","head-straw"],"kit":["head-cap"]}', "a thing traded away leaves the stored outfit and the kits, and nothing else does", JSON.stringify(left));
     } else {
       await p.keyboard.press("Escape");
     }

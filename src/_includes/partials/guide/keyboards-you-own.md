@@ -4,7 +4,7 @@
 
 ### How you get one
 
-The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}**Use this keyboard** makes it the one in use and **Stop using it** puts the plain keyboard back.{% endif %} The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
+The [Shop](/guide/supply-depot/) sells whole keyboards and the parts of a keyboard, at {{ quartersGuide.prices.standard }}, {{ quartersGuide.prices.rare }} or {{ quartersGuide.prices.unique }} coins by grade. What you buy goes to [your items](/guide/your-cache/), where {% if site.quarters.on %}**Put on your desk** places it and **Take off your desk** clears the desk.{% else %}**Use it** makes a whole keyboard the one in use and **Stop using it** puts the plain keyboard back. A part is fitted on [the workbench](/guide/the-workbench/).{% endif %} The Shop also has {{ keyboardsGuide.earnedCount }} keyboard things that are earned and never sold. They wait under See all with how to earn them:
 
 {% for e in keyboardsGuide.earned %}- {{ e.name }}, for {{ e.how }}
 {% endfor %}

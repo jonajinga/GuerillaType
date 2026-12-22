@@ -53,6 +53,10 @@ export const theItem = (it) => (it.country ? flagOfText(it.country) : `the ${it.
 const yourItem = (it) => (it.country ? flagOfText(it.country) : `your ${lower(it.name)}`);
 /* The kinds drawn in the picture; the rest are shown alone. */
 const IN_PICTURE = new Set(["head", "face", "neck", "back", "flag", "frame", "bandana", "look"]);
+/* Gear is worn; these are used: a background, a cursor, a nameplate and
+   an effect are not on the body, so no page calls them worn. */
+const USED = new Set(["background", "cursor", "nameplate", "effect"]);
+export const isUsed = (it) => !!it && USED.has(it.slot);
 /* Where each kind of gear goes, in a line. */
 const WHERE = {
   head: "Goes on your head. Gear shows on pictures of 96 pixels and up.",
@@ -246,9 +250,9 @@ export function mountItemSheet(o) {
     let note = "";
     if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
-      state: on ? "Worn" : "You own this", line: said || cameHow(p, it), note,
+      state: on ? (isUsed(it) ? "In use" : "Worn") : "You own this", line: said || cameHow(p, it), note,
       pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),
-      buttons: [on ? { label: "Take off", act: "off" } : { label: "Wear", act: "wear" }], links,
+      buttons: [on ? { label: isUsed(it) ? "Stop using it" : "Take off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear", act: "wear" }], links,
     }));
   }
   function cameHow(p, it) {
@@ -285,7 +289,7 @@ export function mountItemSheet(o) {
     if (act === "sell") { askSell(); return; }
     if (act === "wear" || act === "off") {
       const r = act === "wear" ? wearIt(cur.id) : toggleItem(cur.id);
-      const text = act === "wear" ? r : r.ok ? `Took off ${yourItem(it)}.` : "This browser could not save that. Try again.";
+      const text = act === "wear" ? r : r.ok ? `${isUsed(it) ? "Stopped using" : "Took off"} ${yourItem(it)}.` : "This browser could not save that. Try again.";
       if (o.say) o.say(text);
       core.close();
       return;
@@ -337,7 +341,7 @@ export function mountItemSheet(o) {
     const r = tryOn(myWorn(p), id, ownedIds(p));
     if (!setWorn(r.worn)) return "This browser could not save that. Try again.";
     const off = r.replaced.map((x) => yourItem(itemById(x)));
-    return `Wearing ${it.country ? flagOfText(it.country) : lower(it.name)}${off.length ? `, in place of ${list(off)}` : ""}.`;
+    return `${isUsed(it) ? "Using" : "Wearing"} ${it.country ? flagOfText(it.country) : lower(it.name)}${off.length ? `, in place of ${list(off)}` : ""}.`;
   }
 
   return { tryIt, ownIt, core, get open() { return core.open; }, get id() { return cur && cur.id; } };

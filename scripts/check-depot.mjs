@@ -1056,6 +1056,32 @@ if (B && built) {
     chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Shop /you/shop/ true", "Trades /you/trades/ true"] : ["Shop /you/shop/ true"]), "the foot leads to the Shop, and with accounts to Trades, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
+      /* What is not on the body is used, not worn, and a kit's Wear is whole on one line (December 22, 2026). */
+      {
+        const o = await open("/you/items/", { width, theme, seedWith: { own: ["head-cap", "cursor-pencil", "keyboard-form-75", "keyboard-caps-olive"], worn: ["head-cap"], who } });
+        const look = (sel) => o.p.evaluate((q) => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => `${b.textContent.trim()}${b.getAttribute("href") ? ` ${b.getAttribute("href")}` : ""}`), row: (document.querySelector(`${q} .cache-row__state`) || { textContent: "" }).textContent }; }, sel);
+        await o.p.click('[data-more="cursor-pencil"]');
+        await o.p.waitForSelector("#item-sheet[open]");
+        const c1 = await look('[data-more="cursor-pencil"]');
+        await o.p.click("#item-sheet [data-item-buttons] .btn");
+        await o.p.waitForTimeout(150);
+        const said = await o.p.evaluate(() => ({ status: document.getElementById("cache-status").textContent, worn: document.querySelector("[data-cache-worn]").textContent }));
+        await o.p.click('[data-more="cursor-pencil"]');
+        const c2 = await look('[data-more="cursor-pencil"]');
+        await o.p.keyboard.press("Escape");
+        chk(c1.state === "You own this" && c1.buttons.join() === "Use it" && c2.state === "In use" && c2.row === "In use" && c2.buttons.join() === "Stop using it" && /^Using /.test(said.status) && /^Wearing .+\. Using .+\.$/.test(said.worn), "a cursor is used: Use it, then In use and Stop using it", JSON.stringify({ c1, c2, said }));
+        await o.p.fill("#cache-kit-name", "A long name for a kit");
+        await o.p.click(".cache-kits__save button");
+        const kit = await o.p.evaluate(() => { const v = document.querySelector(".cache-kit__wear .glist__value"), r = document.createRange(); r.selectNodeContents(v); return { text: v.textContent, lines: r.getClientRects().length }; });
+        chk(kit.lines === 1 && /^(Wear|Worn)$/.test(kit.text), "a kit's Wear is whole, on one line", JSON.stringify(kit));
+        if (!QON) {
+          await o.p.click('#cache-part [data-part="keyboards"]');
+          const sheetOf = async (id) => { await o.p.click(`[data-keyboard="${id}"]`); await o.p.waitForSelector("#item-sheet[open]"); const r = await look(`[data-keyboard="${id}"]`); await o.p.keyboard.press("Escape"); await o.p.waitForTimeout(100); return r; };
+          const board = await sheetOf("keyboard-form-75"), caps = await sheetOf("keyboard-caps-olive");
+          chk(board.buttons.join() === "Use it" && caps.buttons.join() === "Fit it on the workbench /keyboard/", "a whole keyboard says Use it, and a part opens the workbench", JSON.stringify({ board, caps }));
+        }
+        await o.ctx.close();
+      }
       /* A row opens the one sheet: its state, Wear, and Sell back (B16). */
       await p.click('[data-more="neck-tags"]');
       await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});

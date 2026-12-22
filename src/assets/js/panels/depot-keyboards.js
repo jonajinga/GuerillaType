@@ -31,6 +31,7 @@ import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
+import { partOf, wornFor } from "../keyboards/parts.js";
 import { htmlEscape } from "../util/dom.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
@@ -77,6 +78,11 @@ export const priceOf = (e) => depotPrice(itemById(e.key));
 /* Where a keyboard is: on the desk, or in the cache. */
 export function stateOf(e, p = getActive()) {
   const on = placesOf(p, myKeyboards(p), countryWorn(p)).keyboard === e.id;
+  /* A part (keycaps, a case, a mat) is in use when the build you type on
+     has it fitted; `placed` still says it was chosen as a whole keyboard,
+     which a part no longer offers. */
+  const part = quartersShown() ? null : partOf(e.id);
+  if (part) return { placed: on, part: true, text: on || wornFor(p).ids[part.kind] === e.id ? "In use" : "Not in use" };
   if (!quartersShown()) return { placed: on, text: on ? "In use" : "Not in use" };
   return { placed: on, text: on ? "On your desk" : "Not on your desk" };
 }
@@ -108,7 +114,10 @@ export function openKeyboard(e, ctx, said = "") {
     const st = stateOf(e, p);
     spec.state = st.text;
     const R = quartersShown();
-    spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use this keyboard", act: "place" });
+    /* A part goes on the build, at the workbench; only a whole board is
+       used as it is. */
+    if (st.part && !st.placed) spec.buttons.push({ label: st.text === "In use" ? "Open the workbench" : "Fit it on the workbench", href: "/keyboard/" });
+    else spec.buttons.push(st.placed ? { label: R ? "Take off your desk" : "Stop using it", act: "away" } : { label: R ? "Put on your desk" : "Use it", act: "place" });
     spec.line = said || deskLine(p);
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
