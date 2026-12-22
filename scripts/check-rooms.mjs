@@ -33,6 +33,8 @@ const browser = await chromium.launch(), errors = [], faults = new Set();
 async function person(name, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...o }), p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${name}: ${e}`));
+  /* What a screen reader is given to say. */
+  await p.addInitScript(() => { window.__heard = []; document.addEventListener("DOMContentLoaded", () => { const l = document.getElementById("tg-live"); if (l) new MutationObserver(() => { if (l.textContent) window.__heard.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); }); });
   p.name = name;
   return p;
 }
@@ -93,6 +95,9 @@ async function raid() {
   await F.click("#tg-say-btn"); await look(F, "3-say"); await F.click("#tg-say-btn-k1");
   chk(await wait(A, () => document.querySelector('[data-seat="1"] .tg-seat__said').textContent === "Good luck."), "B. a phrase shows by the seat of whoever said it");
   await Promise.all([look(A, "4-room"), look(F, "4-room"), look(G, "4-room")]);
+
+  const heard = (await A.evaluate(() => window.__heard)).join(" ");
+  chk([`${f.handle} has joined.`, `${f.handle} is ready.`, `${f.handle}: Good luck.`].every((x) => heard.includes(x)), "B. who comes, who is ready and what is said are read out in the lobby", heard);
 
   await A.click("#tg-go");
   chk((await wait(A, () => window.__ttRaid.state === "play")) && (await wait(F, () => window.__ttRaid.state === "play")), "C. the round starts for everyone who is ready");

@@ -81,6 +81,7 @@ function paintStart() {
   const { seats, side } = ROOMS[game.id], sided = side(seats(size) - 1, size) > 0, i = info();
   const free = i && i.state !== "play" && sided;
   $("tg-seats").classList.toggle("is-sided", sided);
+  const sat = $("tg-seats").contains(document.activeElement);
   $("tg-seats").innerHTML = Array.from({ length: seats(size) }, (_, n) => {
     const s = seatOf(n), taken = i ? !!s : n === 0;
     const about = !taken ? "Played by the game" : !i ? "Ready" : !s.here ? "Reconnecting" : s.away ? "Away" : i.maker === n ? "Starts the round" : s.ready ? "Ready" : "Not ready";
@@ -88,6 +89,8 @@ function paintStart() {
   }).join("");
   said.forEach((k, n) => showSaid(n, k));
   paintRoom();
+  /* The button pressed is gone with the seat it offered. */
+  if (sat) $("tg-go").focus({ preventScroll: true });
 }
 /* What each person last said, for as long as it shows. */
 const said = new Map();
@@ -172,7 +175,15 @@ function connect(code, guest) {
   $("tg-share").textContent = typeof navigator.share === "function" ? "Share" : "Copy link";
   setAddress(code);
   note("Opening the room.");
+  let were = null;
   net.on("room", (i) => {
+    /* Who came and who went, for someone who cannot see the list. */
+    const are = new Map(i.seats.map((s) => [s.handle, s]));
+    if (were) {
+      for (const [h, s] of are) if (s.n !== i.you.n) { const w = were.get(h); if (!w) say(`${h} has joined.`); else if (w.here !== s.here) say(s.here ? `${h} is back.` : `${h} lost the connection.`); else if (i.state !== "play" && s.ready && !w.ready) say(`${h} is ready.`); }
+      for (const h of were.keys()) if (!are.has(h)) say(`${h} has left.`);
+    }
+    were = are;
     game = GAMES.find((g) => g.id === i.game); size = i.size;
     const mine = me();
     if (mine.pace !== pace && !paceSent) { pace = mine.pace; }

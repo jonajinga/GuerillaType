@@ -19,6 +19,7 @@
     The arena's ids are the game shell's (partials/game-shell.njk), so
     the games' own styles and boss.js serve here unchanged. -#}
 <div class="gx tg" id="tg" data-state="start">
+  <p class="visually-hidden" id="tg-live" aria-live="polite" aria-atomic="true"></p>
   <section class="gx-start" id="tg-start" aria-labelledby="tg-title">
     <header class="page-title ap-title gx-start__head">
       <a class="page-title__back" href="/games/">{% inlineSvg "chevron-left" %}<span>Games</span></a>
@@ -89,7 +90,6 @@
         </div>
       </div>
     </div>
-    <p class="visually-hidden" id="tg-live" aria-live="polite" aria-atomic="true"></p>
   </section>
 
   <section class="gx-end" id="tg-end" aria-labelledby="tg-end-title" hidden>
