@@ -1,10 +1,10 @@
-/* Report a race run or a duel run (P3 of the rating plan; plans/rating-
+/* Report a race run, a duel run or a public page (P3 of the rating plan; plans/rating-
    and-competition.md; workers/api/src/lb/routes.ts, POST /lb/report).
 
    openReportRun({ kind, id, handle, say, opener })
-     kind    "race", "duel" or "open" (an open duel)
-     id      the race's id or its room's code, or the duel's id
-     handle  the codename of the person whose run it is
+     kind    "race", "duel", "open" (an open duel) or "page" (/u/<codename>)
+     id      the race's id or its room's code, or the duel's id; none for a page
+     handle  the codename of the person whose run or page it is
      say     (text) -> the page's polite region
      opener  the control focus goes back to
 
@@ -25,8 +25,9 @@ const REASONS = [
 ];
 
 /* What went wrong, in words, and what to do next. */
-function reasonText(err) {
+function reasonText(err, page) {
   const code = err && err.code;
+  if (page && code === "not_found") return "That page is no longer there, so there is nothing to report.";
   if (code === "not_found") return "That run is no longer there, so there is nothing to report.";
   if (code === "self") return "That is your own run.";
   if (code === "rate_limited") return "That is enough reports for today. Try again tomorrow.";
@@ -36,6 +37,7 @@ function reasonText(err) {
 export const THANKS = "Thank you. Only the owner reads reports.";
 
 export function openReportRun({ kind, id, handle, say = () => {}, opener = document.activeElement }) {
+  const page = kind === "page";
   const old = document.getElementById("tt-report-run");
   if (old) old.remove();
   const d = document.createElement("dialog");
@@ -44,7 +46,7 @@ export function openReportRun({ kind, id, handle, say = () => {}, opener = docum
   d.setAttribute("aria-labelledby", "tt-report-run-title");
   d.innerHTML = `
     <div class="dialog__head">
-      <h2 class="dialog__title" id="tt-report-run-title">Report this run</h2>
+      <h2 class="dialog__title" id="tt-report-run-title">Report this ${page ? "page" : "run"}</h2>
       <button type="button" class="dialog__close" aria-label="Close" data-closes>${icon("x")}</button>
     </div>
     <form class="dialog__body" method="dialog">
@@ -52,14 +54,14 @@ export function openReportRun({ kind, id, handle, say = () => {}, opener = docum
       <div class="glist glist--inset"><div class="glist__rows" role="radiogroup" aria-label="Reason">
         ${REASONS.map(([v, words], k) => `<label class="glist__row"><span class="glist__label">${words}</span><input type="radio" name="reason" value="${v}"${k === 0 ? " checked" : ""}></label>`).join("")}
       </div></div>
-      <p class="info-modal__hint">Only the site's owner sees it, marked as yours. The run stays up until it has been looked at.</p>
+      <p class="info-modal__hint">Only the site's owner sees it, marked as yours. The ${page ? "page" : "run"} stays up until it has been looked at.</p>
       <p class="info-modal__hint" role="status" data-note hidden></p>
       <div class="info-modal__actions">
         <button type="button" class="btn" data-cancel>Cancel</button>
         <button type="submit" class="btn btn--primary" data-send>Send report</button>
       </div>
     </form>`;
-  d.querySelector("[data-who]").textContent = `${handle}'s ${kind === "race" ? "race run" : "duel run"}.`;
+  d.querySelector("[data-who]").textContent = `${handle}'s ${page ? "public page" : kind === "race" ? "race run" : "duel run"}.`;
   const note = d.querySelector("[data-note]");
   const send = d.querySelector("[data-send]");
   const form = d.querySelector("form");
@@ -76,7 +78,7 @@ export function openReportRun({ kind, id, handle, say = () => {}, opener = docum
     } catch (err) {
       /* Kept open, so the person can send it again. */
       send.disabled = false;
-      note.textContent = `${reasonText(err)} Your report was not sent.`;
+      note.textContent = `${reasonText(err, page)} Your report was not sent.`;
       note.hidden = false;
     }
   });

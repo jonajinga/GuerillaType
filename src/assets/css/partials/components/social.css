@@ -1,71 +1,9 @@
-/* Social-lite (M9): tag chips (Settings and the results card), the
-   favourite switch and star rating (a quote's results card and its
-   page), presets in Settings, and people: the disc, a person's row,
-   and the You page's header.
-
-   Same square, monochrome language as the rest of the site: a pressed
-   chip is filled with the text colour, the way a pressed quotes filter
-   is, and the accent is kept for the stars that are lit. */
-
-/* ---- tag chips ---- */
-.tag-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.25rem 0}
-.tag-chip{
-  min-height:36px;padding:.3rem .7rem;
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);
-  background:transparent;border:1px solid var(--rule);border-radius:0;cursor:pointer;
-  transition:background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
-}
-.tag-chip:hover{border-color:var(--fg-0);color:var(--fg-0)}
-.tag-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.tag-chip[aria-pressed="true"]{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
-
-/* On the results card. */
-.run-tags{margin:var(--space-4) 0 0;display:flex;flex-direction:column;gap:.35rem}
-.run-tags__label{
-  font-family:var(--font-sans);font-size:var(--fs-100);font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
-.run-tags__note,.quote-marks__note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.run-tags__note:empty,.quote-marks__note:empty{display:none}
-
-/* ---- favorite and rating ----
-   Lucide's heart and star (util/icons.js, and the quote page's own
-   markup): an outline at rest, filled when on. */
-.quote-marks{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:var(--space-3) 0 0}
-.quote-marks__fav .icon{width:18px;height:18px}
-.quote-marks__fav[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
-.quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
-.quote-marks__stars{display:inline-flex;gap:.1rem}
-.quote-marks__star{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:44px;height:44px;padding:0;border-radius:var(--radius-sm);
-  color:var(--fg-3);background:transparent;border:0;cursor:pointer;
-}
-.quote-marks__star .icon{width:20px;height:20px}
-.quote-marks__star.is-lit{color:var(--accent)}
-.quote-marks__star.is-lit .icon{fill:currentColor}
-.quote-marks__star:hover{color:var(--fg-0)}
-.quote-marks__star:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.quote-marks .quote-marks__note{flex-basis:100%}
-/* The stars are 44 px each way everywhere (they were 36 px off a touch
-   screen). On a touch screen Add to favorites is drawn 44 px tall too. */
-html[data-touch="true"] .quote-marks__fav{min-height:44px}
-
-/* ---- Add to collection (release 44; collect-ui.js) ----
-   On the results card, a button beside Add to favorites, as tall. The
-   sheet is the site's dialog (components/dialog.css) with grouped rows:
-   each collection a row whose check says the text is in it, then New
-   collection, a name and Make, in the same sheet. */
-.quote-marks__collect .icon{width:18px;height:18px}
-html[data-touch="true"] .quote-marks__collect{min-height:44px}
-.collect-sheet__row[aria-pressed="false"] .collect-sheet__check{visibility:hidden}
-.collect-sheet__check{color:var(--accent)}
-.collect-sheet__new{margin:0}
-.collect-sheet__make{display:flex;gap:var(--space-2);align-items:stretch}
-.collect-sheet__make input{flex:1 1 auto;min-width:0}
-.collect-sheet__make .btn{flex:none;min-height:44px}
-.collect-sheet__status:empty{display:none}
-
-
-/* ---- presets (Settings): pins since release 43 (components/pins.css) ---- */
+/* People, wherever one shows: the disc and the picture in it, the rank
+   and the flag beside a codename, the mascot, and what only somebody
+   signed in sees. The header and its menu draw them on every page, the
+   offline page too, so they are in global.css. The rest of what was here
+   (tags, favorites, the You page's head, the inbox, friends, teams and
+   classes) is in people.css, which the page stylesheets carry. */
 
 /* ---- people (plans/quiet.md, P4 and the profiles board) ----
    A person is a disc with the first letter of the handle, in one of
@@ -76,13 +14,6 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .disc[data-tone="1"]{background:var(--fg-1);color:var(--bg-0)}
 .disc[data-tone="2"]{background:var(--fg-0);color:var(--bg-0)}
 .disc--big{width:56px;height:56px;font-size:var(--fs-600)}
-/* Reading together (release 66): a member's row wraps, and under the
-   handle a thin bar shows how far into the book they are. The words
-   beside it say the same, so the bar is hidden from screen readers. */
-.reading-member{flex-wrap:wrap;row-gap:6px}
-.reading-bar{flex:1 0 calc(100% - 36px - var(--space-3));margin-left:calc(36px + var(--space-3));height:6px;border-radius:var(--radius-pill);background:var(--bg-3);overflow:hidden}
-.reading-bar__fill{display:block;height:100%;width:0;background:var(--fg-0)}
-[dir="rtl"] .reading-bar{margin-left:0;margin-right:calc(36px + var(--space-3))}
 /* A friend beside a line of text (release 41b): the study partner on You. */
 .disc--small{width:24px;height:24px;font-size:.75rem;vertical-align:middle;margin-right:var(--space-2)}
 .disc--huge{width:72px;height:72px;font-size:var(--fs-700)}
@@ -124,23 +55,12 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .disc__patch{position:absolute;left:-8%;bottom:-10%;width:42%;line-height:0;pointer-events:none;--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
 .disc__patch svg{display:block;width:100%;height:auto}
 .disc--small .disc__patch{display:none}
-/* Your own rank, large, on You and Stats. */
-.rank-own{display:flex;align-items:center;gap:var(--space-3);margin:0 0 var(--space-5);font-family:var(--font-sans);--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
-.rank-own[hidden]{display:none}
-.rank-own__mark svg{display:block;width:48px;height:auto}
-.rank-own__text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rank-own__name{font-weight:var(--fw-semibold);color:var(--fg-0)}
-.rank-own__next{font-size:var(--fs-200);color:var(--fg-2)}
 /* The mascot (release 38, A8): the whole mark on the page, in the
    theme's ink and paper, still, where a page would be empty. */
 .mascot{display:block;width:max-content;margin:0 auto var(--space-3);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
 .mascot svg{display:block;max-width:100%;height:auto}
 .person{display:flex;align-items:center;gap:var(--space-3)}
 .person .btn{flex:none;margin-left:0}
-.friends__handle,.friends__handle:visited{font-weight:var(--fw-medium);overflow-wrap:anywhere;color:inherit;text-decoration:none}
-.friends__more{flex:none;margin-right:calc(var(--space-2) * -1)}
-.friends__empty{color:var(--fg-2)}
-.friends__count{margin-left:.35em;font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
 
 /* What only somebody signed in sees, and what only a visitor does.
    html[data-signed-in] is set before the first paint (base.njk), so
@@ -169,152 +89,3 @@ html[data-signed-in] [data-account-root] > #account-signed-out{display:none}
    a hidden first row (Messages, after the Inbox) is the first shown, so
    it has no hairline over it. */
 html:not([data-signed-in]) .glist__rows > [data-signed-in-only]:first-child + li > .glist__row::before{display:none}
-
-/* Who you are, at the top of the You page (partials/you/header.njk). */
-.you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}
-/* A background and a nameplate from the Supply Depot (release 195;
-   pages/you-head.js): the background behind your picture and name, the
-   nameplate in your name's place. Both quiet, and drawn in the theme. */
-.you-head{position:relative;isolation:isolate}
-.you-head__bg{position:absolute;z-index:-1;inset:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) auto;height:12.5rem;border-radius:var(--radius);overflow:hidden;line-height:0;--paper-c:var(--bg-0);--ink-c:var(--fg-0)}
-.you-head__bg[hidden],.you-head__plate[hidden]{display:none}
-.you-head__bg svg{width:100%;height:100%}
-/* On You's page a worn background holds the whole head: the picture, the
-   plate, the level, the ribbons, the coins and the two figures (the
-   owner's request of December 13, 2026). A veil over its lower part keeps
-   the words and numbers there as clear as on the page. */
-.section-page .you-head[data-bg]{padding:var(--space-3) var(--space-3) var(--space-4)}
-.section-page .you-head[data-bg] > .you-head__bg{inset:0;height:auto}
-.section-page .you-head[data-bg] > .you-head__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0,transparent 10rem,color-mix(in srgb,var(--bg-0) 78%,transparent) 15rem)}
-.you-head__plate{display:block;line-height:0;--paper-c:var(--bg-0);--ink-c:var(--fg-0)}
-.you-head__plate svg{width:min(16.5rem,100%);height:auto}
-.you-head[hidden]{display:none}
-/* The picture in the head is the way to change it: a link of the disc's
-   size, 56 px, with the site's focus ring. */
-.you-head__pic{flex:none;display:inline-grid;border-radius:50%;min-width:44px;min-height:44px;text-decoration:none}
-.you-head__text{min-width:0}
-.you-head__handle{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.2;overflow-wrap:anywhere}
-.you-head__sub{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
-/* The level and this week's pace as marks (the owner, December 10,
-   2026): a brass keycap for the level, the pace rank's insignia with an
-   arrow, each with one small word; their sentences are in the tooltip
-   and the hidden words (pages/you-head.js, paintMarks). */
-.you-head__sub--marks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2) var(--space-5);margin-top:var(--space-2)}
-.you-mark{display:inline-flex;align-items:center;gap:8px}
-.you-mark__key{display:inline-grid;place-items:center;box-sizing:border-box;min-width:30px;height:26px;padding:0 6px 3px;border-radius:6px;background:linear-gradient(#E3C574,#B38B28);box-shadow:inset 0 -3px 0 #8A6A1A,0 1px 2px rgba(0,0,0,.25);font-size:.875rem;font-weight:800;line-height:1;color:#3D2D07;font-variant-numeric:tabular-nums}
-.you-mark__word{font-size:.75rem;font-weight:var(--fw-semibold);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--fg-2)}
-.you-mark__pace{display:inline-flex;align-items:center;gap:3px;color:#8A6A1A;color:light-dark(#8A6A1A,#D9B46A)}
-.you-mark__pace svg{display:block;flex:none}
-.you-head__service{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
-.you-head__service a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule);text-underline-offset:.18em}
-.you-head__service a:hover{text-decoration-color:currentColor}
-.you-head-signin{margin:0 0 var(--space-5)}
-/* The inbox (release 35; src/you-inbox.njk). Its rows, a plain mail
-   list since the Apple way's family H, are in pages/profile.css. */
-.inbox__icon{margin-right:calc(var(--space-2) * -1)}
-.inbox__empty{color:var(--fg-2)}
-/* A notice opened from a notification (release 78) is marked until the
-   next press, by an outline, not color alone. */
-.inbox__row[data-opened]{outline:2px solid var(--fg-1);outline-offset:-2px}
-/* The welcome dispatch (22 November 2026): its words under its title,
-   in the row's own text, and the P.S.'s two buttons, 44 px tall. */
-.inbox__welcome{margin-top:var(--space-2);color:var(--fg-1)}
-.inbox__welcome p,.inbox__welcome ul{margin:0 0 var(--space-2)}
-.inbox__welcome ul{padding-left:1.25em;list-style:disc}
-.inbox__welcome li{display:list-item;list-style:disc;margin-bottom:var(--space-1)}
-.inbox__welcome-sign{font-weight:var(--fw-semibold)}
-.inbox__welcome-acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.inbox__welcome-acts .btn{min-height:44px}
-/* The offer at the top of the inbox (release 78, P.2): the question and
-   its line, then Turn on and Not now, which wrap under it on a phone. */
-.inbox-push__row{flex-wrap:wrap;row-gap:var(--space-2)}
-.inbox-push__row .glist__label{flex:1 1 14rem;min-width:0}
-.inbox-push__acts{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-/* The friends feed (release 39; src/you-friends.njk): a friend's disc,
-   then what they did and the day. A book's row links to its page. */
-.feed__row .glist__label{flex:1 1 auto;min-width:0;color:inherit;text-decoration:none}
-.feed__line{display:block;overflow-wrap:anywhere}
-.feed__empty{color:var(--fg-2)}
-/* Your study partner, the line at the top of You (release 39, F9). */
-.you-partner{margin:0 0 var(--space-4);color:var(--fg-1)}
-.together__row .glist__label{flex:1 1 auto;min-width:0}
-.together__row > .btn{flex:none}
-/* Tell, at the end of a race on /r/ (share/ghost.js). */
-.race-tell{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0 0}
-.race-tell__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
-/* Whose run it is, on a watched run (/r/). */
-.run-by{margin:var(--space-3) 0 var(--space-4)}
-/* The sharer's picture on /r/ with no handle beside it (release 41b). */
-.results__pic{display:grid;margin:0 0 var(--space-3)}
-/* Suggest to a friend (release 57, social/suggest.js): the friends, the
-   chosen one marked by a check as well as its state, then Send, full
-   width, and how many are left today. A friend not taking suggestions is
-   greyed and cannot be chosen. */
-.suggest__friend .glist__label{flex:1 1 auto;min-width:0}
-.suggest__tick{flex:none;display:inline-grid;color:var(--fg-0)}
-.suggest__friend[aria-pressed="false"] .suggest__tick{visibility:hidden}
-.suggest__friend[aria-pressed="true"]{font-weight:var(--fw-semibold)}
-.suggest__friend:disabled{color:var(--fg-2);cursor:default}
-.suggest__send{display:flex;width:100%;margin:var(--space-4) 0 var(--space-2)}
-.suggest__left{text-align:center}
-.lc-suggest{align-self:flex-start}
-/* Choosing a book for a friend, at the top of the Library (57.4). */
-.suggest-choosing{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--bg-2);font-family:var(--font-sans)}
-.suggest-choosing__text{flex:1 1 14rem;margin:0}
-/* A new duel (release 58): Send duel, full width, under the switch. And
-   a handicap duel's result: Details, folded, under its line (58.1). */
-.duel-new__send{display:flex;width:100%;margin:var(--space-4) 0 0}
-.duel-details{margin:var(--space-3) 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
-.duel-details > summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
-.duel-details__list{margin:0;padding:0;list-style:none}
-.duel-details__list li{padding:2px 0}
-/* A shared achievement the duel earned (release 62, 62.1 A): one line
-   with the trophy, in the medal color the achievements use. */
-.ranked-result__earned{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-3) 0 0;padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--bg-2);font-family:var(--font-sans);color:var(--fg-0)}
-.ranked-result__earned .icon{flex:none;width:22px;height:22px;color:var(--warn)}
-.ranked-result__friend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-3);margin:var(--space-3) 0 0;font-family:var(--font-sans)}
-.ranked-result__friend-note{margin:var(--space-2) 0 0;text-align:center;font-size:var(--fs-200);color:var(--fg-1)}
-
-/* Teams (release 65): a team's emblem is the mark's head in its
-   bandana, ink and paper the theme's, beside its name (65.4 A). Join
-   and Choose for me, one primary button and one plain, under the list. */
-.team-mark{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2);flex:none;display:inline-flex;width:28px;height:28px}
-.team-mark[hidden]{display:none}
-.team-mark svg{display:block;width:100%;height:100%}
-.teams-actions{display:flex;flex-direction:column;gap:var(--space-3)}
-.teams-actions[hidden]{display:none}
-.teams-actions .btn{width:100%;min-height:var(--tap-target)}
-
-/* ---- history (stats) ---- */
-.history__tags{white-space:normal}
-.history__tag{display:inline-block;padding:0 .35rem;border:1px solid var(--rule);font-size:.75rem;color:var(--fg-1);margin:0 .15rem .15rem 0}
-
-/* The flat and quiet look (the owner's decisions of 31 October 2026,
-   plans/app.md 3 to 5), folded in from look.css on 1 November. */
-.tag-chip{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
-.tag-chip:hover{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
-.tag-chip[aria-pressed="true"]{background:var(--fg-0);border-color:transparent;color:var(--bg-0)}
-
-/* ---- classes (release 75) ----
-   The box a teacher ticks before making a class (S.2 A), and the
-   class's work at the top of a pupil's Practice (S.5 A), drawn as the
-   board's fifth screen: a quiet box with its class's name, the work and
-   Start it. The code reads as a code. */
-.class-adult{align-items:flex-start}
-.class-adult input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--fg-0)}
-.class-code{font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--fg-0)}
-.class-work{display:flex;flex-direction:column;gap:var(--space-2);margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--rule);border-radius:var(--radius-lg);background:var(--bg-0)}
-.class-work__top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3)}
-.class-work__title{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold)}
-.class-work__class,.class-work__what{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
-.class-work__go{align-self:flex-start;min-height:var(--tap-target)}
-/* The owner's picture beside the welcome's P.S. (22 November 2026). */
-.inbox__welcome-ps:has(.inbox__welcome-pic){display:flex;align-items:flex-start;gap:var(--space-2)}
-.inbox__welcome .inbox__welcome-pic{flex:none;width:2.5rem;height:2.5rem}
-/* Season honors (release 270), on a public profile and on You: the
-   award drawing, then the title, which wraps rather than being cut. */
-.u-honor{gap:var(--space-3)}
-.u-honor__mark{display:grid;place-items:center;flex:none;color:var(--fg-0)}
-.u-honor__mark .icon{width:20px;height:20px}
-.you-honors{margin:0 0 var(--space-5)}
-.you-honors[hidden]{display:none}

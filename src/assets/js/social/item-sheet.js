@@ -32,15 +32,17 @@
    wide (a scene, not a square), ring (dashed: only tried on), grade,
    price (coins), priceText (words instead of coins), where, state, line,
    note, buttons [{ label, act, href }], links [{ label, act, href } or
-   { text }], extra (an element the page keeps its form in), focus (a
+   { text }], rows [{ label, href }] (in place of links, a list of places
+   to go), extra (an element the page keeps its form in), focus (a
    selector inside the sheet), onAct(act), onClose() }. */
 
 import { getActive } from "../profiles.js";
 import { itemById, priceOf, forSale, owns, ownedIds, tryOn, depotOf, purchasesOf, cleanTrade, SEASON_NAMES, SEASON_WHEN, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { tradable } from "../engine/trading-post.js";
-import { myWorn, mySellable, setWorn, toggleItem } from "./my-outfit.js";
+import { myWorn, myKits, mySellable, setWorn, toggleItem } from "./my-outfit.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { icon } from "../util/icons.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
@@ -50,6 +52,8 @@ const list = (names) => (names.length > 2 ? `${names.slice(0, -1).join(", ")}, a
 const longDay = (iso) => { const d = new Date(iso); return Number.isFinite(+d) ? d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : ""; };
 /* An item in a sentence: "the Rope frame", "the flag of France". */
 export const theItem = (it) => (it.country ? flagOfText(it.country) : `the ${it.name}`);
+/* A thing's name as a title. */
+export const itemName = (it) => (it.country ? cap(flagOfText(it.country).replace(/^the /, "")) : it.name);
 const yourItem = (it) => (it.country ? flagOfText(it.country) : `your ${lower(it.name)}`);
 /* The kinds drawn in the picture; the rest are shown alone. */
 const IN_PICTURE = new Set(["head", "face", "neck", "back", "flag", "frame", "bandana", "look"]);
@@ -133,11 +137,11 @@ export function sheetCore() {
     }).join("");
     btns.hidden = !bs.length;
     btns.classList.toggle("item-sheet__pair--one", bs.length === 1);
-    const ls = spec.links || [];
-    more.innerHTML = ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
+    const ls = spec.links || [], rows = spec.rows || [];
+    more.innerHTML = rows.length ? `<ul class="glist__rows item-sheet__rows">${rows.map((r) => `<li><a class="glist__row" href="${htmlEscape(r.href)}"><span class="glist__label">${htmlEscape(r.label)}</span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></a></li>`).join("")}</ul>` : ls.map((l) => (l.text ? `<p class="item-sheet__aside">${htmlEscape(l.text)}</p>`
       : l.href ? `<a class="item-sheet__link" href="${htmlEscape(l.href)}">${htmlEscape(l.label)}</a>`
       : `<button type="button" class="item-sheet__link" data-act="${htmlEscape(l.act)}">${htmlEscape(l.label)}</button>`)).join("");
-    more.hidden = !ls.length;
+    more.hidden = !ls.length && !rows.length;
     drawPic(spec);
     if (!dlg.open) {
       const a = document.activeElement;
@@ -149,7 +153,7 @@ export function sheetCore() {
   }
   /* The way back is kept as a selector too: the page may draw its
      cards again while the sheet is open. */
-  const KEYS = ["try", "buy", "more", "wear", "seeQ", "buyQ", "qSee", "thing"];
+  const KEYS = ["try", "buy", "more", "wear", "keyboard", "seeQ", "buyQ", "qSee", "thing"];
   function selectorOf(a) {
     if (!a || !a.dataset) return "";
     const k = KEYS.find((x) => a.dataset[x] != null);
@@ -191,11 +195,10 @@ export function mountItemSheet(o) {
   if (!core) return null;
   const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
   let cur = null, busy = false;
-  const nameOf = (it) => (it.country ? cap(flagOfText(it.country)) : it.name);
   const gradeOf = (it) => [GRADE_NAMES[it.grade], it.season ? `${SEASON_NAMES[it.season]} only` : ""].filter(Boolean).join(", ");
   const alone = (it) => () => o.art(it.id, { size: 160, seed: "is" });
   const base = (it, over) => ({
-    name: nameOf(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", where: WHERE[it.slot] || "",
+    name: itemName(it), grade: gradeOf(it), price: priceOf(it), priceText: FEATS[it.id] ? FEATS[it.id].how : "", where: WHERE[it.slot] || "",
     pic: alone(it), onAct: (act) => act_(act), onClose: () => { cur = null; if (o.onClose) o.onClose(); },
     ...over,
   });
@@ -244,15 +247,21 @@ export function mountItemSheet(o) {
     const worn = myWorn(p);
     const on = worn.includes(id);
     const s = mySellable(id);
+    /* A thing listed in Trades is promised to whoever takes it: it is not
+       sold back, nor listed twice, while the listing stands. */
+    const isListed = !!(o.listed && o.listed(id));
     const links = [];
-    if (s.ok) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    if (s.ok && !isListed) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
+    if (isListed) links.push({ label: "See the listing in Trades", href: "/you/trades/" });
+    else if (ACCOUNTS && tradable(id)) links.push({ label: "List in Trades", href: `/you/trades/#list-${id}` });
+    /* What it would take the place of, said before the press. */
+    const instead = on ? [] : tryOn(worn, id, ownedIds(p)).replaced.map((x) => yourItem(itemById(x)));
     let note = "";
     if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
-      state: on ? (isUsed(it) ? "In use" : "Worn") : "You own this", line: said || cameHow(p, it), note,
+      state: isListed ? "Listed in Trades" : on ? (isUsed(it) ? "In use" : "Worn") : instead.length ? `Takes the place of ${list(instead)}.` : "You own this", line: said || cameHow(p, it), note,
       pic: () => (IN_PICTURE.has(it.slot) ? o.picture(on ? worn : tryOn(worn, id, ownedIds(p)).worn, { size: 200, seed: "is" }) : o.art(it.id, { size: 160, seed: "is" })),
-      buttons: [on ? { label: isUsed(it) ? "Stop using it" : "Take off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear", act: "wear" }], links,
+      buttons: [on ? { label: isUsed(it) ? "Stop using it" : "Take off", act: "off" } : { label: isUsed(it) ? "Use it" : "Wear it", act: "wear" }], links,
     }));
   }
   function cameHow(p, it) {
@@ -275,9 +284,22 @@ export function mountItemSheet(o) {
     const again = forSale(it, new Date()) ? `Buying it again costs ${n(priceOf(it))}.` : it.season ? `It is sold again ${SEASON_WHEN[it.season]}.` : "";
     core.show(base(it, {
       state: "Sell it back?", price: null, priceText: "",
-      line: `Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin? It leaves your items and your picture.${again ? ` ${again}` : ""}`,
+      line: [`Sell back ${theItem(it)} for ${n(s.coins)} GuerillaCoin?`, whereItIs(it), again].filter(Boolean).join(" "),
       buttons: [{ label: "Sell back", act: "sold" }, { label: "Keep it", act: "keep" }], focus: "[data-act=sold]",
     }));
+  }
+
+  /* Where a thing is now, for the question before a sale. */
+  function whereItIs(it) {
+    const on = myWorn().includes(it.id);
+    const kits = myKits().filter((k) => k.worn.includes(it.id)).map((k) => k.name);
+    const inKits = kits.length ? `it is in the ${kits.length === 1 ? "kit" : "kits"} ${list(kits)}` : "";
+    const using = on ? `You are ${isUsed(it) ? "using" : "wearing"} it` : "";
+    return using && inKits ? `${using}, and ${inKits}.` : using || inKits ? `${cap(using || inKits)}.` : "It leaves your items.";
+  }
+  function takeOff(id) {
+    const it = itemById(id);
+    return toggleItem(id).ok ? `${isUsed(it) ? "Stopped using" : "Took off"} ${yourItem(it)}.` : "This browser could not save that. Try again.";
   }
 
   async function act_(act) {
@@ -288,9 +310,9 @@ export function mountItemSheet(o) {
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }
     if (act === "wear" || act === "off") {
-      const r = act === "wear" ? wearIt(cur.id) : toggleItem(cur.id);
-      const text = act === "wear" ? r : r.ok ? `${isUsed(it) ? "Stopped using" : "Took off"} ${yourItem(it)}.` : "This browser could not save that. Try again.";
-      if (o.say) o.say(text);
+      const go = () => (act === "wear" ? wearIt(it.id) : takeOff(it.id));
+      if (o.change) o.change(go);
+      else { const text = go(); if (o.say) o.say(text); }
       core.close();
       return;
     }
@@ -344,7 +366,7 @@ export function mountItemSheet(o) {
     return `${isUsed(it) ? "Using" : "Wearing"} ${it.country ? flagOfText(it.country) : lower(it.name)}${off.length ? `, in place of ${list(off)}` : ""}.`;
   }
 
-  return { tryIt, ownIt, core, get open() { return core.open; }, get id() { return cur && cur.id; } };
+  return { tryIt, ownIt, wear: wearIt, takeOff, core, get open() { return core.open; }, get id() { return cur && cur.id; } };
 }
 
 /* A sale back, made where your coins are kept: by the account service

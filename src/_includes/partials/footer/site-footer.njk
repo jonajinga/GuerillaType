@@ -12,19 +12,17 @@
 
     From 768 px the groups are five columns, every link in view. On a
     phone each group is a row that opens in place (the owner's answer of
-    23 November 2026), with the group of the page's own section open: a
-    page of no section (the guide, the legal pages) opens The site. The
+    23 November 2026), and every row starts closed on every page, until a
+    person opens it (the owner, December 22, 2026). The
     script under the footer makes the rows open and close; without it
     every group stays open. The home page hides the footer while a test
     shows (layout.css). -#}
-{%- set here = navigation.sectionOf(page.url) %}
 <footer class="site-footer" role="contentinfo">
   <nav class="site-footer__nav" aria-label="Site directory">
     <div class="site-footer__groups">
       {%- for g in navigation.directory %}
-      {%- set open = here in g.section %}
       <section class="site-footer__group" aria-labelledby="site-footer-title-{{ g.id }}">
-        <h2 class="site-footer__title" id="site-footer-title-{{ g.id }}"><button type="button" class="site-footer__toggle" aria-expanded="{{ 'true' if open else 'false' }}" aria-controls="site-footer-list-{{ g.id }}"><span>{{ g.label }}</span><span class="site-footer__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></button><span class="site-footer__name">{{ g.label }}</span></h2>
+        <h2 class="site-footer__title" id="site-footer-title-{{ g.id }}"><button type="button" class="site-footer__toggle" aria-expanded="false" aria-controls="site-footer-list-{{ g.id }}"><span>{{ g.label }}</span><span class="site-footer__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></button><span class="site-footer__name">{{ g.label }}</span></h2>
         <ul class="site-footer__links" id="site-footer-list-{{ g.id }}">
           {%- for i in g.items %}
           <li><a href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}{% if i.href == "/support/" %} data-gift-link="footer"{% endif %}>{{ i.label }}</a></li>
@@ -35,11 +33,7 @@
     </div>
   </nav>
   <div class="site-footer__end">
-    <p class="site-footer__line">GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!
-      {%- if siteRelease %} <a class="site-footer__release" href="/changelog/#release-{{ siteRelease.mark }}">Release {{ siteRelease.mark }}</a>{% endif %}</p>
-    {#- The release number ends the closing line, so it adds no line of its
-        own (release 617). It is the newest numbered entry of What's new in
-        this build, and links that entry (lib/release.js). -#}
+    <p class="site-footer__line">GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!</p>
     {#- People online, on the home page only (TODO.md, section 5a): Umami's
         count of visitors on the site now, from /api/online
         (functions/api/online.js), filled in by assets/js/online.js. Under
@@ -52,6 +46,12 @@
     {%- endif %}
     {%- if pageSlug == "home" and site.umami.enabled %}
     <p class="site-footer__online" id="site-online" data-min="{{ site.online.min }}"></p>
+    {%- endif %}
+    {#- The release number, on a line of its own, set as a maker's plate
+        (the owner, December 22, 2026). It is the newest numbered entry of
+        What's new in this build, and links that entry (lib/release.js). -#}
+    {%- if siteRelease %}
+    <p class="site-footer__stamp"><a class="site-footer__release" href="/changelog/#release-{{ siteRelease.mark }}"><span>Release</span> <b>{{ siteRelease.mark }}</b></a></p>
     {%- endif %}
   </div>
 </footer>

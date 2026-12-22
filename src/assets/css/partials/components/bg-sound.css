@@ -18,6 +18,9 @@
   box-shadow:var(--shadow-2);cursor:pointer;
 }
 .bg-float[hidden]{display:none}
+/* While it floats, the page ends below it, so it never rests on the last
+   line of the footer. */
+body:has(.bg-float:not([hidden])) .site-footer{padding-bottom:calc(44px + 2 * var(--space-3) + var(--space-2))}
 .bg-float .icon{width:18px;height:18px}
 .bg-float:hover{color:var(--fg-0)}
 .bg-float[aria-pressed="true"],.bg-float[data-bg-offer]{color:var(--accent)}

@@ -1,6 +1,6 @@
 /* What's new (release 42, src/changelog.njk): one row of the shared list
-   per entry, newest first. The date, the title, the lines with New,
-   Better or Fixed before each, and the labels. Text is 12 px at the
+   per entry, newest first. The date and the labels on one line, the
+   title, and the lines with New, Better or Fixed before each. Text is 12 px at the
    least (--fs-100), and nothing here is pressed but the list bar's
    controls. */
 .changelog{list-style:none;margin:0;padding:0}
@@ -16,14 +16,13 @@
   color:var(--fg-1);background:transparent;
   border:1px solid var(--rule);border-radius:0;padding:0 .4rem;text-transform:none;letter-spacing:normal}
 .changelog__kind{margin-right:.4rem;vertical-align:.1em}
-.changelog__labels{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
 .changelog__tag{color:var(--fg-2);border-color:var(--rule-soft)}
 
 /* The Wire, the Apple way (family G, 23 November 2026; artboard G2):
    the newest entry first and large, on the one tinted surface; every
    other entry quiet under it, at a reading measure. New, Better and
-   Fixed lead their lines as a bold word, and the labels are one quiet
-   line of words: no boxes. A search or a filter still reaches every
+   Fixed lead their lines as a bold word, and the labels are quiet
+   words after the date, on its line: no boxes. A search or a filter still reaches every
    entry, the first included. */
 .changelog{max-width:42rem}
 .changelog__entry{padding:var(--space-5) 0}
@@ -35,10 +34,11 @@
 .changelog__lines > li{max-width:none;line-height:1.55;color:var(--fg-1)}
 .changelog__kind{border:0;padding:0;margin-right:0;font-size:inherit;line-height:inherit;vertical-align:baseline;color:var(--fg-0)}
 .changelog__kind::after{content:":";content:":" / ""}
-.changelog__labels{gap:0;margin-top:var(--space-2)}
+.changelog__labels::before{content:"\00B7\00A0";content:"\00B7\00A0" / ""}
 .changelog__tag{display:inline;border:0;padding:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
 .changelog__tag + .changelog__tag::before{content:", ";content:", " / ""}
 @media (max-width:767.98px){
+  .changelog__entry{padding:var(--space-4) 0}
   .changelog__entry--lead{padding:var(--space-4)}
   .changelog__entry--lead .changelog__title{font-size:var(--fs-600)}
 }
