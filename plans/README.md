@@ -49,6 +49,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [service-mark-and-books.md](service-mark-and-books.md): the service mark and its two books. Waiting: the file says nothing is built.
 - [sharing-friends-duels.md](sharing-friends-duels.md): share cards, finding friends and open duels, releases 91 to 99. See the plan.
 - [shop-items.md](shop-items.md): the Supply Depot's items, an audit and a standard. Waiting: the file says nothing is built on the site.
+- [slips.md](slips.md): a mistake spoils only its own word; the rule, the old runs, and the releases. Waiting: the owner's answers to five questions.
 - [social.md](social.md): social features without moderation, and where the mascot appears. See the plan.
 - [stats-and-profiles.md](stats-and-profiles.md): Stats, public profiles and site totals. See the plan.
 - [support.md](support.md): one gift link, once a year. See the plan.
