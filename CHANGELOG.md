@@ -38,6 +38,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Uller Uprising is withdrawn until its basis is recorded: its text, cover, passages and rows are out of the data. src/assets/js/engine/gone-books.js names it, so an old link, a shared run, the practice page and the reader say it is gone, and the Library report still counts what was typed in it. To put it back, revert this release's commit. check-book-drafts, section E.
 
 ## Release 624: help that helps (2026-12-22)
+## Release TBA: Tap to type (2026-12-22)
+
+- Nothing on a phone said that a tap opens the keyboard. On a phone nobody has typed on, the line above the text says "Tap to type" (html[data-tap-hint], set before the first paint, gone for good once a first run begins: tt:tapped).
+- Three words more on a phone's first visit. Owner, December 22, 2026: yes to the line, and to the words ceilings of the six pages it takes over raised by those three words, at 390 px alone.
+- Gates: mode-bar, screen-reader and calm.
+
+## Release TBA: help that helps (2026-12-22)
 
 - The tour's card held the keyboard on the step that says the test starts with your first key, so nothing typed there counted, and on a computer the words were blurred besides. Where a step points at the text (steps.js, types), the card carries data-keys-through: input-capture.js lets a letter past the dialog rule and into the test, and tour.css keeps the words sharp. Enter, Space and the arrows stay the card's.
 - The tour is seven steps, eight with accounts, from twelve and fourteen: the test, the mode bar, results, lessons, the library, stats, the account, the guide. A step has a phone's own words (phoneText) where it named keys.

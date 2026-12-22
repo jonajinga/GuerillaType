@@ -309,7 +309,8 @@ if (!B) {
   await until(() => { const p = document.querySelector("#tt-stage .tt-focus-prompt"); return !!p && getComputedStyle(p).display !== "none" && p.textContent.trim() !== ""; });
   const unfocused = await page.evaluate(() => {
     const p = document.querySelector("#tt-stage .tt-focus-prompt");
-    return p ? { visible: getComputedStyle(p).display !== "none" ? p.textContent.trim() : "" } : null;
+    /* The words shown: the phone's half of the line is not displayed here, so it is not read. */
+    return p ? { visible: getComputedStyle(p).display !== "none" ? p.innerText.trim() : "" } : null;
   });
   chk(unfocused && unfocused.visible === "Click or press a key to start", "out of focus, the stage says how to start, in text", unfocused && unfocused.visible);
 

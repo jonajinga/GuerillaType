@@ -95,6 +95,9 @@
           } catch (e2) {}
         }
         if (touch) document.documentElement.setAttribute("data-touch", "true");
+        /* Until a first run has begun on this phone (practice-boot.js
+           keeps tt:tapped), the line above the text says to tap. */
+        if (touch && !localStorage.getItem("tt:tapped")) document.documentElement.setAttribute("data-tap-hint", "");
       }catch(e){}
       /* Hide UI and Hide the mode bar (tt:first-test h, b, kept by
          practice-boot.js), here, before the bar below is drawn at all:
@@ -622,7 +625,7 @@
        keyboard. Its height is kept either way, so nothing moves. #}
     <div class="tt-live-row">
       {% include "partials/practice/live-stats.njk" %}
-      <p class="tt-focus-prompt">Click or press a key to start</p>
+      <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to start</span><span class="tt-focus-prompt__tap">Tap to type</span></p>
       {# Caps Lock (Settings > Practice > Caps Lock warning, on by
          default; plans/options.md, section 1): filled by practice-boot.js
          while Caps Lock is on, before a run or during one, and emptied
