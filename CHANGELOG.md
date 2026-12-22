@@ -38,6 +38,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - No keystroke log is sent. The plan had each browser send one at the end, as a race does, for a result that would stand on a board; these games have no board, so there is nothing for it to prove.
 - New gates: `together` (the rules of both rooms, and each game played alone) and `rooms` (real browsers against the service run on this machine). New tests: workers/api/test/play.test.ts.
 
+## Release 689: every keyboard in its own form (2026-12-22)
+
+- A whole keyboard gave only its colors to the keyboard under the text, which kept the plain shape. viz/board-forms.js now sets out each form's keys once, for every layout, and the typing page, Stats, the workbench, the public page and the art (scripts/keyboards-art.mjs) all draw from it. The Shop's pictures are unchanged: 483 pairs of form and layout came out the same.
+- The case is drawn in the picture, so a split board has two. The next key on an ink-on-paper board is turned inside out, since its ring did not show there. No legend is under 12 px (`--kb-min`); a word its key cannot hold at that size is left off.
+- Under the typing text a screen under 640 px draws the board's typing keys alone. The first paint's box and the kept skin (version 3) follow the form, so nothing moves on load.
+- The cable, the wrist rest and the mat are part of the drawing on the workbench, the public page and in a saved picture, and never on the typing page.
+- check-keyboards draws every form in every layout.
+
 ## Release 688: the place is the verdict (2026-12-22)
 
 - Release F of the results card's evaluation, last part: its ranked runs, faults R1 to R9.
@@ -539,14 +547,6 @@ G9 of plans/games.md.
 - Five gates failed on a loaded machine for their own waiting. games timed its frames beside other gates: that part is games-frames, which runs alone. brackets and settings-page read the page after a fixed wait: they read until the page has drawn. account-invite typed before the test could take a key. texts-remove read a deleted text's words before the delete had finished. No check was changed or taken out. `readUntil` is in scripts/lib/settled.mjs for the next one.
 - calm failed now and then on the results card's Details at 390 px, five controls against four. A font whose request failed left the card in the fallback, where the speed is 22 px shorter, and Chart, whose row is a third of a pixel short of half in view, was counted. A page whose font did not load is now opened once more, and a font that fails twice is reported by name. No ceiling moved, and nothing is measured another way.
 - No What's new entry: a visitor sees nothing new.
-
-## Release TBA (board forms): every keyboard in its own form (2026-12-22)
-
-- A whole keyboard gave only its colors to the keyboard under the text, which kept the plain shape. viz/board-forms.js now sets out each form's keys once, for every layout, and the typing page, Stats, the workbench, the public page and the art (scripts/keyboards-art.mjs) all draw from it. The Shop's pictures are unchanged: 483 pairs of form and layout came out the same.
-- The case is drawn in the picture, so a split board has two. The next key on an ink-on-paper board is turned inside out, since its ring did not show there. No legend is under 12 px (`--kb-min`); a word its key cannot hold at that size is left off.
-- Under the typing text a screen under 640 px draws the board's typing keys alone. The first paint's box and the kept skin (version 3) follow the form, so nothing moves on load.
-- The cable, the wrist rest and the mat are part of the drawing on the workbench, the public page and in a saved picture, and never on the typing page.
-- check-keyboards draws every form in every layout.
 
 ## Release 627: the board is the first row of the build (2026-12-22)
 
