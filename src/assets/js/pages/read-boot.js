@@ -702,8 +702,9 @@ async function openShort(kind, id) {
     foot.className = "reader__source";
     foot.innerHTML = `Source: <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.title)}</a>, ${esc(r.source.publisher)}, checked ${esc(r.source.checked)}. <a href="/data/fact-sources.json">Every fact's source</a>.`;
   }
-  /* The lines or facts either side, in the list's order. */
-  const siblings = json(`/data/${info.dir}.json`).then((rows) => {
+  /* The lines or facts either side, in the list's order: a long fact's
+     among the long facts (/data/long-facts.json). */
+  const siblings = json(`/data/${kind === "fact" && m.isLongId(id) ? m.SHORTS.fact.longDir : info.dir}.json`).then((rows) => {
     const list = Array.isArray(rows) ? rows.filter((x) => x && x.id) : [];
     const short = (t) => { const s = String(t || ""); return s.length > 60 ? `${s.slice(0, 57).replace(/\s+\S*$/, "")}…` : s; };
     const titles = new Map(list.map((x) => [x.id, short(x.text)]));

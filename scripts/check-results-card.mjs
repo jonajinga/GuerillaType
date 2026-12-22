@@ -1275,10 +1275,12 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
     chk((await textNow()) === second, `T. ${size.name} ${kind}: Enter goes on to the second again`);
   }
   /* A text with a page of its own (a fact): two pages, then Shift + Enter
-     on the second card returns the first page, and Enter the second. */
-  {
+     on the second card returns the first page, and Enter the second. The
+     first fact on /facts/ (a long one, once a batch is built), then the
+     first short fact the same way. */
+  for (const [kindName, sel] of [["fact", 'a[href^="/practice/?book=fact:"]'], ["short fact", 'a[href^="/practice/?book=fact:"]:not([href^="/practice/?book=fact:lf-"])']]) {
     await p.goto(B + "/facts/", { waitUntil: "networkidle" });
-    const hrefs = await p.$$eval('a[href^="/practice/?book=fact:"]', (as) => as.slice(0, 1).map((a) => a.getAttribute("href")));
+    const hrefs = await p.$$eval(sel, (as) => as.slice(0, 1).map((a) => a.getAttribute("href")));
     if (hrefs.length) {
       await typeRun(p, { url: hrefs[0], wrong: false, delay: 40 });
       const firstUrl = await p.evaluate(() => location.pathname + location.search);
@@ -1287,17 +1289,17 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
       await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
       await typeRun(p, { go: false, wrong: false, delay: 40 });
       const secondUrl = await p.evaluate(() => location.pathname + location.search);
-      chk(secondUrl !== firstUrl && !!(await p.$("#tt-prev-text")), `T. ${size.name} fact: the second page has a Previous text button`, JSON.stringify([firstUrl, secondUrl]));
+      chk(secondUrl !== firstUrl && !!(await p.$("#tt-prev-text")), `T. ${size.name} ${kindName}: the second page has a Previous text button`, JSON.stringify([firstUrl, secondUrl]));
       await p.waitForTimeout(1100);
       await p.keyboard.press("Shift+Enter");
       await p.waitForFunction((u) => location.pathname + location.search !== u, secondUrl, { timeout: 8000 }).catch(() => {});
-      chk(await p.evaluate(() => location.pathname + location.search) === firstUrl, `T. ${size.name} fact: Shift + Enter on the card returns the first page`);
+      chk(await p.evaluate(() => location.pathname + location.search) === firstUrl, `T. ${size.name} ${kindName}: Shift + Enter on the card returns the first page`);
       await typeRun(p, { go: false, wrong: false, delay: 40 });
       await p.waitForTimeout(1100);
       await p.keyboard.press("Enter");
       await p.waitForFunction((u) => location.pathname + location.search !== u, firstUrl, { timeout: 8000 }).catch(() => {});
-      chk(await p.evaluate(() => location.pathname + location.search) === secondUrl, `T. ${size.name} fact: Enter then returns the second page`);
-    } else chk(false, `T. ${size.name} fact: the facts list links to a fact`);
+      chk(await p.evaluate(() => location.pathname + location.search) === secondUrl, `T. ${size.name} ${kindName}: Enter then returns the second page`);
+    } else chk(false, `T. ${size.name} ${kindName}: the facts list links to a fact`);
   }
   /* Scroll ahead: a hundred words are taller than the box at both sizes. */
   await p.goto(B + "/practice/?mode=words&words=100", { waitUntil: "networkidle" });
