@@ -80,6 +80,12 @@ A trial is seen only on this page. It is not saved, no one else sees it, and it 
 - **Save where the keys stand** gives a file in the format that keyboard layout editors share. **Open a file of key positions** reads one, and puts that board on the workbench as a board of your own.
 - **Save the plate for a cutter**, **Save the case for a 3D printer**, and **Save a keycap for a 3D printer** are in millimeters, for switches with a cross-shaped stem. The case is an open tray without screw holes. Print one keycap and try it before you make the rest.
 
+{% if site.accounts.enabled -%}
+### Trying another person's keyboard
+
+**Try it on your workbench**, on a person's public page, puts their whole keyboard here. The line under it names the parts that are not yours. **Keep it** makes a build of your own from the rest: the shape, the lights, the feel, and the parts you own. **Put back** brings your own keyboard back, and nothing is saved.
+
+{% endif -%}
 ### Caps that wear
 
 Keycaps take a slight shine where you type most, as real ones do. It is counted from your own presses with a keyboard, so no two people's caps look alike. A new set starts clean. **Let the keycaps wear**, under Keycaps, turns this off, and **Make them new again** takes the shine off.

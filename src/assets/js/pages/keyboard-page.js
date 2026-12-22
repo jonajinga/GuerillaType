@@ -42,6 +42,7 @@ import { freeNow, saveFree, newFreeId } from "../social/my-keyboard.js";
 import { wearNow, cleanWear } from "../keyboards/wear.js";
 import { motionAllowed } from "../util/motion.js";
 import { mountFree } from "./keyboard-free.js";
+import { borrow, notYours, kept } from "../keyboards/try-on.js";
 import { canFeel, openMeasure } from "../keyboards/hand-measure.js";
 import { stripPic, boardPic, lightPic, wearVars } from "../keyboards/swatches.js";
 import { soundMuted } from "../util/sound-switch.js";
@@ -95,13 +96,15 @@ const current = () => {
 function viewer() {
   const p = getActive() || {};
   if (!trial) return p;
-  return { ...p, preferences: { ...(p.preferences || {}), plainKeyboard: false }, depot: { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}), [trial.id]: { at: new Date().toISOString(), price: 0 } } } };
+  const at = new Date().toISOString(), lent = Object.fromEntries((trial.kind === "guest" ? trial.pub.parts : [trial.id]).map((id) => [id, { at, price: 0 }])), own = p.preferences || {};
+  return { ...p, preferences: { ...own, plainKeyboard: false, ...(trial.kind === "guest" && trial.pub.free ? { freeBoards: { [trial.build.parts[0]]: trial.pub.free } } : {}) }, depot: { ...(p.depot || {}), bought: { ...((p.depot || {}).bought || {}), ...lent } } };
 }
 /* The build being made, with the trial laid over it. */
 function shownBuild() {
   if (lifeDay) return { ...current(), parts: lifeDay.parts, settings: { ...current().settings, form: lifeDay.form || undefined } };
   const b = current();
   if (!trial) return b;
+  if (trial.kind === "guest") return { ...b, parts: trial.build.parts, settings: trial.build.settings };
   let k = { active: b.id, builds: [b] };
   if (trial.kind === "board") k = withSetting(withBoard(k, b.id, trial.id), b.id, { keycaps: null });
   else k = withPart(k, b.id, trial.kind, trial.id);
@@ -229,7 +232,7 @@ const nothing = () => h("span", { class: "wb-none" });
    once; anything else is tried. `keep` does the keeping. */
 function choose(kind, id, name, keepIt) {
   if (id && !owned.has(id)) { startTrial(kind, id); return; }
-  if (trial && trial.kind === kind) trial = null;
+  if (trial && (trial.kind === kind || trial.kind === "guest")) trial = null;
   keepIt();
 }
 
@@ -529,7 +532,14 @@ function putBack(text) {
 function drawTrying() {
   const box = $("wb-trying");
   box.hidden = !trial;
+  $("wb-keep").hidden = !trial || trial.kind !== "guest";
   if (!trial) return;
+  if (trial.kind === "guest") {
+    const rest = notYours(trial, owned), names = rest.map((id) => nameOfThing(id));
+    $("wb-buy").hidden = $("wb-earn").hidden = true;
+    $("wb-trying-line").replaceChildren(h("b", { text: `Trying ${guestName()}.` }), rest.length ? ` ${rest.length === 1 ? "One part is" : `${n(rest.length)} parts are`} not yours: ${names.map(lowFirst).join(", ")}. Keep it, and the rest is a build of your own.` : " Keep it, and it is a build of your own.");
+    return;
+  }
   const price = priceFor(trial.id), feat = FEATS[trial.id], line = $("wb-trying-line"), buy = $("wb-buy"), earn = $("wb-earn");
   const short$ = price ? price - coinsNow() : 0;
   const name = tryName(trial.id);
@@ -537,6 +547,17 @@ function drawTrying() {
   buy.hidden = !price || short$ > 0;
   buy.textContent = price ? `Buy for ${n(price)}` : "";
   earn.hidden = !price || short$ <= 0;
+}
+const guestName = () => (trial.by ? `${trial.by}'s keyboard` : "another person's keyboard");
+/* Keep a lent keyboard as a build of one's own (keyboards/try-on.js). */
+function keepGuest() {
+  const g = trial, before = keyboardMark(); if (!g || g.kind !== "guest") return;
+  const made = kept(buildsNow(), g, owned);
+  if (!made) { say("You have six builds. Delete one to keep this one.", true); return; }
+  if (g.pub.free && Object.keys(freeNow()).length >= FREE_MAX) { say(`You have ${FREE_MAX} boards of your own. Delete one to keep this one.`, true); return; }
+  if (!saveKeyboard(made.kb) || (g.pub.free && !saveFree(newFreeId(), g.pub.free, made.id))) { restoreKeyboard(before); say("This browser could not save that. Try again.", true); return; }
+  trial = null; editId = made.id; undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); refresh();
+  say(`Kept as ${current().name}. It is a build of your own.`); $("wb-name").focus({ preventScroll: true });
 }
 let buying = false;
 async function buyTrial() {
@@ -639,13 +660,13 @@ function drawKeyboard() {
   setKeyboardAlive(aliveOf(who, b));
   colorExtras($("tt-live-keyboard"), w.values);
   /* Caps that are only being tried are new. */
-  setKeyboardWear(trial && ["board", "keycaps", "profile"].includes(trial.kind) ? null : wearNow(p, w));
+  setKeyboardWear(trial && ["board", "keycaps", "profile", "guest"].includes(trial.kind) ? null : wearNow(p, w));
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
   drawFn();
   const names = PART_KINDS.filter((k) => w.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partOf(w.ids[k])).toLowerCase()}`);
   if (w.ids.board) names.unshift(`board ${boardShort(w.ids.board).toLowerCase()}`);
-  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: names })}${trial ? ` Trying ${tryName(trial.id)}.` : ""}`;
+  $("wb-describe").textContent = `${describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: names })}${trial ? ` Trying ${trial.kind === "guest" ? guestName() : tryName(trial.id)}.` : ""}`;
   const svg = $("tt-live-keyboard-svg");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-labelledby", "wb-describe");
@@ -916,6 +937,7 @@ function wire() {
     refresh();
   });
   $("wb-buy").addEventListener("click", buyTrial);
+  $("wb-keep").addEventListener("click", keepGuest);
   $("wb-putback").addEventListener("click", () => { const t = trial; putBack(); const b = t && document.querySelector(`#wb-rows .wb-choice[data-k^="${t.kind}:"][aria-pressed="true"]`); (b || $("wb-name")).focus({ preventScroll: true }); });
   $("wb-sound").addEventListener("change", (e) => turnSoundOn(e.target.checked));
   for (const b of document.querySelectorAll("[data-wb-back]")) b.addEventListener("click", () => { showPane("wb-builds-main"); $("wb-rename").focus(); });
@@ -1018,7 +1040,10 @@ const learnPartners = () => knowDeskPartner(getActive()).then((known) => { if (k
 
 wire();
 drawLine();
+/* A keyboard lent from a public page is tried as soon as the workbench opens. */
+trial = borrow();
 refresh();
+if (trial) say(`Trying ${guestName()}. Nothing is saved until you keep it.`);
 learnPartners();
 readyCoins().then((kept) => { if (kept && trial) drawTrying(); });
 

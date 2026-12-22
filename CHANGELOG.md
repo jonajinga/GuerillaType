@@ -39,6 +39,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release TBA (keyboards together): try somebody's keyboard, and see everyone's in a race (2026-12-22)
+
+- keyboards/public-build.js: a public build may carry `free`, the line of a board set out key by key, in place of a board's id. Its keys must be a keyboard's own by name, and it is written afresh, so it says only where keys stand. It has the limit of viz/free-board.js; the rest keeps BUILD_MAX. The account service reads the same module, so nothing in it changes. A page is reported as before.
+- keyboards/try-on.js: Try it on your workbench, on a public page, lends the build to the workbench through the tab's own storage. Nothing is saved until Keep it, which leaves out the parts the person does not own.
+- live/lane-keys.js: in a live race with lanes, each typist's own keyboard, small, its last key down. It comes from their public page, so it follows Show my keyboard, and it rests with reduced motion.
+- New gate: keyboard-together.
+
 ## Release TBA (make it real): your keyboard on paper, as a maker's files, and on your desk (2026-12-22)
 
 - keyboards/make.js turns the places of any board into the open JSON format for key positions and back, a plate in millimeters, sheets of paper at true size with a 100 mm rule, and closed solids for a 3D printer: a tray for the board and a keycap of each width. It is pure, and a board saved and opened again is the same board.

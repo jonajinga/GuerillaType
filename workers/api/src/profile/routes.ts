@@ -330,6 +330,7 @@ export async function onlyHeld(env: Env, userId: string, s: Summary, needed?: bo
   const may = await shownOf(env, userId, ids, needed);
   const out = { ...s };
   if (out.keyboard && !may.has(out.keyboard)) delete out.keyboard;
+  /* A board set out key by key is `free`, not an id: nothing to hold. */
   if (out.build && !out.build.parts.every((id) => may.has(id))) {
     /* Cleaned again, so a light that came with a part goes with it. */
     const build = cleanPublicBuild({ ...out.build, parts: out.build.parts.filter((id) => may.has(id)) }, pieceOf as (id: string) => { kind: string } | null);

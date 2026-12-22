@@ -300,6 +300,11 @@ async function paintBuild(s, sh, data) {
     try { await draw(); status(""); await mod.sample(pub, (await visitor()).volume); } catch { status("The sound could not be played here."); }
   });
 
+  /* Try it: the workbench opens with this keyboard on it (keyboards/try-on.js). */
+  $("u-build-try").addEventListener("click", async () => {
+    try { await draw(); if (!(await import("../keyboards/try-on.js")).lend(pub, data.handle)) throw new Error("room"); location.assign("/keyboard/"); } catch { status("This browser could not take it to the workbench."); }
+  });
+
   const btn = $("u-build-play"), name = $("u-build-play-name"), icon$ = $("u-build-play-icon");
   const mark = (on) => {
     btn.setAttribute("aria-pressed", on ? "true" : "false");
