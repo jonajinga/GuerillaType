@@ -4,7 +4,7 @@ A word list is the set of words a time or words test draws from. You choose one 
 
 ### How to choose one
 
-Open **Options** in the test bar and choose a list in **Word list**. The first choice is English 1k, the 1,000 most common English words. The picker groups the lists. On a phone the same picker is in the sheet the mode button opens. The list also works for zen, adaptive practice and letter practice.
+Open **Options** in the test bar and choose a list in **Word list**. The first choice is English 1k, the 1,000 most common English words. The picker groups the lists. Its first choice, **Find a list**, opens a search: type the name of a list, a theme such as birds, or a word a list holds, and choose from what it finds. Accents and capitals need not be typed. On a phone the same picker is in the sheet the mode button opens. The list also works for zen, adaptive practice and letter practice.
 
 The same choice is in [Settings, Typing test](/settings/typing-test/#set-language), under **Word list**.
 

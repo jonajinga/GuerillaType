@@ -157,5 +157,61 @@ console.log("\n## F. Report a word");
   chk(/\["problem", "Report a problem"\]/.test(contact) && /data-fill="page"/.test(contact), "and the contact form still has that topic and a page field to fill");
 }
 
+console.log("\n## G. Find a list, in the typing test");
+{
+  const tpl = read("src/_includes/partials/practice/shell/test-bar.njk");
+  chk(/<select id="tt-wordlist"[^>]*>\s*\{#-[\s\S]*?-#\}\s*<option value="" data-find>Find a list<\/option>/.test(tpl),
+    "the word list menu opens with Find a list, whose empty value is never a list");
+  const idx = (await import("../src/_data/wordlistIndex.js")).default;
+  const shownIds = ALL_LISTS.filter((l) => !l.hidden && !l.runtime).map((l) => l.id);
+  const missing = shownIds.filter((id) => !idx.some((r) => r.id === id));
+  chk(missing.length === 0 && idx.length === shownIds.length, `the search index holds every list the site offers (${idx.length})`, few(missing));
+  const themeWords = idx.filter((r) => r.theme).every((r) => r.words.length === r.count);
+  chk(themeWords, "and every word of each themed list, so a word finds its theme");
+  const { search } = await import("../src/assets/js/pages/wordlist-find.js");
+  const fold = (s) => String(s || "").normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase();
+  const rows = idx.map((r) => ({ ...r, _name: fold(r.name), _meta: fold(`${r.group} ${r.theme ? "theme themes" : ""}`), _words: (r.words || []).map(fold) }));
+  const first = (q) => (search(rows, q)[0] || {}).id;
+  chk(first("eagle") === "en-birds-of-prey" && first("orion") === "en-constellations" && first("englisch 1k") === undefined && first("english 1k") === "en-1k" && first("oxigeno") === "es-elements",
+    "it finds a list by a word it holds, by its name, and without accents (eagle, orion, english 1k, oxigeno)", [first("eagle"), first("orion"), first("english 1k"), first("oxigeno")].join(", "));
+}
+if (process.env.BASE_URL) {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  for (const width of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 } });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(new URL("/practice/?mode=words&words=10", process.env.BASE_URL).href);
+    await page.waitForSelector("#tt-wordlist", { state: "attached" });
+    await page.waitForTimeout(800);
+    const opener = (await page.$("#tt-options").then((b) => b && b.isVisible())) ? "#tt-options" : "#tt-mode-summary";
+    await page.click(opener).catch(() => {});
+    await page.waitForTimeout(300);
+    await page.selectOption("#tt-wordlist", "");
+    await page.waitForSelector("#tt-find-dialog[open]", { timeout: 5000 }).catch(() => {});
+    const opened = await page.$eval("#tt-find-dialog", (d) => d.open).catch(() => false);
+    const back = await page.$eval("#tt-wordlist", (s) => s.value);
+    const panelShut = await page.evaluate(() => {
+      const p = document.getElementById("tt-options-panel");
+      const sheets = [...document.querySelectorAll("dialog[open]")].filter((d) => d.id !== "tt-find-dialog");
+      return (!p || p.hidden || !p.offsetParent) && sheets.length === 0;
+    });
+    chk(opened && back === "en-1k" && panelShut, `at ${width}: Find a list opens the search alone, with no other sheet open, and the menu stays on the list in use`, JSON.stringify({ opened, back, panelShut }));
+    await page.fill("#tt-find-input", "eagle");
+    await page.waitForSelector("#tt-find-rows button", { timeout: 5000 }).catch(() => {});
+    const top = await page.$eval("#tt-find-rows button", (b) => ({ id: b.dataset.id, h: b.getBoundingClientRect().height, text: b.textContent })).catch(() => ({}));
+    chk(top.id === "en-birds-of-prey" && top.h >= 44, `at ${width}: "eagle" puts Birds of prey first, on a row at least 44 px tall`, JSON.stringify(top));
+    await page.click("#tt-find-rows button");
+    await page.waitForTimeout(800);
+    const chosen = await page.$eval("#tt-wordlist", (s) => s.value);
+    const shut = await page.$eval("#tt-find-dialog", (d) => !d.open);
+    chk(chosen === "en-birds-of-prey" && shut, `at ${width}: choosing it closes the search and sets the word list`, `${chosen} ${shut}`);
+    chk(errors.length === 0, `at ${width}: no page errors`, errors.join(" | "));
+    await page.close();
+  }
+  await browser.close();
+} else console.log("  (no BASE_URL: the browser half is skipped)");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

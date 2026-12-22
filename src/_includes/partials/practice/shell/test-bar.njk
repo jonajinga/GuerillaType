@@ -283,6 +283,12 @@
                 <label class="glist__row mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive letters">
                   <span class="glist__label" id="tt-mb-list">Word list</span>
                   <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
+                    {#- Find a list (plans/word-lists.md, phase 2): the first
+                        option opens a search over every list
+                        (pages/wordlist-find.js), so the menu stays one
+                        control however many lists there are. Its empty
+                        value is never a list. -#}
+                    <option value="" data-find>Find a list</option>
                     {% for g in wordlistGroups %}
                     <optgroup label="{{ g }}">
                       {% for w in wordlists %}{% if w.group == g %}

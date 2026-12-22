@@ -9562,6 +9562,21 @@ function wireWordlistPicker() {
   if (!sel || sel.dataset.wired) return;
   sel.dataset.wired = "1";
   sel.addEventListener("change", () => {
+    /* Find a list: put the menu back on the list in use, and open the
+       search; the list it picks is chosen as if from the menu. */
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].hasAttribute("data-find")) {
+      sel.value = state.language;
+      /* No sheet opens another (plans/quiet.md, standard 6): the panel,
+         or the phone's sheet, closes first. */
+      closeOptions(false);
+      closeModeSheet().then(() => import("./wordlist-find.js")).then(({ openFind }) => openFind((id) => {
+        if (!id || id === state.language || !sel.querySelector(`option[value="${CSS.escape(id)}"]`)) return;
+        sel.value = id;
+        closeOptions(false);
+        applyChoice({ language: id });
+      }));
+      return;
+    }
     if (!sel.value || sel.value === state.language) return;
     closeOptions(false);
     applyChoice({ language: sel.value });
