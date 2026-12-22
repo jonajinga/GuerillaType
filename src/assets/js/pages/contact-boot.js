@@ -38,6 +38,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import * as msgs from "../messages/api.js";
+import { personCheck } from "../util/person-check.js";
 import { TOPICS } from "../messages/fields.js";
 import { STATUSES, VOTES_CLOSED, similarPosts } from "../board/fields.js";
 import { signedInAccount } from "../sync/keep-marks.js";
@@ -51,45 +52,10 @@ if (form) {
 
   /* ---- The spam challenge (46.7) ----
      Cloudflare Turnstile, drawn only for someone it is unsure of
-     ("interaction-only"). Loaded once a topic is chosen, so a visitor who
-     only looks never loads it, and only when the build has a site key. */
-  const SITE_KEY = form.dataset.turnstile || "";
-  let tsToken = "", tsWidget = null, tsLoading = null;
-  function loadChallenge() {
-    if (!SITE_KEY) return Promise.resolve();
-    if (tsLoading) return tsLoading;
-    tsLoading = new Promise((resolve) => {
-      window.gtTurnstileReady = () => {
-        try {
-          tsWidget = window.turnstile.render("#contact-challenge", {
-            sitekey: SITE_KEY,
-            appearance: "interaction-only",
-            callback: (t) => { tsToken = t; },
-            "expired-callback": () => { tsToken = ""; },
-            "error-callback": () => { tsToken = ""; },
-          });
-        } catch {}
-        resolve();
-      };
-      const s = document.createElement("script");
-      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=gtTurnstileReady";
-      s.async = true;
-      s.onerror = () => resolve();
-      document.head.append(s);
-    });
-    return tsLoading;
-  }
-  /* The token, waiting up to ten seconds for the check to finish. */
-  async function challengeToken() {
-    if (!SITE_KEY) return "";
-    await loadChallenge();
-    for (let i = 0; i < 40 && !tsToken; i++) await new Promise((r) => setTimeout(r, 250));
-    return tsToken;
-  }
-  function resetChallenge() {
-    tsToken = "";
-    try { if (tsWidget != null) window.turnstile.reset(tsWidget); } catch {}
-  }
+     (util/person-check.js). Loaded once a topic is chosen, so a visitor
+     who only looks never loads it, and only when the build has a site
+     key. */
+  const check = personCheck(document.getElementById("contact-challenge"), form.dataset.turnstile || "");
 
   const choice = () => (form.querySelector('input[name="about"]:checked') || {}).value || "";
 
@@ -117,7 +83,7 @@ if (form) {
     if (c === "type") q.set("kind", kindSelect.value); else q.delete("kind");
     const next = q.toString();
     history.replaceState(null, "", location.pathname + (next ? "?" + next : ""));
-    if (c) loadChallenge();
+    if (c) check.load();
   }
 
   /* ---- The choice from the address, and what can be filled in ---- */
@@ -358,14 +324,14 @@ if (form) {
     const c = choice();
     const published = c === "review" || c === "thanks" ? " If you allowed it, it will appear on the site once I have read it." : "";
     try {
-      const out = await msgs.send(c, fieldsOf(c), await challengeToken());
+      const out = await msgs.send(c, fieldsOf(c), await check.token());
       if (out.key) msgs.keep(out);
       showSent(out, published);
     } catch (err) {
       say(err instanceof msgs.MessageError && !err.unreachable ? err.message : "It did not send. Check your connection and press Send again.", "bad");
     } finally {
       send.disabled = false;
-      resetChallenge();
+      check.reset();
     }
   });
 

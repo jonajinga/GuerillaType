@@ -13,7 +13,9 @@
    - Any other list simply loses the words, and the number it lost is
      added to src/_data/wordFilterRemoved.json, which check-word-lists
      reads:
-     a 5k list that lost six words is 4,994 long, and says so.
+     a list whose name states a size must then be filled again, with the
+     next words of its source added at its end, or check-word-lists fails
+     (owner, December 22, 2026).
 
    Lists that are not in a language the filter knows are left alone and
    named: Latin phrases ("magna cum laude").

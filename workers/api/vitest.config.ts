@@ -27,6 +27,13 @@ export default defineConfig({
           // tests do not depend on it. The one test of the off switch
           // passes its own env.
           LIVE_ON: "1",
+          // The tests of the limit by the minute ask for more links than a
+          // network has in a day; test/service-limits.test.ts tests the
+          // day's limit with an env of its own.
+          MAIL_NETWORK_DAILY: "1000",
+          // The room's things are tested with the room shown; the tests of
+          // the room put away pass their own env.
+          GT_QUARTERS: "1",
           // The hourly run must never reach the real IndexNow from a test;
           // test/indexnow.test.ts passes its own env and fetch.
           INDEXNOW_ON: "0",
@@ -38,10 +45,6 @@ export default defineConfig({
      a run that hangs without a word (plans/open-source.md, angle 3). A
      test here replays whole runs and games in the local runtime, which
      takes a few seconds on a quiet machine and several times that on a
-     busy one or a free runner. On December 21, 2026 the Sprint test in
-     game-boards.test.ts failed once on a loaded machine and passed on a
-     quiet one in half a second. Its clock is simulated and its ticket
-     lives three hours, so the likeliest cause is vitest's default limit
-     of five seconds a test. */
+     busy one or a free runner. */
   test: { setupFiles: ["./test/applyMigrations.ts"], testTimeout: 60_000, hookTimeout: 60_000, teardownTimeout: 30_000 },
 });

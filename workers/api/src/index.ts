@@ -73,7 +73,7 @@ import * as guide from "./help/guide.js";
 import * as coach from "./coach/ask.js";
 import * as chat from "./chat/routes.js";
 import * as live from "./live/routes.js";
-import { withRanks, putMyRank } from "./social/ranks.js";
+import { withRanks, putMyRank, provenPlace } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -690,6 +690,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   throw new HttpError(404, "not_found", "No such endpoint.");
 }
 
+const NAMES_NOBODY = /^\/(totals|ribbons)(\/|$)/;
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
@@ -699,8 +701,10 @@ export default {
       if (request.method === "OPTIONS") return preflight(request, env);
       const response = await route(request, env, ctx);
       /* Every person this service names carries their rank beside the
-         codename (src/social/ranks.ts). */
-      return request.method === "GET" || request.method === "POST" ? await withRanks(response, env) : response;
+         codename (src/social/ranks.ts). The totals name nobody, and the
+         first day of a span is not a codename. */
+      const { pathname } = new URL(request.url);
+      return NAMES_NOBODY.test(pathname) || (request.method !== "GET" && request.method !== "POST") ? response : await withRanks(response, env, provenPlace(pathname));
     } catch (error) {
       // Single funnel: no handler ever builds an error response or has to
       // remember to attach CORS headers.

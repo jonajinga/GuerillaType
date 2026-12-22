@@ -9,7 +9,7 @@
              when the sheet closes
      racers  [{ handle, pic, rankNo, mark, onOpen }], a row for each; the
              sheet closes before onOpen, so no sheet opens another */
-import { setCodename } from "../social/rank-tag.js";
+import { setCodename, PROVEN } from "../social/rank-tag.js";
 import { discNode } from "../social/person.js";
 import { markName, markNode } from "../util/racer-mark.js";
 import { icon } from "../util/icons.js";
@@ -51,8 +51,8 @@ export function openRaceMore({ id, rows = [], say = null, racers = [], opener = 
       const l = document.createElement("span");
       l.className = "glist__label race-more__who";
       const name = document.createElement("span");
-      setCodename(name, r.handle, r.rankNo);
-      l.append(discNode(r.handle, "race-more__disc", r.pic, r.rankNo, { patch: false }));
+      setCodename(name, r.handle, r.rankNo, PROVEN);
+      l.append(discNode(r.handle, "race-more__disc", r.pic, r.rankNo, { patch: false, proven: true }));
       if (Number.isInteger(r.mark)) { l.append(markNode(r.mark)); const m = document.createElement("span"); m.className = "visually-hidden"; m.textContent = `, ${markName(r.mark)}`; name.append(m); }
       l.append(name);
       const chev = document.createElement("span");

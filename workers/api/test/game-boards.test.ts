@@ -104,25 +104,28 @@ describe("Ciphers, replayed from the seed", () => {
     expect(res.accepted).toBe(false);
   });
 
-  it("accepts a Sprint, whose clock stops between dispatches, and refuses keys past its 60 seconds", async () => {
+  it("accepts a Sprint of 60 seconds, the pauses between dispatches among them, and refuses keys past them", async () => {
     const { u, h } = await signIn();
     const sprint = (seed: number, extra: number) => {
       const rand = seeded(seed);
       let lines = sprintLines(CIPHERS, rand);
       const events: Ev[] = [];
-      let t = 0, used = 0, n = 0;
+      let t = 0, n = 0;
       for (;;) {
         if (n >= lines.length) lines = lines.concat(sprintLines(CIPHERS, rand));
         const b = cipherBoard(dispatch(lines[n], GIVEN.sprint[0]!, rand));
-        const start = t;
         let done = true;
         for (const ch of b.rest()) {
-          if (used + (t + 150 - start) >= 60_000 + extra) { done = false; break; }
-          t += 110 + (events.length % 5) * 30;
+          /* The key's own step, so an honest round never types past the bell. */
+          const step = 110 + (events.length % 5) * 30;
+          if (t + step >= 60_000 + extra) { done = false; break; }
+          t += step;
           events.push([t, ch, "r"]);
         }
         if (!done) return { events, ms: t + 16 };
-        used += t - start; n++;
+        n++;
+        /* The bell may ring in the pause, before the next dispatch. */
+        if (t + NEXT_MS + 16 >= 60_000 + extra) return { events, ms: 60_000 + extra + 16 };
         t += NEXT_MS + 16;
         events.push([t, MARK, "-"]);
       }
@@ -130,7 +133,7 @@ describe("Ciphers, replayed from the seed", () => {
     const a = await issueGameTicket(env, u.id, "ciphers-sprint", Date.now() - 10 * 60_000);
     const fair = sprint(a.seed, 0);
     const rep = replayCiphers({ mode: "sprint", seed: a.seed, day: "", pool: CIPHERS, events: fair.events.map(([x, k]) => [x, k]) });
-    expect(fair.ms).toBeGreaterThan(61_000);
+    expect(fair.ms).toBeLessThanOrEqual(60_016);
     const ok = await (await submit(h, { ticket: a.ticket, log: pack(fair.events), claimed: { score: rep.points, ms: fair.ms } })).json<any>();
     expect(ok.accepted).toBe(true);
     const b = await issueGameTicket(env, u.id, "ciphers-sprint", Date.now() - 10 * 60_000);
@@ -138,6 +141,61 @@ describe("Ciphers, replayed from the seed", () => {
     const over = await (await submit(h, { ticket: b.ticket, log: pack(long.events), claimed: { score: 1000, ms: long.ms } })).json<any>();
     expect(over.accepted).toBe(false);
     expect(over.flags).toContain("overtime");
+  });
+
+  /* REMOVE AFTER JANUARY 5, 2027, with oldClock (games/ciphers-rules.js). */
+  describe("a Sprint from a page opened before its clock changed", () => {
+    /* Its 60 seconds stop between dispatches. `most`: the typing time it runs to. */
+    const oldSprint = (seed: number, most: number) => {
+      const rand = seeded(seed);
+      const lines = sprintLines(CIPHERS, rand);
+      const events: Ev[] = [];
+      let t = 0, used = 0;
+      for (let n = 0; ; n++) {
+        const b = cipherBoard(dispatch(lines[n], GIVEN.sprint[0]!, rand));
+        const start = t;
+        for (const ch of b.rest()) {
+          const step = 110 + (events.length % 5) * 30;
+          if (used + (t + step - start) >= most) return { events, ms: t + 16 };
+          t += step;
+          events.push([t, ch, "r"]);
+        }
+        used += t - start;
+        t += NEXT_MS + 16;
+        events.push([t, MARK, "-"]);
+      }
+    };
+    const post = async (most: number, change: (score: number) => number = (s) => s) => {
+      const { u, h } = await signIn();
+      const tk = await issueGameTicket(env, u.id, "ciphers-sprint", Date.now() - 10 * 60_000);
+      const round = oldSprint(tk.seed, most);
+      const rep = replayCiphers({ mode: "sprint", seed: tk.seed, day: "", pool: CIPHERS, events: round.events.map(([x, k]) => [x, k]), oldClock: true });
+      const res = await (await submit(h, { ticket: tk.ticket, log: pack(round.events), claimed: { score: change(rep.points), ms: round.ms } })).json<any>();
+      return { res, rep, round, entries: (await (await call("GET", "/lb/games/ciphers-sprint", h)).json<any>()).entries };
+    };
+
+    it("is kept for the person and left off the board when it ran past 60 seconds", async () => {
+      const { res, rep, round, entries } = await post(60_000);
+      expect(round.ms).toBeGreaterThan(61_000);
+      expect(res).toMatchObject({ accepted: false, kept: true, reason: "overtime", flags: [], computed: { score: rep.points } });
+      expect(entries).toEqual([]);
+    });
+    it("goes on the board when it ended within 60 seconds, pauses and all", async () => {
+      const { res, round, entries } = await post(30_000);
+      expect(round.ms).toBeLessThan(60_000);
+      expect(res.accepted).toBe(true);
+      expect(entries).toHaveLength(1);
+    });
+    it("is refused when it typed past the old clock too, or claims more than it scored", async () => {
+      const long = await post(65_000);
+      expect(long.res.accepted).toBe(false);
+      expect(long.res.kept).toBeUndefined();
+      expect(long.res.flags).toContain("overtime");
+      const more = await post(60_000, (s) => s + 5000);
+      expect(more.res.kept).toBeUndefined();
+      expect(more.res.flags).toEqual(["overtime", "mismatch"]);
+      expect(more.entries).toEqual([]);
+    });
   });
 
   it("gives each account one Daily ticket a day", async () => {

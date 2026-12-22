@@ -25,6 +25,7 @@
    on, and gone when it is turned off or the tab is closed. */
 import { getActive, testConfig } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
+import { themedName } from "../engine/themed-lists.js";
 import { signedInAccount } from "../sync/keep-marks.js";
 
 const KEY = "tt:settings-changed-only";
@@ -66,7 +67,7 @@ function valueOf(what, state) {
   if (what === "pref-typingFont" && (p.preferences || {}).typingFontLocal) return String(p.preferences.typingFontLocal);
   const names = (state.values || {})[what] || {};
   const v = now == null || now === "" ? state.defaults && state.defaults[what] : now;
-  return names[v] || "";
+  return names[v] || (what === "set-language" ? themedName(v) : "");
 }
 
 const FRACTIONS = new Set(["soundVolume", "bgVolume", "keyboardSize", "speechRate", "speechVolume"]);

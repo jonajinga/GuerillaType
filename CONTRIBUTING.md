@@ -55,7 +55,7 @@ A merge to these reaches people's data or every visitor at once. A change here i
 These are standing decisions. A pull request that breaks one will be asked to change.
 
 - **Free for everyone.** No feature is ever locked, paid for, or kept back. Accounts are optional and lock nothing.
-- **Private by default where it matters.** What a person types stays in their browser unless they sign in. Handles are generated, never typed, and no free text passes between people: only the site's own phrases.
+- **Everything starts on, and each part can be turned off.** Every feature and notification starts on, including what shows a person to others, and the privacy page says where each switch is. Without an account, what a person does stays in their browser. Handles are generated, never typed, and no free text passes between people: only the site's own phrases.
 - **Write every line yourself.** Do not paste code from other projects. A library with a permissive license may be added as a dependency, with its notice in `THIRD-PARTY-NOTICES.md`. Never add code under the GPL or AGPL.
 - **True in both builds.** Every sentence on the site must be true with accounts on (`GT_ACCOUNTS=1`) and off.
 - **Speak to what the site does.** Describe features and what they let a person do. The repository and the site name no person and no business, and do not talk about money.

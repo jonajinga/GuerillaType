@@ -8,7 +8,7 @@ import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../ht
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
-import { areFriends, blockedEitherWay, prefsOf, putNotice } from "../social/inbox.js";
+import { areFriends, blockedEitherWay, prefsOf, putLiveAsk } from "../social/inbox.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { pictureFor, picturesFor } from "../social/pictures.js";
 import { ranksByHandle } from "../social/ranks.js";
@@ -20,6 +20,7 @@ import { generateHandle } from "../auth/handle.js";
 import { normalizeInvite } from "../../../../src/assets/js/social/invites.js";
 import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import { KINDS } from "../../../../src/assets/js/live/messages.js";
+import { keptAnswer } from "../kept.js";
 import type { Env } from "../env.js";
 import { mine } from "./mine.js";
 import { GUEST_TOKEN_MS, KEEP_DAYS, guestWho, liveCaps, liveOn, seatsFor, spendDaily } from "./limits.js";
@@ -225,7 +226,7 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
   let rank: number | null = null;
   if (who.user) {
     pic = await pictureFor(env, who.user, who.handle);
-    rank = (await ranksByHandle(env, [who.handle])).get(who.handle) ?? null;
+    rank = (await ranksByHandle(env, [who.handle], true)).get(who.handle) ?? null;
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
@@ -297,7 +298,9 @@ async function run(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
 /* GET /live/today (release 537): the day's count and a race on now. A
    race "on now" began in the last 15 minutes, has not ended, and was
    open to watch when its countdown began (live_races.open_watch). */
-async function today(request: Request, env: Env): Promise<Response> {
+const today = (request: Request, env: Env): Promise<Response> => keptAnswer(request, env, "live-today", 60, () => dayOf(env));
+
+async function dayOf(env: Env): Promise<{ today: number; on: string | null }> {
   const now = Date.now();
   const midnight = new Date(now); midnight.setUTCHours(0, 0, 0, 0);
   let n = 0, on: string | null = null;
@@ -308,7 +311,7 @@ async function today(request: Request, env: Env): Promise<Response> {
       .bind(new Date(now - 15 * 60_000).toISOString()).first<{ code: string }>();
     on = r?.code ?? null;
   } catch { /* no table yet: nothing to say */ }
-  return json({ today: n, on }, request, env, { headers: { "Cache-Control": "public, max-age=60" } });
+  return { today: n, on };
 }
 
 /* GET /live/status: only ever a yes; "off" is the 404 every live route
@@ -341,7 +344,7 @@ async function ask(request: Request, env: Env, ctx: ExecutionContext, rawCode: s
   if (!(await prefsOf(env, target)).duels) throw new HttpError(409, "off", "They have duels turned off.");
   if (!(await roomOf(env, code).facts()).open) throw notOpen();
   if (!friend) await spendChallenge(env, user.id, target);
-  await putNotice(env, target, user.id, "live_duel", {}, code, { now: true });
+  await putLiveAsk(env, target, user.id, code);
   return json({ ok: true }, request, env, { headers: NO_STORE });
 }
 
@@ -426,7 +429,7 @@ async function replay(request: Request, env: Env, ctx: ExecutionContext, rawCode
   const racers: Record<string, unknown>[] = [];
   const names = runs.filter((r) => r.user_id).map((r) => r.handle);
   const pics = names.length ? await picturesFor(env, viewerId, names) : new Map<string, string | null>();
-  const ranks = names.length ? await ranksByHandle(env, names) : new Map<string, number>();
+  const ranks = names.length ? await ranksByHandle(env, names, true) : new Map<string, number>();
   for (const r of runs) {
     const you = !!who && (who.guest ? !!r.guest_id && r.guest_id === who.key.slice(2) : !!r.user_id && r.user_id === who.user);
     /* A pair of whom one blocked the other see nothing of each other (B13). */

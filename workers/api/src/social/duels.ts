@@ -3,7 +3,7 @@ import { judgeTimes } from "../../../../src/assets/js/engine/places.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
-import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./inbox.js";
+import { areFriends, blockedEitherWay, WAITING_REMATCH, prefsOf, putNotice, putRematch, spendSend } from "./inbox.js";
 import { optedOut } from "./defaults.js";
 import { pictureFor } from "./pictures.js";
 import { duelFinished, tell } from "./shared.js";
@@ -215,6 +215,22 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (o.unfriended && (await optedOut(env, target, "duel_rematch_any"))) {
     throw new HttpError(409, "rematch_off", "They have turned off rematches from people they dueled.");
   }
+  /* A rematch already asked for on the same terms, and not yet answered or
+     typed, is that rematch: the duel stands, and its notice comes back
+     unread without being sent again (inbox.ts, putRematch). */
+  if (o.rematch && !o.kept) {
+    const had = await env.DB.prepare(
+      `SELECT d.id, d.board, d.seed, d.ends_at, d.handicap, n.data FROM notices n JOIN duels d ON d.id = n.ref
+        WHERE n.user_id = ? AND n.from_id = ? AND n.kind = 'duel' AND ${WAITING_REMATCH} ORDER BY n.at DESC LIMIT 1`,
+    ).bind(target, me, nowIso()).first<{ id: string; board: string; seed: number; ends_at: string; handicap: number; data: string }>();
+    if (had && had.board === board && !!had.handicap === handicap) {
+      const s = await seriesOf(env, had.id);
+      if (!!s === (best === BEST_OF)) {
+        await putRematch(env, target, me, JSON.parse(had.data), had.id);
+        return { id: had.id, board, seed: had.seed, endsAt: had.ends_at, handicap, ...(s ? { series: s.id } : {}) };
+      }
+    }
+  }
   const now = nowIso();
   /* No limit on duels (owner, December 16, 2026): two people may have
      any number open with each other, and a duel spends none of the day's
@@ -258,7 +274,16 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (series) Object.assign(data, { best: BEST_OF, round: 1 });
   if (o.rematch) data.rematch = true;
   if (o.unfriended) data.openRematch = true;
-  await putNotice(env, target, me, "duel", data, id);
+  if (o.rematch) {
+    /* On other terms, the new ask takes the old one's place, and the old
+       duel, which nobody has typed, goes. */
+    const old = await putRematch(env, target, me, data, id);
+    if (old && old !== id) {
+      const s = await seriesOf(env, old);
+      const gone = await env.DB.prepare(`DELETE FROM duels WHERE id = ? AND a_id = ? AND b_id = ? AND a_at IS NULL AND b_at IS NULL`).bind(old, me, target).run();
+      if (s && gone.meta.changes) await env.DB.prepare(`DELETE FROM duel_series WHERE id = ?`).bind(s.id).run();
+    }
+  } else await putNotice(env, target, me, "duel", data, id);
   return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}), ...(kept ? { made: true, ...(kept.text ? { text: kept.text } : {}) } : {}) };
 }
 

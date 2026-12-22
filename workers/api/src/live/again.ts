@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { NO_STORE, limitUser, readJsonObject } from "../social/common.js";
 import { ensureDefaults, optedOut } from "../social/defaults.js";
-import { areFriends, blockedEitherWay, prefsOf, putNotice } from "../social/inbox.js";
+import { areFriends, blockedEitherWay, prefsOf, putLiveAsk } from "../social/inbox.js";
 import { ensureOpenDuels } from "../social/open-duels.js";
 import { isDuelBoard } from "../social/duels.js";
 import { raceKindOf } from "../../../../src/assets/js/engine/rating.js";
@@ -88,6 +88,6 @@ export async function raceAgain(request: Request, env: Env, ctx: ExecutionContex
   const room = env.RACE_ROOM!.get(env.RACE_ROOM!.idFromName(made));
   const opened = await room.open({ code: made, kind, cap, board, maker: "u:" + user.id, watch });
   if (!opened.ok) throw new HttpError(503, "busy", "A race could not be made just now. Try again.");
-  for (const to of ask) await putNotice(env, to, user.id, "live_duel", {}, made, { now: true });
+  for (const to of ask) await putLiveAsk(env, to, user.id, made);
   return json({ code: made, asked: ask.length }, request, env, { headers: NO_STORE });
 }

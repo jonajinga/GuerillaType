@@ -4,6 +4,7 @@ import nunjucks from "nunjucks";
 import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
+import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import { drawingIds } from "./lib/drawing-ids.js";
 import * as lightningcss from "lightningcss";
@@ -32,7 +33,7 @@ import themesData from "./src/_data/themes.js";
 import changeLabelsData from "./src/_data/changeLabels.js";
 import settingsGroupsData from "./src/_data/settingsGroups.js";
 import { BOARDS, STATUSES as BOARD_STATUSES, STATUS_ORDER as BOARD_STATUS_ORDER, countLine as boardCountLine, similarIndex as boardSimilarIndex, SIZES as BOARD_SIZES } from "./src/assets/js/board/fields.js";
-import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
+import { GROUPS as ROADMAP_GROUPS, roadmapGroups, roadmapMore, roadmapSub, countsText as boardCounts } from "./src/assets/js/board/roadmap.js";
 const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
@@ -359,6 +360,11 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  /* A public page itself (/u/): the same, with the live keyboard's own
+     rules (live-aids.css) for the build it draws, without which every key
+     is solid black, and the room's two sheets only while the room is
+     shown (site.quarters.shown). */
+  public: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/live-aids.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", ...(siteData.quarters.on ? ["pages/quarters-art.css", "pages/quarters.css"] : [])],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -477,7 +483,7 @@ const PAGE_CSS_RULES = [
   [/^\/weekly-hour\/$/, "leaderboards"],
   // Weekly leagues (release 55): the boards' head and grouped lists.
   [/^\/leagues\/$/, "leaderboards"],
-  [/^\/u\/$/, "profile"],
+  [/^\/u\/$/, "public"],
   // A private progress link (release 73), as a teacher sees it.
   [/^\/p\/$/, "profile"],
   // A friend invite (release 96), with the You pages' rows.
@@ -1015,6 +1021,22 @@ export default function (eleventyConfig) {
     }
   }
 
+  /* The release number (lib/release.js), put into each page after it is
+     minified, so a new number empties nothing from the minifier's cache.
+     A plugin, because Eleventy adds a plugin's transforms after the
+     config's own and in order: this one runs after the minifier's. It
+     runs in every build, the dev server's too, and reads the entries
+     again each time. */
+  let siteRelease = null;
+  const readSiteRelease = () => { siteRelease = readRelease("./src/changelog", process.env.GT_ACCOUNTS === "1"); };
+  readSiteRelease();
+  eleventyConfig.on("eleventy.before", readSiteRelease);
+  eleventyConfig.addGlobalData("siteRelease", () => (siteRelease ? { ...siteRelease, mark: RELEASE_MARK } : null));
+  eleventyConfig.addPlugin((config) => {
+    config.addTransform("release-number", (content, outputPath) =>
+      (typeof content === "string" && String(outputPath || "").endsWith(".html") ? withRelease(content, siteRelease) : content));
+  });
+
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
@@ -1428,11 +1450,15 @@ export default function (eleventyConfig) {
      published posts, cut to what the browser matches against, as JSON
      safe inside a script element (a post may be in a sender's words). */
   eleventyConfig.addFilter("boardSimilarIndex", (posts) => JSON.stringify(boardSimilarIndex(posts)).replace(/</g, "\\u003c"));
-  eleventyConfig.addFilter("boardEntryMap", (entries) => Object.fromEntries((entries || []).map((e) => [e.fileSlug, e.data.title])));
+  /* `only`: the names of the entries to keep; every one without it. */
+  eleventyConfig.addFilter("boardEntryMap", (entries, only) => Object.fromEntries((entries || [])
+    .filter((e) => !Array.isArray(only) || only.includes(e.fileSlug))
+    .map((e) => [e.fileSlug, e.data.title])));
   /* The roadmap (release 49): the build's copy in its three groups, as
      the page groups the latest (src/assets/js/board/roadmap.js). */
   eleventyConfig.addGlobalData("roadmapLists", ROADMAP_GROUPS);
   eleventyConfig.addFilter("roadmapGroups", (posts) => roadmapGroups(posts, Date.now()));
+  eleventyConfig.addFilter("roadmapMore", (posts) => roadmapMore(posts, Date.now()));
   eleventyConfig.addFilter("roadmapSub", (post) => roadmapSub(post, (id) => (changeLabels.find((l) => l.id === id) || { name: id }).name));
   eleventyConfig.addFilter("boardCounts", (post) => boardCounts(post));
 
@@ -1641,6 +1667,13 @@ export default function (eleventyConfig) {
      null when it has none; partials/cover.njk draws it. */
   const COVERS = loadCovers();
   eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
+  /* A shelf's cover, small (scripts/shelf-covers.mjs): the copy in
+     assets/img/shelf/ when there is one, else the cover as it was given. */
+  const SHELF_COVERS = new Set(fs.existsSync("src/assets/img/shelf") ? fs.readdirSync("src/assets/img/shelf") : []);
+  eleventyConfig.addFilter("shelfCover", (url) => {
+    const name = String(url || "").split("/").pop();
+    return SHELF_COVERS.has(name) ? `/assets/img/shelf/${name}` : url;
+  });
   /* Every picture a list's thumbnail can open larger
      (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
      "story:<slug>" or "parable:<id>", [address, width, height, alt,

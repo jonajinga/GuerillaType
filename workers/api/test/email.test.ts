@@ -27,6 +27,7 @@ beforeEach(async () => {
   mailStatus = 200;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM mail_budget"),
+    env.DB.prepare("DELETE FROM mail_networks"),
     env.DB.prepare("DELETE FROM magic_links"),
     env.DB.prepare("DELETE FROM sessions"),
     env.DB.prepare("DELETE FROM identities"),

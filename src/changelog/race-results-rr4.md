@@ -1,6 +1,6 @@
 ---
 date: 2026-12-22
-order: 644
+order: 669
 title: "The race, word by word"
 labels: [compete]
 accounts: true

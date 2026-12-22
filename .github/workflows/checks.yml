@@ -6,7 +6,8 @@
 #            workers/api/ changed. Aimed at five minutes.
 #   Changed  after Quick passes: both builds of the whole site and the
 #            gates that read the changed files, plus the core set
-#            (npm run release-check -- --changed). Aimed at 25 minutes.
+#            (npm run release-check -- --changed), dealt out to three
+#            machines. Aimed at 25 minutes.
 #
 # Safety, by the plan's rules. The trigger is pull_request, never
 # pull_request_target, so a pull request from a fork runs with a token
@@ -74,10 +75,15 @@ jobs:
           npm test
 
   changed:
-    name: Changed
+    name: Changed (${{ matrix.share }} of 3)
     needs: quick
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Three machines, each with both builds and a third of the gates.
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -106,7 +112,7 @@ jobs:
           restore-keys: changed-${{ runner.os }}-
       - run: npx playwright install --with-deps chromium
       - name: Both builds, and the gates for the changed files
-        run: npm run release-check -- --changed="origin/${BASE_REF}" --jobs=3
+        run: npm run release-check -- --changed="origin/${BASE_REF}" --shard=${{ matrix.share }}/3 --jobs=3
       - name: Logs of the gates that failed
         if: failure()
         run: |

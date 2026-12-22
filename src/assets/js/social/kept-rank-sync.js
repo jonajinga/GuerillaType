@@ -17,6 +17,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { cleanKept, mergeKept, keptHasData } from "../engine/rank.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { SENT_KEY } from "./own-standing.js";
 
 const EVERY = 10 * 60 * 1000;
 let user = null;
@@ -28,11 +29,10 @@ let last = { id: "", json: "", at: 0 };
    page used to start with nothing sent and send an unchanged rank again,
    once a page. It names the account, so another account signed in later
    in the same tab sends its own. */
-const SENT_KEY = "tt:kept-rank-sent.v1";
 function readSent(uid) {
   try {
     const s = JSON.parse(sessionStorage.getItem(SENT_KEY) || "null");
-    if (s && s.u === uid && typeof s.id === "string" && typeof s.json === "string" && Number.isFinite(s.at)) return { id: s.id, json: s.json, at: s.at };
+    if (s && s.u === uid && typeof s.id === "string" && typeof s.json === "string" && Number.isFinite(s.at)) return { id: s.id, json: s.json, at: s.at, provenNo: s.provenNo, showsAt: s.showsAt };
   } catch { /* storage closed: send as before */ }
   return { id: "", json: "", at: 0 };
 }
@@ -53,7 +53,9 @@ export async function exchangeNow() {
     if (last.id === p.id && last.json === json && Date.now() - last.at < EVERY) return null;
     const api = await import("../net/api.js");
     const res = await api.putMyRank(mine);
-    last = { id: p.id, json, at: Date.now() };
+    /* The rank ranked runs earned and the day others see this one
+       (social/own-standing.js) come back with the fold. */
+    last = { id: p.id, json, at: Date.now(), provenNo: res && res.provenNo, showsAt: res ? res.showsAt : undefined };
     writeSent();
     if (!res || typeof res !== "object") return null;
     const merged = mergeKept(mine, { n: res.rankNo, held: res.held });

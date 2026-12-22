@@ -48,11 +48,11 @@ const chk = (ok, name, extra = "") => {
 /* ---------------------------------------------------------------- A */
 console.log("\n## A. The source");
 const person = read("src/assets/js/social/person.js");
-chk(/export function fillDisc\(el, handle, pic, rankNo, worn, \{ patch = true, hold = false \} = \{\}\)/.test(person) && /export function discNode\(handle, extra = "", pic, rankNo, \{ patch = true \} = \{\}\)/.test(person) && /export function setDiscPatch\(el, on\)/.test(person),
+chk(/export function fillDisc\(el, handle, pic, rankNo, worn, \{ patch = true, hold = false, proven = false \} = \{\}\)/.test(person) && /export function discNode\(handle, extra = "", pic, rankNo, \{ patch = true, proven = false \} = \{\}\)/.test(person) && /export function setDiscPatch\(el, on\)/.test(person),
   "the disc takes { patch }, and setDiscPatch changes it on a disc already drawn");
 const off = {
   "src/assets/js/pages/leaderboards-boot.js": /paintDisc\(sheet\.disc, e, \{ patch: false \}\)/,
-  "src/assets/js/pages/leaderboards-time-skill.js": /fillDisc\(disc, e\.handle, picOf\(e\), e\.rankNo, undefined, \{ patch: false \}\)/,
+  "src/assets/js/pages/leaderboards-time-skill.js": /fillDisc\(disc, e\.handle, picOf\(e\), e\.rankNo, undefined, \{ patch: false, proven: true \}\)/,
     "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| plateShown\(head\), hold: true \}/,
   "src/assets/js/pages/u-boot.js": /fillDisc\(\$\("u-disc"\), data\.handle, data\.pic, data\.rankNo, undefined, \{ patch: false \}\)/,
   "src/assets/js/social/run-who.js": /\{ patch: !rank \|\| !!plate \}/,

@@ -761,6 +761,13 @@ async function doBuild(from) {
   const inPop = !!from.closest("dialog");
   const p = getActive(), nx = p && nextOf(p, balanceNow());
   let r;
+  if (document.querySelector('meta[name="gt-api"]') && !purse && nx) {
+    busy = true;
+    const w = await loadSync().then((m) => m.whereCoinsAre(say)).catch(() => ({ where: "unknown", text: "The account service could not be reached. Check the connection and try again." }));
+    busy = false;
+    if (w.where === "service") purse = w.purse;
+    if (w.where === "unknown") { say(`${w.text} Nothing was spent.`); return; }
+  }
   if (purse && nx) {
     /* The service takes the coins; the practice is checked here. */
     if (!nx.needs.every((x) => x.done)) r = { ok: false, reason: "needs" };

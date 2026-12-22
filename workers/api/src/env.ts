@@ -10,6 +10,9 @@ export interface Env {
   /* Limiter for the site totals' anonymous records (totals/routes.ts),
      keyed by client address and kept only by the limiter itself. */
   TOTALS_LIMIT?: RateLimit;
+  /* Limiter for the public reads whose answers are kept (kept.ts), by
+     client address, for a read that finds nothing kept. */
+  READ_LIMIT?: RateLimit;
   /* Limiter for leaderboard submits, keyed by account and board
      (release 246, lb/fairness.ts limitSubmit). */
   SUBMIT_LIMIT?: RateLimit;
@@ -38,6 +41,13 @@ export interface Env {
   /* How many sign-in mails may go out in one UTC day, across everyone.
      Kept below the mail provider's own daily quota; see auth/email.ts. */
   MAIL_DAILY_LIMIT?: string;
+  /* Sign-in links one client network may ask for in a UTC day. Unset: 15
+     (auth/email.ts). */
+  MAIL_NETWORK_DAILY?: string;
+  /* "1" asks for the check that a person is asking before a sign-in link
+     is mailed (auth/email.ts), where TURNSTILE_SECRET is set. Anything
+     else, or unset: a link is mailed with or without it. */
+  EMAIL_CHECK_ON?: string;
 
   /* "1" lets a LOCAL Worker hand an emailed sign-in link back to the page
      that asked for it. Only the local gates and .dev.vars set it. See
@@ -142,6 +152,10 @@ export interface Env {
      src/coach/limits.ts (20, 8 and 1,000). It shares MODEL_KEY,
      GUIDE_MODEL and GUIDE_LIMIT with the guide. */
   COACH_ON?: string;
+  /* Your room, for the tests alone: "1" shown, "0" put away. Unset (as
+     deployed), it is the site's own switch, ROOM_SHOWN in
+     src/assets/js/util/quarters-switch.js. */
+  GT_QUARTERS?: string;
   COACH_DAILY_SIGNED_IN?: string;
   COACH_DAILY_SIGNED_OUT?: string;
   COACH_DAILY_TOTAL?: string;

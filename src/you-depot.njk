@@ -21,7 +21,7 @@
     (partials/you/item-sheet.njk), and its Buy opens it with Buy ready. Everything is worked out in this browser from the open
     profile (engine/depot.js); pages/depot-page.js draws it, loading each
     section's drawings only as it opens. Coins are earned, never bought;
-    the site takes no payments of any kind. The Depot shows only what is
+    nothing on the site costs money. The Depot shows only what is
     for sale (release 432; the owner, December 11, 2026): what you own is
     in Your cache, and the picture above is the one place worn gear
     shows. -#}
@@ -134,7 +134,7 @@
   {% include "partials/you/item-sheet.njk" %}
 
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and the site takes no payments of any kind. They buy gear for your picture" ~ (" and your room" if site.quarters.on else " and keyboards") ~ ", and nothing they buy changes how the site works."],
+    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and nothing on the site costs money. They buy gear for your picture" ~ (" and your room" if site.quarters.on else " and keyboards") ~ ", and nothing they buy changes how the site works."],
     ["Earning", "A daily mission 10, a weekly 50, a monthly 200, the year's 1,000, a week's campaign 100, and an achievement 10. Each counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds 5 to 25 coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
     ["Prices", "Standard gear costs 50, Rare 150, and Unique 400. Holiday gear is sold only in season."],

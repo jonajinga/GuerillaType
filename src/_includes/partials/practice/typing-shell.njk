@@ -95,6 +95,9 @@
           } catch (e2) {}
         }
         if (touch) document.documentElement.setAttribute("data-touch", "true");
+        /* Until a first run has begun on this phone (practice-boot.js
+           keeps tt:tapped), the line above the text says to tap. */
+        if (touch && !localStorage.getItem("tt:tapped")) document.documentElement.setAttribute("data-tap-hint", "");
       }catch(e){}
       /* Hide UI and Hide the mode bar (tt:first-test h, b, kept by
          practice-boot.js), here, before the bar below is drawn at all:
@@ -382,6 +385,8 @@
         var wl = d.getElementById("tt-wordlist"), ov = d.getElementById("tt-options-value");
         if (wl && ov) {
           for (var w = 0; w < wl.options.length; w++) if (wl.options[w].value === window.__ttSetup.lang) { wl.selectedIndex = w; ov.textContent = wl.options[w].textContent; break; }
+          /* A themed list is not in the menu's markup: its name is kept beside its id. */
+          if (saved.ln && saved.l === window.__ttSetup.lang) ov.textContent = saved.ln;
         }
         /* The rule level, when it is not standard (practice-boot.js keeps
            it in tt:first-test: u for a test, uz for zen, adaptive and letters,
@@ -620,7 +625,7 @@
        keyboard. Its height is kept either way, so nothing moves. #}
     <div class="tt-live-row">
       {% include "partials/practice/live-stats.njk" %}
-      <p class="tt-focus-prompt">Click or press a key to start</p>
+      <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to start</span><span class="tt-focus-prompt__tap">Tap to type</span></p>
       {# Caps Lock (Settings > Practice > Caps Lock warning, on by
          default; plans/options.md, section 1): filled by practice-boot.js
          while Caps Lock is on, before a run or during one, and emptied
@@ -1138,6 +1143,52 @@
             });
           }
           var early = [];
+          /* The kept keys also show, as the engine will draw them once it
+             has loaded and typed them again (renderer.js setCorrect and
+             setIncorrect): each letter right or wrong, a wrong key under
+             its letter, and the cursor moved on. On a slow first visit the
+             engine takes seconds, and a page that marks nothing looks
+             broken. Only under the standard rules: nm in tt:first-test
+             (practice-boot.js, writeFirstTest) says a rule or a look is
+             chosen that this small copy does not know, and the tape and a
+             text with Highlight are left alone too. check-early-paint
+             compares these marks with the engine's. */
+          var marks = !saved.nm && !tape && !/(^| )(word|flip|colorful)( |$)/.test(st.getAttribute("data-look") || ""), cells = null, spot = 0, up = 0;
+          var PLAIN = { "\u2019": "'", "\u2018": "'", "\u201C": '"', "\u201D": '"', "\u2013": "-", "\u2014": "-" };
+          var show = function (k) {
+            if (!marks) return;
+            if (!cells) cells = [].slice.call(tx.querySelectorAll(".tt-char:not(.tt-char--before)"));
+            var ce, car = tx.querySelector(".tt-caret");
+            if (k === "Escape" || !car) { marks = false; return; }
+            var was = cells[spot];
+            if (k === "Backspace") {
+              if (!spot) return;
+              ce = cells[--spot];
+              ce.classList.remove("tt-char--correct", "tt-char--incorrect");
+              ce.removeAttribute("data-typed");
+            } else {
+              ce = cells[spot];
+              if (!ce) return;
+              var want = ce.classList.contains("tt-char--space") ? " " : ce.textContent;
+              want = PLAIN[want] || want;
+              /* A sign or an accent has rules of its own: the engine's. */
+              if (k !== want && want.charCodeAt(0) > 126) { marks = false; return; }
+              ce.classList.add(k === want ? "tt-char--correct" : "tt-char--incorrect");
+              if (k !== want) { tx.setAttribute("data-typos", "below"); ce.setAttribute("data-typed", k === " " ? "" : k); }
+              spot++;
+            }
+            var next = cells[spot];
+            if (!next) return;
+            if (curLetter) { if (was) was.classList.remove("tt-char--cursor"); next.classList.add("tt-char--cursor"); }
+            var box = tx.getBoundingClientRect(), at = next.getBoundingClientRect(), y = at.top - box.top;
+            /* In a box of a few lines, the line being typed stays in sight. */
+            if (!/tt-text--(full|reader)/.test(tx.className)) {
+              var lh = parseFloat(getComputedStyle(tx).lineHeight) || at.height, by = y > lh * 1.9 ? lh : y < -1 ? -Math.min(up, lh) : 0;
+              if (by) { up += by; y -= by; cells[0].closest(".tt-text__inner").style.transform = up > 0 ? "translateY(-" + up + "px)" : ""; }
+            }
+            car.style.left = (at.left - box.left) + "px";
+            car.style.top = y + "px";
+          };
           var keep = function (e) {
             var a = d.activeElement;
             if (a !== inp && a !== d.body) return;
@@ -1149,14 +1200,25 @@
             e.preventDefault();
             if (a !== inp) inp.focus({ preventScroll: true });
             early.push({ k: e.key, t: e.timeStamp || performance.now() });
+            show(e.key);
             /* The test has its first key: "/" types from here
                (layouts/base.njk). */
             if (e.key.length === 1) window.__ttEarlyTyped = true;
           };
+          /* A phone's keyboard may name no key ("Unidentified") and only
+             put its letters in the field, as engine/input-capture.js has
+             it. A letter kept above never reaches the field. */
+          var put = function () {
+            var v = inp.value, i;
+            inp.value = "";
+            for (i = 0; i < v.length; i++) { early.push({ k: v.charAt(i), t: performance.now() }); show(v.charAt(i)); }
+            if (v) window.__ttEarlyTyped = true;
+          };
           d.addEventListener("keydown", keep, true);
+          inp.addEventListener("input", put);
           /* __ttEarlyTyped stays set until practice-boot.js has typed the kept
              keys and the run is going, so a "/" in between is typed too. */
-          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); return early; };
+          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); inp.removeEventListener("input", put); return early; };
         };
         var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
         var title = function (id, text) {

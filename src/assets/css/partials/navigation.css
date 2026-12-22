@@ -495,6 +495,8 @@ html:not([data-signed-in]) .pm-card__signin ~ .pm-card__name{display:none}
 .pm-card__name > *{vertical-align:middle}
 .pm-card__sub{font-size:var(--fs-200);color:var(--fg-2);line-height:1.3}
 .pm-card__sub[hidden]{display:none}
+/* Coins on the way, under the count: two short lines, so the codename keeps its room. */
+[data-pm-coming]{max-width:8rem;margin-inline-start:auto}
 /* The right column (release 344): the coin and its count, the logbook and
    this week's points under it, right-aligned on one edge. */
 .pm-card__side{text-align:right;min-width:0}
@@ -639,6 +641,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
 .site-footer__links a[aria-current="page"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .site-footer__end{display:flex;flex-direction:column;gap:var(--space-1);padding-top:var(--space-4)}
 .site-footer__line{margin:0;max-width:none;line-height:1.5;color:var(--fg-2)}
+.site-footer__release{color:inherit;white-space:nowrap}
 /* People online (assets/js/online.js), on the home page: under the
    closing line on a phone, and from 768 px at the right of its line.
    Its room is kept while it is empty, and it is only made visible when

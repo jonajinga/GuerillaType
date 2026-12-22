@@ -866,9 +866,14 @@ export class RaceRoom extends DurableObject<Env> {
     if (r.state === "countdown") {
       const last = r.at + r.clock + RUN_GRACE_MS;
       if (this.now() >= last - 50) { await this.finish(); return; }
-      /* Not the end yet: this is the idle check, and the next one. */
+      /* Not the end yet: this is the idle check, and the next one, a
+         second away at least by the clock the alarm goes by. A time already
+         past would ring at once, and ring again, for as long as the room's
+         own clock had not reached it. */
       await this.moveIdle(r);
-      if (this.race()?.state === "countdown") await this.ctx.storage.setAlarm(Math.min(this.nextIdleAt(r) ?? last, last));
+      if (this.race()?.state === "countdown") {
+        await this.ctx.storage.setAlarm(Math.max(Math.min(this.nextIdleAt(r) ?? last, last), new Date().getTime() + 1000));
+      }
       return;
     }
     await closeAll("closed");

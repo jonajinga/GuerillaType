@@ -215,7 +215,8 @@
    was over its 44 KB cap once 201 to 210 came together. */
 .results__who{display:flex;justify-content:center;margin:0 0 var(--space-2);min-width:0}
 .results__who-line{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);min-width:0;max-width:100%;white-space:nowrap}
-.results__who-plate{flex:0 1 240px;min-width:0;max-width:100%;line-height:0;color:var(--fg-0)}
+/* A plate is drawn at its full 264 px, where its smallest words are 12 px; on a narrow phone it takes the line under the picture. */
+.results__who-plate{flex:0 0 min(264px,100%);min-width:0;max-width:100%;line-height:0;color:var(--fg-0)}
 .results__who-plate svg{display:block;width:100%;height:auto}
 /* A flag on its pole hangs 18 px clear of the picture's left edge (.disc__pole): counted here, so the line is centered with it. */
 .results__who-line:has(> .disc[data-pole]){padding-left:18px}
@@ -264,7 +265,8 @@
    instead, and a large picture that wears the flag needs no pole. The
    flag after the codename beside it is then for a screen reader only.
    Here, in every page's bundle, since global.css is at its cap. */
-.disc[data-pole],.lb__disc[data-pole]{overflow:visible}
+/* Named twice, to win over social.css's .disc[data-pic], which comes later and clips a picture to its circle: a picture with a pole and no patch (a public page's) lost the flag to it. */
+.disc.disc[data-pole],.lb__disc.lb__disc[data-pole]{overflow:visible}
 .lb__disc[data-gear-room]{margin-left:calc(.75rem + var(--room-l,0))}
 .lb__disc--big[data-gear-room],.lb__disc--me[data-gear-room]{margin-left:var(--room-l,0)}
 /* The one rule for how far the pole stands from its picture (December 7,
