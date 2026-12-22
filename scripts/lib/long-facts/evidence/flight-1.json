@@ -153,7 +153,7 @@
    ]
   },
   "lf-flight-0008": {
-   "text": "486b00336c65d33567dad09b3ce97751d2db5cd6595bd5fc6c4380f7b486267a",
+   "text": "6b0b051e4f8e4e9249d87806131997e561cc1d9da9b90078ef8ffadca511d49d",
    "revision": "1391487802",
    "article": "7701f2a1a4bfebcea0bc857f641a2fc15d69bfb5e7d54be02fa56254a66fa3f2",
    "source": "5a04ac22102c8472fc5a1da9010d66b6b54821a9712bab9b2f27b2cd5ba943f7",
@@ -177,11 +177,7 @@
     },
     {
      "in": "6.7",
-     "quote": "altitude records — 4,520 mph (Mach 6.7) and 354,200 feet, respectively. This program"
-    },
-    {
-     "in": "354,200",
-     "quote": "— 4,520 mph (Mach 6.7) and 354,200 feet, respectively. This program investigated all"
+     "quote": "and altitude records: 4,520 mph (Mach 6.7) on Oct. 3, 1967, piloted by"
     },
     {
      "in": "45,000",
@@ -329,7 +325,7 @@
    ]
   },
   "lf-flight-0016": {
-   "text": "e5c40af8e0fe2a153fe5b62716fd427414b38d443b0652f64d46af6f44e124e5",
+   "text": "d93f325971e1c026e5771ef979f51fcfa5b66fb18e42883adafb11addc7dac85",
    "revision": "1388907893",
    "article": "7e51b9edf28a58404fec818c5ca46cd02c30ee2b8dea0f9f4eebcb74a144c42f",
    "source": "ab7090c174ed63e61c9f93402afcb222440f965b483d02dcaf4c17340a1a942d",
@@ -340,16 +336,8 @@
      "quote": "The flight control surfaces on the X-29 were the forward-mounted canards, which shared"
     },
     {
-     "in": "422",
-     "quote": "flight history, X-29s were flown on 422 research missions. Aircraft No. 1 flew"
-    },
-    {
      "in": "1984",
-     "quote": "during a multi-phased program conducted from 1984 to 1992. The program provided an"
-    },
-    {
-     "in": "1992",
-     "quote": "Dryden from May 1989 until August 1992. NASA/Larry Sammons Two X-29 aircraft, featuring"
+     "quote": "No. 1 X-29 was Dec. 14, 1984, while the No. 2 aircraft first"
     },
     {
      "in": "two",
@@ -548,7 +536,7 @@
    ]
   },
   "lf-flight-0029": {
-   "text": "63f5980d57719c6a1c5929b77c3f4e6a8dfd7f138558eab7e37f66d4518331eb",
+   "text": "32967705d7cc8b5b8d6a733edd1b68229f24bacee3bf7af24629475e1c0692b9",
    "revision": "1320822801",
    "article": "cef92c6d1d62e0ef8d3e0e64bd95600e55603aa882835d25036fb7b3e54282c5",
    "source": "9b5042b5dd88fcd3344d1e1d8d6398254164c5903f5964f67f9bf637a5ae370f",
@@ -557,10 +545,6 @@
     {
      "in": "1963",
      "quote": "the FRC. Construction was completed in 1963. The first flight tests saw the"
-    },
-    {
-     "in": "120 miles",
-     "quote": "convertible driven at speeds up to 120 mph across Rogers Dry Lake. These"
     },
     {
      "in": "12,000",
@@ -628,7 +612,7 @@
    ]
   },
   "lf-flight-0034": {
-   "text": "f6cf4c3ea5d28670634cfde49668d2a0bf25ce6c94a524027d2fa3312a388055",
+   "text": "4a805eac2a7d05df37fdb9a68fe8bc40679977b481d5f35d7dc92fb540d0bbf8",
    "revision": "1391164827",
    "article": "8dcf6c4f875926a3d9d877f8115452e6c62f41a97804641f55f1a67a501f7f22",
    "source": "5e7440a6696c3b88491ec2df931ff331b9b86887f76790cd68651ca9047f2eb0",
@@ -643,12 +627,8 @@
      "quote": "and 35,275 pounds on Nov. 19, 1998. The aircraft reached 68,700 feet. Atmospheric"
     },
     {
-     "in": "68,700",
-     "quote": "Nov. 19, 1998. The aircraft reached 68,700 feet. Atmospheric Experiments NASA’s ER-2s are"
-    },
-    {
      "in": "two",
-     "quote": "in support of scientific research. NASA’s ER-2 set a world record for reaching"
+     "quote": "Program History NASA acquired its first ER-2 aircraft in 1981 and the second"
     },
     {
      "in": "six",
@@ -799,19 +779,15 @@
    ]
   },
   "lf-flight-0043": {
-   "text": "4f91676f2e02335903538b2af56d553573fc6705c177fb83573c7ce285606bfd",
+   "text": "1404ba6b5019fbaa37da5f4e5749a7289ec3d5dc0771a00d0d46199893d5c1fa",
    "revision": "1392628241",
    "article": "ba00a8d91509da5e332ee0afcba9669e773c5a451706d63e1ba7d0b5d7dc2196",
    "source": "9f9048c1b45dc958929b38da685516d41c3de0583da80d563d5952678a1cf6f1",
    "shared8": 0,
    "numbers": [
     {
-     "in": "768 miles",
-     "quote": "The speed of sound is about 768 miles per hour (1,236 kilometers per hour)"
-    },
-    {
      "in": "1",
-     "quote": "to the speed of sound. Mach 1 equals the speed of sound. subsonic"
+     "quote": "sound. subsonic flight: Less than Mach 1. This is the speed traveled by"
     },
     {
      "in": "2",
@@ -819,7 +795,7 @@
     },
     {
      "in": "1",
-     "quote": "to the speed of sound. Mach 1 equals the speed of sound. subsonic"
+     "quote": "sound. subsonic flight: Less than Mach 1. This is the speed traveled by"
     }
    ]
   },

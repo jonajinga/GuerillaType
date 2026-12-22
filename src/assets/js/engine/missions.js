@@ -489,6 +489,7 @@ export const allNeeded = (kind, key) => !!ALL_FROM[kind] && String(key) >= ALL_F
    (engine/run-counts.js, shared with the achievements). */
 export { MIN_MS, MIN_CHARS, WHOLE_TEXT_MODES, countsAsRun as countsForMissions } from "./run-counts.js";
 import { countsAsRun as countsForMissions, MIN_SECONDS } from "./run-counts.js";
+import { paidView } from "./paid.js";
 
 /* ---------------------------------------------------------------- *
  * The words                                                          *
@@ -651,9 +652,10 @@ const n0 = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
 const counted = (s) => s && typeof s === "object" && !s.suspect && typeof s.at === "string" && n0(s.chars) > 0;
 
 /* What the profile holds, by day, read once: { days: Map(day -> totals),
-   runs: Map(day -> [run]), sorted: [run] oldest first }. */
-export function indexProfile(profile) {
-  const p = profile && typeof profile === "object" ? profile : {};
+   runs: Map(day -> [run]), sorted: [run] oldest first }. Without the
+   runs that earn nothing (engine/paid.js), unless `all`, for a report. */
+export function indexProfile(profile, { all = false } = {}) {
+  const p = profile && typeof profile === "object" ? (all ? profile : paidView(profile)) : {};
   const days = new Map();
   const daily = p.daily && typeof p.daily === "object" ? p.daily : {};
   for (const [day, b] of Object.entries(daily)) {

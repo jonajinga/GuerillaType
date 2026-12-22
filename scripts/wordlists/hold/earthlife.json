@@ -1508,6 +1508,43 @@
    "label": "أمراض متوسطة التمنيع",
    "why": "misspelled, or not of the theme",
    "lang": "ar"
+  },
+  {
+   "id": "Q580754",
+   "label": "Masochismus",
+   "why": "unfit for a classroom",
+   "lang": "de"
+  },
+  {
+   "id": "Q580754",
+   "label": "Masochizm",
+   "why": "unfit for a classroom",
+   "lang": "pl"
+  },
+  {
+   "id": "Q3508664",
+   "label": "Lasthenie de Ferjol syndrome",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q2686385",
+   "label": "factitious disorder",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q1414765",
+   "label": "factitious disorder imposed on another",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q1641328",
+   "label": "factitious hypoglycemia",
+   "why": "names self-harm, or harm done to feign an illness"
+  },
+  {
+   "id": "Q5428701",
+   "label": "factitious diarrhea",
+   "why": "names self-harm, or harm done to feign an illness"
   }
  ],
  "medicines": [
@@ -3338,6 +3375,35 @@
    "label": "Ileoustomy",
    "why": "misspelled, or not of the theme",
    "lang": "id"
+  },
+  {
+   "id": "Q15847787",
+   "label": "alcohol enema",
+   "why": "unfit for a classroom"
+  },
+  {
+   "id": "Q11830386",
+   "label": "Schwatrz's test",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
+  },
+  {
+   "id": "Q12019648",
+   "label": "hiporehabilitation",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
+  },
+  {
+   "id": "Q56312307",
+   "label": "blood tests",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
+  },
+  {
+   "id": "Q15636234",
+   "label": "ectomy",
+   "why": "misspelled, doubled, or not a procedure",
+   "lang": "en"
   }
  ],
  "medical-instruments": [
@@ -4555,6 +4621,12 @@
    "id": "Q3663556",
    "label": "قسطر فولي",
    "why": "misspelled, or not of the theme",
+   "lang": "ar"
+  },
+  {
+   "id": "Q1469893",
+   "label": "مقياس موضوع صورة",
+   "why": "garbled",
    "lang": "ar"
   }
  ],
@@ -7080,6 +7152,121 @@
    "label": "vili intestinium",
    "why": "misspelled, or not of the theme",
    "lang": "id"
+  },
+  {
+   "id": "Q238516",
+   "label": "5-HT receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q410134",
+   "label": "dynein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q410568",
+   "label": "adrenergic receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q410974",
+   "label": "myelin basic protein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q415496",
+   "label": "dopamine receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q416781",
+   "label": "ryanodine receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q417662",
+   "label": "ribonucleoprotein complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q420927",
+   "label": "protein complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q423107",
+   "label": "rhodopsin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q830806",
+   "label": "beta adrenergic receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q911125",
+   "label": "human leukocyte antigen",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1102066",
+   "label": "microtubule-associated proteins",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1187783",
+   "label": "neurotransmitter receptor",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1903925",
+   "label": "tenascin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q1976174",
+   "label": "fibrous protein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q2383767",
+   "label": "motor protein",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q5649486",
+   "label": "neurophysin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q21100804",
+   "label": "clathrin complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q21125262",
+   "label": "signal recognition particle receptor complex",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q24774223",
+   "label": "calsequestrin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q60791872",
+   "label": "fodrin",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q66563066",
+   "label": "cytoskeletal proteins",
+   "why": "a molecule, not a part of the body"
+  },
+  {
+   "id": "Q66563549",
+   "label": "alpha actinin",
+   "why": "a molecule, not a part of the body"
   }
  ],
  "muscles": [
