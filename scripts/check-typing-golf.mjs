@@ -267,8 +267,13 @@ console.log("\n## 8. A phone");
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 
-  const k = await game("short", { view: { width: 390, height: 844 }, mobile: true, extra: { preferences: { mobileKeyboard: true } } });
-  const s0 = await until(k.p, (x) => x.hole === 0 && !x.between, 6000);
+  /* A hole that opens with a letter: a few open with a quotation mark. */
+  let k = null, s0 = null;
+  for (let i = 0; i < 8 && !/^[A-Za-z]/.test(s0 ? plainText(s0.text) : ""); i++) {
+    if (k) await k.ctx.close();
+    k = await game("short", { view: { width: 390, height: 844 }, mobile: true, extra: { preferences: { mobileKeyboard: true } } });
+    s0 = await until(k.p, (x) => x.hole === 0 && !x.between, 6000);
+  }
   const kb = await k.p.evaluate(() => {
     const vk = document.getElementById("tt-vkbd");
     return { on: !!vk, top: vk ? Math.round(vk.getBoundingClientRect().top) : 0, arena: Math.round(document.getElementById("gx-arena").getBoundingClientRect().bottom) };
