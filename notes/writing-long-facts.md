@@ -33,4 +33,4 @@ For the next writer. The rules are in plans/rating-and-competition.md, "Long fac
 
 ## Signing
 
-One fault in the sample is mended and the batch may be signed. With more than one, the batch is read again in full, and the writer sends a list of the old words and the new. The note keeps every fault that was found. The signer is named, and the note never says that the owner read a batch when they did not.
+One fault in the sample is mended and the batch may be signed. With more than one, the batch is held back. The writer reads all of it again and sends a list of the old words and the new, and the reader reads the mended batch on a later day. The importer builds nothing until that reading is in the note, on its own date and with no more than one fault. The note keeps every fault that was found. The signer is named, and the note never says that the owner read a batch when they did not.

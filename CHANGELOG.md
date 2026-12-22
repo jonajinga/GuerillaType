@@ -28,7 +28,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The batch plants-1, the first read and signed by the coordinating session (notes/long-facts/plants-1.md), is built into src/data/long-facts/ and frozen in engine/ranked-facts/plants-1.js behind a board of its own, fact-plants-1. No migration.
 - 2 short, 36 medium and 12 long. Its sources are pages of the National Park Service and of NASA.
 - On the Facts page the comma after a source's link could fall alone at the start of the next line. The icon after the link is taken out of the line there (apple.css), so the last word, the icon and the comma stay together.
-- Its What's new entry is held for the next batch, to be one entry for both.
+- The next batch, inventions-1, is in the repository unsigned and unbuilt: its first reading found two faults (notes/long-facts/inventions-1.md). notes/writing-long-facts.md is new, for whoever writes the next one.
 
 ## Release (to be numbered): Tug of War (2026-12-22)
 

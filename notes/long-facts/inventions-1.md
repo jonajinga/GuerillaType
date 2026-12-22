@@ -1,10 +1,12 @@
-# inventions-1: read and signed by the coordinating session
+# inventions-1: the first reading, which did not pass
 
-Read and signed by the coordinating session on December 22, 2026, under the owner's standing answer of the same day (plans/rating-and-competition.md, "The read"). The owner did not read this sample.
+Not signed. The batch is held back, and nothing of it is built. The coordinating session read the sample of 20 on December 22, 2026, and found two faults. A batch with more than one is held until a new reading on a later day (scripts/import-long-facts.mjs), so this one does not count as a sign-off. The coordinating session will read the mended batch again, all 50, and that reading is to be written here beside this one, with whatever count it finds.
 
-It found two faults. 0011 said that six states allowed slavery in 1790, which was the source's count of "slave states" and not of the states where slavery was still lawful. 0010 told as settled who gave Eli Whitney his ideas, which is disputed. Both are mended, and the sample shows the new words.
+The two faults: 0011 said that six states allowed slavery in 1790, which was the source's count of "slave states" and not of the states where slavery was still lawful. 0010 told as settled who gave Eli Whitney his ideas, which is disputed. Both are mended, and the sample shows the new words.
 
-By the rule for more than one fault, the session that wrote the batch read the other 30 again in full, and softened 17 of them: 0001, 0005, 0008, 0009, 0012, 0017, 0021, 0022, 0026, 0027, 0028, 0036, 0038, 0039, 0041, 0043, and 0050. The coordinating session read the old words beside the new, and signed on that. Two facts rest on their source alone, since the article says little of them, and were kept: 0026, which the park's own page states plainly, and 0036, whose source is the agency that flew the clock.
+The session that wrote the batch then read the other 30 again in full, and softened 17 of them: 0001, 0005, 0008, 0009, 0012, 0017, 0021, 0022, 0026, 0027, 0028, 0036, 0038, 0039, 0041, 0043, and 0050. Two facts rest on their source alone, since the article says little of them, and are kept: 0026, which the park's own page states plainly, and 0036, whose source is the agency that flew the clock.
+
+The first reading, December 22, 2026:
 
 - lf-inventions-0032, Dearer than in the stores: sound.
 - lf-inventions-0018, The studio that followed the sun: sound.
@@ -27,5 +29,4 @@ By the rule for more than one fault, the session that wrote the batch read the o
 - lf-inventions-0013, A better sewing thread: sound.
 - lf-inventions-0044, Black glass from far away: sound.
 
-Signed off: 2026-12-22
 Faults in the sample of 20: 2
