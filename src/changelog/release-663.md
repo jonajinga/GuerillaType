@@ -1,7 +1,7 @@
 ---
-release: rr8
+release: 663
 date: 2026-12-22
-order: 696
+order: 695
 title: "Your duel, word by word"
 labels: [compete]
 accounts: true
