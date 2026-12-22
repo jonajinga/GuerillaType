@@ -99,6 +99,9 @@ function linkBylines(spec, title) {
 }
 
 async function openBook(slug) {
+  /* A book withdrawn from the library says so (engine/gone-books.js). */
+  const { GONE_BOOK, goneBook } = await import("../engine/gone-books.js");
+  if (goneBook(slug)) { say(`${GONE_BOOK} Choose another in the <a href="/library/">library</a>.`); return; }
   const base = `/data/books/${encodeURIComponent(slug)}/`;
   let index;
   try {

@@ -7421,25 +7421,6 @@
     }
   },
   {
-    "slug": "uller-uprising",
-    "title": "Uller Uprising",
-    "author": "H. Beam Piper",
-    "year": "1952",
-    "pubYear": 1952,
-    "genre": "scifi",
-    "chapterCount": 16,
-    "paragraphCount": 1173,
-    "charCount": 292646,
-    "basis": {
-      "kind": "not-renewed",
-      "why": "Published in the United States. Project Gutenberg looked for a renewal of its copyright and found none.",
-      "source": [
-        "https://www.gutenberg.org/ebooks/19474"
-      ],
-      "checked": "2026-12-22"
-    }
-  },
-  {
     "slug": "call-mr-fortune",
     "title": "Call Mr. Fortune",
     "author": "H. C. Bailey",
