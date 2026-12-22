@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 696
 date: 2026-12-22
-order: 9802
+order: 728
 title: "Your items is a fitting page"
 labels: [profiles, look-and-sound]
 ---
