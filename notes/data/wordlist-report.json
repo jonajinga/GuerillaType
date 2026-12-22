@@ -14506,9 +14506,9 @@
      "count": 6784,
      "floor": 100,
      "dropped": {
-      "the Latin name": 211,
+      "the Latin name": 210,
       "too long": 62,
-      "held": 33,
+      "held": 34,
       "another language": 3,
       "a mark": 9,
       "a duplicate": 164,
@@ -14744,8 +14744,8 @@
      "count": 2673,
      "floor": 100,
      "dropped": {
-      "the Latin name": 2307,
-      "held": 23,
+      "the Latin name": 2306,
+      "held": 24,
       "a duplicate": 74,
       "too long": 24,
       "a mark": 5,
@@ -15645,6 +15645,2055 @@
     "ar": {
      "labels": 13,
      "of": 539,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "spiders": {
+   "retrieved": "2026-12-22",
+   "items": 3523,
+   "lists": {
+    "en-spiders": {
+     "count": 220,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3276,
+      "another script": 1,
+      "too long": 5,
+      "a digit": 11,
+      "a hurtful word": 1,
+      "a mark": 2,
+      "a duplicate": 2,
+      "left out by a reader": 5
+     },
+     "shipped": true
+    },
+    "nl-spiders": {
+     "count": 650,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 2796,
+      "the English name": 1,
+      "a digit": 1,
+      "no label": 66,
+      "left out by a reader": 9
+     },
+     "shipped": true
+    },
+    "fr-spiders": {
+     "count": 16,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3436,
+      "the English name": 1,
+      "a hurtful word": 1,
+      "a mark": 2,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "de-spiders": {
+     "count": 200,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3242,
+      "a mark": 2,
+      "too long": 2,
+      "a digit": 8,
+      "the English name": 1,
+      "a hurtful word": 1,
+      "no label": 66,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "id-spiders": {
+     "count": 9,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3443,
+      "the English name": 1,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "it-spiders": {
+     "count": 6,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3448,
+      "the English name": 1,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "pl-spiders": {
+     "count": 95,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3358,
+      "the English name": 2,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "pt-spiders": {
+     "count": 14,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3439,
+      "the English name": 2,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "ru-spiders": {
+     "count": 38,
+     "floor": 100,
+     "dropped": {
+      "another script": 3417,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "es-spiders": {
+     "count": 6,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3445,
+      "a mark": 1,
+      "the English name": 3,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "tr-spiders": {
+     "count": 10,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 3442,
+      "a mark": 1,
+      "the English name": 1,
+      "a hurtful word": 1,
+      "a digit": 1,
+      "no label": 66
+     },
+     "shipped": false
+    },
+    "sci-spiders": {
+     "count": 3519,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 220,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 0,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 8,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 5,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 42,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 0,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 49,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 25,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 8,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 4,
+     "of": 220,
+     "sharedName": 1,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 12,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 27,
+     "of": 220,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "true-bugs": {
+   "retrieved": "2026-12-22",
+   "items": 5622,
+   "lists": {
+    "en-true-bugs": {
+     "count": 1313,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4224,
+      "a mark": 1,
+      "a duplicate": 44,
+      "a hurtful word": 3,
+      "a digit": 2,
+      "no label": 8,
+      "the word filter": 1,
+      "too long": 3,
+      "left out by a reader": 23
+     },
+     "shipped": true
+    },
+    "nl-true-bugs": {
+     "count": 185,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4399,
+      "the English name": 20,
+      "a hurtful word": 2,
+      "a mark": 1,
+      "no label": 1005,
+      "left out by a reader": 10
+     },
+     "shipped": true
+    },
+    "fr-true-bugs": {
+     "count": 139,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4473,
+      "too long": 10,
+      "a mark": 4,
+      "a hurtful word": 2,
+      "no label": 988,
+      "left out by a reader": 6
+     },
+     "shipped": true
+    },
+    "de-true-bugs": {
+     "count": 151,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4452,
+      "a mark": 12,
+      "a hurtful word": 2,
+      "no label": 1005
+     },
+     "shipped": true
+    },
+    "id-true-bugs": {
+     "count": 9,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4604,
+      "a hurtful word": 2,
+      "a mark": 2,
+      "no label": 1005
+     },
+     "shipped": false
+    },
+    "it-true-bugs": {
+     "count": 5,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4605,
+      "a mark": 5,
+      "a hurtful word": 2,
+      "no label": 1005
+     },
+     "shipped": false
+    },
+    "pl-true-bugs": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4453,
+      "another script": 1,
+      "a hurtful word": 1,
+      "a mark": 3,
+      "no label": 1005,
+      "left out by a reader": 1
+     },
+     "shipped": true
+    },
+    "pt-true-bugs": {
+     "count": 69,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4556,
+      "another script": 1,
+      "too long": 1,
+      "a hurtful word": 2,
+      "a mark": 3,
+      "no label": 990
+     },
+     "shipped": false
+    },
+    "ru-true-bugs": {
+     "count": 86,
+     "floor": 100,
+     "dropped": {
+      "another script": 4528,
+      "a hurtful word": 2,
+      "a mark": 1,
+      "no label": 1005
+     },
+     "shipped": false
+    },
+    "tr-true-bugs": {
+     "count": 12,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4600,
+      "a hurtful word": 2,
+      "a mark": 2,
+      "no label": 1005
+     },
+     "shipped": false
+    },
+    "sci-true-bugs": {
+     "count": 5616,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1313,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 123,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 47,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 121,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 35,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 2,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 19,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 26,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 6,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 4,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 38,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 164,
+     "of": 1313,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "grasshoppers": {
+   "retrieved": "2026-12-22",
+   "items": 1688,
+   "lists": {
+    "en-grasshoppers": {
+     "count": 167,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1513,
+      "a digit": 2,
+      "a duplicate": 2,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "nl-grasshoppers": {
+     "count": 75,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1599,
+      "the English name": 2,
+      "a digit": 1,
+      "no label": 11
+     },
+     "shipped": false
+    },
+    "fr-grasshoppers": {
+     "count": 35,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1637,
+      "a mark": 1,
+      "a digit": 2,
+      "the English name": 1,
+      "no label": 12
+     },
+     "shipped": false
+    },
+    "de-grasshoppers": {
+     "count": 132,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1542,
+      "the English name": 1,
+      "a mark": 1,
+      "a digit": 1,
+      "no label": 11
+     },
+     "shipped": true
+    },
+    "id-grasshoppers": {
+     "count": 6,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1668,
+      "the English name": 1,
+      "no label": 12,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "it-grasshoppers": {
+     "count": 1,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1673,
+      "a digit": 2,
+      "no label": 12
+     },
+     "shipped": false
+    },
+    "pl-grasshoppers": {
+     "count": 52,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1623,
+      "no label": 12,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "pt-grasshoppers": {
+     "count": 17,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1658,
+      "a mark": 1,
+      "a digit": 1,
+      "no label": 11
+     },
+     "shipped": false
+    },
+    "ru-grasshoppers": {
+     "count": 43,
+     "floor": 100,
+     "dropped": {
+      "another script": 1632,
+      "a mark": 1,
+      "a digit": 1,
+      "no label": 11
+     },
+     "shipped": false
+    },
+    "es-grasshoppers": {
+     "count": 3,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1671,
+      "a digit": 2,
+      "no label": 12
+     },
+     "shipped": false
+    },
+    "tr-grasshoppers": {
+     "count": 5,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 1669,
+      "the English name": 1,
+      "no label": 12,
+      "a digit": 1
+     },
+     "shipped": false
+    },
+    "sci-grasshoppers": {
+     "count": 1685,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 167,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 2,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 4,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 24,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 22,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 1,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 25,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 14,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 2,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 2,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 8,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 42,
+     "of": 167,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "crustaceans": {
+   "retrieved": "2026-12-22",
+   "items": 7822,
+   "lists": {
+    "en-crustaceans": {
+     "count": 1979,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5201,
+      "the word filter": 5,
+      "a mark": 599,
+      "too long": 5,
+      "a digit": 7,
+      "a duplicate": 16,
+      "no label": 1,
+      "left out by a reader": 9
+     },
+     "shipped": true
+    },
+    "nl-crustaceans": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5104,
+      "a mark": 1352,
+      "the English name": 7,
+      "a duplicate": 1,
+      "a digit": 3,
+      "no label": 1189,
+      "left out by a reader": 8
+     },
+     "shipped": true
+    },
+    "fr-crustaceans": {
+     "count": 178,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5880,
+      "a duplicate": 1,
+      "the English name": 3,
+      "a mark": 658,
+      "a digit": 5,
+      "no label": 1094,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "de-crustaceans": {
+     "count": 125,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6494,
+      "the English name": 2,
+      "a mark": 3,
+      "a duplicate": 1,
+      "a digit": 5,
+      "no label": 1189,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "id-crustaceans": {
+     "count": 47,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6578,
+      "a digit": 6,
+      "no label": 1189
+     },
+     "shipped": false
+    },
+    "it-crustaceans": {
+     "count": 4,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5977,
+      "the English name": 2,
+      "a mark": 645,
+      "a digit": 5,
+      "no label": 1189
+     },
+     "shipped": false
+    },
+    "pl-crustaceans": {
+     "count": 60,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6565,
+      "the English name": 1,
+      "a digit": 6,
+      "a mark": 1,
+      "no label": 1189
+     },
+     "shipped": false
+    },
+    "pt-crustaceans": {
+     "count": 76,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6554,
+      "the English name": 1,
+      "a digit": 5,
+      "a mark": 2,
+      "no label": 1184
+     },
+     "shipped": false
+    },
+    "ru-crustaceans": {
+     "count": 49,
+     "floor": 100,
+     "dropped": {
+      "another script": 6578,
+      "a mark": 1,
+      "a digit": 5,
+      "no label": 1189
+     },
+     "shipped": false
+    },
+    "es-crustaceans": {
+     "count": 141,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5929,
+      "the English name": 2,
+      "a mark": 645,
+      "a digit": 4,
+      "no label": 1088,
+      "a duplicate": 7,
+      "left out by a reader": 6
+     },
+     "shipped": true
+    },
+    "tr-crustaceans": {
+     "count": 20,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6604,
+      "a mark": 2,
+      "a digit": 6,
+      "no label": 1189
+     },
+     "shipped": false
+    },
+    "sci-crustaceans": {
+     "count": 7816,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1979,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 145,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 40,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 159,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "de": {
+     "labels": 64,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "it": {
+     "labels": 2,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 47,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 28,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 7,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 22,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "ru": {
+     "labels": 20,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 35,
+     "of": 1979,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "mollusks": {
+   "retrieved": "2026-12-22",
+   "items": 11289,
+   "lists": {
+    "en-mollusks": {
+     "count": 4509,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6549,
+      "the word filter": 3,
+      "a mark": 155,
+      "a duplicate": 49,
+      "a digit": 7,
+      "a hurtful word": 2,
+      "too long": 1,
+      "left out by a reader": 14
+     },
+     "shipped": true
+    },
+    "nl-mollusks": {
+     "count": 444,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 6240,
+      "the English name": 288,
+      "a mark": 843,
+      "no label": 3441,
+      "a digit": 7,
+      "another script": 1,
+      "a hurtful word": 1,
+      "left out by a reader": 24
+     },
+     "shipped": true
+    },
+    "fr-mollusks": {
+     "count": 89,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7558,
+      "the English name": 2,
+      "a mark": 159,
+      "a digit": 3,
+      "a duplicate": 4,
+      "no label": 3456,
+      "another script": 1,
+      "a hurtful word": 1,
+      "left out by a reader": 16
+     },
+     "shipped": false
+    },
+    "de-mollusks": {
+     "count": 423,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7364,
+      "a duplicate": 4,
+      "too long": 1,
+      "a mark": 19,
+      "a digit": 18,
+      "no label": 3455,
+      "another script": 1,
+      "a hurtful word": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "id-mollusks": {
+     "count": 68,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7727,
+      "the English name": 1,
+      "no label": 3470,
+      "a mark": 19,
+      "a digit": 3,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "it-mollusks": {
+     "count": 12,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7642,
+      "the English name": 1,
+      "a mark": 162,
+      "no label": 3468,
+      "a digit": 3,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "pl-mollusks": {
+     "count": 155,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7638,
+      "a mark": 19,
+      "no label": 3469,
+      "a duplicate": 1,
+      "a digit": 3,
+      "a hurtful word": 1,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "pt-mollusks": {
+     "count": 53,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7745,
+      "the English name": 1,
+      "a mark": 19,
+      "no label": 3467,
+      "a digit": 3,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "es-mollusks": {
+     "count": 41,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7623,
+      "a duplicate": 1,
+      "the English name": 1,
+      "a mark": 163,
+      "no label": 3455,
+      "a digit": 4,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "tr-mollusks": {
+     "count": 18,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 7777,
+      "a mark": 20,
+      "the English name": 1,
+      "no label": 3469,
+      "a digit": 3,
+      "a hurtful word": 1
+     },
+     "shipped": false
+    },
+    "sci-mollusks": {
+     "count": 10000,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 4509,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 27,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 20,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 52,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 130,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 3,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 144,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 4
+    },
+    "pl": {
+     "labels": 63,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 13,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 26,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 55,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 82,
+     "of": 4509,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "bees-wasps-ants": {
+   "retrieved": "2026-12-22",
+   "items": 5559,
+   "lists": {
+    "en-bees-wasps-ants": {
+     "count": 276,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5239,
+      "a duplicate": 2,
+      "too long": 2,
+      "a hurtful word": 1,
+      "the word filter": 1,
+      "a digit": 18,
+      "a mark": 9,
+      "left out by a reader": 11
+     },
+     "shipped": true
+    },
+    "nl-bees-wasps-ants": {
+     "count": 658,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 4832,
+      "the English name": 6,
+      "a mark": 11,
+      "a digit": 5,
+      "no label": 34,
+      "left out by a reader": 13
+     },
+     "shipped": true
+    },
+    "fr-bees-wasps-ants": {
+     "count": 78,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5430,
+      "a hurtful word": 1,
+      "a digit": 8,
+      "a mark": 3,
+      "the English name": 2,
+      "too long": 7,
+      "no label": 30
+     },
+     "shipped": false
+    },
+    "de-bees-wasps-ants": {
+     "count": 237,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5261,
+      "a digit": 15,
+      "a hurtful word": 1,
+      "the English name": 2,
+      "a mark": 2,
+      "no label": 34,
+      "left out by a reader": 7
+     },
+     "shipped": true
+    },
+    "id-bees-wasps-ants": {
+     "count": 16,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5499,
+      "a hurtful word": 1,
+      "the English name": 3,
+      "a digit": 4,
+      "a mark": 1,
+      "no label": 34
+     },
+     "shipped": false
+    },
+    "it-bees-wasps-ants": {
+     "count": 6,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5507,
+      "a hurtful word": 1,
+      "a digit": 8,
+      "the English name": 1,
+      "a mark": 2,
+      "no label": 34
+     },
+     "shipped": false
+    },
+    "pl-bees-wasps-ants": {
+     "count": 158,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5360,
+      "a duplicate": 2,
+      "the English name": 1,
+      "no label": 34,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "pt-bees-wasps-ants": {
+     "count": 53,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5464,
+      "a hurtful word": 1,
+      "a mark": 2,
+      "the English name": 1,
+      "a digit": 4,
+      "no label": 34
+     },
+     "shipped": false
+    },
+    "ru-bees-wasps-ants": {
+     "count": 130,
+     "floor": 100,
+     "dropped": {
+      "another script": 5352,
+      "a hurtful word": 1,
+      "a duplicate": 1,
+      "a digit": 5,
+      "a mark": 1,
+      "no label": 34,
+      "left out by a reader": 35
+     },
+     "shipped": true
+    },
+    "es-bees-wasps-ants": {
+     "count": 10,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5501,
+      "a mark": 5,
+      "a hurtful word": 1,
+      "the English name": 2,
+      "too long": 1,
+      "a digit": 5,
+      "no label": 34
+     },
+     "shipped": false
+    },
+    "tr-bees-wasps-ants": {
+     "count": 11,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5508,
+      "a hurtful word": 1,
+      "the English name": 3,
+      "a mark": 1,
+      "no label": 34
+     },
+     "shipped": false
+    },
+    "sci-bees-wasps-ants": {
+     "count": 5557,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 276,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 1,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 7,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 52,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 42,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 0,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 56,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "pl": {
+     "labels": 33,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 5,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 5,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 30,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 77,
+     "of": 276,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "flies": {
+   "retrieved": "2026-12-22",
+   "items": 13212,
+   "lists": {
+    "en-flies": {
+     "count": 163,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5414,
+      "a mark": 7603,
+      "a hurtful word": 5,
+      "a digit": 14,
+      "too long": 1,
+      "left out by a reader": 12
+     },
+     "shipped": true
+    },
+    "nl-flies": {
+     "count": 404,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 12049,
+      "the English name": 5,
+      "a mark": 697,
+      "a hurtful word": 5,
+      "a digit": 6,
+      "a duplicate": 1,
+      "no label": 37,
+      "left out by a reader": 8
+     },
+     "shipped": true
+    },
+    "fr-flies": {
+     "count": 99,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5454,
+      "too long": 16,
+      "a mark": 7612,
+      "a hurtful word": 5,
+      "a digit": 7,
+      "the English name": 2,
+      "a duplicate": 1,
+      "no label": 10,
+      "left out by a reader": 6
+     },
+     "shipped": false
+    },
+    "de-flies": {
+     "count": 130,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 13014,
+      "a hurtful word": 5,
+      "a mark": 19,
+      "a digit": 6,
+      "the English name": 1,
+      "no label": 37
+     },
+     "shipped": true
+    },
+    "id-flies": {
+     "count": 12,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10157,
+      "a mark": 2995,
+      "a hurtful word": 5,
+      "too short": 1,
+      "a digit": 4,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "it-flies": {
+     "count": 5,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5512,
+      "a mark": 7644,
+      "a hurtful word": 5,
+      "a digit": 7,
+      "the English name": 2,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "pl-flies": {
+     "count": 81,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 13075,
+      "a hurtful word": 4,
+      "a digit": 7,
+      "a mark": 8,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "pt-flies": {
+     "count": 19,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 13134,
+      "a hurtful word": 5,
+      "a mark": 9,
+      "a digit": 8,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "ru-flies": {
+     "count": 61,
+     "floor": 100,
+     "dropped": {
+      "another script": 13100,
+      "a hurtful word": 5,
+      "a digit": 6,
+      "a mark": 3,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "es-flies": {
+     "count": 7,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 5512,
+      "a mark": 7642,
+      "a hurtful word": 5,
+      "a digit": 7,
+      "the English name": 2,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "tr-flies": {
+     "count": 8,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 13141,
+      "a hurtful word": 5,
+      "a mark": 17,
+      "a digit": 3,
+      "no label": 37
+     },
+     "shipped": false
+    },
+    "sci-flies": {
+     "count": 10000,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 163,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 3,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 7,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 83,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "de": {
+     "labels": 27,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 1,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 25,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 20,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 2,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 5,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 21,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 85,
+     "of": 163,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "beetles": {
+   "retrieved": "2026-12-22",
+   "items": 10244,
+   "lists": {
+    "en-beetles": {
+     "count": 640,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9448,
+      "too long": 16,
+      "a duplicate": 9,
+      "a mark": 43,
+      "a digit": 32,
+      "a hurtful word": 1,
+      "another script": 1,
+      "left out by a reader": 54
+     },
+     "shipped": true
+    },
+    "nl-beetles": {
+     "count": 477,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9469,
+      "held": 1,
+      "the English name": 19,
+      "a duplicate": 3,
+      "a mark": 51,
+      "a digit": 9,
+      "a hurtful word": 1,
+      "another script": 1,
+      "no label": 200,
+      "left out by a reader": 13
+     },
+     "shipped": true
+    },
+    "fr-beetles": {
+     "count": 183,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9795,
+      "too long": 11,
+      "a mark": 40,
+      "the English name": 7,
+      "a digit": 8,
+      "a hurtful word": 1,
+      "another script": 1,
+      "no label": 195,
+      "left out by a reader": 3
+     },
+     "shipped": true
+    },
+    "de-beetles": {
+     "count": 744,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9259,
+      "a mark": 9,
+      "a digit": 19,
+      "the English name": 2,
+      "too long": 1,
+      "a hurtful word": 1,
+      "another script": 1,
+      "no label": 200,
+      "left out by a reader": 8
+     },
+     "shipped": true
+    },
+    "id-beetles": {
+     "count": 20,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10011,
+      "a hurtful word": 1,
+      "a digit": 5,
+      "a mark": 6,
+      "no label": 200
+     },
+     "shipped": false
+    },
+    "it-beetles": {
+     "count": 2,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9990,
+      "a mark": 38,
+      "the English name": 4,
+      "a digit": 8,
+      "a hurtful word": 1,
+      "another script": 1,
+      "no label": 200
+     },
+     "shipped": false
+    },
+    "pl-beetles": {
+     "count": 520,
+     "floor": 100,
+     "dropped": {
+      "a mark": 6,
+      "the Latin name": 9509,
+      "a duplicate": 1,
+      "a hurtful word": 1,
+      "a digit": 3,
+      "no label": 200,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "pt-beetles": {
+     "count": 35,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10000,
+      "the English name": 1,
+      "a hurtful word": 1,
+      "a digit": 4,
+      "a mark": 3,
+      "no label": 200
+     },
+     "shipped": false
+    },
+    "ru-beetles": {
+     "count": 473,
+     "floor": 100,
+     "dropped": {
+      "another script": 9411,
+      "too long": 1,
+      "a duplicate": 2,
+      "a hurtful word": 1,
+      "a digit": 6,
+      "a mark": 1,
+      "no label": 200,
+      "left out by a reader": 149
+     },
+     "shipped": true
+    },
+    "es-beetles": {
+     "count": 43,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9947,
+      "the English name": 5,
+      "a mark": 39,
+      "a digit": 8,
+      "a hurtful word": 1,
+      "another script": 1,
+      "no label": 200
+     },
+     "shipped": false
+    },
+    "tr-beetles": {
+     "count": 17,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10016,
+      "a hurtful word": 1,
+      "a digit": 4,
+      "a mark": 6,
+      "no label": 200
+     },
+     "shipped": false
+    },
+    "sci-beetles": {
+     "count": 10000,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 640,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 6,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 10,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 115,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "de": {
+     "labels": 75,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 0,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 64,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "pl": {
+     "labels": 49,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 9,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 3,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 62,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 184,
+     "of": 640,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    }
+   }
+  },
+  "moths": {
+   "retrieved": "2026-12-22",
+   "items": 12043,
+   "lists": {
+    "en-moths": {
+     "count": 1015,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10170,
+      "a duplicate": 7,
+      "the word filter": 2,
+      "a hurtful word": 3,
+      "a mark": 64,
+      "another script": 1,
+      "a digit": 30,
+      "in another list": 655,
+      "too long": 1,
+      "left out by a reader": 94
+     },
+     "shipped": true
+    },
+    "nl-moths": {
+     "count": 2087,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 9145,
+      "a duplicate": 5,
+      "a mark": 7,
+      "a hurtful word": 3,
+      "the English name": 21,
+      "another script": 1,
+      "a digit": 1,
+      "no label": 98,
+      "in another list": 655,
+      "left out by a reader": 20
+     },
+     "shipped": true
+    },
+    "fr-moths": {
+     "count": 338,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10865,
+      "too long": 18,
+      "the English name": 7,
+      "a mark": 54,
+      "a duplicate": 2,
+      "a hurtful word": 4,
+      "a digit": 1,
+      "no label": 90,
+      "in another list": 655,
+      "left out by a reader": 9
+     },
+     "shipped": true
+    },
+    "de-moths": {
+     "count": 866,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 10395,
+      "a mark": 7,
+      "a hurtful word": 4,
+      "a duplicate": 1,
+      "a digit": 4,
+      "another script": 1,
+      "the English name": 3,
+      "no label": 98,
+      "in another list": 655,
+      "left out by a reader": 9
+     },
+     "shipped": true
+    },
+    "id-moths": {
+     "count": 17,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 11256,
+      "a hurtful word": 5,
+      "the English name": 7,
+      "a digit": 1,
+      "a mark": 2,
+      "no label": 99,
+      "in another list": 655
+     },
+     "shipped": false
+    },
+    "it-moths": {
+     "count": 13,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 11227,
+      "a mark": 39,
+      "a hurtful word": 5,
+      "the English name": 4,
+      "a digit": 1,
+      "no label": 99,
+      "in another list": 655
+     },
+     "shipped": false
+    },
+    "pl-moths": {
+     "count": 267,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 11008,
+      "a digit": 2,
+      "a hurtful word": 4,
+      "a mark": 3,
+      "no label": 99,
+      "the English name": 1,
+      "in another list": 655,
+      "left out by a reader": 4
+     },
+     "shipped": true
+    },
+    "pt-moths": {
+     "count": 20,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 11257,
+      "a hurtful word": 5,
+      "a digit": 2,
+      "a duplicate": 1,
+      "a mark": 3,
+      "no label": 99,
+      "the English name": 1,
+      "in another list": 655
+     },
+     "shipped": false
+    },
+    "ru-moths": {
+     "count": 238,
+     "floor": 100,
+     "dropped": {
+      "another script": 11008,
+      "a hurtful word": 5,
+      "a duplicate": 1,
+      "a digit": 1,
+      "a mark": 5,
+      "no label": 98,
+      "in another list": 655,
+      "left out by a reader": 32
+     },
+     "shipped": true
+    },
+    "es-moths": {
+     "count": 13,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 11228,
+      "too long": 2,
+      "a mark": 39,
+      "a hurtful word": 5,
+      "a digit": 1,
+      "no label": 99,
+      "the English name": 1,
+      "in another list": 655
+     },
+     "shipped": false
+    },
+    "tr-moths": {
+     "count": 24,
+     "floor": 100,
+     "dropped": {
+      "the Latin name": 11249,
+      "a hurtful word": 5,
+      "too long": 1,
+      "the English name": 7,
+      "a digit": 1,
+      "a mark": 2,
+      "no label": 99,
+      "in another list": 655
+     },
+     "shipped": false
+    },
+    "sci-moths": {
+     "count": 10000,
+     "floor": 100,
+     "shipped": true
+    }
+   },
+   "coverage": {
+    "en": {
+     "labels": 1015,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "es": {
+     "labels": 2,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pt": {
+     "labels": 4,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "fr": {
+     "labels": 170,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 1
+    },
+    "de": {
+     "labels": 181,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "it": {
+     "labels": 1,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "nl": {
+     "labels": 197,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "pl": {
+     "labels": 64,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "tr": {
+     "labels": 12,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "id": {
+     "labels": 9,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ru": {
+     "labels": 44,
+     "of": 1015,
+     "sharedName": 0,
+     "sameAsEnglish": 0
+    },
+    "ar": {
+     "labels": 148,
+     "of": 1015,
      "sharedName": 0,
      "sameAsEnglish": 0
     }

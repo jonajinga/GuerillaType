@@ -143,6 +143,25 @@ function latinNames() {
   return latin;
 }
 
+/* Any genus and any species word of the themes walked genus by genus: a
+   label made of one of each is a Latin name, whichever species it was once
+   given to ("Ceratothoa novae-zelandiae"). */
+let latinParts = null;
+function looksLatin(s) {
+  if (!latinParts) {
+    latinParts = { genera: new Set(), species: new Set() };
+    for (const t of THEMES.filter((x) => x.clade)) for (const i of withItis(t, loadSnapshot(t.slug)).items) {
+      const [g, ...rest] = (i.taxon || "").toLowerCase().split(" ");
+      latinParts.genera.add(g);
+      for (const w of rest) latinParts.species.add(w);
+    }
+  }
+  const [g, w, ...rest] = s.toLowerCase().split(" ");
+  /* "Pandora sphinx" and "sphinx gorgon" are names of moths. */
+  if (g === "sphinx" || (w && (kindOfAnimal(w) || /[^a-z-]/.test(w)))) return false;
+  return !rest.length && (w ? latinParts.genera.has(g) && (latinParts.species.has(w) || /(?:us|um|is|ae|ii|ensis|oides|ata|atus|orum)$/.test(w)) : /(?:idae|inae|oidea)$/.test(g));
+}
+
 /* Words for a people, or for a person's body, that are hurtful and still
    stand in the common names of animals and plants (found December 22, 2026,
    when the Dutch lists were read whole). An entry with one is left out in
@@ -200,6 +219,7 @@ export function clean(label, lang, item, theme) {
     if (foreign && foreign.test(s)) return { why: "the English name" };
   }
   if ((theme.common || theme.terms) && lang !== "en" && /[ ]/.test(s) && item.labels.en && s.toLowerCase() === item.labels.en.toLowerCase()) return { why: "the English name" };
+  if (theme.clade && looksLatin(s)) return { why: "the Latin name" };
   const code = lang === "no" ? "no" : lang;
   if (lang === "en" ? isBlocked(s) : isBlocked(s, BLOCKED_BY_LANG[code] || new Set())) return { why: "the word filter" };
   if ((HOLD[theme.slug] || []).some((h) => h.id === item.id && (!h.lang || h.lang === lang))) return { why: "held" };
@@ -390,16 +410,20 @@ const beginsSmall = (word, lang, family) => {
 };
 /* The words a language writes small in the names of living things, and
    those it also writes with a capital, marked "^". */
+/* The themes walked genus by genus are judged on all the names; the rest on
+   their own, so a list of moths never moves a capital in a list of birds. */
+const evidence = (walked) => THEMES.filter((x) => x.common && (walked || !x.clade));
 const smallWords = new Map();
-function smallIn(lang) {
-  if (smallWords.has(lang)) return smallWords.get(lang);
+function smallIn(lang, walked = false) {
+  const key = lang + walked;
+  if (smallWords.has(key)) return smallWords.get(key);
   const small = new Map(), out = new Set();
-  for (const t of THEMES.filter((x) => x.common)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels[lang] || "").split(" ").slice(1)) {
+  for (const t of evidence(walked)) for (const i of loadSnapshot(t.slug).items) for (const w of (i.labels[lang] || "").split(" ").slice(1)) {
     if (/^\p{Ll}{3,}$/u.test(w)) small.set(w, (small.get(w) || 0) + 1);
     else if (/^\p{Lu}\p{Ll}{2,}$/u.test(w)) { const k = "^" + w.toLocaleLowerCase(lang); small.set(k, (small.get(k) || 0) + 1); }
   }
   for (const [w, n] of small) if (n >= 2 && (w.startsWith("^") || (n >= 3 || n >= (small.get("^" + w) || 0)))) out.add(w);
-  smallWords.set(lang, out);
+  smallWords.set(key, out);
   return out;
 }
 /* The kinds of fruit, vegetable and spice: the first word of a label whose
@@ -410,10 +434,10 @@ function kindsOfFood(lang) {
   return foods.get(lang);
 }
 /* The people in the English names of living things: "Wallace's". */
-let people = null;
-function peopleOfNames() {
-  if (!people) people = new Set(THEMES.filter((x) => x.common).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase()))));
-  return people;
+const people = new Map();
+function peopleOfNames(walked = false) {
+  if (!people.has(walked)) people.set(walked, new Set(evidence(walked).flatMap((t) => loadSnapshot(t.slug).items.flatMap((i) => [...(i.labels.en || "").matchAll(/(\p{Lu}[\p{L}]{2,})'s?(?= |$)/gu)].map((m) => m[1].toLowerCase())))));
+  return people.get(walked);
 }
 /* The sciences' own habits, language by language, found when the lists were
    read (December 22, 2026). */
@@ -475,7 +499,7 @@ export function evenCase(out, theme, lang) {
   }
   /* English common names of living things: living-case.mjs. */
   if (lang === "en" && theme.common) return out.map((e) => ({ ...e, word: livingCase(e.word, american, PLANTS.has(theme.slug)) }));
-  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang), lang === "id" || lang === "tr" ? peopleOfNames() : null) })).filter((e) => e.word);
+  if (theme.common) return out.map((e) => ({ ...e, word: livingFirst(e.word, lang, smallIn(lang, !!theme.clade), lang === "id" || lang === "tr" ? peopleOfNames(!!theme.clade) : null) })).filter((e) => e.word);
   return out.map((e) => {
     const [first] = e.word.split(/[ -]/), low = first.toLocaleLowerCase(lang);
     if (first === low || !/^\p{Lu}\p{Ll}+$/u.test(first) || !small.has(low)) return e;
@@ -493,9 +517,10 @@ export function entries(theme, snap, lang) {
     ? (a, b) => a.n - b.n
     : byKnown);
   const seen = new Set(), out = [], dropped = {};
-  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => loadSnapshot(slug).items.map((i) => i.id)));
+  /* By its number, and by its scientific name, which ITIS gives too. */
+  const elsewhere = new Set((theme.notIn || []).flatMap((slug) => withItis(THEMES.find((t) => t.slug === slug), loadSnapshot(slug)).items.flatMap((i) => [i.id, i.taxon])));
   for (const it of items) {
-    if (elsewhere.has(it.id)) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
+    if (elsewhere.has(it.id) || (it.taxon && elsewhere.has(it.taxon))) { dropped["in another list"] = (dropped["in another list"] || 0) + 1; continue; }
     const r = clean(labelOf(it, wd), lang, it, theme);
     if (r.why) { dropped[r.why] = (dropped[r.why] || 0) + 1; continue; }
     const key = r.word.toLocaleLowerCase(lang);

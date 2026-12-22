@@ -410,5 +410,63 @@
  },
  "asteroids": {
   "Baïkal": "Baikal"
+ },
+ "spiders": {
+  "Große Jagsspinne": "Große Jagdspinne",
+  "Amerikanische goldene Radnetzspinne": "Amerikanische Goldene Radnetzspinne",
+  "Orphnaecus dichromatus": ""
+ },
+ "true-bugs": {
+  "Almen Schmuckwanze": "Almen-Schmuckwanze"
+ },
+ "crustaceans": {
+  "Riesenasseln": "Riesenassel",
+  "gemeine Schwimmkrabbe": "Gemeine Schwimmkrabbe",
+  "Callianassa tyrrhena": "",
+  "Sapphirina opalina-darwini": "",
+  "Sapphirina ovatolanceolata-gemma": ""
+ },
+ "mollusks": {
+  "Riesenmuscheln": "Große Riesenmuschel",
+  "Arche Noah-Muschel": "Arche-Noah-Muschel",
+  "Glatte Glanzschneck": "Glatte Glanzschnecke",
+  "Rhönquellschnecke": "",
+  "Dentalium nanum": "",
+  "Trigonostoma elegantulum": ""
+ },
+ "bees-wasps-ants": {
+  "östliche Honigbiene": "Östliche Honigbiene",
+  "Anergates atratulus": "",
+  "Deuteragenia bifasciata": "",
+  "Monomorium latinode": "",
+  "Camponotus wasmanni mutilarius": "",
+  "Antodynerus o'neili": "",
+  "Odynerus o'neili": "",
+  "Sinicivanhornia quizhouensis": ""
+ },
+ "beetles": {
+  "Gestreifter Kiefern Zwergmarienkäfer": "Gestreifter Kiefern-Zwergmarienkäfer",
+  "Großer schwarzer Eschenbastkäfer": "Großer Schwarzer Eschenbastkäfer",
+  "Kleiner achtzähniger Fichtenborkenkäfer": "Kleiner Achtzähniger Fichtenborkenkäfer",
+  "Sumpf Kapuzenrüssler": "Sumpf-Kapuzenrüssler",
+  "Liodes dubia": "",
+  "Leucastea le-testui": "",
+  "Stenodera djaKônovi": "",
+  "Myrmecocephalus magnificus": "",
+  "Tropimenelytron kowloonense": "",
+  "Aleochara papuana": "",
+  "Acrotona persecuta": "",
+  "Pella microptera": ""
+ },
+ "moths": {
+  "Europäische Wettbewerbsbehörde": "",
+  "Cerace lemee-pauli": "",
+  "Acompsia müeller-rutzi": "",
+  "Bombyx lemée-oauli": "",
+  "Xyleutes d'urvillei": "",
+  "Arsenura d'orbignyana": "",
+  "Pseudosoloe n'tebi": "",
+  "Agrochola szent-iványi": "",
+  "Iodopepla u album": ""
  }
 }

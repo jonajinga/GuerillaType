@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release (to be numbered): insects, spiders, and creatures with shells (2026-12-22)
+
+- Nine themes (scripts/wordlists/themes/animals.mjs): spiders, bugs, grasshoppers, crustaceans, mollusks, bees and wasps and ants, flies, beetles, and moths. 48 lists: 10,282 English entries, 64,193 scientific names, and seven languages where enough names are sure. Sources are Wikidata's own labels and ITIS, both CC0.
+- These clades are too large for one query, so fetch-wikidata.mjs walks them genus by genus (`clade`), and `without` takes a branch out: butterflies are not among the moths.
+- Left out: Arabic in all nine, since most of its names are the Latin ones spelled in Arabic letters; the bugs in Spanish; the mollusks in Russian; and every list under 100 names.
+- Every list but the scientific ones was read whole, and a fresh reading of 1,343 entries found 2 errors (notes/word-list-readings.md). The capitals of the older lists are judged without the new names (`evidence` in build-themes.mjs), so none of them changed.
+- A beetle named in praise of Hitler is held out in every language and in the scientific names.
+
 ## Release (to be numbered): medicine read whole in Italian, Polish, and Russian (2026-12-22)
 
 - The medical lists of these three languages, 21,693 entries, were read from end to end, the last of the twelve. 752 entries were respelled or left out, and a fresh reading of 200 in each found 1 error in Italian and none in Polish or Russian (notes/word-list-readings.md).

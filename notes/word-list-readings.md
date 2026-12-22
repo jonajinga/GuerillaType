@@ -82,3 +82,19 @@ A sample measures a list; it does not mend one. Where a sample finds more than 5
 A fresh reading of the horse breeds after release 690 found 33 errors in 183 in Polish, 9 in 133 in Spanish, 8 in 140 in Italian, and 5 in 200 in French, most of them capitals. The dog and cat breeds, live since earlier releases, had the same fault. Two proofreaders read the lists whole in seven languages, and the reader who had found the fault then read 200 of each: Spanish 2, French 0, Italian 3, Portuguese 1, Polish 2, Russian 0, Dutch 2. Those are mended, with the same lost accents wherever else they stood.
 
 A sample drawn from all the lists of a language holds only a few entries of a small list, so a fault in a small list can pass unseen. A small list needs a sample of its own.
+
+## Insects, spiders, and creatures with shells, December 22, 2026
+
+Every list was read whole first; then another reader read a fresh sample of each language, with at least twelve entries from every list in it.
+
+| Language | Read whole | Mended or left out | Errors in the sample |
+|---|---|---|---|
+| English | 10,508 | 1,513 | 1 in 200 |
+| Dutch | 5,169 | 199 | 0 in 200 |
+| German | 3,039 | 44 | 0 in 200 |
+| Polish | 1,274 | 14 | 1 in 200 |
+| Russian | 1,219 | all but 844 | 0 in 200 |
+| French | 1,069 | 112 | 0 in 200 |
+| Spanish | 282 | all but 143 | 0 in 143 |
+
+In English the fault was one of capitals: ITIS writes many rivers, counties, and surnames small. The Russian reader struck every name they could not vouch for, and two languages lost a theme for the same reason: the bugs in Spanish and the mollusks in Russian. The Arabic was not read. A look at a sample showed mostly Latin names spelled in Arabic letters, so it was left out.
