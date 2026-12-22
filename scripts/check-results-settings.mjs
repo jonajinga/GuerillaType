@@ -175,6 +175,7 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
       open: card.querySelectorAll(".results__section[open], .results__details[open]").length,
       ids: document.querySelectorAll("#card-preview [id]").length,
       text: card.innerText,
+      shown: [...card.querySelectorAll(".results__actions > *")].filter(vis).map((e) => (e.querySelector(".results__btn-label") || e).textContent.trim()),
       actions: [...card.querySelectorAll(".results__actions .results__btn-label")].map((e) => e.textContent.trim()),
     };
   });
@@ -219,7 +220,9 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
     await p.click(`label.toggle:has(#pref-cardShow-${id})`);
     await p.waitForTimeout(150);
     const s = await shape();
-    chk(!s.parts.includes(id), `E. ${w} px: turning off ${id} takes it off the preview`, JSON.stringify(s.parts));
+    /* With the actions off, a phone keeps the first button alone. */
+    const kept = id === "actions" && w === 390 ? s.shown.length === 1 && s.shown[0] === "Next test" : !s.parts.includes(id);
+    chk(kept, `E. ${w} px: turning off ${id} takes it off the preview${id === "actions" && w === 390 ? ", all but the first button" : ""}`, JSON.stringify([s.parts, s.shown]));
     await p.click(`label.toggle:has(#pref-cardShow-${id})`);
     await p.waitForTimeout(150);
   }

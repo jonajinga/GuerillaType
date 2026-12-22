@@ -34,6 +34,9 @@
      F. Watch, in the sheet, opens its proof on /r/, with the numbers,
         the text and the keystrokes the server stored.
      G. A stopped run is not offered for submission.
+     G2. A run the service does not count stays in the history, the
+        totals and the day, earns nothing, and says so; one refused for
+        its accuracy, or with no answer in a second, earns as any run.
      H. A ranked 15-second run: submitted, and its proof on /r/ carries
         only the part of the 400-word text that was reached.
      I. A second account sees Add friend, Report and Block in the sheet
@@ -593,6 +596,117 @@ try {
   await pa.waitForTimeout(800);
   chk(!stopped.submit && stopped.reason === "stopped" && stopped.text === "Not posted: it was stopped before the end." && submitSeen === seenBeforeStop, "a run ended with Esc is not sent, and the card says it was stopped", stopped.text);
 
+  /* ---- G2 ---- */
+  console.log("\n## G2. What a run that is not counted earns");
+  /* The service's answer is written here; the typing is the same hand's.
+     `wait` is how long the answer takes, `lost` a connection that drops. */
+  let standIn = null;   // how a run sent now is answered; null, by the service
+  await pa.route(`${API}/lb/submit`, (r) => (standIn ? standIn(r) : r.fallback()));
+  const judged = async (answer, seed, { wait = 0, lost = false } = {}) => {
+    const t = await startRanked(pa, "words-10");
+    const held = () => pa.evaluate(async () => {
+      const a = (await import("/assets/js/profiles.js")).getActive(), d = await import("/assets/js/engine/depot.js"), f = await import("/assets/js/util/format.js"), sv = await import("/assets/js/engine/service.js");
+      const s = a.sessions[0] || {}, day = (a.daily || {})[f.todayIso()] || {};
+      return { id: s.id, un: s.un, wpm: s.wpm, runs: a.sessions.length, life: a.lifetime.sessions, day: day.sessions || 0, ach: (a.achievements || []).length, coins: d.ledgerOf(a).earnedTotal, svc: sv.totalsOf(a).all.pts };
+    });
+    const was = await held();
+    let posts = 0;
+    const onReq = (r) => { if (r.url() === `${API}/service/run` && r.method() === "POST") posts++; };
+    pa.on("request", onReq);
+    standIn = async (r) => {
+      if (wait) await new Promise((ok) => setTimeout(ok, wait));
+      if (lost) return r.abort();
+      return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true" }, body: JSON.stringify(answer) }).catch(() => {});
+    };
+    /* What the card says of the run when it is first drawn. */
+    await pa.evaluate(() => {
+      window.__firstVerdict = null;
+      const el = document.getElementById("tt-results"), look = () => { const v = document.getElementById("tt-ranked-verdict"); if (window.__firstVerdict === null && !el.hidden && v) requestAnimationFrame(() => { window.__firstVerdict ??= v.textContent; }); };
+      new MutationObserver(look).observe(el, { attributes: true, childList: true, subtree: true });
+    });
+    await typeHonestly(pa, rankedText("words-10", t.seed), { seed });
+    const from = Date.now();
+    await pa.waitForSelector("#tt-results:not([hidden]) #tt-ranked-result", { timeout: 15000 });
+    const took = Date.now() - from, first = await pa.evaluate(() => window.__firstVerdict);
+    await pa.waitForFunction(() => { const v = document.getElementById("tt-ranked-verdict"); return v && v.dataset.accepted; }, null, { timeout: 15000 }).catch(() => {});
+    await pa.waitForTimeout(600);
+    const now = await held(), verdict = await pa.textContent("#tt-ranked-verdict");
+    pa.off("request", onReq);
+    standIn = null;
+    return { was, now, verdict, first, took, posts, kept: now.id !== was.id && now.life === was.life + 1 && now.day === was.day + 1 && now.wpm > 0 };
+  };
+  const no = (reason) => ({ accepted: false, reason, flags: [reason], computed: null, board: "words-10", period: "all" });
+  const bot = await judged(no("bot"), 31);
+  chk(bot.kept && bot.now.un === 1, "a run the service does not count stays in the history, the totals and the day's runs, marked", JSON.stringify(bot.now));
+  chk(bot.now.ach === bot.was.ach && bot.now.coins === bot.was.coins && bot.now.svc === bot.was.svc && bot.posts === 0, "and earns no achievements, coins or service points", JSON.stringify([bot.was, bot.now, bot.posts]));
+  chk(bot.first === bot.verdict && bot.verdict === "Not posted: the timing between keys did not look like a person typing. It earned nothing. Your next run can post.", "and its card says so, from the first moment it shows", JSON.stringify([bot.first, bot.verdict]));
+  const acc = await judged(no("accuracy"), 32);
+  chk(acc.kept && acc.now.un === undefined && acc.now.svc > acc.was.svc && acc.posts === 1 && !/earned nothing/.test(acc.verdict), "a run refused for its accuracy earns as any run does", JSON.stringify([acc.now, acc.posts, acc.verdict]));
+  const late = await judged(no("bot"), 33, { wait: 3500 });
+  chk(late.kept && late.now.un === undefined && late.now.svc > late.was.svc && late.took < 2600 && !/earned nothing/.test(late.verdict), "an answer that takes too long is not waited for: the card shows, and the run earns", JSON.stringify([late.took, late.now, late.verdict]));
+  /* The wait itself: the text stands, a key does nothing, a Tab acts
+     once the run is saved, and a page left has it. */
+  const holdAnswer = () => { standIn = async (r) => { await new Promise((ok) => setTimeout(ok, 6000)); return r.abort().catch(() => {}); }; };
+  const kept = () => pa.evaluate(() => { const p = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return { runs: p.sessions.length, id: p.sessions[0].id }; });
+  const inWait = () => pa.evaluate(() => ({ state: document.getElementById("tt-stage").dataset.state, host: window.__tt.host.dataset.state, card: !document.getElementById("tt-results").hidden, text: document.getElementById("tt-text").textContent.length, top: Math.round(document.getElementById("tt-text").getBoundingClientRect().top) }));
+  {
+    const t = await startRanked(pa, "words-10"), was = await kept(), full = rankedText("words-10", t.seed);
+    holdAnswer();
+    await typeHonestly(pa, full.slice(0, -1), { seed: 35 });
+    const before = await inWait();
+    await pa.keyboard.type(full.slice(-1));
+    await pa.keyboard.type("x");
+    await pa.keyboard.press("Enter");
+    const w = await inWait(), mid = await kept();
+    chk(!w.card && w.host === "done" && w.text === before.text && w.top === before.top && mid.runs === was.runs, "while the answer is awaited the text stands where it was, and a letter or Enter does nothing", JSON.stringify([before, w]));
+    await pa.waitForSelector("#tt-results:not([hidden]) #tt-ranked-result", { timeout: 5000 });
+    chk((await kept()).runs === was.runs + 1, "then the card shows and the run is saved, once");
+    standIn = null;
+  }
+  {
+    const t = await startRanked(pa, "words-10"), was = await kept();
+    holdAnswer();
+    await typeHonestly(pa, rankedText("words-10", t.seed).slice(0, -1), { seed: 36 });
+    await pa.keyboard.type(rankedText("words-10", t.seed).slice(-1));
+    await pa.keyboard.press("Tab");
+    await pa.keyboard.press("Enter");
+    const atOnce = await inWait();
+    const again = await pa.waitForResponse((r) => r.url() === `${API}/lb/ticket`, { timeout: 8000 }).then(() => true, () => false);
+    chk(!atOnce.card && again && (await kept()).runs === was.runs + 1, "Tab then Enter in the wait starts the next run once this one is saved", JSON.stringify([atOnce, again]));
+    standIn = null;
+  }
+  {
+    const t = await startRanked(pa, "words-10"), was = await kept();
+    holdAnswer();
+    await typeHonestly(pa, rankedText("words-10", t.seed).slice(0, -1), { seed: 37 });
+    await pa.keyboard.type(rankedText("words-10", t.seed).slice(-1));
+    const mid = await kept();
+    await pa.goto(`${B}/privacy/`, { waitUntil: "load" });
+    const now = await kept();
+    chk(mid.runs === was.runs && now.runs === was.runs + 1, "a page left in the wait has saved the run", JSON.stringify([was, mid, now]));
+    standIn = null;
+  }
+  {
+    /* Back in the wait, then Forward: the browser may keep the page or
+       load it again, and the run is there once either way. */
+    await pa.goto(`${B}/privacy/`, { waitUntil: "load" });
+    const t = await startRanked(pa, "words-10"), was = await kept();
+    holdAnswer();
+    await typeHonestly(pa, rankedText("words-10", t.seed).slice(0, -1), { seed: 38 });
+    await pa.keyboard.type(rankedText("words-10", t.seed).slice(-1));
+    await pa.goBack({ waitUntil: "load" });
+    const away = await kept(), at = new URL(pa.url()).pathname;
+    await pa.goForward({ waitUntil: "load" });
+    await pa.waitForTimeout(2500);
+    const now = await kept(), life = await pa.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].lifetime.sessions);
+    await pa.waitForTimeout(5000);
+    const later = await kept(), lifeLater = await pa.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].lifetime.sessions);
+    chk(at === "/privacy/" && away.runs === was.runs + 1 && now.runs === was.runs + 1 && later.runs === was.runs + 1 && now.id === away.id && later.id === away.id && life === lifeLater, "Back in the wait and Forward again has the run once, and the late answer changes nothing", JSON.stringify([at, was, away, now, later, life, lifeLater]));
+    standIn = null;
+  }
+  const lost = await judged(null, 34, { lost: true });
+  chk(lost.kept && lost.now.un === undefined && lost.now.svc > lost.was.svc, "and so does a run whose answer never comes", JSON.stringify([lost.now, lost.verdict]));
+
   /* ---- H ---- */
   console.log("\n## H. A ranked 15-second run, and its trimmed proof");
   const t3 = await startRanked(pa, "time-15");
@@ -646,6 +760,19 @@ try {
     set(t, "time"); set(l, "time-60");
     return [...seen];
   });
+  /* A hidden row takes no room: the switch is only for 60 seconds, and
+     Songs, with one board, has no length to choose. */
+  const rows = await pa.evaluate(() => {
+    const t = document.getElementById("ranked-test"), l = document.getElementById("ranked-length");
+    const set = (el, v) => { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
+    const shown = (el) => el.getClientRects().length > 0;
+    const at = () => `${shown(l.closest(".glist__row")) ? "length" : ""} ${shown(document.getElementById("ranked-pn-row")) ? "switch" : ""}`.trim();
+    const out = [];
+    for (const test of ["song", "fact"]) { set(t, test); out.push(at()); }
+    set(t, "time"); set(l, "time-60"); out.push(at());
+    return out.join(" | ");
+  });
+  chk(rows === " | length | length switch", "Songs shows no length, Long facts its topic, and only 60 seconds the switch for punctuation and numbers", JSON.stringify(rows));
   chk(JSON.stringify([...reach].sort()) === JSON.stringify([...BOARD_ORDER].sort()), `each of the ${BOARD_ORDER.length} ranked runs is a choice or a row`, JSON.stringify(BOARD_ORDER.filter((b) => !reach.includes(b))));
   const [tapTicket] = await Promise.all([
     pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),

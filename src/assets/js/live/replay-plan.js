@@ -84,7 +84,7 @@ export function standings(racers, t, total) {
   const over = t >= total;
   if (over) {
     return [...racers].sort((a, b) => a.place - b.place).map((r) => ({
-      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, wpm: r.wpm, ms: r.ms, tied: !!r.tied, i: r.length || 0,
+      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, mark: r.mark, wpm: r.wpm, ms: r.ms, tied: !!r.tied, i: r.length || 0,
       gone: false, fin: r.tl ? r.tl.end : 0, place: r.place, final: true,
     }));
   }
@@ -92,7 +92,7 @@ export function standings(racers, t, total) {
     const p = positionAt(r.tl, t);
     const elapsed = Math.min(t, r.tl.end);
     return {
-      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec,
+      n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, you: r.you, rec: !!r.rec, mark: r.mark,
       wpm: liveSpeed(p.chars, elapsed), i: p.chars, gone: false,
       fin: p.done ? r.tl.end : null, place: 0, final: false,
     };

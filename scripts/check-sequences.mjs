@@ -44,6 +44,7 @@
    Usage: node scripts/check-sequences.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-sequences.mjs */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -153,7 +154,7 @@ const rows = LAYOUTS.qwerty;
 
 console.log("\n## C. The Worker's check and the page's card agree");
 {
-  const hand = (n, seed = 3) => { let x = seed; return Array.from({ length: n }, () => { x = (x * 1103515245 + 12345) % 2147483648; return 110 + (x % 170); }); };
+  const hand = (n, seed = 3) => { const rnd = mulberry32(seed); return Array.from({ length: n }, () => 110 + Math.floor(rnd() * 170)); };
   const logOf = (keys, gaps = hand(Array.from(keys).length)) => ({ t: [0, ...gaps.slice(1)], k: keys });
   const piKeys = "3.1415926539" + "8" + DIGITS.pi.slice(10, 80);
   const samples = [

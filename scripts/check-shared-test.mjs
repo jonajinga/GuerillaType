@@ -234,7 +234,7 @@ const boot = read("src/assets/js/pages/practice-boot.js");
    the first of what the Share sheet does besides sharing the run
    (share/share.js, setRunAlso), and Suggest to a friend follows it. On a
    card with no Share it is one of Details' buttons. */
-const also = (boot.match(/setRunAlso\(\[([\s\S]*?)\]\.filter\(Boolean\)\)/) || [])[1] || "";
+const also = (boot.match(/shareAlso = \[\s*\.\.\.shareAlso,([\s\S]*?)\]\.filter\(Boolean\);\s*if \(setRunAlso\) setRunAlso\(shareAlso\)/) || [])[1] || "";
 chk(also.indexOf('"tt-share-test"') > 0 && also.indexOf('"tt-share-test"') < also.indexOf('"tt-suggest"') && /row\.splice\(1, 0, shareBtn\)/.test(boot), "Share this test leads what else the Share sheet does, and Share stands beside the first action", also);
 chk(/label: "Share this test", closes: testOffer === "refuse"/.test(boot) && /if \(testOffer && !shareBtn\) more\.push\(moreBtn\("Share this test"/.test(boot) && /testLinkOffer\(pinTarget\(\)\)/.test(boot), "offered by the test as Pin keeps it, and in Details on a card with no Share");
 chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice: true \}\);/.test(boot) && /function handleFinish\(result\) \{\n  flushStarted\(\);\n  testLinkRunEnded\(\);/.test(boot), "the line goes at a choice in the bar, or after its run");

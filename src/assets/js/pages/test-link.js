@@ -50,7 +50,7 @@ export async function shareThisTest(target, opener, { heading = "Share this test
   const url = new URL(r.address, location.origin).href;
   const opts = {
     title: "A typing test",
-    text: shareTextFor(target.label),
+    text: shareTextFor(target.said || target.label),
     fullUrl: url,
     shortUrl: url,
     kind: "test",

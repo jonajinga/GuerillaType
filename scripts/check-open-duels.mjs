@@ -199,7 +199,7 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(!/words: 25/.test(od), "no answer of the open duels says 25 words by rote: each is the board's own length");
   const boot = read("src/assets/js/pages/practice-boot.js");
   /* Race me (release 548; plans/races-more.md, change 12). */
-  chk(/wrap\(ICONS\.swords, "Race me", \{ attrs: `id="tt-duel" type="button" data-race-me=""` \}/.test(boot) && /const RACE_ME_GAIN = 1\.05;/.test(boot) && /meta\.newBest && Number\(meta\.prevBest\) > 0/.test(boot), "after a run over an earlier best or 5 percent over the recent average, signed in, the button reads Race me (release 548)");
+  chk(/wrap\(ICONS\.swords, "Race me", \{ attrs: `id="tt-duel" type="button" data-race-me="" data-signed-in-only` \}/.test(boot) && /const RACE_ME_GAIN = 1\.05;/.test(boot) && /meta\.newBest && Number\(meta\.prevBest\) > 0/.test(boot), "after a run over an earlier best or 5 percent over the recent average, signed in, the button reads Race me (release 548)");
   chk(/wrap\(ICONS\.swords, "Duel", \{ attrs: `id="tt-duel"/.test(boot) && /Challenge a friend, or anyone with a link, to the same length of test\./.test(boot), "the card's quiet row has Duel, with the swords");
   chk(/includes\(`id="tt-repeat"`\)[\s\S]{0,200}at \+ 1/.test(boot), "right after Repeat");
   chk(/const plainRun = !r\.failed && !r\._notSaved/.test(boot) && /const duelBase = plainRun && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");
@@ -269,8 +269,8 @@ console.log("\n## L. A finish that leads on (the source; release 405, D4)");
   const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
   chk(t.includes('describe("Pass it on (D4)"') && /the sweep keeps it for good/.test(t), "the Worker tests are there, the sweep's among them");
   const pl = existsSync(join(ROOT, "src/assets/js/social/place-list.js")) ? read("src/assets/js/social/place-list.js") : "";
-  chk(/export function placeList\(rows\)/.test(pl) && /icon\("trophy"\)/.test(pl) && /setAttribute\("aria-label", "Winner"\)/.test(pl) && /\$\{r\.tied \? `Tied for \$\{placeWord\(r\.place\)\}` : placeWord\(r\.place\)\}\$\{r\.handle\}\$\{rated \? `, rating \$\{ratedText\}` : ""\}, \$\{speed\}, \$\{accText\(r\.acc\)\}/.test(pl) && /discNode\(/.test(pl) && /setCodename\(/.test(pl) && /speedText\(/.test(pl) && /placeWord = \(n\) => \(n > 0 \? `\$\{ordinal\(n\)\}, ` : ""\)/.test(pl), "the place list: an ol of rows with the trophy, labeled in words (with the rating when it is shown), a picture, a whole codename and the speed in the person's unit");
-  chk(!/[Dd]uel|[Rr]ace|friend/.test(pl.replace(/\/\*[\s\S]*?\*\//g, "")), "and has no duel's word in its code");
+  chk(/export function placeList\(rows\)/.test(pl) && /icon\("trophy"\)/.test(pl) && /setAttribute\("aria-label", "Winner"\)/.test(pl) && /\$\{r\.tied \? `Tied for \$\{placeWord\(r\.place\)\}` : placeWord\(r\.place\)\}\$\{r\.handle\}\$\{markWord\(r\)\}\$\{rated \? `, rating \$\{ratedText\}` : ""\}, \$\{speed\}, \$\{accText\(r\.acc\)\}/.test(pl) && /discNode\(/.test(pl) && /setCodename\(/.test(pl) && /speedText\(/.test(pl) && /placeWord = \(n\) => \(n > 0 \? `\$\{ordinal\(n\)\}, ` : ""\)/.test(pl), "the place list: an ol of rows with the trophy, labeled in words (with the rating when it is shown), a picture, a whole codename and the speed in the person's unit");
+  chk(!/[Dd]uel|[Rr]ace|friend/.test(pl.replace(/\/\*[\s\S]*?\*\//g, "").replace("util/racer-mark.js", "")), "and has no duel's word in its code");
   const css = read("src/assets/css/partials/pages/practice.css");
   chk(/\.place-list__row\{[^}]*min-height:var\(--tap-target, 44px\)/.test(css) && /\.place-list__figures\{[^}]*tabular-nums/.test(css) && /\.place-list__name\{[^}]*overflow-wrap:break-word/.test(css) && !/\.place-list[^{]*\{[^}]*(text-overflow|ellipsis)/.test(css), "its rows are 44 px tall at least, tabular, and a codename wraps; nothing is clipped");
   const run = read("src/assets/js/pages/duel-run.js");
@@ -341,6 +341,8 @@ console.log("\n## M. Duels, one page (the source; release 417, D6)");
   chk(/createReplayView/.test(read("src/assets/js/social/duel-replay.js")) && !/function createReplayView/.test(read("src/assets/js/social/duel-replay.js"))
     && /duelReplay\(d, box, loadApi\)/.test(runPage) && /openReplay\(d, box, loadApi\)/.test(runPage) && /Watch the replay/.test(read("src/assets/js/social/duel-replay.js")),
     "a duel's page offers Watch the replay with the live replay's own view");
+  chk(/createRaceChart\(\{ id: `\$\{id\}-chart`, story/.test(read("src/assets/js/social/duel-replay.js")) && /story\.racers\.length < 2\) return/.test(read("src/assets/js/social/duel-replay.js")), "and the race's own chart of the two runs, only when both can be drawn (RR8)");
+  chk(/chart\.redraw\(\);\n    box\.dispatchEvent\(new Event\("duel-chart"\)\)/.test(read("src/assets/js/social/duel-replay.js")) && /addEventListener\("duel-chart"/.test(read("src/assets/js/pages/duel-run.js")) && /mark: r\.you \? 0 : 1/.test(read("src/assets/js/pages/duel-run.js")), "and the list above it wears the lines' marks, the only key to them on a phone");
   chk(/Watch the duel of \$\{dateText\(x\.at\)\}/.test(sheet) && /glist__chevron/.test(sheet), "the sheet names each link row for what it opens");
 }
 

@@ -680,7 +680,8 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 /* "Have a code?" and the lines under the buttons start at the page's left
    edge, as the field and the buttons do (owner, December 16, 2026); a
    title over a card of rows keeps the card's inset. */
-.race-page .race-code .glist__title,.race-page #race-now-status,.race-page .race-quiet{padding-inline:0}
+.race-page .race-code .glist__title,.race-page #race-now-status,.race-page #race-now-line,.race-page .race-quiet{padding-inline:0}
+.race-page #race-now-line{margin-bottom:var(--space-4)}
 .race-code .glist__title label{font:inherit;color:inherit}
 .race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
 .race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}

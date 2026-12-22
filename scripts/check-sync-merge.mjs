@@ -12,6 +12,7 @@
    then include the other device's work, the next upload hands that work
    back as its own, and the account inflates a little on every round
    trip. Nothing in a single-device or two-blob test shows it. */
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -251,8 +252,7 @@ test("the old XP: a backup that has it brings none back", () => {
 const REF = buildReference("the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part".split(" "));
 /* A device's runs on one track, from a seed: keys at about `ms` each. */
 function practise(track, { seed, runs = 6, ms = 220, at = Date.parse("2026-05-01T10:00:00Z") }) {
-  let x = seed;
-  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  const rnd = mulberry32(seed);
   let t = track || newTrack();
   for (let r = 0; r < runs; r++) {
     const keys = [];
@@ -567,6 +567,22 @@ test("the old bests never come back: not from an old device's blob, nor from wha
   assert.ok(!("modeBests" in blob) && !("best" in blob), "and a blob no longer carries them");
   const restored = mergeSnapshot(blank(), { ...clone(a.p), modeBests: { "time:60": { wpm: 300 } }, lifetime: { ...a.p.lifetime, bestWpm: 300 } });
   assert.ok(!("modeBests" in restored) && !("bestWpm" in restored.lifetime), "nor does a backup file that has them");
+});
+
+test("the highest pace won in a game is the higher of two devices', and its hard wins with it, whichever is folded first", () => {
+  const won = (id, topPace) => { const d = device(id); d.p.gameStats.byMode = { "boss-normal": { highScore: topPace * 10, bestStreak: 1, rounds: 1, totalCaught: 5, wins: 1, topPace, hardWins: topPace / 5 } }; return d; };
+  for (const [x, y] of [[50, 65], [65, 50]]) {
+    const a = won("devA", x), b = won("devB", y);
+    catchUp(a, [upload(b)]);
+    assert.equal(a.p.gameStats.byMode["boss-normal"].topPace, 65);
+    assert.equal(a.p.gameStats.byMode["boss-normal"].hardWins, 13, "and so are the wins at a hard pace");
+  }
+  const none = device("devA");
+  none.p.gameStats.byMode = { "catch-classic": { highScore: 10, bestStreak: 1, rounds: 1, totalCaught: 5 } };
+  catchUp(none, [upload(won("devB", 50))]);
+  assert.equal(none.p.gameStats.byMode["boss-normal"].topPace, 50, "and one device's alone is kept");
+  assert.ok(!("topPace" in none.p.gameStats.byMode["catch-classic"]), "a mode with no pace gains none");
+  assert.ok(!("hardWins" in none.p.gameStats.byMode["catch-classic"]), "nor a count of hard wins");
 });
 
 test("a personal best is one whole run, never the best wpm glued to the best accuracy", () => {
@@ -1242,7 +1258,7 @@ test("248 a map taken whole keeps its parts' times", () => {
 });
 
 test("248 quarters: the fold is idempotent, commutative and convergent over random histories", () => {
-  let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  const next = mulberry32(7), rnd = (n) => Math.floor(next() * n);
   const PL = ["desk", "wall", "roof", "shelf"], TH = { desk: ["desk-mug", "desk-fan"], wall: ["wall-fern", "wall-map"], roof: ["roof-birdhouse", "roof-vane"], shelf: ["shelf-crate", "shelf-bamboo"] };
   for (let trial = 0; trial < 200; trial++) {
     const devs = ["d1", "d2", "d3"].map((id) => device(id));

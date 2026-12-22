@@ -36,6 +36,7 @@ import { buildFragment, prefsMask } from "./codec.js";
    the file, not a copy of it: a mode id added in one place cannot go
    missing in the other. */
 import { MODES, LANGS, LAYOUTS } from "../og/labels.js";
+import { mixLists } from "../engine/list-mix.js";
 import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug, isEbBookSlug, rhymeKindOf, shortKindOf } from "../engine/book-structure.js";
 /* Which runs may have a short link: one rule, shared with the Pages
    Function that keeps them (functions/s/index.js). */
@@ -246,7 +247,7 @@ export function buildQuery(ctx) {
   if (mode) p.set("mode", mode);
 
   const lang = result.lang || state.language;
-  if (mode && WORD_STREAM.has(mode) && lang && Object.prototype.hasOwnProperty.call(LANGS, lang)) {
+  if (mode && WORD_STREAM.has(mode) && lang && mixLists(lang).every((id) => Object.prototype.hasOwnProperty.call(LANGS, id))) {
     p.set("lang", lang);
   }
   const lay = result.layout || state.layout;

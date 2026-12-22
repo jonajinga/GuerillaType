@@ -35,6 +35,13 @@
       on a plain test, and never on the address of a race or a duel, whose
       words come from the service.
 
+   G. Links between plain tests change in place, with no page load: the
+      address, the title, the bar and one more entry in the history, three
+      deep, with Back and Forward through them; the phone's sheet over one
+      of them; a run that is going when Back is pressed, which Forward
+      brings back paused; a page of an older build, which loads the next
+      page instead; and addresses that must still load a page.
+
    The site is served through a small server of the gate's own, which
    holds a reply back and names the build anew for the deploy.
 
@@ -54,7 +61,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const UP = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
-const ONLY = new Set(String(process.env.SWITCH_ONLY || "A,B,C,D,E,F").toUpperCase().split(",").map((s) => s.trim()));
+const ONLY = new Set(String(process.env.SWITCH_ONLY || "A,B,C,D,E,F,G").toUpperCase().split(",").map((s) => s.trim()));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let pass = 0, fail = 0;
@@ -68,7 +75,7 @@ const swText = await (await fetch(`${UP}/sw.js`)).text();
 const BUILD = (/CACHE_VERSION = "([^"]+)"/.exec(swText) || [])[1];
 if (!BUILD) { console.error("The build served at BASE_URL has no service worker version."); process.exit(1); }
 async function server() {
-  const s = { late: () => 0, build: BUILD };
+  const s = { late: () => 0, build: BUILD, change: null };
   const srv = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, UP);
@@ -79,6 +86,7 @@ async function server() {
       const type = up.headers.get("content-type") || "";
       let body = Buffer.from(await up.arrayBuffer());
       if (s.build !== BUILD && /html|javascript|css/.test(type)) body = Buffer.from(body.toString("utf8").replaceAll(BUILD, s.build));
+      if (s.change) body = s.change(url.pathname, body);
       const head = { "content-type": type, "cache-control": url.search.includes("v=") ? "public, max-age=31536000, immutable" : "public, max-age=0, must-revalidate" };
       if (up.headers.get("location")) head.location = up.headers.get("location").replace(UP, "");
       res.writeHead(up.status, head);
@@ -285,12 +293,24 @@ if (ONLY.has("C")) {
   console.log("\nC. the ways that open a page, the scripts late");
   const W = "/practice/?mode=words&words=25";
   await all([
-    (s) => once("a link to words", s, { go: link(W), late: lateScripts, pages: 1, mode: "words", wait: 1800 }),
-    (s) => once("a link to a quote", s, { go: link("/practice/?mode=quote&quote=medium"), late: lateScripts, pages: 1, mode: "quote", wait: 1800 }),
-    (s) => once("a link, its page late", s, { go: link(W), late: (p) => (p === "/practice/" ? 700 : 0), pages: 1, mode: "words", wait: 1500 }),
-    (s) => once("a menu's own link", s, { go: async (p) => { await p.click("#section-button-practice"); await p.click('#section-panel-practice a[href="/practice/?mode=words&words=50"]'); }, late: lateScripts, pages: 1, mode: "words", wait: 1800 }),
+    (s) => once("a link to words", s, { go: link(W), late: lateScripts, pages: 0, mode: "words", wait: 1800 }),
+    (s) => once("a link to a quote", s, { go: link("/practice/?mode=quote&quote=medium"), late: lateScripts, pages: 0, mode: "quote", wait: 1800 }),
+    (s) => once("a link, its page late", s, { go: link(W), late: (p) => (p === "/practice/" ? 700 : 0), pages: 0, mode: "words", wait: 1500 }),
+    (s) => once("a menu's own link", s, { go: async (p) => { await p.click("#section-button-practice"); await p.click('#section-panel-practice a[href="/practice/?mode=words&words=50"]'); }, late: lateScripts, pages: 0, mode: "words", wait: 1800 }),
     (s) => once("mental math, in the bar", s, { go: bar("math"), late: (p) => (p === "/practice/" ? 500 : 0), pages: 1, mode: "math", wait: 1800 }),
     (s) => once("mental math, on a phone", s, { device: PHONE, go: sheet("math"), late: (p) => (p === "/practice/" ? 500 : 0), pages: 1, mode: "math", wait: 1800 }),
+    async (s) => {
+      /* The moment the sheet closes, before the history has settled and the
+         page is asked for: a key pressed then met the old test. */
+      const o = await open(s, { device: PHONE });
+      s.late = (p) => (p === "/practice/" ? 1500 : 0);
+      await o.p.evaluate(() => { document.getElementById("tt-mode-sheet").addEventListener("close", () => { console.debug("SWITCH " + JSON.stringify({ t: 0, k: "shut", see: getComputedStyle(document.getElementById("tt-text")).visibility, takes: window.__tt._ignoreUntil !== 0 && !!window.__tt._ignoreUntil })); }); });
+      await sheet("math")(o.p);
+      await sleep(600);
+      const shut = o.log.find((x) => x.k === "shut");
+      chk(shut && shut.see === "hidden" && shut.takes, "mental math, on a phone: the old test takes no key from the moment the sheet closes", JSON.stringify(shut));
+      await o.ctx.close();
+    },
     (s) => once("the random mode", s, { go: (p) => p.evaluate(() => { window.ttRandomMode(); }), late: (p) => (p === "/practice/" ? 400 : 0), pages: 1, wait: 2200 }),
     (s) => once("Custom in a menu, 45 seconds", s, { go: link("/practice/?mode=time&custom=duration&length=45"), late: lateScripts, pages: 1, mode: "time", url: /duration=45/, keys: 24, wait: 1800 }),
     (s) => once("Custom in a menu, 40 words", s, { go: link("/practice/?mode=words&custom=words&length=40"), pages: 1, mode: "words", url: /words=40/, keys: 24, wait: 1500 }),
@@ -304,7 +324,7 @@ if (ONLY.has("C")) {
           const a = document.createElement("a"); a.href = href; document.querySelector("main").append(a); a.click(); now(0);
           document.getElementById("tt-input").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); now(1);
         }, 100);
-      }, W);
+      }, "/practice/?lesson=1");
       await sleep(800);
       const [first, then] = o.log.filter((x) => x.k === "held");
       chk(first && first.see === "hidden" && then && then.see === "visible" && then.takes === 0 && then.state === "ready", "Escape, which stops a page on its way, gives the test back at once and does not end it", JSON.stringify({ first, then }));
@@ -323,7 +343,7 @@ if (ONLY.has("C")) {
         const now = (at) => console.debug("SWITCH " + JSON.stringify({ t: 0, k: "held", at, see: getComputedStyle(document.getElementById("tt-text")).visibility, takes: window.__tt._ignoreUntil }));
         setTimeout(() => { const a = document.createElement("a"); a.href = href; document.querySelector("main").append(a); a.click(); now(0); }, 100);
         setTimeout(() => now(11), 11000);
-      }, W);
+      }, "/practice/?lesson=1");
       await sleep(11600);
       const [first, then] = o.log.filter((x) => x.k === "held");
       chk(first && first.see === "hidden" && first.takes !== 0 && then && then.see === "visible" && then.takes === 0, "a link whose page never comes gives the test back after ten seconds", JSON.stringify({ first, then }));
@@ -411,6 +431,141 @@ if (ONLY.has("F")) {
   }));
 }
 
+/* ---- G ---- */
+if (ONLY.has("G")) {
+  console.log("\nG. from one test to another with no page load");
+  const at = (p) => p.evaluate(() => ({ url: location.pathname + location.search, mode: window.__tt && window.__tt.mode, title: document.title, name: document.getElementById("tt-mode-pick-name").textContent.trim(), state: document.getElementById("tt-stage").dataset.state, typed: window.__tt ? window.__tt.totalKeystrokes : 0, paused: !!(window.__tt && window.__tt._pauseAt), rows: history.length, said: (document.getElementById("tt-test-said") || {}).textContent || "" }));
+  const settle = (p, mode) => p.waitForFunction((m) => window.__tt && window.__tt.mode === m && !window.__tt._destroyed && document.getElementById("tt-stage").dataset.state === "ready", mode, { timeout: 15000 }).then(() => p.waitForTimeout(250), () => {});
+  const pages = (log, since) => log.filter((x) => x.k === "page" && x.t >= since).length;
+  const STEPS = [["time", TIME, "Time", /30 seconds/], ["words", "/practice/?mode=words&words=25", "Words", /25/], ["quote", "/practice/?mode=quote&quote=short", "Quote", /[Qq]uote/], ["zen", "/practice/?mode=zen", "Zen", /[Zz]en/]];
+  const right = (r, i) => r.mode === STEPS[i][0] && r.url === STEPS[i][1] && r.name === STEPS[i][2] && STEPS[i][3].test(r.title);
+  await all([
+    ...[[COMPUTER, "a computer"], [PHONE, "a phone"]].map(([device, name]) => async (s) => {
+      const { ctx, p, log } = await open(s, { device });
+      const since = Date.now() - 1, first = await at(p), bad = [];
+      for (const i of [1, 2, 3]) { await link(STEPS[i][1])(p); await settle(p, STEPS[i][0]); const r = await at(p); if (!right(r, i) || r.rows !== first.rows + i || !r.said) bad.push(["link", i, r]); }
+      for (const i of [2, 1, 0]) { await p.goBack({ waitUntil: "commit" }).catch(() => {}); await settle(p, STEPS[i][0]); const r = await at(p); if (!right(r, i)) bad.push(["back", i, r]); }
+      for (const i of [1, 2, 3]) { await p.goForward({ waitUntil: "commit" }).catch(() => {}); await settle(p, STEPS[i][0]); const r = await at(p); if (!right(r, i)) bad.push(["forward", i, r]); }
+      chk(!bad.length, `${name}: three links, three Backs and three Forwards, each with its test, address, title and bar`, JSON.stringify(bad));
+      chk(pages(log, since) === 0, `${name}: and no page was loaded`, pages(log, since));
+      const texts = log.filter((x) => x.k === "text" && x.t >= since).length;
+      chk(texts === 9, `${name}: each drew its text once`, texts);
+      await ctx.close();
+    }),
+    ...["back", "forward"].map((way) => (s) => once(`${way}, in place, its words late`, s, {
+      before: async (p) => { await link(way === "back" ? "/practice/?mode=quote&quote=short" : "/practice/?mode=words&words=25")(p); await settle(p, way === "back" ? "quote" : "words"); await link("/practice/?mode=quote&quote=medium")(p); await settle(p, "quote"); if (way === "forward") { await p.goBack({ waitUntil: "commit" }); await settle(p, "words"); } },
+      go: (p) => (way === "back" ? p.goBack({ waitUntil: "commit" }) : p.goForward({ waitUntil: "commit" })), late: lateWords, mode: "quote", url: way === "back" ? /quote=short/ : /quote=medium/, wait: 1800,
+    })),
+    async (s) => {
+      const { ctx, p, log } = await open(s, { device: PHONE });
+      const since = Date.now() - 1;
+      await link(STEPS[1][1])(p); await settle(p, "words");
+      await p.tap("#tt-mode-summary"); await p.waitForSelector("#tt-mode-sheet[open]"); await p.waitForTimeout(300);
+      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(500);
+      const shut = { ...(await at(p)), open: await p.evaluate(() => document.getElementById("tt-mode-sheet").open) };
+      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await settle(p, "time");
+      const back = await at(p);
+      chk(!shut.open && right(shut, 1) && right(back, 0) && pages(log, since) === 0, "a phone: Back closes the sheet and keeps the test, and the next Back goes to the test before", JSON.stringify({ shut, back }));
+      await link(STEPS[1][1])(p); await settle(p, "words"); await sheet("zen")(p); await settle(p, "zen");
+      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await settle(p, "time");
+      chk(right(await at(p), 0), "a phone: a choice in the sheet stays one entry, and Back passes it", JSON.stringify(await at(p)));
+      await ctx.close();
+    },
+    async (s) => {
+      const { ctx, p, log } = await open(s);
+      await link(STEPS[1][1])(p); await settle(p, "words");
+      await type(p, 6);
+      const since = Date.now() - 1;
+      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(700);
+      const gone = await at(p);
+      chk(right(gone, 0) && !gone.typed && pages(log, since) === 0, "Back during a run goes back at once", JSON.stringify(gone));
+      const words = log.filter((x) => x.k === "text" && x.t < since).pop().w;
+      await p.goForward({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(900);
+      const back = { ...(await at(p)), words: await p.evaluate(() => [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 40).map((c) => c.textContent).join("")) };
+      chk(back.mode === "words" && back.url === STEPS[1][1] && back.typed === 6 && back.paused && back.words === words, "and Forward brings the run back as it was, paused", JSON.stringify({ back, words }));
+      await type(p, 3);
+      const on = await at(p);
+      chk(on.typed === 9 && !on.paused && on.state === "running", "the next key carries on with it", JSON.stringify(on));
+      await ctx.close();
+    },
+    ...[false, true].map((on) => async (s) => {
+      /* A run with slips in it, by today's rule and by the one that lines up
+         at each space (engine/word-line.js, LINES_UP), whose log begins with
+         a mark that is no key: Forward brings back every entry of it. */
+      let turned = 0;
+      if (on) s.change = (path, body) => {
+        if (path !== "/assets/js/engine/word-line.js") return body;
+        const was = body.toString("utf8"), now = was.replace(/\bLINES_UP\s*=\s*(false|!1)/, "LINES_UP=true").replace(/((?:const|let|var|,)\s*)(\w+)=!1(?=[\s\S]*\b\2 as LINES_UP\b)/, "$1$2=true");
+        if (now !== was) turned++;
+        return Buffer.from(now);
+      };
+      const { ctx, p, log } = await open(s);
+      await link(STEPS[1][1])(p); await settle(p, "words");
+      const text = await p.evaluate(() => window.__tt.target);
+      const [a, b, c] = text.split(" ");
+      const wrong = (ch) => (ch === "x" ? "z" : "x");
+      const keys = [...a, wrong(a[0]), " ", ...b.slice(0, -1), " ", wrong(c[0]), "Backspace", ...c];
+      for (const k of keys) { await p.keyboard.press(k === " " ? "Space" : k); await sleep(45); }
+      const run = () => p.evaluate(() => { const e = window.__tt; return { log: e.keylog.map((x) => x[0]), mark: e.keylog[0][0] === "\u0006", cursor: e.cursor, keys: e.totalKeystrokes, right: e.correctKeys, wrong: e.errors, words: e.target.slice(0, 60), shown: [...document.querySelectorAll("#tt-text .tt-char")].slice(0, 40).map((x) => x.textContent + (/incorrect/.test(x.className) ? "!" : /--correct/.test(x.className) ? "." : "")).join("") }; });
+      const was = await run();
+      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await settle(p, "time");
+      await p.goForward({ waitUntil: "commit" }).catch(() => {}); await p.waitForTimeout(900);
+      const now = await run();
+      chk((!on || turned > 0) && was.mark === on && was.keys >= keys.length - 1 && JSON.stringify(now) === JSON.stringify(was), `${on ? "with typing that lines up at each space" : "by the rule of today"}: Forward brings back a run with slips, entry for entry`, JSON.stringify({ turned, was, now }));
+      s.change = null;
+      await ctx.close();
+    }),
+    async (s) => {
+      /* The tracker, stood in for: written to its description, since its
+         own code cannot be read from here. It wraps the history, drops the
+         query, and sends an address that differs from the last. */
+      const o = await open(s, { from: null });
+      await o.p.addInitScript(() => {
+        const sent = JSON.parse(sessionStorage.getItem("gate:views") || "[]");
+        const now = () => location.origin + location.pathname;
+        let last = now();
+        const view = () => { sent.push(last); sessionStorage.setItem("gate:views", JSON.stringify(sent)); };
+        for (const k of ["pushState", "replaceState"]) { const was = history[k]; history[k] = function (...a) { was.apply(this, a); if (now() !== last) { last = now(); view(); } }; }
+        window.umami = { track: (name) => { if (name === undefined) view(); } };
+        view();
+      });
+      await ready(o.p, s, TIME);
+      const views = () => o.p.evaluate(() => JSON.parse(sessionStorage.getItem("gate:views")));
+      const n = [(await views()).length];
+      await link(STEPS[1][1])(o.p); await settle(o.p, "words"); n.push((await views()).length);
+      await bar("quote")(o.p); await settle(o.p, "quote"); n.push((await views()).length);
+      await link("/practice/?lesson=1")(o.p); await o.p.waitForTimeout(2500); n.push((await views()).length);
+      const all = await views();
+      chk(n.join() === "1,2,2,3" && new Set(all).size === 1, "a link in place is one page view, a choice in the bar is none, a link that loads a page is one, all of one address", JSON.stringify({ n, all }));
+      await o.p.evaluate(() => localStorage.setItem("tt:count-visits", "0"));
+      await ready(o.p, s, TIME);
+      const m = (await views()).length;
+      await link(STEPS[1][1])(o.p); await settle(o.p, "words");
+      chk((await views()).length === m, "and none with Count my visits off", String((await views()).length - m));
+      await o.ctx.close();
+    },
+    (s) => once("a link pressed during a run", s, { before: (p) => type(p, 5), go: link(STEPS[1][1]), pages: 1, mode: "words", wait: 1500 }),
+    ...[["a lesson", "/practice/?lesson=1", /lesson=1/], ["a name the page does not know", "/practice/?mode=words&words=25&from=quote", /from=quote/], ["mental math", "/practice/?mode=math", /mode=math/], ["a shared setup", "/practice/?mode=words&words=10&shared=1", /words=10/]].map(([name, href, url]) => (s) => once(`${name}, by a link`, s, { go: link(href), pages: 1, url, wait: 1500 })),
+    async (s) => {
+      /* After a deploy. */
+      s.build = BUILD;
+      const o = await open(s, { worker: "allow" });
+      await o.p.evaluate(() => navigator.serviceWorker.ready); await o.p.waitForTimeout(800);
+      await o.p.reload({ waitUntil: "load" }); await o.p.waitForTimeout(800);
+      await link(STEPS[1][1])(o.p); await settle(o.p, "words");
+      s.build = "f" + Math.random().toString(16).slice(2, 10);
+      await o.p.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
+      await o.p.waitForFunction(() => window.__gtOldBuild === true, null, { timeout: 20000 }).catch(() => {});
+      const since = Date.now() - 1;
+      await o.p.goBack({ waitUntil: "commit" }).catch(() => {}); await o.p.waitForTimeout(400); await settle(o.p, "time");
+      const r = { ...(await at(o.p)), pages: pages(o.log, since), build: await o.p.evaluate(() => String(window.__cssVersion)) };
+      chk(right(r, 0) && r.pages === 1 && r.build === s.build, "after a deploy, Back to a test changed in place loads its page, of the new build", JSON.stringify(r));
+      await o.ctx.close();
+      s.build = BUILD;
+    },
+  ], 4);
+}
+
 /* ---- E ---- */
 if (ONLY.has("E") && ACCOUNTS) {
   console.log("\nE. signed in, the account's settings not the browser's, the service late");
@@ -476,7 +631,7 @@ if (ONLY.has("E") && ACCOUNTS) {
     await Promise.all([
       run("signed in, the first page", { go: (p) => p.goto(s.at + TIME, { waitUntil: "commit" }), pages: 1, mode: "time" }),
       run("signed in, a choice in the bar", { first: true, go: bar("words"), mode: "words" }),
-      run("signed in, a link", { first: true, go: link("/practice/?mode=words&words=50"), pages: 1, mode: "words" }),
+      run("signed in, a link", { first: true, go: link("/practice/?mode=words&words=50"), mode: "words" }),
       run("signed in, a choice on a phone", { first: true, device: PHONE, go: sheet("quote"), mode: "quote" }),
     ]);
     s.late = () => 0;

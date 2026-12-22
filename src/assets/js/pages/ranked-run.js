@@ -55,6 +55,7 @@ import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRanked
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
+import { uncounted } from "../engine/paid.js";
 import { verifiedMark } from "../lb/verified.js";
 import { rememberOwn } from "../lb/percentile.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
@@ -71,6 +72,12 @@ const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
    wait for it. A card drawn again for the same run reads the answer
    here and sends nothing. */
 const posts = new Map();
+/* How long a finished run waits to hear whether it counts (judge). */
+const ANSWER_MS = 1000;
+/* What the card says of a run that was not counted and earned nothing
+   (engine/paid.js), before "Your next run can post." */
+const NEXT = " Your next run can post.";
+const earnedNothing = (text) => (text.endsWith(NEXT) ? `${text.slice(0, -NEXT.length)} It earned nothing.${NEXT}` : `${text} It earned nothing.`);
 
 /* The ordinary test closest to a board, for "take the ordinary test". A
    daily board's is the same day's words, typed as an ordinary run with
@@ -372,6 +379,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     box.append(verdict);
     const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
     const posting = !!check && check.ok && ticket.posting !== false;
+    /* The answer, when it came before the card (judge): the card is drawn
+       with it, and no room is kept for what is known. */
+    const known = (posting && (posts.get(ticket.ticket) || {}).out) || null;
     if (!check) verdictHtml(verdict, "This run has no ticket, so it was not posted.");
     else if (check.ok && ticket.posting === false) {
       /* Post my runs to the boards is off: one quiet line, and nothing
@@ -381,20 +391,21 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       verdict.innerHTML = offHtml(htmlEscape);
     } else if (!check.ok) {
       verdict.dataset.reason = check.reason;
-      verdictHtml(verdict, check.reason === "ticket_expired" ? `Not posted. ${check.text}` : `Not posted: ${inUnit(check.text, speedUnit())}`);
+      const why = check.reason === "ticket_expired" ? `Not posted. ${check.text}` : r && r.uncounted ? earnedNothing(`Not posted: ${inUnit(check.text, speedUnit())}`) : `Not posted: ${inUnit(check.text, speedUnit())}`;
+      verdictHtml(verdict, why);
     } else {
       verdict.setAttribute("role", "status");
       verdict.dataset.state = "posting";
       const to = spec.hour ? "the weekly hour" : boardPhrase(board);
       verdictHtml(verdict, `Posting to ${to}…`);
       /* The longest it will ordinarily say, out of sight, holds the room. */
-      if (!spec.hour) box.append(roomFor(`Your best this week is still faster: ${speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit())}, 1st. Verified on ${to}.`));
+      if (!spec.hour && !known) box.append(roomFor(`Your best this week is still faster: ${speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit())}, 1st. Verified on ${to}.`));
     }
     /* The line under the figures, only where the board will have one: a
        rated board's points, and the exact time of a run its clock did not
        end. */
     let note = null, line = null;
-    if (posting && !spec.hour && (kindOf(board) || !spec.duration)) {
+    if (posting && !spec.hour && (known ? known.rating || known.took : kindOf(board) || !spec.duration)) {
       note = document.createElement("div");
       note.className = "ranked-place ranked-place--note";
       line = document.createElement("p");
@@ -404,7 +415,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       room.className = "ranked-place__note ranked-place__room";
       room.setAttribute("aria-hidden", "true");
       room.innerHTML = noteHtml(kindOf(board) ? "+80 to your rating, your 28th best run." : "", spec.duration ? "" : `Your time: ${exactTime(Number(r.ms) || 0)}.`);
-      note.append(line, room);
+      note.append(line, ...(known ? [] : [room]));
     }
     place.put({ verdict: box, note, lead: `Ranked · ${label}` });
     /* A long fact's source, in Details, where every source is. */
@@ -479,6 +490,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     }
     if (!check || !check.ok || ticket.posting === false) return;
     const say = (o) => {
+      if (r.uncounted && o.state === "refused") o = { ...o, text: earnedNothing(o.text) };
       if (o.reason === "posting_off") verdict.innerHTML = offHtml(htmlEscape);
       else verdictHtml(verdict, o.text, o);
       verdict.dataset.state = o.state;
@@ -499,7 +511,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         celebrateBest({ prefs: ((getActive() || {}).preferences) || null }).catch(() => {});
       }
     };
-    post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout }, say)
+    /* "Posting…" shows only while there is no answer. */
+    if (known) say(known);
+    else post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: r && r.layout }, say)
       .then(say);
   }
 
@@ -588,10 +602,39 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     return { state: "posted", verified, rank: w.rank, took, text: `Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}. ${where}` };
   }
 
+  /* Whether a finished run counts, for what it earns (engine/paid.js):
+     `done(true)` when this browser's check or the service says it does
+     not, for a reason of that list. The run is posted here, before its
+     card is drawn, and `done` waits for the answer a second at most; it
+     is called once, at once when there is nothing to wait for, when the
+     post itself has to wait, or when the page needs it (settleNow). */
+  let settle = null;
+  function judge(r, { stopped, layout } = {}, done) {
+    const check = ticket ? preflight({ board, text, result: r, stopped, expiresAt: ticket.expiresAt }) : null;
+    if (!check || !check.ok || ticket.posting === false) { done(!!check && !check.ok && uncounted(check.reason)); return; }
+    let timer = 0;
+    const end = (no) => { if (settle !== now) return; settle = null; clearTimeout(timer); done(no); };
+    const now = () => end(false);
+    settle = now;
+    timer = setTimeout(now, ANSWER_MS);
+    post({ ticket: ticket.ticket, log: check.log, claimed: check.claimed, board, layout: (r && r.layout) || layout }, now)
+      .then((o) => end(!!o && o.state === "refused" && uncounted(o.reason)), now);
+  }
+  const settleNow = () => { if (settle) settle(); };
+  const waiting = () => !!settle;
+
   /* Send one run, once (posts, below). `onWait` hears what the card
      says while it waits: no connection, or too many requests. */
   function post(body, onWait) {
-    if (posts.has(body.ticket)) return posts.get(body.ticket);
+    if (posts.has(body.ticket)) {
+      const was = posts.get(body.ticket);
+      was.waits.push(onWait);
+      if (was.last) onWait(was.last);
+      return was.go;
+    }
+    const sent = { waits: [onWait], last: null, go: null, out: null };
+    onWait = (o) => { sent.last = o; for (const f of sent.waits) f(o); };
+    const answered = (o) => { sent.last = null; sent.out = o; return o; };
     const online = () => new Promise((resolve) => window.addEventListener("online", resolve, { once: true }));
     const go = (async () => {
       let slowed = false;
@@ -626,8 +669,9 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         }
       }
     })();
-    posts.set(body.ticket, go);
-    return go;
+    sent.go = go.then(answered);
+    posts.set(body.ticket, sent);
+    return sent.go;
   }
 
   /* The board as the caption under the text names it: "60 seconds",
@@ -637,7 +681,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   /* Release 87: the ticket and text of a qualifying run. */
   function adopt(t, txt) { ticket = t; text = txt; }
 
-  return { board, spec, label, applyState, engineConfig, nextText, started, decorateResults, adopt };
+  return { board, spec, label, applyState, engineConfig, nextText, started, judge, settleNow, waiting, decorateResults, adopt };
 }
 
 export default { createRankedRun };

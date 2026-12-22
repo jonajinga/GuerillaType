@@ -428,7 +428,7 @@ if (!B) {
       };
     });
     chk(ed.list === "OL" && ed.listName === "Parts", "the parts are an ordered list named Parts", JSON.stringify([ed.list, ed.listName]));
-    chk(ed.switches.length === 8 && ed.switches.every((n) => / on the results card$/.test(n)), "each part's switch is named for the part on the results card", JSON.stringify(ed.switches.slice(0, 3)));
+    chk(ed.switches.length === 9 && ed.switches.every((n) => / on the results card$/.test(n)), "each part's switch is named for the part on the results card", JSON.stringify(ed.switches.slice(0, 3)));
     chk(ed.arrows.every((a) => /^Move .+ up \/ Move .+ down$/.test(a)) && ed.grips, "each part has two named arrows; the drag handle is hidden", JSON.stringify(ed.arrows.slice(0, 2)));
     chk(ed.previewHidden && ed.previewIds === 0, "the preview is hidden from a screen reader, out of reach, and names nothing", JSON.stringify([ed.previewHidden, ed.previewIds]));
     chk(ed.status === "status" && /^First number in the results card['’]s top row$/.test(ed.heads[0]), "moves are said in a status line; the top row's lists say where they are", JSON.stringify(ed.heads[0]));
@@ -436,7 +436,7 @@ if (!B) {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(250);
     const mv = await page.evaluate(() => ({ status: document.getElementById("card-editor-status").textContent, focus: document.activeElement.getAttribute("aria-label"), preset: document.getElementById("pref-resultsCard").value }));
-    chk(/^Raw speed, \d+ of 8(, hidden)?\.$/.test(mv.status) && mv.focus === "Move Raw speed down" && mv.preset === "custom", "Move Raw speed down: said in the status line, focus stays on the arrow, the layout is Custom", JSON.stringify(mv));
+    chk(/^Raw speed, \d+ of 9(, hidden)?\.$/.test(mv.status) && mv.focus === "Move Raw speed down" && mv.preset === "custom", "Move Raw speed down: said in the status line, focus stays on the arrow, the layout is Custom", JSON.stringify(mv));
     await open("/practice/?mode=words&words=10", "results");
     const t = await surfaceText();
     await page.keyboard.type(t, { delay: 90 });

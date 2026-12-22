@@ -43,8 +43,8 @@ export default [
     /* Species of the hawks and eagles, the falcons and the owls, by
        their order three or four steps up the tree of life. */
     select: "?i wdt:P105 wd:Q7432; wdt:P225 ?taxon. { ?i wdt:P171/wdt:P171/wdt:P171 ?o } UNION { ?i wdt:P171/wdt:P171/wdt:P171/wdt:P171 ?o } VALUES ?o { wd:Q19870 wd:Q21736 wd:Q25371 } ?i wikibase:sitelinks ?s .",
-    max: 600, common: true,
-    facts: { has: { en: "Golden Eagle", es: "Águila real", de: "Steinadler", fr: "Aigle royal", ar: "عقاب ذهبية" }, not: "Sparrow" },
+    max: 1000, common: true, scientific: true, itis: ["Accipitriformes", "Falconiformes", "Strigiformes"],
+    facts: { has: { en: "golden eagle", es: "águila real", de: "Steinadler", fr: "aigle royal", ar: "عقاب ذهبية" }, not: "Sparrow" },
   },
   {
     slug: "instruments", family: "culture", name: "Musical instruments", short: "Instruments", about: "musical instruments",

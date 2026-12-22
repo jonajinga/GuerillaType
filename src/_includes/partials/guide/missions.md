@@ -54,7 +54,7 @@ When a run completes a mission, one line on its results card says so, such as "W
 
 ### Where your missions are counted
 
-In your browser, from the runs your profile keeps (the last 1,000) and the totals of each day. {% if site.accounts.enabled %}Signed in, your runs reach your other devices, so your missions count there too. Once you have opened Trades, the missions that earned coins are also sent to the account service, which checks each one and keeps your coins.{% else %}No mission is sent anywhere.{% endif %}{% if site.accounts.enabled %}
+In your browser, from the runs your profile keeps (the last 1,000) and the totals of each day. {% if site.accounts.enabled %}Signed in, your runs reach your other devices, so your missions count there too. Soon after your profile first syncs, the missions that earned coins are also sent to the account service, which checks each one and keeps your coins.{% else %}No mission is sent anywhere.{% endif %}{% if site.accounts.enabled %}
 
 ### The field report
 

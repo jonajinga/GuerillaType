@@ -20,7 +20,7 @@ counts -> high
 high -> best
 - A round ends, by its own rules or because you pressed End round.
 - A round needs at least 10 right keys to be kept. A shorter one is not kept, so it sets no best and adds nothing to your game stats, and the last screen says so.
-- A lost Typing Race, and a Ciphers Daily dispatch played again on the same device, are kept but set no best.
+- A lost Typing Race, and a Ciphers Daily dispatch or a daily course of Typing Golf played again on the same device, are kept but set no best. Neither does a daily course ended before its ninth hole.
 - Any other kept round whose score is higher than your best in that mode sets your best.
 {% endguideFlow %}
 
@@ -35,7 +35,7 @@ A game's best belongs to its mode alone. Your word list, punctuation, and the ru
 1. On the start screen, under each mode's name, once you have a best in it.
 2. In the bar above a round, as **Best**, which says "None yet" before your first.
 3. On the round's last screen: **New personal best** when you beat your last best or win a mode for the first time, or your best as it stands. A first round you did not win keeps its score as the best to beat, and the screen calls it your first score.
-4. On the [games page](/games/), beside each mode, and on each game's tile as **Your best**: the highest of its modes.
+4. On the [games page](/games/), on each game's tile as **Best**: the highest of its modes.
 5. In [Stats](/stats/), for each game and mode: your best score, the rounds you kept, your wins in Typing Race and Boss Battle, and when you last played.
 
 A new best can set off fireworks. [Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks) turns them off, and they never show when your device asks for less motion.

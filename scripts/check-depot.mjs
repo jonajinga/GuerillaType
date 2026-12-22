@@ -29,7 +29,7 @@
         a flagged or short run.
      E. Outfits: four pieces of gear at most, one of each group, owned
         items only; a fifth is refused; the drawing wears each item on
-        every character, small pictures keep only what shows small.
+        every character, small pictures wear what large ones do.
      F. The words: the Depot's help, Your cache's, the guide and What's
         new, with no dash, "money" only to say no coin is sold for it.
    The build (_site): both pages, the Supply Depot and Your cache in You, the
@@ -479,8 +479,9 @@ for (const c of CHARACTERS) {
 }
 chk(fitsAll, `every item is drawn on every character (${CHARACTERS.length})`);
 const small = art({ worn: ["head-cap", "neck-tags", "face-paint-olive", "frame-rope"], size: 28 });
-const capDraw = DEPOT_ART["head-cap"].draw.slice(0, 60), paintDraw = DEPOT_ART["face-paint-olive"].draw.slice(0, 40);
-chk(/data-outfit="ring"/.test(small) && !small.includes(capDraw) && small.includes(paintDraw) && LARGE_PX === 96, "a small picture keeps the frame and face paint and leaves the hat and the tags off");
+const paintDraw = DEPOT_ART["face-paint-olive"].draw.slice(0, 40);
+chk(/data-outfit="wide"/.test(small) && ["head-cap", "neck-tags", "face-paint-olive", "frame-rope"].every((id) => small.includes(`data-gear="${id}"`)) && small.includes(paintDraw) && LARGE_PX === 96, "a small picture wears everything the large one does: the hat, the tags, the face paint and the frame");
+chk(/data-outfit="ring"/.test(art({ worn: ["face-paint-olive", "frame-rope"], size: 28 })) && /data-outfit="circle"/.test(art({ worn: ["face-paint-olive"], size: 28 })), "and one that wears nothing past the circle keeps the smaller boxes");
 chk(!/§/.test(small), "every id in a drawing carries the picture's own seed");
 
 /* ---------------------------------------------------------------- F */
@@ -1060,6 +1061,37 @@ if (B && built) {
     chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Shop /you/shop/ true", "Trades /you/trades/ true"] : ["Shop /you/shop/ true"]), "the foot leads to the Shop, and with accounts to Trades, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
+      /* The same picture everywhere, at once (December 22, 2026): the header's small one and the page's large one wear the same things, here and in another tab, after Wear, a sale and a trade, and the header's first paint has them with no script but its own. */
+      {
+        const o = await open("/you/items/", { width, theme, seedWith: { own: ["head-boonie", "head-cap", "neck-tags", "frame-rope"], worn: ["head-boonie", "frame-rope"], who } });
+        const two = await o.ctx.newPage();
+        await two.goto(o.p.url(), { waitUntil: "load" });
+        const wears = (pg) => pg.evaluate(() => [...document.querySelectorAll("[data-you-nav], [data-cache-preview]")].filter((d) => d.getBoundingClientRect().width).map((d) => [...d.querySelectorAll("[data-gear]")].map((g) => g.dataset.gear).sort().join("+")).join(" | "));
+        const all = async (want) => { let got = []; for (let t = 0; t < 60; t++) { got = await Promise.all([wears(o.p), wears(two)]); if (got.every((g) => g === `${want} | ${want}`)) return [true, got]; await o.p.waitForTimeout(100); } return [false, got]; };
+        const steps = [
+          ["at first", "frame-rope+head-boonie", null],
+          ["after Wear", "head-cap+neck-tags", async () => { (await import("/assets/js/social/my-outfit.js")).setWorn(["head-cap", "neck-tags"]); }],
+          ["after a sale", "neck-tags", async () => { (await import("/assets/js/social/my-outfit.js")).sellItem("head-cap"); }],
+          ["after a trade", "", async () => { (await import("/assets/js/social/trade-sync.js")).fold({ started: true, trades: [{ id: "T1yyyyyyyyyyyyyy", at: new Date().toISOString(), handle: "MossyHeron107", in: [], out: ["neck-tags"], coins: 40 }] }); }],
+          ["dressed again", "head-boonie", async () => { (await import("/assets/js/social/my-outfit.js")).setWorn(["head-boonie"]); }],
+        ];
+        for (const [when, want, go] of steps) {
+          if (go) await o.p.evaluate(go);
+          const [ok, got] = await all(want);
+          chk(ok, `${when}, the header's picture and the page's wear the same things, in both tabs`, JSON.stringify(got));
+        }
+        /* Whole, in the middle of its place, and clear of the word or the line under it. */
+        const sits = await o.p.evaluate(() => [...document.querySelectorAll("[data-you-nav]")].filter((d) => d.getBoundingClientRect().width).map((d) => {
+          const b = d.getBoundingClientRect(), g = d.querySelector("svg").getBoundingClientRect();
+          return { w: g.width, off: Math.abs(g.left + g.width / 2 - b.left - b.width / 2), under: g.bottom - b.bottom };
+        }));
+        chk(sits.length > 0 && sits.every((x) => x.w >= 35 && x.off < 0.6 && x.under <= 2.6), "the dressed picture in the header or the tab bar is at its full size, in the middle, and clear of what is under it", JSON.stringify(sits));
+        const bare = await o.ctx.newPage();
+        await bare.route("**/assets/js/**", (r) => r.abort());
+        await bare.goto(o.p.url(), { waitUntil: "domcontentloaded" });
+        chk(/head-boonie/.test(await wears(bare)), "and the header's first paint has them, before any of the page's scripts", await wears(bare));
+        await o.ctx.close();
+      }
       /* What is not on the body is used, not worn, and a kit's Wear is whole on one line (December 22, 2026). */
       {
         const o = await open("/you/items/", { width, theme, seedWith: { own: ["head-cap", "cursor-pencil", "keyboard-form-75", "keyboard-caps-olive"], worn: ["head-cap"], who } });

@@ -1,0 +1,259 @@
+/* Keep the Fire (plans/games.md, section 6): a campfire in a dark wood,
+   and creatures that come at it from every side, each with a word.
+
+   This file joins three parts and holds no rule of its own:
+     games/fire-rules.js  the night: waves, creatures, logs, cards, score
+     games/fire-scene.js  the canvas: the wood, the light, the fire, the
+                          keeper and the creatures
+     games/fire-lines.js  the Elder's phrases
+
+   The words are laid over the canvas as text. A plate stands on the
+   outer side of its creature, never over the fire and never over
+   another plate (layPlates).
+
+   ONE AT A TIME is a mode with no clock: one creature, which waits at
+   the edge of the light. Nothing is lost, the night keeps its waves and
+   its cards, and the screen reader is told each word as it comes. */
+
+import { night, CARDS, MOST_LOGS, LOGS } from "./fire-rules.js";
+import { createWood } from "./fire-scene.js";
+import { ELDERS } from "./fire-lines.js";
+import sounds from "./fire-sounds.js";
+import { loadWords, makePicker, typesLetter } from "./words.js";
+import { KINDS } from "./fire-rules.js";
+import { PACE } from "./pace.js";
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const same = (typed, want) => typed === want || typesLetter(typed, want);
+/* How far each creature's drawing reaches above and below its middle. */
+const ROOM = { moth: [22, 20], beetle: [27, 24], boar: [30, 27], elder: [96, 52] };
+const SEES = { moth: "A moth", beetle: "A beetle", boar: "A boar", elder: "The Elder" };
+
+export default {
+  id: "fire",
+  sounds,
+  ownsLine: true,
+  needed: "abcdefghijklmnopqrstuvwxyz ",
+  hud: (mode) => [{ id: "wave", label: "Wave" }, ...(mode === "calm" ? [] : [{ id: "logs", label: "Logs" }]), { id: "score", label: "Score" }],
+  startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits for you. Type its word. Between waves, type the word of the card you want."
+    : "Type a creature's word before it reaches the fire. Between waves, type the word of the card you want. Type flare to clear the light."),
+
+  async create(api, mode) {
+    const calm = mode === "calm", { stage, line } = api;
+    const { words, lang } = await loadWords("fire");
+    const pick = makePicker(words, { lang });
+    const typedEl = document.getElementById("gx-typed");
+    const sound = (name, how) => api.sound(name, how);
+
+    stage.classList.add("gx-fire");
+    stage.innerHTML = `<canvas class="gx-fire__wood"></canvas><div class="gx-fire__plates"></div>
+      <p class="gx-fire__title" data-fire="title"></p>
+      <p class="gx-fire__flare" data-fire="flare"></p>
+      <div class="gx-fire__rest" data-fire="rest" hidden></div>`;
+    const el = (k) => stage.querySelector(`[data-fire="${k}"]`);
+    const ui = { plates: stage.querySelector(".gx-fire__plates"), title: el("title"), flare: el("flare"), rest: el("rest") };
+    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced });
+    let titleLeft = 0, crackle = 3, hurt = 0, choosing = "";
+    const title = (text, ms = 2200) => { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = ms; };
+
+    /* ---- the plates ---- */
+    const plates = new Map();       // creature id -> { el, w, h, x, y }
+    let flareBox = null, flareText = "";   // the flare's place, read once for each change of it
+    function plateFor(c) {
+      let p = plates.get(c.id);
+      if (!p) {
+        const e = document.createElement("div");
+        e.className = `gx-fire__plate gx-fire__plate--${c.kind}`;
+        ui.plates.append(e);
+        p = { el: e, w: 0, h: 0, x: null, y: null, shown: "" };
+        plates.set(c.id, p);
+      }
+      return p;
+    }
+    function paintPlate(c) {
+      const p = plateFor(c);
+      const now = c.gnats ? c.gnats.join("") : `${c.done}|${c === s.target}|${c.text}`;
+      if (p.shown === now) return p;
+      p.shown = now;
+      if (c.gnats) p.el.innerHTML = c.gnats.map((g) => `<span class="gx-fire__gnat">${esc(g)}</span>`).join("");
+      else {
+        const text = [...c.text];
+        p.el.innerHTML = `<span class="gx-fire__done">${esc(text.slice(0, c.done).join(""))}</span>${esc(text.slice(c.done).join(""))}`;
+        p.el.classList.toggle("is-target", c === s.target);
+        if (!p.w || p.text !== c.text) { p.text = c.text; p.w = p.el.offsetWidth; p.h = p.el.offsetHeight; }
+      }
+      return p;
+    }
+    const cover = (a, b) => { const x = (a.w + b.w) / 2 + 4 - Math.abs(a.x - b.x), y = (a.h + b.h) / 2 + 3 - Math.abs(a.y - b.y); return x > 0 && y > 0 ? [x, y] : null; };
+    function layPlates() {
+      const W = api.width, H = api.height, k = wood.size, f = wood.fire, seen = new Set(), list = [];
+      for (const c of s.creatures) {
+        const p = paintPlate(c);
+        seen.add(c.id);
+        if (c.gnats) {
+          const at = wood.gnatPlaces(c);
+          [...p.el.children].forEach((g, i) => { if (at[i]) g.style.transform = `translate(${at[i][0].toFixed(1)}px,${at[i][1].toFixed(1)}px) translate(-50%,-50%)`; });
+          continue;
+        }
+        /* On the outer side: above in the upper half, below in the lower. */
+        const { x, y } = wood.place(c), [over, under] = ROOM[c.kind];
+        const above = y - over * k - p.h / 2, below = y + under * k + p.h / 2;
+        /* With no room on that side, the other. */
+        const up = (y < f.y && above >= p.h / 2 + 4) || below > H - p.h / 2 - 4;
+        list.push({ c, p, w: p.w, h: p.h, x, y: up ? above : below });
+      }
+      for (const [id, p] of plates) if (!seen.has(id)) { p.el.remove(); plates.delete(id); }
+      const keep = (q) => { q.x = Math.max(q.w / 2 + 4, Math.min(W - q.w / 2 - 4, q.x)); q.y = Math.max(q.h / 2 + 4, Math.min(H - q.h / 2 - 4, q.y)); };
+      list.forEach(keep);
+      const blocks = [{ x: f.x, y: f.y, w: f.w, h: f.h, fixed: true }];
+      if (s.flares > 0 || s.flareAt) { const r = ui.flare; blocks.push(flareBox || (flareBox = { x: r.offsetLeft + r.offsetWidth / 2, y: r.offsetTop + r.offsetHeight / 2, w: r.offsetWidth, h: r.offsetHeight, fixed: true })); }
+      for (let n = 0; n < 10; n++) {
+        let moved = false;
+        const all = [...blocks, ...list];
+        for (let i = 0; i < all.length; i++) for (let j = Math.max(i + 1, blocks.length); j < all.length; j++) {
+          const a = all[i], b = all[j], o = cover(a, b);
+          if (!o) continue;
+          moved = true;
+          /* Apart along the way that is shorter, the creature's own plate
+             giving way to the fixed ones entirely. */
+          const flat = o[1] <= o[0], d = flat ? o[1] : o[0], sign = flat ? (b.y >= a.y ? 1 : -1) : (b.x >= a.x ? 1 : -1), half = a.fixed ? 1 : 0.5;
+          if (flat) { b.y += sign * d * half; if (!a.fixed) a.y -= sign * d * half; } else { b.x += sign * d * half; if (!a.fixed) a.x -= sign * d * half; }
+          keep(b); if (!a.fixed) keep(a);
+        }
+        if (!moved) break;
+      }
+      for (const q of list) {
+        /* Plates glide to their places, so one never jumps under the eye. */
+        q.p.x = q.p.x == null ? q.x : q.p.x + (q.x - q.p.x) * 0.3;
+        q.p.y = q.p.y == null ? q.y : q.p.y + (q.y - q.p.y) * 0.3;
+        q.p.el.style.transform = `translate(${(q.p.x - q.w / 2).toFixed(1)}px,${(q.p.y - q.h / 2).toFixed(1)}px)`;
+        q.p.el.classList.toggle("is-far", q.c.p > game.light() + 0.02 && q.c !== s.target);
+      }
+    }
+
+    /* ---- the rest between waves ---- */
+    function paintRest() {
+      if (s.phase !== "rest") { if (choosing) { choosing = ""; ui.rest.hidden = true; } return; }
+      const now = `${s.cards.join()}|${s.card}|${s.cardAt}|${s.slipped}`;
+      if (now === choosing) return;
+      choosing = now;
+      ui.rest.hidden = false;
+      ui.rest.innerHTML = `<p class="gx-fire__ask">Type a word to take it</p><ul class="gx-fire__cards">${s.cards.map((c) => {
+        const on = c === s.card, n = on ? s.cardAt : 0;
+        return `<li class="gx-fire__card${on ? " is-on" : ""}"><span class="gx-fire__cardname"><span class="gx-fire__done">${c.slice(0, n)}</span>${c.slice(n)}</span><span class="gx-fire__does">${esc(CARDS[c].does(s.has[c] || 0))}</span></li>`;
+      }).join("")}</ul>`;
+    }
+
+    const on = {
+      wave({ n, of }) { title(n === of ? "The last wave" : `Wave ${n} of ${of}`); api.say(n === of ? "The last wave." : `Wave ${n} of ${of}.`); if (n > 1) sound("wave"); },
+      come(c) {
+        if (c.kind === "elder") { sound("elder"); title("The Elder comes"); if (!calm) api.say("The Elder comes."); }
+        if (!calm && !c.gnats) api.say(c.text);
+      },
+      next(c) {
+        if (c.gnats) api.say(`Gnats: ${c.gnats.join(", ")}.`);
+        else api.say(`${SEES[c.kind]}: ${c.text}.`);
+      },
+      hit(c) { if (c) sound("spark", { soft: 0.6, pan: panOf(c) }); else sound("hit"); },
+      slip() {},
+      gone({ c, late }) { wood.scatter(c, late); if (!c.gnats) sound(c.kind === "elder" ? "destroyBig" : "scatter", { pan: panOf(c) }); },
+      gnats({ c, letter, n }) {
+        const at = wood.gnatPlaces({ ...c, gnats: [...c.gnats, ...Array(n).fill(letter)] });
+        for (let i = 0; i < n; i++) { const [x, y] = at[at.length - 1 - i]; wood.pop(x, y); }
+        sound("gnat", { combo: Math.min(6, n - 1) });
+        if (calm && c.gnats.length) api.say(`${c.gnats.join(", ")}.`);
+      },
+      flare({ n }) { wood.flare(); sound("flare"); api.say(n ? `Flare. ${n} gone.` : "Flare."); },
+      startle() {},
+      lost({ c }) { hurt = 900; wood.lost(); sound("logLost"); api.lost(c.gnats ? "" : c.text); api.say(s.logs === 1 ? "One log left." : `${s.logs} logs left.`); },
+      rest({ cards, mended }) {
+        api.say(`${mended ? "A log mended. " : ""}Wave over. ${cards.map((c) => `${c}: ${CARDS[c].does(s.has[c] || 0)}`).join(" ")}`);
+      },
+      take({ card }) { sound("upgrade"); title(card[0].toUpperCase() + card.slice(1), 1300); },
+      dawn() { sound("dawn"); title("Dawn", 4000); api.say("Dawn. The fire is still burning."); },
+      out() { title("The fire is out", 4000); api.say("The fire is out."); },
+    };
+    const game = night({
+      pace: api.pace || PACE.start, long: mode === "long", phone: api.width < 640, calm, rand: api.rand || Math.random, elders: ELDERS, same,
+      word: (kind, taken) => { const [min, max] = KINDS[kind].letters; return pick({ min, max, avoid: taken }); },
+      on: (what, detail) => on[what](detail),
+    });
+    const s = game.state;
+    const panOf = (c) => Math.cos(c.at) * 0.6 * Math.min(1, c.p + 0.2);
+
+    function paintLine() {
+      const c = s.target, card = s.phase === "rest" ? s.card : null;
+      const text = card || (s.flareAt ? "flare" : c ? c.text : ""), at = card ? s.cardAt : s.flareAt || (c ? c.done : 0);
+      typedEl.innerHTML = text ? `<span class="gx-typed__text">${esc([...text].slice(0, at).join(""))}</span><span class="gx-typed__cursor"></span><span class="gx-fire__left">${esc([...text].slice(at).join(""))}</span>`
+        : `<span class="gx-typed__cursor"></span><span class="gx-typed__hint">${s.phase === "rest" ? "Type a card's word" : "Type a word you see"}</span>`;
+      line.toggleAttribute("data-bad", s.slipped);
+    }
+    function paintHud() {
+      api.hud("wave", `${Math.max(1, s.wave)} of ${s.waves}`);
+      if (!calm) api.hud("logs", String(s.logs));
+      api.hud("score", s.score.toLocaleString("en-US"));
+      const n = s.flares, f = s.flareAt;
+      ui.flare.hidden = !(n || f) || s.phase === "rest";
+      const now = `${n}|${f}|${ui.flare.hidden}`;
+      if (now === flareText) return;
+      flareText = now; flareBox = null;
+      ui.flare.innerHTML = `<span class="gx-fire__done">${"flare".slice(0, f)}</span>${"flare".slice(f)}${n > 1 ? ` <span class="gx-fire__times">x${n}</span>` : ""}`;
+    }
+    function nextKey() {
+      const c = s.target;
+      api.nextKey(s.card ? s.card[s.cardAt] : s.flareAt ? "flare"[s.flareAt] : c ? [...c.text][c.done] : null);
+    }
+    function paint() { paintLine(); paintHud(); paintRest(); nextKey(); }
+
+    return {
+      start() { paint(); },
+      frame(dt) {
+        const d = dt / 1000, phase = s.phase, logs = s.logs;
+        game.step(d);
+        if (s.over) { api.end({}); return; }
+        wood.step(d, s.logs);
+        hurt = Math.max(0, hurt - dt);
+        wood.draw(s, { lightAt: game.light(), done: game.progress(), mood: s.phase === "dawn" ? "dawn" : s.phase === "out" ? "tired" : hurt > 0 || s.logs <= 1 ? "worried" : "calm" });
+        layPlates();
+        if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
+        if (!calm && (crackle -= d) <= 0) { crackle = 2.5 + Math.random() * 4; if (s.logs) sound("crackle", { soft: 0.5 }); }
+        if (phase !== s.phase || logs !== s.logs) paint();
+      },
+      key(ch) {
+        const res = game.key(ch);
+        paint();
+        api.streak(s.bestCombo);
+        return res;
+      },
+      backspace() { game.letGo(); paint(); },
+      enter() { game.letGo(); paint(); return "handled"; },
+      paintLine() {},
+      resize(w, h) { wood.resize(w, h); flareBox = null; for (const p of plates.values()) p.x = null; },
+      summary(out) {
+        const dawn = s.phase === "dawn";
+        const rows = [["Waves", `${dawn ? s.waves : Math.max(0, s.wave - (s.phase === "rest" || s.phase === "go" ? 0 : 1))} of ${s.waves}`], ["Scattered", s.scattered.toLocaleString("en-US")]];
+        if (!calm) rows.push(["Logs left", String(s.logs)]);
+        const worst = Object.entries(s.lostTo).sort((a, b) => b[1] - a[1])[0];
+        const plural = { moth: "moths", beetle: "beetles", boar: "boars", gnats: "gnats", elder: "the Elder" };
+        const TIP = { moth: "They are quick: take them first.", beetle: "Start one before it reaches the light.", boar: "Start them while they are still among the trees.", gnats: "One letter clears every gnat that carries it.", elder: "Each word of its phrase pushes it back." };
+        return {
+          score: s.score, count: s.scattered, ...(dawn && !calm ? { won: true } : !calm && !out.quit ? { lost: true } : {}),
+          title: dawn ? "The fire lasted till dawn" : out.quit ? "Night ended" : "The fire is out",
+          rows,
+          ...(worst && worst[1] > 1 ? { tip: `You lost most logs to ${plural[worst[0]]}. ${TIP[worst[0]]}` } : {}),
+        };
+      },
+      destroy() {
+        stage.classList.remove("gx-fire");
+        line.removeAttribute("data-bad");
+        typedEl.innerHTML = "";
+      },
+      snapshot() {
+        return {
+          phase: s.phase, wave: s.wave, waves: s.waves, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
+        };
+      },
+    };
+  },
+};

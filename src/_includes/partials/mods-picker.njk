@@ -68,10 +68,6 @@
           {% call opt("readAhead", "modReadAhead") %}{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}{% endcall %}
           {%- elif m.id == "noLetter" %}
           {% call opt("noLetter", "modLetter") %}{% for l in modifiers.letters %}<option value="{{ l }}"{% if l == modifiers.defaults.modLetter %} selected{% endif %}>{{ l }}</option>{% endfor %}{% endcall %}
-          {%- elif m.id == "mixed" %}
-          {%- for n in modifiers.slots %}
-          {{ opt("mixed", "modList" + n, ' data-fill="lists"' + (" data-none" if n > 2 else "")) }}
-          {%- endfor %}
           {%- elif m.id == "layouts" %}
           {%- for n in modifiers.slots %}
           {{ opt("layouts", "modLayout" + n, ' data-fill="layouts"' + (" data-none" if n > 2 else "")) }}

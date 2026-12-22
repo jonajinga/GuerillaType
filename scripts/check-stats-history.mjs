@@ -505,6 +505,9 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     return { stops: ws.filter((w) => w.tabIndex === 0).length };
   });
   chk(strip.stops === 1, "the word strip is one tab stop, not one per word", String(strip.stops));
+  /* The pointer rests where it clicked the stage: off the words, whose
+     tooltips it would open. */
+  await p.mouse.move(2, 2);
   await p.focus("#results-detail .run-words__word");
   await p.keyboard.press("ArrowRight");
   await p.waitForTimeout(400);

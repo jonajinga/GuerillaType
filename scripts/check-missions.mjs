@@ -532,7 +532,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
   /* The words. */
   {
     const words = flat.flatMap((t) => [M.taskText(t), M.taskLong(t)]);
-    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskLong({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskLong({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles" && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer 3 riddles",
+    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskLong({ t: "gameKinds", n: gameIds.length }) === `Play all ${["eight", "nine", "ten"][gameIds.length - 8] || gameIds.length} games` && M.taskLong({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles" && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer 3 riddles",
       "every new task has words, with no dash; a count of games is counted", words.filter((w) => !w || DASH.test(w)).join(" | "));
     chk(flat.filter((t) => t.t !== "days" && t.t !== "dailies" && t.t !== "campaigns").every((t) => M.taskHref(t)), "every task done somewhere links there");
   }
@@ -763,7 +763,7 @@ console.log("## R350. Missions on the results card (release 350)");
   const css = read("src/assets/css/partials/pages/profile.css");
   chk(/\.missions-head--rows\{padding-right:0\}/.test(css) && /\.missions-head--rows > \.glist__title\{padding-inline:0\}/.test(css), "Missions: This week and This month line up with Today and the campaign");
   const boot = read("src/assets/js/pages/practice-boot.js");
-  chk(/missionsSnapBefore = missionSnap\(getActive\(\)/.test(boot) && /!result\.failed && rec\.saved !== false/.test(boot) && /r\._campaignDay && !r\.failed && !r\._notSaved/.test(boot) && /missions: earnedOk && r\._missionMoves/.test(boot), "the page takes the snapshot before the run is saved, and shows nothing for a failed or unsaved run");
+  chk(/missionsSnapBefore = missionSnap\(getActive\(\)/.test(boot) && /!result\.failed && rec\.saved !== false/.test(boot) && /const saved = !r\.failed && !r\._notSaved;/.test(boot) && /r\._campaignDay && saved \?/.test(boot) && /const missions = earnedOk && [^\n]*r\._missionMoves/.test(boot), "the page takes the snapshot before the run is saved, and shows nothing for a failed or unsaved run");
   const lay = await import("../src/assets/js/util/results-layout.js");
   chk(lay.SECTIONS.join() === "coaching,compared,chart,words,replay,earned,run" && lay.SECTION_PARTS.earned.join() === "earned,missions" && lay.hiddenParts({ cardSections: ["missions"] }).has("missions") && !lay.hiddenSections({ cardSections: ["missions"] }).length && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-earned/.test(read("src/_includes/partials/settings/after-a-run.njk")) && !/pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")), "Missions is the last part of Earned (the owner, December 22, 2026): one switch for both, and a person who had hidden Missions still has them hidden");
 }
@@ -1175,7 +1175,7 @@ if (B && built) {
         else if (o.t === "kinds") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: ["quote", "lesson", "poem", "book", "idiom"][k] }));
         /* Release 223's kinds. */
         else if (o.t === "game") { bucket.games = (bucket.games || 0) + o.n; bucket.gameMs = (bucket.gameMs || 0) + o.n * 30000; bucket.gameChars = (bucket.gameChars || 0) + o.n * 100; bucket[`g_${o.game}`] = o.n; }
-        else if (o.t === "gameKinds") ["catch", "race", "boss", "storm", "stars", "golf", "skyline", "ciphers"].slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
+        else if (o.t === "gameKinds") Object.keys(M.GAMES).slice(0, o.n).forEach((g) => { bucket.games = (bucket.games || 0) + 1; bucket[`g_${g}`] = 1; });
         else if (o.t === "dict") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ dict: "s" }));
         else if (o.t === "code") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ lang: "code-js" }));
         else if (o.t === "weak") for (let k = 0; k < o.n; k++) todayRuns.push(filler({ mode: "adaptive" }));

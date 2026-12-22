@@ -88,6 +88,15 @@ const ALIASES = {
   "pref-cardSection-keys-name": "pref-cardSection-coaching",
   "pref-cardSection-missions": "pref-cardSection-earned",
   "pref-cardSection-missions-name": "pref-cardSection-earned",
+  /* Release 653: Mixed languages, a modifier, gave way to choosing up to
+     ten lists in Word list, and its settings' addresses lead there. */
+  "pref-modList1": "set-language",
+  "pref-modList2": "set-language",
+  "pref-modList3": "set-language",
+  "pref-modList4": "set-language",
+  "pref-mod-mixed": "set-language",
+  "pref-mod-mixed-name": "set-language",
+  "pref-mod-mixed-hint": "set-language",
 };
 
 /* Settings that are not one control. The theme: changed when the theme

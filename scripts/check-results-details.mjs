@@ -32,6 +32,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-details */
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { typedOnce } from "./lib/not-first-run.mjs";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -135,6 +136,8 @@ await Promise.all([
   (async () => {
     const p = await open(390, true);
     await go(p);
+    /* A first run holds its missions back. */
+    await typedOnce(p);
     await type(p, { wrongEvery: 6 });
     const rough = await card(p);
     chk(rough.order.join() === ORDER.join(), "A. a run's card shows them in that order", rough.order.join());
@@ -241,6 +244,8 @@ await Promise.all([
     await p.focus("#tt-run-tags button"); await p.keyboard.press("Enter");
     const list = await tags();
     chk(list.shown && list.open === "true" && !!list.focus && list.focus !== "button", "H. it opens the list, with the first tag in hand", JSON.stringify(list));
+    const under = await p.evaluate(() => { const l = document.querySelector("#tt-run-tags .run-tags__list"), f = document.querySelector(".site-footer"); l.scrollIntoView({ block: "end" }); const r = l.getBoundingClientRect(), out = []; for (let y = r.top + 6; y < Math.min(r.bottom, innerHeight) - 4; y += 12) { const h = document.elementFromPoint(r.left + 30, y); if (h && !l.contains(h)) out.push(h.className || h.tagName); } return { out, over: r.bottom > f.getBoundingClientRect().top }; });
+    chk(!under.out.length, "H. nothing covers the list, the footer under it least of all", JSON.stringify(under));
     await p.keyboard.press("Enter"); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Space");
     const two = await tags();
     chk(two.shown && two.text.split(", ").length === 2 && two.said === `Tags on this run: ${two.text}`, "H. the list stays while two are chosen, and the button says them", JSON.stringify(two));

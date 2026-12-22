@@ -42,6 +42,7 @@
    Usage: node scripts/check-qualifying-runs.mjs
           BASE_URL=http://localhost:8765 node scripts/check-qualifying-runs.mjs */
 
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -190,7 +191,7 @@ console.log("\n## B. The site's source");
   chk(/if \(!board \|\| !handle \|\| !postingOn\(userId\)\) return null;/.test(q) && /held\(board\) \|\| !postingOn\(userId\)\) return;/.test(q),
     "with posting off, a qualifying run asks no ticket and types the page's own words");
   chk(/ticket\.posting === false\) \{[\s\S]{0,500}offHtml\(htmlEscape\)/.test(body), "with posting off, the ranked card says so in one line, and sends nothing");
-  chk(/^const posts = new Map\(\);$/m.test(run) && /if \(posts\.has\(body\.ticket\)\) return posts\.get\(body\.ticket\);/.test(run) && /posts\.set\(body\.ticket, go\);/.test(run),
+  chk(/^const posts = new Map\(\);$/m.test(run) && /if \(posts\.has\(body\.ticket\)\) \{\s*const was = posts\.get\(body\.ticket\);[\s\S]{0,120}return was\.go;/.test(run) && /posts\.set\(body\.ticket, sent\);/.test(run),
     "a ticket is sent once: a card drawn again reads the answer it had");
   chk(/navigator\.onLine === false/.test(run) && /window\.addEventListener\("online", resolve, \{ once: true \}\)/.test(run) && /Not posted yet: there is no connection\. It posts when the connection returns\./.test(run) && /Not posted: the account service could not be reached\./.test(run),
     "offline, it waits for the connection and says so; online and unanswered, it says it was not posted");
@@ -312,8 +313,7 @@ if (B && built && API) {
   }
   /* Type the text on screen at a human pace until the card shows. */
   async function typeRun(p, text) {
-    let seed = 11;
-    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const rnd = mulberry32(11);
     for (const ch of Array.from(text)) {
       if (await p.evaluate(() => document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.state === "done").catch(() => true)) break;
       await p.keyboard.type(ch);

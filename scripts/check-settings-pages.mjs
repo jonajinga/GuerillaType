@@ -48,6 +48,7 @@
 
    Usage: node scripts/check-settings-pages.mjs                 (node half)
           BASE_URL=http://127.0.0.1:8765 npm run settings-pages  (both) */
+import { GAME_SOUNDS } from "../src/assets/js/games/sounds-on.js";
 import { helpInBuilt, coachAskInBuilt } from "./lib/help-switch.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -88,7 +89,7 @@ const later = {
     /* Standing duels (release 477), then the live races' three: Let others
        watch my races (482), Let others replay my races (483), and Show my
        codename on others' result cards (484) */
-    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names",
+    "privacy-standing-duel", "privacy-live-watch", "privacy-live-replay", "privacy-live-names", "privacy-visitors",
     /* Online now (release 539): Show me as online, Let anyone challenge me */
     "privacy-online", "privacy-challenge-any",
     /* Open races (release 549): Make my races open */
@@ -97,8 +98,12 @@ const later = {
     "privacy-daily-race"] : []),
     /* Presets of all your settings (release 518) */
     "setting-preset-name"],
+  /* The race track, on the build with accounts, which has the races (release RR6) */
+  "while-you-type": [...(ACCOUNTS ? ["pref-raceTrack"] : [])],
   "after-a-run": [ /* The Coaching section of the results card (e4dfe824, 11 December 2026), and Replay, a section of its own (December 22) */
     "pref-cardSection-coaching", "pref-cardSection-replay",
+    /* Earned, a part of the card (December 22) */
+    "pref-cardShow-earned",
     /* Save results and your own tags (release 517) */
     "pref-saveResults", "own-tag-new"],
   /* Race reminders, a device's notifications group for the daily race
@@ -106,15 +111,20 @@ const later = {
   "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
+  "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
+    ...(GAME_SOUNDS ? ["pref-gameSounds"] : [])],
 };
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
+  "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };
-const laterIds = (g) => (later[g] || []).flatMap((id) => [id, `${id}-name`, ...(LATER_WITH[id] || [])]);
+/* A menu's name is a plain <label>, with no id of its own; a switch's has one. */
+const LATER_MENUS = new Set(["pref-raceTrack"]);
+const laterIds = (g) => (later[g] || []).flatMap((id) => [id, ...(LATER_MENUS.has(id) ? [] : [`${id}-name`]), ...(LATER_WITH[id] || [])]);
 chk(JSON.stringify(groups) === JSON.stringify(Object.keys(before[BUILD])), "the groups are the ones the one page had, in its order", `${groups.join(" ")} | ${Object.keys(before[BUILD]).join(" ")}`);
 /* The owner, November 22, 2026: no line under a group's name on the
    list. A group keeps a description for its page's meta tags only. */
@@ -155,6 +165,13 @@ const switchedOff = new Set([
   ...(helpInBuilt(hubHtml) ? [] : ["help-button", "pref-helpButton", "pref-helpButton-name"]),
   ...(coachAskInBuilt(hubHtml) ? [] : ["pref-askCoach", "pref-askCoach-name"]),
 ]);
+/* Settings the site has given up on purpose, with the release. A page that
+   still held one would fail as extra, and part A's old addresses hold each
+   to an alias that leads to what took its place. */
+const retired = new Set([
+  /* Mixed languages: up to ten lists in Word list instead (release 653) */
+  "pref-mod-mixed", "pref-mod-mixed-name", "pref-mod-mixed-hint", "pref-modList1", "pref-modList2", "pref-modList3", "pref-modList4",
+]);
 for (const g of groups) {
   const f = join(SITE, "settings", g, "index.html");
   if (!existsSync(f)) { chk(false, `the page /settings/${g}/ is built`); continue; }
@@ -162,7 +179,7 @@ for (const g of groups) {
   const panes = [...inside(root)].filter((n) => n.attrs["data-settings-pane"]);
   chk(panes.length === 1 && panes[0].attrs["data-settings-pane"] === g, `/settings/${g}/ holds its group, and no other`, panes.map((p) => p.attrs["data-settings-pane"]).join());
   paneIds[g] = panes.length ? [...inside(panes[0])].filter((n) => n.attrs.id).map((n) => n.attrs.id).filter(own) : [];
-  const want = new Set([...before[BUILD][g], ...laterIds(g)].filter(own).filter((id) => !switchedOff.has(id)));
+  const want = new Set([...before[BUILD][g], ...laterIds(g)].filter(own).filter((id) => !switchedOff.has(id) && !retired.has(id)));
   const have = new Set(paneIds[g]);
   const lost = [...want].filter((id) => !have.has(id));
   const extra = [...have].filter((id) => !want.has(id));

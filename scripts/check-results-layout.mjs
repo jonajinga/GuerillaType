@@ -15,6 +15,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT npm run results-layout */
 import { chromium } from "./lib/gate-browser.mjs";
+import { typedOnce } from "./lib/not-first-run.mjs";
 
 const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
@@ -78,11 +79,12 @@ await Promise.all([true, false].map(async (phone) => {
     await q.goto(B + "/practice/?mode=words&words=25");
     await q.waitForFunction(() => window.__tt);
     await prefs(q, { autoAdvance: { words: true } });
-    await q.evaluate(() => { window.__said = []; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.textContent && /^New personal best/.test(n.textContent.trim())) window.__said.push(n.textContent.trim()); }).observe(document.body, { childList: true, subtree: true }); });
+    await typedOnce(q);
+    await q.evaluate(() => { window.__said = []; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.textContent && /^(New personal best|Your first result)/.test(n.textContent.trim())) window.__said.push(n.textContent.trim()); }).observe(document.body, { childList: true, subtree: true }); });
     await type(q);
     await q.waitForFunction(() => window.__said.length > 0, null, { timeout: 8000 }).catch(() => {});
     const said = await q.evaluate(() => ({ said: window.__said[window.__said.length - 1] || "", card: !document.getElementById("tt-results").hidden }));
-    chk(!said.card && /^New personal best: [\d.]+ wpm · \d+ achievements$/.test(said.said), "E. the note says the best and a count", JSON.stringify(said));
+    chk(!said.card && /^Your first result: [\d.]+ wpm · \d+ achievements$/.test(said.said), "E. the note says the best and a count", JSON.stringify(said));
     await q.context().close();
   }
   chk(p.errs.length === 0, `${at}: no page errors`, p.errs.join("; "));

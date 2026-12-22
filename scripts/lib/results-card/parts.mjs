@@ -82,17 +82,18 @@
 
    Until December 22, 2026 this was one gate, check-results-card.mjs, that
    typed well over a hundred runs one after another and took 25 to 40
-   minutes. The checks are the same, word for word; five gates run them,
+   minutes. The checks are the same, word for word; six gates run them,
    side by side, and each takes the parts named in its own file:
 
      check-results-card          A to F, J and K at 320x568 and 360x640
      check-results-card-screens  A to G, J and K at 390x844 and 1440x900
      check-results-card-layout   L (both sizes), M, N, H, I and U (both sizes)
      check-results-card-best     P (every width and theme) and Q
-     check-results-card-whole    R (every width and theme), S and T
+     check-results-card-whole    R (every width and theme) and S
+     check-results-card-back     T (both sizes)
 
    A gate sets RESULTS_CARD_PARTS and imports this file. Before anything
-   is typed, the names in the five files are read and compared with PARTS
+   is typed, the names in the six files are read and compared with PARTS
    below: a part no gate takes, one that two take, or a name that is no
    part fails every one of them, so no check can fall between two gates.
 
@@ -434,7 +435,7 @@ for (const size of [
     det.open = was[0]; sec.open = was[1];
     return out;
   });
-  chk(fit.length >= 2 && fit.every((f) => !f.clipped) && (size.viewport.width < 390 || fit.every((f) => f.lines <= 1)), `C. ${size.name}: every line is one line${size.viewport.width < 390 ? " (it may wrap at this width, never clipped)" : ""}`, JSON.stringify(fit));
+  chk(fit.length >= 2 && fit.every((f) => !f.clipped) && (size.viewport.width < 390 || fit.every((f) => f.lines <= 1)), `C. ${size.name}: every line is one line${size.viewport.width < 390 ? " (it may wrap at this width, never clipped)" : ""}`, JSON.stringify(fit.filter((f) => f.clipped || f.lines > 1)));
   chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
   chk(ach.names.length <= held1.length, `C. ${size.name}: no more lines than achievements this profile holds`, `${ach.names.length} of ${held1.length}`);
   /* The line's link opens Details at Earned and moves focus
@@ -887,7 +888,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       status: document.getElementById("card-editor-status").textContent,
       saved: (await import("/assets/js/profiles.js")).getActive().preferences.cardParts,
     }));
-    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 8(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
+    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 9(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
       "L. Move Details up, from the keyboard: it moves, keeps focus, is said and is saved", JSON.stringify({ upName, idx0, ...moved }));
     await p.keyboard.press("Escape");
     await p.waitForFunction(() => !document.querySelector(".gt-panel[open]"), null, { timeout: 5000 }).catch(() => {});
@@ -1178,7 +1179,8 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const el = n.parentElement;
         if (!el || quiet(el) || !vis(el)) continue;
-        const re = /\S+/g; let m;
+        /* A word with a hyphen of its own may end a line at it. */
+        const re = /[^\s-]+-?|-/g; let m;
         while ((m = re.exec(n.data))) {
           const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
           if (new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size > 1) broken.push(m[0]);
@@ -1282,9 +1284,11 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
    Enter goes on to the second again, and the Previous text button does
    what Shift + Enter does. The same for two word tests, which the page
    keeps in its own history. Before the first key a text taller than its
-   box moves with the wheel, and the first key brings it back at once. */
-for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440", w: 1440, h: 900, phone: false }]) {
-  if (!want(`T ${size.name}`)) continue;
+   box moves with the wheel, and the first key brings it back at once.
+   The two sizes run side by side, each in a window of its own: one after
+   the other they took 13 minutes. */
+await Promise.all([{ name: "390", w: 390, h: 844, phone: true }, { name: "1440", w: 1440, h: 900, phone: false }].map(async (size) => {
+  if (!want(`T ${size.name}`)) return;
   console.log(`\nT. back to a text and scroll ahead, ${size.name} px`);
   const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, isMobile: size.phone, hasTouch: size.phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const p = await ctx.newPage();
@@ -1374,7 +1378,7 @@ for (const size of [{ name: "390", w: 390, h: 844, phone: true }, { name: "1440"
   chk(back === "none" || back === "matrix(1, 0, 0, 1, 0, 0)", `T. ${size.name}: the first key brings the text back to the start at once`, back);
   chk(errs.length === 0, `T. ${size.name}: no page errors`, errs.join(" | "));
   await ctx.close();
-}
+}));
 
 /* ── U. A first run, and what a beginner is told ────────────────────────
    The first run of a setup is Your first result, and a later best is a

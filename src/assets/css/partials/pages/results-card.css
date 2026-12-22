@@ -417,6 +417,9 @@
 .results .run-tags__btn .pop-btn__text{min-width:0;white-space:normal;text-align:left;overflow-wrap:break-word}
 .results .run-tags__btn .pop-btn__chev{display:inline-flex;flex:none;color:var(--fg-2)}
 .results .run-tags__list [aria-pressed="true"] .more-menu__check{visibility:visible}
+/* The card is a layer of its own (it arrives with a motion), so while its
+   tags are open it stands over the footer, which would cover them. */
+.results:has(.run-tags__list:not([hidden])){position:relative;z-index:1}
 @media (min-width:640px){
   .results .run-tags__list{right:auto;left:0;max-height:min(24rem,60dvh)}
 }

@@ -114,7 +114,7 @@ const GROUPS = [
 ];
 const HEADS = { head: "Head", face: "Face", neck: "Neck", back: "Back", flag: "Flag", look: "Looks", frame: "Frame", bandana: "Bandana", background: "Background", nameplate: "Nameplate", cursor: "Cursor", effect: "Effects" };
 const NOTES = {
-  head: "Hats and other gear show on pictures of 96 pixels and up. Four pieces of gear at most, worn at once.",
+  head: "Hats and other gear show wherever your picture does. Four pieces of gear at most, worn at once.",
   face: "Face paint shows on every picture, even small ones.",
   look: "Part of your look, not gear: these never count toward the four.",
   background: "Behind your picture and name, at the head of the You page.",

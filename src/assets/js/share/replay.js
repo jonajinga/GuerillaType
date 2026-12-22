@@ -50,7 +50,7 @@ import { pressKeyboard } from "../viz/results-keyboard.js";
 import { speedFigure } from "../util/speed-figure.js";
 import { shownAccuracy } from "../util/number-look.js";
 import { dirForList } from "../engine/text-direction.js";
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "./codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP, linesUp, withoutRule } from "./codec.js";
 
 /* The four speeds with buttons. play() takes any number -- the gate
    drives at 16x -- these are only what the UI offers. */
@@ -211,7 +211,7 @@ function timesFor(events, model) {
 
 /* The engine options for replaying a run. `events` decides the
    deadline (see the note inside); `now` is the caller's virtual clock. */
-export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fullText = text, prefs = {}, model = {}, duration = 0, stopped = false, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
+export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fullText = text, prefs = {}, model = {}, duration = 0, stopped = false, lines = false, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
   const mode = model.mode || "custom";
   /* Counted in the whole text, not the part a replay shows
      (reachedText below): "words left" in a words test that was stopped
@@ -279,6 +279,9 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fu
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
     quickEnd: !prefs.quickEndOff,
+    /* The rule the run was typed by, which its log says (codec.js,
+       MARK_RULE), never the rule of today. */
+    lineUp: !!lines,
     /* The word list's case-folding locale (Turkish has two i's), as
        the typist's engine had it. The query names a list only for
        the word-stream modes, which are the only ones the practice
@@ -357,7 +360,8 @@ export function eventTimes(events) {
    where the typist was. */
 export class HeadlessRun {
   constructor({ entries, text, prefs, model } = {}) {
-    this.events = (entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
+    this.lines = linesUp(entries);
+    this.events = withoutRule(entries).filter((e) => Array.isArray(e) && typeof e[0] === "string");
     this.text = typeof text === "string" ? text : "";
     this.times = timesFor(this.events, model || {});
     this.duration = this.times.length ? this.times[this.times.length - 1] : 0;
@@ -375,7 +379,7 @@ export class HeadlessRun {
     this.engine = new TypingEngine(replayEngineOptions({
       host, textEl, text: this.text, prefs: prefs || {}, model: model || {},
       duration: this.duration,
-      stopped: this.events.some((e) => e[0] === MARK_END),
+      stopped: this.events.some((e) => e[0] === MARK_END), lines: this.lines,
       now: () => this.clock,
       onFinish: (res) => { this.result = res; },
       onError: () => { this.lastWrong = true; },
@@ -491,7 +495,11 @@ export function reachedText({ entries, text, prefs, model } = {}) {
     if (run.cursor > furthest) furthest = run.cursor;
   }
   run.destroy();
-  return cutAfterReach(full, furthest);
+  const cut = cutAfterReach(full, furthest);
+  /* A run that lines up at each space reads the next word back at one, and
+     the last word of a text without one: so the word at the cut must not
+     be the last. One word more is shown. */
+  return run.lines && cut.length < full.length ? cutAfterReach(full, Array.from(cut).length) : cut;
 }
 
 /* The cut itself, for a cursor that reached `furthest`: past any
@@ -522,14 +530,15 @@ export class ReplayPlayer {
     this.own = opts.own === true;
     /* The live speed shows in the reader's own unit (util/speed-unit.js). */
     this.unit = speedUnit();
-    this.events = (opts.entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
+    this.lines = linesUp(opts.entries);
+    this.events = withoutRule(opts.entries).filter((e) => Array.isArray(e) && typeof e[0] === "string");
     this.prefs = opts.prefs || {};
     this.model = opts.model || {};
     /* The whole text the run was typed against, and the part of it
        the replay shows (reachedText above): the engine plays every
        event against the shown part. */
     this.fullText = typeof opts.text === "string" ? opts.text : "";
-    this.text = reachedText({ entries: this.events, text: this.fullText, prefs: this.prefs, model: this.model });
+    this.text = reachedText({ entries: opts.entries, text: this.fullText, prefs: this.prefs, model: this.model });
     this.destroyed = false;
 
     /* Absolute recorded time of each event: the running sum of the
@@ -589,7 +598,7 @@ export class ReplayPlayer {
     this.kb = null;
     try {
       const deadline = bellFor(this.model, this.duration, this.events.some((e) => e[0] === MARK_END));
-      const o = { prefs: this.prefs, mode: this.model.mode, locale: localeForList(this.model.lang), deadline, ms: deadline };
+      const o = { prefs: this.prefs, mode: this.model.mode, locale: localeForList(this.model.lang), deadline, ms: deadline, lines: this.lines };
       const run = analyseRun(this.events, this.fullText, { ...o, keepEvents: true });
       /* A letter's speed is the time from the key before it; the last
          right key at a place is the one that stands. */
@@ -946,6 +955,7 @@ export class ReplayPlayer {
       prefs: this.prefs,
       model: this.model,
       duration: this.duration,
+      lines: this.lines,
       stopped: this.events.some((e) => e[0] === MARK_END),
       now: () => this.clock,
       onFinish: (res) => this._onFinish(res),
