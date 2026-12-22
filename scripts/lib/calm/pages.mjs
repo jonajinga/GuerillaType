@@ -98,7 +98,6 @@ export const PAGES = [
   ...(ROOMS_ON ? [{ slug: "together", url: "/games/together/", builds: ON }] : []),
   { slug: "storm", url: "/practice/storm/", builds: BOTH },
   { slug: "star-shooter", url: "/practice/star-shooter/", builds: BOTH },
-  { slug: "skyline-guard", url: "/practice/skyline-guard/", builds: BOTH },
   { slug: "ciphers", url: "/practice/ciphers/", builds: BOTH },
   { slug: "fireworks", url: "/practice/fireworks/", builds: BOTH },
   { slug: "keep-the-fire", url: "/practice/keep-the-fire/", builds: BOTH },

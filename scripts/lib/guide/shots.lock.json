@@ -3710,30 +3710,32 @@
   "game-boss-computer-dark": {
     "file": "game-boss-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 8632,
-    "sha": "5f953fc1718000881da5e1cd32d30c396351caa8e56f6f49638d0fbb1bc0b53d",
+    "height": 568,
+    "bytes": 14544,
+    "sha": "f1a1b16090c9fb6cd984a98fc917212ea0081fb8fbd02bde3fe7f1762f7fe1df",
     "fp": {
       "off": {
-        "hash": "ebdd6285cffae86436a93117e57ddaff99a5e3aaffa2809c20b0de35717e7e44",
-        "n": 23,
+        "hash": "0ca1e1c301255d911fb0e1654e425f2cf3c9c1bc66e7f68de484c1af14e5bc35",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       },
       "on": {
-        "hash": "ebdd6285cffae86436a93117e57ddaff99a5e3aaffa2809c20b0de35717e7e44",
-        "n": 23,
+        "hash": "0ca1e1c301255d911fb0e1654e425f2cf3c9c1bc66e7f68de484c1af14e5bc35",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       }
     }
@@ -3741,30 +3743,32 @@
   "game-boss-computer-light": {
     "file": "game-boss-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 8892,
-    "sha": "5007485e9b532f7ce668810e1306ef8986052c4dfa51e5f3dccd37ad1eeb1b6d",
+    "height": 568,
+    "bytes": 15134,
+    "sha": "a5642478c41a98014fbc21a3c5494e7d9cf2164264890b0c5bc6658ffa0f2f7c",
     "fp": {
       "off": {
-        "hash": "cee906b3042699f95693652d2be97c1f2033fbe3a662e9179e5d6c8648a94b19",
-        "n": 23,
+        "hash": "2949232e70734b1787fdfaff9bb78868169c1dd54bbefbab0047f8ffb18ab4a1",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       },
       "on": {
-        "hash": "cee906b3042699f95693652d2be97c1f2033fbe3a662e9179e5d6c8648a94b19",
-        "n": 23,
+        "hash": "2949232e70734b1787fdfaff9bb78868169c1dd54bbefbab0047f8ffb18ab4a1",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       }
     }
@@ -3772,30 +3776,32 @@
   "game-boss-phone-dark": {
     "file": "game-boss-phone-dark.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7616,
-    "sha": "b26fe5c4fce660f6baef8898dd7e14595116945c0d878fabe1d2800ec47128f4",
+    "height": 622,
+    "bytes": 13214,
+    "sha": "4a53d37bdab504d91590afca865799eaaa41d98aba6b8979593ed352259b20ca",
     "fp": {
       "off": {
-        "hash": "c0aa917e71ad9b0057b9964fb334affe8ed2fa16c27c11c0437efbd5963efdad",
-        "n": 23,
+        "hash": "db2dc597cf64851b36a8ea865a029d2ca2b5ab09d800a6be0ad770d36007f8b7",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       },
       "on": {
-        "hash": "c0aa917e71ad9b0057b9964fb334affe8ed2fa16c27c11c0437efbd5963efdad",
-        "n": 23,
+        "hash": "db2dc597cf64851b36a8ea865a029d2ca2b5ab09d800a6be0ad770d36007f8b7",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       }
     }
@@ -3803,30 +3809,32 @@
   "game-boss-phone-light": {
     "file": "game-boss-phone-light.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7792,
-    "sha": "b78053f6c250d78d099671f3f9c4dd272440872bdeff9338ab4fbdd248a8ffa4",
+    "height": 622,
+    "bytes": 13830,
+    "sha": "e2392a6864dfe837feb8f445b8f924f4882806fa7ffc65acf842355ae59382a2",
     "fp": {
       "off": {
-        "hash": "d13a8bf99eeb55d9fc9e11bf0e4f327ea415209181cc04060a6f7efb72e98955",
-        "n": 23,
+        "hash": "035a005e5a0b7e9ac51501055f571192ed82fafd09fd3f3367ad113e6bf044ca",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       },
       "on": {
-        "hash": "d13a8bf99eeb55d9fc9e11bf0e4f327ea415209181cc04060a6f7efb72e98955",
-        "n": 23,
+        "hash": "035a005e5a0b7e9ac51501055f571192ed82fafd09fd3f3367ad113e6bf044ca",
+        "n": 30,
         "texts": [
           "Boss Battle",
           "Games",
           "Hard",
           "Normal",
-          "Start"
+          "Start",
+          "Type each boss’s word before its bar fil"
         ]
       }
     }
@@ -3834,32 +3842,42 @@
   "game-catch-computer-dark": {
     "file": "game-catch-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 10836,
-    "sha": "5409d85d7dcdc397039adfdc19e1145eea5f93a6f4c3b088b8da49d234b08468",
+    "height": 832,
+    "bytes": 21728,
+    "sha": "a57728461a5495cee78d1dfe70f9c9d646dd33c875a1c07c200cf034f9294ca5",
     "fp": {
       "off": {
-        "hash": "31fa612cf190b73ae4e6f9a9eccde7f29da171062ae9a26948d2c31c302a48f5",
-        "n": 25,
+        "hash": "1c854b291340961cba9d0b13cebc31a23175471ca429ba8b5715e68474883685",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       },
       "on": {
-        "hash": "31fa612cf190b73ae4e6f9a9eccde7f29da171062ae9a26948d2c31c302a48f5",
-        "n": 25,
+        "hash": "1c854b291340961cba9d0b13cebc31a23175471ca429ba8b5715e68474883685",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       }
     }
@@ -3867,32 +3885,42 @@
   "game-catch-computer-light": {
     "file": "game-catch-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 10974,
-    "sha": "93127677ba4588489d516bfd8237b383fef16e6fd1ed65033acf19e10f64c941",
+    "height": 832,
+    "bytes": 22420,
+    "sha": "befc4935da3cf336251f22f2f8d04830bb76f5f5b8cd62a2eaf2bd9e9f758254",
     "fp": {
       "off": {
-        "hash": "0ef8a0ddd3abb9dbf35d919ac078042cef40716db4bda1bd84e08e51542e7506",
-        "n": 25,
+        "hash": "24be2027edf751937214866330138277d412bc53bcf533f009b41cfd64b0d555",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       },
       "on": {
-        "hash": "0ef8a0ddd3abb9dbf35d919ac078042cef40716db4bda1bd84e08e51542e7506",
-        "n": 25,
+        "hash": "24be2027edf751937214866330138277d412bc53bcf533f009b41cfd64b0d555",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       }
     }
@@ -3900,32 +3928,42 @@
   "game-catch-phone-dark": {
     "file": "game-catch-phone-dark.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 9414,
-    "sha": "0c9c6742b164e815a6fcb81e3852bfff779e67d4073820e50539cac4d86aa593",
+    "height": 940,
+    "bytes": 20126,
+    "sha": "c41f9f0340021cd90adb3f54886319fe6463cfb4453b1694c24f62b7f6910266",
     "fp": {
       "off": {
-        "hash": "67098b88be56a50d07c22863c4aa100688565f6fcdefd15daf66bd5ff4511574",
-        "n": 25,
+        "hash": "46ffd3eaf3a0b90bdde6385a565293df6e8437b37f76fd1a1fb0f492484f1bb9",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       },
       "on": {
-        "hash": "67098b88be56a50d07c22863c4aa100688565f6fcdefd15daf66bd5ff4511574",
-        "n": 25,
+        "hash": "46ffd3eaf3a0b90bdde6385a565293df6e8437b37f76fd1a1fb0f492484f1bb9",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       }
     }
@@ -3933,32 +3971,42 @@
   "game-catch-phone-light": {
     "file": "game-catch-phone-light.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 9708,
-    "sha": "c3366a45a288d676eaf422280d39e2994014559a653670a900a29340b76bf3cd",
+    "height": 940,
+    "bytes": 20950,
+    "sha": "0154b26a9f0de77aaf0d1ba1809ecefd32969ace8a4a1470f743317bcca612ea",
     "fp": {
       "off": {
-        "hash": "b1265ebe0716f17f5fa186ffe84c1d46fdc1fff244176260a28a7133dab25f5a",
-        "n": 25,
+        "hash": "b7279ec716582186bbe64ab5248bf723ba597a0a70d5778c3f2c4fd2fe0c5e2a",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       },
       "on": {
-        "hash": "b1265ebe0716f17f5fa186ffe84c1d46fdc1fff244176260a28a7133dab25f5a",
-        "n": 25,
+        "hash": "b7279ec716582186bbe64ab5248bf723ba597a0a70d5778c3f2c4fd2fe0c5e2a",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
+          "Guard",
+          "Length",
+          "Pace",
           "Sprint",
-          "Start"
+          "Start",
+          "Type a falling word before it lands. The"
         ]
       }
     }
@@ -3966,32 +4014,34 @@
   "game-ciphers-computer-dark": {
     "file": "game-ciphers-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 8754,
-    "sha": "538426047ce18cabcce03e3cf543eb94dc32adba9ef75c171790c3420a4a297e",
+    "height": 568,
+    "bytes": 15560,
+    "sha": "30df4b8c02159a486cf676a1157dadcc7f59106a16f3b512b8d7384cb6ea9ca5",
     "fp": {
       "off": {
-        "hash": "51564722377e6e54ff71545cc1040ea434b25622730f2e92c999b0692b5eff2c",
-        "n": 25,
+        "hash": "a3c069294e06a6acd50502bd0040ddf4fd0a9de0f80cc1706434979f5b107bce",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       },
       "on": {
-        "hash": "51564722377e6e54ff71545cc1040ea434b25622730f2e92c999b0692b5eff2c",
-        "n": 25,
+        "hash": "a3c069294e06a6acd50502bd0040ddf4fd0a9de0f80cc1706434979f5b107bce",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       }
     }
@@ -3999,32 +4049,34 @@
   "game-ciphers-computer-light": {
     "file": "game-ciphers-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 8888,
-    "sha": "cebf3aa7250f877f0b09d12bf5046b3889b5070ae3886ee4b3ee3f01d0ea2460",
+    "height": 568,
+    "bytes": 16376,
+    "sha": "a839ad4188fd2c49c6ef3d0536ce5696ba9eedaf9570b43e5f770e9061747e6d",
     "fp": {
       "off": {
-        "hash": "5a33dd154bf2d68475bf523aec90a1d53594491b8f48633278600d87ca391647",
-        "n": 25,
+        "hash": "4cbd0e90db59f470bcb3c7ba1867f7c5bb7319d57203f9fbb3bd3211ac5f911c",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       },
       "on": {
-        "hash": "5a33dd154bf2d68475bf523aec90a1d53594491b8f48633278600d87ca391647",
-        "n": 25,
+        "hash": "4cbd0e90db59f470bcb3c7ba1867f7c5bb7319d57203f9fbb3bd3211ac5f911c",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       }
     }
@@ -4032,32 +4084,34 @@
   "game-ciphers-phone-dark": {
     "file": "game-ciphers-phone-dark.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7512,
-    "sha": "90b46cd17adf896759d3c53c1db25c4936161afef78a3d7fa4938a464e0b125c",
+    "height": 622,
+    "bytes": 14570,
+    "sha": "36929a583ce25fe53d4dfeabb6d8a500286fd5521681443ccffd83a9336a8a53",
     "fp": {
       "off": {
-        "hash": "16bc6c36f7c7359de0ab008155de56ed8ba0ad74509524472dc9b0458b59c142",
-        "n": 25,
+        "hash": "5d865872956ce2a70c730a9bb4538f120a9e0b8392fc46e5ce8e3be958615b40",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       },
       "on": {
-        "hash": "16bc6c36f7c7359de0ab008155de56ed8ba0ad74509524472dc9b0458b59c142",
-        "n": 25,
+        "hash": "5d865872956ce2a70c730a9bb4538f120a9e0b8392fc46e5ce8e3be958615b40",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       }
     }
@@ -4065,32 +4119,34 @@
   "game-ciphers-phone-light": {
     "file": "game-ciphers-phone-light.webp",
     "width": 716,
-    "height": 480,
-    "bytes": 7654,
-    "sha": "6841fcdfe3c265d2493561d719712d3801c06f45ddea1a2f3ab8db1ae834c747",
+    "height": 622,
+    "bytes": 15050,
+    "sha": "40ab22025f7b8d664c1e0a9306db50495973738e61414501925327518a0fa303",
     "fp": {
       "off": {
-        "hash": "34155a16bc0cb77a990f6c9302d80f0d8303e35f3199e2acc0189773273a0122",
-        "n": 25,
+        "hash": "0d0c8cfb937798dc34517e431a4ecb90ac999153dc966855ec15fe4d984a4439",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       },
       "on": {
-        "hash": "34155a16bc0cb77a990f6c9302d80f0d8303e35f3199e2acc0189773273a0122",
-        "n": 25,
+        "hash": "0d0c8cfb937798dc34517e431a4ecb90ac999153dc966855ec15fe4d984a4439",
+        "n": 32,
         "texts": [
           "Ciphers",
           "Classic",
           "Daily",
           "Games",
           "Sprint",
-          "Start"
+          "Start",
+          "Type the hidden sentence. A letter you f"
         ]
       }
     }
@@ -4099,12 +4155,12 @@
     "file": "game-fire-computer-dark.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 18500,
-    "sha": "2dfc6a034a61bf8896806a1f4e7cca1d95860f1bb3c824883b139bf90b3fc09a",
+    "bytes": 19130,
+    "sha": "d82855aa2011551c326cf40006027282ef7b178fcd046b4ab7d3b9c2c17ba42f",
     "fp": {
       "off": {
-        "hash": "f2b804fcb79a8c5cb54bf50c8ef664dcad1488b3c2fd5ba336cef8ba1c8bc76c",
-        "n": 35,
+        "hash": "42ec686790331b0f3c60441d2d2ce3158e4129ff651376683bafbdeab126b4fd",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4118,8 +4174,8 @@
         ]
       },
       "on": {
-        "hash": "f2b804fcb79a8c5cb54bf50c8ef664dcad1488b3c2fd5ba336cef8ba1c8bc76c",
-        "n": 35,
+        "hash": "42ec686790331b0f3c60441d2d2ce3158e4129ff651376683bafbdeab126b4fd",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4138,12 +4194,12 @@
     "file": "game-fire-computer-light.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 19290,
-    "sha": "48b89a689bc1282323311e42d36b2b637fa6731727b47552fafa7f10bc1db67f",
+    "bytes": 19920,
+    "sha": "e09ac95c8189fce4bac353a1fcbf481b0553f5aa49d65b51290b5cf930ec70a0",
     "fp": {
       "off": {
-        "hash": "790bf441344a1196f5ee09a38750f17ed37fb1c328c74f7e3688de4be3091e1e",
-        "n": 35,
+        "hash": "58ca8ba15c2cc1c169c24eacb4483d97b033796a9e9fc02f1a37f15105c84742",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4157,8 +4213,8 @@
         ]
       },
       "on": {
-        "hash": "790bf441344a1196f5ee09a38750f17ed37fb1c328c74f7e3688de4be3091e1e",
-        "n": 35,
+        "hash": "58ca8ba15c2cc1c169c24eacb4483d97b033796a9e9fc02f1a37f15105c84742",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4176,13 +4232,13 @@
   "game-fire-phone-dark": {
     "file": "game-fire-phone-dark.webp",
     "width": 716,
-    "height": 754,
-    "bytes": 17320,
-    "sha": "e5720f3403b31ae731821d1b8720adb154edfad5893ba39ec879d5a66e7344c2",
+    "height": 808,
+    "bytes": 17844,
+    "sha": "4e8a1396054cf0ef988b84d3b98dad38bfd64139b54ccb631d9645b10ee9c4e8",
     "fp": {
       "off": {
-        "hash": "b76efd1fa2624ad7a8a973421ba4114f8c48e794d1a04333ee1290b029df49c6",
-        "n": 35,
+        "hash": "0ed0d673a321ccd5dad58c8b0ca0fd0e98c5161a0bdf98255389510bbcc1cd69",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4196,8 +4252,8 @@
         ]
       },
       "on": {
-        "hash": "b76efd1fa2624ad7a8a973421ba4114f8c48e794d1a04333ee1290b029df49c6",
-        "n": 35,
+        "hash": "0ed0d673a321ccd5dad58c8b0ca0fd0e98c5161a0bdf98255389510bbcc1cd69",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4215,13 +4271,13 @@
   "game-fire-phone-light": {
     "file": "game-fire-phone-light.webp",
     "width": 716,
-    "height": 754,
-    "bytes": 17916,
-    "sha": "5529061646dd7596fbc95918b4478331fe21a7e76075977db61649e66d488c5c",
+    "height": 808,
+    "bytes": 18616,
+    "sha": "5426be1755a8cb722fa1bac73dd533e72439af57421fe4da0b1063f186c5f228",
     "fp": {
       "off": {
-        "hash": "df84ac5b0483b9bef8a987e215d35bbd8bf93f9306bd70a684b6c644ba249243",
-        "n": 35,
+        "hash": "1acb78befdeb2d11358f15eb30cb32f40d96bda3f3346f444b5912f5af8ff445",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4235,8 +4291,8 @@
         ]
       },
       "on": {
-        "hash": "df84ac5b0483b9bef8a987e215d35bbd8bf93f9306bd70a684b6c644ba249243",
-        "n": 35,
+        "hash": "1acb78befdeb2d11358f15eb30cb32f40d96bda3f3346f444b5912f5af8ff445",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Games",
@@ -4255,12 +4311,12 @@
     "file": "game-fireworks-computer-dark.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 17716,
-    "sha": "cac0edc0071bf628bf63cc400b309b399da44036a23e6fa5c2c3f9aef04fcbe1",
+    "bytes": 18398,
+    "sha": "9836f400f97b6a28bc513ba3c22bc5147ed96241006166e3725fbbedc02d4c54",
     "fp": {
       "off": {
-        "hash": "264821688ea9628534e73948d8cbf89463759c97b10961f9a59d6b06211c0d10",
-        "n": 35,
+        "hash": "acca5703e48af1be370e67411310d2ebf1a143384e482bffb053c52595533681",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4274,8 +4330,8 @@
         ]
       },
       "on": {
-        "hash": "264821688ea9628534e73948d8cbf89463759c97b10961f9a59d6b06211c0d10",
-        "n": 35,
+        "hash": "acca5703e48af1be370e67411310d2ebf1a143384e482bffb053c52595533681",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4294,12 +4350,12 @@
     "file": "game-fireworks-computer-light.webp",
     "width": 1536,
     "height": 700,
-    "bytes": 18558,
-    "sha": "0b0e88ed601d1235a7bf36b2f6cdcd02e413f03ca9a24638c7d0029f53739ed4",
+    "bytes": 19274,
+    "sha": "85eadee73f440d2112a5d845fae68cdd0b66b2e8ec9d63ff01580a29df63be9a",
     "fp": {
       "off": {
-        "hash": "f68cc6c1df89a7725fdb7259cef6f158e729485ce03dd7ba2ece0952e21c02ef",
-        "n": 35,
+        "hash": "743a0f5d89e8d9a41ab9a437c60880d3d9076af5e24e6a9838ffaa4c36985ee1",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4313,8 +4369,8 @@
         ]
       },
       "on": {
-        "hash": "f68cc6c1df89a7725fdb7259cef6f158e729485ce03dd7ba2ece0952e21c02ef",
-        "n": 35,
+        "hash": "743a0f5d89e8d9a41ab9a437c60880d3d9076af5e24e6a9838ffaa4c36985ee1",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4333,12 +4389,12 @@
     "file": "game-fireworks-phone-dark.webp",
     "width": 716,
     "height": 754,
-    "bytes": 16468,
-    "sha": "a42f3ba3e89d0ea5c7ad3a982410751e7770372a44c7c973e322aa59c04e6d83",
+    "bytes": 17310,
+    "sha": "a95cacbb364256e6158f0da5f6fe97d83c44ad6524fca6dca7bd1325a473874c",
     "fp": {
       "off": {
-        "hash": "01efbc4262d916a21dc58363bc15e8f277334bad1643fabd6c1a4a8c5600c4f5",
-        "n": 35,
+        "hash": "a8d87466bdb97e2d8b2b6f9e704f61c3dffdd6819e3700722102d086b506e616",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4352,8 +4408,8 @@
         ]
       },
       "on": {
-        "hash": "01efbc4262d916a21dc58363bc15e8f277334bad1643fabd6c1a4a8c5600c4f5",
-        "n": 35,
+        "hash": "a8d87466bdb97e2d8b2b6f9e704f61c3dffdd6819e3700722102d086b506e616",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4372,12 +4428,12 @@
     "file": "game-fireworks-phone-light.webp",
     "width": 716,
     "height": 754,
-    "bytes": 17332,
-    "sha": "ae3ff33a029d4bb10b0ea673c75bd3e74894361476325425b06c57ae0497f23c",
+    "bytes": 17894,
+    "sha": "0442684cb429cead111b98b73498bbf20b893b356a232f42ca95eb1fa1d4179e",
     "fp": {
       "off": {
-        "hash": "c276900d3c6ec6f8d949cbaf8bd279476718db9b110bb05604972226d6dedbcf",
-        "n": 35,
+        "hash": "764a351d95138355ac3ccb4d905b4f800da34200c5d407b35f1beacb496bab35",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4391,8 +4447,8 @@
         ]
       },
       "on": {
-        "hash": "c276900d3c6ec6f8d949cbaf8bd279476718db9b110bb05604972226d6dedbcf",
-        "n": 35,
+        "hash": "764a351d95138355ac3ccb4d905b4f800da34200c5d407b35f1beacb496bab35",
+        "n": 42,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
@@ -4411,12 +4467,12 @@
     "file": "game-golf-computer-dark.webp",
     "width": 1536,
     "height": 568,
-    "bytes": 12700,
-    "sha": "1372f3907d725652bf73641f560f2eca6fe8fbfba14875c7f0a9f6b99f741402",
+    "bytes": 13142,
+    "sha": "afd459a665c65437f587dd7a5ecbfec187e23c260730ecbc7432655aee14eb0f",
     "fp": {
       "off": {
-        "hash": "4e4f25ce81c06b1e0649065f4733b29a4c59a7f028458829e4717dcdd8d54410",
-        "n": 26,
+        "hash": "f3cd1b3c7e0cc6b692514f59f9988c39d0272c600705a47cb96d2a594e987eca",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4428,8 +4484,8 @@
         ]
       },
       "on": {
-        "hash": "4e4f25ce81c06b1e0649065f4733b29a4c59a7f028458829e4717dcdd8d54410",
-        "n": 26,
+        "hash": "f3cd1b3c7e0cc6b692514f59f9988c39d0272c600705a47cb96d2a594e987eca",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4446,12 +4502,12 @@
     "file": "game-golf-computer-light.webp",
     "width": 1536,
     "height": 568,
-    "bytes": 13460,
-    "sha": "53de1e1823bfc75084418567307473bb0d72a52ac317c6b5f067a047f0553c43",
+    "bytes": 13888,
+    "sha": "cc85addf9152a864f2cef798ce2943199b572c3c18d0b287d6a51a06a17edf82",
     "fp": {
       "off": {
-        "hash": "37d03ae403032ad2caee9d972c177a4cd26f428be36aac50a1e87d948320eea0",
-        "n": 26,
+        "hash": "4f3766ee17b3c640e1e68d2ee7d849e891868a6e580b5d0d0960998c8f180a68",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4463,8 +4519,8 @@
         ]
       },
       "on": {
-        "hash": "37d03ae403032ad2caee9d972c177a4cd26f428be36aac50a1e87d948320eea0",
-        "n": 26,
+        "hash": "4f3766ee17b3c640e1e68d2ee7d849e891868a6e580b5d0d0960998c8f180a68",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4481,12 +4537,12 @@
     "file": "game-golf-phone-dark.webp",
     "width": 716,
     "height": 568,
-    "bytes": 11562,
-    "sha": "158607056850fbbd234d41d8668671a109892716f9c4545f86efcc031ace5c18",
+    "bytes": 11966,
+    "sha": "8962e89b981888f911c05d8026f5a4d4a8028deb598a55d07e83b56ad6bbd02c",
     "fp": {
       "off": {
-        "hash": "43bce39bfdb4bd5bf143ad029f9557fe17f5e3551176520b88582a005647bce4",
-        "n": 26,
+        "hash": "32dadf2952db4f55ea7e6445b0f11670eedcc6b90bc8718c2a07a7fcf1d9cb9a",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4498,8 +4554,8 @@
         ]
       },
       "on": {
-        "hash": "43bce39bfdb4bd5bf143ad029f9557fe17f5e3551176520b88582a005647bce4",
-        "n": 26,
+        "hash": "32dadf2952db4f55ea7e6445b0f11670eedcc6b90bc8718c2a07a7fcf1d9cb9a",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4516,12 +4572,12 @@
     "file": "game-golf-phone-light.webp",
     "width": 716,
     "height": 568,
-    "bytes": 11982,
-    "sha": "3b912200e8f6109c9de9b3df0faf00545ee66462c170287d2cf0e016458e6ec1",
+    "bytes": 12212,
+    "sha": "5b083e2d0d16adab1c80bbfcaaf50aa31175815d84d7329cbdb502130ecdab94",
     "fp": {
       "off": {
-        "hash": "fd09d349244c154860a792e4299544b1d06d61e5cceb665daf6efcd5554400a6",
-        "n": 26,
+        "hash": "e4779ae7517f6ba1d6f8c603260a9b17fa1d09f2dd1aa6bf62311de4ac4dc529",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4533,8 +4589,8 @@
         ]
       },
       "on": {
-        "hash": "fd09d349244c154860a792e4299544b1d06d61e5cceb665daf6efcd5554400a6",
-        "n": 26,
+        "hash": "e4779ae7517f6ba1d6f8c603260a9b17fa1d09f2dd1aa6bf62311de4ac4dc529",
+        "n": 32,
         "texts": [
           "Daily",
           "Every key is a stroke. Par is a clean ty",
@@ -4550,13 +4606,13 @@
   "game-race-computer-dark": {
     "file": "game-race-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 11542,
-    "sha": "3015b23082dc094469d7a9bb71ff5b95e593adec0e7494ce0c414a09a84ffa60",
+    "height": 568,
+    "bytes": 16840,
+    "sha": "9f659eccb5ba8f2ca75fe499450b14db3a311d6abd9654ba4331e9fc63fee153",
     "fp": {
       "off": {
-        "hash": "c8a33801463b512ee6cd2a80920d6301a95c022c13ae37c9cd2a7e7e683e8e69",
-        "n": 33,
+        "hash": "1de1233681d26f89cc2e7a2811645d8ea2d32d22b767d3dc4e6a615cb9218bd4",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4564,13 +4620,14 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       },
       "on": {
-        "hash": "c8a33801463b512ee6cd2a80920d6301a95c022c13ae37c9cd2a7e7e683e8e69",
-        "n": 33,
+        "hash": "1de1233681d26f89cc2e7a2811645d8ea2d32d22b767d3dc4e6a615cb9218bd4",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4578,6 +4635,7 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
@@ -4587,13 +4645,13 @@
   "game-race-computer-light": {
     "file": "game-race-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 11966,
-    "sha": "b272c0948155d5abaa401228e0e0d46908769a95c5661ae7a39b3af92d608506",
+    "height": 568,
+    "bytes": 17594,
+    "sha": "ed01947fe6fd7aca501c17ae2edfeb1774afb1b6e92fafa78cfa54bf0f12b011",
     "fp": {
       "off": {
-        "hash": "93cf83e89a79bfb9ce988f9487c7239ae84a3b80eb8044ee2bfadc2f8e7d4359",
-        "n": 33,
+        "hash": "c60bcd6af9fd9919a62640396f18aee64697d2dc07f5874f9d708f652e6add73",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4601,13 +4659,14 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       },
       "on": {
-        "hash": "93cf83e89a79bfb9ce988f9487c7239ae84a3b80eb8044ee2bfadc2f8e7d4359",
-        "n": 33,
+        "hash": "c60bcd6af9fd9919a62640396f18aee64697d2dc07f5874f9d708f652e6add73",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4615,6 +4674,7 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
@@ -4624,13 +4684,13 @@
   "game-race-phone-dark": {
     "file": "game-race-phone-dark.webp",
     "width": 716,
-    "height": 482,
-    "bytes": 10464,
-    "sha": "19302e80b1a73a66ef4f3c299ef13c35721b77311a931e2019f0910c38d5c078",
+    "height": 678,
+    "bytes": 15448,
+    "sha": "10c9d22b365e96baf5ddb43c4350d550f463f580f959427441d9fdcd9bc50613",
     "fp": {
       "off": {
-        "hash": "38a489561bd55f72c59dea1a766fbe0bf0e253896d9ed7daee5889b115682e26",
-        "n": 33,
+        "hash": "46f2c6b005767ab9ef1992246bdbcdec633f8f742f6b13cda8e42b286efeadeb",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4638,13 +4698,14 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       },
       "on": {
-        "hash": "38a489561bd55f72c59dea1a766fbe0bf0e253896d9ed7daee5889b115682e26",
-        "n": 33,
+        "hash": "46f2c6b005767ab9ef1992246bdbcdec633f8f742f6b13cda8e42b286efeadeb",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4652,6 +4713,7 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
@@ -4661,13 +4723,13 @@
   "game-race-phone-light": {
     "file": "game-race-phone-light.webp",
     "width": 716,
-    "height": 482,
-    "bytes": 10876,
-    "sha": "327671d157093ab76bc1d777ed9c003e3f6ba930c20821878ba818a9cedcbf9e",
+    "height": 678,
+    "bytes": 16204,
+    "sha": "a21a6ee3b39a376dc12aa4c05b8244a748959cf6891e7f03e19307876adc3406",
     "fp": {
       "off": {
-        "hash": "249d235135c8f1f081472e8bd2195c65f54199409ac241410403ce19d9d5f15f",
-        "n": 33,
+        "hash": "019866cadc7b1b025e812e678833a6eda9f792f9f9284962731bcde07253ac59",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4675,13 +4737,14 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
         ]
       },
       "on": {
-        "hash": "249d235135c8f1f081472e8bd2195c65f54199409ac241410403ce19d9d5f15f",
-        "n": 33,
+        "hash": "019866cadc7b1b025e812e678833a6eda9f792f9f9284962731bcde07253ac59",
+        "n": 40,
         "texts": [
           "100 wpm",
           "40 wpm",
@@ -4689,132 +4752,9 @@
           "80 wpm",
           "Games",
           "Start",
+          "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
-      }
-    }
-  },
-  "game-skyline-computer-dark": {
-    "file": "game-skyline-computer-dark.webp",
-    "width": 1536,
-    "height": 480,
-    "bytes": 9808,
-    "sha": "2053ca3b4799a9150194cfe923b2138bb4e067a786d89b90d75e6209435e9b7e",
-    "fp": {
-      "off": {
-        "hash": "e37e754bdbcb1eb369780bfa82c5c0ed32104ef8c66a0f33875aa51b0b4e3a3b",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      },
-      "on": {
-        "hash": "e37e754bdbcb1eb369780bfa82c5c0ed32104ef8c66a0f33875aa51b0b4e3a3b",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      }
-    }
-  },
-  "game-skyline-computer-light": {
-    "file": "game-skyline-computer-light.webp",
-    "width": 1536,
-    "height": 480,
-    "bytes": 9962,
-    "sha": "56a90930045122cd9080b5a58d9809a2a0475cf0a995b3e7a8a15825ca66c3fb",
-    "fp": {
-      "off": {
-        "hash": "69307b3620ec25aad994c61d6997f4f46b8ef5b88d84265697204e4863ed0812",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      },
-      "on": {
-        "hash": "69307b3620ec25aad994c61d6997f4f46b8ef5b88d84265697204e4863ed0812",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      }
-    }
-  },
-  "game-skyline-phone-dark": {
-    "file": "game-skyline-phone-dark.webp",
-    "width": 716,
-    "height": 480,
-    "bytes": 8362,
-    "sha": "5fcbc59f92e530933e48a70a759dc50cd5a3077af33fe5d9a01219f98934e4ce",
-    "fp": {
-      "off": {
-        "hash": "ad9b22382285443a412605b9ca283df3f3c6ce0a5267c8b6527c1671ed37d5fd",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      },
-      "on": {
-        "hash": "ad9b22382285443a412605b9ca283df3f3c6ce0a5267c8b6527c1671ed37d5fd",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      }
-    }
-  },
-  "game-skyline-phone-light": {
-    "file": "game-skyline-phone-light.webp",
-    "width": 716,
-    "height": 480,
-    "bytes": 8612,
-    "sha": "af36df6ca9130b4a2e5cf8c98945c220f83a300adb28a1c24e397588b14513e2",
-    "fp": {
-      "off": {
-        "hash": "8a6caed23847a1ae3b83e6a8db8c4980cdbc58a87a49ee6337fa846680bb7909",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
-        ]
-      },
-      "on": {
-        "hash": "8a6caed23847a1ae3b83e6a8db8c4980cdbc58a87a49ee6337fa846680bb7909",
-        "n": 23,
-        "texts": [
-          "Classic",
-          "Games",
-          "Skyline Guard",
-          "Sprint",
-          "Start"
         ]
       }
     }
@@ -4954,32 +4894,42 @@
   "game-storm-computer-dark": {
     "file": "game-storm-computer-dark.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 10628,
-    "sha": "302c29363834e60d51b727e7595d7af4f8094524d4aa5d0824cd575e01458fba",
+    "height": 832,
+    "bytes": 22036,
+    "sha": "f97c0fc872281b74fe4e8ce82e6c4035188c391875160e5b3c36d5faa5256a93",
     "fp": {
       "off": {
-        "hash": "1713771671401af4996f53e6e614a7371b26bcb01c86246979dfc4cfbd3310ef",
-        "n": 25,
+        "hash": "2aa2e1379ced5252219a3bd580ca25aaf285bddf4ada9204781af8999e01cb42",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       },
       "on": {
-        "hash": "1713771671401af4996f53e6e614a7371b26bcb01c86246979dfc4cfbd3310ef",
-        "n": 25,
+        "hash": "2aa2e1379ced5252219a3bd580ca25aaf285bddf4ada9204781af8999e01cb42",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       }
     }
@@ -4987,32 +4937,42 @@
   "game-storm-computer-light": {
     "file": "game-storm-computer-light.webp",
     "width": 1536,
-    "height": 480,
-    "bytes": 11038,
-    "sha": "92d3d3555ca7680c70aadc7a5d2b09a6fe488f60791241ea8e2e57b260bc4ac9",
+    "height": 832,
+    "bytes": 22888,
+    "sha": "590ed9bc60e457715838b7e7e4675059a78198c938b7c313d897b98edbfc5874",
     "fp": {
       "off": {
-        "hash": "40d8bcc3be6a3e5e340afedb67925702f8df141eeafdea48679d54793a034ad3",
-        "n": 25,
+        "hash": "2625e4adaf3a90355d07e724e9b8d0bc92af94ab4d14a2847e2a66719924a143",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       },
       "on": {
-        "hash": "40d8bcc3be6a3e5e340afedb67925702f8df141eeafdea48679d54793a034ad3",
-        "n": 25,
+        "hash": "2625e4adaf3a90355d07e724e9b8d0bc92af94ab4d14a2847e2a66719924a143",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       }
     }
@@ -5020,32 +4980,42 @@
   "game-storm-phone-dark": {
     "file": "game-storm-phone-dark.webp",
     "width": 716,
-    "height": 536,
-    "bytes": 9304,
-    "sha": "6dc63c6876fc4a24d22452be7d63e779a12eb143d2efcf5126fd3c77fc647209",
+    "height": 940,
+    "bytes": 20220,
+    "sha": "a422dd4f0b5a42fe62d5d1b087ef27e0296e03d8aa756d66a115df9e86cede33",
     "fp": {
       "off": {
-        "hash": "a9688e00c7c2934f40ac280df960bd27dd80bd96b33060221f58279b102dc3c6",
-        "n": 25,
+        "hash": "f83aefa11d7fea8bfcfba727481d180943de3c5f9450f84b2ed497fdf93b5ad2",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       },
       "on": {
-        "hash": "a9688e00c7c2934f40ac280df960bd27dd80bd96b33060221f58279b102dc3c6",
-        "n": 25,
+        "hash": "f83aefa11d7fea8bfcfba727481d180943de3c5f9450f84b2ed497fdf93b5ad2",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       }
     }
@@ -5053,32 +5023,42 @@
   "game-storm-phone-light": {
     "file": "game-storm-phone-light.webp",
     "width": 716,
-    "height": 536,
-    "bytes": 9540,
-    "sha": "5d5e8b860149109ccb6762930b9632fa8f6702b539ad922fa56ba4e9b7caf42c",
+    "height": 940,
+    "bytes": 20988,
+    "sha": "3513d7ee9fa4805be185e64611fcfd039839bef7f1fee226a650db7885b84280",
     "fp": {
       "off": {
-        "hash": "ebcd65a2842b55efeb364d122b2f54228cd1f610862027f6aba9522cc359d583",
-        "n": 25,
+        "hash": "b45550c3747bcae93331e644e23dba3b9d9be2f2ed691d59ddaa97db19ea7c1c",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       },
       "on": {
-        "hash": "ebcd65a2842b55efeb364d122b2f54228cd1f610862027f6aba9522cc359d583",
-        "n": 25,
+        "hash": "b45550c3747bcae93331e644e23dba3b9d9be2f2ed691d59ddaa97db19ea7c1c",
+        "n": 50,
         "texts": [
+          "40 wpm",
           "Code",
           "Games",
+          "Length",
           "Mixed",
+          "Numbers",
+          "Pace",
           "Prose",
           "Punctuation Storm",
-          "Start"
+          "Start",
+          "Type each falling piece exactly, marks a"
         ]
       }
     }
@@ -5087,12 +5067,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 29262,
-    "sha": "34df3ebc76d3bc9188c9b3b61f5c3d6e340e5de0be24bc8feb7bd2156af70740",
+    "bytes": 27086,
+    "sha": "22cce340aed14b6764124dee440c78afea60901cac92c5c7c848be1a684ae983",
     "fp": {
       "off": {
-        "hash": "a36b37a416c38cf115eecac531f7c7009d2f0f7515af726e2d44d7d53c3b33eb",
-        "n": 86,
+        "hash": "5bb5c1b6d6a6f403cc36f2acd94d9d2d5b6c2b56edd85552b96de0b48e927277",
+        "n": 79,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5102,15 +5082,14 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ]
       },
       "on": {
-        "hash": "b6ba0516a4e0234dd6c953a47e64ae31166566c1ee929f39efaf7ccdb5ca9494",
-        "n": 90,
+        "hash": "c24d36b3c9b44a19cc456746d145ac1645e2dfbe0cfed99c170972efa25a74a0",
+        "n": 83,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5121,7 +5100,6 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
@@ -5131,19 +5109,19 @@
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 30590,
-    "onSha": "f348f3e23a345c252c98bb72e6fdb94eab6d010245c736caa3584a3462955baa"
+    "onBytes": 28340,
+    "onSha": "95305e9344a7758ed29f186ab328aa1da9018227ab803d2109b86772c38e6e42"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30076,
-    "sha": "c3eb80c2043a8ae6d8c8e4001dc3ce8ff742f73d5556c57906be4c38542e5691",
+    "bytes": 27818,
+    "sha": "be17b37661bd28d9122201f9ba82827b174461ca834d9ab1ea22f3e6032425a8",
     "fp": {
       "off": {
-        "hash": "4058eca1c04a827a157b08c415b43921f8facbee89a7e4449877989849fbf6d1",
-        "n": 86,
+        "hash": "8c77a9d0b93b4f84ca8bca982cfada7c7f5dce2723e8fccce7e39404cf4819fa",
+        "n": 79,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5153,15 +5131,14 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ]
       },
       "on": {
-        "hash": "732a0f01a2356bbf971767c11c4154f5d0f08df08783225e4a08197a74581658",
-        "n": 90,
+        "hash": "8d079622e5195ee42ffc6c8eb32043b233bca02df46573cb346485622fa1e75e",
+        "n": 83,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5172,7 +5149,6 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
@@ -5182,19 +5158,19 @@
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 31448,
-    "onSha": "f8c69356524edabb8a0c968cda0c201fd3edf1665a95d26d350d4b8d4bcbcfd9"
+    "onBytes": 29152,
+    "onSha": "97115db0584a9340e5102e6feeaeae97d5dd9f65cd5fec6c9261dae80026e8d9"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 25684,
-    "sha": "7fc250a8072b356d8f59005212ca55e5b41c02e17033bd458f68c1f65dc5c0dd",
+    "bytes": 23756,
+    "sha": "b21442cd5f9bec1c823ddf6b4e4791c558b947e06aaca7e83f7de26905286bed",
     "fp": {
       "off": {
-        "hash": "71fd8a4b498b626c5276f6442a7a8542c4102d4dad4e42806e5a9adfab454a99",
-        "n": 83,
+        "hash": "b91c69e32506eae1afcc64163eab9067f32c1324ad34a528f147ceee49c6469e",
+        "n": 76,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5204,15 +5180,14 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ]
       },
       "on": {
-        "hash": "1b5847ed3fc40821318cc50fb28d51004c9a7989e733641d33e3236515bf534f",
-        "n": 87,
+        "hash": "4d37bf7aaf978848a325e4fa5af37cf8fd83a4673fd2cd76f44b1bf8cf486f72",
+        "n": 80,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5223,7 +5198,6 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
@@ -5233,19 +5207,19 @@
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 26304,
-    "onSha": "81b5aade40581e6ea1003bb582336f9f68cc6d01022056b63b2c4f4b7d37ea96"
+    "onBytes": 24438,
+    "onSha": "a60ae72bbefc8875556f0708ee9d3452b626f639000a4966f37b4af826777506"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 26380,
-    "sha": "f0db7302cb4c388b6c2d3cee8ec0aaa2f0db60c04608cc60aacd23ba4c59b599",
+    "bytes": 24520,
+    "sha": "0a167442f602eba0d982ab6801b71801812f6f5d021b9ca1cf9f23815dcf8871",
     "fp": {
       "off": {
-        "hash": "738d6fdb129d835ded6a928971aa7bb24712e555059982a37e6d6608e29a96d3",
-        "n": 83,
+        "hash": "19c256d277f6cc4a184eb612d88aab64c55b8ffbfa1f31e2bd9a2c93e9c483e3",
+        "n": 76,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5255,15 +5229,14 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
         ]
       },
       "on": {
-        "hash": "7be3c5ae25c5284b96ead30813034ff6abebe172c890fe794eb9b86c6d10994c",
-        "n": 87,
+        "hash": "c0299845ca41f638eb6017b3fc353af9ecdb1ef89a92ff321e72115d931f3c30",
+        "n": 80,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5274,7 +5247,6 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
-          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
@@ -5284,8 +5256,8 @@
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 27132,
-    "onSha": "6869a87cc1fb7a503885b237ed9ee801d01905a51dae50ef7aaa1f93a15ed115"
+    "onBytes": 25192,
+    "onSha": "b381af768c1fab3b838bd6c8ad97d080c2f19a78026e0c505311816e5b6fee99"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",

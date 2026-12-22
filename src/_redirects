@@ -700,6 +700,12 @@
 /practice/word-snake/ /games/ 301
 /practice/word-stack /games/ 301
 /practice/word-stack/ /games/ 301
+# Skyline Guard became Guard, a mode of Catch the Word, on December 22,
+# 2026, with its bests, boards and achievements (plans/games.md, G7).
+/practice/skyline-guard /practice/game/?mode=guard 301
+/practice/skyline-guard/ /practice/game/?mode=guard 301
+/guide/skyline-guard /guide/catch-the-word/ 301
+/guide/skyline-guard/ /guide/catch-the-word/ 301
 /practice/memory /games/ 301
 /practice/memory/ /games/ 301
 /practice/bigrams /drills/ 301

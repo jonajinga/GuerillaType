@@ -173,20 +173,22 @@ export function runGame(game) {
   const tabOf = (id) => modeOf(id).endlessOf || id;
   const endlessOf = (id) => (data.modes.find((m) => m.endlessOf === tabOf(id)) || {}).id || null;
   const lengthBox = $("gx-length");
-  /* Which form opens: the one the address names (an endless mode, or
-     length=90); else the one last chosen (preferences.gameLength, by
-     game); else endless for a person whose only bests here are endless, so
-     that theirs is in view; else 90 seconds. */
-  function firstLength() {
-    if (modeOf(mode).endlessOf) return true;
-    if (params.get("length") === "90") return false;
-    const p = getActive() || {}, kept = ((p.preferences || {}).gameLength || {})[game.id];
-    if (kept === "endless" || kept === "90") return kept === "endless";
-    const has = (m) => ((((p.gameStats || {}).byMode || {})[m.key]) || {}).highScore > 0;
-    return data.modes.some((m) => m.endlessOf && has(m)) && !data.modes.some((m) => !m.endlessOf && has(m));
+  /* Which form opens: the one the address names (an endless mode, or its
+     length, `length=90`); else the one last chosen (preferences.gameLength,
+     by game); else endless in a mode whose only best is endless, so that
+     it is in view; else the timed one. */
+  const keptLength = ((((getActive() || {}).preferences) || {}).gameLength || {})[game.id];
+  let chosen = modeOf(mode).endlessOf ? true
+    : modeOf(mode).length && params.get("length") === modeOf(mode).length ? false
+    : typeof keptLength === "string" ? keptLength === "endless" : null;
+  function isEndless(tab) {
+    if (chosen !== null) return chosen;
+    const by = ((getActive() || {}).gameStats || {}).byMode || {};
+    const has = (m) => ((m && by[m.key]) || {}).highScore > 0;
+    const timed = has(modeOf(tab)), long = has(modeOf(endlessOf(tab)));
+    return long && !timed;
   }
-  let endless = firstLength();
-  const formOf = (tab) => (endless && endlessOf(tab)) || tab;
+  const formOf = (tab) => (endlessOf(tab) && isEndless(tab) ? endlessOf(tab) : tab);
   mode = formOf(tabOf(mode));
   const keyOf = (id) => modeOf(id).key;
 
@@ -219,7 +221,9 @@ export function runGame(game) {
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
     if (lengthBox) {
       lengthBox.hidden = !endlessOf(mode);
-      $("gx-length-in").value = modeOf(mode).endlessOf ? "endless" : "90";
+      const pick = $("gx-length-in"), secs = Number(modeOf(tabOf(mode)).length) || 90;
+      pick.options[0].textContent = secs % 60 ? `${secs} seconds` : `${secs / 60} minutes`;
+      pick.value = modeOf(mode).endlessOf ? "endless" : "timed";
     }
     paintPace();
     el.modeLine.textContent = block || "";
@@ -255,9 +259,9 @@ export function runGame(game) {
   }
 
   if (lengthBox) $("gx-length-in").addEventListener("change", (e) => {
-    endless = e.target.value === "endless";
+    chosen = e.target.value === "endless";
     const kept = ((getActive() || {}).preferences || {}).gameLength;
-    writePreference("gameLength", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: endless ? "endless" : "90" }, { quiet: true });
+    writePreference("gameLength", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: e.target.value }, { quiet: true });
     choose(tabOf(mode));
   });
   el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
@@ -267,7 +271,7 @@ export function runGame(game) {
     const u = new URL(location.href);
     if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
     /* So a pin or a bookmark opens the form it was made on. */
-    if (endlessOf(mode) && !modeOf(mode).endlessOf) u.searchParams.set("length", "90"); else u.searchParams.delete("length");
+    if (endlessOf(mode) && !modeOf(mode).endlessOf) u.searchParams.set("length", modeOf(mode).length); else u.searchParams.delete("length");
     history.replaceState(history.state, "", u);
   }
   paintModes();
@@ -874,7 +878,7 @@ export function runGame(game) {
           b.gameChars = (Number(b.gameChars) || 0) + Math.max(0, Math.round(tally.typedChars || 0));
           /* And this game's own rounds, for a mission of one game
              (engine/missions.js, gameField; release 223). */
-          const gf = gameField(game.id);
+          const gf = gameField(modeOf(mode).counts || game.id);
           if (GAME_FIELDS.includes(gf)) b[gf] = (Number(b[gf]) || 0) + 1;
           p.daily[day] = b;
           return p;
