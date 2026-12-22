@@ -436,7 +436,7 @@ console.log("B, C. Decimals on the card, and charts from zero");
        before Details): the card's top row is accuracy, raw
        speed and mistakes since release 140, so a place in the list no
        longer names a measure. */
-    by: (() => { const o = {}; for (const m of document.querySelectorAll("#tt-results .results__metric")) { const k = (m.dataset.measure || (m.querySelector(".results__label") || {}).textContent || "").trim().toLowerCase(); const v = (m.querySelector(".results__value") || {}).textContent; if (k && !(k in o)) o[k] = (v || "").trim(); } return o; })(),
+    by: (() => { const o = {}; for (const m of document.querySelectorAll("#tt-results .results__metric")) { const k = (m.dataset.measure || (m.querySelector(".results__label") || {}).textContent || "").trim().toLowerCase(); const v = (m.querySelector(".results__value") || {}).textContent; if (k && !(k in o)) o[k] = (v || "").trim(); } const even = document.querySelector("#results-consistency b"); if (even && !("consistency" in o)) o.consistency = even.textContent.trim(); return o; })(),
     chartMin: (document.querySelector("#results-speed .run-detail__chart") || {}).getAttribute?.("data-axis-min"),
     wordMin: (document.getElementById("results-wpm-chart") || { getAttribute: () => null }).getAttribute("data-axis-min"),
   }));

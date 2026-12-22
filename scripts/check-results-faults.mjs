@@ -326,6 +326,9 @@ const parts = {
       },
     });
     await p.goto(B + "/practice/?mode=words&words=10");
+    /* The count gives way when its script takes over 0.4 s to come, which it
+       may on a busy machine: here it is in the browser's keeping first. */
+    await p.evaluate(() => import("/assets/js/fx/count-up.js").then((m) => m.loadAnime()));
     await type(p);
     await card(p);
     await p.waitForTimeout(1600);
