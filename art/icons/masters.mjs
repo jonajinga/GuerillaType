@@ -34,17 +34,13 @@ export const MASTERS = {
     if (!t.on) t.form(bowl, { marks: t.z ? [t.at(0, star(10, 6, 3.05, 0.5), star(12, 7.1, 3.65, 0.5))] : [] });
     t.ink(t.at(rect(7.2, 9.5, 1.6, 3.6), rect(9.1, 12, 1.8, 4), rect(10.9, 14.5, 2.2, 4.5)), t.at(rect(4.1, 12.7, 7.8, 2.6, 1), rect(5.2, 15.7, 9.6, 3, 1.1), rect(6.2, 18.8, 11.6, 3.5, 1.3)));
   } },
-  library: { name: "Library", idea: "A field crate of books", draw(t) {
-    if (!t.z) {
-      t.ink(rect(2, 2.6, 2.5, 7, 0.5)); t.form(rect(5.5, 0.7, 4.3, 9.5, 0.8), { foot: false }); t.ink(poly(turn(boxPts(11.2, 2.2, 2.5, 9), 13, 12.4, 6.7)));
-    } else {
-      const q = t.at(0, 0.83, 1), R = (x, y, w, h, r) => rect(x * q, y * q, w * q, h * q, r);
-      t.form(R(3.4, 3.4, 4.9, 12, 1), { foot: false }); t.cut(R(t.on ? 7.7 : 0, 0, t.on ? 0.9 : 0, 11, 0));
-      t.form(t.on ? R(8.6, 1.2, 4.8, 14, 1) : R(8.3 - (1.5 / q - 1.5) * 0.6, 1.2, 5, 14, 1), { foot: false, marks: [R(t.on ? 8.6 : 8.6, 4.4, 4.6, 1.6)] });
-      t.form(poly(turn(boxPts(14.8, 3, 4.8, 14), 13, 17, 10).map((p) => p.map((v) => v * q))), { foot: false });
-    }
-    const c = t.at(rect(0.5, 7.5, 15, 8, 1.3), rect(0.9, 9.6, 18.2, 9.3, 1.5), rect(1, 11.4, 22, 11.2, 1.7));
-    t.cut(grow(c, t.on ? 1.05 : 0)); t.form(c, { marks: [t.at(rect(5.4, 9.9, 5.2, 1.5, 0.75), rect(6.8, 12.2, 6.4, 1.6, 0.8), rect(8.3, 14.3, 7.4, 1.9, 0.95))] });
+  library: { name: "Library", idea: "An open book", draw(t) {
+    /* The owner's choice, December 22, 2026, in place of the crate, which read as a filing drawer. */
+    const [x0, x1, c, y, top, bot, dip, mk] = t.at([0.4, 15.6, 8, 2.2, 3.8, 13.8, 1.5, [2.9, 5.6, 2.7, 1.3, 2.6]], [0.6, 19.4, 10, 2.7, 4.7, 17.2, 1.8, [3.5, 6.6, 3.7, 1.45, 3.2]], [0.8, 23.2, 12, 3.3, 5.6, 20.7, 2.1, [4.1, 7.9, 4.6, 1.65, 3.8]]);
+    const m = (c - x0) * 0.42, half = (s) => { const X = (v) => (s < 0 ? c - v : c + v), w = c - x0; return `M${X(0)},${top}C${X(w * 0.24)},${y + 0.2} ${X(w - m * 0.9)},${y - 0.4} ${X(w)},${y + 0.3}V${bot - dip}C${X(w - m * 0.9)},${bot - dip - 0.7} ${X(w * 0.24)},${bot - dip - 0.1} ${X(0)},${bot}Z`; };
+    const gut = t.at(1.4, 1.45, t.big ? 1.2 : 1.5), [lx, ly, lw, lh, st] = mk, line2 = t.z ? [0, 1] : [0];
+    const words = line2.flatMap((i) => [rect(lx, ly + i * st, lw, lh, lh / 2), rect(2 * c - lx - lw, ly + i * st, lw, lh, lh / 2)]);
+    t.form(union(half(-1), half(1)), { marks: [rect(c - gut / 2, top - (t.on ? 3 : 0), gut, bot - top - t.f * 0.4 + (t.on ? 3 : 0)), ...words] });
   } },
   learn: { name: "Learn", idea: "The scholar's cap, its board a keycap", draw(t) {
     const [cx, top, half, rise, th] = t.at([8, 1.1, 7.7, 3.9, 1.6], [10, 1.4, 9.6, 4.9, 2], [12, 1.6, 11.6, 5.9, 2.3]);
