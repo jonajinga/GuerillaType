@@ -70,7 +70,8 @@ async function send(result) {
       const all = read(), st = of(all, uid);
       delete st.wait[profile];
       write({ ...all, [uid]: { ...st, done: [...new Set([...st.done, profile])] } });
-      fold(view);
+      /* And before the answer is kept, for the same reason. */
+      if (signedInAs() === uid) fold(view);
     }
   } catch { /* offline, or a service from before this: the next sync tries again */ } finally { busy = false; }
 }
