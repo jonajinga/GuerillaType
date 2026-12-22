@@ -630,7 +630,7 @@ if (B && built && API) {
   for (const [how, over] of [["slow", { slowMs: 2500 }], ["down", { down: true }]]) {
     const st = Object.assign(fresh(), { started: true, imported: hoursAgo(72), coins: 300 }, over);
     const { ctx, p, asked } = await open({ state: st, url: "/you/shop/#item-head-cap" });
-    await p.click('#item-head-cap [data-buy="head-cap"]');
+    await p.click('#item-head-cap [data-try="head-cap"]');
     await p.waitForSelector("#item-sheet[open] [data-act=buy]", { timeout: 5000 }).catch(() => {});
     await p.click("#item-sheet [data-act=buy]");
     if (how === "slow") {

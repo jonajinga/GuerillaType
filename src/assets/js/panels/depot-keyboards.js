@@ -19,10 +19,8 @@
 
    The groups follow the keyboards' own kinds: Boards, Keycaps, Cases,
    Artisan keys, Cables and Wrist rests (engine/keyboard-catalog.js).
-   pages/depot-page.js draws the shelves and opens them as it does the
-   gear's; this file says what is in them, draws each picture only as its
-   shelf opens (keyboards/draw.js loads the drawing code then), and fills
-   the one sheet for every thing (social/item-sheet.js) for a keyboard:
+   panels/depot.js draws the shelves and their cards as it does the
+   gear's; this file says what is in them, and fills the one sheet for every thing (social/item-sheet.js) for a keyboard:
    Buy, or Put on your desk and Take off your desk, Sell back, and List on
    the Trading Post. The purchase and the sale go by the same roads as
    gear's, which the page hands in. */
@@ -39,9 +37,8 @@ import { tradable } from "../engine/trading-post.js";
 import { listedHere } from "../social/purse-kept.js";
 import { sheetCore, balanceLine } from "../social/item-sheet.js";
 import { writePreference } from "../util/pref-write.js";
-import { sheetPic, isBoard, fillKeyboards } from "../keyboards/draw.js";
+import { sheetPic, isBoard } from "../keyboards/draw.js";
 import { partOf, wornFor } from "../keyboards/parts.js";
-import { htmlEscape } from "../util/dom.js";
 import { quartersShown } from "../util/quarters-switch.js";
 
 /* site.quarters.shown (put away on December 20, 2026): with the room away,
@@ -240,7 +237,8 @@ export function openKeyboard(e, ctx, said = "") {
 /* ctx: { balanceNow, say, mark, buy(it), sell(it), onBought, onClose } */
 export function mountKeyboards(ctx) {
   if (!sheetCore()) return null;
-  /* The shelves, for panels/depot.js to draw as it draws the gear's. */
+  /* The shelves, for panels/depot.js to draw as it draws the gear's: what
+     is for sale and not yours, and what is earned. */
   function sections(p) {
     const own = new Set(ownedIds(p));
     return SECTIONS.map((s) => {
@@ -256,34 +254,17 @@ export function mountKeyboards(ctx) {
       return { ...s, shown: fresh, later, state: !sale.length ? "Nothing on sale today" : !fresh.length ? "Nothing left to buy" : `${n(fresh.length)} on sale`, sig: all.map((e) => e.key).join(",") };
     }).filter(Boolean);
   }
-  /* A card, of the gear's own look: the portrait (the part itself, or the
-     whole keyboard, alone; plans/shop-items.md), the name, the price, and
-     Buy. */
-  function cardHtml(e) {
-    const price = priceOf(e);
-    const state = `${ctx.mark("coin")}<span>${n(price)}</span>`;
-    const buy = `<button type="button" class="btn btn--small depot-item__buy" data-buy-k="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
-    return `<li class="shelf__item depot-item" id="item-${htmlEscape(e.key)}">`
-      + `<button type="button" class="depot-item__btn" data-see-k="${htmlEscape(e.key)}">`
-      + `<span class="depot-item__art kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="112" aria-hidden="true"></span>`
-      + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
-      + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
-  }
-  /* A thing earned and not yet yours, under See all: its picture, its name and how it is earned. Pressed, it opens the item sheet, as a card does (release 531). */
-  const laterHtml = (e) => `<li class="depot-later__item"><button type="button" class="depot-later__btn" data-see-k="${htmlEscape(e.key)}"><span class="depot-item__art kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="portrait" data-kb-width="112" aria-hidden="true"></span>`
-    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">${htmlEscape(e.earn)}</span></button></li>`;
-  const fill = (d) => fillKeyboards(d);
   const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy: ctx.buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
   /* A card pressed: the one sheet. */
   document.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-buy-k], [data-see-k]");
-    if (!b || !b.closest("[data-depot-keyboards]")) return;
-    const e = findEntry(b.dataset.buyK || b.dataset.seeK);
+    const b = ev.target.closest("[data-see-k]");
+    if (!b || !b.closest("[data-depot]")) return;
+    const e = findEntry(b.dataset.seeK);
     /* Something you own is not shown in the Depot: it is in Your cache. */
     if (e && e.mine) { location.assign(`/you/items/#${e.key}`); return; }
     if (e) openKeyboard(e, sheetCtx);
   }, ctx.signal ? { signal: ctx.signal } : undefined);
-  return { sections, cardHtml, laterHtml, fill };
+  return { sections };
 }
 
 /* The Depot panel opened on this part (panels/host.js). */

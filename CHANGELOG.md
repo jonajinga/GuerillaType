@@ -632,6 +632,15 @@ G9 of plans/games.md.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
 
+## Release TBA (shop-goods): the Shop with its goods in view (2026-12-22)
+
+- Number 10 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop no longer hides its shelves behind headings: each part draws every shelf with its first four items (six on a computer) and a button for the rest in place. The parts are You, Typing and Keyboards.
+- Each part starts with Within your coins, one of each kind in turn, and what is in season, and ends with what is earned and never sold. Show narrows by coins, grade or holiday; Find by name looks through every part.
+- A card is one button that opens the one sheet, read out with its name, grade, price and how many more coins it takes. The sheet does the buying.
+- Drawings are made as their cards come near the window, one a task, and the long shelves go in 24 at a time.
+- On a phone a slim bar keeps your picture and coins in view once they scroll away.
+- The sheet no longer says gear shows only on large pictures.
+
 ## Release TBA (one-balance): one balance everywhere (2026-12-22)
 
 - Number 6 of the build order. social/my-coins.js is the one figure: the account service's last word once it keeps the coins, else this browser's own count. The Shop, the Pay book, the head of You, the picture menu and the results card read it. The line that says what is on the way is release 612b's.

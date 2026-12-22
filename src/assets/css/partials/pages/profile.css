@@ -300,14 +300,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
 .depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
 
-/* Country flags' sheet (release flags): a search, then rows by letter. */
-.depot-flags__note,.depot-flags__status{margin:0 0 var(--space-3);color:var(--fg-1)}
-.depot-flags input.depot-flags__search{width:100%;min-height:var(--tap-target);margin:0 0 var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
-.depot-flags__list{display:flex;flex-direction:column;gap:var(--space-4)}
-.depot-flag{align-items:center;gap:var(--space-3)}
-.depot-flag .glist__label{flex:1 1 auto;min-width:0}
-.depot-flag__img{flex:none;width:32px;height:24px;border-radius:2px;box-shadow:0 0 0 1px var(--rule-soft)}
-.depot-flag__buy{min-width:72px;min-height:44px}
 /* Release 196 (the Depot redesign board, B1 to B16): your character
    large at the top, the sections as shelves that start closed, cards
    that try their item on, and the item sheet with its dashed ring. */
@@ -319,71 +311,78 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
 .depot-rows{margin:0 0 var(--space-6)}
 .depot-foot{margin:var(--space-6) 0 0}
-.depot-group{margin:0 0 var(--space-5)}
-.depot-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
-.depot-group__shelves{display:flex;flex-direction:column;gap:var(--space-2)}
-.depot-catalog{gap:var(--space-2);margin-top:0}
-.depot-catalog > *,.depot-sec__body{min-width:0}
-.depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
-.depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
-.depot-sec__sum::-webkit-details-marker{display:none}
-.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
-.depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
-.depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
-.depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
-.depot-sec__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
-.depot-sec__chev svg{width:20px;height:20px}
-.depot-sec[open] > .depot-sec__sum .depot-sec__chev{transform:rotate(180deg)}
-.depot-sec__body{padding:0 var(--space-4) var(--space-4)}
-.depot-sec__tools{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-3);margin:0 0 var(--space-1)}
-.depot-sec__all{border:0;background:none;padding:0 var(--space-2);cursor:pointer}
-/* positioned, so what a card hides for a screen reader is clipped with the row */
-.depot-row{position:relative;grid-auto-columns:9.5rem;gap:var(--space-3)}
-@media (max-width:767.98px){.depot-row{grid-auto-columns:8.5rem;gap:var(--space-3);margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4);scroll-padding-inline:var(--space-4)}}
-.depot-sec--all .depot-row{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));overflow:visible}
-@media (max-width:767.98px){.depot-sec--all .depot-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.depot-item{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.depot-item__btn{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
-.depot-item__btn:hover{background:var(--bg-2)}
-.depot-item__art{display:block;width:100%;max-width:112px;aspect-ratio:1;line-height:0}
+.depot-catalog{gap:var(--space-7);margin-top:0;font-family:var(--font-sans)}
+/* The controls, on one line on a computer and two on a phone. */
+.depot-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-2);margin:0 0 var(--space-5);font-family:var(--font-sans)}
+.depot-tools .depot-part{grid-column:1/-1;margin:0}
+.depot-find{position:relative;order:1;display:flex;align-items:center;min-width:0}
+.depot-find .icon{position:absolute;left:.8rem;width:18px;height:18px;color:var(--fg-1);pointer-events:none}
+.depot-find input{width:100%;min-width:0;min-height:var(--tap-target);margin:0;padding:0 var(--space-3) 0 2.4rem;border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
+.depot-pop{position:relative;order:2;display:inline-flex;align-items:center}
+.depot-pop select{appearance:none;-webkit-appearance:none;min-height:var(--tap-target);margin:0;padding:0 2.25rem 0 var(--space-3);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-size:var(--fs-300);cursor:pointer}
+.depot-pop .icon{position:absolute;right:.7rem;width:16px;height:16px;color:var(--fg-1);pointer-events:none}
+.depot-find input:focus-visible,.depot-pop select:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-found{margin:0 0 var(--space-4);color:var(--fg-1);font-family:var(--font-sans)}
+.depot-found:empty,.depot-none[hidden],.depot-new[hidden]{display:none}
+.depot-none{margin:var(--space-2) 0 var(--space-6);max-width:32rem;font-family:var(--font-sans);font-size:var(--fs-500);line-height:1.4;color:var(--fg-0)}
+.depot-new{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4);margin:0 0 var(--space-6);padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.depot-new p{flex:1 1 16rem;margin:0}
+/* A shelf: its name and count, its cards, and the rest in place. */
+.depot-sec{position:relative;display:flex;flex-direction:column;min-width:0;scroll-margin-top:calc(var(--header-h, 64px) + var(--space-6))}
+.depot-sec__title{margin:0 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.25}
+.depot-sec__title:focus{outline:none}
+.depot-sec__title:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__count{color:var(--fg-1);font-weight:var(--fw-regular, 400);font-variant-numeric:tabular-nums}
+.depot-sec__sub{margin:calc(-1 * var(--space-2)) 0 var(--space-3);color:var(--fg-1);font-size:var(--fs-200)}
+.depot-row,.depot-later__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.depot-later__list{margin-top:var(--space-3)}
+.depot-sec__all{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:48px;margin:var(--space-3) 0 0;padding:0 var(--space-4);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
+.depot-sec__all:hover{background:var(--bg-2)}
+.depot-sec__all svg{flex:none;width:18px;height:18px;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
+.depot-sec__all[aria-expanded="true"] svg{transform:rotate(180deg)}
+.depot-item,.depot-later__item{display:flex;min-width:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-item__btn,.depot-later__btn{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:var(--space-3) var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
+.depot-item__btn:hover,.depot-later__btn:hover{background:var(--bg-2)}
+.depot-item__btn:focus-visible,.depot-later__btn:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-item__art{display:block;width:100%;max-width:112px;aspect-ratio:1;margin-bottom:var(--space-2);line-height:0}
 .depot-item__art svg{width:100%;height:100%}
 .depot-item__art--scene{aspect-ratio:8/5}
 .depot-item__art .item-bg{border-radius:var(--radius-sm, 6px)}
-.depot-item__art--find{display:flex;align-items:center;justify-content:center;color:var(--fg-1)}
-.depot-item__art--find svg{width:40%;height:40%}
 .depot-item__name{font-weight:var(--fw-medium);line-height:1.3;overflow-wrap:anywhere}
-.depot-item__season,.depot-later__when{font-size:var(--fs-100);color:var(--fg-1)}
-.depot-item__price{margin-top:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
-.depot-item[data-owned] .depot-item__price{color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.depot-item__grade,.depot-item__short,.depot-later__when{color:var(--fg-1);font-size:var(--fs-200);line-height:1.35}
+.depot-item__price{margin-top:auto;padding-top:var(--space-2);display:inline-flex;align-items:center;gap:6px;font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .depot-item__buy{align-self:center;min-width:72px;min-height:44px}
-.depot-later{margin-top:var(--space-4)}
-.depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
-@media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.depot-later__btn{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
-.depot-later__btn:hover{background:var(--bg-2)}
-.depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-/* Wider on a computer (release 239; the owner, November 30, 2026: "the
-   supply depot page is really tall on desktops"). From 768 px the page
-   takes the site's whole column (--max-width, less the gutters) and an
-   open shelf is a grid of cards across it, every card of a row as tall
-   as the tallest. From 1024 px, two columns: your picture, coins and
-   rows on the left, held under the header while the shelves scroll on
-   the right; a left column taller than the window scrolls with the page
-   (data-unstuck, pages/depot-page.js). Below 768 px nothing changes. */
+/* The slim bar on a phone (panels/depot.js wireBar). */
+.depot-bar{display:none}
+@media (max-width:767.98px){
+  .depot-bar{position:fixed;z-index:4;top:var(--header-h, 56px);left:0;right:0;display:flex;align-items:center;gap:var(--space-2);height:52px;padding:0 var(--gutter);background:var(--bg-0);border-bottom:1px solid var(--rule-soft);font-family:var(--font-sans);visibility:hidden;opacity:0;transition:opacity var(--t-fast) var(--ease),visibility var(--t-fast)}
+  .depot-bar[data-on]{visibility:visible;opacity:1}
+  .depot-bar__pic{width:40px;height:40px;margin-right:var(--space-2);line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+  .depot-bar__pic svg{width:100%;height:100%}
+  .depot-sec{scroll-margin-top:calc(var(--header-h, 56px) + 72px)}
+}
+@media (prefers-reduced-motion:reduce){.depot-bar,.depot-sec__all svg{transition:none}}
+/* Wider on a computer (release 239; the owner, November 30, 2026): from
+   768 px the page takes the site's whole column, and from 1024 px your
+   picture, coins and rows stand on the left, held under the header while
+   the shelves scroll on the right (data-unstuck when they are taller than
+   the window), with the controls on one line and six cards to a row. */
 @media (min-width:768px){
   .you-page.depot-page{--page-col:none;max-width:none}
   .depot-side{max-width:34rem;margin-inline:auto}
-  .depot-row,.depot-sec--all .depot-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--space-3);overflow:visible}
-  .depot-later__list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
-  /* Every card is already in the grid: See all stays only where it adds
-     what is not on sale today, or opens the flags. */
-  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools > :not(.info-btn){display:none}
-  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools:not(:has(.info-btn)){display:none}
+  .depot-row,.depot-later__list{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (min-width:1024px){
-  .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .depot-layout{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:var(--space-6);align-items:start}
   .depot-side{max-width:none;margin:0;position:sticky;top:calc(var(--header-h, 64px) + var(--space-4))}
   .depot-side[data-unstuck]{position:static}
+  .depot-tools{grid-template-columns:minmax(0,1.4fr) auto minmax(0,1fr)}
+  .depot-tools .depot-part{grid-column:auto}
+  .depot-pop{order:1}.depot-find{order:2}
+  .depot-row,.depot-later__list{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2)}
+  .depot-item__btn{padding:var(--space-3) var(--space-1)}
+  .depot-sec__all{position:absolute;top:-8px;right:0;min-height:44px;margin:0;padding:0 var(--space-2);background:none;color:var(--fg-1)}
+  .depot-sec:has(.depot-sec__all) .depot-sec__title{padding-right:12rem}
 }
 .item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}

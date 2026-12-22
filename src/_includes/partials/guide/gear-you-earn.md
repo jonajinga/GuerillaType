@@ -16,7 +16,7 @@ The streak is a run of days with a run on each: see [Streaks](/guide/streaks/). 
 
 ### Where earned gear waits
 
-In the [Shop](/you/shop/), an earned item waits under See all, in the list of what is not on sale today, with how to earn it. Once the feat is done the item is in your [items](/you/items/), and you wear it{% if site.quarters.on %} or place it{% endif %} like anything you bought.
+In the [Shop](/you/shop/), an earned item waits on the shelf named **Earned, never sold**, at the end of its part, with how to earn it. Once the feat is done the item is in your [items](/you/items/), and you wear it{% if site.quarters.on %} or place it{% endif %} like anything you bought.
 
 ### What you cannot do with earned gear
 

@@ -198,9 +198,9 @@ const guide = read("src/_includes/partials/guide/country-flags.md");
 const depot = read("src/you-depot.njk");
 chk(guide.includes(NOWHERE) && /in the ISO 3166-1 list/.test(guide), "the guide: every place in the ISO 3166-1 list, and a flag says nothing about where you live");
 chk(/\{% if site\.accounts\.enabled %\} While you wear one, a small flag shows beside your codename[^{]*Turn off Show my flag beside my codename[^{]*\{% endif %\}/.test(guide), "the guide says how to turn the flag beside the codename off, with accounts only");
-chk(strip(depot).includes("A flag says nothing about where you live") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Shop's sheet and its help say it");
+chk(read("src/assets/js/panels/depot.js").includes("in the ISO 3166-1 list. A flag says nothing about where you live.") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Shop's shelf of country flags and its help say it");
 chk(/\["Country flags", "[^"]*A flag says nothing about where you live/.test(cache), "Your items' help says it");
-chk(/<span class="depot-item__price" data-flag-count>\{\{ depotArt\.flags \}\} flags<\/span>/.test(depot) && /flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")), "the Shop's count of flags is the list's own");
+chk(/flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")) && /byName\(\)/.test(read("src/assets/js/panels/depot.js")), "the Shop's country flags are the list's own");
 const priv = read("src/privacy.md");
 const privPara = (priv.match(/\*\*Your flag beside your codename\.\*\*[^\n]*/) || [""])[0];
 const acctStart = priv.indexOf('{% if site.accounts.enabled %}<h2 id="site-totals">'), acctEnd = priv.indexOf("{% endif %}## Cookies");
@@ -233,7 +233,7 @@ else {
   ACC = apiOf(site("index.html"));
   console.log(`\n## The build, with accounts ${ACC ? "on" : "off"}`);
   const dep = site("you/shop/index.html"), cch = site("you/items/index.html"), prv = site("privacy/index.html");
-  chk(new RegExp(`Find a flag</span>\\s*<span class="?depot-item__price"? data-flag-count>${COUNTRIES.length} flags<`).test(dep) && /id="?depot-flags"?[\s>]/.test(dep), "the Shop: the Flags shelf's Find a flag, with the list's count, and its sheet (release 196)");
+  chk(/data-depot-catalog/.test(dep) && !/depot-flags/.test(dep), "the Shop: the flags stand on a shelf, with no sheet of their own to find them in");
   chk(FLAG_SPRITES.every((n) => existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/${n}.svg`))) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the sprites and their licence are served");
   const every = ["index.html", GUIDE_ALL_FILE, "you/index.html"].map(site).join("\n");
   chk(!/flags-7\.6\.0\/(?:[a-z]{2}|flags-[sl]-[0-9a-f]+)\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
@@ -274,39 +274,41 @@ if (B && built) {
     for (const width of [390, 1440]) {
       const where = `${theme}, ${width} px`;
       const { ctx, p, flagLoads } = await open("/you/shop/", { width, theme, own: ["flag-cc-fr"] });
-      chk(flagLoads.length === 0, `the Shop (${where}) loads no flag before its sheet opens`, flagLoads.length);
-      /* The Flags section opens on its first card, Find a flag (release 196). */
-      await p.waitForSelector("#depot-sec-flag > summary", { timeout: 10000 }).catch(() => {});
-      await p.click("#depot-sec-flag > summary");
-      await p.click("[data-depot-flags-open]");
-      await p.waitForSelector("#depot-flags[open] .depot-flag", { timeout: 5000 }).catch(() => {});
-      await p.waitForTimeout(400);
+      await p.waitForSelector("#depot-sec-country .depot-item", { timeout: 10000 }).catch(() => {});
+      chk(flagLoads.length === 0, `the Shop (${where}) loads no flag before its shelf comes near`, flagLoads.length);
+      /* The Country flags shelf, whole. */
+      await p.click("#depot-sec-country [data-shelf-all]");
+      const size = p.viewportSize();
+      await p.setViewportSize({ width: size.width, height: 60000 });
+      await p.waitForFunction((n) => document.querySelectorAll("#depot-row-country [data-art] svg").length >= n, COUNTRIES.length - 1, { timeout: 40000, polling: 200 }).catch(() => {});
+      await p.setViewportSize(size);
       const got = await p.evaluate(() => {
-        const s = document.getElementById("depot-flags");
-        const targets = [...s.querySelectorAll("button, a, input")].filter((a) => a.getClientRects().length).map((a) => { const r = a.getBoundingClientRect(); return [a.getAttribute("aria-label") || a.textContent.trim().slice(0, 30), Math.round(r.height), Math.round(r.width)]; });
+        const s = document.getElementById("depot-sec-country");
+        const targets = [...s.querySelectorAll("button, a, input")].filter((a) => a.getClientRects().length).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30), Math.round(r.height), Math.round(r.width)]; });
+        const names = [...s.querySelectorAll(".depot-item__name")].map((x) => x.textContent);
         return {
-          rows: s.querySelectorAll(".depot-flag").length,
-          letters: [...s.querySelectorAll(".depot-flags__group .glist__title")].map((h) => h.textContent).join(""),
-          owned: !!s.querySelector("#item-flag-cc-fr, [data-owned], .depot-card__owned") || /\bOwned\b/.test(s.textContent),
-          count: document.querySelector("#depot-sec-flag [data-flag-count]").textContent,
-          names: [...s.querySelectorAll(".depot-flag__buy")].every((b) => /^Buy the flag of .+ for 50 GuerillaCoin$/.test(b.getAttribute("aria-label"))),
-          note: s.querySelector(".depot-flags__note").textContent,
-          small44: targets.filter((t) => t[1] < 44 || (t[2] < 44 && t[0] !== "Close")),
+          rows: names.length, drawn: s.querySelectorAll("[data-art] svg").length, first: names.slice(0, 3).join("|"),
+          sorted: names.every((x, i) => !i || names[i - 1].localeCompare(x, "en", { sensitivity: "base" }) <= 0),
+          owned: !!s.querySelector("#item-flag-cc-fr, [data-owned]") || names.includes("France"),
+          count: s.querySelector(".depot-sec__count").textContent,
+          prices: [...s.querySelectorAll(".depot-item__price")].every((x) => x.textContent.trim() === "50"),
+          note: s.querySelector(".depot-sec__sub").textContent,
+          small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       });
-      chk(got.rows === COUNTRIES.length - 1 && /^ABC/.test(got.letters), `every flag you can still buy, by letter (${got.rows})`, got.letters);
-      chk(!got.owned && got.names && got.count === `${COUNTRIES.length - 1} flags`, "a flag you own is not listed, and is not counted on the Flags card; every Buy names the flag and its price", JSON.stringify([got.owned, got.count]));
-      chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Shop's i box, not again here (release 296)");
+      chk(got.rows === COUNTRIES.length - 1 && got.drawn === got.rows && got.sorted, `every flag you can still buy, drawn, by name (${got.rows})`, JSON.stringify(got));
+      chk(!got.owned && got.prices && got.count === `${COUNTRIES.length - 1}`, "a flag you own is not on the shelf and is not counted; each says its price", JSON.stringify([got.owned, got.count]));
+      chk(got.note.includes("A flag says nothing about where you live."), "the shelf says it once, over the flags", got.note);
       chk(flagLoads.length > 0 && flagLoads.length <= FLAG_SPRITES.length && new Set(flagLoads).size === flagLoads.length, `the flags come from their sprites, each fetched once (${flagLoads.length})`);
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
-      await p.fill("#depot-flags-search", "cote");
+      await p.fill("#depot-find", "cote");
       await p.waitForTimeout(150);
-      const found = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#depot-flags .depot-flag .glist__label")].map((x) => x.textContent), st: document.getElementById("depot-flags-status").textContent }));
-      chk(found.rows.join() === "Côte d'Ivoire" && new RegExp(`^1 of ${COUNTRIES.length - 1} flag matches\\.$`).test(found.st), "a search, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
-      await p.fill("#depot-flags-search", "qqq");
+      const found = await p.evaluate(() => ({ rows: [...document.querySelectorAll("[data-depot-find-list] .depot-item__name")].map((x) => x.textContent), st: document.querySelector("[data-depot-found]").textContent }));
+      chk(found.rows.join() === "Flag of Côte d'Ivoire" && found.st === "1 thing found.", "Find by name, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
+      await p.fill("#depot-find", "qqq");
       await p.waitForTimeout(150);
-      chk(/Try a shorter part of it\./.test(await p.textContent("#depot-flags-status")), "no match says what to do next");
+      chk(/Try a shorter part of it\./.test(await p.textContent("[data-depot-found]")), "no match says what to do next");
       if (SHOTS) await p.screenshot({ path: join(SHOTS, `flags-${width}-${theme}.png`) });
       await ctx.close();
     }
