@@ -27,6 +27,8 @@ beat -> best
 
 ### The rules in short
 
+The first run of a setup sets its best, since there is nothing to beat, and the card calls it **Your first result**.
+
 A test sets a best only when it reached its own end, was long enough, was not paused, and had no [modifier](/guide/test-modifiers/) on. [Runs that set no best](/guide/runs-that-set-no-best/) lists every rule and what the results card says for each. A test that sets no best is still saved, and the card says why, in a line such as "Paused, so this run sets no best", with what to do to set one.
 
 ### What a setup is

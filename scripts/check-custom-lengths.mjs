@@ -196,7 +196,7 @@ console.log("\nC. the test's Custom field");
   const end = await page.evaluate(async () => {
     const runs = (await import("/assets/js/profiles.js")).getActive().sessions || [];
     const card = document.getElementById("tt-results");
-    return { card: !card.hidden, best: /New personal best/.test(card.textContent), posted: /Posted to|on the board/i.test(card.textContent), runs: runs.length, mode: runs[0] && runs[0].mode, pb: runs[0] && (runs[0].pb || runs[0].newBest || false), noBest: runs[0] && runs[0].noBest };
+    return { card: !card.hidden, best: /New personal best|Your first result/.test(card.textContent), posted: /Posted to|on the board/i.test(card.textContent), runs: runs.length, mode: runs[0] && runs[0].mode, pb: runs[0] && (runs[0].pb || runs[0].newBest || false), noBest: runs[0] && runs[0].noBest };
   });
   chk(end.card && end.runs === before + 1 && end.mode === "zen" && !end.best && !end.pb && !end.posted,
     "Escape ends it: the run is saved as zen, and claims no personal best and no board", JSON.stringify(end));

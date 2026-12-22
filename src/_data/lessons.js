@@ -23,7 +23,7 @@
      bestFor   short blurb for the lesson card
 */
 
-import { courseOrder, passRule } from "../assets/js/engine/course.js";
+import { courseOrder, passRule, handGuideLesson } from "../assets/js/engine/course.js";
 import SYMBOLS from "./lesson-symbols.js";
 import { readFileSync } from "node:fs";
 
@@ -909,5 +909,22 @@ for (const l of LESSONS) l.n = NUMBER.get(l.id);
 /* Its pass rule, from its stage (release 247), for the caption the
    practice page draws before its scripts run. */
 for (const l of LESSONS) l.pass = passRule(l.id);
+
+/* nk: the keys a lesson brings in, each a character the course has not
+   asked for before, in the lessons that teach the keys (the hand guide's
+   stages). The practice page shows a card for them before the lesson
+   (assets/js/viz/key-card.js). Worked out here from the texts and the key
+   sets, so a lesson moved or changed takes its keys with it.
+   tk: every key taught up to and with this lesson, which are the keys the
+   lesson's keyboard labels (viz/live-keyboard.js, setKeyboardTaught). */
+const BY_ID = new Map(LESSONS.map((l) => [l.id, l])), KNOWN = new Set();
+for (const id of ORDER) {
+  const l = BY_ID.get(id);
+  const uses = new Set(l.keys ? l.keys : l.source === "literal" && l.text ? l.text.replace(/\s/g, "") : "");
+  const fresh = [...uses].filter((c) => !KNOWN.has(c));
+  for (const c of fresh) KNOWN.add(c);
+  if (fresh.length && handGuideLesson(id)) l.nk = fresh.join("");
+  if (handGuideLesson(id)) l.tk = [...KNOWN].join("");
+}
 
 export default LESSONS;

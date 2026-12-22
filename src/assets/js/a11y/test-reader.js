@@ -8,7 +8,10 @@
    - The input is described by a hidden line that names the word to
      type now and the next one, and, in a lesson, by the lesson's
      header (its keys, and the fingers that type them). Moving to a new
-     word rewrites the line.
+     word rewrites the line. Where the text is the answer to a question
+     (a riddle, a problem, Morse code, a dictation), the caller passes
+     { answer: true }: the input is described by the question, and the
+     line names no word.
    - One polite live region speaks what the setting "Read the test
      aloud" asks for (preferences.readAloud):
        "words"         each word as you reach it (the default, decided
@@ -54,7 +57,7 @@ function el(host, cls, tag, attrs) {
   return e;
 }
 
-export function attachTestReader(engine, { host, input, level = "words", label = "", lang = "", extraDescribedBy = [] } = {}) {
+export function attachTestReader(engine, { host, input, level = "words", label = "", lang = "", extraDescribedBy = [], answer = false } = {}) {
   if (!engine || !host || !input) return { finish() {}, describe() {}, detach() {} };
   const words = el(host, "tt-sr-words", "p");
   const live = el(host, "tt-sr-live", "p", { "aria-live": "polite", "aria-atomic": "true" });
@@ -107,6 +110,7 @@ export function attachTestReader(engine, { host, input, level = "words", label =
     const i = wordIndex();
     if (i === lastWord) return false;
     lastWord = i;
+    if (answer) { words.replaceChildren(); return true; }
     const now = s.length ? wordFrom(s[i]) : "";
     const next = i + 1 < s.length ? wordFrom(s[i + 1]) : "";
     words.replaceChildren(...(now ? ["Type: ", wordNode(now), ".", ...(next ? [" Next: ", wordNode(next), "."] : [])] : []));
@@ -134,7 +138,7 @@ export function attachTestReader(engine, { host, input, level = "words", label =
         say(label ? `Started. ${label}.` : "Test started.");
       }
       const moved = paint();
-      if (moved && seenStart && level !== "results") {
+      if (moved && !answer && seenStart && level !== "results") {
         const s = starts();
         const w = s.length ? wordFrom(s[lastWord]) : "";
         if (w) say(w, true);
@@ -144,7 +148,7 @@ export function attachTestReader(engine, { host, input, level = "words", label =
   const prevError = engine.onError;
   engine.onError = (ch, expected, cursor) => {
     try { prevError(ch, expected, cursor); } finally {
-      if (level === "words-errors" && expected != null) say(`Mistake. Expected ${spokenKey(expected)}.`);
+      if (level === "words-errors" && !answer && expected != null) say(`Mistake. Expected ${spokenKey(expected)}.`);
     }
   };
 

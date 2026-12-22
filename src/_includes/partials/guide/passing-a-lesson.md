@@ -14,10 +14,10 @@ Above the text, the page names the lesson, such as "Lesson 1: F key drill". A le
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "lesson-page", "phone", "The first lesson on a phone: the title Lesson 1: F key drill, a line of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, and two hands with the left index finger lit.", "The first lesson on a phone." %}
+{% guideShot "lesson-page", "phone", "The first lesson on a phone: the title Lesson 1: F key drill, a line of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, a keyboard with F alone labeled and marked, and two hands with the left index finger lit.", "The first lesson on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "lesson-page", "computer", "The first lesson on a computer: the title Lesson 1: F key drill, two lines of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, and two hands with the left index finger lit.", "The first lesson on a computer." %}
+{% guideShot "lesson-page", "computer", "The first lesson on a computer: the title Lesson 1: F key drill, two lines of the letter f, the line Pass at " + course.passWpm + " wpm and " + course.passAcc + "% accuracy, and a keyboard with F alone labeled and marked.", "The first lesson on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

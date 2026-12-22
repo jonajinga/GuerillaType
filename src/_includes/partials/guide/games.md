@@ -30,7 +30,7 @@ Each mode under a game is a link that opens the game in that mode, and shows **B
 1. Open a game and choose its mode.
 2. Press **Start**. A countdown of 3, 2, 1 runs, and then the round begins.
 3. Type. The bar above the round shows your score, your lives or time, and your **Best**.
-4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**.
+4. When the round ends, the last screen shows your score, your accuracy, and your speed, with a few numbers of the round. Press **Play again** for another round, **Change mode** to choose another, or **All games**. The last screen ignores your keys for a moment, so a key you were still typing cannot start a new round.
 
 A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you leave the page, and when you close a phone's keyboard. The pause menu has **Resume**, which counts down from 3, **Restart**, and **End round**. <kbd>Tab</kbd>, then <kbd>Enter</kbd>, starts the round again. While a round is up the page cannot scroll or be pinched, so nothing moves under you.
 
@@ -45,7 +45,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but Typing Golf, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf a wrong key stays until you press <kbd>Backspace</kbd>, and that is the game. Accuracy is your right keys out of all your keys. In the games of falling words, speed runs from a word's first letter to its last. In Typing Race it is the whole race, and in Typing Golf and Ciphers it runs from the first key of a hole or a dispatch to its last.
+In every game but Typing Golf, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf a wrong key stays until you press <kbd>Backspace</kbd>, and that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. The countdown and any pause do not.
 
 ### What a kept game round counts toward
 

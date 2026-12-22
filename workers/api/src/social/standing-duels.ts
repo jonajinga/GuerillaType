@@ -69,9 +69,9 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
       const mine = `EXISTS (SELECT 1 FROM open_duels WHERE code = ?1 AND maker_at = ?2 AND maker_wpm = ?3 AND standing = 1)`;
       const r = await env.DB.batch([
         env.DB.prepare(
-          `UPDATE open_duels SET words = ?4, maker_wpm = ?3, maker_acc = ?5, maker_at = ?2, told_takers = 0, told_at = NULL
+          `UPDATE open_duels SET words = ?4, maker_wpm = ?3, maker_acc = ?5, maker_ms = ?6, maker_at = ?2, told_takers = 0, told_at = NULL
             WHERE code = ?1 AND standing = 1 AND (maker_wpm IS NULL OR maker_wpm < ?3)`,
-        ).bind(had.code, at, run.wpm, text, run.acc),
+        ).bind(had.code, at, run.wpm, text, run.acc, run.ms),
         env.DB.prepare(`DELETE FROM open_duel_runs WHERE code = ?1 AND ${mine}`).bind(had.code, at, run.wpm),
         env.DB.prepare(`DELETE FROM open_duel_run_logs WHERE code = ?1 AND ${mine}`).bind(had.code, at, run.wpm),
         env.DB.prepare(`INSERT INTO open_duel_logs (code, log) SELECT ?1, ?4 WHERE ${mine} ON CONFLICT (code) DO UPDATE SET log = excluded.log`)
@@ -84,8 +84,8 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
     const at = nowIso();
     try {
       await env.DB.batch([
-        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, words, standing) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 1)`)
-          .bind(code, user.id, board, run.wpm, run.acc, at, at, STANDING_ENDS, text),
+        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_ms, maker_at, created_at, ends_at, words, standing) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, 1)`)
+          .bind(code, user.id, board, run.wpm, run.acc, run.ms, at, at, STANDING_ENDS, text),
         env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(code, raw.log),
       ]);
       return out({ code, board, wpm: run.wpm, replaced: false, kept: false });

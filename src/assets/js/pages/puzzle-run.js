@@ -208,7 +208,7 @@ export function itemAt(items, cursor) {
   return items.length - 1;
 }
 
-export function createPuzzle({ params, state, blocked, esc, speed, onMissing, refuse }) {
+export function createPuzzle({ params, state, blocked, esc, speed, onMissing, onShown, refuse }) {
   const root = document.documentElement;
   const el = (id) => document.getElementById(id);
   let engine = null, round = null, kind = null, ended = false;
@@ -571,6 +571,9 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
       told.push(w);
       paintMarks();
       status(kind.id === "math" ? "The answer is shown. The card will count it." : "The word is shown. The card will count it.");
+      /* A screen reader is told what was asked for: its line about the
+         test names no word of a text that is the answer. */
+      if (onShown) onShown(kind.id === "math" ? "answer" : "word", engine.targetArr.slice(w[0], w[1]).join(""));
     },
     /* The word the cursor is on, played again. */
     again() {

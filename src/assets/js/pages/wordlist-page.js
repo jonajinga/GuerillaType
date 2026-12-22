@@ -118,6 +118,8 @@ export function mountWordlistPage({ id }) {
     const address = location.pathname + (q ? `?${q}` : "");
     $("wordlist-size").textContent = fmt(words.length);
     $("wordlist-summary").textContent = v.summary;
+    const board = $("wordlist-keyboard");
+    if (board) { board.hidden = !v.keyboard; $("wordlist-keyboard-name").textContent = v.keyboard || ""; }
     $("wordlist-practice").href = `/practice/?mode=words&words=25&lang=${encodeURIComponent(id)}`;
     for (const a of document.querySelectorAll("a[data-report]")) a.href = `/contact/?about=problem&page=${encodeURIComponent(address)}`;
     try { history.replaceState(history.state, "", address + location.hash); } catch {}

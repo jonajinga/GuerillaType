@@ -646,7 +646,7 @@ const WHILE_YOU_TYPE = {
       page: "live-numbers-more",
       title: null,
       sub: null,
-      footnote: "Until you choose a strength, the timer and numbers go to half strength while you type.",
+      footnote: "Until you choose a strength, the timer and numbers go to 75% while you type.",
       beside: "one level down",
       guide: "while-you-type-settings",
       controls: {
@@ -1517,7 +1517,7 @@ const KEYBOARD = {
         "pref-showVirtualKeyboard": {
           label: "On-screen keyboard",
           shortLabel: "Show the keyboard",
-          hint: "A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.",
+          hint: "A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off, except in the lessons that teach the keys, where Hand guide shows it.",
           guide: "keyboard-settings",
           oldNames: [],
         },
@@ -1631,7 +1631,7 @@ const KEYBOARD = {
         },
         "pref-handGuide": {
           label: "Hand guide",
-          hint: "Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. It shows with or without the on-screen keyboard, and steps aside for the typing keyboard.",
+          hint: "Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. In the lessons that teach the keys, the on-screen keyboard shows with it, and a card before each new key says which finger types it. It steps aside for the typing keyboard.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [

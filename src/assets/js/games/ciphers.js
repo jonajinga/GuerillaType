@@ -81,7 +81,7 @@ export default {
     let between = false, nextIn = 0, over = false;
     let points = 0, decoded = 0, hints = 0, wrongs = 0, found = 0;
     let startedAt = 0, firstAt = -1, lastAt = 0, keysHere = 0, wrongHere = 0, ptsHere = 0;
-    let typingMs = 0, chars = 0, sprintUsed = 0, saidWrong = false;
+    let typingMs = 0, chars = 0, saidWrong = false;
     const card = [];             // { text, ms, wrong, points, hints }
     let cells = [];
 
@@ -104,7 +104,7 @@ export default {
     function paintHud() {
       api.hud("score", points.toLocaleString());
       if (mode === "sprint") {
-        api.hud("time", String(Math.max(0, Math.ceil((SPRINT_MS - sprintUsed) / 1000))));
+        api.hud("time", String(Math.max(0, Math.ceil((SPRINT_MS - api.gameMs) / 1000))));
         api.hud("decoded", String(decoded));
       } else if (mode === "daily") api.hud("found", `${toFind() - hiddenCount()} of ${toFind()}`);
       else api.hud("dispatch", `${Math.min(n + 1, total)} of ${total}`);
@@ -215,7 +215,7 @@ export default {
       ];
       return {
         score: points, count: decoded, counts: !replay,
-        wpm: typingMs > 0 ? (chars / 5) / (typingMs / 60000) : 0,
+        burstWpm: typingMs > 0 ? (chars / 5) / (typingMs / 60000) : 0,
         title, rows,
         card: card.length ? {
           caption: mode === "daily" ? `Today's dispatch, ${dayName(day)}` : "Dispatches decoded",
@@ -245,18 +245,18 @@ export default {
         startDispatch();
       },
       frame(dt) {
+        /* Sprint is 60 seconds of the round, the pause between two
+           dispatches among them. */
+        if (mode === "sprint") {
+          paintHud();
+          if (api.gameMs >= SPRINT_MS) { over = true; between = false; api.end({}); return; }
+        }
         if (between) {
           nextIn -= dt;
           if (nextIn > 0) return;
           if (over) { between = false; api.end({}); return; }
           if (api.mark) api.mark();
           startDispatch();
-          return;
-        }
-        if (mode === "sprint") {
-          sprintUsed += dt;
-          paintHud();
-          if (sprintUsed >= SPRINT_MS) { over = true; api.end({}); }
         }
       },
       key(ch) {
@@ -310,7 +310,7 @@ export default {
           index: n, total, mode, day, replay, between, over, points, decoded, found, hints, wrongs,
           text: d ? d.text : "", cipher: d ? d.cipher : "", key: d ? { ...d.key } : {},
           given: d ? [...d.given] : [], known: b ? [...b.known] : [], pos: b ? b.pos : 0,
-          rest: b && !between ? b.rest() : "", hidden: b ? b.hidden() : false, sprintLeft: SPRINT_MS - sprintUsed,
+          rest: b && !between ? b.rest() : "", hidden: b ? b.hidden() : false, sprintLeft: SPRINT_MS - api.gameMs,
           card: card.map((c) => ({ ...c })), lines: lines.map((l) => l.text),
         };
       },

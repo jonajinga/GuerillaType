@@ -20,6 +20,7 @@ import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg, patchSvg } from "../og/rank-art.js";
 import { getActive } from "../profiles.js";
 import { readSessionCache } from "../util/session-cache.js";
+import { ownStanding, waitLine } from "./own-standing.js";
 import { ownFlag, flagOfHandle, flagNode } from "./name-flags.js";
 
 /* Your own rank, from this browser: the rank kept in the open profile
@@ -36,8 +37,14 @@ export function ownRankNo() {
    typed since; so your own codename always takes this browser's rank,
    the one You shows (the owner, 23 November 2026: "my profile/account
    has me as two different ranks"). Everyone else's comes from the
-   service. */
-export function rankFor(codename, rankNo) {
+   service.
+
+   PROVEN, on ranked boards, in duels and in live races (release 612d):
+   there the service sends the rank ranked runs earned, and your own row
+   shows it as everyone's does. */
+export const PROVEN = Object.freeze({ proven: true });
+export function rankFor(codename, rankNo, { proven = false } = {}) {
+  if (proven) return rankNo;
   let me = "";
   try { const s = readSessionCache(); me = (s && s.user && s.user.handle) || ""; } catch { /* no session */ }
   if (me && codename && String(codename) === me) { const own = ownRankNo(); if (own) return own; }
@@ -61,9 +68,9 @@ export function rankTag(rankNo, { size = 16 } = {}) {
 
 /* Write a codename into `el`, with its rank before it when there is
    one. `el` keeps its own class and attributes; only its contents change. */
-export function setCodename(el, codename, rankNo) {
+export function setCodename(el, codename, rankNo, opts) {
   if (!el) return el;
-  rankNo = rankFor(codename, rankNo);
+  rankNo = rankFor(codename, rankNo, opts);
   el.textContent = "";
   const tag = rankTag(rankNo);
   if (tag) el.append(tag, " ");
@@ -91,15 +98,15 @@ export function flagFor(codename) {
 }
 
 /* A new span holding a rank and a codename. */
-export function codenameNode(codename, rankNo, cls = "") {
+export function codenameNode(codename, rankNo, cls = "", opts) {
   const s = document.createElement("span");
   if (cls) s.className = cls;
-  return setCodename(s, codename, rankNo);
+  return setCodename(s, codename, rankNo, opts);
 }
 
 /* "Scout BrassKestrel482", in words: for a label or a message. */
-export function codenameText(codename, rankNo) {
-  const r = rankByNo(rankFor(codename, rankNo));
+export function codenameText(codename, rankNo, opts) {
+  const r = rankByNo(rankFor(codename, rankNo, opts));
   return r ? `${r.name} ${codename}` : String(codename || "");
 }
 
@@ -123,7 +130,8 @@ export function patchNode(rankNo) {
    browser's kept rank (engine/rank.js), in both builds, and under them
    the pace when it is another rank ("Typing at Squad Leader pace this
    week"). `el` holds [data-rank-own-mark], [data-rank-own-name],
-   [data-rank-own-next] and [data-rank-own-pace]; it is hidden while
+   [data-rank-own-next], [data-rank-own-pace] and
+   [data-rank-own-wait]; it is hidden while
    there is no level (`level` 0). `profile` is the open one by default.
    `speed` writes a
    speed in the person's unit (util/speed-unit.js speedText). */
@@ -141,6 +149,9 @@ export function paintOwnRank(el, level, speed, profile = getActive()) {
   q("next").textContent = next || "The highest rank";
   const pace = q("pace");
   if (pace) { pace.textContent = paceLine(s); pace.hidden = !pace.textContent; }
+  /* A rank others do not see yet says when they will (release 612d). */
+  const wait = q("wait");
+  if (wait) { wait.textContent = waitLine(ownStanding(), r.n); wait.hidden = !wait.textContent; }
   return r;
 }
 
@@ -174,4 +185,4 @@ export function insigniaInLine(root, codename, rankNo) {
 /* For a line of words with a codename in it: the rank and codename as a
    node when there is a rank, or the codename as plain words when there
    is none, so a row without one is just as it was. */
-export const codenameBits = (codename, rankNo) => (rankByNo(rankFor(codename, rankNo)) || flagFor(codename) ? codenameNode(codename, rankNo) : String(codename || ""));
+export const codenameBits = (codename, rankNo, opts) => (rankByNo(rankFor(codename, rankNo, opts)) || flagFor(codename) ? codenameNode(codename, rankNo, "", opts) : String(codename || ""));

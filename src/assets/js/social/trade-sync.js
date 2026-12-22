@@ -24,33 +24,12 @@
 import { getActive, getProfiles, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
-import { comingOf, comingText, periodEnd, sinceImport } from "../engine/trading-post.js";
-import { readSessionCache } from "../util/session-cache.js";
+import { comingOf, periodEnd, sinceImport } from "../engine/trading-post.js";
+import { comingLine, forgetPurse, keepPurse, keptPurse, uid } from "./purse-kept.js";
 import { OUTFIT_EVENT, takeOffEverywhere } from "./my-outfit.js";
 import { HANDS_OVER_EARLY } from "./hand-over.js";
 
-const KEY = "tt:trade-purse";
-const uid = () => { const s = readSessionCache(); return (s && s.user && s.user.id) || null; };
-
-/* The service's coins for the signed-in account, as last seen, or null
-   while it has not started (or nobody is signed in). */
-export function keptPurse() {
-  const id = uid();
-  if (!id) return null;
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) || "null");
-    return v && v.uid === id && Number.isInteger(v.coins) ? v : null;
-  } catch { return null; }
-}
-/* With the coins, those still on their way (comingOf), so that every
-   place that shows the balance can say so under it (comingLine). */
-export const comingLine = (purse, o) => comingText(purse && purse.coming, o);
-export function keepPurse(coins, coming = null) {
-  const id = uid();
-  if (!id || !Number.isInteger(coins)) return;
-  try { localStorage.setItem(KEY, JSON.stringify({ uid: id, coins, at: new Date().toISOString(), ...(coming ? { coming } : {}) })); } catch { /* storage full or off */ }
-}
-export function forgetPurse() { try { localStorage.removeItem(KEY); } catch { /* storage off */ } }
+export { keptPurse, keepPurse, forgetPurse, comingLine };
 
 /* What this browser counts, for the import and for each later credit:
    `earned` holds the missions, campaigns and achievements (ach:<id>)

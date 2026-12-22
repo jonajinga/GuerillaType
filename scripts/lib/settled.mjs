@@ -57,3 +57,19 @@ export async function engineReady(page, timeout = 20000) {
   return page.waitForFunction(() => !!window.__tt && typeof window.__tt.target === "string" && window.__tt.target.length > 0, null, { timeout })
     .then(() => true, () => false);
 }
+
+/* Read the page until what is read is what was wanted, or time is up,
+   and give back the last reading either way. For a check that read once
+   after a fixed wait: on a loaded machine the wait was too short, and on
+   an idle one it was time lost. The check still judges the reading, so a
+   page that never gets there fails as it did. Not for a check that
+   something does NOT happen: that needs its wait. */
+export async function readUntil(read, wanted, { timeout = 8000, every = 50 } = {}) {
+  const t0 = Date.now();
+  for (;;) {
+    let v, ok = false;
+    try { v = await read(); ok = !!wanted(v); } catch (e) { if (Date.now() - t0 > timeout) throw e; }
+    if (ok || Date.now() - t0 > timeout) return v;
+    await new Promise((r) => setTimeout(r, every));
+  }
+}

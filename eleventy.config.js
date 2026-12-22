@@ -689,7 +689,9 @@ export default function (eleventyConfig) {
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(dest, { recursive: true });
       /* A draft book's file is not copied, and the index of books,
-         /data/library.json (search reads it), is written without it.
+         /data/library.json (search reads it), is written without it,
+         and without the basis of the later books, a record for people
+         who work on the texts (docs/data.md).
          Eleventy never deletes old output, so what an earlier build
          wrote for a book that is now a draft is removed here: its file,
          its parts, its page and its link-preview card. With that, a
@@ -731,7 +733,7 @@ export default function (eleventyConfig) {
         fs.cpSync(ebSmall, outDir("data/eb1911"), { recursive: true });
       }
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
-      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
+      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)).map(({ basis, ...b }) => b)));
       /* Whole book files an earlier build copied. */
       for (const f of fs.existsSync(outDir("data/books")) ? fs.readdirSync(outDir("data/books")) : []) {
         if (f.endsWith(".json")) fs.rmSync(path.join(outDir("data/books"), f), { force: true });
@@ -1663,6 +1665,13 @@ export default function (eleventyConfig) {
      null when it has none; partials/cover.njk draws it. */
   const COVERS = loadCovers();
   eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
+  /* A shelf's cover, small (scripts/shelf-covers.mjs): the copy in
+     assets/img/shelf/ when there is one, else the cover as it was given. */
+  const SHELF_COVERS = new Set(fs.existsSync("src/assets/img/shelf") ? fs.readdirSync("src/assets/img/shelf") : []);
+  eleventyConfig.addFilter("shelfCover", (url) => {
+    const name = String(url || "").split("/").pop();
+    return SHELF_COVERS.has(name) ? `/assets/img/shelf/${name}` : url;
+  });
   /* Every picture a list's thumbnail can open larger
      (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
      "story:<slug>" or "parable:<id>", [address, width, height, alt,

@@ -45,6 +45,7 @@ const THINGS = Object.freeze([...BASE_THINGS, ...PET_THINGS, ...HOME_THINGS].map
 export { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME };
 export { PET_ANIMALS, PET_HOMES, PET_SOLIDS, PET_PRINTS, PET_COLLARS, PET_NAMES };
 export const PREFIX = "q:";
+/* Before raising one, read the note at engine/depot.js PRICES. */
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400 });
 /* Selling back (release 302, WQ5; the owner's answer 5 of December 5,
    2026): a bought thing or frame sells back for half its price, rounded

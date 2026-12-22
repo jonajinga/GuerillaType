@@ -282,7 +282,7 @@ export async function recordings(request: Request, env: Env, ctx: ExecutionConte
      many of its racers are left out (past.ts). */
   const past = await pastOf(env, code);
   const shownOut = past ? { ...past, hidden: past.hidden + dropped } : null;
-  return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}) }, request, env, { headers: NO_STORE }), env);
+  return withRanks(json({ board: row.board, seed: row.seed, startsAt: row.starts_at, recs: recsOut, ...(shownOut ? { past: shownOut } : {}) }, request, env, { headers: NO_STORE }), env, true);
 }
 
 /* POST /live/now/<code>/wait (release 552): Wait longer. A person in a

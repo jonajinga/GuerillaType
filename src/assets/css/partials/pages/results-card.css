@@ -571,7 +571,10 @@
   .results--run .results__lead{margin-bottom:var(--space-2)}
   .results--run .results__title{font-size:clamp(min(3.25rem, 132vw / var(--len, 6)), min(22vw, 11svh, 132vw / var(--len, 6)), 5.5rem);line-height:1.05}
   .results--run .results__side{width:100%;gap:var(--space-2);margin-top:var(--space-4)}
-  .results--run .results__side .results__metric{min-width:0}
+  /* Three equal columns; when the browser's text is large and the
+     numbers would run into each other, the last goes to a line below. */
+  .results--run .results__side{display:flex;flex-wrap:wrap;justify-content:center}
+  .results--run .results__side .results__metric{flex:1 1 0;min-width:min-content}
   .results--run .results__side .results__value{font-size:var(--fs-600)}
   .results--run .results__side :is(.results__today,.results__fixed){white-space:normal}
   .results--run .results__actions{max-width:none}
@@ -614,11 +617,12 @@
 @media (max-width:639.98px){
   .results--run .results__actions{--edge:var(--space-3)}
 }
-/* The two main buttons keep their label to one line: a label longer
-   than its half of the row ends in an ellipsis rather than running out
-   of the button. */
-.results--run .results__actions > :is(.btn--primary, [data-main]){min-width:0;overflow:hidden}
-.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{min-width:0;overflow-wrap:anywhere;white-space:normal}
+/* The two main buttons share a row. A label longer than its half wraps
+   between words, and a button is never narrower than its longest word:
+   when the browser's text is large and two such buttons do not fit side
+   by side, the second takes a row of its own. */
+.results--run .results__actions > :is(.btn--primary, [data-main]){min-width:min-content;max-width:100%}
+.results--run .results__actions > :is(.btn--primary, [data-main]) .results__btn-label{overflow-wrap:break-word;white-space:normal}
 /* A ranked run's lines over the card are centered on the card's own
    line, as every other line of it is. */
 .results--run .ranked-result{text-align:center;background:transparent;padding-inline:0}
@@ -665,6 +669,9 @@
 /* Under 600 px tall (320 by 568, release 213): a little less again. */
 @media (max-width:639.98px) and (max-height:600px){
   .results--run .results__side{margin-top:var(--space-1)}
+  /* With Previous text and Duel both on the card, the quiet buttons are
+     three rows, and this keeps the third on the screen. */
+  .results--run .results__late{margin-top:var(--space-1)}
 }
 
 /* Who typed it, and what the run earned (release 201; the owner's
