@@ -198,6 +198,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The replay's note when numbers differ reads "Replay differs from the numbers it was shared with". The privacy page and the guide's Sharing a run say all of this.
 - check-metrics drives the engine with a clock that has fractions, 300 runs for each way a run ends, and check-verify does the same over every board: equal, with no tolerance. check-share-page section K holds the shared run page. No migration.
 
+## Release TBA: a card before a new key (2026-12-22)
+
+- viz/key-card.js, loaded only when it is needed: before a lesson that brings in keys the course has not asked for (nk, worked out by the build in src/_data/lessons.js: 32 lessons, all in the hand guide's stages), the site's dialog with a keyboard, the finger for each new key, and Start. Before Lesson 1 it teaches the home position too: the resting keys, the bumps on F and J, the thumbs over Space. Keys, fingers and bumps come from the layout, so it is right on Dvorak. It shows until the lesson is passed, once a visit, never on a restart, and never with the hand guide off. A letter closes it and counts in the test.
+- The on-screen keyboard shows in those same lessons with the hands, whatever its own setting says, and is drawn 600 px wide there on a computer, so the hands under it stay in view (lessonKeyboardWanted; the early script keeps its room from the first paint). It labels only the keys taught so far (tk in src/_data/lessons.js; setKeyboardTaught): the other caps are drawn and blank, and the bumps on F and J stay.
+- Gates: check-hand-guide holds the card at 390 and 1440 px in both themes. gate-browser.mjs presses Start for every gate that only means to type a lesson, unless it calls keyCardAsBuilt(). check-calm measures the card as a page of its own.
+
 ## Release 617: the release number, shown quietly (2026-12-22)
 
 - The closing line of every page's footer ends with "Release 617", a link to that entry in What's new. The number is worked out at build from the newest numbered entry of that build (lib/release.js), so the builds with and without accounts may differ, and nobody types it. Lettered and named entries are passed over.

@@ -340,6 +340,17 @@ export function setKeyboardFade(blank) {
   });
 }
 
+/* A lesson that teaches the keys labels only the keys taught so far
+   (`l.tk`, _data/lessons.js), found as the next key is, by the cap that
+   types each character. The other caps are drawn and blank, and the bumps
+   stay. Null labels every key. */
+export function setKeyboardTaught(chars) {
+  if (!svg) return;
+  const taught = new Set();
+  if (chars) for (const ch of chars) for (const cap of capsFor(ch).keys) taught.add(cap);
+  svg.querySelectorAll(".live-kb__key--char").forEach((g) => g.toggleAttribute("data-untaught", taught.size > 0 && !taught.has(g)));
+}
+
 /* The hidden board (release 312). Set when a test starts: the keyboard
    shows until the first key. */
 export function setKeyboardHidden(on) {
