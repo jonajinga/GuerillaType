@@ -36,6 +36,8 @@
         curve, no pace and no end, under the keys it always had, so an
         old best is an endless best and is compared with nothing else.
 
+     12. <= and -> are shown as they are typed, never joined into a sign.
+
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-punctuation-storm.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -283,6 +285,15 @@ for (const [view, mobile, lanes] of [[{ width: 390, height: 844 }, true, 2], [{ 
   });
   const used = new Set(((await snap(p)).fragments || []).map((f) => f.lane));
   chk(!!s && Math.max(...used) < lanes && fit.length >= 2 && fit.every((f) => f.inside && f.font >= 16), `${view.width} px: ${lanes} lanes, every fragment inside the stage at 16 px or more`, JSON.stringify({ lanes: [...used], fit }));
+  await ctx.close();
+}
+
+console.log("\n## 12. What is shown is what is typed");
+{
+  const { ctx, p } = await game("code");
+  await until(p, (s) => s.fragments.length >= 1, 8000);
+  const lig = await p.evaluate(() => ["#gx-stage [data-frag]", "#gx-stage .gx-fall__rest", "#gx-typed"].map((q) => getComputedStyle(document.querySelector(q)).fontVariantLigatures));
+  chk(lig.length === 3 && lig.every((x) => x === "none"), "the typing font joins no two marks into one, on the stage or in the line", lig.join(", "));
   await ctx.close();
 }
 

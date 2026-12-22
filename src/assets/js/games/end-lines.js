@@ -4,7 +4,9 @@
 
 const LONG = 8;
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${n} times`);
-const show = (ch) => (ch === " " ? "Space" : ch.toUpperCase());
+/* A mark too small to read in a sentence goes by its name. */
+const NAMES = { " ": "Space", ",": "the comma", ".": "the period", "'": "the apostrophe", '"': "the quotation mark", "-": "the hyphen", "_": "the underscore", ":": "the colon", ";": "the semicolon", "`": "the backtick" };
+const show = (ch) => NAMES[ch] || ch.toUpperCase();
 
 /* round: { right, wrong, lost: [{ t, text }], missed: { key: times }, won }
    -> a sentence, or "" when the round has nothing to teach. */

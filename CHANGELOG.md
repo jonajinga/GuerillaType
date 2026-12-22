@@ -24,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A storm ends after 90 seconds, and whoever still has a shield has won. Until now it could only be lost, so a pace had nothing to offer next. These rounds have keys and boards of their own (storm-mixed-90, storm-prose-90, storm-code-90). Points are worth the pace, and the board takes its bound times the pace's weight.
 - Endless, beside 90 seconds under the tabs, is the storm as it was, curve and all (makeEndless). It keeps the old keys and boards (storm, storm-prose, storm-code), so every best kept until now is an endless best and is compared with nothing else. No best was changed or moved. The page remembers the length last chosen (preferences.gameLength), and opens on Endless for a person whose only bests here are endless.
 - Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
+- No ligatures on any game's stage or line: the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
 - The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
 
 ## Release 640: Pace, and the end card's line and strip (2026-12-22)

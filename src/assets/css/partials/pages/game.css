@@ -185,6 +185,9 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-end__actions:has(#gx-next:not([hidden])) #gx-again{flex-basis:calc(50% - var(--space-2) / 2)}
 }
 
+/* What is shown is what is typed: the typing font would join <= into one
+   sign and -> into an arrow. */
+.gx-stage,.gx-typed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0}
 /* ── Catch the Word ─────────────────────────────────────────────── */
 .gx-catch{--gx-word:22px}
 .gx-catch__ground{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rule)}
