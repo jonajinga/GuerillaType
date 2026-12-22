@@ -965,13 +965,37 @@ describe("limits (B11)", () => {
     expect(A.closed()?.code).toBe(4413);
   });
 
+  /* The clock is the test's own and only `tick` moves it, so these prove
+     the limit itself. The answers still take real time to arrive, longer on
+     a busy machine, so each test waits for the answer it names and not for
+     a few milliseconds. The room answers in order, so once a later answer
+     is here, an earlier one that is missing was never sent. */
+  const waitsFor = (what: () => boolean) => vi.waitFor(() => expect(what()).toBe(true), { timeout: 10_000, interval: 5 });
+
+  it("drops the fifth message in a second, and takes one a second later", async () => {
+    const a = await signIn();
+    const { code } = await makeRoom(a);
+    const A = (await seated(code, a)).s; /* hello is the first of the four */
+    for (let i = 0; i < 3; i++) send(A, { t: "sync", c: i });
+    tick(999);
+    send(A, { t: "sync", c: 50 });
+    await waitsFor(() => A.seen.some((m) => m.t === "err"));
+    expect(A.seen.filter((m) => m.t === "sync").map((m) => m.c)).toEqual([0, 1, 2]);
+    expect(A.seen.filter((m) => m.t === "err").map((m) => m.code)).toEqual(["rate"]);
+    tick(1);
+    send(A, { t: "sync", c: 60 });
+    await waitsFor(() => A.seen.some((m) => m.t === "sync" && m.c === 60));
+    expect(A.seen.filter((m) => m.t === "sync").map((m) => m.c)).toEqual([0, 1, 2, 60]);
+    expect(A.closed()).toBeNull();
+  });
+
   it("drops what comes past 4 a second and closes the socket at the third offence", async () => {
     const a = await signIn();
     const { code } = await makeRoom(a);
     const A = (await seated(code, a)).s;
     for (let i = 0; i < 4; i++) send(A, { t: "sync", c: i });
     for (let i = 0; i < 3; i++) send(A, { t: "sync", c: 100 + i });
-    await settle();
+    await waitsFor(() => !!A.closed());
     expect(A.seen.filter((m) => m.t === "sync")).toHaveLength(3);
     expect(A.seen.filter((m) => m.t === "err").map((m) => m.code)).toEqual(["rate", "rate", "too_many_bad"]);
     expect(A.closed()?.code).toBe(4408);
