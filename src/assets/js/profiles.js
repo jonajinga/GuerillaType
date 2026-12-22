@@ -288,6 +288,9 @@ const DEFAULT_PREFERENCES = {
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,
+  /* The track above the text in a live race (live/track.js): lanes | strip
+     | off. Lanes are a strip on a small screen or past four racers. */
+  raceTrack: "lanes",
   /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
      the build with accounts. On. */
   helpButton: true,
@@ -342,6 +345,7 @@ export function testConfig(profile) {
     oppositeShift: prefs.oppositeShift === true,
     deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "letterBefore", "letterHard", "word", "wordHard"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
+    raceTrack: oneOf(prefs.raceTrack, ["lanes", "strip", "off"], "lanes"),
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "both", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     paragraphRestart: oneOf(prefs.paragraphRestart, ["tab", "off"], "tab"),
