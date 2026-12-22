@@ -39,6 +39,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release 704: a quote board's answer stays under the card's buttons (2026-12-22)
+
+- util/results-layout.js, arrangeCard: the answer (.results__quote-result, lb/quote-board.js) is put in after the buttons, and the next time the card was laid out it went to the end with whatever had no place of its own, below Details. It now follows the buttons, as the Assembly's line does. check-leaderboards already asks for it there, and failed or passed by which came first.
+
 ## Release 703: Tug of War (2026-12-22)
 
 - plans/games.md, G14. The rules are games/tug-rules.js, run by the page, the service's room and `balance`. A heave comes every 3.8 seconds. Words are sized by measuring each person's hands, the time to the first key and the time a key, and not by a grip that rises and falls, so the long word is sometimes a letter longer and sometimes far more: judging it wins 99 matches in 100 against the habit of always taking one or the other.
@@ -69,7 +73,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 699: the release number on a line of its own (2026-12-22)
 
-- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall. The gap above the footer goes from 104 to 72 px, and to 48 px from 768 px, which pays for the line, so no page's ceiling moves.
+- partials/footer/site-footer.njk: the number leaves the closing sentence and becomes the last line of the footer, a plate with the word reversed out of ink and the number beside it. The whole plate is the link to that entry, 44 px tall. Its line is paid for on a phone by the gap above the footer, from 104 to 72 px, and from 768 px by the room around the closing line, so no page's ceiling moves.
 - On a phone every group of the footer starts closed on every page. Until now the group of the page's own section stood open, written so by the build and, for an address with a query, by nav.js; both are gone.
 - components/bg-sound.css: while the sound's button floats in the corner, the footer keeps room under its last line, so the button rests on nothing.
 - Gates: changelog reads the plate on every page, and that no group of the footer is written open; menu-coverage opens and closes a group in a browser, on addresses with and without a query.
